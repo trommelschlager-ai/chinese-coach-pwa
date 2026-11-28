@@ -11,7 +11,12 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'/panda-street-ai-preview.html',{waitUntil:'domcontentloaded'});
   await page.locator('#row1').waitFor({state:'visible',timeout:15000});
+  await page.waitForFunction(()=>document.querySelector('#live-panda.show')?.textContent.includes('哈喽！最近怎么样？'),null,{timeout:15000});
+  const greeting=page.waitForResponse(resp=>resp.url().includes('/assets/panda-street-voice-v20261125/13.mp3'),{timeout:8000});
   await page.locator('#row1').click();
+  assert.equal((await greeting).status(),200,'Opening greeting must replay its exact male recording');
+  await page.locator('#short').click();
+  await page.locator('#body [data-i="0"]').click();
   for(const file of ['21.mp3','22.mp3','23.mp3']){
    await page.locator('#hear').waitFor({state:'visible',timeout:5000});
    const requested=page.waitForResponse(resp=>resp.url().includes('/assets/panda-street-voice-v20261125/'+file),{timeout:8000});
