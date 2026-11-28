@@ -177,3 +177,45 @@ test('Street uncertain speech does not advance adaptive practice or write memory
  assert.match(source,/respond\(transcript,\{fromSpeech:true,confidence\}\)/);
  assert.match(source,/confidence<\.85/);
 });
+
+
+test('Street voice recovery preserves text and permits a fresh attempt after a provider failure',async()=>{
+ const vm=await import('node:vm');
+ const start=source.indexOf('let streetRecognition=null,streetMicConsent=false');
+ const end=source.indexOf('function phrase(i)',start);
+ assert.ok(start>=0&&end>start);
+ let recognizers=[],responses=[],timers=new Map(),seq=0;
+ const nodes={entry:{value:''},title:{},mic:{style:{},setAttribute(){}}};
+ const messages=[];
+ class SR{
+  constructor(){recognizers.push(this)}
+  start(){this.onstart?.()}
+  abort(){this.aborted=true}
+ }
+ const ctx=vm.createContext({window:{SpeechRecognition:SR,isSecureContext:true},navigator:{userAgent:'Android Chrome'},location:{host:'example.test',pathname:'/street',search:''},document:{createElement:()=>({setAttribute(){}})},body:{prepend:n=>messages.push(n.textContent),append(){}},el:id=>nodes[id],composition:()=>{},tip:()=>{},playing:null,voiceToken:0,streetFaceRig:null,responseSeq:0,respond:(...args)=>responses.push(args),setTimeout:fn=>{timers.set(++seq,fn);return seq},clearTimeout:id=>timers.delete(id)});
+ vm.runInContext(source.slice(start,end),ctx);
+ vm.runInContext('streetMicConsent=true;startStreetRecognition()',ctx);
+ recognizers[0].onerror({error:'network'});
+ assert.ok(recognizers[0].aborted);
+ assert.match(messages.at(-1),/Служба распознавания Chrome недоступна/);
+ assert.equal(timers.size,0);
+ vm.runInContext('startStreetRecognition()',ctx);
+ assert.equal(recognizers.length,2);
+ const results=[[{transcript:'你好',confidence:.96}]];results[0].isFinal=true;
+ recognizers[1].onresult({resultIndex:0,results});
+ assert.equal(responses[0][0],'你好');
+ assert.equal(responses[0][1].fromSpeech,true);
+ assert.equal(timers.size,0);
+ vm.runInContext("streetVoiceRecovery('uncertain','非常好')",ctx);
+ assert.equal(nodes.entry.value,'非常好');
+ vm.runInContext('startStreetRecognition()',ctx);
+ const watchdog=[...timers.values()][0];watchdog();
+ assert.match(messages.at(-1),/не вернуло результат/);
+ assert.ok(recognizers[2].aborted);
+ assert.equal(timers.size,0);
+});
+test('Street keeps approved UI and clips only the bottom control reflection',()=>{
+ assert.match(source,/#send,\.street-live-v12 #mic\{clip-path:ellipse/);
+ assert.match(source,/speak\(streetVisiblePanda\?\.zh\|\|activeCues\[current\]\.zh\)/);
+ assert.match(source,/if\(playing&&!playing\.paused&&!playing\.ended\)\{setTimeout\(askNext,400\);return\}/);
+});
