@@ -83,6 +83,11 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
 .street-live-v12{--approved-ui:url('./assets/panda-street-day-night/night.webp')}
 [data-theme="day"] .street-live-v12{--approved-ui:url('./assets/panda-street-day-night/day.webp?v=2')}
 .street-live-v12 .approved-sprite{background-image:var(--approved-ui);background-size:var(--ui-width) var(--ui-height);background-position:var(--ui-x) var(--ui-y);background-repeat:no-repeat}
+/* Fill only the letterbox outside the undistorted animation canvas with matching scene edges. */
+#stage.street-live-v12{--street-scene:url('./assets/panda-street-live-v12/night.webp');background-image:var(--street-scene),var(--street-scene);background-position:center top,center bottom;background-size:100% auto;background-repeat:no-repeat}
+[data-theme="day"] #stage.street-live-v12{--street-scene:url('./assets/panda-street-live-v12/day.webp')}
+.street-live-v12 :is(#art,#day-art){visibility:hidden}
+.street-live-v12 #street-face-motion-layer{background:transparent!important}
 .street-live-v12 #approved-header{border-radius:0 0 12px 12px}
 .street-live-v12 #approved-nav{mask-image:linear-gradient(to bottom,transparent 0%,black 13%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,black 13%)}
 .street-live-v12 .hit{z-index:3;transition:transform .5s ease,filter .5s ease;overflow:visible}
