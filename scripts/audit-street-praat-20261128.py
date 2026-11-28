@@ -51,6 +51,7 @@ for p in paths:
    controls.append(row.copy())
  except Exception as e:
   row['error']=str(e);row['technical_flags']='decode-or-analysis-error'
+  if len(rows)<2 or key.endswith('/15.mp3'): print('AUDIT_ERROR',key,repr(e),flush=True)
  rows.append(row)
 (out/'report.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
 (out/'pitch-curves.json').write_text(json.dumps(curves,ensure_ascii=False))
@@ -59,3 +60,5 @@ with (out/'report.csv').open('w',encoding='utf-8-sig',newline='') as f:
  writer=csv.DictWriter(f,fieldnames=fields);writer.writeheader();writer.writerows(rows)
 print('STREET_PRAAT_CONTROLS '+json.dumps(controls,ensure_ascii=False))
 print('STREET_PRAAT_SUMMARY '+json.dumps(dict(files=len(rows),mapped=sum(bool(r['expected']) for r in rows),decoded=sum('error' not in r for r in rows),duplicate=sum(bool(r.get('duplicate_of')) for r in rows),flags=[{k:r.get(k) for k in ['path','expected','technical_flags']} for r in rows if r.get('technical_flags')],pronunciation_certified=0),ensure_ascii=False))
+
+if not any('error' not in row for row in rows): raise SystemExit('No audio analyzed; audit failed')
