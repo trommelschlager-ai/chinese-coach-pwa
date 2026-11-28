@@ -1,1 +1,13 @@
-Functional integration pilot only. Copy of legacy lesson, NOT the approved Premium visual design. Existing main lesson untouched; storage isolated. Memory tracks scored choice/assemble errors only. Story requires explicit translation and confirmation. Life opens after completion on dialogue page. Mirror records one syllable locally; no tone grade. Browser and Android verification still required. Do not deploy as the approved design.
+# HSK2 «О себе» · Premium 1.0-rc1
+
+Тестовый вход — `hsk2-about-me-premium-integration-pilot.html`. На странице объединены обе исходные ветки. Урок использует самостоятельные ключи прогресса. Работающая страница `hsk2-about-me.html` по-прежнему доступна через карту курса.
+
+На четырёх размерах Chromium пройден сценарий с шестью словами, сборкой предложения, самостоятельным повторением, шестью основными и 24 дополнительными заданиями, тремя ответами и подтверждением рассказа. В отчётной медали показано выполнение разделов. Точность ответов с первой попытки вынесена в подробности.
+
+В разделе речи доступны Mirror и экспериментальная диагностика F0. Для фразы нет автоматической проверенной разметки слогов. Микрофон протестирован синтетическим входом Chromium. Физический Android, тоновая точность и слуховая проверка голоса требуют отдельного прогона.
+
+Свободная беседа использует общий движок Panda AI и Panda Street. Покрытие ограничено знакомыми конструкциями. Panda Life использует отдельный управляемый сценарий. Рассказ сохраняется после явного подтверждения, а локальный дневник и повтор ошибок включаются по выбору ученика.
+
+Аудиоаудит и очередь записей находятся в соседних файлах `hsk2-premium-audio-audit.csv` и `hsk2-premium-recording-queue.txt`. В CSV указана длительность тихого окончания по порогу амплитуды. Она не подтверждает полноту последнего слога.
+
+Проверки — `node tests/hsk2-premium-integrated-smoke.mjs`, `node tests/hsk2-premium-offline.mjs`, `scripts/qa-premium-lesson-mic-v01.mjs`. Браузерные тесты требуют Playwright и Chromium. В GitHub Actions снимки сохраняются как premium-lesson-screenshots.

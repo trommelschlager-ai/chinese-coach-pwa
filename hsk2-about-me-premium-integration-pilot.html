@@ -1545,6 +1545,7 @@ html.course-layout body #app#app[data-view]:not([data-view='1']) #pg433#pg433 .q
 
 </style>
 <link rel="stylesheet" href="./assets/hsk2-premium/reference.css">
+<meta name="application-version" content="HSK2 Premium 1.0-rc1">
 </head>
 <body>
 <div class="app" id="app">
@@ -2851,6 +2852,12 @@ window.PandaGoHSK2Preview = {
 import {mountPilot} from './assets/panda-premium-lesson-pilot-v1.mjs';
 window.PandaPremiumPilot=mountPilot({workspace, app, words, clips, normalize, getState:()=>state, completed:()=>[0,1,2,3,4].every(sectionComplete), clearMedia});
 window.PandaPremiumPilot.render();
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('./sw.js?v=394',{scope:'./',updateViaCache:'none'})
+    .then(()=>navigator.serviceWorker.ready)
+    .then(reg=>reg.active?.postMessage({type:'CACHE_PREMIUM_LESSON'}))
+    .catch(()=>{ /* Online practice and local progress remain available. */ });
+}
 </script>
 </body>
 </html>

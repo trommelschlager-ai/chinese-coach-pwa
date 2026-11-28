@@ -479,7 +479,95 @@ async function pruneLegacyPandaAssets(){
  }
  return true;
 }
+const PREMIUM_LESSON_FILES=[
+ "./assets/hsk1-tone-clean-v202/ma2.mp3",
+ "./assets/hsk2-about-me/about-me-stages-3d-atlas.webp?v=20261120v3",
+ "./assets/hsk2-about-me/about-me-words-3d-atlas.webp?v=20261120v3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about01.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about02.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about03.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about04.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about05.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about06.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about07.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about08.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about09.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about10.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about11.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about12.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about13.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about14.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about15.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about16.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about17.mp3",
+ "./assets/hsk2-about-me/voice-luvvoice-20261120/about18.mp3",
+ "./assets/hsk2-approved-cover.css?v=20261123-single-press-all",
+ "./assets/hsk2-approved-covers/lesson-01-tail-v3.webp?v=20261123",
+ "./assets/hsk2-approved-covers/lesson-01-tail.webp",
+ "./assets/hsk2-approved-covers/lesson-02-tail.webp",
+ "./assets/hsk2-approved-covers/lesson-03-tail.webp",
+ "./assets/hsk2-approved-covers/lesson-04-tail.webp",
+ "./assets/hsk2-approved-covers/lesson-05-tail.webp",
+ "./assets/hsk2-approved-covers/lesson-06-tail.webp",
+ "./assets/hsk2-approved-covers/lesson-07-tail.webp",
+ "./assets/hsk2-approved-covers/lesson-08-tail.webp",
+ "./assets/hsk2-approved-covers/lesson-09-tail.webp",
+ "./assets/hsk2-approved-covers/lesson-10-tail.webp",
+ "./assets/hsk2-lesson4-hobby-3d/garden.webp",
+ "./assets/hsk2-lesson4-hobby-3d/stages-v2.webp",
+ "./assets/hsk2-premium/approved-cover.webp",
+ "./assets/hsk2-premium/approved-finish.webp",
+ "./assets/hsk2-premium/approved-header.webp",
+ "./assets/hsk2-premium/approved-summary.webp",
+ "./assets/hsk2-premium/cover-panda.webp",
+ "./assets/hsk2-premium/finish-panda.webp",
+ "./assets/hsk2-premium/footer-wood.webp",
+ "./assets/hsk2-premium/lesson-landscape.webp",
+ "./assets/hsk2-premium/paper-bamboo.webp",
+ "./assets/hsk2-premium/reference.css",
+ "./assets/hsk2-quality-standard-v1.css?v=1",
+ "./assets/hsk2-speech-v559.css",
+ "./assets/hsk2-speech-v559.js",
+ "./assets/panda-ai-natural-voice-batch01-v546.mjs?v=546",
+ "./assets/panda-approved-voice-registry-v516.mjs",
+ "./assets/panda-clarification-voice-20261122/index.mjs?v=505",
+ "./assets/panda-cross-character-memory-v1.mjs",
+ "./assets/panda-grammar-hsk12-v1.mjs?v=1",
+ "./assets/panda-grammar-hsk12-v2.mjs",
+ "./assets/panda-grammar-voice-v451.mjs?v=451",
+ "./assets/panda-hsk1-voice-v280.mjs?v=281",
+ "./assets/panda-life-premium-v1.mjs",
+ "./assets/panda-live-audio.mjs?v=451",
+ "./assets/panda-mirror-premium-v1.mjs",
+ "./assets/panda-premium-lesson-pilot-v1.mjs",
+ "./assets/panda-premium-motion-v1.mjs",
+ "./assets/panda-premium-study-v1.mjs",
+ "./assets/panda-tone-analytics-v457.mjs",
+ "./assets/panda-tone-recording-analysis-v465.mjs",
+ "./assets/panda-tone-validator-bridge-v02.mjs",
+ "./assets/panda-tone-validator-context-v01.mjs",
+ "./assets/panda-tone-validator-pilot-v01.mjs",
+ "./assets/panda-unified-context-v1.mjs",
+ "./assets/panda-unified-pilot-adapter-v1.mjs",
+ "./assets/panda-unified-pilot-metadata-v1.mjs",
+ "./assets/panda-unified-replies-v1.mjs",
+ "./assets/panda-unified-semantics-v1.mjs",
+ "./assets/panda-voice-clips-v365.mjs?v=365",
+ "./assets/panda-voice-v411.mjs?v=411",
+ "./assets/qa-v411/panda-voice-v422.mjs?v=422",
+ "./hsk2-about-me-premium-integration-pilot.html"
+];
 self.addEventListener('message',event=>{
+ if(event.data?.type==='CACHE_PREMIUM_LESSON'){
+  event.waitUntil((async()=>{
+   const cache=await caches.open(CACHE);
+   const marker='./premium-offline-rc1';
+   if(await cache.match(marker))return;
+   await cache.addAll(PREMIUM_LESSON_FILES);
+   await cache.put(marker,new Response('ready'));
+  })());
+  return;
+ }
  if(event.data?.type==='PRUNE_PANDA_LEGACY'){
   event.waitUntil(pruneLegacyPandaAssets().catch(()=>{}));
   return;

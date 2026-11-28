@@ -28,5 +28,9 @@ export function mountValidatorDiagnostic(host,{listenReference,onTarget}={}){
    output.append(make('p','Границы и текст требуют проверки. Баллы за произношение не начисляются.'));
   }catch(e){if(ticket===generation&&root.isConnected)output.textContent=e.message||'Не удалось прочитать файл.';}
  });
- root.append(learn,button,make('p','Для разработчика: открыть локальный JSON с двумя измерениями Praat и границами слогов. Файл не отправляется и не сохраняется.'),input,output);refresh();host.append(root);return root;
+ const patterns=make('details');patterns.append(make('summary','Тоны в связной речи'));
+ for(const [text,example] of [['你好','ní hǎo · первый из двух третьих тонов становится вторым'],['一天','yì tiān · 一 перед первым тоном'],['一个','yí ge · 一 перед исходным четвёртым тоном 个'],['不是','bú shì · 不 перед четвёртым тоном'],['不来','bù lái · 不 сохраняет четвёртый тон'],['妈妈','māma · второй слог краткий, нейтральный']]){
+   if(toneTarget(text))patterns.append(make('p',text+' · '+example));
+ }
+ root.append(learn,button,patterns,make('p','Для разработчика: открыть локальный JSON с двумя измерениями Praat и границами слогов. Файл не отправляется и не сохраняется.'),input,output);refresh();host.append(root);return root;
 }

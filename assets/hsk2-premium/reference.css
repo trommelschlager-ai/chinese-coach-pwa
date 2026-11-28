@@ -56,3 +56,7 @@ html.course-layout body #app#app[data-view="1"] #pg433#pg433 .premium-cover {bac
 html.course-layout body #app#app[data-view="1"] #pg433#pg433 .pg433-content {padding:0!important}
 html.course-layout body #app#app[data-view="1"] #pg433#pg433 .premium-cover-plan,
 html.course-layout body #app#app[data-view="1"] #pg433#pg433 .premium-cover-progress {margin-inline:12px!important}
+
+@media (prefers-reduced-motion:no-preference) {
+ html.course-layout body #app#app[data-view] #pg433#pg433 button.lesson-button-pressed {animation:lesson-press .5s ease!important}
+}
