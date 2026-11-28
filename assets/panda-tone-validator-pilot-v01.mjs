@@ -1,5 +1,5 @@
-import {toneTarget,reviewAlignedSyllables} from './panda-tone-validator-context-v01.mjs';
-import {ABOUT_ME_TARGETS} from './panda-tone-validator-bridge-v02.mjs';
+import {toneTarget,reviewAlignedSyllables,ABOUT_ME_DIAGNOSTIC_TEXTS,ISOLATED_DIAGNOSTIC_TEXTS} from './panda-tone-validator-context-v01.mjs';
+
 
 export function parseLocalDiagnostic(raw,expectedText){
  if(typeof raw!=='string'||raw.length>2000000)throw new TypeError('Файл слишком большой или недоступен.');
@@ -15,11 +15,11 @@ export function mountValidatorDiagnostic(host,{listenReference}={}){
  const make=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;};
  const root=make('details');root.dataset.pandaValidator='';root.append(make('summary','PANDA TONE VALIDATOR · диагностика'));
  root.append(make('p','Экспериментальный режим. Эталон LuvVoice — для прослушивания. Оценка тонов пока отключена.'));
- const select=make('select');select.setAttribute('aria-label','Слово для проверки');for(const w of ABOUT_ME_TARGETS){const option=make('option',w.zh+' · '+w.py);option.value=w.zh;select.append(option);}root.append(select);
+ const select=make('select');select.setAttribute('aria-label','Слово для проверки');for(const [label,texts] of [['Урок «О себе»',ABOUT_ME_DIAGNOSTIC_TEXTS],['Контрольные слоги (локальная диагностика)',ISOLATED_DIAGNOSTIC_TEXTS]]){const group=make('optgroup');group.label=label;for(const zh of texts){const t=toneTarget(zh);const option=make('option',zh+' · '+t.syllables.map(s=>s.pinyin).join(' '));option.value=zh;group.append(option);}select.append(group);}root.append(select);
  const learn=make('p'),output=make('div');output.setAttribute('role','status');
- const button=make('button','🔊 Прослушать слово');button.type='button';button.className='soft';
+ const button=make('button','🔊 Прослушать образец');button.type='button';button.className='soft';
  const input=make('input');input.type='file';input.accept='.json,application/json';input.setAttribute('aria-label','Локальный диагностический файл Praat');let generation=0;
- function refresh(){generation++;input.value='';output.replaceChildren();const t=toneTarget(select.value);learn.textContent=t.syllables.map(s=>s.han+' '+s.pinyin+' · '+s.lexical+'-й тон').join(' | ');}
+ function refresh(){generation++;input.value='';output.replaceChildren();button.disabled=ISOLATED_DIAGNOSTIC_TEXTS.includes(select.value);const t=toneTarget(select.value);learn.textContent=t.syllables.map(s=>s.han+' '+s.pinyin+' · '+(s.lexical===0?'нейтральный тон':s.lexical+'-й тон')).join(' | ');}
  select.addEventListener('change',refresh);button.addEventListener('click',async()=>{try{await listenReference?.(select.value);}catch{output.textContent='Не удалось прослушать образец.';}});
  input.addEventListener('change',async()=>{const file=input.files?.[0],ticket=++generation,text=select.value;output.replaceChildren();if(!file)return;
   try{if(file.size>2000000)throw Error('Файл слишком большой.');const result=parseLocalDiagnostic(await file.text(),text);if(ticket!==generation||!root.isConnected)return;

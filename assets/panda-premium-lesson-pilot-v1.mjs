@@ -30,7 +30,7 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
   else {p.append(btn('Удалить локальную память и рассказы',()=>{store.clear();localStorage.removeItem(ownerKey);store=null;render();}));}
   if(step===3&&getState().quizTest===null&&store)memory(p);
   if(step===5&&store)story(p);
-  if(step===6){mirror(p);mountValidatorDiagnostic(p,{listenReference:zh=>play(clips.get(zh))});}
+  if(step===6){mirror(p);mountValidatorDiagnostic(p,{listenReference:zh=>play(clips.get(normalize(zh))||clips.get(zh))});}
   if(step===7&&completed())lifePanel(p);
   workspace.append(p);
  }
