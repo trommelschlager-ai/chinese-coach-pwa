@@ -219,3 +219,25 @@ test('Street keeps approved UI and clips only the bottom control reflection',()=
  assert.match(source,/speak\(streetVisiblePanda\?\.zh\|\|activeCues\[current\]\.zh\)/);
  assert.match(source,/if\(playing&&!playing\.paused&&!playing\.ended\)\{setTimeout\(askNext,400\);return\}/);
 });
+
+
+test('audit actual Street replies and exact male recording coverage for everyday conversation',async()=>{
+ const vm=await import('node:vm');
+ const registry={};
+ const env=vm.createContext(registry);
+ vm.runInContext(fs.readFileSync(new URL('../assets/panda-street-voice-v20261125.js',import.meta.url),'utf8'),env);
+ const lookupMale=q=>registry.PandaStreetVoiceV20261125.lookup(q,'male');
+ const samples=['你好','非常好','我今天很累','你叫什么名字','你喜欢做什么','我没听懂','请说慢一点','我想去中国','你还记得我吗','我们昨天聊了什么','我有点忙','谢谢','我想练习声调','我想学中文','我今天很开心','我不开心','我想吃饭','我喜欢跑步','你是老师吗','我打算坐飞机'];
+ const report=[];
+ for(const raw of samples){
+  const brain=createStreetBrain({storage:storage(),unified:true,lookupMale});
+  brain.start('nonstop');
+  const r=brain.answer(raw,{mode:'nonstop'});
+  const reply=r?.panda?.zh||null;
+  report.push({input:raw,kind:r?.kind||'none',reply,maleAudio:reply?Boolean(lookupMale(reply)):false});
+ }
+ console.log('STREET_REPLY_AUDIT '+JSON.stringify(report));
+ assert.equal(report.length,samples.length);
+ assert.ok(report.some(r=>r.maleAudio),'At least one actual exact male reply must be available');
+ assert.ok(report.some(r=>r.reply),'Conversation should return reviewed replies');
+});
