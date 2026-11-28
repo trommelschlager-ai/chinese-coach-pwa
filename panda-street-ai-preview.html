@@ -96,7 +96,9 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
 .street-live-v12 :is(#back,#history,#theme,#home,#lessons,#trainer,#chat,#profile):active{background:#ffffff24}
 .street-live-v12 :is(#short,#nonstop,#row1,#row2,#game,#topics,#book,#send,#mic){border:0;box-shadow:none;color:transparent;font-size:0;background-color:transparent;border-radius:999px}
 .street-live-v12 :is(#game,#topics,#book,#send,#mic){border-radius:50%}
-.street-live-v12 #mic[aria-pressed="true"]{outline:2px solid #ff647b;box-shadow:0 0 14px #ff4169}
+.street-live-v12 #send,.street-live-v12 #mic{clip-path:ellipse(46% 43% at 50% 43%);box-shadow:none!important;filter:none}
+.street-live-v12 #mic[aria-pressed="true"]{outline:0;box-shadow:none;filter:brightness(1.13)}
+.street-live-v12 #approved-nav{clip-path:inset(0 1.4% 0 1.4%);}
 .street-live-v12[data-dialog-mode="short"] #nonstop{filter:saturate(.45) brightness(.77)}
 .street-live-v12 #mode-ring{z-index:4}
 @media(prefers-reduced-motion:reduce){.street-live-v12 .hit{transition:none}}
@@ -478,9 +480,7 @@ async function respond(text,{fromSpeech=false,confidence=null}={}){
  if(!zh){tip('Введи или произнеси фразу по-китайски');return}
  const token=++responseSeq;
  if(fromSpeech&&Number.isFinite(confidence)&&confidence<.85){
-  if(!el('entry'))composition();
-  const entry=el('entry');if(entry)entry.value=zh;
-  tip('Речь распознана неуверенно. Проверь текст и нажми Отправить или повтори. Тоны не оценивались.');return;
+  streetVoiceRecovery('uncertain',zh);return;
  }
  const brain=await streetBrainPromise;
  if(token!==responseSeq)return;
@@ -511,12 +511,13 @@ async function respond(text,{fromSpeech=false,confidence=null}={}){
  closePopup();if(result.message)tip(result.message);speak(panda.zh,result.expression||'neutral');
  if(mode==='nonstop'&&result.nextQuestion){
    // Keep a conversational turn: acknowledge first, then let Panda ask the next reviewed question.
-   setTimeout(()=>{
-    if(token!==responseSeq||mode!=='nonstop'||shade.classList.contains('open'))return;
+   const askNext=()=>{
+    if(token!==responseSeq||mode!=='nonstop'||shade.classList.contains('open')||streetRecognition)return;
+    if(playing&&!playing.paused&&!playing.ended){setTimeout(askNext,400);return}
     const next=brain.nextQuestion();
     if(!next?.zh)return;
     item.nextQuestion=next;persist();liveRow('live-panda',next);speak(next.zh);
-   },2800);
+   };setTimeout(askNext,2800);
  }
 }
 function composition(){popup('Ответь Панде по-китайски',`<p class="hint">Набери ответ или нажми микрофон. На экране будут только две последние реплики; все предыдущие сохраняются в «Истории».</p><textarea id="entry" lang="zh-Hans" autocomplete="off" placeholder="Напиши по-китайски…" aria-label="Твой ответ"></textarea><div class="actions"><button class="action primary" id="submit">➤ Отправить</button><button class="action" id="voice">🎙 Говорить</button></div><p class="hint">Разговорный движок использует проверенные темы HSK и Panda Street. Акустическая проверка тонов не подключена.</p>`);el('submit').onclick=()=>respond(el('entry').value);el('voice').onclick=listen;setTimeout(()=>el('entry')?.focus({preventScroll:true}),0)}
@@ -524,14 +525,38 @@ function composition(){popup('Ответь Панде по-китайски',`<p
  * The browser may send speech to its recognition provider; we do not record or
  * send raw audio to our own service. Never infer acoustic tones from ASR text.
  */
-let streetRecognition=null,streetMicConsent=false;
+let streetRecognition=null,streetMicConsent=false,streetMicWatchdog=0;
+function streetVoiceRecovery(reason,transcript=''){
+ const notes={
+  network:'Служба распознавания Chrome недоступна. Это не означает, что интернет выключен. Можно повторить или открыть китайскую клавиатуру и продиктовать фразу через неё.',
+  'no-speech':'Речь не распознана. Попробуй ещё раз или продиктуй фразу через китайскую клавиатуру.',
+  'not-allowed':'Разреши микрофон для сайта в Chrome или используй ввод с клавиатуры.',
+  'service-not-allowed':'Служба распознавания запрещена браузером. Попробуй обычный Chrome или китайскую клавиатуру.',
+  'audio-capture':'Не удалось открыть микрофон. Проверь разрешения и другие приложения.',
+  unsupported:'В этом браузере нет распознавания речи. Открой обычный Chrome или используй китайскую клавиатуру.',
+  timeout:'Распознавание не вернуло результат. Попробуй ещё раз.',
+  uncertain:'Проверь распознанную фразу и отправь её. Это не оценка твоих тонов.',
+  ended:'Распознавание завершилось без результата. Повтори или введи фразу.'
+ };
+ composition();
+ el('title').textContent='Ответь Панде по-китайски';
+ const msg=document.createElement('p');msg.className='hint';msg.setAttribute('role','status');
+ msg.textContent=notes[reason]||'Распознавание не сработало. Повтори или напиши ответ.';
+ body.prepend(msg);
+ if(transcript)el('entry').value=transcript;
+ if(reason==='network'||reason==='unsupported'||reason==='service-not-allowed'){
+  const chrome=document.createElement('a');chrome.className='action';chrome.textContent='Открыть в Chrome';
+  chrome.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end';
+  if(/Android/i.test(navigator.userAgent))body.append(chrome);
+ }
+}
 function streetMicState(active){
  const mic=el('mic');mic.setAttribute('aria-pressed',String(active));
  mic.setAttribute('aria-label',active?'Остановить микрофон':'Ответить голосом по-китайски');
  mic.style.filter=active?'drop-shadow(0 0 10px #a9edff)':'';
 }
 function stopStreetRecognition(manual=false){
- const rec=streetRecognition;streetRecognition=null;streetMicState(false);
+ clearTimeout(streetMicWatchdog);streetMicWatchdog=0;const rec=streetRecognition;streetRecognition=null;streetMicState(false);
  if(rec){rec.onresult=null;rec.onerror=null;rec.onend=null;rec.onstart=null;try{rec.abort()}catch(_e){}}
  streetFaceRig?.setState('idle');
  if(manual)tip('Микрофон остановлен');
@@ -550,9 +575,10 @@ function listen(){
 }
 function startStreetRecognition(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){tip('Распознавание недоступно. Открой страницу в Chrome по HTTPS или напиши ответ.');return}
+ if(!SR){streetVoiceRecovery('unsupported');return}
  if(!window.isSecureContext){tip('Микрофон работает только по HTTPS или localhost.');return}
  if(streetRecognition)stopStreetRecognition();
+ ++responseSeq;
  // Avoid the panda speaking into her own microphone while listening.
  if(playing){playing.pause();playing=null;voiceToken++;streetFaceRig?.setState('idle')}
  let rec;
@@ -575,20 +601,16 @@ function startStreetRecognition(){
   rec.onerror=e=>{
    if(streetRecognition!==rec)return;
    const reason=e.error||'unknown';stopStreetRecognition();
-   const help=reason==='not-allowed'?'Разреши микрофон в настройках Chrome.':
-    reason==='no-speech'?'Не услышал речь. Нажми микрофон и повтори.':
-    reason==='network'?'Браузер не смог распознать речь без сети. Используй текстовый ввод.':
-    reason==='audio-capture'?'Телефон не открыл микрофон. Проверь разрешения.':
-    'Микрофон: '+reason;
-   tip(help);
+   streetVoiceRecovery(reason);
   };
   rec.onend=()=>{
    if(streetRecognition!==rec)return;
    stopStreetRecognition();
-   if(!handled)tip('Распознавание завершилось. Можешь повторить или написать ответ.');
+   if(!handled)streetVoiceRecovery('ended');
   };
   rec.start();
- }catch(e){stopStreetRecognition();tip('Микрофон недоступен: '+e.message)}
+  streetMicWatchdog=setTimeout(()=>{if(streetRecognition===rec){stopStreetRecognition();streetVoiceRecovery('timeout')}},20000);
+ }catch(e){stopStreetRecognition();streetVoiceRecovery('ended')}
 }
 function phrase(i){current=i;const d=activeCues[i];popup('Практика фразы',`<div class="hanzi">${esc(d.zh)}</div><div class="py">${esc(d.py)}</div><div class="ru">${esc(d.ru)}</div><div class="actions"><button class="action" id="hear">🔊 Слушать</button><button class="action primary" id="reply">Ответить</button><button class="action" id="other">Следующая →</button></div><p class="hint">Можно произнести или написать ответ. Предыдущие реплики остаются в истории.</p>`);el('hear').onclick=()=>speak(d.zh);el('reply').onclick=async()=>{if(lesson3){const brain=await streetBrainPromise;brain?.setPrompt?.(d);liveRow('live-panda',d)}composition()};el('other').onclick=()=>phrase((i+1)%activeCues.length)}
 function historyView(){
@@ -603,7 +625,7 @@ function historyView(){
  el('street-history-review').onclick=async()=>streetReviewView(await streetBrainPromise);
 }
 function shortMode(){mode='short';paint();popup('Краткие диалоги',activeCues.map((d,i)=>`<button class="example" data-i="${i}">${esc(d.zh)} — ${esc(d.ru)}</button>`).join('')+'<p class="hint">Выбери фразу для тренировки.</p>');body.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>phrase(Number(b.dataset.i)))}
-el('row1').onclick=()=>history.length?speak(history.at(-1).panda.zh):phrase(0);
+el('row1').onclick=()=>history.length?speak((history.at(-1).nextQuestion||history.at(-1).panda).zh):phrase(0);
 el('row2').onclick=()=>history.length?composition():phrase(1);
 el('short').onclick=shortMode;el('nonstop').onclick=async()=>{mode='nonstop';paint();const b=await streetBrainPromise;if(b){const start=b.start('nonstop');liveRow('live-panda',start);speak(start.zh)}composition()};
 el('send').onclick=composition;el('mic').onclick=listen;el('history').onclick=historyView;
@@ -634,7 +656,7 @@ themeButton.onclick=async()=>{
  try{localStorage.setItem(themeKey,theme)}catch{}
 };
 const base='https://trommelschlager-ai.github.io/chinese-coach-pwa/';
-el('back').onclick=()=>location.assign(base+'panda-voice-pilot.html');el('home').onclick=()=>location.assign(base+'index.html');el('lessons').onclick=()=>location.assign(base+'panda-street-hsk1-map.html');el('game').onclick=()=>speak(history.length?history.at(-1).panda.zh:activeCues[current].zh);el('trainer').onclick=()=>location.assign(base+'game.html');el('chat').onclick=composition;el('profile').onclick=()=>location.assign('./panda-shared-profile-settings.html');
+el('back').onclick=()=>location.assign(base+'panda-voice-pilot.html');el('home').onclick=()=>location.assign(base+'index.html');el('lessons').onclick=()=>location.assign(base+'panda-street-hsk1-map.html');el('game').onclick=()=>speak(history.length?(history.at(-1).nextQuestion||history.at(-1).panda).zh:activeCues[current].zh);el('trainer').onclick=()=>location.assign(base+'game.html');el('chat').onclick=composition;el('profile').onclick=()=>location.assign('./panda-shared-profile-settings.html');
 if('serviceWorker' in navigator&&location.protocol==='https:'){
  navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Panda Street offline cache:',error));
 }
