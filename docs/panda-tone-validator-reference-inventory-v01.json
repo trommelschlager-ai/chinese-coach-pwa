@@ -1,0 +1,182 @@
+[
+  {
+    "id": "about-01",
+    "text": "来自",
+    "pinyin": "láizì",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about01.mp3",
+    "gitBlob": "658dc89557f6a23bd8307edc2a8545ad58c5521d",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-02",
+    "text": "现在",
+    "pinyin": "xiànzài",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about02.mp3",
+    "gitBlob": "a42b0c3fc4ccba53697063424a4a4530b015078a",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-03",
+    "text": "住在",
+    "pinyin": "zhùzài",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about03.mp3",
+    "gitBlob": "7159005ed83480650a5549a9afbadf15e94dc2c8",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-04",
+    "text": "工作",
+    "pinyin": "gōngzuò",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about04.mp3",
+    "gitBlob": "6a4e04cf403852ca6c32e148bd5ef68f71cef207",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-05",
+    "text": "爱好",
+    "pinyin": "àihào",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about05.mp3",
+    "gitBlob": "27543f94169846250a2d5bc8b7711f8c940e03e6",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-06",
+    "text": "学习",
+    "pinyin": "xuéxí",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about06.mp3",
+    "gitBlob": "f49750bc18f6beef3d514d67af01c6120f963ca1",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-07",
+    "text": "我叫米沙。",
+    "pinyin": "Wǒ jiào Mǐshā.",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about07.mp3",
+    "gitBlob": "6ce083517bf6d44281a6154d02d435629d53ce50",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-08",
+    "text": "我来自俄罗斯。",
+    "pinyin": "Wǒ láizì Éluósī.",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about08.mp3",
+    "gitBlob": "9601fc740f5ddb2a3aa22a671a9b3d225b0c5ccd",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-09",
+    "text": "我现在住在莫斯科。",
+    "pinyin": "Wǒ xiànzài zhù zài Mòsīkē.",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about09.mp3",
+    "gitBlob": "2ee97763e6666e063af880e0f67d5fbc8bb89653",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-10",
+    "text": "我在公司工作。",
+    "pinyin": "Wǒ zài gōngsī gōngzuò.",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about10.mp3",
+    "gitBlob": "ed97b132114f9d722fdda32bed7703aec26c7bca",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-11",
+    "text": "我的爱好是听音乐。",
+    "pinyin": "Wǒ de àihào shì tīng yīnyuè.",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about11.mp3",
+    "gitBlob": "59b40e78006cda5e34cfba8460338db9aaf6c716",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-12",
+    "text": "我每天学习中文。",
+    "pinyin": "Wǒ měitiān xuéxí Zhōngwén.",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about12.mp3",
+    "gitBlob": "a17552336bb6eeb44728bb5b89a24e40e110927a",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-13",
+    "text": "你来自哪里？",
+    "pinyin": "Nǐ láizì nǎlǐ?",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about13.mp3",
+    "gitBlob": "2ac64eed3242e3d47c90e0008e2cd9dbd198516c",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-14",
+    "text": "我来自中国。",
+    "pinyin": "Wǒ láizì Zhōngguó.",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about14.mp3",
+    "gitBlob": "ddba4feb73b7fa63ce85b392f8490cc663c7c824",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-15",
+    "text": "你现在住在哪里？",
+    "pinyin": "Nǐ xiànzài zhù zài nǎlǐ?",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about15.mp3",
+    "gitBlob": "b4749c83c001d748975513f6e39e74f23980bdd3",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-16",
+    "text": "我现在住在北京。",
+    "pinyin": "Wǒ xiànzài zhù zài Běijīng.",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about16.mp3",
+    "gitBlob": "271c95d6494e6da97204e4c78e4a079afd6a4238",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-17",
+    "text": "你的爱好是什么？",
+    "pinyin": "Nǐ de àihào shì shénme?",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about17.mp3",
+    "gitBlob": "d9e51d923e3b3b46ea9176d4ab5d6c7dcc2cb07c",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  },
+  {
+    "id": "about-18",
+    "text": "我的爱好是运动。",
+    "pinyin": "Wǒ de àihào shì yùndòng.",
+    "path": "assets/hsk2-about-me/voice-luvvoice-20261120/about18.mp3",
+    "gitBlob": "eca5cd922ea9964b2498b731821868f8acd31627",
+    "source": "synthetic-luvvoice",
+    "role": "listening-only",
+    "eligibleGroundTruth": false
+  }
+]

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {evaluationSummary} from '../assets/panda-tone-validator-evaluation-v01.mjs';
+const base={"split":"held-out","source":"human","consent":true,"speakerId":"held-01","boundariesReviewed":true,"lexicalMatch":true,"reviews":[{"reviewerId":"r1","label":"correct"},{"reviewerId":"r2","label":"correct"}],"prediction":"accept"};
+const mk=(id,change={})=>({...base,id,...change});
+const wrong=[{"reviewerId":"r1","label":"incorrect"},{"reviewerId":"r2","label":"incorrect"}];
+test('metrics include abstentions and reject synthetic or leaked speaker samples',()=>{const r=evaluationSummary([mk('a'),mk('b',{prediction:'reject'}),mk('c',{reviews:wrong,prediction:'accept'}),mk('d',{reviews:wrong,prediction:'abstain'}),mk('e',{source:'synthetic'}),mk('f',{speakerId:'dev-01'}),mk('g',{reviews:[base.reviews[0],{reviewerId:'r2',label:'incorrect'}]})],{developmentSpeakers:['dev-01']});assert.equal(r.counts.total,4);assert.equal(r.counts.excluded,3);assert.equal(r.coverage,.75);assert.equal(r.accuracyAmongGraded,1/3);assert.equal(r.falseAcceptAllIncorrect,.5);assert.equal(r.falseAcceptAmongGradedIncorrect,1);assert.equal(r.releaseAuthorized,false);});
+test('empty data and duplicated IDs cannot certify accuracy',()=>{assert.equal(evaluationSummary([]).accuracyAmongGraded,null);assert.throws(()=>evaluationSummary([mk('a'),mk('a')]));});
+test('lesson audio inventory is listening-only and all paths exist',()=>{const m=JSON.parse(readFileSync(new URL('../docs/panda-tone-validator-reference-inventory-v01.json',import.meta.url)));assert.equal(m.length,18);for(const r of m){assert.equal(r.eligibleGroundTruth,false);assert.equal(r.source,'synthetic-luvvoice');assert.ok(existsSync(new URL('../'+r.path,import.meta.url)));}});
