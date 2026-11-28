@@ -1364,6 +1364,8 @@ const profileSentences = [...phrases];
 
 const layoutParams = new URLSearchParams(location.search);
 const courseMode = true;
+// Test copy only: open every stage without changing earned progress.
+const qaUnlocked = layoutParams.get('qa') !== '0';
 const courseSteps = [1,2,4,6,3,5,7,8];
 const courseSections = [
   {name:'Слова',steps:[2]},
@@ -1625,6 +1627,7 @@ const sectionForStep = step => step === 1 ? 0 : courseSections.findIndex(section
 const unlockedSection = () => Math.max(0,Math.min(courseSections.length - 1,Number(state.unlockedSection) || 0));
 function canOpenStep(target,advance = false) {
   if (!courseMode) return true;
+  if (qaUnlocked) return Number.isInteger(target) && target >= 1 && target <= 8;
   const targetSection = sectionForStep(target);
   const currentSection = sectionForStep(state.step);
   if (targetSection < 0) return false;
@@ -1647,7 +1650,7 @@ function move(step,advance = false) {
     setStatus('Сначала пройди предыдущий раздел и нажми «Дальше».');
     return;
   }
-  if (courseMode && sectionForStep(target) > unlockedSection())
+  if (courseMode && !qaUnlocked && sectionForStep(target) > unlockedSection())
     state.unlockedSection = sectionForStep(target);
   clearMedia();
   feedback = '';
@@ -1684,7 +1687,7 @@ function render(resetScroll = false) {
   headBack.disabled = step === 1;
   stepButtons.forEach((button,index) => {
     const active = courseMode ? (index === 0 && step === 1) || courseSections[index].steps.includes(step) : index+1 === step;
-    const locked = courseMode && index > unlockedSection();
+    const locked = courseMode && !qaUnlocked && index > unlockedSection();
     button.setAttribute('aria-current',active ? 'step' : 'false');
     if (courseMode) {
       button.classList.toggle('active',active);
@@ -1721,7 +1724,7 @@ function render(resetScroll = false) {
   } else {
     next.textContent = step === 1 ? 'Начать урок' : step === 8 ? 'К началу ↻' : titles[step] + ' →';
   }
-  next.disabled = !currentStepComplete();
+  next.disabled = !qaUnlocked && !currentStepComplete();
   next.setAttribute('aria-label',next.disabled ? 'Заверши текущее упражнение, чтобы продолжить' : next.textContent);
   if (resetScroll) workspace.scrollTop = 0;
   window.PandaPremiumPilot?.render();
@@ -2499,13 +2502,13 @@ function previousStep() {
 back.addEventListener('click',previousStep);
 headBack.addEventListener('click',previousStep);
 next.addEventListener('click',() => {
-  if (!currentStepComplete()) {
+  if (!qaUnlocked && !currentStepComplete()) {
     setStatus('Заверши текущее упражнение, чтобы продолжить.');
     return;
   }
   if (courseMode && state.step === 3) {
     if (state.courseQuizCursor === null) {
-      if(coreQuizDone())move(5,true);else startTests();
+      if(coreQuizDone()||qaUnlocked)move(5,true);else startTests();
       return;
     }
     if (state.quizTest !== null) {

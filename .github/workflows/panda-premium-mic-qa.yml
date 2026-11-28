@@ -7,6 +7,7 @@ on:
       - 'assets/panda-tone-validator-pilot-v01.mjs'
       - 'scripts/qa-premium-mic-v01.mjs'
       - 'scripts/qa-premium-lesson-mic-v01.mjs'
+      - 'scripts/qa-premium-unlocked-v01.mjs'
       - 'hsk2-about-me-premium-integration-pilot.html'
       - '.github/workflows/panda-premium-mic-qa.yml'
   workflow_dispatch:
@@ -28,3 +29,4 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node scripts/qa-premium-mic-v01.mjs
           node scripts/qa-premium-lesson-mic-v01.mjs
+          node scripts/qa-premium-unlocked-v01.mjs
