@@ -16,7 +16,7 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
  function getStore(){try{const id=localStorage.getItem(ownerKey);return id?createStudyStore(localStorage,id):null;}catch{return null;}}
  store=getStore();
  function consent(){if(!store){const id=crypto.randomUUID();localStorage.setItem(ownerKey,id);store=createStudyStore(localStorage,id);}render();}
- function stopMedia(){epoch++;if(recording&&recording.state!=='inactive')recording.stop();recording=null;stream?.getTracks().forEach(t=>t.stop());stream=null;player?.pause();player=null;if(url){URL.revokeObjectURL(url);url=null;}}
+ function stopMedia(){epoch++;if(recording&&recording.state!=='inactive'){try{recording.stop();}catch{}}recording=null;stream?.getTracks().forEach(t=>t.stop());stream=null;player?.pause();player=null;if(url){URL.revokeObjectURL(url);url=null;}}
  async function play(src){if(!src)throw Error('Запись недоступна');clearMedia();player?.pause();player=new Audio(src);await player.play();}
  function panel(title){const p=node('section');p.className='panel';p.dataset.premiumPilot='';p.append(node('h2',title));return p;}
  function addStatus(p){const s=node('p','');s.dataset.premiumStatus='';s.setAttribute('role','status');p.append(s);}
@@ -77,8 +77,8 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
   const start=btn('🎙 Записать',async()=>{
    if(!target||!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder)throw Error('Запись не поддерживается.');
    const selected=target,single=selected.syllables.length===1,src=reference(selected.zh),current=++epoch;
-   clearMedia();player?.pause();start.disabled=true;listen.disabled=true;replay.disabled=true;graph.replaceChildren();status('Разреши доступ к микрофону.');
-   let acquired;try{acquired=await navigator.mediaDevices.getUserMedia({audio:true});if(current!==epoch){acquired.getTracks().forEach(t=>t.stop());return;}stream=acquired;recording=new MediaRecorder(stream);}catch(e){acquired?.getTracks().forEach(t=>t.stop());if(current===epoch){start.disabled=false;listen.disabled=!src;}throw e;}
+   clearMedia();player?.pause();if(url){URL.revokeObjectURL(url);url=null;}start.disabled=true;listen.disabled=true;replay.disabled=true;graph.replaceChildren();status('Разреши доступ к микрофону.');
+   let acquired;try{acquired=await navigator.mediaDevices.getUserMedia({audio:true});if(current!==epoch){acquired.getTracks().forEach(t=>t.stop());return;}stream=acquired;recording=new MediaRecorder(stream);}catch(e){acquired?.getTracks().forEach(t=>t.stop());if(current!==epoch)return;recording=null;stream=null;start.disabled=false;listen.disabled=!src;stop.disabled=true;status(e.name==='NotAllowedError'?'Нет разрешения на микрофон. Разреши доступ и повтори.':'Микрофон недоступен. Попробуй ещё раз.');return;}
    const rec=recording,parts=[];rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
    rec.onerror=()=>{if(current!==epoch)return;reset();status('Ошибка записи. Попробуй ещё раз.');};
    rec.onstop=async()=>{acquired.getTracks().forEach(t=>t.stop());if(current!==epoch)return;clearTimeout(timeout);timeout=null;recording=null;stream=null;start.disabled=false;listen.disabled=!src;stop.disabled=true;
@@ -108,5 +108,6 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
   host.append(svg,node('p',result.reference?'Золотой — образец; зелёный — ученик.':'Зелёный — измеренная высота голоса, не эталон тона.'));
  }
  window.addEventListener('pagehide',()=>{stopMedia();motion.reset();});
+ window.addEventListener('pageshow',e=>{if(e.persisted)render();});
  return {render,quizResult(type,index,correct){if(!store)return;try{store.record({lessonId:'hsk2-1',wordId:'w-'+index,correct,now:Date.now()});}catch(e){status('Память недоступна: '+e.message);}}};
 }
