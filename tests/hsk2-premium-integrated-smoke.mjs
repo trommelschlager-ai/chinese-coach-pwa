@@ -176,6 +176,20 @@ try {
   check((await progress()).storyConfirmed===false,'Previous story credited to new attempt');
   await page.locator('#detail-back').click();
   check(page.url().includes('hsk2-life-course.html'),'Cover back must open HSK2 map');
+  // Owner visual review must not award completion or weaken normal learner gates.
+  const review = await browser.newPage({viewport:{width:393,height:873}});
+  await review.goto(root+'?review=1&step=2');
+  check(await review.locator('.pg433-tabs button:disabled').count()===0,'Review must open all five chapters');
+  for(const step of [2,4,6,3,5,7,8]){
+    check(await review.locator('#app').getAttribute('data-view')===String(step),'Review traversal failed at '+step);
+    if(step!==8) await review.locator('#next').click();
+  }
+  check(await review.getByRole('status').filter({hasText:'Предпросмотр итогового экрана'}).count()===1,'Incomplete review needs honest status');
+  const reviewed=await review.evaluate(()=>window.PandaGoHSK2Preview.getProgress());
+  check(reviewed.heardWords.length===0 && !reviewed.grammarDone && !reviewed.storyConfirmed && reviewed.quiz.flat().filter(Boolean).length===0,'Review must not credit skipped exercises');
+  await review.goto(root+'?step=2');
+  check(await review.locator('.pg433-tabs button:disabled').count()===4,'Normal mode must still enforce learning gates');
+  await review.close();
   console.log('PASS: 30/30 tasks, 5 tabs, 8 steps, story, persistence, SVGs, tones, mobile 360/393/412');
 } finally {
   await browser?.close();
