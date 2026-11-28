@@ -46,6 +46,10 @@ try {
   check(await card.locator('[data-flip]').getAttribute('aria-expanded')==='false','Right swipe did not restore word');
   await client.detach();
   check(await page.locator('.word-row').count()===6,'Six word cards expected');
+  check(await page.locator('.reference-vocab-row').count()===4,'Four reference vocabulary items must remain available');
+  check(JSON.stringify(await page.locator('.reference-vocab-row>strong').allTextContents())===JSON.stringify(['我','叫','名字','住']),'Reference vocabulary missing or altered');
+  check(await page.locator('.reference-vocab-row [data-say="我"]').count()===0,'Do not mislabel phrase recordings as standalone word audio');
+
   check(await page.locator('.word-row svg.about-illustration:visible').count()===0,'Mascot must not appear on vocabulary cards');
   for(const [width,height] of [[360,640],[393,780],[393,852],[412,915]]){
     await page.setViewportSize({width,height});
@@ -76,6 +80,11 @@ try {
   check((await page.locator('#next').isEnabled()),'Grammar correct assembly did not unlock');
   await page.locator('#next').click();
   check(await page.locator('.pg-standard-speech-row').count()===6,'Speech practice should contain six words');
+  await page.locator('.reference-speech-banner [data-tone-tab="phrases"]').click();
+  const speechPhrases=await page.locator('.pg-standard-speech-row .pg-standard-cn').allTextContents();
+  for(const phrase of ['我来自俄罗斯。','我现在住在莫斯科。','我的爱好是听音乐。','我每天学习中文。']) check(speechPhrases.includes(phrase),'Approved speech phrase missing: '+phrase);
+  await page.locator('.reference-speech-banner [data-tone-tab="words"]').click();
+
   await page.locator('.pg-standard-speech-row [data-mic]').first().click();
   await page.locator('.pg-speech-status [data-practice-mode="self"]').click();
   for(let i=0;i<6;i++)await page.locator('[data-self-spoken="'+i+'"]').click();
