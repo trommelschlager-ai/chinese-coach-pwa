@@ -2,8 +2,8 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
 try {
- for(const width of [360,393,412]){
-  const context=await browser.newContext({viewport:{width,height:852},isMobile:true,hasTouch:true,permissions:['microphone']});
+ for(const [width,height] of [[360,640],[393,780],[393,852],[412,915]]){
+  const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,permissions:['microphone']});
   try {
    const page=await context.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
@@ -19,7 +19,7 @@ try {
    await validator.waitFor();
    const before=await page.evaluate(()=>window.PandaGoHSK2Preview.getProgress());
    assert.equal(before.step,6);
-   await validator.locator('summary').click();
+   await validator.locator(':scope > summary').click();
    const select=validator.locator('select');
    assert.equal(await select.locator('option').count(),27);
    await select.selectOption('我来自中国');
@@ -40,7 +40,7 @@ try {
    await page.evaluate(()=>window.PandaGoHSK2Preview.goToStep(6));await validator.waitFor();
    assert.equal(await replay.isDisabled(),true);
    assert.deepEqual(errors,[]);
-   console.log('PASS lesson page '+width+'px: 27 targets, real reference URL, simulated recording, unchanged progress, navigation and mic cleanup');
+   console.log('PASS lesson page '+width+'x'+height+': 27 targets, real reference URL, simulated recording, unchanged progress, navigation and mic cleanup');
   }finally{await context.close();}
  }
 }finally{await browser.close();}

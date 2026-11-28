@@ -25,7 +25,7 @@ try {
  const replay=page.getByRole('button',{name:'🔊 Моя запись',exact:true});
  const message=page.locator('[data-premium-status]');
  const target=page.locator('[data-panda-validator] select');
- await page.locator('[data-panda-validator] summary').click();
+ await page.locator('[data-panda-validator] > summary').click();
  await page.evaluate(()=>window.deny=true);
  await start.click();await message.filter({hasText:'Нет разрешения'}).waitFor();
  assert.equal(await start.isEnabled(),true);

@@ -31,6 +31,13 @@ try {
   await page.locator('[data-flip]').first().click();
   check(await page.locator('.word-example').first().innerText().then(t=>t.includes('我来自俄罗斯。')),'Card example missing');
   await page.locator('[data-flip]').first().click();
+  const card=page.locator('.word-row').first();
+  await card.dispatchEvent('touchstart',{touches:[{clientX:220,clientY:80}]});
+  await card.dispatchEvent('touchend',{changedTouches:[{clientX:100,clientY:82}]});
+  check(await card.locator('[data-flip]').getAttribute('aria-expanded')==='true','Left swipe did not turn card');
+  await card.dispatchEvent('touchstart',{touches:[{clientX:100,clientY:82}]});
+  await card.dispatchEvent('touchend',{changedTouches:[{clientX:220,clientY:80}]});
+  check(await card.locator('[data-flip]').getAttribute('aria-expanded')==='false','Right swipe did not restore word');
   check(await page.locator('.word-row').count()===6,'Six word cards expected');
   check(await page.locator('.word-row svg.about-illustration:visible').count()===0,'Mascot must not appear on vocabulary cards');
   for(const [width,height] of [[360,640],[393,780],[393,852],[412,915]]){
