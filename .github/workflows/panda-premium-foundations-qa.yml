@@ -5,6 +5,8 @@ on:
     paths:
       - 'assets/panda-*premium*.mjs'
       - 'tests/panda-*premium*.test.mjs'
+      - 'assets/panda-tone-validator-regions-v01.mjs'
+      - 'tests/panda-tone-validator-regions-v01.test.mjs'
       - 'assets/panda-tone-validator-bridge-v02.mjs'
       - 'tests/panda-tone-validator-bridge-v02.test.mjs'
       - '.github/workflows/panda-premium-foundations-qa.yml'
@@ -20,4 +22,4 @@ jobs:
         with:
           node-version: '22'
       - name: Run independent study, life, mirror and motion tests
-        run: node --test tests/panda-premium-study-v1.test.mjs tests/panda-life-premium-v1.test.mjs tests/panda-mirror-premium-v1.test.mjs tests/panda-premium-motion-v1.test.mjs tests/panda-premium-integration-pilot.test.mjs tests/panda-tone-validator-bridge-v02.test.mjs
+        run: node --test tests/panda-premium-study-v1.test.mjs tests/panda-life-premium-v1.test.mjs tests/panda-mirror-premium-v1.test.mjs tests/panda-premium-motion-v1.test.mjs tests/panda-premium-integration-pilot.test.mjs tests/panda-tone-validator-bridge-v02.test.mjs tests/panda-tone-validator-regions-v01.test.mjs
