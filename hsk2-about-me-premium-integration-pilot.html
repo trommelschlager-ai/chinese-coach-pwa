@@ -1545,6 +1545,21 @@ html.course-layout body #app#app[data-view]:not([data-view='1']) #pg433#pg433 .q
 
 </style>
 <link rel="stylesheet" href="./assets/hsk2-premium/reference.css">
+<style id="premium-reference-material-v2">
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .reference-vocab-row{display:grid;grid-template-columns:clamp(62px,23vw,100px) minmax(0,1fr) 44px;grid-template-rows:auto auto;gap:2px 8px;padding:6px 10px;border:1px solid #d6bd93;border-radius:11px;background:#f6ebd6;color:#17483d;min-width:0}
+.reference-vocab-row>strong{font:700 clamp(24px,7vw,32px)/1.2 'Noto Serif CJK SC','Songti SC',system-ui,sans-serif;grid-column:1;grid-row:1/3;align-self:center}
+.reference-vocab-py{grid-column:2;grid-row:1;font-size:15px;font-weight:600}
+.reference-vocab-ru{grid-column:2;grid-row:2;font-size:13px;color:#425a4d}
+.reference-vocab-audio{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px}
+.reference-vocab-audio small{font-size:9px;line-height:1.15;text-align:center;color:#53675d}
+.reference-vocab-audio .reference-example-audio{font-size:9px!important;padding:3px!important;min-height:0!important;white-space:normal!important}
+.reference-vocab-extra{font-size:12px;color:#e5c58a;margin:5px 0 2px;text-align:center}
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 .reference-speech-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(145deg,#185c43,#073b2c);color:#fff1cf;border:1px solid #d5b16b;border-radius:14px;padding:10px 12px;margin:0 0 8px;box-shadow:inset 0 0 0 1px #eed39b33}
+.reference-speech-banner strong{display:block;font:700 clamp(19px,5.8vw,25px)/1.2 Georgia,serif}
+.reference-speech-banner small{display:block;font-size:12px;margin-top:3px}
+.reference-speech-banner button{flex:0 0 auto;padding:7px 9px!important;min-height:38px!important}
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 .pg-standard-speech-row{border:1px solid #d6bd93!important;border-radius:11px!important;box-shadow:none!important}
+</style>
 <style id="premium-vocab-android-compact">
 html.course-layout body #app#app[data-view="2"] #pg433#pg433 .pg433-content {padding:6px 12px 8px!important;display:block!important;overflow-y:auto!important;scroll-padding-top:6px}
 html.course-layout body #app#app[data-view="2"] #pg433#pg433 .word-list {display:grid!important;grid-template-columns:1fr!important;gap:6px!important;margin:0!important;padding:0!important;height:auto!important;max-height:none!important;overflow:visible!important}
@@ -2016,15 +2031,32 @@ function intro() {
     [['Слова','6 слов','M3 4h7a2 2 0 0 1 2 2v14a3 3 0 0 0-3-3H3z M21 4h-7a2 2 0 0 0-2 2v14a3 3 0 0 1 3-3h6z'],['Грамматика','1 правило','M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5'],['Речь','Практика','M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3 M8 22h8'],['Тесты','6 заданий','M9 5h12 M9 12h12 M9 19h12 M2 5l2 2 3-4 M2 12l2 2 3-4 M2 19l2 2 3-4'],['Рассказ','И диалог','M21 11a9 9 0 0 1-9 9H4l2-4a9 9 0 1 1 15-5z M8 11h.1 M12 11h.1 M16 11h.1']].map(([label,sub,icon],i)=>'<li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+icon+'"/></svg><strong>'+label+'</strong><small>'+sub+'</small>'+(sectionComplete(i)?'<span class="premium-plan-check" aria-label="Пройдено">✓</span>':'')+'</li>').join('')+
     '</ol></div></section>';
 }
+// Restore the four separate vocabulary items from the approved seven-row reference.
+const referenceVocabulary = [
+ {zh:'我',py:'wǒ',ru:'я',example:0},
+ {zh:'叫',py:'jiào',ru:'называться, звать',example:0},
+ {zh:'名字',py:'míngzi',ru:'имя',example:null},
+ {zh:'住',py:'zhù',ru:'жить, проживать',example:2}
+];
+function referenceWordCard(word) {
+ const example = word.example===null ? '' : '<button type="button" class="soft reference-example-audio" data-say="'+escape(phrases[word.example][0])+'" aria-label="Прослушать пример: '+escape(phrases[word.example][0])+'">🔊 Пример</button>';
+ return '<article class="reference-vocab-row"><strong lang="zh-Hans">'+escape(word.zh)+'</strong><span class="reference-vocab-py">'+escape(word.py)+'</span><span class="reference-vocab-ru">'+escape(word.ru)+'</span><div class="reference-vocab-audio"><small>Отдельной записи пока нет</small>'+example+'</div></article>';
+}
 function newWords() {
   const canPlay = words.every(word => clips.has(normalize(word.zh)));
-  return '<h1 class="pill-title">Новые слова</h1><p class="vocab-listen-progress" aria-live="polite">'+(sectionComplete(0)?'✓ Все слова прослушаны. Правило открыто · ':'Прослушай каждое слово до конца · ')+state.heardWords.length+'/'+words.length+'</p><div class="word-list about-myday-wordlist">' +
-    words.map((word,i) => '<article class="word-row about-myday-word" data-listened="'+state.heardWords.includes(i)+'">' +
+  return '<h1 class="pill-title">Новые слова</h1><p class="vocab-listen-progress" aria-live="polite">'+(sectionComplete(0)?'✓ Основные слова прослушаны. Правило открыто · ':'Прослушай 6 основных слов до конца · ')+state.heardWords.length+'/'+words.length+'</p><div class="word-list about-myday-wordlist">' +
+    (() => {
+    const coreCard=(word,i) => '<article class="word-row about-myday-word" data-listened="'+state.heardWords.includes(i)+'">' +
       vocabImage(i,'about-illustration about-myday-art') +
       hanzi(word.zh) +
       '<div class="about-myday-tones">' + toneStrokes(word.tones) + '</div>' +
       '<div class="about-myday-copy">' + translate([word.zh,word.py,word.ru]) + '</div>' +
-      audioButton(word.zh,playIcon) + '<button class="word-flip" type="button" data-flip="'+i+'" aria-expanded="false">Пример ↔</button><div class="word-example" hidden></div></article>').join('') + '</div>' +
+      audioButton(word.zh,playIcon) + '<button class="word-flip" type="button" data-flip="'+i+'" aria-expanded="false">Пример ↔</button><div class="word-example" hidden></div></article>';
+    const supplemental = referenceVocabulary.map(referenceWordCard);
+    // Keep all original six core indices and their existing audio/quiz state.
+    return supplemental.slice(0,3).join('')+coreCard(words[0],0)+supplemental[3]+coreCard(words[3],3)+coreCard(words[4],4)+
+      '<p class="reference-vocab-extra">Ещё три слова урока</p>'+[1,2,5].map(i=>coreCard(words[i],i)).join('');
+  })() + '</div>' +
     '<a class="premium-hanzi-link" href="./hanzi-lab.html"><span>PANDA HANZI · Пропись<small>Дополнительная практика базовых иероглифов</small></span><span aria-hidden="true">→</span></a>' +
     (canPlay ? '' : '<button type="button" class="about-manual-complete" data-words-read="1">✓ Прочитал и повторил все 6 слов</button>') + safeStatus();
 }
@@ -2240,7 +2272,7 @@ const speechPhraseTones = ["3431", "324221", "34444411", "341114", "30444114", "
 
 function tones() {
   return PandaHsk2Speech.render({
-    hero: hero('tones', 6, 'Тренировка тонов', 'Произнеси шесть новых выражений о себе.'),
+    hero: '<section class="reference-speech-banner"><div><strong>Студия речи</strong><small>Тренировка тонов · сравни с образцом</small></div><button type="button" class="soft" data-tone-tab="'+(state.toneTab==='phrases'?'words':'phrases')+'">'+(state.toneTab==='phrases'?'Слова →':'Фразы →')+'</button></section>',
     words, phrases, phraseTones: speechPhraseTones, tab: state.toneTab,
     audio: text => audioButton(text, speaker),
     mic: (text, id) => {
