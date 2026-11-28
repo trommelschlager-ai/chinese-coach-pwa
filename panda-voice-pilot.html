@@ -53,7 +53,7 @@ window.setTimeout(function(){
 if(new URLSearchParams(location.search).get('from') === 'hsk2-about-me'){
   document.addEventListener('DOMContentLoaded',function(){
     for(const link of document.querySelectorAll('#back-link, #pg346 .pg346-back')){
-      link.href='./hsk2-about-me.html?step=7';
+      link.href=new URLSearchParams(location.search).get('premium')==='1'?'./hsk2-about-me-premium-integration-pilot.html?step=7':'./hsk2-about-me.html?step=7';
       link.textContent='← К уроку «О себе»';
       link.setAttribute('aria-label','Вернуться в урок HSK 2 «О себе»');
     }
