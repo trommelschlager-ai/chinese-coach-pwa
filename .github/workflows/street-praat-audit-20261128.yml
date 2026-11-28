@@ -1,0 +1,27 @@
+name: Panda Street Praat acoustic audit (read only)
+on:
+  push:
+    branches:
+      - audit/street-praat-20261128
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acoustic-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Praat Python bindings
+        run: python -m pip install praat-parselmouth==0.4.7 numpy
+      - name: Analyze all existing Street audio without changing it
+        run: python scripts/audit-street-praat-20261128.py
+      - name: Save audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: street-praat-report
+          path: qa/street-praat/
