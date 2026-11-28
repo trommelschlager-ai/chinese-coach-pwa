@@ -1,6 +1,8 @@
 import {createStudyStore} from './panda-premium-study-v1.mjs';
 import {startLife,lifeTurn,submitLife} from './panda-life-premium-v1.mjs';
-import {analyseMirrorBuffers} from './panda-mirror-premium-v1.mjs';
+import {analyseMirrorBuffers,mirrorCurve} from './panda-mirror-premium-v1.mjs';
+import {analyseRecordedBuffer} from './panda-tone-recording-analysis-v465.mjs';
+import {estimatePitch,analyseContour} from './panda-tone-analytics-v457.mjs';
 import {mountValidatorDiagnostic} from './panda-tone-validator-pilot-v01.mjs';
 import {createPremiumMotion} from './panda-premium-motion-v1.mjs';
 
@@ -30,7 +32,11 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
   else {p.append(btn('Удалить локальную память и рассказы',()=>{store.clear();localStorage.removeItem(ownerKey);store=null;render();}));}
   if(step===3&&getState().quizTest===null&&store)memory(p);
   if(step===5&&store)story(p);
-  if(step===6){mirror(p);mountValidatorDiagnostic(p,{listenReference:zh=>play(clips.get(normalize(zh))||clips.get(zh))});}
+  if(step===6){
+   const reference=zh=>zh==='麻'?'./assets/hsk1-tone-clean-v202/ma2.mp3':clips.get(normalize(zh))||clips.get(zh);
+   const practice=mirror(p,reference);
+   mountValidatorDiagnostic(p,{listenReference:zh=>practice.listen(zh),onTarget:target=>practice.select(target)});
+  }
   if(step===7&&completed())lifePanel(p);
   workspace.append(p);
  }
@@ -59,31 +65,47 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
   const input=node('input');input.placeholder='Ответ по-китайски';p.append(input,btn('Отправить ответ',()=>{const result=submitLife(life,{text:input.value,method:'typed'});if(result.status==='accepted'){life=result.state;render();}else status(result.message);}));
   for(const a of t.answers)p.append(btn(a.zh+' · '+a.py,()=>{life=submitLife(life,{text:a.zh,method:'choice'}).state;render();}));
  }
- function mirror(p){
-  p.append(node('h3','PANDA MIRROR · má · второй тон'),node('p','Слушай образец и запиши один слог. Анализ не оценивает правильность тона.'));
-  const src='./assets/hsk1-tone-clean-v202/ma2.mp3';
-  const listen=btn('🔊 Образец',()=>play(src));
+ function mirror(p,reference){
+  const heading=node('h3','PANDA MIRROR · запись'),hint=node('p','');
+  p.append(heading,hint);
+  let target=null,timeout=null;
+  const reset=()=>{clearTimeout(timeout);timeout=null;stopMedia();start.disabled=false;stop.disabled=true;listen.disabled=!target||!reference(target.zh);replay.disabled=true;graph.replaceChildren();};
+  function select(t){target=t;reset();heading.textContent='PANDA MIRROR · '+t.zh;hint.textContent=t.syllables.length===1?'Произнеси один слог. График показывает только движение высоты.':'Произнеси фразу целиком. Запись можно прослушать; границы слогов и оценка тонов пока недоступны.';status('');}
+  async function listenTarget(zh){if(start.disabled)throw Error('Сначала останови запись.');await play(reference(zh));}
+  const listen=btn('🔊 Образец',()=>listenTarget(target.zh));
   const stop=btn('■ Остановить',()=>{if(recording?.state==='recording')recording.stop();});stop.disabled=true;
   const start=btn('🎙 Записать',async()=>{
-   if(!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder)throw Error('Запись не поддерживается.');
-   const current=++epoch;clearMedia();player?.pause();start.disabled=true;listen.disabled=true;replay.disabled=true;graph.replaceChildren();
-   let acquired;try{acquired=await navigator.mediaDevices.getUserMedia({audio:true});if(current!==epoch){acquired.getTracks().forEach(t=>t.stop());return;}stream=acquired;recording=new MediaRecorder(stream);}catch(e){acquired?.getTracks().forEach(t=>t.stop());start.disabled=false;listen.disabled=false;throw e;}
+   if(!target||!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder)throw Error('Запись не поддерживается.');
+   const selected=target,single=selected.syllables.length===1,src=reference(selected.zh),current=++epoch;
+   clearMedia();player?.pause();start.disabled=true;listen.disabled=true;replay.disabled=true;graph.replaceChildren();status('Разреши доступ к микрофону.');
+   let acquired;try{acquired=await navigator.mediaDevices.getUserMedia({audio:true});if(current!==epoch){acquired.getTracks().forEach(t=>t.stop());return;}stream=acquired;recording=new MediaRecorder(stream);}catch(e){acquired?.getTracks().forEach(t=>t.stop());if(current===epoch){start.disabled=false;listen.disabled=!src;}throw e;}
    const rec=recording,parts=[];rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
-   rec.onstop=async()=>{acquired.getTracks().forEach(t=>t.stop());if(current!==epoch)return;recording=null;stream=null;start.disabled=false;listen.disabled=false;stop.disabled=true;
+   rec.onerror=()=>{if(current!==epoch)return;reset();status('Ошибка записи. Попробуй ещё раз.');};
+   rec.onstop=async()=>{acquired.getTracks().forEach(t=>t.stop());if(current!==epoch)return;clearTimeout(timeout);timeout=null;recording=null;stream=null;start.disabled=false;listen.disabled=!src;stop.disabled=true;
     const blob=new Blob(parts,{type:rec.mimeType});if(!blob.size){status('Запись пустая.');return;}
-    if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
-    replay.disabled=false;const AudioCtx=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AudioCtx){status('Анализ аудио недоступен.');return;}
-    const ctx=new AudioCtx();try{const response=await fetch(src);if(!response.ok)throw Error('Образец недоступен');const [a,b]=await Promise.all([ctx.decodeAudioData(await response.arrayBuffer()),ctx.decodeAudioData(await blob.arrayBuffer())]);if(current!==epoch)return;const result=analyseMirrorBuffers(a,b,{singleSyllable:true});status(result.message);graph.replaceChildren();if(result.available)draw(result,graph);}catch(e){status(e.message||'Анализ недоступен.');}finally{await ctx.close().catch(()=>{});}
+    if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);replay.disabled=false;
+    if(!single){status('Запись готова. Прослушай её; автоматическая оценка фразы отключена.');return;}
+    const AudioCtx=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AudioCtx){status('Анализ аудио недоступен.');return;}
+    const ctx=new AudioCtx();try{
+     const learner=await ctx.decodeAudioData(await blob.arrayBuffer());if(current!==epoch)return;
+     const curve=mirrorCurve(analyseRecordedBuffer(learner,{estimatePitch,analyseContour}));
+     if(!curve.available){status('Недостаточно устойчивого сигнала для графика. Прослушай запись и повтори слог.');return;}
+     if(src){try{const response=await fetch(src);if(response.ok){const ref=await ctx.decodeAudioData(await response.arrayBuffer());if(current!==epoch)return;const result=analyseMirrorBuffers(ref,learner,{singleSyllable:true});if(result.available){draw(result,graph);status(result.message);return;}}}catch{}}
+     if(current!==epoch)return;
+     draw({reference:null,learner:curve},graph);status('График измеренной высоты голоса. Это не оценка правильности тона.');
+    }catch(e){if(current===epoch)status(e.message||'Анализ недоступен.');}finally{await ctx.close().catch(()=>{});}
    };
-   rec.start();stop.disabled=false;setTimeout(()=>{if(rec.state==='recording')rec.stop();},3000);
+   try{rec.start();}catch(e){if(current===epoch)reset();throw e;}
+   stop.disabled=false;status('Идёт запись…');timeout=setTimeout(()=>{if(rec.state==='recording')rec.stop();},single?3000:10000);
   });
   const replay=btn('🔊 Моя запись',()=>play(url));replay.disabled=true;const graph=node('div');p.append(listen,start,stop,replay,graph);
+  return {select,listen:listenTarget};
  }
  function draw(result,host){
-  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 300 140');svg.setAttribute('width','100%');svg.setAttribute('role','img');svg.setAttribute('aria-label','Высота голоса: золотая линия — образец, зелёная — ученик');
-  const max=Math.max(2,...[...result.reference.points,...result.learner.points].map(p=>Math.abs(p.semitones)));
-  for(const [curve,color] of [[result.reference,'#b88a35'],[result.learner,'#25805b']]){const path=document.createElementNS(ns,'polyline');path.setAttribute('points',curve.points.map(p=>(10+p.x*280)+','+(70-p.semitones/max*58)).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width','3');svg.append(path);}
-  host.append(svg,node('p','Золотой — образец; зелёный — ученик.'));
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 300 140');svg.setAttribute('width','100%');svg.setAttribute('role','img');svg.setAttribute('aria-label',result.reference?'Высота голоса: золотая линия — образец, зелёная — ученик':'Измеренная относительная высота голоса ученика');
+  const max=Math.max(2,...[...(result.reference?.points||[]),...result.learner.points].map(p=>Math.abs(p.semitones)));
+  for(const [curve,color] of [[result.reference,'#b88a35'],[result.learner,'#25805b']]){if(!curve?.available)continue;const path=document.createElementNS(ns,'polyline');path.setAttribute('points',curve.points.map(p=>(10+p.x*280)+','+(70-p.semitones/max*58)).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width','3');svg.append(path);}
+  host.append(svg,node('p',result.reference?'Золотой — образец; зелёный — ученик.':'Зелёный — измеренная высота голоса, не эталон тона.'));
  }
  window.addEventListener('pagehide',()=>{stopMedia();motion.reset();});
  return {render,quizResult(type,index,correct){if(!store)return;try{store.record({lessonId:'hsk2-1',wordId:'w-'+index,correct,now:Date.now()});}catch(e){status('Память недоступна: '+e.message);}}};
