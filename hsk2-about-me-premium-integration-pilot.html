@@ -1908,7 +1908,9 @@ function canOpenStep(target,advance = false) {
 function reconcileUnlockedProgress() {
   let earned = 0;
   while (earned < courseSections.length - 1 && sectionComplete(earned)) earned++;
-  state.unlockedSection = Math.min(unlockedSection(),earned);
+  const changed = state.unlockedSection !== earned;
+  state.unlockedSection = earned;
+  return changed;
 }
 
 function move(step,advance = false) {
@@ -1933,6 +1935,8 @@ function move(step,advance = false) {
 }
 
 function render(resetScroll = false) {
+  // Earned chapters must be available immediately, including after reload.
+  if (courseMode && reconcileUnlockedProgress()) save();
   const step = state.step;
   const detailed = step === 3 || step === 6;
   app.classList.toggle('detail',detailed);
@@ -2009,7 +2013,7 @@ function intro() {
 }
 function newWords() {
   const canPlay = words.every(word => clips.has(normalize(word.zh)));
-  return '<h1 class="pill-title">Новые слова</h1><p class="vocab-listen-progress" aria-live="polite">Прослушай каждое слово до конца · '+state.heardWords.length+'/'+words.length+'</p><div class="word-list about-myday-wordlist">' +
+  return '<h1 class="pill-title">Новые слова</h1><p class="vocab-listen-progress" aria-live="polite">'+(sectionComplete(0)?'✓ Все слова прослушаны. Правило открыто · ':'Прослушай каждое слово до конца · ')+state.heardWords.length+'/'+words.length+'</p><div class="word-list about-myday-wordlist">' +
     words.map((word,i) => '<article class="word-row about-myday-word" data-listened="'+state.heardWords.includes(i)+'">' +
       vocabImage(i,'about-illustration about-myday-art') +
       hanzi(word.zh) +
