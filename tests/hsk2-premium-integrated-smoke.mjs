@@ -62,6 +62,13 @@ try {
     await page.locator('.word-row [data-say]').nth(i).click();
     await page.waitForFunction(n=>window.PandaGoHSK2Preview.getProgress().heardWords.length===n,i+1,{timeout:15000});
   }
+  check(await page.locator('.pg433-tabs button').nth(1).isEnabled(),'Grammar must unlock immediately after 6/6 without Next');
+  check(await page.locator('.pg433-tabs button').nth(2).isDisabled(),'Speech must remain locked before grammar');
+  await page.reload();
+  check(await page.locator('.pg433-tabs button').nth(1).isEnabled(),'Earned grammar access must survive reload');
+  await page.locator('.pg433-tabs button').nth(1).click();
+  check((await page.locator('.about-grammar-rule').innerText()).includes('现在'),'Grammar tab not reached');
+  await page.locator('.pg433-tabs button').nth(0).click();
   await page.locator('#next').click();
   check((await page.locator('.about-grammar-rule').innerText()).includes('现在'),'Grammar page not reached');
   for(let i=0;i<5;i++)await page.locator('[data-gram="'+i+'"]').click();
