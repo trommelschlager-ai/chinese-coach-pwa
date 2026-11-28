@@ -1634,6 +1634,8 @@ const profileSentences = [...phrases];
 
 const layoutParams = new URLSearchParams(location.search);
 const courseMode = true;
+// Owner review mode is opt-in; regular learner gates are unchanged.
+const reviewMode = layoutParams.get('review') === '1';
 const courseSteps = [1,2,4,6,3,5,7,8];
 const courseSections = [
   {name:'Слова',steps:[2]},
@@ -1898,6 +1900,7 @@ function canOpenStep(target,advance = false) {
   const targetSection = sectionForStep(target);
   const currentSection = sectionForStep(state.step);
   if (targetSection < 0) return false;
+  if (reviewMode) return true;
   if (target === 5 && !coreQuizDone()) return false;
   if (target === 8 && !courseSections.every((_,i)=>sectionComplete(i))) return false;
   if (targetSection <= unlockedSection()) return true;
@@ -1919,7 +1922,7 @@ function move(step,advance = false) {
     setStatus('Сначала пройди предыдущий раздел и нажми «Дальше».');
     return;
   }
-  if (courseMode && sectionForStep(target) > unlockedSection())
+  if (courseMode && !reviewMode && sectionForStep(target) > unlockedSection())
     state.unlockedSection = sectionForStep(target);
   clearMedia();
   feedback = '';
@@ -1958,7 +1961,7 @@ function render(resetScroll = false) {
   headBack.disabled = false;
   stepButtons.forEach((button,index) => {
     const active = courseMode ? (index === 0 && step === 1) || courseSections[index].steps.includes(step) : index+1 === step;
-    const locked = courseMode && index > unlockedSection();
+    const locked = courseMode && !reviewMode && index > unlockedSection();
     button.setAttribute('aria-current',active ? 'step' : 'false');
     if (courseMode) {
       button.classList.toggle('active',active);
@@ -1980,8 +1983,8 @@ function render(resetScroll = false) {
   const inQuiz = step === 3 && state.quizTest !== null;
   const canExitQuiz = inQuiz || (courseMode && step === 3 && state.courseQuizCursor !== null);
   back.textContent = step === 1 ? '← Все уроки' : canExitQuiz ? '← К тестам' : '← Назад';
-  if(step===8) back.textContent='Повторить урок';
-  const backLabel = step===8 ? 'Повторить урок' : step === 1 ? 'К списку уроков HSK 2' : canExitQuiz ? 'К списку тестов' : 'Предыдущий шаг';
+  if(step===8) back.textContent=reviewMode?'← К рассказу':'Повторить урок';
+  const backLabel = step===8 ? (reviewMode?'К рассказу':'Повторить урок') : step === 1 ? 'К списку уроков HSK 2' : canExitQuiz ? 'К списку тестов' : 'Предыдущий шаг';
   back.setAttribute('aria-label',backLabel);
   headBack.setAttribute('aria-label',backLabel);
   if (courseMode) {
@@ -1996,7 +1999,9 @@ function render(resetScroll = false) {
   } else {
     next.textContent = step === 1 ? 'Начать урок' : step === 8 ? 'Перейти дальше →' : titles[step] + ' →';
   }
-  next.disabled = !currentStepComplete();
+  next.disabled = !reviewMode && !currentStepComplete();
+  if (reviewMode && step !== 1 && step !== 8 && (!currentStepComplete() || (step === 3 && !inQuiz))) next.textContent = 'Дальше · просмотр →';
+  if (reviewMode && step === 8) next.textContent = 'К обложке →';
   if (step === 2 && next.disabled) next.textContent = 'Прослушано '+state.heardWords.length+' / '+words.length;
   next.setAttribute('aria-label',next.disabled ? (step===2 ? 'Прослушай все слова до конца. '+next.textContent : 'Заверши текущее упражнение, чтобы продолжить') : next.textContent);
   if (resetScroll) workspace.scrollTop = 0;
@@ -2380,7 +2385,7 @@ function finish() {
   const result = (label,value,className='') => '<div class="' + className + '"><dt>' + label + '</dt><dd>' + value + '</dd></div>';
   const percent=Math.round(courseSections.filter((_,i)=>sectionComplete(i)).length*100/courseSections.length);
   const metrics=[state.heardWords.length,state.grammarDone?'1 / 1':'0 / 1',speechCount()+' / 6',correctCount(0)+' / 6',state.storyConfirmed?'готов':'—'];
-  return '<section class="finish-art" aria-label="О себе · Результаты"><div class="finish-portrait" aria-label="Урок завершён. Золотая медаль"><button data-step="7" class="finish-back" aria-label="Назад к рассказу"></button><strong>'+percent+'%</strong></div>'+
+  return (reviewMode&&!completed?'<p role="status" style="padding:8px 12px;color:#f6ebd6;text-align:center">Предпросмотр итогового экрана · урок ещё не завершён</p>':'')+'<section class="finish-art" aria-label="О себе · Результаты"><div class="finish-portrait" aria-label="'+(completed?'Урок завершён. Золотая медаль':'Предпросмотр итогового экрана')+'"><button data-step="7" class="finish-back" aria-label="Назад к рассказу"></button><strong>'+percent+'%</strong></div>'+
     '<div class="finish-summary">'+metrics.map((v,i)=>'<b aria-label="'+['Слова','Грамматика','Речь','Тесты','Рассказ'][i]+'">'+v+'</b>').join('')+'</div></section>'+
     '<details class="results panel"><summary>Результаты подробно</summary><dl>'+result('Основная проверка',correctCount(0)+' / 6')+
     result('Верно с первой попытки',state.quiz[0].filter(x=>x?.correctFirst).length+' / 6')+result('Дополнительные тесты',(quizCount()-correctCount(0))+' / 24')+
@@ -2801,13 +2806,18 @@ function previousStep() {
 }
 
 back.addEventListener('click',() => {
-  if (state.step !== 8) return previousStep();
+  if (state.step !== 8 || reviewMode) return previousStep();
   if (!confirm('Начать новую попытку урока? Результаты этой попытки будут сброшены.')) return;
   state={...blank(),migrationV1:true,aboutOriginalVoiceV8:true};
   move(1);
 });
 headBack.addEventListener('click',previousStep);
 next.addEventListener('click',() => {
+  if (reviewMode && state.step === 3 && state.quizTest !== null && !currentStepComplete()) {
+    showCourseTask(adjacentCourseTask(1)); return;
+  }
+  if (reviewMode && state.step === 3 && state.quizTest === null) { move(5); return; }
+  if (reviewMode && state.step !== 8 && !currentStepComplete()) { move(courseSteps[courseSteps.indexOf(state.step)+1]); return; }
   if (!currentStepComplete()) {
     setStatus('Заверши текущее упражнение, чтобы продолжить.');
     return;
@@ -2826,7 +2836,7 @@ next.addEventListener('click',() => {
       return;
     }
   }
-  if (state.step === 8) { location.href='./hsk2-lesson1.html'; return; }
+  if (state.step === 8) { if (reviewMode) { move(1); return; } location.href='./hsk2-lesson1.html'; return; }
   move(state.step === 8 ? 1 : (courseMode ? courseSteps[courseSteps.indexOf(state.step)+1] : state.step+1),true);
 });
 
