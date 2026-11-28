@@ -553,7 +553,7 @@ function streetVoiceRecovery(reason,transcript=''){
 function streetMicState(active){
  const mic=el('mic');mic.setAttribute('aria-pressed',String(active));
  mic.setAttribute('aria-label',active?'Остановить микрофон':'Ответить голосом по-китайски');
- mic.style.filter=active?'drop-shadow(0 0 10px #a9edff)':'';
+ mic.style.filter=active?'brightness(1.13)':'';
 }
 function stopStreetRecognition(manual=false){
  clearTimeout(streetMicWatchdog);streetMicWatchdog=0;const rec=streetRecognition;streetRecognition=null;streetMicState(false);
@@ -576,7 +576,7 @@ function listen(){
 function startStreetRecognition(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){streetVoiceRecovery('unsupported');return}
- if(!window.isSecureContext){tip('Микрофон работает только по HTTPS или localhost.');return}
+ if(!window.isSecureContext){streetVoiceRecovery('unsupported');return}
  if(streetRecognition)stopStreetRecognition();
  ++responseSeq;
  // Avoid the panda speaking into her own microphone while listening.
@@ -660,6 +660,6 @@ el('back').onclick=()=>location.assign(base+'panda-voice-pilot.html');el('home')
 if('serviceWorker' in navigator&&location.protocol==='https:'){
  navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Panda Street offline cache:',error));
 }
-if(history.length){let x=history.at(-1);liveRow('live-panda',x.panda);liveRow('live-learner',x.userInfo||recognizedDetail(x.user))}
+if(history.length){let x=history.at(-1);const last=x.nextQuestion||x.panda;liveRow('live-panda',last);liveRow('live-learner',x.userInfo||recognizedDetail(x.user));streetBrainPromise.then(brain=>{if(responseSeq===0)brain?.setPrompt?.(last)})}else if(!lesson3){streetBrainPromise.then(brain=>{if(responseSeq!==0||mode!=='nonstop'||history.length)return;const opening=brain?.start('nonstop');if(opening)liveRow('live-panda',opening);liveRow('live-learner',{zh:'你好！',py:'Nǐ hǎo!',ru:'Пример ответа: привет!'})})}
 })();
 </script></body></html>
