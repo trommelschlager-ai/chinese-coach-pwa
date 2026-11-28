@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {prepareAlignment,checkAlignment} from '../assets/panda-tone-validator-alignment-v01.mjs';
+const c=prepareAlignment({text:'我愛學習',words:[... '我愛學習'].map(t=>({text:[t]}))});const a=c.tokens.map((label,i)=>({label,start:i*.3,end:(i+1)*.3}));
+test('candidate transcript preserves original script and token order',()=>{assert.equal(c.transcript,'我 愛 學 習');assert.equal(checkAlignment(c,a,1.3).verified,false);assert.equal(checkAlignment(c,a,1.3).grade,null);});
+test('reject multi-token and inconsistent source annotation',()=>{assert.equal(prepareAlignment({text:'你好',words:[{text:['你好']}]}).status,'unsupported');assert.equal(prepareAlignment({text:'你',words:[{text:['我']}]}).status,'unsupported');});
+test('reject missing tokens, wrong tokens, overlaps, NaN and out-of-bounds intervals',()=>{for(const bad of [a.slice(1),a.map((x,i)=>i===1?{...x,label:'你'}:x),a.map((x,i)=>i===1?{...x,start:0}:x),a.map((x,i)=>i===1?{...x,start:NaN}:x),a.map((x,i)=>i===3?{...x,end:2}:x)])assert.equal(checkAlignment(c,bad,1.3).status,'rejected');});
