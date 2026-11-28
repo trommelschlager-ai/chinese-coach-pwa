@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {toneTarget,reviewAlignedSyllables} from '../assets/panda-tone-validator-context-v01.mjs';
+test('curated contextual tones, ambiguity and neutral tone',()=>{for(const [zh,expected] of [['你好',[2,3]],['你来自哪里？',[3,2,4,2,3]],['一天',[4,1]],['一个',[2,null]],['不是',[2,4]],['不来',[4,2]],['妈妈',[1,0]],['我每天学习中文。',[null,3,1,2,2,1,2]]])assert.deepEqual(toneTarget(zh).syllables.map(x=>x.expected),expected);assert.equal(toneTarget('未知'),null);});
+test('manual syllable boundaries must match count and cannot overlap',()=>{assert.equal(reviewAlignedSyllables({text:'你好',intervals:[[0,.2]]}).status,'manual-boundaries-required');assert.throws(()=>reviewAlignedSyllables({text:'你好',duration:1,intervals:[[0,.5],[.4,.8]]}));});
+test('even reviewed boundaries and clean dual tracks cannot grant a grade',()=>{const points=Array.from({length:50},(_,i)=>[i*.01,120+i/2,120+i/2]);const input={text:'你好',points,duration:.5,intervals:[[0,.24],[.25,.5]]};const a=reviewAlignedSyllables(input);assert.equal(a.status,'needs-review');const b=reviewAlignedSyllables({...input,textVerified:true,boundarySource:'reviewed'});assert.equal(b.status,'diagnostic-only');assert.equal(b.grade,null);assert.equal(b.canAffectProgress,false);assert.ok(b.syllables.every(s=>s.grade===null&&s.acoustic.q==='usable'));});
