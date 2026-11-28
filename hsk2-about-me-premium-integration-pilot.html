@@ -1545,6 +1545,21 @@ html.course-layout body #app#app[data-view]:not([data-view='1']) #pg433#pg433 .q
 
 </style>
 <link rel="stylesheet" href="./assets/hsk2-premium/reference.css">
+<style id="premium-vocab-android-compact">
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .pg433-content {padding:6px 12px 8px!important;display:block!important;overflow-y:auto!important;scroll-padding-top:6px}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .word-list {display:grid!important;grid-template-columns:1fr!important;gap:6px!important;margin:0!important;padding:0!important;height:auto!important;max-height:none!important;overflow:visible!important}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .word-row.about-myday-word {min-height:0!important;height:auto!important;grid-template-columns:clamp(62px,23vw,100px) minmax(0,1fr) 44px!important;grid-template-rows:auto auto!important;gap:1px 8px!important;padding:5px 10px!important;margin:0!important;align-items:center!important}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .word-row.about-myday-word>.cn {grid-row:1!important;align-self:center!important;font-size:clamp(24px,7vw,32px)!important}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .word-row.about-myday-word>.about-myday-copy {grid-row:1!important;align-self:center!important;line-height:1.15!important}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .word-row.about-myday-word>.about-myday-tones {grid-row:2!important;grid-column:2!important;align-self:center!important;height:12px!important}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .word-row.about-myday-word>.word-flip {grid-column:1!important;grid-row:2!important;font-size:12px!important;line-height:1.2!important;padding:4px 0!important;white-space:nowrap;min-height:24px!important}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .word-row.flipped>.word-flip {grid-column:1/-1!important;grid-row:auto!important}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .word-row.flipped>.word-example {grid-column:1/-1!important;grid-row:auto!important}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .premium-hanzi-link {margin-top:6px!important;padding:6px 10px!important}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .premium-hanzi-link small {font-size:11px!important;line-height:1.15!important}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .vocab-listen-progress {color:#f6ebd6;font-size:12px;line-height:1.2;margin:2px 0 6px;text-align:center}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .word-row[data-listened="true"] {border-color:#5c956c!important}
+</style>
 <meta name="application-version" content="HSK2 Premium 1.0-rc1">
 </head>
 <body>
@@ -1978,7 +1993,8 @@ function render(resetScroll = false) {
     next.textContent = step === 1 ? 'Начать урок' : step === 8 ? 'Перейти дальше →' : titles[step] + ' →';
   }
   next.disabled = !currentStepComplete();
-  next.setAttribute('aria-label',next.disabled ? 'Заверши текущее упражнение, чтобы продолжить' : next.textContent);
+  if (step === 2 && next.disabled) next.textContent = 'Прослушано '+state.heardWords.length+' / '+words.length;
+  next.setAttribute('aria-label',next.disabled ? (step===2 ? 'Прослушай все слова до конца. '+next.textContent : 'Заверши текущее упражнение, чтобы продолжить') : next.textContent);
   if (resetScroll) workspace.scrollTop = 0;
   window.PandaPremiumPilot?.render();
 }
@@ -1993,8 +2009,8 @@ function intro() {
 }
 function newWords() {
   const canPlay = words.every(word => clips.has(normalize(word.zh)));
-  return '<h1 class="pill-title">Новые слова</h1><div class="word-list about-myday-wordlist">' +
-    words.map((word,i) => '<article class="word-row about-myday-word">' +
+  return '<h1 class="pill-title">Новые слова</h1><p class="vocab-listen-progress" aria-live="polite">Прослушай каждое слово до конца · '+state.heardWords.length+'/'+words.length+'</p><div class="word-list about-myday-wordlist">' +
+    words.map((word,i) => '<article class="word-row about-myday-word" data-listened="'+state.heardWords.includes(i)+'">' +
       vocabImage(i,'about-illustration about-myday-art') +
       hanzi(word.zh) +
       '<div class="about-myday-tones">' + toneStrokes(word.tones) + '</div>' +
