@@ -76,15 +76,30 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
 #mode-ring.show{display:block}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 
-/* V1.2 art has no baked-in UI. Keep existing hit targets as real controls. */
-.street-live-v12 .hit:not(#theme){display:grid;place-items:center;color:#fff;font-size:clamp(9px,2.65vw,14px);line-height:1.05;font-weight:700;background:linear-gradient(145deg,#282445e8,#101327e8);border:1px solid #ba83e1;box-shadow:0 2px 6px #0008;text-align:center;padding:2px;white-space:normal;}
-.street-live-v12 .hit:not(#theme)::before{content:attr(data-visible-label)}
-.street-live-v12 #row1,.street-live-v12 #row2{background:#12162ad9}
-.street-live-v12 #mic{background:radial-gradient(circle,#8958c6,#382060);font-size:clamp(14px,5vw,26px)}
-.street-live-v12 #mic[aria-pressed="true"]{background:#8c2848}
-.street-live-v12 #send{font-size:clamp(13px,4vw,23px)}
-[data-theme="day"] .street-live-v12 .hit:not(#theme){color:#26213e;background:#f7f3ffe8;border-color:#8175ad}
-[data-theme="day"] .street-live-v12 #mic{color:white;background:#6543a1}
+/* Restore the approved original UI artwork as independent, clipped controls.
+   The V1.2 scene underneath remains untouched. */
+#approved-header,#approved-nav{display:none;position:absolute;z-index:2;pointer-events:none}
+.street-live-v12 #approved-header,.street-live-v12 #approved-nav{display:block}
+.street-live-v12{--approved-ui:url('./assets/panda-street-day-night/night.webp')}
+[data-theme="day"] .street-live-v12{--approved-ui:url('./assets/panda-street-day-night/day.webp?v=2')}
+.street-live-v12 .approved-sprite{background-image:var(--approved-ui);background-size:var(--ui-width) var(--ui-height);background-position:var(--ui-x) var(--ui-y);background-repeat:no-repeat}
+/* Fill only the letterbox outside the undistorted animation canvas with matching scene edges. */
+#stage.street-live-v12{--street-scene:url('./assets/panda-street-live-v12/night.webp');background-image:var(--street-scene),var(--street-scene);background-position:center top,center bottom;background-size:100% auto;background-repeat:no-repeat}
+[data-theme="day"] #stage.street-live-v12{--street-scene:url('./assets/panda-street-live-v12/day.webp')}
+.street-live-v12 :is(#art,#day-art){visibility:hidden}
+.street-live-v12 #street-face-motion-layer{background:transparent!important}
+.street-live-v12 #approved-header{border-radius:0 0 12px 12px}
+.street-live-v12 #approved-nav{mask-image:linear-gradient(to bottom,transparent 0%,black 13%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,black 13%)}
+.street-live-v12 .hit{z-index:3;transition:transform .5s ease,filter .5s ease;overflow:visible}
+.street-live-v12 .hit:active{transform:scale(.94);filter:brightness(1.16)}
+.street-live-v12 :is(#back,#history,#theme,#home,#lessons,#trainer,#chat,#profile){background:transparent;color:transparent;font-size:0;border:0;box-shadow:none}
+.street-live-v12 :is(#back,#history,#theme,#home,#lessons,#trainer,#chat,#profile):active{background:#ffffff24}
+.street-live-v12 :is(#short,#nonstop,#row1,#row2,#game,#topics,#book,#send,#mic){border:0;box-shadow:none;color:transparent;font-size:0;background-color:transparent;border-radius:999px}
+.street-live-v12 :is(#game,#topics,#book,#send,#mic){border-radius:50%}
+.street-live-v12 #mic[aria-pressed="true"]{outline:2px solid #ff647b;box-shadow:0 0 14px #ff4169}
+.street-live-v12[data-dialog-mode="short"] #nonstop{filter:saturate(.45) brightness(.77)}
+.street-live-v12 #mode-ring{z-index:4}
+@media(prefers-reduced-motion:reduce){.street-live-v12 .hit{transition:none}}
 
 </style><script src="./assets/hsk1-foundations-data-v152.js?v=188"></script></head>
 <body><main id="stage" aria-label="Panda Street AI — утверждённый экран">
@@ -92,6 +107,7 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
 <img id="day-src" alt="" src="./assets/panda-street-day-night/day.webp?v=2">
 <canvas id="art" aria-hidden="true"></canvas>
 <canvas id="day-art" aria-hidden="true"></canvas>
+<div id="approved-header" class="approved-sprite" aria-hidden="true"></div><div id="approved-nav" class="approved-sprite" aria-hidden="true"></div>
 <button id="back" class="hit" data-visible-label="‹ Назад" aria-label="Вернуться в действующую Panda AI"></button>
 <button id="short" class="hit" data-visible-label="Краткие диалоги" aria-label="Краткие диалоги"></button>
 <button id="nonstop" class="hit" data-visible-label="Non-Stop" aria-label="Non-Stop диалоги"></button>
@@ -204,6 +220,7 @@ try{const stored=sessionStorage.getItem('panda-street-v7-log');if(stored){const 
 function offsetY(y){return (y>=SKY_START+removedSky?removedSky:Math.max(0,y-SKY_START))+(y>=FLOOR_START+removedFloor?removedFloor:Math.max(0,y-FLOOR_START));}
 function coords(x,y){return [stageX+x*s, (y-offsetY(y))*s+(y>=NAV_START?floorGap:0)]}
 function place(node,b){const [x,y,w,h]=b,[l,t]=coords(x,y);node.style.left=l+'px';node.style.top=t+'px';node.style.width=w*s+'px';node.style.height=h*s+'px'}
+function approvedSprite(node,b){const [x,y]=b;node.classList.add('approved-sprite');node.style.setProperty('--ui-width',W*s+'px');node.style.setProperty('--ui-height',H*s+'px');node.style.setProperty('--ui-x',-x*s+'px');node.style.setProperty('--ui-y',-y*s+'px');}
 function paint(){if(!src.complete||!src.naturalWidth)return;
  const width=stage.clientWidth,height=stage.clientHeight;if(!width||!height)return;
  // Uniform scaling ONLY: no change to the panda's body, face, outfit or scene proportions.
@@ -216,7 +233,10 @@ function paint(){if(!src.complete||!src.naturalWidth)return;
  const dpr=Math.min(3,devicePixelRatio||1);
  paintScene(canvas,src,width,height,dpr,'#050817');
  if(daySrc.complete&&daySrc.naturalWidth)paintScene(el('day-art'),daySrc,width,height,dpr,'#e6edf8');
- for(const [k,v]of Object.entries(boxes))place(el(k),v);
+ for(const [k,v]of Object.entries(boxes)){place(el(k),v);if(['short','nonstop','row1','row2','game','topics','book','send','mic'].includes(k))approvedSprite(el(k),v);}
+ const headerBox=[0,0,W,69],navBox=[0,NAV_START,W,H-NAV_START];
+ for(const [id,b]of [['approved-header',headerBox],['approved-nav',navBox]]){place(el(id),b);approvedSprite(el(id),b);}
+ stage.dataset.dialogMode=mode;
  place(el('live-panda'),[26,148,642,82]);place(el('live-learner'),[27,240,642,96]);
  const u={avatarW:60,cardGap:12,cardPadV:5,cardPadH:11,zhFont:25,pyFont:17.5,ruFont:23,
   avatarLabel:28,textGap:2,ruPadL:13,ruPadR:20,arrowRight:12,arrowFont:39};
