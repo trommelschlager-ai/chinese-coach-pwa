@@ -47,7 +47,7 @@ def metric(ref,points):
     for t,h in ref:
         a=nearest(ts,fs,t)
         if a:errors.append(semitone(a,h))
-    return dict(eligible=len(ref),matched=len(errors),within1=sum(e<=1 for e in errors),gross=sum(e>6 for e in errors))
+    return dict(eligible=len(ref),matched=len(errors),within1=sum(int(e<=1) for e in errors),gross=sum(int(e>6) for e in errors))
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("audio",type=pathlib.Path);parser.add_argument("output",type=pathlib.Path)
