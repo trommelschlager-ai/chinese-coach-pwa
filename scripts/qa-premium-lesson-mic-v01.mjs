@@ -1,6 +1,9 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-import {wordPitch} from '../assets/panda-tone-popup-premium-v1.mjs';
+import {wordPitch,toneScheme,pitchRange} from '../assets/panda-tone-popup-premium-v1.mjs';
+assert.deepEqual(toneScheme([{han:'来',lexical:2},{han:'自',lexical:4}]).map(s=>s.levels),[[3,5],[5,1]]);
+assert.equal(pitchRange(Array.from({length:30},()=>({y:1})).concat({y:12})),3);
+assert.equal(toneScheme([{han:'字',lexical:0}])[0].levels,null);
 const rate=48000;
 const sine=Float32Array.from({length:rate},(_,i)=>.15*Math.sin(2*Math.PI*180*i/rate));
 assert.ok(wordPitch({sampleRate:rate,getChannelData:()=>sine}).length>8);
@@ -30,6 +33,8 @@ try {
    await popup.waitFor();await ref;
    assert.equal(await popup.locator('.tone-pop-word strong').innerText(),'来自');
    assert.match(await popup.locator('.tone-pop-expected').innerText(),/来 · 2/);
+   assert.equal(await popup.getByRole('img',{name:'Учебная схема тонов: 来 2, 自 4'}).count(),1);
+   assert.equal(await popup.locator('.tone-pop-measured').count(),1);
    await popup.getByRole('status').filter({hasText:'Говори сейчас'}).waitFor();
    await page.waitForTimeout(700);await popup.getByRole('button',{name:'■ Готово',exact:true}).click();
    await popup.getByRole('status').filter({hasText:/Сравни движение|Недостаточно чистого сигнала|График недоступен/}).waitFor();
