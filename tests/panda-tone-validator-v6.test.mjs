@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {analyzeAlignedPrompt, analyzePrompt, comparePrompts} from '../assets/panda-tone-validator-v6.mjs';
+import {analyzeAlignedPrompt, analyzePrompt, comparePrompts, compareVerifiedPrompts} from '../assets/panda-tone-validator-v6.mjs';
 
 const sampleRate = 16000;
 const buffer = samples => ({sampleRate, getChannelData: () => samples});
@@ -74,5 +74,25 @@ test('validates external boundaries against the actual buffer and expected token
     assert.equal(rejected.status, 'unverified-alignment');
     assert.deepEqual(rejected.syllables, []);
     assert.equal(rejected.grade, null);
+  }
+});
+
+
+test('blocks all syllable comparisons when independent transcript evidence is absent or disagrees', () => {
+  const tokens = ['来', '自'];
+  const intervals = [{token: '来', start: .08, end: .38}, {token: '自', start: .48, end: .82}];
+  const source = vowelTrack([[.08, .38, 135, 185], [.48, .82, 185, 130]]);
+  const aligned = analyzeAlignedPrompt(source, tokens, intervals);
+  const passed = compareVerifiedPrompts(aligned, aligned, {status: 'match', tokens});
+  assert.equal(passed.status, 'candidate');
+  assert.equal(passed.grade, null);
+  assert.equal(passed.syllables[0].distanceSemitones, 0);
+  for (const invalid of [
+    undefined, null, {status: 'no-transcript'}, {status: 'mismatch'},
+    {status: 'match', tokens: ['来']}, {status: 'match', tokens: ['来', '来', '自']},
+    {status: 'match', tokens: ['来', '去']}
+  ]) {
+    assert.deepEqual(compareVerifiedPrompts(aligned, aligned, invalid),
+      {status: 'prompt-unverified', syllables: [], grade: null});
   }
 });

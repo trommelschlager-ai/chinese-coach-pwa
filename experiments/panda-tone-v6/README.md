@@ -42,3 +42,29 @@ The run uses Chinese phone acoustics to obtain time intervals for a fixed, chara
 Forced alignment assumes the prompt was spoken in order. It can still map expected characters onto an omitted, repeated or substituted syllable. A native reference and an aligned word tier do not establish prompt adherence. Use the published OMPAL correctness labels for a paired comparison on the previous 600 clips, and use separately sourced manual timestamps for boundary accuracy. In particular, THCHS-30 is listed in the training data of this model, so it is unsuitable as its independent boundary test. No lesson calls this research adapter.
 
 A manual negative control used the public LDC clip and retained its original transcript while deleting or duplicating the audio span 0.7725–0.9225 s (就). MFA returned all 11 expected character intervals for both edited WAVs. These controls were not counted as independent learner recordings. Use an independent prompt check before treating any forced alignment as evidence of the student's spoken tokens.
+
+## Independent transcript agreement
+
+Use `sherpa-onnx==2.0.3` with its matching `sherpa-onnx-core` package and the
+[small Chinese Paraformer int8 model, 2024-03-09](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/offline-paraformer/index.html).
+Model SHA-256 is `3ef6c19369b912f7caf3cef8e545c5ccd1a33d9d7ec792a46668dc41c4b229ec`.
+Tokens SHA-256 is `4b2d964e18b9cf139b473003b6698fb2ed9a2a5ec55b93daa677b28f578897aa`.
+
+```sh
+python experiments/panda-tone-v6/prompt_verification.py ompal phonetic-results \
+    asr-model/model.int8.onnx asr-model/tokens.txt prompt-results --ldc-sample ldc-sample
+python experiments/panda-tone-v6/prompt_summary.py phonetic-results prompt-results
+```
+
+The recognizer receives audio without the expected phrase, hotwords, or lessons' context.
+The verifier checks exact character agreement after punctuation/whitespace removal and traditional-to-simplified conversion.
+A differing or missing transcript withholds the comparison entirely. Digital silence goes straight to the missing-transcript state.
+A matching transcript gives no evidence of tone correctness. Homophones, numbers, accent, and recognition errors can affect agreement.
+The existing benchmark continues to expose ungated distances so changes in coverage are measurable.
+
+The LDC control edits the manually timed span just as in the previous phonetic comparison, with a third variant
+replacing it with recorded 要 from 1.2025–1.3925 seconds. The OMPAL controls independently edit a single
+interior audio segment in each native reference with usable MFA intervals. Those edit bounds are model estimates.
+They are synthetic controls, separate from the 600 unedited learner recordings. OMPAL correctness labels assess
+tones and the unedited learner clips have no independent prompt-adherence adjudication. Treat the learner
+pass rate as coverage and the control pass rate as diagnostic. Neither promotes this offline evaluator to lesson scoring.

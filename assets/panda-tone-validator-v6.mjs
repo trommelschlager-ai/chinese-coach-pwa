@@ -181,3 +181,17 @@ export function comparePrompts(attempt, reference) {
     })
   };
 }
+
+
+// Only an independent recognizer may supply this evidence. Text agreement
+// alone cannot establish tone correctness or replace reviewed boundaries.
+export function compareVerifiedPrompts(attempt, reference, verification) {
+  const tokens = verification?.tokens;
+  const syllables = attempt?.syllables;
+  if (verification?.status !== 'match' || !Array.isArray(tokens) || !tokens.length ||
+      !Array.isArray(syllables) || syllables.length !== tokens.length ||
+      syllables.some((syllable, index) => syllable.token !== tokens[index])) {
+    return {status: 'prompt-unverified', syllables: [], grade: null};
+  }
+  return comparePrompts(attempt, reference);
+}

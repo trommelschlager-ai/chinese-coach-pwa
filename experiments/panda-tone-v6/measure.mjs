@@ -1,9 +1,9 @@
 import {createInterface} from 'node:readline';
-import {analyzeAlignedPrompt, analyzePrompt, comparePrompts} from '../../assets/panda-tone-validator-v6.mjs';
+import {analyzeAlignedPrompt, analyzePrompt, comparePrompts, compareVerifiedPrompts} from '../../assets/panda-tone-validator-v6.mjs';
 
 const retained = new Map();
 for await (const line of createInterface({input: process.stdin, crlfDelay: Infinity})) {
-  const {id, tokens, rate, pcm, reference, retain, intervals} = JSON.parse(line);
+  const {id, tokens, rate, pcm, reference, retain, intervals, verification} = JSON.parse(line);
   let analysis = retained.get(id);
   if (!analysis) {
     const bytes = Buffer.from(pcm, 'base64');
@@ -14,6 +14,12 @@ for await (const line of createInterface({input: process.stdin, crlfDelay: Infin
       : analyzeAlignedPrompt(buffer, tokens, intervals);
     if (retain) retained.set(id, analysis);
   }
-  const comparison = reference ? comparePrompts(analysis, retained.get(reference)) : null;
+  let comparison = null;
+  if (reference) {
+    const baseline = retained.get(reference);
+    comparison = verification === undefined
+      ? comparePrompts(analysis, baseline)
+      : compareVerifiedPrompts(analysis, baseline, verification);
+  }
   console.log(JSON.stringify({...analysis, comparison}));
 }

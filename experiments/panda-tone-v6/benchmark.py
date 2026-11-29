@@ -41,17 +41,19 @@ def tokens_for(record):
     return flat if "".join(flat) == record["text"] else None
 
 
-def decode(path):
+def decode(path, rate=RATE):
     raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", path,
-                                   "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"])
+                                   "-ac", "1", "-ar", str(rate), "-f", "f32le", "-"])
     samples = np.frombuffer(raw, dtype="<f4")
     if not len(samples) or not np.isfinite(samples).all():
         raise ValueError(f"Invalid recording {path}")
     return raw, samples
 
 
-def measure(node, id_, tokens, raw=None, reference=None, retain=False, intervals=None):
+def measure(node, id_, tokens, raw=None, reference=None, retain=False, intervals=None, verification=None):
     payload = dict(id=id_, tokens=tokens, rate=RATE, reference=reference, retain=retain)
+    if verification is not None:
+        payload["verification"] = verification
     if intervals is not None:
         payload["intervals"] = intervals
     if raw is not None:
