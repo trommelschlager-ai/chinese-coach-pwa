@@ -8,3 +8,20 @@ test('all prompts and spoken model examples have exact approved male clips',()=>
 test('declining a call cannot grant lesson completion',()=>{const c=createStreetCall();c.end();assert.equal(c.answer('挺好的').kind,'inactive');assert.equal(c.snapshot().state,'ended');});
 test('uncertainty and unknown speech do not advance a call; retries work',()=>{const c=createStreetCall();c.accept();assert.equal(c.answer('挺好的',{fromSpeech:true,confidence:.3}).kind,'uncertain');assert.equal(c.answer('我要一碗面').kind,'retry');assert.equal(c.snapshot().index,0);assert.equal(c.answer('我最近挺好的',{fromSpeech:true,confidence:.9}).kind,'next');assert.equal(c.answer('我有点忙',{fromSpeech:true,confidence:.9}).kind,'next');assert.equal(c.answer('回头聊',{fromSpeech:true,confidence:.9}).kind,'complete');assert.equal(c.snapshot().voiceTurns,3);});
 test('typed practice is not counted as spoken and never unlocks a lesson',()=>{const c=createStreetCall();c.accept();c.answer('还行吧');c.answer('没啥');c.answer('拜拜');assert.equal(c.snapshot().state,'complete');assert.equal(c.snapshot().voiceTurns,0);});
+
+test('voice repeat, slow and normal are help requests, not answers',()=>{
+ const c=createStreetCall();c.accept();assert.equal(c.answer('你能说慢一点儿吗？',{fromSpeech:true,confidence:.95}).help,'slow');
+ assert.equal(c.snapshot().speed,.8);assert.equal(c.snapshot().index,0);assert.equal(c.snapshot().voiceTurns,0);
+ assert.equal(c.answer('请再说一遍。').help,'repeat');assert.equal(c.snapshot().speed,.8);
+ assert.equal(c.answer('恢复正常速度').help,'normal');assert.equal(c.snapshot().speed,1);
+});
+test('short work or study fragment prompts a full answer without changing meaning',()=>{
+ const c=createStreetCall();c.accept();c.answer('还行吧');const r=c.answer('工作');
+ assert.equal(r.kind,'retry');assert.equal(r.example.zh,'我在工作。');assert.equal(r.index,1);
+ assert.equal(c.answer('学习').example.zh,'我在学习。');assert.equal(c.answer('我在学习').kind,'next');
+});
+test('shared assessment helps feedback but never bypasses topical gate',()=>{
+ const seen=[];const c=createStreetCall({assessReply:(raw,prompt)=>{seen.push([raw,prompt.zh]);return {known:true,learner:{zh:raw},correction:{zh:'挺好的！',py:'Tǐng hǎo de!',ru:'Хорошо!'}}}});
+ c.accept();assert.equal(c.answer('我要一碗面').kind,'retry');assert.equal(c.snapshot().index,0);
+ assert.equal(c.answer('挺好的').kind,'next');assert.equal(seen.length,2);
+});
