@@ -47,6 +47,33 @@ const streetIntroduction={
  finish:['很高兴认识你！','Hěn gāoxìng rènshi nǐ!','Рад познакомиться!']
 };
 
+
+const streetParticles={
+ id:3,
+ steps:[
+  {
+   question:['你今天忙吗？','Nǐ jīntiān máng ma?','Ты сегодня занят?'],
+   hint:['我今天不太忙。','Wǒ jīntiān bú tài máng.','Сегодня я не очень занят.'],
+   reciprocal:['我今天不忙。','Wǒ jīntiān bù máng.','Я сегодня свободен.'],
+   full:/^我(?:今天)?(?:也)?(?:不太忙|不忙|很忙|有点忙)$/u,
+   short:/^(?:不太忙|不忙|很忙|有点忙)$/u,
+   model:['我今天{answer}。','Wǒ jīntiān {pinyin}.','Сегодня я {translation}.'],
+   vocabulary:{不太忙:['bú tài máng','не очень занят'],不忙:['bù máng','свободен'],很忙:['hěn máng','очень занят'],有点忙:['yǒudiǎn máng','немного занят']}
+  },
+  {
+   question:['哎，你去哪儿呀？','Āi, nǐ qù nǎr ya?','Эй, ты куда?'],
+   hint:['我要回家啦！','Wǒ yào huí jiā la!','Я уже собираюсь домой!'],
+   reciprocal:['我要回家啦！','Wǒ yào huí jiā la!','Я собираюсь домой!'],
+   full:/^我(?:要|想)?(?:回家|去学校|去公园|去公司)(?:啦|了)?$/u,
+   short:/^(?:回家|去学校|去公园|去公司)$/u,
+   model:['我要{answer}啦！','Wǒ yào {pinyin} la!','Я уже собираюсь {translation}!'],
+   vocabulary:{回家:['huí jiā','домой'],去学校:['qù xuéxiào','в школу'],去公园:['qù gōngyuán','в парк'],去公司:['qù gōngsī','на работу']}
+  }
+ ],
+ finish:['那就明天见呗。','Nà jiù míngtiān jiàn bei.','Ну тогда до завтра.']
+};
+const streetLessonScenarios=new Map([[2,streetIntroduction],[3,streetParticles]]);
+
 function createStreetLessonConversation(scenario,storage){
  let index=0,pending=null;
  const asLine=tuple=>line(...tuple);
@@ -72,7 +99,7 @@ function createStreetLessonConversation(scenario,storage){
      const next=current();
      const reply=reciprocal?asLine(step.reciprocal):null;
      const panda=reply?line(reply.zh+next.zh,reply.py+' '+next.py,reply.ru+' '+next.ru):next;
-     return result(panda,completed?'Разговор завершён. Следующий урок открыт.':'Продолжаем знакомство.',completed);
+     return result(panda,completed?'Разговор завершён. Следующий урок открыт.':'Продолжаем разговор.',completed);
    }
    if(reciprocal&&!response){
      const reply=asLine(step.reciprocal),question=pending||current();
@@ -100,7 +127,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
        {learner:dialogue[i],reply:dialogue[i+1]});
    }
  }
- const scenario=lessonConversation===streetIntroduction.id?createStreetLessonConversation(streetIntroduction,storage):null;
+ const scenario=streetLessonScenarios.has(lessonConversation)?createStreetLessonConversation(streetLessonScenarios.get(lessonConversation),storage):null;
  const state={turn:0,mode:'nonstop',prompt:null,pending:null,topic:1,
   questions:[],profile:{...readSharedPandaProfile(storage),recentQuestions:[]},recent:[]};
  const semantic=createSemanticPilot({enabled:unified,lookupExact:typeof lookupMale==='function'?lookupMale:null,metadata:pilotLearnerMetadata,allowTextOnly:true,livingConversation:true,storage});
