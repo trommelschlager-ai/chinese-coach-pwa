@@ -248,3 +248,22 @@ test('ambiguous time clarification cannot survive unrelated prompt, low ASR conf
   assert.notEqual(answer(p,'吃饭')?.kind,'living-full-answer');
  }
 });
+
+test('Android replay: another valid action is understood, bedtime question is retained',()=>{
+ const p=make({fullAnswerCoach:true});
+ observe(p,'你晚上几点睡觉？');
+ assert.match(morningSend(p,'八点').line.hanzi,/我八点睡觉/);
+ const x=morningSend(p,'我8点起床');
+ assert.equal(x.semantic.slot,'reask');assert.match(x.line.hanzi,/你八点起床。你晚上几点睡觉/);
+ assert.equal(x.spoken.pinyin,'Wǒ bā diǎn qǐchuáng.');
+ assert.equal(x.spoken.translation,'Я встаю в 8:00.');assert.equal(x.toneVerified,false);
+ assert.equal(x.voiceStatus,'text-only');
+ assert.match(morningSend(p,'十一点').line.hanzi,/我十一点睡觉/);
+ assert.equal(morningSend(p,'我11点睡觉').line.hanzi,'谢谢你介绍你的一天。');
+});
+test('Arabic digits, correction of time, and full clarification are explicit answers',()=>{
+ const p=make({fullAnswerCoach:true});observe(p,'你几点起床？');morningSend(p,'八点');
+ const x=morningSend(p,'我9点起床');assert.equal(x.semantic.slot,'complete');assert.equal(x.spoken.pinyin,'Wǒ jiǔ diǎn qǐchuáng.');
+ observe(p,'你今天做什么？');morningSend(p,'8点');
+ assert.equal(morningSend(p,'我8点吃饭').semantic.slot,'complete');
+});
