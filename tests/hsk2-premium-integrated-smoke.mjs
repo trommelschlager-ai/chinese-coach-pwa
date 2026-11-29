@@ -48,7 +48,8 @@ try {
   check(await page.locator('.word-row').count()===6,'Six word cards expected');
   check(await page.locator('.reference-vocab-row').count()===4,'Four reference vocabulary items must remain available');
   check(JSON.stringify(await page.locator('.reference-vocab-row>strong').allTextContents())===JSON.stringify(['我','叫','名字','住']),'Reference vocabulary missing or altered');
-  check(await page.locator('.reference-vocab-row [data-say="我"]').count()===0,'Do not mislabel phrase recordings as standalone word audio');
+  check(await page.locator('.reference-vocab-row [data-say]').count()===0,'Never play substitute phrase recordings from standalone word controls');
+  check(await page.locator('.reference-vocab-row .orb:disabled').count()===4,'All four unrecorded words must have disabled speaker buttons');
 
   check(await page.locator('.word-row svg.about-illustration:visible').count()===0,'Mascot must not appear on vocabulary cards');
   for(const [width,height] of [[360,640],[393,780],[393,852],[412,915]]){
