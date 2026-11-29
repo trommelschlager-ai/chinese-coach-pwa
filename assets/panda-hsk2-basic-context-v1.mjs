@@ -154,7 +154,7 @@ const dayParts={早上:['zǎoshang','утра'],上午:['shàngwǔ','утра'],
 const routineActions={
  睡觉:['shuìjiào','ложусь спать'],起床:['qǐchuáng','встаю'],
  吃饭:['chīfàn','ем'],吃早饭:['chī zǎofàn','завтракаю'],吃晚饭:['chī wǎnfàn','ужинаю'],
- 去上班:['qù shàngbān','иду на работу'],上班:['shàngbān','начинаю работу'],
+ 去上班:['qù shàngbān','иду на работу'],上班:['shàngbān','начинаю работу'],下班:['xiàbān','заканчиваю работу'],
  工作:['gōngzuò','работаю'],休息:['xiūxi','отдыхаю'],学习:['xuéxí','занимаюсь']
 };
 const routineActionPattern=Object.keys(routineActions).join('|');
