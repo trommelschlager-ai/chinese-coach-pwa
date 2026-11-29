@@ -48,3 +48,56 @@ test('About Me expands an origin fragment and waits before the next question', a
     assert.equal(bridge.snapshot().awaitingFullAnswer,false);
   } finally {f.close()}
 });
+
+const fragmentCases = [
+  [101,0,'Россия','俄罗斯','我来自俄罗斯。'],
+  [102,0,'Восемь','八','我每天八点起床。'],
+  [103,0,'Компания','公司','我在公司工作。'],
+  [104,0,'Чтение','看书','我喜欢看书。'],
+  [105,2,'Кофе','喝咖啡','我们一起喝咖啡吧。'],
+  [106,0,'Фильм','看电影','我昨天看了电影。'],
+  [107,0,'Китайский','学中文','我打算学中文。'],
+  [108,0,'Одежда','衣服','我想买一件衣服。'],
+  [109,1,'Голова','头疼','我头疼。'],
+  [110,2,'Кафе','咖啡馆','在咖啡馆见面吧。']
+];
+for(const [id,index,label,fragment,expected] of fragmentCases){
+  test('Interprets a short answer in the active course question: '+label,async()=>{
+    const f=await liveDOM(null,{active:true,params:'topic='+(id-100)});
+    try{
+      const topic=HSK2_TOPICS.find(t=>t.id===id);
+      const bridge=f.w.PandaApprovedBridge337;
+      const first=topic.questions.findIndex(q=>/[？?]\s*$/u.test(q.q));
+      for(let i=Math.max(0,first);i<index;i++) f.send(topic.questions[i].options[0][0]);
+      assert.equal(bridge.snapshot().current.hanzi,topic.questions[index].q);
+      f.send(fragment);
+      assert.equal(bridge.snapshot().current.hanzi,expected);
+      assert.equal(bridge.snapshot().awaitingFullAnswer,true);
+      f.send(expected);
+      assert.equal(bridge.snapshot().awaitingFullAnswer,false);
+    } finally {f.close()}
+  });
+}
+
+for (const [lesson,previous,fragment,expected] of [
+  [1,[],'好','我很好。'],
+  [2,[1],'老师','我是老师。'],
+  [3,[1,2],'二十','我二十岁。'],
+  [4,[1,2,3],'一','今天星期一。'],
+  [5,[1,2,3,4],'三月五号','今天三月五号。'],
+  [6,[1,2,3,4,5],'没有','我没有哥哥。'],
+  [7,[1,2,3,4,5,6],'冷','今天很冷。']
+]){
+  test('HSK1 expands short response in lesson '+lesson,async()=>{
+    const f=await liveDOM(lesson,{active:true,completed:previous});
+    try{
+      const bridge=f.w.PandaApprovedBridge337;
+      f.send('你好');
+      f.send(fragment);
+      assert.equal(bridge.snapshot().current.hanzi,expected);
+      assert.equal(bridge.snapshot().awaitingFullAnswer,true);
+      f.send(expected);
+      assert.equal(bridge.snapshot().awaitingFullAnswer,false);
+    } finally {f.close()}
+  });
+}
