@@ -269,7 +269,7 @@ export function saveGrammarReview(storage,correction,consent,confidence=null){
  const line=validGrammarReview(correction.hanzi,correction.pinyin,correction.ru);
  if(!line)return false;
  const items=readDayReview(storage),old=items.find(x=>norm(x.zh)===norm(line[0]));
- const next={zh:line[0],count:Math.min(99,(old?.count||0)+1),mastered:false,stage:0,due:0,source:'grammar',py:line[1],ru:line[2],...grammarEvidence(correction.ruleGroup,(old?.ruleGroup===correction.ruleGroup?old.observations||0:0)+1)};
+ const next={zh:line[0],count:Math.min(99,(old?.count||0)+1),mastered:false,stage:0,due:0,source:'grammar',py:line[1],ru:line[2],...grammarEvidence(correction.ruleGroup,(old?.ruleGroup===correction.ruleGroup?old?.observations||0:0)+1)};
  return writeDayReview(storage,[next,...items.filter(x=>norm(x.zh)!==norm(line[0]))].slice(0,50));
 }
 export function readDayReview(storage){
