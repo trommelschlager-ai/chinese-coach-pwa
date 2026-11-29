@@ -141,7 +141,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
      const fix=result.spoken?.correction;
      return {kind:result.kind,learner,message:result.message||'Попробуй уточнить фразу.',
        correction:fix?normalizeLine(fix):null,
-       reviewCorrection:!fromSpeech&&fix?.category==='grammar'&&!fix.uncertain?{category:'grammar',hanzi:fix.hanzi,pinyin:fix.pinyin,ru:fix.ru}:null,
+       reviewCorrection:!fromSpeech&&fix?.category==='grammar'&&!fix.uncertain?{category:'grammar',ruleId:fix.ruleId,ruleGroup:fix.ruleGroup,hanzi:fix.hanzi,pinyin:fix.pinyin,ru:fix.ru}:null,
        why:fix?.why||result.message||''};
    }
    if(result.spoken?.known)remember(raw,result);
