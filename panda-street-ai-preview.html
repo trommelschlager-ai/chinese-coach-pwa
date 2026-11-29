@@ -152,12 +152,21 @@ const boxes={
 let s=1,removedSky=0,removedFloor=0,stageX=0,floorGap=0,mode='nonstop',current=0,history=[];
 let streetFaceRig=null;
 const lessonNumber=Number(new URLSearchParams(location.search).get('lesson'));
-if(lessonNumber===3){
+if(lessonNumber===3||lessonNumber===4){
  let unlocked=false;
- try{unlocked=localStorage.getItem('panda-street-conversation-complete-2')==='1'}catch{}
- if(!unlocked){location.replace('./panda-street-ai-preview.html?lesson=2');return}
+ try{unlocked=localStorage.getItem('panda-street-conversation-complete-'+(lessonNumber-1))==='1'}catch{}
+ if(!unlocked){location.replace('./panda-street-ai-preview.html?lesson='+(lessonNumber-1));return}
 }
-const themedLesson=lessonNumber===2||lessonNumber===3;
+if(lessonNumber===4){
+ let seen;
+ try{seen=JSON.parse(localStorage.getItem('panda-street-sakura-lesson-4-v1')||'null')?.seen}catch{}
+ if(!seen?.['phrase:2']||!seen?.['phrase:5']){
+  location.replace('./panda-street-slang-lesson4-preview.html?stage=phrase');
+  return;
+ }
+}
+const lessonTopics={2:'Знакомство',3:'Разговорные частицы',4:'Еда и кафе'};
+const themedLesson=Object.hasOwn(lessonTopics,lessonNumber);
 const lesson3=lessonNumber===3?globalThis.PandaStreetLesson3:null;
 const lesson3Cues=lesson3?.words.map(([zh,py,ru])=>({zh,py,ru}));
 const cues=[
@@ -430,10 +439,10 @@ const makeStreetBrain=m=>m.createStreetBrain({storage:(()=>{try{return localStor
  lessonConversation:lessonNumber,
  practiceDialogs:lesson3?.dialogs.map(dialogue=>dialogue.map(i=>lesson3Cues[i]))||[],
  lookupMale:text=>globalThis.PandaStreetVoiceV20261125?.lookup(text,'male')||null});
-const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=8')
+const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=9')
  .catch(firstError=>{
   console.warn('Street brain first load failed; retrying:',firstError);
-  return import('./assets/panda-street-shared-brain-v1.mjs?v=8-retry');
+  return import('./assets/panda-street-shared-brain-v1.mjs?v=9-retry');
  })
  .then(m=>{const brain=makeStreetBrain(m);stage.dataset.brainState='full';return brain})
  .catch(error=>{
@@ -654,7 +663,7 @@ if(themedLesson){streetBrainPromise.then(brain=>{
  const opening=brain.start(mode);
  liveRow('live-panda',opening);
  if(new URLSearchParams(location.search).get('call')==='1'){
-  popup('Панда звонит','<p class="hint">Panda Street · '+(lessonNumber===2?'Знакомство':'Разговорные частицы')+'</p><button class="action primary" id="street-answer-call">Ответить</button><button class="action" id="street-decline-call">Позже</button>');
+  popup('Панда звонит','<p class="hint">Panda Street · '+lessonTopics[lessonNumber]+'</p><button class="action primary" id="street-answer-call">Ответить</button><button class="action" id="street-decline-call">Позже</button>');
   el('street-answer-call').onclick=()=>{closePopup();speak(opening.zh);};
   el('street-decline-call').onclick=closePopup;
  }
