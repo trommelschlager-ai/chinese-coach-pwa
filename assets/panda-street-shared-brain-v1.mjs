@@ -128,7 +128,38 @@ const streetDirections={
  ],
  finish:['谢谢你啊！','Xièxie nǐ a!','Спасибо тебе!']
 };
-const streetLessonScenarios=new Map([[2,streetIntroduction],[3,streetParticles],[4,streetCafe],[5,streetDirections]]);
+const streetWork={
+ id:6,
+ steps:[
+  {
+   question:['你在哪儿工作？','Nǐ zài nǎr gōngzuò?','Где ты работаешь?'],
+   hint:['我在餐厅工作。','Wǒ zài cāntīng gōngzuò.','Я работаю в ресторане.'],
+   reciprocal:['我在这里教中文。','Wǒ zài zhèlǐ jiāo Zhōngwén.','Я здесь преподаю китайский.'],
+   full:/^我在(?:一家)?(?:餐厅|学校|公司|家|医院)工作$/u,
+   short:/^(?:餐厅|学校|公司|家|医院)$/u,
+   model:['我在{answer}工作。','Wǒ zài {pinyin} gōngzuò.','Я работаю {translation}.'],
+   vocabulary:{餐厅:['cāntīng','в ресторане'],学校:['xuéxiào','в школе'],公司:['gōngsī','в компании'],家:['jiā','дома'],医院:['yīyuàn','в больнице']}
+  },
+  {
+   question:['几点下班？','Jǐ diǎn xiàbān?','Во сколько заканчиваешь работу?'],
+   hint:['六点下班。','Liù diǎn xiàbān.','Заканчиваю в шесть.'],
+   reciprocal:['我没有固定的下班时间。','Wǒ méiyǒu gùdìng de xiàbān shíjiān.','У меня нет фиксированного времени окончания работы.'],
+   full:/^(?:我)?(?:晚上|下午)?(?:[五六七八]|[5-8])点下班$/u,
+   short:/^(?:[五六七八]|[5-8])点$/u,
+   repeatKey:value=>clean(value).replace(/^我/u,'').replace(/[5-8]/gu,digit=>'五六七八'[Number(digit)-5]),
+   model:['{answer}下班。','{pinyin} xiàbān.','Заканчиваю в {translation}.'],
+   models:{
+    '5点':['五点下班。','Wǔ diǎn xiàbān.','Заканчиваю в пять.'],
+    '6点':['六点下班。','Liù diǎn xiàbān.','Заканчиваю в шесть.'],
+    '7点':['七点下班。','Qī diǎn xiàbān.','Заканчиваю в семь.'],
+    '8点':['八点下班。','Bā diǎn xiàbān.','Заканчиваю в восемь.']
+   },
+   vocabulary:{五点:['Wǔ diǎn','пять'],六点:['Liù diǎn','шесть'],七点:['Qī diǎn','семь'],八点:['Bā diǎn','восемь']}
+  }
+ ],
+ finish:['回头聊！','Huítóu liáo!','Потом поболтаем!']
+};
+const streetLessonScenarios=new Map([[2,streetIntroduction],[3,streetParticles],[4,streetCafe],[5,streetDirections],[6,streetWork]]);
 
 function createStreetLessonConversation(scenario,storage){
  let index=0,pending=null;
@@ -144,7 +175,8 @@ function createStreetLessonConversation(scenario,storage){
    if(!step)return result(current(),'Разговор завершён. Можно повторить его или открыть следующий урок.',true);
    const reciprocal=key.endsWith('你呢');
    const response=reciprocal?key.slice(0,-2):key;
-   const valid=pending?response===clean(pending.zh):step.full.test(response);
+   const repeatKey=step.repeatKey||clean;
+   const valid=pending?repeatKey(response)===repeatKey(pending.zh):step.full.test(response);
    if(valid){
      pending=null;
      index++;
