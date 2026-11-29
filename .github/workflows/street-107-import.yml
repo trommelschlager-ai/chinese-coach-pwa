@@ -1,0 +1,57 @@
+name: Street 107 audio package import (QA branch only)
+on:
+  push:
+    branches: [feat/street-audio-107-import-20261129]
+    paths: [panda_street_107_audio_package.zip, .github/workflows/street-107-import.yml, scripts/import-street-107-package.py]
+permissions:
+  contents: write
+concurrency:
+  group: street-107-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install audio validation tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Validate and import all recordings
+        run: python3 scripts/import-street-107-package.py panda_street_107_audio_package.zip
+      - name: Check exact registry coverage
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import './assets/panda-street-voice-v20261125.js';
+          import './assets/panda-street-extra-lessons-v1.js';
+          const registry=globalThis.PandaStreetVoiceV20261125;
+          const queue=fs.readFileSync('docs/panda-street-hsk1-lessons4-7-audio.md','utf8').split('\n').filter(l=>l.startsWith('- ')).map(l=>l.slice(2).split(' — ')[0]);
+          assert.equal(queue.length,107);
+          for (const zh of queue) {
+            const clip=registry.lookup(zh,'male');
+            assert.ok(clip && clip.role==='male' && fs.existsSync(clip.src), 'Missing new male audio: '+zh);
+          }
+          const existingFemale=new Map([['行啊！','./assets/panda-street-voice-v20261125/48.mp3'],['回头联系。','./assets/panda-street-voice-v20261125/67.mp3']]);
+          const reused=new Set();
+          for (const [lesson,d] of Object.entries(globalThis.PandaStreetExtraLessons)) {
+            for (const row of [...d.words,...d.examples.flat()]) {
+              const zh=row[0],clip=registry.byText(zh);
+              assert.ok(clip && fs.existsSync(clip.src), lesson+': '+zh);
+              if(clip.role==='female') {
+                assert.equal(lesson,'7');
+                assert.equal(clip.src,existingFemale.get(zh), 'Unexpected female clip: '+zh);
+                reused.add(zh);
+              } else assert.equal(clip.role,'male');
+            }
+          }
+          assert.equal(reused.size,2);
+          console.log('PASS 107 new male recordings plus complete lesson coverage, including two existing approved female replies');
+          JS
+      - name: Commit only on dedicated QA branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/panda-street-audio assets/panda-street-voice-v20261125.js assets/offline-pack.json audio-source/panda-street sw.js
+          git rm panda_street_107_audio_package.zip
+          git commit -m "Import 107 Street recordings and eight original sources for QA"
+          git push origin HEAD:feat/street-audio-107-import-20261129
