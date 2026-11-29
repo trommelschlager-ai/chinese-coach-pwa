@@ -118,3 +118,20 @@
   min-height:clamp(46px,6.6dvh,62px)!important;
   padding-block:4px!important;
 }
+
+/* Prioritize the newest long reply over the older history cards. */
+:root:not([data-keyboard="true"]) #pg346[data-pa-layout="v547"]:not([data-day-scenario="ready"]) .pg346-history:has(.pg506-long:last-child){
+  flex:0 1 auto!important;
+  height:auto!important;
+  max-height:clamp(156px,36dvh,260px)!important;
+  overflow-anchor:none;
+}
+#pg346 .pg346-history .pg346-row-audio:before{content:none}
+#pg346 .pg346-history .pg346-row-audio svg{width:100%;max-width:21px;height:auto}
+#pg346 .pg346-text-only{
+  display:block;
+  margin-top:3px;
+  font-size:11px;
+  line-height:1.2;
+  color:var(--pg500-copy);
+}
