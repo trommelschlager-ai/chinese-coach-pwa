@@ -160,6 +160,92 @@ def partial_selftest():
     return len(checks)
 
 
+def token_format_probe(raw, chars, normalize):
+    # Diagnostic variants only: never assign timestamps to decoded bytes.
+    import re
+    from collections import Counter
+    joined = "".join(raw)
+    variants = {"literal": joined, "spm_space": joined.replace("▁"," ")}
+    # Standard GPT-2 byte-to-Unicode reverse mapping; only consider a full,
+    # strict UTF-8 decode, never guess or replace undecodable bytes.
+    visible = list(range(33,127))+list(range(161,173))+list(range(174,256))
+    encoded = visible[:]
+    extra=0
+    for b in range(256):
+        if b not in visible:
+            visible.append(b)
+            encoded.append(256+extra)
+            extra+=1
+    rev = dict(zip(map(chr,encoded),visible))
+    try:
+        variants["byte_unicode_utf8"]=bytes(rev[x] for x in joined).decode("utf-8")
+    except (KeyError,UnicodeError):
+        pass
+    if re.search(r"<0x[0-9A-Fa-f]{2}>",joined):
+        try:
+            pieces=re.split(r"(<0x[0-9A-Fa-f]{2}>)",joined)
+            data=b"".join(bytes([int(x[3:5],16)]) if re.fullmatch(r"<0x[0-9A-Fa-f]{2}>",x)
+                          else x.encode("utf-8") for x in pieces)
+            variants["hex_fallback_utf8"]=data.decode("utf-8").replace("▁"," ")
+        except UnicodeError:
+            pass
+    target="".join(chars)
+    return dict(matches=[k for k,v in variants.items() if normalize(v)==target],
+                shape=dict(Counter("han" if len(t)==1 and "\u3400"<=t<="\u9fff"
+                         else "spm_prefixed" if t.startswith("▁")
+                         else "hex_byte" if re.fullmatch(r"<0x[0-9A-Fa-f]{2}>",t)
+                         else "ascii" if t.isascii() else "other" for t in raw)),
+                replacement_character=sum("\ufffd" in t for t in raw),
+                total_tokens=len(raw))
+
+
+def crop_candidates(row, audio, primary, secondary, converter):
+    """Text-local candidates corroborated by isolated, unprompted audio.
+    MFA provides proposed intervals, not actual boundary truth.
+    Cropped ASR can hallucinate; this is not an approved acceptance gate."""
+    expected=row["expected"]["text"]
+    p,s=row["primary"]["text"],row["secondary"]["text"]
+    bounds=row["mfa"]
+    n=len(expected)
+    if not row["signal"] or not n or len(bounds)!=n or n>128:
+        return dict(text_local=[],crop_both=[],crop_counts={"invalid_alignment":1})
+    if not all(len(x)==1 and "\u3400"<=x<="\u9fff" for x in expected):
+        return dict(text_local=[],crop_both=[],crop_counts={"unsupported":1})
+    for i,x in enumerate(bounds):
+        if (x["token"]!=expected[i] or not math.isfinite(x["start"]) or
+            not math.isfinite(x["end"]) or not 0<=x["start"]<x["end"]<=row["duration"]
+            or (i and x["start"]<bounds[i-1]["end"])):
+            return dict(text_local=[],crop_both=[],crop_counts={"invalid_alignment":1})
+    pm,sm=unique_exact_map(expected,p),unique_exact_map(expected,s)
+    def local(mapping, observed, i):
+        if i not in mapping:
+            return False
+        j=mapping[i]
+        if (i==0 and j!=0) or (i==n-1 and j!=len(observed)-1):
+            return False
+        return all(mapping.get(k)==j+k-i for k in range(max(0,i-1),min(n,i+2)))
+    local_positions=[i for i in range(n) if local(pm,p,i) and local(sm,s,i)]
+    accepted=[]
+    counts=Counter()
+    for i in local_positions:
+        x=bounds[i]
+        a,b=round(x["start"]*RATE),round(x["end"]*RATE)
+        segment=audio[a:b]
+        # Fixed exploratory limits, no adaptive padding or target supplied.
+        if len(segment)<round(.09*RATE) or len(segment)>round(1.5*RATE) or not np.any(segment):
+            counts["duration_or_silence"]+=1
+            continue
+        pa=normalize_transcript(recognize_audio(segment,primary),converter)
+        sa=normalize_transcript(recognize_audio(segment,secondary),converter)
+        match_p=pa==expected[i]
+        match_s=sa==expected[i]
+        counts["both" if match_p and match_s else "primary_only" if match_p else
+               "secondary_only" if match_s else "neither"]+=1
+        if match_p and match_s:
+            accepted.append(i)
+    return dict(text_local=local_positions,crop_both=accepted,crop_counts=dict(counts))
+
+
 def secondary_audio(audio, recognizer, converter, model):
     if not audio.size or not np.any(audio):
         return dict(text=[], model=model, unprompted=True, timedTokens=[], anchors=[],
@@ -193,7 +279,8 @@ def secondary_audio(audio, recognizer, converter, model):
         reason = "one-to-one"
     valid = reason == "one-to-one"
     piece_anchors, piece_reason = token_anchors(raw_tokens, timestamps, chars, lambda t: normalize_transcript(t, converter))
-    diagnostics = dict(piece_reason=piece_reason, singleton_anchors=sum(t is not None for t in piece_anchors),
+    diagnostics = dict(format_probe=token_format_probe(raw_tokens, chars, lambda t: normalize_transcript(t, converter)),
+        piece_reason=piece_reason, singleton_anchors=sum(t is not None for t in piece_anchors),
         timing_reason=reason, raw_token_count=len(raw_tokens),
         timestamp_count=len(timestamps), normalized_text_count=len(chars),
         sentencepiece_prefix=any(t.startswith("▁") for t in raw_tokens),
@@ -274,6 +361,33 @@ def partial_summary(rows):
                 removed_positions=removed, piece_mapping=dict(causes),
                 singleton_anchors=sum(x["singleton_anchors"] for x in by_clip),
                 warning="Candidate positions, not scored tones; no ground truth of lexical adherence or manual timing.",
+                by_clip=by_clip)
+
+
+def crop_summary(rows):
+    by_clip=[]
+    counts=Counter()
+    formats=Counter()
+    shapes=Counter()
+    for row in rows:
+        d=row["secondary"].get("diagnostics",{}).get("format_probe",{})
+        formats.update(d.get("matches",[]) or ["none"])
+        shapes.update(d.get("shape",{}))
+        crop=row["crop"]
+        counts.update(crop["crop_counts"])
+        exact=bool(row["signal"] and row["expected"]["text"] and
+                   row["primary"]["text"]==row["expected"]["text"])
+        by_clip.append(dict(id=row["id"],total=len(row["expected"]["text"]),baseline_exact=exact,
+                            text_local=crop["text_local"],crop_both=crop["crop_both"]))
+    def stats(key):
+        return dict(positions=sum(len(x[key]) for x in by_clip),
+                    recordings=sum(bool(x[key]) for x in by_clip),
+                    recovered=sum(len(x[key]) for x in by_clip if not x["baseline_exact"]),
+                    lost=sum(x["total"]-len(x[key]) for x in by_clip if x["baseline_exact"]))
+    return dict(recordings=len(rows),token_format_matches=dict(formats),raw_token_shapes=dict(shapes),
+                text_local=stats("text_local"),crop_both=stats("crop_both"),
+                crop_reasons=dict(counts),
+                warning="Unreviewed research candidates only. Cropped recognizers share failure modes. No tone grade or true boundary accuracy.",
                 by_clip=by_clip)
 
 
@@ -372,11 +486,14 @@ def main():
                          unprompted=True),
             secondary=secondary_audio(audio, secondary, converter, secondary_id), mfa=bounds,
             reviewed=item.get("reviewed", False), truth=item.get("truth", "unknown")))
+        evidence[-1]["crop"] = crop_candidates(evidence[-1], audio, primary, secondary, converter)
         if i % 25 == 0:
             print(f"Decoded {i}/{len(source_rows)}", flush=True)
     result = run_gate(evidence)
     result["diagnostics"] = diagnostic_summary(evidence, result["decisions"])
     result["partial"] = partial_summary(evidence)
+    result["crop_experiment"] = crop_summary(evidence)
+    print("CROP_EXPERIMENT " + json.dumps({k:v for k,v in result["crop_experiment"].items() if k!="by_clip"}, ensure_ascii=False), flush=True)
     print("PARTIAL " + json.dumps({k:v for k,v in result["partial"].items() if k!="by_clip"}, ensure_ascii=False), flush=True)
     result["model_hashes"] = dict(paraformer=PRIMARY_SHA, paraformer_tokens=PRIMARY_TOKENS_SHA, **hashes)
     result["dataset"] = "OMPAL-frozen-600" if args.ompal else "independently-reviewed-manifest"
