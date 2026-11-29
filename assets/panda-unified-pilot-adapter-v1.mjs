@@ -351,6 +351,26 @@ const clarifyTimeActions={
  工作:['工作','gōngzuò','работаю'],学习:['学习','xuéxí','занимаюсь учёбой'],
  学中文:['学中文','xué Zhōngwén','учу китайский']
 };
+// Match only explicit first-person clock statements; digits are a common Android ASR rendering.
+const clockStatement=s=>{
+ const m=livingClean(s).match(/^我(1[012]|[1-9]|十一|十二|[一两二三四五六七八九十])点(起床|睡觉|吃早饭|吃饭|去上班|上班|工作|学习|学中文)$/u);
+ if(!m)return null;
+ const hour=timeFragment(m[1]+'点'),action=clarifyTimeActions[m[2]];
+ if(!hour||!action)return null;
+ const n=Object.values(coachHours).findIndex(x=>x[0]===hour[0])+1;
+ return {hour,action,spoken:['Wǒ '+hour[1]+' diǎn '+action[1]+'.','Я '+action[2]+' в '+n+':00.'],n};
+};
+const clockQuestions={
+ 起床:['你几点起床？','Nǐ jǐ diǎn qǐchuáng?','Во сколько ты встаёшь?'],
+ 睡觉:['你晚上几点睡觉？','Nǐ wǎnshang jǐ diǎn shuìjiào?','Во сколько ты ложишься спать?'],
+ 吃饭:['你几点吃饭？','Nǐ jǐ diǎn chīfàn?','Во сколько ты ешь?'],
+ 吃早饭:['你几点吃早饭？','Nǐ jǐ diǎn chī zǎofàn?','Во сколько ты завтракаешь?'],
+ 去上班:['你几点去上班？','Nǐ jǐ diǎn qù shàngbān?','Во сколько ты идёшь на работу?'],
+ 上班:['你几点上班？','Nǐ jǐ diǎn shàngbān?','Во сколько ты начинаешь работать?'],
+ 工作:['你几点工作？','Nǐ jǐ diǎn gōngzuò?','Во сколько ты работаешь?'],
+ 学习:['你几点学习？','Nǐ jǐ diǎn xuéxí?','Во сколько ты занимаешься учёбой?'],
+ 学中文:['你几点学中文？','Nǐ jǐ diǎn xué Zhōngwén?','Во сколько ты учишь китайский?']
+};
 export function createSemanticPilot({enabled=false,lookupExact=null,correctGrammar=null,metadata=null,allowTextOnly=false,livingConversation=false,storage=null,fullAnswerCoach=false}={}){
  let state=initialSemanticState(),pending=false,recent=[],morning=null,expectedMorning=null,adaptive=null,coach=null;
  function coachTurn(raw){
@@ -364,11 +384,32 @@ export function createSemanticPilot({enabled=false,lookupExact=null,correctGramm
    if(!next.length)next.push('你每天都这样吗？','Nǐ měitiān dōu zhèyàng ma?','Ты каждый день так делаешь?');
    if(verb==='睡觉'&&next[0]!=='谢谢你介绍你的一天。')next.splice(0,3,'你每天都在这个时间睡觉吗？','Nǐ měitiān dōu zài zhège shíjiān shuìjiào ma?','Ты каждый день ложишься спать в это время?');
    const model=['请跟我说：'+full[0],'Qǐng gēn wǒ shuō: '+full[1],'Повтори полным предложением: '+full[2]];
-   coach={full,model,next,hour:hour[0],hourNumber};
+   coach={full,model,next,hour:hour[0],hourNumber,action};
    return reply(model,spoken,'repeat');
   };
   if(coach){
    const current=coach;coach=null;
+   const statement=clockStatement(raw);
+   if(current.clarify&&statement){
+    return reply(['你每天都这样吗？','Nǐ měitiān dōu zhèyàng ma?','Ты каждый день так делаешь?'],statement.spoken,'complete');
+   }
+   if(!current.clarify&&statement&&current.action){
+    if(statement.action[0]===current.action[0]){
+     // A changed time is an explicit new answer, not a mistake or a fabricated fact.
+     return reply(current.next,statement.spoken,'complete');
+    }
+    const [verb,py,ru]=statement.action;
+    const question=clockQuestions[current.action[0]];
+    const model=['明白了！你'+statement.hour[0]+'点'+verb+'。'+question[0],
+     'Míngbai le! Nǐ '+statement.hour[1]+' diǎn '+py+'. '+question[1],
+     'Понятно! Ты '+({起床:'встаёшь',睡觉:'ложишься спать',吃饭:'ешь',吃早饭:'завтракаешь',去上班:'идёшь на работу',上班:'начинаешь работать',工作:'работаешь',学习:'занимаешься учёбой',学中文:'учишь китайский'}[verb])+' в '+statement.n+':00. '+question[2]];
+    coach={...current,model,reask:true};
+    return reply(model,statement.spoken,'reask');
+   }
+   if(current.reask){
+    const hour=timeFragment(raw);
+    if(hour)return makeModel(hour,current.action,[capMorning(hour[1])+' diǎn.','В '+(Object.values(coachHours).findIndex(x=>x[0]===hour[0])+1)+':00.']);
+   }
    if(current.clarify){
     if(['跳过','пропустить','我不想练习了','不想练习了'].includes(key)){
      return reply(['好的，我们聊点别的吧！','Hǎo de, wǒmen liáo diǎn bié de ba!','Хорошо, поговорим о другом!'],['','Пропустить.'],'skip');
