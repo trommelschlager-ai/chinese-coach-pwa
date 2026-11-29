@@ -19,7 +19,7 @@ try {
    await validator.waitFor();
    const before=await page.evaluate(()=>window.PandaGoHSK2Preview.getProgress());
    assert.equal(before.step,6);
-   await validator.locator('summary').click();
+   await validator.locator(':scope > summary').click();
    const select=validator.locator('select');
    assert.equal(await select.locator('option').count(),27);
    await select.selectOption('我来自中国');
