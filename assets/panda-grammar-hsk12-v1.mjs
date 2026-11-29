@@ -459,7 +459,7 @@ export function correctPandaGrammarV1(raw,{prompt=null,confidence=null}={}){
  const input=String(raw??'').trim(),row=CASES.get(normalizePandaGrammar(input));
  if(!row)return null;
  const uncertain=typeof confidence==='number'&&confidence<.85;
- const correction={category:'grammar',ruleId:row.id,hanzi:row.hanzi,pinyin:row.pinyin,ru:row.ru,why:row.why,
+ const correction={category:'grammar',ruleId:row.id,ruleGroup:row.group,hanzi:row.hanzi,pinyin:row.pinyin,ru:row.ru,why:row.why,
   title:'Объяснение ошибки · HSK 1–2',retry:'Попробуй сказать или написать исправленный вариант.'};
  if(uncertain){correction.uncertain=true;correction.why='Проверь распознанный текст: браузер мог ослышаться. Если фраза записана верно: '+row.why;}
  const topic=Number(prompt?.lesson||prompt?.topic)||1;
