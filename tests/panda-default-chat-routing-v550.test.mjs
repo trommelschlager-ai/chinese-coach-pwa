@@ -48,5 +48,5 @@ test('v550 is loaded on both Panda AI pages and versioned by PWA service worker'
  assert(sw.includes("const CACHE='chinese-coach-pwa-v"+pack.version+"-"));
  assert(sw.includes(active));
  assert(pack.files.includes('./assets/'+active));
- assert(html.includes('panda-hsk2-preview-ui-v1.mjs?v=546'));
+ assert(html.includes('panda-hsk2-preview-ui-v1.mjs?v=547'));
 });

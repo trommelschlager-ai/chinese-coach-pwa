@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {understandDayAnswer,getDayCorrectionLine,readDayReview,saveDayReview,masterDayReview,clearDayReview,DAY_REVIEW_KEY,dueDayReview,dayReviewStats,practiceDayReview,saveGrammarReview,getReviewCardLine} from '../assets/panda-hsk2-day-understanding-v1.mjs';
+import {understandDayAnswer,getDayCorrectionLine,fullDayAnswer,readDayReview,saveDayReview,masterDayReview,clearDayReview,DAY_REVIEW_KEY,dueDayReview,dayReviewStats,practiceDayReview,saveGrammarReview,getReviewCardLine} from '../assets/panda-hsk2-day-understanding-v1.mjs';
 
 const cases=[
  ['我起床八点',0,'correct','我八点起床。'],
@@ -35,7 +35,7 @@ function feedbackHarness(hasAudio=false){
  const answerSource=source.slice(source.indexOf('async function answer(raw){'),source.indexOf('async function finishQuestions()'));
  const countdownSource=source.slice(source.indexOf('function countdown(){'),source.indexOf('async function ask(idx)'));
  assert(answerSource.startsWith('async function answer')&&countdownSource.startsWith('function countdown'));
- return new Function('understandDayAnswer','getDayCorrectionLine','hasAudio',`
+ return new Function('understandDayAnswer','getDayCorrectionLine','fullDayAnswer','hasAudio',`
  let phase='questions',i=0,sequence=0,recognizer=null,silence=null,attempt=0,pendingCorrection=null;
  const answers=Array(5).fill(null),notes=[],errors=[],missingAudio=new Set(),messages=[],statuses=[],lines=[],audio=[],timers=[],next=[],saved=[],resolved=[];
  const storeReviewCorrection=zh=>saved.push(zh),resolveReviewCorrection=(expected,answer)=>resolved.push([expected,answer]);
@@ -54,7 +54,7 @@ function feedbackHarness(hasAudio=false){
  const document={activeElement:null};
  ${countdownSource}
  ${answerSource}
- return {answer,countdown,field,button,answers,notes,errors,missingAudio,messages,statuses,lines,audio,timers,next,saved,resolved,pending:()=>pendingCorrection};`)(understandDayAnswer,getDayCorrectionLine,hasAudio);
+ return {answer,countdown,field,button,answers,notes,errors,missingAudio,messages,statuses,lines,audio,timers,next,saved,resolved,pending:()=>pendingCorrection};`)(understandDayAnswer,getDayCorrectionLine,fullDayAnswer,hasAudio);
 }
 test('reviewed correction includes tonal pinyin and exact learner time',()=>{
  assert.deepEqual(getDayCorrectionLine('我八点起床。'),['我八点起床。','Wǒ bā diǎn qǐchuáng.','Я встаю в 8:00.']);
@@ -90,6 +90,23 @@ test('actual scenario uses approved recording only when available',async()=>{
  assert.equal(h.audio.length,1);
  assert.equal(h.audio[0][0],'我八点起床。');
  assert.equal(h.pending().index,0);
+});
+
+test('actual scenario waits for a complete repetition after a valid short answer',async()=>{
+ const h=feedbackHarness(true);
+ await h.answer('七点');
+ assert.equal(h.lines.at(-1)[0],'我七点起床。');
+ assert.equal(h.audio.at(-1)[0],'我七点起床。');
+ assert.equal(h.answers[0],null);
+ assert.equal(h.saved.length,0);
+ h.countdown();
+ await h.answer('七点');
+ assert.equal(h.timers.length,0);
+ await h.answer('我七点起床。');
+ assert.equal(h.answers[0],'我七点起床。');
+ assert.equal(h.pending(),null);
+ h.timers[0].fn();
+ assert.deepEqual(h.next,[1]);
 });
 
 function memoryStorage(){

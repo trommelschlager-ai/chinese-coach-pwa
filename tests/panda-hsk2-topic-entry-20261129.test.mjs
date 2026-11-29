@@ -33,3 +33,18 @@ test('General Panda AI entry retains greeting', async () => {
   try {assert.equal(f.w.PandaApprovedBridge337.snapshot().history[0].hanzi,'你好！')}
   finally {f.close()}
 });
+
+test('About Me expands an origin fragment and waits before the next question', async () => {
+  const f=await liveDOM(null,{active:true,params:'topic=1&from=hsk2-about-me'});
+  try {
+    const bridge=f.w.PandaApprovedBridge337;
+    f.send('俄罗斯');
+    assert.equal(bridge.snapshot().current.hanzi,'我来自俄罗斯。');
+    assert.equal(bridge.snapshot().awaitingFullAnswer,true);
+    f.send('俄罗斯');
+    assert.equal(bridge.snapshot().awaitingFullAnswer,true);
+    f.send('我来自俄罗斯。');
+    assert.equal(bridge.snapshot().current.hanzi,'你现在住在哪里？');
+    assert.equal(bridge.snapshot().awaitingFullAnswer,false);
+  } finally {f.close()}
+});

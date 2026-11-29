@@ -48,6 +48,6 @@ test('Panda AI pages and offline SW keep teacher question and natural audio in v
  for(const page of [html,hsk2])assert(page.includes('panda-hsk2-preview-core-v1.mjs?v=563'));
  assert(sw.includes('panda-hsk2-preview-core-v1.mjs?v=563'));
  assert(pack.files.includes('./assets/panda-hsk2-preview-core-v1.mjs?v=563'));
- assert(html.includes('panda-hsk2-preview-ui-v1.mjs?v=546'));
+ assert(html.includes('panda-hsk2-preview-ui-v1.mjs?v=547'));
  assert(sw.includes('panda-ai-natural-voice-batch01-v546.mjs?v=546'));
 });

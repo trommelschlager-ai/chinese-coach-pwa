@@ -383,10 +383,12 @@ if (!bridge) {
     const warning=$('#pg346-status');
     const status=s.status||'';
     const autoplayBlocked=status.startsWith('Браузер не включил звук автоматически');
-    const problem=!autoplayBlocked&&/(микрофон|распознаван|распознано|неуверенно|исправь текст|разреши|доступ|Chrome|запись не|запись пока|звуковой файл|браузер.*звук|mp3|фрагмент|учебный пример)/i.test(status);
+    const problem=s.awaitingFullAnswer||!autoplayBlocked&&/(микрофон|распознаван|распознано|неуверенно|исправь текст|разреши|доступ|Chrome|запись не|запись пока|звуковой файл|браузер.*звук|mp3|фрагмент|учебный пример)/i.test(status);
     const needsMicHelp=!!micRecovery&&!micRecovery.hidden;
     warning.hidden=!problem;
-    warning.textContent=problem?status:'';
+    warning.textContent=s.awaitingFullAnswer
+      ?'Повтори фразу целиком голосом или текстом. Для пропуска напиши «пропустить».'
+      :problem?status:'';
     if(problem&&needsMicHelp)warning.append(micHelpBtn);
     if(!needsMicHelp&&micHelp.open)micHelp.close();
     const live=$('#pg346-live');const showingAssessment=Date.now()<assessmentUntil;

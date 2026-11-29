@@ -147,6 +147,54 @@ export function understandDayAnswer(raw,index){
  return unknown();
 }
 
+// A valid short answer gets a model for repetition without entering the grammar error deck.
+export function fullDayAnswer(raw,index){
+ if (/[？?]/u.test(raw)) return null;
+ const value=norm(raw);
+ if(index===0||index===3||index===4){
+  const t=getTimes(value), match=t.matches[0];
+  const clock=match?.text;
+  const suffix=value.slice(clock?.length||0);
+  if(!t.invalid&&clock&&match.index===0&&t.matches.length===1&&
+     ['', '左右', '前后'].includes(suffix)&&clock.includes('点')){
+   return getDayCorrectionLine('我'+(index===4?'晚上':'')+clock+suffix+
+    ({0:'起床',3:'去上班',4:'睡觉'})[index]);
+  }
+ }
+ if(index===1&&activities.includes(value)){
+  const known={
+   刷牙:['shuāyá','чищу зубы'],洗脸:['xǐliǎn','умываюсь'],
+   喝水:['hē shuǐ','пью воду'],喝咖啡:['hē kāfēi','пью кофе'],
+   洗澡:['xǐzǎo','принимаю душ'],跑步:['pǎobù','бегаю'],
+   吃早饭:['chī zǎofàn','завтракаю']
+  };
+  const words=Object.hasOwn(known,value)?known[value]:null;
+  return ['我起床以后'+value+'。',words?'Wǒ qǐchuáng yǐhòu '+words[0]+'.':'',
+   words?'После подъёма я '+words[1]+'.':'Полный ответ от твоего лица.'];
+ }
+ if(index===2){
+  const meals={
+   吃:['吃','chī','завтракаю'],不吃:['不吃','bù chī','не завтракаю'],
+   吃了:['吃了','chī le','позавтракал(а)'],没吃:['没吃','méi chī','не завтракал(а)'],
+   没有吃:['没吃','méi chī','не завтракал(а)']
+  };
+  const meal=Object.hasOwn(meals,value)?meals[value]:null;
+  if(meal){
+   const [verb,py,ru]=meal,happened=verb==='没吃'||verb==='吃了';
+   return ['我'+(happened?'今天':'早上')+verb+'早饭。','Wǒ '+(happened?'jīntiān':'zǎoshang')+' '+py+' zǎofàn.','Я '+(happened?'сегодня ':'')+ru+'.'];
+  }
+ }
+ if(index===3){
+  const options={
+   不上班:['我不上班。','Wǒ bù shàngbān.','Я не хожу на работу.'],
+   没工作:['我没工作。','Wǒ méi gōngzuò.','У меня нет работы.'],
+   不用上班:['我不用上班。','Wǒ bú yòng shàngbān.','Мне не нужно идти на работу.']
+  };
+  if(Object.hasOwn(options,value))return options[value];
+ }
+ return null;
+}
+
 /* Reviewed time-before-verb correction metadata. No acoustic assessment. */
 const DAY_MODIFIERS={
  每天:['měitiān','каждый день'],平时:['píngshí','обычно'],一般:['yìbān','обычно'],
