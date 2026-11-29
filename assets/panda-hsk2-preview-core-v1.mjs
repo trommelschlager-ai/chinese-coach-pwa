@@ -474,7 +474,8 @@ function submit(raw){
     ['你想看什么电影？','Nǐ xiǎng kàn shénme diànyǐng?','Какой фильм хочешь посмотреть?']);
    return;
   }
-  if(question==='你晚上几点睡觉'){
+  if(question==='你晚上几点睡觉'&&
+     !(state.naturalAwaiting==='routine-sleep'&&key==='十一点')){
    const hour=key.replace(/^([0-9]{1,2})(?=点|$)/u,(digits)=>
     ['零','一','两','三','四','五','六','七','八','九','十','十一','十二'][Number(digits)]??digits);
    const model=fullDayAnswer(hour,4);
