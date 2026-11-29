@@ -240,10 +240,9 @@ export function planRoutineClarification(raw,previous,context=null){
  }
  const match=routineStatement.exec(input);
  const explicitClock=match&&readRoutineTime(match[1]);
- if(!explicitClock)return null;
+ if(!explicitClock||explicitClock.part||explicitClock.hour>12||explicitClock.hour===0)return null;
  const verb=match[2];
  const [,py,ru]=routineModel(explicitClock,verb);
- if(explicitClock.part||explicitClock.hour>12||explicitClock.hour===0)return routineReply(habitQuestion,[py,ru]);
  const question=[...dayPartQuestion.slice(0,2),'Это '+clockWords(explicitClock)[2]+' утра или вечера?'];
  return routineReply(question,[py,ru],{kind:'daypart',clock:explicitClock,action:verb});
 }
