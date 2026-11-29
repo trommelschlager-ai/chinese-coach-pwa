@@ -25,3 +25,14 @@ test('shared assessment helps feedback but never bypasses topical gate',()=>{
  c.accept();assert.equal(c.answer('我要一碗面').kind,'retry');assert.equal(c.snapshot().index,0);
  assert.equal(c.answer('挺好的').kind,'next');assert.equal(seen.length,2);
 });
+
+test('real shared grammar assessment does not change chat state or write learner memory',async()=>{
+ const {createStreetBrain}=await import('../assets/panda-street-shared-brain-v1.mjs');
+ let writes=0;const storage={getItem:()=>null,setItem:()=>{writes++},removeItem:()=>{writes++}};
+ const brain=createStreetBrain({storage});const before=brain.getState(),baseline=writes;
+ const result=brain.assessPracticeReply('我很好。',{zh:'最近怎么样？'});
+ assert.equal(result.toneVerified,false);
+ assert.deepEqual(brain.getState(),before);assert.equal(writes,baseline);
+ const c=createStreetCall({assessReply:brain.assessPracticeReply});c.accept();
+ assert.equal(c.answer('我很好。').kind,'next');assert.deepEqual(brain.getState(),before);assert.equal(writes,baseline);
+});

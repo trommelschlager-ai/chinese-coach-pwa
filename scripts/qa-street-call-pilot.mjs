@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const base=process.env.QA_BASE||'http://127.0.0.1:4173';
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+try {
+ for(const width of [360,393,412]){
+  const context=await browser.newContext({viewport:{width,height:800},isMobile:true,hasTouch:true});
+  await context.addInitScript(()=>{
+   window.__callPlayback=[];
+   const NativeAudio=window.Audio;
+   window.Audio=function(...args){
+    const audio=new NativeAudio(...args);
+    audio.addEventListener('playing',()=>window.__callPlayback.push({src:audio.src,rate:audio.playbackRate,pitch:audio.preservesPitch}));
+    return audio;
+   };
+   window.SpeechRecognition=class {
+    start(){window.__recognizer=this;this.onstart?.();}
+    abort(){if(window.__recognizer===this)window.__recognizer=null;}
+   };
+   window.__say=(transcript,confidence=.99)=>{
+    const rec=window.__recognizer;if(!rec)throw Error('Microphone not active');
+    const result=[{transcript,confidence}];result.isFinal=true;rec.onresult({resultIndex:0,results:[result]});
+   };
+   window.__fail=()=>window.__recognizer.onerror({error:'network'});
+  });
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'/panda-street-ai-preview.html?call=1');
+  await page.locator('#street-call-accept').waitFor();
+  assert.equal(await page.evaluate(()=>!!window.__recognizer),false,'Mic started before consent');
+  await page.locator('#street-call-decline').click();
+  assert.equal(await page.locator('#shade').evaluate(e=>e.classList.contains('open')),false);
+  await page.reload();
+  await page.locator('#street-call-accept').click();
+  await page.waitForFunction(()=>window.__callPlayback.some(a=>a.src.endsWith('/13.mp3')&&a.rate===1));
+  assert.match(await page.locator('#body').innerText(),/Реплика 1 \/ 3/);
+  await page.locator('#street-call-mic').click();
+  await page.locator('#street-allow').click();
+  await page.waitForFunction(()=>!!window.__recognizer);
+  await page.evaluate(()=>window.__say('你能说慢一点儿吗？'));
+  await page.waitForFunction(()=>window.__callPlayback.some(a=>a.src.endsWith('/13.mp3')&&a.rate===.8&&a.pitch));
+  assert.match(await page.locator('#body').innerText(),/Реплика 1 \/ 3/);
+  await page.locator('#street-call-mic').click();
+  await page.evaluate(()=>window.__say('请再说一遍。'));
+  assert.match(await page.locator('#body').innerText(),/Повторяю вопрос/);
+  await page.locator('#street-call-mic').click();
+  await page.evaluate(()=>window.__fail());
+  await page.locator('#entry').waitFor();
+  assert.match(await page.locator('#body').innerText(),/распознавания Chrome недоступна/);
+  await page.locator('#voice').click();
+  await page.evaluate(()=>window.__say('挺好的'));
+  assert.match(await page.locator('#body').innerText(),/Реплика 2 \/ 3/);
+  await page.locator('#street-call-mic').click();
+  await page.evaluate(()=>window.__say('工作'));
+  assert.match(await page.locator('.call-review').innerText(),/我在工作。/);
+  await page.locator('#street-call-mic').click();
+  await page.evaluate(()=>window.__say('我在工作'));
+  assert.match(await page.locator('#body').innerText(),/Реплика 3 \/ 3/);
+  await page.locator('#street-call-mic').click();
+  await page.evaluate(()=>window.__say('回头聊'));
+  assert.match(await page.locator('#body').innerText(),/Голосовых ответов: 3 \/ 3/);
+  await page.locator('#street-call-finish').click();
+  assert.equal(await page.evaluate(()=>!!window.__recognizer),false);
+  assert.deepEqual(errors,[]);
+  console.log('PASS incoming call, exact slowed audio, microphone retry and three voice turns '+width+'px');
+  await context.close();
+ }
+}finally{await browser.close();}
