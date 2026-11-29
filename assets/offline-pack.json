@@ -1,6 +1,6 @@
 {
   "version": 574,
-  "bytes": 101233194,
+  "bytes": 101236573,
   "files": [
     "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=576",
     "./assets/panda-hsk2-preview-ui-v1.mjs?v=547",
@@ -4058,6 +4058,7 @@
     "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_15.mp3",
     "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_16.mp3",
     "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_17.mp3",
-    "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_18.mp3"
+    "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_18.mp3",
+    "./assets/panda-street-call-pilot-v1.mjs?v=2"
   ]
 }

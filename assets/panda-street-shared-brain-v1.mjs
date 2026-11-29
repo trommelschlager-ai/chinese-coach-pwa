@@ -66,6 +66,18 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    if(selected){setPrompt(selected);state.topic=lesson;return normalizeLine(selected)}
    return start(state.mode);
  }
+ // Read-only practice assessment: shared engine, no memory writes or free-chat progression.
+ function assessPracticeReply(input,prompt){
+   const raw=String(input??'').trim();
+   const context={hanzi:prompt?.zh||prompt?.hanzi||'',lesson:1,instruction:'Ответь по смыслу.'};
+   try{
+     const checked=correctPandaGrammarV2(raw,{prompt:context})||correctCommonPhrase(raw);
+     const spoken=checked?.spoken||analyzeLearner(raw,[1],context,curriculum);
+     const correction=spoken?.correction;
+     return {known:spoken?.known===true,learner:spoken?.known?line(raw,spoken.pinyin||'',spoken.translation||''):null,
+       correction:correction?.hanzi?normalizeLine(correction):null,why:correction?.why||'',toneVerified:false};
+   }catch{return {known:false,learner:null,correction:null,toneVerified:false}}
+ }
  function answer(input,{mode=state.mode,fromSpeech=false,confidence=null}={}){
    const raw=String(input??'').trim(),s=clean(raw);
    if(!raw)return {kind:'empty',message:'Напиши или скажи фразу по-китайски.'};
@@ -168,7 +180,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
      nextQuestion:state.mode==='nonstop'?normalizeLine(state.pending):null,
      explanation:result.explanation||''};
  }
- return {allowed,start,setPrompt,nextQuestion,answer,
+ return {allowed,start,setPrompt,nextQuestion,answer,assessPracticeReply,
    review:{save:(c,consent)=>saveGrammarReview(storage,c,consent),cards:()=>readDayReview(storage).map(x=>({...x,line:getReviewCardLine(x)})),due:()=>dueDayReview(storage).map(x=>({...x,line:getReviewCardLine(x)})),stats:()=>dayReviewStats(storage),practice:(zh,answer,consent)=>practiceDayReview(storage,zh,answer,consent),clear:()=>clearDayReview(storage)},
    getState:()=>({mode:state.mode,topic:state.topic,turn:state.turn,allowed:allowed()}),
    askCurriculum:(question,lesson=1)=>answerCurriculumQuestion(question,lesson,curriculum)};
