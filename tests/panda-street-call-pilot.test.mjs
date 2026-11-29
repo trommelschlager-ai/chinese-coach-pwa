@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createStreetCall,STREET_CALL_TURNS} from '../assets/panda-street-call-pilot-v1.mjs';
+import '../assets/panda-street-voice-v20261125.js';
+test('all prompts and spoken model examples have exact approved male clips',()=>{
+ for(const t of STREET_CALL_TURNS){for(const zh of [t.prompt.zh,t.audio])assert.ok(globalThis.PandaStreetVoiceV20261125.lookup(zh,'male'),zh);}
+});
+test('declining a call cannot grant lesson completion',()=>{const c=createStreetCall();c.end();assert.equal(c.answer('挺好的').kind,'inactive');assert.equal(c.snapshot().state,'ended');});
+test('uncertainty and unknown speech do not advance a call; retries work',()=>{const c=createStreetCall();c.accept();assert.equal(c.answer('挺好的',{fromSpeech:true,confidence:.3}).kind,'uncertain');assert.equal(c.answer('我要一碗面').kind,'retry');assert.equal(c.snapshot().index,0);assert.equal(c.answer('我最近挺好的',{fromSpeech:true,confidence:.9}).kind,'next');assert.equal(c.answer('我有点忙',{fromSpeech:true,confidence:.9}).kind,'next');assert.equal(c.answer('回头聊',{fromSpeech:true,confidence:.9}).kind,'complete');assert.equal(c.snapshot().voiceTurns,3);});
+test('typed practice is not counted as spoken and never unlocks a lesson',()=>{const c=createStreetCall();c.accept();c.answer('还行吧');c.answer('没啥');c.answer('拜拜');assert.equal(c.snapshot().state,'complete');assert.equal(c.snapshot().voiceTurns,0);});
