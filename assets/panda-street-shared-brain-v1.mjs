@@ -21,7 +21,77 @@ const normalizeLine=r=>r?line(r.hanzi||r.panda||r.zh||'',r.pinyin||r.py||'',r.ru
 const STREET_FIRST=line('哈喽！最近怎么样？','Hālou! Zuìjìn zěnmeyàng?','Привет! Как дела?');
 const STREET_NEXT=line('你呢？','Nǐ ne?','А ты?');
 
-export function createStreetBrain({storage=(()=>{try{return globalThis.localStorage}catch{return null}})(),curriculum=[],unified=false,lookupMale=null,practiceDialogs=[]}={}){
+
+const streetIntroduction={
+ id:2,
+ steps:[
+  {
+   question:['你好，怎么称呼你？','Nǐ hǎo, zěnme chēnghu nǐ?','Привет, как к тебе обращаться?'],
+   hint:['叫我小明就行。','Jiào wǒ Xiǎomíng jiù xíng.','Зови меня просто Сяомин.'],
+   reciprocal:['叫我熊猫就行。','Jiào wǒ Xióngmāo jiù xíng.','Зови меня просто Панда.'],
+   full:/^(?:我叫|叫我)[\p{Script=Han}]{1,8}(?:就行)?$|^(?:我叫|叫我)[a-z][a-z -]{0,24}(?:就行)?$/iu,
+   short:/^(?:小明|小红|小李|安东|米沙|[a-z][a-z -]{1,24})$/iu,
+   model:['叫我{answer}就行。','Jiào wǒ {pinyin} jiù xíng.','Зови меня просто {answer}.'],
+   vocabulary:{小明:'Xiǎomíng',小红:'Xiǎohóng',小李:'Xiǎolǐ',安东:'Āndōng',米沙:'Mǐshā'}
+  },
+  {
+   question:['你是哪儿的呀？','Nǐ shì nǎr de ya?','Ты откуда?'],
+   hint:['我是俄罗斯人。','Wǒ shì Éluósī rén.','Я из России.'],
+   reciprocal:['我住在熊猫街。','Wǒ zhù zài Xióngmāo Jiē.','Я живу на улице Панды.'],
+   full:/^我(?:来自(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国|莫斯科|北京|上海)|是(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国)人|是(?:莫斯科|北京|上海)的)$/u,
+   short:/^(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国|莫斯科|北京|上海)人?$/u,
+   model:['我来自{answer}。','Wǒ láizì {pinyin}.','Я из {translation}.'],
+   vocabulary:{中国:['Zhōngguó','Китая'],俄罗斯:['Éluósī','России'],吉尔吉斯斯坦:['Jí’ěrjísīsītǎn','Кыргызстана'],荷兰:['Hélán','Нидерландов'],德国:['Déguó','Германии'],莫斯科:['Mòsīkē','Москвы'],北京:['Běijīng','Пекина'],上海:['Shànghǎi','Шанхая']}
+  }
+ ],
+ finish:['很高兴认识你！','Hěn gāoxìng rènshi nǐ!','Рад познакомиться!']
+};
+
+function createStreetLessonConversation(scenario,storage){
+ let index=0,pending=null;
+ const asLine=tuple=>line(...tuple);
+ const current=()=>asLine(scenario.steps[index]?.question||scenario.finish);
+ const start=()=>{index=0;pending=null;return current()};
+ const hint=()=>pending||(scenario.steps[index]?asLine(scenario.steps[index].hint):null);
+ function answer(raw){
+   const key=clean(raw);
+   const step=scenario.steps[index];
+   const result=(panda,message,completed=false)=>({kind:'answer',panda,learner:line(raw,'',''),
+     nextQuestion:null,toneVerified:false,message,completed});
+   if(!step)return result(current(),'Разговор завершён. Можно повторить его или открыть следующий урок.',true);
+   const reciprocal=key.endsWith('你呢');
+   const response=reciprocal?key.slice(0,-2):key;
+   const valid=pending?response===clean(pending.zh):step.full.test(response);
+   if(valid){
+     pending=null;
+     index++;
+     const completed=index===scenario.steps.length;
+     if(completed){
+       try{storage?.setItem('panda-street-conversation-complete-'+scenario.id,'1')}catch{}
+     }
+     const next=current();
+     const reply=reciprocal?asLine(step.reciprocal):null;
+     const panda=reply?line(reply.zh+next.zh,reply.py+' '+next.py,reply.ru+' '+next.ru):next;
+     return result(panda,completed?'Разговор завершён. Следующий урок открыт.':'Продолжаем знакомство.',completed);
+   }
+   if(reciprocal&&!response){
+     const reply=asLine(step.reciprocal),question=pending||current();
+     return result(line(reply.zh+question.zh,reply.py+' '+question.py,reply.ru+' '+question.ru),'Теперь ответь на вопрос Панды.');
+   }
+   if(pending)return result(pending,'Повтори полное предложение.');
+   if(step.short.test(response)){
+     const value=response.replace(/人$/u,'');
+     const entry=Object.hasOwn(step.vocabulary,value)?step.vocabulary[value]:value;
+     const [pinyin,translation]=Array.isArray(entry)?entry:[entry,value];
+     pending=asLine(step.model.map(part=>part.replace('{answer}',value).replace('{pinyin}',pinyin).replace('{translation}',translation)));
+     return result(pending,'Повтори полным предложением.');
+   }
+   return result(current(),'Ответь на текущий вопрос. Можно открыть подсказку.');
+ }
+ return {start,answer,hint};
+}
+
+export function createStreetBrain({storage=(()=>{try{return globalThis.localStorage}catch{return null}})(),curriculum=[],unified=false,lookupMale=null,practiceDialogs=[],lessonConversation=0}={}){
  const practiceTurns=new Map(),practiceQuestions=new Map();
  for(const dialogue of practiceDialogs){
    if(dialogue.length>1)practiceQuestions.set(clean(dialogue[0].zh),{learner:dialogue[0],reply:dialogue[1]});
@@ -30,6 +100,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
        {learner:dialogue[i],reply:dialogue[i+1]});
    }
  }
+ const scenario=lessonConversation===streetIntroduction.id?createStreetLessonConversation(streetIntroduction,storage):null;
  const state={turn:0,mode:'nonstop',prompt:null,pending:null,topic:1,
   questions:[],profile:{...readSharedPandaProfile(storage),recentQuestions:[]},recent:[]};
  const semantic=createSemanticPilot({enabled:unified,lookupExact:typeof lookupMale==='function'?lookupMale:null,metadata:pilotLearnerMetadata,allowTextOnly:true,livingConversation:true,storage});
@@ -43,6 +114,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    saveSharedPandaProfile(storage,state.profile);
  };
  function start(mode='nonstop'){
+   if(scenario)return scenario.start();
    state.mode=mode==='short'?'short':'nonstop';
    const opening=practiceDialogs[0]?.[0]||STREET_FIRST;
    state.prompt={hanzi:opening.zh,lesson:1,instruction:practiceDialogs.length?'Ответь на вопрос Панды.':'Ответь, как у тебя дела.'};
@@ -75,6 +147,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    const raw=String(input??'').trim(),s=clean(raw);
    if(!raw)return {kind:'empty',message:'Напиши или скажи фразу по-китайски.'};
    if(fromSpeech&&Number.isFinite(confidence)&&confidence<.85)return {kind:'uncertain',message:'Речь распознана неуверенно. Проверь текст или повтори. Тоны не оценивались.',toneVerified:false};
+   if(scenario)return scenario.answer(raw);
    state.turn++;
    state.mode=mode==='short'?'short':'nonstop';
    if(practiceQuestions.size){
@@ -223,7 +296,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
      nextQuestion:state.mode==='nonstop'?normalizeLine(state.pending):null,
      explanation:result.explanation||''};
  }
- return {allowed,start,setPrompt,nextQuestion,answer,
+ return {allowed,start,setPrompt,nextQuestion,answer,lessonHint:()=>scenario?.hint()||null,
    review:{save:(c,consent)=>saveGrammarReview(storage,c,consent),cards:()=>readDayReview(storage).map(x=>({...x,line:getReviewCardLine(x)})),due:()=>dueDayReview(storage).map(x=>({...x,line:getReviewCardLine(x)})),stats:()=>dayReviewStats(storage),practice:(zh,answer,consent)=>practiceDayReview(storage,zh,answer,consent),clear:()=>clearDayReview(storage)},
    getState:()=>({mode:state.mode,topic:state.topic,turn:state.turn,allowed:allowed()}),
    askCurriculum:(question,lesson=1)=>answerCurriculumQuestion(question,lesson,curriculum)};
