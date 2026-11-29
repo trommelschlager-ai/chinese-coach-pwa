@@ -1,3 +1,4 @@
+import {respondToNaturalStatement,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=563&rev=568';
 /* Panda Street AI shared brain v1.
  * Reuses the reviewed Panda Go HSK conversation and grammar engine.
  * Keeps Street conversation state separate and does NOT provide acoustic tone grading.
@@ -31,7 +32,8 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
  const state={turn:0,mode:'nonstop',prompt:null,pending:null,topic:1,
   questions:[],profile:{...readSharedPandaProfile(storage),recentQuestions:[]},recent:[]};
  const semantic=createSemanticPilot({enabled:unified,lookupExact:typeof lookupMale==='function'?lookupMale:null,metadata:pilotLearnerMetadata,allowTextOnly:true,livingConversation:true,storage});
- const observe=(p,linked=false)=>{if(unified&&state.mode==='nonstop'&&p?.zh)semantic.observePanda({hanzi:p.zh,pinyin:p.py,ru:p.ru},{continuesLearnerTurn:linked});};
+ let previousPanda=null,naturalAwaiting=null;
+ const observe=(p,linked=false)=>{if(p?.zh)previousPanda=p.zh;if(unified&&state.mode==='nonstop'&&p?.zh)semantic.observePanda({hanzi:p.zh,pinyin:p.py,ru:p.ru},{continuesLearnerTurn:linked});};
  const allowed=()=>{try{return accessibleLessons(storage,1)}catch{return [1]}};
  const remember=(input,result)=>{
    if(!result?.spoken?.known||result.spoken.correction)return;
@@ -45,12 +47,13 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    state.prompt={hanzi:opening.zh,lesson:1,instruction:practiceDialogs.length?'Ответь на вопрос Панды.':'Ответь, как у тебя дела.'};
    state.pending=null;state.topic=1;
    state.questions.push(opening.zh);
-   semantic.reset();observe(opening);
+   semantic.reset();naturalAwaiting=null;observe(opening);
    return opening;
  }
  function setPrompt(prompt){
    const p=normalizeLine(prompt);
    if(p?.zh){
+     naturalAwaiting=null;
      state.prompt={hanzi:p.zh,lesson:prompt.lesson||1,instruction:'Ответь на вопрос Панды.'};
      state.questions.push(p.zh);observe(p);
    }
@@ -89,12 +92,38 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
      const planned=semantic.plan(raw,{mode:'free-chat',confidence:fromSpeech&&Number.isFinite(confidence)?confidence:null,allowMemoryWrite:!fromSpeech});
      if(planned?.spoken){
        const p=normalizeLine(planned.line);
-       state.pending=null;state.prompt=null;
+       state.pending=null;state.prompt=null;naturalAwaiting=null;
        observe(p,planned.continuesLearnerTurn===true);
        return {kind:'answer',panda:p,learner:line(raw,planned.spoken.pinyin,planned.spoken.translation),nextQuestion:null,
          unified:true,voiceStatus:planned.voiceStatus,toneVerified:false,expression:fromSpeech?'neutral':planned.expression||'neutral',
          message:planned.kind==='living-adaptive'?(planned.semantic.help?'Упростили вопрос. Это не оценка произношения.':planned.semantic.level==='extended'?'Попробуй ответить с 因为.':'Диалог: простой вопрос. Тоны не оценивались.'):planned.kind==='living-summary'?'Рассказ только по твоим ответам. Тоны не оценивались.':planned.semantic?.slot==='next'?'Хочешь рассказ о своём дне? Скажи: 说说我的一天。':planned.kind==='explain-exact'?'Значение предыдущей реплики показано в переводе. Тоны не оценивались.':'Панда поняла смысл. Тоны не оценивались.'};
      }
+   }
+   const natural=respondToCourseCityQuestion(raw,previousPanda)||
+     respondToCourseFamilyQuestion(raw,previousPanda)||respondToCourseWorkStudyQuestion(raw)||
+     respondToCourseRoutineQuestion(raw)||respondToCourseFoodShopQuestion(raw)||
+     respondToCourseWellbeing(raw)||respondToCourseSocialTravel(raw,previousPanda)||
+     respondToNaturalStatement(raw,{awaiting:naturalAwaiting,previousPanda});
+   if(natural?.reply&&natural.spoken?.known){
+     const panda=normalizeLine(natural.reply);
+     naturalAwaiting=natural.next||null;
+     state.pending=null;
+     state.prompt={hanzi:panda.zh,lesson:state.topic};
+     observe(panda);
+     remember(raw,natural);
+     return {kind:'answer',panda,learner:line(raw,natural.spoken.pinyin||'',natural.spoken.translation||''),
+       nextQuestion:null,toneVerified:false,message:natural.message};
+   }
+   // A standalone time does not identify an activity. Keep contextual time answers in the normal engine.
+   if(/^(?:[01]?\d|2[0-3]|[零一二两三四五六七八九十]{1,3})点(?:半|[零一二三四五六七八九十\d]{1,3}分)?$/u.test(s)&&
+      !/几点|什么时候|什么时间/u.test(previousPanda||'')){
+     const panda=line('八点做什么？','Bā diǎn zuò shénme?','Что ты делаешь в восемь?');
+     const question=/^(?:0?8|八)点$/u.test(s)?panda:
+       line('那个时间你做什么？','Nàge shíjiān nǐ zuò shénme?','Что ты делаешь в это время?');
+     setPrompt(question);
+     state.pending=null;
+     return {kind:'question',panda:question,learner:line(raw,'','Ответ о времени'),
+       nextQuestion:null,toneVerified:false,message:'Уточни, какое действие ты имеешь в виду.'};
    }
    // A natural, valid statement is a conversation turn, not a grammar explanation.
    // Do not persist temporary busyness in the shared learner profile and never
