@@ -1,0 +1,44 @@
+name: Import Panda AI 37 owner recordings
+on:
+  push:
+    branches: [feature/panda-audio-37-20261129]
+    paths: [Panda_AI_37_MP3.zip, .github/workflows/panda-audio-37-import.yml, scripts/import-panda-audio-37.py]
+permissions:
+  contents: write
+concurrency:
+  group: panda-audio-37-import
+  cancel-in-progress: false
+jobs:
+  import-and-verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - if: ${{ hashFiles('Panda_AI_37_MP3.zip') != '' }}
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          python3 scripts/import-panda-audio-37.py
+          node --test scripts/verify-panda-voice-20261129.mjs scripts/verify-panda-voice-20261128.mjs scripts/verify-panda-voice-20261127.mjs tests/panda-ai-xiaoxiao-voice-boundary-v1.test.mjs tests/offline-active-assets-v434.test.mjs tests/panda-living-conversation-v1.test.mjs
+      - if: ${{ hashFiles('Panda_AI_37_MP3.zip') != '' }}
+        run: |
+          npm ci
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          npm run dev -- --port 4173 > /tmp/panda-static.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/panda-voice-pilot.html >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/panda-voice-pilot.html >/dev/null
+          node scripts/qa-panda-audio-37.mjs
+      - if: ${{ hashFiles('Panda_AI_37_MP3.zip') != '' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/panda-ai-voice-20261129 assets/panda-approved-voice-registry-v516.mjs assets/offline-pack.json sw.js
+          git rm -- Panda_AI_37_MP3.zip
+          git commit -m "Import and verify 37 owner-supplied Panda AI MP3s"
+          git push origin HEAD:feature/panda-audio-37-20261129
