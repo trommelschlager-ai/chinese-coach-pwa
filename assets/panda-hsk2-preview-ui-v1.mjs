@@ -22,6 +22,7 @@ if (!bridge) {
     send:'<path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/>',
     mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-5 0h10"/>',
     layers:'<path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/>',
+    speaker:'<path d="M3 9v6h4l5 4V5L7 9zM16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>',
     graduation:'<path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v5c3 3 9 3 12 0v-5m4-2v7"/>'
   };
   function icon(name){return `<svg viewBox="0 0 24 24" xmlns="${ns}" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${icons[name]||icons.chat}</svg>`}
@@ -179,8 +180,15 @@ if (!bridge) {
     if(e.analysis?.kind==='calendar-complete'&&e.analysis.summary){
      translation.append(el('div','pg406-finish',e.analysis.summary));
     }
-    const sound=el('button','pg346-row-audio','🔊');sound.type='button';sound.disabled=!clipFor(e);sound.setAttribute('aria-label',sound.disabled?'Для этой фразы нет MP3':'Слушать эту реплику');sound.addEventListener('click',()=>playHistory(e));
-    row.append(av,text,translation,sound);root.append(row);
+    row.append(av,text,translation);
+    if(clipFor(e)){
+      const sound=el('button','pg346-row-audio');sound.type='button';
+      sound.innerHTML=icon('speaker');sound.setAttribute('aria-label','Слушать эту реплику');
+      sound.addEventListener('click',()=>playHistory(e));row.append(sound);
+    }else if(e.who==='panda'&&!example){
+      text.append(el('span','pg346-text-only','Без озвучки'));
+    }
+    root.append(row);
   }requestAnimationFrame(revealLatest);}
   const topicsFallback=['Приветствия','Учёба и знакомство','Числа','Дни недели','Даты','Семья','Погода'];
   // All ten 14 November Luvvoice source files are available for audio practice.
