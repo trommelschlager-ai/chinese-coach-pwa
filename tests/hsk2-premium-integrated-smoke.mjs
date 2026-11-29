@@ -48,8 +48,14 @@ try {
   check(await page.locator('.word-row').count()===6,'Six word cards expected');
   check(await page.locator('.reference-vocab-row').count()===4,'Four reference vocabulary items must remain available');
   check(JSON.stringify(await page.locator('.reference-vocab-row>strong').allTextContents())===JSON.stringify(['我','叫','名字','住']),'Reference vocabulary missing or altered');
-  check(await page.locator('.reference-vocab-row [data-say]').count()===0,'Never play substitute phrase recordings from standalone word controls');
-  check(await page.locator('.reference-vocab-row .orb:disabled').count()===4,'All four unrecorded words must have disabled speaker buttons');
+  check(await page.locator('.reference-vocab-row [data-say]').count()===4,'All four standalone recordings must be available');
+  check(await page.locator('.reference-vocab-row .orb:disabled').count()===0,'All four speaker buttons must be active');
+  for(const [zh,index] of [['我',19],['叫',20],['名字',21],['住',22]]){
+    const button=page.locator('.reference-vocab-row [data-say="'+zh+'"]');
+    const response=page.waitForResponse(r=>r.url().endsWith('/about'+index+'.mp3')&&r.ok());
+    await button.click();await response;
+    await page.waitForFunction(zh=>document.querySelector('.reference-vocab-row [data-say="'+zh+'"]')?.getAttribute('aria-pressed')!=='true',zh,{timeout:15000});
+  }
 
   check(await page.locator('.word-row svg.about-illustration:visible').count()===0,'Mascot must not appear on vocabulary cards');
   for(const [width,height] of [[360,640],[393,780],[393,852],[412,915]]){
@@ -74,7 +80,7 @@ try {
   await repeat.click();
   check(await repeat.innerText().then(x=>x.includes('Повторить')),'Repeat must be cancellable');
   await repeat.click();
-  await page.waitForFunction(()=>document.querySelector('#feedback')?.textContent.includes('Повторение шести основных слов завершено.'),null,{timeout:60000});
+  await page.waitForFunction(()=>document.querySelector('#feedback')?.textContent.includes('Повторение всех десяти слов завершено.'),null,{timeout:60000});
   check((await page.evaluate(()=>window.PandaGoHSK2Preview.getProgress())).heardWords.length===6,'Repeat must retain earned progress');
   check(await page.locator('.pg433-tabs button').nth(1).isEnabled(),'Grammar must unlock immediately after 6/6 without Next');
   check(await page.locator('.pg433-tabs button').nth(2).isDisabled(),'Speech must remain locked before grammar');
