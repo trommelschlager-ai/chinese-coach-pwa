@@ -34,6 +34,13 @@ function time(s){
  const h=num(m[1]),v=m[2],minute=!v?0:v==='半'?30:v==='一刻'?15:v==='三刻'?45:num(v.replace('分',''));
  return h!==null&&h>=0&&h<=23&&minute!==null&&minute>=0&&minute<=59?m:null;
 }
+function normalizeRepeatedAnswer(raw){
+ const value=norm(raw), clock=time(value);
+ if(!clock)return value;
+ const [,hour,minute]=clock;
+ const minutes=!minute?0:minute==='半'?30:minute==='一刻'?15:minute==='三刻'?45:num(minute.replace('分',''));
+ return value.slice(0,clock.index)+num(hour)+'点'+minutes+'分'+value.slice(clock.index+clock[0].length);
+}
 function check(raw,i){
  const s=norm(raw);if(!s)return {error:'Напиши или произнеси ответ.'};
  if(i===3){
@@ -518,7 +525,7 @@ function init(stage){
    return;
   }
   if(pendingCorrection?.index===idx&&pendingCorrection.fullAnswer&&
-     norm(statement)!==norm(pendingCorrection.line[0])){
+     normalizeRepeatedAnswer(statement)!==normalizeRepeatedAnswer(pendingCorrection.line[0])){
    line(pendingCorrection.line);
    status('Повтори показанный ответ целиком или нажми «След.» для пропуска.');
    return;
