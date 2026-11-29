@@ -1,6 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-import {wordPitch,toneScheme,pitchRange} from '../assets/panda-tone-popup-premium-v1.mjs';
+import {wordPitch,toneScheme,pitchRange,POPUP_PITCH_ENGINE} from '../assets/panda-tone-popup-premium-v1.mjs';
+assert.equal(POPUP_PITCH_ENGINE,'v5');
 assert.deepEqual(toneScheme([{han:'来',lexical:2},{han:'自',lexical:4}]).map(s=>s.levels),[[3,5],[5,1]]);
 assert.equal(pitchRange(Array.from({length:30},()=>({y:1})).concat({y:12})),12);
 assert.equal(toneScheme([{han:'字',lexical:0}])[0].levels,null);
@@ -47,6 +48,7 @@ try {
    await page.locator('[data-mic="0"]').click();
    const popup=page.locator('dialog.premium-tone-popup');
    await popup.waitFor();await ref;
+   assert.equal(await popup.getAttribute('data-pitch-engine'),'v5','Popup must use the independently tested engine');
    assert.equal(await popup.locator('.tone-pop-word strong').innerText(),'来自');
    assert.match(await popup.locator('.tone-pop-expected').innerText(),/来 · 2/);
    assert.equal(await popup.getByRole('img',{name:'Учебная схема тонов: 来 2, 自 4'}).count(),1);
