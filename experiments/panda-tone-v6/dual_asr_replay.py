@@ -1,5 +1,6 @@
 """Offline paired Paraformer/Zipformer replay; no lessons, deployment or scoring."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 import math
@@ -40,7 +41,8 @@ def phones(chars):
 
 def secondary_audio(audio, recognizer, converter, model):
     if not audio.size or not np.any(audio):
-        return dict(text=[], model=model, unprompted=True, timedTokens=[], anchors=[])
+        return dict(text=[], model=model, unprompted=True, timedTokens=[], anchors=[],
+                    diagnostics={"timing_reason": "digital-silence"})
     stream = recognizer.create_stream()
     stream.accept_waveform(RATE, audio)
     recognizer.decode_stream(stream)
@@ -51,12 +53,78 @@ def secondary_audio(audio, recognizer, converter, model):
     # Do not silently drop punctuation tokens or split multi-character tokens.
     # Do not infer end times from the next emission.
     mapped = [normalize_transcript(t, converter) for t in raw_tokens]
-    valid = (len(mapped) == len(timestamps) == len(chars) and
-             all(len(t) == 1 for t in mapped) and mapped == chars and
-             all(math.isfinite(t) for t in timestamps))
+    # Diagnose the raw API contract without changing the existing gate.
+    if not raw_tokens:
+        reason = "no-raw-tokens"
+    elif not timestamps:
+        reason = "no-timestamps"
+    elif len(raw_tokens) != len(timestamps):
+        reason = "token-timestamp-count-mismatch"
+    elif any(not math.isfinite(t) for t in timestamps):
+        reason = "nonfinite-timestamp"
+    elif any(not t for t in mapped):
+        reason = "empty-normalized-token"
+    elif any(len(t) != 1 for t in mapped):
+        reason = "multi-character-normalized-token"
+    elif mapped != chars:
+        reason = "token-text-mismatch"
+    else:
+        reason = "one-to-one"
+    valid = reason == "one-to-one"
+    diagnostics = dict(timing_reason=reason, raw_token_count=len(raw_tokens),
+        timestamp_count=len(timestamps), normalized_text_count=len(chars),
+        sentencepiece_prefix=any(t.startswith("▁") for t in raw_tokens),
+        wordpiece_prefix=any(t.startswith("##") for t in raw_tokens),
+        empty_normalized=sum(not t for t in mapped),
+        multichar_normalized=sum(len(t) > 1 for t in mapped),
+        joined_matches="".join(mapped) == "".join(chars),
+        strictly_increasing=all(a < b for a,b in zip(timestamps,timestamps[1:])),
+        finite=all(math.isfinite(t) for t in timestamps))
     return dict(text=chars, model=model, unprompted=True,
                 timingKind="token-emission" if valid else "unavailable",
-                timedTokens=mapped if valid else [], anchors=timestamps if valid else [])
+                timedTokens=mapped if valid else [], anchors=timestamps if valid else [],
+                diagnostics=diagnostics)
+
+
+def diagnostic_summary(rows, decisions):
+    """Report hypotheses and available evidence separately from lexical truth."""
+    decision_by_id = {r["id"]: r for r in decisions}
+    if len(decision_by_id) != len(rows):
+        raise ValueError("Incomplete paired decisions")
+    timing, blocked_timing, overlap, lengths, raw_shapes = (Counter() for _ in range(5))
+    candidates = Counter()
+    for row in rows:
+        expected = row["expected"]["text"]
+        p, s = row["primary"], row["secondary"]
+        d = s["diagnostics"]
+        decision = decision_by_id[row["id"]]["reason"]
+        timing[d["timing_reason"]] += 1
+        if decision == "missing-timing":
+            blocked_timing[d["timing_reason"]] += 1
+        raw_shapes["sentencepiece_prefix"] += int(d.get("sentencepiece_prefix", False))
+        raw_shapes["wordpiece_prefix"] += int(d.get("wordpiece_prefix", False))
+        raw_shapes["joined_tokens_match_text"] += int(d.get("joined_matches", False))
+        raw_shapes["strictly_increasing_timestamps"] += int(d.get("strictly_increasing", False) and d.get("timestamp_count", 0) > 0)
+        lengths["secondary_shorter" if len(s["text"]) < len(expected) else
+                "secondary_longer" if len(s["text"]) > len(expected) else "secondary_same_length"] += 1
+        a = bool(row["signal"] and expected and p["text"] == expected)
+        b = bool(row["signal"] and expected and s["text"] == expected)
+        overlap["both_exact" if a and b else "primary_only" if a else "secondary_only" if b else "neither"] += 1
+        # Text-only alternatives are coverage ceilings, not approved gates.
+        candidates["either_text_exact"] += int(a or b)
+        candidates["both_text_exact"] += int(a and b)
+        # Exact agreement with a single character per position is not evidence
+        # of actual pronunciation or interval precision. Do not output scores.
+        if (row["signal"] and expected and len(p["text"]) == len(s["text"]) == len(expected)):
+            candidates["same_length_attempts"] += 1
+            candidates["positions_exact_in_both"] += sum(x == y == z for x,y,z in zip(expected,p["text"],s["text"]))
+            candidates["positions_same_length_total"] += len(expected)
+    if sum(timing.values()) != len(rows) or sum(overlap.values()) != len(rows):
+        raise ValueError("Diagnostics lost rows")
+    return dict(total=len(rows), timing_all=dict(timing), timing_among_missing_timing=dict(blocked_timing),
+                text_overlap=dict(overlap), secondary_length=dict(lengths), raw_token_shapes=dict(raw_shapes),
+                diagnostic_only_coverage=dict(candidates),
+                warning="Recognition agreement is not human transcription, timing truth, or safe syllable feedback.")
 
 
 def run_gate(rows):
@@ -153,6 +221,7 @@ def main():
         if i % 25 == 0:
             print(f"Decoded {i}/{len(source_rows)}", flush=True)
     result = run_gate(evidence)
+    result["diagnostics"] = diagnostic_summary(evidence, result["decisions"])
     result["model_hashes"] = dict(paraformer=PRIMARY_SHA, paraformer_tokens=PRIMARY_TOKENS_SHA, **hashes)
     result["dataset"] = "OMPAL-frozen-600" if args.ompal else "independently-reviewed-manifest"
     result["limits"] = ["Token emissions are not syllable boundaries.",
@@ -163,6 +232,8 @@ def main():
     (args.output / "paired-summary.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
     # No audio or transcript is exported; retain identifiers and decisions only.
     print(json.dumps(result["summary"], indent=2))
+    print("DIAGNOSTICS " + json.dumps(result["diagnostics"], ensure_ascii=False))
+    print("MODEL_FINGERPRINTS " + json.dumps(result["model_hashes"], sort_keys=True))
 
 
 if __name__ == "__main__":
