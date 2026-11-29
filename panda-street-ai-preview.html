@@ -101,6 +101,28 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
 .street-live-v12 #mode-ring{z-index:4}
 @media(prefers-reduced-motion:reduce){.street-live-v12 .hit{transition:none}}
 
+
+#shade.street-incoming{align-items:stretch;background:radial-gradient(ellipse at 50% 28%,#29154a 0%,#0c1024 46%,#050711 85%)}
+#shade.street-incoming #sheet{width:min(100%,540px);max-width:none;max-height:none;height:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;overflow:auto}
+#shade.street-incoming #sheet>header{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#shade.street-incoming #body{flex:1;display:flex;min-height:0;padding:0}
+.street-call{width:100%;min-height:100%;padding:clamp(24px,7dvh,68px) 22px max(30px,env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;color:#fff;gap:16px}
+.street-call-brand{margin:0;color:#ddd1ff;font-size:15px;letter-spacing:.12em;font-weight:700}
+.street-call-identity{display:grid;justify-items:center;gap:10px}
+.street-call-portrait{display:grid;place-items:center;width:clamp(94px,24vw,146px);aspect-ratio:1;border-radius:50%;background:#292047;border:2px solid #e1bbff;box-shadow:0 0 0 9px #9b5eff28,0 0 38px #ac69ff82;animation:street-ring-halo 2.4s ease-in-out infinite}
+.street-call-portrait img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
+@keyframes street-ring-halo{50%{box-shadow:0 0 0 19px #9b5eff16,0 0 58px #ac69ffac}}
+.street-call-name{margin:12px 0 0;font-size:clamp(28px,8vw,42px);line-height:1.1}
+.street-call-topic{margin:0;color:#e1d4f6;font-size:17px}
+.street-call-actions{display:flex;justify-content:center;gap:clamp(32px,12vw,70px)}
+.street-call-choice{display:grid;justify-items:center;gap:10px;border:0;background:none;color:#fff;font:600 15px system-ui;cursor:pointer}
+.street-call-icon{display:grid;place-items:center;width:65px;height:65px;border-radius:50%;box-shadow:0 5px 25px #0007;background:#b42649}
+.street-call-choice.accept .street-call-icon{background:#15764e}
+.street-call-choice.decline svg{transform:rotate(135deg)}
+.street-call-choice:active .street-call-icon{transform:scale(.94)}
+.street-call-sound{color:#eadcff;background:#ffffff12;border:1px solid #c8adf055;border-radius:16px;padding:7px 13px;font:inherit}
+.street-call-sound[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.street-call-portrait{animation:none}}
 </style><script src="./assets/hsk1-foundations-data-v152.js?v=188"></script></head>
 <body><main id="stage" aria-label="Panda Street AI — утверждённый экран">
 <img id="src" alt="" src="./assets/panda-street-day-night/night.webp">
@@ -306,7 +328,7 @@ const esc=str=>String(str).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'
 let timer;function tip(msg){const t=el('toast');t.textContent=msg;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),2700)}
 const shade=el('shade'),body=el('body');let oldFocus=null;
 function popup(title,html){oldFocus=document.activeElement;el('title').textContent=title;body.innerHTML=html;shade.classList.add('open');el('close').focus({preventScroll:true})}
-function closePopup(){shade.classList.remove('open');oldFocus?.focus?.({preventScroll:true})}el('close').onclick=closePopup;shade.addEventListener('click',e=>{if(e.target===shade)closePopup()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&shade.classList.contains('open'))closePopup()});
+function closePopup(){stopStreetRing();shade.classList.remove('open','street-incoming');oldFocus?.focus?.({preventScroll:true})}el('close').onclick=closePopup;shade.addEventListener('click',e=>{if(e.target===shade)closePopup()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&shade.classList.contains('open'))closePopup()});
 // Only play a verified recording when its full Chinese phrase matches exactly.
 // These are existing Panda Go Luvvoice MP3 clips; never substitute another phrase or voice.
 // Panda Street audio: ONLY the approved male Luvvoice sample, never Panda Go female voices.
@@ -701,15 +723,55 @@ el('back').onclick=()=>location.assign(base+'panda-voice-pilot.html');el('home')
 if('serviceWorker' in navigator&&location.protocol==='https:'){
  navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Panda Street offline cache:',error));
 }
+let streetRing=null,streetRingTimer=0;
+function stopStreetRing(){
+ clearInterval(streetRingTimer);
+ if(streetRing){streetRing.close().catch(()=>{});streetRing=null}
+}
+function startStreetRing(){
+ const AudioContext=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContext||streetRing?.state==='running')return;
+ try{
+  const ring=streetRing||new AudioContext();
+  streetRing=ring;
+  const activate=()=>{
+   if(streetRing!==ring||ring.state!=='running'||!shade.classList.contains('street-incoming'))return;
+   const sound=el('street-enable-ring');if(sound)sound.hidden=true;
+   clearInterval(streetRingTimer);
+   const chime=()=>{
+    if(document.hidden)return;
+    [523.25,659.25,783.99,659.25].forEach((hz,i)=>{
+     const tone=ring.createOscillator(),volume=ring.createGain(),at=ring.currentTime+.02+i*.19;
+     tone.type='sine';tone.frequency.value=hz;
+     volume.gain.setValueAtTime(.001,at);volume.gain.exponentialRampToValueAtTime(.14,at+.035);
+     volume.gain.exponentialRampToValueAtTime(.001,at+.24);
+     tone.connect(volume).connect(ring.destination);tone.start(at);tone.stop(at+.25);
+    });
+   };
+   chime();streetRingTimer=setInterval(chime,2650);
+  };
+  if(ring.state==='running')activate();
+  else ring.resume().then(activate).catch(()=>{});
+ }catch(_error){}
+}
+window.addEventListener('pagehide',stopStreetRing);
+function showStreetIncomingCall(opening){
+ const phone='<svg width="29" height="29" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-1.5 2a13 13 0 0 1-7.5-7.5L9 8 7 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ popup('Панда звонит','<div class="street-call"><p class="street-call-brand">PANDA STREET</p><div class="street-call-identity"><div class="street-call-portrait" id="street-call-portrait">🐼</div><h2 class="street-call-name">Панда звонит</h2><p class="street-call-topic">'+esc(lessonTopics[lessonNumber])+'</p><button type="button" class="street-call-sound" id="street-enable-ring">Включить звук</button></div><div class="street-call-actions"><button type="button" class="street-call-choice decline" id="street-decline-call"><span class="street-call-icon">'+phone+'</span>Отклонить</button><button type="button" class="street-call-choice accept" id="street-answer-call"><span class="street-call-icon">'+phone+'</span>Ответить</button></div></div>');
+ shade.classList.add('street-incoming');
+ const avatar=el('live-panda').querySelector('.av');
+ if(avatar){const copy=avatar.cloneNode(false);copy.alt='';el('street-call-portrait').replaceChildren(copy)}
+ el('street-enable-ring').onclick=startStreetRing;
+ el('street-answer-call').onclick=()=>{closePopup();speak(opening.zh)};
+ el('street-decline-call').onclick=closePopup;
+ el('street-answer-call').focus({preventScroll:true});
+ startStreetRing();
+}
 if(themedLesson){streetBrainPromise.then(brain=>{
  if(stage.dataset.brainState!=='full'||responseSeq)return;
  const opening=brain.start(mode);
  liveRow('live-panda',opening);
- if(new URLSearchParams(location.search).get('call')==='1'){
-  popup('Панда звонит','<p class="hint">Panda Street · '+lessonTopics[lessonNumber]+(lessonNumber===5?' · Помоги Панде найти метро':lessonNumber===6?' · Представь, что работаешь в ресторане':lessonNumber===7?' · Договорись о встрече':'')+'</p><button class="action primary" id="street-answer-call">Ответить</button><button class="action" id="street-decline-call">Позже</button>');
-  el('street-answer-call').onclick=()=>{closePopup();speak(opening.zh);};
-  el('street-decline-call').onclick=closePopup;
- }
+ if(new URLSearchParams(location.search).get('call')==='1')showStreetIncomingCall(opening);
 })}
 else if(history.length){let x=history.at(-1);liveRow('live-panda',x.panda);liveRow('live-learner',x.userInfo||recognizedDetail(x.user))}
 })();
