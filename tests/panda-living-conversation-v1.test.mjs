@@ -228,3 +228,23 @@ test('full-answer coaching never guesses an unrelated clock fragment or changes 
  observe(p,'你几点起床？');morningSend(p,'8点');assert.equal(morningSend(p,'跳过').semantic.slot,'skip');
  observe(p,'你几点起床？');morningSend(p,'8点');p.reset();assert.notEqual(answer(p,'我八点起床')?.kind,'living-full-answer');
 });
+
+test('ambiguous time asks for action before offering a complete sentence',()=>{
+ for(const [action,full] of [['吃饭','我八点吃饭'],['睡觉','我八点睡觉'],['工作','我八点工作']]){
+  const p=make({fullAnswerCoach:true});
+  observe(p,'你今天做什么？');
+  let x=morningSend(p,'8点');assert.equal(x.semantic.slot,'clarify');assert.equal(x.line.hanzi,'你八点做什么？');assert.equal(x.toneVerified,false);
+  x=morningSend(p,action);assert.equal(x.semantic.slot,'repeat');assert.match(x.line.hanzi,new RegExp(full));
+  assert.equal(morningSend(p,full).semantic.slot,'complete');
+ }
+});
+test('ambiguous time clarification cannot survive unrelated prompt, low ASR confidence or reset',()=>{
+ for(const cancel of ['prompt','reset','asr','graded']){
+  const p=make({fullAnswerCoach:true});observe(p,'你今天做什么？');morningSend(p,'八点');
+  if(cancel==='prompt')observe(p,'你有什么爱好？');
+  if(cancel==='reset')p.reset();
+  if(cancel==='asr')answer(p,'吃饭',{confidence:.6});
+  if(cancel==='graded')answer(p,'吃饭',{mode:'graded'});
+  assert.notEqual(answer(p,'吃饭')?.kind,'living-full-answer');
+ }
+});
