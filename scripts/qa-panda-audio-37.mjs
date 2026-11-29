@@ -20,5 +20,22 @@ try {
   await page.waitForFunction(id=>window.__playing.some(src=>src.endsWith('/PA-20261129-'+id+'.mp3')),id,{timeout:10000});
   console.log('PASS actual learner replay '+q);
  }
+ // Reproduce the owner's Android sequence: an evaluation is not a film choice.
+ await page.evaluate(()=>window.PandaApprovedBridge337.send('非常好'));
+ await page.waitForFunction(()=>{const h=window.PandaApprovedBridge337.snapshot().history;return h.at(-2)?.hanzi==='非常好'&&h.at(-1)?.who==='panda'});
+ assert.equal((await page.evaluate(()=>window.PandaApprovedBridge337.snapshot())).history.at(-1).hanzi,'你想看什么电影？');
+ console.log('PASS Non-Stop movie question retained after 非常好');
+
+ // Three ordinary turns must fit in the chat strip on Android portrait sizes.
+ for(const viewport of [{width:360,height:640},{width:393,height:740},{width:412,height:800}]){
+  await page.setViewportSize(viewport);
+  await page.waitForFunction(()=>{
+   const root=document.querySelector('#pg346-rows'), rows=[...root.querySelectorAll('.pg346-row')];
+   if(rows.length!==3)return false;
+   const box=root.getBoundingClientRect();
+   return rows.every(row=>{const b=row.getBoundingClientRect();return b.top>=box.top-1&&b.bottom<=box.bottom+1});
+  },null,{timeout:10000});
+  console.log('PASS three complete dialogue cards '+viewport.width+'x'+viewport.height);
+ }
  await ctx.close();
 }finally{await browser.close();}
