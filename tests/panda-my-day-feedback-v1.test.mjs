@@ -299,3 +299,19 @@ test('Panda AI never saves automatic ASR corrections, even with high or unknown 
  h.correct(GRAMMAR_CARD,null,'confirmed-text');
  assert.equal(readDayReview(h.storage)[0].count,1);
 });
+
+test('confirmed grammar groups prioritize recurring patterns across different sentences',()=>{
+ const st=memoryStorage();
+ const a={...GRAMMAR_CARD,ruleGroup:'classifier'};
+ const b={category:'grammar',ruleGroup:'classifier',hanzi:'我有两本书。',pinyin:'Wǒ yǒu liǎng běn shū.',ru:'У меня две книги.'};
+ const c={category:'grammar',ruleGroup:'time',hanzi:'我七点起床。',pinyin:'Wǒ qī diǎn qǐchuáng.',ru:'Я встаю в семь.'};
+ for(const card of [a,b,c])assert.equal(saveGrammarReview(st,card,true),true);
+ assert.equal(dueDayReview(st,START)[0].ruleGroup,'classifier');
+ assert.equal(readDayReview(st).find(x=>x.zh===a.hanzi).observations,1);
+ practiceDayReview(st,c.hanzi,'我六点起床',true,START);
+ assert.equal(readDayReview(st).find(x=>x.zh===c.hanzi).observations,1);
+ assert.equal(dueDayReview(st,START)[0].ruleGroup,'classifier');
+ assert.equal(saveGrammarReview(st,{...a,uncertain:true},true),false);
+ assert.equal(readDayReview(st).find(x=>x.zh===a.hanzi).observations,1);
+ clearDayReview(st);assert.deepEqual(readDayReview(st),[]);
+});
