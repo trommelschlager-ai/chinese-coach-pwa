@@ -1704,7 +1704,11 @@ const clips = new Map([
   ["你现在住在哪里？","./assets/hsk2-about-me/voice-luvvoice-20261120/about15.mp3"],
   ["我现在住在北京。","./assets/hsk2-about-me/voice-luvvoice-20261120/about16.mp3"],
   ["你的爱好是什么？","./assets/hsk2-about-me/voice-luvvoice-20261120/about17.mp3"],
-  ["我的爱好是运动。","./assets/hsk2-about-me/voice-luvvoice-20261120/about18.mp3"]
+  ["我的爱好是运动。","./assets/hsk2-about-me/voice-luvvoice-20261120/about18.mp3"],
+  ["我","./assets/hsk2-about-me/voice-luvvoice-20261120/about19.mp3"],
+  ["叫","./assets/hsk2-about-me/voice-luvvoice-20261120/about20.mp3"],
+  ["名字","./assets/hsk2-about-me/voice-luvvoice-20261120/about21.mp3"],
+  ["住","./assets/hsk2-about-me/voice-luvvoice-20261120/about22.mp3"]
 ].map(([hanzi,url]) => [normalize(hanzi),url])); // Original user's 2026-11-20 LuvVoice recording only.
 const listening = words.map((w,i)=>[w.py,i]);
 const profileSentences = [...phrases];
@@ -2096,7 +2100,7 @@ function intro() {
     '<div class="premium-cover-hero"><div class="premium-cover-copy"><span class="premium-level">HSK 2</span> <span>Урок 1</span><h1>О себе</h1><p class="premium-zh" lang="zh-Hans">自我介绍</p><p>Научись рассказывать о себе на китайском языке.</p></div></div>'+
     '<div class="premium-cover-progress"><span>Прогресс урока</span><strong>'+Math.round(count*100/courseSections.length)+'%</strong><progress value="'+count+'" max="'+courseSections.length+'"></progress><div class="premium-progress-segments" aria-hidden="true">'+courseSections.map((_,i)=>'<span class="'+(sectionComplete(i)?'done':'')+'"></span>').join('')+'</div></div>'+
     '<div class="premium-cover-plan"><h2>Содержание урока</h2><ol>'+
-    [['Слова','6 слов','M3 4h7a2 2 0 0 1 2 2v14a3 3 0 0 0-3-3H3z M21 4h-7a2 2 0 0 0-2 2v14a3 3 0 0 1 3-3h6z'],['Грамматика','1 правило','M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5'],['Речь','Практика','M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3 M8 22h8'],['Тесты','6 заданий','M9 5h12 M9 12h12 M9 19h12 M2 5l2 2 3-4 M2 12l2 2 3-4 M2 19l2 2 3-4'],['Рассказ','И диалог','M21 11a9 9 0 0 1-9 9H4l2-4a9 9 0 1 1 15-5z M8 11h.1 M12 11h.1 M16 11h.1']].map(([label,sub,icon],i)=>'<li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+icon+'"/></svg><strong>'+label+'</strong><small>'+sub+'</small>'+(sectionComplete(i)?'<span class="premium-plan-check" aria-label="Пройдено">✓</span>':'')+'</li>').join('')+
+    [['Слова','10 слов','M3 4h7a2 2 0 0 1 2 2v14a3 3 0 0 0-3-3H3z M21 4h-7a2 2 0 0 0-2 2v14a3 3 0 0 1 3-3h6z'],['Грамматика','1 правило','M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5'],['Речь','Практика','M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3 M8 22h8'],['Тесты','6 заданий','M9 5h12 M9 12h12 M9 19h12 M2 5l2 2 3-4 M2 12l2 2 3-4 M2 19l2 2 3-4'],['Рассказ','И диалог','M21 11a9 9 0 0 1-9 9H4l2-4a9 9 0 1 1 15-5z M8 11h.1 M12 11h.1 M16 11h.1']].map(([label,sub,icon],i)=>'<li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+icon+'"/></svg><strong>'+label+'</strong><small>'+sub+'</small>'+(sectionComplete(i)?'<span class="premium-plan-check" aria-label="Пройдено">✓</span>':'')+'</li>').join('')+
     '</ol></div></section>';
 }
 // Restore the four separate vocabulary items from the approved seven-row reference.
@@ -2497,16 +2501,16 @@ function finish() {
 }
 function advanceWordReplay(sequence){
   if(wordReplay!==sequence || state.step!==2)return;
-  const index=sequence.order[sequence.cursor++];
-  if(index===undefined){wordReplay=null;repeatWordsButton.textContent='↻ Повторить';setStatus('Повторение шести основных слов завершено.',true);return;}
-  const word=words[index],button=[...workspace.querySelectorAll('.word-row [data-say]')].find(b=>normalize(b.dataset.say)===normalize(word.zh));
+  const text=sequence.order[sequence.cursor++];
+  if(text===undefined){wordReplay=null;repeatWordsButton.textContent='↻ Повторить';setStatus('Повторение всех десяти слов завершено.',true);return;}
+  const button=[...workspace.querySelectorAll('.word-list :is(.word-row,.reference-vocab-row) > .orb[data-say], .word-list .reference-vocab-audio .orb[data-say]')].find(b=>normalize(b.dataset.say)===normalize(text));
   if(!button){clearMedia();setStatus('Не удалось найти запись для повторения.');return;}
-  button.closest('.word-row')?.scrollIntoView({block:'nearest'});
-  play(word.zh,button,sequence);
+  button.closest('article')?.scrollIntoView({block:'nearest'});
+  play(text,button,sequence);
 }
 function repeatVocabulary(){
   if(wordReplay){clearMedia();setStatus('Повторение остановлено.');return;}
-  clearMedia();const sequence={order:[0,3,4,1,2,5],cursor:0};wordReplay=sequence;repeatWordsButton.textContent='■ Стоп';advanceWordReplay(sequence);
+  clearMedia();const sequence={order:['我','叫','名字','来自','住','工作','爱好','现在','住在','学习'],cursor:0};wordReplay=sequence;repeatWordsButton.textContent='■ Стоп';advanceWordReplay(sequence);
 }
 async function play(text,button,sequence=null) {
   if(window.PandaPremiumPilot?.isRecording()){setStatus('Сначала останови запись в Panda Mirror.');return;}
@@ -3004,7 +3008,7 @@ import {mountPilot} from './assets/panda-premium-lesson-pilot-v1.mjs';
 window.PandaPremiumPilot=mountPilot({workspace, app, words, clips, normalize, getState:()=>state, completed:()=>[0,1,2,3,4].every(sectionComplete), clearMedia});
 window.PandaPremiumPilot.render();
 if ('serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('./sw.js?v=394',{scope:'./',updateViaCache:'none'})
+  navigator.serviceWorker.register('./sw.js?v=395',{scope:'./',updateViaCache:'none'})
     .then(()=>navigator.serviceWorker.ready)
     .then(reg=>reg.active?.postMessage({type:'CACHE_PREMIUM_LESSON'}))
     .catch(()=>{ /* Online practice and local progress remain available. */ });
