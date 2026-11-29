@@ -17,9 +17,11 @@ const base=process.env.QA_BASE||'http://127.0.0.1:4173',out='qa/street-approved-
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});
 
 async function verifySakuraVisible(page,stage,step,width){
- const scope='#app', selectors=stage==='phrase'?['.screenhead','#pg-content','.pair-word']:stage==='grammar'?['.screenhead','#pg-content','.grammar-card .rule']:['.screenhead','#pg-content'];
+ const selectors=stage==='phrase'?['.screenhead','#pg-content','.pair-word']:stage==='grammar'?['.screenhead','#pg-content','.grammar-card .rule']:['.screenhead','#pg-content'];
  for(const selector of selectors){
-  const el=page.locator(selector).first();
+  const matches=page.locator(selector);
+ for(let k=0;k<await matches.count();k++){
+ const el=matches.nth(k);
   const result=await el.evaluate(async e=>{
    const style=getComputedStyle(e),bg=style.backgroundImage,uris=[...bg.matchAll(/url\(["']?(data:image\/webp;base64,[A-Za-z0-9+/=]+)["']?\)/g)].map(m=>m[1]);
    const decoded=await Promise.all(uris.map(async src=>{const im=new Image();im.src=src;await im.decode();return [im.naturalWidth,im.naturalHeight]}));
@@ -30,15 +32,16 @@ async function verifySakuraVisible(page,stage,step,width){
   if(stage==='phrase'||stage==='grammar'){
    // Real rendered pixel difference, not merely checking a stylesheet link.
    const before=await el.screenshot({animations:'disabled'});
-   const previous=await el.evaluate(e=>{const p=e.getAttribute('style');e.style.setProperty('background-image','linear-gradient(#fffaff,#f5e5fc)','important');return p;});
+   const previous=await el.evaluate(e=>{const p=e.getAttribute('style');const original=getComputedStyle(e).backgroundImage;const undecorated=original.replace(/url\(["']?data:image\/webp;base64,[A-Za-z0-9+/=]+["']?\)\s*,\s*/g,'');e.style.setProperty('background-image',undecorated,'important');return p;});
    const after=await el.screenshot({animations:'disabled'});
    await el.evaluate((e,p)=>p===null?e.removeAttribute('style'):e.setAttribute('style',p),previous);
    const ratio=await page.evaluate(async ({a,b})=>{
     const load=async s=>{const im=new Image();im.src='data:image/png;base64,'+s;await im.decode();return im;};
     const [ia,ib]=await Promise.all([load(a),load(b)]);const canvas=document.createElement('canvas');canvas.width=ia.width;canvas.height=ia.height;const c=canvas.getContext('2d',{willReadFrequently:true});c.drawImage(ia,0,0);const x=c.getImageData(0,0,canvas.width,canvas.height).data;c.clearRect(0,0,canvas.width,canvas.height);c.drawImage(ib,0,0);const y=c.getImageData(0,0,canvas.width,canvas.height).data;let changed=0;for(let i=0;i<x.length;i+=4){if(Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2])>30)changed++}return changed/(x.length/4);
    },{a:before.toString('base64'),b:after.toString('base64')});
-   assert(ratio>.002,'Decor visually absent '+selector+' '+ratio);
+   assert(ratio>.002,'Decor visually absent '+selector+' '+k+' '+ratio);
   }
+ }
  }
  if(stage==='phrase'){
   const fit=await page.locator('.pair-word').evaluateAll(cards=>cards.map(e=>{const r=e.getBoundingClientRect(),t=e.querySelector('.pair-ru').getBoundingClientRect();return {h:r.height,overflow:t.bottom>r.bottom-4}}));assert.equal(fit.length,2);assert(Math.abs(fit[0].h-fit[1].h)<3&&fit.every(x=>!x.overflow),'Paired cards must be equal, text inside');
@@ -75,4 +78,4 @@ try{for(const [width,height] of [[360,640],[393,873],[412,915]]){
  if(['cover','phrase','examples','tone','record','build','listen','finish','ai'].includes(stage)){const fit=await area.evaluate(el=>({scroll:el.scrollHeight,visible:el.clientHeight}));if(fit.scroll>fit.visible+2)await page.screenshot({path:out+'/overflow-'+n+'-'+width+'-'+(k+1)+'.png',animations:'disabled'});assert(fit.scroll<=fit.visible+2,'Screen overflow '+n+'/'+k+'/'+width+': '+JSON.stringify(fit));}
  if(n===1||[0,1,5,6,11,12,19,20,21,26,29,30].includes(k))await page.screenshot({path:out+'/'+n+'-'+width+'-'+(k+1)+'.png',animations:'disabled'});
  count++;if(k<expected.length-1){await page.waitForTimeout(320);await page.locator(stage==='cover'?'#street-cover-start':'#pg-next').click();await page.waitForFunction(c=>document.querySelector('#pg-counter').textContent===c,String(k+2).padStart(2,'0')+' / '+expected.length);}}
- assert.deepEqual(errors,[]);assert.equal(await page.locator('a.street-pink-link').getAttribute('href'),'./panda-street-ai-preview.html');await page.close();}const map=await ctx.newPage();await map.goto(base+'/panda-street-hsk1-map.html');const art=map.locator('.stage>img');await art.waitFor();assert((await art.getAttribute('src')).endsWith('/map.webp'));await art.evaluate(i=>i.decode());await map.locator('[data-act="grammar"]').click();await map.waitForURL('**/panda-street-slang-lesson1-preview.html?stage=grammar');await map.locator('#pg-content[data-stage="grammar"]').waitFor();await map.close();await ctx.close();}assert.equal(count,150);console.log('PASS '+count+' screens');}finally{await browser.close();}
+ assert.deepEqual(errors,[]);assert.equal(await page.locator('a.street-pink-link').getAttribute('href'),'./panda-street-ai-preview.html');await page.close();}if(width===393){const fallback=await ctx.newPage();await fallback.route('**/assets/panda-street-sakura-v1.css*',route=>route.abort());await fallback.goto(base+'/panda-street-slang-lesson1-preview.html?stage=phrase');await fallback.locator('#pg-content[data-stage="phrase"]').waitFor();await verifySakuraVisible(fallback,'phrase',2,width);await fallback.screenshot({path:out+'/1-393-css-blocked.png',animations:'disabled'});await fallback.close();}const map=await ctx.newPage();await map.goto(base+'/panda-street-hsk1-map.html');const art=map.locator('.stage>img');await art.waitFor();assert((await art.getAttribute('src')).endsWith('/map.webp'));await art.evaluate(i=>i.decode());await map.locator('[data-act="grammar"]').click();await map.waitForURL('**/panda-street-slang-lesson1-preview.html?stage=grammar');await map.locator('#pg-content[data-stage="grammar"]').waitFor();await map.close();await ctx.close();}assert.equal(count,150);console.log('PASS '+count+' screens');}finally{await browser.close();}
