@@ -20,5 +20,10 @@ try {
   await page.waitForFunction(id=>window.__playing.some(src=>src.endsWith('/PA-20261129-'+id+'.mp3')),id,{timeout:10000});
   console.log('PASS actual learner replay '+q);
  }
+ // Reproduce the owner's Android sequence: an evaluation is not a film choice.
+ await page.evaluate(()=>window.PandaApprovedBridge337.send('非常好'));
+ await page.waitForFunction(()=>{const h=window.PandaApprovedBridge337.snapshot().history;return h.at(-2)?.hanzi==='非常好'&&h.at(-1)?.who==='panda'});
+ assert.equal((await page.evaluate(()=>window.PandaApprovedBridge337.snapshot())).history.at(-1).hanzi,'你想看什么电影？');
+ console.log('PASS Non-Stop movie question retained after 非常好');
  await ctx.close();
 }finally{await browser.close();}
