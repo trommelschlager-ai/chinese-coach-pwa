@@ -1626,6 +1626,17 @@ html.course-layout body #app#app[data-view] #pg433#pg433 #premium-repeat-words[h
 html.course-layout body #app#app[data-view="2"] #pg433#pg433 #premium-repeat-words {background:#0d382c!important;border:1px solid #d5b16b!important;color:#fff4d7!important}
 html.course-layout body #app#app[data-view="6"] #pg433#pg433 .premium-mirror-target {background:transparent!important;color:#17553c!important;border:0!important;border-radius:4px!important;text-align:left!important;font-size:12px!important;font-weight:700!important;padding:4px 0!important;min-height:26px!important;box-shadow:none!important;text-decoration:underline!important}
 </style>
+<style id="premium-mirror-result-v5">
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 .reference-speech-banner small {color:#f6e5bb!important}
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 .premium-mirror-result {margin:8px 0 4px;padding:8px;border:1px solid #c9a76c;border-radius:12px;background:#fff9eb;color:#17483d}
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 .premium-mirror-result[hidden] {display:none!important}
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 .premium-mirror-result h4 {font:700 17px/1.2 Georgia,serif;margin:0 0 5px}
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 .premium-mirror-result p {font-size:12px!important;margin:4px 0!important}
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 .premium-mirror-result svg {display:block;width:100%;height:auto;max-height:70px}
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 .premium-mirror-result .mirror-tone-graph svg {max-height:140px}
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 [data-premium-status] {color:#17483d!important;font-weight:650!important}
+html.course-layout body #app#app[data-view] #pg433#pg433 [data-say][aria-pressed="true"] {outline:2px solid #d5b16b!important;outline-offset:2px!important}
+</style>
 <meta name="application-version" content="HSK2 Premium 1.0-rc1">
 </head>
 <body>
@@ -1948,6 +1959,7 @@ function setStatus(message, good = false) {
 }
 
 function clearMedia(keepWordReplay=false) {
+  window.PandaPremiumPilot?.stopPlayback();
   if(!keepWordReplay){wordReplay=null;repeatWordsButton.textContent='↻ Повторить';}
   if (audio) {
     audio.pause();
@@ -2095,8 +2107,9 @@ const referenceVocabulary = [
  {zh:'住',py:'zhù',ru:'жить, проживать',example:2}
 ];
 function referenceWordCard(word) {
- const example = word.example===null ? '<button type="button" class="orb missing" disabled aria-label="Отдельной записи пока нет">'+speaker+'</button>' : '<button type="button" class="orb reference-example-audio" data-say="'+escape(phrases[word.example][0])+'" aria-label="Прослушать целую фразу-пример: '+escape(phrases[word.example][0])+'">'+speaker+'</button>';
- return '<article class="reference-vocab-row"><strong lang="zh-Hans">'+escape(word.zh)+'</strong><span class="reference-vocab-py">'+escape(word.py)+'</span><span class="reference-vocab-ru">'+escape(word.ru)+'</span><div class="reference-vocab-audio">'+example+'</div><small class="reference-audio-note">'+(word.example===null?'Нет отдельной записи':'Аудио фразы-примера')+'</small></article>';
+ const available=clips.has(normalize(word.zh));
+ const control=audioButton(word.zh,speaker);
+ return '<article class="reference-vocab-row"><strong lang="zh-Hans">'+escape(word.zh)+'</strong><span class="reference-vocab-py">'+escape(word.py)+'</span><span class="reference-vocab-ru">'+escape(word.ru)+'</span><div class="reference-vocab-audio">'+control+'</div><small class="reference-audio-note">'+(available?'':'Запись слова ещё не готова')+'</small></article>';
 }
 function newWords() {
   const canPlay = words.every(word => clips.has(normalize(word.zh)));
@@ -2496,6 +2509,7 @@ function repeatVocabulary(){
   clearMedia();const sequence={order:[0,3,4,1,2,5],cursor:0};wordReplay=sequence;repeatWordsButton.textContent='■ Стоп';advanceWordReplay(sequence);
 }
 async function play(text,button,sequence=null) {
+  if(window.PandaPremiumPilot?.isRecording()){setStatus('Сначала останови запись в Panda Mirror.');return;}
   const clip = clips.get(normalize(text));
   if (!clip) {
     setStatus('Отдельной записи для «' + text + '» пока нет.');
@@ -2537,13 +2551,14 @@ async function play(text,button,sequence=null) {
   },{once:true});
   try {
     await player.play();
-    if (audio === player && origin === scope()) setStatus('Запись воспроизводится.',true);
+    if (audio === player && origin === scope()) setStatus('Сейчас звучит: '+text,true);
   } catch {
     failure();
   }
 }
 
 function recognize(allowed,onMatch,onMiss) {
+  if(window.PandaPremiumPilot?.isRecording()){setStatus('Сначала останови запись в Panda Mirror.');return;}
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Recognition || !window.isSecureContext) {
     state.practiceMode = 'self'; save();
