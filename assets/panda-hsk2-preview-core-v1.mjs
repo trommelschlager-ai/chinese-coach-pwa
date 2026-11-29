@@ -437,7 +437,9 @@ function submit(raw){
  if(pending){
   const key=normalizeAnswer(input);
   const skip=/^(пропустить|跳过)$/iu.test(key);
-  const matched=key===normalizeAnswer(pending.hanzi);
+  const question=hsk2&&!pending.next?getTopic(hsk2.id).questions[hsk2.index]:null;
+  const alternate=question?.options.some(([hanzi])=>normalizeAnswer(hanzi)===key);
+  const matched=key===normalizeAnswer(pending.hanzi)||alternate;
   if(skip||matched){
    state.fullAnswer=null;
    if(pending.next){
@@ -449,6 +451,14 @@ function submit(raw){
    return;
   }
   learner(input,null);
+  const updated=question?courseFragmentModel(input,hsk2.id,hsk2.index,question):null;
+  if(updated&&normalizeAnswer(updated[0])!==normalizeAnswer(pending.hanzi)){
+   modelFullAnswer(updated);
+   return;
+  }
+  note('Попробуй полной фразой: '+pending.hanzi+(pending.next?
+   ' Можно написать «пропустить» и продолжить разговор.':
+   ' Можно написать «пропустить», чтобы вернуться к вопросу.'));
   return;
  }
  const previous=state.history.at(-1);
