@@ -1928,6 +1928,305 @@ const PANDA_USER_20261128_BATCH=Object.freeze([
   }
 ]);
 const USER_20261128_BY_ZH=new Map(PANDA_USER_20261128_BATCH.map(e=>[voiceNorm(e.zh),e]));
+const PANDA_USER_20261129_BATCH=Object.freeze([
+  {
+    "id": "PA-20261129-001",
+    "zh": "非常好。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-001.mp3",
+    "role": "panda-ai-female",
+    "bytes": 10220,
+    "sha256": "391f87b0af67170b514372b85426d6c3a314a7ff475c2eec6ce6d4d872cdea94"
+  },
+  {
+    "id": "PA-20261129-002",
+    "zh": "我想看电影。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-002.mp3",
+    "role": "panda-ai-female",
+    "bytes": 13484,
+    "sha256": "2f139ebe6ce4caf2e21ce4cf54281a3151f6b8c378533cacdc2c617ca94e81aa"
+  },
+  {
+    "id": "PA-20261129-003",
+    "zh": "我非常好。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-003.mp3",
+    "role": "panda-ai-female",
+    "bytes": 11948,
+    "sha256": "e81ba9848ecc763455838a8cd86f7f2cab39980e41794b82370dd7e47ce553f5"
+  },
+  {
+    "id": "PA-20261129-004",
+    "zh": "不太好。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-004.mp3",
+    "role": "panda-ai-female",
+    "bytes": 10220,
+    "sha256": "47b4b428dd108a3f496ff32d20ff07f494432dd6e1176415098bf4848f95cc18"
+  },
+  {
+    "id": "PA-20261129-005",
+    "zh": "我不好。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-005.mp3",
+    "role": "panda-ai-female",
+    "bytes": 9836,
+    "sha256": "c16995bf3d587fbb89f439f861f29344d4f5e04b9d562a17eb4d3828dc83b6b0"
+  },
+  {
+    "id": "PA-20261129-006",
+    "zh": "还好。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-006.mp3",
+    "role": "panda-ai-female",
+    "bytes": 8300,
+    "sha256": "88b2defa052f86b5386d4e221dac3184cfeaa7d6049965ff1607bc090f62fae9"
+  },
+  {
+    "id": "PA-20261129-007",
+    "zh": "不错。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-007.mp3",
+    "role": "panda-ai-female",
+    "bytes": 8300,
+    "sha256": "5d377d9bc2c5a54e1feb358b913194862dd3677ff01e10113bd88f7f4994df80"
+  },
+  {
+    "id": "PA-20261129-008",
+    "zh": "很不错。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-008.mp3",
+    "role": "panda-ai-female",
+    "bytes": 9836,
+    "sha256": "fb1bf06ee51b15e48d8b18decd632291ae4e57eecac72515de0e7c064b609dc1"
+  },
+  {
+    "id": "PA-20261129-009",
+    "zh": "我很不错。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-009.mp3",
+    "role": "panda-ai-female",
+    "bytes": 11180,
+    "sha256": "5299a4af559b17411ed23974481afd2a38bb63ffb22e5e04e15629a75bcaeefb"
+  },
+  {
+    "id": "PA-20261129-010",
+    "zh": "我还好。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-010.mp3",
+    "role": "panda-ai-female",
+    "bytes": 9260,
+    "sha256": "6da1f26541f2e4b0935c1905070faee22d17e27c6414871413bfbd4b086bf7cf"
+  },
+  {
+    "id": "PA-20261129-011",
+    "zh": "我想看喜剧片。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-011.mp3",
+    "role": "panda-ai-female",
+    "bytes": 15404,
+    "sha256": "84f18021d3c731f3d997cc33a0442a2b96ddd6113314811f6715106ff4ab45a9"
+  },
+  {
+    "id": "PA-20261129-012",
+    "zh": "我想看动作片。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-012.mp3",
+    "role": "panda-ai-female",
+    "bytes": 15212,
+    "sha256": "2678f0eb579f89202f9334d6552e583932f80b60003182953b79d1667eca510c"
+  },
+  {
+    "id": "PA-20261129-013",
+    "zh": "你为什么喜欢喜剧片？",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-013.mp3",
+    "role": "panda-ai-female",
+    "bytes": 18668,
+    "sha256": "cd3563906b5a577db6f0d8b14f0d6d07b21b11c7765c56d17f7c18e49089441d"
+  },
+  {
+    "id": "PA-20261129-014",
+    "zh": "我今天不工作。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-014.mp3",
+    "role": "panda-ai-female",
+    "bytes": 14444,
+    "sha256": "a1ff2dc356d512e03c2d7461db6e79d2a8b12850cb8ff0afc62514ca49a85ffb"
+  },
+  {
+    "id": "PA-20261129-015",
+    "zh": "我今天休息。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-015.mp3",
+    "role": "panda-ai-female",
+    "bytes": 13100,
+    "sha256": "3820414c2feb5287f1f2c54967fa607cb900e5d0a699307b206b44e2d8af9410"
+  },
+  {
+    "id": "PA-20261129-016",
+    "zh": "现在我很忙。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-016.mp3",
+    "role": "panda-ai-female",
+    "bytes": 13868,
+    "sha256": "46e127d367e395494585b0893e2f47baf72b9db4c952d22fcf30dbc69cb90f5d"
+  },
+  {
+    "id": "PA-20261129-017",
+    "zh": "我现在在休息。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-017.mp3",
+    "role": "panda-ai-female",
+    "bytes": 15020,
+    "sha256": "a8e7f0063d843078dce559a5737a26a025dbe69b46f40e999645ead3510186ef"
+  },
+  {
+    "id": "PA-20261129-018",
+    "zh": "我今天不上班。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-018.mp3",
+    "role": "panda-ai-female",
+    "bytes": 14636,
+    "sha256": "dbdfa9b5be17e3bc24613650851c9a28868ddb6eb2d4742a37c23db5e182f9fd"
+  },
+  {
+    "id": "PA-20261129-019",
+    "zh": "我在工作。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-019.mp3",
+    "role": "panda-ai-female",
+    "bytes": 11564,
+    "sha256": "7108cf47a3b71cbc7e24df09cd0d1da60ef28acb2c023776059e842891330952"
+  },
+  {
+    "id": "PA-20261129-020",
+    "zh": "我想休息。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-020.mp3",
+    "role": "panda-ai-female",
+    "bytes": 11948,
+    "sha256": "f757146bb60ac8619553cf79d31d648de94a21774818062840fdeb436355e247"
+  },
+  {
+    "id": "PA-20261129-021",
+    "zh": "我想练习声调。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-021.mp3",
+    "role": "panda-ai-female",
+    "bytes": 15020,
+    "sha256": "9d8acb262f93db975e27c606ead85fc7d8f2cd40e050d04d330a43e115ece37c"
+  },
+  {
+    "id": "PA-20261129-022",
+    "zh": "我不懂。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-022.mp3",
+    "role": "panda-ai-female",
+    "bytes": 9644,
+    "sha256": "58ad280a136e7ad5f91aa53e9699d3c994093c2b9c485be00b062fe4127165f6"
+  },
+  {
+    "id": "PA-20261129-023",
+    "zh": "请说简单一点。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-023.mp3",
+    "role": "panda-ai-female",
+    "bytes": 15596,
+    "sha256": "4bf9ccc2c599e0c530a0f3a9437cf09521c0acd2f3c7f837d82a08383797e155"
+  },
+  {
+    "id": "PA-20261129-024",
+    "zh": "你现在睡觉吗？",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-024.mp3",
+    "role": "panda-ai-female",
+    "bytes": 14828,
+    "sha256": "3679d6a10dad837f9ed36b59e587a63247499cfe44f132b4167ed931e1470f42"
+  },
+  {
+    "id": "PA-20261129-025",
+    "zh": "你睡觉了吗？",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-025.mp3",
+    "role": "panda-ai-female",
+    "bytes": 11948,
+    "sha256": "647ace49b921558e4101d3301316e3228dcecf434abaf28f444d97ca280463b0"
+  },
+  {
+    "id": "PA-20261129-026",
+    "zh": "你睡了没有？",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-026.mp3",
+    "role": "panda-ai-female",
+    "bytes": 12524,
+    "sha256": "3e22c87e121d9e8dfb29b0acbccbfaae74c6fa3965ca8d1da5ae4eee85448a4f"
+  },
+  {
+    "id": "PA-20261129-027",
+    "zh": "后天。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-027.mp3",
+    "role": "panda-ai-female",
+    "bytes": 8684,
+    "sha256": "7923830fd2322130a5f88d8ee2869bcc092e78827a24a0a7bfb7854006cd53d4"
+  },
+  {
+    "id": "PA-20261129-028",
+    "zh": "去中国。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-028.mp3",
+    "role": "panda-ai-female",
+    "bytes": 10604,
+    "sha256": "284295b86c1a5ec4aafcdeef77dd5052a6acb0551c6b3d7cb02b06aa11bb22a8"
+  },
+  {
+    "id": "PA-20261129-029",
+    "zh": "我想去公园。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-029.mp3",
+    "role": "panda-ai-female",
+    "bytes": 13292,
+    "sha256": "3a46f2d51780422b8f22ac82391c379152ce4fe7c23c92426e9087f104eca46f"
+  },
+  {
+    "id": "PA-20261129-030",
+    "zh": "我不喜欢跑步了。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-030.mp3",
+    "role": "panda-ai-female",
+    "bytes": 15212,
+    "sha256": "1f536076e1c5b7ccf5d911ce50303273f4e25ca266599beb634eb18c04f40bb8"
+  },
+  {
+    "id": "PA-20261129-031",
+    "zh": "你还记得我的爱好吗？",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-031.mp3",
+    "role": "panda-ai-female",
+    "bytes": 18284,
+    "sha256": "e4f5f5c67f1891829c926c2a45026b23fd3f7023a331bdece41ce0acabbde3d6"
+  },
+  {
+    "id": "PA-20261129-032",
+    "zh": "你记得我想练习什么吗？",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-032.mp3",
+    "role": "panda-ai-female",
+    "bytes": 19052,
+    "sha256": "0c4e9b191bfd1662fc0b844e2614828b357a9596692f4821659545a507fb9320"
+  },
+  {
+    "id": "PA-20261129-033",
+    "zh": "聊聊我的早上吧。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-033.mp3",
+    "role": "panda-ai-female",
+    "bytes": 15404,
+    "sha256": "fff1c23f95d7272797df90662b7dfa4aaae37fc6e9558c7721c1bfe193a3af8d"
+  },
+  {
+    "id": "PA-20261129-034",
+    "zh": "说说我的一天。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-034.mp3",
+    "role": "panda-ai-female",
+    "bytes": 14636,
+    "sha256": "f360e49b3973eb261f8a0993ff5f3523436e52fddd316f2e991e811a265cf5b2"
+  },
+  {
+    "id": "PA-20261129-035",
+    "zh": "我们练习对话吧。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-035.mp3",
+    "role": "panda-ai-female",
+    "bytes": 15596,
+    "sha256": "170b4cc7f7a92b5576bedd7c825e3a7b0547c7d97f4b0b092ceffb0a05bde0b1"
+  },
+  {
+    "id": "PA-20261129-036",
+    "zh": "不是每天。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-036.mp3",
+    "role": "panda-ai-female",
+    "bytes": 12140,
+    "sha256": "0265766c4ad48f13d79ed19d3fe1e97b648e58f6b1866b6325f9a0c5ba26a4e5"
+  },
+  {
+    "id": "PA-20261129-037",
+    "zh": "太难了。",
+    "src": "./assets/panda-ai-voice-20261129/PA-20261129-037.mp3",
+    "role": "panda-ai-female",
+    "bytes": 9836,
+    "sha256": "31c0ff6afb6c81f8f014187efed1c334f86cfc5999d2ed85ddfeb0843bf2b2e4"
+  }
+]);
+const USER_20261129_BY_ZH=new Map(PANDA_USER_20261129_BATCH.map(e=>[voiceNorm(e.zh),e]));
 export function lookupApprovedPandaVoice(text){
  const key=voiceNorm(text);if(!key)return null;
  const travel=TRAVEL_VOICE_BY_ZH.get(key);if(travel)return {src:travel.src,start:0,end:null,source:'panda-user-upload:travel-20261126'};
@@ -1944,5 +2243,6 @@ export function lookupApprovedPandaVoice(text){
  if(courseSrc)return {src:courseSrc,start:0,end:null,source:'panda-approved-luvvoice:hsk2-20261122'};
  const supplied=USER_V563_BY_ZH.get(key);if(supplied)return {src:supplied.src,start:0,end:null,source:'panda-user-upload:batch01-v563'};
  const added=USER_20261127_BY_ZH.get(key);if(added)return {src:added.src,start:0,end:null,source:'panda-user-upload:20261127'};
- const batch86=USER_20261128_BY_ZH.get(key);return batch86?{src:batch86.src,start:0,end:null,source:'panda-user-upload:20261128'}:null;
+ const batch86=USER_20261128_BY_ZH.get(key);if(batch86)return {src:batch86.src,start:0,end:null,source:'panda-user-upload:20261128'};
+ const batch37=USER_20261129_BY_ZH.get(key);return batch37?{src:batch37.src,start:0,end:null,source:'panda-user-upload:20261129'}:null;
 }
