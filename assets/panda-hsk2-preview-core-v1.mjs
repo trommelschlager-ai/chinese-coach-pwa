@@ -1,4 +1,5 @@
-import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview} from './panda-hsk2-day-understanding-v1.mjs?v=6';
+import {movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
+import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview} from './panda-hsk2-day-understanding-v1.mjs?v=7';
 import {friendlyIntroduction,everydayMeaning} from './panda-everyday-meaning-v515.mjs?v=543';
 import {respondToNaturalStatement,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=563&rev=568';
 import {clarificationLine} from './panda-clarification-map-v504.mjs?v=505';
@@ -43,7 +44,7 @@ const dayLaunch=dayParams.get('practice')==='day';
 const semanticRequested=dayParams.get('semantic')!=='0'&&!['practice','scenario','from','topic','lesson'].some(k=>dayParams.has(k));
 let semanticPilot=null,semanticMetadata=null,semanticContinues=false,expressionSequence=0;
 const semanticFreeChat=()=>!!semanticPilot&&!state.dayMode&&entry.beginnerGreeting&&hsk2?.id===101&&hsk2.openChat===true&&state.mode==='nonstop';
-function resetSemanticPilot(){semanticPilot?.reset();semanticContinues=false;}
+function resetSemanticPilot(){semanticPilot?.reset();semanticContinues=false;state.fullAnswer=null;}
 function observeSemanticPanda(line,owned=line?.analysis?.semanticPilot===true){
  if(semanticFreeChat())semanticPilot.observePanda({hanzi:line.hanzi||line.panda,pinyin:line.pinyin,ru:line.ru},{continuesLearnerTurn:semanticContinues,legacyFamily:!owned});
  semanticContinues=false;
@@ -53,7 +54,7 @@ const rig=createPandaRig($('character'),$('panda-canvas'));
 let conversation,base,audio=null,audioFrame=0,audioBufferTimer=0,recognition=null,epoch=0,watchdog,speechEndTimer,recognitionEndTimer,poseTimer,followupTimer;
 let pandaVisualAudioLevel=0; // Read-only signal for the approved face animation.
 let micActivatedAt=0; // Guard the first seconds of a new recording against accidental second taps.
-const state={mode:'short',step:0,done:false,slow:false,allowed:[],cursor:0,askedInTopic:0,prompt:null,display:null,history:[],discussed:new Set(),questions:[],answers:[],awaitQuestion:false,speechConsent:false,active:false,hint:false,confidence:null,reviewStep:null,topic:1,lockedTopic:null,pendingAudioReply:null,turns:0,profile:readSharedPandaProfile(storage),followup:null,speechSignal:null,dayMode:dayLaunch,dayMini,dayStep:0,dayDone:false,dayResumeStep:null};
+const state={mode:'short',step:0,done:false,slow:false,allowed:[],cursor:0,askedInTopic:0,prompt:null,display:null,history:[],discussed:new Set(),questions:[],answers:[],awaitQuestion:false,speechConsent:false,active:false,hint:false,confidence:null,reviewStep:null,topic:1,lockedTopic:null,pendingAudioReply:null,fullAnswer:null,turns:0,profile:readSharedPandaProfile(storage),followup:null,speechSignal:null,dayMode:dayLaunch,dayMini,dayStep:0,dayDone:false,dayResumeStep:null};
 // Cache verified question groups while the same HSK lessons are unlocked.
 let cachedAskGroupsKey='',cachedAskGroups=[];
 function topicCatalogGroups(){
@@ -295,6 +296,7 @@ function initLesson(id){
  if(state.dayMode){state.mode='nonstop';state.dayStep=0;state.dayDone=false;$('back-link').href=dayReturnHref();$('allowed-topics').textContent='Практика Мой день: вопросы ограничены словами, которые ученик уже прошёл в курсе 2.';askNext();}else if(state.mode==='nonstop')askNext();else say(conversation.lines[0],false);
 }
 function askNext(){
+ state.fullAnswer=null;
  cancelFollowup();stopRecognition();stopAudio();state.awaitQuestion=false;state.dayResumeStep=null;
  if(state.dayMode){
   const prompt=dailyQuestions(state.dayMini)[state.dayStep];
@@ -347,6 +349,7 @@ function beginHSK2(id,index=0,autoplay=true,skipInitialQuestion=false){
  if(!skipInitialQuestion)askHSK2(autoplay);return true;
 }
 function askHSK2(autoplay=true){
+ state.fullAnswer=null;
  const q=getTopic(hsk2.id).questions[hsk2.index],l=prompt(q);
  state.prompt={line:{...l,accepted:q.options.map(a=>a[0])}};state.awaitQuestion=false;state.hint=false;say(l,autoplay);
 }
@@ -415,9 +418,63 @@ function meaningExplanation(line){
  const breakdown={'你能说得简单一点吗':'你 — ты; 能 — мочь; 说得 — говорить определённым образом; 简单一点 — немного проще; 吗 — вопросительная частица.','你打算什么时候去':'打算 — планировать; 什么时候 — когда; 去 — идти или ехать.','我想学中文':'我 — я; 想 — хотеть; 学中文 — учить китайский.','我在和你聊天':'我 — я; 在 — действие сейчас; 和你 — с тобой; 聊天 — разговаривать.','然后呢':'然后 — затем; 呢 — вопрос о продолжении.'};
  return 'Значение: '+(line?.ru||'')+(breakdown[key]?' '+breakdown[key]:'');
 }
+function modelFullAnswer(phrase,next){
+ const [hanzi,pinyin,ru]=phrase;
+ state.fullAnswer={hanzi,pinyin,ru,next};
+ say({hanzi,pinyin,ru:'Повтори полным предложением: '+ru});
+}
+function continueMovie(line){
+ if(hsk2?.context)hsk2.context={...hsk2.context,awaiting:null};
+ state.awaitQuestion=true;
+ state.naturalAwaiting=null;
+ say(hsk2Line(line));
+ note('Продолжаем разговор. Тоны не оценивались.');
+}
 function submit(raw){
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
+ const pending=state.fullAnswer;
+ if(pending){
+  const key=normalizeAnswer(input);
+  const skip=/^(пропустить|跳过)$/iu.test(key);
+  const matched=key===normalizeAnswer(pending.hanzi);
+  if(skip||matched){
+   state.fullAnswer=null;
+   if(pending.next){
+    if(matched)learner(input,{known:true,pinyin:pending.pinyin,translation:pending.ru});
+    continueMovie(pending.next);
+   }else if(matched)submitHSK2(input);
+   else askHSK2(false);
+   return;
+  }
+  learner(input,null);
+  return;
+ }
+ const previous=state.history.at(-1);
+ if(!state.dayMode&&state.mode==='nonstop'&&(!hsk2||hsk2.openChat)&&previous?.who==='panda'&&normalize(previous.hanzi)==='你想看什么电影'){
+  const choice=movieChoiceAnswer(input);
+  if(choice){
+   const [,pinyin,translation]=choice.phrase;
+   const completeComedy=normalizeAnswer(input)==='我想看喜剧';
+   learner(input,{known:true,pinyin:choice.repeat?'':completeComedy?'Wǒ xiǎng kàn xǐjù.':normalizeAnswer(input)===normalizeAnswer(choice.phrase[0])?pinyin:'',translation});
+   if(choice.repeat)modelFullAnswer(choice.phrase,choice.next);
+   else continueMovie(choice.next);
+   return;
+  }
+ }
+ if(hsk2&&!hsk2.openChat&&!hsk2.done&&!/[？?]/u.test(input)&&!normalizeAnswer(input).startsWith('我')){
+  const question=getTopic(hsk2.id).questions[hsk2.index];
+  const fragment=normalizeAnswer(input);
+  const prefixes=/(?:来自哪里|来自哪儿)/u.test(question?.q)?['我','我来自']
+   :/(?:住在哪里|住在哪儿)/u.test(question?.q)?['我','我住在']
+   :/叫什么/u.test(question?.q)?['我','我叫']:['我'];
+  const full=question?.options.find(([hanzi])=>prefixes.some(prefix=>normalizeAnswer(hanzi)===prefix+fragment));
+  if(full){
+   learner(input,null);
+   modelFullAnswer(full);
+   return;
+  }
+ }
  // Android replay: a positive reaction is not an answer to a movie-choice question.
  // Retain the open question with the exact existing approved recording.
  if(!state.dayMode&&state.mode==='nonstop'&&(!hsk2||hsk2.openChat)&&(state.confidence===null||state.confidence>=.65)){
@@ -961,7 +1018,7 @@ window.PandaApprovedBridge337={
    allowed:[...state.allowed,...HSK2_TOPICS.map(t=>t.id)],topic:hsk2?.id||lesson(),mode:state.mode,
    slow:state.slow,active:state.active,pose:$('character').dataset.state,
    feedback:$('learner-feedback').hidden?'':$('learner-feedback').textContent,
-   status:$('status').textContent,audioAvailable:!$('hear').disabled,speechSignal:state.speechSignal};
+   status:$('status').textContent,awaitingFullAnswer:!!state.fullAnswer,audioAvailable:!$('hear').disabled,speechSignal:state.speechSignal};
  },
  chooseTopic:id=>{
   resetSemanticPilot();id=Number(id);
