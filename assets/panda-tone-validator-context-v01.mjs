@@ -4,7 +4,7 @@ const TARGETS=[["来自","lái zì",[2,4],[2,4]],["现在","xiàn zài",[4,4],[4
 TARGETS.push(...[["我来自中国","wǒ lái zì zhōng guó",[3,2,4,1,2],[3,2,4,1,2]],["我现在住在北京","wǒ xiàn zài zhù zài běi jīng",[3,4,4,4,4,3,1],[3,4,4,4,4,3,1]],["我的爱好是运动","wǒ de ài hào shì yùn dòng",[3,0,4,4,4,4,4],[3,0,4,4,4,4,4]],["汤","tāng",[1],[1]],["糖","táng",[2],[2]],["躺","tǎng",[3],[3]],["烫","tàng",[4],[4]],["八","bā",[1],[1]],["拔","bá",[2],[2]],["把","bǎ",[3],[3]],["爸","bà",[4],[4]]]);
 export const ABOUT_ME_DIAGNOSTIC_TEXTS=Object.freeze(["来自","现在","住在","工作","爱好","学习","我叫米沙","我来自俄罗斯","我现在住在莫斯科","我在公司工作","我的爱好是听音乐","我每天学习中文","你来自哪里","我来自中国","你现在住在哪里","我现在住在北京","你的爱好是什么","我的爱好是运动"]);
 export const ISOLATED_DIAGNOSTIC_TEXTS=Object.freeze(["汤","糖","躺","烫","八","拔","把","爸"]);
-TARGETS.push(["麻","má",[2],[2]]);
+TARGETS.push(["妈","mā",[1],[1]],["麻","má",[2],[2]],["马","mǎ",[3],[3]],["骂","mà",[4],[4]]);
 function toneTarget(text){
  const normalized=String(text??"").replace(/[\p{P}\s]/gu,"");
  const row=TARGETS.find(x=>x[0]===normalized);if(!row)return null;
