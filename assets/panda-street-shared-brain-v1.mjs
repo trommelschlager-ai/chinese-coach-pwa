@@ -37,7 +37,8 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    if(!result?.spoken?.known||result.spoken.correction)return;
    state.profile=mergePandaFacts435(state.profile,result.spoken);
    state.profile.recentQuestions=state.questions.slice(-30);
-   saveSharedPandaProfile(storage,state.profile);
+   // Persist only the current verified fact, never the character's stale snapshot.
+   saveSharedPandaProfile(storage,mergePandaFacts435({},result.spoken));
  };
  function start(mode='nonstop'){
    state.mode=mode==='short'?'short':'nonstop';
