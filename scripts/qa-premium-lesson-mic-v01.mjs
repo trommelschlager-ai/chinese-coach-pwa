@@ -21,7 +21,10 @@ try {
    assert.equal(before.step,6);
    await validator.locator(':scope > summary').click();
    const select=validator.locator('select');
-   assert.equal(await select.locator('option').count(),27);
+   assert.equal(await select.locator('option').count(),30);
+   await select.selectOption('妈');
+   const maAudio=page.waitForResponse(r=>r.url().includes('/lesson1-xiaoxiao-v260/ma1.mp3')&&r.ok());
+   await root.getByRole('button',{name:'🔊 Образец',exact:true}).click();await maAudio;
    await select.selectOption('我来自中国');
    const reference=page.waitForResponse(r=>r.url().includes('/about14.mp3')&&r.ok());
    await root.getByRole('button',{name:'🔊 Образец',exact:true}).click();
@@ -49,7 +52,7 @@ try {
    await page.evaluate(()=>window.PandaGoHSK2Preview.goToStep(6));await validator.waitFor();
    assert.equal(await replay.isDisabled(),true);
    assert.deepEqual(errors,[]);
-   console.log('PASS lesson page '+width+'px: 27 targets, real reference URL, simulated recording, unchanged progress, navigation and mic cleanup');
+   console.log('PASS lesson page '+width+'px: 30 targets, real reference URL, simulated recording, unchanged progress, navigation and mic cleanup');
   }finally{await context.close();}
  }
 }finally{await browser.close();}
