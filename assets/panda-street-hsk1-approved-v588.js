@@ -23,7 +23,7 @@ const audio=(zh,label='Слушать')=>'<button class="audio" data-pg-control=
 
 const {AS,INNER_BY_LESSON}=globalThis.PandaStreetApprovedArt;
 const INNER=INNER_BY_LESSON[lesson-1]||INNER_BY_LESSON[0];
-const AI='./panda-street-ai-preview.html'+(lesson===2?'?lesson=2':'');
+const AI='./panda-street-ai-preview.html'+(lesson===2?'?lesson=2&amp;call=1':'');
 const icon=k=>'<img src="'+AS.icons[k]+'" alt="">';
 const btn=(type,label,ic,sub='')=>'<button data-stage-jump="'+type+'">'+icon(ic)+'<b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</button>';
 const red=(zh,label='Слушать')=>'<button class="audio redplay" data-say="'+esc(zh)+'" aria-label="'+esc(hasAudio(zh)?label:'Озвучка пока не готова')+'" '+(hasAudio(zh)?'':'disabled title="Озвучка пока не готова"')+'>▶</button>';
