@@ -28,5 +28,5 @@ export function mountValidatorDiagnostic(host,{listenReference,onTarget}={}){
    output.append(make('p','Границы и текст требуют проверки. Баллы за произношение не начисляются.'));
   }catch(e){if(ticket===generation&&root.isConnected)output.textContent=e.message||'Не удалось прочитать файл.';}
  });
- root.append(learn,button,make('p','Для разработчика: открыть локальный JSON с двумя измерениями Praat и границами слогов. Файл не отправляется и не сохраняется.'),input,output);refresh();host.append(root);return root;
+ const developer=make('details');developer.append(make('summary','Для разработчика · Praat'),make('p','Открыть локальный JSON с двумя измерениями Praat и границами слогов. Файл не отправляется и не сохраняется.'),input,output);root.append(learn,button,developer);refresh();host.append(root);return root;
 }
