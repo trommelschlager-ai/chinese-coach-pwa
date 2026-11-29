@@ -335,8 +335,8 @@ const fullTimeQuestions={
  '你几点起床':['起床','qǐchuáng','встаю','你早上吃早饭吗？','Nǐ zǎoshang chī zǎofàn ma?','Ты завтракаешь утром?'],
  '你今天几点起床':['起床','qǐchuáng','встаю','你早上吃早饭吗？','Nǐ zǎoshang chī zǎofàn ma?','Ты завтракаешь утром?'],
  '你几点睡觉':['睡觉','shuìjiào','ложусь спать','你每天都这么晚睡觉吗？','Nǐ měitiān dōu zhème wǎn shuìjiào ma?','Ты каждый день так поздно ложишься спать?'],
- '你晚上几点睡觉':['睡觉','shuìjiào','ложусь спать','你每天都在这个时间睡觉吗？','Nǐ měitiān dōu zài zhège shíjiān shuìjiào ma?','Ты каждый день ложишься спать в это время?'],
- '你几点去上班':['去上班','qù shàngbān','иду на работу','你今天忙吗？','Nǐ jīntiān máng ma?','Ты сегодня занят(а)?'],
+ '你晚上几点睡觉':['睡觉','shuìjiào','ложусь спать','谢谢你介绍你的一天。','Xièxie nǐ jièshào nǐ de yì tiān.','Спасибо, что рассказал(а) о своём дне.'],
+ '你几点去上班':['去上班','qù shàngbān','иду на работу','你晚上几点睡觉？','Nǐ wǎnshang jǐ diǎn shuìjiào?','Во сколько ты ложишься спать вечером?'],
  '你几点上班':['上班','shàngbān','начинаю работать','你今天忙吗？','Nǐ jīntiān máng ma?','Ты сегодня занят(а)?'],
  '你几点吃早饭':['吃早饭','chī zǎofàn','завтракаю','你早饭喜欢吃什么？','Nǐ zǎofàn xǐhuan chī shénme?','Что ты любишь есть на завтрак?']
 };
@@ -362,7 +362,7 @@ export function createSemanticPilot({enabled=false,lookupExact=null,correctGramm
    const hourNumber=Object.values(coachHours).findIndex(x=>x[0]===hour[0])+1;
    const full=['我'+hour[0]+'点'+verb+'。','Wǒ '+hour[1]+' diǎn '+py+'.','Я '+ru+' в '+hourNumber+':00.'];
    if(!next.length)next.push('你每天都这样吗？','Nǐ měitiān dōu zhèyàng ma?','Ты каждый день так делаешь?');
-   if(verb==='睡觉')next.splice(0,3,'你每天都在这个时间睡觉吗？','Nǐ měitiān dōu zài zhège shíjiān shuìjiào ma?','Ты каждый день ложишься спать в это время?');
+   if(verb==='睡觉'&&next[0]!=='谢谢你介绍你的一天。')next.splice(0,3,'你每天都在这个时间睡觉吗？','Nǐ měitiān dōu zài zhège shíjiān shuìjiào ma?','Ты каждый день ложишься спать в это время?');
    const model=['请跟我说：'+full[0],'Qǐng gēn wǒ shuō: '+full[1],'Повтори полным предложением: '+full[2]];
    coach={full,model,next,hour:hour[0],hourNumber};
    return reply(model,spoken,'repeat');
