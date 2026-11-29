@@ -114,6 +114,20 @@ test('actual scenario waits for a complete repetition after a valid short answer
  assert.deepEqual(h.next,[1]);
 });
 
+test('single words get a model only where the question provides enough context',async()=>{
+ const h=feedbackHarness();
+ await h.answer('八');
+ assert.equal(h.pending()?.line[0],'我八点起床。');
+ assert.equal(h.answers[0],null);
+ assert.equal(fullDayAnswer('洗漱',1)[0],'我起床以后洗漱。');
+ assert.equal(fullDayAnswer('睡觉',1)[0],'我起床以后又睡觉。');
+ assert.equal(fullDayAnswer('是的',2)[0],'我早上吃早饭。');
+ assert.equal(fullDayAnswer('休息',3)[0],'我休息。');
+ assert.equal(fullDayAnswer('十一',4)[0],'我晚上十一点睡觉。');
+ assert.equal(fullDayAnswer('八',1),null);
+ assert.equal(fullDayAnswer('25',0),null);
+});
+
 function memoryStorage(){
  const m=new Map();
  return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
