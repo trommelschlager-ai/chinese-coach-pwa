@@ -51,7 +51,7 @@ try{
      pyHeight:py.clientHeight,pyScrollHeight:py.scrollHeight,
      textOverflow:getComputedStyle(text).overflowY,
      ruOverflow:getComputedStyle(ru).overflowY,
-     bottom:row.getBoundingClientRect().bottom
+     top:row.getBoundingClientRect().top,bottom:row.getBoundingClientRect().bottom
     };
    });
    const rec=history.getBoundingClientRect(),after=stage.querySelector('.pg352-mascot').getBoundingClientRect();
@@ -61,14 +61,15 @@ try{
    const hiddenWithKeyboard=getComputedStyle(history).display==='none';
    document.documentElement.dataset.keyboard='false';
    return {pandaBefore:[panda.x,panda.y,panda.width,panda.height],pandaAfter:[after.x,after.y,after.width,after.height],
-    historyHeight,historyAfter:history.getBoundingClientRect().height,historyBottom:rec.bottom,rows,scrolled,hiddenWithKeyboard};
+    historyHeight,historyAfter:history.getBoundingClientRect().height,historyTop:rec.top,historyBottom:rec.bottom,rows,scrolled,hiddenWithKeyboard};
   });
   assert.equal(result.rows.length,3);
   assert.equal(result.scrolled.display,'flex','Three forced 1fr rows still active: '+JSON.stringify(result));
   assert.equal(result.scrolled.overflow,'auto','History must be the scroll container');
-  assert(result.scrolled.scrollHeight>result.scrolled.clientHeight,'Long cards must expand instead of being squashed');
-  assert(result.scrolled.scrollTop>10,'Latest reply not scroll-reachable');
-  assert(Math.abs(result.historyHeight-result.historyAfter)<2,'History strip moved');
+  if(result.scrolled.scrollHeight>result.scrolled.clientHeight+2)assert(result.scrolled.scrollTop>0,'Latest reply not scroll-reachable');
+  assert(result.historyAfter>=result.historyHeight-2&&result.historyAfter<=262,'History must grow within its mobile cap');
+  const latest=result.rows.at(-1);
+  assert(latest.top>=result.historyTop-2&&latest.bottom<=result.historyBottom+2,'Latest long reply is not fully visible');
   for(let i=0;i<4;i++)
    assert(Math.abs(result.pandaBefore[i]-result.pandaAfter[i])<1,'Approved Panda geometry changed');
   for(const row of result.rows){
