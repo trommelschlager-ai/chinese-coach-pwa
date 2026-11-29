@@ -101,3 +101,19 @@ for (const [lesson,previous,fragment,expected] of [
     } finally {f.close()}
   });
 }
+
+test('Short-answer retry explains the expected response and accepts another complete answer',async()=>{
+ const f=await liveDOM(null,{active:true,params:'topic=3'});
+ try{
+  const bridge=f.w.PandaApprovedBridge337;
+  f.send('公司');
+  f.send('公司');
+  assert.equal(bridge.snapshot().awaitingFullAnswer,true);
+  assert.match(bridge.snapshot().status,/我在公司工作/);
+  f.send('家');
+  assert.equal(bridge.snapshot().current.hanzi,'我在家工作。');
+  f.send('我现在不工作。');
+  assert.equal(bridge.snapshot().awaitingFullAnswer,false);
+  assert.equal(bridge.snapshot().current.hanzi,'你在学校学习吗？');
+ } finally {f.close()}
+});
