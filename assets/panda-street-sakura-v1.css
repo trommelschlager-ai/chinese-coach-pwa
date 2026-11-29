@@ -1,0 +1,116 @@
+
+/* User-approved Panda Street Sakura reference, 29 Nov 2026.
+   Loaded ONLY on lesson 1. Learning content and controls remain real DOM.
+   Original reference artwork is not stretched; text and controls on study pages remain editable. */
+body[data-street-lesson="1"]{--sakura-ink:#2b103f;--sakura-pink:#c40059;--sakura-line:#c9a0ee;background:#fae8fc;color:var(--sakura-ink)}
+body[data-street-lesson="1"] #app:not([data-stage="cover"]){background:linear-gradient(155deg,#f9e9fc,#fff5fc 48%,#f2e3fb)}
+body[data-street-lesson="1"] #app:not([data-stage="cover"])>.screenhead{
+ background:url('./panda-street-sakura-v1/header-left.webp') left top/25% auto no-repeat,url('./panda-street-sakura-v1/header-right.webp') right top/25% auto no-repeat,linear-gradient(#faeafa,#f9effc);
+ border:0;padding:7px 12px 6px;position:relative
+}
+body[data-street-lesson="1"] #app:not([data-stage="cover"])>.screenhead strong{display:block;color:#2b103f;font-size:clamp(17px,5vw,25px);font-weight:950;line-height:1.15;letter-spacing:.1px}
+body[data-street-lesson="1"] .screenhead strong:after{content:"";display:block;width:36%;height:4px;margin:2px auto 0;border-top:2px solid #ee1683;border-radius:50%}
+body[data-street-lesson="1"] #app:not([data-stage="cover"])>.screenhead .headrow{gap:4px;margin-top:3px;font-size:clamp(10px,2.95vw,15px)}
+body[data-street-lesson="1"] #app:not([data-stage="cover"])>.screenhead .headrow a{background:linear-gradient(#fff9ff,#f3e5ff);box-shadow:0 2px 3px #a36ec22a;border:1px solid #d5acef;border-radius:20px;padding:5px 8px;font-size:clamp(10px,2.9vw,13px)}
+body[data-street-lesson="1"] #app .screenhead .progress{height:8px;margin-top:7px;background:#e4ccf3;border:1px solid #dfbcef;border-radius:14px}
+body[data-street-lesson="1"] #app .screenhead .progress i{background:linear-gradient(#ff98d5,#f40084);border-radius:14px}
+body[data-street-lesson="1"] #app:not([data-stage="cover"])>.content{
+ background:url('./panda-street-sakura-v1/footer-left.webp') left bottom/32% auto no-repeat,url('./panda-street-sakura-v1/footer-right.webp') right bottom/32% auto no-repeat,linear-gradient(135deg,#fceafb,#fcf5ff 46%,#f3dffc);
+ color:var(--sakura-ink)
+}
+body[data-street-lesson="1"] #app .content>.eyebrow{color:var(--sakura-ink);font-weight:900;letter-spacing:.2px}
+body[data-street-lesson="1"] #app .content>h2{
+ background:linear-gradient(#ff9cdb 0%,#ff3fa9 32%,#ed0086 68%,#cc0069);
+ border:1px solid #fff4fc;border-radius:30px;color:white;font-weight:900;
+ box-shadow:0 3px 0 #ad005b,0 5px 7px #c5007030,inset 0 1px 2px #fff9;text-shadow:0 1px 2px #9d005a50;
+ padding:5px 16px;max-width:100%;margin-bottom:3px
+}
+body[data-street-lesson="1"] #app .content .sheet,
+body[data-street-lesson="1"] #app .content .pair-sheet{
+ background:url('./panda-street-sakura-v1/card-left.webp') left bottom/25% auto no-repeat,url('./panda-street-sakura-v1/card-right.webp') right bottom/22% auto no-repeat,linear-gradient(155deg,#fffaff,#fdf1ff 75%,#f5e5fc);
+ border:1.5px solid var(--sakura-line);border-radius:21px;
+ box-shadow:0 3px 5px #ad74d842,inset 0 0 0 2px #fffc
+}
+body[data-street-lesson="1"] #app .content .hanzi,
+body[data-street-lesson="1"] #app .content .pair-zh{color:var(--sakura-ink)}
+body[data-street-lesson="1"] #app .content .py,
+body[data-street-lesson="1"] #app .content .pair-py,
+body[data-street-lesson="1"] #app .content .example-py{color:var(--sakura-pink)}
+body[data-street-lesson="1"] #app .content .ru,
+body[data-street-lesson="1"] #app .content .pair-ru{color:var(--sakura-ink)}
+body[data-street-lesson="1"] #app .content .redplay::before,
+body[data-street-lesson="1"] #app .content .rec-mic{background:linear-gradient(#ff88ca,#ff168e 45%,#da0064);border:1px solid #fff2fa;box-shadow:0 3px 0 #ae0055,0 4px 7px #b0006350}
+body[data-street-lesson="1"] #app .content .audio:not(.redplay),
+body[data-street-lesson="1"] #app .content .mini,
+body[data-street-lesson="1"] #app .content .token{background:linear-gradient(#fff9ff,#f1d9fa);border-color:#d0acec;color:#351449;box-shadow:0 2px 0 #c4a0dc}
+body[data-street-lesson="1"] #app .content .check,
+body[data-street-lesson="1"] #app .content .ai-link{background:linear-gradient(#ff91d3,#f40788 60%,#d50075);border:1px solid #fff0fb;color:#fff;box-shadow:0 3px 0 #ad005e}
+body[data-street-lesson="1"] #app .content .note{background:linear-gradient(#fff7df,#ffe99f);border:1px solid #f1d48b;color:#35203e;border-radius:16px}
+body[data-street-lesson="1"] #app .content .pair-number{background:linear-gradient(#ff92d2,#f90088);border:1px solid #fff;box-shadow:0 2px 0 #ab005c;color:white}
+body[data-street-lesson="1"] #app[data-stage="phrase"] .pair-word>.pair-zh{padding:0 14px;max-width:100%;line-height:1.12;word-break:normal;overflow-wrap:anywhere}
+body[data-street-lesson="1"] #app[data-stage="phrase"] .pair-word>.pair-py{background:linear-gradient(#ffd6ef,#ffb5dc);border:0;border-radius:18px}
+body[data-street-lesson="1"] #app[data-stage="phrase"] .pair-word{justify-content:center;gap:clamp(5px,1.15dvh,12px);padding:25px 8px 18px}
+body[data-street-lesson="1"] #app[data-stage="phrase"] .example-row{background:linear-gradient(#fffaff,#f6e8fc);border-color:#dcc3ee}
+body[data-street-lesson="1"] #app[data-stage="phrase"] .pair-pagination{background:none}
+body[data-street-lesson="1"] #app[data-stage="phrase"] .pair-page-count{border-radius:23px;background:linear-gradient(#f7e3fe,#fff5ff);min-width:105px}
+body[data-street-lesson="1"] #app[data-stage="grammar"]>.content>.grammar-card{
+ background:none;border:0;box-shadow:none;padding:0;gap:8px
+}
+body[data-street-lesson="1"] #app[data-stage="grammar"] .grammar-card .rule{
+ background:url('./panda-street-sakura-v1/card-left.webp') left bottom/20% auto no-repeat,url('./panda-street-sakura-v1/card-right.webp') right bottom/17% auto no-repeat,linear-gradient(#fffaff,#f9eafd);
+ border:1.5px solid #c9a0ee;border-radius:18px;box-shadow:0 3px 4px #ad74d83b,inset 0 0 0 2px #fffc;
+ grid-template-columns:minmax(47px,20%) minmax(0,1fr) 44px;gap:7px;padding:8px 6px;align-items:center
+}
+body[data-street-lesson="1"] #app[data-stage="grammar"] .rule>div{min-width:0}
+body[data-street-lesson="1"] #app[data-stage="grammar"] .grammar-card .rule-char{background:linear-gradient(#fff5d8,#ffe69f);color:#2b103f;border-radius:13px;border:0;font-weight:900}
+body[data-street-lesson="1"] #app[data-stage="grammar"] .grammar-card .rule-py{color:#c40059;background:linear-gradient(#ffd9ef,#ffb9df);border-radius:14px;padding:2px 9px}
+body[data-street-lesson="1"] #app[data-stage="grammar"] .grammar-card .rule p[lang="zh-Hans"]{display:table;background:#fcd3eb;border-radius:8px;padding:1px 5px}
+body[data-street-lesson="1"] #app[data-stage="grammar"] .grammar-card .note{margin:0;border-radius:17px}
+body[data-street-lesson="1"] #app .dialogue-line .bubble{background:linear-gradient(#fff2fa,#f3e2fc);border-color:#d2acee}
+body[data-street-lesson="1"] #app .dialogue-line.alt .bubble{background:linear-gradient(#fff9e6,#ffedc5);border-color:#ebd39b}
+body[data-street-lesson="1"] #app .choices .choice:not(.correct):not(.wrong){background:linear-gradient(#fffaff,#f7e9fd);border-color:#d5b7eb}
+body[data-street-lesson="1"] #app .answer .slot{background:#fff7ff;border-color:#c9a3e6}
+body[data-street-lesson="1"] #app .result div{background:#fff8ff;border-color:#e1c8ef}
+body[data-street-lesson="1"] #app .footer{background:linear-gradient(#fce9fb,#f9def8);border-top:1px solid #e8c9ef;grid-template-columns:1fr 1.28fr;gap:8px}
+body[data-street-lesson="1"] #app .footer button{border:1px solid #fffdf2;border-radius:30px;font-size:clamp(15px,4.4vw,22px);background:linear-gradient(#fff7b2,#ffcc19 60%,#f9b400);color:#2b103f;box-shadow:0 3px 0 #c28a00,0 4px 6px #b58b2130}
+body[data-street-lesson="1"] #app .footer button:last-child{background:linear-gradient(#ff9dda,#ff299b 45%,#e90080);color:#fff;border-color:#fff1fc;box-shadow:0 3px 0 #b10060,0 4px 6px #c5007030}
+body[data-street-lesson="1"] #app button:disabled{opacity:.55}
+body[data-street-lesson="1"] #app button:not(:disabled),body[data-street-lesson="1"] #app a{transition:transform .5s ease,filter .5s ease,background-color .5s ease}
+body[data-street-lesson="1"] #app button:not(:disabled):active,body[data-street-lesson="1"] #app a:active{transform:translateY(2px) scale(.985);filter:brightness(.93)}
+/* Exact approved lesson cover. Its nine existing real stage shortcuts, map,
+   start and AI link are placed on the corresponding artwork regions. */
+body[data-street-lesson="1"] #app[data-stage="cover"]{background:#fae5fc}
+body[data-street-lesson="1"] #app[data-stage="cover"]>#pg-content{display:grid;place-items:center;min-height:0;flex:1;overflow:hidden}
+body[data-street-lesson="1"] #app .cover{position:relative;display:block;width:min(100%,calc(100dvh * 9 / 16));height:auto;aspect-ratio:9/16;margin:0 auto;overflow:hidden;background:#fae5fc url('./panda-street-sakura-v1/cover.webp') center/100% 100% no-repeat}
+body[data-street-lesson="1"] #app .cover .hero{position:absolute;inset:0 0 auto;height:44.8%;pointer-events:none;opacity:0}
+body[data-street-lesson="1"] #app .cover .ribbon{display:none}
+body[data-street-lesson="1"] #app .cover .triple,
+body[data-street-lesson="1"] #app .cover .menu,
+body[data-street-lesson="1"] #app .cover .wide{position:absolute;left:2.5%;right:2.5%;width:95%;margin:0;padding:0;border:0;box-shadow:none;background:transparent}
+body[data-street-lesson="1"] #app .cover .triple{top:45.4%;height:7.5%;gap:1.5%}
+body[data-street-lesson="1"] #app .cover .wide[data-map]{top:53.4%;height:7.0%}
+body[data-street-lesson="1"] #app .cover .menu.four{top:61.0%;height:9.4%}
+body[data-street-lesson="1"] #app .cover #street-cover-start{top:71.0%;height:7.0%}
+body[data-street-lesson="1"] #app .cover .menu:not(.four){top:78.5%;height:9.4%}
+body[data-street-lesson="1"] #app .cover :is(button,a){color:transparent!important;text-shadow:none!important;border:0!important;box-shadow:none!important;background:transparent!important;border-radius:18px}
+body[data-street-lesson="1"] #app .cover :is(button,a) :is(img,span){opacity:0}
+body[data-street-lesson="1"] #app .cover :is(button,a):active{background:#fbb9e235!important;box-shadow:inset 0 0 10px #fff8!important}
+body[data-street-lesson="1"] #app .cover :is(button,a):focus-visible{outline:3px solid #6b237f;outline-offset:-3px}
+body[data-street-lesson="1"] #app .cover #street-cover-start[data-first="1"]{color:white!important;background:linear-gradient(#ff96d9,#f60895 48%,#e90078)!important;border:1px solid #fff2fc!important;border-radius:40px;font-size:clamp(20px,5.7vw,33px);box-shadow:0 2px 0 #ad005f!important}
+@media(min-height:741px){
+ body[data-street-lesson="1"] #app[data-stage="grammar"]>.content>.grammar-card{flex:1 1 auto;min-height:0}
+ body[data-street-lesson="1"] #app[data-stage="grammar"] .grammar-card .rule{flex:1 1 0;min-height:min-content}
+}
+@media(max-height:740px){
+ body[data-street-lesson="1"] #app:not([data-stage="cover"])>.screenhead{padding:4px 8px 4px}
+ body[data-street-lesson="1"] #app:not([data-stage="cover"])>.screenhead strong{font-size:17px}
+ body[data-street-lesson="1"] #app .screenhead strong:after{height:2px;margin-top:1px}
+ body[data-street-lesson="1"] #app .screenhead .progress{height:6px;margin-top:4px}
+ body[data-street-lesson="1"] #app .content>h2{padding:4px 12px;margin-bottom:2px}
+ body[data-street-lesson="1"] #app[data-stage="phrase"] .pair-word{padding:18px 6px 10px;gap:5px}
+ body[data-street-lesson="1"] #app[data-stage="grammar"]>.content>.grammar-card{gap:5px}
+ body[data-street-lesson="1"] #app[data-stage="grammar"] .grammar-card .rule{grid-template-columns:minmax(37px,17%) minmax(0,1fr) 44px;gap:4px;padding:5px 3px}
+ body[data-street-lesson="1"] #app[data-stage="grammar"] .grammar-card .rule p[lang="zh-Hans"]{padding:0 3px}
+ body[data-street-lesson="1"] #app[data-stage="grammar"] .grammar-card .rule-py{padding:1px 6px}
+}
+@media(prefers-reduced-motion:reduce){body[data-street-lesson="1"] #app :is(button,a){transition:none!important}}
