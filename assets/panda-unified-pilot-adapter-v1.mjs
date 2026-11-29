@@ -329,9 +329,57 @@ export function livingExpression(reply){
  if(['negative','sad','tired'].includes(s?.polarity))return 'supportive';
  return 'neutral';
 }
-export function createSemanticPilot({enabled=false,lookupExact=null,correctGrammar=null,metadata=null,allowTextOnly=false,livingConversation=false,storage=null}={}){
- let state=initialSemanticState(),pending=false,recent=[],morning=null,expectedMorning=null,adaptive=null;
+// A short answer is valid in conversation. This optional teaching route models a
+// complete sentence only when the immediately preceding question fixes the action.
+const fullTimeQuestions={
+ '你几点起床':['起床','qǐchuáng','встаю','你早上吃早饭吗？','Nǐ zǎoshang chī zǎofàn ma?','Ты завтракаешь утром?'],
+ '你今天几点起床':['起床','qǐchuáng','встаю','你早上吃早饭吗？','Nǐ zǎoshang chī zǎofàn ma?','Ты завтракаешь утром?'],
+ '你几点睡觉':['睡觉','shuìjiào','ложусь спать','你每天都这么晚睡觉吗？','Nǐ měitiān dōu zhème wǎn shuìjiào ma?','Ты каждый день так поздно ложишься спать?'],
+ '你晚上几点睡觉':['睡觉','shuìjiào','ложусь спать','你每天都在这个时间睡觉吗？','Nǐ měitiān dōu zài zhège shíjiān shuìjiào ma?','Ты каждый день ложишься спать в это время?'],
+ '你几点去上班':['去上班','qù shàngbān','иду на работу','你今天忙吗？','Nǐ jīntiān máng ma?','Ты сегодня занят(а)?'],
+ '你几点上班':['上班','shàngbān','начинаю работать','你今天忙吗？','Nǐ jīntiān máng ma?','Ты сегодня занят(а)?'],
+ '你几点吃早饭':['吃早饭','chī zǎofàn','завтракаю','你早饭喜欢吃什么？','Nǐ zǎofàn xǐhuan chī shénme?','Что ты любишь есть на завтрак?']
+};
+// No inference of morning/evening or action from a clock fragment alone.
+const coachHours={'1':['一','yī'],'2':['两','liǎng'],'3':['三','sān'],'4':['四','sì'],'5':['五','wǔ'],'6':['六','liù'],'7':['七','qī'],'8':['八','bā'],'9':['九','jiǔ'],'10':['十','shí'],'11':['十一','shíyī'],'12':['十二','shíèr']};
+const timeFragment=s=>{const m=livingClean(s).match(/^(1[012]|[1-9]|十一|十二|[一两二三四五六七八九十])点$/u);if(!m)return null;return Object.hasOwn(coachHours,m[1])?coachHours[m[1]]:Object.values(coachHours).find(x=>x[0]===m[1])||(m[1]==='二'?coachHours['2']:null);};
+export function createSemanticPilot({enabled=false,lookupExact=null,correctGrammar=null,metadata=null,allowTextOnly=false,livingConversation=false,storage=null,fullAnswerCoach=false}={}){
+ let state=initialSemanticState(),pending=false,recent=[],morning=null,expectedMorning=null,adaptive=null,coach=null;
+ function coachTurn(raw){
+  if(!fullAnswerCoach)return null;
+  const key=livingClean(raw),previous=state.lastSpeaker==='panda'?livingClean(state.lastPandaTurn?.hanzi):'';
+  const reply=(tuple,spoken,slot)=>{const x=morningLine(tuple,lookupExact,spoken,slot,null);x.kind='living-full-answer';x.semantic.topic='full-answer';return x;};
+  if(coach){
+   const current=coach;coach=null;
+   if(key===livingClean(current.full[0])){
+    return reply(current.next,[current.full[1],current.full[2]],'complete');
+   }
+   if(['跳过','пропустить','我不想练习了','不想练习了'].includes(key)){
+    return reply(['好的，我们聊点别的吧！','Hǎo de, wǒmen liáo diǎn bié de ba!','Хорошо, поговорим о другом!'],['','Пропустить.'],'skip');
+   }
+   // Retry only the same unambiguous fragment; let a new topic go through normally.
+   const hour=timeFragment(raw);
+   if(hour&&hour[0]===current.hour){
+    coach=current;
+    return reply(current.model,[hour[1]+' diǎn.','В '+current.hourNumber+':00.'],'repeat');
+   }
+   return null;
+  }
+  if(morning||adaptive)return null; // Existing reviewed lesson-like dialogue chains are preserved.
+  const hour=timeFragment(raw);
+  if(!hour||!Object.hasOwn(fullTimeQuestions,previous))return null;
+  const [action,py,ru,...next]=fullTimeQuestions[previous];
+  const hourNumber=Object.values(coachHours).findIndex(x=>x[0]===hour[0])+1;
+  const full=['我'+hour[0]+'点'+action+'。','Wǒ '+hour[1]+' diǎn '+py+'.','Я '+ru+' в '+hourNumber+':00.'];
+  // Avoid assuming whether the specified time is early, late, morning or evening.
+  if(action==='睡觉')next.splice(0,3,'你每天都在这个时间睡觉吗？','Nǐ měitiān dōu zài zhège shíjiān shuìjiào ma?','Ты каждый день ложишься спать в это время?');
+  const model=['请跟我说：'+full[0],'Qǐng gēn wǒ shuō: '+full[1],'Повтори полным предложением: '+full[2]];
+  coach={full,model,next,hour:hour[0],hourNumber};
+  return reply(model,[hour[1]+' diǎn.','В '+hourNumber+':00.'],'repeat');
+ }
  function routeLiving(raw,allowMemoryWrite){
+  const coached=coachTurn(raw);
+  if(coached)return coached;
   const previous=state.lastSpeaker==='panda'?state.lastPandaTurn?.hanzi:null;
   const key=livingClean(raw);
   const exercise=adaptiveTurn(raw,adaptive,previous,lookupExact);
@@ -367,22 +415,23 @@ export function createSemanticPilot({enabled=false,lookupExact=null,correctGramm
   return living;
  }
  return {
-  reset(){state=initialSemanticState();pending=false;recent=[];morning=null;expectedMorning=null;adaptive=null;},
+  reset(){state=initialSemanticState();pending=false;recent=[];morning=null;expectedMorning=null;adaptive=null;coach=null;},
   observePanda(line,{continuesLearnerTurn=false,legacyFamily=false}={}){
+   if(coach&&livingClean(line?.hanzi)!==livingClean(coach.model[0]))coach=null;
    if(adaptive&&livingClean(line?.hanzi)!==adaptive.expected)adaptive=null;
    if(morning&&livingClean(line?.hanzi)!==expectedMorning){morning=null;expectedMorning=null;}
    if(line?.hanzi)recent=[...recent,livingClean(line.hanzi)].slice(-24);
    state=reduceSemanticContext(state,{type:'panda',line,continuesLearnerTurn:pending&&continuesLearnerTurn===true,legacyFamily}).state;pending=false;
   },
   planLiving(raw,{mode='graded',confidence=null,allowMemoryWrite=true}={}){
-   if(!enabled||!livingConversation||mode!=='free-chat'||!(confidence===null||(Number.isFinite(confidence)&&confidence>=.85)))return null;
+   if(!enabled||!livingConversation||mode!=='free-chat'||!(confidence===null||(Number.isFinite(confidence)&&confidence>=.85))){coach=null;return null;}
    const living=routeLiving(raw,allowMemoryWrite);
    if(living){state=reduceSemanticContext(state,{type:'learner',raw}).state;pending=false;}
    return living?{...living,expression:livingExpression(living)}:null;
   },
   plan(raw,{mode='graded',confidence=null,allowMemoryWrite=true}={}){
-   if(!enabled||mode!=='free-chat'){state=initialSemanticState();pending=false;recent=[];morning=null;expectedMorning=null;adaptive=null;return null;}
-   if(!(confidence===null||(Number.isFinite(confidence)&&confidence>=.85))){morning=null;expectedMorning=null;adaptive=null;}
+   if(!enabled||mode!=='free-chat'){state=initialSemanticState();pending=false;recent=[];morning=null;expectedMorning=null;adaptive=null;coach=null;return null;}
+   if(!(confidence===null||(Number.isFinite(confidence)&&confidence>=.85))){morning=null;expectedMorning=null;adaptive=null;coach=null;}
    if(livingConversation&&(confidence===null||(Number.isFinite(confidence)&&confidence>=.85))){
     const living=routeLiving(raw,allowMemoryWrite);
     if(living){state=reduceSemanticContext(state,{type:'learner',raw}).state;pending=false;return {...living,expression:livingExpression(living)};}
