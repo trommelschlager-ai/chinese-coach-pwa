@@ -72,7 +72,31 @@ const streetParticles={
  ],
  finish:['那就明天见呗。','Nà jiù míngtiān jiàn bei.','Ну тогда до завтра.']
 };
-const streetLessonScenarios=new Map([[2,streetIntroduction],[3,streetParticles]]);
+const streetCafe={
+ id:4,
+ steps:[
+  {
+   question:['吃点儿什么？','Chī diǎnr shénme?','Что будете есть?'],
+   hint:['来碗面吧。','Lái wǎn miàn ba.','Мне миску лапши, пожалуйста.'],
+   reciprocal:['我也想吃面。','Wǒ yě xiǎng chī miàn.','Я тоже хочу лапшу.'],
+   full:/^(?:(?:给我)?来(?:一)?碗面(?:吧)?|我想吃(?:面|面条))$/u,
+   short:/^(?:面|面条|一碗面)$/u,
+   model:['来碗面吧。','Lái wǎn miàn ba.','Мне миску лапши, пожалуйста.'],
+   vocabulary:{}
+  },
+  {
+   question:['能吃辣吗？','Néng chī là ma?','Можешь есть острое?'],
+   hint:['少放点儿辣。','Shǎo fàng diǎnr là.','Положите поменьше острого.'],
+   reciprocal:['我能吃一点儿辣。','Wǒ néng chī yìdiǎnr là.','Я могу есть немного острого.'],
+   full:/^(?:(?:麻烦)?少放点儿?辣(?:吧)?|我(?:能|不能|不太能)吃辣|不要放辣)$/u,
+   short:/^(?:少辣|微辣)$/u,
+   model:['少放点儿辣。','Shǎo fàng diǎnr là.','Положите поменьше острого.'],
+   vocabulary:{}
+  }
+ ],
+ finish:['好的，请稍等。','Hǎo de, qǐng shāo děng.','Хорошо, подождите немного.']
+};
+const streetLessonScenarios=new Map([[2,streetIntroduction],[3,streetParticles],[4,streetCafe]]);
 
 function createStreetLessonConversation(scenario,storage){
  let index=0,pending=null;
