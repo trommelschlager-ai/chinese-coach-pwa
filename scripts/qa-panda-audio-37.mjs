@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const base=process.env.QA_BASE||'http://127.0.0.1:4173';
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+try {
+ const ctx=await browser.newContext({viewport:{width:393,height:800},isMobile:true,hasTouch:true});
+ const page=await ctx.newPage();
+ await page.addInitScript(()=>{window.__playing=[];const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){this.addEventListener('playing',()=>window.__playing.push(this.currentSrc||this.src),{once:true});return play.apply(this,args);};});
+ await page.goto(base+'/panda-voice-pilot.html');
+ await page.waitForFunction(()=>document.documentElement.dataset.pandaUiReady==='true');
+ await page.locator('#pg346-nonstop').click();
+ for(const [q,reply,id] of [['非常好','太好了！','001'],['我想看电影','你想看什么电影？','002']]){
+  await page.evaluate(q=>window.PandaApprovedBridge337.send(q),q);
+  await page.waitForFunction(q=>{const h=window.PandaApprovedBridge337.snapshot().history;return h.at(-2)?.hanzi===q&&h.at(-1)?.who==='panda'},q);
+  assert.equal((await page.evaluate(()=>window.PandaApprovedBridge337.snapshot())).history.at(-1).hanzi,reply);
+  const rows=page.locator('#pg346-rows .pg346-row');
+  const learner=rows.nth(await rows.count()-2).locator('.pg346-row-audio');
+  assert.equal(await learner.isDisabled(),false,q);
+  await learner.click();
+  await page.waitForFunction(id=>window.__playing.some(src=>src.endsWith('/PA-20261129-'+id+'.mp3')),id,{timeout:10000});
+  console.log('PASS actual learner replay '+q);
+ }
+ await ctx.close();
+}finally{await browser.close();}
