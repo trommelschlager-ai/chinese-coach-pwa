@@ -586,6 +586,22 @@ function showStreetMicFeedback(message){
  if(feedback)feedback.textContent=message;
  else tip(message);
 }
+function offerStreetNameCorrection(transcript,alternatives){
+ if(lessonNumber!==2)return false;
+ const key=transcript.normalize('NFC').replace(/[\s，。！？?!,.、]/gu,'');
+ const confused=key.match(/^(我叫|叫我)?(?:安装|安裝)(就行)?$/u);
+ const candidate=confused?(confused[1]||'')+'安东'+(confused[2]||''):
+  (/^(?:(?:我叫|叫我)?安[\p{Script=Han}](?:就行)?)$/u.test(key)?alternatives.find(value=>/^(?:(?:我叫|叫我)?安东(?:就行)?)$/u.test(value.replace(/[\s，。！？?!,.、]/gu,''))):null);
+ if(!candidate||candidate===transcript||key.includes('安东'))return false;
+ const feedback=el('street-mic-feedback');
+ if(!feedback)return false;
+ showStreetMicFeedback('Chrome услышал «'+transcript+'». Ты имел в виду «'+candidate+'»? ');
+ const use=document.createElement('button');
+ use.type='button';use.className='action';use.textContent='Да, '+candidate;
+ use.onclick=()=>respond(candidate);
+ feedback.append(use);
+ return true;
+}
 function startStreetRecognition(){
  if(!el('entry'))composition({focus:false});
  el('entry')?.blur();
@@ -599,20 +615,20 @@ function startStreetRecognition(){
  showStreetMicFeedback('Подключаю микрофон…');
  try{
   rec=new SR();streetRecognition=rec;rec.lang='zh-CN';rec.interimResults=false;
-  rec.continuous=false;rec.maxAlternatives=1;
+  rec.continuous=false;rec.maxAlternatives=lessonNumber===2?3:1;
   let handled=false;
   rec.onstart=()=>{if(streetRecognition===rec){streetMicState(true);streetFaceRig?.setState('listening');showStreetMicFeedback('🎙 Слушаю. Скажи одну фразу по-китайски.')}};
   rec.onspeechstart=()=>{if(streetRecognition===rec)showStreetMicFeedback('Речь услышана. Распознаю…')};
   rec.onresult=e=>{
    if(streetRecognition!==rec||handled)return;
-   let transcript='',confidence=null;
+   let transcript='',confidence=null,alternatives=[];
    for(let i=e.resultIndex||0;i<e.results.length;i++){
-    if(e.results[i].isFinal){const choice=e.results[i][0];transcript=String(choice?.transcript||'').trim();confidence=Number.isFinite(choice?.confidence)?choice.confidence:null;break}
+    if(e.results[i].isFinal){const choices=e.results[i],choice=choices[0];transcript=String(choice?.transcript||'').trim();confidence=Number.isFinite(choice?.confidence)?choice.confidence:null;alternatives=Array.from(choices).slice(1).map(item=>String(item?.transcript||'').trim());break}
    }
    if(!transcript)return;
    handled=true;stopStreetRecognition();
    const input=el('entry');if(input)input.value=transcript;
-   respond(transcript,{fromSpeech:true,confidence});
+   if(!offerStreetNameCorrection(transcript,alternatives))respond(transcript,{fromSpeech:true,confidence});
   };
   rec.onerror=e=>{
    if(streetRecognition!==rec)return;
