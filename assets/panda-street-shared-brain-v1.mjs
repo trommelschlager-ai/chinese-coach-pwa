@@ -159,7 +159,38 @@ const streetWork={
  ],
  finish:['回头聊！','Huítóu liáo!','Потом поболтаем!']
 };
-const streetLessonScenarios=new Map([[2,streetIntroduction],[3,streetParticles],[4,streetCafe],[5,streetDirections],[6,streetWork]]);
+const streetMeeting={
+ id:7,
+ final:true,
+ steps:[
+  {
+   question:['几点见？','Jǐ diǎn jiàn?','Во сколько встречаемся?'],
+   hint:['七点见！','Qī diǎn jiàn!','До встречи в семь!'],
+   reciprocal:['我七点有空。','Wǒ qī diǎn yǒu kòng.','Я свободен в семь.'],
+   full:/^(?:我们)?(?:[六七八]|[6-8])点见$/u,
+   short:/^(?:[六七八]|[6-8])点$/u,
+   repeatKey:value=>clean(value).replace(/^我们/u,'').replace(/[6-8]/gu,digit=>'六七八'[Number(digit)-6]),
+   model:['{answer}见！','{pinyin} jiàn!','До встречи в {translation}!'],
+   models:{
+    '6点':['六点见！','Liù diǎn jiàn!','До встречи в шесть!'],
+    '7点':['七点见！','Qī diǎn jiàn!','До встречи в семь!'],
+    '8点':['八点见！','Bā diǎn jiàn!','До встречи в восемь!']
+   },
+   vocabulary:{六点:['Liù diǎn','шесть'],七点:['Qī diǎn','семь'],八点:['Bā diǎn','восемь']}
+  },
+  {
+   question:['在哪儿见？','Zài nǎr jiàn?','Где встретимся?'],
+   hint:['门口见！','Ménkǒu jiàn!','Встретимся у входа!'],
+   reciprocal:['门口见吧！','Ménkǒu jiàn ba!','Давай встретимся у входа!'],
+   full:/^(?:我们)?(?:在)?(?:门口|学校门口|餐厅门口)见(?:面|吧)?$/u,
+   short:/^(?:门口|学校门口|餐厅门口)$/u,
+   model:['{answer}见！','{pinyin} jiàn!','Встретимся {translation}!'],
+   vocabulary:{门口:['Ménkǒu','у входа'],学校门口:['Xuéxiào ménkǒu','у входа в школу'],餐厅门口:['Cāntīng ménkǒu','у входа в ресторан']}
+  }
+ ],
+ finish:['好，到时候见！','Hǎo, dào shíhou jiàn!','Хорошо, до встречи!']
+};
+const streetLessonScenarios=new Map([[2,streetIntroduction],[3,streetParticles],[4,streetCafe],[5,streetDirections],[6,streetWork],[7,streetMeeting]]);
 
 function createStreetLessonConversation(scenario,storage){
  let index=0,pending=null;
@@ -172,7 +203,7 @@ function createStreetLessonConversation(scenario,storage){
    const step=scenario.steps[index];
    const result=(panda,message,completed=false)=>({kind:'answer',panda,learner:line(raw,'',''),
      nextQuestion:null,toneVerified:false,message,completed});
-   if(!step)return result(current(),'Разговор завершён. Можно повторить его или открыть следующий урок.',true);
+   if(!step)return result(current(),scenario.final?'Финальный разговор завершён.':'Разговор завершён. Можно повторить его или открыть следующий урок.',true);
    const reciprocal=key.endsWith('你呢');
    const response=reciprocal?key.slice(0,-2):key;
    const repeatKey=step.repeatKey||clean;
@@ -187,7 +218,7 @@ function createStreetLessonConversation(scenario,storage){
      const next=current();
      const reply=reciprocal?asLine(step.reciprocal):null;
      const panda=reply?line(reply.zh+next.zh,reply.py+' '+next.py,reply.ru+' '+next.ru):next;
-     return result(panda,completed?'Разговор завершён. Следующий урок открыт.':'Продолжаем разговор.',completed);
+     return result(panda,completed?(scenario.final?'Финальный разговор завершён.':'Разговор завершён. Следующий урок открыт.'):'Продолжаем разговор.',completed);
    }
    if(reciprocal&&!response){
      const reply=asLine(step.reciprocal),question=pending||current();
