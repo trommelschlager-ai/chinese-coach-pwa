@@ -37,5 +37,22 @@ try {
   },null,{timeout:10000});
   console.log('PASS three complete dialogue cards '+viewport.width+'x'+viewport.height);
  }
+ const send=raw=>page.evaluate(text=>window.PandaApprovedBridge337.send(text),raw);
+ const snap=()=>page.evaluate(()=>window.PandaApprovedBridge337.snapshot());
+ await send('喜剧');
+ assert.equal((await snap()).current.hanzi,'我想看喜剧片。');
+ assert.equal((await snap()).awaitingFullAnswer,true);
+ await page.locator('#pg346-status').filter({hasText:/Повтори фразу/}).waitFor();
+ await page.waitForFunction(()=>window.__playing.some(src=>src.endsWith('/PA-20261129-011.mp3')),null,{timeout:10000});
+ await send('喜剧');
+ assert.equal((await snap()).awaitingFullAnswer,true);
+ await send('我想看喜剧片。');
+ assert.equal((await snap()).awaitingFullAnswer,false);
+ assert.equal((await snap()).current.hanzi,'我喜欢喜剧片。');
+ await send('我想看电影');
+ await send('我想看喜剧');
+ assert.equal((await snap()).awaitingFullAnswer,false);
+ assert.equal((await snap()).current.hanzi,'我喜欢喜剧片。');
+ console.log('PASS movie fragment is modeled, played and repeated before continuing');
  await ctx.close();
 }finally{await browser.close();}

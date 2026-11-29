@@ -1,7 +1,7 @@
 /* Panda Go: HSK2 我的⼀天 scenario. Opt-in URL; approved scenery/mascot untouched.
    Browser ASR is transcription only, never acoustic tone grading. */
 import {lookupApprovedPandaVoice} from './panda-approved-voice-registry-v516.mjs';
-import {understandDayAnswer,getDayCorrectionLine,readDayReview,saveDayReview,masterDayReview,clearDayReview,dueDayReview,dayReviewStats,practiceDayReview,getReviewCardLine} from './panda-hsk2-day-understanding-v1.mjs?v=6';
+import {understandDayAnswer,getDayCorrectionLine,fullDayAnswer,readDayReview,saveDayReview,masterDayReview,clearDayReview,dueDayReview,dayReviewStats,practiceDayReview,getReviewCardLine} from './panda-hsk2-day-understanding-v1.mjs?v=7';
 import {respondToPandaChat} from './panda-hsk2-smalltalk-v16.mjs?v=3';
 if(new URLSearchParams(location.search).get('scenario')==='hsk2-my-day'){
 const STORY=[
@@ -340,9 +340,9 @@ function init(stage){
   }else if(dots) dots.replaceChildren();
   $('day-prev').disabled=!active||current<=0;
   $('day-next').disabled=!active||(isReview&&current>=lines.length-1);
-  const targetLine=isQuestion?Q[i]?.[0]:isReview?lines[reviewIndex]?.[0]:last?.[0];
+  const targetLine=isQuestion?(pendingCorrection?.index===i?pendingCorrection.line[0]:Q[i]?.[0]):isReview?lines[reviewIndex]?.[0]:last?.[0];
   $('day-repeat-sentence').disabled=!targetLine||!approvedClips(targetLine).length;
-  $('day-repeat-sentence').textContent=isQuestion?'↻ Повтор вопроса':'↻ Повтор фразы';
+  $('day-repeat-sentence').textContent=isQuestion&&pendingCorrection?.index!==i?'↻ Повтор вопроса':'↻ Повтор фразы';
   $('day-next').textContent=isQuestion?'▶▶ След.':'▶▶ След.';
   $('day-next').title=isQuestion?'Следующий вопрос (пропуск с подтверждением)':'Следующее предложение';
   const heading=$('day-story-player')?.querySelector('.pg-day-player-title strong');
@@ -517,11 +517,32 @@ function init(stage){
    })();
    return;
   }
-  if(result.kind==='accepted'){
-   answers[idx]=result.value;$('day-input').value='';if(pendingCorrection?.index===idx)resolveReviewCorrection(pendingCorrection.line[0],result.value);pendingCorrection=null;syncRetry();
-   line([result.value,'','Твой ответ']);
-   addChatMessage('panda','✓ '+result.message);
-   status('✓ Ответ отправлен и принят. '+result.message);
+  if(pendingCorrection?.index===idx&&pendingCorrection.fullAnswer&&
+     norm(statement)!==norm(pendingCorrection.line[0])){
+   line(pendingCorrection.line);
+   status('Повтори показанный ответ целиком или нажми «След.» для пропуска.');
+   return;
+  }
+  const model=!(pendingCorrection?.index===idx)&&result.kind!=='user-question'&&result.kind!=='other-question'
+   ?fullDayAnswer(statement,idx):null;
+  if(model){
+   pendingCorrection={index:idx,line:model,fullAnswer:true};
+   $('day-input').value='';syncRetry();line(model);
+   addChatMessage('panda','Полный ответ: '+model.filter(Boolean).join(' — '));
+   status('Повтори полный ответ голосом или текстом.'+(approvedClips(model[0]).length?'':' Точной записи пока нет.'));
+   if(approvedClips(model[0]).length)speak(model);
+   return;
+  }
+  if(result.kind==='accepted'||pendingCorrection?.fullAnswer){
+   const learned=pendingCorrection?.fullAnswer;
+   const value=learned?pendingCorrection.line[0]:result.value;
+   const message=learned?'Полный ответ принят. Тоны не оценивались.':result.message;
+   answers[idx]=value;$('day-input').value='';
+   if(!learned&&pendingCorrection?.index===idx)resolveReviewCorrection(pendingCorrection.line[0],value);
+   pendingCorrection=null;syncRetry();
+   line([value,'','Твой ответ']);
+   addChatMessage('panda','✓ '+message);
+   status('✓ Ответ отправлен и принят. '+message);
    const token=++sequence;
    if(reciprocal){
     const reply=STORY[round%2][[0,1,3,4,5][idx]];

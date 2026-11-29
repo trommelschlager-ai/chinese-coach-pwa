@@ -109,3 +109,41 @@ export function replyBasicContext(raw,context=null) {
     context:{...(context || {}),awaiting,lastClarification:null}
   };
 }
+// Expand only responses whose meaning is established by the current question.
+export const normalizeAnswer = value => String(value ?? '').normalize('NFKC')
+ .replace(/[\s。！？!?，,；;]+/gu, '');
+
+const genres = {
+ 喜剧:['喜剧片','xǐjùpiàn','комедию'], 喜剧片:['喜剧片','xǐjùpiàn','комедию'],
+ 纪录片:['纪录片','jìlùpiàn','документальный фильм'],
+ 动画片:['动画片','dònghuàpiàn','мультфильм'],
+ 动作片:['动作片','dòngzuòpiàn','боевик'],
+ 科幻片:['科幻片','kēhuànpiàn','научно-фантастический фильм']
+};
+
+export function movieChoiceAnswer(raw) {
+ if (/[？?]/u.test(raw)) return null;
+ const answer = normalizeAnswer(raw);
+ if (/^(?:我)?(?:还)?没想好$/u.test(answer)) return {
+  phrase:['我还没想好。','Wǒ hái méi xiǎnghǎo.','Я пока не решил(а).'],
+  repeat:answer !== '我还没想好', next:['你喜欢什么电影？','Nǐ xǐhuan shénme diànyǐng?','Какие фильмы ты любишь?']
+ };
+ if (/^(?:我)?不想看电影$/u.test(answer)) return {
+  phrase:['我不想看电影。','Wǒ bù xiǎng kàn diànyǐng.','Я не хочу смотреть фильм.'],
+  repeat:answer !== '我不想看电影', next:['我们换个话题吧。','Wǒmen huàn ge huàtí ba.','Давай сменим тему.']
+ };
+ const match = /^(我想看(?:一部)?|想看(?:一部)?)?(.+)$/u.exec(answer);
+ if (!match) return null;
+ const [, opening, choice] = match;
+ const genre = Object.hasOwn(genres,choice) ? genres[choice] : null;
+ if (!genre && !(opening && /^《[^《》]{1,40}》$/u.test(choice))) return null;
+ const [zh,py,ru] = genre || [choice,'',choice];
+ const phrase = ['我想看'+zh+'。',py?'Wǒ xiǎng kàn '+py+'.':'','Я хочу посмотреть '+ru+'.'];
+ return {
+  phrase, repeat:!opening?.startsWith('我'), next:zh==='喜剧片'
+   ?['我喜欢喜剧片。','Wǒ xǐhuan xǐjùpiàn.','Я люблю комедии.']
+   :!genre
+    ?['你为什么想看这部电影？','Nǐ wèishénme xiǎng kàn zhè bù diànyǐng?','Почему хочешь посмотреть этот фильм?']
+    :['你为什么想看这种电影？','Nǐ wèishénme xiǎng kàn zhè zhǒng diànyǐng?','Почему хочешь посмотреть такой фильм?']
+ };
+}
