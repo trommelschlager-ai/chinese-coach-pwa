@@ -422,10 +422,10 @@ const makeStreetBrain=m=>m.createStreetBrain({storage:(()=>{try{return localStor
  curriculum:window.PANDA_HSK1_FOUNDATIONS||[],unified:new URLSearchParams(location.search).get('semantic')!=='0',
  practiceDialogs:lesson3?.dialogs.map(dialogue=>dialogue.map(i=>lesson3Cues[i]))||[],
  lookupMale:text=>globalThis.PandaStreetVoiceV20261125?.lookup(text,'male')||null});
-const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=4')
+const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=5')
  .catch(firstError=>{
   console.warn('Street brain first load failed; retrying:',firstError);
-  return import('./assets/panda-street-shared-brain-v1.mjs?v=4-retry');
+  return import('./assets/panda-street-shared-brain-v1.mjs?v=5-retry');
  })
  .then(m=>{const brain=makeStreetBrain(m);stage.dataset.brainState='full';return brain})
  .catch(error=>{
@@ -590,7 +590,7 @@ function startStreetRecognition(){
   rec.start();
  }catch(e){stopStreetRecognition();tip('Микрофон недоступен: '+e.message)}
 }
-function phrase(i){current=i;const d=activeCues[i];popup('Практика фразы',`<div class="hanzi">${esc(d.zh)}</div><div class="py">${esc(d.py)}</div><div class="ru">${esc(d.ru)}</div><div class="actions"><button class="action" id="hear">🔊 Слушать</button><button class="action primary" id="reply">Ответить</button><button class="action" id="other">Следующая →</button></div><p class="hint">Можно произнести или написать ответ. Предыдущие реплики остаются в истории.</p>`);el('hear').onclick=()=>speak(d.zh);el('reply').onclick=async()=>{if(lesson3){const brain=await streetBrainPromise;brain?.setPrompt?.(d);liveRow('live-panda',d)}composition()};el('other').onclick=()=>phrase((i+1)%activeCues.length)}
+function phrase(i){current=i;const d=activeCues[i];popup('Практика фразы',`<div class="hanzi">${esc(d.zh)}</div><div class="py">${esc(d.py)}</div><div class="ru">${esc(d.ru)}</div><div class="actions"><button class="action" id="hear">🔊 Слушать</button><button class="action primary" id="reply">Ответить</button><button class="action" id="other">Следующая →</button></div><p class="hint">Можно произнести или написать ответ. Предыдущие реплики остаются в истории.</p>`);el('hear').onclick=()=>speak(d.zh);el('reply').onclick=async()=>{const brain=await streetBrainPromise;brain?.setPrompt?.(d);liveRow('live-panda',d);composition()};el('other').onclick=()=>phrase((i+1)%activeCues.length)}
 function historyView(){
  const rendered=history.length?history.map(x=>{
   const learner=x.userInfo||recognizedDetail(x.user);
