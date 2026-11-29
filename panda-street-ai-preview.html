@@ -152,7 +152,7 @@ const boxes={
 let s=1,removedSky=0,removedFloor=0,stageX=0,floorGap=0,mode='nonstop',current=0,history=[];
 let streetFaceRig=null;
 const lessonNumber=Number(new URLSearchParams(location.search).get('lesson'));
-if(lessonNumber===3||lessonNumber===4){
+if(lessonNumber>=3&&lessonNumber<=5){
  let unlocked=false;
  try{unlocked=localStorage.getItem('panda-street-conversation-complete-'+(lessonNumber-1))==='1'}catch{}
  if(!unlocked){location.replace('./panda-street-ai-preview.html?lesson='+(lessonNumber-1));return}
@@ -165,7 +165,7 @@ if(lessonNumber===4){
   return;
  }
 }
-const lessonTopics={2:'Знакомство',3:'Разговорные частицы',4:'Еда и кафе'};
+const lessonTopics={2:'Знакомство',3:'Разговорные частицы',4:'Еда и кафе',5:'На улице'};
 const themedLesson=Object.hasOwn(lessonTopics,lessonNumber);
 const lesson3=lessonNumber===3?globalThis.PandaStreetLesson3:null;
 const lesson3Cues=lesson3?.words.map(([zh,py,ru])=>({zh,py,ru}));
@@ -439,10 +439,10 @@ const makeStreetBrain=m=>m.createStreetBrain({storage:(()=>{try{return localStor
  lessonConversation:lessonNumber,
  practiceDialogs:lesson3?.dialogs.map(dialogue=>dialogue.map(i=>lesson3Cues[i]))||[],
  lookupMale:text=>globalThis.PandaStreetVoiceV20261125?.lookup(text,'male')||null});
-const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=10')
+const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=11')
  .catch(firstError=>{
   console.warn('Street brain first load failed; retrying:',firstError);
-  return import('./assets/panda-street-shared-brain-v1.mjs?v=10-retry');
+  return import('./assets/panda-street-shared-brain-v1.mjs?v=11-retry');
  })
  .then(m=>{const brain=makeStreetBrain(m);stage.dataset.brainState='full';return brain})
  .catch(error=>{
@@ -539,9 +539,9 @@ async function respond(text,{fromSpeech=false,confidence=null}={}){
    },2800);
  }
 }
-function composition(){popup('Ответь Панде по-китайски',`${lessonNumber===4?'<p class="hint">Можно начать с одного слова.</p><div id="street-cafe-example"></div>':'<p class="hint">Набери ответ или нажми микрофон. На экране будут только две последние реплики; все предыдущие сохраняются в «Истории».</p>'}<textarea id="entry" lang="zh-Hans" autocomplete="off" placeholder="Напиши по-китайски…" aria-label="Твой ответ"></textarea><div class="actions"><button class="action primary" id="submit">➤ Отправить</button><button class="action" id="voice">🎙 Говорить</button></div><p class="hint">Разговорный движок использует проверенные темы HSK и Panda Street. Акустическая проверка тонов не подключена.</p>`);el('submit').onclick=()=>respond(el('entry').value);el('voice').onclick=listen;
- if(lessonNumber===4){
-  const example=el('street-cafe-example');
+function composition(){popup('Ответь Панде по-китайски',`${lessonNumber>=4&&themedLesson?'<p class="hint">Можно начать с одного слова.</p><div id="street-lesson-example"></div>':'<p class="hint">Набери ответ или нажми микрофон. На экране будут только две последние реплики; все предыдущие сохраняются в «Истории».</p>'}<textarea id="entry" lang="zh-Hans" autocomplete="off" placeholder="Напиши по-китайски…" aria-label="Твой ответ"></textarea><div class="actions"><button class="action primary" id="submit">➤ Отправить</button><button class="action" id="voice">🎙 Говорить</button></div><p class="hint">Разговорный движок использует проверенные темы HSK и Panda Street. Акустическая проверка тонов не подключена.</p>`);el('submit').onclick=()=>respond(el('entry').value);el('voice').onclick=listen;
+ if(lessonNumber>=4&&themedLesson){
+  const example=el('street-lesson-example');
   streetBrainPromise.then(brain=>{
    const hint=brain.lessonHint?.();
    if(!example?.isConnected||!hint)return;
@@ -672,7 +672,7 @@ if(themedLesson){streetBrainPromise.then(brain=>{
  const opening=brain.start(mode);
  liveRow('live-panda',opening);
  if(new URLSearchParams(location.search).get('call')==='1'){
-  popup('Панда звонит','<p class="hint">Panda Street · '+lessonTopics[lessonNumber]+'</p><button class="action primary" id="street-answer-call">Ответить</button><button class="action" id="street-decline-call">Позже</button>');
+  popup('Панда звонит','<p class="hint">Panda Street · '+lessonTopics[lessonNumber]+(lessonNumber===5?' · Помоги Панде найти метро':'')+'</p><button class="action primary" id="street-answer-call">Ответить</button><button class="action" id="street-decline-call">Позже</button>');
   el('street-answer-call').onclick=()=>{closePopup();speak(opening.zh);};
   el('street-decline-call').onclick=closePopup;
  }
