@@ -13,7 +13,7 @@ const fixtures=['work','introduction','family','everyday'].map(topic=>{
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const results=[];
 try{
- for(const [width,mode] of [[360,'short'],[393,'short'],[393,'nonstop'],[412,'nonstop']]){
+ for(const [width,mode] of [[360,'short'],[360,'nonstop'],[393,'short'],[393,'nonstop'],[412,'nonstop']]){
   const context=await browser.newContext({viewport:{width,height:800},isMobile:true,hasTouch:true});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -54,7 +54,16 @@ try{
    let turns=3,chains=0;
    for(const {topic,chains:group} of fixtures){
     for(const chain of group){
-     for(const [input,answer] of chain){await send(input,answer);turns++;}
+     for(const [input,answer] of chain){
+      const full=mode==='nonstop'&&topic==='everyday'?
+       (input==='九点'&&answer==='你晚上几点睡觉？'?'我九点去上班':input==='十一点'&&answer==='谢谢你介绍你的一天。'?'我十一点睡觉':null):null;
+      if(full){
+       await send(input,'请跟我说：'+full+'。');turns++;
+       const coached=await snap();
+       assert.equal(coached.history.at(-1).analysis?.toneVerified,false);
+       await send(full,answer);turns++;
+      }else{await send(input,answer);turns++;}
+     }
      chains++;
     }
     console.log('PASS real composer '+width+' '+mode+' '+topic);
