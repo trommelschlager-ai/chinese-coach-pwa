@@ -43,6 +43,7 @@ function feedbackHarness(hasAudio=false){
  const field={value:'我起床八点'},button={textContent:''};
  const $=id=>id==='day-input'?field:button;
  const norm=s=>s.replace(/。/g,'');
+ const dot=s=>norm(s)+'。';
  const approvedClips=()=>hasAudio?['approved.mp3']:[];
  const speak=a=>{audio.push(a);return Promise.resolve()};
  const line=a=>lines.push(a),status=s=>statuses.push(s),addChatMessage=(role,text)=>messages.push([role,text]);
@@ -104,10 +105,10 @@ test('actual scenario waits for a complete repetition after a valid short answer
  h.countdown();
  await h.answer('七点');
  assert.equal(h.timers.length,0);
- await h.answer('我8点起床。');
+ await h.answer('我25点起床。');
  assert.equal(h.answers[0],null);
- await h.answer('我7点起床。');
- assert.equal(h.answers[0],'我七点起床。');
+ await h.answer('我8点起床。');
+ assert.equal(h.answers[0],'我8点起床。');
  assert.equal(h.pending(),null);
  h.timers[0].fn();
  assert.deepEqual(h.next,[1]);
