@@ -63,7 +63,37 @@ function markAudioFailure(){const v=views[index];if(v.type==='listen'){failedAud
 function render(keepScroll=false){const v=views[index],scroll=keepScroll&&v.type!=='build'?area.scrollTop:0;stopVoice();clearRecord();if(v.type!=='phrase')side=0;if(v.type==='phrase'){seen['phrase:'+v.i]=true;seen['phrase:'+(v.i+1)]=true;if(side===1)seen['examples:'+v.i]=true}else if(v.type==='dialogue')seen[v.type+':'+v.i]=true;$('app').dataset.stage=v.type;area.className=v.type==='cover'?'':'content';area.dataset.stage=v.type;area.dataset.side=v.type==='phrase'?String(side):'0';if(index>0){resume=index;resumeSide=side;}area.dataset.item=String(v.i??0);area.innerHTML=v.render();area.scrollTop=scroll;$('pg-counter').textContent=String(index+1).padStart(2,'0')+' / '+views.length;$('pg-progress').setAttribute('aria-valuemax',views.length);$('pg-progress').setAttribute('aria-valuenow',index+1);$('pg-progress-fill').style.width=100*(index+1)/views.length+'%';prev.disabled=index===0;next.hidden=v.type==='ai';next.textContent=v.type==='cover'?'▶ Начать':v.type==='finish'?'К Panda Street AI →':'Дальше →';next.disabled=(v.type==='build'&&!builds[v.i])||(v.type==='listen'&&hasAudio(words[d.listen[v.i]][0])&&answers[v.i]!==d.listen[v.i]&&!failedAudio[v.i]);save()}
 function play(zh){stopVoice();const clip=clipFor(zh);if(!clip){msg('Для этой фразы нужна утверждённая запись.');return}const token=voiceSeq;const a=new Audio(clip.src);voice=a;a.playbackRate=speed;a.preload='auto';a.preservesPitch=true;const fail=()=>{if(token===voiceSeq&&voice===a)markAudioFailure()};a.addEventListener('error',fail,{once:true});try{a.play()?.catch(fail)}catch(_){fail()}}
 
-next.onclick=()=>{if(!next.disabled&&index<views.length-1){side=0;order=[];index++;render()}};prev.onclick=()=>{if(index>0){side=0;order=[];index--;render()}};
+
+let lessonCallOffered=false,lessonCallContext=null,lessonCallTimer=0;
+function stopLessonCallRing(){clearTimeout(lessonCallTimer);lessonCallTimer=0;if(lessonCallContext){const old=lessonCallContext;lessonCallContext=null;old.close().catch(()=>{});}}
+function offerLessonCall(){
+ if(lesson!==1||document.hidden||document.getElementById('street-lesson-call'))return;
+ const dialog=document.createElement('dialog');dialog.id='street-lesson-call';
+ dialog.setAttribute('aria-labelledby','street-lesson-call-title');
+ dialog.style.cssText='width:min(90vw,340px);box-sizing:border-box;max-height:90dvh;border:2px solid #d990f8;border-radius:26px;padding:20px;text-align:center;background:linear-gradient(150deg,#29133f,#4c226b);color:white;box-shadow:0 12px 60px #250d3e99;overflow:auto';
+ dialog.innerHTML='<img src="./assets/panda-street-day-night/night.webp" alt="Panda Street" style="width:112px;height:112px;object-fit:cover;object-position:30% 43%;border:3px solid #e6a1fc;border-radius:50%"><h2 id="street-lesson-call-title" style="font-size:22px;color:white">Входящий звонок</h2><strong>PANDA STREET</strong><p>Поздоровайся с Пандой</p><p style="font-size:14px">Урок 1 · Разговорная практика</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" id="street-lesson-call-decline" style="min-height:48px;border-radius:16px;border:0;background:#a42e4c;color:white;font:inherit">Отклонить</button><button type="button" id="street-lesson-call-accept" style="min-height:48px;border-radius:16px;border:0;background:#137e52;color:white;font:inherit">📞 Принять</button></div>';
+ const close=()=>{stopLessonCallRing();if(dialog.open)dialog.close();dialog.remove();};
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+ dialog.addEventListener('close',()=>{stopLessonCallRing();dialog.remove();});
+ document.body.append(dialog);
+ if(typeof dialog.showModal!=='function'){dialog.remove();location.href=AI+'?call=1';return;}
+ dialog.querySelector('#street-lesson-call-decline').onclick=close;
+ dialog.querySelector('#street-lesson-call-accept').onclick=()=>{close();location.href=AI+'?call=1&accepted=1';};
+ dialog.showModal();
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  stopLessonCallRing();const ctx=new AC();lessonCallContext=ctx;const start=ctx.currentTime;
+  for(const at of [0,.28,.9,1.18]){const tone=ctx.createOscillator(),gain=ctx.createGain();tone.frequency.value=at%1<.4?440:520;
+   gain.gain.setValueAtTime(0,start+at);gain.gain.linearRampToValueAtTime(.05,start+at+.025);gain.gain.linearRampToValueAtTime(0,start+at+.18);
+   tone.connect(gain);gain.connect(ctx.destination);tone.start(start+at);tone.stop(start+at+.2);}
+  ctx.resume().catch(()=>stopLessonCallRing());lessonCallTimer=setTimeout(stopLessonCallRing,1600);
+ }catch{stopLessonCallRing();}
+}
+window.addEventListener('pagehide',stopLessonCallRing);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLessonCallRing();});
+area.addEventListener('click',e=>{const a=e.target.closest('a.ai-link');if(lesson===1&&a&&views[index].type==='ai'){e.preventDefault();offerLessonCall();}});
+
+next.onclick=()=>{if(!next.disabled&&index<views.length-1){side=0;order=[];index++;render();if(lesson===1&&views[index].type==='ai'&&!lessonCallOffered&&Object.keys(seen).filter(k=>k.startsWith('phrase:')).length===12&&Object.keys(seen).filter(k=>k.startsWith('dialogue:')).length===3&&d.builds.every((_,i)=>builds[i])){lessonCallOffered=true;offerLessonCall();}}};prev.onclick=()=>{if(index>0){side=0;order=[];index--;render()}};
 function flipPair(value){if(views[index].type!=='phrase'||side===value)return false;side=value;render();return true}
 let gesture=null,suppressPairClickUntil=0;
 area.addEventListener('pointerdown',e=>{if(views[index].type!=='phrase'||e.isPrimary===false||e.button>0||e.target.closest('button,a,input,select'))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};});

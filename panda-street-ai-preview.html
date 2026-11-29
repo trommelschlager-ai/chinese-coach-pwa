@@ -714,7 +714,7 @@ function callScreen(note=''){
  const review=snap.review?'<div class="call-review"><p class="hint">Я пока не уверен, что понял ответ. Попробуй сказать, например:</p><p class="hanzi">'+esc(t.model.zh)+'</p><p class="py">'+esc(t.model.py)+'</p><p class="ru">'+esc(t.model.ru)+'</p><button class="action" id="street-call-model">🔊 Послушать пример</button></div>':'';
  popup('📞 Panda Street · Разговор', '<div data-call-panel="active"><p class="hint">Урок 1 · Реплика '+(snap.index+1)+' / '+snap.total+'</p><div class="hanzi">'+esc(t.prompt.zh)+'</div><div class="py">'+esc(t.prompt.py)+'</div><div class="ru">'+esc(t.prompt.ru)+'</div>'+review+(note?'<p role="status" class="hint">'+esc(note)+'</p>':'')+'<div class="actions"><button class="action primary" id="street-call-mic">🎙 Ответить</button><button class="action" id="street-call-repeat">🔊 Повторить</button><button class="action" id="street-call-text">Написать</button><button class="action" id="street-call-end">Завершить</button></div><p class="hint">Распознавание слов не является проверкой тонов.</p></div>');
  el('street-call-mic').onclick=listen;el('street-call-repeat').onclick=()=>speak(t.prompt.zh);el('street-call-text').onclick=composition;el('street-call-end').onclick=endStreetCall;
- if(snap.review)el('street-call-model').onclick=()=>speak(t.model.zh===t.audio?t.model.zh:t.audio);
+ if(snap.review)el('street-call-model').onclick=()=>speak(t.model.zh);
 }
 function handleStreetCallAnswer(zh,options){
  const result=streetCall.answer(zh,options);
@@ -727,6 +727,7 @@ async function offerStreetCall(){
  if(document.hidden||new URLSearchParams(location.search).get('call')!=='1')return;
  try{const {createStreetCall}=await import('./assets/panda-street-call-pilot-v1.mjs?v=1');
   streetCall=createStreetCall();++responseSeq;stopStreetRecognition();if(playing){playing.pause();playing=null;voiceToken++;}
+  if(new URLSearchParams(location.search).get('accepted')==='1'){const snap=streetCall.accept();mode='short';paint();liveRow('live-panda',snap.turn.prompt);callScreen('Нажми «Повторить», если звук не запустился автоматически.');speak(snap.turn.prompt.zh);return;}
   popup('📞 Входящий звонок','<div data-call-panel="ringing" class="street-call-ring"><img class="street-call-avatar" src="./assets/panda-street-day-night/night.webp" alt="Panda Street"><strong>PANDA STREET</strong><p>Поздоровайся с Пандой</p><p class="hint">Урок 1 · 3 короткие реплики</p><div class="actions"><button class="action primary" id="street-call-accept">📞 Принять</button><button class="action" id="street-call-decline">Отклонить</button></div></div>');
   startCallRing();el('street-call-decline').onclick=endStreetCall;
   el('street-call-accept').onclick=()=>{stopCallRing();const snap=streetCall?.accept();if(snap?.state!=='active')return;mode='short';paint();liveRow('live-panda',snap.turn.prompt);callScreen();speak(snap.turn.prompt.zh);};
