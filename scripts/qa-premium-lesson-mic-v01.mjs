@@ -2,12 +2,28 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {wordPitch,toneScheme,pitchRange} from '../assets/panda-tone-popup-premium-v1.mjs';
 assert.deepEqual(toneScheme([{han:'来',lexical:2},{han:'自',lexical:4}]).map(s=>s.levels),[[3,5],[5,1]]);
-assert.equal(pitchRange(Array.from({length:30},()=>({y:1})).concat({y:12})),3);
+assert.equal(pitchRange(Array.from({length:30},()=>({y:1})).concat({y:12})),12);
 assert.equal(toneScheme([{han:'字',lexical:0}])[0].levels,null);
 const rate=48000;
 const sine=Float32Array.from({length:rate},(_,i)=>.15*Math.sin(2*Math.PI*180*i/rate));
 assert.ok(wordPitch({sampleRate:rate,getChannelData:()=>sine}).length>8);
 assert.deepEqual(wordPitch({sampleRate:rate,getChannelData:()=>new Float32Array(rate)}),[]);
+// A 2+4 synthetic fixture tests tracking, not actual Mandarin accuracy.
+for(const sr of [44100,48000]){
+ const samples=new Float32Array(Math.round(sr*.95));let phase=0;
+ for(let i=0;i<samples.length;i++){
+  const t=i/sr;
+  const hz=t<.30?125+90*t/.30:t>.43&&t<.78?230-110*(t-.43)/.35:0;
+  if(hz){phase+=2*Math.PI*hz/sr;samples[i]=.12*Math.sin(phase)+.03*Math.sin(2*phase);}
+ }
+ const pts=wordPitch({sampleRate:sr,getChannelData:()=>samples});
+ assert.ok(pts.length>25,'Pitch coverage at '+sr);
+ const a=pts.filter(p=>p.t<.30),b=pts.filter(p=>p.t>.43);
+ assert.ok(a.length>8&&b.length>8,'Both voiced regions at '+sr);
+ assert.ok(a.at(-1).hz>a[0].hz*1.25,'Rising region at '+sr);
+ assert.ok(b.at(-1).hz<b[0].hz*.80,'Falling region at '+sr);
+ assert.ok(b[0].break,'Do not bridge voiceless region');
+}
 const browser=await chromium.launch({headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
 try {
  for(const [width,height] of [[360,640],[393,780],[393,852],[412,915]]){
@@ -37,7 +53,7 @@ try {
    assert.equal(await popup.locator('.tone-pop-measured').count(),1);
    await popup.getByRole('status').filter({hasText:'Говори сейчас'}).waitFor();
    await page.waitForTimeout(700);await popup.getByRole('button',{name:'■ Готово',exact:true}).click();
-   await popup.getByRole('status').filter({hasText:/Сравни движение|Недостаточно чистого сигнала|График недоступен/}).waitFor();
+   await popup.getByRole('status').filter({hasText:/Показана измеренная высота|Недостаточно чистого сигнала|График недоступен/}).waitFor();
    assert.equal(await popup.getByRole('button',{name:'🔊 Моя запись',exact:true}).isEnabled(),true);
    assert.equal(await popup.locator('.tone-pop-result').isVisible(),true);
    assert.deepEqual(await page.evaluate(()=>window.PandaGoHSK2Preview.getProgress()),before);
