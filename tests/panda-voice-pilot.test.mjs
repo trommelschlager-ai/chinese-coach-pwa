@@ -53,3 +53,17 @@ test('microphone consent, audio lifecycle, retries, cancellation and branches',a
 test('unsupported speech engine leaves the text field immediately usable',async()=>{
  const f=await liveDOM(1,{speech:false});try{f.el('mic').click();assert(f.el('status').textContent.includes('недоступно'));assert(!f.el('message').disabled);f.send('你好');assert.equal(f.el('phrase').textContent,'你好吗？')}finally{f.close()}
 });
+
+test('active Android microphone: one pre-audio network retry; cancel on new user action',async()=>{
+ const f=await liveDOM(null,{active:true});const {el,sessions}=f;
+ const wait=()=>new Promise(resolve=>setTimeout(resolve,450));
+ try{
+  el('mic').click();el('speech-allow').click();assert.equal(sessions.length,1);
+  sessions[0].fail('network');await wait();assert.equal(sessions.length,2);
+  sessions[1].fail('network');await wait();assert.equal(sessions.length,2);
+  assert.match(el('status').textContent,/служба распознавания|Служба распознавания/);
+  el('mic').click();assert.equal(sessions.length,3);
+  sessions[2].onaudiostart?.();sessions[2].fail('network');await wait();assert.equal(sessions.length,3);
+  el('mic').click();sessions[3].fail('network');f.send('你好');await wait();assert.equal(sessions.length,4);
+ }finally{f.close()}
+});
