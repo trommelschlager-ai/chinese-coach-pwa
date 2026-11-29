@@ -35,6 +35,15 @@ jobs:
           sudo apt-get install -y -qq ffmpeg
       - name: Evaluate frozen candidates (no training)
         run: python experiments/pitch_holdout_128.py tone-perfect-source/audio pitch-results
+      - name: Evaluate continuous speech and simulated noise
+        run: python experiments/pitch_continuous_stress.py tone-perfect-source/audio/phrases pitch-continuous-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-tone-continuous-stress-metrics
+          path: pitch-continuous-results/
+          if-no-files-found: warn
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
