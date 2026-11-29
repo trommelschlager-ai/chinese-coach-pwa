@@ -1662,6 +1662,133 @@ function move(step,advance = false) {
   render(true);
 }
 
+
+/* Optional active practice. Existing lesson progress, approved artwork and audio stay intact. */
+const activePracticeKey = 'pg-hsk2-about-me-active-v1';
+const activePracticeTasks = {
+  2: words.map((w,i)=>({prompt:'Вспомни значение слова',zh:w.zh,py:w.py,answer:w.ru,example:phrases[[1,2,2,3,4,5][i]],audio:w.zh,mode:'recall'})),
+  4: [
+    {prompt:'Вставь пропущенное слово: Я родом из России.',zh:'我 ___ 俄罗斯。',choices:['住在','来自','工作'],answer:'来自',why:'来自 + место происхождения.',audio:phrases[1][0]},
+    {prompt:'Составь фразу: Сейчас я живу в Москве.',choices:['我现在住在莫斯科。','我住在现在莫斯科。','我现在来自莫斯科。'],answer:'我现在住在莫斯科。',why:'现在 ставится перед действием; 住在 + место.',audio:phrases[2][0]},
+    {prompt:'Моё хобби — слушать музыку.',zh:'我的 ___ 是听音乐。',choices:['工作','学习','爱好'],answer:'爱好',why:'我的爱好是 + занятие.',audio:phrases[4][0]},
+    {prompt:'Переведи: Я работаю в компании.',answer:phrases[3][0],mode:'typed',why:phrases[3][1],audio:phrases[3][0]},
+    {prompt:'Переведи: Я каждый день изучаю китайский.',answer:phrases[5][0],alternatives:['我每天都学习中文。','我每天学习汉语。','我每天都学习汉语。'],mode:'typed',why:phrases[5][1],audio:phrases[5][0]}
+  ],
+  6: dialogue.map((d,i)=>({prompt:'Представь, что знакомишься с новым другом. Ответь вслух своими словами.',zh:d.prompt[0],py:d.prompt[1],answer:d.answers[0][0],audio:d.prompt[0],mode:'spoken',why:'Это пример ответа, а не единственный правильный вариант.'})),
+  3: [
+    {prompt:'Послушай запись и выбери перевод.',mode:'listen',audio:phrases[1][0],choices:['Я живу в Москве.','Я родом из России.','Я работаю в компании.'],answer:'Я родом из России.',why:phrases[1][0]+' '+phrases[1][1]},
+    {prompt:'Послушай запись и выбери перевод.',mode:'listen',audio:phrases[4][0],choices:['Я слушаю музыку каждый день.','Я учусь в университете.','Моё хобби — слушать музыку.'],answer:'Моё хобби — слушать музыку.',why:phrases[4][0]+' '+phrases[4][1]},
+    {prompt:'Найди ошибку: 我来自住在莫斯科。',choices:['我来自住在莫斯科。','我住在莫斯科。','我莫斯科现在。'],answer:'我住在莫斯科。',why:'住在 — жить в; 来自 — быть родом из.'},
+    {prompt:'Переведи: Я родом из России.',answer:phrases[1][0],mode:'typed',why:phrases[1][1],audio:phrases[1][0]}
+  ],
+  7: [
+    {prompt:'Ответь полной китайской фразой. Можно пропустить вопрос.',zh:'你叫什么名字？',py:'Nǐ jiào shénme míngzi?',hint:'我叫……'},
+    {prompt:'Откуда ты родом?',zh:dialogue[0].prompt[0],py:dialogue[0].prompt[1],hint:'我来自……',audio:dialogue[0].prompt[0]},
+    {prompt:'Где ты сейчас живёшь?',zh:dialogue[1].prompt[0],py:dialogue[1].prompt[1],hint:'我现在住在……',audio:dialogue[1].prompt[0]},
+    {prompt:'Расскажи о работе или учёбе.',zh:'你做什么工作？',py:'Nǐ zuò shénme gōngzuò?',hint:'我在……工作。 / 我现在不工作。'},
+    {prompt:'Какое у тебя хобби?',zh:dialogue[2].prompt[0],py:dialogue[2].prompt[1],hint:'我的爱好是……',audio:dialogue[2].prompt[0]}
+  ]
+};
+function activePracticeStats(){
+  try{return JSON.parse(localStorage.getItem(activePracticeKey)||'{}')||{}}catch{return {}}
+}
+function saveActivePracticeStats(step,score,total,self){
+  try{const stats=activePracticeStats();stats[step]={score,total,self};localStorage.setItem(activePracticeKey,JSON.stringify(stats))}catch{}
+}
+function mountActivePractice(step){
+  if(step===3&&state.quizTest!==null)return;
+  if(!activePracticeTasks[step]&&step!==8)return;
+  const heading=workspace.querySelector('h1');
+  if(!heading)return;
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='soft';
+  btn.style.cssText='display:block;margin:4px auto;min-height:38px;max-width:95%;font-size:13px';
+  btn.textContent=({2:'Слова в контексте',4:'Ещё 5 заданий',6:'Ответь своими словами',3:'Аудирование и перевод',7:'Мой личный рассказ',8:'Итоги дополнительной практики'})[step];
+  btn.addEventListener('click',()=>openActivePractice(step));
+  heading.insertAdjacentElement('afterend',btn);
+}
+function openActivePractice(step){
+  if(document.getElementById('pg-active-practice'))return;
+  clearMedia();
+  const dlg=document.createElement('dialog');
+  dlg.id='pg-active-practice';
+  dlg.setAttribute('aria-label','Дополнительная практика');
+  dlg.style.cssText='width:min(92vw,400px);max-height:85dvh;overflow:auto;box-sizing:border-box;border:1px solid #d5b568;border-radius:20px;padding:16px;background:#123e34;color:#fff;box-shadow:0 12px 50px #0008;font:inherit';
+  document.body.append(dlg);
+  const el=(tag,txt,parent=dlg)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;parent.append(n);return n};
+  const action=(txt,fn,parent=dlg)=>{const b=el('button',txt,parent);b.type='button';b.style.cssText='display:block;width:100%;margin:7px 0;padding:10px;border:1px solid #d5b568;border-radius:10px;background:#20594a;color:#fff;font:inherit;min-height:44px';b.addEventListener('click',fn);return b};
+  let player=null,index=0,score=0,checked=0,self=0;
+  const replies=[];
+  const tasks=activePracticeTasks[step]||[];
+  const stop=()=>{if(player){player.pause();player=null}};
+  const close=()=>{stop();dlg.close()};
+  dlg.addEventListener('close',()=>{stop();dlg.remove()},{once:true});
+  const audio=(text,parent=dlg)=>{const url=clips.get(normalize(text));if(!url)return;
+    action('▶ Прослушать',()=>{stop();player=new Audio(url);player.play().catch(()=>{el('p','Запись недоступна. Повтори попытку.',parent)})},parent)};
+  const heading=(title)=>{dlg.replaceChildren();action('✕ Закрыть',close);el('h2',title)};
+  function summary(){
+    heading('Практика завершена');
+    if(step===7){
+      el('p','Мой рассказ — только мои ответы. Неотвеченные вопросы пропущены.');
+      const text=replies.filter(Boolean).join('\n');
+      if(text){const p=el('p',text);p.lang='zh-Hans';p.style.whiteSpace='pre-wrap';
+        action('Сохранить рассказ на устройстве',()=>{try{localStorage.setItem(activePracticeKey+'-story',text);el('p','Рассказ сохранён.')}catch{el('p','Не удалось сохранить рассказ.')}})}
+      else el('p','Пока нет ответов.');
+      el('p','Это твой черновик. Грамматика, пиньинь и тоны автоматически не проверены.');
+    }else{
+      el('p','Совпадений с образцами и правильных вариантов: '+score+' / '+checked+'. Самостоятельных повторений: '+self+'.');
+      el('p','Самостоятельные повторения не являются оценкой произношения.');
+    }
+    saveActivePracticeStats(step,score,checked,step===7?replies.filter(Boolean).length:self);
+    action('Вернуться к уроку',close);
+  }
+  function show(){
+    stop();
+    if(index>=tasks.length){summary();return}
+    const t=tasks[index];
+    heading('Практика '+(index+1)+' / '+tasks.length);
+    el('p',t.prompt);
+    if(t.zh){const h=el('h2',t.zh);h.lang='zh-Hans'}
+    if(t.py)el('p',t.py);
+    if(t.audio&&(t.mode==='listen'||t.mode==='spoken'||step===2||step===7))audio(t.audio);
+    const next=()=>{index++;show()};
+    if(step===7){
+      const input=el('textarea');input.lang='zh-Hans';input.maxLength=120;input.rows=3;input.placeholder='Твой ответ на китайском';input.setAttribute('aria-label','Твой ответ');input.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit';
+      action('Подсказка',()=>el('p',t.hint));
+      action('Принять мой ответ',()=>{const v=input.value.trim();if(!v||!/[\u3400-\u9fff]/u.test(v)){el('p','Введи ответ иероглифами или пропусти вопрос.');return}replies.push(v);next()});
+      action('Пропустить',()=>{replies.push('');next()});return;
+    }
+    let finished=false;
+    const finish=(answer,graded)=>{
+      if(finished)return;finished=true;
+      const correct=graded&&(normalize(answer)===normalize(t.answer)||(t.alternatives||[]).some(a=>normalize(a)===normalize(answer)));
+      if(graded){checked++;if(correct)score++}
+      else self++;
+      el('p',graded?(correct?'✓ Верно.':t.mode==='typed'?'Не совпало с учебным образцом. Другие правильные варианты возможны.':'Пока неверно.'): 'Сравни с примером:');
+      el('p',t.answer);
+      if(t.why)el('p',t.why);
+      if(t.example){el('p',t.example.join(' · '));audio(t.example[0])}
+      if(t.audio&&t.mode!=='listen'&&t.mode!=='spoken'&&step!==2)audio(t.audio);
+      action('Дальше →',next);
+    };
+    if(t.choices)t.choices.forEach(a=>action(a,()=>finish(a,true)));
+    else if(t.mode==='typed'){
+      const input=el('input');input.type='text';input.lang='zh-Hans';input.maxLength=100;input.placeholder='Напиши по-китайски';input.setAttribute('aria-label','Ответ');input.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit';
+      action('Проверить',()=>{if(input.value.trim())finish(input.value,true)});
+    }else action(t.mode==='spoken'?'Я ответил вслух — показать пример':'Вспомнил — показать ответ',()=>finish('',false));
+  }
+  if(step===8){
+    heading('Мои результаты');
+    const stats=activePracticeStats();
+    for(const [id,title] of [[2,'Слова в контексте'],[4,'Грамматика'],[6,'Самостоятельная речь'],[3,'Аудирование и перевод'],[7,'Личный рассказ']]){
+      const r=stats[id];el('p',title+': '+(r?(r.total?r.score+'/'+r.total+' по образцам; ':'')+r.self+' самостоятельных заданий':'ещё не выполнено'));
+    }
+    try{const saved=localStorage.getItem(activePracticeKey+'-story');if(saved){el('h3','Сохранённый рассказ');const p=el('p',saved);p.style.whiteSpace='pre-wrap';p.lang='zh-Hans';action('Удалить сохранённый рассказ',()=>{localStorage.removeItem(activePracticeKey+'-story');close()})}}catch{}
+    action('Вернуться к уроку',close);
+  }else show();
+  if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
+}
+
 function render(resetScroll = false) {
   const step = state.step;
   const detailed = step === 3 || step === 6;
@@ -1698,6 +1825,7 @@ function render(resetScroll = false) {
   const listLabel = speechList?.getAttribute('aria-label');
   const listScroll = speechList?.scrollTop ?? 0;
   workspace.innerHTML = [intro,newWords,quiz,grammar,day,tones,chat,finish][step-1]();
+  mountActivePractice(step);
   const updatedList = workspace.querySelector('.pg-standard-list');
   if (!resetScroll && updatedList && updatedList.getAttribute('aria-label') === listLabel) {
     updatedList.scrollTop = listScroll;
