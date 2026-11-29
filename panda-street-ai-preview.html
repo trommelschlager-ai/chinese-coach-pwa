@@ -151,7 +151,8 @@ const boxes={
 };
 let s=1,removedSky=0,removedFloor=0,stageX=0,floorGap=0,mode='nonstop',current=0,history=[];
 let streetFaceRig=null;
-const lesson3=new URLSearchParams(location.search).get('lesson')==='3'?globalThis.PandaStreetLesson3:null;
+const lessonNumber=Number(new URLSearchParams(location.search).get('lesson'));
+const lesson3=lessonNumber===3?globalThis.PandaStreetLesson3:null;
 const lesson3Cues=lesson3?.words.map(([zh,py,ru])=>({zh,py,ru}));
 const cues=[
  {zh:'我有点忙。',py:'Wǒ yǒudiǎn máng.',ru:'Я немного занят.'},
@@ -420,12 +421,13 @@ function createStreetOfflineBrain(){
 let streetOfflineMode=false;
 const makeStreetBrain=m=>m.createStreetBrain({storage:(()=>{try{return localStorage}catch{return null}})(),
  curriculum:window.PANDA_HSK1_FOUNDATIONS||[],unified:new URLSearchParams(location.search).get('semantic')!=='0',
+ lessonConversation:lessonNumber,
  practiceDialogs:lesson3?.dialogs.map(dialogue=>dialogue.map(i=>lesson3Cues[i]))||[],
  lookupMale:text=>globalThis.PandaStreetVoiceV20261125?.lookup(text,'male')||null});
-const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=6')
+const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=7')
  .catch(firstError=>{
   console.warn('Street brain first load failed; retrying:',firstError);
-  return import('./assets/panda-street-shared-brain-v1.mjs?v=6-retry');
+  return import('./assets/panda-street-shared-brain-v1.mjs?v=7-retry');
  })
  .then(m=>{const brain=makeStreetBrain(m);stage.dataset.brainState='full';return brain})
  .catch(error=>{
@@ -509,6 +511,9 @@ async function respond(text,{fromSpeech=false,confidence=null}={}){
  history.push(item);history=history.slice(-100);persist();
  liveRow('live-panda',panda);liveRow('live-learner',learner);
  closePopup();if(result.message)tip(result.message);speak(panda.zh,result.expression||'neutral');
+ if(result.completed){
+   popup('Знакомство завершено','<p class="hint">Отлично! Ты представился и рассказал, откуда ты.</p><a class="action primary" href="./panda-street-slang-lesson3-preview.html?welcome=1">Следующий урок →</a>');
+ }
  if(mode==='nonstop'&&result.nextQuestion){
    // Keep a conversational turn: acknowledge first, then let Panda ask the next reviewed question.
    setTimeout(()=>{
@@ -602,12 +607,12 @@ function historyView(){
  popup('История разговора','<p class="hint">Последние '+history.length+' реплик. Личные разговоры не добавляются в общий словарь.</p><p><a href="./panda-shared-profile-settings.html">🧠 Общая память двух Панд — настройки</a></p><button class="action" id="street-history-review">📚 Мои ошибки</button>'+rendered);
  el('street-history-review').onclick=async()=>streetReviewView(await streetBrainPromise);
 }
-function shortMode(){mode='short';paint();popup('Краткие диалоги',activeCues.map((d,i)=>`<button class="example" data-i="${i}">${esc(d.zh)} — ${esc(d.ru)}</button>`).join('')+'<p class="hint">Выбери фразу для тренировки.</p>');body.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>phrase(Number(b.dataset.i)))}
+async function shortMode(){mode='short';paint();if(lessonNumber===2){const brain=await streetBrainPromise;const start=brain.start('short');liveRow('live-panda',start);speak(start.zh);composition();return}popup('Краткие диалоги',activeCues.map((d,i)=>`<button class="example" data-i="${i}">${esc(d.zh)} — ${esc(d.ru)}</button>`).join('')+'<p class="hint">Выбери фразу для тренировки.</p>');body.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>phrase(Number(b.dataset.i)))}
 el('row1').onclick=()=>history.length?speak(history.at(-1).panda.zh):phrase(0);
 el('row2').onclick=()=>history.length?composition():phrase(1);
 el('short').onclick=shortMode;el('nonstop').onclick=async()=>{mode='nonstop';paint();const b=await streetBrainPromise;if(b){const start=b.start('nonstop');liveRow('live-panda',start);speak(start.zh)}composition()};
 el('send').onclick=composition;el('mic').onclick=listen;el('history').onclick=historyView;
-el('topics').onclick=shortMode;el('book').onclick=()=>{popup('Подсказка',`<p class="hint">Ответь на текущую фразу Панды:</p><div class="hanzi">我有点忙。</div><div class="py">Wǒ yǒudiǎn máng.</div><div class="ru">Я немного занят.</div><div class="actions"><button class="action primary" id="usehint">Попробовать ответить</button></div>`);el('usehint').onclick=composition;};
+el('topics').onclick=shortMode;el('book').onclick=async()=>{const hint=(await streetBrainPromise)?.lessonHint?.();if(hint){popup('Подсказка','<p class="hanzi">'+esc(hint.zh)+'</p><p class="py">'+esc(hint.py)+'</p><p class="ru">'+esc(hint.ru)+'</p><button class="action" id="usehint">Ответить</button>');el('usehint').onclick=composition;return}popup('Подсказка',`<p class="hint">Ответь на текущую фразу Панды:</p><div class="hanzi">我有点忙。</div><div class="py">Wǒ yǒudiǎn máng.</div><div class="ru">Я немного занят.</div><div class="actions"><button class="action primary" id="usehint">Попробовать ответить</button></div>`);el('usehint').onclick=composition;};
 const themeButton=el('theme');
 const themeKey='panda-street-theme';
 function applyTheme(theme){
@@ -638,6 +643,7 @@ el('back').onclick=()=>location.assign(base+'panda-voice-pilot.html');el('home')
 if('serviceWorker' in navigator&&location.protocol==='https:'){
  navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Panda Street offline cache:',error));
 }
-if(history.length){let x=history.at(-1);liveRow('live-panda',x.panda);liveRow('live-learner',x.userInfo||recognizedDetail(x.user))}
+if(lessonNumber===2){streetBrainPromise.then(brain=>{if(stage.dataset.brainState==='full'&&!responseSeq)liveRow('live-panda',brain.start(mode))})}
+else if(history.length){let x=history.at(-1);liveRow('live-panda',x.panda);liveRow('live-learner',x.userInfo||recognizedDetail(x.user))}
 })();
 </script></body></html>
