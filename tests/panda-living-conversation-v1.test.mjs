@@ -208,3 +208,23 @@ test('memory v2 focused review is optional, respects mode and never asserts tone
  morningSend(p,'我想练习语法');assert.match(morningSend(p,'我们复习吧').line.hanzi,/因为/);
  setSharedPandaMemoryEnabled(storage,false);assert.notEqual(answer(p,'我们复习吧')?.kind,'living-memory');
 });
+
+test('full-answer time coach waits for repetition with the action from the actual question',()=>{
+ for(const [question,model] of [['你几点起床？','我八点起床'],['你晚上几点睡觉？','我八点睡觉'],['你几点去上班？','我八点去上班'],['你几点吃早饭？','我八点吃早饭']]){
+  const p=make({fullAnswerCoach:true});observe(p,question);
+  let x=morningSend(p,'8点');assert.equal(x.kind,'living-full-answer');assert.equal(x.semantic.slot,'repeat');
+  assert.match(x.line.hanzi,new RegExp(model));assert.equal(x.toneVerified,false);assert.equal(x.voiceStatus,'text-only');
+  x=morningSend(p,'八点');assert.equal(x.semantic.slot,'repeat');
+  x=morningSend(p,model);assert.equal(x.semantic.slot,'complete');assert.equal(x.toneVerified,false);
+ }
+});
+test('full-answer coaching never guesses an unrelated clock fragment or changes graded mode',()=>{
+ for(const question of ['你好吗？','你几岁？','你有什么爱好？']){
+  const p=make({fullAnswerCoach:true});observe(p,question);assert.notEqual(answer(p,'8点')?.kind,'living-full-answer');
+ }
+ const p=make({fullAnswerCoach:true});observe(p,'你几点起床？');
+ assert.equal(answer(p,'8点',{mode:'graded'}),null);
+ observe(p,'你几点起床？');assert.notEqual(answer(p,'8点',{confidence:.6})?.kind,'living-full-answer');
+ observe(p,'你几点起床？');morningSend(p,'8点');assert.equal(morningSend(p,'跳过').semantic.slot,'skip');
+ observe(p,'你几点起床？');morningSend(p,'8点');p.reset();assert.notEqual(answer(p,'我八点起床')?.kind,'living-full-answer');
+});
