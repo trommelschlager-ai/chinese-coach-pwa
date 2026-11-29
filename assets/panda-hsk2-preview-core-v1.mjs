@@ -51,7 +51,7 @@ function observeSemanticPanda(line,owned=line?.analysis?.semanticPilot===true){
 }
 const dayMini=Math.min(2,Math.max(0,Number(dayParams.get('mini'))||0));
 const rig=createPandaRig($('character'),$('panda-canvas'));
-let conversation,base,audio=null,audioFrame=0,audioBufferTimer=0,recognition=null,epoch=0,watchdog,speechEndTimer,recognitionEndTimer,poseTimer,followupTimer;
+let conversation,base,audio=null,audioFrame=0,audioBufferTimer=0,recognition=null,epoch=0,watchdog,speechEndTimer,recognitionEndTimer,speechRetryTimer,poseTimer,followupTimer;
 let pandaVisualAudioLevel=0; // Read-only signal for the approved face animation.
 let micActivatedAt=0; // Guard the first seconds of a new recording against accidental second taps.
 const state={mode:'short',step:0,done:false,slow:false,allowed:[],cursor:0,askedInTopic:0,prompt:null,display:null,history:[],discussed:new Set(),questions:[],answers:[],awaitQuestion:false,speechConsent:false,active:false,hint:false,confidence:null,reviewStep:null,topic:1,lockedTopic:null,pendingAudioReply:null,fullAnswer:null,turns:0,profile:readSharedPandaProfile(storage),followup:null,speechSignal:null,dayMode:dayLaunch,dayMini,dayStep:0,dayDone:false,dayResumeStep:null};
@@ -71,7 +71,7 @@ function note(text){$('status').textContent=text||''}
 function pose(value){clearTimeout(poseTimer);rig.setState(value)}
 function happy(){pose('happy');poseTimer=setTimeout(()=>pose('idle'),1300)}
 function stopAudio(){const a=audio;audio=null;clearTimeout(audioBufferTimer);cancelAnimationFrame(audioFrame);if(a){a.onplaying=a.onended=a.onerror=a.onpause=a.onwaiting=a.onstalled=a.onloadedmetadata=a.ontimeupdate=a.onseeked=a.oncanplay=null;a.pause()}$('hear').classList.remove('playing');rig.setLevel(0);pandaVisualAudioLevel=0;if($('character').dataset.state==='talking')pose('idle')}
-function stopRecognition(){clearTimeout(watchdog);clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);epoch++;const r=recognition;recognition=null;state.active=false;micActivatedAt=0;if(r){r.onstart=r.onaudiostart=r.onspeechstart=r.onspeechend=r.onresult=r.onerror=r.onend=r.onnomatch=null;try{r.abort()}catch{}}if($('character').dataset.state==='listening')pose('idle');updateMic()}
+function stopRecognition(){clearTimeout(speechRetryTimer);clearTimeout(watchdog);clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);epoch++;const r=recognition;recognition=null;state.active=false;micActivatedAt=0;if(r){r.onstart=r.onaudiostart=r.onspeechstart=r.onspeechend=r.onresult=r.onerror=r.onend=r.onnomatch=null;try{r.abort()}catch{}}if($('character').dataset.state==='listening')pose('idle');updateMic()}
 function updateMic(){$('mic').setAttribute('aria-pressed',String(state.active));$('mic').textContent=state.active?'■':'🎙';$('mic').setAttribute('aria-label',state.active?'Остановить распознавание':'Ответить Панде голосом')}
 let blockedPlayback=null;
 function play(entry=null,retry=0){
@@ -134,7 +134,7 @@ function remember(spoken){
  // also clears the stale age remembered from an earlier "有妹妹".
  state.profile=mergePandaFacts435(state.profile,spoken);
  // Persist only facts explicitly provided in this turn, not the stale session snapshot.
- if(spoken?.known&&!spoken.correction)saveSharedPandaProfile(storage,mergePandaFacts435({},spoken));
+ if(personalInputSource==='confirmed-text'&&spoken?.known&&!spoken.correction)saveSharedPandaProfile(storage,mergePandaFacts435({},spoken));
 }
 function makeRow(entry,full=false){
  const row=document.createElement('article'),who=document.createElement('strong');who.textContent=entry.who==='you'?'Ты: ':entry.who==='example'?'💡 Правильный пример: ':'Панда: ';row.append(who,document.createTextNode(entry.hanzi));
@@ -500,7 +500,7 @@ function submit(raw,source='unverified'){
  // All other input follows the established engine below, including corrections.
  // ASR already asks confirmation below .65. A known transcript is not a tone score.
  if(semanticFreeChat()&&(state.confidence===null||state.confidence>=.65)){
-  const living=semanticPilot.planLiving(input,{mode:'free-chat',confidence:state.confidence});
+  const living=semanticPilot.planLiving(input,{mode:'free-chat',confidence:state.confidence,allowMemoryWrite:source==='confirmed-text'});
   if(living){
    friendlyStage=null;state.naturalAwaiting=null;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
    learner(input,living.spoken);semanticContinues=false;
@@ -513,7 +513,7 @@ function submit(raw,source='unverified'){
    friendlyStage=null;state.naturalAwaiting=city.next??null;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
    learner(input,city.spoken);say(city.reply,!!lookupPandaVoiceClip(city.reply.hanzi));note(city.message);return;
   }
-  const planned=semanticPilot.plan(input,{mode:'free-chat',confidence:state.confidence});
+  const planned=semanticPilot.plan(input,{mode:'free-chat',confidence:state.confidence,allowMemoryWrite:source==='confirmed-text'});
   // A specific recorded course follow-up must not be replaced with a generic sequence prompt.
   const legacySequence=planned?.semantic?.intent==='express-linked-actions'&&planned.semantic.relation==='sequence'?
    respondToNaturalStatement(input,{awaiting:state.naturalAwaiting,previousPanda:state.history.at(-1)?.who==='panda'?state.history.at(-1).hanzi:null}):null;
@@ -862,7 +862,7 @@ function selectPandaSpeech563(result, allowProfessionRecovery) {
  if(exact)return {...exact,original:first.text,recovered:true};
  return {...first,text:key(first.text).endsWith('吗')?'你是医生吗？':'你是医生？',original:first.text,recovered:true};
 }
-function startRecognition(){
+function startRecognition(retry=false){
  if(state.active){
    // A second tap immediately after Android permission or microphone activation is usually accidental.
    if(Date.now()-micActivatedAt<2800){note('🎙 Микрофон уже включён. Говори по-китайски…');return}
@@ -937,11 +937,21 @@ function startRecognition(){
   state.confidence=null;
  };
  r.onerror=e=>{
-  if(!valid()||heard)return;
+   if(!valid()||heard)return;
+   // Retry only once before audio capture, never after speech or a permission error.
+   if(e?.error==='network'&&!audioStarted&&retry!==true){
+    failed=true;stopRecognition();
+    const retryEpoch=epoch;
+    note('Служба распознавания не подключилась. Повторяю подключение один раз…');
+    speechRetryTimer=setTimeout(()=>{
+     if(epoch===retryEpoch&&!document.hidden&&state.speechConsent&&!state.active)startRecognition(true);
+    },350);
+    return;
+   }
   const reasons={
    'not-allowed':'Доступ к микрофону запрещён. Разреши микрофон для сайта в Chrome и в настройках Android.',
    'service-not-allowed':'Браузер запретил службу распознавания. Открой страницу напрямую в Chrome.',
-   'network':'Служба распознавания речи не отвечает через эту сеть. Проверь интернет или используй текст.',
+   'network':'Служба распознавания речи не отвечает. Нажми 🎙 для новой попытки или введи ответ текстом. Твой диалог сохранён.',
    'no-speech':'Не расслышала китайскую речь. Повтори поближе к микрофону.',
    'audio-capture':'Микрофон занят или недоступен. Проверь разрешение в Android и Chrome.',
    'language-not-supported':'Этот браузер не поддерживает распознавание китайского zh-CN.',
