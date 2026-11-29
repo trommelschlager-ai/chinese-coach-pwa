@@ -462,11 +462,13 @@ function submit(raw){
    return;
   }
  }
- if(hsk2&&!hsk2.openChat&&!hsk2.done&&!/[？?]/u.test(input)&&!normalizeAnswer(input).startsWith('我')){
+ if(hsk2&&!hsk2.openChat&&!hsk2.done&&state.prompt?.line?.accepted&&
+    previous?.who==='panda'&&normalizeAnswer(previous.hanzi)===normalizeAnswer(state.prompt.line.hanzi)&&
+    !/[？?]/u.test(input)&&!normalizeAnswer(input).startsWith('我')){
   const question=getTopic(hsk2.id).questions[hsk2.index];
   const fragment=normalizeAnswer(input);
   const prefixes=/(?:来自哪里|来自哪儿)/u.test(question?.q)?['我','我来自']
-   :/(?:住在哪里|住在哪儿)/u.test(question?.q)?['我','我住在']
+   :/(?:住在哪里|住在哪儿)/u.test(question?.q)?['我','我住在','我现在住在']
    :/叫什么/u.test(question?.q)?['我','我叫']:['我'];
   const full=question?.options.find(([hanzi])=>prefixes.some(prefix=>normalizeAnswer(hanzi)===prefix+fragment));
   if(full){
