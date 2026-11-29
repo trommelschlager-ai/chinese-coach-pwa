@@ -104,7 +104,31 @@ const streetCafe={
  ],
  finish:['好的，请稍等。','Hǎo de, qǐng shāo děng.','Хорошо, подождите немного.']
 };
-const streetLessonScenarios=new Map([[2,streetIntroduction],[3,streetParticles],[4,streetCafe]]);
+const streetDirections={
+ id:5,
+ steps:[
+  {
+   question:['地铁站在哪儿？','Dìtiězhàn zài nǎr?','Где метро?'],
+   hint:['就在前面。','Jiù zài qiánmiàn.','Прямо впереди.'],
+   reciprocal:['我也在找地铁站。','Wǒ yě zài zhǎo dìtiězhàn.','Я тоже ищу метро.'],
+   full:/^(?:地铁站)?(?:就)?在前面$/u,
+   short:/^前面$/u,
+   model:['就在前面。','Jiù zài qiánmiàn.','Прямо впереди.'],
+   vocabulary:{}
+  },
+  {
+   question:['怎么走？','Zěnme zǒu?','Как пройти?'],
+   hint:['一直走。','Yìzhí zǒu.','Идите прямо.'],
+   reciprocal:['我们一起走吧。','Wǒmen yìqǐ zǒu ba.','Давай пойдём вместе.'],
+   full:/^(?:一直走|往前走|直走)$/u,
+   short:/^(?:一直|往前)$/u,
+   model:['一直走。','Yìzhí zǒu.','Идите прямо.'],
+   vocabulary:{}
+  }
+ ],
+ finish:['谢谢你啊！','Xièxie nǐ a!','Спасибо тебе!']
+};
+const streetLessonScenarios=new Map([[2,streetIntroduction],[3,streetParticles],[4,streetCafe],[5,streetDirections]]);
 
 function createStreetLessonConversation(scenario,storage){
  let index=0,pending=null;
