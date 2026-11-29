@@ -28,3 +28,9 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/street-extra.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/panda-street-slang-lesson4-preview.html >/dev/null && break; sleep 1; done
           node scripts/qa-street-extra-lessons.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-street-lessons-4-7-real-screens
+          path: qa/street-extra-lessons/
+          if-no-files-found: warn

@@ -1,0 +1,31 @@
+name: Panda Street source tone diagnostic
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/qa-street-source-tones.py'
+      - '.github/workflows/street-source-tones.yml'
+      - 'assets/panda-street-voice-v20261125/15.mp3'
+      - 'assets/panda-street-voice-v20261125/16.mp3'
+      - 'assets/panda-street-voice-v20261125/17.mp3'
+      - 'assets/panda-street-voice-v20261125/18.mp3'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy praat-parselmouth
+      - run: python scripts/qa-street-source-tones.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: street-source-tone-diagnostic
+          path: qa/street-tone-source/
+          if-no-files-found: warn
