@@ -117,3 +117,35 @@ test('Short-answer retry explains the expected response and accepts another comp
   assert.equal(bridge.snapshot().current.hanzi,'你在学校学习吗？');
  } finally {f.close()}
 });
+
+test('Non-Stop preserves movie context and plays the recorded full sentence',async()=>{
+ const f=await liveDOM(null,{active:true});
+ try{
+  const bridge=f.w.PandaApprovedBridge337;
+  bridge.setMode('nonstop');
+  f.send('我很无聊');
+  assert.match(bridge.snapshot().current.hanzi,/你喜欢看电影吗/);
+  f.send('喜欢');
+  assert.equal(bridge.snapshot().current.hanzi,'我喜欢看电影。');
+  assert.equal(bridge.snapshot().audioAvailable,true);
+  assert.match(f.clips.at(-1).src,/hobby14\.mp3/);
+  f.send('我喜欢看电影');
+  assert.equal(bridge.snapshot().current.hanzi,'你想看什么电影？');
+ } finally {f.close()}
+});
+
+for(const [fragment,model] of [['9','九'],['九','九'],['9点','九'],['8点','八']]){
+ test('Non-Stop interprets '+fragment+' as the answer to the bedtime question',async()=>{
+  const f=await liveDOM(null,{active:true});
+  try{
+   const bridge=f.w.PandaApprovedBridge337;
+   bridge.setMode('nonstop');
+   f.send('睡觉');
+   assert.equal(bridge.snapshot().current.hanzi,'你晚上几点睡觉？');
+   f.send(fragment);
+   assert.equal(bridge.snapshot().current.hanzi,'我晚上'+model+'点睡觉。');
+   f.send('我晚上10点睡觉');
+   assert.equal(bridge.snapshot().current.hanzi,'你早上吃早饭吗？');
+  } finally {f.close()}
+ });
+}
