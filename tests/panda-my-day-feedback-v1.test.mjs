@@ -235,7 +235,7 @@ function activeCorrectionHarness(){
  ${hook}
  ${recordSource}
  personalReviewRoot={querySelector:()=>checkbox};
- return {storage,checkbox,logs,savePersonalCorrection,correct:(c,confidence=null)=>{state.confidence=confidence;recordCorrection('他有二个妹妹',{correction:c})}};
+ return {storage,checkbox,logs,savePersonalCorrection,correct:(c,confidence=null,source='confirmed-text')=>{state.confidence=confidence;personalInputSource=source;recordCorrection('他有二个妹妹',{correction:c})}};
  `)(storage,saveGrammarReview,checkbox,logs);
 }
 test('active Panda correction hook allows opt-in manual save once, then automatic future saves',()=>{
@@ -289,4 +289,13 @@ test('Street review sees existing My Day cards and clears the same local deck',(
  assert.equal(dayReviewStats(st).scheduled,1);
  assert.equal(brain.review.clear(),true);
  assert.equal(readDayReview(st).length,0);
+});
+
+test('Panda AI never saves automatic ASR corrections, even with high or unknown confidence',()=>{
+ const h=activeCorrectionHarness();h.checkbox.checked=true;
+ for(const confidence of [null,.95])h.correct(GRAMMAR_CARD,confidence,'asr');
+ h.savePersonalCorrection();
+ assert.equal(readDayReview(h.storage).length,0);
+ h.correct(GRAMMAR_CARD,null,'confirmed-text');
+ assert.equal(readDayReview(h.storage)[0].count,1);
 });
