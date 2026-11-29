@@ -97,7 +97,8 @@ function remember(spoken){
  // v435: facts stay only in this open session. A corrected "没有妹妹"
  // also clears the stale age remembered from an earlier "有妹妹".
  state.profile=mergePandaFacts435(state.profile,spoken);
- if(spoken?.known&&!spoken.correction)saveSharedPandaProfile(storage,state.profile);
+ // Persist only facts explicitly provided in this turn, not the stale session snapshot.
+ if(spoken?.known&&!spoken.correction)saveSharedPandaProfile(storage,mergePandaFacts435({},spoken));
 }
 function makeRow(entry,full=false){
  const row=document.createElement('article'),who=document.createElement('strong');who.textContent=entry.who==='you'?'Ты: ':entry.who==='example'?'💡 Правильный пример: ':'Панда: ';row.append(who,document.createTextNode(entry.hanzi));
