@@ -589,7 +589,7 @@ function showStreetMicFeedback(message){
 function offerStreetNameCorrection(transcript,alternatives){
  if(lessonNumber!==2)return false;
  const key=transcript.normalize('NFC').replace(/[\s，。！？?!,.、]/gu,'');
- const confused=key.match(/^(我叫|叫我)?(?:安装|安裝)(就行)?$/u);
+ const confused=key.match(/^(我叫|叫我)?(?:(?:安装|安裝|安顿|安頓){1,3}|(?:安[东東冬栋棟]){2,3})(就行)?$/u);
  const candidate=confused?(confused[1]||'')+'安东'+(confused[2]||''):
   (/^(?:(?:我叫|叫我)?安[\p{Script=Han}](?:就行)?)$/u.test(key)?alternatives.find(value=>/^(?:(?:我叫|叫我)?安东(?:就行)?)$/u.test(value.replace(/[\s，。！？?!,.、]/gu,''))):null);
  if(!candidate||candidate===transcript||key.includes('安东'))return false;
@@ -628,7 +628,12 @@ function startStreetRecognition(){
    if(!transcript)return;
    handled=true;stopStreetRecognition();
    const input=el('entry');if(input)input.value=transcript;
-   if(!offerStreetNameCorrection(transcript,alternatives))respond(transcript,{fromSpeech:true,confidence});
+   if(offerStreetNameCorrection(transcript,alternatives))return;
+   if(lessonNumber===2&&visiblePandaLine?.zh==='你好，怎么称呼你？'&&/^你好[。！!\s]*$/u.test(transcript)){
+    showStreetMicFeedback('Chrome услышал «你好» — «Привет». Теперь скажи своё имя, например «安东».');
+    return;
+   }
+   respond(transcript,{fromSpeech:true,confidence});
   };
   rec.onerror=e=>{
    if(streetRecognition!==rec)return;
