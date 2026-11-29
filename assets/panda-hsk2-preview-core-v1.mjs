@@ -439,7 +439,7 @@ function submit(raw){
   const skip=/^(пропустить|跳过)$/iu.test(key);
   const question=hsk2&&!pending.next?getTopic(hsk2.id).questions[hsk2.index]:null;
   const alternate=question?.options.some(([hanzi])=>normalizeAnswer(hanzi)===key);
-  const sleepAnswer=/^我晚上(.+)睡觉$/u.exec(key);
+  const sleepAnswer=/^我(?:晚上)?(.+)睡觉$/u.exec(key);
   const revisedSleep=normalizeAnswer(pending.hanzi).endsWith('睡觉')&&pending.next&&sleepAnswer&&!/[？?]/u.test(input)
    ?fullDayAnswer(sleepAnswer[1],4):null;
   const matched=key===normalizeAnswer(pending.hanzi)||alternate||!!revisedSleep;
