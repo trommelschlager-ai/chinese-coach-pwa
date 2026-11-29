@@ -62,17 +62,21 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
   if(![3,6,7].includes(step))return;
   const p=panel(step===6?'Практика произношения':'Учебный дневник');
   addStatus(p);
-  if(!store){p.append(node('p','По желанию: сохранять ошибки и подтверждённые рассказы в этом браузере. Это локальный тестовый профиль, не аккаунт.'),btn('Включить локальную память',consent));}
-  else {p.append(btn('Удалить локальную память и рассказы',()=>{store.clear();localStorage.removeItem(ownerKey);store=null;render();}));}
+  if(step!==6){
+   if(!store){p.append(node('p','По желанию: сохранять ошибки и подтверждённые рассказы в этом браузере. Это локальный тестовый профиль, не аккаунт.'),btn('Включить локальную память',consent));}
+   else {const settings=node('details');settings.append(node('summary','Настройки локальной памяти'),btn('Удалить локальную память и рассказы',()=>{store.clear();localStorage.removeItem(ownerKey);store=null;render();}));p.append(settings);}
+  }
   if(step===3&&getState().quizTest===null&&store)memory(p);
   if(step===7&&store&&getState().storyConfirmed)story(p);
   if(step===6){
    const reference=zh=>zh==='麻'?'./assets/hsk1-tone-clean-v202/ma2.mp3':clips.get(normalize(zh))||clips.get(zh);
    const practice=mirror(p,reference);
-   mountValidatorDiagnostic(p,{listenReference:zh=>practice.listen(zh),onTarget:target=>practice.select(target)});
+   const diagnostic=mountValidatorDiagnostic(p,{listenReference:zh=>practice.listen(zh),onTarget:target=>practice.select(target)});
+   diagnostic.querySelector('summary').textContent='PANDA TONE VALIDATOR · выбрать слово или фразу';
+   p.append(node('p','Тоны в карточках — словарные. Для связной речи возможны изменения; автоматическая оценка пока недоступна.'));
   }
   if(step===7){freeConversation(p);if(completed())lifePanel(p);}
-  workspace.append(p);
+  if(step===6) workspace.insertBefore(p,workspace.querySelector('.pg-standard-list'));else workspace.append(p);
  }
  function memory(p){
   p.append(node('h3','PANDA MEMORY'));
@@ -131,7 +135,7 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
    try{rec.start();}catch(e){if(current===epoch)reset();throw e;}
    stop.disabled=false;status('Идёт запись…');timeout=setTimeout(()=>{if(rec.state==='recording')rec.stop();},single?3000:10000);
   });
-  const replay=btn('🔊 Моя запись',()=>play(url));replay.disabled=true;const graph=node('div');p.append(listen,start,stop,replay,graph);
+  const replay=btn('🔊 Моя запись',()=>play(url));replay.disabled=true;const graph=node('div'),controls=node('div');controls.className='premium-mirror-controls';controls.append(listen,start,stop,replay);p.append(controls,graph);
   return {select,listen:listenTarget};
  }
  function draw(result,host){
