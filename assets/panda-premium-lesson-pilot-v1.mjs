@@ -34,7 +34,8 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
   if(step===3&&getState().quizTest===null&&store)memory(p);
   if(step===5&&store)story(p);
   if(step===6){
-   const reference=zh=>zh==='麻'?'./assets/hsk1-tone-clean-v202/ma2.mp3':clips.get(normalize(zh))||clips.get(zh);
+   const maClips=new Map([['妈','ma1'],['麻','ma2'],['马','ma3'],['骂','ma4']]);
+   const reference=zh=>maClips.has(zh)?'./assets/lesson1-xiaoxiao-v260/'+maClips.get(zh)+'.mp3':clips.get(normalize(zh))||clips.get(zh);
    const practice=mirror(p,reference);
    mountValidatorDiagnostic(p,{listenReference:zh=>practice.listen(zh),onTarget:target=>practice.select(target)});
    p.append(settings);
@@ -72,7 +73,7 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
   p.append(heading,hint);
   let target=null,timeout=null;
   const reset=()=>{clearTimeout(timeout);timeout=null;stopMedia();start.disabled=false;stop.disabled=true;listen.disabled=!target||!reference(target.zh);replay.disabled=true;drawEmpty(graph);};
-  function select(t){target=t;reset();heading.textContent='PANDA MIRROR · '+t.zh+' · '+t.syllables.map(s=>s.pinyin).join(' ');hint.textContent=(t.syllables.length===1?'Произнеси один слог. График показывает только движение высоты.':'Произнеси фразу целиком. Запись можно прослушать; границы слогов и оценка тонов пока недоступны.')+(!reference(t.zh)?' Аудиообразец пока не подключён.':'');status('');}
+  function select(t){target=t;reset();heading.textContent='PANDA MIRROR · '+t.zh+' · '+t.syllables.map(s=>s.pinyin).join(' ');hint.textContent=(t.syllables.length===1?'Произнеси один слог. График показывает только движение высоты.':'Произнеси фразу целиком. Запись можно прослушать; границы слогов и оценка тонов пока недоступны.')+(!reference(t.zh)?' Аудиообразец пока не подключён.':['妈','麻','马','骂'].includes(t.zh)?' Запись Xiaoxiao для прослушивания; проверка носителем ещё не подтверждена.':'');status('');}
   async function listenTarget(zh){if(start.disabled)throw Error('Сначала останови запись.');await play(reference(zh));}
   const listen=btn('🔊 Образец',()=>listenTarget(target.zh));
   const stop=btn('■ Остановить',()=>{if(recording?.state==='recording')recording.stop();});stop.disabled=true;
