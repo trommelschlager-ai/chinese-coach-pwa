@@ -1,4 +1,4 @@
-import {movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
+import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview} from './panda-hsk2-day-understanding-v1.mjs?v=7';
 import {friendlyIntroduction,everydayMeaning} from './panda-everyday-meaning-v515.mjs?v=543';
 import {respondToNaturalStatement,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=563&rev=568';
@@ -443,8 +443,9 @@ function submit(raw){
    if(pending.next){
     if(matched)learner(input,{known:true,pinyin:pending.pinyin,translation:pending.ru});
     continueMovie(pending.next);
-   }else if(matched)submitHSK2(input);
-   else askHSK2(false);
+   }else if(hsk2){if(matched)submitHSK2(input);else askHSK2(false);}
+   else if(matched)submit(input);
+   else say(conversation.lines[state.step]);
    return;
   }
   learner(input,null);
@@ -466,11 +467,7 @@ function submit(raw){
     previous?.who==='panda'&&normalizeAnswer(previous.hanzi)===normalizeAnswer(state.prompt.line.hanzi)&&
     !/[？?]/u.test(input)&&!normalizeAnswer(input).startsWith('我')){
   const question=getTopic(hsk2.id).questions[hsk2.index];
-  const fragment=normalizeAnswer(input);
-  const prefixes=/(?:来自哪里|来自哪儿)/u.test(question?.q)?['我','我来自']
-   :/(?:住在哪里|住在哪儿)/u.test(question?.q)?['我','我住在','我现在住在']
-   :/叫什么/u.test(question?.q)?['我','我叫']:['我'];
-  const full=question?.options.find(([hanzi])=>prefixes.some(prefix=>normalizeAnswer(hanzi)===prefix+fragment));
+  const full=courseFragmentModel(input,hsk2.id,hsk2.index,question);
   if(full){
    learner(input,null);
    modelFullAnswer(full);
@@ -757,6 +754,15 @@ function submit(raw){
    if(state.confidence!==null&&state.confidence<.65){cancelFollowup();note('Распознано неуверенно. Проверь текст в истории и повтори при необходимости.');}return;
   }
   note(result.message);render();return;
+ }
+ const shortLine=conversation.lines[state.step];
+ if(!state.done&&shortLine&&previous?.who==='panda'&&normalizeAnswer(previous.hanzi)===normalizeAnswer(shortLine.panda)){
+  const model=beginnerFragmentModel(input,shortLine.panda);
+  if(model&&verifyAnswerFor(conversation.lines,state.step,model[0]).ok){
+   learner(input,null);
+   modelFullAnswer(model);
+   return;
+  }
  }
  // Keep actual lesson answers and reviewed grammar corrections on the original path.
  if((state.done||!verifyAnswerFor(conversation.lines,state.step,input).ok)&&respondIndependentNatural(input))return;
