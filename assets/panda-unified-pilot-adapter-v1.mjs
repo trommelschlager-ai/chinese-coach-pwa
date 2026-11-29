@@ -187,6 +187,31 @@ function morningStory(f){
 
 const preferenceHobbies={'跑步':['pǎobù','бегать'],'看书':['kàn shū','читать книги'],'听音乐':['tīng yīnyuè','слушать музыку'],'游泳':['yóuyǒng','плавать'],'看电影':['kàn diànyǐng','смотреть фильмы']};
 const preferenceStudy={'声调':['shēngdiào','тоны'],'发音':['fāyīn','произношение'],'语法':['yǔfǎ','грамматику'],'汉字':['Hànzì','иероглифы'],'听力':['tīnglì','понимание на слух'],'口语':['kǒuyǔ','разговорную речь']};
+// Bounded vocabulary taken from reviewed beginner introduction/occupation tables.
+// Unknown names and places are omitted rather than inventing pronunciation.
+const memoryNames={安东:['Āndōng','Антон'],小明:['Xiǎomíng','Сяомин'],小红:['Xiǎohóng','Сяохун'],米沙:['Mǐshā','Миша'],王明:['Wáng Míng','Ван Мин'],李华:['Lǐ Huá','Ли Хуа']};
+const memoryCities={莫斯科:['Mòsīkē','Москве'],北京:['Běijīng','Пекине'],上海:['Shànghǎi','Шанхае'],广州:['Guǎngzhōu','Гуанчжоу'],深圳:['Shēnzhèn','Шэньчжэне'],阿姆斯特丹:['Āmǔsītèdān','Амстердаме']};
+const memoryJobs={老师:['lǎoshī','учитель'],学生:['xuésheng','студент'],医生:['yīshēng','врач'],工程师:['gōngchéngshī','инженер'],护士:['hùshi','медсестра или медбрат'],老板:['lǎobǎn','руководитель'],经理:['jīnglǐ','менеджер'],司机:['sījī','водитель'],厨师:['chúshī','повар'],服务员:['fúwùyuán','официант'],警察:['jǐngchá','полицейский'],销售员:['xiāoshòuyuán','продавец'],工人:['gōngrén','рабочий'],翻译:['fānyì','переводчик'],演员:['yǎnyuán','актёр'],商人:['shāngrén','предприниматель'],程序员:['chéngxùyuán','программист'],设计师:['shèjìshī','дизайнер']};
+const memoryFamily={哥哥:['gēge','старший брат'],姐姐:['jiějie','старшая сестра'],弟弟:['dìdi','младший брат'],妹妹:['mèimei','младшая сестра'],爸爸:['bàba','папа'],妈妈:['māma','мама']};
+function memoryFactRows(profile){
+ const rows=[];
+ if(Object.hasOwn(memoryNames,profile.name)){const [py,ru]=memoryNames[profile.name];rows.push(['你叫'+profile.name+'。','Nǐ jiào '+py+'.','Тебя зовут '+ru+'.']);}
+ if(Object.hasOwn(memoryCities,profile.city)){const [py,ru]=memoryCities[profile.city];rows.push(['你住在'+profile.city+'。','Nǐ zhù zài '+py+'.','Ты живёшь в '+ru+'.']);}
+ if(Object.hasOwn(memoryJobs,profile.profession)){const [py,ru]=memoryJobs[profile.profession];rows.push(['你是'+profile.profession+'。','Nǐ shì '+py+'.','Ты — '+ru+'.']);}
+ for(const [member,[py,ru]] of Object.entries(memoryFamily)){
+  const present=profile.family?.[member];
+  if(typeof present==='boolean')rows.push(['你'+(present?'有':'没有')+member+'。','Nǐ '+(present?'yǒu':'méiyǒu')+' '+py+'.',(present?'У тебя есть: ':'У тебя нет: ')+ru+'.']);
+ }
+ return rows;
+}
+const focusedReview={
+ 声调:['你想练习第几声？','Nǐ xiǎng liànxí dì jǐ shēng?','Какой тон ты хочешь потренировать?'],
+ 发音:['哪个字的发音比较难？','Nǎ ge zì de fāyīn bǐjiào nán?','Какой иероглиф труднее произнести?'],
+ 语法:['你能用因为造句吗？','Nǐ néng yòng yīnwèi zàojù ma?','Можешь составить предложение с 因为?'],
+ 汉字:['你会写什么汉字？','Nǐ huì xiě shénme Hànzì?','Какие иероглифы ты умеешь писать?'],
+ 听力:['你想听什么句子？','Nǐ xiǎng tīng shénme jùzi?','Какое предложение хочешь послушать?'],
+ 口语:['你今天做了什么？','Nǐ jīntiān zuò le shénme?','Что ты сегодня делал(а)?']
+};
 function preferenceReply(raw,storage,lookupExact,allowWrite,previous){
  if(!storage)return null;
  const key=livingClean(raw),profile=readSharedPandaProfile(storage),enabled=sharedPandaMemoryEnabled(storage);
@@ -201,7 +226,7 @@ function preferenceReply(raw,storage,lookupExact,allowWrite,previous){
   '你记得我什么':['Nǐ jìde wǒ shénme?','Что ты обо мне помнишь?']
  };
  if(Object.hasOwn(summaryRequests,key)){
-  const rows=[];
+  const rows=enabled?memoryFactRows(profile):[];
   if(enabled&&Object.hasOwn(preferenceHobbies,profile.hobby)){
    const [py,ru]=preferenceHobbies[profile.hobby];
    rows.push(['你喜欢'+profile.hobby+'。','Nǐ xǐhuan '+py+'.','Ты любишь '+ru+'.']);
@@ -210,7 +235,7 @@ function preferenceReply(raw,storage,lookupExact,allowWrite,previous){
    const [py,ru]=preferenceStudy[profile.studyFocus];
    rows.push(['你想练习'+profile.studyFocus+'。','Nǐ xiǎng liànxí '+py+'.','Ты хочешь тренировать '+ru+'.']);
   }
-  const tuple=rows.length?[0,1,2].map(i=>rows.map(r=>r[i]).join(i===0?'':' ')):['我还不知道。','Wǒ hái bù zhīdào.','У меня пока нет сохранённых предпочтений.'];
+  const tuple=rows.length?[0,1,2].map(i=>rows.map(r=>r[i]).join(i===0?'':' ')):['我还不知道。','Wǒ hái bù zhīdào.','У меня пока нет сохранённых фактов.'];
   return make(tuple,summaryRequests[key],'summary');
  }
  if(Object.hasOwn(queries,key)){
@@ -222,22 +247,34 @@ function preferenceReply(raw,storage,lookupExact,allowWrite,previous){
   }
   return make(['我还不知道。','Wǒ hái bù zhīdào.','У меня пока нет сохранённого ответа.'],[py,ru],'recall');
  }
+ if(enabled&&key==='我们复习吧'&&Object.hasOwn(focusedReview,profile.studyFocus)){
+  return make(focusedReview[profile.studyFocus],['Wǒmen fùxí ba.','Давай повторим.'],'focused-review');
+ }
  if(!enabled||!allowWrite)return null;
+ const forgetStudy=key.match(/^我不(?:再)?想(?:练习|学|学习)(声调|发音|语法|汉字|听力|口语)(?:了)?$/u);
+ if(forgetStudy&&profile.studyFocus===forgetStudy[1]){
+  const [py,ru]=preferenceStudy[forgetStudy[1]];
+  if(!updateSharedPandaPreference(storage,'studyFocus',null))return null;
+  const verb=key.includes('练习')?'liànxí':key.includes('学习')?'xuéxí':'xué';
+  return make(['明白了。','Míngbai le.','Понятно.'],['Wǒ bù '+(key.startsWith('我不再')?'zài ':'')+'xiǎng '+verb+' '+py+(key.endsWith('了')?' le.':'.'),'Я больше не хочу тренировать '+ru+'.'],'forget');
+ }
  const correct=key.match(/^我不喜欢(跑步|看书|听音乐|游泳|看电影)(?:了)?$/);
  if(correct&&profile.hobby===correct[1]){
   const [py,ru]=preferenceHobbies[correct[1]];
   if(!updateSharedPandaPreference(storage,'hobby',null))return null;
   return make(['明白了。','Míngbai le.','Понятно.'],['Wǒ bù xǐhuan '+py+(key.endsWith('了')?' le.':'.'),(key.endsWith('了')?'Я больше не люблю ':'Я не люблю ')+ru+'.'],'forget');
  }
- const hobby=key.match(/^我喜欢(跑步|看书|听音乐|游泳|看电影)$/)||(/^(?:你有什么爱好|你的爱好是什么)$/u.test(livingClean(previous))?key.match(/^(看电影)$/u):null);
- const study=key.match(/^我想练习(声调|发音|语法|汉字|听力|口语)$/);
+ const prior=livingClean(previous);
+ const hobby=key.match(/^我喜欢(跑步|看书|听音乐|游泳|看电影)$/)||(/^(?:你有什么爱好|你的爱好是什么)$/u.test(prior)?key.match(/^(跑步|看书|听音乐|游泳|看电影)$/u):null);
+ const study=key.match(/^我想练习(声调|发音|语法|汉字|听力|口语)$/)||(/^你最想练习什么$/u.test(prior)?key.match(/^(声调|发音|语法|汉字|听力|口语)$/u):null);
  // Let existing reviewed question chains handle contextual answers.
  if(hobby&&hobby[1]!=='看电影'&&livingClean(previous)==='你有什么爱好')return null;
  if(study&&['你想练习什么','你想学什么'].includes(livingClean(previous)))return null;
  if(!hobby&&!study)return null;
  const field=hobby?'hobby':'studyFocus',value=(hobby||study)[1],[py,ru]=(hobby?preferenceHobbies:preferenceStudy)[value];
  if(!updateSharedPandaPreference(storage,field,value))return null;
- return make(['我记住了。','Wǒ jìzhù le.','Я запомнила.'],hobby?[key==='看电影'?'Kàn diànyǐng.':'Wǒ xǐhuan '+py+'.',key==='看电影'?'Смотреть фильмы.':'Я люблю '+ru+'.']:['Wǒ xiǎng liànxí '+py+'.','Я хочу тренировать '+ru+'.'],'remember');
+ const short=key===value;
+ return make(['我记住了。','Wǒ jìzhù le.','Я запомнила.'],short?[py.charAt(0).toUpperCase()+py.slice(1)+'.',ru+'.']:hobby?['Wǒ xǐhuan '+py+'.','Я люблю '+ru+'.']:['Wǒ xiǎng liànxí '+py+'.','Я хочу тренировать '+ru+'.'],'remember');
 }
 
 
@@ -292,13 +329,130 @@ export function livingExpression(reply){
  if(['negative','sad','tired'].includes(s?.polarity))return 'supportive';
  return 'neutral';
 }
-export function createSemanticPilot({enabled=false,lookupExact=null,correctGrammar=null,metadata=null,allowTextOnly=false,livingConversation=false,storage=null}={}){
- let state=initialSemanticState(),pending=false,recent=[],morning=null,expectedMorning=null,adaptive=null;
+// A short answer is valid in conversation. This optional teaching route models a
+// complete sentence only when the immediately preceding question fixes the action.
+const fullTimeQuestions={
+ '你几点起床':['起床','qǐchuáng','встаю','你早上吃早饭吗？','Nǐ zǎoshang chī zǎofàn ma?','Ты завтракаешь утром?'],
+ '你今天几点起床':['起床','qǐchuáng','встаю','你早上吃早饭吗？','Nǐ zǎoshang chī zǎofàn ma?','Ты завтракаешь утром?'],
+ '你几点睡觉':['睡觉','shuìjiào','ложусь спать','你每天都这么晚睡觉吗？','Nǐ měitiān dōu zhème wǎn shuìjiào ma?','Ты каждый день так поздно ложишься спать?'],
+ '你晚上几点睡觉':['睡觉','shuìjiào','ложусь спать','谢谢你介绍你的一天。','Xièxie nǐ jièshào nǐ de yì tiān.','Спасибо, что рассказал(а) о своём дне.'],
+ '你几点去上班':['去上班','qù shàngbān','иду на работу','你晚上几点睡觉？','Nǐ wǎnshang jǐ diǎn shuìjiào?','Во сколько ты ложишься спать вечером?'],
+ '你几点上班':['上班','shàngbān','начинаю работать','你今天忙吗？','Nǐ jīntiān máng ma?','Ты сегодня занят(а)?'],
+ '你几点吃早饭':['吃早饭','chī zǎofàn','завтракаю','你早饭喜欢吃什么？','Nǐ zǎofàn xǐhuan chī shénme?','Что ты любишь есть на завтрак?']
+};
+// No inference of morning/evening or action from a clock fragment alone.
+const coachHours={'1':['一','yī'],'2':['两','liǎng'],'3':['三','sān'],'4':['四','sì'],'5':['五','wǔ'],'6':['六','liù'],'7':['七','qī'],'8':['八','bā'],'9':['九','jiǔ'],'10':['十','shí'],'11':['十一','shíyī'],'12':['十二','shíèr']};
+const timeFragment=s=>{const m=livingClean(s).match(/^(1[012]|[1-9]|十一|十二|[一两二三四五六七八九十])点$/u);if(!m)return null;return Object.hasOwn(coachHours,m[1])?coachHours[m[1]]:Object.values(coachHours).find(x=>x[0]===m[1])||(m[1]==='二'?coachHours['2']:null);};
+const vagueTimeContext=new Set(['','你今天做什么','你今天做了什么','你今天有什么计划','你明天有什么计划','你接下来想做什么','你每天做什么','你的一天怎么样','你平时做什么']);
+const clarifyTimeActions={
+ 起床:['起床','qǐchuáng','встаю'],睡觉:['睡觉','shuìjiào','ложусь спать'],
+ 吃饭:['吃饭','chīfàn','ем'],吃早饭:['吃早饭','chī zǎofàn','завтракаю'],
+ 上班:['上班','shàngbān','начинаю работать'],去上班:['去上班','qù shàngbān','иду на работу'],
+ 工作:['工作','gōngzuò','работаю'],学习:['学习','xuéxí','занимаюсь учёбой'],
+ 学中文:['学中文','xué Zhōngwén','учу китайский']
+};
+// Match only explicit first-person clock statements; digits are a common Android ASR rendering.
+const clockStatement=s=>{
+ const m=livingClean(s).match(/^我(1[012]|[1-9]|十一|十二|[一两二三四五六七八九十])点(起床|睡觉|吃早饭|吃饭|去上班|上班|工作|学习|学中文)$/u);
+ if(!m)return null;
+ const hour=timeFragment(m[1]+'点'),action=clarifyTimeActions[m[2]];
+ if(!hour||!action)return null;
+ const n=Object.values(coachHours).findIndex(x=>x[0]===hour[0])+1;
+ return {hour,action,spoken:['Wǒ '+hour[1]+' diǎn '+action[1]+'.','Я '+action[2]+' в '+n+':00.'],n};
+};
+const clockQuestions={
+ 起床:['你几点起床？','Nǐ jǐ diǎn qǐchuáng?','Во сколько ты встаёшь?'],
+ 睡觉:['你晚上几点睡觉？','Nǐ wǎnshang jǐ diǎn shuìjiào?','Во сколько ты ложишься спать?'],
+ 吃饭:['你几点吃饭？','Nǐ jǐ diǎn chīfàn?','Во сколько ты ешь?'],
+ 吃早饭:['你几点吃早饭？','Nǐ jǐ diǎn chī zǎofàn?','Во сколько ты завтракаешь?'],
+ 去上班:['你几点去上班？','Nǐ jǐ diǎn qù shàngbān?','Во сколько ты идёшь на работу?'],
+ 上班:['你几点上班？','Nǐ jǐ diǎn shàngbān?','Во сколько ты начинаешь работать?'],
+ 工作:['你几点工作？','Nǐ jǐ diǎn gōngzuò?','Во сколько ты работаешь?'],
+ 学习:['你几点学习？','Nǐ jǐ diǎn xuéxí?','Во сколько ты занимаешься учёбой?'],
+ 学中文:['你几点学中文？','Nǐ jǐ diǎn xué Zhōngwén?','Во сколько ты учишь китайский?']
+};
+export function createSemanticPilot({enabled=false,lookupExact=null,correctGrammar=null,metadata=null,allowTextOnly=false,livingConversation=false,storage=null,fullAnswerCoach=false}={}){
+ let state=initialSemanticState(),pending=false,recent=[],morning=null,expectedMorning=null,adaptive=null,coach=null;
+ function coachTurn(raw){
+  if(!fullAnswerCoach)return null;
+  const key=livingClean(raw),previous=state.lastSpeaker==='panda'?livingClean(state.lastPandaTurn?.hanzi):'';
+  const reply=(tuple,spoken,slot)=>{const x=morningLine(tuple,lookupExact,spoken,slot,null);x.kind='living-full-answer';x.semantic.topic='full-answer';return x;};
+  const makeModel=(hour,action,spoken)=>{
+   const [verb,py,ru,...next]=action;
+   const hourNumber=Object.values(coachHours).findIndex(x=>x[0]===hour[0])+1;
+   const full=['我'+hour[0]+'点'+verb+'。','Wǒ '+hour[1]+' diǎn '+py+'.','Я '+ru+' в '+hourNumber+':00.'];
+   if(!next.length)next.push('你每天都这样吗？','Nǐ měitiān dōu zhèyàng ma?','Ты каждый день так делаешь?');
+   if(verb==='睡觉'&&next[0]!=='谢谢你介绍你的一天。')next.splice(0,3,'你每天都在这个时间睡觉吗？','Nǐ měitiān dōu zài zhège shíjiān shuìjiào ma?','Ты каждый день ложишься спать в это время?');
+   const model=['请跟我说：'+full[0],'Qǐng gēn wǒ shuō: '+full[1],'Повтори полным предложением: '+full[2]];
+   coach={full,model,next,hour:hour[0],hourNumber,action};
+   return reply(model,spoken,'repeat');
+  };
+  if(coach){
+   const current=coach;coach=null;
+   const statement=clockStatement(raw);
+   if(current.clarify&&statement){
+    return reply(['你每天都这样吗？','Nǐ měitiān dōu zhèyàng ma?','Ты каждый день так делаешь?'],statement.spoken,'complete');
+   }
+   if(!current.clarify&&statement&&current.action){
+    if(statement.action[0]===current.action[0]){
+     // A changed time is an explicit new answer, not a mistake or a fabricated fact.
+     return reply(current.next,statement.spoken,'complete');
+    }
+    const [verb,py,ru]=statement.action;
+    const question=clockQuestions[current.action[0]];
+    const model=['明白了！你'+statement.hour[0]+'点'+verb+'。'+question[0],
+     'Míngbai le! Nǐ '+statement.hour[1]+' diǎn '+py+'. '+question[1],
+     'Понятно! Ты '+({起床:'встаёшь',睡觉:'ложишься спать',吃饭:'ешь',吃早饭:'завтракаешь',去上班:'идёшь на работу',上班:'начинаешь работать',工作:'работаешь',学习:'занимаешься учёбой',学中文:'учишь китайский'}[verb])+' в '+statement.n+':00. '+question[2]];
+    coach={...current,model,reask:true};
+    return reply(model,statement.spoken,'reask');
+   }
+   if(current.reask){
+    const hour=timeFragment(raw);
+    if(hour)return makeModel(hour,current.action,[capMorning(hour[1])+' diǎn.','В '+(Object.values(coachHours).findIndex(x=>x[0]===hour[0])+1)+':00.']);
+   }
+   if(current.clarify){
+    if(['跳过','пропустить','我不想练习了','不想练习了'].includes(key)){
+     return reply(['好的，我们聊点别的吧！','Hǎo de, wǒmen liáo diǎn bié de ba!','Хорошо, поговорим о другом!'],['','Пропустить.'],'skip');
+    }
+    const action=Object.hasOwn(clarifyTimeActions,key)?clarifyTimeActions[key]:null;
+    if(action)return makeModel(current.clarify,action,[capMorning(action[1])+'.',action[2]+'.']);
+    return null; // An unrelated or unrecognized answer must not become a personal fact.
+   }
+   if(key===livingClean(current.full[0])){
+    return reply(current.next,[current.full[1],current.full[2]],'complete');
+   }
+   if(['跳过','пропустить','我不想练习了','不想练习了'].includes(key)){
+    return reply(['好的，我们聊点别的吧！','Hǎo de, wǒmen liáo diǎn bié de ba!','Хорошо, поговорим о другом!'],['','Пропустить.'],'skip');
+   }
+   // Retry only the same unambiguous fragment; let a new topic go through normally.
+   const hour=timeFragment(raw);
+   if(hour&&hour[0]===current.hour){
+    coach=current;
+    return reply(current.model,[hour[1]+' diǎn.','В '+current.hourNumber+':00.'],'repeat');
+   }
+   return null;
+  }
+  if(morning||adaptive)return null; // Existing reviewed lesson-like dialogue chains are preserved.
+  const hour=timeFragment(raw);
+  if(!hour)return null;
+  const hourNumber=Object.values(coachHours).findIndex(x=>x[0]===hour[0])+1;
+  const spoken=[capMorning(hour[1])+' diǎn.','В '+hourNumber+':00.'];
+  if(Object.hasOwn(fullTimeQuestions,previous))return makeModel(hour,fullTimeQuestions[previous],spoken);
+  if(!vagueTimeContext.has(previous)||(!previous&&state.lastSpeaker!==null))return null;
+  const model=['你'+hour[0]+'点做什么？','Nǐ '+hour[1]+' diǎn zuò shénme?','Что ты делаешь в '+hourNumber+':00?'];
+  coach={clarify:hour,model};
+  return reply(model,spoken,'clarify');
+ }
  function routeLiving(raw,allowMemoryWrite){
+  const coached=coachTurn(raw);
+  if(coached)return coached;
   const previous=state.lastSpeaker==='panda'?state.lastPandaTurn?.hanzi:null;
   const key=livingClean(raw);
   const exercise=adaptiveTurn(raw,adaptive,previous,lookupExact);
-  if(exercise){adaptive=exercise.next;morning=null;expectedMorning=null;return exercise.reply;}
+  if(exercise){
+   if(allowMemoryWrite&&adaptive?.slot==='practice'&&Object.hasOwn(preferenceStudy,key)&&storage)updateSharedPandaPreference(storage,'studyFocus',key);
+   adaptive=exercise.next;morning=null;expectedMorning=null;return exercise.reply;
+  }
   adaptive=null;
   if(Object.hasOwn(morningStart,key)){
    morning={};
@@ -327,22 +481,23 @@ export function createSemanticPilot({enabled=false,lookupExact=null,correctGramm
   return living;
  }
  return {
-  reset(){state=initialSemanticState();pending=false;recent=[];morning=null;expectedMorning=null;adaptive=null;},
+  reset(){state=initialSemanticState();pending=false;recent=[];morning=null;expectedMorning=null;adaptive=null;coach=null;},
   observePanda(line,{continuesLearnerTurn=false,legacyFamily=false}={}){
+   if(coach&&livingClean(line?.hanzi)!==livingClean(coach.model[0]))coach=null;
    if(adaptive&&livingClean(line?.hanzi)!==adaptive.expected)adaptive=null;
    if(morning&&livingClean(line?.hanzi)!==expectedMorning){morning=null;expectedMorning=null;}
    if(line?.hanzi)recent=[...recent,livingClean(line.hanzi)].slice(-24);
    state=reduceSemanticContext(state,{type:'panda',line,continuesLearnerTurn:pending&&continuesLearnerTurn===true,legacyFamily}).state;pending=false;
   },
   planLiving(raw,{mode='graded',confidence=null,allowMemoryWrite=true}={}){
-   if(!enabled||!livingConversation||mode!=='free-chat'||!(confidence===null||(Number.isFinite(confidence)&&confidence>=.85)))return null;
+   if(!enabled||!livingConversation||mode!=='free-chat'||!(confidence===null||(Number.isFinite(confidence)&&confidence>=.85))){coach=null;return null;}
    const living=routeLiving(raw,allowMemoryWrite);
    if(living){state=reduceSemanticContext(state,{type:'learner',raw}).state;pending=false;}
    return living?{...living,expression:livingExpression(living)}:null;
   },
   plan(raw,{mode='graded',confidence=null,allowMemoryWrite=true}={}){
-   if(!enabled||mode!=='free-chat'){state=initialSemanticState();pending=false;recent=[];morning=null;expectedMorning=null;adaptive=null;return null;}
-   if(!(confidence===null||(Number.isFinite(confidence)&&confidence>=.85))){morning=null;expectedMorning=null;adaptive=null;}
+   if(!enabled||mode!=='free-chat'){state=initialSemanticState();pending=false;recent=[];morning=null;expectedMorning=null;adaptive=null;coach=null;return null;}
+   if(!(confidence===null||(Number.isFinite(confidence)&&confidence>=.85))){morning=null;expectedMorning=null;adaptive=null;coach=null;}
    if(livingConversation&&(confidence===null||(Number.isFinite(confidence)&&confidence>=.85))){
     const living=routeLiving(raw,allowMemoryWrite);
     if(living){state=reduceSemanticContext(state,{type:'learner',raw}).state;pending=false;return {...living,expression:livingExpression(living)};}

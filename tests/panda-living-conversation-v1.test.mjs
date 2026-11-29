@@ -89,7 +89,7 @@ test('summary cannot leak across reset or unrelated turn; empty summary invents 
  }
 });
 
-import {setSharedPandaMemoryEnabled,readSharedPandaProfile} from '../assets/panda-cross-character-memory-v1.mjs';
+import {setSharedPandaMemoryEnabled,readSharedPandaProfile,saveSharedPandaProfile,clearSharedPandaProfile} from '../assets/panda-cross-character-memory-v1.mjs';
 function preferenceStorage(){const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};}
 test('opt-in shared preference survives new character and can be recalled and corrected',()=>{
  const storage=preferenceStorage();setSharedPandaMemoryEnabled(storage,true);
@@ -168,4 +168,102 @@ test('movie intention alone or low confidence is not a lasting hobby',()=>{
  assert.equal(readSharedPandaProfile(storage).hobby,undefined);
  observe(p,'你有什么爱好？');morningSend(p,'看电影');
  assert.equal(readSharedPandaProfile(storage).hobby,'看电影');
+});
+
+test('memory v2 summarizes confirmed reviewed fields, negatives and nothing unknown',()=>{
+ const storage=preferenceStorage();setSharedPandaMemoryEnabled(storage,true);
+ saveSharedPandaProfile(storage,{name:'安东',city:'北京',profession:'医生',family:{哥哥:true,妹妹:false}});
+ const p=make({storage});let x=morningSend(p,'说说我吧');
+ assert.equal(x.line.hanzi,'你叫安东。你住在北京。你是医生。你有哥哥。你没有妹妹。');
+ assert.match(x.line.pinyin,/Āndōng.*Běijīng.*yīshēng.*méiyǒu mèimei/);
+ assert.equal(x.voiceStatus,'text-only');assert.equal(x.audio,null);assert.equal(x.toneVerified,false);
+ saveSharedPandaProfile(storage,{city:'上海',family:{哥哥:false}});
+ x=morningSend(make({storage}),'说说我吧');
+ assert.match(x.line.hanzi,/上海.*没有哥哥/);assert.doesNotMatch(x.line.hanzi,/北京|你有哥哥/);
+ clearSharedPandaProfile(storage);assert.equal(morningSend(make({storage}),'说说我吧').line.hanzi,'我还不知道。');
+});
+test('memory v2 contextual short answer, replacement and deletion across characters',()=>{
+ const storage=preferenceStorage();setSharedPandaMemoryEnabled(storage,true);
+ const p=make({storage});
+ answer(p,'游泳');assert.equal(readSharedPandaProfile(storage).hobby,undefined);
+ observe(p,'你的爱好是什么？');morningSend(p,'游泳');
+ assert.equal(readSharedPandaProfile(storage).hobby,'游泳');
+ observe(p,'你最想练习什么？');morningSend(p,'语法');
+ assert.equal(readSharedPandaProfile(storage).studyFocus,'语法');
+ const stale=readSharedPandaProfile(storage);
+ const q=make({storage});morningSend(q,'我想练习口语');
+ assert.equal(readSharedPandaProfile(storage).studyFocus,'口语');
+ answer(q,'我不想练习口语了',{confidence:.6});assert.equal(readSharedPandaProfile(storage).studyFocus,'口语');
+ morningSend(q,'我不想练习口语了');
+ saveSharedPandaProfile(storage,stale);
+ assert.equal(readSharedPandaProfile(storage).studyFocus,undefined);
+ assert.match(morningSend(make({storage}),'你记得我想练习什么吗').line.hanzi,/还不知道/);
+});
+test('memory v2 focused review is optional, respects mode and never asserts tone verification',()=>{
+ const storage=preferenceStorage();setSharedPandaMemoryEnabled(storage,true);
+ const p=make({storage});morningSend(p,'我想练习声调');
+ const x=morningSend(p,'我们复习吧');
+ assert.equal(x.line.hanzi,'你想练习第几声？');assert.equal(x.toneVerified,false);assert.equal(x.voiceStatus,'text-only');
+ assert.equal(answer(p,'我们复习吧',{mode:'graded'}),null);
+ morningSend(p,'我想练习语法');assert.match(morningSend(p,'我们复习吧').line.hanzi,/因为/);
+ setSharedPandaMemoryEnabled(storage,false);assert.notEqual(answer(p,'我们复习吧')?.kind,'living-memory');
+});
+
+test('full-answer time coach waits for repetition with the action from the actual question',()=>{
+ for(const [question,model] of [['你几点起床？','我八点起床'],['你晚上几点睡觉？','我八点睡觉'],['你几点去上班？','我八点去上班'],['你几点吃早饭？','我八点吃早饭']]){
+  const p=make({fullAnswerCoach:true});observe(p,question);
+  let x=morningSend(p,'8点');assert.equal(x.kind,'living-full-answer');assert.equal(x.semantic.slot,'repeat');
+  assert.match(x.line.hanzi,new RegExp(model));assert.equal(x.toneVerified,false);assert.equal(x.voiceStatus,'text-only');
+  x=morningSend(p,'八点');assert.equal(x.semantic.slot,'repeat');
+  x=morningSend(p,model);assert.equal(x.semantic.slot,'complete');assert.equal(x.toneVerified,false);
+ }
+});
+test('full-answer coaching never guesses an unrelated clock fragment or changes graded mode',()=>{
+ for(const question of ['你好吗？','你几岁？','你有什么爱好？']){
+  const p=make({fullAnswerCoach:true});observe(p,question);assert.notEqual(answer(p,'8点')?.kind,'living-full-answer');
+ }
+ const p=make({fullAnswerCoach:true});observe(p,'你几点起床？');
+ assert.equal(answer(p,'8点',{mode:'graded'}),null);
+ observe(p,'你几点起床？');assert.notEqual(answer(p,'8点',{confidence:.6})?.kind,'living-full-answer');
+ observe(p,'你几点起床？');morningSend(p,'8点');assert.equal(morningSend(p,'跳过').semantic.slot,'skip');
+ observe(p,'你几点起床？');morningSend(p,'8点');p.reset();assert.notEqual(answer(p,'我八点起床')?.kind,'living-full-answer');
+});
+
+test('ambiguous time asks for action before offering a complete sentence',()=>{
+ for(const [action,full] of [['吃饭','我八点吃饭'],['睡觉','我八点睡觉'],['工作','我八点工作']]){
+  const p=make({fullAnswerCoach:true});
+  observe(p,'你今天做什么？');
+  let x=morningSend(p,'8点');assert.equal(x.semantic.slot,'clarify');assert.equal(x.line.hanzi,'你八点做什么？');assert.equal(x.toneVerified,false);
+  x=morningSend(p,action);assert.equal(x.semantic.slot,'repeat');assert.match(x.line.hanzi,new RegExp(full));
+  assert.equal(morningSend(p,full).semantic.slot,'complete');
+ }
+});
+test('ambiguous time clarification cannot survive unrelated prompt, low ASR confidence or reset',()=>{
+ for(const cancel of ['prompt','reset','asr','graded']){
+  const p=make({fullAnswerCoach:true});observe(p,'你今天做什么？');morningSend(p,'八点');
+  if(cancel==='prompt')observe(p,'你有什么爱好？');
+  if(cancel==='reset')p.reset();
+  if(cancel==='asr')answer(p,'吃饭',{confidence:.6});
+  if(cancel==='graded')answer(p,'吃饭',{mode:'graded'});
+  assert.notEqual(answer(p,'吃饭')?.kind,'living-full-answer');
+ }
+});
+
+test('Android replay: another valid action is understood, bedtime question is retained',()=>{
+ const p=make({fullAnswerCoach:true});
+ observe(p,'你晚上几点睡觉？');
+ assert.match(morningSend(p,'八点').line.hanzi,/我八点睡觉/);
+ const x=morningSend(p,'我8点起床');
+ assert.equal(x.semantic.slot,'reask');assert.match(x.line.hanzi,/你八点起床。你晚上几点睡觉/);
+ assert.equal(x.spoken.pinyin,'Wǒ bā diǎn qǐchuáng.');
+ assert.equal(x.spoken.translation,'Я встаю в 8:00.');assert.equal(x.toneVerified,false);
+ assert.equal(x.voiceStatus,'text-only');
+ assert.match(morningSend(p,'十一点').line.hanzi,/我十一点睡觉/);
+ assert.equal(morningSend(p,'我11点睡觉').line.hanzi,'谢谢你介绍你的一天。');
+});
+test('Arabic digits, correction of time, and full clarification are explicit answers',()=>{
+ const p=make({fullAnswerCoach:true});observe(p,'你几点起床？');morningSend(p,'八点');
+ const x=morningSend(p,'我9点起床');assert.equal(x.semantic.slot,'complete');assert.equal(x.spoken.pinyin,'Wǒ jiǔ diǎn qǐchuáng.');
+ observe(p,'你今天做什么？');morningSend(p,'8点');
+ assert.equal(morningSend(p,'我8点吃饭').semantic.slot,'complete');
 });

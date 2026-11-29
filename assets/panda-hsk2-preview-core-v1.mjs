@@ -51,7 +51,7 @@ function observeSemanticPanda(line,owned=line?.analysis?.semanticPilot===true){
 }
 const dayMini=Math.min(2,Math.max(0,Number(dayParams.get('mini'))||0));
 const rig=createPandaRig($('character'),$('panda-canvas'));
-let conversation,base,audio=null,audioFrame=0,audioBufferTimer=0,recognition=null,epoch=0,watchdog,speechEndTimer,recognitionEndTimer,poseTimer,followupTimer;
+let conversation,base,audio=null,audioFrame=0,audioBufferTimer=0,recognition=null,epoch=0,watchdog,speechEndTimer,recognitionEndTimer,speechRetryTimer,poseTimer,followupTimer;
 let pandaVisualAudioLevel=0; // Read-only signal for the approved face animation.
 let micActivatedAt=0; // Guard the first seconds of a new recording against accidental second taps.
 const state={mode:'short',step:0,done:false,slow:false,allowed:[],cursor:0,askedInTopic:0,prompt:null,display:null,history:[],discussed:new Set(),questions:[],answers:[],awaitQuestion:false,speechConsent:false,active:false,hint:false,confidence:null,reviewStep:null,topic:1,lockedTopic:null,pendingAudioReply:null,fullAnswer:null,turns:0,profile:readSharedPandaProfile(storage),followup:null,speechSignal:null,dayMode:dayLaunch,dayMini,dayStep:0,dayDone:false,dayResumeStep:null};
@@ -71,7 +71,7 @@ function note(text){$('status').textContent=text||''}
 function pose(value){clearTimeout(poseTimer);rig.setState(value)}
 function happy(){pose('happy');poseTimer=setTimeout(()=>pose('idle'),1300)}
 function stopAudio(){const a=audio;audio=null;clearTimeout(audioBufferTimer);cancelAnimationFrame(audioFrame);if(a){a.onplaying=a.onended=a.onerror=a.onpause=a.onwaiting=a.onstalled=a.onloadedmetadata=a.ontimeupdate=a.onseeked=a.oncanplay=null;a.pause()}$('hear').classList.remove('playing');rig.setLevel(0);pandaVisualAudioLevel=0;if($('character').dataset.state==='talking')pose('idle')}
-function stopRecognition(){clearTimeout(watchdog);clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);epoch++;const r=recognition;recognition=null;state.active=false;micActivatedAt=0;if(r){r.onstart=r.onaudiostart=r.onspeechstart=r.onspeechend=r.onresult=r.onerror=r.onend=r.onnomatch=null;try{r.abort()}catch{}}if($('character').dataset.state==='listening')pose('idle');updateMic()}
+function stopRecognition(){clearTimeout(speechRetryTimer);clearTimeout(watchdog);clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);epoch++;const r=recognition;recognition=null;state.active=false;micActivatedAt=0;if(r){r.onstart=r.onaudiostart=r.onspeechstart=r.onspeechend=r.onresult=r.onerror=r.onend=r.onnomatch=null;try{r.abort()}catch{}}if($('character').dataset.state==='listening')pose('idle');updateMic()}
 function updateMic(){$('mic').setAttribute('aria-pressed',String(state.active));$('mic').textContent=state.active?'■':'🎙';$('mic').setAttribute('aria-label',state.active?'Остановить распознавание':'Ответить Панде голосом')}
 let blockedPlayback=null;
 function play(entry=null,retry=0){
@@ -133,7 +133,8 @@ function remember(spoken){
  // v435: facts stay only in this open session. A corrected "没有妹妹"
  // also clears the stale age remembered from an earlier "有妹妹".
  state.profile=mergePandaFacts435(state.profile,spoken);
- if(spoken?.known&&!spoken.correction)saveSharedPandaProfile(storage,state.profile);
+ // Persist only facts explicitly provided in this turn, not the stale session snapshot.
+ if(personalInputSource==='confirmed-text'&&spoken?.known&&!spoken.correction)saveSharedPandaProfile(storage,mergePandaFacts435({},spoken));
 }
 function makeRow(entry,full=false){
  const row=document.createElement('article'),who=document.createElement('strong');who.textContent=entry.who==='you'?'Ты: ':entry.who==='example'?'💡 Правильный пример: ':'Панда: ';row.append(who,document.createTextNode(entry.hanzi));
@@ -163,9 +164,12 @@ function say(line,autoplay=true,analysis=null){
 function learner(input,spoken){record('you',input,spoken?.known?spoken.pinyin:null,spoken?.known?spoken.translation:null,spoken);showLearnerFeedback(spoken);state.answers.push(input);if(state.answers.length>16)state.answers.shift()}
 // Personal correction review: same browser deck as HSK2 My Day, no raw learner speech.
 let personalCorrection=null,personalReviewRoot=null,personalReviewActive=null,personalReviewRetry=null;
+let personalInputSource='unverified';
 function rememberPersonalCorrection(c,confidence){
  personalCorrection=null;
- if(c?.category!=='grammar'||c.uncertain||(typeof confidence==='number'&&confidence<.85))return;
+ // ASR confidence is not proof of what was actually said. Only a submitted text
+ // (including a manually checked ASR draft) may become a persistent grammar card.
+ if(personalInputSource!=='confirmed-text'||c?.category!=='grammar'||c.uncertain||(typeof confidence==='number'&&confidence<.85))return;
  personalCorrection={correction:c,confidence,saved:false};
  if(personalReviewRoot?.querySelector('#pg-review-consent')?.checked)savePersonalCorrection();
 }
@@ -193,7 +197,7 @@ function mountPersonalReview(){
  if(personalReviewRoot){refreshPersonalReview();return}
  const host=$('history-dialog');if(!host)return;
  const root=document.createElement('details');root.id='pg-personal-review';
- root.innerHTML='<summary id="pg-review-summary">📚 Мои ошибки</summary><label><input id="pg-review-consent" type="checkbox"> Сохранять исправления и результаты в этом браузере</label><p>Только учебные исправления. Без исходной речи и аудио. Согласие выключается после перезагрузки.</p><p id="pg-review-stats"></p><button id="pg-review-save" type="button">Сохранить последнее исправление</button><button id="pg-review-start" type="button">Тренировать ошибки</button><p id="pg-review-status" role="status"></p><form id="pg-review-form" hidden><p id="pg-review-prompt"></p><input id="pg-review-input" maxlength="100" aria-label="Переведи на китайский" autocomplete="off"><button type="submit">Проверить</button><p id="pg-review-feedback" role="status"></p><button id="pg-review-next" type="button" hidden>Следующая карточка</button><button id="pg-review-close" type="button">Закончить тренировку</button></form><div id="pg-review-list"></div><button id="pg-review-clear" type="button">Удалить личные карточки ошибок</button>';
+ root.innerHTML='<summary id="pg-review-summary">📚 Мои ошибки</summary><label><input id="pg-review-consent" type="checkbox"> Сохранять исправления и результаты в этом браузере</label><p>Только подтверждённые текстовые исправления. Голосовое распознавание само по себе не сохраняется. Без исходной речи и аудио. Согласие выключается после перезагрузки.</p><p id="pg-review-stats"></p><button id="pg-review-save" type="button">Сохранить последнее исправление</button><button id="pg-review-start" type="button">Тренировать ошибки</button><p id="pg-review-status" role="status"></p><form id="pg-review-form" hidden><p id="pg-review-prompt"></p><input id="pg-review-input" maxlength="100" aria-label="Переведи на китайский" autocomplete="off"><button type="submit">Проверить</button><p id="pg-review-feedback" role="status"></p><button id="pg-review-next" type="button" hidden>Следующая карточка</button><button id="pg-review-close" type="button">Закончить тренировку</button></form><div id="pg-review-list"></div><button id="pg-review-clear" type="button">Удалить личные карточки ошибок</button>';
  host.insertBefore(root,$('history'));personalReviewRoot=root;
  const q=id=>root.querySelector('#'+id);
  const close=()=>{personalReviewActive=null;personalReviewRetry=null;q('pg-review-form').hidden=true;q('pg-review-list').hidden=false;q('pg-review-input').value='';q('pg-review-feedback').textContent='';refreshPersonalReview()};
@@ -430,7 +434,8 @@ function continueMovie(line){
  say(hsk2Line(line));
  note('Продолжаем разговор. Тоны не оценивались.');
 }
-function submit(raw){
+function submit(raw,source='unverified'){
+ personalInputSource=source;
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
  const pending=state.fullAnswer;
@@ -495,12 +500,12 @@ function submit(raw){
  // All other input follows the established engine below, including corrections.
  // ASR already asks confirmation below .65. A known transcript is not a tone score.
  if(semanticFreeChat()&&(state.confidence===null||state.confidence>=.65)){
-  const living=semanticPilot.planLiving(input,{mode:'free-chat',confidence:state.confidence});
+  const living=semanticPilot.planLiving(input,{mode:'free-chat',confidence:state.confidence,allowMemoryWrite:source==='confirmed-text'});
   if(living){
    friendlyStage=null;state.naturalAwaiting=null;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
    learner(input,living.spoken);semanticContinues=false;
    say(living.line,living.voiceStatus==='registered-exact',{semanticPilot:true,kind:living.kind,toneVerified:false,expression:living.expression,expressionId:++expressionSequence});
-   note(living.kind==='living-adaptive'?(living.semantic.help?'Упростили вопрос. Это не оценка произношения.':living.semantic.level==='extended'?'Попробуй ответить полным предложением с 因为.':'Диалог: простой вопрос. Тоны не оценивались.'):living.kind==='living-summary'?'Рассказ только по твоим ответам. Тоны не оценивались.':living.semantic?.slot==='next'?'Хочешь услышать рассказ о своём дне? Скажи: 说说我的一天。':'Панда поняла смысл реплики. Тоны произношения не оценивались.');return;
+   note(living.kind==='living-full-answer'?(living.semantic.slot==='clarify'?'Уточни, что именно ты делаешь в это время.':living.semantic.slot==='repeat'?'Ответ понятен. Повтори полным предложением или напиши «пропустить». Тоны не оценивались.':'Продолжаем разговор. Тоны не оценивались.'):living.kind==='living-adaptive'?(living.semantic.help?'Упростили вопрос. Это не оценка произношения.':living.semantic.level==='extended'?'Попробуй ответить полным предложением с 因为.':'Диалог: простой вопрос. Тоны не оценивались.'):living.kind==='living-summary'?'Рассказ только по твоим ответам. Тоны не оценивались.':living.semantic?.slot==='next'?'Хочешь услышать рассказ о своём дне? Скажи: 说说我的一天。':'Панда поняла смысл реплики. Тоны произношения не оценивались.');return;
   }
   const priorCourseLine=state.history.at(-1)?.who==='panda'?state.history.at(-1).hanzi:null;
   const city=respondToCourseCityQuestion(input,priorCourseLine)||respondToCourseFamilyQuestion(input,priorCourseLine)||respondToCourseWorkStudyQuestion(input)||respondToCourseRoutineQuestion(input)||respondToCourseFoodShopQuestion(input)||respondToCourseWellbeing(input)||respondToCourseSocialTravel(input,priorCourseLine);
@@ -508,7 +513,7 @@ function submit(raw){
    friendlyStage=null;state.naturalAwaiting=city.next??null;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
    learner(input,city.spoken);say(city.reply,!!lookupPandaVoiceClip(city.reply.hanzi));note(city.message);return;
   }
-  const planned=semanticPilot.plan(input,{mode:'free-chat',confidence:state.confidence});
+  const planned=semanticPilot.plan(input,{mode:'free-chat',confidence:state.confidence,allowMemoryWrite:source==='confirmed-text'});
   // A specific recorded course follow-up must not be replaced with a generic sequence prompt.
   const legacySequence=planned?.semantic?.intent==='express-linked-actions'&&planned.semantic.relation==='sequence'?
    respondToNaturalStatement(input,{awaiting:state.naturalAwaiting,previousPanda:state.history.at(-1)?.who==='panda'?state.history.at(-1).hanzi:null}):null;
@@ -857,7 +862,7 @@ function selectPandaSpeech563(result, allowProfessionRecovery) {
  if(exact)return {...exact,original:first.text,recovered:true};
  return {...first,text:key(first.text).endsWith('吗')?'你是医生吗？':'你是医生？',original:first.text,recovered:true};
 }
-function startRecognition(){
+function startRecognition(retry=false){
  if(state.active){
    // A second tap immediately after Android permission or microphone activation is usually accidental.
    if(Date.now()-micActivatedAt<2800){note('🎙 Микрофон уже включён. Говори по-китайски…');return}
@@ -915,7 +920,7 @@ function startRecognition(){
    $('message').focus();return;
   }
   state.confidence=confidence;
-  submit(text);
+  submit(text,'asr');
   // ASR returns text and optional confidence, never a validated acoustic tone score.
   const latestLearner=[...state.history].reverse().find(turn=>turn.who==='you'&&turn.hanzi===text);
   const correctionHanzi=latestLearner?.analysis?.correction?.inlineConversation?null:latestLearner?.analysis?.correction?.hanzi||null;
@@ -932,11 +937,21 @@ function startRecognition(){
   state.confidence=null;
  };
  r.onerror=e=>{
-  if(!valid()||heard)return;
+   if(!valid()||heard)return;
+   // Retry only once before audio capture, never after speech or a permission error.
+   if(e?.error==='network'&&!audioStarted&&retry!==true){
+    failed=true;stopRecognition();
+    const retryEpoch=epoch;
+    note('Служба распознавания не подключилась. Повторяю подключение один раз…');
+    speechRetryTimer=setTimeout(()=>{
+     if(epoch===retryEpoch&&!document.hidden&&state.speechConsent&&!state.active)startRecognition(true);
+    },350);
+    return;
+   }
   const reasons={
    'not-allowed':'Доступ к микрофону запрещён. Разреши микрофон для сайта в Chrome и в настройках Android.',
    'service-not-allowed':'Браузер запретил службу распознавания. Открой страницу напрямую в Chrome.',
-   'network':'Служба распознавания речи не отвечает через эту сеть. Проверь интернет или используй текст.',
+   'network':'Служба распознавания речи не отвечает. Нажми 🎙 для новой попытки или введи ответ текстом. Твой диалог сохранён.',
    'no-speech':'Не расслышала китайскую речь. Повтори поближе к микрофону.',
    'audio-capture':'Микрофон занят или недоступен. Проверь разрешение в Android и Chrome.',
    'language-not-supported':'Этот браузер не поддерживает распознавание китайского zh-CN.',
@@ -989,7 +1004,7 @@ function openAskPandaGuide(){
 }
 $('ask-panda-open').addEventListener('click',openAskPandaGuide);
 
-$('message-form').addEventListener('submit',e=>{e.preventDefault();state.confidence=null;submit($('message').value)});
+$('message-form').addEventListener('submit',e=>{e.preventDefault();state.confidence=null;submit($('message').value,'confirmed-text')});
 $('mic').addEventListener('click',startRecognition);$('speech-allow').addEventListener('click',()=>{state.speechConsent=true;$('speech-dialog').close();startRecognition()});
 $('hear').addEventListener('click',()=>play());$('speed-toggle').addEventListener('click',()=>{state.slow=!state.slow;$('speed-toggle').textContent=state.slow?'🐢 0,8×':'▶ 1×';$('speed-toggle').setAttribute('aria-pressed',String(state.slow));if(audio)audio.playbackRate=state.slow?.8:1});
 $('mode-short').addEventListener('click',()=>setMode('short'));$('mode-nonstop').addEventListener('click',()=>setMode('nonstop'));
@@ -1076,7 +1091,7 @@ window.PandaApprovedBridge337={
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
  setMode:mode=>{if(mode==='short'||mode==='nonstop')setMode(mode)},
- send:value=>submit(value),mic:()=>startRecognition(),note:text=>note(text)
+ send:value=>submit(value,'confirmed-text'),mic:()=>startRecognition(),note:text=>note(text)
 };
 
 const opening={hanzi:'你好！',pinyin:'Nǐ hǎo!',ru:'Привет!',audioKey:'你好'};
@@ -1116,7 +1131,7 @@ if(entry.kind==='hsk2'){
 // Load only on the explicit experimental URL, fail open to the established brain.
 if(semanticRequested){
  Promise.all([import('./panda-unified-pilot-adapter-v1.mjs'),import('./panda-unified-pilot-metadata-v1.mjs')]).then(([adapter,meta])=>{
-  semanticMetadata=meta.pilotLearnerMetadata;semanticPilot=adapter.createSemanticPilot({enabled:true,lookupExact:lookupPandaVoiceClip,correctGrammar:correctPandaGrammarV2,metadata:meta.pilotLearnerMetadata,livingConversation:true,storage});
+  semanticMetadata=meta.pilotLearnerMetadata;semanticPilot=adapter.createSemanticPilot({enabled:true,lookupExact:lookupPandaVoiceClip,correctGrammar:correctPandaGrammarV2,metadata:meta.pilotLearnerMetadata,livingConversation:true,storage,fullAnswerCoach:true});
   if(semanticFreeChat()){const last=state.history.at(-1);if(last?.who==='panda')observeSemanticPanda(last);}
   document.documentElement.dataset.pandaSemanticPilot='ready';
  }).catch(()=>{semanticPilot=null;document.documentElement.dataset.pandaSemanticPilot='unavailable';});

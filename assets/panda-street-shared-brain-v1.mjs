@@ -30,14 +30,15 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
  }
  const state={turn:0,mode:'nonstop',prompt:null,pending:null,topic:1,
   questions:[],profile:{...readSharedPandaProfile(storage),recentQuestions:[]},recent:[]};
- const semantic=createSemanticPilot({enabled:unified,lookupExact:typeof lookupMale==='function'?lookupMale:null,metadata:pilotLearnerMetadata,allowTextOnly:true,livingConversation:true,storage});
+ const semantic=createSemanticPilot({enabled:unified,lookupExact:typeof lookupMale==='function'?lookupMale:null,metadata:pilotLearnerMetadata,allowTextOnly:true,livingConversation:true,storage,fullAnswerCoach:true});
  const observe=(p,linked=false)=>{if(unified&&state.mode==='nonstop'&&p?.zh)semantic.observePanda({hanzi:p.zh,pinyin:p.py,ru:p.ru},{continuesLearnerTurn:linked});};
  const allowed=()=>{try{return accessibleLessons(storage,1)}catch{return [1]}};
  const remember=(input,result)=>{
    if(!result?.spoken?.known||result.spoken.correction)return;
    state.profile=mergePandaFacts435(state.profile,result.spoken);
    state.profile.recentQuestions=state.questions.slice(-30);
-   saveSharedPandaProfile(storage,state.profile);
+   // Persist only the current verified fact, never the character's stale snapshot.
+   saveSharedPandaProfile(storage,mergePandaFacts435({},result.spoken));
  };
  function start(mode='nonstop'){
    state.mode=mode==='short'?'short':'nonstop';
@@ -93,7 +94,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
        observe(p,planned.continuesLearnerTurn===true);
        return {kind:'answer',panda:p,learner:line(raw,planned.spoken.pinyin,planned.spoken.translation),nextQuestion:null,
          unified:true,voiceStatus:planned.voiceStatus,toneVerified:false,expression:fromSpeech?'neutral':planned.expression||'neutral',
-         message:planned.kind==='living-adaptive'?(planned.semantic.help?'Упростили вопрос. Это не оценка произношения.':planned.semantic.level==='extended'?'Попробуй ответить с 因为.':'Диалог: простой вопрос. Тоны не оценивались.'):planned.kind==='living-summary'?'Рассказ только по твоим ответам. Тоны не оценивались.':planned.semantic?.slot==='next'?'Хочешь рассказ о своём дне? Скажи: 说说我的一天。':planned.kind==='explain-exact'?'Значение предыдущей реплики показано в переводе. Тоны не оценивались.':'Панда поняла смысл. Тоны не оценивались.'};
+         message:planned.kind==='living-full-answer'?(planned.semantic.slot==='clarify'?'Уточни, что именно ты делаешь в это время.':planned.semantic.slot==='repeat'?'Ответ понятен. Повтори полным предложением или напиши «пропустить». Тоны не оценивались.':'Продолжаем разговор. Тоны не оценивались.'):planned.kind==='living-adaptive'?(planned.semantic.help?'Упростили вопрос. Это не оценка произношения.':planned.semantic.level==='extended'?'Попробуй ответить с 因为.':'Диалог: простой вопрос. Тоны не оценивались.'):planned.kind==='living-summary'?'Рассказ только по твоим ответам. Тоны не оценивались.':planned.semantic?.slot==='next'?'Хочешь рассказ о своём дне? Скажи: 说说我的一天。':planned.kind==='explain-exact'?'Значение предыдущей реплики показано в переводе. Тоны не оценивались.':'Панда поняла смысл. Тоны не оценивались.'};
      }
    }
    // A natural, valid statement is a conversation turn, not a grammar explanation.
@@ -140,7 +141,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
      const fix=result.spoken?.correction;
      return {kind:result.kind,learner,message:result.message||'Попробуй уточнить фразу.',
        correction:fix?normalizeLine(fix):null,
-       reviewCorrection:!fromSpeech&&fix?.category==='grammar'&&!fix.uncertain?{category:'grammar',hanzi:fix.hanzi,pinyin:fix.pinyin,ru:fix.ru}:null,
+       reviewCorrection:!fromSpeech&&fix?.category==='grammar'&&!fix.uncertain?{category:'grammar',ruleId:fix.ruleId,ruleGroup:fix.ruleGroup,hanzi:fix.hanzi,pinyin:fix.pinyin,ru:fix.ru}:null,
        why:fix?.why||result.message||''};
    }
    if(result.spoken?.known)remember(raw,result);

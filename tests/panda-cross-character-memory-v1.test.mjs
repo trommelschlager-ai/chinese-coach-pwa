@@ -85,3 +85,21 @@ test('preference changes are allowlisted, consent-gated and cannot be resurrecte
  assert.equal(readSharedPandaProfile(s).name,'安东');
  setSharedPandaMemoryEnabled(s,false);assert.equal(readSharedPandaProfile(s).studyFocus,undefined);
 });
+
+test('live characters persist current fact deltas; unrelated turns cannot restore corrected or deleted facts',()=>{
+ const s=storage();setSharedPandaMemoryEnabled(s,true);
+ saveSharedPandaProfile(s,{name:'安东',city:'北京',family:{妹妹:true},siblingAges:{妹妹:18}});
+ const old=readSharedPandaProfile(s);
+ saveSharedPandaProfile(s,mergePandaFacts435({},{known:true,fact:{city:'上海'},family:{absent:'妹妹'}}));
+ const unrelated={known:true,fact:{profession:'老师'}};
+ assert.equal(mergePandaFacts435(old,unrelated).city,'北京'); // stale character state
+ saveSharedPandaProfile(s,mergePandaFacts435({},unrelated));
+ let p=readSharedPandaProfile(s);
+ assert.equal(p.city,'上海');assert.equal(p.family.妹妹,false);assert.equal(p.siblingAges.妹妹,undefined);
+ clearSharedPandaProfile(s);
+ saveSharedPandaProfile(s,mergePandaFacts435({},unrelated));
+ p=readSharedPandaProfile(s);
+ assert.deepEqual(p,{family:{},siblingAges:{},profession:'老师'});
+ setSharedPandaMemoryEnabled(s,false);
+ assert.equal(saveSharedPandaProfile(s,mergePandaFacts435({},unrelated)),false);
+});
