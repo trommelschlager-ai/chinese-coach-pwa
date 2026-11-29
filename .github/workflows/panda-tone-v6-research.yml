@@ -1,0 +1,102 @@
+name: Panda Tone V6 isolated acoustic replay
+on:
+  pull_request:
+    branches:
+      - integration/hsk2-premium-reference-20261128
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/panda-tone-v6-research.yml'
+      - 'experiments/panda-tone-v6/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: panda-tone-v6-research
+  cancel-in-progress: true
+jobs:
+  acoustic-replay:
+    if: github.event.pull_request.head.ref == 'experiment/panda-tone-validator-v6' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Research logic checks
+        run: |
+          node --test tests/panda-tone-validator-v6.test.mjs
+          node --input-type=module -e "import {selfTest} from './experiments/panda-tone-v6/anchor_gate.mjs'; console.log(selfTest())"
+          node --input-type=module -e "import {selfTest} from './experiments/panda-tone-v6/consensus_gate.mjs'; console.log(selfTest())"
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: tone-research
+          python-version: '3.11'
+          channels: conda-forge
+          channel-priority: strict
+      - name: Install research dependencies
+        run: |
+          conda install -y -c conda-forge montreal-forced-aligner=3.3.9 ffmpeg
+          python -m pip install 'sherpa-onnx==2.0.3' 'sherpa-onnx-core==2.0.3' 'opencc-python-reimplemented==0.1.7' 'praatio==6.2.2' 'praat-parselmouth==0.4.7' 'pypinyin==0.55.0'
+          mkdir -p "$RUNNER_TEMP/tone-v6-public"
+          python -m pip freeze > "$RUNNER_TEMP/tone-v6-public/python-versions.txt"
+          conda list --explicit > "$RUNNER_TEMP/tone-v6-public/conda-versions.txt"
+      - name: Download frozen OMPAL and published models
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tone-v6"
+          mkdir -p "$work"
+          git init "$work/ompal"
+          git -C "$work/ompal" fetch --depth=1 https://github.com/phantomhsieh/OMPAL-corpus.git 98df343ab6e0b1523c45720f8bcec512e689e35b
+          git -C "$work/ompal" checkout --detach FETCH_HEAD
+          cd "$work"
+          curl -fL --retry 3 -o mandarin_mfa.zip https://github.com/MontrealCorpusTools/mfa-models/releases/download/acoustic-mandarin_mfa-v3.0.0/mandarin_mfa.zip
+          curl -fL --retry 3 -o mandarin_china_mfa.dict https://github.com/MontrealCorpusTools/mfa-models/releases/download/dictionary-mandarin_china_mfa-v3.0.0/mandarin_china_mfa.dict
+          printf '%s\n' 'c4c91c499ada0de35346481d4af69c7328075ddb0ce16a8cfb19fc74d0401199  mandarin_mfa.zip' '0881d4e338e26509d022992cb5b897ead24a176448f534481238cb3a7fe949f0  mandarin_china_mfa.dict' | sha256sum -c -
+          for model in sherpa-onnx-paraformer-zh-small-2024-03-09 sherpa-onnx-zipformer-zh-en-2023-11-22; do
+            curl -fL --retry 3 -o "$model.tar.bz2" "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$model.tar.bz2"
+            tar -xjf "$model.tar.bz2"
+          done
+          cd sherpa-onnx-paraformer-zh-small-2024-03-09
+          printf '%s\n' '3ef6c19369b912f7caf3cef8e545c5ccd1a33d9d7ec792a46668dc41c4b229ec  model.int8.onnx' '4b2d964e18b9cf139b473003b6698fb2ed9a2a5ec55b93daa677b28f578897aa  tokens.txt' | sha256sum -c -
+      - name: Record first-run Zipformer fingerprints
+        run: |
+          cd "$RUNNER_TEMP/tone-v6/sherpa-onnx-zipformer-zh-en-2023-11-22"
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          files = dict(encoder="encoder-epoch-34-avg-19.onnx", decoder="decoder-epoch-34-avg-19.onnx",
+                       joiner="joiner-epoch-34-avg-19.onnx", secondary_tokens="tokens.txt")
+          hashes = {}
+          for key, filename in files.items():
+              with open(filename, "rb") as f:
+                  hashes[key] = hashlib.file_digest(f, "sha256").hexdigest()
+          out = Path(os.environ["RUNNER_TEMP"]) / "tone-v6-public"
+          (out / "zipformer-observed-sha256.json").write_text(json.dumps(hashes, indent=2))
+          (out / "provenance.txt").write_text("Exploratory run: Zipformer hashes observed from this download, NOT independently pinned. OMPAL lexical truth unknown. No release.\n")
+          PY
+      - name: Replay forced alignment on frozen 600
+        run: |
+          work="$RUNNER_TEMP/tone-v6"
+          python experiments/panda-tone-v6/phonetic_alignment.py "$work/ompal" "$work/mfa" "$work/mandarin_china_mfa.dict" "$work/mandarin_mfa.zip" --workers 2
+      - name: Dual recognizer acoustic replay
+        run: |
+          work="$RUNNER_TEMP/tone-v6"
+          p="$work/sherpa-onnx-paraformer-zh-small-2024-03-09"
+          z="$work/sherpa-onnx-zipformer-zh-en-2023-11-22"
+          python experiments/panda-tone-v6/dual_asr_replay.py --ompal "$work/ompal" --mfa-run "$work/mfa" --primary-model "$p/model.int8.onnx" --primary-tokens "$p/tokens.txt" --encoder "$z/encoder-epoch-34-avg-19.onnx" --decoder "$z/decoder-epoch-34-avg-19.onnx" --joiner "$z/joiner-epoch-34-avg-19.onnx" --secondary-tokens "$z/tokens.txt" --secondary-checksums "$RUNNER_TEMP/tone-v6-public/zipformer-observed-sha256.json" --output "$work/replay" --threads 2
+          cp "$work/replay/paired-summary.json" "$RUNNER_TEMP/tone-v6-public/"
+      - name: Preserve research results only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: panda-tone-v6-acoustic-research
+          path: ${{ runner.temp }}/tone-v6-public/
+          if-no-files-found: warn
+          retention-days: 7
