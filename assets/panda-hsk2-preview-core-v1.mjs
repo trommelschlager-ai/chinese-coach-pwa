@@ -505,7 +505,7 @@ function submit(raw,source='unverified'){
    friendlyStage=null;state.naturalAwaiting=null;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
    learner(input,living.spoken);semanticContinues=false;
    say(living.line,living.voiceStatus==='registered-exact',{semanticPilot:true,kind:living.kind,toneVerified:false,expression:living.expression,expressionId:++expressionSequence});
-   note(living.kind==='living-adaptive'?(living.semantic.help?'Упростили вопрос. Это не оценка произношения.':living.semantic.level==='extended'?'Попробуй ответить полным предложением с 因为.':'Диалог: простой вопрос. Тоны не оценивались.'):living.kind==='living-summary'?'Рассказ только по твоим ответам. Тоны не оценивались.':living.semantic?.slot==='next'?'Хочешь услышать рассказ о своём дне? Скажи: 说说我的一天。':'Панда поняла смысл реплики. Тоны произношения не оценивались.');return;
+   note(living.kind==='living-full-answer'?(living.semantic.slot==='repeat'?'Ответ понятен. Повтори полным предложением или напиши «пропустить». Тоны не оценивались.':'Продолжаем разговор. Тоны не оценивались.'):living.kind==='living-adaptive'?(living.semantic.help?'Упростили вопрос. Это не оценка произношения.':living.semantic.level==='extended'?'Попробуй ответить полным предложением с 因为.':'Диалог: простой вопрос. Тоны не оценивались.'):living.kind==='living-summary'?'Рассказ только по твоим ответам. Тоны не оценивались.':living.semantic?.slot==='next'?'Хочешь услышать рассказ о своём дне? Скажи: 说说我的一天。':'Панда поняла смысл реплики. Тоны произношения не оценивались.');return;
   }
   const priorCourseLine=state.history.at(-1)?.who==='panda'?state.history.at(-1).hanzi:null;
   const city=respondToCourseCityQuestion(input,priorCourseLine)||respondToCourseFamilyQuestion(input,priorCourseLine)||respondToCourseWorkStudyQuestion(input)||respondToCourseRoutineQuestion(input)||respondToCourseFoodShopQuestion(input)||respondToCourseWellbeing(input)||respondToCourseSocialTravel(input,priorCourseLine);
@@ -1121,7 +1121,7 @@ if(entry.kind==='hsk2'){
 // Load only on the explicit experimental URL, fail open to the established brain.
 if(semanticRequested){
  Promise.all([import('./panda-unified-pilot-adapter-v1.mjs'),import('./panda-unified-pilot-metadata-v1.mjs')]).then(([adapter,meta])=>{
-  semanticMetadata=meta.pilotLearnerMetadata;semanticPilot=adapter.createSemanticPilot({enabled:true,lookupExact:lookupPandaVoiceClip,correctGrammar:correctPandaGrammarV2,metadata:meta.pilotLearnerMetadata,livingConversation:true,storage});
+  semanticMetadata=meta.pilotLearnerMetadata;semanticPilot=adapter.createSemanticPilot({enabled:true,lookupExact:lookupPandaVoiceClip,correctGrammar:correctPandaGrammarV2,metadata:meta.pilotLearnerMetadata,livingConversation:true,storage,fullAnswerCoach:true});
   if(semanticFreeChat()){const last=state.history.at(-1);if(last?.who==='panda')observeSemanticPanda(last);}
   document.documentElement.dataset.pandaSemanticPilot='ready';
  }).catch(()=>{semanticPilot=null;document.documentElement.dataset.pandaSemanticPilot='unavailable';});
