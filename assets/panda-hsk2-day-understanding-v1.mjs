@@ -256,13 +256,20 @@ function validGrammarReview(zh,py,ru){
 export function getReviewCardLine(item){
  return item?.source==='grammar'?validGrammarReview(item.zh,item.py,item.ru):validReviewLine(item?.zh);
 }
+// Fixed reviewed groups only. A translation that differs from one sample is
+// not an independent observation of a specific grammar error.
+const REVIEW_GRAMMAR_GROUPS=new Set(['wh','anota','neg','intro','classifier','order','time','compare','degree','together']);
+function grammarEvidence(group,count){
+ return REVIEW_GRAMMAR_GROUPS.has(group)&&Number.isInteger(count)&&count>0?
+  {ruleGroup:group,observations:Math.min(count,99)}:{};
+}
 export function saveGrammarReview(storage,correction,consent,confidence=null){
  if(consent!==true||correction?.category!=='grammar'||correction.uncertain||
     (typeof confidence==='number'&&confidence<.85))return false;
  const line=validGrammarReview(correction.hanzi,correction.pinyin,correction.ru);
  if(!line)return false;
  const items=readDayReview(storage),old=items.find(x=>norm(x.zh)===norm(line[0]));
- const next={zh:line[0],count:Math.min(99,(old?.count||0)+1),mastered:false,stage:0,due:0,source:'grammar',py:line[1],ru:line[2]};
+ const next={zh:line[0],count:Math.min(99,(old?.count||0)+1),mastered:false,stage:0,due:0,source:'grammar',py:line[1],ru:line[2],...grammarEvidence(correction.ruleGroup,(old?.ruleGroup===correction.ruleGroup?old.observations||0:0)+1)};
  return writeDayReview(storage,[next,...items.filter(x=>norm(x.zh)!==norm(line[0]))].slice(0,50));
 }
 export function readDayReview(storage){
@@ -276,7 +283,7 @@ export function readDayReview(storage){
    if(!line||seen.has(norm(line[0])))continue;
    const stage=Number.isInteger(x.stage)&&x.stage>=0&&x.stage<=4?x.stage:0;
    const due=stage===4?null:Number.isSafeInteger(x.due)&&x.due>=0?x.due:0;
-   seen.add(norm(line[0]));items.push({zh:line[0],count:Math.min(x.count,99),mastered:x.mastered,stage,due,...(x.source==='grammar'?{source:'grammar',py:line[1],ru:line[2]}:{})});
+   seen.add(norm(line[0]));items.push({zh:line[0],count:Math.min(x.count,99),mastered:x.mastered,stage,due,...(x.source==='grammar'?{source:'grammar',py:line[1],ru:line[2],...grammarEvidence(x.ruleGroup,x.observations)}:{})});
    if(items.length===50)break;
   }
   return items;
@@ -307,8 +314,11 @@ export function clearDayReview(storage){
 export const DAY_REVIEW_INTERVALS=Object.freeze([1,3,7]);
 const DAY_MS=86400000;
 export function dueDayReview(storage,now=Date.now()){
- return readDayReview(storage).filter(x=>x.stage<4&&x.due<=now)
-  .sort((a,b)=>a.due-b.due||b.count-a.count);
+ const cards=readDayReview(storage),groups=new Map();
+ for(const x of cards)if(x.stage<4&&x.ruleGroup)groups.set(x.ruleGroup,(groups.get(x.ruleGroup)||0)+x.observations);
+ const priority=x=>groups.get(x.ruleGroup)||0;
+ return cards.filter(x=>x.stage<4&&x.due<=now)
+  .sort((a,b)=>a.due-b.due||priority(b)-priority(a)||b.count-a.count);
 }
 export function dayReviewStats(storage,now=Date.now()){
  const cards=readDayReview(storage);
