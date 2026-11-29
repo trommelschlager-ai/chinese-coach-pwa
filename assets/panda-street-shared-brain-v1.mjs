@@ -1,3 +1,5 @@
+import {movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
+import {respondToNaturalStatement,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=563&rev=568';
 /* Panda Street AI shared brain v1.
  * Reuses the reviewed Panda Go HSK conversation and grammar engine.
  * Keeps Street conversation state separate and does NOT provide acoustic tone grading.
@@ -19,7 +21,224 @@ const normalizeLine=r=>r?line(r.hanzi||r.panda||r.zh||'',r.pinyin||r.py||'',r.ru
 const STREET_FIRST=line('哈喽！最近怎么样？','Hālou! Zuìjìn zěnmeyàng?','Привет! Как дела?');
 const STREET_NEXT=line('你呢？','Nǐ ne?','А ты?');
 
-export function createStreetBrain({storage=(()=>{try{return globalThis.localStorage}catch{return null}})(),curriculum=[],unified=false,lookupMale=null,practiceDialogs=[]}={}){
+
+const streetIntroduction={
+ id:2,
+ steps:[
+  {
+   question:['你好，怎么称呼你？','Nǐ hǎo, zěnme chēnghu nǐ?','Привет, как к тебе обращаться?'],
+   hint:['叫我小明就行。','Jiào wǒ Xiǎomíng jiù xíng.','Зови меня просто Сяомин.'],
+   reciprocal:['叫我熊猫就行。','Jiào wǒ Xióngmāo jiù xíng.','Зови меня просто Панда.'],
+   full:/^(?:我叫|叫我)[\p{Script=Han}]{1,8}(?:就行)?$|^(?:我叫|叫我)[a-z][a-z -]{0,24}(?:就行)?$/iu,
+   short:/^(?:小明|小红|小李|安东|米沙|[a-z][a-z -]{1,24})$/iu,
+   model:['叫我{answer}就行。','Jiào wǒ {pinyin} jiù xíng.','Зови меня просто {answer}.'],
+   vocabulary:{小明:'Xiǎomíng',小红:'Xiǎohóng',小李:'Xiǎolǐ',安东:'Āndōng',米沙:'Mǐshā'}
+  },
+  {
+   question:['你是哪儿的呀？','Nǐ shì nǎr de ya?','Ты откуда?'],
+   hint:['我是俄罗斯人。','Wǒ shì Éluósī rén.','Я из России.'],
+   reciprocal:['我住在熊猫街。','Wǒ zhù zài Xióngmāo Jiē.','Я живу на улице Панды.'],
+   full:/^我(?:来自(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国|莫斯科|北京|上海)|是(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国)人|是(?:莫斯科|北京|上海)的)$/u,
+   short:/^(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国|莫斯科|北京|上海)人?$/u,
+   model:['我来自{answer}。','Wǒ láizì {pinyin}.','Я из {translation}.'],
+   vocabulary:{中国:['Zhōngguó','Китая'],俄罗斯:['Éluósī','России'],吉尔吉斯斯坦:['Jí’ěrjísīsītǎn','Кыргызстана'],荷兰:['Hélán','Нидерландов'],德国:['Déguó','Германии'],莫斯科:['Mòsīkē','Москвы'],北京:['Běijīng','Пекина'],上海:['Shànghǎi','Шанхая']}
+  }
+ ],
+ finish:['很高兴认识你！','Hěn gāoxìng rènshi nǐ!','Рад познакомиться!']
+};
+
+
+const streetParticles={
+ id:3,
+ steps:[
+  {
+   question:['你今天忙吗？','Nǐ jīntiān máng ma?','Ты сегодня занят?'],
+   hint:['我今天不太忙。','Wǒ jīntiān bú tài máng.','Сегодня я не очень занят.'],
+   reciprocal:['我今天不忙。','Wǒ jīntiān bù máng.','Я сегодня свободен.'],
+   full:/^我(?:今天)?(?:也)?(?:不太忙|不忙|很忙|有点忙)$/u,
+   short:/^(?:不太忙|不忙|很忙|有点忙)$/u,
+   model:['我今天{answer}。','Wǒ jīntiān {pinyin}.','Сегодня я {translation}.'],
+   vocabulary:{不太忙:['bú tài máng','не очень занят'],不忙:['bù máng','свободен'],很忙:['hěn máng','очень занят'],有点忙:['yǒudiǎn máng','немного занят']}
+  },
+  {
+   question:['哎，你去哪儿呀？','Āi, nǐ qù nǎr ya?','Эй, ты куда?'],
+   hint:['我要回家啦！','Wǒ yào huí jiā la!','Я уже собираюсь домой!'],
+   reciprocal:['我要回家啦！','Wǒ yào huí jiā la!','Я собираюсь домой!'],
+   full:/^我(?:要|想)?(?:回家|去学校|去公园|去公司)(?:啦|了)?$/u,
+   short:/^(?:回家|去学校|去公园|去公司)$/u,
+   model:['我要{answer}啦！','Wǒ yào {pinyin} la!','Я уже собираюсь {translation}!'],
+   vocabulary:{回家:['huí jiā','домой'],去学校:['qù xuéxiào','в школу'],去公园:['qù gōngyuán','в парк'],去公司:['qù gōngsī','на работу']}
+  }
+ ],
+ finish:['那就明天见呗。','Nà jiù míngtiān jiàn bei.','Ну тогда до завтра.']
+};
+const streetCafe={
+ id:4,
+ steps:[
+  {
+   question:['吃点儿什么？','Chī diǎnr shénme?','Что будете есть?'],
+   hint:['来碗面吧。','Lái wǎn miàn ba.','Мне миску лапши, пожалуйста.'],
+   reciprocal:['我也想吃面。','Wǒ yě xiǎng chī miàn.','Я тоже хочу лапшу.'],
+   full:/^(?:(?:给我)?来(?:一)?碗面(?:吧)?|我想吃(?:面|面条))$/u,
+   short:/^(?:面|面条|一碗面)$/u,
+   model:['来碗面吧。','Lái wǎn miàn ba.','Мне миску лапши, пожалуйста.'],
+   vocabulary:{}
+  },
+  {
+   question:['能吃辣吗？','Néng chī là ma?','Можешь есть острое?'],
+   hint:['少放点儿辣。','Shǎo fàng diǎnr là.','Положите поменьше острого.'],
+   reciprocal:['我能吃一点儿辣。','Wǒ néng chī yìdiǎnr là.','Я могу есть немного острого.'],
+   full:/^(?:(?:麻烦)?少放点儿?辣(?:吧)?|我(?:能|不能|不太能|不)吃辣|不要放辣)$/u,
+   short:/^(?:少辣|微辣|能|可以|不能|不行|不吃辣|不辣)$/u,
+   model:['少放点儿辣。','Shǎo fàng diǎnr là.','Положите поменьше острого.'],
+   models:{
+    能:['我能吃辣。','Wǒ néng chī là.','Я могу есть острое.'],
+    可以:['我能吃辣。','Wǒ néng chī là.','Я могу есть острое.'],
+    不能:['我不能吃辣。','Wǒ bù néng chī là.','Я не могу есть острое.'],
+    不行:['我不能吃辣。','Wǒ bù néng chī là.','Я не могу есть острое.'],
+    不吃辣:['我不吃辣。','Wǒ bù chī là.','Я не ем острое.'],
+    不辣:['不要放辣。','Bú yào fàng là.','Не добавляйте острое.']
+   },
+   vocabulary:{}
+  }
+ ],
+ finish:['好的，请稍等。','Hǎo de, qǐng shāo děng.','Хорошо, подождите немного.']
+};
+const streetDirections={
+ id:5,
+ steps:[
+  {
+   question:['地铁站在哪儿？','Dìtiězhàn zài nǎr?','Где метро?'],
+   hint:['就在前面。','Jiù zài qiánmiàn.','Прямо впереди.'],
+   reciprocal:['我也在找地铁站。','Wǒ yě zài zhǎo dìtiězhàn.','Я тоже ищу метро.'],
+   full:/^(?:地铁站)?(?:就)?在前面$/u,
+   short:/^前面$/u,
+   model:['就在前面。','Jiù zài qiánmiàn.','Прямо впереди.'],
+   vocabulary:{}
+  },
+  {
+   question:['怎么走？','Zěnme zǒu?','Как пройти?'],
+   hint:['一直走。','Yìzhí zǒu.','Идите прямо.'],
+   reciprocal:['我们一起走吧。','Wǒmen yìqǐ zǒu ba.','Давай пойдём вместе.'],
+   full:/^(?:一直走|往前走|直走)$/u,
+   short:/^(?:一直|往前)$/u,
+   model:['一直走。','Yìzhí zǒu.','Идите прямо.'],
+   vocabulary:{}
+  }
+ ],
+ finish:['谢谢你啊！','Xièxie nǐ a!','Спасибо тебе!']
+};
+const streetWork={
+ id:6,
+ steps:[
+  {
+   question:['你在哪儿工作？','Nǐ zài nǎr gōngzuò?','Где ты работаешь?'],
+   hint:['我在餐厅工作。','Wǒ zài cāntīng gōngzuò.','Я работаю в ресторане.'],
+   reciprocal:['我在这里教中文。','Wǒ zài zhèlǐ jiāo Zhōngwén.','Я здесь преподаю китайский.'],
+   full:/^我在(?:一家)?(?:餐厅|学校|公司|家|医院)工作$/u,
+   short:/^(?:餐厅|学校|公司|家|医院)$/u,
+   model:['我在{answer}工作。','Wǒ zài {pinyin} gōngzuò.','Я работаю {translation}.'],
+   vocabulary:{餐厅:['cāntīng','в ресторане'],学校:['xuéxiào','в школе'],公司:['gōngsī','в компании'],家:['jiā','дома'],医院:['yīyuàn','в больнице']}
+  },
+  {
+   question:['几点下班？','Jǐ diǎn xiàbān?','Во сколько заканчиваешь работу?'],
+   hint:['六点下班。','Liù diǎn xiàbān.','Заканчиваю в шесть.'],
+   reciprocal:['我没有固定的下班时间。','Wǒ méiyǒu gùdìng de xiàbān shíjiān.','У меня нет фиксированного времени окончания работы.'],
+   full:/^(?:我)?(?:晚上|下午)?(?:[五六七八]|[5-8])点下班$/u,
+   short:/^(?:[五六七八]|[5-8])点$/u,
+   repeatKey:value=>clean(value).replace(/^我/u,'').replace(/[5-8]/gu,digit=>'五六七八'[Number(digit)-5]),
+   model:['{answer}下班。','{pinyin} xiàbān.','Заканчиваю в {translation}.'],
+   models:{
+    '5点':['五点下班。','Wǔ diǎn xiàbān.','Заканчиваю в пять.'],
+    '6点':['六点下班。','Liù diǎn xiàbān.','Заканчиваю в шесть.'],
+    '7点':['七点下班。','Qī diǎn xiàbān.','Заканчиваю в семь.'],
+    '8点':['八点下班。','Bā diǎn xiàbān.','Заканчиваю в восемь.']
+   },
+   vocabulary:{五点:['Wǔ diǎn','пять'],六点:['Liù diǎn','шесть'],七点:['Qī diǎn','семь'],八点:['Bā diǎn','восемь']}
+  }
+ ],
+ finish:['回头聊！','Huítóu liáo!','Потом поболтаем!']
+};
+const streetMeeting={
+ id:7,
+ final:true,
+ steps:[
+  {
+   question:['几点见？','Jǐ diǎn jiàn?','Во сколько встречаемся?'],
+   hint:['七点见！','Qī diǎn jiàn!','До встречи в семь!'],
+   reciprocal:['我七点有空。','Wǒ qī diǎn yǒu kòng.','Я свободен в семь.'],
+   full:/^(?:我们)?(?:[六七八]|[6-8])点见$/u,
+   short:/^(?:[六七八]|[6-8])点$/u,
+   repeatKey:value=>clean(value).replace(/^我们/u,'').replace(/[6-8]/gu,digit=>'六七八'[Number(digit)-6]),
+   model:['{answer}见！','{pinyin} jiàn!','До встречи в {translation}!'],
+   models:{
+    '6点':['六点见！','Liù diǎn jiàn!','До встречи в шесть!'],
+    '7点':['七点见！','Qī diǎn jiàn!','До встречи в семь!'],
+    '8点':['八点见！','Bā diǎn jiàn!','До встречи в восемь!']
+   },
+   vocabulary:{六点:['Liù diǎn','шесть'],七点:['Qī diǎn','семь'],八点:['Bā diǎn','восемь']}
+  },
+  {
+   question:['在哪儿见？','Zài nǎr jiàn?','Где встретимся?'],
+   hint:['门口见！','Ménkǒu jiàn!','Встретимся у входа!'],
+   reciprocal:['门口见吧！','Ménkǒu jiàn ba!','Давай встретимся у входа!'],
+   full:/^(?:我们)?(?:在)?(?:门口|学校门口|餐厅门口)见(?:面|吧)?$/u,
+   short:/^(?:门口|学校门口|餐厅门口)$/u,
+   model:['{answer}见！','{pinyin} jiàn!','Встретимся {translation}!'],
+   vocabulary:{门口:['Ménkǒu','у входа'],学校门口:['Xuéxiào ménkǒu','у входа в школу'],餐厅门口:['Cāntīng ménkǒu','у входа в ресторан']}
+  }
+ ],
+ finish:['好，到时候见！','Hǎo, dào shíhou jiàn!','Хорошо, до встречи!']
+};
+const streetLessonScenarios=new Map([[2,streetIntroduction],[3,streetParticles],[4,streetCafe],[5,streetDirections],[6,streetWork],[7,streetMeeting]]);
+
+function createStreetLessonConversation(scenario,storage){
+ let index=0,pending=null;
+ const asLine=tuple=>line(...tuple);
+ const current=()=>asLine(scenario.steps[index]?.question||scenario.finish);
+ const start=()=>{index=0;pending=null;return current()};
+ const hint=()=>pending||(scenario.steps[index]?asLine(scenario.steps[index].hint):null);
+ function answer(raw){
+   const key=clean(raw);
+   const step=scenario.steps[index];
+   const result=(panda,message,completed=false)=>({kind:'answer',panda,learner:line(raw,'',''),
+     nextQuestion:null,toneVerified:false,message,completed});
+   if(!step)return result(current(),scenario.final?'Финальный разговор завершён.':'Разговор завершён. Можно повторить его или открыть следующий урок.',true);
+   const reciprocal=key.endsWith('你呢');
+   const response=reciprocal?key.slice(0,-2):key;
+   const repeatKey=step.repeatKey||clean;
+   const valid=pending?repeatKey(response)===repeatKey(pending.zh):step.full.test(response);
+   if(valid){
+     pending=null;
+     index++;
+     const completed=index===scenario.steps.length;
+     if(completed){
+       try{storage?.setItem('panda-street-conversation-complete-'+scenario.id,'1')}catch{}
+     }
+     const next=current();
+     const reply=reciprocal?asLine(step.reciprocal):null;
+     const panda=reply?line(reply.zh+next.zh,reply.py+' '+next.py,reply.ru+' '+next.ru):next;
+     return result(panda,completed?(scenario.final?'Финальный разговор завершён.':'Разговор завершён. Следующий урок открыт.'):'Продолжаем разговор.',completed);
+   }
+   if(reciprocal&&!response){
+     const reply=asLine(step.reciprocal),question=pending||current();
+     return result(line(reply.zh+question.zh,reply.py+' '+question.py,reply.ru+' '+question.ru),'Теперь ответь на вопрос Панды.');
+   }
+   if(pending)return result(pending,'Повтори полное предложение.');
+   if(step.short.test(response)){
+     const value=response.replace(/人$/u,'');
+     const entry=Object.hasOwn(step.vocabulary,value)?step.vocabulary[value]:value;
+     const [pinyin,translation]=Array.isArray(entry)?entry:[entry,value];
+     const model=step.models&&Object.hasOwn(step.models,value)?step.models[value]:step.model;
+     pending=asLine(model.map(part=>part.replace('{answer}',value).replace('{pinyin}',pinyin).replace('{translation}',translation)));
+     return result(pending,'Повтори полным предложением.');
+   }
+   return result(current(),'Ответь на текущий вопрос. Можно открыть подсказку.');
+ }
+ return {start,answer,hint};
+}
+
+export function createStreetBrain({storage=(()=>{try{return globalThis.localStorage}catch{return null}})(),curriculum=[],unified=false,lookupMale=null,practiceDialogs=[],lessonConversation=0}={}){
  const practiceTurns=new Map(),practiceQuestions=new Map();
  for(const dialogue of practiceDialogs){
    if(dialogue.length>1)practiceQuestions.set(clean(dialogue[0].zh),{learner:dialogue[0],reply:dialogue[1]});
@@ -28,10 +247,12 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
        {learner:dialogue[i],reply:dialogue[i+1]});
    }
  }
+ const scenario=streetLessonScenarios.has(lessonConversation)?createStreetLessonConversation(streetLessonScenarios.get(lessonConversation),storage):null;
  const state={turn:0,mode:'nonstop',prompt:null,pending:null,topic:1,
   questions:[],profile:{...readSharedPandaProfile(storage),recentQuestions:[]},recent:[]};
  const semantic=createSemanticPilot({enabled:unified,lookupExact:typeof lookupMale==='function'?lookupMale:null,metadata:pilotLearnerMetadata,allowTextOnly:true,livingConversation:true,storage});
- const observe=(p,linked=false)=>{if(unified&&state.mode==='nonstop'&&p?.zh)semantic.observePanda({hanzi:p.zh,pinyin:p.py,ru:p.ru},{continuesLearnerTurn:linked});};
+ let previousPanda=null,naturalAwaiting=null,fullAnswer=null;
+ const observe=(p,linked=false)=>{if(p?.zh)previousPanda=p.zh;if(unified&&state.mode==='nonstop'&&p?.zh)semantic.observePanda({hanzi:p.zh,pinyin:p.py,ru:p.ru},{continuesLearnerTurn:linked});};
  const allowed=()=>{try{return accessibleLessons(storage,1)}catch{return [1]}};
  const remember=(input,result)=>{
    if(!result?.spoken?.known||result.spoken.correction)return;
@@ -40,17 +261,20 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    saveSharedPandaProfile(storage,state.profile);
  };
  function start(mode='nonstop'){
+   if(scenario)return scenario.start();
    state.mode=mode==='short'?'short':'nonstop';
    const opening=practiceDialogs[0]?.[0]||STREET_FIRST;
    state.prompt={hanzi:opening.zh,lesson:1,instruction:practiceDialogs.length?'Ответь на вопрос Панды.':'Ответь, как у тебя дела.'};
    state.pending=null;state.topic=1;
    state.questions.push(opening.zh);
-   semantic.reset();observe(opening);
+   semantic.reset();naturalAwaiting=null;fullAnswer=null;observe(opening);
    return opening;
  }
  function setPrompt(prompt){
    const p=normalizeLine(prompt);
    if(p?.zh){
+     naturalAwaiting=null;
+     fullAnswer=null;
      state.prompt={hanzi:p.zh,lesson:prompt.lesson||1,instruction:'Ответь на вопрос Панды.'};
      state.questions.push(p.zh);observe(p);
    }
@@ -70,6 +294,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    const raw=String(input??'').trim(),s=clean(raw);
    if(!raw)return {kind:'empty',message:'Напиши или скажи фразу по-китайски.'};
    if(fromSpeech&&Number.isFinite(confidence)&&confidence<.85)return {kind:'uncertain',message:'Речь распознана неуверенно. Проверь текст или повтори. Тоны не оценивались.',toneVerified:false};
+   if(scenario)return scenario.answer(raw);
    state.turn++;
    state.mode=mode==='short'?'short':'nonstop';
    if(practiceQuestions.size){
@@ -81,6 +306,30 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
          panda:turn.reply,nextQuestion:null,toneVerified:false,message:'Ответ по смыслу подходит.'};
      }
    }
+   const answerKey=normalizeAnswer(raw);
+   if(fullAnswer){
+     const {model,next}=fullAnswer;
+     const matched=answerKey===normalizeAnswer(model.zh);
+     if(!matched)return {kind:'answer',panda:model,learner:line(raw,'',''),nextQuestion:null,
+       toneVerified:false,message:'Повтори полное предложение.'};
+     setPrompt(next);
+     return {kind:'answer',panda:next,learner:line(raw,model.py,model.ru),
+       nextQuestion:null,toneVerified:false,message:'Полное предложение получилось.'};
+   }
+   const movie=normalizeAnswer(previousPanda||'')==='你想看什么电影'?movieChoiceAnswer(raw):null;
+   if(movie){
+     const model=line(...movie.phrase);
+     const next=/[？?]$/u.test(movie.next[0])?line(...movie.next):
+       line('你喜欢什么电影？','Nǐ xǐhuan shénme diànyǐng?','Какие фильмы ты любишь?');
+     state.pending=null;
+     if(movie.repeat){
+       fullAnswer={model,next};
+       return {kind:'answer',panda:model,learner:line(raw,'',''),nextQuestion:null,
+         toneVerified:false,message:'Повтори полным предложением.'};
+     }
+     setPrompt(next);
+     return {kind:'answer',panda:next,learner:line(raw,model.py,model.ru),nextQuestion:null,toneVerified:false};
+   }
    const learned=allowed();
    if(state.mode==='short')semantic.reset();
    // Preserve the established Street greeting and reviewed correction behavior.
@@ -89,12 +338,38 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
      const planned=semantic.plan(raw,{mode:'free-chat',confidence:fromSpeech&&Number.isFinite(confidence)?confidence:null,allowMemoryWrite:!fromSpeech});
      if(planned?.spoken){
        const p=normalizeLine(planned.line);
-       state.pending=null;state.prompt=null;
+       state.pending=null;state.prompt=null;naturalAwaiting=null;
        observe(p,planned.continuesLearnerTurn===true);
        return {kind:'answer',panda:p,learner:line(raw,planned.spoken.pinyin,planned.spoken.translation),nextQuestion:null,
          unified:true,voiceStatus:planned.voiceStatus,toneVerified:false,expression:fromSpeech?'neutral':planned.expression||'neutral',
          message:planned.kind==='living-adaptive'?(planned.semantic.help?'Упростили вопрос. Это не оценка произношения.':planned.semantic.level==='extended'?'Попробуй ответить с 因为.':'Диалог: простой вопрос. Тоны не оценивались.'):planned.kind==='living-summary'?'Рассказ только по твоим ответам. Тоны не оценивались.':planned.semantic?.slot==='next'?'Хочешь рассказ о своём дне? Скажи: 说说我的一天。':planned.kind==='explain-exact'?'Значение предыдущей реплики показано в переводе. Тоны не оценивались.':'Панда поняла смысл. Тоны не оценивались.'};
      }
+   }
+   const natural=respondToCourseCityQuestion(raw,previousPanda)||
+     respondToCourseFamilyQuestion(raw,previousPanda)||respondToCourseWorkStudyQuestion(raw)||
+     respondToCourseRoutineQuestion(raw)||respondToCourseFoodShopQuestion(raw)||
+     respondToCourseWellbeing(raw)||respondToCourseSocialTravel(raw,previousPanda)||
+     respondToNaturalStatement(raw,{awaiting:naturalAwaiting,previousPanda});
+   if(natural?.reply&&natural.spoken?.known){
+     const panda=normalizeLine(natural.reply);
+     naturalAwaiting=natural.next||null;
+     state.pending=null;
+     state.prompt={hanzi:panda.zh,lesson:state.topic};
+     observe(panda);
+     remember(raw,natural);
+     return {kind:'answer',panda,learner:line(raw,natural.spoken.pinyin||'',natural.spoken.translation||''),
+       nextQuestion:null,toneVerified:false,message:natural.message};
+   }
+   // A standalone time does not identify an activity. Keep contextual time answers in the normal engine.
+   if(/^(?:[01]?\d|2[0-3]|[零一二两三四五六七八九十]{1,3})点(?:半|[零一二三四五六七八九十\d]{1,3}分)?$/u.test(s)&&
+      !/几点|什么时候|什么时间/u.test(previousPanda||'')){
+     const panda=line('八点做什么？','Bā diǎn zuò shénme?','Что ты делаешь в восемь?');
+     const question=/^(?:0?8|八)点$/u.test(s)?panda:
+       line('那个时间你做什么？','Nàge shíjiān nǐ zuò shénme?','Что ты делаешь в это время?');
+     setPrompt(question);
+     state.pending=null;
+     return {kind:'question',panda:question,learner:line(raw,'','Ответ о времени'),
+       nextQuestion:null,toneVerified:false,message:'Уточни, какое действие ты имеешь в виду.'};
    }
    // A natural, valid statement is a conversation turn, not a grammar explanation.
    // Do not persist temporary busyness in the shared learner profile and never
@@ -168,7 +443,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
      nextQuestion:state.mode==='nonstop'?normalizeLine(state.pending):null,
      explanation:result.explanation||''};
  }
- return {allowed,start,setPrompt,nextQuestion,answer,
+ return {allowed,start,setPrompt,nextQuestion,answer,lessonHint:()=>scenario?.hint()||null,
    review:{save:(c,consent)=>saveGrammarReview(storage,c,consent),cards:()=>readDayReview(storage).map(x=>({...x,line:getReviewCardLine(x)})),due:()=>dueDayReview(storage).map(x=>({...x,line:getReviewCardLine(x)})),stats:()=>dayReviewStats(storage),practice:(zh,answer,consent)=>practiceDayReview(storage,zh,answer,consent),clear:()=>clearDayReview(storage)},
    getState:()=>({mode:state.mode,topic:state.topic,turn:state.turn,allowed:allowed()}),
    askCurriculum:(question,lesson=1)=>answerCurriculumQuestion(question,lesson,curriculum)};
