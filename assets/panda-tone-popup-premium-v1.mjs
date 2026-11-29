@@ -1,6 +1,4 @@
 // Local, ungraded F0 comparison. No speech or audio leaves the browser.
-import {estimatePitch} from './panda-tone-analytics-v457.mjs';
-import {estimatePitchAutocorrelation} from './panda-tone-recording-analysis-v465.mjs';
 import {toneTarget} from './panda-tone-validator-context-v01.mjs';
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return (s[Math.floor((s.length-1)/2)]+s[Math.floor(s.length/2)])/2;};
 // Pitch tracker for short Mandarin vowels: normalized correlation, with
@@ -98,7 +96,7 @@ export function mountTonePopup({clearMedia,onPractice}){
   const measured=el('details',undefined,'tone-pop-measured'),referenceGraph=el('div');measured.append(el('summary','Измеренный график аудиообразца'),referenceGraph);referenceGraph.append(el('p',src?'Загружаю образец…':'Нет эталонной записи.'));
   const status=el('p','Разреши микрофон.','tone-pop-status');status.setAttribute('role','status');
   const result=el('div',undefined,'tone-pop-result');result.append(el('strong','Результат'),status);
-  let stream=null,rec=null,player=null,url=null,timer=null,epoch=0,dead=false,reference=[],learner=[],capturing=false;
+  let stream=null,rec=null,player=null,url=null,recordedType='',timer=null,epoch=0,dead=false,reference=[],learner=[],capturing=false;
   const stopTracks=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;};
   const stopPlayer=()=>{player?.pause();player=null;};
   const dispose=()=>{dead=true;epoch++;clearTimeout(timer);stopTracks();if(rec?.state==='recording'){try{rec.stop();}catch{}}stopPlayer();if(url)URL.revokeObjectURL(url);if(dialog.open)dialog.close();dialog.remove();if(opener?.isConnected)opener.focus({preventScroll:true});};
@@ -107,28 +105,29 @@ export function mountTonePopup({clearMedia,onPractice}){
   async function decode(data){const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)throw Error('График недоступен');const ctx=new AC();try{return wordPitch(await ctx.decodeAudioData(data));}finally{await ctx.close().catch(()=>{});}}
   const listen=button('🔊 Образец',()=>play(src),'tone-pop-secondary');listen.disabled=!src;
   const replay=button('🔊 Моя запись',()=>play(url),'tone-pop-secondary');replay.disabled=true;
+  const exportAudio=button('Сохранить мою запись для проверки',()=>{if(!url||capturing)return;const a=document.createElement('a');a.href=url;a.download='panda-tone-'+item.zh+(recordedType.includes('mp4')?'.m4a':recordedType.includes('ogg')?'.ogg':'.webm');document.body.append(a);a.click();a.remove();},'tone-pop-secondary');exportAudio.disabled=true;
   const again=button('🎤 Сказать',()=>start(),'tone-pop-primary');
   const confirm=button('Отметить: повторил',()=>{if(dead||!url)return;close();onPractice?.(index);},'tone-pop-secondary');confirm.hidden=true;
-  const controls=el('div',undefined,'tone-pop-controls');controls.append(again,listen,replay,confirm,button('Закрыть',close,'tone-pop-secondary'));
+  const controls=el('div',undefined,'tone-pop-controls');controls.append(again,listen,replay,confirm,button('Закрыть',close,'tone-pop-secondary'));const debug=el('details',undefined,'tone-pop-measured');debug.append(el('summary','Дополнительная проверка'),measured,exportAudio);
   async function play(source){if(!source||capturing)return;stopPlayer();try{player=new Audio(source);await player.play();}catch{status.textContent='Не удалось воспроизвести запись.';}}
   async function start(){
    if(dead)return;if(capturing){if(rec?.state==='recording')rec.stop();return;}
    if(!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder){status.textContent='Микрофон недоступен. Можно прослушать образец.';return;}
-   const current=++epoch;capturing=true;stopPlayer();again.disabled=true;listen.disabled=true;replay.disabled=true;confirm.hidden=true;learner=[];greenGraph.replaceChildren(el('p','Ожидаю голос…'));if(url){URL.revokeObjectURL(url);url=null;}status.textContent='Разреши доступ к микрофону.';
+   const current=++epoch;capturing=true;stopPlayer();again.disabled=true;listen.disabled=true;replay.disabled=true;exportAudio.disabled=true;confirm.hidden=true;learner=[];greenGraph.replaceChildren(el('p','Ожидаю голос…'));if(url){URL.revokeObjectURL(url);url=null;}status.textContent='Разреши доступ к микрофону.';
    let acquired;
    try{acquired=await navigator.mediaDevices.getUserMedia({audio:{autoGainControl:false,noiseSuppression:false,echoCancellation:false,channelCount:1}});if(dead||current!==epoch){acquired.getTracks().forEach(t=>t.stop());return;}stream=acquired;rec=new MediaRecorder(stream);const parts=[];
     rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
     rec.onerror=()=>{if(dead||current!==epoch)return;clearTimeout(timer);stopTracks();capturing=false;again.disabled=false;again.textContent='🎤 Сказать ещё раз';listen.disabled=!src;status.textContent='Ошибка записи. Повтори.';};
     rec.onstop=async()=>{clearTimeout(timer);stopTracks();if(dead||current!==epoch)return;capturing=false;again.disabled=false;again.textContent='🎤 Сказать ещё раз';listen.disabled=!src;
      const blob=new Blob(parts,{type:rec.mimeType});if(!blob.size){status.textContent='Пустая запись. Повтори.';return;}
-     url=URL.createObjectURL(blob);replay.disabled=false;status.textContent='Строю график высоты…';
+     url=URL.createObjectURL(blob);recordedType=blob.type;replay.disabled=false;exportAudio.disabled=false;status.textContent='Строю график высоты…';
      try{const pts=await decode(await blob.arrayBuffer());if(dead||current!==epoch)return;learner=pts;compare();if(!pts.length)chart(greenGraph,pts,'#25805b',4);status.textContent=pts.length?'Показана измеренная высота голоса. Сравни направление линий; тоны пока не оценены.':'Недостаточно чистого сигнала. Прослушай запись или повтори.';if(Number.isInteger(index)&&index>=0&&index<6)confirm.hidden=false;}
      catch{if(!dead&&current===epoch){status.textContent='График недоступен. Запись можно прослушать; тоны не оценены.';if(Number.isInteger(index)&&index>=0&&index<6)confirm.hidden=false;}}
     };
     rec.start();again.disabled=false;again.textContent='■ Готово';status.textContent='Говори сейчас. Запись остановится автоматически.';timer=setTimeout(()=>{if(!dead&&rec?.state==='recording')rec.stop();},3500);
    }catch(e){acquired?.getTracks().forEach(t=>t.stop());if(dead||current!==epoch)return;stopTracks();capturing=false;again.disabled=false;again.textContent='🎤 Сказать ещё раз';listen.disabled=!src;status.textContent='Микрофон недоступен. Разреши доступ и повтори.';}
   }
-  dialog.append(top,target,expected,gold,green,result,controls,measured,el('small','Золото: учебная схема 1–5. Зелёный: полутоны относительно середины твоего голоса. Пробелы — участки без надёжной частоты. Границы слогов ещё не определены.','tone-pop-note'));
+  dialog.append(top,target,expected,gold,green,result,controls,debug,el('small','Золото: учебная схема 1–5. Зелёный: полутоны относительно середины твоего голоса. Пробелы — участки без надёжной частоты. Границы слогов ещё не определены.','tone-pop-note'));
   dialog.addEventListener('cancel',e=>{e.preventDefault();close();});dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close();}});
   document.body.append(dialog);dialog.showModal();
   if(src)fetch(src).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();}).then(decode).then(p=>{if(dead)return;reference=p;if(p.length)compare();else chart(referenceGraph,p,'#b88a35',4);}).catch(()=>{if(!dead)referenceGraph.replaceChildren(el('p','График образца недоступен.'));});
