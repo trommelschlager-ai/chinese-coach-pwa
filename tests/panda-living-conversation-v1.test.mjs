@@ -148,3 +148,24 @@ test('adaptive daily replies accept natural negative forms, not malformed/protot
   assert.notEqual(answer(p,raw)?.kind,'living-adaptive');
  }
 });
+
+test('personal summary uses only explicitly stored hobby and practice preference',()=>{
+ const storage=preferenceStorage();setSharedPandaMemoryEnabled(storage,true);
+ const p=make({storage});morningSend(p,'我喜欢看电影');morningSend(p,'我想练习口语');
+ const q=make({storage});
+ let x=morningSend(q,'说说我吧');
+ assert.equal(x.line.hanzi,'你喜欢看电影。你想练习口语。');
+ assert.equal(x.voiceStatus,'text-only');assert.equal(x.toneVerified,false);
+ morningSend(q,'我不喜欢看电影了');
+ x=morningSend(make({storage}),'你能介绍一下我吗');
+ assert.equal(x.line.hanzi,'你想练习口语。');
+ setSharedPandaMemoryEnabled(storage,false);
+ assert.equal(morningSend(make({storage}),'说说我吧').line.hanzi,'我还不知道。');
+});
+test('movie intention alone or low confidence is not a lasting hobby',()=>{
+ const storage=preferenceStorage();setSharedPandaMemoryEnabled(storage,true);
+ const p=make({storage});answer(p,'我想看电影');answer(p,'我喜欢看电影',{confidence:.6});
+ assert.equal(readSharedPandaProfile(storage).hobby,undefined);
+ observe(p,'你有什么爱好？');morningSend(p,'看电影');
+ assert.equal(readSharedPandaProfile(storage).hobby,'看电影');
+});
