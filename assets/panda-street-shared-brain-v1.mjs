@@ -88,9 +88,17 @@ const streetCafe={
    question:['能吃辣吗？','Néng chī là ma?','Можешь есть острое?'],
    hint:['少放点儿辣。','Shǎo fàng diǎnr là.','Положите поменьше острого.'],
    reciprocal:['我能吃一点儿辣。','Wǒ néng chī yìdiǎnr là.','Я могу есть немного острого.'],
-   full:/^(?:(?:麻烦)?少放点儿?辣(?:吧)?|我(?:能|不能|不太能)吃辣|不要放辣)$/u,
-   short:/^(?:少辣|微辣)$/u,
+   full:/^(?:(?:麻烦)?少放点儿?辣(?:吧)?|我(?:能|不能|不太能|不)吃辣|不要放辣)$/u,
+   short:/^(?:少辣|微辣|能|可以|不能|不行|不吃辣|不辣)$/u,
    model:['少放点儿辣。','Shǎo fàng diǎnr là.','Положите поменьше острого.'],
+   models:{
+    能:['我能吃辣。','Wǒ néng chī là.','Я могу есть острое.'],
+    可以:['我能吃辣。','Wǒ néng chī là.','Я могу есть острое.'],
+    不能:['我不能吃辣。','Wǒ bù néng chī là.','Я не могу есть острое.'],
+    不行:['我不能吃辣。','Wǒ bù néng chī là.','Я не могу есть острое.'],
+    不吃辣:['我不吃辣。','Wǒ bù chī là.','Я не ем острое.'],
+    不辣:['不要放辣。','Bú yào fàng là.','Не добавляйте острое.']
+   },
    vocabulary:{}
   }
  ],
@@ -134,7 +142,8 @@ function createStreetLessonConversation(scenario,storage){
      const value=response.replace(/人$/u,'');
      const entry=Object.hasOwn(step.vocabulary,value)?step.vocabulary[value]:value;
      const [pinyin,translation]=Array.isArray(entry)?entry:[entry,value];
-     pending=asLine(step.model.map(part=>part.replace('{answer}',value).replace('{pinyin}',pinyin).replace('{translation}',translation)));
+     const model=step.models&&Object.hasOwn(step.models,value)?step.models[value]:step.model;
+     pending=asLine(model.map(part=>part.replace('{answer}',value).replace('{pinyin}',pinyin).replace('{translation}',translation)));
      return result(pending,'Повтори полным предложением.');
    }
    return result(current(),'Ответь на текущий вопрос. Можно открыть подсказку.');
