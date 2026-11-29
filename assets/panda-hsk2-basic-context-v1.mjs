@@ -147,3 +147,102 @@ export function movieChoiceAnswer(raw) {
     :['你为什么想看这种电影？','Nǐ wèishénme xiǎng kàn zhè zhǒng diànyǐng?','Почему хочешь посмотреть такой фильм?']
  };
 }
+
+const hourHanzi=['零','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三'];
+const hourPinyin=['líng','yī','liǎng','sān','sì','wǔ','liù','qī','bā','jiǔ','shí','shíyī','shí’èr','shísān','shísì','shíwǔ','shíliù','shíqī','shíbā','shíjiǔ','èrshí','èrshíyī','èrshí’èr','èrshísān'];
+const dayParts={早上:['zǎoshang','утра'],上午:['shàngwǔ','утра'],下午:['xiàwǔ','дня'],晚上:['wǎnshang','вечера']};
+const routineActions={
+ 睡觉:['shuìjiào','ложусь спать'],起床:['qǐchuáng','встаю'],
+ 吃饭:['chīfàn','ем'],吃早饭:['chī zǎofàn','завтракаю'],吃晚饭:['chī wǎnfàn','ужинаю'],
+ 去上班:['qù shàngbān','иду на работу'],上班:['shàngbān','начинаю работу'],下班:['xiàbān','заканчиваю работу'],
+ 工作:['gōngzuò','работаю'],休息:['xiūxi','отдыхаю'],学习:['xuéxí','занимаюсь']
+};
+const routineActionPattern=Object.keys(routineActions).join('|');
+const routineStatement=new RegExp('^我(.+?)('+routineActionPattern+')$','u');
+const routineQuestion=new RegExp('^你(?:通常|一般|每天)?(早上|上午|下午|晚上)?(?:通常|一般|每天)?几点('+routineActionPattern+')$','u');
+const nextQuestion=['你今天想做什么？','Nǐ jīntiān xiǎng zuò shénme?','Что хочешь сегодня делать?'];
+const habitQuestion=['你每天都这样吗？','Nǐ měitiān dōu zhèyàng ma?','У тебя так каждый день?'];
+const dayPartQuestion=['你说的是早上还是晚上？','Nǐ shuō de shì zǎoshang háishi wǎnshang?','Ты имеешь в виду утро или вечер?'];
+const clockPattern=/^(早上|上午|下午|晚上)?([0-9]{1,2}|[零一二两三四五六七八九十]{1,3})点(半)?$/u;
+
+function readRoutineTime(text){
+ const match=clockPattern.exec(text);
+ if(!match)return null;
+ const [,part='',rawHour,half]=match;
+ const hour=/^\d+$/u.test(rawHour)?Number(rawHour):hourHanzi.indexOf(rawHour==='两'?'二':rawHour);
+ if(hour<0||hour>23)return null;
+ return {part,hour,half:!!half};
+}
+
+function clockWords({part,hour,half}){
+ const [py,ru]=dayParts[part]||['',''];
+ return [
+  part+(hour===2?'两':hourHanzi[hour])+'点'+(half?'半':''),
+  [py,hourPinyin[hour]+' diǎn'+(half?' bàn':'')].filter(Boolean).join(' '),
+  hour+':'+(half?'30':'00')+(ru?' '+ru:'')
+ ];
+}
+
+export const normalizeRoutineRepeat=raw=>normalizeAnswer(raw).replace(/(\d{1,2}|二|两)点/gu,(whole,time)=>{
+ const clock=readRoutineTime(time+'点');
+ return clock?clockWords(clock)[0]:whole;
+});
+
+function routineModel(clock,action){
+ const [zh,py,ru]=clockWords(clock);
+ const [verb,translation]=routineActions[action];
+ return ['我'+zh+action+'。','Wǒ '+py+' '+verb+'.','Я '+translation+' в '+ru+'.'];
+}
+
+function routineReply(question,spoken,context=null){
+ return {question,spoken,context};
+}
+
+export function planRoutineClarification(raw,previous,context=null){
+ if(/[？?]/u.test(raw))return null;
+ const input=normalizeAnswer(raw),prior=normalizeAnswer(previous);
+ if(/^(?:我)?(?:现在|今天)?(?:很|有点|太|真)?饿(?:了)?$/u.test(input)){
+  const hungerPy=input
+   .replace(/^我/u,'wǒ ').replace('现在','xiànzài ').replace('今天','jīntiān ')
+   .replace('很','hěn ').replace('有点','yǒudiǎn ').replace('太','tài ')
+   .replace('真','zhēn ').replace('饿','è').replace('了',' le');
+  return routineReply(['你想吃什么？','Nǐ xiǎng chī shénme?','Что хочешь съесть?'],
+   [hungerPy.charAt(0).toUpperCase()+hungerPy.slice(1)+'.',input.includes('有点')?'Я немного проголодался(-ась).':/[太真]/u.test(input)?'Я очень голоден (голодна).':'Я голоден (голодна).']);
+ }
+ if(/^(?:我)?不想(?:休息(?:一下)?)?$/u.test(input)&&
+    /^(?:那你休息一下吧|你(?:想|要|需要)休息(?:一下)?吗|你要不要休息一下)$/u.test(prior)){
+  const withRest=input.includes('休息');
+  const words=(input.startsWith('我')?'Wǒ bù xiǎng':'Bù xiǎng')+
+   (withRest?' xiūxi':'')+(input.endsWith('一下')?' yíxià':'')+'.';
+  return {...routineReply(nextQuestion,[words,'Не хочу отдыхать.']),
+   ...(withRest?{}:{model:['我不想休息。','Wǒ bù xiǎng xiūxi.','Я не хочу отдыхать.']})};
+ }
+ if(input==='不想'||input==='我不想')return routineReply(
+  ['你不想做什么？','Nǐ bù xiǎng zuò shénme?','Что ты не хочешь делать?'],
+  [input.startsWith('我')?'Wǒ bù xiǎng.':'Bù xiǎng.','Не хочу.']);
+ const action=Object.hasOwn(routineActions,input)?input:null;
+ if(action&&context?.kind==='action'&&prior===normalizeAnswer(context.question)){
+  return {...routineReply(habitQuestion,[routineActions[action][0],routineActions[action][1]]),model:routineModel(context.clock,action)};
+ }
+ if(Object.hasOwn(dayParts,input)&&context?.kind==='daypart'&&prior===normalizeAnswer(dayPartQuestion[0])){
+  const [py,ru]=dayParts[input];
+  return {...routineReply(habitQuestion,[py,ru]),model:routineModel({...context.clock,part:input},context.action)};
+ }
+ const clock=readRoutineTime(input);
+ if(clock){
+  const previousSentence=String(previous??'').trim().replace(/[。！？!?]+$/u,'').split(/[。！？!?]+/u).at(-1);
+  const prompt=routineQuestion.exec(normalizeAnswer(previousSentence));
+  const [zh,py,ru]=clockWords(clock);
+  if(prompt)return {...routineReply(habitQuestion,[py,'В '+ru+'.']),boundAction:true,
+   model:routineModel({...clock,part:clock.part||(clock.hour<=12?prompt[1]:'')||''},prompt[2])};
+  const question=['你'+zh+'做什么？','Nǐ '+py+' zuò shénme?','Что ты делаешь в '+ru+'?'];
+  return routineReply(question,[py,'В '+ru+'.'],{kind:'action',clock,question:question[0]});
+ }
+ const match=routineStatement.exec(input);
+ const explicitClock=match&&readRoutineTime(match[1]);
+ if(!explicitClock||explicitClock.part||explicitClock.hour>12||explicitClock.hour===0)return null;
+ const verb=match[2];
+ const [,py,ru]=routineModel(explicitClock,verb);
+ const question=[...dayPartQuestion.slice(0,2),'Это '+clockWords(explicitClock)[2]+' утра или вечера?'];
+ return routineReply(question,[py,ru],{kind:'daypart',clock:explicitClock,action:verb});
+}

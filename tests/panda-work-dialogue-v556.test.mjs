@@ -168,6 +168,12 @@ test('Context fragments cannot invent job facts',()=>{for(const s of ['学校','
 for(const [mode,lesson,params] of [['short',null,''],['nonstop',null,''],['short',1,''],['short',null,'topic=1']]){
  test('Active UI work conversation '+mode+' '+(lesson??params),async()=>{
   const f=await liveDOM(lesson,{params,active:true});
-  try{if(mode==='nonstop')f.w.PandaApprovedBridge337.setMode(mode);for(const chain of chains)for(const [zh,expected] of chain){f.send(zh);const h=f.w.PandaApprovedBridge337.snapshot().history;assert.equal(h.at(-2).hanzi,zh,zh);assert(h.at(-2).pinyin,zh+' missing pinyin');assert.equal(h.at(-1).hanzi,expected,zh);}}finally{f.close()}
+  try{if(mode==='nonstop')f.w.PandaApprovedBridge337.setMode(mode);for(const chain of chains)for(const [zh,expected] of chain){f.send(zh);let sent=zh,snap=f.w.PandaApprovedBridge337.snapshot();
+  if(mode==='nonstop'&&zh==='六点'){
+   assert.equal(snap.awaitingFullAnswer,true);
+   assert.equal(snap.history.at(-1).hanzi,'我六点下班。');
+   sent='我六点下班。';f.send(sent);snap=f.w.PandaApprovedBridge337.snapshot();
+  }
+  const h=snap.history;assert.equal(h.at(-2).hanzi,sent,zh);assert(h.at(-2).pinyin,zh+' missing pinyin');assert.equal(h.at(-1).hanzi,expected,zh);}}finally{f.close()}
  });
 }

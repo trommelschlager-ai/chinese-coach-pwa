@@ -457,4 +457,11 @@ const chains=[
 for(const [group,items] of Object.entries(matrix))test('Everyday coverage '+group,()=>{for(const [zh,awaiting] of items){const r=reply(zh,{awaiting});assert(r?.spoken.pinyin&&r.spoken.translation&&r.reply.hanzi&&r.reply.pinyin&&r.reply.ru,zh);assert.equal(r.spoken.toneVerified,false,zh);}});
 for(const [i,chain] of chains.entries())test('Everyday semantic chain '+i,()=>{let awaiting=null;for(const [zh,expected] of chain){const r=reply(zh,{awaiting});assert.equal(r?.reply.hanzi,expected,zh);awaiting=r.next;}});
 test('Fragments require matching context; weather and shop are not live facts',()=>{for(const zh of ['每天','不经常','七点','十一点','红色','两件','下个月','好多了','米饭','不要','我在放风筝'])assert.equal(reply(zh),null,zh);assert.match(reply('今天天气怎么样').reply.hanzi,/不知道/);assert.match(reply('这件衣服多少钱').reply.hanzi,/练习对话/);assert.match(reply('你去过中国吗').reply.hanzi,/没有实际/);});
-for(const mode of ['short','nonstop'])test('Active default UI all everyday topics '+mode,async()=>{const f=await liveDOM(null,{active:true});try{if(mode==='nonstop')f.w.PandaApprovedBridge337.setMode(mode);for(const chain of chains)for(const [zh,expected] of chain){f.send(zh);const h=f.w.PandaApprovedBridge337.snapshot().history;assert.equal(h.at(-2).hanzi,zh);assert(h.at(-2).pinyin,zh);assert.equal(h.at(-1).hanzi,expected,zh);}}finally{f.close()}});
+for(const mode of ['short','nonstop'])test('Active default UI all everyday topics '+mode,async()=>{const f=await liveDOM(null,{active:true});try{if(mode==='nonstop')f.w.PandaApprovedBridge337.setMode(mode);for(const chain of chains)for(const [zh,expected] of chain){f.send(zh);let snap=f.w.PandaApprovedBridge337.snapshot();
+ const expanded={七点:'我七点起床。',九点:'我九点去上班。',十一点:'我晚上十一点睡觉。'};
+ if(mode==='nonstop'&&Object.hasOwn(expanded,zh)){
+  assert.equal(snap.awaitingFullAnswer,true,zh);
+  assert.equal(snap.history.at(-1).hanzi,expanded[zh]);
+  f.send(expanded[zh]);snap=f.w.PandaApprovedBridge337.snapshot();
+ }
+ const h=snap.history;assert.equal(h.at(-2).hanzi,mode==='nonstop'&&Object.hasOwn(expanded,zh)?expanded[zh]:zh);assert(h.at(-2).pinyin,zh);assert.equal(h.at(-1).hanzi,expected,zh);}}finally{f.close()}});
