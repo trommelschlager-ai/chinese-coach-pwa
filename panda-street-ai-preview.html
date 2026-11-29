@@ -102,27 +102,67 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
 @media(prefers-reduced-motion:reduce){.street-live-v12 .hit{transition:none}}
 
 
-#shade.street-incoming{align-items:stretch;background:radial-gradient(ellipse at 50% 28%,#29154a 0%,#0c1024 46%,#050711 85%)}
-#shade.street-incoming #sheet{width:min(100%,540px);max-width:none;max-height:none;height:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;overflow:auto}
-#shade.street-incoming #sheet>header{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#shade.street-incoming{
+ align-items:stretch;
+ background:#080714;
+}
+#shade.street-incoming #sheet{
+ width:min(100%,560px);max-width:none;max-height:none;height:100%;padding:0;border:0;border-radius:0;
+ background:#0b0817;box-shadow:0 0 80px #a54ce429;display:flex;flex-direction:column;overflow:auto;
+}
+#shade.street-incoming #sheet>header{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
 #shade.street-incoming #body{flex:1;display:flex;min-height:0;padding:0}
-.street-call{width:100%;min-height:100%;padding:clamp(24px,7dvh,68px) 22px max(30px,env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;color:#fff;gap:16px}
-.street-call-brand{margin:0;color:#ddd1ff;font-size:15px;letter-spacing:.12em;font-weight:700}
-.street-call-identity{display:grid;justify-items:center;gap:10px}
-.street-call-portrait{display:grid;place-items:center;width:clamp(94px,24vw,146px);aspect-ratio:1;border-radius:50%;background:#292047;border:2px solid #e1bbff;box-shadow:0 0 0 9px #9b5eff28,0 0 38px #ac69ff82;animation:street-ring-halo 2.4s ease-in-out infinite}
-.street-call-portrait img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
-@keyframes street-ring-halo{50%{box-shadow:0 0 0 19px #9b5eff16,0 0 58px #ac69ffac}}
-.street-call-name{margin:12px 0 0;font-size:clamp(28px,8vw,42px);line-height:1.1}
-.street-call-topic{margin:0;color:#e1d4f6;font-size:17px}
-.street-call-actions{display:flex;justify-content:center;gap:clamp(32px,12vw,70px)}
-.street-call-choice{display:grid;justify-items:center;gap:10px;border:0;background:none;color:#fff;font:600 15px system-ui;cursor:pointer}
-.street-call-icon{display:grid;place-items:center;width:65px;height:65px;border-radius:50%;box-shadow:0 5px 25px #0007;background:#b42649}
-.street-call-choice.accept .street-call-icon{background:#15764e}
+.street-call{
+ --call-image:url('./assets/panda-street-live-v12/night.webp');
+ position:relative;isolation:isolate;width:100%;min-height:100%;box-sizing:border-box;
+ display:grid;grid-template-rows:auto minmax(130px,1fr) auto;
+ padding:clamp(19px,4dvh,42px) clamp(15px,5vw,30px) max(18px,env(safe-area-inset-bottom));
+ color:#fff;overflow:hidden;
+}
+[data-theme="day"] .street-call{--call-image:url('./assets/panda-street-live-v12/day.webp')}
+.street-call::before,.street-call::after{content:"";position:absolute;inset:0;pointer-events:none}
+.street-call::before{z-index:-2;background:var(--call-image) center 49%/cover no-repeat}
+.street-call::after{
+ z-index:-1;
+ background:linear-gradient(180deg,#080615ed 0%,#0c081c8f 22%,transparent 42%,transparent 61%,#0a071d9c 78%,#080615f2 100%);
+}
+.street-call-identity{text-align:center;display:grid;justify-items:center;gap:6px}
+.street-call-brand{margin:0;color:#f8d88b;font:750 13px/1.2 system-ui;letter-spacing:.22em;text-shadow:0 2px 16px #0b0410}
+.street-call-name{margin:4px 0 0;font:750 clamp(30px,8vw,46px)/1.08 system-ui;letter-spacing:-.04em;text-shadow:0 3px 24px #080615}
+.street-call-name:focus{outline:none}
+.street-call-topic{margin:0;color:#f1e4ff;font:500 15px/1.3 system-ui;text-shadow:0 2px 10px #080615}
+.street-call-signal{display:flex;gap:4px;align-items:center;min-height:15px;margin-top:3px}
+.street-call-signal i{width:3px;height:12px;border-radius:8px;background:#f2aaff;box-shadow:0 0 9px #ea84ff;animation:street-call-signal 1.2s ease-in-out infinite alternate}
+.street-call-signal i:nth-child(2){animation-delay:.12s}
+.street-call-signal i:nth-child(3){animation-delay:.26s}
+.street-call-signal i:nth-child(4){animation-delay:.12s}
+@keyframes street-call-signal{0%,35%{transform:scaleY(.35);opacity:.55}80%,100%{transform:scaleY(1);opacity:1}}
+.street-call-console{
+ position:relative;display:flex;align-items:center;justify-content:space-evenly;gap:12px;
+ padding:15px 14px 13px;border:1px solid #e0acff43;border-radius:29px;
+ background:linear-gradient(145deg,#2e203abc,#120d24e0 58%,#241538cb);
+ box-shadow:0 18px 54px #0008,inset 0 1px 0 #f1d6ff26;
+ backdrop-filter:blur(18px);
+}
+.street-call-choice{display:grid;justify-items:center;gap:7px;border:0;padding:0;background:none;color:#fff;font:650 14px/1.2 system-ui;cursor:pointer;border-radius:20px}
+.street-call-choice:focus-visible,.street-call-sound:focus-visible{outline:2px solid #f3c6ff;outline-offset:5px}
+.street-call-icon{
+ display:grid;place-items:center;width:clamp(52px,15vw,68px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 35% 24%,#ff9a9f,#ef4b70 39%,#822473 100%);
+ border:1px solid #ffc4ce89;box-shadow:0 0 25px #ed437450,inset 0 1px 0 #fff7;
+}
+.street-call-choice.accept .street-call-icon{background:radial-gradient(circle at 35% 24%,#b3ffdb,#31b397 45%,#1c5771 100%);border-color:#c7ffeeaa;box-shadow:0 0 25px #4df9dd5e,inset 0 1px 0 #fff9;color:#092e2a}
 .street-call-choice.decline svg{transform:rotate(135deg)}
 .street-call-choice:active .street-call-icon{transform:scale(.94)}
-.street-call-sound{color:#eadcff;background:#ffffff12;border:1px solid #c8adf055;border-radius:16px;padding:7px 13px;font:inherit}
+.street-call-sound{
+ justify-self:center;align-self:start;margin-top:8px;display:flex;align-items:center;gap:7px;
+ color:#fff4ff;background:#170f25b8;border:1px solid #e3b0fe65;border-radius:99px;padding:8px 12px;
+ font:600 13px/1.15 system-ui;backdrop-filter:blur(10px);
+}
 .street-call-sound[hidden]{display:none}
-@media(prefers-reduced-motion:reduce){.street-call-portrait{animation:none}}
+@media(prefers-reduced-motion:reduce){.street-call-signal i{animation:none}}
 </style><script src="./assets/hsk1-foundations-data-v152.js?v=188"></script></head>
 <body><main id="stage" aria-label="Panda Street AI — утверждённый экран">
 <img id="src" alt="" src="./assets/panda-street-day-night/night.webp">
@@ -757,14 +797,13 @@ function startStreetRing(){
 window.addEventListener('pagehide',stopStreetRing);
 function showStreetIncomingCall(opening){
  const phone='<svg width="29" height="29" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-1.5 2a13 13 0 0 1-7.5-7.5L9 8 7 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
- popup('Панда звонит','<div class="street-call"><p class="street-call-brand">PANDA STREET</p><div class="street-call-identity"><div class="street-call-portrait" id="street-call-portrait">🐼</div><h2 class="street-call-name">Панда звонит</h2><p class="street-call-topic">'+esc(lessonTopics[lessonNumber])+'</p><button type="button" class="street-call-sound" id="street-enable-ring">Включить звук</button></div><div class="street-call-actions"><button type="button" class="street-call-choice decline" id="street-decline-call"><span class="street-call-icon">'+phone+'</span>Отклонить</button><button type="button" class="street-call-choice accept" id="street-answer-call"><span class="street-call-icon">'+phone+'</span>Ответить</button></div></div>');
+ const speaker='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 5-5 4H4v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ popup('Панда звонит','<div class="street-call"><div class="street-call-identity"><p class="street-call-brand">PANDA STREET</p><h2 class="street-call-name" id="street-call-name" tabindex="-1">Панда звонит</h2><p class="street-call-topic">'+esc(lessonTopics[lessonNumber])+'</p><div class="street-call-signal" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button type="button" class="street-call-sound" id="street-enable-ring">'+speaker+'Звук звонка</button></div><div aria-hidden="true"></div><div class="street-call-console"><button type="button" class="street-call-choice decline" id="street-decline-call"><span class="street-call-icon">'+phone+'</span>Отклонить</button><button type="button" class="street-call-choice accept" id="street-answer-call"><span class="street-call-icon">'+phone+'</span>Ответить</button></div></div>');
  shade.classList.add('street-incoming');
- const avatar=el('live-panda').querySelector('.av');
- if(avatar){const copy=avatar.cloneNode(false);copy.alt='';el('street-call-portrait').replaceChildren(copy)}
  el('street-enable-ring').onclick=startStreetRing;
  el('street-answer-call').onclick=()=>{closePopup();speak(opening.zh)};
  el('street-decline-call').onclick=closePopup;
- el('street-answer-call').focus({preventScroll:true});
+ el('street-call-name').focus({preventScroll:true});
  startStreetRing();
 }
 if(themedLesson){streetBrainPromise.then(brain=>{
