@@ -9,7 +9,7 @@ const RELATIVES=['哥哥','姐姐','弟弟','妹妹','爸爸','妈妈'];
 const SIMPLE_FIELDS=['name','role','profession','workplace','subject','freeDay','city'];
 const EMPTY=()=>({family:{},siblingAges:{}});
 export const PANDA_LEARNING_PREFERENCES=Object.freeze({
- hobby:Object.freeze(['跑步','看书','听音乐','游泳']),
+ hobby:Object.freeze(['跑步','看书','听音乐','游泳','看电影']),
  studyFocus:Object.freeze(['声调','发音','语法','汉字','听力','口语'])
 });
 function safeStorage(storage){return storage&&typeof storage.getItem==='function'&&typeof storage.setItem==='function'}
