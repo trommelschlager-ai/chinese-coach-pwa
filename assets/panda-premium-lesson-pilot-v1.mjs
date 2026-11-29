@@ -13,6 +13,7 @@ import {createPremiumMotion} from './panda-premium-motion-v1.mjs';
 export function mountPilot({workspace,app,words,clips,normalize,getState,completed,clearMedia}){
  const ownerKey='panda-premium-pilot-local-owner-v1';
  let store=null,previousStep=null,life=null,recording=null,stream=null,player=null,url=null,epoch=0,finished=false;
+ let selectedMirror=null;
  const motion=createPremiumMotion();
  const conversation=createSemanticPilot({enabled:true,livingConversation:true,allowTextOnly:true,
    correctGrammar:correctPandaGrammarV2,metadata:pilotLearnerMetadata,lookupExact:lookupApprovedPandaVoice});
@@ -71,7 +72,10 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
   if(step===6){
    const reference=zh=>zh==='麻'?'./assets/hsk1-tone-clean-v202/ma2.mp3':clips.get(normalize(zh))||clips.get(zh);
    const practice=mirror(p,reference);
-   const diagnostic=mountValidatorDiagnostic(p,{listenReference:zh=>practice.listen(zh),onTarget:target=>practice.select(target)});
+   const remembered=selectedMirror;
+   const diagnostic=mountValidatorDiagnostic(p,{listenReference:zh=>practice.listen(zh),onTarget:target=>{selectedMirror=target.zh;practice.select(target);}});
+   const select=diagnostic.querySelector('select');
+   if(remembered && [...select.options].some(o=>o.value===remembered)){select.value=remembered;select.dispatchEvent(new Event('change'));}
    diagnostic.querySelector('summary').textContent='PANDA TONE VALIDATOR · выбрать слово или фразу';
    p.append(node('p','Тоны в карточках — словарные. Для связной речи возможны изменения; автоматическая оценка пока недоступна.'));
   }
@@ -146,5 +150,10 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
  }
  window.addEventListener('pagehide',()=>{stopMedia();motion.reset();});
  window.addEventListener('pageshow',e=>{if(e.persisted)render();});
- return {render,quizResult(type,index,correct){if(!store)return;try{store.record({lessonId:'hsk2-1',wordId:'w-'+index,correct,now:Date.now()});}catch(e){status('Память недоступна: '+e.message);}}};
+ function selectTarget(text){
+  const p=workspace.querySelector('[data-premium-pilot]');const select=p?.querySelector('[data-panda-validator] select');
+  const value=normalize(text);if(!select||![...select.options].some(o=>o.value===value))return false;
+  clearMedia();select.value=value;select.dispatchEvent(new Event('change'));p.scrollIntoView({block:'start'});return true;
+ }
+ return {render,selectTarget,quizResult(type,index,correct){if(!store)return;try{store.record({lessonId:'hsk2-1',wordId:'w-'+index,correct,now:Date.now()});}catch(e){status('Память недоступна: '+e.message);}}};
 }
