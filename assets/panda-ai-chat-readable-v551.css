@@ -104,3 +104,17 @@
   flex-basis:145px!important;height:145px!important;max-height:145px!important;
  }
 }
+
+/* Android report 29 Nov: three ordinary cards exceed the fixed 22dvh
+   history strip. Grow only this strip to its natural content height,
+   with a cap for long messages; the approved mascot and controls are fixed. */
+:root:not([data-keyboard="true"]) #pg346[data-pa-layout="v547"]:not([data-day-scenario="ready"]) .pg346-history:has(.pg346-row:nth-child(3)):not(:has(.pg506-long)){
+  flex:0 0 auto!important;
+  height:auto!important;
+  min-height:clamp(145px,22dvh,200px)!important;
+  max-height:clamp(224px,31dvh,260px)!important;
+}
+:root:not([data-keyboard="true"]) #pg346[data-pa-layout="v547"]:not([data-day-scenario="ready"]) .pg346-history:has(.pg346-row:nth-child(3)):not(:has(.pg506-long)) .pg346-row{
+  min-height:clamp(46px,6.6dvh,62px)!important;
+  padding-block:4px!important;
+}
