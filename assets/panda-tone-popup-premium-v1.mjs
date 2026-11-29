@@ -1,5 +1,7 @@
 // Local, ungraded F0 comparison. No speech or audio leaves the browser.
 import {toneTarget} from './panda-tone-validator-context-v01.mjs';
+import {wordPitch as measuredWordPitch} from './panda-pitch-v5-fusion.mjs';
+export const POPUP_PITCH_ENGINE='v5';
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return (s[Math.floor((s.length-1)/2)]+s[Math.floor(s.length/2)])/2;};
 // Pitch tracker for short Mandarin vowels: normalized correlation, with
 // first strong local peak to avoid choosing a multiple-period octave.
@@ -82,7 +84,7 @@ export function mountTonePopup({clearMedia,onPractice}){
  const close=()=>{const a=active;if(!a)return;active=null;a.dispose();};
  function open(item,src,index){
   close();clearMedia();
-  const opener=document.activeElement,dialog=el('dialog',undefined,'premium-tone-popup');dialog.setAttribute('aria-label','Проверка тона');
+  const opener=document.activeElement,dialog=el('dialog',undefined,'premium-tone-popup');dialog.setAttribute('aria-label','Проверка тона');dialog.dataset.pitchEngine=POPUP_PITCH_ENGINE;
   const top=el('header',undefined,'tone-pop-top'),title=el('h2','Проверка тона');
   const x=button('×',close,'tone-pop-close');x.setAttribute('aria-label','Закрыть');top.append(title,x);
   const target=el('section',undefined,'tone-pop-word');target.append(el('strong',item.zh),el('span',item.py),el('small',item.ru));
@@ -102,7 +104,7 @@ export function mountTonePopup({clearMedia,onPractice}){
   const dispose=()=>{dead=true;epoch++;clearTimeout(timer);stopTracks();if(rec?.state==='recording'){try{rec.stop();}catch{}}stopPlayer();if(url)URL.revokeObjectURL(url);if(dialog.open)dialog.close();dialog.remove();if(opener?.isConnected)opener.focus({preventScroll:true});};
   active={dispose};
   const compare=()=>{if(reference.length)chart(referenceGraph,reference,'#b88a35',pitchRange(reference));if(learner.length)chart(greenGraph,learner,'#25805b',pitchRange(learner));};
-  async function decode(data){const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)throw Error('График недоступен');const ctx=new AC();try{return wordPitch(await ctx.decodeAudioData(data));}finally{await ctx.close().catch(()=>{});}}
+  async function decode(data){const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)throw Error('График недоступен');const ctx=new AC();try{return measuredWordPitch(await ctx.decodeAudioData(data));}finally{await ctx.close().catch(()=>{});}}
   const listen=button('🔊 Образец',()=>play(src),'tone-pop-secondary');listen.disabled=!src;
   const replay=button('🔊 Моя запись',()=>play(url),'tone-pop-secondary');replay.disabled=true;
   const exportAudio=button('Сохранить мою запись для проверки',()=>{if(!url||capturing)return;const a=document.createElement('a');a.href=url;a.download='panda-tone-'+item.zh+(recordedType.includes('mp4')?'.m4a':recordedType.includes('ogg')?'.ogg':'.webm');document.body.append(a);a.click();a.remove();},'tone-pop-secondary');exportAudio.disabled=true;
