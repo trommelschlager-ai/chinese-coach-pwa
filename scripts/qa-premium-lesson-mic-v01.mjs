@@ -31,6 +31,12 @@ try {
    await start.click();await status.filter({hasText:'Идёт запись'}).waitFor();
    await page.waitForTimeout(700);await stop.click();await status.filter({hasText:'Запись готова'}).waitFor();
    assert.equal(await replay.isEnabled(),true);
+   const result=root.locator('.premium-mirror-result');await result.getByRole('heading',{name:'Результат записи'}).waitFor();
+   assert.equal(await result.isVisible(),true);
+   assert.match(await result.innerText(),/我来自中国/);
+   assert.match(await result.innerText(),/Правильность тонов: не оценивалась/);
+   await result.getByRole('img',{name:'Твоя запись — огибающая громкости'}).waitFor();
+   await result.getByRole('img',{name:'Образец — огибающая громкости'}).waitFor();
    assert.deepEqual(await page.evaluate(()=>window.PandaGoHSK2Preview.getProgress()),before);
    await select.selectOption('糖');assert.equal(await replay.isDisabled(),true);
    await start.click();await status.filter({hasText:'Идёт запись'}).waitFor();
