@@ -1,5 +1,5 @@
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
-import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview} from './panda-hsk2-day-understanding-v1.mjs?v=7';
+import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
 import {friendlyIntroduction,everydayMeaning} from './panda-everyday-meaning-v515.mjs?v=543';
 import {respondToNaturalStatement,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=563&rev=568';
 import {clarificationLine} from './panda-clarification-map-v504.mjs?v=505';
@@ -439,11 +439,14 @@ function submit(raw){
   const skip=/^(пропустить|跳过)$/iu.test(key);
   const question=hsk2&&!pending.next?getTopic(hsk2.id).questions[hsk2.index]:null;
   const alternate=question?.options.some(([hanzi])=>normalizeAnswer(hanzi)===key);
-  const matched=key===normalizeAnswer(pending.hanzi)||alternate;
+  const sleepAnswer=/^我晚上(.+)睡觉$/u.exec(key);
+  const revisedSleep=normalizeAnswer(pending.hanzi).endsWith('睡觉')&&pending.next&&sleepAnswer&&!/[？?]/u.test(input)
+   ?fullDayAnswer(sleepAnswer[1],4):null;
+  const matched=key===normalizeAnswer(pending.hanzi)||alternate||!!revisedSleep;
   if(skip||matched){
    state.fullAnswer=null;
    if(pending.next){
-    if(matched)learner(input,{known:true,pinyin:pending.pinyin,translation:pending.ru});
+    if(matched)learner(input,{known:true,pinyin:revisedSleep?.[1]||pending.pinyin,translation:revisedSleep?.[2]||pending.ru});
     continueMovie(pending.next);
    }else if(hsk2){if(matched)submitHSK2(input);else askHSK2(false);}
    else if(matched)submit(input);
@@ -462,6 +465,26 @@ function submit(raw){
   return;
  }
  const previous=state.history.at(-1);
+ if(!state.dayMode&&state.mode==='nonstop'&&(!hsk2||hsk2.openChat||(entry.beginnerGreeting&&hsk2.id===101))&&
+    previous?.who==='panda'&&(state.confidence===null||state.confidence>=.65)&&!/[？?]/u.test(input)){
+  const question=normalizeAnswer(previous.hanzi),key=normalizeAnswer(input);
+  if(question.endsWith('你喜欢看电影吗')&&key==='喜欢'){
+   learner(input,{known:true,pinyin:'xǐhuan',translation:'Да, люблю смотреть фильмы.'});
+   modelFullAnswer(['我喜欢看电影。','Wǒ xǐhuan kàn diànyǐng.','Я люблю смотреть фильмы.'],
+    ['你想看什么电影？','Nǐ xiǎng kàn shénme diànyǐng?','Какой фильм хочешь посмотреть?']);
+   return;
+  }
+  if(question==='你晚上几点睡觉'){
+   const hour=key.replace(/^([0-9]{1,2})(?=点|$)/u,(digits)=>
+    ['零','一','两','三','四','五','六','七','八','九','十','十一','十二'][Number(digits)]??digits);
+   const model=fullDayAnswer(hour,4);
+   if(model){
+    learner(input,{known:true,translation:model[2],pinyin:null});
+    modelFullAnswer(model,['你早上吃早饭吗？','Nǐ zǎoshang chī zǎofàn ma?','Ты завтракаешь утром?']);
+    return;
+   }
+  }
+ }
  if(!state.dayMode&&state.mode==='nonstop'&&(!hsk2||hsk2.openChat)&&previous?.who==='panda'&&normalize(previous.hanzi)==='你想看什么电影'){
   const choice=movieChoiceAnswer(input);
   if(choice){
