@@ -181,8 +181,9 @@ if (!bridge) {
      translation.append(el('div','pg406-finish',e.analysis.summary));
     }
     row.append(av,text,translation);
-    if(clipFor(e)){
-      const sound=el('button','pg346-row-audio');sound.type='button';
+    const sound=el('button','pg346-row-audio');sound.type='button';
+    sound.disabled=!clipFor(e);
+    if(!sound.disabled){
       sound.innerHTML=icon('speaker');sound.setAttribute('aria-label','Слушать эту реплику');
       sound.addEventListener('click',()=>playHistory(e));row.append(sound);
     }else if(e.who==='panda'&&!example){
