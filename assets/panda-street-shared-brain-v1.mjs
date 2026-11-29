@@ -1,3 +1,4 @@
+import {movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {respondToNaturalStatement,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=563&rev=568';
 /* Panda Street AI shared brain v1.
  * Reuses the reviewed Panda Go HSK conversation and grammar engine.
@@ -32,7 +33,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
  const state={turn:0,mode:'nonstop',prompt:null,pending:null,topic:1,
   questions:[],profile:{...readSharedPandaProfile(storage),recentQuestions:[]},recent:[]};
  const semantic=createSemanticPilot({enabled:unified,lookupExact:typeof lookupMale==='function'?lookupMale:null,metadata:pilotLearnerMetadata,allowTextOnly:true,livingConversation:true,storage});
- let previousPanda=null,naturalAwaiting=null;
+ let previousPanda=null,naturalAwaiting=null,fullAnswer=null;
  const observe=(p,linked=false)=>{if(p?.zh)previousPanda=p.zh;if(unified&&state.mode==='nonstop'&&p?.zh)semantic.observePanda({hanzi:p.zh,pinyin:p.py,ru:p.ru},{continuesLearnerTurn:linked});};
  const allowed=()=>{try{return accessibleLessons(storage,1)}catch{return [1]}};
  const remember=(input,result)=>{
@@ -47,13 +48,14 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    state.prompt={hanzi:opening.zh,lesson:1,instruction:practiceDialogs.length?'Ответь на вопрос Панды.':'Ответь, как у тебя дела.'};
    state.pending=null;state.topic=1;
    state.questions.push(opening.zh);
-   semantic.reset();naturalAwaiting=null;observe(opening);
+   semantic.reset();naturalAwaiting=null;fullAnswer=null;observe(opening);
    return opening;
  }
  function setPrompt(prompt){
    const p=normalizeLine(prompt);
    if(p?.zh){
      naturalAwaiting=null;
+     fullAnswer=null;
      state.prompt={hanzi:p.zh,lesson:prompt.lesson||1,instruction:'Ответь на вопрос Панды.'};
      state.questions.push(p.zh);observe(p);
    }
@@ -83,6 +85,30 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
        return {kind:'answer',learner:line(raw,turn.learner.py,turn.learner.ru),
          panda:turn.reply,nextQuestion:null,toneVerified:false,message:'Ответ по смыслу подходит.'};
      }
+   }
+   const answerKey=normalizeAnswer(raw);
+   if(fullAnswer){
+     const {model,next}=fullAnswer;
+     const matched=answerKey===normalizeAnswer(model.zh);
+     if(!matched)return {kind:'answer',panda:model,learner:line(raw,'',''),nextQuestion:null,
+       toneVerified:false,message:'Повтори полное предложение.'};
+     setPrompt(next);
+     return {kind:'answer',panda:next,learner:line(raw,model.py,model.ru),
+       nextQuestion:null,toneVerified:false,message:'Полное предложение получилось.'};
+   }
+   const movie=normalizeAnswer(previousPanda||'')==='你想看什么电影'?movieChoiceAnswer(raw):null;
+   if(movie){
+     const model=line(...movie.phrase);
+     const next=/[？?]$/u.test(movie.next[0])?line(...movie.next):
+       line('你喜欢什么电影？','Nǐ xǐhuan shénme diànyǐng?','Какие фильмы ты любишь?');
+     state.pending=null;
+     if(movie.repeat){
+       fullAnswer={model,next};
+       return {kind:'answer',panda:model,learner:line(raw,'',''),nextQuestion:null,
+         toneVerified:false,message:'Повтори полным предложением.'};
+     }
+     setPrompt(next);
+     return {kind:'answer',panda:next,learner:line(raw,model.py,model.ru),nextQuestion:null,toneVerified:false};
    }
    const learned=allowed();
    if(state.mode==='short')semantic.reset();
