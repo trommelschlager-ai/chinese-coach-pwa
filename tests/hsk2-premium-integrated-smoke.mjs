@@ -80,6 +80,10 @@ try {
   check((await page.locator('#next').isEnabled()),'Grammar correct assembly did not unlock');
   await page.locator('#next').click();
   check(await page.locator('.pg-standard-speech-row').count()===6,'Speech practice should contain six words');
+  await page.locator('[data-premium-pilot]').waitFor();
+  check(await page.locator('[data-premium-pilot]').evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('.pg-standard-list')) & Node.DOCUMENT_POSITION_FOLLOWING)),'Pronunciation panel must precede the speech list');
+  check(await page.locator('[data-premium-pilot] .premium-mirror-controls button').count()===4,'Mirror must retain four working controls');
+  check(await page.getByRole('button',{name:'Удалить локальную память и рассказы',exact:true}).count()===0,'Memory deletion must not appear in speech practice');
   await page.locator('.reference-speech-banner [data-tone-tab="phrases"]').click();
   const speechPhrases=await page.locator('.pg-standard-speech-row .pg-standard-cn').allTextContents();
   for(const phrase of ['我来自俄罗斯。','我现在住在莫斯科。','我的爱好是听音乐。','我每天学习中文。']) check(speechPhrases.includes(phrase),'Approved speech phrase missing: '+phrase);
