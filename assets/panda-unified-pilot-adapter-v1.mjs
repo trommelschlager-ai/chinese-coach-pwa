@@ -185,7 +185,7 @@ function morningStory(f){
 }
 
 
-const preferenceHobbies={'跑步':['pǎobù','бегать'],'看书':['kàn shū','читать книги'],'听音乐':['tīng yīnyuè','слушать музыку'],'游泳':['yóuyǒng','плавать']};
+const preferenceHobbies={'跑步':['pǎobù','бегать'],'看书':['kàn shū','читать книги'],'听音乐':['tīng yīnyuè','слушать музыку'],'游泳':['yóuyǒng','плавать'],'看电影':['kàn diànyǐng','смотреть фильмы']};
 const preferenceStudy={'声调':['shēngdiào','тоны'],'发音':['fāyīn','произношение'],'语法':['yǔfǎ','грамматику'],'汉字':['Hànzì','иероглифы'],'听力':['tīnglì','понимание на слух'],'口语':['kǒuyǔ','разговорную речь']};
 function preferenceReply(raw,storage,lookupExact,allowWrite,previous){
  if(!storage)return null;
@@ -195,6 +195,24 @@ function preferenceReply(raw,storage,lookupExact,allowWrite,previous){
   '你记得我想练习什么吗':['studyFocus','Nǐ jìde wǒ xiǎng liànxí shénme ma?','Ты помнишь, что я хочу тренировать?']
  };
  const make=(tuple,spoken,slot)=>{const x=morningLine(tuple,lookupExact,spoken,slot,null);x.kind='living-memory';x.semantic.topic='learning-preference';return x;};
+ const summaryRequests={
+  '说说我吧':['Shuōshuo wǒ ba.','Расскажи обо мне.'],
+  '你能介绍一下我吗':['Nǐ néng jièshào yíxià wǒ ma?','Можешь рассказать обо мне?'],
+  '你记得我什么':['Nǐ jìde wǒ shénme?','Что ты обо мне помнишь?']
+ };
+ if(Object.hasOwn(summaryRequests,key)){
+  const rows=[];
+  if(enabled&&Object.hasOwn(preferenceHobbies,profile.hobby)){
+   const [py,ru]=preferenceHobbies[profile.hobby];
+   rows.push(['你喜欢'+profile.hobby+'。','Nǐ xǐhuan '+py+'.','Ты любишь '+ru+'.']);
+  }
+  if(enabled&&Object.hasOwn(preferenceStudy,profile.studyFocus)){
+   const [py,ru]=preferenceStudy[profile.studyFocus];
+   rows.push(['你想练习'+profile.studyFocus+'。','Nǐ xiǎng liànxí '+py+'.','Ты хочешь тренировать '+ru+'.']);
+  }
+  const tuple=rows.length?[0,1,2].map(i=>rows.map(r=>r[i]).join(i===0?'':' ')):['我还不知道。','Wǒ hái bù zhīdào.','У меня пока нет сохранённых предпочтений.'];
+  return make(tuple,summaryRequests[key],'summary');
+ }
  if(Object.hasOwn(queries,key)){
   const [field,py,ru]=queries[key],value=profile[field];
   const options=field==='hobby'?preferenceHobbies:preferenceStudy;
@@ -205,21 +223,21 @@ function preferenceReply(raw,storage,lookupExact,allowWrite,previous){
   return make(['我还不知道。','Wǒ hái bù zhīdào.','У меня пока нет сохранённого ответа.'],[py,ru],'recall');
  }
  if(!enabled||!allowWrite)return null;
- const correct=key.match(/^我不喜欢(跑步|看书|听音乐|游泳)了$/);
+ const correct=key.match(/^我不喜欢(跑步|看书|听音乐|游泳|看电影)(?:了)?$/);
  if(correct&&profile.hobby===correct[1]){
   const [py,ru]=preferenceHobbies[correct[1]];
   if(!updateSharedPandaPreference(storage,'hobby',null))return null;
-  return make(['明白了。','Míngbai le.','Понятно.'],['Wǒ bù xǐhuan '+py+' le.','Я больше не люблю '+ru+'.'],'forget');
+  return make(['明白了。','Míngbai le.','Понятно.'],['Wǒ bù xǐhuan '+py+(key.endsWith('了')?' le.':'.'),(key.endsWith('了')?'Я больше не люблю ':'Я не люблю ')+ru+'.'],'forget');
  }
- const hobby=key.match(/^我喜欢(跑步|看书|听音乐|游泳)$/);
+ const hobby=key.match(/^我喜欢(跑步|看书|听音乐|游泳|看电影)$/)||(/^(?:你有什么爱好|你的爱好是什么)$/u.test(livingClean(previous))?key.match(/^(看电影)$/u):null);
  const study=key.match(/^我想练习(声调|发音|语法|汉字|听力|口语)$/);
  // Let existing reviewed question chains handle contextual answers.
- if(hobby&&livingClean(previous)==='你有什么爱好')return null;
+ if(hobby&&hobby[1]!=='看电影'&&livingClean(previous)==='你有什么爱好')return null;
  if(study&&['你想练习什么','你想学什么'].includes(livingClean(previous)))return null;
  if(!hobby&&!study)return null;
  const field=hobby?'hobby':'studyFocus',value=(hobby||study)[1],[py,ru]=(hobby?preferenceHobbies:preferenceStudy)[value];
  if(!updateSharedPandaPreference(storage,field,value))return null;
- return make(['我记住了。','Wǒ jìzhù le.','Я запомнила.'],hobby?['Wǒ xǐhuan '+py+'.','Я люблю '+ru+'.']:['Wǒ xiǎng liànxí '+py+'.','Я хочу тренировать '+ru+'.'],'remember');
+ return make(['我记住了。','Wǒ jìzhù le.','Я запомнила.'],hobby?[key==='看电影'?'Kàn diànyǐng.':'Wǒ xǐhuan '+py+'.',key==='看电影'?'Смотреть фильмы.':'Я люблю '+ru+'.']:['Wǒ xiǎng liànxí '+py+'.','Я хочу тренировать '+ru+'.'],'remember');
 }
 
 
