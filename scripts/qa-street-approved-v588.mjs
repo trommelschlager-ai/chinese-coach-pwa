@@ -15,6 +15,36 @@ const sakuraAssets={"card-left.webp":"554bbd35c5bd4ddf87278b4760d5bfda71fb19ff",
 for(const [name,sha] of Object.entries(sakuraAssets)){const data=fs.readFileSync('assets/panda-street-sakura-v1/'+name);assert.equal(createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex'),sha,'Approved Sakura image '+name);}
 const base=process.env.QA_BASE||'http://127.0.0.1:4173',out='qa/street-approved-v588';fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});
+
+async function verifySakuraVisible(page,stage,step,width){
+ const scope='#app', selectors=stage==='phrase'?['.screenhead','#pg-content','.pair-word']:stage==='grammar'?['.screenhead','#pg-content','.grammar-card .rule']:['.screenhead','#pg-content'];
+ for(const selector of selectors){
+  const el=page.locator(selector).first();
+  const result=await el.evaluate(async e=>{
+   const style=getComputedStyle(e),bg=style.backgroundImage,uris=[...bg.matchAll(/url\(["']?(data:image\/webp;base64,[A-Za-z0-9+/=]+)["']?\)/g)].map(m=>m[1]);
+   const decoded=await Promise.all(uris.map(async src=>{const im=new Image();im.src=src;await im.decode();return [im.naturalWidth,im.naturalHeight]}));
+   return{bgCount:uris.length,decoded,visible:e.getBoundingClientRect().height>0,style:style.backgroundColor}
+  });
+  assert.equal(result.bgCount,2,'Decor not applied '+selector+' at '+width+'/'+step);
+  assert(result.visible&&result.decoded.every(([w,h])=>w>20&&h>20),'Decor not decoded '+selector);
+  if(stage==='phrase'||stage==='grammar'){
+   // Real rendered pixel difference, not merely checking a stylesheet link.
+   const before=await el.screenshot({animations:'disabled'});
+   const previous=await el.evaluate(e=>{const p=e.getAttribute('style');e.style.setProperty('background-image','linear-gradient(#fffaff,#f5e5fc)','important');return p;});
+   const after=await el.screenshot({animations:'disabled'});
+   await el.evaluate((e,p)=>p===null?e.removeAttribute('style'):e.setAttribute('style',p),previous);
+   const ratio=await page.evaluate(async ({a,b})=>{
+    const load=async s=>{const im=new Image();im.src='data:image/png;base64,'+s;await im.decode();return im;};
+    const [ia,ib]=await Promise.all([load(a),load(b)]);const canvas=document.createElement('canvas');canvas.width=ia.width;canvas.height=ia.height;const c=canvas.getContext('2d',{willReadFrequently:true});c.drawImage(ia,0,0);const x=c.getImageData(0,0,canvas.width,canvas.height).data;c.clearRect(0,0,canvas.width,canvas.height);c.drawImage(ib,0,0);const y=c.getImageData(0,0,canvas.width,canvas.height).data;let changed=0;for(let i=0;i<x.length;i+=4){if(Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2])>30)changed++}return changed/(x.length/4);
+   },{a:before.toString('base64'),b:after.toString('base64')});
+   assert(ratio>.002,'Decor visually absent '+selector+' '+ratio);
+  }
+ }
+ if(stage==='phrase'){
+  const fit=await page.locator('.pair-word').evaluateAll(cards=>cards.map(e=>{const r=e.getBoundingClientRect(),t=e.querySelector('.pair-ru').getBoundingClientRect();return {h:r.height,overflow:t.bottom>r.bottom-4}}));assert.equal(fit.length,2);assert(Math.abs(fit[0].h-fit[1].h)<3&&fit.every(x=>!x.overflow),'Paired cards must be equal, text inside');
+ }
+}
+
 const areaText=page=>page.locator('#pg-content').textContent();
 const expected=['cover','phrase','phrase','dialogue','tone','phrase','phrase','grammar',...Array(3).fill('build'),'phrase','phrase','dialogue','dialogue',...Array(5).fill('listen'),...Array(3).fill('record'),'finish','ai'];
 const orders={1:[[2,3,1,0],[1,2,0],[2,1,0]],2:[[3,2,0,1],[2,1,0],[1,2,0]]};let count=0;
@@ -23,6 +53,7 @@ try{for(const [width,height] of [[360,640],[393,873],[412,915]]){
  for(const n of [1,2]){const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/panda-street-slang-lesson'+n+'-preview.html?welcome=1');await page.locator('#pg-content[data-stage]').waitFor();
  if(n===1){assert.equal(await page.locator('link[href*="panda-street-sakura-v1.css"]').count(),1);assert((await page.locator('.cover').evaluate(el=>getComputedStyle(el).backgroundImage)).includes('cover.webp'));assert(!(await areaText(page)).includes('От первых фраз'));}else assert.equal(await page.locator('link[href*="panda-street-sakura-v1.css"]').count(),1);
  for(let k=0;k<expected.length;k++){const stage=expected[k],area=page.locator('#pg-content');assert.equal(await area.getAttribute('data-stage'),stage);assert.equal(await page.locator('#pg-counter').textContent(),String(k+1).padStart(2,'0')+' / '+expected.length);
+ if(n===1&&stage!=='cover'){assert.equal(await page.locator('meta[name="panda-street-design"]').getAttribute('content'),'sakura-final-20261129');await verifySakuraVisible(page,stage,k+1,width);}
  const layout=await page.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return{w:document.documentElement.scrollWidth,h:innerHeight,b:r('#pg-footer').bottom,ct:r('#pg-content').top,cb:r('#pg-content').bottom,ft:r('#pg-footer').top,hb:r('[data-pg-hsk1-header]').bottom}});
  assert(layout.w<=width+2&&(stage==='cover'?layout.ct<=2&&layout.cb>=height-2:layout.b<=height+2&&layout.cb<=layout.ft+2&&layout.hb<=layout.ct+2),'Layout '+n+'/'+k+'/'+width);
  if(['phrase','dialogue','tone','grammar','listen','record'].includes(stage)){const disabled=await area.locator('[data-say]:disabled').count();assert.equal(disabled,0,'Missing audio '+n+'/'+k+'/'+width);}
@@ -42,6 +73,6 @@ try{for(const [width,height] of [[360,640],[393,873],[412,915]]){
  }
  if(stage==='record'){const before=await area.evaluate(el=>({scroll:el.scrollHeight,visible:el.clientHeight}));assert(before.scroll<=before.visible+2,'Recording before capture overflow '+n+'/'+width+': '+JSON.stringify(before));assert(!(await page.locator('#record-stop').isVisible()));await page.locator('#record-start').click();await page.locator('#record-stop').waitFor();assert(!(await page.locator('#record-start').isVisible()));await page.waitForTimeout(700);await page.locator('#record-stop').click();await page.locator('#record-listen').waitFor();}
  if(['cover','phrase','examples','tone','record','build','listen','finish','ai'].includes(stage)){const fit=await area.evaluate(el=>({scroll:el.scrollHeight,visible:el.clientHeight}));if(fit.scroll>fit.visible+2)await page.screenshot({path:out+'/overflow-'+n+'-'+width+'-'+(k+1)+'.png',animations:'disabled'});assert(fit.scroll<=fit.visible+2,'Screen overflow '+n+'/'+k+'/'+width+': '+JSON.stringify(fit));}
- if([0,1,5,6,11,12,19,20,21,26,29,30].includes(k))await page.screenshot({path:out+'/'+n+'-'+width+'-'+(k+1)+'.png',animations:'disabled'});
+ if(n===1||[0,1,5,6,11,12,19,20,21,26,29,30].includes(k))await page.screenshot({path:out+'/'+n+'-'+width+'-'+(k+1)+'.png',animations:'disabled'});
  count++;if(k<expected.length-1){await page.waitForTimeout(320);await page.locator(stage==='cover'?'#street-cover-start':'#pg-next').click();await page.waitForFunction(c=>document.querySelector('#pg-counter').textContent===c,String(k+2).padStart(2,'0')+' / '+expected.length);}}
  assert.deepEqual(errors,[]);assert.equal(await page.locator('a.street-pink-link').getAttribute('href'),'./panda-street-ai-preview.html');await page.close();}const map=await ctx.newPage();await map.goto(base+'/panda-street-hsk1-map.html');const art=map.locator('.stage>img');await art.waitFor();assert((await art.getAttribute('src')).endsWith('/map.webp'));await art.evaluate(i=>i.decode());await map.locator('[data-act="grammar"]').click();await map.waitForURL('**/panda-street-slang-lesson1-preview.html?stage=grammar');await map.locator('#pg-content[data-stage="grammar"]').waitFor();await map.close();await ctx.close();}assert.equal(count,150);console.log('PASS '+count+' screens');}finally{await browser.close();}
