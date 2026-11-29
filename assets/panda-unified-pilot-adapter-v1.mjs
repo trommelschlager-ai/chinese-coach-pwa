@@ -343,14 +343,40 @@ const fullTimeQuestions={
 // No inference of morning/evening or action from a clock fragment alone.
 const coachHours={'1':['一','yī'],'2':['两','liǎng'],'3':['三','sān'],'4':['四','sì'],'5':['五','wǔ'],'6':['六','liù'],'7':['七','qī'],'8':['八','bā'],'9':['九','jiǔ'],'10':['十','shí'],'11':['十一','shíyī'],'12':['十二','shíèr']};
 const timeFragment=s=>{const m=livingClean(s).match(/^(1[012]|[1-9]|十一|十二|[一两二三四五六七八九十])点$/u);if(!m)return null;return Object.hasOwn(coachHours,m[1])?coachHours[m[1]]:Object.values(coachHours).find(x=>x[0]===m[1])||(m[1]==='二'?coachHours['2']:null);};
+const vagueTimeContext=new Set(['','你今天做什么','你今天做了什么','你今天有什么计划','你明天有什么计划','你接下来想做什么','你每天做什么','你的一天怎么样','你平时做什么']);
+const clarifyTimeActions={
+ 起床:['起床','qǐchuáng','встаю'],睡觉:['睡觉','shuìjiào','ложусь спать'],
+ 吃饭:['吃饭','chīfàn','ем'],吃早饭:['吃早饭','chī zǎofàn','завтракаю'],
+ 上班:['上班','shàngbān','начинаю работать'],去上班:['去上班','qù shàngbān','иду на работу'],
+ 工作:['工作','gōngzuò','работаю'],学习:['学习','xuéxí','занимаюсь учёбой'],
+ 学中文:['学中文','xué Zhōngwén','учу китайский']
+};
 export function createSemanticPilot({enabled=false,lookupExact=null,correctGrammar=null,metadata=null,allowTextOnly=false,livingConversation=false,storage=null,fullAnswerCoach=false}={}){
  let state=initialSemanticState(),pending=false,recent=[],morning=null,expectedMorning=null,adaptive=null,coach=null;
  function coachTurn(raw){
   if(!fullAnswerCoach)return null;
   const key=livingClean(raw),previous=state.lastSpeaker==='panda'?livingClean(state.lastPandaTurn?.hanzi):'';
   const reply=(tuple,spoken,slot)=>{const x=morningLine(tuple,lookupExact,spoken,slot,null);x.kind='living-full-answer';x.semantic.topic='full-answer';return x;};
+  const makeModel=(hour,action,spoken)=>{
+   const [verb,py,ru,...next]=action;
+   const hourNumber=Object.values(coachHours).findIndex(x=>x[0]===hour[0])+1;
+   const full=['我'+hour[0]+'点'+verb+'。','Wǒ '+hour[1]+' diǎn '+py+'.','Я '+ru+' в '+hourNumber+':00.'];
+   if(!next.length)next.push('你每天都这样吗？','Nǐ měitiān dōu zhèyàng ma?','Ты каждый день так делаешь?');
+   if(verb==='睡觉')next.splice(0,3,'你每天都在这个时间睡觉吗？','Nǐ měitiān dōu zài zhège shíjiān shuìjiào ma?','Ты каждый день ложишься спать в это время?');
+   const model=['请跟我说：'+full[0],'Qǐng gēn wǒ shuō: '+full[1],'Повтори полным предложением: '+full[2]];
+   coach={full,model,next,hour:hour[0],hourNumber};
+   return reply(model,spoken,'repeat');
+  };
   if(coach){
    const current=coach;coach=null;
+   if(current.clarify){
+    if(['跳过','пропустить','我不想练习了','不想练习了'].includes(key)){
+     return reply(['好的，我们聊点别的吧！','Hǎo de, wǒmen liáo diǎn bié de ba!','Хорошо, поговорим о другом!'],['','Пропустить.'],'skip');
+    }
+    const action=Object.hasOwn(clarifyTimeActions,key)?clarifyTimeActions[key]:null;
+    if(action)return makeModel(current.clarify,action,[capMorning(action[1])+'.',action[2]+'.']);
+    return null; // An unrelated or unrecognized answer must not become a personal fact.
+   }
    if(key===livingClean(current.full[0])){
     return reply(current.next,[current.full[1],current.full[2]],'complete');
    }
@@ -367,15 +393,14 @@ export function createSemanticPilot({enabled=false,lookupExact=null,correctGramm
   }
   if(morning||adaptive)return null; // Existing reviewed lesson-like dialogue chains are preserved.
   const hour=timeFragment(raw);
-  if(!hour||!Object.hasOwn(fullTimeQuestions,previous))return null;
-  const [action,py,ru,...next]=fullTimeQuestions[previous];
+  if(!hour)return null;
   const hourNumber=Object.values(coachHours).findIndex(x=>x[0]===hour[0])+1;
-  const full=['我'+hour[0]+'点'+action+'。','Wǒ '+hour[1]+' diǎn '+py+'.','Я '+ru+' в '+hourNumber+':00.'];
-  // Avoid assuming whether the specified time is early, late, morning or evening.
-  if(action==='睡觉')next.splice(0,3,'你每天都在这个时间睡觉吗？','Nǐ měitiān dōu zài zhège shíjiān shuìjiào ma?','Ты каждый день ложишься спать в это время?');
-  const model=['请跟我说：'+full[0],'Qǐng gēn wǒ shuō: '+full[1],'Повтори полным предложением: '+full[2]];
-  coach={full,model,next,hour:hour[0],hourNumber};
-  return reply(model,[hour[1]+' diǎn.','В '+hourNumber+':00.'],'repeat');
+  const spoken=[capMorning(hour[1])+' diǎn.','В '+hourNumber+':00.'];
+  if(Object.hasOwn(fullTimeQuestions,previous))return makeModel(hour,fullTimeQuestions[previous],spoken);
+  if(!vagueTimeContext.has(previous)||(!previous&&state.lastSpeaker!==null))return null;
+  const model=['你'+hour[0]+'点做什么？','Nǐ '+hour[1]+' diǎn zuò shénme?','Что ты делаешь в '+hourNumber+':00?'];
+  coach={clarify:hour,model};
+  return reply(model,spoken,'clarify');
  }
  function routeLiving(raw,allowMemoryWrite){
   const coached=coachTurn(raw);
