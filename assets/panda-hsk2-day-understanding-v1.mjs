@@ -159,7 +159,9 @@ export function fullDayAnswer(raw,index){
   const suffix=timeText.slice(clock?.length||0);
   if(!t.invalid&&clock&&match.index===0&&t.matches.length===1&&
      ['', '左右', '前后'].includes(suffix)&&clock.includes('点')){
-   return getDayCorrectionLine('我'+(index===4?'晚上':'')+clock+suffix+
+   const clockHour=number(clock.slice(0,clock.indexOf('点')));
+   const period=index===4&&clockHour>=1&&clockHour<=12?'晚上':'';
+   return getDayCorrectionLine('我'+period+clock+suffix+
     ({0:'起床',3:'去上班',4:'睡觉'})[index]);
   }
  }
