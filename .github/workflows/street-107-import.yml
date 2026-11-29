@@ -1,0 +1,40 @@
+name: Street 107 audio package import (QA branch only)
+on:
+  push:
+    branches: [feat/street-audio-107-import-20261129]
+    paths: [panda_street_107_audio_package.zip]
+permissions:
+  contents: write
+concurrency:
+  group: street-107-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install audio validation tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Validate and import all recordings
+        run: python3 scripts/import-street-107-package.py panda_street_107_audio_package.zip
+      - name: Check exact registry coverage
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import './assets/panda-street-voice-v20261125.js';
+          import './assets/panda-street-extra-lessons-v1.js';
+          for (const [lesson,d] of Object.entries(globalThis.PandaStreetExtraLessons)) {
+            for (const row of [...d.words,...d.examples.flat()]) {
+              assert.ok(globalThis.PandaStreetVoiceV20261125.lookup(row[0],'male'), lesson+': '+row[0]);
+            }
+          }
+          console.log('PASS all Street 4–7 main phrases and examples');
+          JS
+      - name: Commit only on dedicated QA branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/panda-street-audio assets/panda-street-voice-v20261125.js assets/offline-pack.json audio-source/panda-street sw.js
+          git rm panda_street_107_audio_package.zip
+          git commit -m "Import 107 Street recordings and eight original sources for QA"
+          git push origin HEAD:feat/street-audio-107-import-20261129
