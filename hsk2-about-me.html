@@ -2102,12 +2102,12 @@ function bubble(role,item) {
 }
 
 function pandaAiShortcut() {
-  // Existing HSK1 introductory chat only, not a new HSK2 About Me voice conversation.
-  return '<a class="panda-ai-shortcut" href="./panda-voice-pilot.html?lesson=1&amp;from=hsk2-about-me" ' +
-    'aria-label="Панда AI: базовые вопросы для знакомства">' +
+  // Enter the actual HSK2 topic directly and return to this lesson.
+  return '<a class="panda-ai-shortcut" href="./panda-voice-pilot.html?topic=1&amp;from=hsk2-about-me" ' +
+    'aria-label="Панда AI: тематический разговор HSK 2 О себе">' +
     stageImage('dialogue','about-chat-photo') +
     '<span class="panda-ai-shortcut-copy"><strong>🐼 Поговорить с Пандой AI</strong>' +
-    '<small>Базовое знакомство (HSK 1). Полный разговор HSK 2 пока разрабатывается.</small></span>' +
+    '<small>Панда сразу спросит: 你来自哪里？</small></span>' +
     '<span class="panda-ai-shortcut-arrow" aria-hidden="true">➜</span></a>';
 }
 function lockedPandaAiShortcut() {
