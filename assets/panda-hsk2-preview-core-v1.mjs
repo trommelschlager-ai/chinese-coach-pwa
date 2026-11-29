@@ -1022,7 +1022,8 @@ initLesson(selectConversation(location.search).id);resize();document.documentEle
 if(entry.kind==='hsk2'){
  // A lesson/topic deep link starts on its first curriculum question, not a greeting.
  // The general home entry retains its original introductory conversation.
- beginHSK2(entry.id,0,false,true);
+ const firstQuestion=entry.beginnerGreeting?0:Math.max(0,getTopic(entry.id).questions.findIndex(q=>/[？?]\s*$/.test(q.q)));
+ beginHSK2(entry.id,firstQuestion,false,true);
  state.history=[];refreshHistory();
  let firstAudio;
  if(entry.beginnerGreeting){
