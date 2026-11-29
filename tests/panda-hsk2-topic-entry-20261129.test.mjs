@@ -134,18 +134,36 @@ test('Non-Stop preserves movie context and plays the recorded full sentence',asy
  } finally {f.close()}
 });
 
-for(const [fragment,model] of [['9','九'],['九','九'],['9点','九'],['8点','八']]){
- test('Non-Stop interprets '+fragment+' as the answer to the bedtime question',async()=>{
+const clockNumbers=['零','一','两','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三'];
+for(const [hour,hanzi] of clockNumbers.entries()){
+ test('Non-Stop recognizes all four bedtime forms for hour '+hour,async()=>{
+  for(const fragment of [String(hour),hanzi,hour+'点',hanzi+'点']){
+   const f=await liveDOM(null,{active:true});
+   try{
+    const bridge=f.w.PandaApprovedBridge337;
+    bridge.setMode('nonstop');
+    f.send('睡觉');
+    assert.equal(bridge.snapshot().current.hanzi,'你晚上几点睡觉？');
+    f.send(fragment);
+    const period=hour>=1&&hour<=12?'晚上':'';
+    const display=hour<=12||fragment.startsWith(hanzi)?hanzi:String(hour);
+    assert.equal(bridge.snapshot().current.hanzi,'我'+period+display+'点睡觉。');
+    assert.equal(bridge.snapshot().awaitingFullAnswer,true);
+    f.send('我晚上10点睡觉');
+    assert.equal(bridge.snapshot().current.hanzi,'你早上吃早饭吗？');
+   } finally {f.close()}
+  }
+ });
+}
+test('Non-Stop rejects hours outside the supported bedtime range',async()=>{
+ for(const invalid of ['24','25点','二十五点']){
   const f=await liveDOM(null,{active:true});
   try{
    const bridge=f.w.PandaApprovedBridge337;
    bridge.setMode('nonstop');
    f.send('睡觉');
-   assert.equal(bridge.snapshot().current.hanzi,'你晚上几点睡觉？');
-   f.send(fragment);
-   assert.equal(bridge.snapshot().current.hanzi,'我晚上'+model+'点睡觉。');
-   f.send('我晚上10点睡觉');
-   assert.equal(bridge.snapshot().current.hanzi,'你早上吃早饭吗？');
-  } finally {f.close()}
- });
-}
+   f.send(invalid);
+   assert.equal(bridge.snapshot().awaitingFullAnswer,false);
+  }finally{f.close()}
+ }
+});
