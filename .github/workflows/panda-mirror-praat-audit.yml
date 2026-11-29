@@ -1,0 +1,32 @@
+name: Panda Mirror dual Praat acoustic audit
+on:
+  push:
+    branches: [fix/panda-premium-mirror-20261129]
+    paths:
+      - 'tools/panda_validator/audit_ma_pitch.py'
+      - 'tools/panda_validator/praat_export.py'
+      - 'assets/panda-mirror-premium-v1.mjs'
+      - '.github/workflows/panda-mirror-praat-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install praat-parselmouth==0.4.7 numpy==2.2.6
+      - run: ffmpeg -version
+      - run: python tools/panda_validator/praat_export.py --self-test
+      - run: python tools/panda_validator/audit_ma_pitch.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: panda-praat-ma-audit
+          path: panda-praat-ma-audit.json
