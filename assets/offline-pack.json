@@ -3929,6 +3929,11 @@
     "./assets/panda-ai-voice-20261129/PA-20261129-034.mp3",
     "./assets/panda-ai-voice-20261129/PA-20261129-035.mp3",
     "./assets/panda-ai-voice-20261129/PA-20261129-036.mp3",
-    "./assets/panda-ai-voice-20261129/PA-20261129-037.mp3"
+    "./assets/panda-ai-voice-20261129/PA-20261129-037.mp3",
+    "./panda-tone-free-practice.html",
+    "./assets/panda-tone-phrase-ref-v567/bushi.mp3",
+    "./assets/panda-tone-phrase-ref-v567/yitian.mp3",
+    "./panda-hsk2-tone-sentence-pilot.html",
+    "./assets/panda-sentence-align-v4.mjs?v=8"
   ]
 }
