@@ -50,7 +50,7 @@ try {
    assert.equal(await popup.locator('.tone-pop-word strong').innerText(),'来自');
    assert.match(await popup.locator('.tone-pop-expected').innerText(),/来 · 2/);
    assert.equal(await popup.getByRole('img',{name:'Учебная схема тонов: 来 2, 自 4'}).count(),1);
-   assert.equal(await popup.locator('.tone-pop-measured').count(),1);
+   assert.equal(await popup.locator('.tone-pop-measured').count(),2);
    await popup.getByRole('status').filter({hasText:'Говори сейчас'}).waitFor();
    await page.waitForTimeout(700);await popup.getByRole('button',{name:'■ Готово',exact:true}).click();
    await popup.getByRole('status').filter({hasText:/Показана измеренная высота|Недостаточно чистого сигнала|График недоступен/}).waitFor();
