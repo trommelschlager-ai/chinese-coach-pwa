@@ -152,28 +152,35 @@ export function fullDayAnswer(raw,index){
  if (/[？?]/u.test(raw)) return null;
  const value=norm(raw);
  if(index===0||index===3||index===4){
-  const t=getTimes(value), match=t.matches[0];
+  const hour=number(value);
+  const timeText=hour!==null&&hour<=23?value+'点':value;
+  const t=getTimes(timeText), match=t.matches[0];
   const clock=match?.text;
-  const suffix=value.slice(clock?.length||0);
+  const suffix=timeText.slice(clock?.length||0);
   if(!t.invalid&&clock&&match.index===0&&t.matches.length===1&&
      ['', '左右', '前后'].includes(suffix)&&clock.includes('点')){
-   return getDayCorrectionLine('我'+(index===4?'晚上':'')+clock+suffix+
+   const clockHour=number(clock.slice(0,clock.indexOf('点')));
+   const period=index===4&&clockHour>=1&&clockHour<=12?'晚上':'';
+   return getDayCorrectionLine('我'+period+clock+suffix+
     ({0:'起床',3:'去上班',4:'睡觉'})[index]);
   }
  }
- if(index===1&&activities.includes(value)){
+ const activity=value==='睡觉'?'又睡觉':value;
+ if(index===1&&(activities.includes(activity)||activity==='又睡觉'||activity==='洗漱')){
   const known={
    刷牙:['shuāyá','чищу зубы'],洗脸:['xǐliǎn','умываюсь'],
    喝水:['hē shuǐ','пью воду'],喝咖啡:['hē kāfēi','пью кофе'],
    洗澡:['xǐzǎo','принимаю душ'],跑步:['pǎobù','бегаю'],
-   吃早饭:['chī zǎofàn','завтракаю']
+   吃早饭:['chī zǎofàn','завтракаю'],洗漱:['xǐshù','умываюсь и чищу зубы'],
+   又睡觉:['yòu shuìjiào','снова ложусь спать']
   };
-  const words=Object.hasOwn(known,value)?known[value]:null;
-  return ['我起床以后'+value+'。',words?'Wǒ qǐchuáng yǐhòu '+words[0]+'.':'',
+  const words=Object.hasOwn(known,activity)?known[activity]:null;
+  return ['我起床以后'+activity+'。',words?'Wǒ qǐchuáng yǐhòu '+words[0]+'.':'',
    words?'После подъёма я '+words[1]+'.':'Полный ответ от твоего лица.'];
  }
  if(index===2){
   const meals={
+   是的:['吃','chī','завтракаю'],没有:['没吃','méi chī','не завтракал(а)'],
    吃:['吃','chī','завтракаю'],不吃:['不吃','bù chī','не завтракаю'],
    吃了:['吃了','chī le','позавтракал(а)'],没吃:['没吃','méi chī','не завтракал(а)'],
    没有吃:['没吃','méi chī','не завтракал(а)']
@@ -186,6 +193,7 @@ export function fullDayAnswer(raw,index){
  }
  if(index===3){
   const options={
+   休息:['我休息。','Wǒ xiūxi.','Я отдыхаю.'],
    不上班:['我不上班。','Wǒ bù shàngbān.','Я не хожу на работу.'],
    没工作:['我没工作。','Wǒ méi gōngzuò.','У меня нет работы.'],
    不用上班:['我不用上班。','Wǒ bú yòng shàngbān.','Мне не нужно идти на работу.']

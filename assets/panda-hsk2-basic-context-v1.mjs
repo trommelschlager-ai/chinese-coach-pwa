@@ -147,3 +147,61 @@ export function movieChoiceAnswer(raw) {
     :['你为什么想看这种电影？','Nǐ wèishénme xiǎng kàn zhè zhǒng diànyǐng?','Почему хочешь посмотреть такой фильм?']
  };
 }
+
+// Exact fragments are tied to their question and a reviewed answer from the lesson.
+const courseFragments = {
+  101: [['俄罗斯|来自俄罗斯','中国|来自中国'],['莫斯科|住在莫斯科','北京|住在北京'],['听音乐','运动']],
+  102: [['七|7|七点|7点','八|8|八点|8点'],['洗脸','吃早饭'],['洗脸','刷牙'],['吃|是的','不吃'],['八|8|八点|8点','不上班'],['十|10|十点|10点','十一|11|十一点|11点']],
+  103: [['公司|在公司','家|在家','不工作'],['学校|在学校'],['一点|一点中文','不会']],
+  104: [['听音乐','看书','跑步'],['看电影','游泳','看书'],['跑步','游泳']],
+  105: [[],[],['看电影','喝咖啡','公园|去公园']],
+  106: [['看电影|看了电影','听音乐|听了音乐','看书|看了书'],['跑步','游泳','没有|没运动'],['去过','没有|没去过']],
+  107: [['学中文','运动|去运动','在家休息'],['北京|去北京','上海|去上海','不旅行'],['喜欢中文','去中国|想去中国','和朋友说中文']],
+  108: [['衣服|一件衣服','看看','红色衣服'],['红色','蓝色','这个颜色'],[]],
+  109: [['身体很好','不舒服','好多了'],['头疼','发烧','没事'],['休息','看医生','喝水']],
+  110: [[],[],['咖啡馆|在咖啡馆','公园门口|在公园门口']]
+};
+
+export function courseFragmentModel(raw, topicId, questionIndex, question) {
+  if (!question || /[？?]/u.test(raw)) return null;
+  const fragment = normalizeAnswer(raw);
+  if (!fragment || fragment.startsWith('我')) return null;
+  const aliases = courseFragments[topicId]?.[questionIndex] || [];
+  const explicit = aliases.findIndex(group => group.split('|').includes(fragment));
+  if (explicit >= 0) return question.options[explicit] || null;
+  const prefixes = /来自哪里|来自哪儿/u.test(question.q) ? ['我','我来自']
+    : /住在哪里|住在哪儿/u.test(question.q) ? ['我','我住在','我现在住在']
+    : /叫什么/u.test(question.q) ? ['我','我叫'] : ['我'];
+  return question.options.find(([hanzi]) => prefixes.some(prefix => normalizeAnswer(hanzi) === prefix + fragment)) || null;
+}
+
+const beginnerFragments = {
+  '你好吗': {好:['我很好。','Wǒ hěn hǎo.','У меня всё хорошо.'],很好:['我很好。','Wǒ hěn hǎo.','У меня всё хорошо.']},
+  '你是老师吗': {是:['我是老师。','Wǒ shì lǎoshī.','Я учитель.'],老师:['我是老师。','Wǒ shì lǎoshī.','Я учитель.'],学生:['我是学生。','Wǒ shì xuésheng.','Я ученик.']},
+  '今天星期几': {一:['今天星期一。','Jīntiān xīngqī yī.','Сегодня понедельник.'],星期一:['今天星期一。','Jīntiān xīngqī yī.','Сегодня понедельник.']},
+  '今天几月几号': {三月五号:['今天三月五号。','Jīntiān sān yuè wǔ hào.','Сегодня пятое марта.']},
+  '你有哥哥吗': {有:['我有哥哥。','Wǒ yǒu gēge.','У меня есть старший брат.'],没有:['我没有哥哥。','Wǒ méiyǒu gēge.','У меня нет старшего брата.']}
+};
+
+const weatherFragments = {
+  冷:['很冷','hěn lěng','холодно'],热:['很热','hěn rè','жарко'],
+  下雨:['下雨','xià yǔ','идёт дождь'],晴天:['是晴天','shì qíngtiān','ясно'],
+  阴天:['是阴天','shì yīntiān','пасмурно']
+};
+
+export function beginnerFragmentModel(raw, question) {
+  if (/[？?]/u.test(raw)) return null;
+  const fragment = normalizeAnswer(raw), prompt = normalizeAnswer(question);
+  const options = beginnerFragments[prompt];
+  if (options && Object.hasOwn(options, fragment)) return options[fragment];
+  if (prompt === '你几岁' && /^(?:\d{1,3}|[一二两三四五六七八九十百]{1,3})(?:岁)?$/u.test(fragment)) {
+    return ['我'+fragment.replace(/岁$/u,'')+'岁。','','Назови свой возраст полной фразой.'];
+  }
+  const weather = /^(今天|明天)天气怎么样$/u.exec(prompt);
+  if (weather && Object.hasOwn(weatherFragments,fragment)) {
+    const [hanzi,pinyin,ru] = weatherFragments[fragment];
+    const today = weather[1] === '今天';
+    return [weather[1]+hanzi+'。',(today?'Jīntiān':'Míngtiān')+' '+pinyin+'.',(today?'Сегодня ':'Завтра ')+ru+'.'];
+  }
+  return null;
+}

@@ -34,6 +34,11 @@ function time(s){
  const h=num(m[1]),v=m[2],minute=!v?0:v==='半'?30:v==='一刻'?15:v==='三刻'?45:num(v.replace('分',''));
  return h!==null&&h>=0&&h<=23&&minute!==null&&minute>=0&&minute<=59?m:null;
 }
+function repeatedAnswerPattern(raw){
+ const value=norm(raw), clock=time(value);
+ if(!clock)return JSON.stringify([value]);
+ return JSON.stringify([value.slice(0,clock.index),value.slice(clock.index+clock[0].length)]);
+}
 function check(raw,i){
  const s=norm(raw);if(!s)return {error:'Напиши или произнеси ответ.'};
  if(i===3){
@@ -518,9 +523,9 @@ function init(stage){
    return;
   }
   if(pendingCorrection?.index===idx&&pendingCorrection.fullAnswer&&
-     norm(statement)!==norm(pendingCorrection.line[0])){
+     repeatedAnswerPattern(statement)!==repeatedAnswerPattern(pendingCorrection.line[0])){
    line(pendingCorrection.line);
-   status('Повтори показанный ответ целиком или нажми «След.» для пропуска.');
+   status('Ответь полной фразой. Можно назвать своё время или нажать «След.» для пропуска.');
    return;
   }
   const model=!(pendingCorrection?.index===idx)&&result.kind!=='user-question'&&result.kind!=='other-question'
@@ -535,7 +540,7 @@ function init(stage){
   }
   if(result.kind==='accepted'||pendingCorrection?.fullAnswer){
    const learned=pendingCorrection?.fullAnswer;
-   const value=learned?pendingCorrection.line[0]:result.value;
+   const value=learned?(time(norm(statement))?dot(statement):pendingCorrection.line[0]):result.value;
    const message=learned?'Полный ответ принят. Тоны не оценивались.':result.message;
    answers[idx]=value;$('day-input').value='';
    if(!learned&&pendingCorrection?.index===idx)resolveReviewCorrection(pendingCorrection.line[0],value);

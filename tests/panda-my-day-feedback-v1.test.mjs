@@ -32,6 +32,7 @@ for(const [input,index,kind,correction] of cases){
 
 const source=fs.readFileSync(new URL('../assets/panda-hsk2-my-day-scenario-v1.mjs',import.meta.url),'utf8');
 function feedbackHarness(hasAudio=false){
+ const clockSource=source.slice(source.indexOf('const cn='),source.indexOf('function check(raw,i)'));
  const answerSource=source.slice(source.indexOf('async function answer(raw){'),source.indexOf('async function finishQuestions()'));
  const countdownSource=source.slice(source.indexOf('function countdown(){'),source.indexOf('async function ask(idx)'));
  assert(answerSource.startsWith('async function answer')&&countdownSource.startsWith('function countdown'));
@@ -42,6 +43,7 @@ function feedbackHarness(hasAudio=false){
  const field={value:'我起床八点'},button={textContent:''};
  const $=id=>id==='day-input'?field:button;
  const norm=s=>s.replace(/。/g,'');
+ const dot=s=>norm(s)+'。';
  const approvedClips=()=>hasAudio?['approved.mp3']:[];
  const speak=a=>{audio.push(a);return Promise.resolve()};
  const line=a=>lines.push(a),status=s=>statuses.push(s),addChatMessage=(role,text)=>messages.push([role,text]);
@@ -52,6 +54,7 @@ function feedbackHarness(hasAudio=false){
  const ask=idx=>next.push(idx);
  const Q=[['你每天几点起床？','Nǐ měitiān jǐ diǎn qǐchuáng?','Когда ты встаёшь?','подсказка','пример']];
  const document={activeElement:null};
+ ${clockSource}
  ${countdownSource}
  ${answerSource}
  return {answer,countdown,field,button,answers,notes,errors,missingAudio,messages,statuses,lines,audio,timers,next,saved,resolved,pending:()=>pendingCorrection};`)(understandDayAnswer,getDayCorrectionLine,fullDayAnswer,hasAudio);
@@ -102,11 +105,27 @@ test('actual scenario waits for a complete repetition after a valid short answer
  h.countdown();
  await h.answer('七点');
  assert.equal(h.timers.length,0);
- await h.answer('我七点起床。');
- assert.equal(h.answers[0],'我七点起床。');
+ await h.answer('我25点起床。');
+ assert.equal(h.answers[0],null);
+ await h.answer('我8点起床。');
+ assert.equal(h.answers[0],'我8点起床。');
  assert.equal(h.pending(),null);
  h.timers[0].fn();
  assert.deepEqual(h.next,[1]);
+});
+
+test('single words get a model only where the question provides enough context',async()=>{
+ const h=feedbackHarness();
+ await h.answer('八');
+ assert.equal(h.pending()?.line[0],'我八点起床。');
+ assert.equal(h.answers[0],null);
+ assert.equal(fullDayAnswer('洗漱',1)[0],'我起床以后洗漱。');
+ assert.equal(fullDayAnswer('睡觉',1)[0],'我起床以后又睡觉。');
+ assert.equal(fullDayAnswer('是的',2)[0],'我早上吃早饭。');
+ assert.equal(fullDayAnswer('休息',3)[0],'我休息。');
+ assert.equal(fullDayAnswer('十一',4)[0],'我晚上十一点睡觉。');
+ assert.equal(fullDayAnswer('八',1),null);
+ assert.equal(fullDayAnswer('25',0),null);
 });
 
 function memoryStorage(){
