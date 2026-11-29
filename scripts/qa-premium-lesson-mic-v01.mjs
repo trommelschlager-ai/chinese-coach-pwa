@@ -33,6 +33,15 @@ try {
    assert.equal(await replay.isEnabled(),true);
    assert.deepEqual(await page.evaluate(()=>window.PandaGoHSK2Preview.getProgress()),before);
    await select.selectOption('糖');assert.equal(await replay.isDisabled(),true);
+   assert.equal(await root.locator('[data-mirror-graph] svg').count(),1);
+   assert.equal(await root.getByRole('button',{name:'🔊 Образец',exact:true}).isDisabled(),true);
+   assert.ok((await root.textContent()).includes('Аудиообразец пока не подключён'));
+   assert.equal(await validator.locator('details').evaluate(el=>el.open),false);
+   await start.click();await status.filter({hasText:'Идёт запись'}).waitFor();await page.waitForTimeout(700);await stop.click();
+   await status.filter({hasText:/Это не ошибка тона|График измеренной высоты/}).waitFor();
+   assert.equal(await replay.isEnabled(),true);
+   assert.ok(await root.locator('[data-mirror-graph] svg').count()>=1);
+   assert.deepEqual(await page.evaluate(()=>window.PandaGoHSK2Preview.getProgress()),before);
    await start.click();await status.filter({hasText:'Идёт запись'}).waitFor();
    await page.evaluate(()=>window.PandaGoHSK2Preview.goToStep(2));
    await page.waitForFunction(()=>window.qaTracks.length>=2&&window.qaTracks.every(t=>t.readyState==='ended'));
