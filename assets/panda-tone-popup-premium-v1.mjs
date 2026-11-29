@@ -4,7 +4,7 @@ import {estimatePitchAutocorrelation} from './panda-tone-recording-analysis-v465
 import {toneTarget} from './panda-tone-validator-context-v01.mjs';
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return (s[Math.floor((s.length-1)/2)]+s[Math.floor(s.length/2)])/2;};
 export function wordPitch(buffer){
- const rate=buffer.sampleRate,samples=buffer.getChannelData(0),width=Math.min(4096,Math.round(rate*.065)),hop=Math.round(rate*.02);
+ const rate=buffer.sampleRate,samples=buffer.getChannelData(0),width=Math.min(4096,Math.round(rate*.045)),hop=Math.round(rate*.012);
  if(!Number.isFinite(rate)||rate<8000||samples.length/rate>12||width<1024)return [];
  let peak=0;for(let i=0;i<samples.length;i+=4)peak=Math.max(peak,Math.abs(samples[i]));
  if(peak<.008)return [];
@@ -13,24 +13,55 @@ export function wordPitch(buffer){
   const window=new Float32Array(width);let energy=0;
   for(let j=0;j<width;j++){const v=samples[i+j];energy+=v*v;window[j]=Math.max(-1,Math.min(1,v*gain));}
   if(Math.sqrt(energy/width)<Math.max(.003,peak*.035))continue;
-  const a=estimatePitch(window,rate),b=a?.clarity>=.78?a:estimatePitchAutocorrelation(window,rate);
-  if(b&&b.clarity>=.78&&b.hz>=70&&b.hz<=550)frames.push({t:(i+width/2)/rate,hz:b.hz});
+  const a=estimatePitch(window,rate),b=a?.clarity>=.72?a:estimatePitchAutocorrelation(window,rate);
+  if(b&&b.clarity>=.72&&b.hz>=70&&b.hz<=550)frames.push({t:(i+width/2)/rate,hz:b.hz});
  }
  if(frames.length<8||frames.at(-1).t-frames[0].t<.12)return [];
  // Do not connect separate voiced regions, or bridge possible octave errors.
- const base=median(frames.map(p=>p.hz)),start=frames[0].t,span=frames.at(-1).t-start;
- const points=frames.map((p,i)=>({x:(p.t-start)/span,y:12*Math.log2(p.hz/base),break:i===0||p.t-frames[i-1].t>.065||Math.abs(12*Math.log2(p.hz/frames[i-1].hz))>4.5}));
- return points;
+ // Reject isolated tracking spikes only, never replace real pitch with expected tones.
+ const filtered=frames.filter((p,i)=>{
+  if(i===0||i===frames.length-1)return true;
+  const a=frames[i-1],b=frames[i+1];
+  if(p.t-a.t>.045||b.t-p.t>.045)return true;
+  return !(Math.abs(12*Math.log2(p.hz/a.hz))>5&&Math.abs(12*Math.log2(p.hz/b.hz))>5&&Math.abs(12*Math.log2(a.hz/b.hz))<2);
+ });
+ // An isolated end-point cannot define the scale.
+ const stable=filtered.filter((p,i)=>[filtered[i-1],filtered[i+1]].some(q=>q&&Math.abs(p.t-q.t)<=.05&&Math.abs(12*Math.log2(p.hz/q.hz))<4.5));
+ if(stable.length<8||stable.at(-1).t-stable[0].t<.12)return [];
+ const base=median(stable.map(p=>p.hz)),start=stable[0].t,span=stable.at(-1).t-start;
+ return stable.map((p,i)=>({x:(p.t-start)/span,y:12*Math.log2(p.hz/base),break:i===0||p.t-stable[i-1].t>.065||Math.abs(12*Math.log2(p.hz/stable[i-1].hz))>4.5}));
 }
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
 const button=(txt,fn,cls)=>{const b=el('button',txt,cls);b.type='button';b.addEventListener('click',fn);return b;};
+export function pitchRange(...series){
+ const a=series.flat().map(p=>Math.abs(p.y)).filter(Number.isFinite).sort((a,b)=>a-b);
+ return Math.max(3,Math.ceil(a[Math.floor(Math.max(0,a.length-1)*.92)]||0));
+}
 function chart(host,points,color,range){
  host.replaceChildren();
  if(!points.length){host.append(el('p','Недостаточно чистого сигнала для графика.'));return;}
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 300 96');svg.setAttribute('role','img');svg.setAttribute('aria-label','Измеренная относительная высота голоса, не оценка тона');
  for(let i=-1;i<=1;i++){const y=44-i*34,l=document.createElementNS(ns,'line');l.setAttribute('x1','26');l.setAttribute('x2','294');l.setAttribute('y1',y);l.setAttribute('y2',y);l.setAttribute('stroke','#cbbd9e');l.setAttribute('stroke-dasharray','3 3');svg.append(l);
  const t=document.createElementNS(ns,'text');t.setAttribute('x','1');t.setAttribute('y',y+4);t.setAttribute('font-size','9');t.setAttribute('fill','#53675d');t.textContent=i===0?'0':(i>0?'+':'−')+range;svg.append(t);}
- const path=document.createElementNS(ns,'path');path.setAttribute('d',points.map((p,i)=>(p.break||i===0?'M':'L')+(26+p.x*268).toFixed(2)+' '+(44-p.y/range*34).toFixed(2)).join(' '));path.setAttribute('stroke',color);path.setAttribute('stroke-width','2.8');path.setAttribute('fill','none');path.setAttribute('stroke-linecap','round');svg.append(path);host.append(svg);
+ // Outside-scale measurements are omitted, not clipped into false flat segments.
+ const shown=points.filter(p=>Math.abs(p.y)<=range);
+ const path=document.createElementNS(ns,'path');path.setAttribute('d',points.map((p,i)=>Math.abs(p.y)>range?'':(p.break||i===0||Math.abs(points[i-1].y)>range?'M':'L')+(26+p.x*268).toFixed(2)+' '+(44-p.y/range*34).toFixed(2)).join(' '));path.setAttribute('stroke',color);path.setAttribute('stroke-width','2.8');path.setAttribute('fill','none');path.setAttribute('stroke-linecap','round');svg.append(path);host.append(svg);if(shown.length!==points.length)host.append(el('small','Часть отсчётов за пределами шкалы не показана.'));
+}
+// Chao 1–5 pedagogical tone shapes. These are not measurements of the MP3.
+const SCHEMES={1:[5,5],2:[3,5],3:[2,1,4],4:[5,1]};
+export function toneScheme(tones){
+ return tones.map(t=>({han:t.han,tone:t.expected??t.lexical,levels:SCHEMES[t.expected??t.lexical]??null}));
+}
+function teachingChart(host,tones){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 300 108');svg.setAttribute('role','img');svg.setAttribute('aria-label','Учебная схема тонов: '+tones.map(t=>t.han+' '+(t.expected??t.lexical)).join(', '));
+ const make=(tag,attrs,txt)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!==undefined)n.textContent=txt;svg.append(n);return n;};
+ for(let i=1;i<=5;i++){const y=88-(i-1)*18;make('line',{x1:24,x2:294,y1:y,y2:y,stroke:'#cbbd9e','stroke-dasharray':'3 3'});make('text',{x:5,y:y+3,fill:'#53675d','font-size':10},String(i));}
+ const rows=toneScheme(tones),w=270/rows.length;
+ rows.forEach((s,i)=>{const x=24+i*w;if(i)make('line',{x1:x,x2:x,y1:10,y2:90,stroke:'#ccb17b','stroke-dasharray':'3 3'});const x0=x+w*.15,x1=x+w*.85;
+  if(s.levels){const coords=s.levels.map((v,j)=>[x0+(x1-x0)*j/(s.levels.length-1),88-(v-1)*18]);let d=coords.map(([a,b],j)=>(j?'L':'M')+a+' '+b).join(' ');if(s.tone===2||s.tone===4){const a=coords[0],b=coords[1];d='M'+a.join(' ')+' C'+(a[0]+(b[0]-a[0])*.45)+' '+a[1]+' '+(a[0]+(b[0]-a[0])*.55)+' '+b[1]+' '+b.join(' ');}make('path',{d,fill:'none',stroke:'#b88a35','stroke-width':3.5,'stroke-linecap':'round','stroke-linejoin':'round'});}
+  else make('text',{x:x+w/2,y:51,fill:'#8b713f','font-size':12,'text-anchor':'middle'},'Без фикс. высоты');
+  make('text',{x:x+w/2,y:103,fill:'#17483d','font-size':12,'text-anchor':'middle'},s.han+' · '+s.tone);
+ });host.replaceChildren(svg);
 }
 const TONE_NAMES=['нейтральный','ровный','восходящий','низкий / нисходяще-восходящий','нисходящий'];
 export function mountTonePopup({clearMedia,onPractice}){
@@ -46,8 +77,10 @@ export function mountTonePopup({clearMedia,onPractice}){
   const t=toneTarget(item.zh);const tones=t?.syllables||[...item.zh].map((han,i)=>({han,lexical:item.tones[i]}));
   for(const s of tones)expected.append(el('span',s.han+' · '+s.lexical+' · '+TONE_NAMES[s.lexical]));
   const gold=el('section',undefined,'tone-pop-chart'),green=el('section',undefined,'tone-pop-chart');
-  const goldGraph=el('div'),greenGraph=el('div');gold.append(el('h3','Образец · высота голоса'),goldGraph);green.append(el('h3','Твой голос · высота'),greenGraph);
-  goldGraph.append(el('p',src?'Загружаю образец…':'Нет эталонной записи.'));greenGraph.append(el('p','Произнеси слово после начала записи.'));
+  const goldGraph=el('div'),greenGraph=el('div');gold.append(el('h3','Правильные тоны · учебная схема'),goldGraph);teachingChart(goldGraph,tones);
+  green.append(el('h3','Твой голос · измеренная высота'),greenGraph);
+  greenGraph.append(el('p','Произнеси слово после начала записи.'));
+  const measured=el('details',undefined,'tone-pop-measured'),referenceGraph=el('div');measured.append(el('summary','Измеренный график аудиообразца'),referenceGraph);referenceGraph.append(el('p',src?'Загружаю образец…':'Нет эталонной записи.'));
   const status=el('p','Разреши микрофон.','tone-pop-status');status.setAttribute('role','status');
   const result=el('div',undefined,'tone-pop-result');result.append(el('strong','Результат'),status);
   let stream=null,rec=null,player=null,url=null,timer=null,epoch=0,dead=false,reference=[],learner=[],capturing=false;
@@ -55,7 +88,7 @@ export function mountTonePopup({clearMedia,onPractice}){
   const stopPlayer=()=>{player?.pause();player=null;};
   const dispose=()=>{dead=true;epoch++;clearTimeout(timer);stopTracks();if(rec?.state==='recording'){try{rec.stop();}catch{}}stopPlayer();if(url)URL.revokeObjectURL(url);if(dialog.open)dialog.close();dialog.remove();if(opener?.isConnected)opener.focus({preventScroll:true});};
   active={dispose};
-  const compare=()=>{const range=Math.max(4,Math.ceil(Math.max(0,...reference.map(p=>Math.abs(p.y)),...learner.map(p=>Math.abs(p.y)))));if(reference.length)chart(goldGraph,reference,'#b88a35',range);if(learner.length)chart(greenGraph,learner,'#25805b',range);};
+  const compare=()=>{const range=pitchRange(reference,learner);if(reference.length)chart(referenceGraph,reference,'#b88a35',range);if(learner.length)chart(greenGraph,learner,'#25805b',range);};
   async function decode(data){const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)throw Error('График недоступен');const ctx=new AC();try{return wordPitch(await ctx.decodeAudioData(data));}finally{await ctx.close().catch(()=>{});}}
   const listen=button('🔊 Образец',()=>play(src),'tone-pop-secondary');listen.disabled=!src;
   const replay=button('🔊 Моя запись',()=>play(url),'tone-pop-secondary');replay.disabled=true;
@@ -74,16 +107,16 @@ export function mountTonePopup({clearMedia,onPractice}){
     rec.onstop=async()=>{clearTimeout(timer);stopTracks();if(dead||current!==epoch)return;capturing=false;again.disabled=false;again.textContent='🎤 Сказать ещё раз';listen.disabled=!src;
      const blob=new Blob(parts,{type:rec.mimeType});if(!blob.size){status.textContent='Пустая запись. Повтори.';return;}
      url=URL.createObjectURL(blob);replay.disabled=false;status.textContent='Строю график высоты…';
-     try{const pts=await decode(await blob.arrayBuffer());if(dead||current!==epoch)return;learner=pts;compare();if(!pts.length)chart(greenGraph,pts,'#25805b',4);status.textContent=pts.length?'Сравни движение голоса с образцом. Тоны пока не оценены.':'Недостаточно чистого сигнала. Прослушай запись или повтори.';if(Number.isInteger(index)&&index>=0&&index<6)confirm.hidden=false;}
+     try{const pts=await decode(await blob.arrayBuffer());if(dead||current!==epoch)return;learner=pts;compare();if(!pts.length)chart(greenGraph,pts,'#25805b',4);status.textContent=pts.length?'Сравни движение голоса с учебной схемой. Тоны пока не оценены.':'Недостаточно чистого сигнала. Прослушай запись или повтори.';if(Number.isInteger(index)&&index>=0&&index<6)confirm.hidden=false;}
      catch{if(!dead&&current===epoch){status.textContent='График недоступен. Запись можно прослушать; тоны не оценены.';if(Number.isInteger(index)&&index>=0&&index<6)confirm.hidden=false;}}
     };
     rec.start();again.disabled=false;again.textContent='■ Готово';status.textContent='Говори сейчас. Запись остановится автоматически.';timer=setTimeout(()=>{if(!dead&&rec?.state==='recording')rec.stop();},3500);
    }catch(e){acquired?.getTracks().forEach(t=>t.stop());if(dead||current!==epoch)return;stopTracks();capturing=false;again.disabled=false;again.textContent='🎤 Сказать ещё раз';listen.disabled=!src;status.textContent='Микрофон недоступен. Разреши доступ и повтори.';}
   }
-  dialog.append(top,target,expected,gold,green,result,controls,el('small','Шкалы: полутоны относительно середины каждого голоса; время нормировано. Границы слогов не определены.','tone-pop-note'));
+  dialog.append(top,target,expected,gold,green,result,controls,measured,el('small','Золото: учебная шкала 1–5. Зелёный: измеренные полутоны, не баллы. Границы слогов ещё не определены.','tone-pop-note'));
   dialog.addEventListener('cancel',e=>{e.preventDefault();close();});dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close();}});
   document.body.append(dialog);dialog.showModal();
-  if(src)fetch(src).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();}).then(decode).then(p=>{if(dead)return;reference=p;if(p.length)compare();else chart(goldGraph,p,'#b88a35',4);}).catch(()=>{if(!dead)goldGraph.replaceChildren(el('p','График образца недоступен.'));});
+  if(src)fetch(src).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();}).then(decode).then(p=>{if(dead)return;reference=p;if(p.length)compare();else chart(referenceGraph,p,'#b88a35',4);}).catch(()=>{if(!dead)referenceGraph.replaceChildren(el('p','График образца недоступен.'));});
   start();
  }
  window.addEventListener('pagehide',close);
