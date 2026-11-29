@@ -418,6 +418,20 @@ function meaningExplanation(line){
 function submit(raw){
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
+ // Android replay: a positive reaction is not an answer to a movie-choice question.
+ // Retain the open question with the exact existing approved recording.
+ if(!state.dayMode&&state.mode==='nonstop'&&(!hsk2||hsk2.openChat)&&(state.confidence===null||state.confidence>=.65)){
+  const previous=state.history.at(-1);
+  const reaction={'非常好':['Fēicháng hǎo.','Отлично.'],'很好':['Hěn hǎo.','Хорошо.'],'不错':['Búcuò.','Неплохо.'],'太好了':['Tài hǎo le!','Отлично!']}[normalize(input)];
+  if(reaction&&previous?.who==='panda'&&normalize(previous.hanzi)==='你想看什么电影'){
+   const reply={hanzi:'你想看什么电影？',pinyin:'Nǐ xiǎng kàn shénme diànyǐng?',ru:'Какой фильм ты хочешь посмотреть?'};
+   if(lookupPandaVoiceClip(reply.hanzi)){
+    friendlyStage=null;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
+    learner(input,{known:true,pinyin:reaction[0],translation:reaction[1],toneVerified:false});
+    say(reply,true);note('Панда поняла реакцию и уточняет, какой фильм ты хочешь посмотреть. Тоны не оценивались.');return;
+   }
+  }
+ }
  // Experimental route takes only explicitly reviewed learner metadata and exact existing audio.
  // All other input follows the established engine below, including corrections.
  // ASR already asks confirmation below .65. A known transcript is not a tone score.
