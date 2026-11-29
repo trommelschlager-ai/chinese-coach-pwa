@@ -10,7 +10,7 @@ import {estimatePitch,analyseContour} from './panda-tone-analytics-v457.mjs';
 import {mountValidatorDiagnostic} from './panda-tone-validator-pilot-v01.mjs';
 import {createPremiumMotion} from './panda-premium-motion-v1.mjs';
 
-export function mountPilot({workspace,app,words,clips,normalize,getState,completed,clearMedia}){
+export function mountPilot({workspace,app,words,clips,normalize,getState,completed,clearMedia,popupMode=false}){
  const ownerKey='panda-premium-pilot-local-owner-v1';
  let store=null,previousStep=null,life=null,recording=null,stream=null,player=null,url=null,epoch=0,finished=false;
  let selectedMirror=null;
@@ -62,7 +62,7 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
   if(previousStep!==null&&previousStep!==step&&step!==1&&step!==8)motion.step(workspace.firstElementChild);
   previousStep=step;
   if(step===8){if(completed()&&!finished){finished=true;motion.complete(workspace.querySelector('.finish-portrait'),{confirmed:true});}return;}
-  if(![3,6,7].includes(step))return;
+  if(![3,6,7].includes(step)||(popupMode&&step===6))return;
   const p=panel(step===6?'Практика произношения':'Учебный дневник');
   addStatus(p);
   if(step!==6){
