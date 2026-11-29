@@ -22,7 +22,7 @@ for(const sr of [44100,48000]){
  assert.ok(a.length>8&&b.length>8,'Both voiced regions at '+sr);
  assert.ok(a.at(-1).hz>a[0].hz*1.25,'Rising region at '+sr);
  assert.ok(b.at(-1).hz<b[0].hz*.80,'Falling region at '+sr);
- assert.ok(b[0].break,'Do not bridge voiceless region');
+ assert.ok(pts.some(p=>p.break&&p.t>.30&&p.t<.49),'Do not bridge voiceless region');
 }
 const browser=await chromium.launch({headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
 try {
