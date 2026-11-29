@@ -1,0 +1,43 @@
+name: Panda Premium browser microphone QA
+on:
+  pull_request:
+    paths:
+      - 'hsk2-about-me-premium-integration-pilot.html'
+      - 'assets/hsk2-premium/**'
+      - 'assets/panda-*premium*.mjs'
+      - 'assets/panda-tone-validator*.mjs'
+      - 'tests/hsk2-premium*.mjs'
+  push:
+    branches: [feature/premium-study-tools-20261128]
+    paths:
+      - 'assets/panda-premium-lesson-pilot-v1.mjs'
+      - 'assets/panda-tone-validator-pilot-v01.mjs'
+      - 'scripts/qa-premium-mic-v01.mjs'
+      - 'scripts/qa-premium-lesson-mic-v01.mjs'
+      - 'hsk2-about-me-premium-integration-pilot.html'
+      - '.github/workflows/panda-premium-mic-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/qa-premium-mic-v01.mjs
+          node scripts/qa-premium-lesson-mic-v01.mjs
+
+      - run: node tests/hsk2-premium-integrated-smoke.mjs && node tests/hsk2-premium-offline.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: premium-lesson-screenshots
+          path: /tmp/panda-premium-screens/

@@ -9,7 +9,7 @@ window.PandaHsk2Speech = (() => {
     return {number: index + 1, total: sections.length, label: sections[index]?.name ?? 'Начало'};
   }
 
-  function row({zh, py, ru, tones}, controls) {
+  function row({zh, py, ru, tones}, controls, mirrorTarget=false) {
     const marks = tones.map(tone => {
       const graphic = tone === 0 ? '<circle cx="11" cy="9" r="2.8" fill="currentColor"/>' :
         '<path d="' + paths[tone] + '" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/>';
@@ -19,12 +19,13 @@ window.PandaHsk2Speech = (() => {
     return '<article class="pg-standard-speech-row"><div class="pg-standard-copy">' +
       '<strong class="pg-standard-cn" lang="zh-Hans">' + escape(zh) + '</strong>' +
       '<span class="pg-standard-py">' + escape(py) + '</span>' +
-      '<span class="pg-standard-ru">' + escape(ru) + '</span></div>' +
+      '<span class="pg-standard-ru">' + escape(ru) + '</span>' +
+      (mirrorTarget?'<button type="button" class="premium-mirror-target" data-mirror-target="'+escape(zh)+'" aria-label="Сравнить в Panda Mirror: '+escape(zh)+'">Panda Mirror ↗</button>':'') + '</div>' +
       '<div class="pg-standard-tones" role="img" aria-label="Тоны: ' + tones.join(', ') + '">' +
       marks + '</div>' + controls + '</article>';
   }
 
-  function render({hero, words, phrases, phraseTones, tab, audio, mic, status, fallback}) {
+  function render({hero, words, phrases, phraseTones, tab, audio, mic, status, fallback, mirrorTarget=false}) {
     const wordsActive = tab !== 'phrases';
     const entries = wordsActive ? words :
       phrases.map(([zh, py, ru], i) => ({zh, py, ru, tones: [...phraseTones[i]].map(Number)}));
@@ -37,7 +38,7 @@ window.PandaHsk2Speech = (() => {
       button('phrases', '💬 Фразы', phrases.length, !wordsActive) +
       '</div><div class="pg-standard-list" tabindex="0" aria-label="' +
       (wordsActive ? 'Слова урока' : 'Фразы') + '">' +
-      entries.map((item, i) => row(item, audio(item.zh) + mic(item.zh, wordsActive ? i : 'phrase:' + i))).join('') +
+      entries.map((item, i) => row(item, audio(item.zh) + mic(item.zh, wordsActive ? i : 'phrase:' + i), mirrorTarget)).join('') +
       '</div><div class="pg-speech-status">' + status +
       '<button type="button" class="soft pg-speech-fallback" data-practice-mode="' +
       (fallback ? 'mic">Вернуться к микрофону' : 'self">Самопроверка') + '</button></div>';
