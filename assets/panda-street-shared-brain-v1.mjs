@@ -30,7 +30,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
  }
  const state={turn:0,mode:'nonstop',prompt:null,pending:null,topic:1,
   questions:[],profile:{...readSharedPandaProfile(storage),recentQuestions:[]},recent:[]};
- const semantic=createSemanticPilot({enabled:unified,lookupExact:typeof lookupMale==='function'?lookupMale:null,metadata:pilotLearnerMetadata,allowTextOnly:true});
+ const semantic=createSemanticPilot({enabled:unified,lookupExact:typeof lookupMale==='function'?lookupMale:null,metadata:pilotLearnerMetadata,allowTextOnly:true,livingConversation:true,storage});
  const observe=(p,linked=false)=>{if(unified&&state.mode==='nonstop'&&p?.zh)semantic.observePanda({hanzi:p.zh,pinyin:p.py,ru:p.ru},{continuesLearnerTurn:linked});};
  const allowed=()=>{try{return accessibleLessons(storage,1)}catch{return [1]}};
  const remember=(input,result)=>{
@@ -66,9 +66,10 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    if(selected){setPrompt(selected);state.topic=lesson;return normalizeLine(selected)}
    return start(state.mode);
  }
- function answer(input,{mode=state.mode,fromSpeech=false}={}){
+ function answer(input,{mode=state.mode,fromSpeech=false,confidence=null}={}){
    const raw=String(input??'').trim(),s=clean(raw);
    if(!raw)return {kind:'empty',message:'Напиши или скажи фразу по-китайски.'};
+   if(fromSpeech&&Number.isFinite(confidence)&&confidence<.85)return {kind:'uncertain',message:'Речь распознана неуверенно. Проверь текст или повтори. Тоны не оценивались.',toneVerified:false};
    state.turn++;
    state.mode=mode==='short'?'short':'nonstop';
    if(practiceQuestions.size){
@@ -85,14 +86,14 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    // Preserve the established Street greeting and reviewed correction behavior.
    // Unified responses are limited to reviewed metadata and the common allowlist.
    if(unified&&state.mode==='nonstop'){
-     const planned=semantic.plan(raw,{mode:'free-chat'});
+     const planned=semantic.plan(raw,{mode:'free-chat',confidence:fromSpeech&&Number.isFinite(confidence)?confidence:null,allowMemoryWrite:!fromSpeech});
      if(planned?.spoken){
        const p=normalizeLine(planned.line);
        state.pending=null;state.prompt=null;
        observe(p,planned.continuesLearnerTurn===true);
        return {kind:'answer',panda:p,learner:line(raw,planned.spoken.pinyin,planned.spoken.translation),nextQuestion:null,
-         unified:true,voiceStatus:planned.voiceStatus,toneVerified:false,
-         message:planned.kind==='explain-exact'?'Значение предыдущей реплики показано в переводе. Тоны не оценивались.':'Панда поняла смысл. Тоны не оценивались.'};
+         unified:true,voiceStatus:planned.voiceStatus,toneVerified:false,expression:fromSpeech?'neutral':planned.expression||'neutral',
+         message:planned.kind==='living-adaptive'?(planned.semantic.help?'Упростили вопрос. Это не оценка произношения.':planned.semantic.level==='extended'?'Попробуй ответить с 因为.':'Диалог: простой вопрос. Тоны не оценивались.'):planned.kind==='living-summary'?'Рассказ только по твоим ответам. Тоны не оценивались.':planned.semantic?.slot==='next'?'Хочешь рассказ о своём дне? Скажи: 说说我的一天。':planned.kind==='explain-exact'?'Значение предыдущей реплики показано в переводе. Тоны не оценивались.':'Панда поняла смысл. Тоны не оценивались.'};
      }
    }
    // A natural, valid statement is a conversation turn, not a grammar explanation.

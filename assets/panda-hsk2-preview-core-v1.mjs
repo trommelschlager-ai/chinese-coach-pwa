@@ -41,7 +41,7 @@ const dayLaunch=dayParams.get('practice')==='day';
 // No personal profile or microphone data is stored by the semantic pilot.
 // Standard home entry uses reviewed free chat; semantic=0 is an explicit rollback route.
 const semanticRequested=dayParams.get('semantic')!=='0'&&!['practice','scenario','from','topic','lesson'].some(k=>dayParams.has(k));
-let semanticPilot=null,semanticMetadata=null,semanticContinues=false;
+let semanticPilot=null,semanticMetadata=null,semanticContinues=false,expressionSequence=0;
 const semanticFreeChat=()=>!!semanticPilot&&!state.dayMode&&entry.beginnerGreeting&&hsk2?.id===101&&hsk2.openChat===true&&state.mode==='nonstop';
 function resetSemanticPilot(){semanticPilot?.reset();semanticContinues=false;}
 function observeSemanticPanda(line,owned=line?.analysis?.semanticPilot===true){
@@ -418,10 +418,31 @@ function meaningExplanation(line){
 function submit(raw){
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
+ // Android replay: a positive reaction is not an answer to a movie-choice question.
+ // Retain the open question with the exact existing approved recording.
+ if(!state.dayMode&&state.mode==='nonstop'&&(!hsk2||hsk2.openChat)&&(state.confidence===null||state.confidence>=.65)){
+  const previous=state.history.at(-1);
+  const reaction={'非常好':['Fēicháng hǎo.','Отлично.'],'很好':['Hěn hǎo.','Хорошо.'],'不错':['Búcuò.','Неплохо.'],'太好了':['Tài hǎo le!','Отлично!']}[normalize(input)];
+  if(reaction&&previous?.who==='panda'&&normalize(previous.hanzi)==='你想看什么电影'){
+   const reply={hanzi:'你想看什么电影？',pinyin:'Nǐ xiǎng kàn shénme diànyǐng?',ru:'Какой фильм ты хочешь посмотреть?'};
+   if(lookupPandaVoiceClip(reply.hanzi)){
+    friendlyStage=null;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
+    learner(input,{known:true,pinyin:reaction[0],translation:reaction[1],toneVerified:false});
+    say(reply,true);note('Панда поняла реакцию и уточняет, какой фильм ты хочешь посмотреть. Тоны не оценивались.');return;
+   }
+  }
+ }
  // Experimental route takes only explicitly reviewed learner metadata and exact existing audio.
  // All other input follows the established engine below, including corrections.
  // ASR already asks confirmation below .65. A known transcript is not a tone score.
  if(semanticFreeChat()&&(state.confidence===null||state.confidence>=.65)){
+  const living=semanticPilot.planLiving(input,{mode:'free-chat',confidence:state.confidence});
+  if(living){
+   friendlyStage=null;state.naturalAwaiting=null;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
+   learner(input,living.spoken);semanticContinues=false;
+   say(living.line,living.voiceStatus==='registered-exact',{semanticPilot:true,kind:living.kind,toneVerified:false,expression:living.expression,expressionId:++expressionSequence});
+   note(living.kind==='living-adaptive'?(living.semantic.help?'Упростили вопрос. Это не оценка произношения.':living.semantic.level==='extended'?'Попробуй ответить полным предложением с 因为.':'Диалог: простой вопрос. Тоны не оценивались.'):living.kind==='living-summary'?'Рассказ только по твоим ответам. Тоны не оценивались.':living.semantic?.slot==='next'?'Хочешь услышать рассказ о своём дне? Скажи: 说说我的一天。':'Панда поняла смысл реплики. Тоны произношения не оценивались.');return;
+  }
   const priorCourseLine=state.history.at(-1)?.who==='panda'?state.history.at(-1).hanzi:null;
   const city=respondToCourseCityQuestion(input,priorCourseLine)||respondToCourseFamilyQuestion(input,priorCourseLine)||respondToCourseWorkStudyQuestion(input)||respondToCourseRoutineQuestion(input)||respondToCourseFoodShopQuestion(input)||respondToCourseWellbeing(input)||respondToCourseSocialTravel(input,priorCourseLine);
   if(city){
@@ -1014,21 +1035,30 @@ function resolvePandaEntry(search){
 const entry=resolvePandaEntry(location.search);
 initLesson(selectConversation(location.search).id);resize();document.documentElement.dataset.pandaLiveReady='true';
 if(entry.kind==='hsk2'){
- beginHSK2(entry.id,0,false);
- state.history=[];refreshHistory();say(opening,false);
+ // A lesson/topic deep link starts on its first curriculum question, not a greeting.
+ // The general home entry retains its original introductory conversation.
+ const firstQuestion=entry.beginnerGreeting?0:Math.max(0,getTopic(entry.id).questions.findIndex(q=>/[？?]\s*$/.test(q.q)));
+ beginHSK2(entry.id,firstQuestion,false,true);
+ state.history=[];refreshHistory();
+ let firstAudio;
  if(entry.beginnerGreeting){
+  say(opening,false);
   const question=PILOT_LINES[1];
   state.prompt={line:question};
   say(question,false);
- }else askHSK2(false);
- const greet=()=>{if(!document.hidden)play(opening)};
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',greet,{once:true});else greet();
+  firstAudio=opening;
+ }else{
+  askHSK2(false);
+  firstAudio=state.display;
+ }
+ const startAudio=()=>{if(!document.hidden&&(lookupPandaVoiceClip(firstAudio?.hanzi||firstAudio?.panda)||lookupPandaVoiceClip(firstAudio?.audioKey)))play(firstAudio)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startAudio,{once:true});else startAudio();
 }else if(entry.kind!=='scenario'){play();}
 
 // Load only on the explicit experimental URL, fail open to the established brain.
 if(semanticRequested){
  Promise.all([import('./panda-unified-pilot-adapter-v1.mjs'),import('./panda-unified-pilot-metadata-v1.mjs')]).then(([adapter,meta])=>{
-  semanticMetadata=meta.pilotLearnerMetadata;semanticPilot=adapter.createSemanticPilot({enabled:true,lookupExact:lookupPandaVoiceClip,correctGrammar:correctPandaGrammarV2,metadata:meta.pilotLearnerMetadata});
+  semanticMetadata=meta.pilotLearnerMetadata;semanticPilot=adapter.createSemanticPilot({enabled:true,lookupExact:lookupPandaVoiceClip,correctGrammar:correctPandaGrammarV2,metadata:meta.pilotLearnerMetadata,livingConversation:true,storage});
   if(semanticFreeChat()){const last=state.history.at(-1);if(last?.who==='panda')observeSemanticPanda(last);}
   document.documentElement.dataset.pandaSemanticPilot='ready';
  }).catch(()=>{semanticPilot=null;document.documentElement.dataset.pandaSemanticPilot='unavailable';});
