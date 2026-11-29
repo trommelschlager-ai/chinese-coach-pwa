@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {analyzePrompt, comparePrompts} from '../assets/panda-tone-validator-v6.mjs';
+import {analyzeAlignedPrompt, analyzePrompt, comparePrompts} from '../assets/panda-tone-validator-v6.mjs';
 
 const sampleRate = 16000;
 const buffer = samples => ({sampleRate, getChannelData: () => samples});
@@ -51,4 +51,28 @@ test('abstains on silence and when there is insufficient time to place all expec
   assert.equal(analyzePrompt(buffer(new Float32Array(sampleRate)), ['妈']).status, 'insufficient-signal');
   const source = vowelTrack([[.08, .18, 135, 135]]);
   assert.equal(analyzePrompt(source, ['来', '自', '哪', '里']).status, 'insufficient-boundary-evidence');
+});
+
+test('validates external boundaries against the actual buffer and expected tokens', () => {
+  const source = vowelTrack([[.08, .38, 135, 185], [.48, .82, 185, 130]]);
+  const tokens = ['来', '自'];
+  const intervals = [{token: '来', start: .08, end: .38}, {token: '自', start: .48, end: .82}];
+  const result = analyzeAlignedPrompt(source, tokens, intervals);
+  assert.equal(result.boundarySource, 'external-acoustic');
+  assert.deepEqual(result.syllables.map(({token, start, end}) => ({token, start, end})), intervals);
+  assert.equal(result.grade, null);
+  assert.equal(comparePrompts(result, result).syllables[0].distanceSemitones, 0);
+
+  for (const invalid of [
+    [],
+    [...intervals].reverse(),
+    [intervals[0], {...intervals[1], start: .2}],
+    [intervals[0], {...intervals[1], end: 1.001}],
+    [intervals[0], {...intervals[1], end: NaN}]
+  ]) {
+    const rejected = analyzeAlignedPrompt(source, tokens, invalid);
+    assert.equal(rejected.status, 'unverified-alignment');
+    assert.deepEqual(rejected.syllables, []);
+    assert.equal(rejected.grade, null);
+  }
 });

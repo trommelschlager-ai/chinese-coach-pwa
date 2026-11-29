@@ -50,8 +50,10 @@ def decode(path):
     return raw, samples
 
 
-def measure(node, id_, tokens, raw=None, reference=None, retain=False):
+def measure(node, id_, tokens, raw=None, reference=None, retain=False, intervals=None):
     payload = dict(id=id_, tokens=tokens, rate=RATE, reference=reference, retain=retain)
+    if intervals is not None:
+        payload["intervals"] = intervals
     if raw is not None:
         payload["pcm"] = base64.b64encode(raw).decode("ascii")
     node.stdin.write(json.dumps(payload) + "\n")
@@ -106,7 +108,7 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
-def run_ompal(root, output, workers):
+def ompal_selection(root):
     excluded = {speaker(clip) for clip in read_json(root, "test/test_1_scores.json")}
     native = {record["text"]: (clip, tokens_for(record))
               for clip, record in read_json(root, "native_scores.json").items() if tokens_for(record)}
@@ -117,6 +119,11 @@ def run_ompal(root, output, workers):
     chosen = eligible[:SAMPLE_COUNT]
     if len(chosen) != SAMPLE_COUNT:
         raise ValueError("Insufficient independent recordings")
+    return native, learners, chosen
+
+
+def run_ompal(root, output, workers):
+    native, learners, chosen = ompal_selection(root)
     with ProcessPoolExecutor(max_workers=workers) as pool:
         stride = (len(chosen) + workers - 1) // workers
         batches = [chosen[i:i + stride] for i in range(0, len(chosen), stride)]

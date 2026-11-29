@@ -90,26 +90,38 @@ function measuredContour(points, start, end) {
   return {levels, shape: levels.map(value => value === null ? null : value - center)};
 }
 
-export function analyzePrompt(buffer, tokens) {
-  const unavailable = reason => ({status: reason, syllables: [], points: [], grade: null});
+function readAudio(buffer, tokens) {
   const rate = buffer?.sampleRate;
   if (!Number.isFinite(rate) || rate < 8000 || rate > 192000 ||
       typeof buffer?.getChannelData !== 'function' || !Array.isArray(tokens) ||
       !tokens.length || tokens.length > 64 || tokens.some(token => typeof token !== 'string' || !token.trim())) {
-    return unavailable('unsupported-input');
+    return null;
   }
   const samples = buffer.getChannelData(0);
   if (!samples?.length || samples.length > rate * MAX_SECONDS || !samples.every(Number.isFinite)) {
-    return unavailable('unsupported-input');
+    return null;
   }
+  return {rate, samples};
+}
+
+export function analyzePrompt(buffer, tokens) {
+  const unavailable = status => ({status, syllables: [], points: [], grade: null});
+  const audio = readAudio(buffer, tokens);
+  if (!audio) return unavailable('unsupported-input');
+  const {samples, rate} = audio;
   const {frames, step} = energyFrames(samples, rate);
   const region = speechRegion(frames);
   if (!region) return unavailable('insufficient-signal');
   const intervals = partition(frames, region, step, tokens.length);
   const points = wordPitch(buffer);
   if (!intervals) return {...unavailable('insufficient-boundary-evidence'), points};
+  return measureSyllables(points, tokens, intervals, 'energy');
+}
+
+function measureSyllables(points, tokens, intervals, boundarySource) {
   return {
     status: 'candidate',
+    boundarySource,
     points,
     grade: null,
     syllables: intervals.map(({start, end}, index) => ({
@@ -119,6 +131,24 @@ export function analyzePrompt(buffer, tokens) {
       contour: measuredContour(points, start, end)
     }))
   };
+}
+
+// Import external acoustic alignment in research only. A forced transcript is
+// not evidence that every expected syllable was actually pronounced.
+export function analyzeAlignedPrompt(buffer, tokens, intervals) {
+  const unavailable = status => ({status, syllables: [], points: [], grade: null});
+  const audio = readAudio(buffer, tokens);
+  if (!audio) return unavailable('unsupported-input');
+  const duration = audio.samples.length / audio.rate;
+  if (!Array.isArray(intervals) || intervals.length !== tokens.length ||
+      intervals.some((interval, i) => interval?.token !== tokens[i] ||
+        !Number.isFinite(interval.start) || !Number.isFinite(interval.end) ||
+        interval.start < (i ? intervals[i - 1].end : 0) ||
+        interval.end <= interval.start || interval.end > duration)) {
+    return unavailable('unverified-alignment');
+  }
+
+  return measureSyllables(wordPitch(buffer), tokens, intervals, 'external-acoustic');
 }
 
 export function comparePrompts(attempt, reference) {

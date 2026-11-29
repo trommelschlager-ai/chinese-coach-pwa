@@ -24,3 +24,21 @@ python experiments/panda-tone-v6/report.py tone-v6-results Panda_Tone_Validator_
 ```
 
 Corpus attribution: Hsieh et al., *OMPAL: Bridging Speech and Learning with an Open-Source Mandarin Pronunciation Assessment Corpus for Global Learners*, Interspeech 2025. https://doi.org/10.21437/Interspeech.2025-983. OMPAL is CC BY 4.0. The public phonetic segmentation sample is from Yuan, Ryant and Liberman, *Mandarin Chinese Phonetic Segmentation and Tone*, LDC2015S05 (2015). No source audio is stored in Panda Go or the report.
+
+## Mandarin phonetic alignment comparison
+
+Use Montreal Forced Aligner 3.3.9 and the pinned [Mandarin MFA acoustic model v3.0.0](https://mfa-models.readthedocs.io/en/latest/acoustic/Mandarin/Mandarin%20MFA%20acoustic%20model%20v3_0_0.html) and [Mandarin China MFA dictionary v3.0.0](https://mfa-models.readthedocs.io/en/latest/dictionary/Mandarin/Mandarin%20%28China%29%20MFA%20dictionary%20v3_0_0.html). Model SHA-256 is `c4c91c499ada0de35346481d4af69c7328075ddb0ce16a8cfb19fc74d0401199`. Dictionary SHA-256 is `0881d4e338e26509d022992cb5b897ead24a176448f534481238cb3a7fe949f0`.
+
+In the benchmark Python environment, add `praatio==6.2.2` and `opencc-python-reimplemented==0.1.7`. Activate the MFA environment for its executables, or put its bin directory on PATH and pass the full path to `--mfa`.
+
+```sh
+python experiments/panda-tone-v6/phonetic_alignment.py ompal phonetic-results \
+    mandarin_china_mfa.dict mandarin_mfa.zip --ldc-sample ldc-sample
+python experiments/panda-tone-v6/phonetic_summary.py tone-v6-results phonetic-results
+```
+
+The run uses Chinese phone acoustics to obtain time intervals for a fixed, character-tokenized prompt with a native rendition of the same prompt. Traditional-to-simplified conversion is restricted to the dictionary lookup. Original labels remain in the measurement API. Failed alignments are counted as unavailable. The measurement API ignores invalid or overlapping intervals and never issues a grade.
+
+Forced alignment assumes the prompt was spoken in order. It can still map expected characters onto an omitted, repeated or substituted syllable. A native reference and an aligned word tier do not establish prompt adherence. Use the published OMPAL correctness labels for a paired comparison on the previous 600 clips, and use separately sourced manual timestamps for boundary accuracy. In particular, THCHS-30 is listed in the training data of this model, so it is unsuitable as its independent boundary test. No lesson calls this research adapter.
+
+A manual negative control used the public LDC clip and retained its original transcript while deleting or duplicating the audio span 0.7725–0.9225 s (就). MFA returned all 11 expected character intervals for both edited WAVs. These controls were not counted as independent learner recordings. Use an independent prompt check before treating any forced alignment as evidence of the student's spoken tokens.
