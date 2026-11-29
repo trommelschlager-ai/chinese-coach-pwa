@@ -1619,6 +1619,13 @@ html.course-layout body #app#app[data-view="6"] #pg433#pg433 .premium-mirror-con
 html.course-layout body #app#app[data-view="6"] #pg433#pg433 .premium-mirror-controls button {width:100%;min-height:38px!important;padding:5px!important;border-radius:18px!important;border:1px solid #c9a76c!important;font-size:12px!important;white-space:normal!important}
 html.course-layout body #app#app[data-view="6"] #pg433#pg433 [data-panda-validator]>summary {font-weight:700;color:#17483d;font-size:13px;padding:7px 0}
 </style>
+<style id="premium-repeat-mirror-v4">
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .pg433-footer {grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;padding-inline:8px!important}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 .pg433-footer button {font-size:clamp(11px,3.55vw,15px)!important;padding:4px!important;white-space:normal!important;overflow-wrap:normal!important}
+html.course-layout body #app#app[data-view] #pg433#pg433 #premium-repeat-words[hidden] {display:none!important}
+html.course-layout body #app#app[data-view="2"] #pg433#pg433 #premium-repeat-words {background:#0d382c!important;border:1px solid #d5b16b!important;color:#fff4d7!important}
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 .premium-mirror-target {background:transparent!important;color:#17553c!important;border:0!important;border-radius:4px!important;text-align:left!important;font-size:12px!important;font-weight:700!important;padding:4px 0!important;min-height:26px!important;box-shadow:none!important;text-decoration:underline!important}
+</style>
 <meta name="application-version" content="HSK2 Premium 1.0-rc1">
 </head>
 <body>
@@ -1780,6 +1787,7 @@ state.practiceMode = state.practiceMode === 'self' ? 'self' : 'mic';
 state.personal = {...blank().personal,...(state.personal && typeof state.personal === 'object' ? state.personal : {})};
 state.personalRead = [...new Set((Array.isArray(state.personalRead)?state.personalRead:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<6))];
 let audio = null;
+let wordReplay = null;
 let speech = null;
 let feedback = '';
 let positive = false;
@@ -1791,6 +1799,7 @@ const headLabel = document.getElementById('head-label');
 const headBack = document.getElementById('detail-back');
 const back = document.getElementById('back');
 const next = document.getElementById('next');
+const repeatWordsButton=document.createElement('button');repeatWordsButton.type='button';repeatWordsButton.id='premium-repeat-words';repeatWordsButton.className='pg433-secondary';repeatWordsButton.dataset.repeatWords='1';repeatWordsButton.textContent='↻ Повторить';repeatWordsButton.hidden=true;next.before(repeatWordsButton);
 let counter;
 let chapter;
 if (courseMode) {
@@ -1938,7 +1947,8 @@ function setStatus(message, good = false) {
   }
 }
 
-function clearMedia() {
+function clearMedia(keepWordReplay=false) {
+  if(!keepWordReplay){wordReplay=null;repeatWordsButton.textContent='↻ Повторить';}
   if (audio) {
     audio.pause();
     audio = null;
@@ -2039,6 +2049,8 @@ function render(resetScroll = false) {
     updatedList.scrollTop = listScroll;
   }
   back.hidden = false;
+  repeatWordsButton.hidden=step!==2;
+  repeatWordsButton.textContent=wordReplay?'■ Стоп':'↻ Повторить';
   const inQuiz = step === 3 && state.quizTest !== null;
   const canExitQuiz = inQuiz || (courseMode && step === 3 && state.courseQuizCursor !== null);
   back.textContent = step === 1 ? '← Все уроки' : canExitQuiz ? '← К тестам' : '← Назад';
@@ -2312,12 +2324,13 @@ function phraseCards() {
       audioButton(item[0],playIcon) + '</article>').join('') + '</div>';
 }
 
+// Lexical tones, one per syllable. Sandhi is explained separately by Validator.
 const speechPhraseTones = ["3431", "324221", "34444411", "341114", "30444114", "3312212"];
 
 function tones() {
   return PandaHsk2Speech.render({
     hero: '<section class="reference-speech-banner"><div><strong>Студия речи</strong><small>Тренировка тонов · сравни с образцом</small></div><button type="button" class="soft" data-tone-tab="'+(state.toneTab==='phrases'?'words':'phrases')+'">'+(state.toneTab==='phrases'?'Слова →':'Фразы →')+'</button></section>',
-    words, phrases, phraseTones: speechPhraseTones, tab: state.toneTab,
+    words, phrases, phraseTones: speechPhraseTones, tab: state.toneTab, mirrorTarget:true,
     audio: text => audioButton(text, speaker),
     mic: (text, id) => {
       if (typeof id === 'number' && state.practiceMode === 'self') {
@@ -2469,13 +2482,26 @@ function finish() {
     result('Персональный рассказ',state.storyConfirmed?'Подтверждён учеником':'Не подтверждён')+'</dl></details>';
 
 }
-async function play(text,button) {
+function advanceWordReplay(sequence){
+  if(wordReplay!==sequence || state.step!==2)return;
+  const index=sequence.order[sequence.cursor++];
+  if(index===undefined){wordReplay=null;repeatWordsButton.textContent='↻ Повторить';setStatus('Повторение шести основных слов завершено.',true);return;}
+  const word=words[index],button=[...workspace.querySelectorAll('.word-row [data-say]')].find(b=>normalize(b.dataset.say)===normalize(word.zh));
+  if(!button){clearMedia();setStatus('Не удалось найти запись для повторения.');return;}
+  button.closest('.word-row')?.scrollIntoView({block:'nearest'});
+  play(word.zh,button,sequence);
+}
+function repeatVocabulary(){
+  if(wordReplay){clearMedia();setStatus('Повторение остановлено.');return;}
+  clearMedia();const sequence={order:[0,3,4,1,2,5],cursor:0};wordReplay=sequence;repeatWordsButton.textContent='■ Стоп';advanceWordReplay(sequence);
+}
+async function play(text,button,sequence=null) {
   const clip = clips.get(normalize(text));
   if (!clip) {
     setStatus('Отдельной записи для «' + text + '» пока нет.');
     return;
   }
-  clearMedia();
+  clearMedia(Boolean(sequence));
   const player = new Audio(clip);
   audio = player;
   const origin = scope();
@@ -2484,6 +2510,7 @@ async function play(text,button) {
     if (audio !== player || origin !== scope()) return;
     audio = null;
     button.removeAttribute('aria-pressed');
+    if(sequence && wordReplay===sequence){wordReplay=null;repeatWordsButton.textContent='↻ Повторить';}
     setStatus('Аудио недоступно. Проверь интернет и повтори. Прогресс не засчитывается.');
   };
   player.addEventListener('error',failure,{once:true});
@@ -2506,6 +2533,7 @@ async function play(text,button) {
     } else {
       setStatus('');
     }
+    if(sequence)advanceWordReplay(sequence);
   },{once:true});
   try {
     await player.play();
@@ -2747,6 +2775,8 @@ const actions = {
   },
   flip: (value,button) => flipWord(button.closest('.word-row')),
   say: (value,button) => play(value,button),
+  repeatWords: () => repeatVocabulary(),
+  mirrorTarget: value => {if(state.step===6)window.PandaPremiumPilot?.selectTarget(value);},
   test: value => openTest(Number(value)),
   quizType: value => startCourseType(Number(value)),
   quizRetry: value => startCourseReplay(value === 'all' ? null : Number(value)),
