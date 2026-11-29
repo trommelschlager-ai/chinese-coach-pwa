@@ -133,7 +133,8 @@ function remember(spoken){
  // v435: facts stay only in this open session. A corrected "没有妹妹"
  // also clears the stale age remembered from an earlier "有妹妹".
  state.profile=mergePandaFacts435(state.profile,spoken);
- if(spoken?.known&&!spoken.correction)saveSharedPandaProfile(storage,state.profile);
+ // Persist only facts explicitly provided in this turn, not the stale session snapshot.
+ if(spoken?.known&&!spoken.correction)saveSharedPandaProfile(storage,mergePandaFacts435({},spoken));
 }
 function makeRow(entry,full=false){
  const row=document.createElement('article'),who=document.createElement('strong');who.textContent=entry.who==='you'?'Ты: ':entry.who==='example'?'💡 Правильный пример: ':'Панда: ';row.append(who,document.createTextNode(entry.hanzi));
@@ -163,9 +164,12 @@ function say(line,autoplay=true,analysis=null){
 function learner(input,spoken){record('you',input,spoken?.known?spoken.pinyin:null,spoken?.known?spoken.translation:null,spoken);showLearnerFeedback(spoken);state.answers.push(input);if(state.answers.length>16)state.answers.shift()}
 // Personal correction review: same browser deck as HSK2 My Day, no raw learner speech.
 let personalCorrection=null,personalReviewRoot=null,personalReviewActive=null,personalReviewRetry=null;
+let personalInputSource='unverified';
 function rememberPersonalCorrection(c,confidence){
  personalCorrection=null;
- if(c?.category!=='grammar'||c.uncertain||(typeof confidence==='number'&&confidence<.85))return;
+ // ASR confidence is not proof of what was actually said. Only a submitted text
+ // (including a manually checked ASR draft) may become a persistent grammar card.
+ if(personalInputSource!=='confirmed-text'||c?.category!=='grammar'||c.uncertain||(typeof confidence==='number'&&confidence<.85))return;
  personalCorrection={correction:c,confidence,saved:false};
  if(personalReviewRoot?.querySelector('#pg-review-consent')?.checked)savePersonalCorrection();
 }
@@ -193,7 +197,7 @@ function mountPersonalReview(){
  if(personalReviewRoot){refreshPersonalReview();return}
  const host=$('history-dialog');if(!host)return;
  const root=document.createElement('details');root.id='pg-personal-review';
- root.innerHTML='<summary id="pg-review-summary">📚 Мои ошибки</summary><label><input id="pg-review-consent" type="checkbox"> Сохранять исправления и результаты в этом браузере</label><p>Только учебные исправления. Без исходной речи и аудио. Согласие выключается после перезагрузки.</p><p id="pg-review-stats"></p><button id="pg-review-save" type="button">Сохранить последнее исправление</button><button id="pg-review-start" type="button">Тренировать ошибки</button><p id="pg-review-status" role="status"></p><form id="pg-review-form" hidden><p id="pg-review-prompt"></p><input id="pg-review-input" maxlength="100" aria-label="Переведи на китайский" autocomplete="off"><button type="submit">Проверить</button><p id="pg-review-feedback" role="status"></p><button id="pg-review-next" type="button" hidden>Следующая карточка</button><button id="pg-review-close" type="button">Закончить тренировку</button></form><div id="pg-review-list"></div><button id="pg-review-clear" type="button">Удалить личные карточки ошибок</button>';
+ root.innerHTML='<summary id="pg-review-summary">📚 Мои ошибки</summary><label><input id="pg-review-consent" type="checkbox"> Сохранять исправления и результаты в этом браузере</label><p>Только подтверждённые текстовые исправления. Голосовое распознавание само по себе не сохраняется. Без исходной речи и аудио. Согласие выключается после перезагрузки.</p><p id="pg-review-stats"></p><button id="pg-review-save" type="button">Сохранить последнее исправление</button><button id="pg-review-start" type="button">Тренировать ошибки</button><p id="pg-review-status" role="status"></p><form id="pg-review-form" hidden><p id="pg-review-prompt"></p><input id="pg-review-input" maxlength="100" aria-label="Переведи на китайский" autocomplete="off"><button type="submit">Проверить</button><p id="pg-review-feedback" role="status"></p><button id="pg-review-next" type="button" hidden>Следующая карточка</button><button id="pg-review-close" type="button">Закончить тренировку</button></form><div id="pg-review-list"></div><button id="pg-review-clear" type="button">Удалить личные карточки ошибок</button>';
  host.insertBefore(root,$('history'));personalReviewRoot=root;
  const q=id=>root.querySelector('#'+id);
  const close=()=>{personalReviewActive=null;personalReviewRetry=null;q('pg-review-form').hidden=true;q('pg-review-list').hidden=false;q('pg-review-input').value='';q('pg-review-feedback').textContent='';refreshPersonalReview()};
@@ -430,7 +434,8 @@ function continueMovie(line){
  say(hsk2Line(line));
  note('Продолжаем разговор. Тоны не оценивались.');
 }
-function submit(raw){
+function submit(raw,source='unverified'){
+ personalInputSource=source;
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
  const pending=state.fullAnswer;
@@ -915,7 +920,7 @@ function startRecognition(){
    $('message').focus();return;
   }
   state.confidence=confidence;
-  submit(text);
+  submit(text,'asr');
   // ASR returns text and optional confidence, never a validated acoustic tone score.
   const latestLearner=[...state.history].reverse().find(turn=>turn.who==='you'&&turn.hanzi===text);
   const correctionHanzi=latestLearner?.analysis?.correction?.inlineConversation?null:latestLearner?.analysis?.correction?.hanzi||null;
@@ -989,7 +994,7 @@ function openAskPandaGuide(){
 }
 $('ask-panda-open').addEventListener('click',openAskPandaGuide);
 
-$('message-form').addEventListener('submit',e=>{e.preventDefault();state.confidence=null;submit($('message').value)});
+$('message-form').addEventListener('submit',e=>{e.preventDefault();state.confidence=null;submit($('message').value,'confirmed-text')});
 $('mic').addEventListener('click',startRecognition);$('speech-allow').addEventListener('click',()=>{state.speechConsent=true;$('speech-dialog').close();startRecognition()});
 $('hear').addEventListener('click',()=>play());$('speed-toggle').addEventListener('click',()=>{state.slow=!state.slow;$('speed-toggle').textContent=state.slow?'🐢 0,8×':'▶ 1×';$('speed-toggle').setAttribute('aria-pressed',String(state.slow));if(audio)audio.playbackRate=state.slow?.8:1});
 $('mode-short').addEventListener('click',()=>setMode('short'));$('mode-nonstop').addEventListener('click',()=>setMode('nonstop'));
@@ -1076,7 +1081,7 @@ window.PandaApprovedBridge337={
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
  setMode:mode=>{if(mode==='short'||mode==='nonstop')setMode(mode)},
- send:value=>submit(value),mic:()=>startRecognition(),note:text=>note(text)
+ send:value=>submit(value,'confirmed-text'),mic:()=>startRecognition(),note:text=>note(text)
 };
 
 const opening={hanzi:'你好！',pinyin:'Nǐ hǎo!',ru:'Привет!',audioKey:'你好'};
