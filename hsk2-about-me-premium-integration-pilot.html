@@ -3043,7 +3043,7 @@ window.PandaTonePopup=mountTonePopup({clearMedia,onPractice:markSelfSpoken});
 window.PandaPremiumPilot=mountPilot({workspace, app, words, clips, normalize, getState:()=>state, completed:()=>[0,1,2,3,4].every(sectionComplete), clearMedia,popupMode:true});
 window.PandaPremiumPilot.render();
 if ('serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('./sw.js?v=396',{scope:'./',updateViaCache:'none'})
+  navigator.serviceWorker.register('./sw.js?v=397',{scope:'./',updateViaCache:'none'})
     .then(()=>navigator.serviceWorker.ready)
     .then(reg=>reg.active?.postMessage({type:'CACHE_PREMIUM_LESSON'}))
     .catch(()=>{ /* Online practice and local progress remain available. */ });
