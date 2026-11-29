@@ -1,7 +1,7 @@
 name: Panda Premium browser microphone QA
 on:
   push:
-    branches: [feature/premium-study-tools-20261128]
+    branches: [feature/premium-study-tools-20261128, fix/panda-premium-mirror-20261129]
     paths:
       - 'assets/panda-premium-lesson-pilot-v1.mjs'
       - 'assets/panda-tone-validator-pilot-v01.mjs'
