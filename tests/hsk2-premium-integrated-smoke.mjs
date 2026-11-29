@@ -66,6 +66,15 @@ try {
     await page.locator('.word-row [data-say]').nth(i).click();
     await page.waitForFunction(n=>window.PandaGoHSK2Preview.getProgress().heardWords.length===n,i+1,{timeout:15000});
   }
+  const repeat=page.locator('#premium-repeat-words');
+  check(await repeat.isVisible(),'Vocabulary repeat control missing');
+  await repeat.click();
+  await page.waitForFunction(()=>document.querySelector('#premium-repeat-words').textContent.includes('Стоп'));
+  await repeat.click();
+  check(await repeat.innerText().then(x=>x.includes('Повторить')),'Repeat must be cancellable');
+  await repeat.click();
+  await page.waitForFunction(()=>document.querySelector('#feedback')?.textContent.includes('Повторение шести основных слов завершено.'),null,{timeout:60000});
+  check((await page.evaluate(()=>window.PandaGoHSK2Preview.getProgress())).heardWords.length===6,'Repeat must retain earned progress');
   check(await page.locator('.pg433-tabs button').nth(1).isEnabled(),'Grammar must unlock immediately after 6/6 without Next');
   check(await page.locator('.pg433-tabs button').nth(2).isDisabled(),'Speech must remain locked before grammar');
   await page.reload();
@@ -87,6 +96,10 @@ try {
   await page.locator('.reference-speech-banner [data-tone-tab="phrases"]').click();
   const speechPhrases=await page.locator('.pg-standard-speech-row .pg-standard-cn').allTextContents();
   for(const phrase of ['我来自俄罗斯。','我现在住在莫斯科。','我的爱好是听音乐。','我每天学习中文。']) check(speechPhrases.includes(phrase),'Approved speech phrase missing: '+phrase);
+  const target='我每天学习中文。';
+  await page.locator('[data-mirror-target="'+target+'"]').click();
+  check(await page.locator('[data-panda-validator] select').inputValue()==='我每天学习中文','Mirror target must match clicked phrase');
+  check(await page.locator('[data-premium-pilot] h3').innerText().then(x=>x.includes('我每天学习中文')),'Mirror must show selected phrase');
   await page.locator('.reference-speech-banner [data-tone-tab="words"]').click();
 
   await page.locator('.pg-standard-speech-row [data-mic]').first().click();
