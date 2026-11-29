@@ -1034,15 +1034,24 @@ function resolvePandaEntry(search){
 const entry=resolvePandaEntry(location.search);
 initLesson(selectConversation(location.search).id);resize();document.documentElement.dataset.pandaLiveReady='true';
 if(entry.kind==='hsk2'){
- beginHSK2(entry.id,0,false);
- state.history=[];refreshHistory();say(opening,false);
+ // A lesson/topic deep link starts on its first curriculum question, not a greeting.
+ // The general home entry retains its original introductory conversation.
+ const firstQuestion=entry.beginnerGreeting?0:Math.max(0,getTopic(entry.id).questions.findIndex(q=>/[？?]\s*$/.test(q.q)));
+ beginHSK2(entry.id,firstQuestion,false,true);
+ state.history=[];refreshHistory();
+ let firstAudio;
  if(entry.beginnerGreeting){
+  say(opening,false);
   const question=PILOT_LINES[1];
   state.prompt={line:question};
   say(question,false);
- }else askHSK2(false);
- const greet=()=>{if(!document.hidden)play(opening)};
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',greet,{once:true});else greet();
+  firstAudio=opening;
+ }else{
+  askHSK2(false);
+  firstAudio=state.display;
+ }
+ const startAudio=()=>{if(!document.hidden&&(lookupPandaVoiceClip(firstAudio?.hanzi||firstAudio?.panda)||lookupPandaVoiceClip(firstAudio?.audioKey)))play(firstAudio)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startAudio,{once:true});else startAudio();
 }else if(entry.kind!=='scenario'){play();}
 
 // Load only on the explicit experimental URL, fail open to the established brain.
