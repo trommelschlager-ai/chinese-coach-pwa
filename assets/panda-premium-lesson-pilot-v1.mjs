@@ -112,6 +112,7 @@ export function mountPilot({workspace,app,words,clips,normalize,getState,complet
   const max=Math.max(2,...[...(result.reference?.points||[]),...result.learner.points].map(p=>Math.abs(p.semitones)));
   for(const [curve,color] of [[result.reference,'#b88a35'],[result.learner,'#25805b']]){if(!curve?.available)continue;const path=document.createElementNS(ns,'polyline');path.setAttribute('points',curve.points.map(p=>(10+p.x*280)+','+(70-p.semitones/max*58)).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width','3');svg.append(path);}
   host.replaceChildren(svg,node('p',result.reference?'Золотой — образец; зелёный — ученик.':'Зелёный — измеренная высота голоса, не эталон тона.'));
+  if(result.reference?.trimmedFrames||result.learner?.trimmedFrames)host.append(node('p','Показан устойчивый участок: ненадёжные края записи исключены.'));
  }
  window.addEventListener('pagehide',()=>{stopMedia();motion.reset();});
  window.addEventListener('pageshow',e=>{if(e.persisted)render();});
