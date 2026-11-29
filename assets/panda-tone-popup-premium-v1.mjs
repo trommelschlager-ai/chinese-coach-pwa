@@ -3,39 +3,54 @@ import {estimatePitch} from './panda-tone-analytics-v457.mjs';
 import {estimatePitchAutocorrelation} from './panda-tone-recording-analysis-v465.mjs';
 import {toneTarget} from './panda-tone-validator-context-v01.mjs';
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return (s[Math.floor((s.length-1)/2)]+s[Math.floor(s.length/2)])/2;};
+// Pitch tracker for short Mandarin vowels: normalized correlation, with
+// first strong local peak to avoid choosing a multiple-period octave.
+// No target tone or target word is used to infer the learner's curve.
+export function pitchFrame(input,rate){
+ const factor=Math.max(1,Math.round(rate/12000)),n=Math.floor(input.length/factor),sr=rate/factor;
+ if(n<240)return null;
+ const v=new Float64Array(n);let mean=0;
+ for(let i=0;i<n;i++){let sum=0;for(let j=0;j<factor;j++)sum+=input[i*factor+j];v[i]=sum/factor;mean+=v[i];}mean/=n;
+ const power=new Float64Array(n+1);for(let i=0;i<n;i++){v[i]-=mean;power[i+1]=power[i]+v[i]*v[i];}
+ if(power[n]/n<.000015)return null;
+ const lo=Math.max(2,Math.floor(sr/550)),hi=Math.min(Math.ceil(sr/65),Math.floor(n/2));
+ const corr=new Float64Array(hi+1);
+ for(let lag=lo;lag<=hi;lag++){let sum=0;for(let j=0;j<n-lag;j++)sum+=v[j]*v[j+lag];const den=Math.sqrt(power[n-lag]*(power[n]-power[lag]));corr[lag]=den?sum/den:0;}
+ const peaks=[];for(let k=lo+1;k<hi;k++)if(corr[k]>=corr[k-1]&&corr[k]>=corr[k+1]&&corr[k]>=.65)peaks.push(k);
+ if(!peaks.length)return null;
+ const best=Math.max(...peaks.map(k=>corr[k]));
+ const k=peaks.find(k=>corr[k]>=Math.max(.67,best*.89));
+ const d=corr[k-1]-2*corr[k]+corr[k+1],offset=Math.abs(d)>1e-8?Math.max(-.5,Math.min(.5,.5*(corr[k-1]-corr[k+1])/d)):0;
+ return {hz:sr/(k+offset),clarity:corr[k]};
+}
 export function wordPitch(buffer){
- const rate=buffer.sampleRate,samples=buffer.getChannelData(0),width=Math.min(4096,Math.round(rate*.045)),hop=Math.round(rate*.012);
- if(!Number.isFinite(rate)||rate<8000||samples.length/rate>12||width<1024)return [];
- let peak=0;for(let i=0;i<samples.length;i+=4)peak=Math.max(peak,Math.abs(samples[i]));
- if(peak<.008)return [];
- const gain=Math.max(1,Math.min(6,.25/peak)),frames=[];
- for(let i=0;i+width<=samples.length;i+=hop){
-  const window=new Float32Array(width);let energy=0;
-  for(let j=0;j<width;j++){const v=samples[i+j];energy+=v*v;window[j]=Math.max(-1,Math.min(1,v*gain));}
-  if(Math.sqrt(energy/width)<Math.max(.003,peak*.035))continue;
-  const a=estimatePitch(window,rate),b=a?.clarity>=.72?a:estimatePitchAutocorrelation(window,rate);
-  if(b&&b.clarity>=.72&&b.hz>=70&&b.hz<=550)frames.push({t:(i+width/2)/rate,hz:b.hz});
+ const rate=buffer.sampleRate,samples=buffer.getChannelData(0),width=Math.round(rate*.04),hop=Math.max(1,Math.round(rate*.01));
+ if(!Number.isFinite(rate)||rate<8000||samples.length/rate>12||width<320)return [];
+ const windows=[];for(let i=0;i+width<=samples.length;i+=hop){let e=0;for(let j=i;j<i+width;j+=2)e+=samples[j]**2;windows.push({i,rms:Math.sqrt(e/Math.ceil(width/2))});}
+ if(!windows.length)return [];
+ const peak=Math.max(...windows.map(w=>w.rms));if(peak<.0015)return [];
+ const sorted=windows.map(w=>w.rms).sort((a,b)=>a-b),floor=sorted[Math.floor(sorted.length*.15)];
+ const gate=Math.max(.001,Math.min(peak*.16,Math.max(floor*2,peak*.035)));
+ const gain=Math.max(1,Math.min(12,.08/peak)),frames=[];
+ for(const w of windows){if(w.rms<gate)continue;
+  const input=Float32Array.from(samples.subarray(w.i,w.i+width),v=>v*gain);
+  const a=pitchFrame(input,rate);
+  if(a&&a.hz>=65&&a.hz<=550)frames.push({t:(w.i+width/2)/rate,hz:a.hz});
  }
- if(frames.length<8||frames.at(-1).t-frames[0].t<.12)return [];
- // Do not connect separate voiced regions, or bridge possible octave errors.
- // Reject isolated tracking spikes only, never replace real pitch with expected tones.
- const filtered=frames.filter((p,i)=>{
-  if(i===0||i===frames.length-1)return true;
-  const a=frames[i-1],b=frames[i+1];
-  if(p.t-a.t>.045||b.t-p.t>.045)return true;
-  return !(Math.abs(12*Math.log2(p.hz/a.hz))>5&&Math.abs(12*Math.log2(p.hz/b.hz))>5&&Math.abs(12*Math.log2(a.hz/b.hz))<2);
- });
- // An isolated end-point cannot define the scale.
- const stable=filtered.filter((p,i)=>[filtered[i-1],filtered[i+1]].some(q=>q&&Math.abs(p.t-q.t)<=.05&&Math.abs(12*Math.log2(p.hz/q.hz))<4.5));
- if(stable.length<8||stable.at(-1).t-stable[0].t<.12)return [];
- const base=median(stable.map(p=>p.hz)),start=stable[0].t,span=stable.at(-1).t-start;
- return stable.map((p,i)=>({x:(p.t-start)/span,y:12*Math.log2(p.hz/base),break:i===0||p.t-stable[i-1].t>.065||Math.abs(12*Math.log2(p.hz/stable[i-1].hz))>4.5}));
+ if(frames.length<6)return [];
+ const clean=frames.filter((p,i)=>{const a=frames[i-1],b=frames[i+1];if(!a||!b||p.t-a.t>.035||b.t-p.t>.035)return true;
+ return !(Math.abs(12*Math.log2(p.hz/a.hz))>5&&Math.abs(12*Math.log2(p.hz/b.hz))>5&&Math.abs(12*Math.log2(a.hz/b.hz))<2);});
+ const runs=[];let run=[];
+ for(const p of clean){const prev=run.at(-1);if(prev&&(p.t-prev.t>.07||Math.abs(12*Math.log2(p.hz/prev.hz))>6)){if(run.length>=4)runs.push(run);run=[];}run.push(p);}if(run.length>=4)runs.push(run);
+ const usable=runs.flat();if(usable.length<6||usable.at(-1).t-usable[0].t<.08)return [];
+ const base=median(usable.map(p=>p.hz)),start=usable[0].t,span=usable.at(-1).t-start;
+ return runs.flatMap(run=>run.map((p,i)=>({x:(p.t-start)/span,y:12*Math.log2(p.hz/base),break:i===0,t:p.t,hz:p.hz})));
 }
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
 const button=(txt,fn,cls)=>{const b=el('button',txt,cls);b.type='button';b.addEventListener('click',fn);return b;};
 export function pitchRange(...series){
  const a=series.flat().map(p=>Math.abs(p.y)).filter(Number.isFinite).sort((a,b)=>a-b);
- return Math.max(3,Math.ceil(a[Math.floor(Math.max(0,a.length-1)*.92)]||0));
+ return Math.max(3,Math.ceil(a.at(-1)||0));
 }
 function chart(host,points,color,range){
  host.replaceChildren();
@@ -88,7 +103,7 @@ export function mountTonePopup({clearMedia,onPractice}){
   const stopPlayer=()=>{player?.pause();player=null;};
   const dispose=()=>{dead=true;epoch++;clearTimeout(timer);stopTracks();if(rec?.state==='recording'){try{rec.stop();}catch{}}stopPlayer();if(url)URL.revokeObjectURL(url);if(dialog.open)dialog.close();dialog.remove();if(opener?.isConnected)opener.focus({preventScroll:true});};
   active={dispose};
-  const compare=()=>{const range=pitchRange(reference,learner);if(reference.length)chart(referenceGraph,reference,'#b88a35',range);if(learner.length)chart(greenGraph,learner,'#25805b',range);};
+  const compare=()=>{if(reference.length)chart(referenceGraph,reference,'#b88a35',pitchRange(reference));if(learner.length)chart(greenGraph,learner,'#25805b',pitchRange(learner));};
   async function decode(data){const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)throw Error('График недоступен');const ctx=new AC();try{return wordPitch(await ctx.decodeAudioData(data));}finally{await ctx.close().catch(()=>{});}}
   const listen=button('🔊 Образец',()=>play(src),'tone-pop-secondary');listen.disabled=!src;
   const replay=button('🔊 Моя запись',()=>play(url),'tone-pop-secondary');replay.disabled=true;
@@ -101,19 +116,19 @@ export function mountTonePopup({clearMedia,onPractice}){
    if(!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder){status.textContent='Микрофон недоступен. Можно прослушать образец.';return;}
    const current=++epoch;capturing=true;stopPlayer();again.disabled=true;listen.disabled=true;replay.disabled=true;confirm.hidden=true;learner=[];greenGraph.replaceChildren(el('p','Ожидаю голос…'));if(url){URL.revokeObjectURL(url);url=null;}status.textContent='Разреши доступ к микрофону.';
    let acquired;
-   try{acquired=await navigator.mediaDevices.getUserMedia({audio:true});if(dead||current!==epoch){acquired.getTracks().forEach(t=>t.stop());return;}stream=acquired;rec=new MediaRecorder(stream);const parts=[];
+   try{acquired=await navigator.mediaDevices.getUserMedia({audio:{autoGainControl:false,noiseSuppression:false,echoCancellation:false,channelCount:1}});if(dead||current!==epoch){acquired.getTracks().forEach(t=>t.stop());return;}stream=acquired;rec=new MediaRecorder(stream);const parts=[];
     rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
     rec.onerror=()=>{if(dead||current!==epoch)return;clearTimeout(timer);stopTracks();capturing=false;again.disabled=false;again.textContent='🎤 Сказать ещё раз';listen.disabled=!src;status.textContent='Ошибка записи. Повтори.';};
     rec.onstop=async()=>{clearTimeout(timer);stopTracks();if(dead||current!==epoch)return;capturing=false;again.disabled=false;again.textContent='🎤 Сказать ещё раз';listen.disabled=!src;
      const blob=new Blob(parts,{type:rec.mimeType});if(!blob.size){status.textContent='Пустая запись. Повтори.';return;}
      url=URL.createObjectURL(blob);replay.disabled=false;status.textContent='Строю график высоты…';
-     try{const pts=await decode(await blob.arrayBuffer());if(dead||current!==epoch)return;learner=pts;compare();if(!pts.length)chart(greenGraph,pts,'#25805b',4);status.textContent=pts.length?'Сравни движение голоса с учебной схемой. Тоны пока не оценены.':'Недостаточно чистого сигнала. Прослушай запись или повтори.';if(Number.isInteger(index)&&index>=0&&index<6)confirm.hidden=false;}
+     try{const pts=await decode(await blob.arrayBuffer());if(dead||current!==epoch)return;learner=pts;compare();if(!pts.length)chart(greenGraph,pts,'#25805b',4);status.textContent=pts.length?'Показана измеренная высота голоса. Сравни направление линий; тоны пока не оценены.':'Недостаточно чистого сигнала. Прослушай запись или повтори.';if(Number.isInteger(index)&&index>=0&&index<6)confirm.hidden=false;}
      catch{if(!dead&&current===epoch){status.textContent='График недоступен. Запись можно прослушать; тоны не оценены.';if(Number.isInteger(index)&&index>=0&&index<6)confirm.hidden=false;}}
     };
     rec.start();again.disabled=false;again.textContent='■ Готово';status.textContent='Говори сейчас. Запись остановится автоматически.';timer=setTimeout(()=>{if(!dead&&rec?.state==='recording')rec.stop();},3500);
    }catch(e){acquired?.getTracks().forEach(t=>t.stop());if(dead||current!==epoch)return;stopTracks();capturing=false;again.disabled=false;again.textContent='🎤 Сказать ещё раз';listen.disabled=!src;status.textContent='Микрофон недоступен. Разреши доступ и повтори.';}
   }
-  dialog.append(top,target,expected,gold,green,result,controls,measured,el('small','Золото: учебная шкала 1–5. Зелёный: измеренные полутоны, не баллы. Границы слогов ещё не определены.','tone-pop-note'));
+  dialog.append(top,target,expected,gold,green,result,controls,measured,el('small','Золото: учебная схема 1–5. Зелёный: полутоны относительно середины твоего голоса. Пробелы — участки без надёжной частоты. Границы слогов ещё не определены.','tone-pop-note'));
   dialog.addEventListener('cancel',e=>{e.preventDefault();close();});dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close();}});
   document.body.append(dialog);dialog.showModal();
   if(src)fetch(src).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();}).then(decode).then(p=>{if(dead)return;reference=p;if(p.length)compare();else chart(referenceGraph,p,'#b88a35',4);}).catch(()=>{if(!dead)referenceGraph.replaceChildren(el('p','График образца недоступен.'));});
