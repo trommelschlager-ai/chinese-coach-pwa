@@ -121,7 +121,7 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
 <div id="live-panda" class="live" aria-live="polite"></div><div id="live-learner" class="live" aria-live="polite"></div><div id="mode-ring" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div></main>
 <section id="shade" role="dialog" aria-modal="true" aria-labelledby="title"><div id="sheet"><header><h2 id="title">Panda Street AI</h2><button id="close" type="button" aria-label="Закрыть">×</button></header><div id="body"></div></div></section>
-<script src="./assets/panda-street-voice-v20261125.js"></script>
+<script src="./assets/panda-street-voice-v20261125.js?v=intro-call-test1"></script>
 <script src="./assets/panda-street-lesson3.js"></script>
 <script>
 (()=>{'use strict';
@@ -638,7 +638,7 @@ el('row1').onclick=()=>history.length?speak(history.at(-1).panda.zh):phrase(0);
 el('row2').onclick=()=>history.length?composition():phrase(1);
 el('short').onclick=shortMode;el('nonstop').onclick=async()=>{mode='nonstop';paint();const b=await streetBrainPromise;if(b){const start=b.start('nonstop');liveRow('live-panda',start);speak(start.zh)}composition()};
 el('send').onclick=composition;el('mic').onclick=listen;el('history').onclick=historyView;
-el('topics').onclick=shortMode;el('book').onclick=async()=>{const hint=(await streetBrainPromise)?.lessonHint?.();if(hint){popup('Подсказка','<p class="hanzi">'+esc(hint.zh)+'</p><p class="py">'+esc(hint.py)+'</p><p class="ru">'+esc(hint.ru)+'</p><button class="action" id="usehint">Ответить</button>');el('usehint').onclick=composition;return}popup('Подсказка',`<p class="hint">Ответь на текущую фразу Панды:</p><div class="hanzi">我有点忙。</div><div class="py">Wǒ yǒudiǎn máng.</div><div class="ru">Я немного занят.</div><div class="actions"><button class="action primary" id="usehint">Попробовать ответить</button></div>`);el('usehint').onclick=composition;};
+el('topics').onclick=shortMode;el('book').onclick=async()=>{const hint=(await streetBrainPromise)?.lessonHint?.();if(hint){popup('Подсказка','<p class="hanzi">'+esc(hint.zh)+'</p><p class="py">'+esc(hint.py)+'</p><p class="ru">'+esc(hint.ru)+'</p>'+(globalThis.PandaStreetVoiceV20261125?.lookup(hint.zh,'male')?'<button class="action" id="hear-street-hint">Слушать</button>':'')+'<button class="action" id="usehint">Ответить</button>');const hear=el('hear-street-hint');if(hear)hear.onclick=()=>speak(hint.zh);el('usehint').onclick=composition;return}popup('Подсказка',`<p class="hint">Ответь на текущую фразу Панды:</p><div class="hanzi">我有点忙。</div><div class="py">Wǒ yǒudiǎn máng.</div><div class="ru">Я немного занят.</div><div class="actions"><button class="action primary" id="usehint">Попробовать ответить</button></div>`);el('usehint').onclick=composition;};
 const themeButton=el('theme');
 const themeKey='panda-street-theme';
 function applyTheme(theme){
