@@ -1637,6 +1637,36 @@ html.course-layout body #app#app[data-view="6"] #pg433#pg433 .premium-mirror-res
 html.course-layout body #app#app[data-view="6"] #pg433#pg433 [data-premium-status] {color:#17483d!important;font-weight:650!important}
 html.course-layout body #app#app[data-view] #pg433#pg433 [data-say][aria-pressed="true"] {outline:2px solid #d5b16b!important;outline-offset:2px!important}
 </style>
+<style id="premium-tone-popup-v1">
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 .pg-standard-speech-row{grid-template-rows:auto!important;grid-template-columns:minmax(0,1fr) 44px 44px!important;padding:8px!important}
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 .pg-standard-tones{display:none!important}
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 .pg-standard-speech-row>.orb{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important}
+.premium-tone-popup{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(94vw,440px);max-width:94vw;max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;border:2px solid #d5b16b;border-radius:22px;padding:12px;background:#fff5e3;color:#17483d;box-shadow:0 12px 40px #001b16aa;font:14px/1.25 system-ui,sans-serif}
+.premium-tone-popup::backdrop{background:#001b16b8}
+.premium-tone-popup *{box-sizing:border-box}
+.premium-tone-popup .tone-pop-top{display:flex;align-items:center;justify-content:center;position:relative;margin:0 0 8px}
+.premium-tone-popup h2{margin:0;padding:0 26px;font:700 clamp(21px,6vw,27px)/1.1 Georgia,serif;color:#17483d;text-align:center}
+.premium-tone-popup .tone-pop-close{position:absolute;right:0;top:0;width:32px;height:32px;min-height:0;border:0;background:transparent;color:#17483d;font-size:26px;padding:0}
+.premium-tone-popup .tone-pop-word{border:1px solid #d8c49d;background:linear-gradient(140deg,#fbf2df,#eee0be);border-radius:14px;padding:6px;display:grid;gap:1px;text-align:center}
+.premium-tone-popup .tone-pop-word strong{font:700 clamp(28px,9vw,40px)/1.1 system-ui,sans-serif}
+.premium-tone-popup .tone-pop-word span{font-size:16px;font-weight:650}
+.premium-tone-popup .tone-pop-word small{font-size:13px;color:#52675d}
+.premium-tone-popup .tone-pop-expected{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;padding:5px 0}
+.premium-tone-popup .tone-pop-expected span{padding:3px 6px;border-radius:8px;background:#eaddbc;font-size:11px}
+.premium-tone-popup .tone-pop-chart{border:1px solid #d8c49d;background:#fff9ed;border-radius:12px;padding:6px 8px;margin-bottom:6px}
+.premium-tone-popup .tone-pop-chart h3{margin:0;font:700 14px/1.2 system-ui,sans-serif;color:#17483d}
+.premium-tone-popup .tone-pop-chart svg{width:100%;height:clamp(54px,11dvh,80px);display:block}
+.premium-tone-popup .tone-pop-chart p{margin:6px 0;min-height:28px;font-size:12px;color:#52675d}
+.premium-tone-popup .tone-pop-result{border:1px solid #d8c49d;border-radius:12px;background:#f6ebd6;padding:7px;margin:6px 0}
+.premium-tone-popup .tone-pop-status{margin:3px 0 0;font-size:12px}
+.premium-tone-popup .tone-pop-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.premium-tone-popup .tone-pop-controls button{border:1px solid #17483d;border-radius:999px;min-height:39px;padding:5px;color:#17483d;background:#fff9ed;font:650 12px/1.15 system-ui,sans-serif;white-space:normal}
+.premium-tone-popup .tone-pop-controls button[hidden]{display:none}
+.premium-tone-popup .tone-pop-controls button:disabled{opacity:.5}
+.premium-tone-popup .tone-pop-controls .tone-pop-primary{grid-column:1/-1;background:linear-gradient(#21664f,#0b4031);color:#fff4d7;font-size:15px}
+.premium-tone-popup .tone-pop-note{display:block;color:#52675d;font-size:10px;margin-top:5px;line-height:1.2}
+@media(max-height:580px){.premium-tone-popup{padding:8px}.premium-tone-popup .tone-pop-chart svg{height:48px}}
+</style>
 <meta name="application-version" content="HSK2 Premium 1.0-rc1">
 </head>
 <body>
@@ -2023,6 +2053,7 @@ function move(step,advance = false) {
 }
 
 function render(resetScroll = false) {
+  window.PandaTonePopup?.close();
   // Earned chapters must be available immediately, including after reload.
   if (courseMode && reconcileUnlockedProgress()) save();
   const step = state.step;
@@ -2344,19 +2375,20 @@ function phraseCards() {
 // Lexical tones, one per syllable. Sandhi is explained separately by Validator.
 const speechPhraseTones = ["3431", "324221", "34444411", "341114", "30444114", "3312212"];
 
+function speechWords(){return [...words,...referenceVocabulary.map((w,i)=>({...w,tones:[[3],[4],[2,0],[4]][i]}))];}
 function tones() {
   return PandaHsk2Speech.render({
-    hero: '<section class="reference-speech-banner"><div><strong>Студия речи</strong><small>Тренировка тонов · сравни с образцом</small></div><button type="button" class="soft" data-tone-tab="'+(state.toneTab==='phrases'?'words':'phrases')+'">'+(state.toneTab==='phrases'?'Слова →':'Фразы →')+'</button></section>',
-    words, phrases, phraseTones: speechPhraseTones, tab: state.toneTab, mirrorTarget:true,
+    hero: '<section class="reference-speech-banner"><div><strong>Студия речи</strong><small>Слушай → произнеси → сравни</small></div></section>',
+    words:speechWords(), phrases, phraseTones: speechPhraseTones, tab: state.toneTab, mirrorTarget:false,
     audio: text => audioButton(text, speaker),
     mic: (text, id) => {
-      if (typeof id === 'number' && state.practiceMode === 'self') {
+      if (typeof id === 'number' && id<words.length && state.practiceMode === 'self') {
         const repeated = state.selfSpoken.includes(id);
         return '<button type="button" class="orb mic" data-self-spoken="' + id +
           '" aria-label="Я повторил и сравнил: ' + escape(text) + '">' +
           (repeated ? '✓' : microphone) + '</button>';
       }
-      return micButton(id, 'Произнести ' + text + ' · распознавание речи');
+      return micButton(id, 'Сказать ' + text + (typeof id==='number'?' · проверка тона':' · распознавание речи'),typeof id==='number'&&(state.mic.includes(id)||state.selfSpoken.includes(id)));
     },
     status: safeStatus(),
     fallback: state.practiceMode === 'self'
@@ -2838,6 +2870,7 @@ const actions = {
   selfSpoken: value => markSelfSpoken(Number(value)),
   selfQuiz: () => { if (state.step === 3 && state.quizTest === 4) markQuiz(true,'self'); },
   mic: value => {
+    if(state.step===6 && /^\d+$/.test(value)){const i=Number(value),item=speechWords()[i];if(item){if(window.PandaTonePopup)window.PandaTonePopup.open(item,clips.get(normalize(item.zh)),i);else setStatus('Модуль проверки тона ещё загружается.');}return;}
     const phrase = value.startsWith('phrase:') ? phrases[Number(value.slice(7))] : null;
     if (state.step === 6 && !recognitionAvailable()) {
       setStatus('В этом браузере распознавание недоступно. Можно повторить по записи.');
@@ -3005,10 +3038,12 @@ window.PandaGoHSK2Preview = {
 </script>
 <script type="module">
 import {mountPilot} from './assets/panda-premium-lesson-pilot-v1.mjs';
-window.PandaPremiumPilot=mountPilot({workspace, app, words, clips, normalize, getState:()=>state, completed:()=>[0,1,2,3,4].every(sectionComplete), clearMedia});
+import {mountTonePopup} from './assets/panda-tone-popup-premium-v1.mjs';
+window.PandaTonePopup=mountTonePopup({clearMedia,onPractice:markSelfSpoken});
+window.PandaPremiumPilot=mountPilot({workspace, app, words, clips, normalize, getState:()=>state, completed:()=>[0,1,2,3,4].every(sectionComplete), clearMedia,popupMode:true});
 window.PandaPremiumPilot.render();
 if ('serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('./sw.js?v=395',{scope:'./',updateViaCache:'none'})
+  navigator.serviceWorker.register('./sw.js?v=396',{scope:'./',updateViaCache:'none'})
     .then(()=>navigator.serviceWorker.ready)
     .then(reg=>reg.active?.postMessage({type:'CACHE_PREMIUM_LESSON'}))
     .catch(()=>{ /* Online practice and local progress remain available. */ });
