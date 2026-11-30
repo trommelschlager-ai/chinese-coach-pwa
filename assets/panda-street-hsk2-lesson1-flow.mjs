@@ -1,7 +1,17 @@
 import {createLessonConversation, OPEN} from './panda-street-hsk2-dialogue-v1.mjs';
 import {mountWriting} from './panda-street-hsk2-writing-v1.mjs';
-import {lookupApprovedStreetMaleMp3} from './panda-street-approved-male-mp3-v1.mjs';
+import {lookupApprovedStreetMaleMp3, APPROVED_STREET_MALE_MP3, STREET_APPROVED_MALE_VOICE_ID} from './panda-street-approved-male-mp3-v1.mjs';
 
+// These two tracks were approved for this lesson after listening to the exact MP3s.
+const lessonAudio = [
+  ...APPROVED_STREET_MALE_MP3,
+  ...[['最近怎么样？', '05'], ['还行吧。', '06']].map(([hanzi, number]) => ({
+    hanzi, src: 'assets/panda-street-male-voice-v1/' + number + '.mp3',
+    voiceId: STREET_APPROVED_MALE_VOICE_ID, status: 'approved', userChecked: true,
+    reviewRef: 'reviewed:street-luvvoice-20261201-' + number
+  }))
+];
+const lookupLessonAudio = text => lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true});
 const stages = ['Услышь разговор', 'Вопрос и три ответа', 'Проверь себя на слух', 'Повтори за Пандой', 'Собери свой ответ', 'Ответь Панде', 'Поговори с Пандой', 'Твой итог'];
 const normal = ['还行吧。', 'Hái xíng ba.', 'Да нормально.'];
 const busy = ['有点儿忙。', 'Yǒudiǎnr máng.', 'Немного занят.'];
@@ -75,7 +85,7 @@ function stopAudio() {
   playing = null;
 }
 function playClips(lines, status, done = () => {}, rate = 1) {
-  const clips = lines.map(x => lookupApprovedStreetMaleMp3(x[0]));
+  const clips = lines.map(x => lookupLessonAudio(x[0]));
   if (clips.some(x => !x)) return false;
   stopAudio();
   const version = screenVersion;
@@ -100,7 +110,7 @@ function playClips(lines, status, done = () => {}, rate = 1) {
   play(0);
   return true;
 }
-function audioAvailable(lines) { return lines.every(x => lookupApprovedStreetMaleMp3(x[0])); }
+function audioAvailable(lines) { return lines.every(x => lookupLessonAudio(x[0])); }
 function playControl(lines, label, status, done, rate = 1) {
   return audioAvailable(lines) ? button(label, () => playClips(lines, status, done, rate), rate === 1 ? 'primary' : '') : null;
 }
