@@ -29,7 +29,7 @@ const streetIntroduction={
    question:['你好，怎么称呼你？','Nǐ hǎo, zěnme chēnghu nǐ?','Привет, как к тебе обращаться?'],
    hint:['叫我小明就行。','Jiào wǒ Xiǎomíng jiù xíng.','Зови меня просто Сяомин.'],
    reciprocal:['叫我熊猫就行。','Jiào wǒ Xióngmāo jiù xíng.','Зови меня просто Панда.'],
-   full:/^(?:我叫|叫我)[\p{Script=Han}]{1,8}(?:就行)?$|^(?:我叫|叫我)[a-z][a-z -]{0,24}(?:就行)?$/iu,
+   full:/^(?:我叫|叫我|我的名字叫|我的名字是|我是)(?:[\p{Script=Han}]{1,8}|[a-z][a-z -]{0,24})(?:就行|就可以了?|就好)?$/iu,
    short:/^(?:小明|小红|小李|安东|米沙|[a-z][a-z -]{1,24})$/iu,
    model:['叫我{answer}就行。','Jiào wǒ {pinyin} jiù xíng.','Зови меня просто {answer}.'],
    vocabulary:{小明:'Xiǎomíng',小红:'Xiǎohóng',小李:'Xiǎolǐ',安东:'Āndōng',米沙:'Mǐshā'}
@@ -38,7 +38,7 @@ const streetIntroduction={
    question:['你是哪儿的呀？','Nǐ shì nǎr de ya?','Ты откуда?'],
    hint:['我是俄罗斯人。','Wǒ shì Éluósī rén.','Я из России.'],
    reciprocal:['我住在熊猫街。','Wǒ zhù zài Xióngmāo Jiē.','Я живу на улице Панды.'],
-   full:/^我(?:来自(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国|莫斯科|北京|上海)|是(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国)人|是(?:莫斯科|北京|上海)的)$/u,
+   full:/^我(?:来自(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国|莫斯科|北京|上海)|是(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国)(?:人|的)|是(?:莫斯科|北京|上海)的|从(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国|莫斯科|北京|上海)来(?:的)?)$/u,
    short:/^(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国|莫斯科|北京|上海)人?$/u,
    model:['我来自{answer}。','Wǒ láizì {pinyin}.','Я из {translation}.'],
    vocabulary:{中国:['Zhōngguó','Китая'],俄罗斯:['Éluósī','России'],吉尔吉斯斯坦:['Jí’ěrjísīsītǎn','Кыргызстана'],荷兰:['Hélán','Нидерландов'],德国:['Déguó','Германии'],莫斯科:['Mòsīkē','Москвы'],北京:['Běijīng','Пекина'],上海:['Shànghǎi','Шанхая']}
@@ -205,9 +205,12 @@ function createStreetLessonConversation(scenario,storage){
      nextQuestion:null,toneVerified:false,message,completed});
    if(!step)return result(current(),scenario.final?'Финальный разговор завершён.':'Разговор завершён. Можно повторить его или открыть следующий урок.',true);
    const reciprocal=key.endsWith('你呢');
-   const response=reciprocal?key.slice(0,-2):key;
+   const rawResponse=reciprocal?key.slice(0,-2):key;
+   const response=scenario.id===2?rawResponse.replace(/^(?:你好|哈喽|嗨)(?=.)/u,''):rawResponse;
    const repeatKey=step.repeatKey||clean;
-   const valid=pending?repeatKey(response)===repeatKey(pending.zh):step.full.test(response);
+   const nameValue=value=>clean(value).replace(/^(?:我的名字叫|我的名字是|我叫|叫我|我是)/u,'').replace(/(?:就行|就可以了?|就好)$/u,'');
+   const equivalentName=scenario.id===2&&index===0&&pending&&step.full.test(response)&&nameValue(response)===nameValue(pending.zh);
+   const valid=pending?(repeatKey(response)===repeatKey(pending.zh)||equivalentName):step.full.test(response);
    if(valid){
      pending=null;
      index++;
