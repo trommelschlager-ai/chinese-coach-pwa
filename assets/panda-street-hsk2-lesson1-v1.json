@@ -98,6 +98,11 @@
       "你呢？",
       "Nǐ ne?",
       "А у тебя?"
+    ],
+    [
+      "我有点忙。",
+      "Wǒ yǒudiǎn máng.",
+      "Я немного занят."
     ]
   ],
   "stages": [
@@ -115,8 +120,21 @@
     "prompt": "最近怎么样？"
   },
   "audio": {
-    "status": "pending",
-    "policy": "Только утверждённые записи; не подменять системным голосом."
+    "status": "one-approved-clip",
+    "policy": "Только утверждённые записи; не подменять системным голосом.",
+    "listening": [
+      {
+        "zh": "我有点忙。",
+        "py": "Wǒ yǒudiǎn máng.",
+        "ru": "Я немного занят.",
+        "options": [
+          "Я немного занят.",
+          "Я немного устал.",
+          "У меня всё хорошо."
+        ]
+      }
+    ],
+    "registry": "assets/panda-street-approved-male-mp3-v1.mjs"
   },
   "hanzi": {
     "status": "integrated-unverified-ui",
