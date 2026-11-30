@@ -313,3 +313,27 @@ test('street meeting accepts polite contact refusal without saving roleplay iden
  assert.equal(d.answer('可以').kind,'complete');
  assert.equal(d.snapshot().sessionFacts.missionContact,'accepted');
 });
+
+test('characters vary follow-up questions and reactions while keeping the same acceptance',()=>{
+ const followups=new Set(),replies=new Set(),farewells=new Set();
+ for(const personality of ['friendly','formal','street','assertive','humorous']){
+  const c=createStreetCall({personality});c.accept();
+  const a=c.answer('很好');assert.equal(a.kind,'next');followups.add(a.turn.prompt.zh);replies.add(a.reaction.zh);
+  assert.equal(c.answer('我要一碗面').kind,'retry');
+  const b=c.answer('工作');assert.equal(b.kind,'next');farewells.add(b.turn.prompt.zh);
+  assert.equal(c.answer('再见').kind,'complete');
+ }
+ assert.equal(followups.size,5);assert.equal(replies.size,5);assert.equal(farewells.size,5);
+});
+test('formal character preserves lesson meaning and mission role wording',()=>{
+ const c=createStreetCall({topic:'work',personality:'formal'});c.accept();
+ assert.equal(c.snapshot().turn.prompt.zh,'请问您做什么工作？');
+ assert.equal(c.answer('老师').kind,'next');
+ const m=createStreetCall({topic:'taxi',personality:'assertive'});m.accept();
+ assert.equal(m.snapshot().turn.prompt.zh,'您好，您去哪儿？');
+});
+test('character keeps supportive reply even for tired or private learners',()=>{
+ const c=createStreetCall({personality:'assertive'});c.accept();
+ assert.equal(c.answer('很累').reaction.zh,'别太累了，休息一下。');
+ assert.equal(c.answer('不想说').reaction.zh,'没关系。');
+});
