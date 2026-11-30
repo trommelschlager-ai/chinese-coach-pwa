@@ -446,7 +446,8 @@ html.course-layout body #app#app #pg433#pg433 #workspace :is(.about-grammar-comp
   border:1px solid #c6aa76!important;border-radius:14px!important;box-shadow:none!important;text-shadow:none!important;
 }
 html.course-layout body #app#app #pg433#pg433 #workspace :is(.about-grammar-compact,.about-grammar-formula,.about-grammar-example,.rule-cloud,.answer,.example) :is(b,strong,em,.cn,.py,.ru),
-html.course-layout body #app#app #pg433#pg433 #workspace .answer::before{
+html.course-layout body #app#app #pg433#pg433 #workspace .answer::before,
+html.course-layout body #app#app #pg433#pg433 #workspace .answer::after{
   color:#173b30!important;text-shadow:none!important;
 }
 html.course-layout body #app#app #pg433#pg433 #workspace :is(.about-grammar-example,.example) .cn em{
@@ -496,4 +497,9 @@ html.course-layout body #app#app #pg433#pg433 #workspace .l9-word-card{
 html.course-layout body #app#app #pg433#pg433 #workspace :is(.word-row,.l9-word-card,.l7-horizontal-card,.shop-word-card) :is(.cn,.py,.ru){
   color:#173b30!important;background-image:none!important;text-shadow:none!important;
   -webkit-text-fill-color:currentColor!important;
+}
+
+/* The badge already says “Шаг 4”; discard the inherited decorative tile. */
+html.course-layout body #app#app #pg433#pg433 #workspace .quiz-hero .tag::before{
+  content:none!important;
 }
