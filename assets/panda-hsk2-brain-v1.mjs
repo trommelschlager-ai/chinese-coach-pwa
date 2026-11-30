@@ -269,6 +269,18 @@ export function replyHSK2(raw,id,index,done=false,context=null){
   }
  }
  const topicId=Number(id);
+ if(!done&&topicId===103&&!/[?？]/u.test(raw)){
+  const workAnswers=[
+   {在家:['Zài jiā.','Работаю дома.'],在公司:['Zài gōngsī.','Работаю в компании.'],在办公室:['Zài bàngōngshì.','Работаю в офисе.'],不工作:['Bù gōngzuò.','Не работаю.']},
+   {在学校:['Zài xuéxiào.','Учусь в школе.'],在家:['Zài jiā.','Учусь дома.'],是的:['Shì de.','Да, учусь в школе.'],不是:['Bú shì.','Нет, я не учусь в школе.']},
+   {会:['Huì.','Умею говорить по-китайски.'],不会:['Bú huì.','Не умею говорить по-китайски.'],会一点:['Huì yìdiǎn.','Немного говорю по-китайски.'],一点儿:['Yìdiǎnr.','Немного говорю по-китайски.'],一点:['Yìdiǎn.','Немного говорю по-китайски.']}
+  ][index];
+  if(workAnswers&&Object.hasOwn(workAnswers,input)){
+   const [py,ru]=workAnswers[input];
+   return {kind:'variant',spoken:line([raw,py,ru])};
+  }
+ }
+
  if(!done&&topicId===101&&index===0&&!/[?？]/u.test(raw)){
   const origin=input.match(/^(?:我是)?(俄罗斯|中国|美国|英国|法国|德国|日本|韩国|加拿大|澳大利亚|印度|泰国|荷兰|意大利|西班牙|越南|新加坡)(人)?$/u);
   if(origin&&(!input.startsWith('我是')||origin[2])){
