@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#fae8fc"><meta name="description" content="Panda Street HSK1 — живой разговорный китайский. Уроки, фразы, диалоги, практика и Panda AI."><title>PANDA STREET · HSK 1 · Разговорный китайский</title>
 <style>
-:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:dark}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#070918;color:#fff}body{display:grid;place-items:center;isolation:isolate;touch-action:manipulation}body:before{content:'';position:fixed;inset:-20px;z-index:-2;background:linear-gradient(180deg,#070717aa,#0a0629aa),url('./assets/panda-street-sakura-v1/map.webp');background-size:cover;background-position:center;filter:blur(24px) brightness(.55);transform:scale(1.03)}
+:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:dark}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#070918;color:#fff}body{display:grid;place-items:center;isolation:isolate;touch-action:manipulation}body:before{content:'';position:fixed;inset:-20px;z-index:-2;background:linear-gradient(180deg,#070717aa,#0a0629aa),url('./assets/panda-street-sakura-v1/map-sharp.webp');background-size:cover;background-position:center;filter:blur(24px) brightness(.55);transform:scale(1.03)}
 .stage{position:relative;width:min(100vw,calc(100dvh * 941 / 1672));aspect-ratio:941 / 1672;max-height:100dvh;isolation:isolate;flex-shrink:0;overflow:hidden;background:#050915;box-shadow:0 0 25px #02020ab0}
 .stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;display:block;user-select:none;-webkit-user-drag:none}
 /* The approved graphic remains untouched; only the incorrect Panda Go wordmark gets replaced in HTML. */
@@ -15,7 +15,7 @@
 
 /* Sakura approved map 2026-11-29. Exact artwork + real accessible hotspots. */
 :root{color-scheme:light}html,body{background:#f9e6fa;color:#2b103f}
-body:before{background:linear-gradient(#fff5faaa,#fae6fcaa),url('./assets/panda-street-sakura-v1/map.webp');background-size:cover;background-position:center;filter:blur(24px) brightness(1.05)}
+body:before{background:linear-gradient(#fff5faaa,#fae6fcaa),url('./assets/panda-street-sakura-v1/map-sharp.webp');background-size:cover;background-position:center;filter:blur(24px) brightness(1.05)}
 .stage{width:min(100vw,calc(100dvh * 9 / 16));aspect-ratio:9/16;background:#fae8fc;box-shadow:0 0 18px #aa74b533}
 .brand{display:none}
 .hit:active,.hit.pressed{background:#f990cb30;box-shadow:inset 0 0 12px #fff9;transition:background .5s,transform .5s}
@@ -28,8 +28,8 @@ body:before{background:linear-gradient(#fff5faaa,#fae6fcaa),url('./assets/panda-
 .dialog .close{background:linear-gradient(#ff92d5,#ec0087);color:white;border-color:#ffedf8}
 .toast{background:#fff0fd;color:#2b103f;border-color:#d6a4ed;box-shadow:0 5px 18px #8040a333}
 @media(orientation:landscape){.stage{width:auto;height:100dvh}}
-</style></head><body>
-<main class="stage" aria-label="Главная страница Panda Street HSK1"><img src="./assets/panda-street-sakura-v1/map.webp" width="864" height="1536" alt="Утверждённая светлая обложка Panda Street: панда в кожаной куртке сидит на ступеньке с китайской книгой в дневном городе среди сакуры; кнопки Темы, Уроки, Все уроки, Фразы, Грамматика, Практика, Panda AI и Начать">
+</style><link rel="stylesheet" href="./assets/panda-street-polish.css?v=1"></head><body>
+<main class="stage" aria-label="Главная страница Panda Street HSK1"><img src="./assets/panda-street-sakura-v1/map-sharp.webp" width="864" height="1536" alt="Утверждённая светлая обложка Panda Street: панда в кожаной куртке сидит на ступеньке с китайской книгой в дневном городе среди сакуры; кнопки Темы, Уроки, Все уроки, Фразы, Грамматика, Практика, Panda AI и Начать">
 <div class="brand" aria-hidden="true"><strong>Panda <span>Street</span></strong><small>Живой разговорный китайский</small></div>
 <nav class="hotspots" aria-label="Навигация по Panda Street">
 <button class="hit" style="--x:5.8%;--y:1%;--w:8.5%;--h:4.4%" data-act="back" aria-label="Назад" title="Назад"></button>
@@ -56,7 +56,7 @@ function note(msg){toast.textContent=msg;toast.hidden=false;clearTimeout(toastTi
 function show(title,content){dlgTitle.textContent=title;dlgContent.innerHTML=content;overlay.hidden=false;document.querySelector('#close').focus()}
 function close(){overlay.hidden=true}document.querySelector('#close').addEventListener('click',close);overlay.addEventListener('click',e=>{if(e.target===overlay)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const open=url=>{window.location.href=url};function lesson2Step(i){try{localStorage.setItem('panda-street-lesson2-step-v4',String(i))}catch(_){ }open(lesson2)}
-function showLessons(heading){const links=pages.map(([num,label,url])=>url?'<a class="available" href="'+url+'">'+num+' · '+label+'</a>':'<div class="muted" style="padding:10px 13px;border-bottom:1px solid #66547b">🔒 '+num+' · '+label+'</div>').join('');show(heading,links+'<p>Уроки 1–7 доступны. В уроках 4–7 часть озвучки пока отсутствует; задания без записи не засчитываются.</p>')}
+function showLessons(heading){const links=pages.map(([num,label,url])=>url?'<a class="available" href="'+url+'"><span class="street-topic-art" style="--lesson-art:url(./assets/panda-street-covers/'+Number(num)+'.webp)"></span><span><small>Урок '+num+'</small>'+label+'</span><span aria-hidden="true">›</span></a>':'<div class="muted" style="padding:10px 13px;border-bottom:1px solid #66547b">🔒 '+num+' · '+label+'</div>').join('');show(heading,links+'<p>Уроки 1–7 доступны. В уроках 4–7 часть озвучки пока отсутствует; задания без записи не засчитываются.</p>')}
 function action(a){switch(a){case'back':return show('Panda Street','<a href="./panda-street-slang-lesson1-preview.html?welcome=1">Урок 1</a><a href="./panda-street-slang-lesson2-preview.html?welcome=1">Урок 2</a><a href="'+ai+'">Panda Street AI</a>');case'topics':return showLessons('Темы HSK 1');case'lessons':return showLessons('Все уроки Panda Street');case'words':return showLessons('Слова и фразы по урокам');case'phrases':return open(lesson1+'?stage=phrase');case'grammar':return open(lesson1+'?stage=grammar');case'practice':return open(lesson1+'?stage=record');case'ai':return open(ai);case'dialogue':return open(lesson1+'?stage=dialogue');case'audio':return open(lesson1+'?stage=listen');case'tests':return open(lesson1+'?stage=build');case'start':return open(lesson1+'?welcome=1');}}
 for(const btn of document.querySelectorAll('[data-act]')){let t;btn.addEventListener('pointerdown',()=>{btn.classList.add('pressed');clearTimeout(t)});for(const ev of ['pointerup','pointercancel','pointerleave'])btn.addEventListener(ev,()=>{t=setTimeout(()=>btn.classList.remove('pressed'),480)});btn.addEventListener('click',()=>{const name=btn.dataset.act;btn.classList.add('pressed');setTimeout(()=>{btn.classList.remove('pressed');action(name)},220)})}
 })();

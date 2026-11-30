@@ -83,7 +83,14 @@ if(b.dataset.say){play(b.dataset.say);if(v.type==='listen'){const a=voice;if(a)a
 if(b.dataset.answer!==undefined){answers[i]=Number(b.dataset.answer);if(answers[i]!==d.listen[i])attempts['l'+i]=(attempts['l'+i]||0)+1;render(true);return}
 if(b.dataset.add!==undefined){const j=Number(b.dataset.add);if(!order.includes(j))order.push(j);builds[i]=false;render(true);return}
 if(b.dataset.remove!==undefined){order.splice(Number(b.dataset.remove),1);builds[i]=false;render(true);return}
-if(b.id==='verify'){builds[i]=order.join(',')===d.builds[i][2].join(',');if(!builds[i])attempts['b'+i]=(attempts['b'+i]||0)+1;render(true);msg(builds[i]?'✓ Правильно!':'Проверь порядок слов.');return}
+if(v.type==='build'&&b.id==='retry-build'){order=[];render(true);area.querySelector('button[data-add]')?.focus();return}
+if(v.type==='build'&&b.id==='verify'){builds[i]=order.join(',')===d.builds[i][2].join(',');if(!builds[i])attempts['b'+i]=(attempts['b'+i]||0)+1;render(true);msg(builds[i]?'✓ Правильно!':'Проверь порядок слов.');
+ if(!builds[i]){
+  const verify=area.querySelector('#verify');
+  verify.insertAdjacentHTML('afterend','<button id="retry-build" class="street-retry" type="button">↻ Повторить</button>');
+  area.querySelector('#retry-build').focus();
+ }
+ return}
 if(b.dataset.review){const k=b.dataset.review,j=Number(k.slice(1));const p=views.findIndex(x=>x.type===(k[0]==='l'?'listen':'build')&&x.i===j);if(p>=0){index=p;order=[];if(k[0]==='l'){delete answers[j];delete heard[j]}else delete builds[j];render()}return}
 if(b.id==='repeat-course'){index=0;resume=0;side=0;resumeSide=0;answers={};builds={};attempts={};heard={};recorded={};seen={};order=[];render();return}
 if(b.id==='record-start'){stopVoice();b.disabled=true;const epoch=++recordEpoch;try{const input=await navigator.mediaDevices.getUserMedia({audio:true});if(epoch!==recordEpoch){input.getTracks().forEach(t=>t.stop());return}stream=input;recorder=new MediaRecorder(stream);const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{if(epoch!==recordEpoch)return;if(recordUrl)URL.revokeObjectURL(recordUrl);const blob=new Blob(chunks,{type:recorder.mimeType});if(!blob.size){$('record-status').textContent='Запись пуста. Попробуй ещё раз.';return}recordUrl=URL.createObjectURL(blob);recorded[i]=true;save();$('record-listen').hidden=false;$('record-status').textContent='Запись готова. Тоны не оценены.'};recorder.start();b.hidden=true;$('record-stop').hidden=false;$('record-status').textContent='Идёт запись…'}catch{stream?.getTracks().forEach(t=>t.stop());stream=null;const s=$('record-status');if(s)s.textContent='Микрофон недоступен. Проверь разрешения браузера.'}finally{b.disabled=false}return}

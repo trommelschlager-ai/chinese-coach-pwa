@@ -1,0 +1,79 @@
+#pg-content .street-retry {
+  display: block;
+  margin: 8px auto 0;
+  min-height: 44px;
+  padding: 6px 22px;
+  border: 1px solid #8f55bd;
+  border-radius: 18px;
+  background: #f3e5ff;
+  color: #48206e;
+  font: inherit;
+  font-weight: 750;
+}
+#pg-content .finish-card {
+  background: radial-gradient(ellipse at top, #f6ddfa, transparent 48%), #fff9fd;
+  border: 1px solid #cc9cdb;
+  box-shadow: 0 8px 22px #64226924;
+}
+#pg-content .finish-card .mascot {
+  object-fit: contain;
+  object-position: center;
+  filter: saturate(1.12) contrast(1.06);
+}
+#pg-content .finish-card .result > div {
+  background: #fff;
+  border-color: #ebd9ef;
+}
+#pg-content .finish-card .result b.done {
+  background: #e0f3e7;
+  color: #13603b;
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+#pg-content .grammar-card .rule {
+  background: linear-gradient(115deg,#fff 45%,#f4e1fa);
+  border-color: #d7b5df;
+}
+#pg-content .grammar-card .rule-char {
+  background: linear-gradient(#fff7d9,#ffdf8a);
+  color: #32144c;
+}
+#pg-content .dialogue-card .dialogue-line > :not(img) {
+  border-color: #d0b3ea;
+}
+#pg-content .dialogue-card .dialogue-line .avatar {
+  outline: 2px solid #d6a1e9;
+  outline-offset: 2px;
+}
+#pg-content .dialogue-card {
+  background: linear-gradient(150deg,#fffafd,#f1d9fb);
+}
+body:has(> .stage) {
+  background: linear-gradient(#d797e7,#fce1ee 34%,#fbe3f5 70%,#a77ace);
+}
+body:has(> .stage)::before {
+  filter: blur(12px) saturate(1.35);
+  opacity: .72;
+}
+body > .stage > img {
+  filter: contrast(1.045) saturate(1.13) brightness(1.025);
+}
+#dlg-content .available:has(.street-topic-art) {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 5px 6px;
+  background: linear-gradient(110deg,#fff8ea,#f6e3ff);
+  border-color: #ddb9e7;
+}
+.street-topic-art {
+  height: 43px;
+  border-radius: 10px;
+  background: #eedcef var(--lesson-art) center 35% / auto 280%;
+}
+#dlg-content .available small {
+  display: block;
+  color: #70448a;
+  font-size: .7em;
+}
