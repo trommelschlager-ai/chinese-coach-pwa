@@ -22,31 +22,35 @@ const STREET_FIRST=line('哈喽！最近怎么样？','Hālou! Zuìjìn zěnmey�
 const STREET_NEXT=line('你呢？','Nǐ ne?','А ты?');
 
 
+// Beginner introduction: two required turns, flexible answers.
+const introPlaces={"中国":["Zhōngguó","Китая"],"俄罗斯":["Éluósī","России"],"俄国":["Éguó","России"],"吉尔吉斯斯坦":["Jí’ěrjísīsītǎn","Кыргызстана"],"荷兰":["Hélán","Нидерландов"],"德国":["Déguó","Германии"],"美国":["Měiguó","США"],"英国":["Yīngguó","Великобритании"],"法国":["Fǎguó","Франции"],"韩国":["Hánguó","Южной Кореи"],"日本":["Rìběn","Японии"],"哈萨克斯坦":["Hāsàkèsītǎn","Казахстана"],"乌兹别克斯坦":["Wūzībiékèsītǎn","Узбекистана"],"白俄罗斯":["Bái'éluósī","Беларуси"],"乌克兰":["Wūkèlán","Украины"],"印度":["Yìndù","Индии"],"加拿大":["Jiānádà","Канады"],"澳大利亚":["Àodàlìyà","Австралии"],"莫斯科":["Mòsīkē","Москвы"],"北京":["Běijīng","Пекина"],"上海":["Shànghǎi","Шанхая"],"深圳":["Shēnzhèn","Шэньчжэня"],"广州":["Guǎngzhōu","Гуанчжоу"],"圣彼得堡":["Shèng Bǐdébǎo","Санкт-Петербурга"],"阿姆斯特丹":["Āmǔsītèdān","Амстердама"],"比什凯克":["Bǐshíkǎikè","Бишкека"],"奥什":["Àoshí","Оша"],"鄂木斯克":["Èmùsīkè","Омска"]};
+const introNames={"小明":"Xiǎomíng","小红":"Xiǎohóng","小李":"Xiǎolǐ","小王":"Xiǎowáng","小张":"Xiǎozhāng","小丽":"Xiǎolì","安东":"Āndōng","安東":"Āndōng","安冬":"Āndōng","安娜":"Ānnà","米沙":"Mǐshā","玛丽":"Mǎlì","大卫":"Dàwèi","彼得":"Bǐdé","伊万":"Yīwàn","尼古拉":"Ní gǔ lā","亚历山大":"Yàlìshāndà","谢尔盖":"Xiè'ěrgài","娜塔莎":"Nàtǎshā","李明":"Lǐ Míng","王明":"Wáng Míng","张伟":"Zhāng Wěi"};
+const introNameValue=value=>clean(value).replace(new RegExp("^(?:我的名字(?:叫|是)|我(?:就)?叫|你可以叫我|你就叫我|大家都叫我|朋友都叫我|请叫我|叫我|我是|本人叫)",'u'),'').replace(/(?:就行|就可以了?|就好)$/u,'');
+const introOriginValue=value=>Object.keys(introPlaces).sort((a,b)=>b.length-a.length).find(place=>value.includes(place))||'';
 const streetIntroduction={
  id:2,
  steps:[
   {
-   question:['你好，怎么称呼你？','Nǐ hǎo, zěnme chēnghu nǐ?','Привет, как к тебе обращаться?'],
-   hint:['叫我小明就行。','Jiào wǒ Xiǎomíng jiù xíng.','Зови меня просто Сяомин.'],
+   question:['你叫什么呀？','Nǐ jiào shénme ya?','Как тебя зовут?'],
+   hint:['我叫小明。','Wǒ jiào Xiǎomíng.','Меня зовут Сяомин.'],
    reciprocal:['叫我熊猫就行。','Jiào wǒ Xióngmāo jiù xíng.','Зови меня просто Панда.'],
-   full:/^(?:我叫|叫我|我的名字叫|我的名字是|我是)(?:[\p{Script=Han}]{1,8}|[a-z][a-z -]{0,24})(?:就行|就可以了?|就好)?$/iu,
-   short:/^(?:小明|小红|小李|安东|米沙|[a-z][a-z -]{1,24})$/iu,
-   model:['叫我{answer}就行。','Jiào wǒ {pinyin} jiù xíng.','Зови меня просто {answer}.'],
-   vocabulary:{小明:'Xiǎomíng',小红:'Xiǎohóng',小李:'Xiǎolǐ',安东:'Āndōng',米沙:'Mǐshā'}
+   full:new RegExp("^(?:我的名字(?:叫|是)|我(?:就)?叫|你可以叫我|你就叫我|大家都叫我|朋友都叫我|请叫我|叫我|我是|本人叫)(?:[\\p{Script=Han}]{1,8}|[a-z][a-z-]{0,24})(?:就行|就可以了?|就好)?$",'iu'),
+   short:new RegExp("^(?:小明|小红|小李|小王|小张|小丽|安东|安東|安冬|安娜|米沙|玛丽|大卫|彼得|伊万|尼古拉|亚历山大|谢尔盖|娜塔莎|李明|王明|张伟|[a-z][a-z-]{1,24})$",'iu'),
+   model:['我叫{answer}。','Wǒ jiào {pinyin}.','Меня зовут {answer}.'],
+   vocabulary:introNames
   },
   {
-   question:['你是哪儿的呀？','Nǐ shì nǎr de ya?','Ты откуда?'],
+   question:['你哪儿人啊？','Nǐ nǎr rén a?','Ты откуда?'],
    hint:['我是俄罗斯人。','Wǒ shì Éluósī rén.','Я из России.'],
    reciprocal:['我住在熊猫街。','Wǒ zhù zài Xióngmāo Jiē.','Я живу на улице Панды.'],
-   full:/^我(?:来自(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国|莫斯科|北京|上海)|是(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国)(?:人|的)|是(?:莫斯科|北京|上海)的|从(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国|莫斯科|北京|上海)来(?:的)?)$/u,
-   short:/^(?:中国|俄罗斯|吉尔吉斯斯坦|荷兰|德国|莫斯科|北京|上海)人?$/u,
+   full:new RegExp("^(?:我(?:是(?:中国|俄罗斯|俄国|吉尔吉斯斯坦|荷兰|德国|美国|英国|法国|韩国|日本|哈萨克斯坦|乌兹别克斯坦|白俄罗斯|乌克兰|印度|加拿大|澳大利亚)(?:人|的)|是(?:中国|俄罗斯|俄国|吉尔吉斯斯坦|荷兰|德国|美国|英国|法国|韩国|日本|哈萨克斯坦|乌兹别克斯坦|白俄罗斯|乌克兰|印度|加拿大|澳大利亚|莫斯科|北京|上海|深圳|广州|圣彼得堡|阿姆斯特丹|比什凯克|奥什|鄂木斯克)的|来自(?:中国|俄罗斯|俄国|吉尔吉斯斯坦|荷兰|德国|美国|英国|法国|韩国|日本|哈萨克斯坦|乌兹别克斯坦|白俄罗斯|乌克兰|印度|加拿大|澳大利亚|莫斯科|北京|上海|深圳|广州|圣彼得堡|阿姆斯特丹|比什凯克|奥什|鄂木斯克)|从(?:中国|俄罗斯|俄国|吉尔吉斯斯坦|荷兰|德国|美国|英国|法国|韩国|日本|哈萨克斯坦|乌兹别克斯坦|白俄罗斯|乌克兰|印度|加拿大|澳大利亚|莫斯科|北京|上海|深圳|广州|圣彼得堡|阿姆斯特丹|比什凯克|奥什|鄂木斯克)来(?:的)?|的家乡是(?:中国|俄罗斯|俄国|吉尔吉斯斯坦|荷兰|德国|美国|英国|法国|韩国|日本|哈萨克斯坦|乌兹别克斯坦|白俄罗斯|乌克兰|印度|加拿大|澳大利亚|莫斯科|北京|上海|深圳|广州|圣彼得堡|阿姆斯特丹|比什凯克|奥什|鄂木斯克))|我家在(?:中国|俄罗斯|俄国|吉尔吉斯斯坦|荷兰|德国|美国|英国|法国|韩国|日本|哈萨克斯坦|乌兹别克斯坦|白俄罗斯|乌克兰|印度|加拿大|澳大利亚|莫斯科|北京|上海|深圳|广州|圣彼得堡|阿姆斯特丹|比什凯克|奥什|鄂木斯克))(?:啊|呀|呢)?$",'u'),
+   short:new RegExp("^(?:中国|俄罗斯|俄国|吉尔吉斯斯坦|荷兰|德国|美国|英国|法国|韩国|日本|哈萨克斯坦|乌兹别克斯坦|白俄罗斯|乌克兰|印度|加拿大|澳大利亚|莫斯科|北京|上海|深圳|广州|圣彼得堡|阿姆斯特丹|比什凯克|奥什|鄂木斯克)(?:人|的)?$",'u'),
    model:['我来自{answer}。','Wǒ láizì {pinyin}.','Я из {translation}.'],
-   vocabulary:{中国:['Zhōngguó','Китая'],俄罗斯:['Éluósī','России'],吉尔吉斯斯坦:['Jí’ěrjísīsītǎn','Кыргызстана'],荷兰:['Hélán','Нидерландов'],德国:['Déguó','Германии'],莫斯科:['Mòsīkē','Москвы'],北京:['Běijīng','Пекина'],上海:['Shànghǎi','Шанхая']}
+   vocabulary:introPlaces
   }
  ],
  finish:['很高兴认识你！','Hěn gāoxìng rènshi nǐ!','Рад познакомиться!']
 };
-
 
 const streetParticles={
  id:3,
@@ -204,13 +208,22 @@ function createStreetLessonConversation(scenario,storage){
    const result=(panda,message,completed=false)=>({kind:'answer',panda,learner:line(raw,'',''),
      nextQuestion:null,toneVerified:false,message,completed});
    if(!step)return result(current(),scenario.final?'Финальный разговор завершён.':'Разговор завершён. Можно повторить его или открыть следующий урок.',true);
+   if(scenario.id===2){
+     const question=pending||current();
+     if(/^(?:你好|哈喽|嗨|您好|早上好|晚上好)$/u.test(key))return result(question,index===0?'Привет! Теперь скажи своё имя: 我叫…':'Привет! Теперь скажи, откуда ты: 我来自…');
+     if(/^(?:请)?(?:你)?(?:能不能|能|可以)?(?:再说一遍|再说一次|重复一下|重复一遍|说慢一点儿?|慢一点儿?说|慢点说)(?:吗|吧|好吗)?$/u.test(key))return result(question,'Повторю. Можно отвечать коротко.');
+     if(/^(?:我)?(?:没听懂|听不懂|不懂|不知道|不会说|不会|不明白|没明白)(?:啊|呀)?$/u.test(key))return result(question,index===0?'Ответь: 我叫 + имя. Можно сказать только имя.':'Ответь: 我来自 + страна или город. Можно назвать только страну.');
+   }
    const reciprocal=key.endsWith('你呢');
    const rawResponse=reciprocal?key.slice(0,-2):key;
-   const response=scenario.id===2?rawResponse.replace(/^(?:你好|哈喽|嗨)(?=.)/u,''):rawResponse;
+   const response=scenario.id===2?rawResponse.replace(/^(?:你好|您好|哈喽|嗨)(?=.)/u,'').replace(/(?:很高兴认识你|认识你很高兴)$/u,''):rawResponse;
    const repeatKey=step.repeatKey||clean;
-   const nameValue=value=>clean(value).replace(/^(?:我的名字叫|我的名字是|我叫|叫我|我是)/u,'').replace(/(?:就行|就可以了?|就好)$/u,'');
-   const equivalentName=scenario.id===2&&index===0&&pending&&step.full.test(response)&&nameValue(response)===nameValue(pending.zh);
-   const valid=pending?(repeatKey(response)===repeatKey(pending.zh)||equivalentName):step.full.test(response);
+   const nameCandidate=scenario.id===2&&index===0?introNameValue(response):'';
+   const plausible=!(scenario.id===2&&index===0&&/^(?:老师|学生|医生|俄罗斯人|中国人|好|很好|忙|很忙|开心|熊猫|不知道|什么|谁|不懂|累|很累)$/u.test(nameCandidate));
+   const fullValid=plausible&&step.full.test(response);
+   const equivalentName=scenario.id===2&&index===0&&pending&&fullValid&&nameCandidate===introNameValue(pending.zh);
+   const equivalentOrigin=scenario.id===2&&index===1&&pending&&fullValid&&introOriginValue(response)!==''&&introOriginValue(response)===introOriginValue(pending.zh);
+   const valid=pending?(repeatKey(response)===repeatKey(pending.zh)||equivalentName||equivalentOrigin):fullValid;
    if(valid){
      pending=null;
      index++;
@@ -227,15 +240,16 @@ function createStreetLessonConversation(scenario,storage){
      const reply=asLine(step.reciprocal),question=pending||current();
      return result(line(reply.zh+question.zh,reply.py+' '+question.py,reply.ru+' '+question.ru),'Теперь ответь на вопрос Панды.');
    }
-   if(pending)return result(pending,'Повтори полное предложение.');
+   if(pending&&scenario.id!==2)return result(pending,'Повтори полное предложение.');
    if(step.short.test(response)){
-     const value=response.replace(/人$/u,'');
+     const value=scenario.id===2?(index===0?response:response.replace(/(?:人|的)$/u,'')):response.replace(/人$/u,'');
      const entry=Object.hasOwn(step.vocabulary,value)?step.vocabulary[value]:value;
      const [pinyin,translation]=Array.isArray(entry)?entry:[entry,value];
      const model=step.models&&Object.hasOwn(step.models,value)?step.models[value]:step.model;
      pending=asLine(model.map(part=>part.replace('{answer}',value).replace('{pinyin}',pinyin).replace('{translation}',translation)));
      return result(pending,'Повтори полным предложением.');
    }
+   if(scenario.id===2)return result(pending||current(),index===0?'Скажи: 我叫 + имя. Можно назвать только имя из примеров.':'Скажи: 我来自 + страна или город. Например, 我来自俄罗斯。');
    return result(current(),'Ответь на текущий вопрос. Можно открыть подсказку.');
  }
  return {start,answer,hint};
