@@ -1,0 +1,40 @@
+name: Street native tone comparison V6 and ToneMirror
+on:
+  push:
+    branches: [audit/street-tone-comparison-20261130]
+    paths:
+      - 'scripts/audit-street-tone-comparison.py'
+      - 'scripts/measure-street-tone-comparison.mjs'
+      - '.github/workflows/street-tone-comparison.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NATIVE_CORPUS: /tmp/street-native-corpus
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch pinned reference corpus and external shape classifier
+        run: |
+          git clone --quiet https://github.com/jacqueline-1929/mandarin_tone_trainer.git "$NATIVE_CORPUS"
+          git -C "$NATIVE_CORPUS" checkout --quiet 8477f953d4c2665d2e2d9db95f02da7d178da84a
+          git clone --quiet https://github.com/antonsoo/tonemirror.git /tmp/tone-mirror
+          git -C /tmp/tone-mirror checkout --quiet c628f0ea84eb627f7acb812cf84e6dd936683df9
+          cp /tmp/tone-mirror/src/core/toneClassifier.ts scripts/external-toneClassifier.ts
+      - name: Install acoustic tools
+        run: python -m pip install praat-parselmouth==0.4.7 numpy imageio-ffmpeg
+      - name: Compare both methods on the same recordings
+        run: python -u scripts/audit-street-tone-comparison.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: street-native-tone-comparison
+          path: qa/street-tone-comparison/
