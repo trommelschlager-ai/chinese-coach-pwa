@@ -584,9 +584,10 @@ async function respond(text,{fromSpeech=false,confidence=null}={}){
  if(!zh){tip('Введи или произнеси фразу по-китайски');return}
  const token=++responseSeq;
  if(fromSpeech&&Number.isFinite(confidence)&&confidence<.85){
+  if(streetActiveCall){offerStreetTranscript(zh);return;}
   if(!shade.classList.contains('open')||!el('entry'))composition({focus:false});
   const entry=el('entry');if(entry)entry.value=zh;
-  showStreetMicFeedback('Проверь, что распознал Chrome, и нажми «Отправить». Можно исправить текст или повторить.');return;
+  showStreetMicFeedback('Проверь распознанный текст и нажми «Отправить». Можно исправить или повторить.');return;
  }
  const brain=await streetBrainPromise;
  if(token!==responseSeq)return;
@@ -614,7 +615,7 @@ async function respond(text,{fromSpeech=false,confidence=null}={}){
  const item={user:zh,userInfo:learner,panda,at:Date.now(),feedback:result.message||''};
  history.push(item);history=history.slice(-100);persist();
  liveRow('live-panda',panda);liveRow('live-learner',learner);
- closePopup();if(streetActiveCall)showStreetMicFeedback(result.message||'');else if(result.message)tip(result.message);speak(panda.zh,result.expression||'neutral');
+ closePopup();if(streetActiveCall)showStreetMicFeedback((fromSpeech?'Ты сказал: «'+zh+'». ':'')+(result.message||''));else if(result.message)tip(result.message);speak(panda.zh,result.expression||'neutral');
  if(result.completed&&streetActiveCall)endStreetActiveCall({keepVoice:true});
  if(result.completed&&lessonNumber===7){
    popup('Финальный разговор завершён','<p class="hint">Вы договорились о времени и месте встречи.</p><a class="action primary" href="./panda-street-hsk1-map.html">К карте уроков →</a>');
@@ -645,7 +646,7 @@ function composition({focus=true}={}){popup('Ответь Панде по-кит
  * The browser may send speech to its recognition provider; we do not record or
  * send raw audio to our own service. Never infer acoustic tones from ASR text.
  */
-let streetRecognition=null,streetMicConsent=false;
+let streetRecognition=null,streetMicConsent=false,streetMicWatchdog=0;
 function streetMicState(active){
  const callMic=el('street-active-mic');
  if(callMic){callMic.setAttribute('aria-pressed',String(active));callMic.setAttribute('aria-label',active?'Остановить микрофон':'Ответить голосом');}
@@ -654,6 +655,7 @@ function streetMicState(active){
  mic.style.filter=active?'drop-shadow(0 0 10px #a9edff)':'';
 }
 function stopStreetRecognition(manual=false){
+ clearTimeout(streetMicWatchdog);streetMicWatchdog=0;
  const rec=streetRecognition;streetRecognition=null;streetMicState(false);
  if(rec){rec.onresult=null;rec.onerror=null;rec.onend=null;rec.onstart=null;rec.onspeechstart=null;try{rec.abort()}catch(_e){}}
  streetFaceRig?.setState('idle');
@@ -680,11 +682,20 @@ function showStreetMicFeedback(message){
  if(feedback)feedback.textContent=message;
  else tip(message);
 }
+function offerStreetTranscript(transcript,alternatives=[]){
+ const feedback=streetFeedbackElement();
+ if(!feedback)return;
+ showStreetMicFeedback('Распознано: «'+transcript+'». Подтверди или повтори. ');
+ for(const value of [...new Set([transcript,...alternatives])].filter(Boolean).slice(0,3)){
+  const button=document.createElement('button');button.type='button';button.className='action';button.textContent='✓ '+value;
+  button.onclick=()=>{showStreetMicFeedback('');respond(value);};feedback.append(button);
+ }
+}
 function offerStreetNameCorrection(transcript,alternatives){
  if(lessonNumber!==2)return false;
  const key=transcript.normalize('NFC').replace(/[\s，。！？?!,.、]/gu,'');
  const confused=key.match(/^(我叫|叫我)?(?:(?:安装|安裝|安顿|安頓){1,3}|(?:安[东東冬栋棟]){2,3})(就行)?$/u);
- const candidate=confused?(confused[1]||'')+'安东'+(confused[2]||''):
+ const candidate=confused?alternatives.find(value=>/^(?:(?:我叫|叫我)?安东(?:就行)?)$/u.test(value.replace(/[\s，。！？?!,.、]/gu,''))):
   (/^(?:(?:我叫|叫我)?安[\p{Script=Han}](?:就行)?)$/u.test(key)?alternatives.find(value=>/^(?:(?:我叫|叫我)?安东(?:就行)?)$/u.test(value.replace(/[\s，。！？?!,.、]/gu,''))):null);
  if(!candidate||candidate===transcript||key.includes('安东'))return false;
  const feedback=streetFeedbackElement();
@@ -709,7 +720,7 @@ function startStreetRecognition(){
  showStreetMicFeedback('Подключаю микрофон…');
  try{
   rec=new SR();streetRecognition=rec;rec.lang='zh-CN';rec.interimResults=false;
-  rec.continuous=false;rec.maxAlternatives=lessonNumber===2?3:1;
+  rec.continuous=false;rec.maxAlternatives=3;
   let handled=false;
   rec.onstart=()=>{if(streetRecognition===rec){streetMicState(true);streetFaceRig?.setState('listening');showStreetMicFeedback('🎙 Слушаю. Скажи одну фразу по-китайски.')}};
   rec.onspeechstart=()=>{if(streetRecognition===rec)showStreetMicFeedback('Речь услышана. Распознаю…')};
@@ -727,6 +738,8 @@ function startStreetRecognition(){
     showStreetMicFeedback('Chrome услышал «你好» — «Привет». Теперь скажи своё имя, например «安东».');
     return;
    }
+   if(streetActiveCall&&Number.isFinite(confidence)&&confidence<.85){offerStreetTranscript(transcript,alternatives);return;}
+   if(streetActiveCall)showStreetMicFeedback('Распознано: «'+transcript+'»');
    respond(transcript,{fromSpeech:true,confidence});
   };
   rec.onerror=e=>{
@@ -745,6 +758,7 @@ function startStreetRecognition(){
    if(!handled)showStreetMicFeedback('Chrome не вернул текст. Нажми «Говорить» и повтори или введи ответ.');
   };
   rec.start();
+  streetMicWatchdog=setTimeout(()=>{if(streetRecognition===rec){stopStreetRecognition();showStreetMicFeedback('Распознавание не ответило. Нажми «Говорить» и попробуй снова.');}},25000);
  }catch(e){stopStreetRecognition();showStreetMicFeedback('Микрофон недоступен: '+e.message)}
 }
 function phrase(i){current=i;const d=activeCues[i];popup('Практика фразы',`<div class="hanzi">${esc(d.zh)}</div><div class="py">${esc(d.py)}</div><div class="ru">${esc(d.ru)}</div><div class="actions"><button class="action" id="hear">🔊 Слушать</button><button class="action primary" id="reply">Ответить</button><button class="action" id="other">Следующая →</button></div><p class="hint">Можно произнести или написать ответ. Предыдущие реплики остаются в истории.</p>`);el('hear').onclick=()=>speak(d.zh);el('reply').onclick=async()=>{const brain=await streetBrainPromise;brain?.setPrompt?.(d);liveRow('live-panda',d);composition()};el('other').onclick=()=>phrase((i+1)%activeCues.length)}
