@@ -39,11 +39,29 @@ export const STREET_CALL_TOPICS=Object.freeze({
  ])
 });
 
-export function createStreetCall({assessReply=null,topic='greeting'}={}){
+// Personality is independent of grading and speech speed. Only exact approved clips may be played by UI.
+export const STREET_CALL_PERSONALITIES=Object.freeze({
+ friendly:Object.freeze({label:'Дружелюбная',greeting:Object.freeze({zh:'你今天怎么样？',py:'Nǐ jīntiān zěnmeyàng?',ru:'Как ты сегодня?'})}),
+ formal:Object.freeze({label:'Формальная',greeting:Object.freeze({zh:'您好！您最近怎么样？',py:'Nín hǎo! Nín zuìjìn zěnmeyàng?',ru:'Здравствуйте! Как вы поживаете?'})}),
+ street:Object.freeze({label:'Уличная',greeting:STREET_CALL_TURNS[0].prompt}),
+ assertive:Object.freeze({label:'Дерзкая',greeting:Object.freeze({zh:'喂，最近怎么样？',py:'Wèi, zuìjìn zěnmeyàng?',ru:'Эй, ну как дела?'})}),
+ humorous:Object.freeze({label:'Юмористическая',greeting:Object.freeze({zh:'哟！最近怎么样？',py:'Yō! Zuìjìn zěnmeyàng?',ru:'Ого! Как поживаешь?'})})
+});
+const resolvePersonality=(requested,rng)=>{
+ if(requested==='random'){
+  const keys=Object.keys(STREET_CALL_PERSONALITIES);
+  const n=Number(rng());return keys[Math.min(keys.length-1,Math.max(0,Number.isFinite(n)?Math.floor(n*keys.length):0))];
+ }
+ return Object.hasOwn(STREET_CALL_PERSONALITIES,requested)?requested:'street';
+};
+
+export function createStreetCall({assessReply=null,topic='greeting',personality='street',rng=Math.random}={}){
  let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null;
  const selectedTopic=Object.hasOwn(STREET_CALL_TOPICS,topic)?topic:'greeting';
  const turns=(selectedTopic==='greeting'?STREET_CALL_TURNS:STREET_CALL_TOPICS[selectedTopic]).slice();
- const snapshot=()=>({state,index,topic:selectedTopic,total:turns.length,voiceTurns,turn:turns[index]||null,review,speed,feedback,example});
+ const selectedPersonality=resolvePersonality(personality,rng);
+ if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
+ const snapshot=()=>({state,index,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]||null,review,speed,feedback,example});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
