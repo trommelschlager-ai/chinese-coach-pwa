@@ -109,7 +109,7 @@ function home(){
 function homeSix(){
  // Tap bounds in pixels on the phone-chrome-free artwork.
  const links=[
-  ['./hsk1-map.html','Начальный уровень HSK 1',12,568,670,120],
+  ['./hsk-course-cover.html','Начальный уровень HSK 1',12,568,670,120],
   ['./hsk2-life-course.html?view=welcome','Продолжающий уровень HSK 2',12,699,670,118],
   ['./panda-street-hsk1-map.html','Начальный разговорный уровень HSK 1',12,828,670,111],
   ['./hsk2-life-course.html?view=map','Продолжающий разговорный уровень HSK 2',12,949,670,114],
@@ -147,7 +147,7 @@ function homeFour(){
  frame('<div class="pg-four-stage"><img class="pg-four-art" src="'+homeFourArt+'" width="1024" height="1536" alt="Panda Go — четыре уровня" draggable="false">'+
  '<h1 class="pg-hsk-accessible">Panda Go — выбери уровень</h1>'+
  '<nav aria-label="Выбор уровня китайского языка">'+
- '<a class="pg-four-hit pg-four-hit-1" href="./hsk1-map.html" aria-label="Начальный уровень HSK 1"></a>'+
+ '<a class="pg-four-hit pg-four-hit-1" href="./hsk-course-cover.html" aria-label="Начальный уровень HSK 1"></a>'+
  '<a class="pg-four-hit pg-four-hit-2" href="./hsk2-life-course.html?view=welcome" aria-label="Продолжающий уровень HSK 2"></a>'+
  '<a class="pg-four-hit pg-four-hit-3" href="./panda-street-hsk1-map.html" aria-label="Начальный разговорный уровень, Panda Street HSK 1"></a>'+
  '<button type="button" class="pg-four-hit pg-four-hit-4" aria-label="Продолжающий разговорный уровень, Panda Street HSK 2, скоро"></button>'+
@@ -159,7 +159,7 @@ function homeFour(){
 function homeLegacy(){
  // v319: the approved original is shown unchanged; links are HTML hotspots.
  const levels=[
- {n:1,name:'Начальный уровень',description:'HSK 1 · Китайский с нуля',url:'./hsk1-map.html'},
+ {n:1,name:'Начальный уровень',description:'HSK 1 · Китайский с нуля',url:'./hsk-course-cover.html'},
  {n:2,name:'Продолжающий уровень',description:'HSK 2 · Знакомство и разговор',url:'./hsk2-life-course.html?view=welcome'}
  ];
  const artwork='<div class="pg-photo1-stage"><div class="pg-hsk-backdrop">'+
