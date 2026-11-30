@@ -48,10 +48,10 @@ test('unknown topics fall back and models answer their own question',()=>{
 });
 test('new topic prompts use existing approved male audio',async()=>{
  await import('../assets/panda-street-voice-v20261125.js');
- const pending=new Set(['你家有几口人？','你有兄弟姐妹吗？','你平时喜欢做什么？','你周末有空吗？','您好，您想吃什么？','您想喝什么？','您还需要什么？','您好，您想买什么？','您要多少？','您怎么付款？']);
+ const pending=new Set(['你家有几口人？','你有兄弟姐妹吗？','你平时喜欢做什么？','你周末有空吗？','您好，您想吃什么？','您想喝什么？','您还需要什么？','您好，您想买什么？','您要多少？','您怎么付款？','您好，您去哪儿？','您着急吗？','到了，您在哪儿下车？']);
  for(const [topic,turns] of Object.entries(STREET_CALL_TOPICS))for(const t of turns){
   const clip=globalThis.PandaStreetVoiceV20261125.lookup(t.prompt.zh,'male');
-  if(pending.has(t.prompt.zh)){assert.ok(['family','hobby','restaurant','shop'].includes(topic));assert.equal(Boolean(clip),false,t.prompt.zh);}
+  if(pending.has(t.prompt.zh)){assert.ok(['family','hobby','restaurant','shop','taxi'].includes(topic));assert.equal(Boolean(clip),false,t.prompt.zh);}
   else assert.ok(clip,t.prompt.zh);
  }
 });
@@ -289,4 +289,27 @@ test('shop mission handles quantity and price as different intents',()=>{
  assert.equal(c.snapshot().sessionFacts.missionPayment,'微信支付');
  const s=memoryStorage();setStreetCallMemoryEnabled(s,true);saveStreetCallMemory(s,c.snapshot());
  assert.deepEqual(readStreetCallMemory(s).facts,{});
+});
+
+test('taxi mission distinguishes destination, fictional fare, urgency and stop',()=>{
+ const c=createStreetCall({topic:'taxi'});c.accept();
+ assert.equal(c.snapshot().mission.role,'Таксист');
+ assert.equal(c.answer('机场').turn.prompt.zh,'您着急吗？');
+ assert.equal(c.answer('多少钱').aside.zh,'大概三十元。');
+ assert.equal(c.snapshot().index,1);
+ assert.equal(c.answer('不着急').turn.prompt.zh,'到了，您在哪儿下车？');
+ assert.equal(c.answer('这里').kind,'complete');
+ assert.equal(c.snapshot().sessionFacts.missionDestination,'机场');
+});
+test('street meeting accepts polite contact refusal without saving roleplay identity',()=>{
+ const c=createStreetCall({topic:'streetmeet'});c.accept();
+ assert.equal(c.answer('安东').aside.zh,'叫我小明就行。');
+ assert.equal(c.answer('刚学').turn.prompt.zh,'加个微信？');
+ assert.equal(c.answer('不好意思不方便').kind,'complete');
+ assert.equal(c.snapshot().sessionFacts.missionContact,'declined');
+ const s=memoryStorage();setStreetCallMemoryEnabled(s,true);saveStreetCallMemory(s,c.snapshot());
+ assert.deepEqual(readStreetCallMemory(s).facts,{});
+ const d=createStreetCall({topic:'streetmeet'});d.accept();d.answer('安娜');d.answer('学中文');
+ assert.equal(d.answer('可以').kind,'complete');
+ assert.equal(d.snapshot().sessionFacts.missionContact,'accepted');
 });
