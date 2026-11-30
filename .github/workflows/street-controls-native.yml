@@ -1,0 +1,31 @@
+name: Street original four tones native comparison
+on:
+  push:
+    branches: [audit/street-control-native-reference-20261130]
+    paths:
+      - 'scripts/audit-street-controls-native.py'
+      - '.github/workflows/street-controls-native.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch pinned reference helper
+        run: |
+          git clone --quiet https://github.com/jacqueline-1929/mandarin_tone_trainer.git /tmp/street-native-corpus
+          git -C /tmp/street-native-corpus checkout --quiet 8477f953d4c2665d2e2d9db95f02da7d178da84a
+      - name: Install acoustic tools
+        run: python -m pip install praat-parselmouth==0.4.7 numpy imageio-ffmpeg matplotlib
+      - name: Compare original Street controls to native contours
+        run: python -u scripts/audit-street-controls-native.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: street-controls-native-report
+          path: qa/street-control-reference/
