@@ -20,11 +20,23 @@ pages=[
 "hsk2-lesson6-yesterday-preview.html","hsk2-lesson7-future-preview.html",
 "hsk2-lesson8-shop-preview.html","hsk2-lesson9-health-preview.html",
 "hsk2-lesson10-relationships-preview.html"]
-for i,p in enumerate(pages,1):
- txt=(root/p).read_text(encoding="utf-8")
- if f'data-lesson="{i}"' not in txt or 'hsk2-approved-cover.css' not in txt:
-  bad.append("lesson not linked: "+p)
-print(f"HSK2 approved artwork: {len(manifest)} originals, 10 linked lessons")
+scenes = ["approved-cover", "day", "work", "hobby", "friends", "yesterday",
+          "future", "shop", "health", "relationships"]
+for number, (page, scene) in enumerate(zip(pages, scenes), 1):
+ txt=(root/page).read_text(encoding="utf-8")
+ if "hsk2-jade-course-v1.js" not in txt or (number != 1 and "hsk2-jade-course-v1.css" not in txt):
+  bad.append("missing jade theme: " + page)
+ if number == 1:
+  linked = f"assets/hsk2-premium/{scene}.webp" in txt
+ else:
+  linked = (f"number: {number}," in txt and f"scene: '{scene}'" in txt
+            and "PandaGoJadeCover({" in txt)
+ if not linked:
+  bad.append("active cover not linked: " + page)
+ asset = root / "assets/hsk2-premium" / (scene + ".webp")
+ if not asset.is_file() or asset.stat().st_size < 1000:
+  bad.append("missing/empty active cover: " + str(asset))
+print(f"HSK2 artwork: {len(manifest)} archived originals, {len(pages)} active lesson covers")
 for error in bad:print("FAIL:",error,file=sys.stderr)
 if bad:sys.exit(1)
-print("SUCCESS: 10 PNGs, 10 decorative tails, 10 pages, hashes and dimensions correct")
+print("SUCCESS: archived PNGs and tails verified, active lesson covers linked")

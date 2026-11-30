@@ -180,7 +180,6 @@ progress::-webkit-progress-value{background:linear-gradient(#a0ed63,#55bb27 65%,
 .app[data-view="3"] .quiz-hero .tag::before{content:"";width:17px;height:17px;background:url(assets/hsk2-lesson1-preview/feature-2.webp) center/contain no-repeat}
 .app[data-view="3"] .quiz-hero .hero-message h1{font-size:clamp(18px,5.85vw,26px);white-space:nowrap}
 .app[data-view="3"] .quiz-hero .hero-message p{max-width:100%;font-size:clamp(12px,3.36vw,14px);font-weight:600}
-.app[data-view="3"] .quiz-clipboard{position:absolute;z-index:2;bottom:0;right:0;width:12cqw;pointer-events:none;filter:drop-shadow(0 2px 2px #84297566)}
 .app[data-view="3"] .test-card{min-height:20.5cqw;grid-template-columns:8cqw 22cqw minmax(0,1fr) 9cqw;gap:2cqw;background:linear-gradient(160deg,#fffaff,#fff2fa 52%,#ffdef0);border-color:#fff8fc;box-shadow:0 3px 6px #b65c9559,inset 0 1px 2px white}
 .app[data-view="3"] .test-card img{height:16cqw}
 .app[data-view="3"] .test-card strong{font-size:clamp(13px,4.2vw,18px)}
@@ -231,7 +230,7 @@ footer button:not(:disabled):active{transform:none;box-shadow:inset 0 3px 5px #6
   box-shadow:inset 0 1px 2px #fff9ff,0 2px 4px #9e8ba73a!important;
   filter:saturate(.55);
 }
-#app #pg433 .pg433-tabs button.section-locked::after{
+#app #pg433 .pg433-tabs button.section-locked:not(:nth-child(5))::after{
   content:"🔒";position:absolute;top:2px;right:3px;font-size:10px;line-height:1;
   filter:grayscale(.2);pointer-events:none;
 }
@@ -334,7 +333,7 @@ html.course-layout #app[data-view]:not([data-view="1"]) #pg433 > .pg433-header{f
 html.course-layout #app[data-view]:not([data-view="1"]) #pg433 > .pg433-content{flex:1 1 0%!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important}
 html.course-layout #app[data-view]:not([data-view="1"]) #pg433 > .pg433-footer{flex:0 0 auto!important;position:relative!important;bottom:auto!important;height:auto!important;min-height:64px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
 </style>
-<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css?v=2">
+<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css?v=3">
 </head>
 <body class="hsk2-jade-lesson">
 <div class="app" id="app">
@@ -696,7 +695,7 @@ function render(resetScroll = false) {
       button.classList.toggle('active',active);
       button.classList.toggle('section-locked',locked);
       button.disabled = locked;
-      button.title = locked ? '🔒 Выполни предыдущий раздел, чтобы открыть' : 'Раздел открыт';
+      button.title = locked ? 'Выполни предыдущий раздел, чтобы открыть' : 'Раздел открыт';
       button.setAttribute('aria-label',courseSections[index].name + (locked ? '. Закрыт — откроется после предыдущего раздела.' : '. Открыт.'));
     }
   });
@@ -752,8 +751,7 @@ function hero(kind,step,title,subtitle) {
   const illustration = window.PandaGoJadeScene('day');
   return '<div class="detail-hero ' + kind + '-hero">' +
     (kind === 'tones' ? '<div class="pg-speech-art">' + illustration + '</div>' : illustration) +
-    '<div class="hero-message"><span class="tag">Шаг ' + stepNumber(step) + '</span><h1>' + title + '</h1><p>' + subtitle + '</p></div>' +
-    (kind === 'quiz' ? '<img class="quiz-clipboard" src="' + decoration + 'quiz-clipboard.webp" alt="">' : '') + '</div>';
+    '<div class="hero-message"><span class="tag">Шаг ' + stepNumber(step) + '</span><h1>' + title + '</h1><p>' + subtitle + '</p></div></div>';
 }
 
 function quiz() {
@@ -780,12 +778,10 @@ function quiz() {
       const retry = courseMode && total > 0 && quizCount() === 30
         ? '<button type="button" class="soft quiz-retry" data-quiz-retry="' + i + '" aria-label="Пройти ещё раз: ' + title + '">Пройти ещё раз</button>'
         : '';
-      return opening + '<span class="badge">' + (i+1) + '</span>' + icon + '<span><strong>Тест ' + (i+1) + (courseMode ? (i===0 ? ' · Основной' : ' · Дополнительный') : '') + ' · ' + title +
+      return opening + '<span class="badge">' + (i+1) + '</span>' + icon + '<span><strong>' + title + (courseMode ? (i===0 ? ' · Основной' : ' · Дополнительный') : '') +
         '</strong><small>' + testHelp[i] + (total && !courseMode ? ' · ' + total + '/6' : '') + '</small>' + retry + '</span>' +
         trigger + (courseMode ? '</div>' : '</button>');
-    }).join('') + '</div><div class="reward panel">' + art('trophy') +
-    '<strong>' + (courseMode ? 'Для продолжения достаточно шести основных вопросов; остальные задания дополнительные.' : 'Закрепи слова урока в пяти разных заданиях!') +
-    '</strong></div>' + (courseMode
+    }).join('') + '</div>' + (courseMode
       ? (coreQuizDone()
         ? '<div class="controls pg-core-quiz-actions"><button type="button" class="primary" data-step="5">К распорядку →</button><button type="button" class="soft" data-quiz-extended>Ещё 24 задания (пройдено '+(quizCount()-correctCount(0))+'/24)</button></div>'
         : '<div class="controls"><button type="button" class="primary" data-start>Проверить 6 слов →</button></div>')
@@ -875,7 +871,7 @@ function tokenButtons(order,selected,key) {
 
 function grammar() {
   const current = state.grammar.map(i => tokens[i]).join('');
-  return '<h1 class="pill-title">📚 Грамматика</h1><div class="cloud rule-cloud">' + hanzi('以后') +
+  return '<h1 class="pill-title">Грамматика</h1><div class="rule-cloud">' + hanzi('以后') +
     '<span class="py">yǐhòu</span><b>после того как…</b></div><p class="grammar-explain hint">Ставим 以后 после первого действия.</p>' +
     '<article class="panel example"><span class="tag">Пример</span>' + vocabImage(1) + '<div>' +
     hanzi('我起床<em>以后</em>洗脸。') + translate(phrases[2]) + '</div>' + audioButton(phrases[2][0]) + '</article>' +
