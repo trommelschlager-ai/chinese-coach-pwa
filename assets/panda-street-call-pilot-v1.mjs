@@ -26,6 +26,17 @@ const badTurn={
 // Optional themed sessions. Keep the original three-turn call as the default.
 const turn=(zh,py,ru,mzh,mpy,mru,answers)=>({prompt:{zh,py,ru},model:{zh:mzh,py:mpy,ru:mru},audio:mzh,answers});
 export const STREET_CALL_TOPICS=Object.freeze({
+ family:Object.freeze([
+  turn('你家有几口人？','Nǐ jiā yǒu jǐ kǒu rén?','Сколько человек в твоей семье?','我家有三口人。','Wǒ jiā yǒu sān kǒu rén.','В моей семье три человека.',/^(?:(?:我家)?(?:有)?(?:[一二两三四五六七八九十]{1,3}|[1-9]\d?)(?:口|个)?(?:人)?|我一个人|一个人住)$/),
+  turn('你有兄弟姐妹吗？','Nǐ yǒu xiōngdì jiěmèi ma?','У тебя есть братья или сёстры?','我有一个姐姐。','Wǒ yǒu yí ge jiějie.','У меня есть старшая сестра.',/^(?:(?:我)?(?:有|没有|没|没有兄弟姐妹|没有哥哥姐姐|没有弟弟妹妹|是独生子女)|(?:我)?(?:有)?(?:[一二两三四五六七八九十1-9](?:个|位)?)?(?:哥哥|弟弟|姐姐|妹妹|兄弟|姐妹|哥哥和姐姐|哥哥和妹妹|弟弟和姐姐|弟弟和妹妹)|独生子女|我是独生子女)$/),
+  STREET_CALL_TURNS[2]
+ ]),
+ hobby:Object.freeze([
+  turn('你平时喜欢做什么？','Nǐ píngshí xǐhuan zuò shénme?','Что ты обычно любишь делать?','我喜欢听音乐。','Wǒ xǐhuan tīng yīnyuè.','Я люблю слушать музыку.',/^(?:我)?(?:平时)?(?:很|最)?(?:喜欢|爱)?(?:听音乐|唱歌|跳舞|看书|阅读|看电影|看电视|跑步|游泳|运动|打篮球|踢足球|旅游|旅行|画画|做饭|学中文|学习中文|玩游戏|摄影|打球|散步|睡觉|没有爱好|没什么爱好)$/),
+  turn('你周末有空吗？','Nǐ zhōumò yǒu kòng ma?','Ты свободен на выходных?','我有空。','Wǒ yǒu kòng.','Я свободен.',/^(?:我)?(?:周末)?(?:有空|没空|没有空|不忙|很忙|忙|有时间|没时间|没有时间|可以|不可以|不一定|可能有空)$/),
+  STREET_CALL_TURNS[2]
+ ]),
+
  intro:Object.freeze([
   turn('我叫小明，你呢？','Wǒ jiào Xiǎomíng, nǐ ne?','Меня зовут Сяомин, а тебя?','我叫小明。','Wǒ jiào Xiǎomíng.','Меня зовут Сяомин.',/^(?:(?:我叫|我的名字叫|我的名字是|叫我)[\p{Script=Han}]{1,12}|安东|小明|小红|安娜|大卫|李明|王芳|张伟)$/u),
   turn('你哪儿人啊？','Nǐ nǎr rén a?','Ты откуда?','我是俄罗斯人。','Wǒ shì Éluósī rén.','Я из России.',/^(?:我)?(?:是|来自|从)?(?:俄罗斯|中国|吉尔吉斯斯坦|哈萨克斯坦|乌兹别克斯坦|白俄罗斯|乌克兰|德国|法国|美国|英国|日本|韩国|荷兰|蒙古|印度|泰国|越南|北京|上海|莫斯科)(?:人|来的|来)?$/),
@@ -46,6 +57,9 @@ export const STREET_CALL_TOPICS=Object.freeze({
   STREET_CALL_TURNS[2]
  ])
 });
+
+const siblingCount=turn('你有几个兄弟姐妹？','Nǐ yǒu jǐ ge xiōngdì jiěmèi?','Сколько у тебя братьев и сестёр?','我有两个。','Wǒ yǒu liǎng ge.','У меня двое.',/^(?:我)?(?:有)?(?:[一二两三四五六七八九十]{1,3}|[1-9]\d?)(?:个|位)?(?:兄弟姐妹|哥哥|姐姐|弟弟|妹妹)?$/);
+const hobbyWhy=turn('你为什么喜欢这个爱好？','Nǐ wèishénme xǐhuan zhège àihào?','Почему тебе нравится это увлечение?','因为很有意思。','Yīnwèi hěn yǒuyìsi.','Потому что это интересно.',/^(?:因为)?(?:我)?(?:觉得)?(?:很)?(?:有意思|有趣|好玩|开心|快乐|放松|能放松|对身体好|对健康好|喜欢|不知道|不想说)$/);
 
 const learnWhy=turn('你为什么想学中文？','Nǐ wèishénme xiǎng xué Zhōngwén?','Почему ты хочешь учить китайский?','我想去中国。','Wǒ xiǎng qù Zhōngguó.','Я хочу поехать в Китай.',/^(?:因为)?(?:我)?(?:想去中国|想去中国旅游|想在中国工作|想和中国人聊天|喜欢中文|喜欢汉语|喜欢中国|工作需要|为了工作|为了学习|为了旅游|旅游|工作|兴趣|有兴趣|好玩|不知道|不想说)$/);
 
@@ -125,6 +139,14 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      else if(/不太好|不好|不怎么样|不开心|心情不好/.test(value))turns[1]=badTurn;
    }
    if(selectedTopic==='greeting'&&index===0&&/(?:你|您)呢$/.test(value))aside=reciprocalReply;
+   if(selectedTopic==='family'){
+     if(index===0)sessionFacts.familySize=value;
+     if(index===1){sessionFacts.siblings=value;if(value==='有'||value==='我有')turns.splice(index+1,0,siblingCount);}
+   }
+   if(selectedTopic==='hobby'&&index===0){
+     sessionFacts.hobby=value;
+     if(!/没有爱好|没什么爱好/.test(value))turns.splice(index+1,0,hobbyWhy);
+   }
    if(selectedTopic==='intro'){
      if(index===0){sessionFacts.name=value.replace(/^(?:我叫|我的名字叫|我的名字是|叫我)/,'');aside={zh:'很高兴认识你！',py:'Hěn gāoxìng rènshi nǐ!',ru:'Очень приятно познакомиться!'};}
      if(index===1)sessionFacts.origin=value;
