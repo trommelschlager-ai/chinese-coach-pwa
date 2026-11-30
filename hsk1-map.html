@@ -7,19 +7,19 @@
 <title>Panda Go · Все уроки HSK 1</title>
 <style>
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0}
 body{background:#fff6e9;color:#173e32;font:15px system-ui,sans-serif}
 a,button{font:inherit;color:inherit;touch-action:manipulation}
 a:focus-visible,button:focus-visible{outline:3px solid #d9b56d;outline-offset:2px}
-main{max-width:560px;height:100dvh;margin:auto;padding:calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+main{max-width:560px;min-height:100dvh;margin:auto;padding:calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom));display:grid;align-content:start;gap:8px}
 header a,footer a{display:inline-grid;place-items:center;padding:6px 10px;min-height:36px;border:1px solid #bba36f;border-radius:999px;background:#fffdf8;text-decoration:none}
 header small{display:block;letter-spacing:.08em;font-weight:700;margin-top:6px}
 .heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font:700 clamp(26px,8vw,39px)/1 Georgia,serif;margin:0}
 .heading span{border:1px solid #bba36f;border-radius:999px;padding:5px 10px;white-space:nowrap}
-#lessons{display:grid;grid-template-rows:repeat(7,minmax(0,1fr));gap:5px;min-height:0}
-.lesson{display:grid;grid-template-columns:clamp(43px,13vw,67px) minmax(0,1fr) 36px;align-items:center;gap:9px;padding:6px 8px;border:1px solid #d0b583;border-radius:16px;background:linear-gradient(#fff9ef,#f2e7d0);color:#143e32;text-decoration:none;min-height:0;overflow:hidden}
-.lesson img{display:block;width:100%;height:100%;min-height:0;max-height:67px;object-fit:cover;border-radius:10px}
+#lessons{display:grid;gap:6px}
+.lesson{display:grid;grid-template-columns:clamp(43px,13vw,67px) minmax(0,1fr) 36px;align-items:center;gap:9px;padding:7px 8px;border:1px solid #d0b583;border-radius:16px;background:linear-gradient(#fff9ef,#f2e7d0);color:#143e32;text-decoration:none;min-height:85px}
+.lesson img{display:block;width:100%;height:70px;object-fit:cover;border-radius:10px}
 .lesson b{display:block;font:700 clamp(15px,4.6vw,24px)/1.04 Georgia,serif}
 .lesson small{display:block;letter-spacing:.06em;font-size:10px;font-weight:750}
 .lesson .cn{display:block;font-weight:700}
@@ -29,9 +29,8 @@ h1{font:700 clamp(26px,8vw,39px)/1 Georgia,serif;margin:0}
 footer{display:grid;gap:5px}
 footer nav{display:flex;align-items:center;justify-content:space-between;gap:5px}
 footer nav a{font-size:11px;text-align:center;flex:1}
-#notice{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);width:max-content;max-width:90vw;border:1px solid #d9b56d;border-radius:12px;padding:9px 12px;background:#fffdf8;z-index:2}
+#notice{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90vw;border:1px solid #d9b56d;border-radius:12px;padding:9px 12px;background:#fffdf8;z-index:2}
 #notice:empty{display:none}
-@media(max-height:650px){.lesson em{display:none}header small{margin-top:3px}main{gap:5px}#lessons{gap:5px}}
 </style>
 </head>
 <body>
@@ -54,13 +53,13 @@ footer nav a{font-size:11px;text-align:center;flex:1}
 </main>
 <script>
 const lessons=[
- ['Знакомство','你好','Научись здороваться и представляться','meaning-intro.webp','hsk1-first-v189.html'],
- ['Местоимения','代词','Научись говорить о себе и других','meaning-group.webp','hsk1-second-v203.html'],
- ['Числа','数字','Научись считать по-китайски','meaning-numbers.webp','hsk1-third-v212.html'],
- ['Дни недели','星期','Назови любой день недели','meaning-calendar.webp','hsk1-fourth-v214.html'],
- ['Месяцы и даты','日期','Скажи, какое сегодня число','lesson4-reference-v216/calendar-6.webp','hsk1-fifth-v227.html'],
+ ['Знакомство','你好','Научись здороваться и представляться','hsk1-map-cartoon-v1-1.webp','hsk1-first-v189.html'],
+ ['Местоимения','代词','Научись говорить о себе и других','hsk1-map-cartoon-v1-2.webp','hsk1-second-v203.html'],
+ ['Числа','数字','Научись считать по-китайски','hsk1-map-cartoon-v1-3.webp','hsk1-third-v212.html'],
+ ['Дни недели','星期','Назови любой день недели','hsk1-map-cartoon-v1-4.webp','hsk1-fourth-v214.html'],
+ ['Месяцы и даты','日期','Скажи, какое сегодня число','hsk1-map-cartoon-v1-5.webp','hsk1-fifth-v227.html'],
  ['Моя семья','家人','Расскажи о своей семье','family-cover-v235.webp','hsk1-family-v231.html'],
- ['Погода','天气','Поговори о погоде','lesson7-weather-v233.webp','hsk1-weather-v231.html']
+ ['Погода','天气','Поговори о погоде','hsk1-map-cartoon-v1-7.webp','hsk1-weather-v231.html']
 ];
 let completed=0,timer;
 const list=document.getElementById('lessons');
