@@ -156,6 +156,51 @@ const resolvePersonality=(requested,rng)=>{
  return Object.hasOwn(STREET_CALL_PERSONALITIES,requested)?requested:'street';
 };
 
+// Register changes wording, not the underlying turn, acceptance rules, or speed.
+const registerLine=(zh,py,ru)=>Object.freeze({zh,py,ru});
+const registerVariants=Object.freeze({
+ '最近忙啥呢？':{
+  friendly:registerLine('最近在忙什么呀？','Zuìjìn zài máng shénme ya?','Чем занимаешься в последнее время?'),
+  formal:registerLine('请问您最近在忙什么？','Qǐngwèn nín zuìjìn zài máng shénme?','Позвольте спросить, чем вы сейчас заняты?'),
+  assertive:registerLine('说吧，最近忙什么？','Shuō ba, zuìjìn máng shénme?','Ну, рассказывай, чем занят?'),
+  humorous:registerLine('哟，最近忙啥呢？','Yō, zuìjìn máng shá ne?','О, чем это ты занят?')
+ },
+ '先走啦！':{
+  friendly:registerLine('下次再聊呀！','Xià cì zài liáo ya!','Поболтаем в следующий раз!'),
+  formal:registerLine('今天就聊到这里，再见！','Jīntiān jiù liáo dào zhèlǐ, zàijiàn!','На сегодня закончим. До свидания!'),
+  assertive:registerLine('行，今天先聊到这儿！','Xíng, jīntiān xiān liáo dào zhèr!','Ладно, на сегодня всё!'),
+  humorous:registerLine('好啦，下次接着聊！','Hǎo la, xià cì jiēzhe liáo!','Ну всё, продолжим болтать в следующий раз!')
+ },
+ '你今天为什么这么累？':{
+  friendly:registerLine('今天怎么这么累呀？','Jīntiān zěnme zhème lèi ya?','Почему ты сегодня так устал?'),
+  formal:registerLine('您今天为什么这么累？','Nín jīntiān wèishénme zhème lèi?','Почему вы сегодня так устали?'),
+  assertive:registerLine('说说吧，今天为什么这么累？','Shuōshuo ba, jīntiān wèishénme zhème lèi?','Расскажи, почему сегодня так устал?'),
+  humorous:registerLine('今天怎么累成这样了？','Jīntiān zěnme lèi chéng zhèyàng le?','Как это ты сегодня так устал?')
+ },
+ '你晚上做什么？':{
+  friendly:registerLine('你晚上做什么呀？','Nǐ wǎnshang zuò shénme ya?','Что делаешь вечером?'),
+  formal:registerLine('请问您晚上做什么？','Qǐngwèn nín wǎnshang zuò shénme?','Позвольте спросить, что вы делаете вечером?'),
+  assertive:registerLine('说吧，晚上做什么？','Shuō ba, wǎnshang zuò shénme?','Ну, что делаешь вечером?'),
+  humorous:registerLine('哟，晚上做什么呀？','Yō, wǎnshang zuò shénme ya?','О, а вечером что делаешь?')
+ },
+ '你做什么工作？':{
+  friendly:registerLine('你是做什么工作的呀？','Nǐ shì zuò shénme gōngzuò de ya?','Кем ты работаешь?'),
+  formal:registerLine('请问您做什么工作？','Qǐngwèn nín zuò shénme gōngzuò?','Позвольте спросить, кем вы работаете?'),
+  assertive:registerLine('说说吧，你做什么工作？','Shuōshuo ba, nǐ zuò shénme gōngzuò?','Рассказывай, кем работаешь?'),
+  humorous:registerLine('哟，你是做什么工作的？','Yō, nǐ shì zuò shénme gōngzuò de?','О, а кем ты работаешь?')
+ },
+ '你想聊什么？':{
+  friendly:registerLine('你想聊什么呀？','Nǐ xiǎng liáo shénme ya?','О чём хочешь поболтать?'),
+  formal:registerLine('请问您想聊什么？','Qǐngwèn nín xiǎng liáo shénme?','О чём вы хотели бы поговорить?'),
+  assertive:registerLine('说吧，你想聊什么？','Shuō ba, nǐ xiǎng liáo shénme?','Говори, о чём хочешь поговорить?'),
+  humorous:registerLine('哟，今天聊点儿什么？','Yō, jīntiān liáo diǎnr shénme?','О, о чём сегодня поболтаем?')
+ }
+});
+function styledPrompt(prompt,personality,mission){
+ if(mission||personality==='street')return prompt;
+ return registerVariants[prompt.zh]?.[personality]||prompt;
+}
+
 // Reviewed two-way conversation bank. Answers describe a fictional virtual tutor.
 const FREE_TURN=turn('你想聊什么？','Nǐ xiǎng liáo shénme?','О чём хочешь поговорить?','你叫什么名字？','Nǐ jiào shénme míngzi?','Как тебя зовут?',/^$/);
 const questionBank=[
@@ -232,7 +277,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
  const welcome=priorFacts.name?{zh:priorFacts.name+'，好久不见！',py:'Hǎojiǔ bú jiàn! (имя: '+priorFacts.name+')',ru:'Давно не виделись, '+priorFacts.name+'!'}:null;
- const snapshot=()=>({state,index,free,freeTurns,mission,welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?(clarification?{...turns[index],prompt:clarification}:turns[index]):null,aside,reaction,review,speed,feedback,example,sessionFacts:{...sessionFacts}});
+ const snapshot=()=>({state,index,free,freeTurns,mission,welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:styledPrompt(clarification||turns[index].prompt,selectedPersonality,mission)}:null,aside,reaction,review,speed,feedback,example,sessionFacts:{...sessionFacts}});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
