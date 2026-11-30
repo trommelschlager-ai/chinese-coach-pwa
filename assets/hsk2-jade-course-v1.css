@@ -341,3 +341,10 @@ html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 .jade-lesson-art {
     height:44px!important;
   }
 }
+
+/* Leave short screens scrollable while keeping the complete vocabulary grid still. */
+@media (min-width: 360px) and (max-width: 430px) and (min-height: 800px) and (max-height: 930px) {
+  html body #app#app[data-view='2'] #pg433#pg433 .pg433-content:has(.l7-horizontal-vocab) {
+    overflow:clip!important;
+  }
+}
