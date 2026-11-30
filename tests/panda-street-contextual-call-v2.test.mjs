@@ -48,10 +48,10 @@ test('unknown topics fall back and models answer their own question',()=>{
 });
 test('new topic prompts use existing approved male audio',async()=>{
  await import('../assets/panda-street-voice-v20261125.js');
- const pending=new Set(['你家有几口人？','你有兄弟姐妹吗？','你平时喜欢做什么？','你周末有空吗？']);
+ const pending=new Set(['你家有几口人？','你有兄弟姐妹吗？','你平时喜欢做什么？','你周末有空吗？','您好，您想吃什么？','您想喝什么？','您还需要什么？','您好，您想买什么？','您要多少？','您怎么付款？']);
  for(const [topic,turns] of Object.entries(STREET_CALL_TOPICS))for(const t of turns){
   const clip=globalThis.PandaStreetVoiceV20261125.lookup(t.prompt.zh,'male');
-  if(pending.has(t.prompt.zh)){assert.ok(['family','hobby'].includes(topic));assert.equal(Boolean(clip),false,t.prompt.zh);}
+  if(pending.has(t.prompt.zh)){assert.ok(['family','hobby','restaurant','shop'].includes(topic));assert.equal(Boolean(clip),false,t.prompt.zh);}
   else assert.ok(clip,t.prompt.zh);
  }
 });
@@ -258,4 +258,35 @@ test('direct learner question inside a themed call does not skip its pending que
  const a=c.answer('你叫什么名字？');assert.equal(a.kind,'reciprocal');assert.equal(a.index,0);
  assert.equal(a.turn.prompt.zh,'你吃饭了吗？');assert.equal(c.answer('吃了').kind,'next');
  assert.equal(c.snapshot().index,1);
+});
+
+test('restaurant mission follows a food order, spice preference, drink and bill',()=>{
+ const c=createStreetCall({topic:'restaurant'});c.accept();
+ assert.equal(c.snapshot().mission.role,'Официант');
+ assert.equal(c.answer('一碗面').turn.prompt.zh,'要辣的吗？');
+ assert.equal(c.answer('不要辣').turn.prompt.zh,'您想喝什么？');
+ assert.equal(c.answer('茶').turn.prompt.zh,'您还需要什么？');
+ assert.equal(c.answer('买单谢谢').kind,'complete');
+ assert.equal(c.snapshot().sessionFacts.missionFood,'一碗面');
+ assert.equal(c.snapshot().sessionFacts.missionSpice,'不要辣');
+});
+test('restaurant simple order skips spice and price questions do not advance',()=>{
+ const c=createStreetCall({topic:'restaurant'});c.accept();
+ assert.equal(c.answer('多少钱').aside.zh,'这道菜二十元。');
+ assert.equal(c.snapshot().index,0);
+ assert.equal(c.answer('米饭').turn.prompt.zh,'您想喝什么？');
+ assert.equal(c.answer('不用了').kind,'next');
+ assert.equal(c.answer('买单').kind,'complete');
+});
+test('shop mission handles quantity and price as different intents',()=>{
+ const c=createStreetCall({topic:'shop'});c.accept();
+ assert.equal(c.snapshot().mission.role,'Продавец');
+ assert.equal(c.answer('苹果').turn.prompt.zh,'您要多少？');
+ assert.equal(c.answer('多少钱').aside.zh,'这个十元。');
+ assert.equal(c.snapshot().index,1);
+ assert.equal(c.answer('两斤').turn.prompt.zh,'您怎么付款？');
+ assert.equal(c.answer('微信支付').kind,'complete');
+ assert.equal(c.snapshot().sessionFacts.missionPayment,'微信支付');
+ const s=memoryStorage();setStreetCallMemoryEnabled(s,true);saveStreetCallMemory(s,c.snapshot());
+ assert.deepEqual(readStreetCallMemory(s).facts,{});
 });
