@@ -1,0 +1,121 @@
+# Panda Street AI 2.0 — audit checkpoint 2026-12-01
+
+Branch: feat/street-brain-v2-20261130; PR #336. Baseline 2c9dbeecf515291d761a58ef7547ec7a8b4: three CI workflows passed (46537706778, 46537706761, 46537706769). Subsequent audit patches require new CI.
+
+## Scope and evidence
+Read call engine, preview voice/recovery and topic UI, exact male registry, roadmap, Street HSK1 map and lesson 3/4–7 data, HSK2 life-course base catalog and app. This is a source/code audit, not a real-device or acoustic evaluation. HSK2 visual/storyboard overlays may differ from base catalog; HSK1 lessons 1–2 and Street HSK2-specific content require a complete follow-up crosswalk.
+
+## Course coverage
+Street HSK1 map: 1 Greetings (partial), 2 Introduction (partial), 3 Particles (no dedicated scenario), 4 Food/cafe (partial restaurant), 5 Street directions (taxi does not cover walking directions), 6 Work (partial), 7 Plans/meetings (plans but no dedicated meeting dialogue).
+HSK2 base catalog: Daily routine (partial), Work/study (partial), Hobbies (partial), City (missing), Transport (partial taxi), Cafe/restaurant (partial), Shopping/prices (partial), Friends/meetings (missing dedicated scenario), Yesterday/experience (missing), Future/plans (partial). These are base data labels, not a claim about final visual map.
+
+## Priority findings and actions
+- P0: Many valid lesson replies were absent from the anchored answer regexes. Added source-derived daily, restaurant, hobby, workplace and shopping/transport variants. Regression tests include examples from course data. Full vocabulary and all 30 HSK2 scene pairs not yet validated.
+- P0: Audio gaps. Exact static inventory below. No automatic voice substitution or claim of verified acoustic quality. Approved male registry has 197 normalized distinct phrases, including entries whose source review remains pending; registration alone is not audio quality confirmation.
+- P0: SpeechRecognition depends on browser service; permission, network, no-speech and timeout recovery exists. Real Android microphone and pronunciation/tone scoring remain unverified. Low confidence previously bypassed call counters; corrected without advancing the task.
+- P1: Clarified time was lost; preserve time with activity and prefer explicitly restated time. Workplace already supplied should not be requested twice. Restaurant should not complete before requesting/confirming the bill; additional order and no-more-items now lead to a bill question.
+- P1: Free chat remains a finite question bank; shared engine is only used for read-only assessment in call mode. No unrestricted semantic conversation. Need curriculum-aware intent coverage and unknown handling without false acceptance.
+- P1: Topic picker does not enforce completed lesson gating; mapping/optional practice policy requires explicit design decision before release. Missing dedicated themes above.
+- P1: Persona register coverage is partial, not separate voice intonation or facial expression. Exact approved portrait and real-device UI still need checking against owner reference.
+- P2: Summary corrections/counters are session-local; no acoustic tone grading. Explicitly label examples, retry counts and recognized text as separate from mastery.
+
+## Missing vocabulary / constructions to prioritize (examples from sources, not exhaustive)
+- Street 3: 呀、呢、吧、嘛、哦、嗯、那、呗、啦; reply patterns 我知道了、好呀、那就明天见呗.
+- Street 5 / HSK2 City: 地铁站在哪儿、怎么走、一直走、往左拐、往右拐、离、附近、旁边、前面、后面、远不远、快到了.
+- Street 6 / HSK2 Work: 几点下班、要帮忙吗、同事、会议、任务、电脑、发邮件、会/不会.
+- Street 7 / HSK2 Friends: 约、见面、什么时候、地点、有空、没空、迟到、等、联系.
+- HSK2 Transport: 坐地铁、公交车、换车、买票、从…到…、需要多久.
+- HSK2 Shopping: 颜色、大小、号、试试、适合、贵、便宜、比、更.
+- HSK2 Yesterday: 昨天、前天、已经、刚才、后来、过、没有、去过、看见.
+- HSK2 Future: 明天、下周、下个月、希望、可能、如果…就…、因为…所以….
+- Daily and food examples now patched: 每天、先…再…、常常、洗脸、刷牙、还没呢、来碗面吧、少放点儿辣、请给我、还要. Further verification required.
+
+## Static audio inventory after audit patches
+Method: collect distinct first Chinese literals in turn()/registerLine() and {zh:'…'} source forms; normalize punctuation and whitespace and compare with male registry, including batch clips. Includes some model/example and unreachable literals, excludes dynamic concatenations and second turn() argument models; this is a preliminary recording candidate inventory, not an exhaustive playback audit.
+107 distinct literal strings; 82 without exact male entry.
+
+1. 你今天为什么这么累？
+2. 工作太忙了。
+3. 怎么了？
+4. 我有点儿累。
+5. 您还需要什么？
+6. 您现在要买单吗？
+7. 要辣的吗？
+8. 您怎么付款？
+9. 您好，您去哪儿？
+10. 您着急吗？
+11. 到了，您在哪儿下车？
+12. 您好，您想吃什么？
+13. 您想喝什么？
+14. 您好，您想买什么？
+15. 您要多少？
+16. 你家有几口人？
+17. 你有兄弟姐妹吗？
+18. 你平时喜欢做什么？
+19. 你周末有空吗？
+20. 你有几个兄弟姐妹？
+21. 你为什么喜欢这个爱好？
+22. 辛苦了！
+23. 没关系。
+24. 多休息吧。
+25. 那你先吃饭吧。
+26. 你在哪里工作？
+27. 你每天工作几个小时？
+28. 你是起床、上班，还是做别的事？
+29. 你是下班、睡觉，还是做别的事？
+30. 您好！您最近怎么样？
+31. 喂，最近怎么样？
+32. 哟！最近怎么样？
+33. 最近在忙什么呀？
+34. 请问您最近在忙什么？
+35. 说吧，最近忙什么？
+36. 哟，最近忙啥呢？
+37. 下次再聊呀！
+38. 今天就聊到这里，再见！
+39. 行，今天先聊到这儿！
+40. 好啦，下次接着聊！
+41. 今天怎么这么累呀？
+42. 您今天为什么这么累？
+43. 说说吧，今天为什么这么累？
+44. 今天怎么累成这样了？
+45. 你晚上做什么呀？
+46. 请问您晚上做什么？
+47. 说吧，晚上做什么？
+48. 哟，晚上做什么呀？
+49. 你是做什么工作的呀？
+50. 请问您做什么工作？
+51. 说说吧，你做什么工作？
+52. 哟，你是做什么工作的？
+53. 你想聊什么呀？
+54. 请问您想聊什么？
+55. 说吧，你想聊什么？
+56. 哟，今天聊点儿什么？
+57. 太好了！
+58. 很高兴听到这个消息。
+59. 不错！
+60. 哟，真不错！
+61. 辛苦啦，休息一下吧。
+62. 您辛苦了。
+63. 别太累了，休息一下。
+64. 今天辛苦啦！
+65. 我是你的中文学习伙伴。
+66. 我帮你学中文。
+67. 我喜欢和你聊天。
+68. 会啊，我们聊聊吧！
+69. 我是虚拟熊猫，住在你的手机里。
+70. 我是虚拟熊猫，没有年龄。
+71. 我不用吃饭。你呢？
+72. 我在和你聊天。
+73. 早上做什么？
+74. 晚上做什么？
+75. 你在工作吗？
+76. 你喜欢做什么？
+77. 有哥哥姐姐吗？
+78. 你觉得今天过得怎么样？
+79. 这道菜二十元。
+80. 大概三十元。
+81. 这个十元。
+82. 很高兴认识你！
+
+## Release gate
+New CI green; actual Android microphone + playback test, verify exact portrait and active UI, complete curriculum crosswalk including Street HSK2, record prioritized missing approved male clips, retest audio manifest, no false tone grading, only then merge/publish. Do not modify ordinary Panda AI.
