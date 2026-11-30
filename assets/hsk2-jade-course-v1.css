@@ -120,13 +120,13 @@ html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-tabs button.active {
   color:var(--jade-ink)!important;
 }
 html body.hsk2-jade-lesson #app#app #pg433#pg433 :is(.pg433-tabs button,.pg433-pill) :is(b,span) {color:inherit!important;text-shadow:none!important}
-html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.panel,.word-row,.test-card,.quiz-word,.hero-message,.pg-standard-speech-row,.pg433-panel,.pg433-note,.lesson7-vocab-card,.shop-word-card,.health-word-card,.relationship-word-card,.approved-story-card,.approved-phrase-row,.chat-bubble,.day-card,.results) {
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.panel,.word-row,.test-card,.quiz-word,.hero-message,.pg-standard-speech-row,.pg433-panel,.pg433-note,.lesson7-vocab-card,.l7-horizontal-card,.shop-word-card,.health-word-card,.relationship-word-card,.approved-story-card,.approved-phrase-row,.chat-bubble,.day-card,.results) {
   background:var(--jade-paper)!important;
   color:var(--jade-ink)!important;
   border-color:var(--jade-border)!important;
   box-shadow:none!important;
 }
-html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.panel,.word-row,.test-card,.hero-message,.lesson7-vocab-card,.shop-word-card,.health-word-card,.relationship-word-card,.pg-standard-speech-row,.approved-story-card) :is(h1,h2,h3,.cn,.py,.ru,.pg-standard-cn,.pg-standard-py,.pg-standard-ru) {
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.panel,.word-row,.test-card,.hero-message,.lesson7-vocab-card,.l7-horizontal-card,.shop-word-card,.health-word-card,.relationship-word-card,.pg-standard-speech-row,.approved-story-card) :is(h1,h2,h3,.cn,.py,.ru,.pg-standard-cn,.pg-standard-py,.pg-standard-ru) {
   color:var(--jade-ink)!important;
   text-shadow:none!important;
 }
@@ -294,7 +294,7 @@ html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.audio-note,
   color:var(--jade-muted-paper)!important;
   text-shadow:none!important;
 }
-html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.rule-cloud,.about-grammar-compact,.pill-title,.answer) {
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.rule-cloud,.about-grammar-compact,.about-grammar-formula,.pill-title,.answer) {
   background:var(--jade-paper)!important;
   border:1px solid var(--jade-border)!important;
   border-radius:14px!important;
@@ -302,11 +302,11 @@ html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.rule-cloud,
   filter:none!important;
   box-shadow:none!important;
 }
-html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.rule-cloud,.about-grammar-compact,.pill-title,.answer) :is(.cn,.py,.ru,b),
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.rule-cloud,.about-grammar-compact,.about-grammar-formula,.pill-title,.answer) :is(.cn,.py,.ru,b),
 html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content .answer:empty::after {
   color:var(--jade-ink)!important;
 }
-html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.rule-cloud .cn,.about-grammar-compact strong,.example em) {
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.rule-cloud .cn,.about-grammar-compact strong,.about-grammar-formula b,.example em) {
   color:var(--jade-accent-ink)!important;
 }
 html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.quiz-hero,.quiz-type-icon,.test-card .badge,.quiz-hero .tag,.example .tag) {
@@ -339,4 +339,15 @@ html body.hsk2-jade-lesson #app#app #pg433#pg433 .quiz-type-icon svg {
 }
 html body.hsk2-jade-lesson #app#app #pg433#pg433 .rule-cloud {
   text-align:center;
+}
+
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg2-tone-pilot-link {
+  background:var(--jade-secondary);
+  border-color:var(--jade-border);
+  color:var(--jade-paper);
+  box-shadow:none;
+  min-height:44px;
+}
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg2-tone-pilot-link:focus-visible {
+  outline-color:var(--jade-accent-ink);
 }

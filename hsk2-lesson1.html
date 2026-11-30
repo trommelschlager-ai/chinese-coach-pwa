@@ -780,9 +780,7 @@ function quiz() {
       return opening + '<span class="badge">' + (i+1) + '</span>' + icon + '<span><strong>' + title + (courseMode ? (i===0 ? ' · Основной' : ' · Дополнительный') : '') +
         '</strong><small>' + testHelp[i] + (total && !courseMode ? ' · ' + total + '/6' : '') + '</small>' + retry + '</span>' +
         trigger + (courseMode ? '</div>' : '</button>');
-    }).join('') + '</div><div class="reward panel">' + art('trophy') +
-    '<strong>' + (courseMode ? 'Для продолжения достаточно шести основных вопросов; остальные задания дополнительные.' : 'Закрепи слова урока в пяти разных заданиях!') +
-    '</strong></div>' + (courseMode
+    }).join('') + '</div>' + (courseMode
       ? (coreQuizDone()
         ? '<div class="controls pg-core-quiz-actions"><button type="button" class="primary" data-step="5">К распорядку →</button><button type="button" class="soft" data-quiz-extended>Ещё 24 задания (пройдено '+(quizCount()-correctCount(0))+'/24)</button></div>'
         : '<div class="controls"><button type="button" class="primary" data-start>Проверить 6 слов →</button></div>')
