@@ -375,3 +375,41 @@ test('summary lists only explicit contextual corrections, not uncertain transcri
  assert.equal(done.stats.accepted,3);assert.equal(done.stats.retries,2);
  assert.equal(done.stats.uncertain,1);
 });
+
+test('audit: HSK2 daily course examples are accepted in context',()=>{
+ const c=createStreetCall({topic:'daily'});c.accept();assert.equal(c.answer('还没呢').kind,'next');
+ assert.equal(c.answer('我先刷牙，再吃早饭').kind,'next');
+ assert.equal(c.answer('我晚上常常看书').kind,'next');
+ assert.equal(c.answer('再见').kind,'complete');
+ const d=createStreetCall({topic:'daily'});d.accept();d.answer('吃了');
+ assert.equal(d.answer('我每天七点起床').kind,'next');
+ assert.equal(d.snapshot().sessionFacts.morningTime,'每天七点');
+});
+test('audit: clarifying an activity retains the stated time and resets it for next turn',()=>{
+ const c=createStreetCall({topic:'daily'});c.accept();c.answer('吃了');
+ c.answer('八点');assert.equal(c.answer('起床').sessionFacts.morningTime,'八点');
+ c.answer('晚上十点');assert.equal(c.answer('睡觉').sessionFacts.eveningTime,'晚上十点');
+});
+test('audit: Street lesson 4 orders and HSK2 additional orders require a final bill',()=>{
+ const c=createStreetCall({topic:'restaurant'});c.accept();
+ assert.equal(c.answer('给我来碗面吧').turn.prompt.zh,'要辣的吗？');
+ assert.equal(c.answer('少放点儿辣').kind,'next');
+ assert.equal(c.answer('请给我一杯茶').kind,'next');
+ assert.equal(c.answer('我还要一碗汤').turn.prompt.zh,'您现在要买单吗？');
+ assert.equal(c.answer('买单谢谢').kind,'complete');
+ const d=createStreetCall({topic:'restaurant'});d.accept();d.answer('米饭');d.answer('水');
+ assert.equal(d.answer('不用了').turn.prompt.zh,'您现在要买单吗？');
+ assert.equal(d.answer('买单').kind,'complete');
+});
+test('audit: already supplied workplace is not asked again',()=>{
+ const c=createStreetCall({topic:'work'});c.accept();
+ assert.equal(c.answer('我在一家餐厅工作').kind,'next');
+ assert.equal(c.snapshot().sessionFacts.occupation,undefined);
+ assert.equal(c.answer('工作').turn.prompt.zh,'你每天工作几个小时？');
+ assert.equal(c.answer('八小时').kind,'next');
+});
+test('audit: real learner questions in mission and greeting count without advancing',()=>{
+ const c=createStreetCall({topic:'shop'});c.accept();
+ assert.equal(c.answer('多少钱').stats.questions,1);assert.equal(c.snapshot().index,0);
+ const d=call();assert.equal(d.answer('你呢').stats.questions,1);assert.equal(d.snapshot().index,0);
+});
