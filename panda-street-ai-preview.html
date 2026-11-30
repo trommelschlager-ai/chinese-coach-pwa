@@ -729,7 +729,7 @@ function handleStreetCallAnswer(zh,options){
 }
 async function offerStreetCall(){
  if(document.hidden||new URLSearchParams(location.search).get('call')!=='1')return;
- try{const [{createStreetCall},brain]=await Promise.all([import('./assets/panda-street-call-pilot-v1.mjs?v=2'),streetBrainPromise]);
+ try{const [{createStreetCall},brain]=await Promise.all([import('./assets/panda-street-call-pilot-v1.mjs?v=3'),streetBrainPromise]);
   streetCall=createStreetCall({assessReply:brain?.assessPracticeReply});++responseSeq;stopStreetRecognition();if(playing){playing.pause();playing=null;voiceToken++;}
   if(new URLSearchParams(location.search).get('accepted')==='1'){const snap=streetCall.accept();mode='short';paint();liveRow('live-panda',snap.turn.prompt);callScreen('Нажми «Повторить», если звук не запустился автоматически.');speak(snap.turn.prompt.zh);return;}
   popup('📞 Входящий звонок','<div data-call-panel="ringing" class="street-call-ring"><img class="street-call-avatar" src="./assets/panda-street-day-night/night.webp" alt="Panda Street"><strong>PANDA STREET</strong><p>Поздоровайся с Пандой</p><p class="hint">Урок 1 · 3 короткие реплики</p><div class="actions"><button class="action primary" id="street-call-accept">📞 Принять</button><button class="action" id="street-call-decline">Отклонить</button></div></div>');
