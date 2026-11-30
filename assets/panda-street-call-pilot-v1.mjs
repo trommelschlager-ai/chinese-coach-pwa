@@ -25,7 +25,30 @@ const badTurn={
 };
 // Optional themed sessions. Keep the original three-turn call as the default.
 const turn=(zh,py,ru,mzh,mpy,mru,answers)=>({prompt:{zh,py,ru},model:{zh:mzh,py:mpy,ru:mru},audio:mzh,answers});
+// Mission roles are practice simulations; prices and menu choices are fictional.
+export const STREET_MISSIONS=Object.freeze({
+ restaurant:Object.freeze({role:'Официант',goal:'Закажи блюдо, выбери напиток и попроси счёт.'}),
+ shop:Object.freeze({role:'Продавец',goal:'Выбери товар, уточни количество и способ оплаты.'})
+});
+const restaurantBill=turn('您还需要什么？','Nín hái xūyào shénme?','Что-нибудь ещё?','买单，谢谢。','Mǎidān, xièxie.','Счёт, пожалуйста.',/^(?:(?:请)?(?:买单|结账|算账)(?:谢谢)?|不用了(?:谢谢)?|不要了(?:谢谢)?)$/);
+const restaurantSpice=turn('要辣的吗？','Yào là de ma?','Острое хотите?','不要辣。','Bú yào là.','Не острое.',/^(?:要辣的?|不要辣的?|不辣|微辣|一点[儿]?辣|少辣|可以辣|不吃辣|吃辣)$/);
+const shopPay=turn('您怎么付款？','Nín zěnme fùkuǎn?','Как будете платить?','用现金。','Yòng xiànjīn.','Наличными.',/^(?:(?:我)?(?:用)?(?:现金|支付宝|微信(?:支付)?|银行卡|信用卡)|刷卡|扫码(?:支付)?|付现金)$/);
+const missions={
+ restaurant:Object.freeze([
+  turn('您好，您想吃什么？','Nín hǎo, nín xiǎng chī shénme?','Здравствуйте, что будете есть?','我要一碗面。','Wǒ yào yì wǎn miàn.','Мне миску лапши.',/^(?:(?:我)?(?:想吃|想要|要|来|给我)?(?:[一二两三四五六七八九十1-9](?:碗|份|盘|个))?(?:面条|面|牛肉面|米饭|饺子|包子|炒饭|鸡肉|牛肉|鱼|蔬菜|汤))(?:谢谢)?$/),
+  turn('您想喝什么？','Nín xiǎng hē shénme?','Что будете пить?','我要一杯茶。','Wǒ yào yì bēi chá.','Мне чашку чая.',/^(?:(?:我)?(?:想喝|想要|要|来|给我)?(?:[一二两三四五六七八九十1-9](?:杯|瓶|壶))?(?:茶|绿茶|红茶|水|矿泉水|咖啡|果汁|可乐|牛奶)|不用了|不喝|不要饮料)(?:谢谢)?$/),
+  restaurantBill
+ ]),
+ shop:Object.freeze([
+  turn('您好，您想买什么？','Nín hǎo, nín xiǎng mǎi shénme?','Здравствуйте, что хотите купить?','我想买苹果。','Wǒ xiǎng mǎi píngguǒ.','Хочу купить яблоки.',/^(?:(?:我)?(?:想买|要买|买|要|想要)?(?:苹果|香蕉|橙子|梨|面包|鸡蛋|牛奶|水|茶|咖啡|米饭|米|衣服|鞋子|这件衣服|这双鞋|这个|那个))(?:谢谢)?$/),
+  turn('您要多少？','Nín yào duōshao?','Сколько вам нужно?','我要两个。','Wǒ yào liǎng ge.','Мне два.',/^(?:我)?(?:想要|要|买|来)?(?:[一二两三四五六七八九十]{1,3}|[1-9]\d?)(?:个|斤|公斤|瓶|袋|件|双|盒|份)?$/),
+  shopPay
+ ])
+};
+const missionPriceQuestion=/^(?:请问)?(?:这个|那个|一斤|一公斤|苹果|香蕉|这件衣服|这双鞋|一碗面|面条|牛肉面)?(?:多少|多少钱|什么价钱|怎么卖|多少钱一斤)$/;
+
 export const STREET_CALL_TOPICS=Object.freeze({
+ ...missions,
  plans:Object.freeze([
   turn('你晚上有什么计划？','Nǐ wǎnshang yǒu shénme jìhuà?','Какие у тебя планы на вечер?','我打算去超市。','Wǒ dǎsuàn qù chāoshì.','Я собираюсь в супермаркет.',/^(?:我)?(?:晚上)?(?:想|要|打算|准备)?(?:去(?:超市|商店|公园|电影院|朋友家|餐厅|医院|学校|中国)|休息|睡觉|看书|看电视|回家|吃饭|做饭|学习|工作|上班|运动|散步|见朋友|没有计划|没计划|没什么|没啥|还没想好)$/),
   STREET_CALL_TURNS[2]
@@ -190,12 +213,13 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
  const priorFacts=memory?.enabled===true?safeMemoryFacts(memory.facts):{};
  const selectedTopic=topic==='free'?'free':Object.hasOwn(STREET_CALL_TOPICS,topic)?topic:'greeting';
  const free=selectedTopic==='free';
+ const mission=Object.hasOwn(STREET_MISSIONS,selectedTopic)?STREET_MISSIONS[selectedTopic]:null;
  let freeTurns=0;
  const turns=(free?[FREE_TURN]:selectedTopic==='greeting'?STREET_CALL_TURNS:STREET_CALL_TOPICS[selectedTopic]).slice();
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
  const welcome=priorFacts.name?{zh:priorFacts.name+'，好久不见！',py:'Hǎojiǔ bú jiàn! (имя: '+priorFacts.name+')',ru:'Давно не виделись, '+priorFacts.name+'!'}:null;
- const snapshot=()=>({state,index,free,freeTurns,welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?(clarification?{...turns[index],prompt:clarification}:turns[index]):null,aside,reaction,review,speed,feedback,example,sessionFacts:{...sessionFacts}});
+ const snapshot=()=>({state,index,free,freeTurns,mission,welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?(clarification?{...turns[index],prompt:clarification}:turns[index]):null,aside,reaction,review,speed,feedback,example,sessionFacts:{...sessionFacts}});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
@@ -219,7 +243,13 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      return {kind:'reciprocal',...snapshot()};
    }
    if(free&&freeGoodbye.test(value)){state='complete';return {kind:'complete',...snapshot()};}
-   const directReply=answerLearnerQuestion(value);
+   if(mission&&missionPriceQuestion.test(value)){
+     aside={zh:'您想买多少？',py:'Nín xiǎng mǎi duōshao?',ru:'Сколько хотите купить?'};
+     if(selectedTopic==='restaurant')aside={zh:'请先点菜吧。',py:'Qǐng xiān diǎncài ba.',ru:'Сначала выберите блюдо, пожалуйста.'};
+     else aside={zh:'我们先选好商品吧。',py:'Wǒmen xiān xuǎn hǎo shāngpǐn ba.',ru:'Давайте сначала выберем товар.'};
+     review=false;feedback='';example=null;return {kind:'reciprocal',...snapshot()};
+   }
+   const directReply=mission?null:answerLearnerQuestion(value);
    if(directReply){aside=directReply;review=false;feedback='';example=null;
      if(free){freeTurns++;if(fromSpeech)voiceTurns++;}
      return {kind:'reciprocal',...snapshot()};
@@ -256,6 +286,15 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if((current===tiredTurn||current===badTurn)&&/不想说/.test(value))reaction=reactions.private;
    if(current===badTurn&&/生病了/.test(value))reaction=reactions.sick;
    if(selectedTopic==='daily'&&index===0&&/^(?:我)?(?:还没(?:吃)?|没吃|没有)$/.test(value))reaction=reactions.hungry;
+   if(selectedTopic==='restaurant'&&current===missions.restaurant[0]){
+     sessionFacts.missionFood=value;
+     if(/面|饺子|炒饭|鸡肉|牛肉|鱼/.test(value))turns.splice(index+1,0,restaurantSpice);
+   }
+   if(selectedTopic==='restaurant'&&current===restaurantSpice)sessionFacts.missionSpice=value;
+   if(selectedTopic==='restaurant'&&current===missions.restaurant[1])sessionFacts.missionDrink=value;
+   if(selectedTopic==='shop'&&current===missions.shop[0])sessionFacts.missionProduct=value;
+   if(selectedTopic==='shop'&&current===missions.shop[1])sessionFacts.missionQuantity=value;
+   if(selectedTopic==='shop'&&current===shopPay)sessionFacts.missionPayment=value;
    if(activityQuestion)sessionFacts[index===1?'morning':'evening']=value;
    if(selectedTopic==='plans'){
      if(current===STREET_CALL_TOPICS.plans[0]){
