@@ -101,7 +101,9 @@ try {
         }
         function assertFullSizeHealthArt(element) {
           if (!(element instanceof HTMLImageElement) ||
-              element.naturalWidth !== 320 || element.naturalHeight !== 320 ||
+              !element.currentSrc.endsWith("/assets/hsk2-premium/health.webp") ||
+              element.naturalWidth < 320 || element.naturalHeight < 320 ||
+              getComputedStyle(element).objectFit !== "cover" ||
               Math.abs(element.clientWidth - element.parentElement.clientWidth) > 1 ||
               Math.abs(element.clientHeight - element.parentElement.clientHeight) > 1) {
             throw new Error('Health artwork must be a full-size image in its gold frame');
