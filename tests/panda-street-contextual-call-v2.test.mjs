@@ -201,3 +201,13 @@ test('plans asks when only after a stated destination',()=>{
  assert.equal(d.answer('没计划').turn.prompt.zh,'先走啦！');
  assert.equal(d.answer('拜拜').kind,'complete');
 });
+
+test('daily period must agree with the question even for timed and compound replies',()=>{
+ const c=createStreetCall({topic:'daily'});c.accept();c.answer('吃了');
+ assert.equal(c.answer('晚上八点睡觉').kind,'retry');
+ assert.equal(c.answer('起床，然后晚上八点看书').kind,'retry');
+ assert.equal(c.snapshot().index,1);
+ assert.equal(c.answer('早上八点起床，然后喝咖啡').kind,'next');
+ assert.equal(c.answer('早上七点起床').kind,'retry');
+ assert.equal(c.answer('晚上十点睡觉').kind,'next');
+});
