@@ -122,6 +122,10 @@ body{display:grid;place-items:center;position:relative}
   window.addEventListener('focus',refresh);
   window.addEventListener('storage',refresh);
   paint();
+  if (new URLSearchParams(location.search).get('start') === '1') {
+    const next = lessons.find(link => Number(link.dataset.num) === Math.min(7,completed+1));
+    if (next) location.replace(next.href);
+  }
 })();
 </script>
 </body>
