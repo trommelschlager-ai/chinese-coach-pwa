@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {hybrid} from './panda-tone-v7-hybrid.mjs';
+assert.equal(hybrid({expected:2,distance:1,pronounced:2,pronProb:.9}),'accept');
+assert.equal(hybrid({expected:2,distance:4,pronounced:4,pronProb:.1}),'reject');
+assert.equal(hybrid({expected:2,distance:1,pronounced:4,pronProb:.1}),'uncertain');
+assert.equal(hybrid({expected:3,distance:1,mirror:3}),'accept');
+assert.equal(hybrid({expected:3,distance:4,mirror:3}),'uncertain');
+assert.equal(hybrid({expected:5,distance:1,pronounced:5,pronProb:.99}),'uncertain');
+assert.equal(hybrid({expected:1,distance:null,pronounced:1,pronProb:.99}),'uncertain');
+console.log('V7 7 decision safety tests passed');
