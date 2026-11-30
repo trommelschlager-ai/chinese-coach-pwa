@@ -24,18 +24,18 @@ try{
   assert.deepEqual(await hits.evaluateAll(els=>els.map(e=>e.getAttribute('href'))),['./hsk-course-cover.html','./hsk2-life-course.html?view=welcome','./panda-street-hsk1-map.html','./hsk2-life-course.html?view=map','./panda-voice-pilot.html','./panda-street-ai-preview.html']);
   const layout=await home.evaluate(el=>{
    const stage=el.querySelector('.pg-six-stage').getBoundingClientRect();
-   const slices=[...el.querySelectorAll('.pg-premium-slice')];
-   const images=slices.map(s=>s.querySelector('img'));
-   const first=slices[0].getBoundingClientRect(),last=slices.at(-1).getBoundingClientRect();
+   const screen=el.getBoundingClientRect(),images=[...el.querySelectorAll('.pg-six-art')];
+   const image=images[0],ir=image.getBoundingClientRect();
    const targets=[...el.querySelectorAll('.pg-six-hit')].map(e=>{
-    const r=e.getBoundingClientRect(),parent=e.parentElement.getBoundingClientRect();
-    const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-    return {fits:r.left>=parent.left-1&&r.right<=parent.right+1&&r.top>=parent.top-1&&r.bottom<=parent.bottom+1,clickable:e===top||e.contains(top),width:r.width,height:r.height};
+    const r=e.getBoundingClientRect();
+    const l=Math.max(r.left,screen.left),t=Math.max(r.top,screen.top),rr=Math.min(r.right,screen.right),bb=Math.min(r.bottom,screen.bottom);
+    const top=document.elementFromPoint((l+rr)/2,(t+bb)/2);
+    return {fits:rr-l>0&&bb-t>0,clickable:e===top||e.contains(top),width:rr-l,height:bb-t};
    });
-   return {fullHeight:Math.abs(stage.top)<2&&Math.abs(stage.bottom-innerHeight)<2&&Math.abs(first.top-stage.top)<2&&Math.abs(last.bottom-stage.bottom)<2,
-    proportional:images.every(i=>i.complete&&i.naturalWidth===941&&i.naturalHeight===1617&&Math.abs(i.getBoundingClientRect().width/941-i.getBoundingClientRect().height/1617)<.001),
-    noScroll:el.scrollHeight<=el.clientHeight+2&&document.documentElement.scrollWidth<=innerWidth+2,
-    originalArtwork:images.every(i=>i.getAttribute('src')==='./assets/panda-home-premium-20261130(1).webp'),
+   return {fullHeight:Math.abs(screen.top)<2&&Math.abs(screen.bottom-innerHeight)<2&&stage.top<=screen.top+1&&stage.bottom>=screen.bottom-1&&stage.left<=screen.left+1&&stage.right>=screen.right-1,
+    proportional:images.length===1&&image.complete&&image.naturalWidth===941&&image.naturalHeight===1617&&Math.abs(ir.width/941-ir.height/1617)<.001,
+    noScroll:getComputedStyle(el).overflow==='hidden'&&document.documentElement.scrollWidth<=innerWidth+2,
+    originalArtwork:image.getAttribute('src')==='./assets/panda-home-premium-20261130(1).webp',
     targets,petals:el.querySelectorAll('.pg-sakura').length,oldPetalsHidden:getComputedStyle(document.querySelector('#pg130 > .pg-sakura')).display==='none'};
   });
   assert(layout.fullHeight&&layout.proportional&&layout.noScroll&&layout.originalArtwork&&layout.targets.every(x=>x.fits&&x.clickable&&x.width>44&&x.height>44),JSON.stringify(layout));
