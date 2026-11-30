@@ -1,70 +1,46 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#fae8fc"><meta name="description" content="Panda Street HSK1 — живой разговорный китайский. Уроки, фразы, диалоги, практика и Panda AI."><title>PANDA STREET · HSK 1 · Разговорный китайский</title>
+<link rel="preload" href="./assets/panda-street-sakura-cover.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="./assets/panda-approved-covers.css">
 <style>
-:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:dark}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#070918;color:#fff}body{display:grid;place-items:center;isolation:isolate;touch-action:manipulation}body:before{content:'';position:fixed;inset:-20px;z-index:-2;background:linear-gradient(180deg,#070717aa,#0a0629aa),url('./assets/panda-street-sakura-v1/map-sharp.webp');background-size:cover;background-position:center;filter:blur(24px) brightness(.55);transform:scale(1.03)}
-.stage{position:relative;width:min(100vw,calc(100dvh * 941 / 1672));aspect-ratio:941 / 1672;max-height:100dvh;isolation:isolate;flex-shrink:0;overflow:hidden;background:#050915;box-shadow:0 0 25px #02020ab0}
-.stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;display:block;user-select:none;-webkit-user-drag:none}
-/* The approved graphic remains untouched; only the incorrect Panda Go wordmark gets replaced in HTML. */
-.brand{position:absolute;z-index:2;left:13.6%;top:.38%;width:34.5%;height:4.2%;background:linear-gradient(90deg,#09091b 0%,#09091bec 88%,transparent);display:flex;flex-direction:column;justify-content:center;padding-left:2px;pointer-events:none}
-.brand strong{font-size:clamp(13px,3.8vw,24px);line-height:1.04;color:#fff;font-weight:900;white-space:nowrap;text-shadow:0 1px 5px #000}.brand strong span{color:#fa36d5}.brand small{font-size:clamp(8px,2.1vw,13px);line-height:1.5;color:#ddd6e8;white-space:nowrap}
-.hotspots{position:absolute;z-index:3;inset:0;pointer-events:none}.hit{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);border:0;border-radius:16px;background:transparent;padding:0;margin:0;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.hit:active,.hit.pressed{box-shadow:inset 0 0 15px #fff7,0 0 20px #ea34e17c;background:#f59ce331;transform:scale(.985);transition:background .1s,transform .1s}.hit:focus-visible{outline:3px solid #ffe777;outline-offset:-3px}
-.sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
-.toast{position:fixed;z-index:12;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));max-width:min(92vw,460px);transform:translateX(-50%);padding:12px 16px;border-radius:15px;background:#24153df5;border:1px solid #d56bf5;box-shadow:0 10px 25px #0009;color:#fff;font-size:14px;text-align:center;line-height:1.4}.toast[hidden]{display:none}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{font-family:system-ui,sans-serif;color:#2b103f}
 .overlay{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:18px;background:#000b;backdrop-filter:blur(7px)}.overlay[hidden]{display:none}.dialog{width:min(92vw,410px);max-height:85dvh;overflow-y:auto;background:linear-gradient(145deg,#22183c,#0e1027);padding:20px 16px;border:2px solid #ba60ef;border-radius:23px;box-shadow:0 0 30px #b135db88}.dialog h2{margin:0 0 11px;text-align:center;color:#ffdc82;font-size:23px}.dialog p{color:#ddd0e8;font-size:13px;line-height:1.45}.dialog a,.dialog button{display:block;width:100%;text-align:left;margin:8px 0;border-radius:13px;border:1px solid #a16ad3;padding:12px 13px;color:#fff;text-decoration:none;background:linear-gradient(110deg,#382451,#251a43);font-weight:750;font-size:15px;cursor:pointer}.dialog .available{border-color:#f0cf80;background:linear-gradient(110deg,#63438a,#3b205e)}.dialog .muted{opacity:.68}.dialog .close{text-align:center;background:#171627;border-color:#78698e}
-@media(orientation:landscape){.stage{width:auto;height:100dvh}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-
-/* Sakura approved map 2026-11-29. Exact artwork + real accessible hotspots. */
-:root{color-scheme:light}html,body{background:#f9e6fa;color:#2b103f}
-body:before{background:linear-gradient(#fff5faaa,#fae6fcaa),url('./assets/panda-street-sakura-v1/map-sharp.webp');background-size:cover;background-position:center;filter:blur(24px) brightness(1.05)}
-.stage{width:min(100vw,calc(100dvh * 9 / 16));aspect-ratio:9/16;background:#fae8fc;box-shadow:0 0 18px #aa74b533}
-.brand{display:none}
-.hit:active,.hit.pressed{background:#f990cb30;box-shadow:inset 0 0 12px #fff9;transition:background .5s,transform .5s}
-.hit:focus-visible{outline:3px solid #6e247b}
-.overlay{background:#451c5c55}
-.dialog{background:linear-gradient(#fff8ff,#f4dffb);border:1.5px solid #cc9be9;box-shadow:0 12px 30px #673a8540;color:#2b103f}
+.overlay{background:#451c5c80}
+.dialog{background:linear-gradient(#fff8ff,#f4dffb);border-color:#cc9be9;color:#2b103f}
 .dialog h2{color:#2b103f}.dialog p{color:#593b68}
 .dialog a,.dialog button{background:linear-gradient(#fffaff,#f6e5fc);color:#2b103f;border-color:#d3adeb}
 .dialog .available{background:linear-gradient(#fff7df,#ffe6a0);border-color:#ecc978}
 .dialog .close{background:linear-gradient(#ff92d5,#ec0087);color:white;border-color:#ffedf8}
-.toast{background:#fff0fd;color:#2b103f;border-color:#d6a4ed;box-shadow:0 5px 18px #8040a333}
-@media(orientation:landscape){.stage{width:auto;height:100dvh}}
-</style><link rel="stylesheet" href="./assets/panda-street-polish.css?v=1"><style>
-body:has(.street-home){background:linear-gradient(#edc9f6,#fbeaf7 35%,#e2b9ee);color:#34154e}
-body:has(.street-home)::before{display:none}
-.street-home{width:min(100%,520px);height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(#fae7fa,#fff1f8 26%,#eed4fa);text-align:center}
-.street-home header{padding:max(12px,env(safe-area-inset-top)) 12px 10px;background:linear-gradient(130deg,#f9daf4,#e9dafa)}
-.street-home header p{font-size:clamp(19px,5vw,26px);font-weight:900;margin:0 0 4px}
-.street-home h1{font-size:clamp(22px,6vw,32px);line-height:1.1;margin:0}
-.street-home header span{color:#b70067}
- .street-home-art{min-height:0;display:grid;place-items:center;overflow:hidden;background:linear-gradient(180deg,#d5eafd 0%,#e9edfa 32%,#f5e5f0 70%,#eccff4 100%)}
-.street-home-art img{display:block;width:100%;height:auto;max-height:100%;min-height:0;object-fit:contain;mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent)}
-.street-home nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 12px max(12px,env(safe-area-inset-bottom));background:linear-gradient(#f5dafa,#e9c7f4)}
-.street-home nav :is(a,button){display:grid;place-items:center;text-decoration:none;min-height:50px;padding:6px;font:inherit;font-size:clamp(13px,3.8vw,17px);font-weight:800;border:1px solid #fff9;border-radius:19px;color:#371950;background:linear-gradient(#fff9fd,#efdbfb);box-shadow:0 3px 0 #c493d9;cursor:pointer}
-.street-home nav .street-home-start{grid-column:1/-1;background:linear-gradient(#fa56ac,#ce006c);color:#fff;box-shadow:0 3px 0 #960052;font-size:21px}
-.street-home nav :is(a,button):active{transform:translateY(2px);filter:brightness(.92)}
-</style></head><body>
-<main class="street-home" aria-label="Главная страница Panda Street HSK1">
-  <header><p>Panda <span>Street</span></p><h1>Разговорный китайский <span>HSK1</span></h1></header>
-  <div class="street-home-art"><img src="./assets/panda-street-sakura-v1/home-panda.webp" width="864" height="610" alt="Панда в очках на ступенях среди цветущей сакуры"></div>
-  <nav aria-label="Навигация по Panda Street">
-    <a class="street-home-start" id="street-home-start" href="./panda-street-slang-lesson1-preview.html?welcome=1">Начать урок</a>
-    <button type="button" id="street-home-lessons">Все уроки</button>
-    <a href="./panda-street-ai-preview.html">Поговорить с Пандой</a>
+</style></head><body class="street-cover-page">
+<main class="street-cover" aria-label="Разговорный китайский HSK 1 · Panda Street">
+  <img src="./assets/panda-street-sakura-cover.webp" width="864" height="1536" fetchpriority="high" alt="" draggable="false">
+  <nav aria-label="Разделы Panda Street">
+    <button class="cover-hit" type="button" data-lessons="Темы" aria-label="Темы" style="--x:3.35648%;--y:57.16146%;--w:30.78704%;--h:5.14323%;--radius:999px"></button>
+    <button class="cover-hit" type="button" data-lessons="Уроки" aria-label="Уроки" style="--x:35.64815%;--y:57.16146%;--w:28.81944%;--h:5.14323%;--radius:999px"></button>
+    <a class="cover-hit" href="./panda-street-slang-lesson1-preview.html?stage=phrase" aria-label="Фразы" style="--x:3.35648%;--y:64.19271%;--w:22.68519%;--h:8.13802%;--radius:25px 0 0 25px"></a>
+    <a class="cover-hit" href="./panda-street-slang-lesson1-preview.html?stage=grammar" aria-label="Грамматика" style="--x:26.04167%;--y:64.19271%;--w:24.42130%;--h:8.13802%;--radius:0"></a>
+    <a class="cover-hit" href="./panda-street-slang-lesson1-preview.html?stage=build" aria-label="Практика" style="--x:50.46296%;--y:64.19271%;--w:22.68519%;--h:8.13802%;--radius:0"></a>
+    <a class="cover-hit" href="./panda-street-ai-preview.html" aria-label="Panda AI" style="--x:73.14815%;--y:64.19271%;--w:23.61111%;--h:8.13802%;--radius:0 25px 25px 0"></a>
+    <button class="cover-hit" type="button" data-lessons="Все уроки Panda Street" aria-label="Все уроки" style="--x:3.35648%;--y:74.60938%;--w:93.40278%;--h:7.61719%;--radius:999px"></button>
+    <a class="cover-hit" id="street-home-start" href="./panda-street-slang-lesson1-preview.html?welcome=1" aria-label="Начать" style="--x:3.35648%;--y:84.24479%;--w:93.40278%;--h:6.96615%;--radius:999px"></a>
   </nav>
 </main>
-<div class="toast" role="status" id="toast" hidden></div>
 <div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-title"><section class="dialog"><h2 id="dlg-title">Темы</h2><div id="dlg-content"></div><button class="close" id="close" type="button">Закрыть</button></section></div>
 <script src="./assets/panda-street-course-progress.js"></script>
 <script>
 (()=>{'use strict';
-const lesson1='./panda-street-slang-lesson1-preview.html',lesson2='./panda-street-slang-lesson2-preview.html',ai='./panda-street-ai-preview.html';const toast=document.querySelector('#toast'),overlay=document.querySelector('#overlay'),dlgTitle=document.querySelector('#dlg-title'),dlgContent=document.querySelector('#dlg-content');let toastTimer;
+const lesson1='./panda-street-slang-lesson1-preview.html',lesson2='./panda-street-slang-lesson2-preview.html';const overlay=document.querySelector('#overlay'),dlgTitle=document.querySelector('#dlg-title'),dlgContent=document.querySelector('#dlg-content');;
 const pages=[['01','哈喽! · Приветствия',lesson1+'?welcome=1'],['02','认识一下! · Знакомство',lesson2+'?welcome=1'],['03','语气词 · Разговорные частицы','./panda-street-slang-lesson3-preview.html?welcome=1'],['04','Еда и кафе','./panda-street-slang-lesson4-preview.html?welcome=1'],['05','На улице','./panda-street-slang-lesson5-preview.html?welcome=1'],['06','Работа и дела','./panda-street-slang-lesson6-preview.html?welcome=1'],['07','Планы и встречи','./panda-street-slang-lesson7-preview.html?welcome=1']];
-function note(msg){toast.textContent=msg;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,3200)}
-function show(title,content){dlgTitle.textContent=title;dlgContent.innerHTML=content;overlay.hidden=false;document.querySelector('#close').focus()}
-function close(){overlay.hidden=true}document.querySelector('#close').addEventListener('click',close);overlay.addEventListener('click',e=>{if(e.target===overlay)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-const open=url=>{window.location.href=url};function lesson2Step(i){try{localStorage.setItem('panda-street-lesson2-step-v4',String(i))}catch(_){ }open(lesson2)}
+let opener;
+function show(title,content){opener=document.activeElement;dlgTitle.textContent=title;dlgContent.innerHTML=content;overlay.hidden=false;document.querySelector('#close').focus()}
+function close(){if(overlay.hidden)return;overlay.hidden=true;opener?.focus()}
+document.querySelector('#close').addEventListener('click',close);
+overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 function showLessons(heading){const links=pages.map(([num,label,url])=>window.PandaStreetCourseProgress.unlocked(Number(num))?'<a class="available" href="'+url+'"><span class="street-topic-art" style="--lesson-art:url(./assets/panda-street-covers/'+Number(num)+'.webp)"></span><span><small>Урок '+num+'</small>'+label+'</span><span aria-hidden="true">›</span></a>':'<div class="muted" style="padding:10px 13px;border-bottom:1px solid #66547b">🔒 '+num+' · '+label+'<br><small>Заверши разговор в предыдущем уроке.</small></div>').join('');show(heading,links+'<p>Следующий урок откроется после разговора с Пандой.</p>')}
-document.querySelector('#street-home-lessons').onclick=()=>showLessons('Все уроки Panda Street');
+document.querySelectorAll('[data-lessons]').forEach(button=>{button.onclick=()=>showLessons(button.dataset.lessons)});
 const start=document.querySelector('#street-home-start');
 try {
  for(let n=7;n>=1;n--){
@@ -72,7 +48,7 @@ try {
   const progress=JSON.parse(localStorage.getItem('panda-street-sakura-lesson-'+n+'-v1')||'null');
   if(Number(progress?.resume||progress?.index)>0||n===1||window.PandaStreetCourseProgress.completed(n-1)){
    start.href=pages[n-1][2];
-   start.textContent=Number(progress?.resume||progress?.index)>0?'Продолжить урок '+n:'Начать урок '+n;
+   start.ariaLabel=Number(progress?.resume||progress?.index)>0?'Продолжить урок '+n:'Начать урок '+n;
    break;
   }
  }

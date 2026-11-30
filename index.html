@@ -1609,14 +1609,16 @@ body.focus-mode #course .course-content[data-lesson="2"] .focus-dialog-card .foc
 <style id="pg-mobile-shell-fix-v378">
 /* Do not flash the retired woman intro; the new Panda home is activated by panda-v130.js. */
 body.pg130-loading>.shell,body.pg130-loading>#launch-entry{visibility:hidden!important}
-body.pg130-loading{overflow:hidden;background:#6637a8}
+body.pg130-loading{overflow:hidden;background:#022e1b}
 #launch-entry::before{background-image:none!important}
 #launch-entry #launch-cover{display:none!important}
 #launch-entry .retired-intro-image{display:none}
 html,body{max-width:100%;overflow-x:clip}
 html{touch-action:manipulation}
 </style>
-<link rel="stylesheet" href="./assets/panda-mobile-v394.css?v=394"></head>
+<link rel="stylesheet" href="./assets/panda-mobile-v394.css?v=394"><link rel="preload" href="./assets/panda-go-scenic-menu.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="./assets/panda-approved-covers.css">
+</head>
 <body class="pg130-loading"><div id="launch-entry" aria-label="Выбор занятия"><section id="launch-cover" class="launch-screen"><div class="launch-cover-art"><span aria-hidden="true" class="retired-intro-image"></span><button class="hit-start" id="launch-start" type="button" aria-label="Начать обучение">Начать</button></div></section><section id="launch-menu" class="launch-screen six-lessons-menu" hidden>
 <img class="six-original-scenery" src="./assets/lessons-backdrop.webp" alt="" aria-hidden="true">
 <div class="six-screen-content">
@@ -1882,7 +1884,7 @@ async function updateOfflineBar(){const info=document.getElementById('offlineinf
 window.addEventListener('online',updateOfflineBar);window.addEventListener('offline',updateOfflineBar);
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const hadServiceWorkerController=!!navigator.serviceWorker.controller;
- navigator.serviceWorker.register('./sw.js?v=394',{scope:'./',updateViaCache:'none'}).then(reg=>{
+ navigator.serviceWorker.register('./sw.js?v=approved-covers-1',{scope:'./',updateViaCache:'none'}).then(reg=>{
    const refresh=()=>{if(navigator.onLine)reg.update().catch(()=>{});};
    window.addEventListener('online',refresh);
    window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
@@ -2582,6 +2584,6 @@ document.getElementById('tone-refresh').addEventListener('click',async ()=>{
 <script src="./assets/dialogue-player-v144.js?v=148"></script>
 <script src="./assets/panda-word-sentences-v148.js?v=148"></script>
 <script src="./assets/assemble-alive-v149.js?v=378"></script>
-<script src="./assets/panda-v130.js?v=575-premium-menu5"></script>
+<script src="./assets/panda-v130.js?v=approved-covers-1"></script>
 </body>
 </html>

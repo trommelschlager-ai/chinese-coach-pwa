@@ -89,69 +89,22 @@ function settingsView(){
  '</div>');
  if(nativeSettings){nativeSettings.open=false;root.querySelector('.pg393-old-settings').append(nativeSettings)}
 }
-const homeSixArt='./assets/panda-home-premium-20261130(1).webp';
-const homeSixFallback='./assets/panda-home-approved-39982.webp';
-let homeSixReady=null,homeSixLoading=false;
-navigator.serviceWorker?.addEventListener('controllerchange',()=>{
- if(current==='home'&&!root.hidden)fetch(homeSixArt).catch(()=>{});
-});
+const homeSixArt='./assets/panda-go-scenic-menu.webp';
 function home(){
- if(homeSixReady){homeSix();return}
- homeFour();
- if(homeSixLoading)return;
- homeSixLoading=true;
- const candidate=new Image();
- candidate.onload=()=>{homeSixReady='premium';homeSixLoading=false;if(current==='home'&&!root.hidden)homeSix()};
- candidate.onerror=()=>{
-  const fallback=new Image();
-  fallback.onload=()=>{homeSixReady='legacy';homeSixLoading=false;if(current==='home'&&!root.hidden)homeSix()};
-  fallback.onerror=()=>{homeSixLoading=false};
-  fallback.src=homeSixFallback;
- };
- candidate.src=homeSixArt;
-}
-function homeSix(){
- const premium=homeSixReady==='premium';
  const entries=[
   ['./hsk-course-cover.html','Начальный уровень HSK 1'],
-  ['./hsk2-life-course.html?view=welcome','Продолжающий уровень HSK 2'],
+  ['./hsk-course-cover.html?level=2','Продолжающий уровень HSK 2'],
   ['./panda-street-hsk1-map.html','Начальный разговорный уровень HSK 1'],
   ['./hsk2-life-course.html?view=map','Продолжающий разговорный уровень HSK 2'],
   ['./panda-voice-pilot.html','Панда ИИ — Диалоги и практика'],
   ['./panda-street-ai-preview.html','Панда Street — Живой китайский']
  ];
- const bounds=premium?[[27,599,887,133],[25,743,891,138],[22,938,895,143],[22,1093,895,144],[24,1281,441,181],[477,1281,442,181]]:[[12,568,670,120],[12,699,670,118],[12,828,670,111],[12,949,670,114],[16,1097,326,123],[352,1097,325,123]];
- const hit=(i,width,height,start=0)=>{
-  const [href,label]=entries[i], [x,y,w,h]=bounds[i];
-  return '<a class="pg-six-hit'+(i>=4?' pg-premium-ai-hit':'')+'" href="'+href+'" aria-label="'+label+'" style="--x:'+x/width*100+'%;--y:'+(y-start)/height*100+'%;--w:'+w/width*100+'%;--h:'+h/height*100+'%"></a>';
- };
- const tail='<button hidden data-action="resume" aria-label="Продолжить предыдущий курс">Продолжить</button>';
- if(!premium){
-  frame('<div class="pg-six-stage"><img class="pg-six-art" src="'+homeSixFallback+'" width="694" height="1332" alt="" draggable="false"><h1 class="pg-hsk-accessible">Panda Go — китайский с удовольствием</h1><nav class="pg-six-menu" aria-label="Разделы Panda Go">'+entries.map((_,i)=>hit(i,694,1332)).join('')+'</nav>'+petalMarkup()+'</div>'+tail,'pg-home pg-hsk-page pg-six-approved');
-  return;
- }
- // Display the approved artwork as ONE image, preserving aspect ratio.
- // Fit the entire artboard inside the viewport: no crop, no distortion.
- // The artboard and transparent links share a single coordinate system.
- if(!document.getElementById('pg-premium-main-menu-style')){
-  const s=document.createElement('style');s.id='pg-premium-main-menu-style';
-  s.textContent=`
-#pg130:has(.pg-premium-main-menu){background:#072b20}
-#pg130 .pg-screen.pg-premium-main-menu{position:relative;display:block;width:min(100%,470px);height:100dvh;max-height:none;min-height:0;overflow:hidden;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(180deg,#06291d 0%,#072b20 42%,#0b3427 100%);container-type:size;isolation:isolate}
-#pg130 .pg-screen.pg-premium-main-menu::before,#pg130 .pg-screen.pg-premium-main-menu::after{display:none!important}
-#pg130 .pg-premium-main-menu .pg-six-stage{position:absolute;left:50%;top:50%;width:min(100cqw,100cqh * 941 / 1617);height:auto;aspect-ratio:941 / 1617;transform:translate(-50%,-50%);margin:0;padding:0;isolation:isolate}
-#pg130 .pg-premium-main-menu .pg-six-art{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;filter:none;image-rendering:auto;pointer-events:none;user-select:none}
-#pg130 .pg-premium-main-menu .pg-six-menu{position:absolute;inset:0;z-index:2;pointer-events:none}
-#pg130 .pg-premium-main-menu .pg-six-hit{pointer-events:auto;touch-action:manipulation}
-#pg130 .pg-premium-main-menu .pg-premium-ai-hit{border-radius:8%}
-#pg130 .pg-premium-main-menu .pg-six-hit:active{background:#0002;box-shadow:inset 0 3px 12px #0005}
-#pg130:has(.pg-premium-main-menu) > .pg-sakura{display:none!important}
-@media(max-width:600px){#pg130 .pg-screen.pg-premium-main-menu{width:100%;height:100dvh;max-width:none}}
-`;
-  document.head.append(s);
- }
- const hits=entries.map((_,i)=>hit(i,941,1617)).join('');
- frame('<div class="pg-six-stage"><img class="pg-six-art" src="'+homeSixArt+'" width="941" height="1617" alt="" draggable="false"><h1 class="pg-hsk-accessible">Panda Go — китайский с удовольствием</h1><nav class="pg-six-menu" aria-label="Разделы Panda Go">'+hits+'</nav></div>'+tail,'pg-home pg-hsk-page pg-six-approved pg-premium-main-menu');
+ const bounds=[[30,540,914,112],[30,664,914,115],[27,889,920,122],[27,1020,920,123],[23,1170,456,164],[493,1170,459,164]];
+ const hits=entries.map(([href,label],i)=>{
+  const [x,y,w,h]=bounds[i];
+  return '<a class="pg-six-hit cover-hit'+(i>=4?' pg-premium-ai-hit':'')+'" href="'+href+'" aria-label="'+label+'" style="--x:'+x/975*100+'%;--y:'+y/1536*100+'%;--w:'+w/975*100+'%;--h:'+h/1536*100+'%"></a>';
+ }).join('');
+ frame('<div class="pg-six-stage"><img class="pg-six-art" src="'+homeSixArt+'" width="975" height="1536" fetchpriority="high" alt="" draggable="false"><h1 class="pg-hsk-accessible">Panda Go — китайский с удовольствием</h1><nav class="pg-six-menu" aria-label="Разделы Panda Go">'+hits+'</nav></div><button hidden data-action="resume" aria-label="Продолжить предыдущий курс">Продолжить</button>','pg-home pg-hsk-page pg-six-approved pg-premium-main-menu');
 }
 
 const homeFourArt='./assets/panda-home-approved-four-levels.png';
