@@ -63,6 +63,18 @@ const hobbyWhy=turn('你为什么喜欢这个爱好？','Nǐ wèishénme xǐhuan
 
 const learnWhy=turn('你为什么想学中文？','Nǐ wèishénme xiǎng xué Zhōngwén?','Почему ты хочешь учить китайский?','我想去中国。','Wǒ xiǎng qù Zhōngguó.','Я хочу поехать в Китай.',/^(?:因为)?(?:我)?(?:想去中国|想去中国旅游|想在中国工作|想和中国人聊天|喜欢中文|喜欢汉语|喜欢中国|工作需要|为了工作|为了学习|为了旅游|旅游|工作|兴趣|有兴趣|好玩|不知道|不想说)$/);
 
+// Reactions follow explicit learner statements, never inferred emotions from voice.
+const reactions=Object.freeze({
+ positive:{zh:'那就好！',py:'Nà jiù hǎo!',ru:'Ну и хорошо!'},
+ tired:{zh:'辛苦了！',py:'Xīnkǔ le!',ru:'Ты здорово потрудился!'},
+ negative:{zh:'没关系，我们慢慢来。',py:'Méi guānxi, wǒmen mànmàn lái.',ru:'Ничего страшного, не будем спешить.'},
+ private:{zh:'没关系。',py:'Méi guānxi.',ru:'Ничего страшного.'},
+ sick:{zh:'多休息吧。',py:'Duō xiūxi ba.',ru:'Побольше отдыхай.'},
+ hungry:{zh:'那你先吃饭吧。',py:'Nà nǐ xiān chīfàn ba.',ru:'Тогда сначала поешь.'}
+});
+const workWhere=turn('你在哪里工作？','Nǐ zài nǎlǐ gōngzuò?','Где ты работаешь?','我在公司工作。','Wǒ zài gōngsī gōngzuò.','Я работаю в компании.',/^(?:我)?(?:在)?(?:公司|工厂|学校|医院|餐厅|饭店|商店|超市|办公室|家里|银行|酒店|仓库|网上|家)(?:里)?(?:工作|上班)?$/);
+const workHours=turn('你每天工作几个小时？','Nǐ měitiān gōngzuò jǐ ge xiǎoshí?','Сколько часов в день ты работаешь?','我每天工作八个小时。','Wǒ měitiān gōngzuò bā ge xiǎoshí.','Я работаю восемь часов в день.',/^(?:我)?(?:每天)?(?:工作|上班)?(?:[一二两三四五六七八九十]{1,3}|\d{1,2})(?:个)?(?:小时)?$/);
+
 // An isolated clarification retains the original question and does not count as a completed turn.
 const timeOnly=/^(?:早上|上午|中午|下午|晚上)?(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})点(?:半|(?:[零一二两三四五六七八九十]{1,3}|\d{1,2})分?)?$/;
 const timedActivity=/^(?:我)?(?:早上|上午|中午|下午|晚上)?(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})点(?:半|(?:[零一二两三四五六七八九十]{1,3}|\d{1,2})分?)?/;
@@ -87,13 +99,13 @@ const resolvePersonality=(requested,rng)=>{
 };
 
 export function createStreetCall({assessReply=null,topic='greeting',personality='street',rng=Math.random}={}){
- let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null,clarification=null,aside=null;
+ let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null,clarification=null,aside=null,reaction=null;
  const sessionFacts={};
  const selectedTopic=Object.hasOwn(STREET_CALL_TOPICS,topic)?topic:'greeting';
  const turns=(selectedTopic==='greeting'?STREET_CALL_TURNS:STREET_CALL_TOPICS[selectedTopic]).slice();
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
- const snapshot=()=>({state,index,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?(clarification?{...turns[index],prompt:clarification}:turns[index]):null,aside,review,speed,feedback,example,sessionFacts:{...sessionFacts}});
+ const snapshot=()=>({state,index,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?(clarification?{...turns[index],prompt:clarification}:turns[index]):null,aside,reaction,review,speed,feedback,example,sessionFacts:{...sessionFacts}});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
@@ -102,7 +114,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    const value=clean(text);
    if(!value||(fromSpeech&&Number.isFinite(confidence)&&confidence<.85))return {kind:'uncertain',...snapshot()};
    const current=turns[index],help=helpIntent(value);
-   aside=null;
+   aside=null;reaction=null;
    if(help){
      if(help==='slow')speed=.8;
      if(help==='normal')speed=1;
@@ -135,8 +147,20 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      return {kind:'retry',...snapshot()};
    }
    if(selectedTopic==='greeting'&&index===0){
-     if(/累/.test(value))turns[1]=tiredTurn;
-     else if(/不太好|不好|不怎么样|不开心|心情不好/.test(value))turns[1]=badTurn;
+     if(/累/.test(value)){turns[1]=tiredTurn;reaction=reactions.tired;sessionFacts.mood='tired';}
+     else if(/不太好|不好|不怎么样|不开心|心情不好/.test(value)){turns[1]=badTurn;reaction=reactions.negative;sessionFacts.mood='negative';}
+     else if(/挺好|很好|不错|还好|还可以|^(?:我)?好$/.test(value)){reaction=reactions.positive;sessionFacts.mood='positive';}
+   }
+   if((current===tiredTurn||current===badTurn)&&/不想说/.test(value))reaction=reactions.private;
+   if(current===badTurn&&/生病了/.test(value))reaction=reactions.sick;
+   if(selectedTopic==='daily'&&index===0&&/^(?:我)?(?:还没(?:吃)?|没吃|没有)$/.test(value))reaction=reactions.hungry;
+   if(selectedTopic==='work'){
+     if(current===STREET_CALL_TOPICS.work[0])sessionFacts.occupation=value;
+     if(current===STREET_CALL_TOPICS.work[1]&&/工作|上班/.test(value)&&!/没有工作|没工作|不工作|退休|学生/.test(sessionFacts.occupation||'')){
+       turns.splice(index+1,0,workWhere,workHours);
+     }
+     if(current===workWhere)sessionFacts.workplace=value;
+     if(current===workHours)sessionFacts.workHours=value;
    }
    if(selectedTopic==='greeting'&&index===0&&/(?:你|您)呢$/.test(value))aside=reciprocalReply;
    if(selectedTopic==='family'){
