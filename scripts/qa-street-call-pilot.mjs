@@ -58,6 +58,30 @@ try {
   assert.match(await page.locator('#body').innerText(),/Голосовых ответов: 3 \/ 3/);
   await page.locator('#street-call-finish').click();
   assert.equal(await page.evaluate(()=>!!window.__recognizer),false);
+  // New conversational branches use the same call UI and recognizer mock.
+  await page.goto(base+'/panda-street-ai-preview.html?call=1&topic=daily');
+  await page.locator('#street-call-accept').click();
+  async function sayInCall(text){
+   await page.locator('#street-call-mic').click();
+   if(await page.locator('#street-allow').isVisible())await page.locator('#street-allow').click();
+   await page.waitForFunction(()=>!!window.__recognizer);
+   await page.evaluate(t=>window.__say(t),text);
+  }
+  await sayInCall('吃了');
+  await sayInCall('八点');
+  assert.match(await page.locator('#body').innerText(),/你是起床、上班/);
+  assert.match(await page.locator('#body').innerText(),/Реплика 2 \/ 4/);
+  await sayInCall('起床');
+  assert.match(await page.locator('#body').innerText(),/Реплика 3 \/ 4/);
+  await page.locator('#street-call-end').click();
+  await page.goto(base+'/panda-street-ai-preview.html?call=1');
+  await page.locator('#street-call-accept').click();
+  await sayInCall('你呢');
+  assert.match(await page.locator('#body').innerText(),/Ответ Панды на твой вопрос/);
+  assert.match(await page.locator('#body').innerText(),/Реплика 1 \/ 3/);
+  await sayInCall('我听不懂');
+  assert.match(await page.locator('.call-review').innerText(),/Вот пример ответа/);
+  await page.locator('#street-call-end').click();
   assert.deepEqual(errors,[]);
   console.log('PASS incoming call, exact slowed audio, microphone retry and three voice turns '+width+'px');
   await context.close();
