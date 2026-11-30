@@ -42,6 +42,19 @@ body:has(.street-home)::before{display:none}
 .street-home nav :is(a,button){display:grid;place-items:center;text-decoration:none;min-height:50px;padding:6px;font:inherit;font-size:clamp(13px,3.8vw,17px);font-weight:800;border:1px solid #fff9;border-radius:19px;color:#371950;background:linear-gradient(#fff9fd,#efdbfb);box-shadow:0 3px 0 #c493d9;cursor:pointer}
 .street-home nav .street-home-start{grid-column:1/-1;background:linear-gradient(#fa56ac,#ce006c);color:#fff;box-shadow:0 3px 0 #960052;font-size:21px}
 .street-home nav :is(a,button):active{transform:translateY(2px);filter:brightness(.92)}
+
+/* Approved mountain screen: each band uses the original image scale, never stretches or crops the artwork or labels. */
+.street-mountain-home[hidden],.street-home[hidden]{display:none!important}
+body.mountain-home-ready{background:#fae8fc}
+.street-mountain-home{--art:url('./assets/panda-street-mountain-home-20261130.png');width:min(100vw,520px,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .61024643));height:100dvh;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:linear-gradient(#fbe9fc,#fae8fc 75%,#f8e6fc);text-align:left}
+.mountain-band{position:relative;flex:none;width:100%;aspect-ratio:941 / var(--band-height);background-image:var(--art);background-repeat:no-repeat;background-size:100% auto;background-position:50% var(--band-position);isolation:isolate}
+.mountain-hero{--band-height:1058;--band-position:0%}
+.mountain-sections{--band-height:167;--band-position:70.2990033%}
+.mountain-lessons{--band-height:165;--band-position:81.2873258%}
+.mountain-start{--band-height:152;--band-position:91.4473684%}
+.street-mountain-home .hit{transition:background .5s,transform .5s}
+.street-mountain-home a.hit{display:block;text-decoration:none}
+.street-mountain-home .hit:focus-visible{outline:3px solid #6e247b}
 </style></head><body>
 <main class="street-home" aria-label="Главная страница Panda Street HSK1">
   <header><p>Panda <span>Street</span></p><h1>Разговорный китайский <span>HSK1</span></h1></header>
@@ -51,6 +64,25 @@ body:has(.street-home)::before{display:none}
     <button type="button" id="street-home-lessons">Все уроки</button>
     <a href="./panda-street-ai-preview.html">Поговорить с Пандой</a>
   </nav>
+</main>
+<main class="street-mountain-home" id="street-mountain-home" aria-label="Главная страница Panda Street HSK1" hidden>
+  <div class="mountain-band mountain-hero" role="group" aria-label="Panda Street — живой разговорный китайский HSK1">
+    <button type="button" id="mountain-topics" class="hit" aria-label="Темы" style="--x:3.5%;--y:90%;--w:30.5%;--h:8.5%" ><span class="sr-only">Темы</span></button>
+    <button type="button" id="mountain-course" class="hit" aria-label="Уроки" style="--x:35.5%;--y:90%;--w:29%;--h:8.5%" ><span class="sr-only">Уроки</span></button>
+    <button type="button" id="mountain-vocab" class="hit" aria-label="200+ слов и фраз" style="--x:66%;--y:90%;--w:30.5%;--h:8.5%" ><span class="sr-only">200+ слов и фраз</span></button>
+  </div>
+  <nav class="mountain-band mountain-sections" aria-label="Разделы обучения">
+    <button type="button" id="mountain-phrases" class="hit" aria-label="Фразы" style="--x:3.5%;--y:8%;--w:22%;--h:82%" ><span class="sr-only">Фразы</span></button>
+    <button type="button" id="mountain-grammar" class="hit" aria-label="Грамматика" style="--x:26%;--y:8%;--w:24%;--h:82%" ><span class="sr-only">Грамматика</span></button>
+    <button type="button" id="mountain-practice" class="hit" aria-label="Практика" style="--x:50%;--y:8%;--w:23%;--h:82%" ><span class="sr-only">Практика</span></button>
+    <a id="mountain-ai" class="hit" aria-label="Panda AI" style="--x:73%;--y:8%;--w:23.5%;--h:82%" href="./panda-street-ai-preview.html"><span class="sr-only">Panda AI</span></a>
+  </nav>
+  <div class="mountain-band mountain-lessons">
+    <button type="button" id="mountain-all" class="hit" aria-label="Все уроки" style="--x:3.5%;--y:8%;--w:93%;--h:82%" ><span class="sr-only">Все уроки</span></button>
+  </div>
+  <div class="mountain-band mountain-start">
+    <a id="mountain-begin" class="hit" aria-label="Начать" style="--x:3.5%;--y:8%;--w:93%;--h:83%" href="./panda-street-slang-lesson1-preview.html?welcome=1"><span class="sr-only">Начать</span></a>
+  </div>
 </main>
 <div class="toast" role="status" id="toast" hidden></div>
 <div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-title"><section class="dialog"><h2 id="dlg-title">Темы</h2><div id="dlg-content"></div><button class="close" id="close" type="button">Закрыть</button></section></div>
@@ -77,6 +109,30 @@ try {
   }
  }
 }catch{}
+
+const mountain=document.querySelector('#street-mountain-home');
+const mountainBegin=document.querySelector('#mountain-begin');
+mountainBegin.href=start.href;
+for(const [id,title] of [['mountain-topics','Темы Panda Street'],['mountain-course','Все уроки Panda Street'],['mountain-all','Все уроки Panda Street']]){
+ document.getElementById(id).addEventListener('click',()=>showLessons(title));
+}
+function openCurrentStage(stage){
+ const url=new URL(start.href,location.href);
+ // Lesson 3 has its own sequential engine; keep its established welcome route.
+ if(!url.pathname.includes('lesson3-preview')){url.searchParams.delete('welcome');url.searchParams.set('stage',stage);}
+ open(url.href);
+}
+for(const [id,stage] of [['mountain-vocab','phrase'],['mountain-phrases','phrase'],['mountain-grammar','grammar'],['mountain-practice','record']]){
+ document.getElementById(id).addEventListener('click',()=>openCurrentStage(stage));
+}
+const approvedMountain=new Image();
+approvedMountain.onload=()=>{
+ if(approvedMountain.naturalWidth!==941||approvedMountain.naturalHeight!==1672)return;
+ document.querySelector('.street-home').hidden=true;
+ mountain.hidden=false;
+ document.body.classList.add('mountain-home-ready');
+};
+approvedMountain.src='./assets/panda-street-mountain-home-20261130.png';
 
 })();
 </script></body></html>
