@@ -27,6 +27,8 @@ const badTurn={
 const turn=(zh,py,ru,mzh,mpy,mru,answers)=>({prompt:{zh,py,ru},model:{zh:mzh,py:mpy,ru:mru},audio:mzh,answers});
 // Mission roles are practice simulations; prices and menu choices are fictional.
 export const STREET_MISSIONS=Object.freeze({
+ taxi:Object.freeze({role:'Таксист',goal:'Назови место назначения, скажи, торопишься ли ты, и попроси остановиться.'}),
+ streetmeet:Object.freeze({role:'Новый знакомый',goal:'Представься, расскажи, учишь ли китайский, и согласись или откажись обменяться контактами. Не вводи реальные контакты.'}),
  restaurant:Object.freeze({role:'Официант',goal:'Закажи блюдо, выбери напиток и попроси счёт.'}),
  shop:Object.freeze({role:'Продавец',goal:'Выбери товар, уточни количество и способ оплаты.'})
 });
@@ -34,6 +36,17 @@ const restaurantBill=turn('您还需要什么？','Nín hái xūyào shénme?','
 const restaurantSpice=turn('要辣的吗？','Yào là de ma?','Острое хотите?','不要辣。','Bú yào là.','Не острое.',/^(?:要辣的?|不要辣的?|不辣|微辣|一点[儿]?辣|少辣|可以辣|不吃辣|吃辣)$/);
 const shopPay=turn('您怎么付款？','Nín zěnme fùkuǎn?','Как будете платить?','用现金。','Yòng xiànjīn.','Наличными.',/^(?:(?:我)?(?:用)?(?:现金|支付宝|微信(?:支付)?|银行卡|信用卡)|刷卡|扫码(?:支付)?|付现金)$/);
 const missions={
+ taxi:Object.freeze([
+  turn('您好，您去哪儿？','Nín hǎo, nín qù nǎr?','Здравствуйте, куда едем?','我去机场。','Wǒ qù jīchǎng.','Я еду в аэропорт.',/^(?:我)?(?:想|要)?(?:去|到)?(?:机场|火车站|高铁站|酒店|宾馆|学校|医院|商场|超市|市中心|家|公司|这个地方|这里|那里|这个地址)(?:谢谢)?$/),
+  turn('您着急吗？','Nín zháojí ma?','Вы торопитесь?','不着急。','Bù zháojí.','Не тороплюсь.',/^(?:我)?(?:着急|很着急|有点[儿]?着急|赶时间|不着急|不急|不赶时间|慢慢开|请快一点[儿]?|请慢一点[儿]?)(?:谢谢)?$/),
+  turn('到了，您在哪儿下车？','Dào le, nín zài nǎr xiàchē?','Приехали, где вам выйти?','就在这里下车。','Jiù zài zhèlǐ xiàchē.','Выйду прямо здесь.',/^(?:我)?(?:就)?(?:在)?(?:这里|这儿|那里|那儿|前面|路口|门口|酒店门口|机场门口)(?:下车|停|停车)?(?:就行|可以了)?(?:谢谢)?$/)
+ ]),
+ streetmeet:Object.freeze([
+  turn('哈喽！你叫什么呀？','Hālou! Nǐ jiào shénme ya?','Привет! Как тебя зовут?','我叫小明。','Wǒ jiào Xiǎomíng.','Меня зовут Сяомин.',/^(?:(?:我叫|叫我|我的名字是)[\p{Script=Han}]{1,12}|安东|小明|小红|安娜|大卫|李明|王芳|张伟)$/u),
+  turn('你也学中文啊？','Nǐ yě xué Zhōngwén a?','Ты тоже учишь китайский?','对啊，刚学。','Duì a, gāng xué.','Да, только начал.',/^(?:我)?(?:对啊|对|是的|学|学中文|学汉语|刚学|刚开始学|对啊刚学|在学|正在学|不学|没学|还没学)$/),
+  turn('加个微信？','Jiā ge Wēixìn?','Добавимся в WeChat?','行啊！','Xíng a!','Давай!',/^(?:行啊?|好啊?|好的|可以|没问题|当然可以|不行|不方便|不加|不用了|不好意思不方便|我没有微信|没有微信|我不用微信)$/)
+ ]),
+
  restaurant:Object.freeze([
   turn('您好，您想吃什么？','Nín hǎo, nín xiǎng chī shénme?','Здравствуйте, что будете есть?','我要一碗面。','Wǒ yào yì wǎn miàn.','Мне миску лапши.',/^(?:(?:我)?(?:想吃|想要|要|来|给我)?(?:[一二两三四五六七八九十1-9](?:碗|份|盘|个))?(?:面条|面|牛肉面|米饭|饺子|包子|炒饭|鸡肉|牛肉|鱼|蔬菜|汤))(?:谢谢)?$/),
   turn('您想喝什么？','Nín xiǎng hē shénme?','Что будете пить?','我要一杯茶。','Wǒ yào yì bēi chá.','Мне чашку чая.',/^(?:(?:我)?(?:想喝|想要|要|来|给我)?(?:[一二两三四五六七八九十1-9](?:杯|瓶|壶))?(?:茶|绿茶|红茶|水|矿泉水|咖啡|果汁|可乐|牛奶)|不用了|不喝|不要饮料)(?:谢谢)?$/),
@@ -243,9 +256,10 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      return {kind:'reciprocal',...snapshot()};
    }
    if(free&&freeGoodbye.test(value)){state='complete';return {kind:'complete',...snapshot()};}
-   if(mission&&missionPriceQuestion.test(value)){
+   if(['restaurant','shop','taxi'].includes(selectedTopic)&&missionPriceQuestion.test(value)){
      // Fictional practice prices, not real quotes. Keep the pending task unchanged.
      if(selectedTopic==='restaurant')aside={zh:'这道菜二十元。',py:'Zhè dào cài èrshí yuán.',ru:'Это блюдо стоит 20 юаней (учебная цена).'};
+     else if(selectedTopic==='taxi')aside={zh:'大概三十元。',py:'Dàgài sānshí yuán.',ru:'Примерно 30 юаней (учебная цена).'};
      else aside={zh:'这个十元。',py:'Zhège shí yuán.',ru:'Это стоит 10 юаней (учебная цена).'};
      review=false;feedback='';example=null;return {kind:'reciprocal',...snapshot()};
    }
@@ -286,6 +300,11 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if((current===tiredTurn||current===badTurn)&&/不想说/.test(value))reaction=reactions.private;
    if(current===badTurn&&/生病了/.test(value))reaction=reactions.sick;
    if(selectedTopic==='daily'&&index===0&&/^(?:我)?(?:还没(?:吃)?|没吃|没有)$/.test(value))reaction=reactions.hungry;
+   if(selectedTopic==='taxi'&&current===missions.taxi[0])sessionFacts.missionDestination=value;
+   if(selectedTopic==='taxi'&&current===missions.taxi[1])sessionFacts.missionUrgency=value;
+   if(selectedTopic==='taxi'&&current===missions.taxi[2])sessionFacts.missionStop=value;
+   if(selectedTopic==='streetmeet'&&current===missions.streetmeet[0]){sessionFacts.missionName=value;aside={zh:'叫我小明就行。',py:'Jiào wǒ Xiǎomíng jiù xíng.',ru:'Зови меня Сяомин.'};}
+   if(selectedTopic==='streetmeet'&&current===missions.streetmeet[2])sessionFacts.missionContact=/不|没有/.test(value)?'declined':'accepted';
    if(selectedTopic==='restaurant'&&current===missions.restaurant[0]){
      sessionFacts.missionFood=value;
      if(/面|饺子|炒饭|鸡肉|牛肉|鱼/.test(value))turns.splice(index+1,0,restaurantSpice);
