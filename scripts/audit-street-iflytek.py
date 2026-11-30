@@ -8,8 +8,8 @@ import xml.etree.ElementTree as ET
 
 ROOT=Path.cwd().resolve()
 OUT=ROOT/'qa/iflytek-street'
-HOST='ise-api.xfyun.cn'
-ENDPOINT='/v2/open-ise'
+HOST='ise-api-sg.xf-yun.com'
+ENDPOINT='/v2/ise'
 CONTROLS={'诗':1,'十':2,'始':3,'是':4}
 CAP=250
 def b64(data): return base64.b64encode(data).decode('ascii')
@@ -67,9 +67,9 @@ def assess(row,prompt,category):
     try:
         ws.send(json.dumps(dict(common=dict(app_id=app),business=dict(sub='ise',ent='cn_vip',category=category,cmd='ssb',text='\ufeff'+prompt,tte='utf-8',ttp_skip=True,aue='raw',auf='audio/L16;rate=16000',rstcd='utf8',rst='entirety',ise_unite='1',extra_ability='syll_phone_err_msg;multi_dimension',group='adult'),data=dict(status=0,data=''))))
         for i in range(0,len(audio),1280):
-            ws.send(json.dumps(dict(business=dict(cmd='auw',aus=1 if i==0 else 2,aue='raw'),data=dict(status=1,data=b64(audio[i:i+1280]),data_type=1,encoding='raw'))))
+            ws.send(json.dumps(dict(business=dict(cmd='auw',aus=1 if i==0 else 2,aue='raw'),data=dict(status=1,data=b64(audio[i:i+1280])))))
             time.sleep(.04)
-        ws.send(json.dumps(dict(business=dict(cmd='auw',aus=4,aue='raw'),data=dict(status=2,data='',data_type=1,encoding='raw'))))
+        ws.send(json.dumps(dict(business=dict(cmd='auw',aus=4,aue='raw'),data=dict(status=2,data=''))))
         deadline=time.monotonic()+45
         while time.monotonic()<deadline:
             result=json.loads(ws.recv())
@@ -77,7 +77,7 @@ def assess(row,prompt,category):
                 code=result.get('code')
                 raise RuntimeError('ISE error code '+str(code if isinstance(code,int) else 'unknown'))
             d=result.get('data') or {}
-            if d.get('status')==2:
+            if str(d.get('status'))=='2':
                 return parse(base64.b64decode(d['data'],validate=True))
         raise TimeoutError('No final result')
     finally: ws.close()
@@ -128,5 +128,6 @@ if __name__=='__main__':
     except Exception as e:
         # Never include arbitrary exception text (it may contain a signed URL).
         print('Audit stopped:',type(e).__name__)
+        if type(e).__name__=='WebSocketBadStatusException': print('Handshake HTTP status:',getattr(e,'status_code',None))
         if isinstance(e,RuntimeError) and re.fullmatch(r'ISE error code (?:-?\d+|unknown)',str(e)): print(str(e))
         raise SystemExit(1) from None
