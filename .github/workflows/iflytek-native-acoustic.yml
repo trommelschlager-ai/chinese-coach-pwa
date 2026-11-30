@@ -1,0 +1,36 @@
+name: iFLYTEK native acoustic cross-check
+on:
+  push:
+    branches: [audit/iflytek-street-20261130]
+    paths:
+      - 'scripts/audit-iflytek-native-acoustic.py'
+      - '.github/workflows/iflytek-native-acoustic.yml'
+permissions:
+  contents: read
+jobs:
+  acoustic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NATIVE_CORPUS: /tmp/street-native-corpus
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch frozen native reference corpus
+        run: |
+          git clone --quiet https://github.com/jacqueline-1929/mandarin_tone_trainer.git "$NATIVE_CORPUS"
+          git -C "$NATIVE_CORPUS" checkout --quiet 8477f953d4c2665d2e2d9db95f02da7d178da84a
+      - name: Install research dependencies
+        run: python -m pip install praat-parselmouth==0.4.7 numpy==1.26.4 imageio-ffmpeg==0.6.0
+      - name: Analyze audio locally on runner (no secrets)
+        run: python scripts/audit-iflytek-native-acoustic.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iflytek-native-acoustic
+          path: qa/iflytek-native-acoustic/
+          retention-days: 7
