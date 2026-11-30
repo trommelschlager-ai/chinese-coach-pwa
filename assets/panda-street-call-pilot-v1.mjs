@@ -37,7 +37,7 @@ const restaurantSpice=turn('要辣的吗？','Yào là de ma?','Острое х�
 const shopPay=turn('您怎么付款？','Nín zěnme fùkuǎn?','Как будете платить?','用现金。','Yòng xiànjīn.','Наличными.',/^(?:(?:我)?(?:用)?(?:现金|支付宝|微信(?:支付)?|银行卡|信用卡)|刷卡|扫码(?:支付)?|付现金)$/);
 const missions={
  taxi:Object.freeze([
-  turn('您好，您去哪儿？','Nín hǎo, nín qù nǎr?','Здравствуйте, куда едем?','我去机场。','Wǒ qù jīchǎng.','Я еду в аэропорт.',/^(?:我)?(?:想|要)?(?:去|到)?(?:机场|火车站|高铁站|酒店|宾馆|学校|医院|商场|超市|市中心|家|公司|这个地方|这里|那里|这个地址)(?:谢谢)?$/),
+  turn('您好，您去哪儿？','Nín hǎo, nín qù nǎr?','Здравствуйте, куда едем?','我去机场。','Wǒ qù jīchǎng.','Я еду в аэропорт.',/^(?:我)?(?:想|要)?(?:去|到)?(?:机场|车站|地铁站|火车站|高铁站|酒店|宾馆|学校|医院|商场|超市|市中心|家|公司|这个地方|这里|那里|这个地址)(?:谢谢)?$/),
   turn('您着急吗？','Nín zháojí ma?','Вы торопитесь?','不着急。','Bù zháojí.','Не тороплюсь.',/^(?:我)?(?:着急|很着急|有点[儿]?着急|赶时间|不着急|不急|不赶时间|慢慢开|请快一点[儿]?|请慢一点[儿]?)(?:谢谢)?$/),
   turn('到了，您在哪儿下车？','Dào le, nín zài nǎr xiàchē?','Приехали, где вам выйти?','就在这里下车。','Jiù zài zhèlǐ xiàchē.','Выйду прямо здесь.',/^(?:我)?(?:就)?(?:在)?(?:这里|这儿|那里|那儿|前面|路口|门口|酒店门口|机场门口)(?:下车|停|停车)?(?:就行|可以了)?(?:谢谢)?$/)
  ]),
@@ -48,12 +48,12 @@ const missions={
  ]),
 
  restaurant:Object.freeze([
-  turn('您好，您想吃什么？','Nín hǎo, nín xiǎng chī shénme?','Здравствуйте, что будете есть?','我要一碗面。','Wǒ yào yì wǎn miàn.','Мне миску лапши.',/^(?:(?:我)?(?:想吃|想要|要|来|给我)?(?:[一二两三四五六七八九十1-9](?:碗|份|盘|个))?(?:面条|面|牛肉面|米饭|饺子|包子|炒饭|鸡肉|牛肉|鱼|蔬菜|汤))(?:谢谢)?$/),
-  turn('您想喝什么？','Nín xiǎng hē shénme?','Что будете пить?','我要一杯茶。','Wǒ yào yì bēi chá.','Мне чашку чая.',/^(?:(?:我)?(?:想喝|想要|要|来|给我)?(?:[一二两三四五六七八九十1-9](?:杯|瓶|壶))?(?:茶|绿茶|红茶|水|矿泉水|咖啡|果汁|可乐|牛奶)|不用了|不喝|不要饮料)(?:谢谢)?$/),
+  turn('您好，您想吃什么？','Nín hǎo, nín xiǎng chī shénme?','Здравствуйте, что будете есть?','我要一碗面。','Wǒ yào yì wǎn miàn.','Мне миску лапши.',/^(?:(?:我)?(?:想吃|想要|要|来|请给我|给我)?(?:[一二两三四五六七八九十1-9](?:碗|份|盘|个))?(?:面条|面|牛肉面|米饭|饺子|包子|炒饭|鸡肉|牛肉|鱼|蔬菜|汤))(?:谢谢)?$/),
+  turn('您想喝什么？','Nín xiǎng hē shénme?','Что будете пить?','我要一杯茶。','Wǒ yào yì bēi chá.','Мне чашку чая.',/^(?:(?:我)?(?:想喝|想要|要|来|请给我|给我)?(?:[一二两三四五六七八九十1-9](?:杯|瓶|壶))?(?:茶|绿茶|红茶|水|矿泉水|咖啡|果汁|可乐|牛奶)|不用了|不喝|不要饮料)(?:谢谢)?$/),
   restaurantBill
  ]),
  shop:Object.freeze([
-  turn('您好，您想买什么？','Nín hǎo, nín xiǎng mǎi shénme?','Здравствуйте, что хотите купить?','我想买苹果。','Wǒ xiǎng mǎi píngguǒ.','Хочу купить яблоки.',/^(?:(?:我)?(?:想买|要买|买|要|想要)?(?:苹果|香蕉|橙子|梨|面包|鸡蛋|牛奶|水|茶|咖啡|米饭|米|衣服|鞋子|这件衣服|这双鞋|这个|那个))(?:谢谢)?$/),
+  turn('您好，您想买什么？','Nín hǎo, nín xiǎng mǎi shénme?','Здравствуйте, что хотите купить?','我想买苹果。','Wǒ xiǎng mǎi píngguǒ.','Хочу купить яблоки.',/^(?:(?:我)?(?:想买|要买|买|要|想要)?(?:苹果|香蕉|橙子|梨|面包|鸡蛋|牛奶|水|茶|咖啡|米饭|米|衣服|裤子|鞋|鞋子|这件衣服|这双鞋|这个|那个))(?:谢谢)?$/),
   turn('您要多少？','Nín yào duōshao?','Сколько вам нужно?','我要两个。','Wǒ yào liǎng ge.','Мне два.',/^(?:我)?(?:想要|要|买|来)?(?:[一二两三四五六七八九十]{1,3}|[1-9]\d?)(?:个|斤|公斤|瓶|袋|件|双|盒|份)?$/),
   shopPay
  ])
@@ -73,7 +73,7 @@ export const STREET_CALL_TOPICS=Object.freeze({
   STREET_CALL_TURNS[2]
  ]),
  hobby:Object.freeze([
-  turn('你平时喜欢做什么？','Nǐ píngshí xǐhuan zuò shénme?','Что ты обычно любишь делать?','我喜欢听音乐。','Wǒ xǐhuan tīng yīnyuè.','Я люблю слушать музыку.',/^(?:我)?(?:平时)?(?:很|最)?(?:喜欢|爱)?(?:听音乐|唱歌|跳舞|看书|阅读|看电影|看电视|跑步|游泳|运动|打篮球|踢足球|旅游|旅行|画画|做饭|学中文|学习中文|玩游戏|摄影|打球|散步|睡觉|没有爱好|没什么爱好)$/),
+  turn('你平时喜欢做什么？','Nǐ píngshí xǐhuan zuò shénme?','Что ты обычно любишь делать?','我喜欢听音乐。','Wǒ xǐhuan tīng yīnyuè.','Я люблю слушать музыку.',/^(?:我)?(?:平时)?(?:很|最|比较)?(?:喜欢|爱)?(?:听音乐|唱歌|跳舞|看书|阅读|看电影|看电视|跑步|游泳|运动|打篮球|踢足球|旅游|旅行|画画|做饭|学中文|学习中文|玩游戏|摄影|拍照|看电视剧|打球|散步|睡觉|没有爱好|没什么爱好)$/),
   turn('你周末有空吗？','Nǐ zhōumò yǒu kòng ma?','Ты свободен на выходных?','我有空。','Wǒ yǒu kòng.','Я свободен.',/^(?:我)?(?:周末)?(?:有空|没空|没有空|不忙|很忙|忙|有时间|没时间|没有时间|可以|不可以|不一定|可能有空)$/),
   STREET_CALL_TURNS[2]
  ]),
@@ -88,8 +88,8 @@ export const STREET_CALL_TOPICS=Object.freeze({
 
  daily:Object.freeze([
   turn('你吃饭了吗？','Nǐ chīfàn le ma?','Ты уже поел?','吃了。','Chī le.','Уже поел.',/^(?:吃了|吃过了?|还没(?:吃)?|没吃|没有|已经吃了|我(?:已经)?吃了|我还没吃)$/),
-  turn('你早上做什么？','Nǐ zǎoshang zuò shénme?','Что ты делаешь утром?','我早上上班。','Wǒ zǎoshang shàngbān.','Утром я иду на работу.',/^(?:我)?(?:早上)?(?:吃早饭|吃饭|喝茶|喝咖啡|起床|睡觉|上班|工作|学习|上学|跑步|运动|看书|做饭|休息|什么也不做)(?:了)?$/),
-  turn('你晚上做什么？','Nǐ wǎnshang zuò shénme?','Что ты делаешь вечером?','没啥。','Méi shá.','Ничего особенного.',/^(?:我)?(?:晚上)?(?:看电视|看书|睡觉|吃饭|吃晚饭|做饭|回家|休息|下班|上班|工作|学习|运动|散步|玩手机|没啥|没什么|什么也不做)(?:了)?$/),
+  turn('你早上做什么？','Nǐ zǎoshang zuò shénme?','Что ты делаешь утром?','我早上上班。','Wǒ zǎoshang shàngbān.','Утром я иду на работу.',/^(?:我)?(?:每天)?(?:早上|上午)?(?:先|常常|经常|通常|一般|有时候)?(?:吃早饭|吃早餐|吃饭|洗脸|刷牙|喝茶|喝咖啡|起床|睡觉|去上班|上班|工作|学习|上学|跑步|运动|看书|做饭|休息|什么也不做)(?:了)?$/),
+  turn('你晚上做什么？','Nǐ wǎnshang zuò shénme?','Что ты делаешь вечером?','没啥。','Méi shá.','Ничего особенного.',/^(?:我)?(?:每天)?(?:晚上)?(?:先|常常|经常|通常|一般|有时候)?(?:看电视|看电视剧|看电影|看书|睡觉|吃饭|吃晚饭|做饭|回家|休息|下班|上班|工作|学习|运动|散步|玩手机|没啥|没什么|什么也不做)(?:了)?$/),
   STREET_CALL_TURNS[2]
  ]),
  work:Object.freeze([
@@ -118,14 +118,14 @@ const workHours=turn('你每天工作几个小时？','Nǐ měitiān gōngzuò j
 
 // An isolated clarification retains the original question and does not count as a completed turn.
 const timeOnly=/^(?:早上|上午|中午|下午|晚上)?(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})点(?:半|(?:[零一二两三四五六七八九十]{1,3}|\d{1,2})分?)?$/;
-const timedActivity=/^(?:我)?(?:早上|上午|中午|下午|晚上)?(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})点(?:半|(?:[零一二两三四五六七八九十]{1,3}|\d{1,2})分?)?/;
+const timedActivity=/^(?:我)?(?:每天)?(?:早上|上午|中午|下午|晚上)?(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})点(?:半|(?:[零一二两三四五六七八九十]{1,3}|\d{1,2})分?)?/;
 const reciprocalReply={zh:'挺好的！',py:'Tǐng hǎo de!',ru:'Вполне хорошо!'};
 const clarifyActivity={zh:'你是起床、上班，还是做别的事？',py:'Nǐ shì qǐchuáng, shàngbān, háishi zuò bié de shì?',ru:'Ты встаёшь, идёшь на работу или делаешь что-то другое?'};
 const clarifyEvening={zh:'你是下班、睡觉，还是做别的事？',py:'Nǐ shì xiàbān, shuìjiào, háishi zuò bié de shì?',ru:'Ты заканчиваешь работу, ложишься спать или делаешь что-то другое?'};
 
 // Conservative compositional parser: every clause must match the current question.
 function wrongPeriod(value,current){
- const m=value.match(/^(?:我)?(早上|上午|中午|下午|晚上)/);
+ const m=value.match(/^(?:我)?(?:每天)?(早上|上午|中午|下午|晚上)/);
  if(!m)return false;
  return current===STREET_CALL_TOPICS.daily[1]?/中午|下午|晚上/.test(m[1]):current===STREET_CALL_TOPICS.daily[2]?m[1]!=='晚上':false;
 }
@@ -301,7 +301,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
  let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null,clarification=null,aside=null,reaction=null;
  const sessionFacts={};
  const stats={accepted:0,retries:0,hints:0,uncertain:0,clarifications:0,questions:0,help:0,compound:0,corrections:[]};
- let difficulty='normal',struggle=0,streak=0,extraAdded=false;
+ let difficulty='normal',struggle=0,streak=0,extraAdded=false,pendingTime=null;
  const supportPrompt=()=>{const p=clarification||turns[index]?.prompt;if(!p)return null;return difficulty==='supported'&&!clarification&&!mission&&equivalentSimple.has(p.zh)?easierPrompts[p.zh]:styledPrompt(p,selectedPersonality,mission);};
  const needSupport=()=>{struggle++;streak=0;if(adaptive&&struggle>=2)difficulty='supported';};
  const priorFacts=memory?.enabled===true?safeMemoryFacts(memory.facts):{};
@@ -334,7 +334,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      return {kind:'hint',...snapshot()};
    }
    if(selectedTopic==='greeting'&&index===0&&/^(?:你|您)呢$/.test(value)){
-     aside=reciprocalReply;review=false;feedback='';example=null;
+     stats.questions++;aside=reciprocalReply;review=false;feedback='';example=null;
      return {kind:'reciprocal',...snapshot()};
    }
    if(free&&freeGoodbye.test(value)){state='complete';return {kind:'complete',...snapshot()};}
@@ -343,7 +343,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      if(selectedTopic==='restaurant')aside={zh:'这道菜二十元。',py:'Zhè dào cài èrshí yuán.',ru:'Это блюдо стоит 20 юаней (учебная цена).'};
      else if(selectedTopic==='taxi')aside={zh:'大概三十元。',py:'Dàgài sānshí yuán.',ru:'Примерно 30 юаней (учебная цена).'};
      else aside={zh:'这个十元。',py:'Zhège shí yuán.',ru:'Это стоит 10 юаней (учебная цена).'};
-     review=false;feedback='';example=null;return {kind:'reciprocal',...snapshot()};
+     stats.questions++;review=false;feedback='';example=null;return {kind:'reciprocal',...snapshot()};
    }
    const directReply=mission?null:answerLearnerQuestion(value);
    if(directReply){aside=directReply;review=false;feedback='';example=null;
@@ -356,7 +356,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    }
    const activityQuestion=selectedTopic==='daily'&&(index===1||index===2);
    if(activityQuestion&&!wrongPeriod(value,current)&&timeOnly.test(value)){
-     stats.clarifications++;clarification=index===1?clarifyActivity:clarifyEvening;
+     stats.clarifications++;pendingTime=value;clarification=index===1?clarifyActivity:clarifyEvening;
      review=false;feedback='';example=null;
      return {kind:'clarify',...snapshot()};
    }
@@ -397,7 +397,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if(selectedTopic==='shop'&&current===missions.shop[0])sessionFacts.missionProduct=value;
    if(selectedTopic==='shop'&&current===missions.shop[1])sessionFacts.missionQuantity=value;
    if(selectedTopic==='shop'&&current===shopPay)sessionFacts.missionPayment=value;
-   if(activityQuestion)sessionFacts[index===1?'morning':'evening']=value;
+   if(activityQuestion){const slot=index===1?'morning':'evening';sessionFacts[slot]=value;if(pendingTime)sessionFacts[slot+'Time']=pendingTime;pendingTime=null;}
    if(selectedTopic==='plans'){
      if(current===STREET_CALL_TOPICS.plans[0]){
        sessionFacts.plan=value;
