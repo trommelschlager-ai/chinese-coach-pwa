@@ -75,3 +75,29 @@ test('personality does not replace a selected curriculum topic',()=>{
  assert.equal(c.snapshot().turn.prompt.zh,'你吃饭了吗？');
  assert.equal(c.answer('吃了').kind,'next');
 });
+
+test('ambiguous time prompts clarification and does not count as a completed voice turn',()=>{
+ const c=createStreetCall({topic:'daily'});c.accept();c.answer('吃了');
+ const r=c.answer('八点',{fromSpeech:true,confidence:.99});
+ assert.equal(r.kind,'clarify');assert.equal(r.index,1);assert.equal(r.voiceTurns,0);assert.match(r.turn.prompt.zh,/起床/);
+ assert.equal(c.answer('再说一遍').turn.prompt.zh,r.turn.prompt.zh);
+ assert.equal(c.answer('起床',{fromSpeech:true,confidence:.99}).kind,'next');
+ assert.equal(c.snapshot().voiceTurns,1);
+ assert.equal(c.answer('我晚上十点睡觉').kind,'next');
+});
+test('reciprocal greeting receives a response without skipping unanswered question',()=>{
+ const c=call();const a=c.answer('你呢？');
+ assert.equal(a.kind,'reciprocal');assert.equal(a.index,0);assert.equal(a.aside.zh,'挺好的！');
+ const b=c.answer('还不错，你呢？');assert.equal(b.kind,'next');assert.equal(b.aside.zh,'挺好的！');
+ assert.equal(c.answer('工作').kind,'next');assert.equal(c.snapshot().aside,null);
+});
+test('requests for meaning show a hint, not a mistake or an advanced turn',()=>{
+ const c=call();const a=c.answer('我听不懂');
+ assert.equal(a.kind,'hint');assert.equal(a.index,0);assert.equal(a.voiceTurns,0);assert.equal(a.example.zh,'挺好的！');
+ assert.equal(c.answer('还可以').kind,'next');
+});
+test('negative mood variants and unrelated answers stay distinct',()=>{
+ const c=call();assert.equal(c.answer('心情不好').turn.prompt.zh,'怎么了？');
+ assert.equal(c.answer('不想说').kind,'next');
+ const d=call();assert.equal(d.answer('我要一碗面').kind,'retry');
+});
