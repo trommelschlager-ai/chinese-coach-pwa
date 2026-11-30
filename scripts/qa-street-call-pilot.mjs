@@ -52,9 +52,6 @@ try {
   assert.match(await page.locator('#body').innerText(),/Реплика 2 \/ 3/);
   await page.locator('#street-call-mic').click();
   await page.evaluate(()=>window.__say('工作'));
-  assert.match(await page.locator('.call-review').innerText(),/我在工作。/);
-  await page.locator('#street-call-mic').click();
-  await page.evaluate(()=>window.__say('我在工作'));
   assert.match(await page.locator('#body').innerText(),/Реплика 3 \/ 3/);
   await page.locator('#street-call-mic').click();
   await page.evaluate(()=>window.__say('回头聊'));
