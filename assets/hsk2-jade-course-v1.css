@@ -390,3 +390,52 @@ html body.hsk2-jade-map #app#app #pg433#pg433.pgc-catalog .pg433-footer [data-st
   color:#fff4d6!important;font:700 clamp(20px,6vw,28px)/1.1 Georgia,serif!important;
   white-space:nowrap!important;
 }
+
+/* Fit the complete lesson frame, including its footer, in the mobile viewport. */
+html.course-layout body #app#app:has(> #pg433 > #workspace),
+html body.hsk2-jade-map #app#app:has(#pg433.pgc-catalog){
+  box-sizing:border-box!important;height:100svh!important;min-height:0!important;
+  max-height:100svh!important;margin-block:0!important;overflow:hidden!important;
+}
+html.course-layout body #app#app > #pg433#pg433:has(> #workspace),
+html body.hsk2-jade-map #app#app #pg433#pg433.pgc-catalog{
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+  height:100%!important;min-height:0!important;max-height:100%!important;
+}
+html.course-layout body #app#app > #pg433#pg433 > #workspace,
+html body.hsk2-jade-map #app#app #pg433#pg433.pgc-catalog .pg433-content{
+  flex:1 1 0!important;min-height:0!important;
+}
+html.course-layout body #app#app > #pg433#pg433:has(> #workspace) > .pg433-footer,
+html body.hsk2-jade-map #app#app #pg433#pg433.pgc-catalog > .pg433-footer:has([data-start]){
+  box-sizing:border-box!important;position:relative!important;inset:auto!important;
+  flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+  padding-bottom:max(16px,calc(8px + env(safe-area-inset-bottom,0px)))!important;
+}
+
+/* Replace legacy purple accents and maintain contrast on both surfaces. */
+html.course-layout body #app#app #pg433#pg433 #workspace{
+  scrollbar-color:#789485 #102f26!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace::-webkit-scrollbar-thumb{
+  background:#789485!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.hint,.audio-note,.feedback):not(.good):not(.bad){
+  color:#fff!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.panel,.hero-message,.test-card,.approved-story-card) :is(.hint,.audio-note,.feedback):not(.good):not(.bad){
+  color:#173b30!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.about-manual-complete,.pg2-tone-pilot-link,.test-card .badge,.hero-message .tag){
+  background:#214b3e!important;color:#fff6e3!important;border-color:#c6aa76!important;
+  box-shadow:none!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .detail-hero{
+  background:#214b3e!important;box-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .about-premium-photo{
+  background-color:#f6ebd6!important;box-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .orb .play{
+  border-left-color:#fff6e3!important;filter:none!important;
+}
