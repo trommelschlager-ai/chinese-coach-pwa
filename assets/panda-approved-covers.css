@@ -99,16 +99,13 @@
   .cover-hit { transition: none !important; }
 }
 
-/* Continue the lower shore and reflected light into taller viewports. */
+/* Fit the new foreground below the original artboard, keeping both at their own aspect ratios. */
 #pg130 .pg-premium-main-menu .pg-six-stage::after {
   content: "";
   position: absolute;
   top: 100%;
   inset-inline: 0;
-  height: 35dvh;
+  height: max(0px, 100cqh - 100cqw * 1536 / 975);
   pointer-events: none;
-  background:
-    linear-gradient(to bottom, transparent, #071a0b 74%),
-    linear-gradient(90deg, #040a01, #071c07 19%, #074e3b 30%, #54816d 39%,
-      #a48a48 50%, #155d45 65%, #506541 75%, #191f0e 85%, #091503);
+  background: #05281e url('./panda-go-lake-extension.webp') center top / cover no-repeat;
 }
