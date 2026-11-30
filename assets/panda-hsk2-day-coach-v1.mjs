@@ -2,6 +2,7 @@
    Answers are verified by Chinese text patterns, NOT pronunciation/tone acoustics.
    Existing open-ended HSK1 Panda conversations remain unchanged. */
 import {translateReviewedDayAnswer} from './panda-hsk2-day-meaning-v380.mjs?v=380';
+import {understandDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=8';
 const norm=s=>String(s||'').trim().replace(/[，。？！?!,.、\s]/g,'');
 const at=(zh,py,ru,pattern,hint)=>Object.freeze({
  hanzi:zh,pinyin:py,ru,lesson:1,audioKey:null,pattern,hint
@@ -50,14 +51,21 @@ export function checkDayAnswer(input,idx,mini=0){
  const question=dailyQuestions(mini)[idx],said=norm(input);
  if(!question)return {ok:false,message:'Вопрос не найден.'};
  if(!said)return {ok:false,message:'Скажи или напиши ответ на китайском.'};
-  const patternMatches=question.pattern.test(said)&&(idx!==0||!said.endsWith('起床')||validWakeClock(said));
+ if(idx===0&&/^[零〇一二两三四五六七八九十\d]{1,3}点(?:半|一刻|三刻)?$/u.test(said)){
+  const clock=understandDayAnswer(said,0);
+  return {ok:false,message:clock.kind==='accepted'
+    ?'你'+said+'做什么？ — Что ты делаешь в это время?':clock.message,hint:question.hint};
+ }
+ const shared=idx===1?understandDayAnswer(input,1)
+  :idx===4&&/睡觉$/.test(said)&&/点/.test(said)?understandDayAnswer(input,4):null;
+ const patternMatches=question.pattern.test(said)&&(idx!==0||!said.endsWith('起床')||validWakeClock(said));
  const translation=patternMatches?translateReviewedDayAnswer(said,idx):null;
- const ok=!!translation;
+ const ok=!!translation||shared?.kind==='accepted';
  return {
   ok,
   spoken:{known:ok,hanzi:String(input),pinyin:null,translation,topic:1,
     probable:null},
-  message:ok?'Ответ подходит по смыслу! Это не проверка тонов.':'Я пока не могу подтвердить этот ответ. Это не обязательно ошибка в китайском. '+question.hint,
+  message:ok?'Ответ подходит по смыслу! Это не проверка тонов.':(shared?.message||'Я пока не могу подтвердить этот ответ. Это не обязательно ошибка в китайском. '+question.hint),
   hint:question.hint
  };
 }
