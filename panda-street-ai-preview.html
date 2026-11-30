@@ -729,8 +729,8 @@ function handleStreetCallAnswer(zh,options){
 }
 async function offerStreetCall(){
  if(document.hidden||new URLSearchParams(location.search).get('call')!=='1')return;
- try{const [{createStreetCall},brain]=await Promise.all([import('./assets/panda-street-call-pilot-v1.mjs?v=4'),streetBrainPromise]);
-  streetCall=createStreetCall({assessReply:brain?.assessPracticeReply,topic:new URLSearchParams(location.search).get('topic')||'greeting'});++responseSeq;stopStreetRecognition();if(playing){playing.pause();playing=null;voiceToken++;}
+ try{const [{createStreetCall},brain]=await Promise.all([import('./assets/panda-street-call-pilot-v1.mjs?v=5'),streetBrainPromise]);
+  streetCall=createStreetCall({assessReply:brain?.assessPracticeReply,topic:new URLSearchParams(location.search).get('topic')||'greeting',personality:new URLSearchParams(location.search).get('personality')||'street'});++responseSeq;stopStreetRecognition();if(playing){playing.pause();playing=null;voiceToken++;}
   if(new URLSearchParams(location.search).get('accepted')==='1'){const snap=streetCall.accept();mode='short';paint();liveRow('live-panda',snap.turn.prompt);callScreen('Нажми «Повторить», если звук не запустился автоматически.');speak(snap.turn.prompt.zh);return;}
   popup('📞 Входящий звонок','<div data-call-panel="ringing" class="street-call-ring"><img class="street-call-avatar" src="./assets/panda-street-day-night/night.webp" alt="Panda Street"><strong>PANDA STREET</strong><p>'+esc(({daily:'Мой день',work:'Работа',greeting:'Поздоровайся с Пандой'})[streetCall.snapshot().topic])+'</p><p class="hint">'+streetCall.snapshot().total+' короткие реплики</p><div class="actions"><button class="action primary" id="street-call-accept">📞 Принять</button><button class="action" id="street-call-decline">Отклонить</button></div></div>');
   startCallRing();el('street-call-decline').onclick=endStreetCall;
