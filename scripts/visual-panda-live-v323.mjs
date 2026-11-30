@@ -28,17 +28,17 @@ try{
    const image=images[0],ir=image.getBoundingClientRect();
    const targets=[...el.querySelectorAll('.pg-six-hit')].map(e=>{
     const r=e.getBoundingClientRect();
-    const l=Math.max(r.left,screen.left),t=Math.max(r.top,screen.top),rr=Math.min(r.right,screen.right),bb=Math.min(r.bottom,screen.bottom);
+    const l=r.left,t=r.top,rr=r.right,bb=r.bottom;
     const top=document.elementFromPoint((l+rr)/2,(t+bb)/2);
-    return {fits:rr-l>0&&bb-t>0,clickable:e===top||e.contains(top),width:rr-l,height:bb-t};
+    return {fits:l>=screen.left-1&&rr<=screen.right+1&&t>=screen.top-1&&bb<=screen.bottom+1&&rr-l>0&&bb-t>0,clickable:e===top||e.contains(top),width:rr-l,height:bb-t};
    });
-   return {fullHeight:Math.abs(screen.top)<2&&Math.abs(screen.bottom-innerHeight)<2&&stage.top<=screen.top+1&&stage.bottom>=screen.bottom-1&&stage.left<=screen.left+1&&stage.right>=screen.right-1,
+   return {fullHeightAndUncropped:Math.abs(screen.top)<2&&Math.abs(screen.bottom-innerHeight)<2&&stage.top>=screen.top-1&&stage.bottom<=screen.bottom+1&&stage.left>=screen.left-1&&stage.right<=screen.right+1&&(Math.abs(stage.width-screen.width)<2||Math.abs(stage.height-screen.height)<2),
     proportional:images.length===1&&image.complete&&image.naturalWidth===941&&image.naturalHeight===1617&&Math.abs(ir.width/941-ir.height/1617)<.001,
     noScroll:getComputedStyle(el).overflow==='hidden'&&document.documentElement.scrollWidth<=innerWidth+2,
     originalArtwork:image.getAttribute('src')==='./assets/panda-home-premium-20261130(1).webp',
     targets,petals:el.querySelectorAll('.pg-sakura').length,oldPetalsHidden:getComputedStyle(document.querySelector('#pg130 > .pg-sakura')).display==='none'};
   });
-  assert(layout.fullHeight&&layout.proportional&&layout.noScroll&&layout.originalArtwork&&layout.targets.every(x=>x.fits&&x.clickable&&x.width>44&&x.height>44),JSON.stringify(layout));
+  assert(layout.fullHeightAndUncropped&&layout.proportional&&layout.noScroll&&layout.originalArtwork&&layout.targets.every(x=>x.fits&&x.clickable&&x.width>44&&x.height>44),JSON.stringify(layout));
   assert.equal(layout.petals,0,'No animated petals on premium artwork');
   assert(layout.oldPetalsHidden);
   await page.screenshot({path:out+'/approved-six-home-'+width+'.png',animations:'disabled'});
