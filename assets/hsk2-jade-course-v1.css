@@ -295,11 +295,49 @@ html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 .jade-lesson-art {
     height:46px!important;
   }
   html body #app#app[data-view='2'] #pg433#pg433 .shop-word-list {
-    gap:4px;
+    gap:3px;
     margin-block:4px;
   }
   html body #app#app[data-view='2'] #pg433#pg433 .shop-word-card {
     grid-template-columns:46px minmax(0,1fr) max-content;
     padding-block:2px;
+    min-height:52px!important;
+    gap:6px;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .shop-word-card > .shop-photo {
+    width:46px!important;
+    height:46px!important;
+    object-fit:cover;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .shop-word-copy {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    column-gap:6px;
+    align-items:center;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .shop-word-copy .ru {
+    grid-column:1/-1;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .pg433-content:has(.l7-horizontal-vocab) {
+    padding-bottom:8px!important;
+    overflow-x:hidden!important;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .l7-horizontal-vocab {
+    gap:3px;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .word-list.l7-horizontal-list {
+    gap:4px!important;
+    min-width:0;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .l7-horizontal-card {
+    min-height:52px!important;
+    padding-block:2px!important;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .l7-horizontal-card .l7-horizontal-art {
+    height:46px!important;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 :is(.shop-word-card,.l7-horizontal-card) > .orb {
+    width:44px!important;
+    height:44px!important;
   }
 }
