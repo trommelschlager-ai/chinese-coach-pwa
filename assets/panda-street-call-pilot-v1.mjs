@@ -120,6 +120,23 @@ const resolvePersonality=(requested,rng)=>{
  return Object.hasOwn(STREET_CALL_PERSONALITIES,requested)?requested:'street';
 };
 
+// Reviewed two-way conversation bank. Answers describe a fictional virtual tutor.
+const FREE_TURN=turn('你想聊什么？','Nǐ xiǎng liáo shénme?','О чём хочешь поговорить?','你叫什么名字？','Nǐ jiào shénme míngzi?','Как тебя зовут?',/^$/);
+const questionBank=[
+ [/^(?:请问)?(?:你|您)(?:叫(?:什么(?:名字)?|啥(?:名字)?)|的名字是什么|怎么称呼)呀?$/,{zh:'叫我小明就行。',py:'Jiào wǒ Xiǎomíng jiù xíng.',ru:'Зови меня Сяомин.'}],
+ [/^(?:请问)?(?:你|您)(?:好吗|最近怎么样|今天怎么样|怎么样|还好吗)$/,{zh:'挺好的！',py:'Tǐng hǎo de!',ru:'Вполне хорошо!'}],
+ [/^(?:请问)?(?:你|您)(?:是谁|是什么|是机器人吗|是熊猫吗)$/,{zh:'我是你的中文学习伙伴。',py:'Wǒ shì nǐ de Zhōngwén xuéxí huǒbàn.',ru:'Я твой партнёр по изучению китайского.'}],
+ [/^(?:请问)?(?:你|您)(?:做什么工作|是老师吗|是做什么的)$/,{zh:'我帮你学中文。',py:'Wǒ bāng nǐ xué Zhōngwén.',ru:'Я помогаю тебе учить китайский.'}],
+ [/^(?:请问)?(?:你|您)(?:喜欢什么|喜欢做什么|有什么爱好|爱好是什么)$/,{zh:'我喜欢和你聊天。',py:'Wǒ xǐhuan hé nǐ liáotiān.',ru:'Мне нравится общаться с тобой.'}],
+ [/^(?:请问)?(?:你|您)(?:会说中文吗|会说汉语吗|会中文吗)$/,{zh:'会啊，我们聊聊吧！',py:'Huì a, wǒmen liáoliao ba!',ru:'Да, давай поболтаем!'}],
+ [/^(?:请问)?(?:你|您)(?:住在哪里|住在哪儿|住哪儿|是哪儿人|是哪里人|从哪里来|从哪儿来)$/,{zh:'我是虚拟熊猫，住在你的手机里。',py:'Wǒ shì xūnǐ xióngmāo, zhù zài nǐ de shǒujī li.',ru:'Я виртуальная панда, живу в твоём телефоне.'}],
+ [/^(?:请问)?(?:你|您)(?:几岁了?|多大了?)$/,{zh:'我是虚拟熊猫，没有年龄。',py:'Wǒ shì xūnǐ xióngmāo, méiyǒu niánlíng.',ru:'Я виртуальная панда, у меня нет возраста.'}],
+ [/^(?:请问)?(?:你|您)(?:吃饭了吗|吃了吗|吃过饭了吗)$/,{zh:'我不用吃饭。你呢？',py:'Wǒ bú yòng chīfàn. Nǐ ne?',ru:'Мне не нужно есть. А ты?'}],
+ [/^(?:请问)?(?:你|您)(?:现在做什么|在干嘛呢?|在做什么|忙什么呢?)$/,{zh:'我在和你聊天。',py:'Wǒ zài hé nǐ liáotiān.',ru:'Я разговариваю с тобой.'}]
+];
+function answerLearnerQuestion(value){return questionBank.find(([pattern])=>pattern.test(value))?.[1]||null;}
+const freeGoodbye=/^(?:再见|拜拜|回头聊|下次聊|明天见|我先走了|先走了|结束通话)$/;
+
 // Separate, opt-in, browser-local call memory. No transcript, mood, location or family data.
 export const STREET_CALL_MEMORY_KEY='panda-street-call-memory-v1';
 const MEMORY_FIELDS=['name','hobby','occupation'];
@@ -171,12 +188,14 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
  let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null,clarification=null,aside=null,reaction=null;
  const sessionFacts={};
  const priorFacts=memory?.enabled===true?safeMemoryFacts(memory.facts):{};
- const selectedTopic=Object.hasOwn(STREET_CALL_TOPICS,topic)?topic:'greeting';
- const turns=(selectedTopic==='greeting'?STREET_CALL_TURNS:STREET_CALL_TOPICS[selectedTopic]).slice();
+ const selectedTopic=topic==='free'?'free':Object.hasOwn(STREET_CALL_TOPICS,topic)?topic:'greeting';
+ const free=selectedTopic==='free';
+ let freeTurns=0;
+ const turns=(free?[FREE_TURN]:selectedTopic==='greeting'?STREET_CALL_TURNS:STREET_CALL_TOPICS[selectedTopic]).slice();
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
  const welcome=priorFacts.name?{zh:priorFacts.name+'，好久不见！',py:'Hǎojiǔ bú jiàn! (имя: '+priorFacts.name+')',ru:'Давно не виделись, '+priorFacts.name+'!'}:null;
- const snapshot=()=>({state,index,welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?(clarification?{...turns[index],prompt:clarification}:turns[index]):null,aside,reaction,review,speed,feedback,example,sessionFacts:{...sessionFacts}});
+ const snapshot=()=>({state,index,free,freeTurns,welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?(clarification?{...turns[index],prompt:clarification}:turns[index]):null,aside,reaction,review,speed,feedback,example,sessionFacts:{...sessionFacts}});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
@@ -198,6 +217,16 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if(selectedTopic==='greeting'&&index===0&&/^(?:你|您)呢$/.test(value)){
      aside=reciprocalReply;review=false;feedback='';example=null;
      return {kind:'reciprocal',...snapshot()};
+   }
+   if(free&&freeGoodbye.test(value)){state='complete';return {kind:'complete',...snapshot()};}
+   const directReply=answerLearnerQuestion(value);
+   if(directReply){aside=directReply;review=false;feedback='';example=null;
+     if(free){freeTurns++;if(fromSpeech)voiceTurns++;}
+     return {kind:'reciprocal',...snapshot()};
+   }
+   if(free){
+     review=true;example=FREE_TURN.model;feedback='Пока не знаю ответа на эту фразу. Задай простой вопрос, например:';
+     return {kind:'hint',...snapshot()};
    }
    const activityQuestion=selectedTopic==='daily'&&(index===1||index===2);
    if(activityQuestion&&!wrongPeriod(value,current)&&timeOnly.test(value)){
