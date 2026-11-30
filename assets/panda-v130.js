@@ -131,14 +131,15 @@ function homeSix(){
   return;
  }
  // Display the approved artwork as ONE image, preserving aspect ratio.
+ // Fit the entire artboard inside the viewport: no crop, no distortion.
  // The artboard and transparent links share a single coordinate system.
  if(!document.getElementById('pg-premium-main-menu-style')){
   const s=document.createElement('style');s.id='pg-premium-main-menu-style';
   s.textContent=`
 #pg130:has(.pg-premium-main-menu){background:#072b20}
-#pg130 .pg-screen.pg-premium-main-menu{position:relative;display:block;width:min(100%,470px);height:100dvh;max-height:none;min-height:0;overflow:hidden;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#072b20;container-type:size;isolation:isolate}
+#pg130 .pg-screen.pg-premium-main-menu{position:relative;display:block;width:min(100%,470px);height:100dvh;max-height:none;min-height:0;overflow:hidden;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(180deg,#06291d 0%,#072b20 42%,#0b3427 100%);container-type:size;isolation:isolate}
 #pg130 .pg-screen.pg-premium-main-menu::before,#pg130 .pg-screen.pg-premium-main-menu::after{display:none!important}
-#pg130 .pg-premium-main-menu .pg-six-stage{position:absolute;left:50%;top:50%;width:max(100cqw,100cqh * 941 / 1617);height:auto;aspect-ratio:941 / 1617;transform:translate(-50%,-50%);margin:0;padding:0;isolation:isolate}
+#pg130 .pg-premium-main-menu .pg-six-stage{position:absolute;left:50%;top:50%;width:min(100cqw,100cqh * 941 / 1617);height:auto;aspect-ratio:941 / 1617;transform:translate(-50%,-50%);margin:0;padding:0;isolation:isolate}
 #pg130 .pg-premium-main-menu .pg-six-art{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;filter:none;image-rendering:auto;pointer-events:none;user-select:none}
 #pg130 .pg-premium-main-menu .pg-six-menu{position:absolute;inset:0;z-index:2;pointer-events:none}
 #pg130 .pg-premium-main-menu .pg-six-hit{pointer-events:auto;touch-action:manipulation}
