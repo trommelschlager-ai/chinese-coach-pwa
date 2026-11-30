@@ -45,7 +45,7 @@ const missions={
   shopPay
  ])
 };
-const missionPriceQuestion=/^(?:请问)?(?:这个|那个|一斤|一公斤|苹果|香蕉|这件衣服|这双鞋|一碗面|面条|牛肉面)?(?:多少|多少钱|什么价钱|怎么卖|多少钱一斤)$/;
+const missionPriceQuestion=/^(?:请问)?(?:这个|那个|一斤|一公斤|苹果|香蕉|这件衣服|这双鞋|一碗面|面条|牛肉面)?(?:多少钱|什么价钱|怎么卖|多少钱一斤)$/;
 
 export const STREET_CALL_TOPICS=Object.freeze({
  ...missions,
@@ -244,9 +244,9 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    }
    if(free&&freeGoodbye.test(value)){state='complete';return {kind:'complete',...snapshot()};}
    if(mission&&missionPriceQuestion.test(value)){
-     aside={zh:'您想买多少？',py:'Nín xiǎng mǎi duōshao?',ru:'Сколько хотите купить?'};
-     if(selectedTopic==='restaurant')aside={zh:'请先点菜吧。',py:'Qǐng xiān diǎncài ba.',ru:'Сначала выберите блюдо, пожалуйста.'};
-     else aside={zh:'我们先选好商品吧。',py:'Wǒmen xiān xuǎn hǎo shāngpǐn ba.',ru:'Давайте сначала выберем товар.'};
+     // Fictional practice prices, not real quotes. Keep the pending task unchanged.
+     if(selectedTopic==='restaurant')aside={zh:'这道菜二十元。',py:'Zhè dào cài èrshí yuán.',ru:'Это блюдо стоит 20 юаней (учебная цена).'};
+     else aside={zh:'这个十元。',py:'Zhège shí yuán.',ru:'Это стоит 10 юаней (учебная цена).'};
      review=false;feedback='';example=null;return {kind:'reciprocal',...snapshot()};
    }
    const directReply=mission?null:answerLearnerQuestion(value);
