@@ -6,10 +6,13 @@ const stages = ['Услышь разговор', 'Вопрос и три отв�
 const normal = ['还行吧。', 'Hái xíng ba.', 'Да нормально.'];
 const busy = ['有点儿忙。', 'Yǒudiǎnr máng.', 'Немного занят.'];
 const tired = ['有点儿累。', 'Yǒudiǎnr lèi.', 'Немного устал.'];
-const sceneReply = ['还行吧，有点儿忙。', 'Hái xíng ba, yǒudiǎnr máng.', 'Да нормально, немного занят.'];
+const fullReply = ['还行吧，有点儿忙。', 'Hái xíng ba, yǒudiǎnr máng.', 'Да нормально, немного занят.'];
 const assembly = ['我有点儿忙。', 'Wǒ yǒudiǎnr máng.', 'Я немного занят.'];
 const clipLine = ['我有点忙。', 'Wǒ yǒudiǎn máng.', 'Я немного занят.'];
 const question = [OPEN.zh, OPEN.py, OPEN.ru];
+// Prefer the full scene. The shorter reply is used only when both of its clips are approved.
+const sceneReply = audioAvailable([question, fullReply]) ? fullReply
+  : audioAvailable([question, normal]) ? normal : fullReply;
 const lessonKey = 'panda-street-hsk2-lesson1-flow';
 const recordingKey = lessonKey + ':story';
 
@@ -71,7 +74,7 @@ function stopAudio() {
   if (playing) playing.pause();
   playing = null;
 }
-function playClips(lines, status, done = () => {}) {
+function playClips(lines, status, done = () => {}, rate = 1) {
   const clips = lines.map(x => lookupApprovedStreetMaleMp3(x[0]));
   if (clips.some(x => !x)) return false;
   stopAudio();
@@ -84,6 +87,8 @@ function playClips(lines, status, done = () => {}) {
       return;
     }
     const audio = new Audio(clips[index].src);
+    audio.playbackRate = rate;
+    audio.preservesPitch = true;
     playing = audio;
     const active = () => playing === audio && version === screenVersion;
     status.textContent = 'Воспроизводится запись…';
@@ -96,8 +101,8 @@ function playClips(lines, status, done = () => {}) {
   return true;
 }
 function audioAvailable(lines) { return lines.every(x => lookupApprovedStreetMaleMp3(x[0])); }
-function playControl(lines, label, status, done) {
-  return audioAvailable(lines) ? button(label, () => playClips(lines, status, done), 'primary') : null;
+function playControl(lines, label, status, done, rate = 1) {
+  return audioAvailable(lines) ? button(label, () => playClips(lines, status, done, rate), rate === 1 ? 'primary' : '') : null;
 }
 
 function speech(field, status) {
@@ -319,22 +324,25 @@ function render() {
     let revealed = false;
     const transcript = details('Показать текст', phrase(item));
     transcript.addEventListener('toggle', () => { if (transcript.open) { heard = false; revealed = true; } });
-    const options = [full ? 'Да нормально, немного занят.' : 'Я немного занят.', 'Немного устал.', 'У меня всё хорошо.'];
-    const play = playControl(full ? [question, item] : [item], 'Послушать', status, () => {
+    const options = [item[2], 'Немного устал.', 'У меня всё хорошо.'];
+    const lines = full ? [question, item] : [item];
+    const ready = () => {
       heard = !revealed && !transcript.open;
       for (const choice of choices.children) choice.disabled = false;
-    });
+    };
+    const play = playControl(lines, 'Послушать', status, ready);
+    const slow = playControl(lines, 'Медленнее', status, ready, 0.9);
     view.append(el('p', full ? 'Что знакомый ответил на первый вопрос?' : 'Что означает короткая запись?'));
-    if (play) view.append(play);
+    if (play) view.append(group(play, slow));
     else view.append(el('p', 'Открой текст и проверь смысл фразы.'));
     [options[2], options[0], options[1]].forEach(option => {
       const choice = button(option, () => {
         if (option === options[0]) {
           if (heard && !revealed && !transcript.open) { result.listening = true; persist(lessonKey, result); }
-          status.textContent = 'Верно. 忙 значит «занят».';
+          status.textContent = item === normal ? 'Верно. 还行吧 — «да нормально».' : 'Верно. 忙 значит «занят».';
           revealed = true;
           transcript.open = true;
-        } else status.textContent = 'Попробуй ещё раз. Обрати внимание на последнее слово.';
+        } else status.textContent = full ? 'Попробуй ещё раз. Обрати внимание на начало ответа.' : 'Попробуй ещё раз. Обрати внимание на последнее слово.';
       });
       choice.disabled = Boolean(play);
       choices.append(choice);
