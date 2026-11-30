@@ -49,7 +49,7 @@ const streetIntroduction={
    vocabulary:introPlaces
   }
  ],
- finish:['很高兴认识你！','Hěn gāoxìng rènshi nǐ!','Рад познакомиться!']
+ finish:['回头聊！','Huítóu liáo!','Потом поболтаем!']
 };
 
 const streetParticles={
