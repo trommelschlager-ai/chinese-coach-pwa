@@ -10,7 +10,7 @@ export const getTopic=id=>HSK2_TOPICS.find(t=>t.id===Number(id));
 export const line=a=>({hanzi:a[0],pinyin:a[1]||'',ru:a[2]||'',audioKey:a[0]});
 export const prompt=q=>line([q.q,q.p,q.ru]);
 const patterns={
-101:[/^我(?:来自|是)[\p{Script=Han}]{1,12}$/u,/^我(?:现在)?住在[\p{Script=Han}]{1,14}$/u,/^我(?:的爱好是|喜欢|不喜欢)[\p{Script=Han}]{1,15}$/u],
+101:[/^我来自[\p{Script=Han}]{1,12}$/u,/^我(?:现在)?住在[\p{Script=Han}]{1,14}$/u,/^我(?:的爱好是|喜欢|不喜欢)[\p{Script=Han}]{1,15}$/u],
 102:[/^(?:我)?(?:每天|早上)?[一二两三四五六七八九十0-9]{1,3}点半?起床$/u,/^(?:我)?(?:早上)?(?:洗脸|刷牙|吃早饭|不吃早饭|喝茶|喝咖啡|去上班)$/u,/^(?:我)?起床以后(?:洗脸|刷牙|吃早饭|喝茶|喝咖啡)$/u,/^(?:我)?(?:早上)?(?:吃|不吃)早饭$/u,/^(?:我)?(?:每天)?[一二两三四五六七八九十0-9]{1,3}点半?去上班$/u,/^(?:我)?(?:晚上)?[一二两三四五六七八九十0-9]{1,3}点半?睡觉$/u],
 103:[/^我(?:现在)?(?:不工作|在[\p{Script=Han}]{1,12}工作)$/u,/^(?:我)?(?:在[\p{Script=Han}]{1,12}学习|不在学校学习)$/u,/^(?:我)?(?:会|不会)说(?:一点)?中文$/u],
 104:[/^我(?:喜欢|不喜欢|的爱好是)[\p{Script=Han}]{1,16}$/u,/^我周末(?:喜欢|常常|有时候|不)[\p{Script=Han}]{1,16}$/u,/^(?:我)?(?:很喜欢|喜欢|不喜欢)运动$/u],
@@ -269,6 +269,16 @@ export function replyHSK2(raw,id,index,done=false,context=null){
   }
  }
  const topicId=Number(id);
+ if(!done&&topicId===101&&index===0&&!/[?？]/u.test(raw)){
+  const origin=input.match(/^(?:我是)?(俄罗斯|中国|美国|英国|法国|德国|日本|韩国|加拿大|澳大利亚|印度|泰国|荷兰|意大利|西班牙|越南|新加坡)(人)?$/u);
+  if(origin&&(!input.startsWith('我是')||origin[2])){
+   const option=getTopic(101).questions[0].options.find(([hanzi])=>norm(hanzi)==='我来自'+origin[1]);
+   return {kind:'variant',spoken:option?line([raw,'',option[2]]):knownHSK2(raw)};
+  }
+  if(/^我(?:不)?是/u.test(input))
+   return {kind:'unknown',line:line(['那你来自哪里？','Nà nǐ láizì nǎlǐ?','А откуда ты?']),context};
+ }
+
  if(!done&&topicId===108&&index===2&&/^(?:我)?(?:能|可以)(?:试试|试穿)(?:吗)?$/u.test(input))
   return {kind:'social',line:line(['可以。','Kěyǐ.','Можно.']),context};
  if(!done&&!/[?？]/u.test(raw)){
