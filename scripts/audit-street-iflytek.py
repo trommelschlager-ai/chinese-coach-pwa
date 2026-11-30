@@ -60,7 +60,7 @@ def parse(raw):
                 rejected=any(n.get('is_rejected','').lower()=='true' for n in nodes))
 def assess(row,prompt,category):
     import websocket
-    app,key,secret=[os.environ.get(k,'') for k in ('IFLYTEK_APP_ID','IFLYTEK_API_KEY','IFLYTEK_API_SECRET')]
+    app,key,secret=[os.environ.get(k,'').strip() for k in ('IFLYTEK_APP_ID','IFLYTEK_API_KEY','IFLYTEK_API_SECRET')]
     if not all((app,key,secret)): raise ValueError('Missing IFLYTEK secrets')
     audio=pcm(row)
     ws=websocket.create_connection(url(key,secret),timeout=15,enable_multithread=True)
@@ -128,6 +128,15 @@ if __name__=='__main__':
     except Exception as e:
         # Never include arbitrary exception text (it may contain a signed URL).
         print('Audit stopped:',type(e).__name__)
-        if type(e).__name__=='WebSocketBadStatusException': print('Handshake HTTP status:',getattr(e,'status_code',None))
+        if type(e).__name__=='WebSocketBadStatusException':
+            print('Handshake HTTP status:',getattr(e,'status_code',None))
+            body=getattr(e,'resp_body',b'') or b''
+            if isinstance(body,bytes): body=body.decode('utf-8',errors='replace')
+            # Only emit fixed classifications, never response body or credential data.
+            for message,label in [('HMAC signature does not match','signature mismatch'),('HMAC signature cannot be verified','signature verification failed'),('Your IP address is not allowed','IP restriction'),('Unauthorized','unauthorized')]:
+                if message.lower() in body.lower():
+                    print('Handshake diagnostic:',label)
+                    break
+            else: print('Handshake diagnostic: unclassified response')
         if isinstance(e,RuntimeError) and re.fullmatch(r'ISE error code (?:-?\d+|unknown)',str(e)): print(str(e))
         raise SystemExit(1) from None
