@@ -236,3 +236,26 @@ test('memory clears, rejects malformed fields and survives blocked storage',()=>
  assert.equal(readStreetCallMemory(s).enabled,false);
  assert.equal(setStreetCallMemoryEnabled(null,true),false);
 });
+
+test('free call accepts learner questions without fixed turn limit and ends explicitly',()=>{
+ const c=createStreetCall({topic:'free'});c.accept();
+ assert.equal(c.snapshot().turn.prompt.zh,'你想聊什么？');
+ assert.equal(c.answer('你叫什么名字？').aside.zh,'叫我小明就行。');
+ assert.equal(c.answer('你喜欢什么？',{fromSpeech:true,confidence:.99}).aside.zh,'我喜欢和你聊天。');
+ assert.equal(c.answer('你会说中文吗？').kind,'reciprocal');
+ assert.equal(c.answer('你住在哪里？').kind,'reciprocal');
+ assert.equal(c.answer('你做什么工作？').kind,'reciprocal');
+ assert.equal(c.snapshot().freeTurns,5);assert.equal(c.snapshot().voiceTurns,1);
+ assert.equal(c.answer('你怎么看量子力学？').kind,'hint');
+ assert.equal(c.snapshot().freeTurns,5);
+ assert.equal(c.answer('再说一遍').kind,'help');
+ assert.equal(c.answer('你好吗？',{fromSpeech:true,confidence:.2}).kind,'uncertain');
+ assert.equal(c.answer('再见').kind,'complete');
+ assert.equal(c.answer('你好吗？').kind,'inactive');
+});
+test('direct learner question inside a themed call does not skip its pending question',()=>{
+ const c=createStreetCall({topic:'daily'});c.accept();
+ const a=c.answer('你叫什么名字？');assert.equal(a.kind,'reciprocal');assert.equal(a.index,0);
+ assert.equal(a.turn.prompt.zh,'你吃饭了吗？');assert.equal(c.answer('吃了').kind,'next');
+ assert.equal(c.snapshot().index,1);
+});
