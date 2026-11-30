@@ -238,6 +238,18 @@ const questionBank=[
 function answerLearnerQuestion(value){return questionBank.find(([pattern])=>pattern.test(value))?.[1]||null;}
 const freeGoodbye=/^(?:再见|拜拜|回头聊|下次聊|明天见|我先走了|先走了|结束通话)$/;
 
+// Support is based on dialogue evidence, never assumed language level or acoustic tones.
+const easierPrompts=Object.freeze({
+ '你早上做什么？':{zh:'早上做什么？',py:'Zǎoshang zuò shénme?',ru:'Что делаешь утром?'},
+ '你晚上做什么？':{zh:'晚上做什么？',py:'Wǎnshang zuò shénme?',ru:'Что делаешь вечером?'},
+ '最近忙啥呢？':{zh:'你在工作吗？',py:'Nǐ zài gōngzuò ma?',ru:'Ты сейчас работаешь?'},
+ '你平时喜欢做什么？':{zh:'你喜欢做什么？',py:'Nǐ xǐhuan zuò shénme?',ru:'Что любишь делать?'},
+ '你有兄弟姐妹吗？':{zh:'有哥哥姐姐吗？',py:'Yǒu gēge jiějie ma?',ru:'Есть старшие братья или сёстры?'}
+});
+// Only equivalent simpler prompts may replace originals; narrower questions are excluded.
+const equivalentSimple=new Set(['你早上做什么？','你晚上做什么？','你平时喜欢做什么？']);
+const dailyExtra=turn('你觉得今天过得怎么样？','Nǐ juéde jīntiān guò de zěnmeyàng?','Как, по-твоему, прошёл сегодняшний день?','我觉得挺好的。','Wǒ juéde tǐng hǎo de.','Думаю, довольно хорошо.',/^(?:我)?(?:觉得)?(?:今天)?(?:过得)?(?:挺好的?|很好|不错|还行|一般|很累|很忙|不太好|不好|不知道|不想说)$/);
+
 // Separate, opt-in, browser-local call memory. No transcript, mood, location or family data.
 export const STREET_CALL_MEMORY_KEY='panda-street-call-memory-v1';
 const MEMORY_FIELDS=['name','hobby','occupation'];
@@ -288,6 +300,10 @@ export function saveStreetCallMemory(storage,snapshot){
 export function createStreetCall({assessReply=null,topic='greeting',personality='street',rng=Math.random,memory=null}={}){
  let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null,clarification=null,aside=null,reaction=null;
  const sessionFacts={};
+ const stats={accepted:0,retries:0,hints:0,uncertain:0,clarifications:0,questions:0,help:0,compound:0,corrections:[]};
+ let difficulty='normal',struggle=0,streak=0,extraAdded=false;
+ const supportPrompt=()=>{const p=clarification||turns[index]?.prompt;if(!p)return null;return difficulty==='supported'&&!clarification&&!mission&&equivalentSimple.has(p.zh)?easierPrompts[p.zh]:styledPrompt(p,selectedPersonality,mission);};
+ const needSupport=()=>{struggle++;streak=0;if(struggle>=2)difficulty='supported';};
  const priorFacts=memory?.enabled===true?safeMemoryFacts(memory.facts):{};
  const selectedTopic=topic==='free'?'free':Object.hasOwn(STREET_CALL_TOPICS,topic)?topic:'greeting';
  const free=selectedTopic==='free';
@@ -297,23 +313,24 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
  const welcome=priorFacts.name?{zh:priorFacts.name+'，好久不见！',py:'Hǎojiǔ bú jiàn! (имя: '+priorFacts.name+')',ru:'Давно не виделись, '+priorFacts.name+'!'}:null;
- const snapshot=()=>({state,index,free,freeTurns,mission,welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:styledPrompt(clarification||turns[index].prompt,selectedPersonality,mission)}:null,aside,reaction:styledReaction(reaction,selectedPersonality,mission),review,speed,feedback,example,sessionFacts:{...sessionFacts}});
+ const snapshot=()=>({state,index,free,freeTurns,mission,difficulty,stats:{...stats,corrections:stats.corrections.map(x=>({...x}))},welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:supportPrompt()}:null,aside,reaction:styledReaction(reaction,selectedPersonality,mission),review,speed,feedback,example,sessionFacts:{...sessionFacts}});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
   answer(text,{fromSpeech=false,confidence=null}={}){
    if(state!=='active')return {kind:'inactive',...snapshot()};
    const value=clean(text);
-   if(!value||(fromSpeech&&Number.isFinite(confidence)&&confidence<.85))return {kind:'uncertain',...snapshot()};
+   if(!value||(fromSpeech&&Number.isFinite(confidence)&&confidence<.85)){stats.uncertain++;return {kind:'uncertain',...snapshot()};}
    const current=turns[index],help=helpIntent(value);
    aside=null;reaction=null;
    if(help){
+     stats.help++;
      if(help==='slow')speed=.8;
      if(help==='normal')speed=1;
      return {kind:'help',help,...snapshot()};
    }
    if(/^(?:我)?(?:听不懂|没听懂|不明白|不懂|什么意思|这是什么意思)$/.test(value)){
-     review=true;example=current.model;feedback='Вот пример ответа и перевод вопроса. Можно ответить коротко.';
+     stats.hints++;needSupport();review=true;example=current.model;feedback='Вот пример ответа и перевод вопроса. Можно ответить коротко.';
      return {kind:'hint',...snapshot()};
    }
    if(selectedTopic==='greeting'&&index===0&&/^(?:你|您)呢$/.test(value)){
@@ -330,16 +347,16 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    }
    const directReply=mission?null:answerLearnerQuestion(value);
    if(directReply){aside=directReply;review=false;feedback='';example=null;
-     if(free){freeTurns++;if(fromSpeech)voiceTurns++;}
+     stats.questions++;if(free){freeTurns++;if(fromSpeech)voiceTurns++;}
      return {kind:'reciprocal',...snapshot()};
    }
    if(free){
-     review=true;example=FREE_TURN.model;feedback='Пока не знаю ответа на эту фразу. Задай простой вопрос, например:';
+     stats.hints++;review=true;example=FREE_TURN.model;feedback='Пока не знаю ответа на эту фразу. Задай простой вопрос, например:';
      return {kind:'hint',...snapshot()};
    }
    const activityQuestion=selectedTopic==='daily'&&(index===1||index===2);
    if(activityQuestion&&!wrongPeriod(value,current)&&timeOnly.test(value)){
-     clarification=index===1?clarifyActivity:clarifyEvening;
+     stats.clarifications++;clarification=index===1?clarifyActivity:clarifyEvening;
      review=false;feedback='';example=null;
      return {kind:'clarify',...snapshot()};
    }
@@ -349,9 +366,10 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    let assessment=null;
    try{assessment=assessReply?.(text,current.prompt)||null}catch{}
    if(!current.answers.test(candidate)&&!parts){
-     review=true;example=current.model;
+     stats.retries++;needSupport();review=true;example=current.model;
      if(assessment?.correction?.zh&&current.answers.test(clean(assessment.correction.zh))){
        example=assessment.correction;feedback='Попробуй исправить предложение и повторить.';
+       if(stats.corrections.length<5&&!stats.corrections.some(c=>c.zh===example.zh))stats.corrections.push({zh:example.zh,py:example.py||'',ru:example.ru||''});
      }else{
        feedback=assessment?.known?'Я понял фразу, но сейчас нужен ответ на этот вопрос.':'Пока не уверен, что понял ответ. Попробуй сказать, например:';
      }
@@ -412,6 +430,14 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
        sessionFacts.chineseStudy=value;
        if(!/不学|没学/.test(value)&&!/^(?:我)?不学/.test(value))turns.splice(index+1,0,learnWhy);
      }
+   }
+   stats.accepted++;if(parts)stats.compound++;
+   // Short correct replies count exactly like long ones. A challenge is optional and bounded.
+   if(!struggle)streak++;else streak=0;
+   struggle=0;
+   if(difficulty==='supported'&&streak>=2)difficulty='normal';
+   if(!extraAdded&&selectedTopic==='daily'&&index===2&&stats.compound>0&&streak>=3){
+     extraAdded=true;difficulty='extended';turns.splice(index+1,0,dailyExtra);
    }
    clarification=null;index++;review=false;feedback='';example=null;if(fromSpeech)voiceTurns++;
    if(index===turns.length){state='complete';return {kind:'complete',learner:assessment?.learner||null,...snapshot()}}
