@@ -26,6 +26,11 @@ const badTurn={
 // Optional themed sessions. Keep the original three-turn call as the default.
 const turn=(zh,py,ru,mzh,mpy,mru,answers)=>({prompt:{zh,py,ru},model:{zh:mzh,py:mpy,ru:mru},audio:mzh,answers});
 export const STREET_CALL_TOPICS=Object.freeze({
+ plans:Object.freeze([
+  turn('你晚上有什么计划？','Nǐ wǎnshang yǒu shénme jìhuà?','Какие у тебя планы на вечер?','我打算去超市。','Wǒ dǎsuàn qù chāoshì.','Я собираюсь в супермаркет.',/^(?:我)?(?:晚上)?(?:想|要|打算|准备)?(?:去(?:超市|商店|公园|电影院|朋友家|餐厅|医院|学校|中国)|休息|睡觉|看书|看电视|回家|吃饭|做饭|学习|工作|上班|运动|散步|见朋友|没有计划|没计划|没什么|没啥|还没想好)$/),
+  STREET_CALL_TURNS[2]
+ ]),
+
  family:Object.freeze([
   turn('你家有几口人？','Nǐ jiā yǒu jǐ kǒu rén?','Сколько человек в твоей семье?','我家有三口人。','Wǒ jiā yǒu sān kǒu rén.','В моей семье три человека.',/^(?:(?:我家)?(?:有)?(?:[一二两三四五六七八九十]{1,3}|[1-9]\d?)(?:口|个)?(?:人)?|我一个人|一个人住)$/),
   turn('你有兄弟姐妹吗？','Nǐ yǒu xiōngdì jiěmèi ma?','У тебя есть братья или сёстры?','我有一个姐姐。','Wǒ yǒu yí ge jiějie.','У меня есть старшая сестра.',/^(?:(?:我)?(?:有|没有|没|没有兄弟姐妹|没有哥哥姐姐|没有弟弟妹妹|是独生子女)|(?:我)?(?:有)?(?:[一二两三四五六七八九十1-9](?:个|位)?)?(?:哥哥|弟弟|姐姐|妹妹|兄弟|姐妹|哥哥和姐姐|哥哥和妹妹|弟弟和姐姐|弟弟和妹妹)|独生子女|我是独生子女)$/),
@@ -82,6 +87,17 @@ const reciprocalReply={zh:'挺好的！',py:'Tǐng hǎo de!',ru:'Вполне х
 const clarifyActivity={zh:'你是起床、上班，还是做别的事？',py:'Nǐ shì qǐchuáng, shàngbān, háishi zuò bié de shì?',ru:'Ты встаёшь, идёшь на работу или делаешь что-то другое?'};
 const clarifyEvening={zh:'你是下班、睡觉，还是做别的事？',py:'Nǐ shì xiàbān, shuìjiào, háishi zuò bié de shì?',ru:'Ты заканчиваешь работу, ложишься спать или делаешь что-то другое?'};
 
+// Conservative compositional parser: every clause must match the current question.
+function compoundParts(raw,current,activityQuestion){
+ const text=String(raw??'').normalize('NFC').trim().replace(/[。！？.!?]+$/u,'');
+ const parts=text.split(/(?:，|、|,|；|;|然后|接着|之后|再|还有|以及|和|也)/u).map(clean);
+ if(parts.length<2||parts.length>5||parts.some(p=>!p))return null;
+ const normalized=parts.map(p=>activityQuestion?p.replace(timedActivity,''):p);
+ if(normalized.some(p=>!p||!current.answers.test(p)))return null;
+ return parts;
+}
+const planWhen=turn('你打算什么时候去？','Nǐ dǎsuàn shénme shíhou qù?','Когда ты собираешься пойти или поехать?','我晚上七点去。','Wǒ wǎnshang qī diǎn qù.','Я пойду в семь вечера.',/^(?:我)?(?:打算|准备|想|要)?(?:(?:今天|明天|后天|周末|星期[一二三四五六日天]|下周|下个月|一会儿|待会儿)(?:早上|上午|中午|下午|晚上)?|(?:早上|上午|中午|下午|晚上)?(?:[一二两三四五六七八九十]{1,3}|\d{1,2})点(?:半)?|晚上|还没想好|不知道)(?:去)?$/);
+
 // Personality is independent of grading and speech speed. Only exact approved clips may be played by UI.
 export const STREET_CALL_PERSONALITIES=Object.freeze({
  friendly:Object.freeze({label:'Дружелюбная',greeting:Object.freeze({zh:'你今天怎么样？',py:'Nǐ jīntiān zěnmeyàng?',ru:'Как ты сегодня?'})}),
@@ -135,9 +151,11 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      return {kind:'clarify',...snapshot()};
    }
    const candidate=activityQuestion?value.replace(timedActivity,''):value;
+   const allowCompound=activityQuestion||(selectedTopic==='hobby'&&index===0)||current===STREET_CALL_TOPICS.plans[0];
+   const parts=allowCompound&&!current.answers.test(candidate)?compoundParts(text,current,activityQuestion):null;
    let assessment=null;
    try{assessment=assessReply?.(text,current.prompt)||null}catch{}
-   if(!current.answers.test(candidate)){
+   if(!current.answers.test(candidate)&&!parts){
      review=true;example=current.model;
      if(assessment?.correction?.zh&&current.answers.test(clean(assessment.correction.zh))){
        example=assessment.correction;feedback='Попробуй исправить предложение и повторить.';
@@ -154,6 +172,14 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if((current===tiredTurn||current===badTurn)&&/不想说/.test(value))reaction=reactions.private;
    if(current===badTurn&&/生病了/.test(value))reaction=reactions.sick;
    if(selectedTopic==='daily'&&index===0&&/^(?:我)?(?:还没(?:吃)?|没吃|没有)$/.test(value))reaction=reactions.hungry;
+   if(activityQuestion)sessionFacts[index===1?'morning':'evening']=value;
+   if(selectedTopic==='plans'){
+     if(current===STREET_CALL_TOPICS.plans[0]){
+       sessionFacts.plan=value;
+       if(!parts&&/^(?:我)?(?:晚上)?(?:想|要|打算|准备)?去/.test(value))turns.splice(index+1,0,planWhen);
+     }
+     if(current===planWhen)sessionFacts.planTime=value;
+   }
    if(selectedTopic==='work'){
      if(current===STREET_CALL_TOPICS.work[0])sessionFacts.occupation=value;
      if(current===STREET_CALL_TOPICS.work[1]&&/工作|上班/.test(value)&&!/没有工作|没工作|不工作|退休|学生/.test(sessionFacts.occupation||'')){
