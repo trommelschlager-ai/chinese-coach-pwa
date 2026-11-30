@@ -2,17 +2,20 @@
 // Existing chat, navigation and playback remain the responsibility of the host.
 import spriteSources from './panda-street-live-v12/sprites.mjs';
 const sources={...spriteSources,day:new URL('./panda-street-live-v12/day.webp',import.meta.url).href,night:new URL('./panda-street-live-v12/night.webp',import.meta.url).href};
-export async function createStreetLiveV12({stage}){
+export async function createStreetLiveV12({stage,callMode=false}){
  const doc=stage.ownerDocument,win=doc.defaultView;
- const canvas=doc.createElement('canvas');canvas.id='street-face-motion-layer';canvas.width=865;canvas.height=1536;canvas.setAttribute('aria-hidden','true');canvas.setAttribute('data-motion-state','idle');
+ const canvas=doc.createElement('canvas');canvas.id=callMode?'street-call-face-motion':'street-face-motion-layer';canvas.width=865;canvas.height=1536;canvas.setAttribute('aria-hidden','true');canvas.setAttribute('data-motion-state','idle');
  Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',background:'#030513',zIndex:'1',pointerEvents:'none'});
- const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas unavailable');
- const assets={};await Promise.all(Object.entries(sources).map(([k,src])=>new Promise((resolve,reject)=>{const i=new win.Image();i.onload=()=>{assets[k]=i;resolve()};i.onerror=()=>reject(Error('Street V1.2 asset: '+k));i.src=src;})));
+ if(callMode)Object.assign(canvas.style,{objectFit:'cover',objectPosition:'center 49%',background:'transparent',zIndex:'0'});
+ const ctx=canvas.getContext('2d',{alpha:callMode});if(!ctx)throw Error('Canvas unavailable');
+ const assets={};await Promise.all(Object.entries(sources).filter(([key])=>!callMode||/^(day|night)-jaw-\d+$/.test(key)).map(([k,src])=>new Promise((resolve,reject)=>{const i=new win.Image();i.onload=()=>{assets[k]=i;resolve()};i.onerror=()=>reject(Error('Street V1.2 asset: '+k));i.src=src;})));
  let theme='night',act='idle',actStart=0,logical=0,last=0,ready=true,ambient=true,reduce=win.matchMedia('(prefers-reduced-motion: reduce)').matches,amplitude=0,level=0,audio=null,envelope=null,raf=0,destroyed=false,lastPaint=-1e9,glintStart=-1e9,shootStart=-1e9,nextGlint=180000,nextShoot=360000;
  const durations={hello:1500,listen:1900,correct:1500,confused:1500};let state='idle';
  const setAct=a=>{act=a;actStart=logical;amplitude=0;canvas.setAttribute('data-motion-state',a==='speak'?'talking':a==='listen'?'listening':a==='correct'?'reaction':a);};
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));const pulse=u=>Math.sin(Math.PI*clamp(u,0,1))**2;const draw=(key,...args)=>ctx.drawImage(assets[key],...args);function glow(x,y,r,alpha,color){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${color},${alpha})`);g.addColorStop(.24,`rgba(${color},${alpha*.25})`);g.addColorStop(1,`rgba(${color},0)`);ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
-function paint(){if(!ready)return;const t=logical/1000,d=logical-actStart;let current=act;const audioPlaying=act==='speak';if(current!=='idle'&&current!=='speak'&&d>durations[current]){setAct('idle');current='idle';}ctx.globalAlpha=1;draw(theme,0,0);if(reduce)return;
+function paint(){if(!ready)return;
+ if(callMode){ctx.clearRect(0,0,canvas.width,canvas.height);if(reduce||act!=='speak')return;let target=clamp(level,0,1);if(envelope&&audio&&!audio.paused&&!audio.ended){const rms=envelope[Math.min(envelope.length-1,Math.floor(audio.currentTime*50))]||0;target=rms<.025?0:clamp((rms-.022)*6.8,0,1);}amplitude+=(target-amplitude)*(target>amplitude?.42:.28);const jaw=clamp(amplitude*12,0,12),lo=Math.floor(jaw),hi=Math.min(12,lo+1);if(jaw>.025){ctx.save();if(lo>0)draw(theme+'-jaw-'+lo,286,604);if(hi>lo){ctx.globalAlpha=jaw-lo;draw(theme+'-jaw-'+hi,286,604);}ctx.restore();}return;}
+ const t=logical/1000,d=logical-actStart;let current=act;const audioPlaying=act==='speak';if(current!=='idle'&&current!=='speak'&&d>durations[current]){setAct('idle');current='idle';}ctx.globalAlpha=1;draw(theme,0,0);if(reduce)return;
 // Background itself is never transformed. Only alpha-masked foliage pixels and lighting overlays are animated.
 if(ambient&&!reduce){if(theme==='day'){ctx.save();ctx.globalAlpha=.22;draw('day-leaves',Math.sin(t*.8)*1.5,Math.sin(t*.61)*.8);ctx.restore();glow(785,84,100,.045+.022*Math.sin(t*.7),'255,244,179');}else{const stars=[[295,25],[275,84],[359,69],[388,142],[389,281],[504,256],[609,155],[589,220],[465,39]];stars.forEach(([x,y],i)=>{let a=.08+.15*(.5+.5*Math.sin(t*(.65+i*.07)+i*2.7));glow(x,y,i%3===0?10:6,a,'189,214,255')});}}
 // Breathing layer is inside the shirt, independent of surroundings and seated silhouette.
@@ -37,7 +40,7 @@ let sh=(logical-shootStart)/1000;if(theme==='night'&&sh>=0&&sh<=1){const x=560-s
  // Decode a copy of the exact approved recording, without modifying its playback
  // graph, speed or volume. RMS is a visual approximation, not phoneme lip-sync.
  async function bindAudio(element){audio=element;envelope=null;const AudioContext=win.AudioContext||win.webkitAudioContext;if(!AudioContext)return;let ac;try{const u=new URL(element.src,doc.baseURI);if(u.origin!==win.location.origin)return;const response=await win.fetch(u.href);if(!response.ok)return;const bytes=await response.arrayBuffer();ac=new AudioContext();const buffer=await ac.decodeAudioData(bytes);const samples=buffer.getChannelData(0),step=Math.max(1,Math.round(buffer.sampleRate/50)),out=new Float32Array(Math.ceil(samples.length/step));for(let i=0;i<out.length;i++){let sum=0,count=0;for(let j=i*step;j<Math.min(samples.length,(i+1)*step);j++){sum+=samples[j]*samples[j];count++;}out[i]=Math.sqrt(sum/Math.max(1,count));}if(audio===element&&!destroyed)envelope=out;}catch(_e){/* fallback to existing timing cue */}finally{if(ac)ac.close().catch(()=>{});}}
- function destroy(){destroyed=true;win.cancelAnimationFrame(raf);canvas.remove();stage.classList.remove('street-live-v12');}
- stage.appendChild(canvas);stage.classList.add('street-live-v12');resize();raf=win.requestAnimationFrame(tick);
+ function destroy(){destroyed=true;win.cancelAnimationFrame(raf);canvas.remove();if(!callMode)stage.classList.remove('street-live-v12');}
+ stage.appendChild(canvas);if(!callMode)stage.classList.add('street-live-v12');resize();raf=win.requestAnimationFrame(tick);
  return Object.freeze({resize,setState,talk,acknowledge,confused,greet,bindAudio,destroy,getState:()=>state});
 }
