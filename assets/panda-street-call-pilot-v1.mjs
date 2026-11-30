@@ -297,13 +297,13 @@ export function saveStreetCallMemory(storage,snapshot){
  }catch{return false;}
 }
 
-export function createStreetCall({assessReply=null,topic='greeting',personality='street',rng=Math.random,memory=null}={}){
+export function createStreetCall({assessReply=null,topic='greeting',personality='street',rng=Math.random,memory=null,adaptive=false}={}){
  let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null,clarification=null,aside=null,reaction=null;
  const sessionFacts={};
  const stats={accepted:0,retries:0,hints:0,uncertain:0,clarifications:0,questions:0,help:0,compound:0,corrections:[]};
  let difficulty='normal',struggle=0,streak=0,extraAdded=false;
  const supportPrompt=()=>{const p=clarification||turns[index]?.prompt;if(!p)return null;return difficulty==='supported'&&!clarification&&!mission&&equivalentSimple.has(p.zh)?easierPrompts[p.zh]:styledPrompt(p,selectedPersonality,mission);};
- const needSupport=()=>{struggle++;streak=0;if(struggle>=2)difficulty='supported';};
+ const needSupport=()=>{struggle++;streak=0;if(adaptive&&struggle>=2)difficulty='supported';};
  const priorFacts=memory?.enabled===true?safeMemoryFacts(memory.facts):{};
  const selectedTopic=topic==='free'?'free':Object.hasOwn(STREET_CALL_TOPICS,topic)?topic:'greeting';
  const free=selectedTopic==='free';
@@ -313,7 +313,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
  const welcome=priorFacts.name?{zh:priorFacts.name+'，好久不见！',py:'Hǎojiǔ bú jiàn! (имя: '+priorFacts.name+')',ru:'Давно не виделись, '+priorFacts.name+'!'}:null;
- const snapshot=()=>({state,index,free,freeTurns,mission,difficulty,stats:{...stats,corrections:stats.corrections.map(x=>({...x}))},welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:supportPrompt()}:null,aside,reaction:styledReaction(reaction,selectedPersonality,mission),review,speed,feedback,example,sessionFacts:{...sessionFacts}});
+ const snapshot=()=>({state,index,free,freeTurns,mission,adaptive,difficulty,stats:{...stats,corrections:stats.corrections.map(x=>({...x}))},welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:supportPrompt()}:null,aside,reaction:styledReaction(reaction,selectedPersonality,mission),review,speed,feedback,example,sessionFacts:{...sessionFacts}});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
@@ -436,7 +436,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if(!struggle)streak++;else streak=0;
    struggle=0;
    if(difficulty==='supported'&&streak>=2)difficulty='normal';
-   if(!extraAdded&&selectedTopic==='daily'&&index===2&&stats.compound>0&&streak>=3){
+   if(adaptive&&!extraAdded&&selectedTopic==='daily'&&index===2&&stats.compound>0&&streak>=3){
      extraAdded=true;difficulty='extended';turns.splice(index+1,0,dailyExtra);
    }
    clarification=null;index++;review=false;feedback='';example=null;if(fromSpeech)voiceTurns++;
