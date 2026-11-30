@@ -28,24 +28,31 @@ body:before{background:linear-gradient(#fff5faaa,#fae6fcaa),url('./assets/panda-
 .dialog .close{background:linear-gradient(#ff92d5,#ec0087);color:white;border-color:#ffedf8}
 .toast{background:#fff0fd;color:#2b103f;border-color:#d6a4ed;box-shadow:0 5px 18px #8040a333}
 @media(orientation:landscape){.stage{width:auto;height:100dvh}}
-</style><link rel="stylesheet" href="./assets/panda-street-polish.css?v=1"></head><body>
-<main class="stage" aria-label="Главная страница Panda Street HSK1"><img src="./assets/panda-street-sakura-v1/map-sharp.webp" width="864" height="1536" alt="Утверждённая светлая обложка Panda Street: панда в кожаной куртке сидит на ступеньке с китайской книгой в дневном городе среди сакуры; кнопки Темы, Уроки, Все уроки, Фразы, Грамматика, Практика, Panda AI и Начать">
-<div class="brand" aria-hidden="true"><strong>Panda <span>Street</span></strong><small>Живой разговорный китайский</small></div>
-<nav class="hotspots" aria-label="Навигация по Panda Street">
-<button class="hit" style="--x:5.8%;--y:1%;--w:8.5%;--h:4.4%" data-act="back" aria-label="Назад" title="Назад"></button>
-<button class="hit" style="--x:4.5%;--y:55.4%;--w:29.7%;--h:4.9%" data-act="topics" aria-label="Темы"></button>
-<button class="hit" style="--x:35.9%;--y:55.4%;--w:28.2%;--h:4.9%" data-act="lessons" aria-label="Уроки"></button>
-<button class="hit" style="--x:66%;--y:55.4%;--w:29.6%;--h:4.9%" data-act="words" aria-label="Слова и фразы"></button>
-<button class="hit" style="--x:3.8%;--y:60.8%;--w:92.4%;--h:5.1%" data-act="lessons" aria-label="Все уроки"></button>
-<button class="hit" style="--x:4%;--y:66.3%;--w:23%;--h:6.1%" data-act="phrases" aria-label="Фразы"></button>
-<button class="hit" style="--x:27%;--y:66.3%;--w:23%;--h:6.1%" data-act="grammar" aria-label="Грамматика"></button>
-<button class="hit" style="--x:50%;--y:66.3%;--w:23%;--h:6.1%" data-act="practice" aria-label="Практика"></button>
-<button class="hit" style="--x:73%;--y:66.3%;--w:23%;--h:6.1%" data-act="ai" aria-label="Panda AI"></button>
-<button class="hit" style="--x:3.8%;--y:73.4%;--w:92.4%;--h:6.1%" data-act="start" aria-label="Начать урок 1"></button>
-<button class="hit" style="--x:4%;--y:80.1%;--w:30.7%;--h:8%" data-act="dialogue" aria-label="Диалоги"></button>
-<button class="hit" style="--x:34.7%;--y:80.1%;--w:30.6%;--h:8%" data-act="audio" aria-label="Аудио"></button>
-<button class="hit" style="--x:65.3%;--y:80.1%;--w:30.7%;--h:8%" data-act="tests" aria-label="Мини-тесты"></button>
-</nav></main>
+</style><link rel="stylesheet" href="./assets/panda-street-polish.css?v=1"><style>
+body:has(.street-home){background:linear-gradient(#edc9f6,#fbeaf7 35%,#e2b9ee);color:#34154e}
+body:has(.street-home)::before{display:none}
+.street-home{width:min(100%,520px);height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(#fae7fa,#fff1f8 26%,#eed4fa);text-align:center}
+.street-home header{padding:max(12px,env(safe-area-inset-top)) 12px 10px;background:linear-gradient(130deg,#f9daf4,#e9dafa)}
+.street-home header p{font-size:clamp(19px,5vw,26px);font-weight:900;margin:0 0 4px}
+.street-home h1{font-size:clamp(22px,6vw,32px);line-height:1.1;margin:0}
+.street-home header span{color:#b70067}
+.street-home-art{min-height:0;display:grid;place-items:center;overflow:hidden;background:linear-gradient(#d9eaff,#ffdbf0)}
+.street-home-art{background:linear-gradient(#e9eaff80,#ffd5ef99),url("./assets/panda-street-sakura-v1/home-panda.webp") center / cover}
+.street-home-art img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.street-home nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 12px max(12px,env(safe-area-inset-bottom));background:linear-gradient(#f5dafa,#e9c7f4)}
+.street-home nav :is(a,button){display:grid;place-items:center;text-decoration:none;min-height:50px;padding:6px;font:inherit;font-size:clamp(13px,3.8vw,17px);font-weight:800;border:1px solid #fff9;border-radius:19px;color:#371950;background:linear-gradient(#fff9fd,#efdbfb);box-shadow:0 3px 0 #c493d9;cursor:pointer}
+.street-home nav .street-home-start{grid-column:1/-1;background:linear-gradient(#fa56ac,#ce006c);color:#fff;box-shadow:0 3px 0 #960052;font-size:21px}
+.street-home nav :is(a,button):active{transform:translateY(2px);filter:brightness(.92)}
+</style></head><body>
+<main class="street-home" aria-label="Главная страница Panda Street HSK1">
+  <header><p>Panda <span>Street</span></p><h1>Разговорный китайский <span>HSK1</span></h1></header>
+  <div class="street-home-art"><img src="./assets/panda-street-sakura-v1/home-panda.webp" width="864" height="610" alt="Панда в очках на ступенях среди цветущей сакуры"></div>
+  <nav aria-label="Навигация по Panda Street">
+    <a class="street-home-start" id="street-home-start" href="./panda-street-slang-lesson1-preview.html?welcome=1">Начать урок</a>
+    <button type="button" id="street-home-lessons">Все уроки</button>
+    <a href="./panda-street-ai-preview.html">Поговорить с Пандой</a>
+  </nav>
+</main>
 <div class="toast" role="status" id="toast" hidden></div>
 <div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-title"><section class="dialog"><h2 id="dlg-title">Темы</h2><div id="dlg-content"></div><button class="close" id="close" type="button">Закрыть</button></section></div>
 <script>
@@ -57,7 +64,18 @@ function show(title,content){dlgTitle.textContent=title;dlgContent.innerHTML=con
 function close(){overlay.hidden=true}document.querySelector('#close').addEventListener('click',close);overlay.addEventListener('click',e=>{if(e.target===overlay)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const open=url=>{window.location.href=url};function lesson2Step(i){try{localStorage.setItem('panda-street-lesson2-step-v4',String(i))}catch(_){ }open(lesson2)}
 function showLessons(heading){const links=pages.map(([num,label,url])=>url?'<a class="available" href="'+url+'"><span class="street-topic-art" style="--lesson-art:url(./assets/panda-street-covers/'+Number(num)+'.webp)"></span><span><small>Урок '+num+'</small>'+label+'</span><span aria-hidden="true">›</span></a>':'<div class="muted" style="padding:10px 13px;border-bottom:1px solid #66547b">🔒 '+num+' · '+label+'</div>').join('');show(heading,links+'<p>Уроки 1–7 доступны. В уроках 4–7 часть озвучки пока отсутствует; задания без записи не засчитываются.</p>')}
-function action(a){switch(a){case'back':return show('Panda Street','<a href="./panda-street-slang-lesson1-preview.html?welcome=1">Урок 1</a><a href="./panda-street-slang-lesson2-preview.html?welcome=1">Урок 2</a><a href="'+ai+'">Panda Street AI</a>');case'topics':return showLessons('Темы HSK 1');case'lessons':return showLessons('Все уроки Panda Street');case'words':return showLessons('Слова и фразы по урокам');case'phrases':return open(lesson1+'?stage=phrase');case'grammar':return open(lesson1+'?stage=grammar');case'practice':return open(lesson1+'?stage=record');case'ai':return open(ai);case'dialogue':return open(lesson1+'?stage=dialogue');case'audio':return open(lesson1+'?stage=listen');case'tests':return open(lesson1+'?stage=build');case'start':return open(lesson1+'?welcome=1');}}
-for(const btn of document.querySelectorAll('[data-act]')){let t;btn.addEventListener('pointerdown',()=>{btn.classList.add('pressed');clearTimeout(t)});for(const ev of ['pointerup','pointercancel','pointerleave'])btn.addEventListener(ev,()=>{t=setTimeout(()=>btn.classList.remove('pressed'),480)});btn.addEventListener('click',()=>{const name=btn.dataset.act;btn.classList.add('pressed');setTimeout(()=>{btn.classList.remove('pressed');action(name)},220)})}
+document.querySelector('#street-home-lessons').onclick=()=>showLessons('Все уроки Panda Street');
+const start=document.querySelector('#street-home-start');
+try {
+ for(let n=7;n>=1;n--){
+  const progress=JSON.parse(localStorage.getItem('panda-street-sakura-lesson-'+n+'-v1')||'null');
+  if(Number(progress?.resume||progress?.index)>0){
+   start.href=pages[n-1][2];
+   start.textContent='Продолжить урок';
+   break;
+  }
+ }
+}catch{}
+
 })();
 </script></body></html>
