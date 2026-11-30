@@ -32,7 +32,8 @@ export const STREET_MISSIONS=Object.freeze({
  restaurant:Object.freeze({role:'Официант',goal:'Закажи блюдо, выбери напиток и попроси счёт.'}),
  shop:Object.freeze({role:'Продавец',goal:'Выбери товар, уточни количество и способ оплаты.'})
 });
-const restaurantBill=turn('您还需要什么？','Nín hái xūyào shénme?','Что-нибудь ещё?','买单，谢谢。','Mǎidān, xièxie.','Счёт, пожалуйста.',/^(?:(?:请)?(?:买单|结账|算账)(?:谢谢)?|不用了(?:谢谢)?|不要了(?:谢谢)?)$/);
+const restaurantBill=turn('您还需要什么？','Nín hái xūyào shénme?','Что-нибудь ещё?','买单，谢谢。','Mǎidān, xièxie.','Счёт, пожалуйста.',/^(?:(?:请)?(?:买单|结账|算账)(?:谢谢)?|不用了(?:谢谢)?|不要了(?:谢谢)?|(?:我)?还(?:想)?要(?:[一二两三四五六七八九十1-9](?:碗|份|盘|个|杯|瓶))?(?:汤|面条|面|米饭|饺子|包子|茶|水|咖啡|果汁))(?:谢谢)?$/);
+const restaurantFinalBill=turn('您现在要买单吗？','Nín xiànzài yào mǎidān ma?','Хотите сейчас оплатить счёт?','买单，谢谢。','Mǎidān, xièxie.','Счёт, пожалуйста.',/^(?:(?:我)?(?:要|想要)?(?:请)?(?:买单|结账|算账)|要|好|好的|是的|可以)(?:谢谢)?$/);
 const restaurantSpice=turn('要辣的吗？','Yào là de ma?','Острое хотите?','不要辣。','Bú yào là.','Не острое.',/^(?:要辣的?|不要辣的?|不辣|微辣|一点[儿]?辣|少辣|可以辣|不吃辣|吃辣)$/);
 const shopPay=turn('您怎么付款？','Nín zěnme fùkuǎn?','Как будете платить?','用现金。','Yòng xiànjīn.','Наличными.',/^(?:(?:我)?(?:用)?(?:现金|支付宝|微信(?:支付)?|银行卡|信用卡)|刷卡|扫码(?:支付)?|付现金)$/);
 const missions={
@@ -394,6 +395,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    }
    if(selectedTopic==='restaurant'&&current===restaurantSpice)sessionFacts.missionSpice=value;
    if(selectedTopic==='restaurant'&&current===missions.restaurant[1])sessionFacts.missionDrink=value;
+   if(selectedTopic==='restaurant'&&current===restaurantBill&&!/买单|结账|算账/.test(value)){sessionFacts.missionExtra=value;turns.splice(index+1,0,restaurantFinalBill);}
    if(selectedTopic==='shop'&&current===missions.shop[0])sessionFacts.missionProduct=value;
    if(selectedTopic==='shop'&&current===missions.shop[1])sessionFacts.missionQuantity=value;
    if(selectedTopic==='shop'&&current===shopPay)sessionFacts.missionPayment=value;
