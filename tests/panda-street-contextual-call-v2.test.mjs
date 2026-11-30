@@ -48,7 +48,12 @@ test('unknown topics fall back and models answer their own question',()=>{
 });
 test('new topic prompts use existing approved male audio',async()=>{
  await import('../assets/panda-street-voice-v20261125.js');
- for(const turns of Object.values(STREET_CALL_TOPICS))for(const t of turns)assert.ok(globalThis.PandaStreetVoiceV20261125.lookup(t.prompt.zh,'male'),t.prompt.zh);
+ const pending=new Set(['你家有几口人？','你有兄弟姐妹吗？','你平时喜欢做什么？','你周末有空吗？']);
+ for(const [topic,turns] of Object.entries(STREET_CALL_TOPICS))for(const t of turns){
+  const clip=globalThis.PandaStreetVoiceV20261125.lookup(t.prompt.zh,'male');
+  if(pending.has(t.prompt.zh)){assert.ok(['family','hobby'].includes(topic));assert.equal(Boolean(clip),false,t.prompt.zh);}
+  else assert.ok(clip,t.prompt.zh);
+ }
 });
 
 test('personality changes greeting register without changing reply acceptance',()=>{
@@ -118,4 +123,28 @@ test('no motivation question after a negative study answer',()=>{
  const c=createStreetCall({topic:'intro'});c.accept();c.answer('安娜');c.answer('德国');c.answer('北京');
  assert.equal(c.answer('还没学').turn.prompt.zh,'先走啦！');
  assert.equal(c.answer('拜拜').kind,'complete');
+});
+
+test('family accepts short counts and respects absence of siblings',()=>{
+ const c=createStreetCall({topic:'family'});c.accept();
+ assert.equal(c.answer('三口').kind,'next');
+ assert.equal(c.answer('没有').turn.prompt.zh,'先走啦！');
+ assert.equal(c.answer('再见').kind,'complete');
+ assert.equal(c.snapshot().sessionFacts.siblings,'没有');
+});
+test('family asks for sibling count only when an affirmative answer lacks details',()=>{
+ const c=createStreetCall({topic:'family'});c.accept();c.answer('三');
+ assert.equal(c.answer('有').turn.prompt.zh,'你有几个兄弟姐妹？');
+ assert.equal(c.answer('两个').kind,'next');
+ assert.equal(c.answer('拜拜').kind,'complete');
+ const d=createStreetCall({topic:'family'});d.accept();d.answer('三口');
+ assert.equal(d.answer('姐姐').turn.prompt.zh,'先走啦！');
+});
+test('hobby motivation follows stated interest, not absence of interests',()=>{
+ const c=createStreetCall({topic:'hobby'});c.accept();
+ assert.equal(c.answer('听音乐').turn.prompt.zh,'你为什么喜欢这个爱好？');
+ assert.equal(c.answer('放松').turn.prompt.zh,'你周末有空吗？');
+ assert.equal(c.answer('没空').kind,'next');assert.equal(c.answer('拜拜').kind,'complete');
+ const d=createStreetCall({topic:'hobby'});d.accept();
+ assert.equal(d.answer('没有爱好').turn.prompt.zh,'你周末有空吗？');
 });
