@@ -439,3 +439,61 @@ html.course-layout body #app#app #pg433#pg433 #workspace .about-premium-photo{
 html.course-layout body #app#app #pg433#pg433 #workspace .orb .play{
   border-left-color:#fff6e3!important;filter:none!important;
 }
+
+/* Grammar cards and tone marks use the same palette as the lesson shell. */
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.about-grammar-compact,.about-grammar-formula,.about-grammar-example,.rule-cloud,.answer){
+  background:#f6ebd6!important;color:#173b30!important;
+  border:1px solid #c6aa76!important;border-radius:14px!important;box-shadow:none!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.about-grammar-compact,.about-grammar-formula,.about-grammar-example,.rule-cloud,.answer,.example) :is(b,strong,em,.cn,.py,.ru),
+html.course-layout body #app#app #pg433#pg433 #workspace .answer::before{
+  color:#173b30!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.about-grammar-example,.example) .cn em{
+  color:#2d7654!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .about-grammar-rule{
+  color:#fff!important;background:transparent!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.tone-strokes,.pg-standard-tone){
+  color:#267653!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.tone-strokes,.pg-standard-tone) :is(path,polyline,line){
+  stroke:#267653!important;filter:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.tone-strokes,.pg-standard-tone) circle{
+  fill:#267653!important;filter:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.tone-number,.pg-standard-tone b,.quiz-type-icon,.tag,.badge){
+  background:#214b3e!important;color:#fff6e3!important;border-color:#c6aa76!important;
+  box-shadow:none!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .quiz-clipboard{
+  display:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.progress,progress){
+  background:#d6c9ac!important;border-color:#c6aa76!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .progress > span{
+  background:#267653!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .pg-speech-art{
+  box-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .pg-standard-tones{
+  color:#267653!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .about-dialogue-head{
+  background:#f6ebd6!important;color:#173b30!important;border-color:#c6aa76!important;box-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .about-dialogue-head :is(h2,.hint),
+html.course-layout body #app#app #pg433#pg433 #workspace .chat-role{
+  color:#173b30!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .l9-word-card{
+  border-color:#c6aa76!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.word-row,.l9-word-card,.l7-horizontal-card,.shop-word-card) :is(.cn,.py,.ru){
+  color:#173b30!important;background-image:none!important;text-shadow:none!important;
+  -webkit-text-fill-color:currentColor!important;
+}
