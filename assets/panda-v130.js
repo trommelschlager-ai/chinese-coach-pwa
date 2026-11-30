@@ -89,7 +89,7 @@ function settingsView(){
  '</div>');
  if(nativeSettings){nativeSettings.open=false;root.querySelector('.pg393-old-settings').append(nativeSettings)}
 }
-const homeSixArt='./assets/panda-home-premium-20261130.webp';
+const homeSixArt='./assets/panda-home-premium-20261130(1).webp';
 const homeSixFallback='./assets/panda-home-approved-39982.webp';
 let homeSixReady=null,homeSixLoading=false;
 navigator.serviceWorker?.addEventListener('controllerchange',()=>{
@@ -112,8 +112,6 @@ function home(){
 }
 function homeSix(){
  const premium=homeSixReady==='premium';
- const dimensions=premium?[928,1594]:[694,1332];
- const [width,height]=dimensions;
  const entries=[
   ['./hsk-course-cover.html','Начальный уровень HSK 1'],
   ['./hsk2-life-course.html?view=welcome','Продолжающий уровень HSK 2'],
@@ -122,20 +120,39 @@ function homeSix(){
   ['./panda-voice-pilot.html','Панда ИИ — Диалоги и практика'],
   ['./panda-street-ai-preview.html','Панда Street — Живой китайский']
  ];
- // Art is cropped only to remove simulated system status bar. Coordinates
- // are relative to the cropped source; no independent image stretching.
- const bounds=premium?[[27,591,875,130],[24,735,878,136],[22,926,881,139],[22,1078,881,142],[24,1264,434,177],[471,1264,435,177]]:[[12,568,670,120],[12,699,670,118],[12,828,670,111],[12,949,670,114],[16,1097,326,123],[352,1097,325,123]];
- const hits=entries.map(([href,label],i)=>{
-  const [x,y,w,h]=bounds[i];
-  return '<a class="pg-six-hit" href="'+href+'" aria-label="'+label+'" style="--x:'+x/width*100+'%;--y:'+y/height*100+'%;--w:'+w/width*100+'%;--h:'+h/height*100+'%"></a>';
- }).join('');
- const art=premium?homeSixArt:homeSixFallback;
- if(premium&&!document.getElementById('pg-premium-main-menu-style')){
+ const bounds=premium?[[27,599,887,133],[25,743,891,138],[22,938,895,143],[22,1093,895,144],[24,1281,441,181],[477,1281,442,181]]:[[12,568,670,120],[12,699,670,118],[12,828,670,111],[12,949,670,114],[16,1097,326,123],[352,1097,325,123]];
+ const hit=(i,width,height,start=0)=>{
+  const [href,label]=entries[i], [x,y,w,h]=bounds[i];
+  return '<a class="pg-six-hit'+(i>=4?' pg-premium-ai-hit':'')+'" href="'+href+'" aria-label="'+label+'" style="--x:'+x/width*100+'%;--y:'+(y-start)/height*100+'%;--w:'+w/width*100+'%;--h:'+h/height*100+'%"></a>';
+ };
+ const tail='<button hidden data-action="resume" aria-label="Продолжить предыдущий курс">Продолжить</button>';
+ if(!premium){
+  frame('<div class="pg-six-stage"><img class="pg-six-art" src="'+homeSixFallback+'" width="694" height="1332" alt="" draggable="false"><h1 class="pg-hsk-accessible">Panda Go — китайский с удовольствием</h1><nav class="pg-six-menu" aria-label="Разделы Panda Go">'+entries.map((_,i)=>hit(i,694,1332)).join('')+'</nav>'+petalMarkup()+'</div>'+tail,'pg-home pg-hsk-page pg-six-approved');
+  return;
+ }
+ // Original 941 x 1617 WebP stays unchanged. All artwork rows are
+ // uniformly scaled, with only the background gaps adapting to tall screens.
+ // Cuts are in background strips, never through an interactive card.
+ const sections=[[0,738,[0]],[738,910,[1]],[910,1088,[2]],[1088,1255,[3]],[1255,1472,[4,5]],[1472,1617,[]]];
+ if(!document.getElementById('pg-premium-main-menu-style')){
   const s=document.createElement('style');s.id='pg-premium-main-menu-style';
-  s.textContent='#pg130 .pg-screen.pg-premium-main-menu{background:#072b20;min-height:0;overflow:hidden;padding:0!important}#pg130 .pg-premium-main-menu .pg-six-stage{width:min(100cqw,100cqh * 941 / 1617);aspect-ratio:941 / 1617}#pg130 .pg-premium-main-menu .pg-six-art{object-fit:contain;pointer-events:none}#pg130 .pg-premium-main-menu .pg-six-hit:nth-child(n+5){border-radius:8%}#pg130 .pg-premium-main-menu .pg-six-hit:active{background:#0002;box-shadow:inset 0 3px 12px #0005}';
+  s.textContent=`
+#pg130:has(.pg-premium-main-menu){background:#072b20}
+#pg130 .pg-screen.pg-premium-main-menu{background:#072b20;min-height:0;overflow:hidden;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;container-type:size}
+#pg130 .pg-screen.pg-premium-main-menu::before,#pg130 .pg-screen.pg-premium-main-menu::after{display:none!important}
+#pg130 .pg-premium-main-menu .pg-six-stage{width:min(100cqw,100cqh * 941 / 1617);height:100cqh;aspect-ratio:auto;overflow:hidden}
+#pg130 .pg-premium-main-menu .pg-premium-slices{display:flex;flex-direction:column;justify-content:space-between;position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#082d21,#062b1d 60%,#0b3427)}
+#pg130 .pg-premium-main-menu .pg-premium-slice{position:relative;flex:none;width:100%;aspect-ratio:var(--ratio);overflow:hidden}
+#pg130 .pg-premium-main-menu .pg-premium-slice .pg-six-art{position:absolute;left:0;top:0;width:100%;height:auto;max-height:none;transform:translateY(var(--shift));pointer-events:none;user-select:none}
+#pg130 .pg-premium-main-menu .pg-six-hit{z-index:2;pointer-events:auto}
+#pg130 .pg-premium-main-menu .pg-premium-ai-hit{border-radius:8%}
+#pg130 .pg-premium-main-menu .pg-six-hit:active{background:#0002;box-shadow:inset 0 3px 12px #0005}
+@media(max-width:600px){#pg130 .pg-screen.pg-premium-main-menu{width:100%;height:100dvh;max-height:none;max-width:none}}
+`;
   document.head.append(s);
  }
- frame('<div class="pg-six-stage"><img class="pg-six-art" src="'+art+'" width="'+(premium?941:694)+'" height="'+(premium?1617:1332)+'" alt="" draggable="false"><h1 class="pg-hsk-accessible">Panda Go — китайский с удовольствием</h1><nav class="pg-six-menu" aria-label="Разделы Panda Go">'+hits+'</nav>'+(premium?'':petalMarkup())+'</div><button hidden data-action="resume" aria-label="Продолжить предыдущий курс">Продолжить</button>','pg-home pg-hsk-page pg-six-approved'+(premium?' pg-premium-main-menu':''));
+ const slices=sections.map(([start,end,ids])=>'<div class="pg-premium-slice" style="--ratio:941 / '+(end-start)+';--shift:'+(-start/1617*100)+'%"><img class="pg-six-art" src="'+homeSixArt+'" width="941" height="1617" alt="" draggable="false">'+ids.map(i=>hit(i,941,end-start,start)).join('')+'</div>').join('');
+ frame('<div class="pg-six-stage"><h1 class="pg-hsk-accessible">Panda Go — китайский с удовольствием</h1><nav class="pg-six-menu pg-premium-slices" aria-label="Разделы Panda Go">'+slices+'</nav></div>'+tail,'pg-home pg-hsk-page pg-six-approved pg-premium-main-menu');
 }
 const homeFourArt='./assets/panda-home-approved-four-levels.png';
 let homeFourReady=false,homeFourLoading=false;
