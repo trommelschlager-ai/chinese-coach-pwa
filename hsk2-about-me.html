@@ -1549,6 +1549,18 @@ html.course-layout body #app#app[data-view]:not([data-view='1']) #pg433#pg433 .q
 
 </style>
 <script src="./assets/hsk2-jade-course-v1.js?v=2"></script>
+<style>
+@media (max-width: 375px) and (max-height: 830px) {
+  html.course-layout body #app#app[data-view='2'] #pg433#pg433 .word-list.about-myday-wordlist {
+    grid-auto-rows:minmax(54px,auto)!important;
+    gap:4px!important;
+  }
+  html.course-layout body #app#app[data-view='2'] #pg433#pg433 .word-row.about-myday-word {
+    min-height:54px!important;
+    padding:2px 10px!important;
+  }
+}
+</style>
 </head>
 <body>
 <div class="app" id="app">
