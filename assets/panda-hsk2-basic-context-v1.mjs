@@ -194,8 +194,10 @@ export function beginnerFragmentModel(raw, question) {
   const fragment = normalizeAnswer(raw), prompt = normalizeAnswer(question);
   const options = beginnerFragments[prompt];
   if (options && Object.hasOwn(options, fragment)) return options[fragment];
-  if (prompt === '你几岁' && /^(?:\d{1,3}|[一二两三四五六七八九十百]{1,3})(?:岁)?$/u.test(fragment)) {
-    return ['我'+fragment.replace(/岁$/u,'')+'岁。','','Назови свой возраст полной фразой.'];
+  if (prompt === '你几岁') {
+    const age = fragment.replace(/岁$/u, '');
+    const validAge = /^(?:[1-9][0-9]?|1[01][0-9]|120|[一二三四五六七八九十]|[二三四五六七八九]?十[一二三四五六七八九]?)$/u;
+    if (validAge.test(age)) return ['我'+age+'岁。','','Назови свой возраст полной фразой.'];
   }
   const weather = /^(今天|明天)天气怎么样$/u.exec(prompt);
   if (weather && Object.hasOwn(weatherFragments,fragment)) {

@@ -48,3 +48,13 @@ test('No ASR text is misrepresented as measured pronunciation',()=>{
   assert(!('toneVerified' in response),'No tone verification claimed: '+utterance);
  }
 });
+
+test('My Day preserves time qualifiers and checks whose actions are described', () => {
+ assert.equal(understand('晚上八点左右',0).value,'我晚上八点左右起床。');
+ assert.equal(understand('8点',0).value,'我8点起床。');
+ assert.equal(understand('先刷牙，再洗脸',1).kind,'accepted');
+ assert.equal(understand('我们家只有弟弟刷牙',1).kind,'clarify');
+ assert.equal(understand('我刷牙刷牙',1).kind,'clarify');
+ assert.equal(understand('我吃午饭，妈妈吃早饭',2).kind,'clarify');
+ assert.equal(understand('我做早餐但没吃',2).kind,'accepted');
+});

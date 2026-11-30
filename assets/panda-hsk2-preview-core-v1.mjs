@@ -947,7 +947,7 @@ function startRecognition(){
   clearTimeout(watchdog);
   stopRecognition();
   const confidence=selected.confidence;
-  if(confidence!==null&&confidence<.65){
+  if(selected.recovered||confidence===null||confidence<.65){
    // The ASR transcript is uncertain: the learner must approve it before any dialogue update.
    state.confidence=null;$('message').value=text;
    state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence,contentVerified:false,toneVerified:false};
