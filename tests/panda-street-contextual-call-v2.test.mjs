@@ -148,3 +148,31 @@ test('hobby motivation follows stated interest, not absence of interests',()=>{
  const d=createStreetCall({topic:'hobby'});d.accept();
  assert.equal(d.answer('没有爱好').turn.prompt.zh,'你周末有空吗？');
 });
+
+test('emotional reactions are contextual, not a pronunciation score',()=>{
+ const c=call();const a=c.answer('很累');
+ assert.equal(a.reaction.zh,'辛苦了！');assert.equal(a.sessionFacts.mood,'tired');
+ assert.equal(c.answer('不想说').reaction.zh,'没关系。');
+ const d=call();assert.equal(d.answer('很好').reaction.zh,'那就好！');
+ assert.equal(d.answer('工作').reaction,null);
+ const e=call();assert.equal(e.answer('心情不好').reaction.zh,'没关系，我们慢慢来。');
+ assert.equal(e.answer('生病了').reaction.zh,'多休息吧。');
+ const f=call();assert.equal(f.answer('很累',{fromSpeech:true,confidence:.3}).reaction,null);
+ assert.deepEqual(f.snapshot().sessionFacts,{});
+});
+test('meal reaction respects negative answers',()=>{
+ const c=createStreetCall({topic:'daily'});c.accept();
+ assert.equal(c.answer('还没吃').reaction.zh,'那你先吃饭吧。');
+ const d=createStreetCall({topic:'daily'});d.accept();assert.equal(d.answer('吃了').reaction,null);
+});
+test('work plans extend dialogue and preserve workplace and hours',()=>{
+ const c=createStreetCall({topic:'work'});c.accept();c.answer('老师');
+ assert.equal(c.answer('工作').turn.prompt.zh,'你在哪里工作？');
+ assert.equal(c.answer('学校').turn.prompt.zh,'你每天工作几个小时？');
+ assert.equal(c.answer('八个小时').turn.prompt.zh,'先走啦！');
+ assert.equal(c.answer('再见').kind,'complete');
+ assert.equal(c.snapshot().sessionFacts.workplace,'学校');
+ assert.equal(c.snapshot().sessionFacts.workHours,'八个小时');
+ const d=createStreetCall({topic:'work'});d.accept();d.answer('没工作');
+ assert.equal(d.answer('休息').turn.prompt.zh,'先走啦！');
+});
