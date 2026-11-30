@@ -224,6 +224,16 @@ try {
   await sayInCall('不好意思不方便');
   assert.match(await page.locator('#body').innerText(),/任务完成/);
   await page.locator('#street-call-finish').click();
+  await page.goto(base+'/panda-street-ai-preview.html?call=1&personality=formal');
+  await page.locator('#street-call-accept').click();
+  assert.match(await page.locator('#body').innerText(),/Формальная/);
+  await sayInCall('很好');
+  assert.match(await page.locator('#body').innerText(),/请问您最近在忙什么/);
+  assert.match(await page.locator('#body').innerText(),/很高兴听到这个消息/);
+  await sayInCall('工作');
+  assert.match(await page.locator('#body').innerText(),/今天就聊到这里/);
+  await sayInCall('再见');
+  await page.locator('#street-call-finish').click();
   assert.deepEqual(errors,[]);
   console.log('PASS incoming call, exact slowed audio, microphone retry and three voice turns '+width+'px');
   await context.close();
