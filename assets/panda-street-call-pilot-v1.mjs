@@ -23,10 +23,27 @@ const badTurn={
  model:{zh:'我有点儿累。',py:'Wǒ yǒudiǎnr lèi.',ru:'Я немного устал.'},
  answers:/^(?:(?:我)?(?:今天)?(?:不开心|心情不好|有点[儿]?累|很累|很忙|工作太忙了|生病了)|没什么|没事[儿]?|不想说|不知道|工作|学习)$/
 };
-export function createStreetCall({assessReply=null}={}){
+// Optional themed sessions. Keep the original three-turn call as the default.
+const turn=(zh,py,ru,mzh,mpy,mru,answers)=>({prompt:{zh,py,ru},model:{zh:mzh,py:mpy,ru:mru},audio:mzh,answers});
+export const STREET_CALL_TOPICS=Object.freeze({
+ daily:Object.freeze([
+  turn('你吃饭了吗？','Nǐ chīfàn le ma?','Ты уже поел?','吃了。','Chī le.','Уже поел.',/^(?:吃了|吃过了?|还没(?:吃)?|没吃|没有|已经吃了|我(?:已经)?吃了|我还没吃)$/),
+  turn('你早上做什么？','Nǐ zǎoshang zuò shénme?','Что ты делаешь утром?','我早上上班。','Wǒ zǎoshang shàngbān.','Утром я иду на работу.',/^(?:我)?(?:早上)?(?:吃早饭|吃饭|喝茶|喝咖啡|起床|睡觉|上班|工作|学习|上学|跑步|运动|看书|做饭|休息|什么也不做)(?:了)?$/),
+  turn('你晚上做什么？','Nǐ wǎnshang zuò shénme?','Что ты делаешь вечером?','没啥。','Méi shá.','Ничего особенного.',/^(?:我)?(?:晚上)?(?:看电视|看书|睡觉|吃饭|吃晚饭|做饭|回家|休息|上班|工作|学习|运动|散步|玩手机|没啥|没什么|什么也不做)(?:了)?$/),
+  STREET_CALL_TURNS[2]
+ ]),
+ work:Object.freeze([
+  turn('你做什么工作？','Nǐ zuò shénme gōngzuò?','Кем ты работаешь?','我是老师。','Wǒ shì lǎoshī.','Я учитель.',/^(?:我)?(?:是|当|做)?(?:老师|医生|学生|工人|司机|工程师|服务员|经理|厨师|销售|程序员|护士|老板|警察|会计|没有工作|没工作|不工作|退休了?)$/),
+  turn('你晚上有什么计划？','Nǐ wǎnshang yǒu shénme jìhuà?','Какие у тебя планы на вечер?','没啥。','Méi shá.','Ничего особенного.',/^(?:我)?(?:晚上)?(?:想|要|打算|准备)?(?:休息|睡觉|看书|看电视|回家|吃饭|做饭|学习|工作|上班|运动|散步|没啥|没什么|没有计划|没计划)$/),
+  STREET_CALL_TURNS[2]
+ ])
+});
+
+export function createStreetCall({assessReply=null,topic='greeting'}={}){
  let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null;
- const turns=STREET_CALL_TURNS.slice();
- const snapshot=()=>({state,index,total:turns.length,voiceTurns,turn:turns[index]||null,review,speed,feedback,example});
+ const selectedTopic=Object.hasOwn(STREET_CALL_TOPICS,topic)?topic:'greeting';
+ const turns=(selectedTopic==='greeting'?STREET_CALL_TURNS:STREET_CALL_TOPICS[selectedTopic]).slice();
+ const snapshot=()=>({state,index,topic:selectedTopic,total:turns.length,voiceTurns,turn:turns[index]||null,review,speed,feedback,example});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
@@ -51,7 +68,7 @@ export function createStreetCall({assessReply=null}={}){
      }
      return {kind:'retry',...snapshot()};
    }
-   if(index===0){
+   if(selectedTopic==='greeting'&&index===0){
      if(/累/.test(value))turns[1]=tiredTurn;
      else if(/不太好|不好/.test(value))turns[1]=badTurn;
    }
