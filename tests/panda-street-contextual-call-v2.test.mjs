@@ -43,7 +43,7 @@ test('unknown topics fall back and models answer their own question',()=>{
  assert.equal(createStreetCall({topic:'__proto__'}).snapshot().topic,'greeting');
  for(const [topic,turns] of Object.entries(STREET_CALL_TOPICS)){
   const c=createStreetCall({topic});c.accept();
-  for(const t of turns){const result=c.answer(t.model.zh);assert.ok(['next','complete'].includes(result.kind),t.model.zh);}
+  let count=0;while(c.snapshot().state==='active'){assert.ok(count++<10);const t=c.snapshot().turn;const result=c.answer(t.model.zh);assert.ok(['next','complete'].includes(result.kind),t.model.zh);}
  }
 });
 test('new topic prompts use existing approved male audio',async()=>{
@@ -100,4 +100,22 @@ test('negative mood variants and unrelated answers stay distinct',()=>{
  const c=call();assert.equal(c.answer('心情不好').turn.prompt.zh,'怎么了？');
  assert.equal(c.answer('不想说').kind,'next');
  const d=call();assert.equal(d.answer('我要一碗面').kind,'retry');
+});
+
+test('introduction remembers facts only within this call and follows a positive study answer',()=>{
+ const c=createStreetCall({topic:'intro'});c.accept();
+ assert.equal(c.snapshot().turn.prompt.zh,'我叫小明，你呢？');
+ assert.equal(c.answer('安东').aside.zh,'很高兴认识你！');
+ assert.equal(c.answer('俄罗斯').kind,'next');
+ assert.equal(c.answer('我住在莫斯科').kind,'next');
+ assert.equal(c.answer('学').turn.prompt.zh,'你为什么想学中文？');
+ assert.equal(c.answer('工作').kind,'next');
+ assert.equal(c.answer('再见').kind,'complete');
+ assert.equal(c.snapshot().sessionFacts.name,'安东');
+ assert.deepEqual(createStreetCall({topic:'intro'}).snapshot().sessionFacts,{});
+});
+test('no motivation question after a negative study answer',()=>{
+ const c=createStreetCall({topic:'intro'});c.accept();c.answer('安娜');c.answer('德国');c.answer('北京');
+ assert.equal(c.answer('还没学').turn.prompt.zh,'先走啦！');
+ assert.equal(c.answer('拜拜').kind,'complete');
 });
