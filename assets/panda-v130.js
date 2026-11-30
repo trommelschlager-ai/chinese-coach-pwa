@@ -104,7 +104,7 @@ function home(){
   const [x,y,w,h]=bounds[i];
   return '<a class="pg-six-hit cover-hit'+(i>=4?' pg-premium-ai-hit':'')+'" href="'+href+'" aria-label="'+label+'" style="--x:'+x/844*100+'%;--y:'+y/1863*100+'%;--w:'+w/844*100+'%;--h:'+h/1863*100+'%"></a>';
  }).join('');
- frame('<div class="pg-six-stage"><img class="pg-six-art" src="'+homeSixArt+'" width="844" height="1863" fetchpriority="high" alt="" draggable="false"><div class="pg-cover-sky" aria-hidden="true"><i></i><i></i></div><div class="pg-cover-water" aria-hidden="true"><i></i><i></i><i></i></div><h1 class="pg-hsk-accessible">Panda Go — китайский с удовольствием</h1><nav class="pg-six-menu" aria-label="Разделы Panda Go">'+hits+'</nav></div><button hidden data-action="resume" aria-label="Продолжить предыдущий курс">Продолжить</button>','pg-home pg-hsk-page pg-six-approved pg-premium-main-menu');
+ frame('<div class="pg-six-stage"><img class="pg-six-art" src="'+homeSixArt+'" width="844" height="1863" fetchpriority="high" alt="" draggable="false"><div class="pg-cover-sky" aria-hidden="true"><i></i><i></i></div><h1 class="pg-hsk-accessible">Panda Go — китайский с удовольствием</h1><nav class="pg-six-menu" aria-label="Разделы Panda Go">'+hits+'</nav></div><button hidden data-action="resume" aria-label="Продолжить предыдущий курс">Продолжить</button>','pg-home pg-hsk-page pg-six-approved pg-premium-main-menu');
 }
 
 const homeFourArt='./assets/panda-home-approved-four-levels.png';
