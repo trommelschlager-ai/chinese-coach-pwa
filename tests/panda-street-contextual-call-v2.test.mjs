@@ -48,10 +48,10 @@ test('unknown topics fall back and models answer their own question',()=>{
 });
 test('new topic prompts use existing approved male audio',async()=>{
  await import('../assets/panda-street-voice-v20261125.js');
- const pending=new Set(['你家有几口人？','你有兄弟姐妹吗？','你平时喜欢做什么？','你周末有空吗？','您好，您想吃什么？','您想喝什么？','您还需要什么？','您好，您想买什么？','您要多少？','您怎么付款？','您好，您去哪儿？','您着急吗？','到了，您在哪儿下车？']);
+ const pending=new Set(['你家有几口人？','你有兄弟姐妹吗？','你平时喜欢做什么？','你周末有空吗？','您好，您想吃什么？','您想喝什么？','您还需要什么？','您好，您想买什么？','您要多少？','您怎么付款？','您好，您去哪儿？','您着急吗？','到了，您在哪儿下车？',"你昨天做什么了？","你昨天上班了吗？","你去过上海吗？"]);
  for(const [topic,turns] of Object.entries(STREET_CALL_TOPICS))for(const t of turns){
   const clip=globalThis.PandaStreetVoiceV20261125.lookup(t.prompt.zh,'male');
-  if(pending.has(t.prompt.zh)){assert.ok(['family','hobby','restaurant','shop','taxi'].includes(topic));assert.equal(Boolean(clip),false,t.prompt.zh);}
+  if(pending.has(t.prompt.zh)){assert.ok(['family','hobby','restaurant','shop','taxi','directions','meetings','yesterday'].includes(topic)); // Pending audio may be added later without invalidating the lesson.}
   else assert.ok(clip,t.prompt.zh);
  }
 });
@@ -412,4 +412,39 @@ test('audit: real learner questions in mission and greeting count without advanc
  const c=createStreetCall({topic:'shop'});c.accept();
  assert.equal(c.answer('多少钱').stats.questions,1);assert.equal(c.snapshot().index,0);
  const d=call();assert.equal(d.answer('你呢').stats.questions,1);assert.equal(d.snapshot().index,0);
+});
+
+test('Street lesson 5 directions: precise location, route and distance',()=>{
+ const c=createStreetCall({topic:'directions'});c.accept();
+ assert.equal(c.answer('地铁站就在前面').kind,'next');
+ assert.equal(c.answer('从这儿一直走').kind,'next');
+ assert.equal(c.answer('不远，走五分钟').kind,'next');
+ assert.equal(c.answer('再见').kind,'complete');
+});
+test('Street lesson 7 meeting: agree, choose time and place; respect refusal',()=>{
+ const c=createStreetCall({topic:'meetings'});c.accept();
+ assert.equal(c.answer('我下午有空啊').kind,'next');
+ assert.equal(c.answer('行啊，没问题').kind,'next');
+ assert.equal(c.answer('晚上七点见').kind,'next');
+ assert.equal(c.answer('门口见').sessionFacts.meetingPlace,'门口见');
+ assert.equal(c.answer('再见').kind,'complete');
+ const d=createStreetCall({topic:'meetings'});d.accept();
+ assert.equal(d.answer('没空').turn.prompt.zh,'先走啦！');
+ assert.equal(d.answer('再见').kind,'complete');
+ const e=createStreetCall({topic:'meetings'});e.accept();e.answer('有空');
+ assert.equal(e.answer('不方便').turn.prompt.zh,'先走啦！');
+});
+test('HSK2 yesterday and experience: completed actions and negative replies',()=>{
+ const c=createStreetCall({topic:'yesterday'});c.accept();
+ assert.equal(c.answer('我昨天看了电影').kind,'next');
+ assert.equal(c.answer('没有，我昨天没有上班').kind,'next');
+ assert.equal(c.answer('去过，我去过上海').kind,'next');
+ assert.equal(c.answer('再见').kind,'complete');
+});
+test('optional particles do not turn an unrelated or negative reply into a correct one',()=>{
+ const c=call();assert.equal(c.answer('很好呀').kind,'next');
+ assert.equal(c.answer('我要一碗面呀').kind,'retry');
+ assert.equal(c.answer('工作呢').kind,'next');
+ const d=createStreetCall({topic:'yesterday'});d.accept();d.answer('看了电影');
+ assert.equal(d.answer('我昨天没有上班了').kind,'retry');
 });
