@@ -460,7 +460,24 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
      nextQuestion:state.mode==='nonstop'?normalizeLine(state.pending):null,
      explanation:result.explanation||''};
  }
- return {allowed,start,setPrompt,nextQuestion,answer,lessonHint:()=>scenario?.hint()||null,
+ // A call introduction is isolated from other lesson progress. In lesson 2,
+ // reuse the actual name step so the next topical question is origin, not name again.
+ function createCallIntroduction(){
+   const intro=lessonConversation===2&&scenario?scenario:createStreetLessonConversation(streetIntroduction,null);
+   intro.start();
+   const greeting=line('你好！我叫小明，你呢？','Nǐ hǎo! Wǒ jiào Xiǎomíng, nǐ ne?','Привет! Меня зовут Сяомин, а тебя?');
+   const question=line('我叫小明，你呢？','Wǒ jiào Xiǎomíng, nǐ ne?','Меня зовут Сяомин, а тебя?');
+   return {greeting,question,hint:()=>intro.hint(),answer(raw){
+     const key=clean(raw);
+     if(/^(?:你呢|你叫什么|你叫什么名字|你叫什么呀|怎么称呼你|你是谁)$/u.test(key))return {accepted:false,panda:question,message:'Теперь назови своё имя.'};
+     const r=intro.answer(raw);
+     const accepted=r.panda?.zh===streetIntroduction.steps[1].question[0]||r.panda?.zh?.endsWith(streetIntroduction.steps[1].question[0]);
+     if(accepted)return {accepted:true,learner:r.learner,next:lessonConversation===2?line(...streetIntroduction.steps[1].question):null};
+     const panda=r.panda?.zh===streetIntroduction.steps[0].question[0]?question:r.panda;
+     return {accepted:false,panda,message:r.message,learner:r.learner};
+   }};
+ }
+ return {allowed,start,setPrompt,nextQuestion,answer,createCallIntroduction,lessonHint:()=>scenario?.hint()||null,
    review:{save:(c,consent)=>saveGrammarReview(storage,c,consent),cards:()=>readDayReview(storage).map(x=>({...x,line:getReviewCardLine(x)})),due:()=>dueDayReview(storage).map(x=>({...x,line:getReviewCardLine(x)})),stats:()=>dayReviewStats(storage),practice:(zh,answer,consent)=>practiceDayReview(storage,zh,answer,consent),clear:()=>clearDayReview(storage)},
    getState:()=>({mode:state.mode,topic:state.topic,turn:state.turn,allowed:allowed()}),
    askCurriculum:(question,lesson=1)=>answerCurriculumQuestion(question,lesson,curriculum)};
