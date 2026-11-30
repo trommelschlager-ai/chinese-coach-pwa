@@ -5,7 +5,7 @@ import {chromium} from 'playwright';
 const base=process.env.QA_BASE||'http://127.0.0.1:4173';
 const dir='qa/hsk2-mobile-acceptance';
 fs.mkdirSync(dir,{recursive:true});
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const browser=await chromium.launch({headless:true,executablePath:process.env.QA_CHROMIUM,args:['--no-sandbox']});
 const visibleInViewport=async locator=>{
  const box=await locator.boundingBox();
  const viewport=locator.page().viewportSize();
@@ -13,7 +13,7 @@ const visibleInViewport=async locator=>{
   'Control is clipped: '+JSON.stringify({box,viewport}));
 };
 try{
- for(const [width,height] of [[360,800],[393,852],[412,915]]){
+ for(const [width,height] of [[320,694],[360,800],[375,812],[393,852],[412,915],[430,932]]){
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,locale:'ru-RU',serviceWorkers:'block'});
   const page=await context.newPage();
   const errors=[];
@@ -28,12 +28,12 @@ try{
    await page.screenshot({path:dir+'/'+width+'-catalog.png',animations:'disabled'});
    await home.click();
    await page.waitForURL(/index\.html#panda\/home/);
-   // The approved four-level home replaced the retired two-button artwork.
-   const homeArt=page.locator('.pg-four-approved .pg-four-art');
+   // Wait for the six-section home after its artwork has loaded.
+   const homeArt=page.locator('.pg-six-approved .pg-six-art');
    await homeArt.waitFor({state:'visible'});
-   await page.waitForFunction(()=>{const img=document.querySelector('.pg-four-approved .pg-four-art');return img?.complete&&img.naturalWidth>0;});
-   assert.equal(await page.locator('.pg-four-approved .pg-four-hit').count(),4);
-   const hsk1=page.locator('.pg-four-hit-1'),hsk2=page.locator('.pg-four-hit-2');
+   await page.waitForFunction(()=>{const img=document.querySelector('.pg-six-approved .pg-six-art');return img?.complete&&img.naturalWidth>0;});
+   assert.equal(await page.locator('.pg-six-approved .pg-six-hit').count(),6);
+   const hsk1=page.getByRole('link',{name:'Начальный уровень HSK 1',exact:true}),hsk2=page.getByRole('link',{name:'Продолжающий уровень HSK 2',exact:true});
    await visibleInViewport(hsk1);
    await visibleInViewport(hsk2);
    assert.equal(await hsk1.getAttribute('href'),'./hsk1-map.html');
@@ -50,11 +50,23 @@ try{
    await page.locator('#app[data-view="2"] .word-row').first().waitFor();
    assert.match(await page.locator('.audio-note').first().innerText(),/6 из 6.*Можно продолжать/);
    assert.equal(await page.locator('#next').isEnabled(),true);
+   const examples = page.locator('.pg433-tabs button').nth(4);
+   assert.equal(await examples.isEnabled(), false);
+   assert.equal(await examples.evaluate(el => getComputedStyle(el, '::after').content), 'none');
+   await page.locator('#next').click();
+   const rule = page.locator('.rule-cloud');
+   await rule.waitFor();
+   assert.equal(await rule.evaluate(el => getComputedStyle(el).backgroundImage), 'none');
+   assert.equal(await rule.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(246, 235, 214)');
+   assert.equal(await page.locator('.grammar-explain').evaluate(el => getComputedStyle(el).color), 'rgb(235, 217, 184)');
+   await page.screenshot({path:dir+'/'+width+'-day-rule.png',animations:'disabled'});
    await visibleInViewport(page.locator('#next'));
    await page.goto(base+'/hsk2-lesson7-future-preview.html?step=2',{waitUntil:'domcontentloaded'});
    const cards=page.locator('.l7-horizontal-card');
    await cards.first().waitFor({state:'visible'});
    assert.equal(await cards.count(),8);
+   const workspace=page.locator(".pg433-content");
+   assert(await workspace.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"Vocabulary workspace must fit horizontally");
    const layout=await cards.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,audio:!!el.querySelector('button.orb'),py:!!el.querySelector('.py'),ru:!!el.querySelector('.ru')};}));
    assert(layout.every((r,i)=>Math.abs(r.x-layout[0].x)<2&&r.w>width*.8&&r.audio&&r.py&&r.ru&&(!i||r.y>=layout[i-1].y+layout[i-1].h-1)),JSON.stringify(layout));
    await visibleInViewport(page.locator('#next'));
