@@ -760,11 +760,8 @@ function submit(raw){
      followup=q?{hanzi:q.hanzi,pinyin:q.pinyin,ru:q.ru,lesson:state.lockedTopic,audioKey:q.hanzi,accepted:[]}:null;
    }
    else if(followup&&followup.intent!=='relative-age'&&!followup.isContextual){
-     if(state.allowed.length>1&&state.turns%3===0){
-      const currentIndex=state.allowed.indexOf(state.topic);
-      state.cursor=(currentIndex+1)%state.allowed.length;state.askedInTopic=0;
-     }
-     const selected=state.allowed[state.cursor%state.allowed.length]||state.topic;
+     // A generic follow-up stays on the learner's current topic.
+     const selected=state.allowed.includes(state.topic)?state.topic:state.allowed[state.cursor%state.allowed.length];
      followup=pickCoursePrompt(selected,curriculum,state.questions.concat(input),new Date(),{...state.profile,unlocked:state.allowed})||followup;
     }
    // v425: keep a spontaneous learner question on its own topic and avoid echoing it.
