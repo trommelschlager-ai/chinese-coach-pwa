@@ -1,0 +1,102 @@
+"""Paired offline research replay, no ISE calls, no production grading."""
+import base64,csv,hashlib,json,math,os,runpy,subprocess
+from pathlib import Path
+import numpy as np
+import parselmouth,pronunciada
+from imageio_ffmpeg import get_ffmpeg_exe
+
+audit=Path(os.environ['AUDIT_ROOT']).resolve()
+native=Path(os.environ['NATIVE_CORPUS']).resolve()/'audio'
+v7=Path(os.environ['V7_ROOT']).resolve()
+v71=Path(os.environ['V71_ROOT']).resolve()
+out=audit/'qa/iflytek-paired-replay';out.mkdir(parents=True,exist_ok=True)
+cases=[]
+def add(path,syll,tone,speaker,char,source):
+    cases.append(dict(path=path,syll=syll,tone=tone,speaker=speaker,char=char,source=source,id=path.name))
+for i,char in enumerate('诗十始是',1):add(audit/'assets/panda-street-voice-v20261125'/f'{i+14}.mp3','shi',i,'street',char,'street')
+for i,char in enumerate('妈麻马骂',1):add(native/f'ma{i}_FV1.mp3','ma',i,'FV1',char,'native')
+for sp in ('FV1','MV1'):
+    for i,char in enumerate('十始是',2):add(native/f'shi{i}_{sp}.mp3','shi',i,sp,char,'native')
+assert len(cases)==14
+scorer=pronunciada.Scorer('zh')
+decoded={}
+for c in cases:
+    c['sha256']=hashlib.sha256(c['path'].read_bytes()).hexdigest()
+    raw=subprocess.check_output([get_ffmpeg_exe(),'-nostdin','-v','error','-i',str(c['path']),'-ac','1','-ar','24000','-f','f32le','-'],timeout=30)
+    x=np.frombuffer(raw,dtype='<f4').copy()
+    p=parselmouth.Sound(x.astype(float),sampling_frequency=24000).to_pitch_ac(time_step=.01,pitch_floor=60,pitch_ceiling=650)
+    pitch=[dict(time=float(t),semitone=float(12*np.log2(f))) for t,f in zip(p.xs(),p.selected_array['frequency']) if f>0]
+    decoded[c['id']]=(raw,x,pitch)
+def prep(c,prompt):
+    raw,x,pitch=decoded[c['id']]
+    q=dict(id=c['id']+':'+prompt,pcm=base64.b64encode(raw).decode(),tokens=[prompt],praat=pitch)
+    try:
+        d=scorer.score((x,24000),prompt).to_dict()
+        s=[s for w in d['words'] for s in w['syllables']]
+        if len(s)==1 and s[0]['text']==prompt and 0<=s[0]['start']<s[0]['end']<=len(x)/24000:
+            q.update(intervals=[dict(token=prompt,start=s[0]['start'],end=s[0]['end'])],prosody=s)
+    except Exception as e:
+        q['alignment_error']=type(e).__name__
+    return q
+# Refit exactly the frozen development-only V7.1 implementation and data;
+# the 14 new controls are never passed to the fit or threshold selection.
+os.chdir(v71)
+model_ctx=runpy.run_path(str(v71/'scripts/fit-street-v71.py'))
+os.chdir(audit)
+model=model_ctx['m']; rules=model_ctx['rules']; vector=model_ctx['vector']; eligible=model_ctx['eligible']
+nodes=[subprocess.Popen(['node','--experimental-strip-types','scripts/measure-street-v7.mjs'],cwd=p,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) for p in (v7,v71)]
+def send(node,q):
+    node.stdin.write(json.dumps(q)+'\n');node.stdin.flush()
+    line=node.stdout.readline()
+    if not line:raise RuntimeError('Measurement subprocess exited')
+    return json.loads(line)
+def measure(node,q):
+    a=send(node,q)
+    return a['rows'][0] if not a.get('error') and len(a.get('rows',[]))==1 else {}
+rows=[]
+try:
+    for ref in cases:
+        if ref['source']!='native':continue
+        q=prep(ref,ref['char']);q['retain']=True
+        for n in nodes:send(n,q)
+    for c in cases:
+        candidates=[r for r in cases if r['source']=='native' and r['syll']==c['syll'] and r['id']!=c['id']]
+        for ref in candidates:
+            q=prep(c,ref['char']);q['ref']=ref['id']+':'+ref['char']
+            a,b=[measure(n,q) for n in nodes]
+            aligned=bool(q.get('intervals'))
+            expected_ok=b.get('expected')==ref['tone'] and a.get('expected')==ref['tone']
+            d=a.get('distance')
+            # This is the V6 acoustic-distance rule used in the published
+            # V7 benchmark, not V6's independent-ASR-verified grade.
+            v6='uncertain' if d is None or not aligned else 'accept' if d<=1.5 else 'reject' if d>=3.5 else 'uncertain'
+            v7_dec=a.get('decision','uncertain') if aligned and expected_ok else 'uncertain'
+            score=None;decision='uncertain'
+            if aligned and expected_ok and eligible(b) and rules.get(b['expected']) and b.get('distance') is not None:
+                score=float(model.predict_proba(np.array([vector(b)]))[0,1])
+                rule=rules[b['expected']]
+                decision='reject' if score<=rule['lo'] else 'accept' if score>=rule['hi'] else 'uncertain'
+            rows.append(dict(file=c['id'],sha256=c['sha256'],source=c['source'],intended=c['tone'],
+                reference=ref['id'],reference_sha256=ref['sha256'],prompt=ref['char'],prompt_tone=ref['tone'],
+                same_intended_tone=c['tone']==ref['tone'],native_label=(int(c['tone']==ref['tone']) if c['source']=='native' else None),
+                alignment=aligned,expected_consistent=expected_ok,v6_distance=d,v6_proxy=v6,v7=v7_dec,v71=decision,v71_score=score,
+                v7_features=a,v71_features=b))
+finally:
+    for n in nodes:
+        n.stdin.close();n.wait(timeout=30)
+manifest=[{k:v for k,v in c.items() if k!='path'} for c in cases]
+def stats(group,key):
+    judged=[r for r in group if r[key]!='uncertain']
+    known=[r for r in judged if r['native_label'] is not None]
+    return dict(pairs=len(group),graded=len(judged),native_labeled_graded=len(known),
+                native_false_accept=sum(r['native_label']==0 and r[key]=='accept' for r in known),
+                native_false_reject=sum(r['native_label']==1 and r[key]=='reject' for r in known))
+summary=dict(clips=len(cases),pairs=len(rows),native_pairs=sum(r['native_label'] is not None for r in rows),
+    versions={k:stats(rows,k) for k in ('v6_proxy','v7','v71')},
+    by_clip=[dict(file=c['id'],source=c['source'],intended=c['tone'],same_tone_reference_available=any(r['file']==c['id'] and r['same_intended_tone'] for r in rows),
+      comparisons=[{k:r[k] for k in ('reference','prompt_tone','v6_distance','v6_proxy','v7','v71','v71_score')} for r in rows if r['file']==c['id']]) for c in cases],
+    limits=['No independent ASR or reviewed boundaries; V6 proxy only','Native labels from corpus; Street labels intended only','No native shi1; no independent same-tone ma references','Repeated pairs are dependent; no general accuracy claim','V7.1 trained only on frozen previous dev rows; research only'])
+(out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
+(out/'rows.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2,allow_nan=False))
+(out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2,allow_nan=False))
+print('PAIRED_SUMMARY '+json.dumps(summary,ensure_ascii=False,allow_nan=False))
