@@ -133,7 +133,7 @@ try {
       referenceArtWidth ??= layout.artWidth;
       assert(Math.abs(layout.artWidth-referenceArtWidth) < 1, JSON.stringify(layout));
       assert(Math.abs(layout.artWidth-layout.artHeight) < 1, JSON.stringify(layout));
-      assert.deepEqual(layout.frames, ['rgb(237, 209, 128)', 'rgb(233, 203, 134)']);
+      assert.deepEqual(layout.frames, ['rgb(237, 209, 128)', index === 0 ? 'rgb(233, 203, 134)' : 'rgb(198, 170, 118)']);
       assert(layout.gap >= 8 && layout.gap <= 16 && layout.centered && layout.vertical >= 0, JSON.stringify(layout));
       assert(layout.pinned && layout.scrollable && !layout.overflow && layout.footerGap >= -1 &&
         Math.abs(layout.footerBottom-800) <= 1, JSON.stringify(layout));
