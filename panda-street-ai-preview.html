@@ -420,18 +420,19 @@ const MALE_CUES=Object.freeze({
 let playing=null,voiceToken=0;
 const approvedMaleRegistryPromise=import('./assets/panda-street-approved-male-mp3-v1.mjs?v=1')
  .catch(error=>{console.error('Approved Street male registry:',error);return null});
-function playApprovedStreetMaleClip(clip,token,expression='neutral'){
+function playApprovedStreetMaleClip(clip,token,expression='neutral',onDone=null){
  if(token!==voiceToken)return;
  // Only possible after a reviewed same-male entry is activated in the registry.
  const a=new Audio(clip.src);playing=a;a.preload='auto';a.playbackRate=1;streetFaceRig?.bindAudio?.(a);streetCallFaceRig?.bindAudio?.(a);
  if('preservesPitch' in a)a.preservesPitch=true;
  const valid=()=>token===voiceToken&&playing===a;
+ let finished=false;const done=()=>{if(!finished){finished=true;onDone?.()}};
  const reset=()=>{if(valid()){streetFaceRig?.setState('idle');streetCallFaceRig?.setState('idle');playing=null}};
  a.addEventListener('playing',()=>{if(valid()){streetFaceRig?.setState('talking');streetCallFaceRig?.setState('talking');requestAnimationFrame(animate)}});
- a.addEventListener('ended',()=>{if(valid()){reset();if(expression!=='neutral')streetFaceRig?.acknowledge?.(expression)}});
+ a.addEventListener('ended',()=>{if(valid()){reset();if(expression!=='neutral')streetFaceRig?.acknowledge?.(expression);done()}});
  a.addEventListener('pause',()=>{if(valid()){streetFaceRig?.setState('idle');streetCallFaceRig?.setState('idle')}});
  a.addEventListener('waiting',()=>{if(valid())streetCallFaceRig?.setState('idle')});
- a.addEventListener('error',()=>{if(valid()){reset();tip('Мужская MP3 не загрузилась. Фраза остаётся текстом.')}});
+ a.addEventListener('error',()=>{if(valid()){reset();tip('Мужская MP3 не загрузилась. Фраза остаётся текстом.');done()}});
  function animate(){
   if(!valid()||a.paused||a.ended)return;
   // Time-based visual cue, not acoustic lip sync or pronunciation grading.
@@ -439,7 +440,7 @@ function playApprovedStreetMaleClip(clip,token,expression='neutral'){
   requestAnimationFrame(animate);
  }
  const play=a.play();
- if(play?.catch)play.catch(()=>{if(valid()){reset();tip('Браузер не включил мужскую запись. Нажми повторить.')}});
+ if(play?.catch)play.catch(()=>{if(valid()){reset();tip('Браузер не включил мужскую запись. Нажми повторить.');done()}});
 }
 // Retained only as a rollback reference; the active path below never calls this.
 function speakLegacy(text){
@@ -483,12 +484,12 @@ function speakLegacy(text){
  else a.addEventListener('loadedmetadata',ready,{once:true});
  return true;
 }
-function speak(text,expression='neutral'){
+function speak(text,expression='neutral',onDone=null){
  if(playing){playing.pause();playing=null;streetFaceRig?.setState('idle')}
  const token=++voiceToken;
  const clip=globalThis.PandaStreetVoiceV20261125?.lookup(text,'male');
- if(!clip){streetFaceRig?.acknowledge?.(expression);tip('Фраза показана текстом · мужская запись для неё пока не загружена');return false}
- playApprovedStreetMaleClip(clip,token,expression);return true;
+ if(!clip){streetFaceRig?.acknowledge?.(expression);tip('Фраза показана текстом · мужская запись для неё пока не загружена');if(onDone)setTimeout(()=>{if(token===voiceToken)onDone()},900);return false}
+ playApprovedStreetMaleClip(clip,token,expression,onDone);return true;
 }
 function persist(){try{sessionStorage.setItem('panda-street-v7-log',JSON.stringify(history.slice(-100)))}catch(_e){}}
 let visiblePandaLine=null;
@@ -538,10 +539,10 @@ const makeStreetBrain=m=>m.createStreetBrain({storage:(()=>{try{return localStor
  lessonConversation:lessonNumber,
  practiceDialogs:lesson3?.dialogs.map(dialogue=>dialogue.map(i=>lesson3Cues[i]))||[],
  lookupMale:text=>globalThis.PandaStreetVoiceV20261125?.lookup(text,'male')||null});
-const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=15')
+const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=16')
  .catch(firstError=>{
   console.warn('Street brain first load failed; retrying:',firstError);
-  return import('./assets/panda-street-shared-brain-v1.mjs?v=15-retry');
+  return import('./assets/panda-street-shared-brain-v1.mjs?v=16-retry');
  })
  .then(m=>{const brain=makeStreetBrain(m);stage.dataset.brainState='full';return brain})
  .catch(error=>{
@@ -602,6 +603,8 @@ async function respond(text,{fromSpeech=false,confidence=null}={}){
  const brain=await streetBrainPromise;
  if(token!==responseSeq)return;
  if(!brain){tip('Диалог временно не готов. Обнови страницу.');return}
+ if(streetActiveCall&&streetCallIntro){handleStreetCallIntro(zh,{fromSpeech,token});return;}
+ if(streetActiveCall&&streetCallIntroBusy)return;
  let result;
  try{result=brain.answer(zh,{mode,fromSpeech,confidence})}
  catch(error){
@@ -744,7 +747,7 @@ function startStreetRecognition(){
    handled=true;stopStreetRecognition();
    const input=el('entry');if(input)input.value=transcript;
    if(offerStreetNameCorrection(transcript,alternatives))return;
-   if(lessonNumber===2&&/你叫什么呀|怎么称呼你/u.test(visiblePandaLine?.zh||'')&&/^(?:你好|哈喽|嗨)[。！!\s]*$/u.test(transcript)){
+   if(!streetCallIntro&&lessonNumber===2&&/你叫什么呀|怎么称呼你/u.test(visiblePandaLine?.zh||'')&&/^(?:你好|哈喽|嗨)[。！!\s]*$/u.test(transcript)){
     showStreetMicFeedback('Привет! Теперь скажи имя или «我叫…».');
     return;
    }
@@ -819,20 +822,52 @@ el('back').onclick=()=>location.assign(base+'panda-voice-pilot.html');el('home')
 if('serviceWorker' in navigator&&location.protocol==='https:'){
  navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Panda Street offline cache:',error));
 }
-let streetActiveCall=false;
+let streetActiveCall=false,streetCallIntro=null,streetCallTopicOpening=null,streetCallIntroBusy=false,streetCallIntroTimer=0;
 function renderStreetCallLine(item){
  el('street-active-zh').textContent=item.zh||'';
  el('street-active-py').textContent=item.py||'';
  el('street-active-ru').textContent=item.ru||'';
 }
+function setStreetCallIntroBusy(busy){
+ streetCallIntroBusy=busy;
+ for(const id of ['street-active-mic','street-active-write','street-active-help']){const node=el(id);if(node)node.disabled=busy;}
+}
+function playStreetCallGreeting(){
+ if(!streetActiveCall||!streetCallIntro)return;
+ const intro=streetCallIntro,token=responseSeq;
+ liveRow('live-panda',intro.greeting);
+ speak('你好！','neutral',()=>{if(streetActiveCall&&streetCallIntro===intro&&token===responseSeq)speak(intro.question.zh);});
+}
+function handleStreetCallIntro(zh,{fromSpeech=false,token=responseSeq}={}){
+ const intro=streetCallIntro;if(!intro||!streetActiveCall)return;
+ const result=intro.answer(zh);
+ closePopup();
+ liveRow('live-learner',result.learner||recognizedDetail(zh));
+ if(!result.accepted){
+  liveRow('live-panda',result.panda||intro.question);
+  showStreetMicFeedback((fromSpeech?'Ты сказал: «'+zh+'». ':'')+(result.message||'Назови своё имя.'));
+  speak((result.panda||intro.question).zh);return;
+ }
+ const next=result.next||streetCallTopicOpening;
+ streetCallIntro=null;
+ const greeting={zh:'很高兴认识你！',py:'Hěn gāoxìng rènshi nǐ!',ru:'Очень приятно познакомиться!'};
+ liveRow('live-panda',greeting);
+ history.push({user:zh,userInfo:result.learner||recognizedDetail(zh),panda:greeting,at:Date.now(),feedback:'Знакомство'});history=history.slice(-100);persist();
+ setStreetCallIntroBusy(true);
+ showStreetMicFeedback('Сейчас начнём разговор по теме.');
+ let advanced=false;
+ const advance=()=>{if(advanced||!streetActiveCall||token!==responseSeq)return;advanced=true;clearTimeout(streetCallIntroTimer);setStreetCallIntroBusy(false);liveRow('live-panda',next);showStreetMicFeedback('Ответь на вопрос по теме урока.');speak(next.zh);};
+ streetCallIntroTimer=setTimeout(advance,10000);
+ speak(greeting.zh,'neutral',advance);
+}
 async function showStreetCallHelp(){
  if(!streetActiveCall)return;
  stopStreetRecognition();
  const brain=await streetBrainPromise;if(!streetActiveCall)return;
- const hint=brain?.lessonHint?.(),q=visiblePandaLine?.zh||el('street-active-zh')?.textContent||'';
+ const hint=streetCallIntro?.hint?.()||brain?.lessonHint?.(),q=visiblePandaLine?.zh||el('street-active-zh')?.textContent||'';
  let examples=[];
- if(lessonNumber===2){
-  if(/你叫什么|怎么称呼|我叫|叫我|我的名字/u.test(q)){
+ if(streetCallIntro||lessonNumber===2){
+  if(streetCallIntro||/你叫什么|怎么称呼|我叫|叫我|我的名字/u.test(q)){
    examples=[{zh:'我叫安东。',py:'Wǒ jiào Āndōng.',ru:'Меня зовут Антон (пример).'},
     {zh:'我是安娜。',py:'Wǒ shì Ānnà.',ru:'Я Анна (пример).'},
     {zh:'叫我小明就行。',py:'Jiào wǒ Xiǎomíng jiù xíng.',ru:'Зови меня просто Сяомин (пример).'}];
@@ -861,6 +896,7 @@ async function attachStreetCallFace(host){
 function endStreetActiveCall({keepVoice=false}={}){
  if(!streetActiveCall)return;
  streetActiveCall=false;
+ clearTimeout(streetCallIntroTimer);streetCallIntro=null;streetCallTopicOpening=null;streetCallIntroBusy=false;
  streetCallFaceEpoch++;streetCallFaceRig?.destroy();streetCallFaceRig=null;
  stopStreetRecognition();
  responseSeq++;
@@ -870,22 +906,23 @@ function endStreetActiveCall({keepVoice=false}={}){
  stage.inert=false;
  el('send').focus({preventScroll:true});
 }
-function startStreetActiveCall(opening,phone){
+function startStreetActiveCall(opening,phone,brain){
  const mic='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" stroke="currentColor" stroke-width="2"/><path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-3 0h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
  const pencil='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 16 12-12a2 2 0 0 1 3 3L7 19l-4 1 1-4Zm10-10 3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  const call=el('street-active-call');
  call.innerHTML='<div class="street-call active"><button type="button" id="street-active-help" aria-label="Подсказка: варианты ответа" title="Подсказка"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6m-5 4h4M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7l-1 1H9z"/></svg></button><div class="street-call-identity"><p class="street-call-brand">PANDA STREET</p><h2 class="street-call-name" id="street-active-heading" tabindex="-1">'+esc(lessonTopics[lessonNumber])+'</h2><p class="street-call-topic">Звонок с Пандой</p></div><div aria-hidden="true"></div><div class="street-active-caption"><div aria-live="polite"><p id="street-active-zh" lang="zh-CN"></p><p id="street-active-py"></p><p id="street-active-ru"></p></div><p id="street-active-feedback" role="status"></p></div><div class="street-call-console"><button type="button" class="street-call-choice write" id="street-active-write"><span class="street-call-icon">'+pencil+'</span>Написать</button><button type="button" class="street-call-choice mic" id="street-active-mic" aria-pressed="false"><span class="street-call-icon">'+mic+'</span>Говорить</button><button type="button" class="street-call-choice decline" id="street-active-end"><span class="street-call-icon">'+phone+'</span>Завершить</button></div></div>';
  streetActiveCall=true;
+ streetCallTopicOpening=opening;streetCallIntro=brain?.createCallIntroduction?.()||null;
  call.hidden=false;stage.inert=true;
  attachStreetCallFace(call.querySelector('.street-call.active'));
  el('street-active-help').onclick=showStreetCallHelp;
- renderStreetCallLine(opening);
- if(lessonNumber===2)showStreetMicFeedback('Можно просто назвать имя или сказать 我叫…');
+ renderStreetCallLine(streetCallIntro?.greeting||opening);
+ if(streetCallIntro)showStreetMicFeedback('Можно просто назвать имя или сказать 我叫…');
  el('street-active-write').onclick=()=>{stopStreetRecognition();composition()};
  el('street-active-mic').onclick=listen;
  el('street-active-end').onclick=()=>endStreetActiveCall();
  el('street-active-heading').focus({preventScroll:true});
- speak(opening.zh);
+ if(streetCallIntro)playStreetCallGreeting();else speak(opening.zh);
 }
 
 let streetRing=null,streetRingTimer=0;
@@ -920,13 +957,13 @@ function startStreetRing(){
  }catch(_error){}
 }
 window.addEventListener('pagehide',stopStreetRing);
-function showStreetIncomingCall(opening){
+function showStreetIncomingCall(opening,brain){
  const phone='<svg width="29" height="29" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-1.5 2a13 13 0 0 1-7.5-7.5L9 8 7 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  const speaker='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 5-5 4H4v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  popup('Панда звонит','<div class="street-call"><div class="street-call-identity"><p class="street-call-brand">PANDA STREET</p><h2 class="street-call-name" id="street-call-name" tabindex="-1">Панда звонит</h2><p class="street-call-topic">'+esc(lessonTopics[lessonNumber])+'</p><div class="street-call-signal" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button type="button" class="street-call-sound" id="street-enable-ring">'+speaker+'Звук звонка</button></div><div aria-hidden="true"></div><div class="street-call-console"><button type="button" class="street-call-choice decline" id="street-decline-call"><span class="street-call-icon">'+phone+'</span>Отклонить</button><button type="button" class="street-call-choice accept" id="street-answer-call"><span class="street-call-icon">'+phone+'</span>Ответить</button></div></div>');
  shade.classList.add('street-incoming');
  el('street-enable-ring').onclick=startStreetRing;
- el('street-answer-call').onclick=()=>{closePopup();startStreetActiveCall(opening,phone)};
+ el('street-answer-call').onclick=()=>{closePopup();startStreetActiveCall(opening,phone,brain)};
  el('street-decline-call').onclick=closePopup;
  el('street-call-name').focus({preventScroll:true});
  startStreetRing();
@@ -935,7 +972,7 @@ if(themedLesson){streetBrainPromise.then(brain=>{
  if(stage.dataset.brainState!=='full'||responseSeq)return;
  const opening=brain.start(mode);
  liveRow('live-panda',opening);
- if(new URLSearchParams(location.search).get('call')==='1')showStreetIncomingCall(opening);
+ if(new URLSearchParams(location.search).get('call')==='1')showStreetIncomingCall(opening,brain);
 })}
 else if(history.length){let x=history.at(-1);liveRow('live-panda',x.panda);liveRow('live-learner',x.userInfo||recognizedDetail(x.user))}
 })();
