@@ -1457,10 +1457,10 @@ transform:scale(.98)!important;background:#fff4!important;box-shadow:inset 0 0 0
 </style>
 <link rel="stylesheet" href="./assets/hsk2-quality-standard-v1.css?v=1">
 <link rel="stylesheet" href="./assets/hsk2-approved-cover.css?v=20261123-single-press-all">
-<script src="./assets/hsk2-jade-course-v1.js"></script>
+<script src="./assets/hsk2-jade-course-v1.js?v=2"></script>
 <link rel="stylesheet" href="./assets/hsk2-speech-v559.css">
 <script src="./assets/hsk2-speech-v559.js"></script>
-<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css">
+<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css?v=2">
 </head>
 <body class="hsk2-jade-lesson">
 <div class="app" id="app">
@@ -1480,7 +1480,6 @@ transform:scale(.98)!important;background:#fff4!important;box-shadow:inset 0 0 0
 <script>
 'use strict';
 
-const friendsArt = './assets/hsk2-lesson5-friends-3d/';
 const words=[
  {
   "zh": "朋友",
@@ -1848,14 +1847,8 @@ const activeQuiz = () => state.quizRetry ?? state;
 const dayScenes = ['friends','together','meet','calendar','time','plan'];
 
 // Keep each existing picture frame and load its own high-resolution scene.
-function sceneImage(name, cssClass) {
-  return '<svg class="'+cssClass+' about-premium-photo" aria-hidden="true" focusable="false" '+
-    'viewBox="0 0 512 512" preserveAspectRatio="xMidYMid slice">'+
-    '<image href="'+friendsArt+name+'-hd.webp" width="512" height="512" /></svg>';
-}
-const vocabScenes = ['friends','together','meet','free-time','tomorrow','afternoon','time','plan'];
-const vocabImage = (i,cssClass='about-illustration') => sceneImage(vocabScenes[i],cssClass);
-const stageImage = (name,cssClass='about-stage-photo') => sceneImage(name,cssClass);
+const vocabImage = (i, cssClass = 'about-illustration') => window.PandaGoJadeArt('friends', i, cssClass + ' about-premium-photo');
+const stageImage = (_name, cssClass = 'about-stage-photo') => window.PandaGoJadeScene('friends', cssClass + ' about-premium-photo');
 const storyImage=i=>vocabImage([3,2,5,4,1][i],'about-story-photo');
 const phraseImages=[0,1,2,3,4,5,6,7];
 const hanzi = html => '<strong class="cn" lang="zh-Hans">' + html + '</strong>';

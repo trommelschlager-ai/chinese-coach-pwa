@@ -1382,10 +1382,10 @@ body #app[data-view="5"] #pg433 .approved-story-answer {
 <link rel="stylesheet" href="./assets/hsk2-quality-standard-v1.css?v=1">
 <link rel="stylesheet" href="./assets/hsk2-lesson4-hobby-v2.css">
 <link rel="stylesheet" href="./assets/hsk2-approved-cover.css?v=20261123-single-press-all">
-<script src="./assets/hsk2-jade-course-v1.js"></script>
+<script src="./assets/hsk2-jade-course-v1.js?v=2"></script>
 <link rel="stylesheet" href="./assets/hsk2-speech-v559.css">
 <script src="./assets/hsk2-speech-v559.js"></script>
-<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css">
+<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css?v=2">
 </head>
 <body class="hsk2-jade-lesson">
 <div class="app" id="app">
@@ -1405,7 +1405,6 @@ body #app[data-view="5"] #pg433 .approved-story-answer {
 <script>
 'use strict';
 
-const hobbyArt = './assets/hsk2-lesson4-hobby-3d/';
 const words=[
  {zh:'爱好',py:'àihào',ru:'увлечение, хобби',tones:[4,4],ex:'我的爱好是听音乐。',p:'Wǒ de àihào shì tīng yīnyuè.',r:'Моё хобби — слушать музыку.',fill:'我的____是听音乐。'},
  {zh:'喜欢',py:'xǐhuan',ru:'нравится, любить',tones:[3,0],ex:'我喜欢看书。',p:'Wǒ xǐhuan kàn shū.',r:'Я люблю читать.',fill:'我____看书。'},
@@ -1611,19 +1610,8 @@ const photoAtlas = Object.freeze({
   words:{columns:3,size:1200},
   stages:{columns:2,size:1200}
 });
-function atlasTile(type,index,cssClass='about-illustration') {
-  const {columns,size} = photoAtlas[type];
-  const side = size / columns;
-  const x = side * (index % columns);
-  const y = side * Math.floor(index / columns);
-  return '<svg class="' + cssClass + ' about-premium-photo" aria-hidden="true" focusable="false" ' +
-    'viewBox="' + x + ' ' + y + ' ' + side + ' ' + side + '" preserveAspectRatio="xMidYMid slice">' +
-    '<image href="' + hobbyArt + type + '-v2.webp" width="' + size + '" height="' + size + '" />' +
-    '</svg>';
-}
-const vocabImage = (i,cssClass) => atlasTile('words',i,cssClass);
-const stageIndexes = Object.freeze({tones:0,quiz:1,dialogue:2,finish:3});
-const stageImage = (name,cssClass='about-stage-photo') => atlasTile('stages',stageIndexes[name],cssClass);
+const vocabImage = (i, cssClass = 'about-illustration') => window.PandaGoJadeArt('hobby', i, cssClass + ' about-premium-photo');
+const stageImage = (_name, cssClass = 'about-stage-photo') => window.PandaGoJadeScene('hobby', cssClass + ' about-premium-photo');
 const storyImage = i => vocabImage([3,4,5,6,7][i],'about-story-photo');
 const phraseImages = [3,5,6,3,4,5,6,7];
 const hanzi = html => '<strong class="cn" lang="zh-Hans">' + html + '</strong>';

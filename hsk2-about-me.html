@@ -1458,7 +1458,7 @@ html.course-layout body #app[data-view='1'] #pg433 .pg433-back{position:absolute
 #app #pg433 .premium-level{background:#a83832;color:#fff;font-size:13px;font-weight:800;border-radius:6px;padding:4px 8px;display:inline-block}
 #app #pg433 .premium-cover-progress{display:grid;grid-template-columns:1fr auto;gap:7px;margin:12px 3px;color:#f6ebd6;font-size:14px}
 #app #pg433 .premium-cover-progress progress{grid-column:1/-1;width:100%;height:8px;accent-color:#d4ad6d}
-#app #pg433 .premium-cover-plan{background:#f6ebd6 url('./assets/hsk2-premium/paper-bamboo.webp') right bottom/110px auto no-repeat;border:1px solid #d4ad6d;border-radius:14px;padding:12px;color:#173b30}
+#app #pg433 .premium-cover-plan{background:#f6ebd6;border:1px solid #d4ad6d;border-radius:14px;padding:12px;color:#173b30}
 #app #pg433 .premium-cover-plan h2{color:#173b30;font-size:18px;margin:0 0 6px}
 #app #pg433 .premium-cover-plan ol{list-style:none;padding:0;margin:0;display:grid;gap:0}
 #app #pg433 .premium-cover-plan li{display:flex;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid #d7c6a9;font-size:15px;font-weight:650}
@@ -1515,7 +1515,7 @@ html.course-layout body #app#app[data-view]:not([data-view='1']) #pg433#pg433 .a
 html.course-layout body #app#app[data-view]:not([data-view='1']) #pg433#pg433 .premium-final-copy h1{color:#f6ebd6!important;font-size:clamp(25px,7vw,35px)!important;text-shadow:none!important}
 html.course-layout body #app#app[data-view] #pg433#pg433 .premium-cover{display:flex!important;flex-direction:column!important;min-height:100%!important}
 html.course-layout body #app#app[data-view] #pg433#pg433 .premium-cover-plan{margin:8px 0 0!important;min-height:122px!important}
-html.course-layout body #app#app[data-view] #pg433#pg433 .premium-cover-plan li strong{font-size:clamp(10px,2.8vw,13px)!important;word-break:normal!important;overflow-wrap:normal!important}
+html.course-layout body #app#app[data-view] #pg433#pg433 .premium-cover-plan li strong{font-size:clamp(12px,3.3vw,15px)!important;word-break:normal!important;overflow-wrap:normal!important}
 html.course-layout body #app#app[data-view] #pg433#pg433 .premium-cover-plan li small{font-size:11px!important}
 html.course-layout body #app#app[data-view] #pg433#pg433 .pg433-footer #back,html.course-layout body #app#app[data-view] #pg433#pg433 .pg433-footer #next{color:#f6ebd6!important;text-shadow:none!important}
 html.course-layout body #app#app[data-view] #pg433#pg433 .pg433-footer button:disabled{opacity:.55!important}
@@ -1548,6 +1548,7 @@ html.course-layout body #app#app[data-view]:not([data-view='1']) #pg433#pg433 .r
 html.course-layout body #app#app[data-view]:not([data-view='1']) #pg433#pg433 .quiz-word{font-family:Georgia,'Noto Serif CJK SC','Songti SC',serif!important;min-height:74px;padding:8px!important;border:1px solid #d4ad6d!important;border-radius:8px!important}
 
 </style>
+<script src="./assets/hsk2-jade-course-v1.js?v=2"></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -1797,25 +1798,8 @@ const dayScenes = ['wake','wash','brush','breakfast','work','sleep'];
 
 /* HSK2 About Me premium imagery, exactly matched to approved Lesson 1 character.
    Each inline SVG views one of six/eight REAL 3D raster photo-atlas cells. */
-const photoAtlas = Object.freeze({
-  words:'./assets/hsk2-about-me/about-me-words-3d-atlas.webp?v=20261120v3',
-  stages:'./assets/hsk2-about-me/about-me-stages-3d-atlas.webp?v=20261120v3'
-});
-const aboutArtLabels = ['Панда с глобусом: страна','Панда с часами: сейчас','Панда в квартире: Москва','Панда работает за ноутбуком','Панда слушает музыку','Панда изучает китайский'];
-const atlasTile = (type,index,description,cssClass='about-illustration') => {
-  const isWord = type === 'words', side = isWord ? 512 : 627, cols = isWord ? 3 : 2;
-  const col = index % cols, row = Math.floor(index / cols);
-  return '<svg xmlns="http://www.w3.org/2000/svg" class="' + cssClass + ' about-premium-photo" ' +
-    'viewBox="0 0 ' + side + ' ' + side + '" preserveAspectRatio="xMidYMid slice" ' +
-    'role="img" aria-label="' + description + '">' +
-    '<image href="' + photoAtlas[type] + '" x="' + (-side*col) + '" y="' + (-side*row) + '" ' +
-    'width="' + (cols*side) + '" height="' + (2*side) + '" preserveAspectRatio="none" />' +
-    '</svg>';
-};
-const vocabImage = (i,cssClass='about-illustration') => atlasTile('words',i,aboutArtLabels[i],cssClass);
-const stageIndexes = Object.freeze({grammar:0,tones:1,quiz:2,dialogue:3});
-const stageLabels = Object.freeze({grammar:'Панда рассказывает о жизни в Москве',tones:'Панда говорит в микрофон',quiz:'Панда решает задания',dialogue:'Панды знакомятся и общаются'});
-const stageImage = (name,cssClass='about-stage-photo') => atlasTile('stages',stageIndexes[name],stageLabels[name],cssClass);
+const vocabImage = (i, cssClass = 'about-illustration') => window.PandaGoJadeArt('about', i, cssClass + ' about-premium-photo');
+const stageImage = (name, cssClass = 'about-stage-photo') => window.PandaGoJadeArt('about', name === 'dialogue' ? 6 : 7, cssClass + ' about-premium-photo');
 const storyImage = i => i === 0
   ? stageImage('dialogue','about-story-photo')
   : vocabImage([0,0,2,3,4,5][i],'about-story-photo');

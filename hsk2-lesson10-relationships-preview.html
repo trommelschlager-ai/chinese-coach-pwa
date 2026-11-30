@@ -1698,10 +1698,10 @@ body #app[data-view="5"] #pg433 .approved-story-answer {
 }
 </style><link rel="stylesheet" href="./assets/hsk2-quality-standard-v1.css?v=1">
 <link rel="stylesheet" href="./assets/hsk2-approved-cover.css?v=20261123-single-press-all">
-<script src="./assets/hsk2-jade-course-v1.js"></script>
+<script src="./assets/hsk2-jade-course-v1.js?v=2"></script>
 <link rel="stylesheet" href="./assets/hsk2-speech-v559.css">
 <script src="./assets/hsk2-speech-v559.js"></script>
-<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css">
+<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css?v=2">
 </head>
 <body class="hsk2-jade-lesson">
 <div class="app" id="app">
@@ -1914,22 +1914,8 @@ const dayScenes = ['wake','wash','brush','breakfast','work','sleep'];
 
 const coverHero = './assets/hsk2-lesson10-relationships-cover-v1.webp';
 // Use the same exercise portraits shown in the course video.
-const exerciseArt = './assets/hsk2-lesson5-friends-3d/';
-const shopScenes = {
-  tones: exerciseArt + 'tones-hd.webp',
-  quiz: exerciseArt + 'quiz-hd.webp',
-  finish: coverHero
-};
-function vocabImage(index, cssClass = 'about-illustration') {
-  const x = index % 4 * 100 / 3;
-  const y = index < 4 ? 0 : 100;
-  return '<span class="shop-photo about-premium-photo ' + cssClass +
-    '" data-shop-art aria-hidden="true" style="--shop-art-x:' + x + '%;--shop-art-y:' + y + '%"></span>';
-}
-function stageImage(name, cssClass = 'about-stage-photo') {
-  return '<img class="shop-photo about-premium-photo ' + cssClass + '" src="' +
-    shopScenes[name] + '" alt="" draggable="false">';
-}
+const vocabImage = (i, cssClass = 'about-illustration') => window.PandaGoJadeArt('relationships', i, cssClass + ' shop-photo about-premium-photo');
+const stageImage = (_name, cssClass = 'about-stage-photo') => window.PandaGoJadeScene('relationships', cssClass + ' shop-photo about-premium-photo');
 const storyImage=i=>vocabImage([0,1,2,4,3][i],'about-story-photo');
 const phraseImages=[0,1,2,3,4,5,6,7];
 const hanzi = html => '<strong class="cn" lang="zh-Hans">' + html + '</strong>';

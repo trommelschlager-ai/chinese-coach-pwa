@@ -323,7 +323,7 @@ footer button:not(:disabled):active{transform:none;box-shadow:inset 0 3px 5px #6
 </style>
 <link rel="stylesheet" href="./assets/hsk2-quality-standard-v1.css?v=1">
 <link rel="stylesheet" href="./assets/hsk2-approved-cover.css?v=20261123-single-press-all">
-<script src="./assets/hsk2-jade-course-v1.js"></script>
+<script src="./assets/hsk2-jade-course-v1.js?v=2"></script>
 <link rel="stylesheet" href="./assets/hsk2-speech-v559.css">
 <script src="./assets/hsk2-speech-v559.js"></script>
 <style id="hsk2-lesson2-visible-footer-20261126">
@@ -334,7 +334,7 @@ html.course-layout #app[data-view]:not([data-view="1"]) #pg433 > .pg433-header{f
 html.course-layout #app[data-view]:not([data-view="1"]) #pg433 > .pg433-content{flex:1 1 0%!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important}
 html.course-layout #app[data-view]:not([data-view="1"]) #pg433 > .pg433-footer{flex:0 0 auto!important;position:relative!important;bottom:auto!important;height:auto!important;min-height:64px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
 </style>
-<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css">
+<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css?v=2">
 </head>
 <body class="hsk2-jade-lesson">
 <div class="app" id="app">
@@ -570,8 +570,7 @@ function currentStepComplete() {
   }
 }
 const activeQuiz = () => state.quizRetry ?? state;
-const dayScenes = ['wake','wash','brush','breakfast','work','sleep'];
-const vocabImage = i => courseMode ? art('day-' + dayScenes[i]) : i === 5 ? art('sleep') : '<img src="' + asset + 'word-' + (i+1) + '.webp" alt="">';
+const vocabImage = (i, cssClass = 'about-illustration') => window.PandaGoJadeArt('day', i, cssClass + ' about-premium-photo');
 const art = name => '<img src="' + decoration + name + '.webp" alt="">';
 const hanzi = html => '<strong class="cn" lang="zh-Hans">' + html + '</strong>';
 const toneContours = ['M4 5 Q9 4.5 14 5', 'M4 14 Q6.5 8 14 3', 'M4 6 Q8 21 14 7', 'M4 3 Q9 6 14 14'];
@@ -749,7 +748,7 @@ function newWords() {
 }
 
 function hero(kind,step,title,subtitle) {
-  const illustration = art(courseMode && kind === 'quiz' ? 'course-quiz-panda' : kind + '-panda');
+  const illustration = window.PandaGoJadeScene('day');
   return '<div class="detail-hero ' + kind + '-hero">' +
     (kind === 'tones' ? '<div class="pg-speech-art">' + illustration + '</div>' : illustration) +
     '<div class="hero-message"><span class="tag">Шаг ' + stepNumber(step) + '</span><h1>' + title + '</h1><p>' + subtitle + '</p></div>' +
@@ -892,7 +891,7 @@ function day() {
     '<div class="practice-grid">' + state.dayShuffled.map(i => {
       const position = state.dayOrder.indexOf(i);
       return '<button type="button" class="day-card' + (position >= 0 ? ' selected' : '') + '" data-day="' + i + '"' +
-        (position >= 0 ? ' disabled' : '') + ' aria-label="' + words[i].ru + '">' + art('day-' + dayScenes[i]) + hanzi(words[i].zh) +
+        (position >= 0 ? ' disabled' : '') + ' aria-label="' + words[i].ru + '">' + vocabImage(i) + hanzi(words[i].zh) +
         '<span class="py">' + words[i].py + '</span>' + (position >= 0 ? '<span class="position">' + (position+1) + '</span>' : '') + '</button>';
     }).join('') + '</div><div class="answer" lang="zh-Hans" data-placeholder="Выбери первое действие">' +
     state.dayOrder.map(i => words[i].zh).join(' → ') + '</div><div class="controls"><button type="button" class="soft" data-day-undo>↶ Отменить</button>' +
@@ -998,14 +997,14 @@ function pandaAiShortcut() {
   // Opens the approved seven-stage HSK2 My Day speaking scenario inside Panda AI.
   return '<a class="panda-ai-shortcut" href="./panda-voice-pilot.html?scenario=hsk2-my-day&amp;from=hsk2-lesson1" ' +
     'aria-label="Поговорить с Пандой AI после урока «Мой день»">' +
-    '<img src="./assets/hsk2-lesson1-preview/tones-panda.webp" alt="" loading="lazy">' +
+    '<img src="./assets/hsk2-premium/day.webp" alt="" loading="lazy">' +
     '<span class="panda-ai-shortcut-copy"><strong>🐼 Поговорить с Пандой AI</strong>' +
     '<small>История Панды · 5 вопросов · твой самостоятельный рассказ</small></span>' +
     '<span class="panda-ai-shortcut-arrow" aria-hidden="true">➜</span></a>';
 }
 function lockedPandaAiShortcut() {
   return '<div class="panda-ai-shortcut is-locked" aria-label="Панда AI откроется после учебного диалога">' +
-    '<img src="./assets/hsk2-lesson1-preview/tones-panda.webp" alt="" loading="lazy">' +
+    '<img src="./assets/hsk2-premium/day.webp" alt="" loading="lazy">' +
     '<span class="panda-ai-shortcut-copy"><strong>🔒 Panda AI — после диалога</strong>' +
     '<small>Ответь на три вопроса, чтобы открыть голосовую практику</small></span></div>';
 }
@@ -1035,7 +1034,7 @@ function finish() {
     } catch {}
   }
   const result = (label,value,className='') => '<div class="' + className + '"><dt>' + label + '</dt><dd>' + value + '</dd></div>';
-  return '<div class="final-hero panel"><img src="' + asset + 'hero-reading.webp" alt="Панда с красной книгой"><div>' +
+  return '<div class="final-hero panel"><img src="./assets/hsk2-premium/day.webp" alt=""><div>' +
     '<img class="award" src="' + decoration + (completed ? 'trophy' : 'medal') + '.webp" alt=""><h1>' + (completed ? 'Урок пройден!' : 'Твой прогресс') +
     '</h1><p class="hint">Урок 2 «Мой день»</p></div></div><section class="results panel"><h2>Результаты урока</h2><dl>' +
     result('Прослушаны слова',state.heardWords.length + ' / 6') +

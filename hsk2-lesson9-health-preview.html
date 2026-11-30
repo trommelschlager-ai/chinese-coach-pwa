@@ -2137,10 +2137,10 @@ body #app[data-view="5"] #pg433 .approved-story-answer {
 </style>
 <link rel="stylesheet" href="./assets/hsk2-quality-standard-v1.css?v=1">
 <link rel="stylesheet" href="./assets/hsk2-approved-cover.css?v=20261123-single-press-all">
-<script src="./assets/hsk2-jade-course-v1.js"></script>
+<script src="./assets/hsk2-jade-course-v1.js?v=2"></script>
 <link rel="stylesheet" href="./assets/hsk2-speech-v559.css">
 <script src="./assets/hsk2-speech-v559.js"></script>
-<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css">
+<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css?v=2">
 </head>
 <body class="hsk2-jade-lesson">
 <div class="app" id="app">
@@ -2331,13 +2331,8 @@ const activeQuiz = () => state.quizRetry ?? state;
 const dayScenes = ['wake','wash','brush','breakfast','work','sleep'];
 
 // Custom 3D Panda Go lesson 9 atlas: 8 320px square panels, 4 columns x 2 rows.
-function vocabImage(index,cssClass='about-illustration'){
- const i=Math.max(0,Math.min(7,Number(index)||0)),x=(i%4)*320,y=Math.floor(i/4)*320;
- return '<svg class="'+cssClass+' about-premium-photo" aria-hidden="true" focusable="false" viewBox="'+x+' '+y+' 320 320" preserveAspectRatio="xMidYMid slice">'+
- '<image href="./assets/hsk2-lesson9-vocab-atlas-v1.webp" width="1280" height="640" /></svg>';
-}
-const stageIndexes=Object.freeze({tones:6,quiz:3,dialogue:4,finish:7});
-const stageImage=(name,cssClass='about-stage-photo')=>vocabImage(stageIndexes[name],cssClass);
+const vocabImage = (i, cssClass = 'about-illustration') => window.PandaGoJadeArt('health', i, cssClass + ' about-premium-photo');
+const stageImage = (_name, cssClass = 'about-stage-photo') => window.PandaGoJadeScene('health', cssClass + ' about-premium-photo');
 const storyImage=i=>vocabImage([3,4,5,6,7][i],'about-story-photo');
 const phraseImages=[0,1,2,3,4,5,6,7];
 const hanzi = html => '<strong class="cn" lang="zh-Hans">' + html + '</strong>';
@@ -2583,7 +2578,7 @@ function newWords(){
 function hero(kind,step,title,subtitle) {
   const image = kind === 'tones' ? 'tones' : 'quiz';
   const illustration = kind === 'tones'
-    ? '<img src="./assets/hsk2-lesson9-speech-v560.webp" alt="Панда отдыхает в постели" width="320" height="320">'
+    ? '<img src="./assets/hsk2-premium/health.webp" alt="" width="320" height="320">'
     : stageImage(image,'about-hero-photo');
   return '<div class="detail-hero ' + kind + '-hero">' +
     (kind === 'tones' ? '<div class="pg-speech-art">' + illustration + '</div>' : illustration) +

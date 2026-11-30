@@ -244,16 +244,39 @@ html body.hsk2-jade-lesson #app#app #pg433#pg433 .jade-cover-title h1 {
   display:grid;
   grid-template-columns:repeat(5,minmax(0,1fr));
   list-style:none;
-  padding:12px 3px 20px;
+  padding:11px 3px;
   margin:0;
-  background:var(--jade-paper) url('./hsk2-premium/paper-bamboo.webp') right bottom/100px auto no-repeat;
+  background:var(--jade-paper);
   border:1px solid var(--jade-border);
   border-radius:12px;
   color:var(--jade-ink);
   text-align:center;
 }
-.hsk2-jade-lesson .jade-plan li {display:flex;flex-direction:column;justify-content:center;min-height:48px;padding:0 2px;font-size:clamp(10px,2.9vw,14px);line-height:1.2}
+.hsk2-jade-lesson .jade-plan li {display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:0 2px;font-size:clamp(12px,3.5vw,16px);line-height:1.2}
 .hsk2-jade-lesson .jade-plan li+li {border-left:1px solid #d7c6a9}
-.hsk2-jade-lesson .jade-plan small {display:block;font-size:10px;margin-top:3px}
+.hsk2-jade-lesson .jade-plan small {display:block;font-size:clamp(10px,2.9vw,13px);margin-top:3px}
 .hsk2-jade-lesson .jade-plan span {color:#347056;font-weight:800}
 .hsk2-jade-lesson :focus-visible,.hsk2-jade-map :focus-visible {outline:2px solid #ffe0a1;outline-offset:3px}
+
+/* Lesson interiors and the cover's five-section summary. */
+html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 .pg433-content :is(.pill-title,.l7-horizontal-vocab .pill-title) {
+  background:var(--jade-paper)!important;
+  color:var(--jade-ink)!important;
+  border:1px solid var(--jade-border)!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 .pg433-tabs::after {
+  background:linear-gradient(to right,var(--jade-gold) 0 var(--pg2-progress,0%),#527367 var(--pg2-progress,0%) 100%)!important;
+}
+html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 .pg433-header::before {display:none!important}
+html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 :is(.lesson7-vocab-card,.l7-horizontal-card) {
+  background:var(--jade-paper)!important;
+  border-color:var(--jade-border)!important;
+  box-shadow:0 2px #c6aa76!important;
+}
+html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 :is(.lesson7-vocab-card,.l7-horizontal-card) :is(.cn,.py,.ru) {color:var(--jade-ink)!important}
+html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 .jade-lesson-art {
+  border-color:var(--jade-border)!important;
+  box-shadow:none!important;
+}
