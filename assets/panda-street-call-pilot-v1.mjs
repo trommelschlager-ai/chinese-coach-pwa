@@ -120,14 +120,63 @@ const resolvePersonality=(requested,rng)=>{
  return Object.hasOwn(STREET_CALL_PERSONALITIES,requested)?requested:'street';
 };
 
-export function createStreetCall({assessReply=null,topic='greeting',personality='street',rng=Math.random}={}){
+// Separate, opt-in, browser-local call memory. No transcript, mood, location or family data.
+export const STREET_CALL_MEMORY_KEY='panda-street-call-memory-v1';
+const MEMORY_FIELDS=['name','hobby','occupation'];
+function safeMemoryFacts(input){
+ const facts={};
+ if(!input||typeof input!=='object')return facts;
+ for(const key of MEMORY_FIELDS){
+  const v=input[key];
+  if(typeof v==='string'&&v.length>0&&v.length<=80&&/^[\p{Script=Han}]+$/u.test(v))facts[key]=v;
+ }
+ return facts;
+}
+export function readStreetCallMemory(storage){
+ try{
+  const data=JSON.parse(storage?.getItem(STREET_CALL_MEMORY_KEY)||'null');
+  if(data?.enabled===true)return {enabled:true,facts:safeMemoryFacts(data.facts)};
+ }catch{}
+ return {enabled:false,facts:{}};
+}
+export function setStreetCallMemoryEnabled(storage,enabled){
+ try{
+  if(!storage)return false;
+  if(enabled!==true){storage.removeItem(STREET_CALL_MEMORY_KEY);return true;}
+  const existing=readStreetCallMemory(storage);
+  storage.setItem(STREET_CALL_MEMORY_KEY,JSON.stringify({enabled:true,facts:existing.facts}));
+  return readStreetCallMemory(storage).enabled;
+ }catch{return false;}
+}
+export function clearStreetCallMemory(storage){
+ try{
+  if(!storage)return false;
+  const enabled=readStreetCallMemory(storage).enabled;
+  storage.removeItem(STREET_CALL_MEMORY_KEY);
+  if(enabled)storage.setItem(STREET_CALL_MEMORY_KEY,JSON.stringify({enabled:true,facts:{}}));
+  return Object.keys(readStreetCallMemory(storage).facts).length===0;
+ }catch{return false;}
+}
+export function saveStreetCallMemory(storage,snapshot){
+ const current=readStreetCallMemory(storage);
+ if(!current.enabled||snapshot?.state!=='complete')return false;
+ try{
+  const facts={...current.facts,...safeMemoryFacts(snapshot.sessionFacts)};
+  storage.setItem(STREET_CALL_MEMORY_KEY,JSON.stringify({enabled:true,facts}));
+  return true;
+ }catch{return false;}
+}
+
+export function createStreetCall({assessReply=null,topic='greeting',personality='street',rng=Math.random,memory=null}={}){
  let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null,clarification=null,aside=null,reaction=null;
  const sessionFacts={};
+ const priorFacts=memory?.enabled===true?safeMemoryFacts(memory.facts):{};
  const selectedTopic=Object.hasOwn(STREET_CALL_TOPICS,topic)?topic:'greeting';
  const turns=(selectedTopic==='greeting'?STREET_CALL_TURNS:STREET_CALL_TOPICS[selectedTopic]).slice();
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
- const snapshot=()=>({state,index,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?(clarification?{...turns[index],prompt:clarification}:turns[index]):null,aside,reaction,review,speed,feedback,example,sessionFacts:{...sessionFacts}});
+ const welcome=priorFacts.name?{zh:priorFacts.name+'，好久不见！',py:'Hǎojiǔ bú jiàn! (имя: '+priorFacts.name+')',ru:'Давно не виделись, '+priorFacts.name+'!'}:null;
+ const snapshot=()=>({state,index,welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?(clarification?{...turns[index],prompt:clarification}:turns[index]):null,aside,reaction,review,speed,feedback,example,sessionFacts:{...sessionFacts}});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
