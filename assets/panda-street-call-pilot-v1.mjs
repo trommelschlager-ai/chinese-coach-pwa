@@ -88,10 +88,16 @@ const clarifyActivity={zh:'你是起床、上班，还是做别的事？',py:'N�
 const clarifyEvening={zh:'你是下班、睡觉，还是做别的事？',py:'Nǐ shì xiàbān, shuìjiào, háishi zuò bié de shì?',ru:'Ты заканчиваешь работу, ложишься спать или делаешь что-то другое?'};
 
 // Conservative compositional parser: every clause must match the current question.
+function wrongPeriod(value,current){
+ const m=value.match(/^(?:我)?(早上|上午|中午|下午|晚上)/);
+ if(!m)return false;
+ return current===STREET_CALL_TOPICS.daily[1]?/中午|下午|晚上/.test(m[1]):current===STREET_CALL_TOPICS.daily[2]?m[1]!=='晚上':false;
+}
 function compoundParts(raw,current,activityQuestion){
  const text=String(raw??'').normalize('NFC').trim().replace(/[。！？.!?]+$/u,'');
- const parts=text.split(/(?:，|、|,|；|;|然后|接着|之后|再|还有|以及|和|也)/u).map(clean);
+ const parts=text.split(/(?:[，、,；;]*(?:然后|接着|之后|再|还有|以及|和|也)[，、,；;]*|[，、,；;]+)/u).map(clean);
  if(parts.length<2||parts.length>5||parts.some(p=>!p))return null;
+ if(activityQuestion&&parts.some(p=>wrongPeriod(p,current)))return null;
  const normalized=parts.map(p=>activityQuestion?p.replace(timedActivity,''):p);
  if(normalized.some(p=>!p||!current.answers.test(p)))return null;
  return parts;
@@ -145,12 +151,12 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      return {kind:'reciprocal',...snapshot()};
    }
    const activityQuestion=selectedTopic==='daily'&&(index===1||index===2);
-   if(activityQuestion&&timeOnly.test(value)){
+   if(activityQuestion&&!wrongPeriod(value,current)&&timeOnly.test(value)){
      clarification=index===1?clarifyActivity:clarifyEvening;
      review=false;feedback='';example=null;
      return {kind:'clarify',...snapshot()};
    }
-   const candidate=activityQuestion?value.replace(timedActivity,''):value;
+   const candidate=activityQuestion?(wrongPeriod(value,current)?'':value.replace(timedActivity,'')):value;
    const allowCompound=activityQuestion||(selectedTopic==='hobby'&&index===0)||current===STREET_CALL_TOPICS.plans[0];
    const parts=allowCompound&&!current.answers.test(candidate)?compoundParts(text,current,activityQuestion):null;
    let assessment=null;
