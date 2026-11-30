@@ -176,3 +176,28 @@ test('work plans extend dialogue and preserve workplace and hours',()=>{
  const d=createStreetCall({topic:'work'});d.accept();d.answer('没工作');
  assert.equal(d.answer('休息').turn.prompt.zh,'先走啦！');
 });
+
+test('daily accepts several relevant activities but not unrelated clauses',()=>{
+ const c=createStreetCall({topic:'daily'});c.accept();c.answer('吃了');
+ assert.equal(c.answer('我早上八点起床，然后吃早饭').kind,'next');
+ assert.equal(c.snapshot().sessionFacts.morning,'我早上八点起床然后吃早饭');
+ assert.equal(c.answer('看书，然后我要一碗面').kind,'retry');
+ assert.equal(c.answer('看书，然后睡觉').kind,'next');
+ assert.equal(c.answer('再见').kind,'complete');
+});
+test('hobby accepts multiple familiar interests without treating unrelated words as correct',()=>{
+ const c=createStreetCall({topic:'hobby'});c.accept();
+ assert.equal(c.answer('听音乐和买东西').kind,'retry');
+ assert.equal(c.answer('我喜欢听音乐和看书').turn.prompt.zh,'你为什么喜欢这个爱好？');
+ assert.equal(c.answer('放松').kind,'next');
+});
+test('plans asks when only after a stated destination',()=>{
+ const c=createStreetCall({topic:'plans'});c.accept();
+ assert.equal(c.answer('我打算去超市').turn.prompt.zh,'你打算什么时候去？');
+ assert.equal(c.answer('晚上七点').kind,'next');
+ assert.equal(c.snapshot().sessionFacts.planTime,'晚上七点');
+ assert.equal(c.answer('再见').kind,'complete');
+ const d=createStreetCall({topic:'plans'});d.accept();
+ assert.equal(d.answer('没计划').turn.prompt.zh,'先走啦！');
+ assert.equal(d.answer('拜拜').kind,'complete');
+});
