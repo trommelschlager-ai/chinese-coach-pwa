@@ -201,6 +201,26 @@ function styledPrompt(prompt,personality,mission){
  return registerVariants[prompt.zh]?.[personality]||prompt;
 }
 
+const registerReactions=Object.freeze({
+ positive:{
+ friendly:registerLine('太好了！','Tài hǎo le!','Отлично!'),
+ formal:registerLine('很高兴听到这个消息。','Hěn gāoxìng tīngdào zhège xiāoxi.','Рад это слышать.'),
+ assertive:registerLine('不错！','Búcuò!','Неплохо!'),
+ humorous:registerLine('哟，真不错！','Yō, zhēn búcuò!','О, вот это здорово!')
+ },
+ tired:{
+ friendly:registerLine('辛苦啦，休息一下吧。','Xīnkǔ la, xiūxi yíxià ba.','Устал, отдохни немного.'),
+ formal:registerLine('您辛苦了。','Nín xīnkǔ le.','Вы немало потрудились.'),
+ assertive:registerLine('别太累了，休息一下。','Bié tài lèi le, xiūxi yíxià.','Не переутомляйся, отдохни.'),
+ humorous:registerLine('今天辛苦啦！','Jīntiān xīnkǔ la!','Ну и потрудился ты сегодня!')
+ }
+});
+function styledReaction(reaction,personality,mission){
+ if(!reaction||mission||personality==='street')return reaction;
+ const key=reaction===reactions.positive?'positive':reaction===reactions.tired?'tired':null;
+ return registerReactions[key]?.[personality]||reaction;
+}
+
 // Reviewed two-way conversation bank. Answers describe a fictional virtual tutor.
 const FREE_TURN=turn('你想聊什么？','Nǐ xiǎng liáo shénme?','О чём хочешь поговорить?','你叫什么名字？','Nǐ jiào shénme míngzi?','Как тебя зовут?',/^$/);
 const questionBank=[
@@ -277,7 +297,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
  const welcome=priorFacts.name?{zh:priorFacts.name+'，好久不见！',py:'Hǎojiǔ bú jiàn! (имя: '+priorFacts.name+')',ru:'Давно не виделись, '+priorFacts.name+'!'}:null;
- const snapshot=()=>({state,index,free,freeTurns,mission,welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:styledPrompt(clarification||turns[index].prompt,selectedPersonality,mission)}:null,aside,reaction,review,speed,feedback,example,sessionFacts:{...sessionFacts}});
+ const snapshot=()=>({state,index,free,freeTurns,mission,welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:styledPrompt(clarification||turns[index].prompt,selectedPersonality,mission)}:null,aside,reaction:styledReaction(reaction,selectedPersonality,mission),review,speed,feedback,example,sessionFacts:{...sessionFacts}});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
