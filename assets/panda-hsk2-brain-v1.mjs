@@ -16,7 +16,7 @@ const patterns={
 104:[/^我(?:喜欢|不喜欢|的爱好是)[\p{Script=Han}]{1,16}$/u,/^我周末(?:喜欢|常常|有时候|不)[\p{Script=Han}]{1,16}$/u,/^(?:我)?(?:很喜欢|喜欢|不喜欢)运动$/u],
 105:[/^(?:我)?(?:明天(?:下午)?)?(?:我)?(?:有空|没空|没有时间|有时间)$/u,/^(?:我们)?(?:上午|下午|晚上)?[零〇一二两三四五六七八九十0-9]{1,3}点(?:半|一刻|三刻|[零〇一二两三四五六七八九十0-9]{1,3}分?)?(?:见面)?吧?$/u,/^(?:我们)?一起(?:去公园|吃饭|喝咖啡|看电影|学习中文)吧?$/u],
 106:[/^我昨天(?:看了电影|听了音乐|看了书|去了公园|上班了|没有上班|跑步了|游泳了|没做什么)$/u,/^(?:我)?(?:昨天)?(?:没有运动|没运动|跑步了|游泳了|运动了)$/u,/^(?:我)?(?:去年)?(?:去过|没去过|没有去过)上海$/u],
-107:[/^我(?:明天)?(?:打算|想|准备|不打算)[\p{Script=Han}]{1,16}$/u,/^我(?:下个月)?(?:想去[\p{Script=Han}]{1,12}|不打算旅行)$/u,/^因为我(?:喜欢|想)[\p{Script=Han}]{1,16}$/u],
+107:[/^我(?:明天)?(?:不打算|打算|想|准备)(?:在家)?(?:去|学|看|听|吃|喝|做|买|参加|练习|工作|上班|上学|休息|运动|跑步|游泳|旅行|睡觉|见|约|读|写|打|玩|帮|准备|学习|复习)[\p{Script=Han}]{0,16}$/u,/^我(?:下个月)?(?:想去[\p{Script=Han}]{1,12}|不打算旅行)$/u,/^因为我(?:喜欢|想)[\p{Script=Han}]{1,16}$/u],
 108:[/^我(?:想|不想)买[\p{Script=Han}]{1,16}$/u,/^我喜欢[\p{Script=Han}]{1,6}色$/u,/^(?:这件衣服)?(?:很好看|很漂亮|太贵了|很便宜|不喜欢)$/u],
 109:[/^(?:我)?(?:今天)?(?:很好|身体很好|不舒服|有点儿不舒服|好多了)$/u,/^(?:我)?(?:有点儿)?(?:头疼|发烧了|不舒服|没事)$/u,/^我(?:现在)?想(?:休息|休息一下|看医生|喝水)$/u],
 110:[/^(?:你好)?我(?:也)?很高兴认识你$/u,/^(?:好啊|可以|不好意思我没空|下次吧|我周末没空)$/u,/^(?:我们)?在[\p{Script=Han}]{1,12}见面吧?$/u]};
@@ -267,6 +267,19 @@ export function replyHSK2(raw,id,index,done=false,context=null){
    }[experience[1]];
    return {kind:'variant',spoken:line([raw,(input.startsWith('我')?'wǒ ':'')+pinyin,ru])};
   }
+ }
+ const topicId=Number(id);
+ if(!done&&topicId===108&&index===2&&/^(?:我)?(?:能|可以)(?:试试|试穿)(?:吗)?$/u.test(input))
+  return {kind:'social',line:line(['可以。','Kěyǐ.','Можно.']),context};
+ if(!done&&!/[?？]/u.test(raw)){
+  const color=/^(?:我喜欢)?(?:红|蓝|黑|白|绿|黄|紫|粉|橙|灰|棕|米|深蓝|浅蓝)色$/u.test(input);
+  const reviewed=topicId===107&&index===0?/^(?:我)?(?:明天)?(?:没有计划|还没想好)$/u.test(input)
+   :topicId===107&&index===2?input==='因为工作需要'
+   :topicId===108&&index===1?color
+   :topicId===108&&index===2?/^(?:有点儿?贵|太小了|太大了)$/u.test(input):false;
+  if(reviewed)return {kind:'variant',spoken:knownHSK2(raw)};
+  if(topicId===108&&index===1&&/^我喜欢.+色$/u.test(input)&&!/^我喜欢(?:这|那)个颜色$/u.test(input))
+   return {kind:'unknown',line:clarificationLine(6),context};
  }
  const aspect=everydayAspect(raw,context);if(aspect)return aspect;
  const early=spokenEveryday(raw,context);if(early)return early;
