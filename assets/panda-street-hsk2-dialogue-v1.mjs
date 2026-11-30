@@ -12,7 +12,7 @@ const moods=[
 ];
 export function createLessonConversation({brain=null}={}){
  let prompt=OPEN, facts=[],turns=0,ended=false;
- const keep=(id,f)=>{if(!facts.some(x=>x.id===id))facts.push({id,line:f});};
+ const keep=(id,f)=>{const i=facts.findIndex(x=>x.id===id);if(i<0)facts.push({id,line:f});else facts[i]={id,line:f};};
  function reset(){prompt=OPEN;facts=[];turns=0;ended=false;brain?.setPrompt?.(OPEN);return prompt}
  function reply(raw){
   const s=clean(raw);if(!s)return {kind:'empty',message:'Напиши ответ по-китайски.',prompt};
@@ -21,17 +21,27 @@ export function createLessonConversation({brain=null}={}){
   if(/^(?:我)?(?:不明白|没听懂|听不懂|不知道|请再说一遍|再说一遍)$/.test(s))return {kind:'help',prompt,message:'Посмотри перевод вопроса. Можно ответить коротко.'};
   if(/^(?:再见|拜拜|下次聊)$/.test(s)){ended=true;return {kind:'end',panda:Q.end,accepted:true};}
   let next=null,matched=false;
+  // Split only a trailing, explicit reciprocal question; never treat arbitrary text as a fact.
+  const combined=String(raw).trim().match(/^(.+?)[，。！？、,.?!\s]*(你呢|你怎么样|你最近怎么样)[？?。]?$/);
+  if(combined&&clean(combined[1])){const first=reply(combined[1]);if(first.accepted)return {...first,reciprocal:Q.back,message:'Ответ и встречный вопрос приняты.'};return first;}
   if(prompt===Q.rest&&/^(?:想|想休息|我想休息|是|对|好|好啊|不想|不想休息|我不想休息)$/.test(s)){
    matched=true; if(/^(?:我)?想(?:休息)?$/.test(s))keep('rest',line('我想休息一下。','Wǒ xiǎng xiūxi yíxià.','Я хочу немного отдохнуть.'));next=Q.end;
   }else if([Q.busy,Q.tired,Q.neutral].includes(prompt)&&/^(?:因为)?(?:我)?(?:最近|今天)?(?:工作(?:很|太|有点)?忙|上班|在上班|在工作|工作|加班)$/.test(s)){
-   matched=true; if(/工作(?:很|太|有点)?忙/.test(s))keep('work',line('最近工作很忙。','Zuìjìn gōngzuò hěn máng.','В последнее время много работы.'));else if(/加班/.test(s))keep('work',line('我加班。','Wǒ jiābān.','Я работаю сверхурочно.'));else keep('work',line('我在工作。','Wǒ zài gōngzuò.','Я работаю.'));next=Q.rest;
+   matched=true; const time=s.includes('最近')?'最近':s.includes('今天')?'今天':'',tp=time==='最近'?'Zuìjìn ':time==='今天'?'Jīntiān ':'',tr=time==='最近'?'В последнее время ':time==='今天'?'Сегодня ':'';
+   const work=s.match(/工作(很|太|有点)?忙$/);
+   if(work){const intensity=work[1]||'',ip={'很':'hěn ','太':'tài ','有点':'yǒudiǎn ','':''}[intensity],ir={'很':'много работы','太':'слишком много работы','有点':'немного занят работой','':'много дел на работе'}[intensity];keep('work',line((time||'')+'工作'+intensity+'忙。',tp+(tp?'gōngzuò':'Gōngzuò')+' '+ip+'máng.',(tr+ir).replace(/^./,c=>c.toUpperCase())+'.'))}
+   else if(/加班/.test(s))keep('work',line((time||'我')+'加班。',(tp||'Wǒ ')+'jiābān.',(tr||'Я ')+'работаю сверхурочно.'));
+   else if(/(?:在工作|在上班|上班)$/.test(s))keep('work',line((time||'我')+'在工作。',(tp||'Wǒ ')+'zài gōngzuò.',(tr||'Я ')+'работаю.'));
+   next=Q.rest;
   }else{
    const mood=moods.find(x=>x[0].test(s));
    if(mood){matched=true;next=prompt===OPEN?Q[mood[1]]:Q.rest;
     // Keep literal meaning rather than upgrading intensity or inventing timing.
     const normalized=s.replace(/^(?:我)?(?:最近|今天)?/,'').replace(/[了啊呀呢吧]$/,'');
     const dict={'忙':line('我忙。','Wǒ máng.','Я занят.'),'有点忙':line('我有点忙。','Wǒ yǒudiǎn máng.','Я немного занят.'),'很忙':line('我很忙。','Wǒ hěn máng.','Я очень занят.'),'累':line('我累。','Wǒ lèi.','Я устал.'),'有点累':line('我有点累。','Wǒ yǒudiǎn lèi.','Я немного устал.'),'很累':line('我很累。','Wǒ hěn lèi.','Я очень устал.'),'还行':line('我还行。','Wǒ hái xíng.','У меня всё нормально.'),'不错':line('我不错。','Wǒ búcuò.','У меня всё неплохо.'),'还不错':line('我还不错。','Wǒ hái búcuò.','У меня всё неплохо.'),'挺好的':line('我挺好的。','Wǒ tǐng hǎo de.','У меня всё хорошо.'),'很好':line('我很好。','Wǒ hěn hǎo.','У меня всё хорошо.')};
-    if(dict[normalized])keep('mood',dict[normalized]);
+    Object.assign(dict,{'太忙':line('我太忙。','Wǒ tài máng.','Я слишком занят.'),'不太忙':line('我不太忙。','Wǒ bú tài máng.','Я не очень занят.'),'太累':line('我太累。','Wǒ tài lèi.','Я слишком устал.'),'挺忙':line('我挺忙。','Wǒ tǐng máng.','Я довольно занят.'),'挺累':line('我挺累。','Wǒ tǐng lèi.','Я довольно устал.'),'还好':line('我还好。','Wǒ hái hǎo.','У меня всё нормально.'),'一般':line('一般。','Yìbān.','Так себе.'),'就那样':line('就那样吧。','Jiù nàyàng ba.','Да так, как обычно.'),'不太好':line('我不太好。','Wǒ bú tài hǎo.','У меня дела не очень.'),'不好':line('我不好。','Wǒ bù hǎo.','У меня дела плохо.'),'挺好':line('我挺好。','Wǒ tǐng hǎo.','У меня всё хорошо.')});
+    if(dict[normalized]){const v=dict[normalized],time=s.includes('最近')?'最近':s.includes('今天')?'今天':'';if(time&&v.zh.startsWith('我'))keep('mood',line('我'+time+v.zh.slice(1),'Wǒ '+(time==='最近'?'zuìjìn':'jīntiān')+v.py.slice(2),(time==='最近'?'В последнее время: ':'Сегодня: ')+v.ru));else keep('mood',v)}
+    if(normalized==='不太忙')next=Q.neutral;
    }
   }
   if(!matched){
@@ -43,3 +53,5 @@ export function createLessonConversation({brain=null}={}){
  }
  return {reset,reply,summary:()=>facts.map(x=>({...x.line})),getState:()=>({prompt,turns,ended})};
 }
+
+export function assessChallenge(raw){const text=String(raw??'').trim();const parts=text.split(/[，。！？、,.?!]+/).map(x=>x.trim()).filter(Boolean);let mood=false,reciprocal=false,reason=false;const unknown=[];for(let part of parts){let s=clean(part);const tail=s.match(/^(.*?)(你呢|你最近怎么样|你怎么样)$/);if(tail){reciprocal=true;s=tail[1];if(!s)continue}if(moods.some(x=>x[0].test(s))){mood=true;continue}if(/^(?:因为)?(?:我)?(?:最近|今天)?(?:工作(?:很|太|有点)?忙|加班|没睡好|睡得不好)$/.test(s)){reason=true;continue}const combo=s.match(/^(.+?)因为(.+)$/);if(combo&&moods.some(x=>x[0].test(combo[1]))&&/^(?:我)?(?:最近|今天)?(?:工作(?:很|太|有点)?忙|加班|没睡好)$/.test(combo[2])){mood=true;reason=true;continue}unknown.push(part)}return {mood,reciprocal,reason,unknown,complete:mood&&reciprocal&&unknown.length===0};}
