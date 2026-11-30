@@ -2166,9 +2166,24 @@ const words=[{"zh":"身体","py":"shēntǐ","ru":"тело, организм","t
 const OPTIONS=[["我今天身体很好。","Wǒ jīntiān shēntǐ hěn hǎo.","Я сегодня хорошо себя чувствую."],["我今天有点儿不舒服。","Wǒ jīntiān yǒudiǎnr bù shūfu.","Я сегодня немного плохо себя чувствую."],["我头疼，想休息。","Wǒ tóuténg, xiǎng xiūxi.","У меня болит голова, хочу отдохнуть."],["我生病了，想去看医生。","Wǒ shēngbìng le, xiǎng qù kàn yīshēng.","Я заболел и хочу обратиться к врачу."],["我觉得好多了。","Wǒ juéde hǎo duō le.","Мне уже гораздо лучше."]];
 const QUESTIONS=[{"q":"你今天怎么样？","p":"Nǐ jīntiān zěnmeyàng?","ru":"Как ты сегодня себя чувствуешь?","options":[["我今天身体很好。","Wǒ jīntiān shēntǐ hěn hǎo.","Я сегодня хорошо себя чувствую."],["我今天有点儿不舒服。","Wǒ jīntiān yǒudiǎnr bù shūfu.","Я сегодня немного плохо себя чувствую."],["我觉得好多了。","Wǒ juéde hǎo duō le.","Мне уже гораздо лучше."]]},{"q":"你哪儿不舒服？","p":"Nǐ nǎr bù shūfu?","ru":"Что тебя беспокоит?","options":[["我头疼。","Wǒ tóuténg.","У меня болит голова."],["我发烧了。","Wǒ fāshāo le.","У меня температура."],["我没事。","Wǒ méi shì.","Со мной всё в порядке."]]},{"q":"你现在想做什么？","p":"Nǐ xiànzài xiǎng zuò shénme?","ru":"Что ты сейчас хочешь сделать?","options":[["我想休息一下。","Wǒ xiǎng xiūxi yíxià.","Я хочу немного отдохнуть."],["我想去看医生。","Wǒ xiǎng qù kàn yīshēng.","Я хочу сходить к врачу."],["我想喝点儿水。","Wǒ xiǎng hē diǎnr shuǐ.","Я хочу выпить немного воды."]]}];
 const phrases = words.map(({ex,p,r}) => [ex,p,r]);
-const dialogue = QUESTIONS.map(({q,p,ru,options}) => ({
+const symptomDialogue = QUESTIONS.map(({q,p,ru,options}) => ({
   prompt:[q,p,ru], answers:options.map(([zh,,translation]) => [zh,translation])
 }));
+const healthyQuestion = {
+  prompt:['你现在想做什么？','Nǐ xiànzài xiǎng zuò shénme?','Что ты сейчас хочешь сделать?'],
+  answers:[['我想喝点儿水。','Я хочу выпить немного воды.'],['我想休息一下。','Я хочу немного отдохнуть.']]
+};
+const healthyFollowUp = {
+  prompt:['你应该多休息。','Nǐ yīnggāi duō xiūxi.','Тебе следует больше отдыхать.'],
+  answers:[['我没事。','Со мной всё в порядке.']]
+};
+function currentDialogue() {
+  const reply = state.chat[0];
+  if (reply !== QUESTIONS[0].options[0][0] && reply !== QUESTIONS[0].options[2][0]) return symptomDialogue;
+  // Existing saved replies retain their original questions.
+  if (state.chat.length > 1 && !healthyQuestion.answers.some(([text]) => text === state.chat[1])) return symptomDialogue;
+  return [symptomDialogue[0], healthyQuestion, healthyFollowUp];
+}
 const normalize = text => String(text).replace(/[\p{P}\s]/gu,'');
 const listening = words.map((w,i)=>[w.py,i]);
 const profileSentences = [...phrases];
@@ -2305,7 +2320,7 @@ function sectionComplete(section) {
     case 1: return state.grammarDone === true;
     case 2: return speechDone();
     case 3: return coreQuizDone();
-    case 4: return state.chat.length === dialogue.length;
+    case 4: return state.chat.length === symptomDialogue.length;
     default: return false;
   }
 }
@@ -2714,7 +2729,7 @@ function grammar() {
  '<div class="tokens about-grammar-tokens">'+tokenButtons([2,0,4,1,5,3],state.grammar,'gram')+'</div>'+
  '<div class="answer about-grammar-answer" lang="zh-Hans" data-placeholder="Выбери слова по порядку">'+current+'</div>'+
  '<div class="controls grammar-actions about-grammar-actions"><button type="button" class="soft" data-gram-undo>Отменить</button>'+
- '<button type="button" class="soft" data-gram-clear>Очистить</button>'+
+ '<button type="button" class="soft" data-gram-clear>Повторить</button>'+
  '<button type="button" class="primary" data-gram-check>✓ Проверить</button></div>'+
  safeStatus()+(state.grammarDone&&!feedback?'<p class="feedback good">✓ Верно!</p>':'');
 }
@@ -2784,20 +2799,20 @@ function personalStory() {
 
 function chat() {
   const i = state.chat.length;
-  const exchange = dialogue[i];
+  const exchange = currentDialogue()[i];
   return '<h1 class="pill-title approved-phrases-title">💬 Фразы и диалог</h1>' + phraseCards() +
-    '<section class="dialogue"><div class="about-dialogue-head">' + stageImage('dialogue','about-dialogue-image') + '<div><h2>Разговор с Пандой</h2><p class="hint">Учебный сценарий. Выбери или произнеси один из ответов.</p></div></div>' +
-    state.chat.map((reply,j) => bubble('Панда',dialogue[j].prompt) + bubble('Ты',dialogue[j].answers.find(a => a[0] === reply) ?? [reply,''])).join('') +
+    '<section class="dialogue"><div class="about-dialogue-head">' + stageImage('dialogue','about-dialogue-image') + '<div><h2>Разговор с Пандой</h2><p class="hint">Учебный сценарий. Напиши ответ, произнеси его или выбери вариант.</p></div></div>' +
+    state.chat.map((reply,j) => bubble('Панда',currentDialogue()[j].prompt) + bubble('Ты',currentDialogue()[j].answers.find(a => a[0] === reply) ?? [reply,''])).join('') +
     (exchange ? bubble('Панда',exchange.prompt) + '<div class="choice-grid">' + exchange.answers.map(([answer,translation],j) =>
       '<button type="button" class="choice" data-chat="' + j + '"><span lang="zh-Hans">' + answer + '</span><span class="py">' +
-      (replyPinyin.get(normalize(answer)) || '') + '</span><span class="ru">' + translation + '</span></button>').join('') + '</div><div class="controls"><button type="button" class="soft" data-mic="chat">🎙 Ответить голосом</button></div>' :
+      (replyPinyin.get(normalize(answer)) || '') + '</span><span class="ru">' + translation + '</span></button>').join('') + '</div><div class="controls"><button type="button" class="soft" data-mic="chat">🎙 Ответить голосом</button></div><form class="controls" data-chat-form style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input style="min-width:0;min-height:44px;font-size:16px" name="reply" aria-label="Ответ на китайском" placeholder="Напиши ответ" maxlength="120" required><button class="soft" type="submit">Отправить</button></form>' :
       '<p class="feedback good">✓ Ты ответил на все три вопроса.</p>') + safeStatus() +
     (i ? '<div class="controls"><button type="button" class="soft" data-chat-reset>Начать диалог заново</button></div>' : '') + '</section>' +
-    '<div class="controls"><button type="button" class="soft" data-step="8">К итогам →</button></div>';
+    (i === symptomDialogue.length ? '<div class="controls"><button type="button" class="soft" data-step="8">К итогам →</button></div>' : '');
 }
 
 function finish() {
-  const completed = coreQuizDone() && state.grammarDone && state.chat.length === dialogue.length;
+  const completed = coreQuizDone() && state.grammarDone && state.chat.length === symptomDialogue.length;
   const result = (label,value) => '<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
   return '<div class="final-hero panel">'+stageImage('finish','about-final-photo')+'<div><h1>'+
     (completed?'Урок пройден!':'Твой прогресс')+'</h1><p class="hint">Урок 9 «Здоровье и самочувствие»</p></div></div>'+
@@ -2807,7 +2822,7 @@ function finish() {
     result('Грамматика',state.grammarDone?'✓ Выполнено':'Ожидает проверки')+
     result('Произношение',speechCount()+' / 8')+
     result('Мой рассказ',state.personalRead.length?'✓ Произнесён':'Можно повторить')+
-    result('Ответы в диалоге',state.chat.length+' / '+dialogue.length)+
+    result('Ответы в диалоге',state.chat.length+' / '+symptomDialogue.length)+
     '</dl><div class="controls"><button type="button" class="soft" data-step="3">Вернуться к тестам</button>'+
     '<a class="soft lesson-map-link" href="./hsk2-life-course.html?view=map">Все уроки</a></div></section>';
 }
@@ -3031,7 +3046,7 @@ function markSelfSpoken(index) {
 }
 function onMic(id) {
   if (id === 'chat') {
-    const row = dialogue[state.chat.length];
+    const row = currentDialogue()[state.chat.length];
     if (!row) return;
     recognize(row.answers.map(a => a[0]),answer => {
       state.chat.push(answer);
@@ -3056,6 +3071,29 @@ function onMic(id) {
   }
 }
 
+app.addEventListener('submit', event => {
+  if (!event.target.matches('[data-chat-form]')) return;
+  event.preventDefault();
+  const exchange = currentDialogue()[state.chat.length];
+  if (!exchange) return;
+  const answer = normalize(event.target.elements.reply.value);
+  if (!answer) return;
+  const exact = exchange.answers.findIndex(([text]) => normalize(text) === answer);
+  if (exact >= 0) {
+    actions.chat(exact);
+    return;
+  }
+  const matches = exchange.answers.filter(([text]) => normalize(text).includes(answer));
+  if (matches.length === 1) {
+    setStatus('Попробуй ответить полной фразой: ' + matches[0][0]);
+    const model = [...workspace.querySelectorAll('[data-chat]')].find(button =>
+      button.textContent.includes(matches[0][0]));
+    model?.focus();
+    return;
+  }
+  setStatus('Попробуй ответить по образцу или выбери подходящий вариант.');
+});
+
 function followDialogue() {
   const target = workspace.querySelector('.dialogue .chat-bubble:last-of-type');
   if (target) target.scrollIntoView({block:'nearest'});
@@ -3066,7 +3104,7 @@ function checkOrder(part,length,success,failure) {
   const ok = order.length === length && order.every((value,i) => value === i);
   state[part + 'Done'] = ok;
   save();
-  setStatus(ok ? success : failure,ok);
+  setStatus(ok ? success : (order.length === 0 ? 'Выбери слова по порядку.' : 'Проверь порядок слов и нажми «Повторить».'),ok);
   render();
 }
 
@@ -3126,7 +3164,7 @@ const actions = {
   },
   chat: value => {
     clearMedia();
-    state.chat.push(dialogue[state.chat.length].answers[Number(value)][0]);
+    state.chat.push(currentDialogue()[state.chat.length].answers[Number(value)][0]);
     update();
     followDialogue();
   },

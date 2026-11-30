@@ -649,6 +649,7 @@ function reconcileUnlockedProgress() {
 function move(step,advance = false) {
   const target = Math.max(1,Math.min(8,Number(step) || 1));
   if (!canOpenStep(target,advance)) {
+    if (state.step === 1) move(2);
     setStatus('Сначала пройди предыдущий раздел и нажми «Дальше».');
     return;
   }
@@ -1012,11 +1013,11 @@ function chat() {
   const i = state.chat.length;
   const exchange = dialogue[i];
   return '<h1 class="pill-title">💬 Фразы и диалог</h1>' + phraseCards() +
-    '<section class="dialogue"><h2>Разговор с Пандой</h2><p class="hint">Учебный сценарий. Выбери или произнеси один из ответов.</p>' +
+    '<section class="dialogue"><h2>Разговор с Пандой</h2><p class="hint">Учебный сценарий. Напиши ответ, произнеси его или выбери вариант.</p>' +
     state.chat.map((reply,j) => bubble('Панда',dialogue[j].prompt) + bubble('Ты',dialogue[j].answers.find(a => a[0] === reply) ?? [reply,''])).join('') +
     (exchange ? bubble('Панда',exchange.prompt) + '<div class="choice-grid">' + exchange.answers.map(([answer,translation],j) =>
       '<button type="button" class="choice" data-chat="' + j + '"><span lang="zh-Hans">' + answer + '</span><span class="ru">' +
-      translation + '</span></button>').join('') + '</div><div class="controls"><button type="button" class="soft" data-mic="chat">🎙 Ответить голосом</button></div>' :
+      translation + '</span></button>').join('') + '</div><div class="controls"><button type="button" class="soft" data-mic="chat">🎙 Ответить голосом</button></div><form class="controls" data-chat-form style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input style="min-width:0;min-height:44px;font-size:16px" name="reply" aria-label="Ответ на китайском" placeholder="Напиши ответ" maxlength="120" required><button class="soft" type="submit">Отправить</button></form>' :
       '<p class="feedback good">✓ Ты ответил на все три вопроса.</p>') + safeStatus() +
     (i ? '<div class="controls"><button type="button" class="soft" data-chat-reset>Начать диалог заново</button></div>' : '') + '</section>' +
     (i === dialogue.length ? personalRoutine() + pandaAiShortcut() : lockedPandaAiShortcut());
@@ -1293,6 +1294,59 @@ function onMic(id) {
     });
   }
 }
+
+app.addEventListener('submit', event => {
+  if (!event.target.matches('[data-chat-form]')) return;
+  event.preventDefault();
+  const exchange = dialogue[state.chat.length];
+  if (!exchange) return;
+  const answer = normalize(event.target.elements.reply.value);
+  if (!answer) return;
+  if (state.chat.length === 0) {
+    const hours = ['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+    const timing = answer.match(/^(?:我)?(?:每天)?(1[0-2]|[1-9]|十二|十一|[一二两三四五六七八九十])点(起床)?$/);
+    if (timing) {
+      const hour = hours[Number(timing[1]) - 1] || timing[1];
+      const model = '我' + hour + '点起床。';
+      if (!timing[2]) {
+        setStatus('Попробуй ответить полной фразой: ' + model);
+        const clip = clips.get(normalize(model));
+        if (clip) {
+          clearMedia();
+          const player = new Audio(clip);
+          audio = player;
+          player.play().catch(() => {});
+        } else if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(model);
+          utterance.lang = 'zh-CN';
+          utterance.rate = 0.85;
+          window.speechSynthesis.speak(utterance);
+        }
+        return;
+      }
+      clearMedia();
+      state.chat.push(model);
+      update();
+      followDialogue();
+      return;
+    }
+  }
+  const exact = exchange.answers.findIndex(([text]) => normalize(text) === answer);
+  if (exact >= 0) {
+    actions.chat(exact);
+    return;
+  }
+  const matches = exchange.answers.filter(([text]) => normalize(text).includes(answer));
+  if (matches.length === 1) {
+    setStatus('Попробуй ответить полной фразой: ' + matches[0][0]);
+    const model = [...workspace.querySelectorAll('[data-chat]')].find(button =>
+      button.textContent.includes(matches[0][0]));
+    model?.focus();
+    return;
+  }
+  setStatus('Попробуй ответить по образцу или выбери подходящий вариант.');
+});
 
 function followDialogue() {
   const target = workspace.querySelector('.dialogue .chat-bubble:last-of-type');

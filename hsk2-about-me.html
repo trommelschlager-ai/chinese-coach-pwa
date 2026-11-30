@@ -1885,6 +1885,7 @@ function reconcileUnlockedProgress() {
 function move(step,advance = false) {
   const target = Math.max(1,Math.min(8,Number(step) || 1));
   if (!canOpenStep(target,advance)) {
+    if (state.step === 1) move(2);
     setStatus('Сначала пройди предыдущий раздел и нажми «Дальше».');
     return;
   }
@@ -2113,7 +2114,9 @@ function newWords() {
       '<div class="about-myday-copy">' + translate([word.zh,word.py,word.ru]) + '</div>' +
       audioButton(word.zh,playIcon) + '</article>').join('') + '</div>' +
     '<a class="premium-hanzi-link" href="./hanzi-lab.html"><span>PANDA HANZI · Пропись<small>Дополнительная практика базовых иероглифов</small></span><span aria-hidden="true">→</span></a>' +
-    (canPlay ? '' : '<button type="button" class="about-manual-complete" data-words-read="1">✓ Прочитал и повторил все 6 слов</button>') + safeStatus();
+    (canPlay ? '' : '<button type="button" class="about-manual-complete" data-words-read="1">✓ Прочитал и повторил все 6 слов</button>') + '<p class="hint audio-note" aria-live="polite">' +
+      (canPlay ? 'Дослушай каждую запись до конца. Прослушано ' + state.heardWords.length + ' из ' + words.length + '.' :
+        'Отметь самостоятельное повторение, чтобы продолжить.') + '</p>' + safeStatus();
 }
 
 function hero(kind,step,title,subtitle) {
@@ -2426,11 +2429,11 @@ function chat() {
   const i = state.chat.length;
   const exchange = dialogue[i];
   return '<h1 class="pill-title approved-phrases-title">💬 Фразы и диалог</h1>' + phraseCards() +
-    '<section class="dialogue"><div class="about-dialogue-head">' + stageImage('dialogue','about-dialogue-image') + '<div><h2>Разговор с Пандой</h2><p class="hint">Учебный сценарий. Выбери или произнеси один из ответов.</p></div></div>' +
+    '<section class="dialogue"><div class="about-dialogue-head">' + stageImage('dialogue','about-dialogue-image') + '<div><h2>Разговор с Пандой</h2><p class="hint">Учебный сценарий. Напиши ответ, произнеси его или выбери вариант.</p></div></div>' +
     state.chat.map((reply,j) => bubble('Панда',dialogue[j].prompt) + bubble('Ты',dialogue[j].answers.find(a => a[0] === reply) ?? [reply,''])).join('') +
     (exchange ? bubble('Панда',exchange.prompt) + '<div class="choice-grid">' + exchange.answers.map(([answer,translation],j) =>
       '<button type="button" class="choice" data-chat="' + j + '"><span lang="zh-Hans">' + answer + '</span><span class="py">' +
-      (replyPinyin.get(normalize(answer)) || '') + '</span><span class="ru">' + translation + '</span></button>').join('') + '</div><div class="controls"><button type="button" class="soft" data-mic="chat">🎙 Ответить голосом</button></div>' :
+      (replyPinyin.get(normalize(answer)) || '') + '</span><span class="ru">' + translation + '</span></button>').join('') + '</div><div class="controls"><button type="button" class="soft" data-mic="chat">🎙 Ответить голосом</button></div><form class="controls" data-chat-form style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input style="min-width:0;min-height:44px;font-size:16px" name="reply" aria-label="Ответ на китайском" placeholder="Напиши ответ" maxlength="120" required><button class="soft" type="submit">Отправить</button></form>' :
       '<p class="feedback good">✓ Ты ответил на все три вопроса.</p>') + safeStatus() +
     (i ? '<div class="controls"><button type="button" class="soft" data-chat-reset>Начать диалог заново</button></div>' : '') + '</section>' +
     (i === dialogue.length ? personalStory() + pandaAiShortcut() : lockedPandaAiShortcut());
@@ -2709,6 +2712,29 @@ function onMic(id) {
     });
   }
 }
+
+app.addEventListener('submit', event => {
+  if (!event.target.matches('[data-chat-form]')) return;
+  event.preventDefault();
+  const exchange = dialogue[state.chat.length];
+  if (!exchange) return;
+  const answer = normalize(event.target.elements.reply.value);
+  if (!answer) return;
+  const exact = exchange.answers.findIndex(([text]) => normalize(text) === answer);
+  if (exact >= 0) {
+    actions.chat(exact);
+    return;
+  }
+  const matches = exchange.answers.filter(([text]) => normalize(text).includes(answer));
+  if (matches.length === 1) {
+    setStatus('Попробуй ответить полной фразой: ' + matches[0][0]);
+    const model = [...workspace.querySelectorAll('[data-chat]')].find(button =>
+      button.textContent.includes(matches[0][0]));
+    model?.focus();
+    return;
+  }
+  setStatus('Попробуй ответить по образцу или выбери подходящий вариант.');
+});
 
 function followDialogue() {
   const target = workspace.querySelector('.dialogue .chat-bubble:last-of-type');
