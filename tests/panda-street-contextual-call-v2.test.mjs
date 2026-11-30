@@ -337,3 +337,41 @@ test('character keeps supportive reply even for tired or private learners',()=>{
  assert.equal(c.answer('很累').reaction.zh,'别太累了，休息一下。');
  assert.equal(c.answer('不想说').reaction.zh,'没关系。');
 });
+
+test('adaptive support simplifies equivalent prompts without penalizing recognition uncertainty',()=>{
+ const c=createStreetCall({topic:'daily',adaptive:true});c.accept();c.answer('吃了');
+ assert.equal(c.answer('起床',{fromSpeech:true,confidence:.2}).stats.uncertain,1);
+ assert.equal(c.snapshot().difficulty,'normal');
+ assert.equal(c.answer('听不懂').kind,'hint');
+ assert.equal(c.answer('不知道').difficulty,'supported');
+ assert.equal(c.snapshot().turn.prompt.zh,'早上做什么？');
+ assert.equal(c.answer('起床').kind,'next');
+ assert.equal(c.answer('看书').kind,'next');
+ assert.equal(c.answer('再见').kind,'complete');
+ assert.equal(c.snapshot().stats.accepted,4);
+ assert.equal(c.snapshot().stats.retries,1);
+ assert.equal(c.snapshot().stats.hints,1);
+});
+test('adaptive challenge follows successful compound answer, never short answer alone',()=>{
+ const c=createStreetCall({topic:'daily',adaptive:true});c.accept();c.answer('吃了');
+ c.answer('起床，然后吃早饭');
+ const result=c.answer('看书');
+ assert.equal(result.difficulty,'extended');assert.equal(result.turn.prompt.zh,'你觉得今天过得怎么样？');
+ assert.equal(result.stats.compound,1);
+ assert.equal(c.answer('挺好的').kind,'next');
+ assert.equal(c.answer('再见').kind,'complete');
+ const d=createStreetCall({topic:'daily',adaptive:true});d.accept();d.answer('吃了');d.answer('起床');
+ assert.equal(d.answer('看书').turn.prompt.zh,'先走啦！');
+ assert.equal(d.answer('再见').stats.accepted,4);
+});
+test('summary lists only explicit contextual corrections, not uncertain transcription',()=>{
+ const c=createStreetCall({topic:'work',assessReply:(input)=>input==='我是医生了'?{known:true,correction:{zh:'我是医生。',py:'Wǒ shì yīshēng.',ru:'Я врач.'}}:null});c.accept();
+ c.answer('我是医生了',{fromSpeech:true,confidence:.2});
+ assert.equal(c.snapshot().stats.corrections.length,0);
+ c.answer('我是医生了');
+ assert.equal(c.snapshot().stats.corrections.length,1);
+ c.answer('我是医生了');assert.equal(c.snapshot().stats.corrections.length,1);
+ c.answer('医生');c.answer('休息');const done=c.answer('再见');
+ assert.equal(done.stats.accepted,3);assert.equal(done.stats.retries,2);
+ assert.equal(done.stats.uncertain,1);
+});
