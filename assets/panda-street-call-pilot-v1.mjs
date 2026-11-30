@@ -1,6 +1,6 @@
 /* Lesson-one call pilot. This is not a tone validator or a course unlock. */
 export const STREET_CALL_TURNS=Object.freeze([
- {prompt:{zh:'哈喽！最近怎么样？',py:'Hālou! Zuìjìn zěnmeyàng?',ru:'Привет! Как дела в последнее время?'},model:{zh:'挺好的！',py:'Tǐng hǎo de!',ru:'Вполне хорошо!'},audio:'挺好的！',answers:/^(?:哈喽|嗨|你好)?(?:我)?(?:最近|今天)?(?:挺好的?|好|还行吧?|还好|很好|不错|凑合吧?|还是老样子|老样子|一般般?|不太好|不好|有点[儿]?累|很累|太累了|有点[儿]?忙|很忙|忙)(?:你呢)?$/},
+ {prompt:{zh:'哈喽！最近怎么样？',py:'Hālou! Zuìjìn zěnmeyàng?',ru:'Привет! Как дела в последнее время?'},model:{zh:'挺好的！',py:'Tǐng hǎo de!',ru:'Вполне хорошо!'},audio:'挺好的！',answers:/^(?:哈喽|嗨|你好)?(?:我)?(?:最近|今天)?(?:挺好的?|好|还行吧?|还好|很好|不错|凑合吧?|还是老样子|老样子|一般般?|不太好|不好|有点[儿]?累|很累|太累了|累|有点[儿]?忙|很忙|忙|还不错|还可以|挺不错的|不怎么样|不开心|心情不好)(?:(?:你|您)呢)?$/},
  {prompt:{zh:'最近忙啥呢？',py:'Zuìjìn máng shá ne?',ru:'Чем занят в последнее время?'},model:{zh:'我有点忙。',py:'Wǒ yǒudiǎn máng.',ru:'Я немного занят.'},audio:'我有点忙。',answers:/^(?:(?:我)?(?:最近|今天|现在)?(?:有点忙|很忙|没啥(?:安排)?|没什么(?:安排)?|不忙|忙着(?:工作|学习)|在(?:工作|学习)|工作|学习|上班|上学|没事[儿]?))(?:呢)?$/},
  {prompt:{zh:'先走啦！',py:'Xiān zǒu la!',ru:'Ну, я пошёл!'},model:{zh:'回头聊！',py:'Huítóu liáo!',ru:'Потом поболтаем!'},audio:'回头聊！',answers:/^(?:好[啊的]?)?(?:回头聊|拜拜|再见|改天聊|下次聊|明天见)(?:拜拜)?$/}
 ]);
@@ -29,7 +29,7 @@ export const STREET_CALL_TOPICS=Object.freeze({
  daily:Object.freeze([
   turn('你吃饭了吗？','Nǐ chīfàn le ma?','Ты уже поел?','吃了。','Chī le.','Уже поел.',/^(?:吃了|吃过了?|还没(?:吃)?|没吃|没有|已经吃了|我(?:已经)?吃了|我还没吃)$/),
   turn('你早上做什么？','Nǐ zǎoshang zuò shénme?','Что ты делаешь утром?','我早上上班。','Wǒ zǎoshang shàngbān.','Утром я иду на работу.',/^(?:我)?(?:早上)?(?:吃早饭|吃饭|喝茶|喝咖啡|起床|睡觉|上班|工作|学习|上学|跑步|运动|看书|做饭|休息|什么也不做)(?:了)?$/),
-  turn('你晚上做什么？','Nǐ wǎnshang zuò shénme?','Что ты делаешь вечером?','没啥。','Méi shá.','Ничего особенного.',/^(?:我)?(?:晚上)?(?:看电视|看书|睡觉|吃饭|吃晚饭|做饭|回家|休息|上班|工作|学习|运动|散步|玩手机|没啥|没什么|什么也不做)(?:了)?$/),
+  turn('你晚上做什么？','Nǐ wǎnshang zuò shénme?','Что ты делаешь вечером?','没啥。','Méi shá.','Ничего особенного.',/^(?:我)?(?:晚上)?(?:看电视|看书|睡觉|吃饭|吃晚饭|做饭|回家|休息|下班|上班|工作|学习|运动|散步|玩手机|没啥|没什么|什么也不做)(?:了)?$/),
   STREET_CALL_TURNS[2]
  ]),
  work:Object.freeze([
@@ -38,6 +38,13 @@ export const STREET_CALL_TOPICS=Object.freeze({
   STREET_CALL_TURNS[2]
  ])
 });
+
+// An isolated clarification retains the original question and does not count as a completed turn.
+const timeOnly=/^(?:早上|上午|中午|下午|晚上)?(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})点(?:半|(?:[零一二两三四五六七八九十]{1,3}|\d{1,2})分?)?$/;
+const timedActivity=/^(?:我)?(?:早上|上午|中午|下午|晚上)?(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})点(?:半|(?:[零一二两三四五六七八九十]{1,3}|\d{1,2})分?)?/;
+const reciprocalReply={zh:'挺好的！',py:'Tǐng hǎo de!',ru:'Вполне хорошо!'};
+const clarifyActivity={zh:'你是起床、上班，还是做别的事？',py:'Nǐ shì qǐchuáng, shàngbān, háishi zuò bié de shì?',ru:'Ты встаёшь, идёшь на работу или делаешь что-то другое?'};
+const clarifyEvening={zh:'你是下班、睡觉，还是做别的事？',py:'Nǐ shì xiàbān, shuìjiào, háishi zuò bié de shì?',ru:'Ты заканчиваешь работу, ложишься спать или делаешь что-то другое?'};
 
 // Personality is independent of grading and speech speed. Only exact approved clips may be played by UI.
 export const STREET_CALL_PERSONALITIES=Object.freeze({
@@ -56,12 +63,12 @@ const resolvePersonality=(requested,rng)=>{
 };
 
 export function createStreetCall({assessReply=null,topic='greeting',personality='street',rng=Math.random}={}){
- let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null;
+ let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null,clarification=null,aside=null;
  const selectedTopic=Object.hasOwn(STREET_CALL_TOPICS,topic)?topic:'greeting';
  const turns=(selectedTopic==='greeting'?STREET_CALL_TURNS:STREET_CALL_TOPICS[selectedTopic]).slice();
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
- const snapshot=()=>({state,index,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]||null,review,speed,feedback,example});
+ const snapshot=()=>({state,index,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?(clarification?{...turns[index],prompt:clarification}:turns[index]):null,aside,review,speed,feedback,example});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
@@ -70,14 +77,30 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    const value=clean(text);
    if(!value||(fromSpeech&&Number.isFinite(confidence)&&confidence<.85))return {kind:'uncertain',...snapshot()};
    const current=turns[index],help=helpIntent(value);
+   aside=null;
    if(help){
      if(help==='slow')speed=.8;
      if(help==='normal')speed=1;
      return {kind:'help',help,...snapshot()};
    }
+   if(/^(?:我)?(?:听不懂|没听懂|不明白|不懂|什么意思|这是什么意思)$/.test(value)){
+     review=true;example=current.model;feedback='Вот пример ответа и перевод вопроса. Можно ответить коротко.';
+     return {kind:'hint',...snapshot()};
+   }
+   if(selectedTopic==='greeting'&&index===0&&/^(?:你|您)呢$/.test(value)){
+     aside=reciprocalReply;review=false;feedback='';example=null;
+     return {kind:'reciprocal',...snapshot()};
+   }
+   const activityQuestion=selectedTopic==='daily'&&(index===1||index===2);
+   if(activityQuestion&&timeOnly.test(value)){
+     clarification=index===1?clarifyActivity:clarifyEvening;
+     review=false;feedback='';example=null;
+     return {kind:'clarify',...snapshot()};
+   }
+   const candidate=activityQuestion?value.replace(timedActivity,''):value;
    let assessment=null;
    try{assessment=assessReply?.(text,current.prompt)||null}catch{}
-   if(!current.answers.test(value)){
+   if(!current.answers.test(candidate)){
      review=true;example=current.model;
      if(assessment?.correction?.zh&&current.answers.test(clean(assessment.correction.zh))){
        example=assessment.correction;feedback='Попробуй исправить предложение и повторить.';
@@ -88,9 +111,10 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    }
    if(selectedTopic==='greeting'&&index===0){
      if(/累/.test(value))turns[1]=tiredTurn;
-     else if(/不太好|不好/.test(value))turns[1]=badTurn;
+     else if(/不太好|不好|不怎么样|不开心|心情不好/.test(value))turns[1]=badTurn;
    }
-   index++;review=false;feedback='';example=null;if(fromSpeech)voiceTurns++;
+   if(selectedTopic==='greeting'&&index===0&&/(?:你|您)呢$/.test(value))aside=reciprocalReply;
+   clarification=null;index++;review=false;feedback='';example=null;if(fromSpeech)voiceTurns++;
    if(index===turns.length){state='complete';return {kind:'complete',learner:assessment?.learner||null,...snapshot()}}
    return {kind:'next',learner:assessment?.learner||null,...snapshot()};
   }
