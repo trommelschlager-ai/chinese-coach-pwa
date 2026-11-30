@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createStreetCall,STREET_CALL_TOPICS} from '../assets/panda-street-call-pilot-v1.mjs';
+import {createStreetCall,STREET_CALL_TOPICS,STREET_CALL_MEMORY_KEY,readStreetCallMemory,setStreetCallMemoryEnabled,clearStreetCallMemory,saveStreetCallMemory} from '../assets/panda-street-call-pilot-v1.mjs';
 function call(){const c=createStreetCall();c.accept();return c}
 test('short meaningful replies advance without forced repetition',()=>{
  const c=call();assert.equal(c.answer('好').kind,'next');
@@ -210,4 +210,29 @@ test('daily period must agree with the question even for timed and compound repl
  assert.equal(c.answer('早上八点起床，然后喝咖啡').kind,'next');
  assert.equal(c.answer('早上七点起床').kind,'retry');
  assert.equal(c.answer('晚上十点睡觉').kind,'next');
+});
+
+function memoryStorage(){const data=new Map();return {getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};}
+test('call memory is opt-in and saves only completed calls and allowed facts',()=>{
+ const store=memoryStorage();
+ const snapshot={state:'complete',sessionFacts:{name:'安东',hobby:'听音乐',occupation:'老师',mood:'tired',origin:'俄罗斯',familySize:'三口',residence:'莫斯科'}};
+ assert.equal(saveStreetCallMemory(store,snapshot),false);
+ assert.equal(setStreetCallMemoryEnabled(store,true),true);
+ assert.equal(saveStreetCallMemory(store,{...snapshot,state:'ended'}),false);
+ assert.equal(saveStreetCallMemory(store,snapshot),true);
+ assert.deepEqual(readStreetCallMemory(store),{enabled:true,facts:{name:'安东',hobby:'听音乐',occupation:'老师'}});
+ const c=createStreetCall({topic:'hobby',memory:readStreetCallMemory(store)});c.accept();
+ assert.match(c.snapshot().welcome.zh,/安东/);assert.equal(c.snapshot().rememberedHobby,'听音乐');
+ assert.equal(createStreetCall().snapshot().welcome,null);
+ assert.equal(setStreetCallMemoryEnabled(store,false),true);
+ assert.deepEqual(readStreetCallMemory(store),{enabled:false,facts:{}});
+ assert.equal(saveStreetCallMemory(store,snapshot),false);
+});
+test('memory clears, rejects malformed fields and survives blocked storage',()=>{
+ const s=memoryStorage();s.setItem(STREET_CALL_MEMORY_KEY,JSON.stringify({enabled:true,facts:{name:'<script>',hobby:'看书',extra:'测试'}}));
+ assert.deepEqual(readStreetCallMemory(s).facts,{hobby:'看书'});
+ assert.equal(clearStreetCallMemory(s),true);assert.deepEqual(readStreetCallMemory(s),{enabled:true,facts:{}});
+ s.setItem(STREET_CALL_MEMORY_KEY,'{broken');
+ assert.equal(readStreetCallMemory(s).enabled,false);
+ assert.equal(setStreetCallMemoryEnabled(null,true),false);
 });
