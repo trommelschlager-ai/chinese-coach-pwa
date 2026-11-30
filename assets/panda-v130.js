@@ -89,7 +89,7 @@ function settingsView(){
  '</div>');
  if(nativeSettings){nativeSettings.open=false;root.querySelector('.pg393-old-settings').append(nativeSettings)}
 }
-const homeSixArt='./assets/panda-go-scenic-menu.webp';
+const homeSixArt='./assets/panda-go-scenic-motion-v3.webp';
 function home(){
  const entries=[
   ['./hsk-course-cover.html','Начальный уровень HSK 1'],
@@ -99,12 +99,12 @@ function home(){
   ['./panda-voice-pilot.html','Панда ИИ — Диалоги и практика'],
   ['./panda-street-ai-preview.html','Панда Street — Живой китайский']
  ];
- const bounds=[[30,540,914,112],[30,664,914,115],[27,889,920,122],[27,1020,920,123],[23,1170,456,164],[493,1170,459,164]];
+ const bounds=[[14,466,815,155],[13,636,818,153],[11,853,821,170],[11,1043,821,167],[18,1243,369,149],[468,1243,357,149]];
  const hits=entries.map(([href,label],i)=>{
   const [x,y,w,h]=bounds[i];
-  return '<a class="pg-six-hit cover-hit'+(i>=4?' pg-premium-ai-hit':'')+'" href="'+href+'" aria-label="'+label+'" style="--x:'+x/975*100+'%;--y:'+y/1536*100+'%;--w:'+w/975*100+'%;--h:'+h/1536*100+'%"></a>';
+  return '<a class="pg-six-hit cover-hit'+(i>=4?' pg-premium-ai-hit':'')+'" href="'+href+'" aria-label="'+label+'" style="--x:'+x/844*100+'%;--y:'+y/1863*100+'%;--w:'+w/844*100+'%;--h:'+h/1863*100+'%"></a>';
  }).join('');
- frame('<div class="pg-six-stage"><img class="pg-six-art" src="'+homeSixArt+'" width="975" height="1536" fetchpriority="high" alt="" draggable="false"><h1 class="pg-hsk-accessible">Panda Go — китайский с удовольствием</h1><nav class="pg-six-menu" aria-label="Разделы Panda Go">'+hits+'</nav></div><button hidden data-action="resume" aria-label="Продолжить предыдущий курс">Продолжить</button>','pg-home pg-hsk-page pg-six-approved pg-premium-main-menu');
+ frame('<div class="pg-six-stage"><img class="pg-six-art" src="'+homeSixArt+'" width="844" height="1863" fetchpriority="high" alt="" draggable="false"><div class="pg-cover-sky" aria-hidden="true"><i></i><i></i></div><div class="pg-cover-water" aria-hidden="true"><i></i><i></i><i></i></div><h1 class="pg-hsk-accessible">Panda Go — китайский с удовольствием</h1><nav class="pg-six-menu" aria-label="Разделы Panda Go">'+hits+'</nav></div><button hidden data-action="resume" aria-label="Продолжить предыдущий курс">Продолжить</button>','pg-home pg-hsk-page pg-six-approved pg-premium-main-menu');
 }
 
 const homeFourArt='./assets/panda-home-approved-four-levels.png';
