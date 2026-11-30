@@ -63,6 +63,26 @@ const missionPriceQuestion=/^(?:请问)?(?:这个|那个|一斤|一公斤|苹果
 
 export const STREET_CALL_TOPICS=Object.freeze({
  ...missions,
+ directions:Object.freeze([
+  turn('地铁站在哪儿？','Dìtiězhàn zài nǎr?','Где станция метро?','就在前面。','Jiù zài qiánmiàn.','Прямо впереди.',/^(?:地铁站)?(?:就)?(?:在)?(?:前面|后面|左边|右边|附近|学校旁边|医院旁边|银行旁边|公园旁边)$/),
+  turn('怎么走？','Zěnme zǒu?','Как пройти?','一直走。','Yìzhí zǒu.','Идите прямо.',/^(?:从这儿|从这里|到前面)?(?:一直走|直走|往前走|往左拐|往右拐|向左转|向右转|左转|右转)$/),
+  turn('远不远？','Yuǎn bu yuǎn?','Далеко?','不远，五分钟。','Bù yuǎn, wǔ fēnzhōng.','Недалеко, пять минут.',/^(?:不远|很近|很远|有点远|远|近)(?:(?:走|要|需要)?(?:[一二两三四五六七八九十]{1,3}|\d{1,2})分钟)?$/),
+  STREET_CALL_TURNS[2]
+ ]),
+ meetings:Object.freeze([
+  turn('你明天有空吗？','Nǐ míngtiān yǒu kòng ma?','Ты завтра свободен?','有空啊！','Yǒu kòng a!','Да, есть время!',/^(?:我)?(?:明天)?(?:上午|下午|晚上)?(?:有空|没空|没有空|有时间|没时间|很忙|忙|不忙|不一定|可能有空)(?:啊|呀|呢|吧)?$/),
+  turn('一起吃饭吧！','Yìqǐ chīfàn ba!','Давай поедим вместе!','行啊，没问题！','Xíng a, méi wèntí!','Давай, без проблем!',/^(?:行|好|可以|没问题|行啊没问题|好我们一起去吧|不行|不方便|不想去|下次吧)(?:啊|呀|吧)?$/),
+  turn('几点见？','Jǐ diǎn jiàn?','Во сколько встретимся?','七点见！','Qī diǎn jiàn!','До встречи в семь!',/^(?:明天|星期[一二三四五六日天])?(?:早上|上午|下午|晚上)?(?:[一二两三四五六七八九十]{1,3}|\d{1,2})点(?:半)?(?:见面|见)?$/),
+  turn('在哪儿见？','Zài nǎr jiàn?','Где встретимся?','门口见！','Ménkǒu jiàn!','Встретимся у входа!',/^(?:我们)?(?:在)?(?:门口|学校门口|餐厅门口|地铁站|公园|咖啡店|餐厅|公司|这里|那儿)(?:见面|见|等你)?$/),
+  STREET_CALL_TURNS[2]
+ ]),
+ yesterday:Object.freeze([
+  turn('你昨天做什么了？','Nǐ zuótiān zuò shénme le?','Что ты вчера делал?','我昨天看了电影。','Wǒ zuótiān kàn le diànyǐng.','Вчера смотрел фильм.',/^(?:我)?(?:昨天)?(?:已经)?(?:看了电影|看电影了?|看了书|看书了?|上班了?|工作了?|学习了?|去了超市|去超市了?|吃了饭|做了饭|休息了?|睡觉了?|没做什么|什么也没做)$/),
+  turn('你昨天上班了吗？','Nǐ zuótiān shàngbān le ma?','Ты вчера работал?','没有，我昨天没有上班。','Méiyǒu, wǒ zuótiān méiyǒu shàngbān.','Нет, вчера не работал.',/^(?:(?:没有|没|是的|对|上了|上班了)?(?:我)?(?:昨天)?(?:上班了?|工作了?|没(?:有)?上班|没(?:有)?工作)|没有|没|上了|是的|对)$/),
+  turn('你去过上海吗？','Nǐ qù guo Shànghǎi ma?','Ты когда-нибудь бывал в Шанхае?','去过，我去过上海。','Qù guo, wǒ qù guo Shànghǎi.','Да, бывал.',/^(?:(?:去过|没有|没去过)?(?:我)?(?:去过|没去过|没有去过)上海|去过|没去过|没有|还没去过|从来没去过)$/),
+  STREET_CALL_TURNS[2]
+ ]),
+
  plans:Object.freeze([
   turn('你晚上有什么计划？','Nǐ wǎnshang yǒu shénme jìhuà?','Какие у тебя планы на вечер?','我打算去超市。','Wǒ dǎsuàn qù chāoshì.','Я собираюсь в супермаркет.',/^(?:我)?(?:晚上)?(?:想|要|打算|准备)?(?:去(?:超市|商店|公园|电影院|朋友家|餐厅|医院|学校|中国)|休息|睡觉|看书|看电视|回家|吃饭|做饭|学习|工作|上班|运动|散步|见朋友|没有计划|没计划|没什么|没啥|还没想好)$/),
   STREET_CALL_TURNS[2]
@@ -361,7 +381,10 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      review=false;feedback='';example=null;
      return {kind:'clarify',...snapshot()};
    }
-   const candidate=activityQuestion?(wrongPeriod(value,current)?'':value.replace(timedActivity,'')):value;
+   const rawCandidate=activityQuestion?(wrongPeriod(value,current)?'':value.replace(timedActivity,'')):value;
+   // Only optional sentence-final particles on a fully matched answer; never strip negation or aspect.
+   const particleCandidate=rawCandidate.replace(/[呀啊呢啦吧呗]$/u,'');
+   const candidate=current.answers.test(rawCandidate)?rawCandidate:current.answers.test(particleCandidate)?particleCandidate:rawCandidate;
    const allowCompound=activityQuestion||(selectedTopic==='hobby'&&index===0)||current===STREET_CALL_TOPICS.plans[0];
    const parts=allowCompound&&!current.answers.test(candidate)?compoundParts(text,current,activityQuestion):null;
    let assessment=null;
@@ -400,6 +423,17 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if(selectedTopic==='shop'&&current===missions.shop[1])sessionFacts.missionQuantity=value;
    if(selectedTopic==='shop'&&current===shopPay)sessionFacts.missionPayment=value;
    if(activityQuestion){const slot=index===1?'morning':'evening';sessionFacts[slot]=value;const explicit=value.match(timedActivity)?.[0];if(explicit)sessionFacts[slot+'Time']=explicit.replace(/^我/,'');else if(pendingTime)sessionFacts[slot+'Time']=pendingTime;pendingTime=null;}
+   if(selectedTopic==='directions'&&index<3)sessionFacts[['directionPlace','directionRoute','directionDistance'][index]]=value;
+   if(selectedTopic==='meetings'){
+     if(current===STREET_CALL_TOPICS.meetings[0]){
+       sessionFacts.meetingAvailability=value;
+       if(/没空|没有空|没时间|很忙|^(?:我)?(?:明天)?忙|不一定|可能有空/.test(value))turns.splice(index+1,3);
+     }
+     if(current===STREET_CALL_TOPICS.meetings[1]&&/不行|不方便|不想去|下次吧/.test(value))turns.splice(index+1,2);
+     if(current===STREET_CALL_TOPICS.meetings[2])sessionFacts.meetingTime=value;
+     if(current===STREET_CALL_TOPICS.meetings[3])sessionFacts.meetingPlace=value;
+   }
+   if(selectedTopic==='yesterday'&&index<3)sessionFacts[['yesterdayActivity','yesterdayWork','shanghaiExperience'][index]]=value;
    if(selectedTopic==='plans'){
      if(current===STREET_CALL_TOPICS.plans[0]){
        sessionFacts.plan=value;
