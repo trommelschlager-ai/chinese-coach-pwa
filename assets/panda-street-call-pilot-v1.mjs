@@ -34,7 +34,7 @@ export const STREET_MISSIONS=Object.freeze({
 });
 const restaurantBill=turn('您还需要什么？','Nín hái xūyào shénme?','Что-нибудь ещё?','买单，谢谢。','Mǎidān, xièxie.','Счёт, пожалуйста.',/^(?:(?:请)?(?:买单|结账|算账)(?:谢谢)?|不用了(?:谢谢)?|不要了(?:谢谢)?|(?:我)?还(?:想)?要(?:[一二两三四五六七八九十1-9](?:碗|份|盘|个|杯|瓶))?(?:汤|面条|面|米饭|饺子|包子|茶|水|咖啡|果汁))(?:谢谢)?$/);
 const restaurantFinalBill=turn('您现在要买单吗？','Nín xiànzài yào mǎidān ma?','Хотите сейчас оплатить счёт?','买单，谢谢。','Mǎidān, xièxie.','Счёт, пожалуйста.',/^(?:(?:我)?(?:要|想要)?(?:请)?(?:买单|结账|算账)|要|好|好的|是的|可以)(?:谢谢)?$/);
-const restaurantSpice=turn('要辣的吗？','Yào là de ma?','Острое хотите?','不要辣。','Bú yào là.','Не острое.',/^(?:要辣的?|不要辣的?|不辣|微辣|一点[儿]?辣|少辣|可以辣|不吃辣|吃辣)$/);
+const restaurantSpice=turn('要辣的吗？','Yào là de ma?','Острое хотите?','不要辣。','Bú yào là.','Не острое.',/^(?:要辣的?|不要辣的?|不辣|微辣|一点[儿]?辣|少辣|可以辣|不吃辣|吃辣|(?:麻烦)?少放点[儿]?辣)$/);
 const shopPay=turn('您怎么付款？','Nín zěnme fùkuǎn?','Как будете платить?','用现金。','Yòng xiànjīn.','Наличными.',/^(?:(?:我)?(?:用)?(?:现金|支付宝|微信(?:支付)?|银行卡|信用卡)|刷卡|扫码(?:支付)?|付现金)$/);
 const missions={
  taxi:Object.freeze([
@@ -49,7 +49,7 @@ const missions={
  ]),
 
  restaurant:Object.freeze([
-  turn('您好，您想吃什么？','Nín hǎo, nín xiǎng chī shénme?','Здравствуйте, что будете есть?','我要一碗面。','Wǒ yào yì wǎn miàn.','Мне миску лапши.',/^(?:(?:我)?(?:想吃|想要|要|来|请给我|给我)?(?:[一二两三四五六七八九十1-9](?:碗|份|盘|个))?(?:面条|面|牛肉面|米饭|饺子|包子|炒饭|鸡肉|牛肉|鱼|蔬菜|汤))(?:谢谢)?$/),
+  turn('您好，您想吃什么？','Nín hǎo, nín xiǎng chī shénme?','Здравствуйте, что будете есть?','我要一碗面。','Wǒ yào yì wǎn miàn.','Мне миску лапши.',/^(?:(?:我)?(?:想吃|想要|要|给我来|来|请给我|给我)?(?:[一二两三四五六七八九十1-9]?(?:碗|份|盘|个))?(?:面条|面|牛肉面|米饭|饺子|包子|炒饭|鸡肉|牛肉|鱼|蔬菜|汤))(?:吧)?(?:谢谢)?$/),
   turn('您想喝什么？','Nín xiǎng hē shénme?','Что будете пить?','我要一杯茶。','Wǒ yào yì bēi chá.','Мне чашку чая.',/^(?:(?:我)?(?:想喝|想要|要|来|请给我|给我)?(?:[一二两三四五六七八九十1-9](?:杯|瓶|壶))?(?:茶|绿茶|红茶|水|矿泉水|咖啡|果汁|可乐|牛奶)|不用了|不喝|不要饮料)(?:谢谢)?$/),
   restaurantBill
  ]),
@@ -59,7 +59,7 @@ const missions={
   shopPay
  ])
 };
-const missionPriceQuestion=/^(?:请问)?(?:这个|那个|一斤|一公斤|苹果|香蕉|这件衣服|这双鞋|一碗面|面条|牛肉面)?(?:多少钱|什么价钱|怎么卖|多少钱一斤)$/;
+const missionPriceQuestion=/^(?:请问)?(?:这个|那个|一斤|一公斤|苹果|香蕉|这件衣服|这双鞋|一碗面|这碗面|面条|牛肉面)?(?:多少钱|什么价钱|怎么卖|多少钱一斤)$/;
 
 export const STREET_CALL_TOPICS=Object.freeze({
  ...missions,
@@ -88,13 +88,13 @@ export const STREET_CALL_TOPICS=Object.freeze({
  ]),
 
  daily:Object.freeze([
-  turn('你吃饭了吗？','Nǐ chīfàn le ma?','Ты уже поел?','吃了。','Chī le.','Уже поел.',/^(?:吃了|吃过了?|还没(?:吃)?|没吃|没有|已经吃了|我(?:已经)?吃了|我还没吃)$/),
+  turn('你吃饭了吗？','Nǐ chīfàn le ma?','Ты уже поел?','吃了。','Chī le.','Уже поел.',/^(?:吃了|吃过了?|还没(?:吃)?|没吃|没有|已经吃了|我(?:已经)?吃了|我还没吃|还没呢|我还没吃饭呢)$/),
   turn('你早上做什么？','Nǐ zǎoshang zuò shénme?','Что ты делаешь утром?','我早上上班。','Wǒ zǎoshang shàngbān.','Утром я иду на работу.',/^(?:我)?(?:每天)?(?:早上|上午)?(?:先|常常|经常|通常|一般|有时候)?(?:吃早饭|吃早餐|吃饭|洗脸|刷牙|喝茶|喝咖啡|起床|睡觉|去上班|上班|工作|学习|上学|跑步|运动|看书|做饭|休息|什么也不做)(?:了)?$/),
   turn('你晚上做什么？','Nǐ wǎnshang zuò shénme?','Что ты делаешь вечером?','没啥。','Méi shá.','Ничего особенного.',/^(?:我)?(?:每天)?(?:晚上)?(?:先|常常|经常|通常|一般|有时候)?(?:看电视|看电视剧|看电影|看书|睡觉|吃饭|吃晚饭|做饭|回家|休息|下班|上班|工作|学习|运动|散步|玩手机|没啥|没什么|什么也不做)(?:了)?$/),
   STREET_CALL_TURNS[2]
  ]),
  work:Object.freeze([
-  turn('你做什么工作？','Nǐ zuò shénme gōngzuò?','Кем ты работаешь?','我是老师。','Wǒ shì lǎoshī.','Я учитель.',/^(?:我)?(?:是|当|做)?(?:老师|医生|学生|工人|司机|工程师|服务员|经理|厨师|销售|程序员|护士|老板|警察|会计|没有工作|没工作|不工作|退休了?)$/),
+  turn('你做什么工作？','Nǐ zuò shénme gōngzuò?','Кем ты работаешь?','我是老师。','Wǒ shì lǎoshī.','Я учитель.',/^(?:(?:我)?(?:是|当|做)?(?:老师|医生|学生|工人|司机|工程师|服务员|经理|厨师|销售|程序员|护士|老板|警察|会计|没有工作|没工作|不工作|退休了?)|(?:我)?在(?:一家)?(?:餐厅|饭店|公司|工厂|学校|医院|商店|超市|办公室|家里|银行|酒店|仓库)(?:工作|上班))$/),
   turn('你晚上有什么计划？','Nǐ wǎnshang yǒu shénme jìhuà?','Какие у тебя планы на вечер?','没啥。','Méi shá.','Ничего особенного.',/^(?:我)?(?:晚上)?(?:想|要|打算|准备)?(?:休息|睡觉|看书|看电视|回家|吃饭|做饭|学习|工作|上班|运动|散步|没啥|没什么|没有计划|没计划)$/),
   STREET_CALL_TURNS[2]
  ])
@@ -383,7 +383,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    }
    if((current===tiredTurn||current===badTurn)&&/不想说/.test(value))reaction=reactions.private;
    if(current===badTurn&&/生病了/.test(value))reaction=reactions.sick;
-   if(selectedTopic==='daily'&&index===0&&/^(?:我)?(?:还没(?:吃)?|没吃|没有)$/.test(value))reaction=reactions.hungry;
+   if(selectedTopic==='daily'&&index===0&&/^(?:我)?(?:还没(?:吃(?:饭)?)?|没吃|没有)(?:呢)?$/.test(value))reaction=reactions.hungry;
    if(selectedTopic==='taxi'&&current===missions.taxi[0])sessionFacts.missionDestination=value;
    if(selectedTopic==='taxi'&&current===missions.taxi[1])sessionFacts.missionUrgency=value;
    if(selectedTopic==='taxi'&&current===missions.taxi[2])sessionFacts.missionStop=value;
@@ -399,7 +399,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if(selectedTopic==='shop'&&current===missions.shop[0])sessionFacts.missionProduct=value;
    if(selectedTopic==='shop'&&current===missions.shop[1])sessionFacts.missionQuantity=value;
    if(selectedTopic==='shop'&&current===shopPay)sessionFacts.missionPayment=value;
-   if(activityQuestion){const slot=index===1?'morning':'evening';sessionFacts[slot]=value;if(pendingTime)sessionFacts[slot+'Time']=pendingTime;pendingTime=null;}
+   if(activityQuestion){const slot=index===1?'morning':'evening';sessionFacts[slot]=value;const explicit=value.match(timedActivity)?.[0];if(explicit)sessionFacts[slot+'Time']=explicit.replace(/^我/,'');else if(pendingTime)sessionFacts[slot+'Time']=pendingTime;pendingTime=null;}
    if(selectedTopic==='plans'){
      if(current===STREET_CALL_TOPICS.plans[0]){
        sessionFacts.plan=value;
@@ -408,9 +408,9 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      if(current===planWhen)sessionFacts.planTime=value;
    }
    if(selectedTopic==='work'){
-     if(current===STREET_CALL_TOPICS.work[0])sessionFacts.occupation=value;
+     if(current===STREET_CALL_TOPICS.work[0]){if(/^(?:我)?在/.test(value))sessionFacts.workplace=value;else sessionFacts.occupation=value;}
      if(current===STREET_CALL_TOPICS.work[1]&&/工作|上班/.test(value)&&!/没有工作|没工作|不工作|退休|学生/.test(sessionFacts.occupation||'')){
-       turns.splice(index+1,0,workWhere,workHours);
+       turns.splice(index+1,0,...(sessionFacts.workplace?[workHours]:[workWhere,workHours]));
      }
      if(current===workWhere)sessionFacts.workplace=value;
      if(current===workHours)sessionFacts.workHours=value;
