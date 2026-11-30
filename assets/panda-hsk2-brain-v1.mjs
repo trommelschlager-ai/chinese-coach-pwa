@@ -281,6 +281,27 @@ export function replyHSK2(raw,id,index,done=false,context=null){
   if(topicId===108&&index===1&&/^我喜欢.+色$/u.test(input)&&!/^我喜欢(?:这|那)个颜色$/u.test(input))
    return {kind:'unknown',line:clarificationLine(6),context};
  }
+ if(!done&&!/[?？]/u.test(raw)){
+  if(topicId===109&&index===1){
+   const symptoms={
+    肚子疼:['dùzi téng','Болит живот.'],
+    嗓子疼:['sǎngzi téng','Болит горло.']
+   };
+   const symptom=input.replace(/^我/u,'');
+   const fever=/^(?:我)?(不|没)发烧但是头疼$/u.exec(input);
+   if(fever)return {kind:'variant',spoken:line([raw,(input.startsWith('我')?'Wǒ ':'')+(fever[1]==='没'?'méi':'bù')+' fāshāo, dànshì tóu téng.','Температуры нет, но болит голова.'])};
+   if(Object.hasOwn(symptoms,symptom)){
+    const [py,ru]=symptoms[symptom];
+    return {kind:'variant',spoken:line([raw,(input.startsWith('我')?'Wǒ ':'')+py+'.',ru])};
+   }
+  }
+  if(topicId===110&&index===2){
+   if(/^(?:我们)?(?:就)?在(?:昨天|今天|明天|后天|早上|上午|下午|晚上)(?:见(?:面)?吧?)?$/u.test(input))
+    return {kind:'unknown',line:line(['我们在哪儿见面？','Wǒmen zài nǎr jiànmiàn?','Где мы встретимся? Назови место.']),context};
+   if(/^(?:我们)?(?:就)?在(?:地铁站|门口|咖啡馆|公园|学校)(?:见(?:面)?吧?)?$/u.test(input))
+    return {kind:'variant',spoken:knownHSK2(raw)};
+  }
+ }
  const aspect=everydayAspect(raw,context);if(aspect)return aspect;
  const early=spokenEveryday(raw,context);if(early)return early;
  const basicContext=replyBasicContext(raw,context);if(basicContext)return basicContext;
