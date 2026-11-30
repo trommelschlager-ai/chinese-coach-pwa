@@ -50,3 +50,28 @@ test('new topic prompts use existing approved male audio',async()=>{
  await import('../assets/panda-street-voice-v20261125.js');
  for(const turns of Object.values(STREET_CALL_TOPICS))for(const t of turns)assert.ok(globalThis.PandaStreetVoiceV20261125.lookup(t.prompt.zh,'male'),t.prompt.zh);
 });
+
+test('personality changes greeting register without changing reply acceptance',()=>{
+ const greetings=new Set();
+ for(const personality of ['friendly','formal','street','assertive','humorous']){
+  const c=createStreetCall({personality});c.accept();
+  assert.equal(c.snapshot().personality,personality);
+  greetings.add(c.snapshot().turn.prompt.zh);
+  assert.equal(c.snapshot().speed,1);
+  assert.equal(c.answer('好').kind,'next');
+  assert.equal(c.answer('工作').kind,'next');
+  assert.equal(c.answer('再见').kind,'complete');
+ }
+ assert.equal(greetings.size,5);
+});
+test('random personality is selected once per call, invalid input falls back',()=>{
+ let draws=0;const c=createStreetCall({personality:'random',rng:()=>{draws++;return .99}});
+ assert.equal(c.snapshot().personality,'humorous');c.accept();c.answer('好');
+ assert.equal(c.snapshot().personality,'humorous');assert.equal(draws,1);
+ assert.equal(createStreetCall({personality:'__proto__'}).snapshot().personality,'street');
+});
+test('personality does not replace a selected curriculum topic',()=>{
+ const c=createStreetCall({topic:'daily',personality:'formal'});c.accept();
+ assert.equal(c.snapshot().turn.prompt.zh,'你吃饭了吗？');
+ assert.equal(c.answer('吃了').kind,'next');
+});
