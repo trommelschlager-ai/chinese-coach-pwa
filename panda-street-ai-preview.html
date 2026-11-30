@@ -187,6 +187,15 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
 .street-call-choice.write .street-call-icon{background:#2e2349;border-color:#d9b9ff55;box-shadow:none}
 .street-call.active .street-call-icon{width:clamp(45px,13vw,60px)}
 .street-call.active .street-call-console{padding:10px}
+.street-call.active>.street-call-identity,.street-call.active>.street-active-caption,.street-call.active>.street-call-console{position:relative;z-index:1}
+#street-active-help{position:absolute;z-index:3;top:clamp(16px,4dvh,38px);right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #f5d58588;background:#171224df;color:#f5d585;display:grid;place-items:center;box-shadow:0 3px 14px #0007;cursor:pointer}
+#street-active-help:focus-visible{outline:2px solid #f5d585;outline-offset:3px}
+.street-call-help-example{padding:9px 0;border-bottom:1px solid #ffffff24}
+.street-call-help-example p{margin:3px 0}
+.street-call-help-example .hanzi{font-size:21px}
+.street-call-help-example .py{font-size:14px}
+.street-call-help-example .ru{font-size:14px}
+@media(max-width:360px){#street-active-help{right:7px;width:40px;height:40px}}
 </style><script src="./assets/hsk1-foundations-data-v152.js?v=188"></script></head>
 <body><main id="stage" aria-label="Panda Street AI — утверждённый экран">
 <img id="src" alt="" src="./assets/panda-street-day-night/night.webp">
@@ -237,7 +246,7 @@ const boxes={
  home:[57,1344,87,95],lessons:[179,1344,92,95],trainer:[302,1344,92,95],chat:[428,1344,92,95],profile:[569,1344,91,95]
 };
 let s=1,removedSky=0,removedFloor=0,stageX=0,floorGap=0,mode='nonstop',current=0,history=[];
-let streetFaceRig=null;
+let streetFaceRig=null,streetCallFaceRig=null,streetCallFaceEpoch=0;
 const lessonNumber=Number(new URLSearchParams(location.search).get('lesson'));
 if(lessonNumber>=3&&lessonNumber<=7){
  let unlocked=false;
@@ -379,7 +388,7 @@ function paintScene(canvas,image,width,height,dpr,fill){
 }
 const daySrc=el('day-src');
 daySrc.addEventListener('load',paint);
-import('./assets/panda-street-live-v12.mjs?v=1').then(module=>module.createStreetLiveV12({stage})).catch(error=>{
+import('./assets/panda-street-live-v12.mjs?v=2').then(module=>module.createStreetLiveV12({stage})).catch(error=>{
  console.warn('Street V1.2 unavailable; keep existing approved scene:',error);
  return import('./assets/panda-street-face-rig-v1.mjs?v=3').catch(error=>{
  console.warn('Street face rig first load failed; retrying:',error);
@@ -414,18 +423,19 @@ const approvedMaleRegistryPromise=import('./assets/panda-street-approved-male-mp
 function playApprovedStreetMaleClip(clip,token,expression='neutral'){
  if(token!==voiceToken)return;
  // Only possible after a reviewed same-male entry is activated in the registry.
- const a=new Audio(clip.src);playing=a;a.preload='auto';a.playbackRate=1;streetFaceRig?.bindAudio?.(a);
+ const a=new Audio(clip.src);playing=a;a.preload='auto';a.playbackRate=1;streetFaceRig?.bindAudio?.(a);streetCallFaceRig?.bindAudio?.(a);
  if('preservesPitch' in a)a.preservesPitch=true;
  const valid=()=>token===voiceToken&&playing===a;
- const reset=()=>{if(valid()){streetFaceRig?.setState('idle');playing=null}};
- a.addEventListener('playing',()=>{if(valid()){streetFaceRig?.setState('talking');requestAnimationFrame(animate)}});
+ const reset=()=>{if(valid()){streetFaceRig?.setState('idle');streetCallFaceRig?.setState('idle');playing=null}};
+ a.addEventListener('playing',()=>{if(valid()){streetFaceRig?.setState('talking');streetCallFaceRig?.setState('talking');requestAnimationFrame(animate)}});
  a.addEventListener('ended',()=>{if(valid()){reset();if(expression!=='neutral')streetFaceRig?.acknowledge?.(expression)}});
- a.addEventListener('pause',()=>{if(valid())streetFaceRig?.setState('idle')});
+ a.addEventListener('pause',()=>{if(valid()){streetFaceRig?.setState('idle');streetCallFaceRig?.setState('idle')}});
+ a.addEventListener('waiting',()=>{if(valid())streetCallFaceRig?.setState('idle')});
  a.addEventListener('error',()=>{if(valid()){reset();tip('Мужская MP3 не загрузилась. Фраза остаётся текстом.')}});
  function animate(){
   if(!valid()||a.paused||a.ended)return;
   // Time-based visual cue, not acoustic lip sync or pronunciation grading.
-  streetFaceRig?.talk(.5+.35*Math.sin(a.currentTime*23));
+  const level=.5+.35*Math.sin(a.currentTime*23);streetFaceRig?.talk(level);streetCallFaceRig?.talk(level);
   requestAnimationFrame(animate);
  }
  const play=a.play();
@@ -815,9 +825,43 @@ function renderStreetCallLine(item){
  el('street-active-py').textContent=item.py||'';
  el('street-active-ru').textContent=item.ru||'';
 }
+async function showStreetCallHelp(){
+ if(!streetActiveCall)return;
+ stopStreetRecognition();
+ const brain=await streetBrainPromise;if(!streetActiveCall)return;
+ const hint=brain?.lessonHint?.(),q=visiblePandaLine?.zh||el('street-active-zh')?.textContent||'';
+ let examples=[];
+ if(lessonNumber===2){
+  if(/你叫什么|怎么称呼|我叫|叫我|我的名字/u.test(q)){
+   examples=[{zh:'我叫安东。',py:'Wǒ jiào Āndōng.',ru:'Меня зовут Антон (пример).'},
+    {zh:'我是安娜。',py:'Wǒ shì Ānnà.',ru:'Я Анна (пример).'},
+    {zh:'叫我小明就行。',py:'Jiào wǒ Xiǎomíng jiù xíng.',ru:'Зови меня просто Сяомин (пример).'}];
+  }else if(/哪儿|哪里|哪国|来自|俄罗斯人/u.test(q)){
+   examples=[{zh:'我是俄罗斯人。',py:'Wǒ shì Éluósī rén.',ru:'Я из России.'},
+    {zh:'我来自中国。',py:'Wǒ láizì Zhōngguó.',ru:'Я из Китая.'},
+    {zh:'我从莫斯科来的。',py:'Wǒ cóng Mòsīkē lái de.',ru:'Я приехал из Москвы.'}];
+  }
+ }
+ if(hint&&!examples.some(x=>x.zh===hint.zh))examples.unshift(hint);
+ examples=examples.slice(0,4);
+ if(!examples.length)examples=[{zh:'请再说一遍。',py:'Qǐng zài shuō yí biàn.',ru:'Повтори, пожалуйста.'},{zh:'我没听懂。',py:'Wǒ méi tīng dǒng.',ru:'Я не понял.'}];
+ popup('💡 Что можно ответить?', '<p class="hint">Выбери подходящий пример и скажи своими словами.</p>'+examples.map(x=>'<div class="street-call-help-example"><p class="hanzi">'+esc(x.zh)+'</p><p class="py">'+esc(x.py||'')+'</p><p class="ru">'+esc(x.ru||'')+'</p></div>').join('')+'<button type="button" class="action primary" id="street-help-return">Вернуться к звонку</button>');
+ el('street-help-return').onclick=closePopup;
+}
+async function attachStreetCallFace(host){
+ const epoch=++streetCallFaceEpoch;
+ try{
+  const {createStreetLiveV12}=await import('./assets/panda-street-live-v12.mjs?v=2');
+  const rig=await createStreetLiveV12({stage:host,callMode:true});
+  if(epoch!==streetCallFaceEpoch||!streetActiveCall||!host.isConnected){rig.destroy();return;}
+  streetCallFaceRig=rig;
+  if(playing&&!playing.paused&&!playing.ended){rig.bindAudio?.(playing);rig.setState('talking');rig.talk(.6);}
+ }catch(error){console.warn('Street call face motion unavailable',error);}
+}
 function endStreetActiveCall({keepVoice=false}={}){
  if(!streetActiveCall)return;
  streetActiveCall=false;
+ streetCallFaceEpoch++;streetCallFaceRig?.destroy();streetCallFaceRig=null;
  stopStreetRecognition();
  responseSeq++;
  if(!keepVoice&&playing){playing.pause();playing=null;voiceToken++}
@@ -830,9 +874,11 @@ function startStreetActiveCall(opening,phone){
  const mic='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" stroke="currentColor" stroke-width="2"/><path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-3 0h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
  const pencil='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 16 12-12a2 2 0 0 1 3 3L7 19l-4 1 1-4Zm10-10 3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  const call=el('street-active-call');
- call.innerHTML='<div class="street-call active"><div class="street-call-identity"><p class="street-call-brand">PANDA STREET</p><h2 class="street-call-name" id="street-active-heading" tabindex="-1">'+esc(lessonTopics[lessonNumber])+'</h2><p class="street-call-topic">Звонок с Пандой</p></div><div aria-hidden="true"></div><div class="street-active-caption"><div aria-live="polite"><p id="street-active-zh" lang="zh-CN"></p><p id="street-active-py"></p><p id="street-active-ru"></p></div><p id="street-active-feedback" role="status"></p></div><div class="street-call-console"><button type="button" class="street-call-choice write" id="street-active-write"><span class="street-call-icon">'+pencil+'</span>Написать</button><button type="button" class="street-call-choice mic" id="street-active-mic" aria-pressed="false"><span class="street-call-icon">'+mic+'</span>Говорить</button><button type="button" class="street-call-choice decline" id="street-active-end"><span class="street-call-icon">'+phone+'</span>Завершить</button></div></div>';
+ call.innerHTML='<div class="street-call active"><button type="button" id="street-active-help" aria-label="Подсказка: варианты ответа" title="Подсказка"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6m-5 4h4M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7l-1 1H9z"/></svg></button><div class="street-call-identity"><p class="street-call-brand">PANDA STREET</p><h2 class="street-call-name" id="street-active-heading" tabindex="-1">'+esc(lessonTopics[lessonNumber])+'</h2><p class="street-call-topic">Звонок с Пандой</p></div><div aria-hidden="true"></div><div class="street-active-caption"><div aria-live="polite"><p id="street-active-zh" lang="zh-CN"></p><p id="street-active-py"></p><p id="street-active-ru"></p></div><p id="street-active-feedback" role="status"></p></div><div class="street-call-console"><button type="button" class="street-call-choice write" id="street-active-write"><span class="street-call-icon">'+pencil+'</span>Написать</button><button type="button" class="street-call-choice mic" id="street-active-mic" aria-pressed="false"><span class="street-call-icon">'+mic+'</span>Говорить</button><button type="button" class="street-call-choice decline" id="street-active-end"><span class="street-call-icon">'+phone+'</span>Завершить</button></div></div>';
  streetActiveCall=true;
  call.hidden=false;stage.inert=true;
+ attachStreetCallFace(call.querySelector('.street-call.active'));
+ el('street-active-help').onclick=showStreetCallHelp;
  renderStreetCallLine(opening);
  if(lessonNumber===2)showStreetMicFeedback('Можно просто назвать имя или сказать 我叫…');
  el('street-active-write').onclick=()=>{stopStreetRecognition();composition()};
