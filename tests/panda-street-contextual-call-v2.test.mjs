@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createStreetCall} from '../assets/panda-street-call-pilot-v1.mjs';
+import {createStreetCall,STREET_CALL_TOPICS} from '../assets/panda-street-call-pilot-v1.mjs';
 function call(){const c=createStreetCall();c.accept();return c}
 test('short meaningful replies advance without forced repetition',()=>{
  const c=call();assert.equal(c.answer('好').kind,'next');
@@ -22,4 +22,31 @@ test('low confidence and help do not advance',()=>{
 });
 test('branch state does not leak to a new call',()=>{
  const a=call(),b=call();a.answer('很累');assert.equal(b.answer('很好').turn.prompt.zh,'最近忙啥呢？');
+});
+
+test('daily topic accepts meal and activity fragments, not unrelated replies',()=>{
+ const c=createStreetCall({topic:'daily'});c.accept();
+ assert.equal(c.snapshot().turn.prompt.zh,'你吃饭了吗？');
+ assert.equal(c.answer('工作').kind,'retry');
+ assert.equal(c.answer('吃了').kind,'next');
+ assert.equal(c.answer('上班').kind,'next');
+ assert.equal(c.answer('看书').kind,'next');
+ assert.equal(c.answer('再见').kind,'complete');
+});
+test('work topic uses relevant prompts and accepts occupations',()=>{
+ const c=createStreetCall({topic:'work'});c.accept();
+ assert.equal(c.answer('老师').turn.prompt.zh,'你晚上有什么计划？');
+ assert.equal(c.answer('休息').kind,'next');
+ assert.equal(c.answer('拜拜').kind,'complete');
+});
+test('unknown topics fall back and models answer their own question',()=>{
+ assert.equal(createStreetCall({topic:'__proto__'}).snapshot().topic,'greeting');
+ for(const [topic,turns] of Object.entries(STREET_CALL_TOPICS)){
+  const c=createStreetCall({topic});c.accept();
+  for(const t of turns){const result=c.answer(t.model.zh);assert.ok(['next','complete'].includes(result.kind),t.model.zh);}
+ }
+});
+test('new topic prompts use existing approved male audio',async()=>{
+ await import('../assets/panda-street-voice-v20261125.js');
+ for(const turns of Object.values(STREET_CALL_TOPICS))for(const t of turns)assert.ok(globalThis.PandaStreetVoiceV20261125.lookup(t.prompt.zh,'male'),t.prompt.zh);
 });
