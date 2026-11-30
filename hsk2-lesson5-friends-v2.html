@@ -1457,11 +1457,12 @@ transform:scale(.98)!important;background:#fff4!important;box-shadow:inset 0 0 0
 </style>
 <link rel="stylesheet" href="./assets/hsk2-quality-standard-v1.css?v=1">
 <link rel="stylesheet" href="./assets/hsk2-approved-cover.css?v=20261123-single-press-all">
-<script src="./assets/hsk2-approved-cover.js?v=20261123-single-press-all" data-lesson="5"></script>
+<script src="./assets/hsk2-jade-course-v1.js"></script>
 <link rel="stylesheet" href="./assets/hsk2-speech-v559.css">
 <script src="./assets/hsk2-speech-v559.js"></script>
+<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css">
 </head>
-<body>
+<body class="hsk2-jade-lesson">
 <div class="app" id="app">
   <header class="head">
     <div class="lesson-bar">
@@ -1944,7 +1945,7 @@ function render(resetScroll = false) {
     chapter.setAttribute('aria-label', counter.title);
     nav.style.setProperty('--pg2-progress', (number * 100 / total) + '%');
   } else headLabel.textContent = 'HSK 2 · Урок 5 · Шаг ' + step + ' из 8';
-  headBack.disabled = step === 1;
+  headBack.disabled = false;
   stepButtons.forEach((button,index) => {
     const active = courseMode ? (index === 0 && step === 1) || courseSections[index].steps.includes(step) : index+1 === step;
     button.setAttribute('aria-current',active ? 'step' : 'false');
@@ -1965,7 +1966,7 @@ function render(resetScroll = false) {
   const inQuiz = step === 3 && state.quizTest !== null;
   const canExitQuiz = inQuiz || (courseMode && step === 3 && state.courseQuizCursor !== null);
   back.textContent = canExitQuiz ? '← К тестам' : '← Назад';
-  const backLabel = canExitQuiz ? 'К списку тестов' : 'Предыдущий шаг';
+  const backLabel = step === 1 ? 'К списку уроков HSK 2' : canExitQuiz ? 'К списку тестов' : 'Предыдущий шаг';
   back.setAttribute('aria-label',backLabel);
   headBack.setAttribute('aria-label',backLabel);
   if (courseMode) {
@@ -1980,23 +1981,16 @@ function render(resetScroll = false) {
   } else {
     next.textContent = step === 1 ? 'Начать урок' : step === 8 ? 'К началу ↻' : titles[step] + ' →';
   }
+  if (step === 1) next.textContent = 'Начать урок →';
   next.disabled = !currentStepComplete();
   next.setAttribute('aria-label',next.disabled ? 'Заверши текущее упражнение, чтобы продолжить' : next.textContent);
   if (resetScroll) workspace.scrollTop = 0;
 }
 function intro() {
-  const cover='./assets/hsk2-lesson5-approved-cover-20261121.png';
-  const tiles=[
-    [2,'Слова'],[3,'Тесты'],[4,'Грамматика'],
-    [5,'Мои планы'],[6,'Произношение'],[7,'Диалог']
-  ];
-  return '<section class="approved5-shell" aria-label="Обложка HSK 2 · Урок 5 · Друзья и встречи">'+
-    '<div class="approved5-frame">'+
-      '<img class="approved5-art" src="'+cover+'" width="843" height="1864" fetchpriority="high" decoding="async" draggable="false" alt="Panda Go. Урок 5: Друзья и встречи. Новый Язык — Новая жизнь.">'+
-      '<a class="approved5-hotspot approved5-back" href="./hsk2-life-course.html?view=map" aria-label="Вернуться к карте уроков"></a>'+
-      tiles.map(([step,label])=>'<button type="button" class="approved5-hotspot approved5-tile" data-step="'+step+'" aria-label="'+label+'"></button>').join('')+
-      '<button type="button" class="approved5-hotspot approved5-start" data-step="2" aria-label="Начать урок 5"></button>'+
-    '</div></section>';
+  return window.PandaGoJadeCover({
+    number: 5, title: 'Друзья и встречи', chinese: '朋友与见面', scene: 'friends',
+    count: words.length, completed: courseSections.map((_, index) => sectionComplete(index))
+  });
 }
 function newWords() {
   
@@ -2764,6 +2758,10 @@ app.addEventListener('click',event => {
 });
 
 function previousStep() {
+  if (state.step === 1) {
+    location.href = './hsk2-life-course.html?view=map';
+    return;
+  }
   if (courseMode && state.step === 3 && state.courseQuizCursor !== null) {
     showCourseTask(-1);
   } else if (state.step === 3 && state.quizTest !== null) {

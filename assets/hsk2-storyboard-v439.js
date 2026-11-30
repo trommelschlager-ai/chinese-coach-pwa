@@ -201,19 +201,13 @@ function mapView(topics,completed,expandedTopic=null,mainProgress=[],grammarPage
      '<span class="pg433-pill">'+coreLessons.length+' уроков <span aria-hidden="true">✦</span> '+coreLessons.filter(lesson=>lesson.preview).length+' демо</span>'+
    '</div></header>'+
    '<main class="pg433-content">'+
-     '<div class="pgc-hero"><div class="pgc-hero-copy"><span class="pgc-hero-eyebrow">ТВОЙ ПУТЬ К КИТАЙСКОМУ</span>'+
-       '<h2>От первых фраз к свободному разговору</h2>'+
-       '<p>Изучай темы по порядку и говори с Пандой 🐼</p></div>'+
-       '<span class="pgc-hero-panda" aria-hidden="true"></span></div>'+
-     '<div class="pgc-section-head"><span class="pgc-section-emoji" aria-hidden="true">📚</span>'+
-       '<div><h2>Основные уроки</h2><p>От знакомства до отношений</p></div></div>'+
+     '<div class="pgc-hero"><div class="pgc-hero-copy"><h2>Моя жизнь на китайском</h2></div></div>'+
      '<div class="pgc-feature-list">'+cards+'</div>'+
      '<a class="pgc-grammar-link" href="?view=grammar"><span aria-hidden="true">📖</span> Грамматика HSK 2</a>'+
      (topicsMarkup?'<div class="pgc-topic-list">'+topicsMarkup+'</div>':'')+
      '<p class="pgc-endnote">Твой прогресс сохраняется на этом устройстве ✨</p>'+
    '</main>'+
-   '<footer class="pg433-footer"><a class="pg433-secondary" href="./index.html#panda/home">← Главное меню</a>'+
-     '<button class="pg433-primary" data-start="0">Начать урок 1 →</button></footer>'+
+   '<footer class="pg433-footer"><button class="pg433-primary" data-start="0">Начать урок 1 →</button></footer>'+
   '</section>';
 }
 function topicView(state,t){

@@ -1698,11 +1698,12 @@ body #app[data-view="5"] #pg433 .approved-story-answer {
 }
 </style><link rel="stylesheet" href="./assets/hsk2-quality-standard-v1.css?v=1">
 <link rel="stylesheet" href="./assets/hsk2-approved-cover.css?v=20261123-single-press-all">
-<script src="./assets/hsk2-approved-cover.js?v=20261123-single-press-all" data-lesson="10"></script>
+<script src="./assets/hsk2-jade-course-v1.js"></script>
 <link rel="stylesheet" href="./assets/hsk2-speech-v559.css">
 <script src="./assets/hsk2-speech-v559.js"></script>
+<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css">
 </head>
-<body>
+<body class="hsk2-jade-lesson">
 <div class="app" id="app">
   <header class="head">
     <div class="lesson-bar">
@@ -2116,7 +2117,7 @@ function render(resetScroll = false) {
     chapter.setAttribute('aria-label', counter.title);
     nav.style.setProperty('--pg2-progress', (number * 100 / total) + '%');
   } else headLabel.textContent = 'HSK 2 · Урок 10 · Шаг ' + step + ' из 8';
-  headBack.disabled = step === 1;
+  headBack.disabled = false;
   stepButtons.forEach((button,index) => {
     const active = courseMode ? (index === 0 && step === 1) || courseSections[index].steps.includes(step) : index+1 === step;
     button.setAttribute('aria-current',active ? 'step' : 'false');
@@ -2137,7 +2138,7 @@ function render(resetScroll = false) {
   const inQuiz = step === 3 && state.quizTest !== null;
   const canExitQuiz = inQuiz || (courseMode && step === 3 && state.courseQuizCursor !== null);
   back.textContent = canExitQuiz ? '← К тестам' : '← Назад';
-  const backLabel = canExitQuiz ? 'К списку тестов' : 'Предыдущий шаг';
+  const backLabel = step === 1 ? 'К списку уроков HSK 2' : canExitQuiz ? 'К списку тестов' : 'Предыдущий шаг';
   back.setAttribute('aria-label',backLabel);
   headBack.setAttribute('aria-label',backLabel);
   if (courseMode) {
@@ -2152,45 +2153,16 @@ function render(resetScroll = false) {
   } else {
     next.textContent = step === 1 ? 'Начать урок' : step === 8 ? 'К началу ↻' : titles[step] + ' →';
   }
+  if (step === 1) next.textContent = 'Начать урок →';
   next.disabled = !currentStepComplete();
   next.setAttribute('aria-label',next.disabled ? 'Заверши текущее упражнение, чтобы продолжить' : next.textContent);
   if (resetScroll) workspace.scrollTop = 0;
 }
 function intro() {
-  const tiles = [[2,'Слова'],[3,'Тесты'],[4,'Грамматика'],[5,'Приглашение'],[6,'Произношение'],[7,'Диалог']];
-  return `<section class="shop-cover">
-    <div class="shop-brand">
-      <a href="./hsk2-life-course.html?view=map" aria-label="К списку уроков HSK 2">‹</a>
-      <span class="shop-cover-accent shop-brand-panda" aria-hidden="true"></span>
-      <div><strong>Panda <b>Go</b></strong><small>Китайский с удовольствием</small></div>
-    </div>
-    <div class="shop-title">
-      <span class="shop-chapter">HSK 2 · УРОК 10</span>
-      <h1>Любовь и<br>отношения</h1>
-      <p><strong lang="zh-Hans">恋爱与相处</strong><br>Liàn’ài yǔ xiāngchǔ</p>
-    </div>
-    <figure class="shop-cover-picture">
-      <img src="./assets/hsk2-lesson10-relationships-cover-v2.webp" alt="Две панды встречаются в саду с фонариками" width="1200" height="622" draggable="false" fetchpriority="high">
-    </figure>
-    <div class="shop-summary">
-      <h2><span class="shop-cover-icon" aria-hidden="true"></span>Содержание урока:</h2>
-      ${vocabImage(0,'relationship-summary-photo')}
-      <p>Познакомься, пригласи на свидание и научись вежливо отвечать.</p>
-      ${vocabImage(7,'relationship-summary-photo')}
-    </div>
-    <div class="shop-cover-grid">
-      ${tiles.map(([step,label]) => `<button type="button" data-step="${step}">
-        <span class="shop-cover-icon" aria-hidden="true"></span><span>${label}</span>
-      </button>`).join('')}
-    </div>
-    <button type="button" class="shop-start" data-step="2">Начать урок →</button>
-    <div class="shop-cover-footer">
-      <figure class="shop-scroll-art">
-        <img src="./assets/hsk2-lesson8-shop-scroll-v4.webp" alt="" width="1100" height="445" draggable="false">
-        <blockquote class="shop-proverb">Доброе слово <em>открывает сердце.</em></blockquote>
-      </figure>
-    </div>
-  </section>`;
+  return window.PandaGoJadeCover({
+    number: 10, title: 'Любовь и отношения', chinese: '恋爱与相处', scene: 'relationships',
+    count: words.length, completed: courseSections.map((_, index) => sectionComplete(index))
+  });
 }
 function shopWordCard(word, index, practiceControl = '') {
   return `<article class="shop-word-card">
@@ -2806,6 +2778,10 @@ app.addEventListener('click',event => {
 });
 
 function previousStep() {
+  if (state.step === 1) {
+    location.href = './hsk2-life-course.html?view=map';
+    return;
+  }
   if (courseMode && state.step === 3 && state.courseQuizCursor !== null) {
     showCourseTask(-1);
   } else if (state.step === 3 && state.quizTest !== null) {
