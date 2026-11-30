@@ -1,5 +1,5 @@
 """Read-only iFLYTEK ISE pilot. Never prints credentials, URLs or raw responses."""
-import argparse, base64, hashlib, hmac, json, os, re, subprocess, time
+import argparse, base64, hashlib, hmac, json, math, os, re, subprocess, time
 from datetime import datetime, timezone
 from email.utils import formatdate
 from pathlib import Path
@@ -51,12 +51,12 @@ def parse(raw):
     if len(raw)>2_000_000 or b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper(): raise ValueError('Unsafe XML')
     doc=ET.fromstring(raw)
     nodes=[]
-    allowed={'content','symbol','tone_score','phone_score','total_score','fluency_score','accuracy_score','integrity_score','is_rejected','except_info','dp_message','perr_msg','rec_node_type','beg_pos','end_pos'}
+    allowed={'content','symbol','tone_score','phone_score','total_score','fluency_score','accuracy_score','integrity_score','is_rejected','except_info','dp_message','perr_msg','mono_tone','perr_level_msg','is_yun','rec_node_type','beg_pos','end_pos'}
     for n in doc.iter():
         fields={k:v for k,v in n.attrib.items() if k in allowed}
         if fields: nodes.append(dict(tag=n.tag,**fields))
     tone_scores=[float(n['tone_score']) for n in nodes if 'tone_score' in n and n['tag'] in ('read_syllable','read_word','read_sentence','sentence')]
-    return dict(nodes=nodes,tone_score=tone_scores[0] if tone_scores else None,
+    return dict(nodes=nodes,tone_score=tone_scores[0] if tone_scores and math.isfinite(tone_scores[0]) else None,
                 rejected=any(n.get('is_rejected','').lower()=='true' for n in nodes))
 def assess(row,prompt,category):
     import websocket
