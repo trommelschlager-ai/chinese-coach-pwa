@@ -1565,6 +1565,19 @@ html.course-layout body #app#app[data-view='1'] #pg433#pg433 .pg433-back {
   border:1px solid #76998d!important;background:#1d483e!important;
 }
 </style>
+<style>
+html:has(#app[data-view="1"]),body:has(#app[data-view="1"]){overflow:hidden;overscroll-behavior:none}
+html.course-layout body #app#app[data-view="1"] #pg433#pg433 .pg433-content{overflow:clip!important}
+html.course-layout body #app#app[data-view="1"] #pg433#pg433 .premium-cover{min-height:0!important}
+html.course-layout body #app#app[data-view="1"] #pg433#pg433 .premium-cover-hero{max-height:45dvh;object-fit:contain}
+html.course-layout body #app#app[data-view="1"] #pg433#pg433 .pg433-footer{
+  margin-top:auto!important;grid-template-rows:auto!important;
+  padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important
+}
+html.course-layout body #app#app[data-view="1"] #pg433#pg433 .pg433-footer #next{
+  position:static!important;grid-area:1/1!important;opacity:1!important;transform:none!important
+}
+</style>
 </head>
 <body>
 <div class="app" id="app">

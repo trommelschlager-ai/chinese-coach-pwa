@@ -7,16 +7,17 @@
 <title>Panda Go · Китайский HSK</title>
 <style>
 *{box-sizing:border-box}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:#f1dcfa;color:#34115d;font-family:system-ui,sans-serif}
 body[data-level="2"]{background:#03291c;color:#fff4d6;color-scheme:dark}
 main{
   --usable-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  min-height:100dvh;display:grid;justify-items:center;
+  height:100dvh;overflow:clip;display:grid;justify-items:center;
   padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)
 }
 .cover{
   position:relative;width:min(100%,calc(var(--usable-height) * var(--ratio)));
-  height:var(--usable-height);overflow:hidden;isolation:isolate;
+  height:var(--usable-height);overflow:clip;isolation:isolate;
   --split:84.4%;--join:linear-gradient(90deg,#f2e0fd,#eed3fa 50%,#f2e0fd);
   background:var(--join)
 }
