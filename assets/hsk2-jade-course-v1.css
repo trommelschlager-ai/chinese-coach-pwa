@@ -189,7 +189,7 @@ html body.hsk2-jade-lesson #app#app[data-view='1'] #pg433#pg433 .pg433-footer {
   height:auto!important;
   min-height:0!important;
   padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px))!important;
-  background:linear-gradient(#102f2666,#102f26bb),url('./hsk2-premium/footer-wood.webp') center/cover!important;
+  background:#104235!important;
 }
 html body.hsk2-jade-lesson #app#app[data-view='1'] #pg433#pg433 .pg433-footer #next {
   display:block!important;
@@ -347,4 +347,46 @@ html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 .jade-lesson-art {
   html body #app#app[data-view='2'] #pg433#pg433 .pg433-content:has(.l7-horizontal-vocab) {
     overflow:clip!important;
   }
+}
+
+/* One launch button for the ten HSK2 lesson covers and the catalog. */
+html.course-layout body #app#app[data-view="1"]:has(.jade-cover,.premium-cover){
+  height:100svh!important;min-height:0!important;max-height:100svh!important;
+  overflow:hidden!important;background:#102f26!important;
+}
+html.course-layout body #app#app[data-view="1"] #pg433#pg433:has(.jade-cover,.premium-cover){
+  display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;
+  overflow:hidden!important;background:#102f26!important;
+}
+html.course-layout body #app#app[data-view="1"] #pg433#pg433 :is(.jade-cover-art,.premium-cover-hero){
+  max-height:39svh!important;
+}
+html.course-layout body #app#app[data-view="1"] #pg433#pg433 .premium-cover-hero{
+  object-fit:contain;
+}
+html.course-layout body #app#app[data-view="1"] #pg433#pg433:has(.jade-cover,.premium-cover) .pg433-content{
+  flex:1 1 0!important;min-height:0!important;overflow:clip!important;
+  background:linear-gradient(#102f26 38%,#104235)!important;
+}
+html body #app#app[data-view="1"] #pg433#pg433:has(.jade-cover,.premium-cover) .pg433-footer,
+html body.hsk2-jade-map #app#app #pg433#pg433.pgc-catalog .pg433-footer:has([data-start]){
+  display:grid!important;grid-template:52px / minmax(0,1fr)!important;
+  position:relative!important;inset:auto!important;flex:0 0 auto!important;
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px))!important;
+  margin:0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  background:#104235!important;border:0!important;box-shadow:none!important;
+}
+html body #app#app[data-view="1"] #pg433#pg433:has(.jade-cover,.premium-cover) .pg433-footer :is(#back,.pg433-counter){
+  display:none!important;
+}
+html body #app#app[data-view="1"] #pg433#pg433:has(.jade-cover,.premium-cover) .pg433-footer #next,
+html body.hsk2-jade-map #app#app #pg433#pg433.pgc-catalog .pg433-footer [data-start]{
+  display:block!important;visibility:visible!important;position:static!important;
+  grid-area:1/1!important;width:100%!important;height:52px!important;
+  min-height:52px!important;max-height:52px!important;margin:0!important;padding:0 8px!important;
+  border:2px solid #ffdf82!important;border-radius:999px!important;
+  background:linear-gradient(180deg,#236950,#0b493c 45%,#062c24)!important;
+  box-shadow:0 0 6px #ffdf82,0 0 16px #ffbb5999,inset 0 0 9px #ffe09066!important;
+  color:#fff4d6!important;font:700 clamp(20px,6vw,28px)/1.1 Georgia,serif!important;
+  white-space:nowrap!important;
 }
