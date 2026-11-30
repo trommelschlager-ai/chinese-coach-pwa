@@ -77,3 +77,32 @@ body > .stage > img {
   color: #70448a;
   font-size: .7em;
 }
+
+#pg-content .street-conversation {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 12px;
+  background: linear-gradient(#fde7f8, #fff9fd 45%, #f4e5ff);
+}
+#pg-content .street-conversation p {
+  margin: 0;
+}
+#pg-content .street-conversation form {
+  display: grid;
+  gap: 6px;
+}
+#pg-content .street-conversation input,
+#pg-content .street-conversation button,
+#pg-content .street-conversation a {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #b98dcb;
+  border-radius: 12px;
+  font: inherit;
+}
+#pg-content .street-conversation button,
+#pg-content .street-conversation a {
+  background: #f5ddff;
+  color: #48206e;
+}

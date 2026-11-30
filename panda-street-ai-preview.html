@@ -401,9 +401,9 @@ function createStreetOfflineBrain(){
    const raw=String(text??'').trim(),s=clean(raw);
    if(!s)return {kind:'empty',message:'Введи фразу по-китайски.'};
    let panda=unknown,learner=line(raw,'','Фраза принята · подробный перевод недоступен');
-   if(['我有点忙','我很忙','我现在有点忙'].includes(s)){
-    learner=line(raw,s==='我很忙'?'Wǒ hěn máng.':s==='我现在有点忙'?'Wǒ xiànzài yǒudiǎn máng.':'Wǒ yǒudiǎn máng.',
-      s==='我很忙'?'Я очень занят.':'Я немного занят.');
+   if(['我有点忙','我很忙','我现在有点忙','我也有点忙'].includes(s)){
+    learner=line(raw,s==='我也有点忙'?'Wǒ yě yǒudiǎn máng.':s==='我很忙'?'Wǒ hěn máng.':s==='我现在有点忙'?'Wǒ xiànzài yǒudiǎn máng.':'Wǒ yǒudiǎn máng.',
+      s==='我也有点忙'?'Я тоже немного занят.':s==='我很忙'?'Я очень занят.':'Я немного занят.');
     panda=line('好，那你先忙吧！','Hǎo, nà nǐ xiān máng ba!','Хорошо, тогда занимайся своими делами.');
    }else if(['哈喽','你好','嗨','早上好'].includes(s)){
     panda=hello;learner=line(raw,'','Приветствие');
