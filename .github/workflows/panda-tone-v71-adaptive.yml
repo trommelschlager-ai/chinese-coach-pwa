@@ -1,0 +1,42 @@
+name: Panda Tone V7.1 adaptive research
+on:
+  push:
+    branches: [experiment/panda-tone-v71-adaptive-20261130]
+    paths:
+      - 'scripts/*v71*'
+      - '.github/workflows/panda-tone-v71-adaptive.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMPAL_ROOT: /tmp/ompal
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch frozen corpora and classifier
+        run: |
+          git clone --quiet https://github.com/phantomhsieh/OMPAL-corpus.git "$OMPAL_ROOT"
+          git -C "$OMPAL_ROOT" checkout --quiet 98df343ab6e0b1523c45720f8bcec512e689e35b
+          git clone --quiet https://github.com/antonsoo/tonemirror.git /tmp/tone-mirror
+          git -C /tmp/tone-mirror checkout --quiet c628f0ea84eb627f7acb812cf84e6dd936683df9
+          cp /tmp/tone-mirror/src/core/toneClassifier.ts scripts/external-toneClassifier.ts
+      - name: Install research dependencies
+        run: python -m pip install 'pronunciada[zh]==1.1.3' praat-parselmouth==0.4.7 imageio-ffmpeg scikit-learn==1.6.1
+      - name: Collect acoustic and context features
+        run: python -u scripts/audit-street-v71.py
+      - name: Fit development speakers and replay separate speakers
+        run: python -u scripts/fit-street-v71.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-tone-v71-adaptive-report
+          path: qa/street-v71-adaptive/
