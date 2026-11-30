@@ -528,10 +528,10 @@ const makeStreetBrain=m=>m.createStreetBrain({storage:(()=>{try{return localStor
  lessonConversation:lessonNumber,
  practiceDialogs:lesson3?.dialogs.map(dialogue=>dialogue.map(i=>lesson3Cues[i]))||[],
  lookupMale:text=>globalThis.PandaStreetVoiceV20261125?.lookup(text,'male')||null});
-const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=14')
+const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=15')
  .catch(firstError=>{
   console.warn('Street brain first load failed; retrying:',firstError);
-  return import('./assets/panda-street-shared-brain-v1.mjs?v=14-retry');
+  return import('./assets/panda-street-shared-brain-v1.mjs?v=15-retry');
  })
  .then(m=>{const brain=makeStreetBrain(m);stage.dataset.brainState='full';return brain})
  .catch(error=>{
@@ -734,8 +734,8 @@ function startStreetRecognition(){
    handled=true;stopStreetRecognition();
    const input=el('entry');if(input)input.value=transcript;
    if(offerStreetNameCorrection(transcript,alternatives))return;
-   if(lessonNumber===2&&visiblePandaLine?.zh==='你好，怎么称呼你？'&&/^你好[。！!\s]*$/u.test(transcript)){
-    showStreetMicFeedback('Chrome услышал «你好» — «Привет». Теперь скажи своё имя, например «安东».');
+   if(lessonNumber===2&&/你叫什么呀|怎么称呼你/u.test(visiblePandaLine?.zh||'')&&/^(?:你好|哈喽|嗨)[。！!\s]*$/u.test(transcript)){
+    showStreetMicFeedback('Привет! Теперь скажи имя или «我叫…».');
     return;
    }
    if(streetActiveCall&&Number.isFinite(confidence)&&confidence<.85){offerStreetTranscript(transcript,alternatives);return;}
@@ -747,7 +747,7 @@ function startStreetRecognition(){
    const reason=e.error||'unknown';stopStreetRecognition();
    const help=reason==='not-allowed'||reason==='service-not-allowed'?'Chrome не разрешил голосовой ввод. Проверь доступ к микрофону для сайта или введи ответ.':
     reason==='no-speech'?'Не услышал речь. Нажми микрофон и повтори.':
-    reason==='network'?'Сервис распознавания Chrome недоступен. Повтори попытку или введи ответ.':
+    reason==='network'?'Сервис распознавания недоступен. Открой сайт в Chrome (меню ⋮) или попробуй другую сеть. Можно написать ответ.':
     reason==='audio-capture'?'Телефон не открыл микрофон. Проверь разрешения.':
     'Микрофон: '+reason;
    showStreetMicFeedback(help);
@@ -834,6 +834,7 @@ function startStreetActiveCall(opening,phone){
  streetActiveCall=true;
  call.hidden=false;stage.inert=true;
  renderStreetCallLine(opening);
+ if(lessonNumber===2)showStreetMicFeedback('Можно просто назвать имя или сказать 我叫…');
  el('street-active-write').onclick=()=>{stopStreetRecognition();composition()};
  el('street-active-mic').onclick=listen;
  el('street-active-end').onclick=()=>endStreetActiveCall();
