@@ -252,10 +252,9 @@ html body.hsk2-jade-lesson #app#app #pg433#pg433 .jade-cover-title h1 {
   color:var(--jade-ink);
   text-align:center;
 }
-.hsk2-jade-lesson .jade-plan li {display:grid;grid-template-rows:1.2em 2.4em auto;align-items:start;min-width:0;padding:0 2px;font-size:clamp(12px,3.5vw,16px);line-height:1.2}
+.hsk2-jade-lesson .jade-plan li {display:grid;grid-template-rows:1.2em 2.4em;align-items:start;min-width:0;padding:0 2px;font-size:clamp(12px,3.5vw,16px);line-height:1.2}
 .hsk2-jade-lesson .jade-plan li+li {border-left:1px solid #d7c6a9}
 .hsk2-jade-lesson .jade-plan b {grid-row:2}
-.hsk2-jade-lesson .jade-plan small {grid-row:3;display:block;font-size:clamp(10px,2.9vw,13px);margin-top:3px}
 .hsk2-jade-lesson .jade-plan span {grid-row:1;color:#347056;font-weight:800}
 .hsk2-jade-lesson :focus-visible,.hsk2-jade-map :focus-visible {outline:2px solid #ffe0a1;outline-offset:3px}
 

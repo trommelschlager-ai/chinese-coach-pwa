@@ -12,7 +12,7 @@
   window.PandaGoJadeScene = (scene, cssClass = '') =>
     `<img class="${cssClass} jade-lesson-art" src="./assets/hsk2-premium/${scene}.webp" alt="" loading="lazy" decoding="async">`;
 
-  window.PandaGoJadeCover = ({ number, title, chinese, scene, count, completed }) => {
+  window.PandaGoJadeCover = ({ number, title, chinese, scene, completed }) => {
     const percent = Math.round(completed.filter(Boolean).length * 100 / sections.length);
     return `<section class="jade-cover" aria-labelledby="jade-title">
       <div class="jade-cover-art">
@@ -28,7 +28,7 @@
         <progress id="jade-progress" max="100" value="${percent}"></progress>
       </div>
       <ul class="jade-plan" aria-label="Содержание урока">
-        ${sections.map((section, index) => `<li>${completed[index] ? '<span aria-label="Пройдено">✓</span>' : ''}<b>${section}</b>${index === 0 ? `<small>${count} выражений</small>` : ''}</li>`).join('')}
+        ${sections.map((section, index) => `<li>${completed[index] ? '<span aria-label="Пройдено">✓</span>' : ''}<b>${section}</b></li>`).join('')}
       </ul>
     </section>`;
   };
