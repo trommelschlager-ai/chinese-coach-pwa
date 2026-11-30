@@ -50,6 +50,16 @@ try{
    await page.locator('#app[data-view="2"] .word-row').first().waitFor();
    assert.match(await page.locator('.audio-note').first().innerText(),/6 из 6.*Можно продолжать/);
    assert.equal(await page.locator('#next').isEnabled(),true);
+   const examples = page.locator('.pg433-tabs button').nth(4);
+   assert.equal(await examples.isEnabled(), false);
+   assert.equal(await examples.evaluate(el => getComputedStyle(el, '::after').content), 'none');
+   await page.locator('#next').click();
+   const rule = page.locator('.rule-cloud');
+   await rule.waitFor();
+   assert.equal(await rule.evaluate(el => getComputedStyle(el).backgroundImage), 'none');
+   assert.equal(await rule.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(246, 235, 214)');
+   assert.equal(await page.locator('.grammar-explain').evaluate(el => getComputedStyle(el).color), 'rgb(235, 217, 184)');
+   await page.screenshot({path:dir+'/'+width+'-day-rule.png',animations:'disabled'});
    await visibleInViewport(page.locator('#next'));
    await page.goto(base+'/hsk2-lesson7-future-preview.html?step=2',{waitUntil:'domcontentloaded'});
    const cards=page.locator('.l7-horizontal-card');
