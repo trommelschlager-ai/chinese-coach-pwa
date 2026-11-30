@@ -119,7 +119,9 @@
     "policy": "Только утверждённые записи; не подменять системным голосом."
   },
   "hanzi": {
-    "status": "pending-local-data",
-    "policy": "Переиспользовать локальный Hanzi Writer; не оценивать без данных."
+    "status": "integrated-unverified-ui",
+    "source": "https://github.com/chanind/hanzi-writer-data/tree/master/data",
+    "license": "assets/hanzi-data/ARPHICPL.TXT",
+    "policy": "Локальный Hanzi Writer; проверка порядка и направления черт; браузерная проверка ещё не выполнена."
   }
 }
