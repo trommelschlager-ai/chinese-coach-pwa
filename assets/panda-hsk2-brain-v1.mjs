@@ -269,6 +269,24 @@ export function replyHSK2(raw,id,index,done=false,context=null){
   }
  }
  const topicId=Number(id);
+ if(!done&&topicId===104&&!/[?？]/u.test(raw)){
+  if((index===0||index===1)&&Object.hasOwn(HOBBIES,input)){
+   const [py,ru]=HOBBIES[input];
+   return {kind:'variant',spoken:line([raw,py+'.',index===1?'По выходным люблю '+ru+'.':'Мне нравится: '+ru+'.'])};
+  }
+  if(index===0&&/^(?:我)?(?:没有(?:什么)?爱好|没什么爱好)$/u.test(input))
+   return {kind:'variant',spoken:line([raw,'','У меня нет особых увлечений.'])};
+  const sportAnswers={
+   喜欢:['Xǐhuan.','Да, люблю заниматься спортом.'],
+   不喜欢:['Bù xǐhuan.','Не люблю заниматься спортом.'],
+   不太喜欢:['Bú tài xǐhuan.','Не очень люблю заниматься спортом.']
+  };
+  if(index===2&&Object.hasOwn(sportAnswers,input)){
+   const [py,ru]=sportAnswers[input];
+   return {kind:'variant',spoken:line([raw,py,ru])};
+  }
+ }
+
  if(!done&&topicId===103&&!/[?？]/u.test(raw)){
   const workAnswers=[
    {在家:['Zài jiā.','Работаю дома.'],在公司:['Zài gōngsī.','Работаю в компании.'],在办公室:['Zài bàngōngshì.','Работаю в офисе.'],不工作:['Bù gōngzuò.','Не работаю.']},
