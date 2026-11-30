@@ -34,7 +34,10 @@ jobs:
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import json, pathlib
           p=pathlib.Path('qa/iflytek-run-request.json')
-          mode=json.loads(p.read_text())['mode'] if p.exists() else 'inventory'
+          import os, subprocess
+          changed=subprocess.check_output(['git','show','--format=','--name-only','HEAD'],text=True).splitlines()
+          explicit=os.environ.get('GITHUB_EVENT_NAME')=='workflow_dispatch' or p.as_posix() in changed
+          mode=json.loads(p.read_text())['mode'] if p.exists() and explicit else 'inventory'
           assert mode in ('inventory','controls','batch')
           print('mode='+mode)
           PY
