@@ -15,10 +15,12 @@ test('voice repeat, slow and normal are help requests, not answers',()=>{
  assert.equal(c.answer('请再说一遍。').help,'repeat');assert.equal(c.snapshot().speed,.8);
  assert.equal(c.answer('恢复正常速度').help,'normal');assert.equal(c.snapshot().speed,1);
 });
-test('short work or study fragment prompts a full answer without changing meaning',()=>{
- const c=createStreetCall();c.accept();c.answer('还行吧');const r=c.answer('工作');
- assert.equal(r.kind,'retry');assert.equal(r.example.zh,'我在工作。');assert.equal(r.index,1);
- assert.equal(c.answer('学习').example.zh,'我在学习。');assert.equal(c.answer('我在学习').kind,'next');
+test('short work or study replies are accepted without forced repetition',()=>{
+ for(const answer of ['工作','学习','上班','上学']){
+  const c=createStreetCall();c.accept();c.answer('还行吧');
+  const r=c.answer(answer);assert.equal(r.kind,'next');assert.equal(r.index,2);assert.equal(r.review,false);
+  assert.equal(c.answer('再见').kind,'complete');
+ }
 });
 test('shared assessment helps feedback but never bypasses topical gate',()=>{
  const seen=[];const c=createStreetCall({assessReply:(raw,prompt)=>{seen.push([raw,prompt.zh]);return {known:true,learner:{zh:raw},correction:{zh:'挺好的！',py:'Tǐng hǎo de!',ru:'Хорошо!'}}}});
