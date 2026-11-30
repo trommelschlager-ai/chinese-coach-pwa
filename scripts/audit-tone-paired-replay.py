@@ -98,5 +98,23 @@ summary=dict(clips=len(cases),pairs=len(rows),native_pairs=sum(r['native_label']
     limits=['No independent ASR or reviewed boundaries; V6 proxy only','Native labels from corpus; Street labels intended only','No native shi1; no independent same-tone ma references','Repeated pairs are dependent; no general accuracy claim','V7.1 trained only on frozen previous dev rows; research only'])
 (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
 (out/'rows.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2,allow_nan=False))
+# Separate missing evidence from decision thresholds; do not change grades.
+from collections import Counter
+diagnostics={}
+for key,feature in [('v7','v7_features'),('v71','v71_features')]:
+    counts=Counter()
+    for r in rows:
+        a=r[feature]
+        if not r['alignment']: counts['missing_alignment']+=1
+        if not r['expected_consistent']: counts['expected_mismatch_or_missing']+=1
+        if a.get('distance') is None: counts['missing_distance']+=1
+        if a.get('mirror') is None: counts['missing_praat_class']+=1
+        if a.get('pronProb') is None: counts['missing_pronunciation_probability']+=1
+        if key=='v71' and not rules.get(a.get('expected')): counts['missing_adaptive_rule']+=1
+        if r[key]=='uncertain': counts['uncertain']+=1
+    diagnostics[key]=dict(counts)
+diagnostic_report=dict(pairs=len(rows),counts_overlap=True,versions=diagnostics)
+(out/'diagnostics.json').write_text(json.dumps(diagnostic_report,indent=2))
+print('DIAGNOSTIC_SUMMARY '+json.dumps(diagnostic_report))
 (out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2,allow_nan=False))
 print('PAIRED_SUMMARY '+json.dumps(summary,ensure_ascii=False,allow_nan=False))
