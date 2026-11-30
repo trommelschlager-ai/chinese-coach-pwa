@@ -1,0 +1,60 @@
+name: iFLYTEK Street isolated audit
+on:
+  push:
+    branches: [audit/iflytek-street-20261130]
+    paths:
+      - 'scripts/audit-street-iflytek.py'
+      - '.github/workflows/street-iflytek-audit.yml'
+      - 'qa/iflytek-run-request.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: street-iflytek-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/audit/iflytek-street-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate code and audio inventory (no credentials)
+        run: |
+          python -m py_compile scripts/audit-street-iflytek.py
+          python scripts/audit-street-iflytek.py --mode inventory
+      - name: Explicit run request
+        id: request
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, pathlib
+          p=pathlib.Path('qa/iflytek-run-request.json')
+          mode=json.loads(p.read_text())['mode'] if p.exists() else 'inventory'
+          assert mode in ('inventory','controls','batch')
+          print('mode='+mode)
+          PY
+      - name: Prepare live client
+        if: steps.request.outputs.mode != 'inventory'
+        run: |
+          python -m pip install websocket-client==1.8.0
+          command -v ffmpeg
+      - name: Run explicit audit
+        if: steps.request.outputs.mode != 'inventory'
+        env:
+          IFLYTEK_APP_ID: ${{ secrets.IFLYTEK_APP_ID }}
+          IFLYTEK_API_KEY: ${{ secrets.IFLYTEK_API_KEY }}
+          IFLYTEK_API_SECRET: ${{ secrets.IFLYTEK_API_SECRET }}
+          MODE: ${{ steps.request.outputs.mode }}
+        run: python scripts/audit-street-iflytek.py --mode "$MODE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: street-iflytek-audit
+          path: qa/iflytek-street/
+          retention-days: 7
+          if-no-files-found: warn
