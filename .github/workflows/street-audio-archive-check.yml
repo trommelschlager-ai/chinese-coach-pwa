@@ -1,0 +1,30 @@
+name: Street audio archive validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - panda-street-lesson3-audio-import.zip
+      - .github/workflows/street-audio-archive-check.yml
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate archive
+        run: |
+          python - <<'PY'
+          import zipfile, pathlib, hashlib
+          with zipfile.ZipFile('panda-street-lesson3-audio-import.zip') as z:
+              assert z.testzip() is None
+              files = [n for n in z.namelist() if n.lower().endswith('.mp3')]
+              assert len(files) == 30, len(files)
+              assert len(set(files)) == 30
+              for n in files:
+                  p = pathlib.PurePosixPath(n)
+                  assert not p.is_absolute() and '..' not in p.parts
+                  data = z.read(n)
+                  assert len(data) > 0
+                  print(hashlib.sha256(data).hexdigest(), n)
+          PY
