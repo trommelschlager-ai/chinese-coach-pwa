@@ -486,6 +486,7 @@ async function respond(text,{fromSpeech=false,confidence=null}={}){
  if(!zh){tip('Введи или произнеси фразу по-китайски');return}
  const token=++responseSeq;
  if(fromSpeech&&Number.isFinite(confidence)&&confidence<.85){
+  if(streetCall?.snapshot().state==='active')streetCall.answer(zh,{fromSpeech,confidence});
   streetVoiceRecovery('uncertain',zh);return;
  }
  if(streetCall?.snapshot().state==='active'){handleStreetCallAnswer(zh,{fromSpeech,confidence});return;}
@@ -708,7 +709,7 @@ async function streetCallTopicsView(){
  const previous=streetCall?.snapshot();
  const launch=++responseSeq;stopStreetRecognition();
  if(playing){playing.pause();playing=null;voiceToken++;}streetFaceRig?.setState('idle');
- try{streetCallMemoryApi=await import('./assets/panda-street-call-pilot-v1.mjs?v=16')}catch{}
+ try{streetCallMemoryApi=await import('./assets/panda-street-call-pilot-v1.mjs?v=17')}catch{}
  if(launch!==responseSeq)return;
  popup('Темы разговора','<p class="hint">Пилотные темы. «Семья», «Хобби» и Street Mission пока без полной мужской озвучки. Остальные темы будут добавляться после проверки.</p><label for="street-call-topic-select">Тема</label><select class="action" id="street-call-topic-select"><optgroup label="HSK1"><option value="greeting">Приветствие и самочувствие</option><option value="daily">Мой день</option><option value="family">Семья · текст</option></optgroup><optgroup label="HSK2"><option value="intro">Знакомство</option><option value="work">Работа</option><option value="hobby">Хобби · текст</option><option value="plans">Планы</option></optgroup><optgroup label="Практика"><option value="free">Свободный разговор · пилот</option></optgroup><optgroup label="Street Mission"><option value="restaurant">Ресторан · текст</option><option value="shop">Магазин · текст</option><option value="taxi">Такси · текст</option><option value="streetmeet">Знакомство на улице</option></optgroup></select><label for="street-call-personality-select">Характер панды</label><select class="action" id="street-call-personality-select"><option value="street">Уличная</option><option value="friendly">Дружелюбная</option><option value="formal">Формальная</option><option value="assertive">Дерзкая</option><option value="humorous">Юмористическая</option><option value="random">Случайная</option></select><p class="hint">Характер меняет приветствия, некоторые вопросы, реакции и прощания. В миссиях сохраняется стиль роли. Если для фразы нет утверждённой записи, она отображается текстом.</p><label><input type="checkbox" id="street-call-adaptive-enable" checked> Адаптивная сложность (пилот)</label><label><input type="checkbox" id="street-call-memory-enable"> Запоминать имя, хобби и профессию после завершённого звонка на этом устройстве</label><p class="hint" id="street-call-memory-status" role="status"></p><button type="button" class="action" id="street-call-memory-clear">Очистить и отключить память звонков</button><div class="actions"><button type="button" class="action primary" id="street-call-topic-start">'+(active?'Начать новый разговор':'Позвонить')+'</button><button type="button" class="action" id="street-call-topic-back">Назад</button></div>');
  const memory=el('street-call-memory-enable'),status=el('street-call-memory-status'),clear=el('street-call-memory-clear');
@@ -778,7 +779,7 @@ function handleStreetCallAnswer(zh,options){
 async function offerStreetCall(config=null){
  if(document.hidden||(!config&&new URLSearchParams(location.search).get('call')!=='1'))return;
  const launch=++responseSeq;
- try{const [memoryApi,brain]=await Promise.all([import('./assets/panda-street-call-pilot-v1.mjs?v=16'),streetBrainPromise]);
+ try{const [memoryApi,brain]=await Promise.all([import('./assets/panda-street-call-pilot-v1.mjs?v=17'),streetBrainPromise]);
   const {createStreetCall}=memoryApi;streetCallMemoryApi=memoryApi;
   if(launch!==responseSeq)return;
   stopCallRing();streetCall?.end();streetCall=createStreetCall({adaptive:config?.adaptive??(new URLSearchParams(location.search).get('adaptive')==='1'),memory:memoryApi.readStreetCallMemory(callMemoryStorage()),assessReply:brain?.assessPracticeReply,topic:config?.topic||new URLSearchParams(location.search).get('topic')||'greeting',personality:config?.personality||new URLSearchParams(location.search).get('personality')||'street'});++responseSeq;stopStreetRecognition();if(playing){playing.pause();playing=null;voiceToken++;}
