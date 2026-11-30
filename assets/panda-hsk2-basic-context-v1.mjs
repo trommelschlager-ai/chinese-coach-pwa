@@ -179,8 +179,7 @@ const beginnerFragments = {
   '你好吗': {好:['我很好。','Wǒ hěn hǎo.','У меня всё хорошо.'],很好:['我很好。','Wǒ hěn hǎo.','У меня всё хорошо.']},
   '你是老师吗': {是:['我是老师。','Wǒ shì lǎoshī.','Я учитель.'],老师:['我是老师。','Wǒ shì lǎoshī.','Я учитель.'],学生:['我是学生。','Wǒ shì xuésheng.','Я ученик.']},
   '今天星期几': {一:['今天星期一。','Jīntiān xīngqī yī.','Сегодня понедельник.'],星期一:['今天星期一。','Jīntiān xīngqī yī.','Сегодня понедельник.']},
-  '今天几月几号': {三月五号:['今天三月五号。','Jīntiān sān yuè wǔ hào.','Сегодня пятое марта.']},
-  '你有哥哥吗': {有:['我有哥哥。','Wǒ yǒu gēge.','У меня есть старший брат.'],没有:['我没有哥哥。','Wǒ méiyǒu gēge.','У меня нет старшего брата.']}
+  '今天几月几号': {三月五号:['今天三月五号。','Jīntiān sān yuè wǔ hào.','Сегодня пятое марта.']}
 };
 
 const weatherFragments = {
@@ -198,6 +197,19 @@ export function beginnerFragmentModel(raw, question) {
     const age = fragment.replace(/岁$/u, '');
     const validAge = /^(?:[1-9][0-9]?|1[01][0-9]|120|[一二三四五六七八九十]|[二三四五六七八九]?十[一二三四五六七八九]?)$/u;
     if (validAge.test(age)) return ['我'+age+'岁。','','Назови свой возраст полной фразой.'];
+  }
+  const family = /^你有(哥哥|姐姐|弟弟|妹妹)吗$/u.exec(prompt);
+  if (family && (fragment === '有' || fragment === '没有')) {
+    const relatives = {
+      哥哥:['gēge','старший брат','старшего брата'],
+      姐姐:['jiějie','старшая сестра','старшей сестры'],
+      弟弟:['dìdi','младший брат','младшего брата'],
+      妹妹:['mèimei','младшая сестра','младшей сестры']
+    };
+    const [pinyin, present, absent] = relatives[family[1]];
+    const hasRelative = fragment === '有';
+    return ['我'+fragment+family[1]+'。', 'Wǒ '+(hasRelative?'yǒu':'méiyǒu')+' '+pinyin+'.',
+      hasRelative?'У меня есть '+present+'.':'У меня нет '+absent+'.'];
   }
   const weather = /^(今天|明天)天气怎么样$/u.exec(prompt);
   if (weather && Object.hasOwn(weatherFragments,fragment)) {
