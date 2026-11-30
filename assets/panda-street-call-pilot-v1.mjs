@@ -27,7 +27,7 @@ const badTurn={
 const turn=(zh,py,ru,mzh,mpy,mru,answers)=>({prompt:{zh,py,ru},model:{zh:mzh,py:mpy,ru:mru},audio:mzh,answers});
 export const STREET_CALL_TOPICS=Object.freeze({
  intro:Object.freeze([
-  turn('你叫什么呀？','Nǐ jiào shénme ya?','Как тебя зовут?','我叫小明。','Wǒ jiào Xiǎomíng.','Меня зовут Сяомин.',/^(?:(?:我叫|我的名字叫|我的名字是|叫我)[\p{Script=Han}]{1,12}|安东|小明|小红|安娜|大卫|李明|王芳|张伟)$/u),
+  turn('我叫小明，你呢？','Wǒ jiào Xiǎomíng, nǐ ne?','Меня зовут Сяомин, а тебя?','我叫小明。','Wǒ jiào Xiǎomíng.','Меня зовут Сяомин.',/^(?:(?:我叫|我的名字叫|我的名字是|叫我)[\p{Script=Han}]{1,12}|安东|小明|小红|安娜|大卫|李明|王芳|张伟)$/u),
   turn('你哪儿人啊？','Nǐ nǎr rén a?','Ты откуда?','我是俄罗斯人。','Wǒ shì Éluósī rén.','Я из России.',/^(?:我)?(?:是|来自|从)?(?:俄罗斯|中国|吉尔吉斯斯坦|哈萨克斯坦|乌兹别克斯坦|白俄罗斯|乌克兰|德国|法国|美国|英国|日本|韩国|荷兰|蒙古|印度|泰国|越南|北京|上海|莫斯科)(?:人|来的|来)?$/),
   turn('你住在哪里？','Nǐ zhù zài nǎlǐ?','Где ты живёшь?','我住在北京。','Wǒ zhù zài Běijīng.','Я живу в Пекине.',/^(?:我)?(?:住在|住|在)?(?:俄罗斯|中国|吉尔吉斯斯坦|哈萨克斯坦|乌兹别克斯坦|白俄罗斯|乌克兰|德国|法国|美国|英国|日本|韩国|荷兰|北京|上海|广州|深圳|杭州|成都|莫斯科|圣彼得堡|比什凯克|奥什|家里|学校附近)(?:市)?$/),
   turn('你学中文吗？','Nǐ xué Zhōngwén ma?','Ты учишь китайский?','我学中文。','Wǒ xué Zhōngwén.','Я учу китайский.',/^(?:我)?(?:正在学中文|在学中文|学中文|学|学汉语|是的|对|不学|没学|还没学|刚学|刚开始学|学了一点[儿]?)$/),
@@ -46,6 +46,8 @@ export const STREET_CALL_TOPICS=Object.freeze({
   STREET_CALL_TURNS[2]
  ])
 });
+
+const learnWhy=turn('你为什么想学中文？','Nǐ wèishénme xiǎng xué Zhōngwén?','Почему ты хочешь учить китайский?','我想去中国。','Wǒ xiǎng qù Zhōngguó.','Я хочу поехать в Китай.',/^(?:因为)?(?:我)?(?:想去中国|想去中国旅游|想在中国工作|想和中国人聊天|喜欢中文|喜欢汉语|喜欢中国|工作需要|为了工作|为了学习|为了旅游|旅游|工作|兴趣|有兴趣|好玩|不知道|不想说)$/);
 
 // An isolated clarification retains the original question and does not count as a completed turn.
 const timeOnly=/^(?:早上|上午|中午|下午|晚上)?(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})点(?:半|(?:[零一二两三四五六七八九十]{1,3}|\d{1,2})分?)?$/;
@@ -72,11 +74,12 @@ const resolvePersonality=(requested,rng)=>{
 
 export function createStreetCall({assessReply=null,topic='greeting',personality='street',rng=Math.random}={}){
  let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null,clarification=null,aside=null;
+ const sessionFacts={};
  const selectedTopic=Object.hasOwn(STREET_CALL_TOPICS,topic)?topic:'greeting';
  const turns=(selectedTopic==='greeting'?STREET_CALL_TURNS:STREET_CALL_TOPICS[selectedTopic]).slice();
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
- const snapshot=()=>({state,index,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?(clarification?{...turns[index],prompt:clarification}:turns[index]):null,aside,review,speed,feedback,example});
+ const snapshot=()=>({state,index,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?(clarification?{...turns[index],prompt:clarification}:turns[index]):null,aside,review,speed,feedback,example,sessionFacts:{...sessionFacts}});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
@@ -122,6 +125,15 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      else if(/不太好|不好|不怎么样|不开心|心情不好/.test(value))turns[1]=badTurn;
    }
    if(selectedTopic==='greeting'&&index===0&&/(?:你|您)呢$/.test(value))aside=reciprocalReply;
+   if(selectedTopic==='intro'){
+     if(index===0){sessionFacts.name=value.replace(/^(?:我叫|我的名字叫|我的名字是|叫我)/,'');aside={zh:'很高兴认识你！',py:'Hěn gāoxìng rènshi nǐ!',ru:'Очень приятно познакомиться!'};}
+     if(index===1)sessionFacts.origin=value;
+     if(index===2)sessionFacts.residence=value;
+     if(index===3){
+       sessionFacts.chineseStudy=value;
+       if(!/不学|没学/.test(value)&&!/^(?:我)?不学/.test(value))turns.splice(index+1,0,learnWhy);
+     }
+   }
    clarification=null;index++;review=false;feedback='';example=null;if(fromSpeech)voiceTurns++;
    if(index===turns.length){state='complete';return {kind:'complete',learner:assessment?.learner||null,...snapshot()}}
    return {kind:'next',learner:assessment?.learner||null,...snapshot()};
