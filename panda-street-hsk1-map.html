@@ -54,6 +54,7 @@ body:has(.street-home)::before{display:none}
 </main>
 <div class="toast" role="status" id="toast" hidden></div>
 <div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-title"><section class="dialog"><h2 id="dlg-title">Темы</h2><div id="dlg-content"></div><button class="close" id="close" type="button">Закрыть</button></section></div>
+<script src="./assets/panda-street-course-progress.js"></script>
 <script>
 (()=>{'use strict';
 const lesson1='./panda-street-slang-lesson1-preview.html',lesson2='./panda-street-slang-lesson2-preview.html',ai='./panda-street-ai-preview.html';const toast=document.querySelector('#toast'),overlay=document.querySelector('#overlay'),dlgTitle=document.querySelector('#dlg-title'),dlgContent=document.querySelector('#dlg-content');let toastTimer;
@@ -62,15 +63,16 @@ function note(msg){toast.textContent=msg;toast.hidden=false;clearTimeout(toastTi
 function show(title,content){dlgTitle.textContent=title;dlgContent.innerHTML=content;overlay.hidden=false;document.querySelector('#close').focus()}
 function close(){overlay.hidden=true}document.querySelector('#close').addEventListener('click',close);overlay.addEventListener('click',e=>{if(e.target===overlay)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const open=url=>{window.location.href=url};function lesson2Step(i){try{localStorage.setItem('panda-street-lesson2-step-v4',String(i))}catch(_){ }open(lesson2)}
-function showLessons(heading){const links=pages.map(([num,label,url])=>url?'<a class="available" href="'+url+'"><span class="street-topic-art" style="--lesson-art:url(./assets/panda-street-covers/'+Number(num)+'.webp)"></span><span><small>Урок '+num+'</small>'+label+'</span><span aria-hidden="true">›</span></a>':'<div class="muted" style="padding:10px 13px;border-bottom:1px solid #66547b">🔒 '+num+' · '+label+'</div>').join('');show(heading,links+'<p>Уроки 1–7 доступны. В уроках 4–7 часть озвучки пока отсутствует; задания без записи не засчитываются.</p>')}
+function showLessons(heading){const links=pages.map(([num,label,url])=>window.PandaStreetCourseProgress.unlocked(Number(num))?'<a class="available" href="'+url+'"><span class="street-topic-art" style="--lesson-art:url(./assets/panda-street-covers/'+Number(num)+'.webp)"></span><span><small>Урок '+num+'</small>'+label+'</span><span aria-hidden="true">›</span></a>':'<div class="muted" style="padding:10px 13px;border-bottom:1px solid #66547b">🔒 '+num+' · '+label+'<br><small>Заверши разговор в предыдущем уроке.</small></div>').join('');show(heading,links+'<p>Следующий урок откроется после разговора с Пандой.</p>')}
 document.querySelector('#street-home-lessons').onclick=()=>showLessons('Все уроки Panda Street');
 const start=document.querySelector('#street-home-start');
 try {
  for(let n=7;n>=1;n--){
+  if(!window.PandaStreetCourseProgress.unlocked(n))continue;
   const progress=JSON.parse(localStorage.getItem('panda-street-sakura-lesson-'+n+'-v1')||'null');
-  if(Number(progress?.resume||progress?.index)>0){
+  if(Number(progress?.resume||progress?.index)>0||n===1||window.PandaStreetCourseProgress.completed(n-1)){
    start.href=pages[n-1][2];
-   start.textContent='Продолжить урок';
+   start.textContent=Number(progress?.resume||progress?.index)>0?'Продолжить урок '+n:'Начать урок '+n;
    break;
   }
  }

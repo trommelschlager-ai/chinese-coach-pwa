@@ -99,9 +99,10 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    // A natural, valid statement is a conversation turn, not a grammar explanation.
    // Do not persist temporary busyness in the shared learner profile and never
    // claim acoustic tone assessment for text entry.
-   if(['我有点忙','我很忙','我现在有点忙'].includes(s)){
+   if(['我有点忙','我很忙','我现在有点忙','我也有点忙'].includes(s)){
      const variants={
        '我有点忙':['Wǒ yǒudiǎn máng.','Я немного занят.'],
+       '我也有点忙':['Wǒ yě yǒudiǎn máng.','Я тоже немного занят.'],
        '我很忙':['Wǒ hěn máng.','Я очень занят.'],
        '我现在有点忙':['Wǒ xiànzài yǒudiǎn máng.','Сейчас я немного занят.']
      };
