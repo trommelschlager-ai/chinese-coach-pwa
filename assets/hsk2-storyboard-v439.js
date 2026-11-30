@@ -198,7 +198,7 @@ function mapView(topics,completed,expandedTopic=null,mainProgress=[],grammarPage
   return '<section id="pg433" class="pg433-root pg433-map pgc-catalog">'+
    '<header class="pg433-header"><a class="pgc-main-menu" href="./index.html#panda/home" aria-label="Вернуться в главное меню Panda Go">← Главное меню</a><div class="pg433-topline">'+
      '<div class="pg433-title"><small>PANDA GO · КУРС HSK 2</small><strong>Все уроки</strong></div>'+
-     '<span class="pg433-pill">'+coreLessons.length+' уроков <span aria-hidden="true">✦</span> '+coreLessons.filter(lesson=>lesson.preview).length+' демо</span>'+
+     '<span class="pg433-pill">'+coreLessons.length+' уроков</span>'+
    '</div></header>'+
    '<main class="pg433-content">'+
      '<div class="pgc-hero"><div class="pgc-hero-copy"><h2>Моя жизнь на китайском</h2></div></div>'+
