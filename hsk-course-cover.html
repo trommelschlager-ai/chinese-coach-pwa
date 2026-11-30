@@ -9,10 +9,28 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f1dcfa;color:#34115d;font-family:system-ui,sans-serif}
 body[data-level="2"]{background:#03291c;color:#fff4d6;color-scheme:dark}
-main{min-height:100svh;display:grid;place-items:center;padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
-.cover{position:relative;width:min(100%,calc(100svh * var(--ratio)));aspect-ratio:var(--ratio);overflow:hidden}
-.poster{position:absolute;width:100%;aspect-ratio:var(--image-ratio);top:0;transform:translateY(var(--trim));container-type:inline-size}
+main{
+  --usable-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height:100dvh;display:grid;justify-items:center;
+  padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)
+}
+.cover{
+  position:relative;width:min(100%,calc(var(--usable-height) * var(--ratio)));
+  height:var(--usable-height);overflow:hidden;isolation:isolate;
+  --split:84.4%;--join:linear-gradient(90deg,#f2e0fd,#eed3fa 50%,#f2e0fd);
+  background:var(--join)
+}
+[data-level="2"] .cover{
+  --split:72.8%;--join:linear-gradient(90deg,#032119,#003a24 50%,#002919)
+}
+.poster{position:absolute;width:100%;aspect-ratio:var(--image-ratio);container-type:inline-size}
+.poster-top{top:0;transform:translateY(var(--trim))}
+.poster-bottom{bottom:0}
 .poster img{width:100%;height:100%;display:block}
+.poster-top img{clip-path:inset(0 0 calc(100% - var(--split)) 0)}
+.poster-bottom img{clip-path:inset(var(--split) 0 0 0)}
+.poster-bottom{pointer-events:none}
+.poster-bottom .hit{pointer-events:auto}
 .hit{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);border-radius:18px;-webkit-tap-highlight-color:transparent}
 .hit:active{background:#fff3}
 .hit:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 5px #422062}
@@ -26,12 +44,13 @@ main{min-height:100svh;display:grid;place-items:center;padding-block:env(safe-ar
 <body>
 <main aria-label="Главная страница курса">
 <article class="cover">
-<div class="poster">
+<div class="poster poster-top">
 <img id="art" alt="">
 <nav aria-label="Действия курса" id="actions"></nav>
 <div id="progress" class="progress" role="progressbar" aria-label="Прогресс курса" aria-valuemin="0" aria-valuemax="100"><span></span></div>
 <span class="percent" id="percent" aria-hidden="true"></span>
 </div>
+<div class="poster poster-bottom" id="footer"><img id="footer-art" alt=""></div>
 </article>
 </main>
 <script>
@@ -47,6 +66,7 @@ cover.style.setProperty('--image-ratio', hsk2 ? '865 / 1536' : '864 / 1536');
 cover.style.setProperty('--trim', hsk2 ? '-4.04%' : '-3.78%');
 art.src = hsk2 ? './assets/hsk2-course-cover-40742.webp' : './assets/hsk1-course-cover-40741.webp';
 art.alt = 'Panda Go. Китайский HSK ' + level;
+document.getElementById('footer-art').src = art.src;
 
 const home = './index.html#panda/home';
 const map = hsk2 ? './hsk2-life-course.html?view=map' : './hsk1-map.html';
@@ -64,13 +84,13 @@ const links = hsk2 ? [
   ['Panda AI','./panda-voice-pilot.html',74,71.7,22,12],
   ['Начать',map+'?start=1',4.5,85.7,91,8.2]
 ];
-for (const [label,href,x,y,w,h] of links) {
+for (const [index,[label,href,x,y,w,h]] of links.entries()) {
   const link = document.createElement('a');
   link.className = 'hit';
   link.href = href;
   link.setAttribute('aria-label',label);
   for (const [key,value] of Object.entries({x,y,w,h})) link.style.setProperty('--'+key,value+'%');
-  document.getElementById('actions').append(link);
+  document.getElementById(index === links.length-1 ? 'footer' : 'actions').append(link);
 }
 
 function read(key) {
