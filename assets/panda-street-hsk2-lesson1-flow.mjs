@@ -142,6 +142,7 @@ function recorder(host, onRecord) {
   function release() {
     clearTimeout(timeout);
     stream?.getTracks().forEach(track => track.stop());
+    stream = null;
   }
   const start = button('Записать', async () => {
     start.disabled = true;
