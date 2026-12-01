@@ -120,13 +120,13 @@ html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-tabs button.active {
   color:var(--jade-ink)!important;
 }
 html body.hsk2-jade-lesson #app#app #pg433#pg433 :is(.pg433-tabs button,.pg433-pill) :is(b,span) {color:inherit!important;text-shadow:none!important}
-html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.panel,.word-row,.test-card,.quiz-word,.hero-message,.pg-standard-speech-row,.pg433-panel,.pg433-note,.lesson7-vocab-card,.shop-word-card,.health-word-card,.relationship-word-card,.approved-story-card,.approved-phrase-row,.chat-bubble,.day-card,.results) {
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.panel,.word-row,.test-card,.quiz-word,.hero-message,.pg-standard-speech-row,.pg433-panel,.pg433-note,.lesson7-vocab-card,.l7-horizontal-card,.shop-word-card,.health-word-card,.relationship-word-card,.approved-story-card,.approved-phrase-row,.chat-bubble,.day-card,.results) {
   background:var(--jade-paper)!important;
   color:var(--jade-ink)!important;
   border-color:var(--jade-border)!important;
   box-shadow:none!important;
 }
-html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.panel,.word-row,.test-card,.hero-message,.lesson7-vocab-card,.shop-word-card,.health-word-card,.relationship-word-card,.pg-standard-speech-row,.approved-story-card) :is(h1,h2,h3,.cn,.py,.ru,.pg-standard-cn,.pg-standard-py,.pg-standard-ru) {
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.panel,.word-row,.test-card,.hero-message,.lesson7-vocab-card,.l7-horizontal-card,.shop-word-card,.health-word-card,.relationship-word-card,.pg-standard-speech-row,.approved-story-card) :is(h1,h2,h3,.cn,.py,.ru,.pg-standard-cn,.pg-standard-py,.pg-standard-ru) {
   color:var(--jade-ink)!important;
   text-shadow:none!important;
 }
@@ -502,4 +502,14 @@ html.course-layout body #app#app #pg433#pg433 #workspace :is(.word-row,.l9-word-
 /* The badge already says “Шаг 4”; discard the inherited decorative tile. */
 html.course-layout body #app#app #pg433#pg433 #workspace .quiz-hero .tag::before{
   content:none!important;
+}
+
+/* Reconcile the remaining #319 mobile acceptance fixes with the current jade
+   shell. Preserve locked behavior; hide only its redundant decorative mark. */
+html.course-layout body #app#app #pg433#pg433 .pg433-tabs button:nth-child(5).section-locked::after {
+  content:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace > .grammar-explain {
+  color:#ebd9b8!important;
+  text-shadow:none!important;
 }

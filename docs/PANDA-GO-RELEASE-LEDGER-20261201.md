@@ -148,3 +148,8 @@ Full local clone/test execution unavailable in current environment (DNS to githu
 ## Street HSK2 offline and native-review boundary
 - Added 17 missing exact pilot resource URLs to explicit full-download pack (7117867 bytes). No install shell additions; approved image blobs unchanged. The 24 required paths include existing shared Hanzi Writer, local stroke data, approved male clips and four art references. Runtime still isolated pending release.
 - Added read-only CI validation of all 31 pending clips and unchanged original by SHA-256, exact archive bytes, ffmpeg decoding and all required offline paths. Pending recordings deliberately excluded from runtime and full learning pack. This verifies import integrity, not Mandarin correctness. CI pending.
+
+## Remaining #319 visual acceptance reconciliation
+- #319/#315 bulk copies conflict with current jade styles. Kept existing current palette and speech art fixes. Ported only exact outstanding lesson-7 audio positioning and horizontal card palette selectors; kept Examples locked but suppressed its redundant decorative marker. Matched the approved grammar-explanation color on dark workspace only. Existing artwork and audio unchanged.
+- Expanded targeted HSK2 mobile acceptance from 3 to 6 viewports (320, 360, 375, 393, 412, 430 px), with exact grammar colors, disabled Examples state, workspace width, and audio hit-box containment. All current route and progression tests retained. New CI pending.
+- On 9cdee2d the previously timed-out Non-Stop learner replay succeeded without changing its test; on 088a809 the new staged-clip decoding/manifest/offline closure step passed (run 46664817672, job 142703749615). Physical Android and tone calibration remain separate gates.
