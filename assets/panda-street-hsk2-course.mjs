@@ -14,6 +14,14 @@ const lessons = [
 ];
 
 // Lesson 2 uses short spoken turns. Practice with invented details.
+const introduction = [
+  lessons[0],
+  ['Страна', '你来自哪里？', 'Nǐ láizì nǎlǐ?', 'Ты откуда?', '我来自俄罗斯。', 'Wǒ láizì Éluósī.', 'Я из России.', ['我', '来自', '俄罗斯']],
+  ['Город', '你现在住在哪儿？', 'Nǐ xiànzài zhù zài nǎr?', 'Где ты сейчас живёшь?', '我现在住在莫斯科。', 'Wǒ xiànzài zhù zài Mòsīkē.', 'Я сейчас живу в Москве.', ['我', '现在', '住在', '莫斯科']],
+  ['Работа', ...lessons[2].slice(1)],
+  ['Увлечения', ...lessons[3].slice(1)]
+];
+
 const personalQuestions = [
   lessons[1],
   ['Возраст', '你多大了？', 'Nǐ duō dà le?', 'Сколько тебе лет?', '我四十四岁。', 'Wǒ sìshísì suì.', 'Мне 44 года.', ['我', '四十四', '岁']],
@@ -67,30 +75,35 @@ function showMap() {
   heading('Темы HSK 2');
   const grid = element('div', '', 'grid');
   lessons.forEach((lesson, index) => {
-    grid.append(button((index + 1) + '. ' + lesson[0], () => index === 1 ? showPersonalQuestions() : showLesson(index, 0), 'tile'));
+    grid.append(button((index + 1) + '. ' + lesson[0], () => lessonTopics(index) ? showTopics(index) : showLesson(index, 0), 'tile'));
   });
   const pilot = element('a', 'Отдельный урок «Как жизнь?»', 'btn');
   pilot.href = './panda-street-hsk2-pilot.html';
   view.append(grid, pilot);
 }
 
-function showPersonalQuestions() {
-  heading('Урок 2 · Личные вопросы');
+function lessonTopics(index) {
+  return [introduction, personalQuestions][index];
+}
+
+function showTopics(index) {
+  heading('Урок ' + (index + 1) + ' · ' + lessons[index][0]);
   view.append(element('p', 'Ответь по образцу. Можно использовать вымышленные данные.'));
   const grid = element('div', '', 'grid');
-  personalQuestions.forEach((topic, index) => {
-    grid.append(button(index === 0 ? 'Год рождения' : topic[0],
-      () => showLesson(1, 0, index), 'tile'));
+  lessonTopics(index).forEach((topic, topicIndex) => {
+    const label = topicIndex === 0 ? (index === 0 ? 'Имя' : 'Год рождения') : topic[0];
+    grid.append(button(label, () => showLesson(index, 0, topicIndex), 'tile'));
   });
   view.append(grid);
-  nav.append(button('К темам', showMap));
+  nav.append(button('К темам курса', showMap));
 }
 
 function showLesson(index, stage, topic = 0) {
+  const topics = lessonTopics(index);
   const [title, question, questionPinyin, questionRu, answer, pinyin, ru, parts, reaction] =
-    index === 1 ? personalQuestions[topic] : lessons[index];
+    topics?.[topic] ?? lessons[index];
   const go = step => showLesson(index, step, topic);
-  const backToTopics = index === 1 ? showPersonalQuestions : showMap;
+  const backToTopics = topics ? () => showTopics(index) : showMap;
   const steps = ['Образец', 'Собери фразу', 'Вспомни фразу', 'Итог'];
   heading(steps[stage]);
   view.append(element('p', title + ' · ' + (stage + 1) + ' из ' + steps.length, 'sub'));
@@ -107,7 +120,7 @@ function showLesson(index, stage, topic = 0) {
     const order = [];
     const output = status();
     const tiles = element('div', '', 'actions');
-    for (const part of [parts[2], parts[0], parts[1]]) {
+    for (const part of [...parts.slice(2), ...parts.slice(0, 2)]) {
       const tile = button(part, () => {
         order.push(part);
         tile.disabled = true;
@@ -143,7 +156,11 @@ function showLesson(index, stage, topic = 0) {
     }, 'primary'));
   } else {
     view.append(phrase(answer, pinyin, ru));
-    nav.append(button('Повторить', () => go(1), 'primary'));
+    if (index === 0 && topic + 1 < topics.length) {
+      nav.append(button('Следующая тема', () => showLesson(index, 0, topic + 1), 'primary'));
+    } else {
+      nav.append(button('Повторить', () => go(1), 'primary'));
+    }
   }
 }
 
