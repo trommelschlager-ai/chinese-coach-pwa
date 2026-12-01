@@ -23,6 +23,11 @@ jobs:
         run: |
           python -m pip install playwright==1.51.0
           python -m playwright install --with-deps chromium
+      - name: Verify complete pilot offline dependencies and staged review audio
+        if: github.head_ref == 'integration/panda-go-release-20261201'
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python scripts/verify_street_hsk2_release_assets.py
       - name: Run isolated mobile browser audit
         run: |
           python -m http.server 4173 --bind 127.0.0.1 &

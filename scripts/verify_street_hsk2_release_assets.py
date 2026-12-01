@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Read-only release evidence: staged review assets and complete offline pilot."""
+from pathlib import Path
+import hashlib, json, subprocess, zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+review = ROOT / "docs/street-hsk2-audio-review/lesson1-20261201"
+report = json.loads((review/"import-report.json").read_text())
+expected = json.loads((ROOT/"street-hsk2-audio-import/expected.json").read_text())
+source = review/"original/luvvoice.com-20261201-Nghw6S.mp3"
+assert report["status"]=="imported_pending_review" and report["count"]==31
+assert len(report["clips"])==len(expected["items"])==31
+assert sha(source.read_bytes())==report["source_sha256"]==expected["source_sha256"]
+archive=ROOT/"street-hsk2-audio-import/incoming/Panda_Street_HSK2_L01_31_audio_review.zip"
+with zipfile.ZipFile(archive) as z:
+    assert z.testzip() is None
+    assert z.read("original/"+source.name)==source.read_bytes()
+    for item,want in zip(report["clips"],expected["items"]):
+        assert item["id"]==want["id"] and item["zh"]==want["zh"]
+        assert item["status"]=="pending_text_tone_review"
+        assert item["src"]=="clips/"+item["id"]+".mp3"
+        file=review/item["src"]
+        data=file.read_bytes()
+        assert sha(data)==item["sha256"]
+        assert data==z.read(item["src"])
+        subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(file),"-f","null","-"],check=True)
+    subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(source),"-f","null","-"],check=True)
+assert len(list((review/"clips").glob("*.mp3")))==31
+assert (review/"index.html").read_text().count("<audio controls")==31
+pack=json.loads((ROOT/"assets/offline-pack.json").read_text())["files"]
+required=[
+  "panda-street-hsk2-pilot.html",
+  "assets/panda-street-hsk2-design-lock-v1.css",
+  "assets/panda-street-hsk2-lesson1-flow.mjs",
+  "assets/panda-street-hsk2-lesson1-content.mjs",
+  "assets/panda-street-hsk2-dialogue-v1.mjs",
+  "assets/panda-street-hsk2-writing-v1.mjs",
+  "assets/panda-street-hsk2-lesson1-v1.json",
+  "assets/panda-street-approved-male-mp3-v1.mjs",
+  "assets/hanzi-data/忙.json",
+  "assets/hanzi-data/累.json",
+  "assets/hanzi-data/近.json",
+  "assets/panda-street-male-voice-v1/05.mp3",
+  "assets/panda-street-male-voice-v1/06.mp3",
+  "docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+  "docs/design-lock/references/hsk2-v1-part-01/01-words.png",
+  "docs/design-lock/references/hsk2-v1-part-02/07-challenge.png",
+  "docs/design-lock/references/hsk2-v1-part-02/06-original-user-call.webp",
+  "assets/vendor/hanzi-writer.min.js",
+  "assets/hanzi-data/ARPHICPL.TXT",
+  "assets/panda-street-male-voice-v1/01.mp3",
+  "assets/panda-street-male-voice-v1/02.mp3",
+  "assets/panda-street-male-voice-v1/03.mp3",
+  "assets/panda-street-voice-v20261125/08.mp3",
+  "assets/panda-street-voice-v20261125/57.mp3"
+]
+for path in required:
+    assert (ROOT/path).is_file(), "Missing runtime file: "+path
+    assert "./"+path in pack, "Missing exact offline URL: "+path
+flow=(ROOT/"assets/panda-street-hsk2-lesson1-flow.mjs").read_text()
+registry=(ROOT/"assets/panda-street-approved-male-mp3-v1.mjs").read_text()
+assert "docs/street-hsk2-audio-review/" not in flow+registry
+assert not any("street-hsk2-audio-review/" in path for path in pack), "Unreviewed voices must not enter learning download"
+print("PASS: 31 pending clips and original, exact archive/manifest bytes, full MP3 decoding; 24 pilot offline dependencies; native review boundary intact.")

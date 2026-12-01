@@ -1,6 +1,6 @@
 {
   "version": 575,
-  "bytes": 103774982,
+  "bytes": 110892849,
   "files": [
     "./assets/panda-v130.js?v=approved-covers-edges-4",
     "./hsk-course-cover.html",
@@ -4120,6 +4120,23 @@
     "./assets/panda-street-covers/4.webp",
     "./assets/panda-street-covers/5.webp",
     "./assets/panda-street-covers/6.webp",
-    "./assets/panda-street-covers/7.webp"
+    "./assets/panda-street-covers/7.webp",
+    "./panda-street-hsk2-pilot.html",
+    "./assets/panda-street-hsk2-design-lock-v1.css",
+    "./assets/panda-street-hsk2-lesson1-flow.mjs",
+    "./assets/panda-street-hsk2-lesson1-content.mjs",
+    "./assets/panda-street-hsk2-dialogue-v1.mjs",
+    "./assets/panda-street-hsk2-writing-v1.mjs",
+    "./assets/panda-street-hsk2-lesson1-v1.json",
+    "./assets/panda-street-approved-male-mp3-v1.mjs",
+    "./assets/hanzi-data/忙.json",
+    "./assets/hanzi-data/累.json",
+    "./assets/hanzi-data/近.json",
+    "./assets/panda-street-male-voice-v1/05.mp3",
+    "./assets/panda-street-male-voice-v1/06.mp3",
+    "./docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+    "./docs/design-lock/references/hsk2-v1-part-01/01-words.png",
+    "./docs/design-lock/references/hsk2-v1-part-02/07-challenge.png",
+    "./docs/design-lock/references/hsk2-v1-part-02/06-original-user-call.webp"
   ]
 }
