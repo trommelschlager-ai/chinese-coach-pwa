@@ -1,0 +1,3373 @@
+{
+  "date": "2026-12-01",
+  "integrationSnapshot": "00e9e0f534e563698c286c07586e45455dee63c9",
+  "scope": "All remote branches and open PRs, not proof of semantic equivalence.",
+  "branches": [
+    {
+      "name": "audio/lesson2-xiaoxiao-v261",
+      "sha": "2f3923412ec77c900e2ddb2461f06620c4e7f72f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "audio/panda-voice-v411-staging",
+      "sha": "6498ad39a600dd7079a54e6133e8d1a927ce6bd8",
+      "category": "open-pr",
+      "openPR": 112
+    },
+    {
+      "name": "audio/unified-yue-tan-v104",
+      "sha": "9ae0b27b157283f93fdf275878235913d8d4b50b",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "audit/iflytek-street-20261130",
+      "sha": "4a4fc1d17f8dec5f574c2aa4cd334ccc8b957fee",
+      "category": "research/audit",
+      "openPR": null
+    },
+    {
+      "name": "audit/panda-ai-xiaoxiao-voice-policy-20261122",
+      "sha": "e0410d19e10c50f15fdbdc9756f35f9e0fcf1195",
+      "category": "research/audit",
+      "openPR": null
+    },
+    {
+      "name": "audit/panda-brain-2-20261201",
+      "sha": "318335d6e46ab73685f2316699ff62f250c78a93",
+      "category": "research/audit",
+      "openPR": null
+    },
+    {
+      "name": "audit/panda-professions-v1-20261125",
+      "sha": "518fa3a759a24524e596f6c4b6eeccd46ecd73d7",
+      "category": "research/audit",
+      "openPR": null
+    },
+    {
+      "name": "audit/street-control-native-reference-20261130",
+      "sha": "1bb566b1f3dd418c3366b2174efdde28c5e22043",
+      "category": "research/audit",
+      "openPR": null
+    },
+    {
+      "name": "audit/street-praat-20261128",
+      "sha": "71b2690f39278fd361fc24d595cd8d34351912a5",
+      "category": "research/audit",
+      "openPR": null
+    },
+    {
+      "name": "audit/street-pronunciada-20261129",
+      "sha": "aa145a4101d9659a78e6b7b54b663d1a85080f33",
+      "category": "research/audit",
+      "openPR": null
+    },
+    {
+      "name": "audit/street-tone-comparison-20261130",
+      "sha": "a28af158ff79084613d9ae5ff8fa954bf0a5f6c3",
+      "category": "research/audit",
+      "openPR": null
+    },
+    {
+      "name": "audit/street-tone-native-benchmark-20261130",
+      "sha": "473b28e0c2254abd8f22cf062381b2455acc565a",
+      "category": "research/audit",
+      "openPR": null
+    },
+    {
+      "name": "audit/v151-full-review",
+      "sha": "3ef2bc0c3fb14c489d9350ba93b850dc967f4f00",
+      "category": "open-pr",
+      "openPR": 40
+    },
+    {
+      "name": "backup/audit-20261105-214fd56",
+      "sha": "214fd5688596a2976528b4325b1797e58d74bef7",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/before-design-rebuild-20261102",
+      "sha": "b1a7c432123a7095f39129c2b94a3adf2bf635e8",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/before-mobile-v144-20261105",
+      "sha": "8432644fe7be1526170fba1e1a2e8ccf44d1d47d",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/before-restore-v146",
+      "sha": "f3b702f49256817c439039708d565e9841a7e4cb",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hanzi-before-v141-20261105",
+      "sha": "e27e726aa2eb7a7cbbc27c5b52ab888fca655b7f",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-before-black-speakers-v422-20261117",
+      "sha": "818fb5198634743d091c5faa70e8173d98b6e3c9",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-before-header-buttons-20261117",
+      "sha": "404e142c20aab37a6c8a24d60b60aa57028f8043",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-before-release-v421-20261117",
+      "sha": "47951d08a3db0d7b878051d1425943672185f1a9",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-l4-before-6days-merge-20261117",
+      "sha": "b7f4488f0c4492ad96b53e05582ce1e3e9d11feb",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-lesson1-before-inline-trace-v419",
+      "sha": "e5b9e26f80f7d6a8977fe554727a1e9b85140759",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-lesson1-before-preview-v414",
+      "sha": "ce3ae31995289bddbff8375aed090ea5f4fe5e1f",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-lesson1-before-voice-mic-v416",
+      "sha": "ad722aaab1ad15deb08ef42f94cdb079741b8d79",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-lesson1-before-writing-skyblue-v418",
+      "sha": "01ca5fdd494d2a9739c9b38dda535e55c655c7c2",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-lesson1-first4-approved-v414",
+      "sha": "2b29e51edcc7e6388f99dd2e4073c3a8708e504d",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-map-v372-before-v373-2026-11-16",
+      "sha": "ea6393a702a9d0e095e97f3065a7e5b9bb281ebf",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-map-v373-before-mobile-fix-2026-11-16",
+      "sha": "8e67713627bfcc79559b442392e76e85f7b7d722",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-map-v374-before-layer-fix-2026-11-16",
+      "sha": "32355f8440229eeaeea875c4009d7ef702da120d",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-map-v375-before-v376-2026-11-16",
+      "sha": "724443aa131da0fc8a21e15b9f2dbb150fb6a7a5",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk1-map-v376-before-shadows-v377-2026-11-16",
+      "sha": "da83ab75a50c1c5cb085c76f8f823e0b15954a6a",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk2-before-audio-ux-v447",
+      "sha": "d618ffd6fe736c32f774ce7c6d516b337fff2ecb",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk2-before-redirect-lilac-20261117",
+      "sha": "f64cef925efe8c1bc51f2da2f85cab288010bf42",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk2-before-v441-conversation-timeline",
+      "sha": "e22579eba6702ee42a976f4af2ad132cfaacd7bd",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk2-l3-before-fullscreen-v533-20261121",
+      "sha": "a10920b7f396fe89b1a43a8c4c477398ecb54a65",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk2-l3-before-intro-and-quiz-v531-20261121",
+      "sha": "2f4995d1f8d591017ef8cbb783f99b0b91278b22",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk2-l3-before-intro-wide-image-v534-20261121",
+      "sha": "29843552c8658763ccba6406c371a870af9b0d15",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk2-l3-before-one-screen-v530-20261121",
+      "sha": "0136721fe3ecba24e5e6d2662a537582720614ff",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk2-l3-before-pitch-axis-v5-20261121",
+      "sha": "b49e95d30fc83ba02a7acf3298e1bb9bc1a174d6",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk2-l3-result-before-red-panda-v535-20261121",
+      "sha": "1ba7c006383b64c40988002244ad4242679cf79e",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk2-l3-unlimited-practice-before-v529-20261121",
+      "sha": "ffbfc0baccd8fd6728e8a6b455d47fb473e9c930",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk2-pre-responsive-audio-20261117",
+      "sha": "336a114ba42519133e8041740bb2a233e912b2e5",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk2-v413-before-six-screens-20261117",
+      "sha": "13e1ffba0ef45388a29a636565cdc6e6224db328",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/hsk2-v439-before-v440",
+      "sha": "b9bde9fcd149236a058b8a77cb828f13d1334a6c",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/lesson3-before-lesson1-standard-20261121",
+      "sha": "98eed6746bc3703d1782187f721d2edea17474ab",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/mobile-v112-before-voice-layout-20261102",
+      "sha": "f52d5a42cf5e7a6346e22807d8d1d326440cfe7e",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-ai-before-day-night-v500",
+      "sha": "91d2f294fe6f5fe28baa7add57e6af432097898c",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-ai-before-reference-rebuild-20261115",
+      "sha": "630f792118b33036c0662288852f517e84a6e9e9",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-animation-before-v354-20261115",
+      "sha": "a6b87bf5bcf1a890423d10018c2cb4d947184796",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-before-audio-rock-v360-20261115",
+      "sha": "4705d434d8a2277efb4890a250c32fe86a86fb95",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-before-boot-shadow-v364-20261115",
+      "sha": "b595abb5233d8c2817e69a76ad2ba4fde0d6492c",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-before-clean-v346-20261115",
+      "sha": "0a25ba41538bdf3025ff425fe4c16a116e90fc71",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-before-exact-stone-v361-20261115",
+      "sha": "1db859f17c7d162c6aa43dbd2c07c9a95c37cb81",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-before-responsive-v342-20261114",
+      "sha": "036d724c1d17d1b87ee52671f3703e5f75a52e7d",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-before-stone-v355-20261115",
+      "sha": "c540de01e153448bc147665dda1a85c036c03a2f",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-before-v344-20261114",
+      "sha": "0529260cd3f4d0902b9480e2b7583c3abcc16e46",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-before-v394-20261116",
+      "sha": "3dcc32dad7ce0a22e822e90685e889e5bbf09245",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-before-voice-debug-v357-20261115",
+      "sha": "77308300fd7afff88632ed1e04da61324c5da171",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-conversation-300-20261127",
+      "sha": "4e5ee3fdebb040f1f4c5b6421c9745197cf552bd",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-day-before-photo2-exact-v13-20261120",
+      "sha": "72017b613651ae1d705d3df91443d1e7e3afde2e",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-day-before-unified-panel-20261120",
+      "sha": "10aeeec7d4e8bff0ac7fd1049ea9ef23ac3c3f2f",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-day-before-universal-chat-send-20261120",
+      "sha": "a6164166ce4b2393f8c05b0f044bf1ca8d226746",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-day-speed-sleep-before-v14-20261120",
+      "sha": "ed97ebccdfceaf1d03d39e87fdaa1066166841a4",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-day-ui-before-compact-20261120",
+      "sha": "dba964f159b2436a1d72aa63aca54faed57771ea",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-hsk2-day-before-20261120",
+      "sha": "49325d71355ec7f66f65675c93c06ce6949f5f80",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-my-day-before-intelligence-v1-20261120",
+      "sha": "82bbd9854e5f69b66a02982b7f9244f4abac9fd7",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-myday-before-speed-moon-20261120",
+      "sha": "c481c6bf2663e6314661641f20e62895caae39e8",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-seat-audio-20261115",
+      "sha": "ebc68f6c5556a3553779c6af86892af556b7c6db",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-story-speed-layout-before-v10-20261120",
+      "sha": "28622c9e49e72495c1859d2a1b4bb3d09b770c5a",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/panda-v15-before-chat-expansion-20261120",
+      "sha": "35fbbf4f2af6fede877a42a9e192d86d265d6f4c",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/pre-final-design-20261027",
+      "sha": "796378ffc873085de7920934c439137a673e6f5d",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/pre-panda-12-v130-20261104",
+      "sha": "01a7eabc012cc04a12b2b1abe52d1aea49c018bf",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/pre-premium-main-20261128",
+      "sha": "971918992d4ced9578eceee7cdbbec68139bba0a",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/street1-before-slower-voice-20261120",
+      "sha": "990aeca1c5202cfef0e0efa7d474af4388239477",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/street-ai-before-shared-brain-20261120",
+      "sha": "0f1776d9735333d4974c466dc6e42f3fa193a24b",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup/v150-3d614ec",
+      "sha": "3d614ec5da15fae949e4e683ca2d1d08b3d02292",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-approved-rich-v21-20261026",
+      "sha": "0f61f7ae0fc4bc64264234a383ab2bcc2e7866d4",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-approved-soft-pastel-v23-20261027",
+      "sha": "6631d75a19c301f33a95fb83df602c9e6060d4e1",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-approved-two-screen-live-20261026",
+      "sha": "a3f66135ec857313c233ffeee740e9afe1528c9d",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-final-approved-cover-20261026",
+      "sha": "75c32716e575c79819d904632acfaefbad4dacc6",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-final-chinese-cover-20261026",
+      "sha": "7f0578128e2588720fa5e87cea02a60859e6544e",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-focus-lesson-ui-20261026",
+      "sha": "363aa3e88d8bd32859aa3308190d6a7b7f1ce2ae",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-full-layout-v24-20261027",
+      "sha": "76f31d800f8441cfd49149271e0418dce19d8885",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-ip-and-secrets-hardening-20261027",
+      "sha": "33bbde42c7fde27c527ba9e28bbcd4a7a3058c3c",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-lavender-pink-theme-20261026",
+      "sha": "cb7bda749fc63e54d95bebd7c71f913619ed62de",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-lesson2-first-dialogue-v32-20261027",
+      "sha": "c5c87e19155219a35826725f90927e4c3fb4d993",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-lesson2-greetings-v33-20261027",
+      "sha": "c46043af50badfa722d3c3073e122bc3c9d19de4",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-lesson-back-to-menu-20261026",
+      "sha": "a6328083ba223d24ef655e9f6182486ef96d4e5b",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-microphone-tracking-fix-20261026",
+      "sha": "9bace10a7daee1594e0696a52614bfea84544d3e",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-neon-buttons-20261026",
+      "sha": "173b740894a1be74597be90c304d9e9bcf3cc350",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-neon-redesign-20261026",
+      "sha": "cba030334c54c8432babf6bd0006ed54ebc24f2b",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-pastel-chinese-lesson-theme-20261026",
+      "sha": "e853b5e51ceb039b05fcbcdbe1bfd8188d570c79",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-pronunciation-check-20261026",
+      "sha": "6fc8b59f1fa4cfee919fe008a6e6eaa53433d528",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-real-paintings-v22-20261026",
+      "sha": "0744c2a68141c8c5d940fc2b5e1c058dbb97f542",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-sakura-intro-20261026",
+      "sha": "611d50b5237f2432b7632384d43b6cebeb55510c",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-seamless-gradient-v28-20261027",
+      "sha": "5be9d7e0d93a93d4f5a016d325d9edb261dd17f8",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-short-syllable-detection-20261026",
+      "sha": "851a16f29318bf4673a72c035dfc1b0c859fec5e",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-tone-diagnostics-v11-20261026",
+      "sha": "37556f6b18248b5f68a33abff5bcd471b17f04a2",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-before-user-scenery-v26-20261027",
+      "sha": "5c7ac180e8a1c1ea1f2a9dcc0a92ad5593f448a4",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "backup-hsk1-before-translation-guard-20261120",
+      "sha": "9797672e1f3fea38cf05e899ce1aeacf822f5d0b",
+      "category": "backup",
+      "openPR": null
+    },
+    {
+      "name": "cloudflare-panda-go-test-20261126",
+      "sha": "e9685fbf164446a0e177710edd2f70e9250de1fe",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "codex/panda-ai-mobile-v350",
+      "sha": "e57ce99bb337bbed18c569250fadab371ca91984",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "codex/panda-go-twelve-screens-v130-20261105",
+      "sha": "e880e1e487e46b1398f0c3eafb4ba4064071a6ea",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "course-audit-stage1-20261124",
+      "sha": "94f00180d2d731b614b791ff0732f079084b1086",
+      "category": "open-pr",
+      "openPR": 229
+    },
+    {
+      "name": "design/hsk2-premium-pilot-20261128",
+      "sha": "79feec699c50e9e714fc17577d1fdda91969bd95",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "design/street-adult-hsk2-standard-20261128",
+      "sha": "3067a6867390008a7e2d0a300fbd7916acee77d1",
+      "category": "open-pr",
+      "openPR": 287
+    },
+    {
+      "name": "design/street-hsk1-native-standard-v2-20261124",
+      "sha": "3380c81520c362ba911be0a5ddabb8c7cb946ea8",
+      "category": "open-pr",
+      "openPR": 233
+    },
+    {
+      "name": "design/street-hsk1-shared-standard-20261124",
+      "sha": "845c9bd9f7c9e3712d09053413867a7ba9db28af",
+      "category": "open-pr",
+      "openPR": 230
+    },
+    {
+      "name": "draft/hanzi-approved-v141",
+      "sha": "1a9511f0ad3c8433722ec88cc4389c3099b4b7ff",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "enhance/hsk2-about-me-active-practice-20261129",
+      "sha": "904addcec45bf56baa70a1d0bea5137522279492",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "experiment/panda-street-arm-rig-20261123",
+      "sha": "d599cfebe1fae350a504125ef4e31033dea7a38a",
+      "category": "open-pr",
+      "openPR": 201
+    },
+    {
+      "name": "experiment/panda-street-gesture-r4",
+      "sha": "8cf2a0aa0447bbfec6fa2ad21c9be186ce3f1228",
+      "category": "research/audit",
+      "openPR": null
+    },
+    {
+      "name": "experiment/panda-tone-holdout-128-20261129",
+      "sha": "c666e2dd55dccbaac55782490e1c4ba679a9078c",
+      "category": "open-pr",
+      "openPR": 299
+    },
+    {
+      "name": "experiment/panda-tone-v4-harmonic-20261129",
+      "sha": "d7dbf6574b2059254907eb45acba96de102b77f5",
+      "category": "research/audit",
+      "openPR": null
+    },
+    {
+      "name": "experiment/panda-tone-v7-hybrid-20261130",
+      "sha": "d7fbe61183e55f52aea7cfa6e1529b93ae52a478",
+      "category": "research/audit",
+      "openPR": null
+    },
+    {
+      "name": "experiment/panda-tone-v71-adaptive-20261130",
+      "sha": "d33356b1433a88d1ff1432509c06d659ad5aeb3c",
+      "category": "research/audit",
+      "openPR": null
+    },
+    {
+      "name": "experiment/panda-tone-validator-v6",
+      "sha": "8c59ad9fbf02ea3ac622183b0d30535aab6d9f07",
+      "category": "open-pr",
+      "openPR": 302
+    },
+    {
+      "name": "feat/hsk1-56-voice-review-pack-v169",
+      "sha": "2835784b59400e39a2c175b227c49e6d2c1002a5",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/hsk1-approved-curriculum-20261106",
+      "sha": "8a900d7b347578f35f769cf67664e9608b447a92",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/hsk1-human-voice-playback-v167",
+      "sha": "e867a9fa3303b829de144ea1391cbffb120db6d5",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/hsk1-journey-20261106",
+      "sha": "ddf35dd3e3c64e77a1913352e0718aca8b2687be",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/hsk1-kokoro-two-voice-preflight-20261106",
+      "sha": "33838d6c6996e2932736f0f2cda80c69233084c8",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/hsk1-mobile-layout-v171",
+      "sha": "bbad3c24445412e6bac6402b10d3ea72cd7cf6e2",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/hsk1-mobile-ui-polish-v170",
+      "sha": "9499226010ea9b3c26cc33a0f937954d42394c73",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/hsk1-native-recording-studio-v168",
+      "sha": "dd3edeb4379fcba2a7eb7a3581910e825252ac82",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/hsk1-practice-audio-v154-20261106",
+      "sha": "dc153167c216dd43a892a76059ef212742d57e16",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/hsk1-voice-player-v156-20261106",
+      "sha": "844ac8a24ff0f404496f58303c04fed2dae61323",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/hsk1-xiaoni-approved-female-v159-20261106",
+      "sha": "280118692be73f97b483843b93a0ec9437756d59",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-ai-approved-layout-v546-20261124",
+      "sha": "a3ffb008ebe4c7ec4a408834a69044f9f255b867",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-ai-approved-layout-v547-20261124",
+      "sha": "ba1915480408fdd168654e06c7fccca0579bf1a0",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-ai-five-xiaoxiao-replies-20261122",
+      "sha": "60396988a52930ac278f50ae48d4200e110df34b",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-ai-lesson1-free-2026-11-11",
+      "sha": "bc2bb4488981a82be3220d0254cd444e8f77eeea",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-ai-natural-speech-v544-20261123",
+      "sha": "a13d93bfc9e35b39bd0ab35ce032a33d86df84cc",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-ai-text-beta-2026-11-11",
+      "sha": "b7f249fe26e7668edd1472ce65c2960baa6779d1",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-approved-three-screen-v172",
+      "sha": "d2cb8a2415ba8b3f1be73bf759a8e23fe767671c",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-ask-by-lesson-v326",
+      "sha": "e06a4247e948b0c85e4e0b597f317db0b16d5166",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-audio-recording-queue-v451-20261118",
+      "sha": "b5146ee31374316ed2cd15b2a1a715aa8ad0fca1",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-bridge-contextual-sentence-coach-20261113",
+      "sha": "65e3c261f95e985d28c1ef6f21504bd17aa40be0",
+      "category": "open-pr",
+      "openPR": 78
+    },
+    {
+      "name": "feat/panda-context-coach-native-voice-v307-20261113",
+      "sha": "0cf2b4b6bfc64f9d62d9616dbdee313374526843",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-conversation-first-2026-11-11",
+      "sha": "3c5d447ed17fa6543615dbcf3765940fe2cf65c9",
+      "category": "open-pr",
+      "openPR": 65
+    },
+    {
+      "name": "feat/panda-exact-mascot-animated-2026-11-11",
+      "sha": "b075a0f19ac6002ecfbe41665200e908976edd5e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-greetings-navigation",
+      "sha": "000b8dc590b73165fc0cb8d723102a26a65951e5",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-hsk2-native-b01-b10-v307",
+      "sha": "0a5554cd012874f128be21f2d3a56efc815c88b8",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-hsk2-seed-v303-2026-11-13",
+      "sha": "a8af18ccd0dd8c4046d29956a003868e4a79e31e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-lesson1-avatar-dialogue-2026-11-11",
+      "sha": "04e14f3c369a8dbf0387557bb264ebacf39eecd7",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-live-lesson2-draft",
+      "sha": "0b460ee97e1d85bdebd62f915500f5da38b2eefd",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-reference-v174-artwork-rebuild",
+      "sha": "76e9007af85d82c9418c5a084ed12be01ccd93a9",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-sentence-coach-v319-20261113",
+      "sha": "e09f51cd919380e2dd7c750f12f2cd61bddbd262",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-shared-learner-memory-20261123",
+      "sha": "91c7775ef1bff959858dcaf1216b2e90800a13d9",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-street-hsk1-complete-20261129",
+      "sha": "9321528520cb2ba9e44db96ccd083550e65523c4",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-street-ink-covers",
+      "sha": "a2d1722c8883092e875851d01249c01d3c93806e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-v149-approved-go-navigation-20261105",
+      "sha": "b4078f0f63b8adbd6dcc4fe80d1b3be997519908",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-v150-approved-go-with-cafe-20261105",
+      "sha": "da651d293fcc716345414f7b54d99658c61993d9",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-v352-mascot-audio-state-20261115",
+      "sha": "5889d9aa0835c4515d87f27a686ea8266a9f95cb",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-v411-safe-20261117",
+      "sha": "4edfdf3e3401c2d7485877f33fd75e1230ba17b4",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-voice-android-pilot-2026-11-11",
+      "sha": "b1374fe1ac33b712e702fa323e31adb763a26819",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/panda-voice-minimal-2026-11-11",
+      "sha": "bd1cefc8dee7adf85ba20b2b0229b16e125b3344",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/street-audio-107-import-20261129",
+      "sha": "2936a74ea4724f831cdeeffb7f1234ed7b7684ec",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feat/street-brain-v2-20261130",
+      "sha": "10c5845a92b41f85008d8e1d7421c7af7bb637ab",
+      "category": "open-pr",
+      "openPR": 336
+    },
+    {
+      "name": "feat/street-call-pilot-20261129",
+      "sha": "d34cdf063a001cde3ee1f2489039c5170ba3e604",
+      "category": "open-pr",
+      "openPR": 311
+    },
+    {
+      "name": "feat/yue-tan-human-voice-preview-v166",
+      "sha": "f77d25285769b0abca919774f8b9c83b926b6f4e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/approved-four-level-home-20261127",
+      "sha": "ea78737788e69ec8d425400fcedd973a2776288c",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/approved-mockups-33150-33151",
+      "sha": "5522a67903a3cd74931432d8644225a2e5df29f5",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/approved-splash-and-menu-20261026",
+      "sha": "9f8a5f8bd5cf302abd8ce049c68bf5d315337768",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/chinese-coach-fresh-dialogue-voices-v72-20261031",
+      "sha": "ce6452cc1e20617d9e295067723edeb9c3d44935",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/fullscreen-large-home-20261127",
+      "sha": "9c34a74ee955c41fe8352682f0015c2f24eb82f3",
+      "category": "open-pr",
+      "openPR": 262
+    },
+    {
+      "name": "feature/game-practice-home-pinyin-toggle-v77-20261031",
+      "sha": "863fc7f4cad12e83ef1f038ec5781c1f84ab8066",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/game-practice-panda-v76-20261031",
+      "sha": "d8ac98d3cf5b66bf9c3a40442f4aeb8d9db47ed9",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/hanzi-auto-human-voice-20261029",
+      "sha": "fb7ece4ddb160a7c2e9f0eca9b847eac34950f98",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/hanzi-next-control-20261029",
+      "sha": "9404f522cf21ccf870a8c6c704639122d84af1c9",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/hanzi-sixth-button-start-only-petals-20261029",
+      "sha": "6b0de4d9fbcc6c4bf224845299108476881d7f91",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/hanzi-writing-pilot-20261029",
+      "sha": "b853bd730192b9b9dd9c1503ea7dea63123ec832",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/hsk1-approved-cover-20261130",
+      "sha": "87d8b5b31b980b86c0b30aa554108fa2234eb13c",
+      "category": "open-pr",
+      "openPR": 325
+    },
+    {
+      "name": "feature/hsk1-approved-three-screens-20261106",
+      "sha": "232071c79088249fa4c3bc2191e654f0cb654134",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/hsk1-tone-practice-pilot",
+      "sha": "67c7209ec76c992e6cf9e7aecd486f9217e39d0b",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/hsk2-lesson1-six-screens-v414",
+      "sha": "d4f6bce3dea26a83e4fdc02afbfd4a171efafd55",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-adaptive-dialogue-20261128",
+      "sha": "849584ee45aa2d210b06cc9e1240b05d93da341a",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-ai-model-a-quota-pilot",
+      "sha": "82656bcf5a96a131b8f34105f66dec9c028d2643",
+      "category": "open-pr",
+      "openPR": 140
+    },
+    {
+      "name": "feature/panda-ai-secure-conversation-foundation-20261122",
+      "sha": "6e39a0e051545e3eabfbe657507818afb56433ba",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-ai-supabase-free-pilot",
+      "sha": "c386ba7b30654c96dd8ec0971ba203b85bceb6b0",
+      "category": "open-pr",
+      "openPR": 142
+    },
+    {
+      "name": "feature/panda-approved-six-menu-20261127",
+      "sha": "b063ebe698f09cb3859ab673b4e32a5a4ca51ca5",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-audio-37-20261129",
+      "sha": "a4af1248cbd0501cfa3719955b9d3f7e04cb3321",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-audio-86-20261128",
+      "sha": "97e13d113b5dfb97f5bac9986545e188647a491e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-chat-corrections-v377",
+      "sha": "de7e0d66c31a2f5b15fc3f4ddde63286c70374d9",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-city-question-meaning-20261127",
+      "sha": "eb62f4100bac70318bdd2b936ca8a24a96f23096",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-context-flow-v376",
+      "sha": "75cc3723189d34cb1b8be10e828fb334eac4b2c3",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-dialogue-context-travel-20261126",
+      "sha": "9efa1ec6b98b6b4e4cc8cd9427dba8ce78d7a055",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-emotional-micromotion-20261128",
+      "sha": "759ced87275be3918e74972bf6f2b14d8b4960d3",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-family-context-qa-v573-20261127",
+      "sha": "a9a885888ffa2c748ab79cfaeb317baf97ea5784",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-grammar-audio-42-v451",
+      "sha": "e9d197272e664f86a3f041d1c979ad576505eb62",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-grammar-hsk12-parametric-v2-20261118",
+      "sha": "347a140f7351bc5868dbbc076e6fb824f8dce53f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-grammar-hsk12-stage1-20261118",
+      "sha": "cb63f13890c65a8233b2c8c7c77d562dea263042",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-hsk-course-covers-40741-40742",
+      "sha": "03f4f639f788652b902ccc12bbdefe3c59ca583b",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-hybrid-local-ai-v322",
+      "sha": "b2d40cc1e4604c7f3e4329944f76f64d8a08044e",
+      "category": "open-pr",
+      "openPR": 81
+    },
+    {
+      "name": "feature/panda-live-memory-consent-20261123",
+      "sha": "2e46c9e796a185b0a9a8e53db77e027e940540e4",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-living-conversation-20261128",
+      "sha": "f63bff05b0b5d64337a1748b4a58d29d577fd0ba",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-living-dialogue-memory-20261128",
+      "sha": "aaa698700bf72b5e458a28d856132885992a9b5a",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-living-shared-preferences-20261128",
+      "sha": "078a04a3c86020e38633940374ef732bafb337a2",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-living-story-20261128",
+      "sha": "982d08aa7d04f99b4420ee646341be2840c2ee84",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-memory-offline-preview-20261123",
+      "sha": "85450881a1af03e5311aedeb54b061c517dbca8d",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-memory-v2-298",
+      "sha": "82810cb19d7cf92baf0c547165792b30b787a15a",
+      "category": "open-pr",
+      "openPR": 306
+    },
+    {
+      "name": "feature/panda-nihao-practice-v463-20261118",
+      "sha": "6dc0b2fe36dd6002e0993590e2cb73897d045dff",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-offline-memory-foundation-20261123",
+      "sha": "cd7c21681bead43bd972a1b9def41f3a9dd5eba1",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-personal-story-20261128",
+      "sha": "2e1a6dc1998efc7c4228ea7f8211cad0e38135b8",
+      "category": "open-pr",
+      "openPR": 279
+    },
+    {
+      "name": "feature/panda-premium-main-menu-20261130",
+      "sha": "65d6a1e93c6572b210fc5665e930e2bd97aaad56",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-shared-memory-library-v1-20261123",
+      "sha": "3a7b7e8f11eba6c0240af2b5e90c4085e91fd1ad",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-shopping-context-v574-20261127",
+      "sha": "b769b6fa582edf2cc85291b43e19121e73496a05",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-street-batch-audio-20261127",
+      "sha": "6618b606390d167a83d7c42b8ae31d5e19c4d612",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-street-day-night-video-38900-38897",
+      "sha": "7439f369149cdb7c3eeb072271bca1686cb7c21a",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-street-live-personality-v12-20261127",
+      "sha": "e49b6b2cd928d4ad9e6216a395189116a4bc53ab",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-street-live-personality-v12",
+      "sha": "d18ceb8cddb7b1b6c57675e05c9cdb550af68eaf",
+      "category": "open-pr",
+      "openPR": 263
+    },
+    {
+      "name": "feature/panda-tone-actionable-feedback-20261125",
+      "sha": "ce70e84614771e9e7e505f85b189dd75946f9ce9",
+      "category": "open-pr",
+      "openPR": 235
+    },
+    {
+      "name": "feature/panda-tone-compact-20261127",
+      "sha": "5a32f4fe0ef274ad868ae08f93ce98582b4c6f85",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-tone-lab-four-tones",
+      "sha": "40633f08cd30a48aa384f49eed9d42100a8169be",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-tone-lab-pilot-v457-20261118",
+      "sha": "e49961372f6c13aa3e43fdfb2ade8e9d607c2d4d",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-tone-lessons-drills-v469-rebased",
+      "sha": "85c9ef54c4ba1b803a13b67c5b51d141ddbd840e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-tone-lessons-drills-v469",
+      "sha": "0d0f537da6df96036dc7c08774e7a6170bd17bc4",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-tone-my-day-20261127",
+      "sha": "18920b7bd9c2009d9b526ebba8ce6662502051eb",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-tone-pro-calibration-20261127",
+      "sha": "68a7a668366078a611e057644bebde666144b8da",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-tone-r566-review-20261126",
+      "sha": "86b8ac2bd3644edd163318a808864e364b540d30",
+      "category": "open-pr",
+      "openPR": 254
+    },
+    {
+      "name": "feature/panda-tone-recording-playback-v464",
+      "sha": "9c001f87d4b55ce0a277abff00e5f8a490464386",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/panda-tone-v563-integration-20261126",
+      "sha": "8eafe4881651ef6622d5eb4588ff3b6f8600901b",
+      "category": "open-pr",
+      "openPR": 250
+    },
+    {
+      "name": "feature/panda-work-study-context-v574-20261127",
+      "sha": "1cb1775bc86c2d623d6607215c8809b72eca5d98",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/premium-study-tools-20261128",
+      "sha": "7327d7a3a2486f25e9426e35141b089ce07452b3",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/pronunciation-three-actions-voice-preview-2026-10-28",
+      "sha": "7c5b6efa1eb6394f60e7cb749143c91906bf005c",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/six-equal-lesson-cards-third-hanzi-20261029",
+      "sha": "80b89626fd3c053347e4e1e52bffefbbd21da44d",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/street-hsk2-coffee-pilot-20261130",
+      "sha": "bcde6274e1eb031cd451ded4ee94c898c579ad14",
+      "category": "open-pr",
+      "openPR": 335
+    },
+    {
+      "name": "feature/street-hsk2-lesson1-flow",
+      "sha": "9bf584072d97037e6d1072219ba284ca70030d47",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/street-hsk2-terracotta-pilot",
+      "sha": "b70868ca599656239432a3ab9c750b1c4f9af69b",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "feature/street-lesson3-particles-20261127",
+      "sha": "039a048d37f3ebedeecd5b0b6dfa6271c94dd042",
+      "category": "open-pr",
+      "openPR": 260
+    },
+    {
+      "name": "fix/approved-eight-screens-20261103",
+      "sha": "feebdc6fc5feb562fcb7d432201a71cf71fea6b5",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/approved-games-v115",
+      "sha": "ccc6fa369c3832329d50d74d90e66a529884ae2b",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/chinese-audio-adult-voice-preview-20261031",
+      "sha": "79adf253b87189f728a1ec729e6a7e68368f2b51",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/chinese-coach-actual-neon-and-photo-v70-20261030",
+      "sha": "378c1c0deec3093e70c4847b87f31cf405ec5c0c",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/chinese-coach-approved-ui-v69-20261030",
+      "sha": "63f9f6d159a802cf8e148119f3dbf10e7b86f687",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/chinese-course-dialogue-art-autumn-photo-adult-voice-v71-20261030",
+      "sha": "f38a365adae36c039175b09f2773bbbc199f22e3",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/chinese-course-quality-2026-10-28",
+      "sha": "153884acc7618bb55ae741aa405c09f7b531cf59",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/chinese-course-v68-audit-20261030",
+      "sha": "98a74e79f84169654d6db4f7a6a457442848db62",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/chinese-pinyin-adult-and-anna-roles-v73-20261031",
+      "sha": "0e63fe28f534a9faaf715644e6b0da658fe5bd41",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/chinese-v71-dialogue-art-adult-preview",
+      "sha": "d824f97e0f093083f55a7261e5f70ecb4e3ccfcc",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/four-approved-screens-v119-20261103",
+      "sha": "f8f33541d35650015e1a01faf83c85c0d301e037",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk1-black-speaker-icons-v422",
+      "sha": "8519e6a03aca7d390e9a998f8e6df7263f77ce4f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk1-female-pacing-ri-v157-20261106",
+      "sha": "c5802e212dbb8a966c5e4a51f544b4863966649c",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk1-melotts-learning-speed-v161-20261106",
+      "sha": "df36368e004726f0c9b815e03b39873f9c6fc9c6",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk1-melotts-real-mandarin-v160",
+      "sha": "bd2273a81dc5bc831d183454b0c045ae402a1602",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-about-me-speech-v558-20261125",
+      "sha": "ff462b365e042246cbee3c082513ac23c984ec72",
+      "category": "open-pr",
+      "openPR": 240
+    },
+    {
+      "name": "fix/hsk2-about-me-speech-v558",
+      "sha": "a3476c3b18ebdac4adc61c13de50e00a1d85a248",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-all-cover-press",
+      "sha": "218cbbfaeaa06de7a2f39e0fd4fa099783a69f57",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-canvas-press-aligned-20261123",
+      "sha": "2064023fa5beb50f41c4852f141b302333108d9b",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-compact-remaining-vocabulary",
+      "sha": "b7d4faa5e9381b117ec496b37e64cc07207afe90",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-course-audit-20261130",
+      "sha": "1b9d70fc1475b023f7d810fc5c51be371b8ae029",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-cover-align-stage-rows",
+      "sha": "bbdaff7a0dcb65f58403632885a3c5e5353dff51",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-cover-press",
+      "sha": "e0ad532e0a41d409946584fcb4d6751a2ca289ec",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-day-fullscreen-steps-audio-v413",
+      "sha": "1f993ddfdfb3e9452333d593edba0c8f56f99937",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-first-cover-standard",
+      "sha": "2146334fceef7e77bc47aa1b9791a08312176009",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-jade-audit-20261130",
+      "sha": "f70873946878cdef1e3aa31eccf54539f18c1d99",
+      "category": "open-pr",
+      "openPR": 315
+    },
+    {
+      "name": "fix/hsk2-lesson1-fullheight-nojump-audio-v416",
+      "sha": "366e10903c92261fbb6570126a9927e0427cd7bf",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-lesson1-test3-rule-v418",
+      "sha": "9732f5fc08e35dba170c57a1357726f02e20ba1f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-lesson1-touch-pulse-v417",
+      "sha": "7c7bda0d87057ed2e33e171df10c5c569c18b412",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-mobile-acceptance-20261126",
+      "sha": "f5f8de6f48934d1859c6732de01305f7fe786674",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-mobile-release-20261130",
+      "sha": "fedb270c85b60455f827b3b0e4468c463cc5bccb",
+      "category": "open-pr",
+      "openPR": 319
+    },
+    {
+      "name": "fix/hsk2-mobile-vocabulary-20261130",
+      "sha": "24fb8f66eb02daa929ddee9e1be318467221376f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-one-button-press-20261123",
+      "sha": "7cbac004f0751949098bff0208dce903dfcd3331",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-panda-exact-back-clean-chat-v419",
+      "sha": "5d9005d0155cc4b9da071b646ef711e538b5bd1a",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-panda-return-chat-clean-v420",
+      "sha": "ffb8328d1bd1d171028365b7618c57c1ccba1b59",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-plans-scroll",
+      "sha": "bae211e9af3fd22a35ede7b01a8b1cc1fa25efe7",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-press-entire-gold-button-20261123",
+      "sha": "1f70acbc41b6ae54762e38d23cdb5409bb4191dc",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-readable-hints-and-visible-navigation",
+      "sha": "b1d7fa3202475d9cecb8331081f4cf96f31c38f7",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-remaining-purple-accents",
+      "sha": "e8737021d9f52b5d1197f4c5ccbcf706bb363763",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-remove-cover-expression-count",
+      "sha": "a946c2eddf32060bb0061c52d6afde400b32b434",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-remove-quiz-purple-tile",
+      "sha": "0f220ed01d21d8c91c6268f87f3d647440c4ccec",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-speech-lessons-9-10-v560",
+      "sha": "4c09aeb6f3e7fff35d58abf785d35336911dfca2",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-speech-v559",
+      "sha": "d5f4b436278e04b20f14e1588276277e19c4a059",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/hsk2-true-cta-press-20261123",
+      "sha": "6acb6755472e887e8b11fc41b615a638b08ee025",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/mobile-20261105",
+      "sha": "f3b702f49256817c439039708d565e9841a7e4cb",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/mobile-dialogue-game-20261102",
+      "sha": "1cd6788acd4097fb38e29210a722d80468955682",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-ai-asr-workplace-mic-20261125",
+      "sha": "9f35292c15296d79c4e582065d43ea2bb33b64cf",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-ai-context-and-chat-20261122",
+      "sha": "417a3eae85cf76433e29d1d1ae45e9413f59ab64",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-ai-friendly-chat-release",
+      "sha": "74987581759066c971f2157a686437e82ab32cbb",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-ai-hsk-audit",
+      "sha": "029a2f7710032e100c758859a29b54c44b8f99a3",
+      "category": "open-pr",
+      "openPR": 338
+    },
+    {
+      "name": "fix/panda-ai-movie-followup-context-20261122",
+      "sha": "9825724d8e5aae58b8c54817f82f74b0b26d59e1",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-ai-my-day-wake-time-20261201",
+      "sha": "d04b8240f1282b7ff10e8ca7d5f5b4f0b2777d19",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-ai-no-work-today-20261122",
+      "sha": "b864e2edc9b840bece4d39697e6df31da5c71f11",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-ai-reference-structure",
+      "sha": "09e852db1a9634cc1304cfeb88d89f646bdd48d8",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-ai-short-profession-questions-20261125",
+      "sha": "8fc33010ab42c8bb7548543f41c97ee9cdb4c559",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-ai-three-readable-cards-20261129",
+      "sha": "02ac7e33a7af14225114a9ea69d27d37ed46ab06",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-ai-xiaoxiao-reason-audio-20261122",
+      "sha": "3b00526f8f69007c2ccc005b5427d019f7a2b5fc",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-android-audio-qa-v455-20261118",
+      "sha": "ec491f8404cc157a4e79bb999071343e7824f423",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-android-context-cache-v565",
+      "sha": "bd5d51264fae9043ea6e714d7b8d44953ad92fd8",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-android-keyboard-dialogue-20261123",
+      "sha": "0597a790521c0e7b3ce63c811238400be1f65928",
+      "category": "open-pr",
+      "openPR": 211
+    },
+    {
+      "name": "fix/panda-android-speech-v563",
+      "sha": "b80cf6191b5553e658dd746b073247a675e07126",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-calendar-chat-and-duplicate-note-v383",
+      "sha": "e7bd6f38c014d96c0350a0cd4d32882ca5a3fd78",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-calendar-chat-v400",
+      "sha": "2fc04b3d8d6bcb6739b1d9fadd3b84a724a45fc5",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-calendar-completion-v405",
+      "sha": "059494894270caf078a85c649253f70aa7fcab4b",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-calendar-followup-v402",
+      "sha": "37748238678effb8745eb1a371e64af94f15a7d6",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-calendar-interruption-v403",
+      "sha": "179c74b529eef50e9e12619028361df73c830c64",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-calendar-pinyin-v382",
+      "sha": "6a84c53f8dda5bfebc733e0445043e7162869e49",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-calendar-reaction-v401",
+      "sha": "e90056cf234faedb45d7ccb9ada568e6e6aa979c",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-calendar-repeat-v404",
+      "sha": "5ae17fd961df50e8e6c9c8cafa32b897c02096c4",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-chat-text-unclipped-v551",
+      "sha": "7de44f80654248d5db80a1078c8b9f4358bcdbed",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-clean-mascot-v349",
+      "sha": "1d003bcd0a8d5a7911fd3831eb13a57e9af949a1",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-clean-mobile-qa",
+      "sha": "8c0291e42c444041ac6311456e160b1b16b7fc97",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-contextual-fragments-v568",
+      "sha": "a537cb4e087cf69c84eafc9302e442fa3d9a10f6",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-contextual-full-answer-coaching",
+      "sha": "ace52ee7c38aa5f3339d5f5738e7e0fbaeef61d3",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-default-chat-routing-v550",
+      "sha": "7b16b4d3581939d9c1000f6fdf0161c3f7a797f5",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-dialogue-short-replies-20261123",
+      "sha": "df35074aadfc1dde1baecd58b9cac988c385c4df",
+      "category": "open-pr",
+      "openPR": 197
+    },
+    {
+      "name": "fix/panda-go-approved-menu-39982",
+      "sha": "e1aeb50b0e8dc54a899b7633c7f3c608e9b51e02",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-go-quality-v131-20261105",
+      "sha": "70d3cca6d1f9bef969b9e214c9925c8b84a99e85",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-go-release-qa-20261124",
+      "sha": "b6a219687a3212e05e95a78b66e1ca7ae794cba1",
+      "category": "open-pr",
+      "openPR": 228
+    },
+    {
+      "name": "fix/panda-grammar-card-readability-v453",
+      "sha": "4ed44d68f1feb8c1f61d15abc591d4d432b5feb1",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-grammar-correction-auto-voice-v452",
+      "sha": "54dc480dfecd7d9e5ebf30d353449e019997f24f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-grammar-explanation-visible-20261118",
+      "sha": "b4e4cb0850a38b07e968825cc83dc60a0479cc49",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-grammar-topic-button-clear-v454",
+      "sha": "c48552ab869134e83bcaed0827ae8c377d7df7c6",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-hello-followup-v408",
+      "sha": "4000b0a4b00897b20415ec398af03b236671492f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-home-intact-art-20261127",
+      "sha": "6abf164d5f5ce2b6b5554ef9b82b843c17d86470",
+      "category": "open-pr",
+      "openPR": 270
+    },
+    {
+      "name": "fix/panda-hsk2-day-scope-v381",
+      "sha": "76870e4910866f6d5a403770e9c2313a3c6353e9",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-hsk2-green-cover-buttons",
+      "sha": "7d2638581d5d0f834ede7101c0edb498f1719ccd",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-hsk2-l3-rms-syllable-gate-20261123",
+      "sha": "ac2e982934ede943942f73865356b0df974188ac",
+      "category": "open-pr",
+      "openPR": 187
+    },
+    {
+      "name": "fix/panda-hsk2-mobile-map-qa-v456",
+      "sha": "877a093b44ea5124d9c48447cf83216201b8ae8e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-hsk-covers-full-height",
+      "sha": "56e5b2de0cbce4529f564669906f3fca5d13b625",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-hsk-entries-no-scroll-and-hsk1-catalog",
+      "sha": "e5d32f66242e2e534bda71f367efbd97985678d8",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-hsk-seven-cards-visible-start",
+      "sha": "adb289290848fd019c51c4ba4b5a7d8e1f12a23b",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-live-android-followup-v564",
+      "sha": "550e7fcee8c494bb931d8a1b59079f4d2ae231ae",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-live-legacy-cleanup-v305-2026-11-13",
+      "sha": "56bd05be93fb0f45b8ae747d6ef1b5f34382eb9a",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-memory-preference-summary-20261129",
+      "sha": "fb56c9935f57ceea1538e3b1e91fa2e73b149b5a",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-mic-first-try-20261116",
+      "sha": "920959857210c53e2efc1b4eb69fcef6b8907c15",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-microphone-recovery-v407",
+      "sha": "5c008fcf498c8a0fde81058483c293ff960e6741",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-movie-why-reason-20261122",
+      "sha": "58daab26f6c90a4996f9a8d24decec01b9995c74",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-my-day-answer-variants-v379",
+      "sha": "f06ad6194d70d20ee9d14732c4ecd50a159821e5",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-my-day-equivalent-time-repeat",
+      "sha": "0adfe5a4d1fa74f7ba7731c8e3ecd9a7039d4385",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-my-day-russian-translations-v380",
+      "sha": "855f74cd9245beef4c22a1ed11f619a74ceb322c",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-natural-dialogue-v542-20261123",
+      "sha": "a4d3e03fd4b642e9250a2ae93428b5f23c7938ce",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-natural-routing-v556-20261125",
+      "sha": "83ff19d0ffb04157d2da40a624c9445998de5b3e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-neutral-tone-liaoliao-20261122",
+      "sha": "9a2e237bfd7c499982f4dd8b43f0c81abe061a6e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-nonstop-context-clarification",
+      "sha": "c7b83cf072959eed29cdc6fb4f95a4c68f37efe1",
+      "category": "open-pr",
+      "openPR": 304
+    },
+    {
+      "name": "fix/panda-nonstop-movie-context-20261129",
+      "sha": "1ba006ce8e1d5622011a277f6ff00e0e8a86d71d",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-offline-manifest-v526-20261123",
+      "sha": "ffa9a66c040afd33b5f251c6abe5cee5a9ab7365",
+      "category": "open-pr",
+      "openPR": 189
+    },
+    {
+      "name": "fix/panda-phone-replay-20261127",
+      "sha": "27840348ea0c048a2a4d885bb23ce8d01c970133",
+      "category": "open-pr",
+      "openPR": 277
+    },
+    {
+      "name": "fix/panda-phone-replay-current-main-20261129",
+      "sha": "6e8f12320965b4dedd00cc4635ef19324a3ba2fd",
+      "category": "open-pr",
+      "openPR": 294
+    },
+    {
+      "name": "fix/panda-premium-mirror-20261129",
+      "sha": "5e252e76f58e5db20e4b94f7f63496cca395a4d8",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-real-voice-mic-avatar-2026-11-11",
+      "sha": "e7a905218d8615a9ec8ea7c28acff911e8e5959f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-reference-accurate-v173",
+      "sha": "ec4bdb985061208fbb3cf37da5fd606575032b46",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-scenic-fit-v351",
+      "sha": "f83fd88b2cecb739336bc30db933baf17ff0361b",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-scenic-v350",
+      "sha": "645239f976c7d948bafc6139672ecf943bcffa9c",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-seat-audio-20261115",
+      "sha": "c5f115449e63acc7e2a7b19d5f96411a8fa9d76a",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-sentence-coach-qa-current-audio-v455",
+      "sha": "30bbd4064aff03edb2b2394e43d85f68a545154f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-short-android-replies-v567",
+      "sha": "7925d99721f665dd3669581f3225950df6ff9eea",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-sleep-and-date-20261128",
+      "sha": "70a2f506db029aabf886f03a09fb25d67ae951cc",
+      "category": "open-pr",
+      "openPR": 288
+    },
+    {
+      "name": "fix/panda-street-approved-ui-20261128",
+      "sha": "eddc20817bce2825cfa23e9e7dda279d5b21c158",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-street-hsk1-audit-20261130",
+      "sha": "d0f31ca366089b21db27ed57e5473cecb08a6004",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-street-lesson1-sakura-20261129",
+      "sha": "31d9278574f1d774fce468b40267efbd42595016",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-street-mountain-home-20261130",
+      "sha": "ad6ba061925d978a872019cb81d1bf7ef7b2dbb8",
+      "category": "open-pr",
+      "openPR": 334
+    },
+    {
+      "name": "fix/panda-street-shared-dialogue-20261129",
+      "sha": "371b36325d1bc7d6a50133165e5f3085e2382fc8",
+      "category": "open-pr",
+      "openPR": 309
+    },
+    {
+      "name": "fix/panda-street-visible-face-motion-20261123",
+      "sha": "1e75c4acd5609f5100adef95d40849d81f506e1f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-teacher-question-audio-v548-20261124",
+      "sha": "25c67ded3cbb88d88624bb0e77c826082e78a460",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-teacher-question-e2e-v549-20261124",
+      "sha": "3199c2230ad4cf1b93e2722c7b458c573599ca84",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-text-only-audio-v410",
+      "sha": "b657b20aad952661049e3c6adbc050a772a7bda1",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-tone-lab-measurement-export-v459-20261118",
+      "sha": "3d07179f9e359a20da8c71a83915e0dabcdcf642",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-tone-lab-short-utterances-v458-20261118",
+      "sha": "af9173053d80e8f54045b478d7698a96ba7ee2ef",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-tone-lab-voice-diagnostics-v460-20261118",
+      "sha": "1be9ed6bc7dc4b7e2e988ef3ab9e3a58732009e8",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-tone-lab-voicing-timeline-v461-20261118",
+      "sha": "53cc38710a7a05e0f179d7168008e7f34a2b6010",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-tone-octave-jump-v462-20261118",
+      "sha": "7b5ad29b5f053dd0aa64e68dec1f548b8570256e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-tone-segmentation-graph-v467",
+      "sha": "c0512462b97f20f0babb33bb0731e064bfe54e51",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-tone-short-contours-v468-rebased",
+      "sha": "498956419dc4da751441a084426c9ac47cb8fff6",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-tone-short-contours-v468",
+      "sha": "cdbf78694f8fc49ad2835c7670c42d62db08bf8e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-v146-dialogue-offline",
+      "sha": "e2a1855346746c8549b0ebf0c1c1c3f0ee094724",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-v147-8-screens-20261105",
+      "sha": "cfe59ee17e70c456469b9ba51fc4dbcdfafad755",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-v148-real-word-examples-ui-20261105",
+      "sha": "3843d773a63b116abec84aaea43d4ac7a16dceea",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-v306-mobile-speech-and-lexical-cards-20261113",
+      "sha": "6b23d849ee294f2199f6421a61ceb28ff719d7c7",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-v323-family-conversation-live",
+      "sha": "37c84d7df797ae068feb48bfba46813e36ef5407",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-v353-visible-mouth-and-placement-20261115",
+      "sha": "0eb61400b7249b5e0544bbf3a178ccd7eb0ce28a",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-v425-nonstop-topic-continuity",
+      "sha": "ceb8baed8c4d886bc25be0ac0295768b1fd0d9a3",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-v426-family-third-turn",
+      "sha": "2ba64a957850616f5177b10e5b6f95677c18e1f0",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-v527-friendly-dialogue-20261123",
+      "sha": "2cf4f207aa75cab22fb11baa29317466af425019",
+      "category": "open-pr",
+      "openPR": 206
+    },
+    {
+      "name": "fix/panda-visible-calendar-finish-v406",
+      "sha": "4ca9770b2a28d11f83d39ab8590fb4bd0afb5c80",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-voice-stability-20261116",
+      "sha": "9e67ad26a52ef3cf9c727a1b71ff4b890cd84cfc",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/panda-wellbeing-reply-v409",
+      "sha": "ffb8f4350cc3152d7c9843afdfb9712cb94e4f9e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/pandago-hsk2-screen-fit-v403",
+      "sha": "b19573b323a3e6da97e900f88038339db1ff3e96",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/phrase-two-panels-v116",
+      "sha": "3acc7e12b8bb83c6b7894947b1eaecc9bcb1ceef",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/pinyin-two-adult-voice-choice-v75-20261031",
+      "sha": "7534f16e74f1296f5949d649cbc9188f7786ad30",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/remove-hanzi-hero-20261029",
+      "sha": "affbb17e09ef0a7a2e8476295cfc6b0b1130e96e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/soft-pinyin-xiaoxuan-v74-20261031",
+      "sha": "246ac58d17a944cc03501ff320606253ac9143df",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/soft-xiaoxuan-pinyin-v74-20261031",
+      "sha": "3506535552112f5e69d33493dde1cc782caee54a",
+      "category": "open-pr",
+      "openPR": 19
+    },
+    {
+      "name": "fix/street-approved-v588-integration-20261127",
+      "sha": "536ead47cbba831b9183a9055144b1cfee102bc0",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/street-brain-and-animation-reliability-20261123",
+      "sha": "064fc9eb560b8bbb32cc2324426531201f8b8ef5",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/street-dialogue-audit-p0-20261201",
+      "sha": "01933d1edd2cb430224ade58a855c80b7c2e78d0",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/street-live-v12-on-current-main-20261127",
+      "sha": "dfad576917f1494c225c6588ae5b032d53c25a6d",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/street-local-navigation-topics-20261127",
+      "sha": "6fdfe6012b9fb3e626606b055e5edbb5df7fed55",
+      "category": "open-pr",
+      "openPR": 276
+    },
+    {
+      "name": "fix/street-sakura-all-lessons-20261129",
+      "sha": "2d1e47dd285dade0169ebcfd97992492dd2b8121",
+      "category": "open-pr",
+      "openPR": 308
+    },
+    {
+      "name": "fix/street-voice-recovery-20261128",
+      "sha": "d53172162a9f43398f2f377752a05631c4721bf7",
+      "category": "open-pr",
+      "openPR": 290
+    },
+    {
+      "name": "fix/street-voice-topics-integration-20261129",
+      "sha": "0b54e18f9dea657bf52ec160da29c03ed5a0ac85",
+      "category": "open-pr",
+      "openPR": 305
+    },
+    {
+      "name": "fix/tone-ma-short-f0-fallback-v466",
+      "sha": "17efa2e9403eb4cd5be5ad097181909693a96c15",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/tone-short-ma-offline-analysis-v465",
+      "sha": "353e79d567b50588de08aed630a6151dbb80e7fa",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/v114-portrait-preload",
+      "sha": "2a4a1f9d97d8cde05ca0a24a9b2b34e76074ee8f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix/voice-controls-visible-listening-2026-10-28",
+      "sha": "ff6d994a35a61c50713c85d888d1dfcf8a0e9bae",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix-hsk2-start-button-2369-20261123",
+      "sha": "fef8da2b8410d3493b20468ee0888f3d7eaead36",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix-hsk2-start-hitbox-down-20261123",
+      "sha": "96cfe3680475734eebdb7c965047ec39022f693f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "fix-hsk2-visible-cta-art-2369-20261123",
+      "sha": "73de292972b07ebf52465155fe20106a9024dbf2",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-approved-covers-20261122",
+      "sha": "d88ec2e75ed34e391029a6e6f0a99c5a803bda4a",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-audit-fixes-phase1-20261116",
+      "sha": "51039c7923ee6585fac3e4c4b13f0818703b1ad3",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-foundation-2026-11-13-v1",
+      "sha": "9e40e8638ef8afccb94bcfd78bcb6cf54e8d3aae",
+      "category": "open-pr",
+      "openPR": 74
+    },
+    {
+      "name": "hsk2-home-exact-photo1-footer-20261123",
+      "sha": "15d6c5bafe0489f99e850b3bc74843d960760762",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-home-photo2-petals-20261123",
+      "sha": "dc3158191fb4a51b507ff7be16d5f855ecfea9ed",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-landing-fullbleed-v412-20261117",
+      "sha": "0e4392e940f16ad47777e5780fda62fb06a1c1e3",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-lesson1-cover-exact-v7",
+      "sha": "e9aa2c9c64d78d2aa149304c10e8cc67e3b2ce26",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-lesson1-newback-fullcover-20261123",
+      "sha": "6865b2975a01ff4e61c09087e2155b90526dcbb0",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-lesson4-approved-audio",
+      "sha": "147f4aee5e4892a2db124f975ee9e88f45094825",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-lesson5-button-art-shadow-fix-20261123",
+      "sha": "9c31f84becd5720dd8c4b2f8dc2db22b0cddd873",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-lesson5-shadow-soften-20261123",
+      "sha": "cd621a229f75cbdd725f90fd8bd53d992078d37f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-lesson5-static-button-shadow-v7-20261123",
+      "sha": "7ad2435c258de72e4a41e2389a8c2edbbaca9278",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-lessons5-6-approved-audio",
+      "sha": "3ae6d72e6f2e2993e5627e824311a82c21845c3d",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-lessons7-8-approved-audio",
+      "sha": "a2a6956ce2b397af6f2ec8f6f4cc0d5c0c9452c9",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-lessons9-10-approved-audio",
+      "sha": "47d04bf1ff0dc4bace9e38351231cdf73456b31c",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-quality-standard-v1",
+      "sha": "0bb2ad0686ea7d3c8d3655dca7f702001a8c688e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-real-pressed-button-2369-20261123",
+      "sha": "be5d0203e0dfcfaa4b1d146d26b92c2cbfd2a732",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-reference-audit-20261122",
+      "sha": "1a697e4479f2c27cbaff75211cc34f0fd8640124",
+      "category": "open-pr",
+      "openPR": 161
+    },
+    {
+      "name": "hsk2-start-press-feedback-20261123",
+      "sha": "8bb92434990c7d4e58cf81f9f48cea969926b523",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "hsk2-thematic-bottom-scenes-20261123",
+      "sha": "256aabfaefd32a06e2c1811616293f536c69d0ff",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "integration/hsk2-premium-reference-20261128",
+      "sha": "1b9f396c1e42a82e402462baff0884450b8eb29f",
+      "category": "open-pr",
+      "openPR": 291
+    },
+    {
+      "name": "integration/panda-go-release-20261201",
+      "sha": "00e9e0f534e563698c286c07586e45455dee63c9",
+      "category": "integration",
+      "openPR": 340
+    },
+    {
+      "name": "lesson/guided-introduction",
+      "sha": "a89b5e024f8cba39e618210e1a04bd083f4e07bd",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "main",
+      "sha": "0405a41fa130fd0e2ab7d3c51061327892a1cfc6",
+      "category": "production",
+      "openPR": null
+    },
+    {
+      "name": "panda-ai-approved-v337-20261114",
+      "sha": "2f0ad7ccf1316c7d8daf699ce03fd7683e992029",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "panda-ai-family-understanding-20261124",
+      "sha": "8897c3625ca390564f4bdc9bb82a2753c97d6e89",
+      "category": "open-pr",
+      "openPR": 236
+    },
+    {
+      "name": "panda-ai-hsk-topics-preview",
+      "sha": "4a28eff0daab0ec69d49704b6cb5dad477c85ed7",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "panda-ai-my-day-feedback-20261124",
+      "sha": "62e79b9871429e8c0cb240ee518419fba42d024e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "panda-ai-reliability-audit-20261123",
+      "sha": "58c3b8e2f42bc42233e06766618abbd0da381590",
+      "category": "open-pr",
+      "openPR": 182
+    },
+    {
+      "name": "panda-ai-voice-v557-20261125",
+      "sha": "5b625eb111736b3e97c35f2db0ba17d462221e6d",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "panda-hsk23-official-catalog-20261123",
+      "sha": "1468e5d339111bd38d072ecbf022e7c1bd84f631",
+      "category": "open-pr",
+      "openPR": 185
+    },
+    {
+      "name": "panda-street-anna-voice-review-20261125",
+      "sha": "4b40b6cc49d44abbc8ae965afec0393be613e2d9",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "panda-street-clean-day-contour",
+      "sha": "bbce17f490334b6f4edde4a7dbc80ab4b6599427",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "panda-street-day-night",
+      "sha": "1eecbb6e10b704bf59ddc6fc8a79a4b285f959e0",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "panda-unified-free-chat-experimental-20261126",
+      "sha": "b21bcae5106c9118d1f0f059b146dcb1bd1785e6",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "panda-unified-semantics-stage1-20261126",
+      "sha": "5938c1261a55ff1c9f7c9cb26f38e7a78077fbb9",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "panda-unified-stage2-coverage-20261126",
+      "sha": "9a2bf0aac92ba477f3a39efed9151f9cd6dacaad",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "qa/hsk2-all-cover-press",
+      "sha": "accfb3d7f93141d65395d5797a29cd25736c7cf8",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "qa/hsk2-cover-press",
+      "sha": "bd9762f34e5378ef5a4bcca34e490c47965f182e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "qa/panda-ai-android-active-ui-20261125",
+      "sha": "ba5c1fbb4a659bddd7dcd944d9c3bd17bce1333a",
+      "category": "open-pr",
+      "openPR": 237
+    },
+    {
+      "name": "qa/panda-go-street-integrated-20261124",
+      "sha": "86cb2a24c039642868259d571f8324913f0a2cec",
+      "category": "open-pr",
+      "openPR": 232
+    },
+    {
+      "name": "qa/presale-hsk1-links-20261117",
+      "sha": "dd7af717af2393294b988a1ba2699fc5707bf002",
+      "category": "open-pr",
+      "openPR": 116
+    },
+    {
+      "name": "qa/published-v29",
+      "sha": "48398287dbe77d492ef6f1eec2dfaac632afdfd7",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "qa/tone-readability-v30",
+      "sha": "03a75a5636633056c0b7f4992a963300c3e38f27",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "qa/welcome-petals-v31",
+      "sha": "3887b6f5c15d196fc5b17294d9b3c7d94a55b85e",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "release/hsk2-lesson3-tone-readiness-20261123",
+      "sha": "ca4d62b671e2c3d77b413e18329700342345da2c",
+      "category": "open-pr",
+      "openPR": 209
+    },
+    {
+      "name": "release/panda-ai-myday-reliability-v538-20261123",
+      "sha": "12b549410dcd8f37605e62e3f761b9ef08f31d59",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "release/panda-beginner-replies-v536-20261123",
+      "sha": "d9249d4b79edab0b8ddf13ecc593523e147a7f91",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "release/panda-street-approved-male-3mp3-20261123",
+      "sha": "14aa34e2fea9287ee5e5cf32b61b1edf659e45a2",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "release/soft-pinyin-xiaoxuan-v74-20261031",
+      "sha": "0fa26f2bb38780c3e63fa77be217ee4a3c7e58f9",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "review/hsk1-delicate-independent-six-20261106",
+      "sha": "73e129dc89b0b280fa50c7d556895ad3e879edf6",
+      "category": "open-pr",
+      "openPR": 53
+    },
+    {
+      "name": "review/hsk1-v373-exact-art-2026-11-16",
+      "sha": "87430c3f3142a545b703b6324a0511446736e446",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "review/hsk1-v374-mobile-chrome-2026-11-16",
+      "sha": "30cb2e8bd25df0a7d3b6206b2c901d65bc83e4ec",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "review/hsk1-v375-safe-mobile-layers-2026-11-16",
+      "sha": "ce5cc8c0a30deb5d105bcad159d265a35ebc71d7",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "review/hsk1-v376-touch-feedback-2026-11-16",
+      "sha": "9175dcab08d9ee36a520f672a080f50f7a7deb2f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "review/hsk1-v377-soft-shadows-2026-11-16",
+      "sha": "df0343a1c5deeba6369f2554046c555d4f69355d",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "review/hsk1-yue-tan-human-audio-coverage-20261106",
+      "sha": "cb9637ebfb28f3f7b3a5f434df340a1befbe27c3",
+      "category": "open-pr",
+      "openPR": 54
+    },
+    {
+      "name": "street-l2-visible-audio-20261125",
+      "sha": "0dec01866668326c4eacf9a0ab27fabec2cd9cbb",
+      "category": "open-pr",
+      "openPR": 245
+    },
+    {
+      "name": "street-sakura-complete-audio-20261125",
+      "sha": "fb11e60ab1703b73397f62ad73cfaa727b57fa2f",
+      "category": "open-pr",
+      "openPR": 247
+    },
+    {
+      "name": "street-sakura-restore-20261125",
+      "sha": "c5dd5a06fcb92cb6e67b7e4106d10a4f5f526d20",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "test/hsk1-alternative-mandarin-voices-20261106",
+      "sha": "0d5bb1557efc85a169e22d60829ca8da435e7eac",
+      "category": "open-pr",
+      "openPR": 48
+    },
+    {
+      "name": "test/mandarin-voice-4-choices-20261106",
+      "sha": "0bab8e3864c1a7bd6e375721d3652311401a6f6c",
+      "category": "open-pr",
+      "openPR": 52
+    },
+    {
+      "name": "work/hsk1-headers-lesson4-buttons-20261117",
+      "sha": "d8d3d9e1efd3e6dbe562368db87d24cde6aacd8f",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    },
+    {
+      "name": "work/hsk2-lesson1-six-approved-screens",
+      "sha": "250998b1f5ff5f3d675c55c4b392367c60272fda",
+      "category": "other-not-yet-reviewed",
+      "openPR": null
+    }
+  ],
+  "openPRs": [
+    {
+      "number": 340,
+      "title": "DRAFT Panda Go 1.0 — unified release integration and regression gates",
+      "head": "integration/panda-go-release-20261201",
+      "headSHA": "00e9e0f534e563698c286c07586e45455dee63c9",
+      "base": "main",
+      "baseSHA": "0405a41fa130fd0e2ab7d3c51061327892a1cfc6",
+      "draft": true
+    },
+    {
+      "number": 338,
+      "title": "Panda AI: первые исправления по аудиту HSK1 и HSK2",
+      "head": "fix/panda-ai-hsk-audit",
+      "headSHA": "029a2f7710032e100c758859a29b54c44b8f99a3",
+      "base": "main",
+      "baseSHA": "0405a41fa130fd0e2ab7d3c51061327892a1cfc6",
+      "draft": true
+    },
+    {
+      "number": 336,
+      "title": "Panda Street AI 2.0: contextual call replies, short answers and roadmap",
+      "head": "feat/street-brain-v2-20261130",
+      "headSHA": "10c5845a92b41f85008d8e1d7421c7af7bb637ab",
+      "base": "feat/street-call-pilot-20261129",
+      "baseSHA": "d34cdf063a001cde3ee1f2489039c5170ba3e604",
+      "draft": true
+    },
+    {
+      "number": 335,
+      "title": "Panda Street HSK 2 — coffee pilot, lesson 1",
+      "head": "feature/street-hsk2-coffee-pilot-20261130",
+      "headSHA": "bcde6274e1eb031cd451ded4ee94c898c579ad14",
+      "base": "main",
+      "baseSHA": "0405a41fa130fd0e2ab7d3c51061327892a1cfc6",
+      "draft": true
+    },
+    {
+      "number": 334,
+      "title": "Panda Street: approved mountain home, edge-to-edge without stretching",
+      "head": "fix/panda-street-mountain-home-20261130",
+      "headSHA": "ad6ba061925d978a872019cb81d1bf7ef7b2dbb8",
+      "base": "main",
+      "baseSHA": "d20bec3ed3a257fe890acfab6b741d4766480903",
+      "draft": true
+    },
+    {
+      "number": 325,
+      "title": "HSK1: approved cover and course entry screen",
+      "head": "feature/hsk1-approved-cover-20261130",
+      "headSHA": "87d8b5b31b980b86c0b30aa554108fa2234eb13c",
+      "base": "main",
+      "baseSHA": "f1342affc7167727090d03102596944a59064f2c",
+      "draft": true
+    },
+    {
+      "number": 319,
+      "title": "Restore HSK2 jade fixes and repair mobile acceptance",
+      "head": "fix/hsk2-mobile-release-20261130",
+      "headSHA": "fedb270c85b60455f827b3b0e4468c463cc5bccb",
+      "base": "main",
+      "baseSHA": "2a481cf7f95ca31847a5adb5d1229bb1b3a98696",
+      "draft": false
+    },
+    {
+      "number": 315,
+      "title": "HSK2: restore the approved jade theme on grammar and tests",
+      "head": "fix/hsk2-jade-audit-20261130",
+      "headSHA": "f70873946878cdef1e3aa31eccf54539f18c1d99",
+      "base": "main",
+      "baseSHA": "c211a1596aed82c86370b1259bbf8ae89402bbc5",
+      "draft": true
+    },
+    {
+      "number": 311,
+      "title": "Panda Street Call — lesson 1 incoming voice practice pilot",
+      "head": "feat/street-call-pilot-20261129",
+      "headSHA": "d34cdf063a001cde3ee1f2489039c5170ba3e604",
+      "base": "fix/street-voice-topics-integration-20261129",
+      "baseSHA": "0b54e18f9dea657bf52ec160da29c03ed5a0ac85",
+      "draft": true
+    },
+    {
+      "number": 309,
+      "title": "Use Panda AI natural dialogue handlers in Panda Street",
+      "head": "fix/panda-street-shared-dialogue-20261129",
+      "headSHA": "371b36325d1bc7d6a50133165e5f3085e2382fc8",
+      "base": "main",
+      "baseSHA": "e0f6a529c128681d569b5cfb33e084af2b328c6e",
+      "draft": true
+    },
+    {
+      "number": 308,
+      "title": "Panda Street HSK1: extend verified Sakura design to all seven lessons",
+      "head": "fix/street-sakura-all-lessons-20261129",
+      "headSHA": "2d1e47dd285dade0169ebcfd97992492dd2b8121",
+      "base": "main",
+      "baseSHA": "e0f6a529c128681d569b5cfb33e084af2b328c6e",
+      "draft": false
+    },
+    {
+      "number": 306,
+      "title": "Panda AI memory 2.0 — confirmed profile and focused review (stage 1)",
+      "head": "feature/panda-memory-v2-298",
+      "headSHA": "82810cb19d7cf92baf0c547165792b30b787a15a",
+      "base": "main",
+      "baseSHA": "e0f6a529c128681d569b5cfb33e084af2b328c6e",
+      "draft": true
+    },
+    {
+      "number": 305,
+      "title": "Panda Street AI — integrate voice recovery and topic navigation on current main",
+      "head": "fix/street-voice-topics-integration-20261129",
+      "headSHA": "0b54e18f9dea657bf52ec160da29c03ed5a0ac85",
+      "base": "main",
+      "baseSHA": "e0f6a529c128681d569b5cfb33e084af2b328c6e",
+      "draft": false
+    },
+    {
+      "number": 304,
+      "title": "Panda AI Non-Stop — уточнение времени, голода и отказа",
+      "head": "fix/panda-nonstop-context-clarification",
+      "headSHA": "c7b83cf072959eed29cdc6fb4f95a4c68f37efe1",
+      "base": "main",
+      "baseSHA": "579a47beda4142587e1cbe9d7110e1fb977eb583",
+      "draft": false
+    },
+    {
+      "number": 302,
+      "title": "Research: Panda Tone Validator V6 syllable comparison",
+      "head": "experiment/panda-tone-validator-v6",
+      "headSHA": "8c59ad9fbf02ea3ac622183b0d30535aab6d9f07",
+      "base": "integration/hsk2-premium-reference-20261128",
+      "baseSHA": "1b9f396c1e42a82e402462baff0884450b8eb29f",
+      "draft": true
+    },
+    {
+      "number": 299,
+      "title": "Research: independent 128-recording Panda Tone acoustic benchmark",
+      "head": "experiment/panda-tone-holdout-128-20261129",
+      "headSHA": "c666e2dd55dccbaac55782490e1c4ba679a9078c",
+      "base": "experiment/panda-tone-v4-harmonic-20261129",
+      "baseSHA": "d7dbf6574b2059254907eb45acba96de102b77f5",
+      "draft": true
+    },
+    {
+      "number": 294,
+      "title": "Panda Go — сохранить проверенные исправления Android поверх текущего релиза",
+      "head": "fix/panda-phone-replay-current-main-20261129",
+      "headSHA": "6e8f12320965b4dedd00cc4635ef19324a3ba2fd",
+      "base": "main",
+      "baseSHA": "44ca2571634e0327bbf2880c1518567b271b378c",
+      "draft": false
+    },
+    {
+      "number": 291,
+      "title": "HSK2 №1 «О себе» — изолированная тестовая версия Panda Go Premium",
+      "head": "integration/hsk2-premium-reference-20261128",
+      "headSHA": "1b9f396c1e42a82e402462baff0884450b8eb29f",
+      "base": "main",
+      "baseSHA": "971918992d4ced9578eceee7cdbbec68139bba0a",
+      "draft": true
+    },
+    {
+      "number": 290,
+      "title": "Panda Street — чистые кнопки и восстановление голосового диалога",
+      "head": "fix/street-voice-recovery-20261128",
+      "headSHA": "d53172162a9f43398f2f377752a05631c4721bf7",
+      "base": "main",
+      "baseSHA": "971918992d4ced9578eceee7cdbbec68139bba0a",
+      "draft": false
+    },
+    {
+      "number": 288,
+      "title": "Panda AI — basic sleep questions and contextual travel dates",
+      "head": "fix/panda-sleep-and-date-20261128",
+      "headSHA": "70a2f506db029aabf886f03a09fb25d67ae951cc",
+      "base": "main",
+      "baseSHA": "02e5d43665160bc2bf10a284f69d1c85df8eb119",
+      "draft": false
+    },
+    {
+      "number": 287,
+      "title": "Panda Street: adult HSK2-inspired lesson standard (1–3)",
+      "head": "design/street-adult-hsk2-standard-20261128",
+      "headSHA": "3067a6867390008a7e2d0a300fbd7916acee77d1",
+      "base": "main",
+      "baseSHA": "a9bdbe46cba78863fa875c8322c5d7330a2e23a9",
+      "draft": true
+    },
+    {
+      "number": 279,
+      "title": "Panda Go: personal Chinese story pilot for HSK2 My Day",
+      "head": "feature/panda-personal-story-20261128",
+      "headSHA": "2e1a6dc1998efc7c4228ea7f8211cad0e38135b8",
+      "base": "main",
+      "baseSHA": "751908be38a82e219ec617f00b329e25e3c5bcb0",
+      "draft": true
+    },
+    {
+      "number": 277,
+      "title": "Panda AI — исправления по реальной проверке Android 27.11",
+      "head": "fix/panda-phone-replay-20261127",
+      "headSHA": "27840348ea0c048a2a4d885bb23ce8d01c970133",
+      "base": "main",
+      "baseSHA": "46ab78434fdad0b1a4bdaf4172448f2846bfa594",
+      "draft": true
+    },
+    {
+      "number": 276,
+      "title": "Panda Street: fix local navigation and topic selection",
+      "head": "fix/street-local-navigation-topics-20261127",
+      "headSHA": "6fdfe6012b9fb3e626606b055e5edbb5df7fed55",
+      "base": "main",
+      "baseSHA": "46ab78434fdad0b1a4bdaf4172448f2846bfa594",
+      "draft": false
+    },
+    {
+      "number": 270,
+      "title": "Panda Go v574 — цельное главное меню по фото 2",
+      "head": "fix/panda-home-intact-art-20261127",
+      "headSHA": "6abf164d5f5ce2b6b5554ef9b82b843c17d86470",
+      "base": "main",
+      "baseSHA": "addf08844564fc2629c22a92a1c27d8919f62879",
+      "draft": false
+    },
+    {
+      "number": 263,
+      "title": "Panda Street — approved Live Personality V1.2",
+      "head": "feature/panda-street-live-personality-v12",
+      "headSHA": "d18ceb8cddb7b1b6c57675e05c9cdb550af68eaf",
+      "base": "main",
+      "baseSHA": "c248f8e77a38e5b481eba57200b3f39fa6c6054c",
+      "draft": true
+    },
+    {
+      "number": 262,
+      "title": "Panda Go — полноэкранное меню с четырьмя увеличенными кнопками",
+      "head": "feature/fullscreen-large-home-20261127",
+      "headSHA": "9c34a74ee955c41fe8352682f0015c2f24eb82f3",
+      "base": "main",
+      "baseSHA": "c248f8e77a38e5b481eba57200b3f39fa6c6054c",
+      "draft": true
+    },
+    {
+      "number": 260,
+      "title": "Panda Street lesson 3 — conversational particles",
+      "head": "feature/street-lesson3-particles-20261127",
+      "headSHA": "039a048d37f3ebedeecd5b0b6dfa6271c94dd042",
+      "base": "fix/street-approved-v588-integration-20261127",
+      "baseSHA": "37cd9c8dbcbac8ca46622ea7f9b5d3bd01d161f0",
+      "draft": true
+    },
+    {
+      "number": 254,
+      "title": "Panda Tone r566: quiet phrase capture and provisional syllable review",
+      "head": "feature/panda-tone-r566-review-20261126",
+      "headSHA": "86b8ac2bd3644edd163318a808864e364b540d30",
+      "base": "main",
+      "baseSHA": "02f49ff975f5797f2455ec1e4031eff7c5722188",
+      "draft": true
+    },
+    {
+      "number": 250,
+      "title": "Panda Tone: integrate acoustic training onto v563",
+      "head": "feature/panda-tone-v563-integration-20261126",
+      "headSHA": "8eafe4881651ef6622d5eb4588ff3b6f8600901b",
+      "base": "main",
+      "baseSHA": "7e19e6d8a77826110cd7a2924ee1a6789d008e23",
+      "draft": true
+    },
+    {
+      "number": 247,
+      "title": "Panda Street v563: full lesson audio and compact Sakura screens",
+      "head": "street-sakura-complete-audio-20261125",
+      "headSHA": "fb11e60ab1703b73397f62ad73cfaa727b57fa2f",
+      "base": "main",
+      "baseSHA": "94527aa48e4910e65fe969e899dc55ca387769ce",
+      "draft": true
+    },
+    {
+      "number": 245,
+      "title": "Complete visible Panda Street lesson 2 audio controls",
+      "head": "street-l2-visible-audio-20261125",
+      "headSHA": "0dec01866668326c4eacf9a0ab27fabec2cd9cbb",
+      "base": "main",
+      "baseSHA": "41c7b1926888858426b2994c9ee9da4b9c328b61",
+      "draft": false
+    },
+    {
+      "number": 240,
+      "title": "HSK2 lesson 1 — approved Speech layout reference 39193",
+      "head": "fix/hsk2-about-me-speech-v558-20261125",
+      "headSHA": "ff462b365e042246cbee3c082513ac23c984ec72",
+      "base": "main",
+      "baseSHA": "0925b6a1a9afb0fb230834c6f31785d52e5c4645",
+      "draft": false
+    },
+    {
+      "number": 237,
+      "title": "Panda AI Android QA: align legacy tests with current Panda screen and install-time cache",
+      "head": "qa/panda-ai-android-active-ui-20261125",
+      "headSHA": "ba5c1fbb4a659bddd7dcd944d9c3bd17bce1333a",
+      "base": "main",
+      "baseSHA": "d7b4a6106c1315c3a7d1e6ab9095cd326bdc95a1",
+      "draft": true
+    },
+    {
+      "number": 236,
+      "title": "Panda Go — продолжение семейных диалогов и финальный аудит",
+      "head": "panda-ai-family-understanding-20261124",
+      "headSHA": "8897c3625ca390564f4bdc9bb82a2753c97d6e89",
+      "base": "main",
+      "baseSHA": "eb828275b450ae370264535df35b61b4f5b19e98",
+      "draft": true
+    },
+    {
+      "number": 235,
+      "title": "Panda Tone: actionable feedback on four tone contours",
+      "head": "feature/panda-tone-actionable-feedback-20261125",
+      "headSHA": "ce70e84614771e9e7e505f85b189dd75946f9ce9",
+      "base": "main",
+      "baseSHA": "eb828275b450ae370264535df35b61b4f5b19e98",
+      "draft": true
+    },
+    {
+      "number": 233,
+      "title": "Panda Street: полноценная перестройка уроков по исходному HSK1 и ремонт управления AI",
+      "head": "design/street-hsk1-native-standard-v2-20261124",
+      "headSHA": "3380c81520c362ba911be0a5ddabb8c7cb946ea8",
+      "base": "main",
+      "baseSHA": "66938cf2ca31b370fe52863ae36b83b94d04a7da",
+      "draft": true
+    },
+    {
+      "number": 232,
+      "title": "Совместная проверка релиза Panda Go v552 и дизайна Panda Street HSK1",
+      "head": "qa/panda-go-street-integrated-20261124",
+      "headSHA": "86cb2a24c039642868259d571f8324913f0a2cec",
+      "base": "main",
+      "baseSHA": "66938cf2ca31b370fe52863ae36b83b94d04a7da",
+      "draft": true
+    },
+    {
+      "number": 230,
+      "title": "Panda Street HSK1: единый дизайн уроков по стандарту Panda Go",
+      "head": "design/street-hsk1-shared-standard-20261124",
+      "headSHA": "845c9bd9f7c9e3712d09053413867a7ba9db28af",
+      "base": "main",
+      "baseSHA": "66938cf2ca31b370fe52863ae36b83b94d04a7da",
+      "draft": true
+    },
+    {
+      "number": 229,
+      "title": "Course audit stage 1: HSK2 progress, HSK1 pronouns and pinyin",
+      "head": "course-audit-stage1-20261124",
+      "headSHA": "94f00180d2d731b614b791ff0732f079084b1086",
+      "base": "main",
+      "baseSHA": "66938cf2ca31b370fe52863ae36b83b94d04a7da",
+      "draft": true
+    },
+    {
+      "number": 228,
+      "title": "Panda Go 1.0: restore comprehensive course QA",
+      "head": "fix/panda-go-release-qa-20261124",
+      "headSHA": "b6a219687a3212e05e95a78b66e1ca7ae794cba1",
+      "base": "main",
+      "baseSHA": "66938cf2ca31b370fe52863ae36b83b94d04a7da",
+      "draft": false
+    },
+    {
+      "number": 211,
+      "title": "DRAFT v544 Panda AI: справа оставить «Все темы» и «Уроки», убрать «Тренажёр» и длинный fallback",
+      "head": "fix/panda-android-keyboard-dialogue-20261123",
+      "headSHA": "0597a790521c0e7b3ce63c811238400be1f65928",
+      "base": "main",
+      "baseSHA": "3ac333c30f37cf8b1bc5eeb63879f3e41a89d40b",
+      "draft": true
+    },
+    {
+      "number": 209,
+      "title": "HSK2 урок 3: не оценивать оба тона без достаточного голоса по каждому слогу",
+      "head": "release/hsk2-lesson3-tone-readiness-20261123",
+      "headSHA": "ca4d62b671e2c3d77b413e18329700342345da2c",
+      "base": "main",
+      "baseSHA": "3ac333c30f37cf8b1bc5eeb63879f3e41a89d40b",
+      "draft": true
+    },
+    {
+      "number": 206,
+      "title": "Panda AI v541: restore approved Panda screen + friendly Chinese name dialogue",
+      "head": "fix/panda-v527-friendly-dialogue-20261123",
+      "headSHA": "2cf4f207aa75cab22fb11baa29317466af425019",
+      "base": "fix/panda-offline-manifest-v526-20261123",
+      "baseSHA": "ffa9a66c040afd33b5f251c6abe5cee5a9ab7365",
+      "draft": true
+    },
+    {
+      "number": 201,
+      "title": "[BLOCKED / DRAFT] Panda Street animation experiments — needs hand-built art layers",
+      "head": "experiment/panda-street-arm-rig-20261123",
+      "headSHA": "d599cfebe1fae350a504125ef4e31033dea7a38a",
+      "base": "main",
+      "baseSHA": "406e448464e55256f82d243e57b840077cb633e8",
+      "draft": true
+    },
+    {
+      "number": 197,
+      "title": "Panda AI: HSK1/HSK2 разговорные ответы, отрицания и вопросы (Android)",
+      "head": "fix/panda-dialogue-short-replies-20261123",
+      "headSHA": "df35074aadfc1dde1baecd58b9cac988c385c4df",
+      "base": "main",
+      "baseSHA": "d2487b7de684e12cea2035939fb2f59de999d7ed",
+      "draft": false
+    },
+    {
+      "number": 189,
+      "title": "Panda Go v527: lean install cache, complete offline download and refreshed QA",
+      "head": "fix/panda-offline-manifest-v526-20261123",
+      "headSHA": "ffa9a66c040afd33b5f251c6abe5cee5a9ab7365",
+      "base": "main",
+      "baseSHA": "a1d97bb6cf0a2d678ea22cc504ffea235926a4eb",
+      "draft": true
+    },
+    {
+      "number": 187,
+      "title": "HSK2 lesson 3: prevent false two-syllable F0 readiness",
+      "head": "fix/panda-hsk2-l3-rms-syllable-gate-20261123",
+      "headSHA": "ac2e982934ede943942f73865356b0df974188ac",
+      "base": "main",
+      "baseSHA": "039912497feaa73f90a41c613f6659cff7281d4c",
+      "draft": true
+    },
+    {
+      "number": 185,
+      "title": "Panda AI: официальный каталог тем HSK 2–3 и план разговорных сценариев",
+      "head": "panda-hsk23-official-catalog-20261123",
+      "headSHA": "1468e5d339111bd38d072ecbf022e7c1bd84f631",
+      "base": "main",
+      "baseSHA": "85af7066997824d8e26d050bd6e0cadf055d9db8",
+      "draft": true
+    },
+    {
+      "number": 182,
+      "title": "Panda AI: надёжное аудио, безопасное ASR и согласованный офлайн-пакет",
+      "head": "panda-ai-reliability-audit-20261123",
+      "headSHA": "58c3b8e2f42bc42233e06766618abbd0da381590",
+      "base": "main",
+      "baseSHA": "99b154df452fba2ca8d5e96d5348b73ebdc8e949",
+      "draft": true
+    },
+    {
+      "number": 161,
+      "title": "HSK 2: единые 9 обложек и стиль всех 10 уроков — тестовая версия",
+      "head": "hsk2-reference-audit-20261122",
+      "headSHA": "1a697e4479f2c27cbaff75211cc34f0fd8640124",
+      "base": "main",
+      "baseSHA": "050642ffa1e9706636a2b63cb7b57229b7b2c4da",
+      "draft": true
+    },
+    {
+      "number": 142,
+      "title": "Panda AI: бесплатный тест на Supabase (10 ответов → 3)",
+      "head": "feature/panda-ai-supabase-free-pilot",
+      "headSHA": "c386ba7b30654c96dd8ec0971ba203b85bceb6b0",
+      "base": "main",
+      "baseSHA": "f6073929e092240f703382441767c5fcac1eb921",
+      "draft": true
+    },
+    {
+      "number": 140,
+      "title": "Panda AI: model A quota pilot (10/day for 30 days → 3/day)",
+      "head": "feature/panda-ai-model-a-quota-pilot",
+      "headSHA": "82656bcf5a96a131b8f34105f66dec9c028d2643",
+      "base": "main",
+      "baseSHA": "46472a28fd0f2a6c775b0267a601b183ebda9be3",
+      "draft": true
+    },
+    {
+      "number": 116,
+      "title": "QA: допродажная проверка ссылок HSK1 и аудио Panda AI (без изменения дизайна)",
+      "head": "qa/presale-hsk1-links-20261117",
+      "headSHA": "dd7af717af2393294b988a1ba2699fc5707bf002",
+      "base": "main",
+      "baseSHA": "bec008584afdcc7c5de92a767280d6874f8b1bea",
+      "draft": true
+    },
+    {
+      "number": 112,
+      "title": "DRAFT Panda AI v411: 10 MP3 uploaded + CI passed — Android listening sign-off pending",
+      "head": "audio/panda-voice-v411-staging",
+      "headSHA": "6498ad39a600dd7079a54e6133e8d1a927ce6bd8",
+      "base": "main",
+      "baseSHA": "3dd3e76d2597e030d8cc7e3dd9ec07071a52ab4c",
+      "draft": true
+    },
+    {
+      "number": 81,
+      "title": "Panda AI v322 — гибридный локальный AI в существующей Панде (тест, без API)",
+      "head": "feature/panda-hybrid-local-ai-v322",
+      "headSHA": "b2d40cc1e4604c7f3e4329944f76f64d8a08044e",
+      "base": "main",
+      "baseSHA": "b951c1305620d43c4482426f2b9440d877ac5634",
+      "draft": true
+    },
+    {
+      "number": 78,
+      "title": "Panda AI v307 — 学习中文 → 我学习中文 с оригинальным голосом B01–B10",
+      "head": "feat/panda-bridge-contextual-sentence-coach-20261113",
+      "headSHA": "65e3c261f95e985d28c1ef6f21504bd17aa40be0",
+      "base": "main",
+      "baseSHA": "ade31dd2ec2b5379653812a82d3053bd9cc9fd3a",
+      "draft": false
+    },
+    {
+      "number": 74,
+      "title": "HSK 2 · светлый дизайн, HSK 1-повторение, знакомство и разговорная практика",
+      "head": "hsk2-foundation-2026-11-13-v1",
+      "headSHA": "9e40e8638ef8afccb94bcfd78bcb6cf54e8d3aae",
+      "base": "main",
+      "baseSHA": "cc2b95a998b3870b0851c863bf45f0d39d484302",
+      "draft": true
+    },
+    {
+      "number": 65,
+      "title": "Panda AI — разговорная практика без платного API по всем 7 урокам (бета)",
+      "head": "feat/panda-conversation-first-2026-11-11",
+      "headSHA": "3c5d447ed17fa6543615dbcf3765940fe2cf65c9",
+      "base": "main",
+      "baseSHA": "3c4274c4e5b465145574025c23a71d55d82be6cc",
+      "draft": true
+    },
+    {
+      "number": 54,
+      "title": "Panda Go HSK1: настоящая женская озвучка Юэ Тань — аудит покрытия и MP3",
+      "head": "review/hsk1-yue-tan-human-audio-coverage-20261106",
+      "headSHA": "cb9637ebfb28f3f7b3a5f434df340a1befbe27c3",
+      "base": "main",
+      "baseSHA": "5dc4c92a60703f1e713cf53b23cc69fd93bc7eff",
+      "draft": true
+    },
+    {
+      "number": 53,
+      "title": "Panda Go: Delicate — 6 отдельных пробных китайских MP3 для проверки произношения",
+      "head": "review/hsk1-delicate-independent-six-20261106",
+      "headSHA": "73e129dc89b0b280fa50c7d556895ad3e879edf6",
+      "base": "main",
+      "baseSHA": "5dc4c92a60703f1e713cf53b23cc69fd93bc7eff",
+      "draft": true
+    },
+    {
+      "number": 52,
+      "title": "Аудиопрослушивание: четыре новых женских китайских голоса на медленном темпе",
+      "head": "test/mandarin-voice-4-choices-20261106",
+      "headSHA": "0bab8e3864c1a7bd6e375721d3652311401a6f6c",
+      "base": "main",
+      "baseSHA": "5dc4c92a60703f1e713cf53b23cc69fd93bc7eff",
+      "draft": true
+    },
+    {
+      "number": 48,
+      "title": "Аудиопроба Panda Go: новые женские голоса на китайском, без замены действующих",
+      "head": "test/hsk1-alternative-mandarin-voices-20261106",
+      "headSHA": "0d5bb1557efc85a169e22d60829ca8da435e7eac",
+      "base": "main",
+      "baseSHA": "467e91682259bc3fdf476568eb9de124e98c9d05",
+      "draft": true
+    },
+    {
+      "number": 40,
+      "title": "Audit candidate: fix dialogue loading and 39 vocabulary images; release blocked",
+      "head": "audit/v151-full-review",
+      "headSHA": "3ef2bc0c3fb14c489d9350ba93b850dc967f4f00",
+      "base": "main",
+      "baseSHA": "3d614ec5da15fae949e4e683ca2d1d08b3d02292",
+      "draft": true
+    },
+    {
+      "number": 19,
+      "title": "v74: softer Xiaoxuan voice for all Pinyin A–Z samples",
+      "head": "fix/soft-xiaoxuan-pinyin-v74-20261031",
+      "headSHA": "3506535552112f5e69d33493dde1cc782caee54a",
+      "base": "main",
+      "baseSHA": "f0271fbbdcadb709b6f2adba3d395dd86ced9fcd",
+      "draft": true
+    }
+  ],
+  "policy": "No branch deletion or PR closure without exact or semantic review; backup and research branches retained."
+}

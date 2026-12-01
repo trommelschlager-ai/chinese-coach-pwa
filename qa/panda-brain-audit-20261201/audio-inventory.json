@@ -1,0 +1,1273 @@
+[
+  {
+    "text": "您好，您去哪儿？",
+    "scope": [
+      "taxi",
+      "taxi/friendly",
+      "taxi/formal",
+      "taxi/street",
+      "taxi/assertive",
+      "taxi/humorous",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "您着急吗？",
+    "scope": [
+      "taxi",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "到了，您在哪儿下车？",
+    "scope": [
+      "taxi",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "哈喽！你叫什么呀？",
+    "scope": [
+      "streetmeet",
+      "streetmeet/friendly",
+      "streetmeet/formal",
+      "streetmeet/street",
+      "streetmeet/assertive",
+      "streetmeet/humorous",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/49.mp3",
+    "exists": true
+  },
+  {
+    "text": "你也学中文啊？",
+    "scope": [
+      "streetmeet",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/43.mp3",
+    "exists": true
+  },
+  {
+    "text": "加个微信？",
+    "scope": [
+      "streetmeet",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/47.mp3",
+    "exists": true
+  },
+  {
+    "text": "您好，您想吃什么？",
+    "scope": [
+      "restaurant",
+      "restaurant/friendly",
+      "restaurant/formal",
+      "restaurant/street",
+      "restaurant/assertive",
+      "restaurant/humorous",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "您想喝什么？",
+    "scope": [
+      "restaurant",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "您还需要什么？",
+    "scope": [
+      "restaurant",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "您好，您想买什么？",
+    "scope": [
+      "shop",
+      "shop/friendly",
+      "shop/formal",
+      "shop/street",
+      "shop/assertive",
+      "shop/humorous",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "您要多少？",
+    "scope": [
+      "shop",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "您怎么付款？",
+    "scope": [
+      "shop",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你下个月打算做什么？",
+    "scope": [
+      "future",
+      "future/friendly",
+      "future/formal",
+      "future/street",
+      "future/assertive",
+      "future/humorous",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你为什么学习中文？",
+    "scope": [
+      "future",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "如果明天有空，你做什么？",
+    "scope": [
+      "future",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "先走啦！",
+    "scope": [
+      "future",
+      "choices",
+      "transport",
+      "workstudy",
+      "directions",
+      "meetings",
+      "yesterday",
+      "plans",
+      "family",
+      "hobby",
+      "intro",
+      "daily",
+      "work",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/58.mp3",
+    "exists": true
+  },
+  {
+    "text": "地铁和公交车，哪个更方便？",
+    "scope": [
+      "choices",
+      "choices/friendly",
+      "choices/formal",
+      "choices/street",
+      "choices/assertive",
+      "choices/humorous",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "不管天气好还是不好，你都会运动吗？",
+    "scope": [
+      "choices",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你怎么去上班？",
+    "scope": [
+      "transport",
+      "transport/friendly",
+      "transport/formal",
+      "transport/street",
+      "transport/assertive",
+      "transport/humorous",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "路上需要多久？",
+    "scope": [
+      "transport",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你会用电脑吗？",
+    "scope": [
+      "workstudy",
+      "workstudy/friendly",
+      "workstudy/formal",
+      "workstudy/street",
+      "workstudy/assertive",
+      "workstudy/humorous",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你今天忙吗？",
+    "scope": [
+      "workstudy",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-audio/lesson3-20261127/18.mp3",
+    "exists": true
+  },
+  {
+    "text": "地铁站在哪儿？",
+    "scope": [
+      "directions",
+      "directions/friendly",
+      "directions/formal",
+      "directions/street",
+      "directions/assertive",
+      "directions/humorous",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-audio/lesson5-phrases-20261129/l5-01.mp3",
+    "exists": true
+  },
+  {
+    "text": "怎么走？",
+    "scope": [
+      "directions",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-audio/lesson5-phrases-20261129/l5-03.mp3",
+    "exists": true
+  },
+  {
+    "text": "远不远？",
+    "scope": [
+      "directions",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-audio/lesson5-phrases-20261129/l5-05.mp3",
+    "exists": true
+  },
+  {
+    "text": "你明天有空吗？",
+    "scope": [
+      "meetings",
+      "meetings/friendly",
+      "meetings/formal",
+      "meetings/street",
+      "meetings/assertive",
+      "meetings/humorous",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_04.mp3",
+    "exists": true
+  },
+  {
+    "text": "一起吃饭吧！",
+    "scope": [
+      "meetings",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-audio/lesson7-phrases-20261129/l7-04.mp3",
+    "exists": true
+  },
+  {
+    "text": "几点见？",
+    "scope": [
+      "meetings",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-audio/lesson7-phrases-20261129/l7-05.mp3",
+    "exists": true
+  },
+  {
+    "text": "在哪儿见？",
+    "scope": [
+      "meetings",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-audio/lesson7-phrases-20261129/l7-07.mp3",
+    "exists": true
+  },
+  {
+    "text": "你昨天做什么了？",
+    "scope": [
+      "yesterday",
+      "yesterday/friendly",
+      "yesterday/formal",
+      "yesterday/street",
+      "yesterday/assertive",
+      "yesterday/humorous",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你昨天上班了吗？",
+    "scope": [
+      "yesterday",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你去过上海吗？",
+    "scope": [
+      "yesterday",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你晚上有什么计划？",
+    "scope": [
+      "plans",
+      "plans/friendly",
+      "plans/formal",
+      "plans/street",
+      "plans/assertive",
+      "plans/humorous",
+      "work",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/22.mp3",
+    "exists": true
+  },
+  {
+    "text": "你家有几口人？",
+    "scope": [
+      "family",
+      "family/friendly",
+      "family/formal",
+      "family/street",
+      "family/assertive",
+      "family/humorous",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你有兄弟姐妹吗？",
+    "scope": [
+      "family",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你平时喜欢做什么？",
+    "scope": [
+      "hobby",
+      "hobby/friendly",
+      "hobby/formal",
+      "hobby/street",
+      "hobby/assertive",
+      "hobby/humorous",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你周末有空吗？",
+    "scope": [
+      "hobby",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我叫小明，你呢？",
+    "scope": [
+      "intro",
+      "intro/friendly",
+      "intro/formal",
+      "intro/street",
+      "intro/assertive",
+      "intro/humorous",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/40.mp3",
+    "exists": true
+  },
+  {
+    "text": "你哪儿人啊？",
+    "scope": [
+      "intro",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/41.mp3",
+    "exists": true
+  },
+  {
+    "text": "你住在哪里？",
+    "scope": [
+      "intro",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/30.mp3",
+    "exists": true
+  },
+  {
+    "text": "你学中文吗？",
+    "scope": [
+      "intro",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/28.mp3",
+    "exists": true
+  },
+  {
+    "text": "你吃饭了吗？",
+    "scope": [
+      "daily",
+      "daily/friendly",
+      "daily/formal",
+      "daily/street",
+      "daily/assertive",
+      "daily/humorous",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/31.mp3",
+    "exists": true
+  },
+  {
+    "text": "你早上做什么？",
+    "scope": [
+      "daily",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/34.mp3",
+    "exists": true
+  },
+  {
+    "text": "你晚上做什么？",
+    "scope": [
+      "daily",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/26.mp3",
+    "exists": true
+  },
+  {
+    "text": "你做什么工作？",
+    "scope": [
+      "work",
+      "work/street",
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/29.mp3",
+    "exists": true
+  },
+  {
+    "text": "你是做什么工作的呀？",
+    "scope": [
+      "work/friendly",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "请问您做什么工作？",
+    "scope": [
+      "work/formal",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "说说吧，你做什么工作？",
+    "scope": [
+      "work/assertive",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "哟，你是做什么工作的？",
+    "scope": [
+      "work/humorous",
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "哈喽！最近怎么样？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/13.mp3",
+    "exists": true
+  },
+  {
+    "text": "挺好的！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/07.mp3",
+    "exists": true
+  },
+  {
+    "text": "最近忙啥呢？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/19.mp3",
+    "exists": true
+  },
+  {
+    "text": "我有点忙。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/21.mp3",
+    "exists": true
+  },
+  {
+    "text": "回头聊！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/59.mp3",
+    "exists": true
+  },
+  {
+    "text": "你今天为什么这么累？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "工作太忙了。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "怎么了？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我有点儿累。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "您现在要买单吗？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "要辣的吗？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你需要换车吗？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你今天有什么任务？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "您喜欢什么颜色？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "您要什么尺码？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你有几个兄弟姐妹？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你为什么喜欢这个爱好？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你为什么想学中文？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/54.mp3",
+    "exists": true
+  },
+  {
+    "text": "那就好！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/14.mp3",
+    "exists": true
+  },
+  {
+    "text": "辛苦了！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "没关系，我们慢慢来。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/27.mp3",
+    "exists": true
+  },
+  {
+    "text": "没关系。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "多休息吧。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "那你先吃饭吧。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你在哪里工作？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你每天工作几个小时？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你是起床、上班，还是做别的事？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你是下班、睡觉，还是做别的事？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你打算什么时候去？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/55.mp3",
+    "exists": true
+  },
+  {
+    "text": "你今天怎么样？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/25.mp3",
+    "exists": true
+  },
+  {
+    "text": "您好！您最近怎么样？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "喂，最近怎么样？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "哟！最近怎么样？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "最近在忙什么呀？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "请问您最近在忙什么？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "说吧，最近忙什么？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "哟，最近忙啥呢？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "下次再聊呀！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "今天就聊到这里，再见！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "行，今天先聊到这儿！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "好啦，下次接着聊！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "今天怎么这么累呀？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "您今天为什么这么累？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "说说吧，今天为什么这么累？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "今天怎么累成这样了？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你晚上做什么呀？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "请问您晚上做什么？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "说吧，晚上做什么？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "哟，晚上做什么呀？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你想聊什么呀？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "请问您想聊什么？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "说吧，你想聊什么？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "哟，今天聊点儿什么？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "太好了！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "很高兴听到这个消息。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "不错！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "哟，真不错！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "辛苦啦，休息一下吧。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "您辛苦了。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "别太累了，休息一下。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "今天辛苦啦！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你想聊什么？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/33.mp3",
+    "exists": true
+  },
+  {
+    "text": "叫我小明就行。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-voice-v20261125/60.mp3",
+    "exists": true
+  },
+  {
+    "text": "我是你的中文学习伙伴。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我帮你学中文。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我喜欢和你聊天。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "会啊，我们聊聊吧！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我是虚拟熊猫，住在你的手机里。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我是虚拟熊猫，没有年龄。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我不用吃饭。你呢？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我在和你聊天。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "早上做什么？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "晚上做什么？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你在工作吗？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你喜欢做什么？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "有哥哥姐姐吗？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "你觉得今天过得怎么样？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我不用吃饭。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我在这里陪你练习中文。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "哦，我知道了。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": "./assets/panda-street-audio/lesson3-20261127/06.mp3",
+    "exists": true
+  },
+  {
+    "text": "你是说刚才的回答吗？",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我是",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我喜欢",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "我们聊点别的吧！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "好，我们聊聊吧！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "这道菜二十元。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "大概三十元。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "这个十元。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "明白了。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "那你休息一下吧。",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  },
+  {
+    "text": "很高兴认识你！",
+    "scope": [
+      "static candidate"
+    ],
+    "clip": null,
+    "exists": null
+  }
+]

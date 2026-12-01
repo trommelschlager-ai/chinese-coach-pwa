@@ -1,0 +1,182 @@
+{
+  "overall": {
+    "match": {
+      "numerator": 135,
+      "denominator": 620,
+      "percent": 21.77
+    },
+    "falseAccept": {
+      "numerator": 0,
+      "denominator": 20,
+      "percent": 0.0
+    },
+    "falseReject": {
+      "numerator": 472,
+      "denominator": 598,
+      "percent": 78.93
+    },
+    "falseGrammar": {
+      "numerator": 0,
+      "denominator": 615,
+      "percent": 0.0
+    }
+  },
+  "byTopic": {
+    "hobby": {
+      "match": {
+        "numerator": 29,
+        "denominator": 119,
+        "percent": 24.37
+      },
+      "falseAccept": {
+        "numerator": 0,
+        "denominator": 5,
+        "percent": 0.0
+      },
+      "falseReject": {
+        "numerator": 87,
+        "denominator": 113,
+        "percent": 76.99
+      },
+      "falseGrammar": {
+        "numerator": 0,
+        "denominator": 117,
+        "percent": 0.0
+      }
+    },
+    "yesterday": {
+      "match": {
+        "numerator": 18,
+        "denominator": 125,
+        "percent": 14.4
+      },
+      "falseAccept": {
+        "numerator": 0,
+        "denominator": 3,
+        "percent": 0.0
+      },
+      "falseReject": {
+        "numerator": 105,
+        "denominator": 122,
+        "percent": 86.07
+      },
+      "falseGrammar": {
+        "numerator": 0,
+        "denominator": 125,
+        "percent": 0.0
+      }
+    },
+    "plans": {
+      "match": {
+        "numerator": 27,
+        "denominator": 125,
+        "percent": 21.6
+      },
+      "falseAccept": {
+        "numerator": 0,
+        "denominator": 3,
+        "percent": 0.0
+      },
+      "falseReject": {
+        "numerator": 96,
+        "denominator": 121,
+        "percent": 79.34
+      },
+      "falseGrammar": {
+        "numerator": 0,
+        "denominator": 123,
+        "percent": 0.0
+      }
+    },
+    "directions": {
+      "match": {
+        "numerator": 28,
+        "denominator": 125,
+        "percent": 22.4
+      },
+      "falseAccept": {
+        "numerator": 0,
+        "denominator": 4,
+        "percent": 0.0
+      },
+      "falseReject": {
+        "numerator": 94,
+        "denominator": 121,
+        "percent": 77.69
+      },
+      "falseGrammar": {
+        "numerator": 0,
+        "denominator": 125,
+        "percent": 0.0
+      }
+    },
+    "transport": {
+      "match": {
+        "numerator": 33,
+        "denominator": 126,
+        "percent": 26.19
+      },
+      "falseAccept": {
+        "numerator": 0,
+        "denominator": 5,
+        "percent": 0.0
+      },
+      "falseReject": {
+        "numerator": 90,
+        "denominator": 121,
+        "percent": 74.38
+      },
+      "falseGrammar": {
+        "numerator": 0,
+        "denominator": 125,
+        "percent": 0.0
+      }
+    }
+  },
+  "previousExactTest": {
+    "match": {
+      "numerator": 8,
+      "denominator": 9,
+      "percent": 88.89
+    },
+    "falseAccept": {
+      "numerator": 0,
+      "denominator": 0,
+      "percent": null
+    },
+    "falseReject": {
+      "numerator": 1,
+      "denominator": 9,
+      "percent": 11.11
+    },
+    "falseGrammar": {
+      "numerator": 0,
+      "denominator": 9,
+      "percent": 0.0
+    }
+  },
+  "noPreviousExactTest": {
+    "match": {
+      "numerator": 127,
+      "denominator": 611,
+      "percent": 20.79
+    },
+    "falseAccept": {
+      "numerator": 0,
+      "denominator": 20,
+      "percent": 0.0
+    },
+    "falseReject": {
+      "numerator": 471,
+      "denominator": 589,
+      "percent": 79.97
+    },
+    "falseGrammar": {
+      "numerator": 0,
+      "denominator": 606,
+      "percent": 0.0
+    }
+  },
+  "contextLoss": null,
+  "unjustifiedQuestionRepeats": null
+}

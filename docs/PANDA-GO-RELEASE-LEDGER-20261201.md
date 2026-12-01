@@ -162,3 +162,8 @@ Full local clone/test execution unavailable in current environment (DNS to githu
 
 ## Eleventh integration checkpoint
 - 809a3b3: 25 successful, 1 failed, 4 skipped, all completed. Street HSK2 visual pilot (46669095854), Android voice simulation and unified chat passed. HSK2 reported mobile regressions 46669096917 still failed exact grammar hint color. Cascade analysis: general `.hint:not(.good):not(.bad)` has three class-level selectors, whereas `.grammar-explain.hint` had only two. Match the same exclusions in the more specific later selector (four class-level selectors). Retain exact expected color and six-width acceptance. CI pending. No audio or artwork modifications.
+
+## Branch inventory and evidence archive
+- Remote inventory: 463 branches, 65 open PRs, including #340; saved exact heads in docs/panda-go-branch-inventory-20261201.json. Categories {"other-not-yet-reviewed":296,"open-pr":64,"research/audit":13,"backup":88,"integration":1,"production":1}. Listing only, not semantic review; no branches deleted or PRs closed.
+- Seven recent branches outside open PRs compared. Street HSK1 audit d0f31ca is an ancestor with no unique commits. Street call 01933d1 and wake-time d04b824 contain unique changes and require reconciliation; HSK2 audit/vocab and premium menu need content-level review. Research branches remain isolated. #334/#325 assets not present in integration.
+- Archived 16 exact audit evidence files from 318335d, including 620-input stress corpus, metrics and counterexamples. These measure old 10c5845, not current integration. Preserve evidence and limitations. No runtime changes in this commit.
