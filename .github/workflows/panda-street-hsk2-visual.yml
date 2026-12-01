@@ -12,7 +12,7 @@ permissions:
 jobs:
   browser:
     if: startsWith(github.head_ref, 'feature/street-hsk2-')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
