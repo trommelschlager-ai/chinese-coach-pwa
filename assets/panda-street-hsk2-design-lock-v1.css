@@ -64,3 +64,47 @@ body[data-screen="call"] .nav:empty{display:none}
 .art-challenge img{width:102.04%;left:-1.02%;top:-94%}
 #view>.panel,.call,.hero{overflow-wrap:anywhere}
 @media(max-height:740px){.art-challenge{max-height:18dvh}.tile{min-height:60px}.words-intro{grid-template-columns:52px minmax(0,1fr)}}
+
+/* Round 3: compact layout without shrinking language text or hiding controls. */
+.nav:empty{display:none}
+.call-phrase{position:relative}
+.call-phrase:has(.call-repeat){padding-right:56px}
+.call .call-repeat{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:44px;min-height:44px;padding:0;font-size:25px;border-radius:50%;background:linear-gradient(#438b4d,#286447)}
+.call .call-repeat:active{transform:translateY(calc(-50% + 2px))}
+.cover-grid .tile{position:relative;padding-left:9px}
+.cover-grid .tile:before{content:attr(data-icon);float:left;margin-right:6px;color:#986224;font-size:19px;line-height:1.15}
+.writing .cardline{grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:12px}
+.writing .cardline .sub{grid-column:1/-1}
+.writing .hanzi-paper{width:min(100%,250px,28dvh);min-width:min(100%,160px)}
+@media(max-height:800px){
+  body[data-writing="yes"] #view{gap:6px;padding-block:6px}
+  .writing{gap:6px}
+  .writing .actions{gap:6px}
+  .writing button{min-height:44px;padding-block:7px}
+  .writing .result{line-height:1.25}
+  body[data-call-state="active"][data-screen="call"] .call-portrait{height:clamp(115px,23dvh,200px);max-height:none;aspect-ratio:auto}
+  body[data-call-state="active"][data-screen="call"] .call-portrait img{top:-52%}
+  body[data-call-state="active"][data-screen="call"] .call{gap:6px}
+  body[data-call-state="active"][data-screen="call"] .call .cardline{padding-block:8px;gap:3px}
+  body[data-call-state="active"][data-screen="call"] .call-mic{min-height:52px}
+  body[data-call-state="active"][data-screen="call"] .hang{min-height:48px}
+}
+@media(max-height:700px){
+  main{padding:0;gap:0}
+  header{min-height:52px;padding-block:4px}
+  #view{gap:6px;padding-block:7px}
+  .nav{padding-block:6px}
+  .panel,.hero{padding-block:8px}
+  .cover-grid{gap:6px}
+  .cover-grid .tile{min-height:48px;padding-block:6px}
+  .cover-intro .cardline{padding-block:6px}
+  .word-grid .panel{padding-block:7px;gap:3px}
+  .word-grid{gap:6px}
+  .words-intro{grid-template-columns:42px minmax(0,1fr)}
+  .writing .hanzi-paper{width:min(100%,190px,26dvh)}
+  body[data-stage="6"] .art-challenge{height:clamp(65px,12dvh,90px);aspect-ratio:auto}
+  body[data-stage="6"] .art-challenge img{top:-155%}
+  body[data-stage="6"] textarea{min-height:48px;padding:6px 9px}
+  body[data-stage="6"] .cardline{gap:3px}
+  body[data-stage="6"] #view>p:not(.result){line-height:1.3}
+}
