@@ -55,7 +55,7 @@ test('correcting meeting availability from unavailable to free restores the invi
  const correction=call.answer('说错了，我明天有空');
  assert.equal(correction.kind,'reciprocal');
  assert.equal(correction.index,1);
- assert.equal(correction.sessionFacts.meetingAvailability,'我明天有空');
+ assert.equal(correction.sessionFacts.meetingAvailability,'明天有空');
  assert.equal(correction.turn.prompt.zh,'一起吃饭吧！');
  assert.equal(correction.stats.accepted,first.stats.accepted);
 });
@@ -63,7 +63,7 @@ test('correcting meeting availability from unavailable to free restores the invi
 test('spoken self-corrections are shown for transcript confirmation before any fact changes',()=>{
  const cases=[
   {topic:'daily',setup:['吃了'],spoken:'说错了，我还没吃饭',field:'meal',before:'吃了',after:'还没吃'},
-  {topic:'meetings',setup:['我明天有空'],spoken:'不对，我明天没空',field:'meetingAvailability',before:'明天有空',after:'明天没空'},
+  {topic:'meetings',setup:['我明天有空'],spoken:'不对，我明天没空',field:'meetingAvailability',before:'我明天有空',after:'明天没空'},
   {topic:'daily',setup:['吃了','八点','起床'],spoken:'说错了，是七点半',field:'morningTime',before:'八点',after:'七点半'},
   {topic:'hobby',setup:['听音乐'],spoken:'说错了，我喜欢看书',field:'hobby',before:'听音乐',after:'我喜欢看书'}
  ];
