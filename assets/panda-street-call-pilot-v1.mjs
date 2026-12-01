@@ -397,6 +397,62 @@ const topicSwitches=[
  [/^(?:我们)?(?:来)?聊(?:聊|一下)?(?:计划|打算)(?:吧)?$/, 'plans']
 ];
 
+// Reviewed first-person recap, not a generated biography. Only use accepted session
+// evidence; omit unsupported phrases, uncertain recognition and roleplay identities.
+const recapActivities=Object.freeze({
+ 起床:['qǐchuáng','встаю'],刷牙:['shuāyá','чищу зубы'],洗脸:['xǐliǎn','умываюсь'],吃早饭:['chī zǎofàn','завтракаю'],吃早餐:['chī zǎocān','завтракаю'],上班:['shàngbān','иду на работу'],去上班:['qù shàngbān','иду на работу'],工作:['gōngzuò','работаю'],学习:['xuéxí','занимаюсь'],上学:['shàngxué','иду на учёбу'],跑步:['pǎobù','бегаю'],运动:['yùndòng','занимаюсь спортом'],看书:['kàn shū','читаю'],睡觉:['shuìjiào','ложусь спать'],休息:['xiūxi','отдыхаю'],看电影:['kàn diànyǐng','смотрю фильм'],看电视:['kàn diànshì','смотрю телевизор'],散步:['sànbù','гуляю'],做饭:['zuò fàn','готовлю'],吃饭:['chīfàn','ем'],吃晚饭:['chī wǎnfàn','ужинаю'],回家:['huí jiā','возвращаюсь домой'],下班:['xiàbān','заканчиваю работу'],喝茶:['hē chá','пью чай'],喝咖啡:['hē kāfēi','пью кофе'],听音乐:['tīng yīnyuè','слушаю музыку'],游泳:['yóuyǒng','плаваю'],唱歌:['chànggē','пою'],跳舞:['tiàowǔ','танцую'],旅行:['lǚxíng','путешествую'],旅游:['lǚyóu','путешествую'],拍照:['pāizhào','фотографирую'],学中文:['xué Zhōngwén','учу китайский']
+});
+const recapJobs=Object.freeze({老师:['lǎoshī','учитель'],医生:['yīshēng','врач'],学生:['xuésheng','ученик'],工人:['gōngrén','рабочий'],司机:['sījī','водитель'],工程师:['gōngchéngshī','инженер'],厨师:['chúshī','повар'],护士:['hùshi','медсестра / медбрат'],会计:['kuàijì','бухгалтер']});
+const recapDigits=['líng','yī','èr','sān','sì','wǔ','liù','qī','bā','jiǔ'];
+function recapHour(s){
+ const m=String(s||'').match(/^(?:每天)?(?:早上|上午|晚上)?([一二两三四五六七八九十]{1,3}|\d{1,2})点(半)?$/);
+ if(!m)return null;
+ const n=m[1];const digits='零一二三四五六七八九';
+ let h=/^\d+$/.test(n)?Number(n):n==='两'?2:n==='十'?10:n.includes('十')?(n.split('十')[0]?digits.indexOf(n.split('十')[0])*10:10)+(n.split('十')[1]?digits.indexOf(n.split('十')[1]):0):digits.indexOf(n);
+ if(!Number.isInteger(h)||h<1||h>12)return null;
+ const han=h===2?'两':h<10?digits[h]:h===10?'十':'十'+digits[h-10];
+ const py=h===2?'liǎng':h<10?recapDigits[h]:h===10?'shí':'shí '+recapDigits[h-10];
+ return {zh:han+'点'+(m[2]?'半':''),py:py+' diǎn'+(m[2]?' bàn':''),ru:h+':'+(m[2]?'30':'00')};
+}
+function recapEvidence(story,turn,value,parts){
+ if(turn===STREET_CALL_TOPICS.work[0]){
+   const job=value.replace(/^(?:我)?(?:是|当|做)?/,'');
+   if(Object.hasOwn(recapJobs,job))story.occupation=job;else delete story.occupation;
+ }
+ if(turn===STREET_CALL_TOPICS.hobby[0]){
+   const h=value.replace(/^(?:我)?(?:平时)?(?:很|最|比较)?(?:喜欢|爱)?/,'');
+   if(Object.hasOwn(recapActivities,h))story.hobby=h;else delete story.hobby;
+ }
+ if(turn===STREET_CALL_TOPICS.daily[1]||turn===STREET_CALL_TOPICS.daily[2]){
+   const slot=turn===STREET_CALL_TOPICS.daily[1]?'morning':'evening';
+   const raw=parts?.length?parts:[value.replace(timedActivity,'')];
+   const actions=raw.map(x=>x.replace(/^(?:我)?(?:每天)?(?:早上|上午|晚上)?(?:先)?/,''));
+   // Do not discard frequency, aspect, time in compound clauses or other qualifiers.
+   if(actions.length&&actions.every(x=>Object.hasOwn(recapActivities,x)))story[slot]=actions;
+   else delete story[slot];
+ }
+}
+function buildRecap(story,facts,mission){
+ if(mission)return [];
+ const lines=[];
+ if(story.occupation){const v=recapJobs[story.occupation];lines.push({zh:'我是'+story.occupation+'。',py:'Wǒ shì '+v[0]+'.',ru:'Я — '+v[1]+'.'});}
+ if(story.hobby){const v=recapActivities[story.hobby];lines.push({zh:'我喜欢'+story.hobby+'。',py:'Wǒ xǐhuan '+v[0]+'.',ru:'Мне нравится: '+v[1]+'.'});}
+ for(const slot of ['morning','evening']){
+  const actions=story[slot];if(!actions?.length)continue;
+  const time=facts[slot+'Time']?recapHour(facts[slot+'Time']):null;
+  if(facts[slot+'Time']&&!time)continue;
+  const zh=slot==='morning'?'早上':'晚上',py=slot==='morning'?'zǎoshang':'wǎnshang',ru=slot==='morning'?'Утром':'Вечером';
+  const vs=actions.map(a=>recapActivities[a]);
+  // One action can be tied to the corrected time. Multiple actions are listed without guessing individual times.
+  if(actions.length>1&&time)continue;
+  const listZh=actions.length===1?actions[0]:'先'+actions.join('，再');
+  const listPy=vs.length===1?vs[0][0]:'xiān '+vs.map(v=>v[0]).join(', zài ');
+  const listRu=vs.length===1?vs[0][1]:'сначала '+vs.map(v=>v[1]).join(', затем ');
+  lines.push({zh:'我'+zh+(time?.zh||'')+listZh+'。',py:'Wǒ '+py+' '+(time?time.py+' ':'')+listPy+'.',ru:ru+(time?' в '+time.ru:'')+' '+listRu+'.'});
+ }
+ return lines;
+}
+
 // Separate, opt-in, browser-local call memory. No transcript, mood, location or family data.
 export const STREET_CALL_MEMORY_KEY='panda-street-call-memory-v1';
 const MEMORY_FIELDS=['name','hobby','occupation'];
@@ -446,7 +502,8 @@ export function saveStreetCallMemory(storage,snapshot){
 
 export function createStreetCall({assessReply=null,topic='greeting',personality='street',rng=Math.random,memory=null,adaptive=false}={}){
  let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null,clarification=null,aside=null,reaction=null;
- const sessionFacts={};
+ const sessionFacts={},recapFacts={};
+ const answeredFree=new Set();
  const stats={accepted:0,retries:0,hints:0,uncertain:0,clarifications:0,questions:0,help:0,compound:0,corrections:[]};
  let difficulty='normal',struggle=0,streak=0,extraAdded=false,pendingTime=null;
  const supportPrompt=()=>{const p=clarification||turns[index]?.prompt;if(!p)return null;return difficulty==='supported'&&!clarification&&!mission&&equivalentSimple.has(p.zh)?easierPrompts[p.zh]:styledPrompt(p,selectedPersonality,mission);};
@@ -460,7 +517,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
  const welcome=priorFacts.name?{zh:priorFacts.name+'，好久不见！',py:'Hǎojiǔ bú jiàn! (имя: '+priorFacts.name+')',ru:'Давно не виделись, '+priorFacts.name+'!'}:null;
- const snapshot=()=>({state,index,free,freeTurns,freeStatements,freeTopic,mission,adaptive,difficulty,stats:{...stats,corrections:stats.corrections.map(x=>({...x}))},welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:supportPrompt()}:null,aside,reaction:styledReaction(reaction,selectedPersonality,mission),review,speed,feedback,example,sessionFacts:{...sessionFacts}});
+ const snapshot=()=>({state,index,free,freeTurns,freeStatements,freeTopic,mission,adaptive,difficulty,stats:{...stats,corrections:stats.corrections.map(x=>({...x}))},welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:supportPrompt()}:null,aside,reaction:styledReaction(reaction,selectedPersonality,mission),review,speed,feedback,example,sessionFacts:{...sessionFacts},recap:buildRecap(recapFacts,sessionFacts,mission)});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
@@ -501,7 +558,11 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if(free){
      const change=topicSwitches.find(([pattern])=>pattern.test(value));
      if(change&&!/[？?]/u.test(String(text))){
-       freeTopic=change[1];freePending=STREET_CALL_TOPICS[freeTopic][0];turns[0]=freePending;
+       freeTopic=change[1];
+       const options=STREET_CALL_TOPICS[freeTopic].filter(t=>t!==STREET_CALL_TURNS[2]);
+       freePending=options.find(t=>!answeredFree.has(t))||null;
+       turns[0]=freePending||FREE_TURN;
+       if(!freePending){freeTopic=null;aside={zh:'我们聊点别的吧！',py:'Wǒmen liáo diǎn bié de ba!',ru:'Давай поговорим о чём-нибудь другом!'};stats.context=(stats.context||0)+1;review=false;feedback='';example=null;return {kind:'next',...snapshot()};}
        aside={zh:'好，我们聊聊吧！',py:'Hǎo, wǒmen liáoliao ba!',ru:'Хорошо, давай поболтаем!'};
        stats.context=(stats.context||0)+1;review=false;feedback='';example=null;return {kind:'next',...snapshot()};
      }
@@ -536,7 +597,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      const moodValue=moodAlias?.canonical||value;
      // An answer to the current follow-up takes precedence over another self-report.
      if(!interrogative&&freePending&&(freePending.answers.test(value)||(mealAlias&&freePending.answers.test(mealAlias.canonical)))){
-       const answered=freePending;const answerValue=mealAlias?.canonical||value;lastAccepted={turn:answered};
+       const answered=freePending;const answerValue=mealAlias?.canonical||value;lastAccepted={turn:answered};answeredFree.add(answered);recapEvidence(recapFacts,answered,answerValue,null);
        if(answered===STREET_CALL_TOPICS.work[0])reaction={zh:'明白了。',py:'Míngbai le.',ru:'Понятно.'};
        else if(answered===STREET_CALL_TOPICS.hobby[0])reaction=/没有爱好|没什么爱好/.test(answerValue)?reactions.private:reactions.positive;
        else if(answered===STREET_CALL_TOPICS.daily[0])reaction=/没/.test(answerValue)?reactions.hungry:reactions.positive;
@@ -674,6 +735,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    }
    if(semantic&&value===semantic.canonical){sessionFacts.lastSemantic={...semantic};stats.semantic=(stats.semantic||0)+1;}
    if(grammar){sessionFacts.lastGrammar=grammar;stats.grammar=(stats.grammar||0)+1;}
+   if(!mission)recapEvidence(recapFacts,current,value,parts);
    lastAccepted={turn:current,timeSlot:activityQuestion?(index===1?'morning':'evening'):null};
    stats.accepted++;if(parts)stats.compound++;
    // Short correct replies count exactly like long ones. A challenge is optional and bounded.
