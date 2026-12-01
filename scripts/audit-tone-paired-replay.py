@@ -61,8 +61,15 @@ for await (const line of createInterface({input:process.stdin})) {
  const bins=[0,0,0,0,0];
  if(span>0)for(const p of points)bins[Math.min(4,Math.floor(5*(p.t-points[0].t)/span))]++;
  const reason=points.length<8?'few_points':span<.05||span<(s.end-s.start)*.35?'short_span':!bins[0]||!bins[4]||bins.filter(Boolean).length<4?'sparse_bins':s.contour?'ok':'other';
+ // Single-syllable research control only: compare full recording and voiced envelope.
+ const candidates={};
+ for(const [name,start,end] of [['full',0,x.length/24000],['voiced',Math.max(0,Math.min(...a.points.map(p=>p.t),...q.praat.map(p=>p.time))-.015),Math.min(x.length/24000,Math.max(...a.points.map(p=>p.t),...q.praat.map(p=>p.time))+.015)]]){
+   if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){candidates[name]=null;continue;}
+   const b=analyzeAlignedPrompt({sampleRate:24000,getChannelData:()=>x},q.tokens,[{token:q.tokens[0],start,end}]);
+   candidates[name]={start,end,contour:b.syllables[0]?.contour??null,points:b.points.filter(p=>p.t>=start&&p.t<end).length};
+ }
  const pp=q.praat.filter(p=>p.time>=s.start&&p.time<s.end);
- console.log(JSON.stringify({reason,points:points.length,span,bins,duration:s.end-s.start,praat_points:pp.length,praat_span:pp.length?pp.at(-1).time-pp[0].time:0,start:s.start,end:s.end,audio_duration:x.length/24000,full_v6_points:a.points.length,full_praat_points:q.praat.length,v6_before:a.points.filter(p=>p.t<s.start).length,v6_after:a.points.filter(p=>p.t>=s.end).length,praat_before:q.praat.filter(p=>p.time<s.start).length,praat_after:q.praat.filter(p=>p.time>=s.end).length,full_praat_span:q.praat.length?q.praat.at(-1).time-q.praat[0].time:0}));
+ console.log(JSON.stringify({candidate_full:candidates,reason,points:points.length,span,bins,duration:s.end-s.start,praat_points:pp.length,praat_span:pp.length?pp.at(-1).time-pp[0].time:0,start:s.start,end:s.end,audio_duration:x.length/24000,full_v6_points:a.points.length,full_praat_points:q.praat.length,v6_before:a.points.filter(p=>p.t<s.start).length,v6_after:a.points.filter(p=>p.t>=s.end).length,praat_before:q.praat.filter(p=>p.time<s.start).length,praat_after:q.praat.filter(p=>p.time>=s.end).length,full_praat_span:q.praat.length?q.praat.at(-1).time-q.praat[0].time:0}));
 }
 """
 probe_path=v7/'scripts/contour-probe.mjs'
