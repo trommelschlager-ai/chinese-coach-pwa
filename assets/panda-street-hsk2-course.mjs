@@ -167,7 +167,7 @@ function cafeScene() {
 
 function showTopics(index) {
   heading('Урок ' + (index + 1) + ' · ' + lessons[index][0]);
-  view.append(element('p', 'Ответь по образцу. Можно использовать вымышленные данные.'));
+  view.append(element('p', index === 0 ? 'Представься Панде и расскажи о себе.' : 'Ответь по образцу. Можно использовать вымышленные данные.'));
   view.append(cafeScene());
   const grid = element('div', '', 'grid');
   lessonTopics(index).forEach((topic, topicIndex) => {
@@ -176,7 +176,44 @@ function showTopics(index) {
   });
   view.append(grid);
   nav.append(button('К темам курса', showMap));
-  nav.append(button('Звонок Панды', () => showPracticeCall(index), 'primary'));
+  if (index === 0) {
+    view.append(button('Звонок Панды', () => showPracticeCall(0)));
+    nav.append(button('Начать урок', () => showIntroductionWelcome(), 'primary'));
+  } else {
+    nav.append(button('Звонок Панды', () => showPracticeCall(index), 'primary'));
+  }
+}
+
+const introductionWords = [
+  ['叫', 'jiào', 'зваться'],
+  ['来自', 'láizì', 'быть родом из'],
+  ['住在', 'zhù zài', 'жить в'],
+  ['工作', 'gōngzuò', 'работать'],
+  ['爱好', 'àihào', 'увлечение']
+];
+
+function showIntroductionWelcome() {
+  heading('Панда знакомится');
+  view.append(phrase('你好！我叫熊猫。', 'Nǐ hǎo! Wǒ jiào Xióngmāo.', 'Привет! Меня зовут Панда.'), cafeScene());
+  nav.append(button('К уроку', () => showTopics(0)), button('К словам', () => showIntroductionWord(0), 'primary'));
+}
+
+function showIntroductionWord(index) {
+  const [, , , , answer, py, ru] = introduction[index];
+  heading('Слова в контексте');
+  view.append(element('p', (index + 1) + ' из ' + introductionWords.length, 'street-stage'),
+    phrase(...introductionWords[index]), phrase(answer, py, ru));
+  nav.append(button('Назад', index ? () => showIntroductionWord(index - 1) : showIntroductionWelcome),
+    button(index + 1 < introductionWords.length ? 'Дальше' : 'К практике',
+      index + 1 < introductionWords.length ? () => showIntroductionWord(index + 1) : showIntroductionPattern, 'primary'));
+}
+
+function showIntroductionPattern() {
+  heading('Как строится фраза');
+  view.append(phrase('我现在住在……', 'Wǒ xiànzài zhù zài…', 'Я сейчас живу в…'),
+    element('p', 'Скажи 我 («я»), затем 现在 («сейчас»), 住在 («живу в») и название города.', 'panel'));
+  nav.append(button('Назад', () => showIntroductionWord(introductionWords.length - 1)),
+    button('Потренироваться', () => showLesson(0, 0), 'primary'));
 }
 
 function showPracticeCall(lesson) {
@@ -404,6 +441,8 @@ function showLesson(index, stage, topic = 0, practiceReply) {
     view.append(phrase(...(practiceReply ?? [answer, pinyin, ru])));
     if (topic + 1 < topics.length) {
       nav.append(button('Следующая тема', () => showLesson(index, 0, topic + 1), 'primary'));
+    } else if (index === 0) {
+      nav.append(button('К звонку', () => showPracticeCall(0), 'primary'));
     } else {
       nav.append(button('Повторить', () => go(1), 'primary'));
     }
