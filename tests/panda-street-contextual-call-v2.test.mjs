@@ -587,7 +587,7 @@ test('reviewed recap uses corrected times, explicit actions and no invented name
 test('recap preserves explicitly ordered actions but does not infer sequence or unsupported frequency',()=>{
  const a=createStreetCall({topic:'daily'});a.accept();a.answer('吃了');a.answer('我先刷牙，再吃早饭');a.answer('看书，散步');a.answer('再见');
  assert.deepEqual(a.snapshot().recap.map(x=>x.zh),['我早上先刷牙，再吃早饭。','我晚上看书，散步。']);
- const b=createStreetCall({topic:'daily'});b.accept();b.answer('吃了');b.answer('我每天七点起床');b.answer('我晚上常常看书');b.answer('再见');
+ const b=createStreetCall({topic:'daily'});b.accept();b.answer('吃了');b.answer('我有时候跑步');b.answer('我晚上常常看书');b.answer('再见');
  assert.deepEqual(b.snapshot().recap,[]);
 });
 test('free topic revisits choose an unanswered question; story includes only accepted facts',()=>{
@@ -730,4 +730,216 @@ test('spaced storage preserves a reviewed rule id for future transfer use',async
  setStreetReviewEnabled(storage,true);
  saveStreetReview(storage,{state:'complete',stats:{corrections:[{ruleId:'H39',zh:'我七点起床。',py:'Wǒ qī diǎn qǐchuáng.',ru:'Я встаю в семь.'}]}},1000);
  assert.equal(readStreetReview(storage,1000).cards[0].ruleId,'H39');
+});
+
+test('invalid clock values and contradictory replies trigger clarification without saving facts', () => {
+ for (const [topic, setup, bad, good, field] of [
+   ['meetings', ['有空','好'], '99点见', '七点见', 'meetingTime'],
+   ['daily', ['吃了'], '八点六十分起床', '八点起床', 'morningTime'],
+   ['workstudy', [], '不会，我会用电脑', '不会，我不会用电脑', 'computerSkill'],
+   ['yesterday', ['看了电影'], '没有，我昨天上班了', '没有，我昨天没有上班', 'yesterdayWork'],
+ ]) {
+   const call = createStreetCall({topic});
+   call.accept();
+   setup.forEach(reply => call.answer(reply));
+   const before = call.snapshot();
+   const clarified = call.answer(bad);
+   assert.equal(clarified.kind, 'clarify', bad);
+   assert.equal(clarified.index, before.index);
+   assert.equal(clarified.sessionFacts[field], undefined);
+   assert.equal(clarified.stats.grammarErrors, 0);
+   assert.equal(call.answer(good).kind, 'next', good);
+   assert.ok(call.snapshot().sessionFacts[field]);
+ }
+});
+
+test('explicit hobby self-repair updates recap without consuming a turn', () => {
+ const call = createStreetCall({topic:'free'});
+ call.accept();
+ call.answer('我们聊聊爱好吧');
+ assert.equal(call.answer('我喜欢看电影').recap[0].zh, '我喜欢看电影。');
+ const before = call.snapshot();
+ const repaired = call.answer('不是，我喜欢看书');
+ assert.equal(repaired.kind, 'reciprocal');
+ assert.equal(repaired.stats.accepted, before.stats.accepted);
+ assert.deepEqual(repaired.recap.map(line => line.zh), ['我喜欢看书。']);
+});
+
+test('daily call understands qualified wake times while keeping clock-only replies distinct',()=>{
+ for(const [text,time] of [
+  ['我今天八点起床。','八点'],
+  ['今天我早上八点半起床了。','八点半'],
+  ['昨天七点起床。','七点'],
+  ['我通常六点起床。','六点'],
+  ['我今天8点起床。','8点'],
+ ]){
+  const call=createStreetCall({topic:'daily'});
+  call.accept();
+  call.answer('吃了');
+  const r=call.answer(text);
+  assert.equal(r.kind,'next',text);
+  assert.equal(r.index,2,text);
+  assert.equal(r.sessionFacts.morningTime,time,text);
+  assert.match(r.sessionFacts.morning,/起床/u);
+ }
+ const call=createStreetCall({topic:'daily'});
+ call.accept();
+ call.answer('吃了');
+ for(const text of ['我今天八点没起床','我今天八点起床？','我今天晚上八点起床']){
+  const r=call.answer(text);
+  assert.equal(r.index,1,text);
+  assert.equal(r.sessionFacts.morningTime,undefined,text);
+ }
+ assert.equal(call.answer('我今天99点起床').kind,'clarify');
+ assert.equal(call.answer('八点').kind,'clarify');
+ assert.equal(call.answer('起床').sessionFacts.morningTime,'八点');
+});
+
+test('daily recap preserves the reported day and applies an explicit time correction',()=>{
+ const call=createStreetCall({topic:'daily'});
+ call.accept();
+ call.answer('吃了');
+ const wake=call.answer('昨天我早上八点半起床了。');
+ assert.deepEqual(wake.recap[0],{
+  zh:'我昨天早上八点半起床了。',
+  py:'Wǒ zuótiān zǎoshang bā diǎn bàn qǐchuáng le.',
+  ru:'Вчера утром в 8:30 встал(а).'
+ });
+ const correction=call.answer('说错了，七点半。');
+ assert.equal(correction.index,wake.index);
+ assert.equal(correction.recap[0].zh,'我昨天早上七点半起床了。');
+ call.answer('我晚上看书');
+ assert.equal(call.answer('回头聊').recap[0].ru,'Вчера утром в 7:30 встал(а).');
+});
+
+test('daily recap distinguishes normal routine from a one-off wake time',()=>{
+ const call=createStreetCall({topic:'daily'});
+ call.accept();
+ call.answer('吃了');
+ const {recap}=call.answer('我每天七点起床。');
+ assert.equal(recap[0].zh,'我每天早上七点起床。');
+ assert.equal(recap[0].ru,'Каждое утро в 7:00 встаю.');
+});
+
+test('daily recap preserves minute precision in answers and self-corrections',()=>{
+ const call=createStreetCall({topic:'daily'});
+ call.accept();
+ call.answer('吃了');
+ const wake=call.answer('我今天八点二十五分起床了。');
+ assert.equal(wake.kind,'next');
+ assert.equal(wake.recap[0].ru,'Сегодня утром в 8:25 встал(а).');
+ const correction=call.answer('说错了，七点零五分。');
+ assert.equal(correction.index,wake.index);
+ assert.deepEqual(correction.recap[0],{
+  zh:'我今天早上七点零五分起床了。',
+  py:'Wǒ jīntiān zǎoshang qī diǎn líng wǔ fēn qǐchuáng le.',
+  ru:'Сегодня утром в 7:05 встал(а).'
+ });
+ call.answer('说错了，八点六十分。');
+ assert.deepEqual(call.snapshot().recap,correction.recap);
+});
+
+test('daily call retains qualified bedtime and corrects it in the recap',()=>{
+ const call=createStreetCall({topic:'daily'});
+ call.accept();
+ call.answer('吃了');
+ call.answer('起床');
+ for(const text of ['昨天我上午十一点睡觉了。','昨天我晚上十一点没睡觉。','昨天我晚上十一点睡觉了？']){
+  const r=call.answer(text);
+  assert.equal(r.index,2,text);
+  assert.equal(r.sessionFacts.eveningTime,undefined,text);
+ }
+ const bedtime=call.answer('昨天我晚上十一点十五分睡觉了。');
+ assert.equal(bedtime.kind,'next');
+ assert.equal(bedtime.sessionFacts.eveningTime,'十一点十五分');
+ assert.deepEqual(bedtime.recap.at(-1),{
+  zh:'我昨天晚上十一点十五分睡觉了。',
+  py:'Wǒ zuótiān wǎnshang shí yī diǎn shí wǔ fēn shuìjiào le.',
+  ru:'Вчера вечером в 11:15 лёг/легла спать.'
+ });
+ const correction=call.answer('说错了，十点半。');
+ assert.equal(correction.index,bedtime.index);
+ assert.equal(correction.recap.at(-1).zh,'我昨天晚上十点半睡觉了。');
+});
+
+test('short evening time survives action clarification and a later correction',()=>{
+ const call=createStreetCall({topic:'daily'});
+ call.accept();
+ call.answer('吃了');
+ call.answer('起床');
+ const clock=call.answer('十一点二十分');
+ assert.equal(clock.kind,'clarify');
+ assert.equal(clock.sessionFacts.eveningTime,undefined);
+ const action=call.answer('睡觉');
+ assert.equal(action.kind,'next');
+ assert.equal(action.sessionFacts.eveningTime,'十一点二十分');
+ assert.equal(action.recap.at(-1).ru,'Вечером в 11:20 ложусь спать.');
+ const correction=call.answer('说错了，十点半。');
+ assert.equal(correction.index,action.index);
+ assert.equal(correction.recap.at(-1).zh,'我晚上十点半睡觉。');
+ assert.equal(correction.recap.at(-1).ru,'Вечером в 10:30 ложусь спать.');
+});
+
+test('bedtime accepts both date-first and evening-first word order',()=>{
+ for(const [text,expectedZh,expectedRu] of [
+  ['我今天晚上十一点睡觉。','我今天晚上十一点睡觉。','Сегодня вечером в 11:00 лёг/легла спать.'],
+  ['我晚上十一点睡觉。','我晚上十一点睡觉。','Вечером в 11:00 ложусь спать.'],
+  ['我昨天十一点睡觉。','我昨天晚上十一点睡觉。','Вчера вечером в 11:00 лёг/легла спать.']
+ ]){
+  const call=createStreetCall({topic:'daily'});
+  call.accept();
+  call.answer('吃了');
+  call.answer('起床');
+  const result=call.answer(text);
+  assert.equal(result.kind,'next',text);
+  assert.equal(result.recap.at(-1).zh,expectedZh,text);
+  assert.equal(result.recap.at(-1).ru,expectedRu,text);
+ }
+});
+
+test('daily routine accepts a broader set of natural morning and bedtime forms',()=>{
+ const morning=[
+  ['我每天早上七点起床。','我每天早上七点起床。','Каждое утро в 7:00 встаю.','每天早上七点'],
+  ['我通常六点半起床。','我通常早上六点半起床。','Обычно утром в 6:30 встаю.','六点半'],
+  ['我今天早上6点15分起床。','我今天早上六点十五分起床。','Сегодня утром в 6:15 встал(а).','6点15分'],
+  ['今天我早上七点零五分起床。','我今天早上七点零五分起床。','Сегодня утром в 7:05 встал(а).','七点零五分'],
+  ['我明天早上七点起床。','我明天早上七点起床。','Завтра утром в 7:00 встану.','七点']
+ ];
+ for(const [text,zh,ru,expectedTime] of morning){
+  const call=createStreetCall({topic:'daily'});call.accept();call.answer('吃了');
+  const r=call.answer(text);
+  assert.equal(r.kind,'next',text);
+  assert.equal(r.recap[0].zh,zh,text);
+  assert.equal(r.recap[0].ru,ru,text);
+  assert.equal(r.sessionFacts.morningTime,expectedTime,text);
+ }
+ const evening=[
+  ['昨晚十一点睡了。','我昨天晚上十一点睡觉了。','Вчера вечером в 11:00 лёг/легла спать.'],
+  ['我明天晚上十一点睡觉。','我明天晚上十一点睡觉。','Завтра вечером в 11:00 лягу спать.'],
+  ['我每天晚上十一点睡觉。','我每天晚上十一点睡觉。','Каждый вечер в 11:00 ложусь спать.'],
+  ['我昨天晚上11点睡觉。','我昨天晚上十一点睡觉。','Вчера вечером в 11:00 лёг/легла спать.']
+ ];
+ for(const [text,zh,ru] of evening){
+  const call=createStreetCall({topic:'daily'});call.accept();call.answer('吃了');call.answer('起床');
+  const r=call.answer(text);
+  assert.equal(r.kind,'next',text);
+  assert.equal(r.recap.at(-1).zh,zh,text);
+  assert.equal(r.recap.at(-1).ru,ru,text);
+  assert.notEqual(r.sessionFacts.eveningTime,'我',text);
+ }
+});
+
+test('daily routine does not save negated or time-shifted statements as facts',()=>{
+ for(const [slot,invalid] of [
+  ['morning',['我每天早上七点没起床。','我每天晚上七点起床。','我明天早上十三点起床。']],
+  ['evening',['我昨天晚上十一点没睡觉。','我昨天早上十一点睡觉。','我明天晚上十一点睡觉了。']]
+ ]){
+  const call=createStreetCall({topic:'daily'});call.accept();call.answer('吃了');
+  if(slot==='evening')call.answer('起床');
+  for(const text of invalid){
+   const r=call.answer(text);
+   assert.equal(r.index,slot==='morning'?1:2,text);
+   assert.equal(r.sessionFacts[slot+'Time'],undefined,text);
+  }
+ }
 });
