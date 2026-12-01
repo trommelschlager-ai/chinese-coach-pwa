@@ -1,6 +1,6 @@
 {
   "version": 575,
-  "bytes": 101233194,
+  "bytes": 101341492,
   "files": [
     "./assets/panda-v130.js?v=approved-covers-edges-4",
     "./hsk-course-cover.html",
@@ -4093,6 +4093,13 @@
     "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_15.mp3",
     "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_16.mp3",
     "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_17.mp3",
-    "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_18.mp3"
+    "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_18.mp3",
+    "./assets/hsk1-map-cartoon-v1-1.webp",
+    "./assets/hsk1-map-cartoon-v1-2.webp",
+    "./assets/hsk1-map-cartoon-v1-3.webp",
+    "./assets/hsk1-map-cartoon-v1-4.webp",
+    "./assets/hsk1-map-cartoon-v1-5.webp",
+    "./assets/hsk1-map-cartoon-v1-7.webp",
+    "./hsk1-rhythm.html"
   ]
 }
