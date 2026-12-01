@@ -1,3 +1,4 @@
+import {referenceCrop} from './panda-street-hsk2-reference-art-v1.mjs';
 import {LESSON1} from './panda-street-hsk2-lesson1-content.mjs';
 import {createLessonConversation, OPEN, assessChallenge} from './panda-street-hsk2-dialogue-v1.mjs';
 import {mountWriting} from './panda-street-hsk2-writing-v1.mjs';
@@ -30,15 +31,20 @@ const stages = ['Новые слова и иероглифы','Ключевые 
 const stageLabels=['Новые слова','Ключевые фразы','Аудирование','Произношение и тоны','Сообщения панды','Звонок панды','Street Challenge','Итог урока'];
 const stageIcons=['书','语','♫','声','✉','☎','★','✓'];
 const stageDescriptions=['Слова и письмо','Живые выражения','Слушай и понимай','Повтори за диктором','Ответь Панде','Разговор по теме','Выполни миссию','Подведи итоги'];
-const assetRoot='./assets/street-hsk2-v1/';
-let exactArtwork=false;
+const exactArtwork=true;
 function exactArt(name, cls=''){
-  const img=el('img','','reference-illustration '+cls);
-  img.alt='';img.decoding='async';img.src=assetRoot+name+'.webp';
-  img.onerror=()=>{img.hidden=true};return img;
+  const crop=referenceCrop(name);
+  const art=el('span','','reference-illustration reference-crop '+cls);
+  art.dataset.referenceArt=name;
+  art.setAttribute('aria-hidden','true');
+  art.style.aspectRatio=crop.aspect;
+  const img=el('img');img.alt='';img.decoding='async';img.src=crop.src;
+  Object.assign(img.style,{width:crop.width,left:crop.left,top:crop.top});
+  img.onerror=()=>{art.classList.add('art-unavailable');img.hidden=true};
+  art.append(img);return art;
 }
-const wordArt={'最近':'word-recent','怎么样':'word-how','还行':'word-okay','忙':'word-busy','累':'word-tired'};
-const tileArt=['icon-words','icon-phrases',null,null,'icon-messages','icon-call','icon-challenge-icon','icon-recap'];
+const wordArt={'最近':'word-recent','怎么样':'word-how','还行':'word-okay','有点':'word-bit','忙':'word-busy','累':'word-tired'};
+const tileArt=['icon-words','icon-phrases','icon-listen','icon-tone','icon-messages','icon-call','icon-challenge-icon','icon-recap'];
 const words=LESSON1.words;
 const streetPhrases=LESSON1.phrases;
 const normal = ['还行吧。', 'Hái xíng ba.', 'Да нормально.'];
@@ -436,8 +442,8 @@ function render() {
     };
     const play = playControl(lines, 'Послушать', status, ready);
     const slow = playControl(lines, 'Медленнее', status, ready, 0.9);
-    if(exactArtwork)view.append(exactArt('listening','listening-illustration'));
-    view.append(el('p', full ? 'Что знакомый ответил на первый вопрос?' : 'Что означает короткая запись?'));
+    const listenHero=el('section','','lesson-art-row');
+    listenHero.append(exactArt('listening','stage-portrait'),el('p',full?'Что знакомый ответил на первый вопрос?':'Прослушай запись и выбери её смысл.','stage-instruction'));view.append(listenHero);
     if (play) view.append(group(play, slow));
     else {transcript.hidden=false;view.append(el('p', 'Открой текст и проверь смысл фразы.'));}
     if(play)view.append(button('Не воспроизводится? Открыть текст',()=>{heard=false;revealed=true;transcript.hidden=false;transcript.open=true;for(const choice of choices.children)choice.disabled=false;status.textContent='Режим чтения: результат не засчитывается как аудирование.'}));
@@ -465,7 +471,7 @@ function render() {
     const legend=el('div','','tone-legend');
     ['1-й · —','2-й · ↗','3-й · ∨','4-й · ↘'].forEach((label,i)=>{const item=el('div',label,'tone-'+(i+1));legend.append(item)});
     legend.setAttribute('aria-label','Образцы направления четырёх тонов, не оценка записи');
-    view.append(legend,phrase(clipLine));
+    const toneHero=el('section','','lesson-art-row');toneHero.append(exactArt('tones','stage-portrait'),phrase(clipLine));view.append(toneHero,legend);
     const play = playControl([clipLine], 'Слушать образец', status);
     if (play) view.append(play);
     else view.append(el('p', 'Запись вопроса пока недоступна. Произнеси фразу по пиньиню.', 'sub'));
@@ -474,7 +480,7 @@ function render() {
     recorder(view);
     next('К сообщениям');
   }
-  if(step===4){const status=statusLine(),field=el('textarea');field.placeholder='Ответ Панде';view.append(phrase(clipLine,'Панда'));const play=playControl([clipLine],'Прослушать сообщение',status);if(play)view.append(play);const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Отправить',()=>{const t=field.value.trim().replace(/[。！？，,.!?\s]/g,'');status.textContent=/^(?:我)?(?:也)?(?:有点|很)?忙$|^(?:好|好的|我知道了|没事|你忙吧|你先忙吧|加油|辛苦了)$/.test(t)?'Ответ подходит.':'Пока смысл не подтверждён. Можно сказать проще.'},'primary')),status,details('Подсказка',phrase(['你先忙吧！','Nǐ xiān máng ba!','Тогда занимайся своими делами!'])));next('К звонку');}
+  if(step===4){const status=statusLine(),field=el('textarea');field.placeholder='Ответ Панде';const messageHero=el('section','','lesson-art-row message-art-row');messageHero.append(exactArt('messages','stage-portrait'),phrase(clipLine,'Панда'));view.append(messageHero);const play=playControl([clipLine],'Прослушать сообщение',status);if(play)view.append(play);const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Отправить',()=>{const t=field.value.trim().replace(/[。！？，,.!?\s]/g,'');status.textContent=/^(?:我)?(?:也)?(?:有点|很)?忙$|^(?:好|好的|我知道了|没事|你忙吧|你先忙吧|加油|辛苦了)$/.test(t)?'Ответ подходит.':'Пока смысл не подтверждён. Можно сказать проще.'},'primary')),status,details('Подсказка',phrase(['你先忙吧！','Nǐ xiān máng ba!','Тогда занимайся своими делами!'])));next('К звонку');}
   if(step===5){
     const host=el('section','','call');view.append(host);host.append(callPortrait());
     if(!callActive){
@@ -488,6 +494,7 @@ function render() {
   }
   if(step===6){view.append(exactArtwork?exactArt('challenge','challenge-illustration'):artwork('challenge'),phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']),el('p','Ответь, как дела, и задай встречный вопрос. Причина — по желанию.'));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const status=statusLine();const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);challengeResult=v;result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary')),status,button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'}));next('К итогам');}
   if (step === 7) {
+    const recapHero=el('section','','lesson-art-row recap-art-row');recapHero.append(exactArt('recap','stage-portrait'),el('p','Твои ответы и результаты урока','stage-instruction'));view.append(recapHero);
     const recap=callRecap;if(recap.length){const summary=el('section','','recap-story');summary.append(phrase([recap[0].zh,recap[0].py,recap[0].ru],'Моя история'));if(recap.length>1)summary.append(details('Продолжение истории',...recap.slice(1).map(x=>phrase([x.zh,x.py,x.ru]))));view.append(summary);}else view.append(el('p','Пока нет подтверждённых ответов для рассказа.','sub'));
     view.append(el('p', result.said || result.mission ? 'Ты уже рассказал, как у тебя дела.' : 'Попробуй ответить Панде в диалоге.','sub'));
     const storyBox = details('Записать свою историю');
@@ -526,8 +533,4 @@ function render() {
 
 document.getElementById('home').onclick = () => go(-1);
 render();
-// Exact uploaded artwork is optional until its binary import is verified.
-// Probe once; never render missing files as visible controls or modify the lesson engine.
-const probe=new Image();
-probe.onload=()=>{exactArtwork=true;if(step===-1)render()};
-probe.src=assetRoot+'cover.webp';
+
