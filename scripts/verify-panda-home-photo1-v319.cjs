@@ -40,7 +40,7 @@ for(const a of links){
 assert(d.querySelector('.pg-cover-sky'),'Decorative cloud layer is retained');
 const css=read('assets/panda-approved-covers.css');
 assert(css.includes('aspect-ratio: 844 / 1863')&&css.includes('object-fit: contain'));
-const shell=JSON.parse(sw.match(/const INSTALL_SHELL=(\[[\s\S]*?\n\]);/)[1]);
+const shell=Array.from(vm.runInNewContext(sw.match(/const INSTALL_SHELL=(\[[\s\S]*?\n\]);/)[1]));
 for(const url of [currentHomeScript,'./assets/panda-approved-covers.css?v=edges-4',art.getAttribute('src')]){
  assert(shell.includes(url),'Current home install dependency '+url);
  assert(pack.files.includes(url),'Current home offline dependency '+url);

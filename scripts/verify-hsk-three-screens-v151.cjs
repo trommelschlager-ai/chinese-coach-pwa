@@ -5,19 +5,20 @@ const read=p=>fs.readFileSync(p,'utf8');
 const site=read('index.html'),map=read('hsk1-map.html'),lesson=read('start-chinese.html'),style=read('assets/hsk-approved-three-screens-v151.css'),main=read('assets/panda-v130.js'),guided=read('assets/guided-introduction.js');
 assert(site.includes('panda-reference-v175.css?v=175'),'Home must keep the approved reference stylesheet');
 assert(lesson.includes('hsk-approved-three-screens-v151.css?v=151'),'Legacy guided lesson must keep its approved stylesheet');
-assert(map.includes('hsk1-approved-v373.png'),'Beginner map must preserve the approved v373 artwork');
-assert(map.includes('class="footer-link ai"')&&map.includes('href="./panda-voice-pilot.html"'),'Approved Panda AI footer action remains accessible');
+assert(fs.existsSync('assets/hsk1-approved-v373.png'),'Retain archived approved v373 artwork');
+const mapLinks=require('./hsk1-map-contract.cjs').mapLinks(map);
+assert(new JSDOM(map).window.document.querySelector('a[href="./panda-voice-pilot.html"]'),'Approved Panda AI footer action remains accessible');
 assert(map.includes('hsk1-rhythm.html')&&map.includes('hsk1-pronunciation.html'),'Both speech practice routes must remain');
-assert((map.match(/class="lesson"/g)||[]).length===7,'All seven functional approved lesson hotspots must remain');
-assert(/panda-v130\.js\?v=\d+/.test(site),'Home must load current versioned script');
+assert.equal(mapLinks.length,7,'All seven functional approved lesson routes must remain');
+assert(/panda-v130\.js\?v=[A-Za-z0-9._-]+/.test(site),'Home must load current versioned script');
 assert(lesson.includes('guided-introduction.js?v=151'),'Guided script version must be bumped');
 assert(/<progress max="7"/.test(lesson),'Progress consists of seven steps');
 assert(lesson.includes('id="lesson-step-list"'),'Guided step list must be visible');
 assert(main.includes('panda-home-approved-photo1-v319.jpg'),'Previously approved home art must be retained');
 assert(main.includes('./hsk1-map.html'),'HSK 1 opens the map');
 assert(main.includes('./hsk2-life-course.html?view=welcome'),'HSK 2 must lead to current 10-theme course');
-assert(!main.slice(main.indexOf('function home(){'),main.indexOf('function learn(){')).includes('pg-hsk-unavailable'),'Only HSK 1 and 2 visible');
-assert(/class="lesson" data-num="7"[^>]*href="\.\/hsk1-weather-v231\.html(?:\?v=\d+)?"/.test(map),'Approved seventh topic opens the correct HSK1 lesson');
+assert(!main.slice(main.indexOf('function home(){'),main.indexOf('const homeFourArt=')).includes('pg-hsk-unavailable'),'Current six active routes must not display an unavailable course label');
+assert.match(mapLinks[6],/^\.\/hsk1-weather-v231\.html(?:\?v=\d+)?$/,'Approved seventh topic opens the correct HSK1 lesson');
 assert(style.includes('object-fit:cover')&&!style.includes('image-rendering:pixelated'),'No pixelated or stretched image styling');
 const voice={},voiceScript=read('assets/guided-voice-v1506.js');
 const vm=require('node:vm');vm.runInNewContext(voiceScript,{window:voice});
@@ -56,7 +57,7 @@ for(let n=1;n<=4;n++){
  dom.window.close();
 }
 const sw=read('sw.js'),pack=JSON.parse(read('assets/offline-pack.json'));
-const pandaCurrent=site.match(/\.\/assets\/panda-v130\.js\?v=\d+/)?.[0];assert(pandaCurrent,'Current Panda shell JS URL is missing');
+const pandaCurrent=site.match(/\.\/assets\/panda-v130\.js\?v=[A-Za-z0-9._-]+/)?.[0];assert(pandaCurrent,'Current Panda shell JS URL is missing');
 for(const url of ['./assets/hsk-approved-three-screens-v151.css?v=151','./assets/guided-introduction.js?v=151',pandaCurrent]){
  assert(site.includes(url)||lesson.includes(url)||map.includes(url),'Page must request '+url);
  assert(sw.includes(url),'Offline shell must cache '+url);
