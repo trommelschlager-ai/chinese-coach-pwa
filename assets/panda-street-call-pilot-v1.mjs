@@ -414,22 +414,24 @@ function recapHour(s){
  const py=h===2?'liǎng':h<10?recapDigits[h]:h===10?'shí':'shí '+recapDigits[h-10];
  return {zh:han+'点'+(m[2]?'半':''),py:py+' diǎn'+(m[2]?' bàn':''),ru:h+':'+(m[2]?'30':'00')};
 }
-function recapEvidence(story,turn,value,parts){
+function recapEvidence(story,turn,value,parts,rawText=value){
  if(turn===STREET_CALL_TOPICS.work[0]){
    const job=value.replace(/^(?:我)?(?:是|当|做)?/,'');
    if(Object.hasOwn(recapJobs,job))story.occupation=job;else delete story.occupation;
  }
  if(turn===STREET_CALL_TOPICS.hobby[0]){
-   const h=value.replace(/^(?:我)?(?:平时)?(?:很|最|比较)?(?:喜欢|爱)?/,'');
+   const h=value.replace(/^(?:我)?(?:喜欢|爱)?/,'');
    if(Object.hasOwn(recapActivities,h))story.hobby=h;else delete story.hobby;
  }
  if(turn===STREET_CALL_TOPICS.daily[1]||turn===STREET_CALL_TOPICS.daily[2]){
    const slot=turn===STREET_CALL_TOPICS.daily[1]?'morning':'evening';
+   if(/每天|常常|经常|通常|一般|有时候/.test(value)){delete story[slot];return;}
    const raw=parts?.length?parts:[value.replace(timedActivity,'')];
    const actions=raw.map(x=>x.replace(/^(?:我)?(?:每天)?(?:早上|上午|晚上)?(?:先)?/,''));
    // Do not discard frequency, aspect, time in compound clauses or other qualifiers.
-   if(actions.length&&actions.every(x=>Object.hasOwn(recapActivities,x)))story[slot]=actions;
-   else delete story[slot];
+   if(actions.length&&actions.every(x=>Object.hasOwn(recapActivities,x))){
+     story[slot]={actions,sequential:actions.length>1&&/先/.test(rawText)&&/再|然后|接着|之后/.test(rawText)};
+   }else delete story[slot];
  }
 }
 function buildRecap(story,facts,mission){
@@ -438,16 +440,16 @@ function buildRecap(story,facts,mission){
  if(story.occupation){const v=recapJobs[story.occupation];lines.push({zh:'我是'+story.occupation+'。',py:'Wǒ shì '+v[0]+'.',ru:'Я — '+v[1]+'.'});}
  if(story.hobby){const v=recapActivities[story.hobby];lines.push({zh:'我喜欢'+story.hobby+'。',py:'Wǒ xǐhuan '+v[0]+'.',ru:'Мне нравится: '+v[1]+'.'});}
  for(const slot of ['morning','evening']){
-  const actions=story[slot];if(!actions?.length)continue;
+  const evidence=story[slot],actions=evidence?.actions;if(!actions?.length)continue;
   const time=facts[slot+'Time']?recapHour(facts[slot+'Time']):null;
   if(facts[slot+'Time']&&!time)continue;
   const zh=slot==='morning'?'早上':'晚上',py=slot==='morning'?'zǎoshang':'wǎnshang',ru=slot==='morning'?'Утром':'Вечером';
   const vs=actions.map(a=>recapActivities[a]);
   // One action can be tied to the corrected time. Multiple actions are listed without guessing individual times.
   if(actions.length>1&&time)continue;
-  const listZh=actions.length===1?actions[0]:'先'+actions.join('，再');
-  const listPy=vs.length===1?vs[0][0]:'xiān '+vs.map(v=>v[0]).join(', zài ');
-  const listRu=vs.length===1?vs[0][1]:'сначала '+vs.map(v=>v[1]).join(', затем ');
+  const listZh=actions.length===1?actions[0]:evidence.sequential?'先'+actions.join('，再'):actions.join('，');
+  const listPy=vs.length===1?vs[0][0]:evidence.sequential?'xiān '+vs.map(v=>v[0]).join(', zài '):vs.map(v=>v[0]).join(', ');
+  const listRu=vs.length===1?vs[0][1]:evidence.sequential?'сначала '+vs.map(v=>v[1]).join(', затем '):vs.map(v=>v[1]).join(', ');
   lines.push({zh:'我'+zh+(time?.zh||'')+listZh+'。',py:'Wǒ '+py+' '+(time?time.py+' ':'')+listPy+'.',ru:ru+(time?' в '+time.ru:'')+' '+listRu+'.'});
  }
  return lines;
@@ -735,7 +737,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    }
    if(semantic&&value===semantic.canonical){sessionFacts.lastSemantic={...semantic};stats.semantic=(stats.semantic||0)+1;}
    if(grammar){sessionFacts.lastGrammar=grammar;stats.grammar=(stats.grammar||0)+1;}
-   if(!mission)recapEvidence(recapFacts,current,value,parts);
+   if(!mission)recapEvidence(recapFacts,current,value,parts,String(text));
    lastAccepted={turn:current,timeSlot:activityQuestion?(index===1?'morning':'evening'):null};
    stats.accepted++;if(parts)stats.compound++;
    // Short correct replies count exactly like long ones. A challenge is optional and bounded.
