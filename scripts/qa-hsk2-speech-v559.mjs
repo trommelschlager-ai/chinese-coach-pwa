@@ -130,6 +130,7 @@ try {
           pinned, scrollable
         };
       });
+      assert(layout.artWidth >= 100 && layout.artHeight >= 100, 'Speech artwork is missing or too small: '+lesson+' '+width+' '+JSON.stringify(layout));
       referenceArtWidth ??= layout.artWidth;
       assert(Math.abs(layout.artWidth-referenceArtWidth) < 1, JSON.stringify(layout));
       assert(Math.abs(layout.artWidth-layout.artHeight) < 1, JSON.stringify(layout));

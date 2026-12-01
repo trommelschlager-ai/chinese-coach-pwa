@@ -9,6 +9,10 @@ function mapLinks(html,completed=0){
  vm.runInNewContext(script,{document:{getElementById:id=>id==='lessons'?list:notice},localStorage:{getItem:key=>{assert.equal(key,'pg-hsk1-path-v371');return String(completed)}},location:{search:'',replace(){throw Error('unexpected redirect')}},URLSearchParams,addEventListener(){},setTimeout(){},clearTimeout(){}});
  const links=[...list.innerHTML.matchAll(/<a class="lesson" href="([^"]+)" data-index="(\d+)" aria-disabled="(true|false)">/g)];
  assert.equal(links.length,7,'Seven actual rendered lesson routes');
+ const labels=[...list.innerHTML.matchAll(/<small>УРОК (\d+)<\/small><b>([^<]+)<\/b>/g)];
+ assert.deepEqual(labels.map(x=>[Number(x[1]),x[2]]),[
+  [1,'Знакомство'],[2,'Местоимения'],[3,'Числа'],[4,'Дни недели'],[5,'Месяцы и даты'],[6,'Моя семья'],[7,'Погода']
+ ],'Current rendered lesson titles and numbers must match the seven-topic curriculum');
  assert.deepEqual(links.map(x=>x[1].split('?')[0]),expected.map(x=>'./'+x));
  for(const [index,link] of links.entries()){
   assert.equal(Number(link[2]),index);

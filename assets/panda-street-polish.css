@@ -283,3 +283,19 @@ body > .stage > img {
     font-size: 14px;
   }
 }
+
+/* Keep the existing Sakura layout and compact small-screen rules. Restore the
+   reviewed type sizes only where the taller viewport has space. */
+@media (min-height: 700px) and (max-width: 430px) {
+  #app #pg-content[data-stage="phrase"][data-side="1"] .example-row strong {
+    font-size: clamp(19px, 5.25vw, 22px);
+  }
+  #app #pg-content[data-stage="phrase"][data-side="1"] .example-row :is(.example-py, .example-ru) {
+    font-size: clamp(14px, 3.95vw, 17px);
+  }
+}
+@media (min-height: 741px) and (max-width: 430px) {
+  #app #pg-content[data-stage="grammar"] .grammar-card .rule p {
+    font-size: clamp(18px, 4.65vw, 20px);
+  }
+}
