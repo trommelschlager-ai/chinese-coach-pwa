@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panda Street · HSK 2</title>
+<link rel="stylesheet" href="./assets/panda-street-hsk2-design-lock-v1.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:1rem/1.45 system-ui,sans-serif}
+main{margin:auto;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:center}
+#view{align-content:center}
+h1,p{margin:0}
+.panel{display:grid;gap:8px}
+.actions,.grid{display:grid}
+.nav{display:flex;gap:10px}
+.nav button{flex:1}
+a.btn{display:grid;text-decoration:none;text-align:center;place-items:center}
+textarea{width:100%;resize:vertical;padding:10px;border:1px solid var(--coffee);border-radius:12px}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--olive);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">Panda Street · HSK 2</div></header>
+<section id="view" aria-labelledby="heading"></section>
+<nav id="nav" class="nav" aria-label="Навигация урока"></nav>
+</main>
+<script type="module" src="./assets/panda-street-hsk2-course.mjs"></script>
+</body>
+</html>
