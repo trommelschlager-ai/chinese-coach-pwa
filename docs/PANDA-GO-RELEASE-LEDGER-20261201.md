@@ -1,0 +1,97 @@
+# Panda Go — release integration ledger (2026-12-01)
+
+Release branch: `integration/panda-go-release-20261201`. Production base: `0405a41fa130fd0e2ab7d3c51061327892a1cfc6`. No production promotion permitted until functional, audio, mobile and course gates pass. No changes to approved art, original recordings, or acoustic thresholds without explicit review. No TinyFish or HeyGen.
+
+## Checkpoints verified
+- Created isolated integration branch from main.
+- #338 fast-forwarded into integration at `029a2f7710032e100c758859a29b54c44b8f99a3` (26 commits ahead, zero behind).
+- #335 (62 commits ahead of same main; 52 changed files, disjoint from #338's 15) merged via #339 into integration at `fc413821dd4a76b38049cdfcb845e5265b3a43d7`. #335 and #338 remain open as source PRs, not release approvals.
+- #336 diverges from current main (139 ahead/36 behind); do not bulk merge. #311 is its base chain; #309 overlaps shared-brain and preview page. Review hunks, preserve context, voice registries and approved call layout.
+- #315/#319 overlap on 12 files; #319 adds two QA files. Compare actual content to current main before consolidating, do not resurrect obsolete styling.
+
+## Release blockers observed in Actions logs
+| Evidence (run/job) | Observed failure | Required action |
+|---|---|---|
+| 46561555584 / 142350018617; 46561555614 / 142350018550 | hsk1-map.html has inline JS/CSS; legacy offline test assumes versioned external assets; old map route and protection assertions | Validate actual seven routes, lock/progress semantics, inline code and full offline assets; preserve approved new design. |
+| 46561555584; 46649916131 / 142651021451 | install shell exceeds 5 MB / bounded budget | Measure exact install payload, keep approved home art and current dependencies, move redundant legacy assets to optional download; do not raise budget. |
+| 46561555518 / 142350017746 | six-screen HSK2 assertion | inspect actual vs expected; verify screen interactions and audio honesty |
+| 46561555621 / 142350018427 | speech screen palette assertion | reconcile approved latest style with test; do not change design arbitrarily |
+| 46561555565 / 142350017769, 142350018281 | welcome-poster assertion; JSDOM navigation error | distinguish real navigation bug from harness limitation; real-browser checks; audio coverage report shows 72 unique sentences and 191 words missing, verify scope |
+
+## Open PR inventory (query returned 64; not a proof of semantic duplicates)
+| PR | Track | Title | Status |
+|---|---|---|---|
+| [#335](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/335) | Street HSK2 pilot | Panda Street HSK 2 — coffee pilot, lesson 1 | Integrated in isolated branch; release pending |
+| [#338](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/338) | Brain / ordinary Panda AI | Panda AI: первые исправления по аудиту HSK1 и HSK2 | Integrated in isolated branch; release pending |
+| [#336](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/336) | Street AI / voice call | Panda Street AI 2.0: contextual call replies, short answers and roadmap | Open; preserve until diff/coverage verification |
+| [#260](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/260) | Street HSK1 / audio | Panda Street lesson 3 — conversational particles | Open; preserve until diff/coverage verification |
+| [#309](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/309) | Street AI / voice call | Use Panda AI natural dialogue handlers in Panda Street | Open; preserve until diff/coverage verification |
+| [#334](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/334) | Course UI / HSK1 and HSK2 | Panda Street: approved mountain home, edge-to-edge without stretching | Open; preserve until diff/coverage verification |
+| [#325](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/325) | Course UI / HSK1 and HSK2 | HSK1: approved cover and course entry screen | Open; preserve until diff/coverage verification |
+| [#319](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/319) | Course UI / HSK1 and HSK2 | Restore HSK2 jade fixes and repair mobile acceptance | Open; preserve until diff/coverage verification |
+| [#315](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/315) | Course UI / HSK1 and HSK2 | HSK2: restore the approved jade theme on grammar and tests | Open; preserve until diff/coverage verification |
+| [#302](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/302) | Tone / acoustic assessment | Research: Panda Tone Validator V6 syllable comparison | Open; preserve until diff/coverage verification |
+| [#306](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/306) | Brain / ordinary Panda AI | Panda AI memory 2.0 — confirmed profile and focused review (stage 1) | Open; preserve until diff/coverage verification |
+| [#311](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/311) | Street AI / voice call | Panda Street Call — lesson 1 incoming voice practice pilot | Open; preserve until diff/coverage verification |
+| [#308](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/308) | Street HSK1 / audio | Panda Street HSK1: extend verified Sakura design to all seven lessons | Open; preserve until diff/coverage verification |
+| [#305](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/305) | Street AI / voice call | Panda Street AI — integrate voice recovery and topic navigation on current main | Open; preserve until diff/coverage verification |
+| [#304](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/304) | Brain / ordinary Panda AI | Panda AI Non-Stop — уточнение времени, голода и отказа | Open; preserve until diff/coverage verification |
+| [#291](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/291) | Course UI / HSK1 and HSK2 | HSK2 №1 «О себе» — изолированная тестовая версия Panda Go Premium | Open; preserve until diff/coverage verification |
+| [#299](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/299) | Tone / acoustic assessment | Research: independent 128-recording Panda Tone acoustic benchmark | Open; preserve until diff/coverage verification |
+| [#254](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/254) | Tone / acoustic assessment | Panda Tone r566: quiet phrase capture and provisional syllable review | Open; preserve until diff/coverage verification |
+| [#294](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/294) | Release / QA / offline | Panda Go — сохранить проверенные исправления Android поверх текущего релиза | Open; preserve until diff/coverage verification |
+| [#290](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/290) | Street AI / voice call | Panda Street — чистые кнопки и восстановление голосового диалога | Open; preserve until diff/coverage verification |
+| [#288](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/288) | Brain / ordinary Panda AI | Panda AI — basic sleep questions and contextual travel dates | Open; preserve until diff/coverage verification |
+| [#287](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/287) | Street HSK1 / audio | Panda Street: adult HSK2-inspired lesson standard (1–3) | Open; preserve until diff/coverage verification |
+| [#279](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/279) | Brain / ordinary Panda AI | Panda Go: personal Chinese story pilot for HSK2 My Day | Open; preserve until diff/coverage verification |
+| [#276](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/276) | Street AI / voice call | Panda Street: fix local navigation and topic selection | Open; preserve until diff/coverage verification |
+| [#277](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/277) | Brain / ordinary Panda AI | Panda AI — исправления по реальной проверке Android 27.11 | Open; preserve until diff/coverage verification |
+| [#270](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/270) | Course UI / HSK1 and HSK2 | Panda Go v574 — цельное главное меню по фото 2 | Open; preserve until diff/coverage verification |
+| [#263](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/263) | Street AI / voice call | Panda Street — approved Live Personality V1.2 | Open; preserve until diff/coverage verification |
+| [#262](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/262) | Course UI / HSK1 and HSK2 | Panda Go — полноэкранное меню с четырьмя увеличенными кнопками | Open; preserve until diff/coverage verification |
+| [#247](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/247) | Street HSK1 / audio | Panda Street v563: full lesson audio and compact Sakura screens | Open; preserve until diff/coverage verification |
+| [#250](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/250) | Tone / acoustic assessment | Panda Tone: integrate acoustic training onto v563 | Open; preserve until diff/coverage verification |
+| [#235](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/235) | Tone / acoustic assessment | Panda Tone: actionable feedback on four tone contours | Open; preserve until diff/coverage verification |
+| [#237](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/237) | Release / QA / offline | Panda AI Android QA: align legacy tests with current Panda screen and install-time cache | Open; preserve until diff/coverage verification |
+| [#245](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/245) | Street HSK1 / audio | Complete visible Panda Street lesson 2 audio controls | Open; preserve until diff/coverage verification |
+| [#240](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/240) | Course UI / HSK1 and HSK2 | HSK2 lesson 1 — approved Speech layout reference 39193 | Open; preserve until diff/coverage verification |
+| [#233](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/233) | Street HSK1 / audio | Panda Street: полноценная перестройка уроков по исходному HSK1 и ремонт управления AI | Open; preserve until diff/coverage verification |
+| [#236](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/236) | Brain / ordinary Panda AI | Panda Go — продолжение семейных диалогов и финальный аудит | Open; preserve until diff/coverage verification |
+| [#232](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/232) | Release / QA / offline | Совместная проверка релиза Panda Go v552 и дизайна Panda Street HSK1 | Open; preserve until diff/coverage verification |
+| [#230](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/230) | Street HSK1 / audio | Panda Street HSK1: единый дизайн уроков по стандарту Panda Go | Open; preserve until diff/coverage verification |
+| [#229](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/229) | Course UI / HSK1 and HSK2 | Course audit stage 1: HSK2 progress, HSK1 pronouns and pinyin | Open; preserve until diff/coverage verification |
+| [#228](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/228) | Release / QA / offline | Panda Go 1.0: restore comprehensive course QA | Open; preserve until diff/coverage verification |
+| [#211](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/211) | Brain / ordinary Panda AI | DRAFT v544 Panda AI: справа оставить «Все темы» и «Уроки», убрать «Тренажёр» и длинный fallback | Open; preserve until diff/coverage verification |
+| [#206](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/206) | Brain / ordinary Panda AI | Panda AI v541: restore approved Panda screen + friendly Chinese name dialogue | Open; preserve until diff/coverage verification |
+| [#201](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/201) | Street AI / voice call | [BLOCKED / DRAFT] Panda Street animation experiments — needs hand-built art layers | Open; preserve until diff/coverage verification |
+| [#209](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/209) | Tone / acoustic assessment | HSK2 урок 3: не оценивать оба тона без достаточного голоса по каждому слогу | Open; preserve until diff/coverage verification |
+| [#197](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/197) | Brain / ordinary Panda AI | Panda AI: HSK1/HSK2 разговорные ответы, отрицания и вопросы (Android) | Open; preserve until diff/coverage verification |
+| [#189](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/189) | Release / QA / offline | Panda Go v527: lean install cache, complete offline download and refreshed QA | Open; preserve until diff/coverage verification |
+| [#187](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/187) | Tone / acoustic assessment | HSK2 lesson 3: prevent false two-syllable F0 readiness | Open; preserve until diff/coverage verification |
+| [#185](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/185) | Brain / ordinary Panda AI | Panda AI: официальный каталог тем HSK 2–3 и план разговорных сценариев | Open; preserve until diff/coverage verification |
+| [#182](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/182) | Brain / ordinary Panda AI | Panda AI: надёжное аудио, безопасное ASR и согласованный офлайн-пакет | Open; preserve until diff/coverage verification |
+| [#161](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/161) | Course UI / HSK1 and HSK2 | HSK 2: единые 9 обложек и стиль всех 10 уроков — тестовая версия | Open; preserve until diff/coverage verification |
+| [#142](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/142) | Brain / ordinary Panda AI | Panda AI: бесплатный тест на Supabase (10 ответов → 3) | Open; preserve until diff/coverage verification |
+| [#140](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/140) | Brain / ordinary Panda AI | Panda AI: model A quota pilot (10/day for 30 days → 3/day) | Open; preserve until diff/coverage verification |
+| [#112](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/112) | Brain / ordinary Panda AI | DRAFT Panda AI v411: 10 MP3 uploaded + CI passed — Android listening sign-off pending | Open; preserve until diff/coverage verification |
+| [#116](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/116) | Release / QA / offline | QA: допродажная проверка ссылок HSK1 и аудио Panda AI (без изменения дизайна) | Open; preserve until diff/coverage verification |
+| [#81](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/81) | Brain / ordinary Panda AI | Panda AI v322 — гибридный локальный AI в существующей Панде (тест, без API) | Open; preserve until diff/coverage verification |
+| [#78](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/78) | Brain / ordinary Panda AI | Panda AI v307 — 学习中文 → 我学习中文 с оригинальным голосом B01–B10 | Open; preserve until diff/coverage verification |
+| [#74](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/74) | Course UI / HSK1 and HSK2 | HSK 2 · светлый дизайн, HSK 1-повторение, знакомство и разговорная практика | Open; preserve until diff/coverage verification |
+| [#65](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/65) | Brain / ordinary Panda AI | Panda AI — разговорная практика без платного API по всем 7 урокам (бета) | Open; preserve until diff/coverage verification |
+| [#54](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/54) | Archived-candidate voice evaluations; retain until coverage verified | Panda Go HSK1: настоящая женская озвучка Юэ Тань — аудит покрытия и MP3 | Open; preserve until diff/coverage verification |
+| [#53](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/53) | Archived-candidate voice evaluations; retain until coverage verified | Panda Go: Delicate — 6 отдельных пробных китайских MP3 для проверки произношения | Open; preserve until diff/coverage verification |
+| [#52](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/52) | Archived-candidate voice evaluations; retain until coverage verified | Аудиопрослушивание: четыре новых женских китайских голоса на медленном темпе | Open; preserve until diff/coverage verification |
+| [#48](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/48) | Archived-candidate voice evaluations; retain until coverage verified | Аудиопроба Panda Go: новые женские голоса на китайском, без замены действующих | Open; preserve until diff/coverage verification |
+| [#40](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/40) | Release / QA / offline | Audit candidate: fix dialogue loading and 39 vocabulary images; release blocked | Open; preserve until diff/coverage verification |
+| [#19](https://github.com/trommelschlager-ai/chinese-coach-pwa/pull/19) | Archived-candidate voice evaluations; retain until coverage verified | v74: softer Xiaoxuan voice for all Pinyin A–Z samples | Open; preserve until diff/coverage verification |
+
+## Acceptance order
+1. Baseline CI: fix actual install budget and route checks; no weakening of assertions.
+2. Brain: compare shared modules across #309/#311/#336 with #338, preserve separate voices and UI. Test both text and ASR with contextual time, negation, age, repair, memory and corrections.
+3. Speech: keep V6/V7 research isolated until labeled acoustic comparison and iFLYTEK end-to-end pass; preserve original recordings; no false pass on missing evidence.
+4. Courses: audit all reachable HSK1/HSK2/Street lessons, audio coverage, navigation, progress, and no-scroll mobile viewports 360/393/412/430. Complete approved Street HSK2 lesson 1 only; no new course scope.
+5. Release: actual Android mic and playback, approved MP3 coverage, all required CI green, deployment smoke and rollback plan. No main merge or old PR closure before verification.
+
+## Not yet verified
+Full local clone/test execution unavailable in current environment (DNS to github.com unavailable); connector-based read/write works. Exact runtime checks on combined head, full branch inventory outside open PRs, artifacts for acoustic replay, hardware Android mic, and actual deployment remain pending.
