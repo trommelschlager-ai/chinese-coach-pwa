@@ -37,6 +37,10 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 .street-speech-bubble::after{content:"";position:absolute;bottom:-9px;left:63%;width:17px;height:17px;transform:rotate(45deg);background:#fff8eb;border-bottom:1px solid #d6b17c;border-right:1px solid #d6b17c;pointer-events:none}
 .street-speech-bubble .result:empty{display:none}
 @media(max-height:700px){.street-dialogue-scene{min-height:clamp(225px,43svh,300px)}.street-dialogue-scene .street-speech-bubble{padding:7px 10px;gap:4px}}
+.street-example-scene{display:grid;grid-template-columns:clamp(72px,24%,120px) minmax(0,1fr);align-content:stretch;min-height:0;border:1px solid #d6b17c;background:#fff8eb}
+.street-example-scene .street-cafe{grid-area:1 / 1;align-self:stretch;width:100%;height:auto;aspect-ratio:auto;background-size:auto 350%;background-position:8% 52%}
+.street-example-scene .street-speech-bubble{grid-area:1 / 2;align-self:center;width:100%;margin:0;padding:12px 8px;border:0;border-radius:0;box-shadow:none;background:transparent}
+.street-example-scene .street-speech-bubble::after{display:none}
 </style>
 </head>
 <body>
@@ -45,6 +49,6 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 <section id="view" aria-labelledby="heading"></section>
 <nav id="nav" class="nav" aria-label="Навигация урока"></nav>
 </main>
-<script type="module" src="./assets/panda-street-hsk2-course.mjs?v=street-3d-scene"></script>
+<script type="module" src="./assets/panda-street-hsk2-course.mjs?v=street-example-art"></script>
 </body>
 </html>
