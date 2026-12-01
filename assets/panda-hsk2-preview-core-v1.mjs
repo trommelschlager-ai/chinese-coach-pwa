@@ -366,7 +366,7 @@ function respondIndependentNatural(input){
  note(natural.message);
  return true;
 }
-function submitHSK2(input){
+function submitHSK2(input,checked=null){
  // "Своя фраза" is conversation, not a scored HSK2 quiz.
  if(hsk2.openChat){
   const out=replyHSK2(input,hsk2.id,hsk2.index,true,hsk2.context);
@@ -393,11 +393,8 @@ function submitHSK2(input){
    'Продолжай разговор своими словами. Тоны произношения не оценивались.');
   return;
  }
- const t=getTopic(hsk2.id),q=t.questions[hsk2.index],prior=state.display,out=replyHSK2(input,hsk2.id,hsk2.index,hsk2.done,hsk2.context);
- // Origin-question wildcard used to accept any 我是… as a nationality.
- // A reviewed profession is an independent statement, not an origin answer.
- const possibleRoleInsteadOfOrigin=hsk2.id===101&&hsk2.index===0&&/^我(?:不)?是/.test(normalize(input));
- if(out.kind!=='accepted'&&(out.kind!=='variant'||possibleRoleInsteadOfOrigin||(['work-place','job-role','job-liking','work-busy','job-change','after-work'].includes(state.naturalAwaiting)||/^(intro-|family-|hobby-frequency:|food-|routine-|weather-|shop-|travel-|health-)/.test(String(state.naturalAwaiting||''))))&&respondIndependentNatural(input))return;
+ const t=getTopic(hsk2.id),q=t.questions[hsk2.index],prior=state.display,out=checked??replyHSK2(input,hsk2.id,hsk2.index,hsk2.done,hsk2.context);
+ if(out.kind!=='accepted'&&(out.kind!=='variant'||(['work-place','job-role','job-liking','work-busy','job-change','after-work'].includes(state.naturalAwaiting)||/^(intro-|family-|hobby-frequency:|food-|routine-|weather-|shop-|travel-|health-)/.test(String(state.naturalAwaiting||''))))&&respondIndependentNatural(input))return;
  const known=out.spoken||knownHSK2(input);const legacy=known?null:analyzeLearner(input,[1,2,3,4,5,6,7],null,curriculum,false);
  const spoken=known?{known:true,pinyin:known.pinyin,translation:known.ru}:legacy?.known?legacy:null;
  if('context' in out)hsk2.context=out.context;
@@ -503,6 +500,11 @@ function submit(raw){
   const question=getTopic(hsk2.id).questions[hsk2.index];
   const full=courseFragmentModel(input,hsk2.id,hsk2.index,question);
   if(full){
+   const result=replyHSK2(input,hsk2.id,hsk2.index,false,hsk2.context);
+   if(result.kind==='accepted'||result.kind==='variant'){
+    submitHSK2(input,result);
+    return;
+   }
    learner(input,null);
    modelFullAnswer(full);
    return;
