@@ -509,7 +509,7 @@ export const STREET_REVIEW_KEY='panda-street-grammar-review-v1';
 const REVIEW_DAY=86400000,REVIEW_INTERVALS=[1,3,7,14,30];
 function reviewCard(raw){
  if(!raw||typeof raw.zh!=='string'||typeof raw.py!=='string'||typeof raw.ru!=='string'||!raw.ru||raw.zh.length>100||raw.py.length>240||raw.ru.length>400||!/^[\p{Script=Han}\p{P}\s\d]+$/u.test(raw.zh))return null;
- return {zh:raw.zh,py:raw.py,ru:raw.ru,why:typeof raw.why==='string'?raw.why.slice(0,600):''};
+ return {zh:raw.zh,py:raw.py,ru:raw.ru,why:typeof raw.why==='string'?raw.why.slice(0,600):'',ruleId:typeof raw.ruleId==='string'&&/^[HP]\d{2}$/.test(raw.ruleId)?raw.ruleId:null};
 }
 export function readStreetReview(storage,now=Date.now()){
  try{
@@ -567,6 +567,71 @@ export function createStreetSpacedPractice(storage,clock=Date.now){
   if(!shown)correct++;
   if(!schedule(shown))saveFailed=true;
   index++;shown=false;return {kind:'matched',...view()};
+ }});
+}
+
+// Reviewed transfer tasks: choose another sentence from the same narrow rule family,
+// not an unrelated construction merely sharing the broad grammar category.
+const transferGroups=Object.freeze({
+ time:{ids:/^(?:H(?:39|40|41|42|43)|P(?:35|36|37|38|39))$/,label:'Время перед действием',tasks:[
+  ['我晚上十点睡觉。','Wǒ wǎnshang shí diǎn shuìjiào.','Я ложусь спать в десять вечера.',['睡觉','我','十点','晚上'],['晚上十点我睡觉']],
+  ['我八点去上班。','Wǒ bā diǎn qù shàngbān.','Я иду на работу в восемь.',['去上班','八点','我'],['八点我去上班']],
+  ['我每天六点起床。','Wǒ měitiān liù diǎn qǐchuáng.','Я каждый день встаю в шесть.',['起床','六点','我','每天'],['每天我六点起床','每天六点我起床']]
+ ]},
+ name:{ids:/^(?:H05|P20)$/,label:'叫 + имя',tasks:[
+  ['我叫安娜。','Wǒ jiào Ānnà.','Меня зовут Анна.',['安娜','叫','我'],[]],
+  ['我叫大卫。','Wǒ jiào Dàwèi.','Меня зовут Давид.',['大卫','我','叫'],[]]
+ ]},
+ surname:{ids:/^(?:H06|P21)$/,label:'姓 + фамилия',tasks:[
+  ['我姓李。','Wǒ xìng Lǐ.','Моя фамилия Ли.',['李','姓','我'],[]],
+  ['我姓张。','Wǒ xìng Zhāng.','Моя фамилия Чжан.',['张','我','姓'],[]]
+ ]},
+ residence:{ids:/^(?:H31|P28)$/,label:'住在 + место',tasks:[
+  ['我住在上海。','Wǒ zhù zài Shànghǎi.','Я живу в Шанхае.',['上海','住在','我'],[]],
+  ['我住在广州。','Wǒ zhù zài Guǎngzhōu.','Я живу в Гуанчжоу.',['广州','我','住在'],[]]
+ ]},
+ modal:{ids:/^(?:H(?:32|33|35)|P(?:29|30|31))$/,label:'Модальный глагол перед действием',tasks:[
+  ['我想去上海。','Wǒ xiǎng qù Shànghǎi.','Я хочу поехать в Шанхай.',['去上海','想','我'],[]],
+  ['我会说中文。','Wǒ huì shuō Zhōngwén.','Я умею говорить по-китайски.',['说中文','我','会'],[]],
+  ['我想学中文。','Wǒ xiǎng xué Zhōngwén.','Я хочу учить китайский.',['学中文','我','想'],[]]
+ ]},
+ place:{ids:/^(?:H(?:37|38)|P(?:33|34))$/,label:'在 + место перед действием',tasks:[
+  ['我在学校学中文。','Wǒ zài xuéxiào xué Zhōngwén.','Я учу китайский в школе.',['学中文','在学校','我'],['在学校我学中文']],
+  ['我在家吃饭。','Wǒ zài jiā chīfàn.','Я ем дома.',['吃饭','我','在家'],['在家我吃饭']],
+  ['我在公司学中文。','Wǒ zài gōngsī xué Zhōngwén.','Я учу китайский в компании.',['学中文','在公司','我'],['在公司我学中文']]
+ ]},
+ negHave:{ids:/^(?:H02|P19)$/,label:'没有 — отрицание 有',tasks:[
+  ['我没有时间。','Wǒ méiyǒu shíjiān.','У меня нет времени.',['时间','我','没有'],[]],
+  ['我没有钱。','Wǒ méiyǒu qián.','У меня нет денег.',['钱','没有','我'],[]]
+ ]},
+ negBe:{ids:/^(?:H01|P18)$/,label:'不是 — отрицание 是',tasks:[
+  ['我不是医生。','Wǒ bú shì yīshēng.','Я не врач.',['医生','我','不是'],[]],
+  ['我不是老师。','Wǒ bú shì lǎoshī.','Я не учитель.',['老师','不是','我'],[]]
+ ]}
+});
+export function createStreetTransferPractice(snapshot){
+ const corrections=snapshot?.state==='complete'&&Array.isArray(snapshot.stats?.corrections)?snapshot.stats.corrections:[];
+ const used=new Set(),originals=new Set(corrections.map(c=>clean(c.zh))),tasks=[];
+ for(const c of corrections){
+  if(typeof c.ruleId!=='string')continue;
+  const entry=Object.entries(transferGroups).find(([,v])=>v.ids.test(c.ruleId));
+  if(!entry||used.has(entry[0]))continue;
+  const [key,group]=entry,row=group.tasks.find(t=>!originals.has(clean(t[0])));
+  if(!row)continue;used.add(key);
+  tasks.push({label:group.label,zh:row[0],py:row[1],ru:row[2],chunks:row[3],alternatives:row[4]});
+ }
+ let index=0,attempts=0,correct=0,wrong=0,shown=false;
+ const view=()=>({index,total:tasks.length,attempts,correct,wrong,complete:index>=tasks.length,
+ card:index<tasks.length?{ru:tasks[index].ru,why:tasks[index].label,chunks:[...tasks[index].chunks],example:shown?{zh:tasks[index].zh,py:tasks[index].py}:null}:null});
+ return Object.freeze({snapshot:view,reveal(){if(index<tasks.length)shown=true;return view()},
+ answer(text){
+  if(index>=tasks.length)return {kind:'complete',...view()};
+  const value=clean(text);if(!value)return {kind:'empty',...view()};
+  attempts++;const task=tasks[index];
+  if([task.zh,...task.alternatives].some(x=>clean(x)===value)){
+   if(!shown)correct++;index++;shown=false;return {kind:'matched',...view()};
+  }
+  wrong++;shown=true;return {kind:'practice',...view()};
  }});
 }
 
@@ -747,7 +812,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      }
      stats.retries++;stats.grammarErrors++;needSupport();feedbackType='grammar';
      feedback='Грамматическая ошибка. Попробуй исправленный вариант.';
-     if(stats.corrections.length<5&&!stats.corrections.some(c=>c.zh===example.zh))stats.corrections.push({zh:example.zh,py:example.py||'',ru:example.ru||'',why:feedbackWhy});
+     if(stats.corrections.length<5&&!stats.corrections.some(c=>c.zh===example.zh))stats.corrections.push({zh:example.zh,py:example.py||'',ru:example.ru||'',why:feedbackWhy,ruleId:assessment.ruleId||null});
      return {kind:'retry',...snapshot()};
    }
    if(!fits){
