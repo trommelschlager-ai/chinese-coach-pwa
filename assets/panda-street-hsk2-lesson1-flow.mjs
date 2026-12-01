@@ -12,7 +12,20 @@ const lessonAudio = [
     reviewRef: 'reviewed:street-luvvoice-20261201-' + number
   }))
 ];
-const lookupLessonAudio = text => lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true});
+// Only exact male entries from the owner-approved legacy clip table, never provisional batches.
+const reusedLessonAudio = Object.freeze([
+  {
+    "hanzi": "老样子。",
+    "src": "./assets/panda-street-voice-v20261125/57.mp3",
+    "voiceId": "panda-street-luvvoice-male-approved-v1"
+  },
+  {
+    "hanzi": "你呢？",
+    "src": "./assets/panda-street-voice-v20261125/08.mp3",
+    "voiceId": "panda-street-luvvoice-male-approved-v1"
+  }
+]);
+const lookupLessonAudio = text => lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true}) || reusedLessonAudio.find(clip=>clip.hanzi.replace(/[\s\p{P}]/gu,'')===String(text??'').replace(/[\s\p{P}]/gu,'')) || null;
 const stages = ['Новые слова и иероглифы','Ключевые фразы и выражения','Аудирование','Произношение и тоны','Сообщения от панды','Звонок панды','Street Challenge','Моя история и итоги'];
 const words=LESSON1.words;
 const streetPhrases=LESSON1.phrases;
