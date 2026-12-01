@@ -503,10 +503,10 @@ export function saveStreetCallMemory(storage,snapshot){
 }
 
 export function createStreetCall({assessReply=null,topic='greeting',personality='street',rng=Math.random,memory=null,adaptive=false}={}){
- let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null,clarification=null,aside=null,reaction=null;
+ let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null,clarification=null,aside=null,reaction=null,feedbackType=null,feedbackWhy='';
  const sessionFacts={},recapFacts={};
  const answeredFree=new Set();
- const stats={accepted:0,retries:0,hints:0,uncertain:0,clarifications:0,questions:0,help:0,compound:0,corrections:[]};
+ const stats={accepted:0,retries:0,hints:0,uncertain:0,clarifications:0,questions:0,help:0,compound:0,grammarErrors:0,recognitionChecks:0,offTopic:0,unrecognized:0,corrections:[]};
  let difficulty='normal',struggle=0,streak=0,extraAdded=false,pendingTime=null;
  const supportPrompt=()=>{const p=clarification||turns[index]?.prompt;if(!p)return null;return difficulty==='supported'&&!clarification&&!mission&&equivalentSimple.has(p.zh)?easierPrompts[p.zh]:styledPrompt(p,selectedPersonality,mission);};
  const needSupport=()=>{struggle++;streak=0;if(adaptive&&struggle>=2)difficulty='supported';};
@@ -519,7 +519,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
  const welcome=priorFacts.name?{zh:priorFacts.name+'，好久不见！',py:'Hǎojiǔ bú jiàn! (имя: '+priorFacts.name+')',ru:'Давно не виделись, '+priorFacts.name+'!'}:null;
- const snapshot=()=>({state,index,free,freeTurns,freeStatements,freeTopic,mission,adaptive,difficulty,stats:{...stats,corrections:stats.corrections.map(x=>({...x}))},welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:supportPrompt()}:null,aside,reaction:styledReaction(reaction,selectedPersonality,mission),review,speed,feedback,example,sessionFacts:{...sessionFacts},recap:buildRecap(recapFacts,sessionFacts,mission)});
+ const snapshot=()=>({state,index,free,freeTurns,freeStatements,freeTopic,mission,adaptive,difficulty,stats:{...stats,corrections:stats.corrections.map(x=>({...x}))},welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:supportPrompt()}:null,aside,reaction:styledReaction(reaction,selectedPersonality,mission),review,speed,feedback,feedbackType,feedbackWhy,example,sessionFacts:{...sessionFacts},recap:buildRecap(recapFacts,sessionFacts,mission)});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
@@ -528,7 +528,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    let value=clean(text);
    if(!value||(fromSpeech&&Number.isFinite(confidence)&&confidence<.85)){stats.uncertain++;return {kind:'uncertain',...snapshot()};}
    const current=turns[index],help=helpIntent(value);
-   aside=null;reaction=null;
+   aside=null;reaction=null;feedbackType=null;feedbackWhy='';
    if(help){
      stats.help++;
      if(help==='slow')speed=.8;
@@ -642,14 +642,29 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    const invalidComparison=current===choiceCompare&&/^(?:我觉得)?(地铁|公交车)比\1(?:更)?方便$/.test(value);
    let assessment=null;
    try{assessment=assessReply?.(text,current.prompt)||null}catch{}
-   if(invalidComparison||(!current.answers.test(candidate)&&!parts&&!grammarAccepted)){
-     stats.retries++;needSupport();review=true;example=current.model;
-     if(assessment?.correction?.zh&&current.answers.test(clean(assessment.correction.zh))){
-       example=assessment.correction;feedback='Попробуй исправить предложение и повторить.';
-       if(stats.corrections.length<5&&!stats.corrections.some(c=>c.zh===example.zh))stats.corrections.push({zh:example.zh,py:example.py||'',ru:example.ru||''});
-     }else{
-       feedback=assessment?.known?'Я понял фразу, но сейчас нужен ответ на этот вопрос.':'Пока не уверен, что понял ответ. Попробуй сказать, например:';
+   const fits=!invalidComparison&&(current.answers.test(candidate)||Boolean(parts)||grammarAccepted);
+   // A correction must have a reviewed source AND independently fit the pending question.
+   // Accept natural variants before suggestions, except an exact reviewed rule for a real error.
+   const corrected=clean(assessment?.correction?.zh||'');
+   const correctedCandidate=activityQuestion?(wrongPeriod(corrected,current)?'':corrected.replace(timedActivity,'')):corrected;
+   const reviewedFix=assessment?.correctionEvidence==='reviewed'&&corrected&&corrected!==clean(text)&&current.answers.test(correctedCandidate)&&!/[？?]/u.test(assessment.correction.zh);
+   // ASR confidence is not proof of what was actually said. Ask to confirm the transcript.
+   if(reviewedFix){
+     review=true;example=assessment.correction;feedbackWhy=assessment.why||'';
+     if(fromSpeech){
+       stats.recognitionChecks++;feedbackType='transcript';
+       feedback='Проверь, правильно ли распознана твоя фраза. Если текст верный, попробуй этот вариант:';
+       return {kind:'verify',...snapshot()};
      }
+     stats.retries++;stats.grammarErrors++;needSupport();feedbackType='grammar';
+     feedback='Грамматическая ошибка. Попробуй исправленный вариант.';
+     if(stats.corrections.length<5&&!stats.corrections.some(c=>c.zh===example.zh))stats.corrections.push({zh:example.zh,py:example.py||'',ru:example.ru||''});
+     return {kind:'retry',...snapshot()};
+   }
+   if(!fits){
+     stats.retries++;needSupport();review=true;example=current.model;
+     if(assessment?.known){stats.offTopic++;feedbackType='off-topic';feedback='Я понял фразу, но сейчас нужен ответ на этот вопрос.';}
+     else{stats.unrecognized++;feedbackType='unknown';feedback='Пока не уверен, что понял ответ. Попробуй сказать, например:';}
      return {kind:'retry',...snapshot()};
    }
    if(selectedTopic==='greeting'&&index===0){
