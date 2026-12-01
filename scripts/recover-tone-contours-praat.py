@@ -75,6 +75,17 @@ def recover(points):
         "normalized_shape_semitones": shape,
     }
 
+def alternate_track(samples):
+    """Higher-resolution candidate track; diagnostic only, never used to grade."""
+    sound = parselmouth.Sound(samples, sampling_frequency=24000)
+    pitch = sound.to_pitch_ac(
+        time_step=0.005, pitch_floor=80, pitch_ceiling=650,
+        very_accurate=True)
+    points = [(float(t), float(12 * np.log2(f)))
+              for t, f in zip(pitch.xs(), pitch.selected_array["frequency"])
+              if f > 0]
+    return points
+
 rows = []
 for path, syllable, tone, char, source in cases:
     raw, samples = decode(path)
@@ -83,6 +94,8 @@ for path, syllable, tone, char, source in cases:
     frequencies = pitch.selected_array["frequency"]
     points = [(float(t), float(12 * np.log2(f)))
               for t, f in zip(pitch.xs(), frequencies) if f > 0]
+    primary = recover(points)
+    alternate_points = alternate_track(samples)
     row = {
         "file": path.name,
         "source": source,
@@ -91,7 +104,14 @@ for path, syllable, tone, char, source in cases:
         "character": char,
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "praat_voiced_frame_count": len(points),
-        **recover(points),
+        **primary,
+        "alternate_track": {
+            "parameters": {"engine": "Praat autocorrelation", "pitch_floor_hz": 80,
+                           "pitch_ceiling_hz": 650, "frame_step_seconds": 0.005,
+                           "very_accurate": True},
+            "praat_voiced_frame_count": len(alternate_points),
+            **recover(alternate_points),
+        },
     }
     rows.append(row)
 
@@ -111,11 +131,13 @@ report = {
         "minimum_run_span_seconds": 0.05,
         "minimum_populated_bins": 4,
         "thresholds_affect_only_diagnostic_eligibility": True,
+        "alternate_track_is_diagnostic_only": True,
     },
     "limits": [
         "No independent ASR or human-reviewed syllable boundaries.",
         "Native labels are corpus labels; Street labels are intended labels.",
         "Single-syllable clips use the longest continuous voiced run.",
+        "Alternate high-resolution tracks are exploratory only and do not replace primary tracks.",
         "Contours are acoustic evidence, not validated grades or general accuracy."
     ],
     "rows": rows,

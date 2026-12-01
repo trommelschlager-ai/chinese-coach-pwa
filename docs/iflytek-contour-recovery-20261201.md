@@ -28,4 +28,10 @@ Added `scripts/recover-tone-contours-praat.py` and a workflow step that appends 
 
 Workflow #8 completed successfully. Python compilation, the original 14-clip paired replay, the new Praat probe, and artifact upload all completed successfully. No iFLYTEK requests were made.
 
+## Follow-up sensitivity probe
+
+An offline local replay of the same frozen files also tried an exploratory Praat autocorrelation profile at 5 ms, 80–650 Hz, with very-accurate mode. It produced eligible 5-bin candidate arrays for 14/14 clips, but that is only frame coverage: the output is not promoted to a recovered or graded contour. The Street candidates show why: `16.mp3` contains a final-bin jump of +22.6576 semitones, `17.mp3` falls across all five bins despite intended tone 3, and `15.mp3` has a steep falling profile for intended tone 1. `18.mp3` has a non-monotonic profile with an unsupported mid-track rise. These values make the alternate settings unsuitable as a grading fix without reviewed syllable boundaries and a speaker-reviewed reference.
+
+The paired-replay script now records this higher-resolution profile alongside (not instead of) the original 10 ms/60 Hz primary profile. Both use the same frozen recordings; SHA-256 values are retained. The next workflow run must confirm the expanded artifact. This is diagnostic instrumentation only: it does not change classifier thresholds, grades, production code, or audio.
+
 Next action: keep learner grading abstaining; review or replace the two unusable Street reference recordings only after separate approval and human/native-speaker review. Do not infer labels from the recovered curves.
