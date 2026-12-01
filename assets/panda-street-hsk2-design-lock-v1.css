@@ -202,3 +202,9 @@ body[data-stage="1"] .tiles button:disabled{opacity:.55}
    Source: 941×1672; crop x=0, y=150, w=941, h=600. Original screenshot is retained untouched. */
 body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait{height:auto;max-height:none;aspect-ratio:941/600;width:min(100%,56.46dvh);margin-inline:auto}
 body[data-screen="call"] .call-portrait img,body[data-screen="call"][data-call-state="active"] .call-portrait img{width:100%;height:auto;max-width:none;left:0;top:-25%}
+
+/* Separate dialing state: never show the active conversation before the answer. */
+.call-ringing{font-size:clamp(20px,5.5vw,27px);animation:call-pulse 1.4s ease-in-out infinite}
+.call-status{color:#e4d7bc;font-size:16px}
+@keyframes call-pulse{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.call-ringing{animation:none}}

@@ -30,7 +30,7 @@ with sync_playwright() as p:
             if sizes["scrollWidth"]>width+1: FAIL.append(f"{width} {name}: horizontal overflow")
             if sizes["smallButtons"]: FAIL.append(f"{width} {name}: small buttons {sizes['smallButtons']}")
             if any(not i["ok"] for i in sizes["images"]): FAIL.append(f"{width} {name}: broken image")
-            if name in ("06-incoming","06-active","06-followup"):
+            if name in ("06-incoming","06-active","06-followup","06-dialing"):
                 assert page.locator(".call-portrait img").get_attribute("src").endswith("/06a-incoming.png"), "Approved clean portrait must be used"
             expected_art={"00-cover":"cover","01-words":"word-recent","01-words-page2":"word-tired","02-1":"phrases","02-2":"secrets","02-3":"builder","02-4":"practice","03-listening":"listening","04-tones":"tones","05-messages":"messages","07-challenge":"challenge","08-recap":"recap"}.get(name)
             if expected_art and page.locator(f'[data-reference-art="{expected_art}"] img').count()!=1: FAIL.append(f"{width} {name}: missing approved artwork {expected_art}")
@@ -61,6 +61,14 @@ with sync_playwright() as p:
             open_stage(3);capture("04-tones")
             open_stage(4);capture("05-messages")
             open_stage(5);capture("06-incoming")
+            click("Позвонить самому")
+            assert page.locator("body").get_attribute("data-call-state")=="dialing"
+            page.wait_for_timeout(1000)
+            assert page.locator("body").get_attribute("data-call-state")=="dialing"
+            page.wait_for_function("document.body.dataset.callState === 'active'", timeout=5000)
+            capture("06-active")
+            click("Завершить")
+            open_stage(5)
             click("Ответить");capture("06-active")
             click("Написать")
             click("Говорить")
@@ -76,6 +84,13 @@ with sync_playwright() as p:
             assert page.get_by_text("你在忙什么呢？",exact=True).is_visible()
             capture("06-followup")
             click("Завершить")
+            click("Позвонить снова")
+            assert page.locator("body").get_attribute("data-call-state")=="dialing"
+            assert not page.get_by_role("button",name="Говорить",exact=True).is_visible()
+            capture("06-dialing")
+            click("Отменить звонок")
+            page.wait_for_timeout(2800)
+            assert page.locator("body").get_attribute("data-call-state")=="ended"
             click("К Street Challenge")
             capture("07-challenge")
             page.locator("#view textarea").fill("马马虎虎。你呢？");click("Проверить")

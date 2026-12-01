@@ -76,6 +76,8 @@ let substep=0,phraseIndex=0,wordPage=0,callActive=false,callEnded=false,challeng
 let story = load(recordingKey, null);
 let result = {listening: Boolean(saved.listening), said: Boolean(saved.said), mission: Boolean(saved.mission), written:Array.isArray(saved.written)?saved.written.filter(x=>['忙','累','近'].includes(x)):[]};
 let callRecap=[],callLastLine=null;
+let callDialing=false;
+const DIAL_DELAY=2600;
 let practice = newPractice();
 let mission = newPractice();
 
@@ -343,8 +345,60 @@ function dialog(host, state, isMission) {
   const hint=el('p',help,'panel');hint.hidden=true;host.append(hint);
 }
 
+// Original synthesized telephone signals, independent of the approved speech recordings.
+// Audio and vibration are best-effort: mobile browsers may disable either.
+function callSignal(kind){
+  let context=null, interval=null, limit=null, closed=false;
+  const nodes=new Set();
+  const vibrate=pattern=>{try{navigator.vibrate?.(pattern)}catch{}};
+  function stop(){
+    if(closed)return;closed=true;clearInterval(interval);clearTimeout(limit);
+    document.removeEventListener('visibilitychange',hidden);
+    window.removeEventListener('pagehide',stop);
+    vibrate(0);
+    for(const node of nodes){try{node.stop()}catch{}}
+    nodes.clear();if(context){try{context.close().catch(()=>{})}catch{}}
+  }
+  function hidden(){if(document.hidden)stop()}
+  document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',stop,{once:true});
+  if(document.hidden){stop();return stop}
+  try{const AudioContext=window.AudioContext||window.webkitAudioContext;if(AudioContext){context=new AudioContext();context.resume().catch(()=>{})}}catch{}
+  function tone(frequency,offset,length){
+    if(closed||!context||context.state==='closed')return;
+    try{
+      const osc=context.createOscillator(),gain=context.createGain(),t=context.currentTime+offset;
+      osc.type='sine';osc.frequency.value=frequency;
+      gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.065,t+.025);
+      gain.gain.setValueAtTime(.065,t+length-.035);gain.gain.linearRampToValueAtTime(0,t+length);
+      osc.connect(gain);gain.connect(context.destination);nodes.add(osc);
+      osc.onended=()=>{nodes.delete(osc);osc.disconnect();gain.disconnect()};
+      osc.start(t);osc.stop(t+length+.01);
+    }catch{}
+  }
+  function pulse(){
+    if(closed)return;
+    if(kind==='incoming'){
+      tone(523.25,0,.18);tone(659.25,.21,.18);tone(783.99,.42,.3);vibrate([220,120,220]);
+    }else{tone(425,0,.72)}
+  }
+  pulse();interval=setInterval(pulse,kind==='incoming'?1800:1400);
+  limit=setTimeout(stop,kind==='incoming'?30000:DIAL_DELAY);
+  return stop;
+}
+function connectCall(){
+  if(step!==5)return;
+  practice=newPractice();callLastLine=null;callDialing=false;callActive=true;callEnded=false;
+  render();const live=document.querySelector('.call [role=status]');if(live)playClips([question],live);
+}
+function dialCall(){
+  if(step!==5||callDialing||callActive)return;
+  callDialing=true;render();
+}
+function cancelDial(){
+  if(!callDialing)return;callDialing=false;callActive=false;callEnded=true;render();
+}
 function go(next) {
-  if(next!==step){substep=0;selected=[];callActive=false;callEnded=false;challengeHint=false;}
+  if(next!==step){substep=0;selected=[];callActive=false;callEnded=false;callDialing=false;challengeHint=false;}
   step = next;
   writing = false;
   if (step === -1) {
@@ -367,7 +421,7 @@ function render() {
   view.replaceChildren();
   document.body.dataset.screen=step===5?'call':'lesson';
   document.body.dataset.stage=String(step);
-  document.body.dataset.callState=callActive?'active':callEnded?'ended':'incoming';
+  document.body.dataset.callState=callDialing?'dialing':callActive?'active':callEnded?'ended':'incoming';
   document.body.dataset.writing=writing?'yes':'no';
   document.body.dataset.substep=String(substep);
   document.getElementById('counter').textContent = step < 0 ? 'УРОК 1' : (step + 1) + ' / 8';
@@ -483,11 +537,20 @@ function render() {
   if(step===4){const status=statusLine(),field=el('textarea');field.placeholder='Ответ Панде';const messageHero=el('section','','lesson-art-row message-art-row');messageHero.append(exactArt('messages','stage-portrait'),phrase(clipLine,'Панда'));view.append(messageHero);const play=playControl([clipLine],'Прослушать сообщение',status);if(play)view.append(play);const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Отправить',()=>{const t=field.value.trim().replace(/[。！？，,.!?\s]/g,'');status.textContent=/^(?:我)?(?:也)?(?:有点|很)?忙$|^(?:好|好的|我知道了|没事|你忙吧|你先忙吧|加油|辛苦了)$/.test(t)?'Ответ подходит.':'Пока смысл не подтверждён. Можно сказать проще.'},'primary')),status,details('Подсказка',phrase(['你先忙吧！','Nǐ xiān máng ba!','Тогда занимайся своими делами!'])));next('К звонку');}
   if(step===5){
     const host=el('section','','call');view.append(host);host.append(callPortrait());
+    if(callDialing){
+      nav.replaceChildren();
+      host.append(el('div','正在呼叫…','zh'),el('h2','Вызов Panda Street…','call-ringing'),el('p','Ожидаем ответа','call-status'));
+      host.append(button('Отменить звонок',cancelDial,'hang'));
+      dispose.push(callSignal('outgoing'));
+      const timer=setTimeout(()=>{if(step===5&&callDialing&&!document.hidden)connectCall();else if(step===5&&callDialing)cancelDial()},DIAL_DELAY);
+      dispose.push(()=>clearTimeout(timer));
+      return;
+    }
     if(!callActive){
       host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p','Учебный звонок'));
       if(callEnded&&callLastLine)host.append(phrase([callLastLine.zh,callLastLine.py,callLastLine.ru]));
-      host.append(group(button(callEnded?'Далее':'Отклонить',()=>go(6),'hang'),button(callEnded?'Позвонить снова':'Ответить',()=>{practice=newPractice();callLastLine=null;callActive=true;callEnded=false;render();const live=document.querySelector('.call [role=status]');if(live)playClips([question],live)},'accept')));
-      if(callEnded)next('К Street Challenge');return;
+      host.append(group(button(callEnded?'Далее':'Отклонить',()=>go(6),'hang'),button(callEnded?'Позвонить снова':'Ответить',callEnded?dialCall:connectCall,'accept')));
+      if(callEnded)next('К Street Challenge');else{host.append(button('Позвонить самому',dialCall));dispose.push(callSignal('incoming'));}return;
     }
     nav.replaceChildren();dialog(host,practice,false);
     host.append(button('Завершить',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
