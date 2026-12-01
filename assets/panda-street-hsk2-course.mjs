@@ -48,6 +48,8 @@ function button(label, action, className = '') {
 }
 
 function heading(title) {
+  stopListening();
+  stopListening = () => {};
   view.replaceChildren();
   nav.replaceChildren();
   const heading = element('h1', title);
@@ -101,11 +103,57 @@ function showTopics(index) {
 
 function showIntroductionCall() {
   heading('Звонок Панды');
-  view.append(element('p', 'Ответь на три вопроса по-китайски. В этой тренировке ответы пишутся текстом.'));
+  view.append(element('p', 'Ответь на три вопроса по-китайски. Ответ можно произнести или написать.'));
   nav.append(button('Назад', () => showTopics(0)), button('Ответить', () => showCallTurn(0, []), 'primary'));
 }
 
 const normalizeAnswer = text => text.replace(/[\s\p{P}]/gu, '');
+
+let stopListening = () => {};
+
+function speechInput(input, feedback) {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let active;
+  const mic = button('Говорить', () => {
+    if (!Recognition) {
+      feedback.textContent = 'Голосовой ввод недоступен. Напиши ответ.';
+      return;
+    }
+    const recognition = new Recognition();
+    recognition.lang = 'zh-CN';
+    recognition.interimResults = false;
+    active = recognition;
+    mic.disabled = true;
+    feedback.textContent = 'Слушаю…';
+    const finish = message => {
+      active = undefined;
+      mic.disabled = false;
+      feedback.textContent = message;
+    };
+    recognition.onresult = event => {
+      if (active !== recognition) return;
+      input.value = event.results[event.resultIndex][0].transcript;
+      finish('Проверь распознанный текст и нажми «Отправить».');
+    };
+    recognition.onerror = () => {
+      if (active === recognition) finish('Не удалось распознать речь. Попробуй ещё раз или напиши ответ.');
+    };
+    recognition.onend = () => {
+      if (active === recognition) finish('Речь не распознана. Попробуй ещё раз или напиши ответ.');
+    };
+    try {
+      recognition.start();
+    } catch {
+      finish('Микрофон недоступен. Попробуй ещё раз или напиши ответ.');
+    }
+  });
+  stopListening = () => {
+    const recognition = active;
+    active = undefined;
+    if (recognition) recognition.abort();
+  };
+  return mic;
+}
 
 function showCallTurn(index, replies) {
   const [, question, py, ru, answer, answerPy, answerRu, parts] = introduction[index];
@@ -115,7 +163,8 @@ function showCallTurn(index, replies) {
   input.setAttribute('aria-label', 'Ответ по-китайски');
   const feedback = status();
   const hint = button('Подсказка', () => hint.replaceWith(phrase(answer, answerPy, answerRu)));
-  view.append(phrase(question, py, ru), input, feedback, hint);
+  const mic = speechInput(input, feedback);
+  view.append(phrase(question, py, ru), input, feedback, mic, hint);
   nav.append(button('Завершить', () => showTopics(0)), button('Отправить', () => {
     const reply = normalizeAnswer(input.value);
     const model = normalizeAnswer(answer);
@@ -126,6 +175,8 @@ function showCallTurn(index, replies) {
     const nextReplies = [...replies, [answer, answerPy, answerRu]];
     if (reply !== model) {
       feedback.textContent = 'Короткий ответ подходит. Попробуй сказать полностью.';
+      stopListening();
+      mic.hidden = true;
       input.replaceWith(phrase(answer, answerPy, answerRu));
       hint.hidden = true;
       nav.lastElementChild.replaceWith(button('Дальше', () => advanceCall(index, nextReplies), 'primary'));
