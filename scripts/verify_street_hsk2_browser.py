@@ -32,6 +32,9 @@ with sync_playwright() as p:
             if any(not i["ok"] for i in sizes["images"]): FAIL.append(f"{width} {name}: broken image")
             if name in ("06-incoming","06-active","06-followup","06-dialing"):
                 assert page.locator(".call-portrait img").get_attribute("src").endswith("/06a-incoming.png"), "Approved clean portrait must be used"
+                portrait=page.locator(".call-portrait").bounding_box()
+                assert portrait["height"]/portrait["width"] >= 0.84, "Portrait must be substantially taller than the old landscape thumbnail"
+                assert page.locator("#counter").get_attribute("data-build")=="G"
             expected_art={"00-cover":"cover","01-words":"word-recent","01-words-page2":"word-tired","02-1":"phrases","02-2":"secrets","02-3":"builder","02-4":"practice","03-listening":"listening","04-tones":"tones","05-messages":"messages","07-challenge":"challenge","08-recap":"recap"}.get(name)
             if expected_art and page.locator(f'[data-reference-art="{expected_art}"] img').count()!=1: FAIL.append(f"{width} {name}: missing approved artwork {expected_art}")
             page.evaluate("window.scrollTo(0,0)")

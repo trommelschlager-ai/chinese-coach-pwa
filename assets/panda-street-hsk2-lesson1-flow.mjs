@@ -335,7 +335,7 @@ function dialog(host, state, isMission) {
       else {callLastLine=reply.panda;callActive=false;callEnded=true;render();}
     } else {render();if(step===5&&callActive){const nextPrompt=state.engine.getState().prompt;const extra=reply.reciprocal||(reply.kind==='question'?reply.panda:null);speakCall([...(extra?[[extra.zh,extra.py,extra.ru]]:[]),[nextPrompt.zh,nextPrompt.py,nextPrompt.ru]])}}
   }, 'primary');
-  const speak = speech(field, status,()=>{if(step===5&&callActive&&!callConnecting){callAutoListen=true;send.click()}});
+  const speak = speech(field, status,()=>{if(step===5&&callActive&&!callConnecting&&callAutoListen){send.click()}});
   const audio = playControl([current], 'Послушать Панду', status);
   if (audio) {audio.className='call-repeat';audio.textContent='♪';audio.setAttribute('aria-label','Послушать Панду');currentCard.append(audio);}
   const help = prompt === OPEN ? '还行吧 · 有点儿忙 · 有点儿累'
@@ -344,9 +344,9 @@ function dialog(host, state, isMission) {
       '你想休息一下吗？':'想休息 · 不想休息','最近忙啥呢？':'工作很忙 · 在上班','你晚上有什么计划？':'想休息 · 吃饭 · 睡觉','你晚上做什么？':'看电视 · 休息 · 学中文','你今天怎么样？':'很好 · 有点累','你吃饭了吗？':'吃了 · 还没吃','你做什么工作？':'我工作 · 我是老师'}[prompt.zh] || 'Можно ответить коротко.';
   field.hidden=true;send.hidden=true;
   const showText=button('Написать',()=>{callAutoListen=false;field.hidden=false;send.hidden=false;field.focus()});
-  if(speak){speak.className='green call-mic';const action=speak.onclick;speak.onclick=()=>{stopAudio();field.hidden=false;send.hidden=false;callAutoListen=true;action()};host.append(speak)}
+  if(speak){speak.className='green call-mic';const action=speak.onclick;speak.onclick=()=>{stopAudio();field.hidden=false;send.hidden=false;action()};host.append(speak)}
   host.append(group(showText,button('Подсказка',()=>{callAutoListen=false;hint.hidden=!hint.hidden})),field,send,status);
-  if(isMission===false){const mode=button(callAutoListen?'Non-Stop: вкл.':'Non-Stop: выкл.',()=>{callAutoListen=!callAutoListen;mode.textContent=callAutoListen?'Non-Stop: вкл.':'Non-Stop: выкл.'},'call-mode');host.append(mode)}
+  if(isMission===false){const mode=button(callAutoListen?'Non-Stop: вкл.':'Non-Stop: выкл.',()=>{callAutoListen=!callAutoListen;mode.textContent=callAutoListen?'Non-Stop: вкл.':'Non-Stop: выкл.';mode.setAttribute('aria-pressed',String(callAutoListen))},'call-mode');mode.setAttribute('aria-pressed',String(callAutoListen));host.append(mode)}
   const hint=el('p',help,'panel');hint.hidden=true;host.append(hint);
 }
 
@@ -403,7 +403,7 @@ function speakCall(lines){
 }
 function connectCall(){
   if(step!==5)return;
-  practice=newPractice();callLastLine=null;callDialing=false;callActive=true;callEnded=false;callConnecting=true;callAutoListen=false;
+  practice=newPractice();callLastLine=null;callDialing=false;callActive=true;callEnded=false;callConnecting=true;callAutoListen=true;
   render();
 }
 function dialCall(){
@@ -441,6 +441,7 @@ function render() {
   document.body.dataset.writing=writing?'yes':'no';
   document.body.dataset.substep=String(substep);
   document.getElementById('counter').textContent = step < 0 ? 'УРОК 1' : (step + 1) + ' / 8';
+  document.getElementById('counter').dataset.build='G';
   const progress = document.getElementById('progress');
   progress.setAttribute('aria-valuenow', String(step + 1));
   progress.firstChild.style.width = ((step + 1) / 8 * 100) + '%';
@@ -553,7 +554,7 @@ function render() {
   }
   if(step===4){const status=statusLine(),field=el('textarea');field.placeholder='Ответ Панде';const messageHero=el('section','','lesson-art-row message-art-row');messageHero.append(exactArt('messages','stage-portrait'),phrase(clipLine,'Панда'));view.append(messageHero);const play=playControl([clipLine],'Прослушать сообщение',status);if(play)view.append(play);const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Отправить',()=>{const t=field.value.trim().replace(/[。！？，,.!?\s]/g,'');status.textContent=/^(?:我)?(?:也)?(?:有点|很)?忙$|^(?:好|好的|我知道了|没事|你忙吧|你先忙吧|加油|辛苦了)$/.test(t)?'Ответ подходит.':'Пока смысл не подтверждён. Можно сказать проще.'},'primary')),status,details('Подсказка',phrase(['你先忙吧！','Nǐ xiān máng ba!','Тогда занимайся своими делами!'])));next('К звонку');}
   if(step===5){
-    const host=el('section','','call');view.append(host);host.append(callPortrait());
+    const host=el('section','','call');view.append(host);host.append(callPortrait());nav.replaceChildren();
     if(callDialing){
       nav.replaceChildren();
       host.append(el('div','正在呼叫…','zh'),el('h2','Вызов Panda Street…','call-ringing'),el('p','Ожидаем ответа','call-status'));

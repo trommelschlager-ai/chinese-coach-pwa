@@ -216,3 +216,30 @@ body[data-screen="call"] .call-mode{min-height:44px;font-size:13px;padding:4px 8
 .phone-note{grid-column:1/-1;font-size:13px;line-height:1.35;color:#60402b;margin:4px 0}
 body[data-stage="0"] .vocab-card:has(.phone-note){grid-column:1/-1}
 @media(max-height:700px){body[data-screen="call"] .call-portrait{width:min(100%,52dvh)}body[data-screen="call"][data-call-state="active"] .call-portrait{width:min(100%,52dvh)}}
+
+/* Revision G: the portrait is the dominant element, not a thumbnail in a card.
+   Retain the approved portrait source; increase scale uniformly and crop only side scenery. */
+body[data-screen="call"] main{min-height:100dvh;gap:0;padding:0;max-width:560px}
+body[data-screen="call"] #view{display:flex;flex-direction:column;flex:1;min-height:0;padding:6px 6px max(6px,env(safe-area-inset-bottom));gap:0}
+body[data-screen="call"] #view>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-screen="call"] #progress{height:3px;flex-shrink:0}
+body[data-screen="call"] .call{display:flex;flex-direction:column;flex:1;gap:8px;align-items:stretch;padding:7px;min-width:0;border-radius:20px;justify-content:flex-start;background:radial-gradient(ellipse at 50% 20%,#20242c,#101319 80%)}
+body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait{width:100%;height:auto;max-height:none;min-height:0;aspect-ratio:941/800;flex:none;position:relative;overflow:hidden;border-radius:16px;margin:0}
+body[data-screen="call"] .call-portrait img,body[data-screen="call"][data-call-state="active"] .call-portrait img{width:130%;height:auto;max-width:none;left:-15%;top:-24.375%;display:block}
+body[data-screen="call"][data-call-state="incoming"] .call-portrait,body[data-screen="call"][data-call-state="dialing"] .call-portrait{aspect-ratio:941/840}
+body[data-screen="call"][data-call-state="incoming"] .call-portrait img,body[data-screen="call"][data-call-state="dialing"] .call-portrait img{width:136%;left:-18%;top:-24.2857%}
+body[data-screen="call"] .call .hang,body[data-screen="call"] .call .accept{border-radius:28px;min-height:48px}
+body[data-screen="call"] .call .hang{background:linear-gradient(#ff5757,#d10b15 50%,#97060b);box-shadow:inset 0 0 0 1px #ff8279,0 3px 8px #d10b1538}
+body[data-screen="call"] .call .accept,body[data-screen="call"] .call .call-mic{background:linear-gradient(#35dd58,#0a9c2c 50%,#07651c);border-radius:28px;box-shadow:inset 0 0 0 1px #81f58e,0 3px 8px #16c93e35}
+body[data-screen="call"] .call .cardline{padding:8px;text-align:center;gap:3px}
+body[data-screen="call"] .call .zh{font-size:clamp(28px,7vw,40px)}
+body[data-screen="call"] .call .call-phrase:has(.call-repeat){padding-right:54px}
+body[data-screen="call"] .call .call-mode{align-self:stretch}
+body[data-screen="call"] .call>.hang:last-child{margin-top:auto}
+body[data-screen="call"] #counter::after{content:" · G";font-size:10px;color:#c5a059}
+@media(max-height:700px){
+ body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait{width:min(100%,42dvh);align-self:center}
+ body[data-screen="call"][data-call-state="incoming"] .call-portrait,body[data-screen="call"][data-call-state="dialing"] .call-portrait{width:min(100%,54dvh)}
+ body[data-screen="call"] .call{gap:5px}
+ body[data-screen="call"] .call .call-mic{min-height:48px}
+}
