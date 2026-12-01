@@ -698,3 +698,36 @@ test('disabling spaced review deletes stored cards and stale practice cannot rec
  assert.equal(readStreetReview(storage,now).enabled,false);
  assert.equal(store.size,0);
 });
+
+test('transfer tasks use verified rule identity, exclude original phrase and accept reviewed alternative order',async()=>{
+ const {createStreetTransferPractice}=await import('../assets/panda-street-call-pilot-v1.mjs');
+ const {createStreetBrain}=await import('../assets/panda-street-shared-brain-v1.mjs');
+ const brain=createStreetBrain({storage:null});const c=createStreetCall({topic:'daily',assessReply:brain.assessPracticeReply});
+ c.accept();c.answer('吃了');c.answer('我起床七点',{fromSpeech:true,confidence:.99});
+ assert.equal(createStreetTransferPractice(c.snapshot()).snapshot().total,0);
+ c.answer('我起床七点');c.answer('我七点起床');c.answer('看书');c.answer('再见');
+ const done=c.snapshot();assert.equal(done.stats.corrections[0].ruleId,'H39');
+ const p=createStreetTransferPractice(done);assert.equal(p.snapshot().total,1);
+ assert.equal(p.snapshot().card.ru,'Я ложусь спать в десять вечера.');
+ assert.equal(p.snapshot().card.example,null);
+ assert.equal(p.answer('晚上十点我睡觉').correct,1);assert.equal(p.snapshot().complete,true);
+});
+test('transfer is conservative with unknown rules, avoids duplicates and excludes all previous examples',async()=>{
+ const {createStreetTransferPractice}=await import('../assets/panda-street-call-pilot-v1.mjs');
+ const snap={state:'complete',stats:{corrections:[{ruleId:'H39',zh:'我七点起床。'},{ruleId:'H40',zh:'我晚上十点睡觉。'},{ruleId:'H05',zh:'我叫安娜。'},{ruleId:'unknown',zh:'我很好。'}]}};
+ const p=createStreetTransferPractice(snap);assert.equal(p.snapshot().total,2);
+ assert.equal(p.snapshot().card.ru,'Я иду на работу в восемь.');
+ assert.equal(p.answer('我七点起床').kind,'practice');
+ assert.equal(p.snapshot().card.example.zh,'我八点去上班。');
+ p.answer('我八点去上班');assert.equal(p.snapshot().correct,0);
+ assert.equal(p.snapshot().card.ru,'Меня зовут Давид.');
+ assert.equal(p.answer('我叫大卫').correct,1);assert.equal(p.snapshot().complete,true);
+ assert.equal(createStreetTransferPractice({state:'complete',stats:{corrections:[{zh:'我七点起床。'}]}}).snapshot().total,0);
+});
+test('spaced storage preserves a reviewed rule id for future transfer use',async()=>{
+ const {readStreetReview,setStreetReviewEnabled,saveStreetReview}=await import('../assets/panda-street-call-pilot-v1.mjs');
+ const store=new Map(),storage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+ setStreetReviewEnabled(storage,true);
+ saveStreetReview(storage,{state:'complete',stats:{corrections:[{ruleId:'H39',zh:'我七点起床。',py:'Wǒ qī diǎn qǐchuáng.',ru:'Я встаю в семь.'}]}},1000);
+ assert.equal(readStreetReview(storage,1000).cards[0].ruleId,'H39');
+});
