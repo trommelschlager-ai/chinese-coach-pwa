@@ -215,12 +215,25 @@ function recorder(host, onRecord) {
 function newPractice() {
   return {engine: createLessonConversation(), answers: 0, last: null};
 }
-const normalize = raw => raw.trim().replace(/有点儿/g, '有点').replace(/^(还行吧|还好)[，,]\s*(?=(?:我)?有点[忙累])/, '');
+const normalize = raw => raw.trim();
 function acceptReply(state, raw) {
   const reply = state.engine.reply(normalize(raw));
   if (reply.accepted && (reply.kind === 'answer' || reply.kind === 'end' && reply.message)) state.answers++;
   state.last = reply;
   return reply;
+}
+// Display only the verified illustration regions; all controls and text remain live HTML.
+function artwork(kind){
+  const files={
+    cover:['01','00-cover.png'],
+    words:['01','01-words.png'],
+    challenge:['02','07-challenge.png']
+  };
+  const [part,name]=files[kind];
+  const art=el('div','','locked-art art-'+kind);
+  const img=el('img');img.src='./docs/design-lock/references/hsk2-v1-part-'+part+'/'+name;
+  img.alt='';img.decoding='async';img.onerror=()=>{art.hidden=true};
+  art.setAttribute('aria-hidden','true');art.append(img);return art;
 }
 function callPortrait(){
   const portrait=el('div','','call-portrait');
@@ -308,7 +321,7 @@ function render() {
   title.tabIndex = -1;
   view.append(title);
   if (step < 0) {
-    const cover=el('section','','hero cover-heading');cover.append(el('p','PANDA STREET HSK 2 · 真正的中文','sub'),phrase(question),el('p','8 этапов · разговорная практика'));
+    const cover=el('section','','hero cover-heading');const intro=el('div','','cover-intro');intro.append(artwork('cover'),phrase(question));cover.append(el('p','PANDA STREET HSK 2 · 真正的中文','sub'),intro,el('p','8 этапов · разговорная практика'));
     const grid=el('div','','grid');stages.forEach((name,i)=>grid.append(button((i+1)+'. '+name,()=>go(i),'tile')));view.append(cover,grid);
     nav.append(button('Начать урок', () => go(0), 'primary'));
     return;
@@ -319,7 +332,7 @@ function render() {
   if(step===0){
     if(writing){const host=el('section','','writing');view.append(host);dispose.push(mountWriting(host,{entries:[['忙','máng',6],['累','lèi',11],['近','jìn',7]],onComplete:hz=>{result.written=[...new Set([...(result.written||[]),hz])];persist(lessonKey,result)},onBack:()=>{writing=false;render()}}));return;}
     const grid=el('div','','word-grid');words.slice(wordPage*4,wordPage*4+4).forEach(item=>grid.append(phrase(item)));
-    view.append(grid,group(button('← Слова',()=>{wordPage=0;render()}),button('Слова →',()=>{wordPage=1;render()})),button('Письмо: 忙 · 累 · 近',()=>{writing=true;render()},'primary'),el('p','Написано: '+(result.written||[]).length+'/3','sub'));next(); 
+    const intro=el('div','','words-intro');intro.append(artwork('words'),el('p','Изучи слова, затем потренируй написание иероглифов.','sub'));view.append(intro,grid,group(button('← Слова',()=>{wordPage=0;render()}),button('Слова →',()=>{wordPage=1;render()})),button('Письмо: 忙 · 累 · 近',()=>{writing=true;render()},'primary'),el('p','Написано: '+(result.written||[]).length+'/3','sub'));next(); 
   }
   if(step===1){
     const labels=['Разговорные выражения','Секреты китайской речи','Конструктор предложений','Разговорная мини-практика'];
@@ -334,7 +347,7 @@ function render() {
   if (step === 2) {
     const status = statusLine();
     const choices = el('section', '', 'panel');
-    const full = audioAvailable([question, sceneReply]);
+    const full = !audioAvailable([clipLine]) && audioAvailable([question, sceneReply]);
     const item = full ? sceneReply : clipLine;
     let heard = false;
     let revealed = false;
@@ -352,6 +365,7 @@ function render() {
     view.append(el('p', full ? 'Что знакомый ответил на первый вопрос?' : 'Что означает короткая запись?'));
     if (play) view.append(group(play, slow));
     else {transcript.hidden=false;view.append(el('p', 'Открой текст и проверь смысл фразы.'));}
+    if(play)view.append(button('Не воспроизводится? Открыть текст',()=>{heard=false;revealed=true;transcript.hidden=false;transcript.open=true;for(const choice of choices.children)choice.disabled=false;status.textContent='Режим чтения: результат не засчитывается как аудирование.'}));
     [options[2], options[0], options[1]].forEach(option => {
       const choice = button(option, () => {
         transcript.hidden=false;
@@ -394,9 +408,9 @@ function render() {
     dialog(host,practice,false);
     host.append(button('Завершить',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));next('К Street Challenge');
   }
-  if(step===6){view.append(phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']),el('p','Ответь, как дела, и задай встречный вопрос. Причина — по желанию.'));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const status=statusLine();const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);challengeResult=v;result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary')),status,button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'}));next('К итогам');}
+  if(step===6){view.append(artwork('challenge'),phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']),el('p','Ответь, как дела, и задай встречный вопрос. Причина — по желанию.'));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const status=statusLine();const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);challengeResult=v;result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary')),status,button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'}));next('К итогам');}
   if (step === 7) {
-    const recap=callRecap;if(recap.length)view.append(details('Моя история — подтверждённые ответы',...recap.map(x=>phrase([x.zh,x.py,x.ru]))));else view.append(el('p','Пока нет подтверждённых ответов для рассказа.','sub'));
+    const recap=callRecap;if(recap.length){const summary=details('Моя история — подтверждённые ответы',...recap.map(x=>phrase([x.zh,x.py,x.ru])));summary.open=true;view.append(summary);}else view.append(el('p','Пока нет подтверждённых ответов для рассказа.','sub'));
     view.append(
       el('p', result.listening ? 'Узнал ответ на слух.' : 'Аудирование можно повторить.'),
       el('p', result.said || result.mission ? 'Сам ответил, как у тебя дела.' : 'Попробуй ответить Панде в диалоге.'),
@@ -431,8 +445,8 @@ function render() {
       recorder(storyBox, blob => { pending = blob; save.hidden = false; });
       storyBox.append(save, status);
     }
-    view.append(details('Что повторить',phrase(question),phrase(clipLine)),details('Мой прогресс',el('p',result.listening?'Аудирование: выполнено':'Аудирование: повторить'),el('p',result.mission?'Street Challenge: выполнен':'Street Challenge: не завершён'),el('p','Иероглифы: '+result.written.length+'/3')),storyBox);
-    next('Завершить урок');
+    view.append(details('Разбор ошибок',el('p','Оценка тонов пока недоступна. Непонятые ответы не считаются языковыми ошибками без подтверждения.')),details('Что повторить',phrase(question),phrase(clipLine)),details('Мой прогресс',el('p',result.listening?'Аудирование: выполнено':'Аудирование: повторить'),el('p',result.mission?'Street Challenge: выполнен':'Street Challenge: не завершён'),el('p','Иероглифы: '+result.written.length+'/3')),storyBox);
+    nav.append(button('Завершить урок',()=>{persist(lessonKey,result);go(-1)},'green'));
   }
 }
 
