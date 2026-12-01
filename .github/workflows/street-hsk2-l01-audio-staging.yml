@@ -1,0 +1,33 @@
+name: Street HSK2 L01 audio staging
+on:
+  push:
+    branches:
+      - feature/street-hsk2-coffee-pilot-20261130
+    paths:
+      - 'street-hsk2-audio-import/incoming/Panda_Street_HSK2_L01_31_audio_review.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: street-hsk2-l01-audio-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/feature/street-hsk2-coffee-pilot-20261130'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Validate archive and stage review files
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python3 scripts/import_street_hsk2_l01_audio.py
+      - name: Commit only review files
+        run: |
+          git add -- docs/street-hsk2-audio-review/lesson1-20261201
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Stage 31 verified audio files for Mandarin review; no playback approval"
+          git push origin "HEAD:${GITHUB_REF}"
