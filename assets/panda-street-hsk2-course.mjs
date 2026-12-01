@@ -257,27 +257,47 @@ function showLesson(index, stage, topic = 0) {
     nav.append(button('Потренироваться', () => go(1), 'primary'));
   } else if (stage === 1) {
     const order = [];
-    const output = status();
+    const output = element('p', 'Нажимай слова в нужном порядке.', 'panel');
+    output.setAttribute('aria-live', 'polite');
+    const feedback = status();
     const tiles = element('div', '', 'actions');
+    const update = () => {
+      output.textContent = order.length ? order.map(tile => tile.textContent).join(' · ') : 'Нажимай слова в нужном порядке.';
+      for (const tile of tiles.children) {
+        const position = order.indexOf(tile);
+        tile.setAttribute('aria-pressed', String(position !== -1));
+        tile.className = position === -1 ? '' : 'green';
+      }
+      feedback.textContent = '';
+    };
     for (const part of [...parts.slice(2), ...parts.slice(0, 2)]) {
       const tile = button(part, () => {
-        order.push(part);
-        tile.disabled = true;
-        output.textContent = order.join('');
+        const position = order.indexOf(tile);
+        if (position === -1) order.push(tile);
+        else order.splice(position, 1);
+        update();
       });
       tile.lang = 'zh-Hans';
       tiles.append(tile);
     }
     const reset = button('Очистить', () => {
       order.length = 0;
-      output.textContent = '';
-      for (const tile of tiles.children) tile.disabled = false;
+      update();
     });
     const check = button('Проверить', () => {
-      if (order.join('') === parts.join('')) go(2);
-      else output.textContent = 'Проверь порядок слов или начни заново.';
+      if (order.length < parts.length) {
+        feedback.textContent = 'Выбрано ' + order.length + ' из ' + parts.length + ' частей.';
+      } else if (order.every((tile, position) => tile.textContent === parts[position])) {
+        go(2);
+      } else {
+        feedback.textContent = 'Порядок пока неверный. Нажми выбранное слово ещё раз, чтобы убрать его, или очисти ответ.';
+      }
     }, 'primary');
-    view.append(element('p', ru), output, tiles, reset);
+    const hint = button('Показать порядок', () => {
+      feedback.textContent = parts.join(' → ');
+    });
+    update();
+    view.append(element('p', ru), output, tiles, reset, hint, feedback);
     nav.append(check);
   } else if (stage === 2) {
     const input = element('textarea', '');
