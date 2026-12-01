@@ -638,3 +638,26 @@ test('natural short answers and stylistic preferences are never forced into a co
  c.accept();assert.equal(c.answer('还行吧').kind,'next');assert.equal(c.snapshot().stats.grammarErrors,0);
  assert.equal(c.answer('工作').kind,'next');assert.equal(c.answer('再见').kind,'complete');
 });
+
+test('post-call review uses only completed verified corrections, with no recognition penalty',async()=>{
+ const {createStreetErrorPractice}=await import('../assets/panda-street-call-pilot-v1.mjs');
+ const {createStreetBrain}=await import('../assets/panda-street-shared-brain-v1.mjs');
+ const brain=createStreetBrain({storage:null});const c=createStreetCall({topic:'daily',assessReply:brain.assessPracticeReply});
+ c.accept();c.answer('吃了');c.answer('我起床七点',{fromSpeech:true,confidence:.99});
+ assert.equal(createStreetErrorPractice(c.snapshot()).snapshot().total,0);
+ c.answer('我起床七点');c.answer('我起床七点');c.answer('我七点起床');c.answer('看书');c.answer('再见');
+ const p=createStreetErrorPractice(c.snapshot());assert.equal(p.snapshot().total,1);
+ assert.equal(p.snapshot().card.example,null);assert.ok(p.snapshot().card.why);
+ assert.equal(p.answer('').kind,'empty');assert.equal(p.snapshot().attempts,0);
+ assert.equal(p.answer('我七点起床。').kind,'matched');assert.equal(p.snapshot().correct,1);assert.equal(p.snapshot().complete,true);
+ assert.equal(c.snapshot().stats.grammarErrors,2);
+});
+test('review hints and mismatches do not count as independent recall or change call result',async()=>{
+ const {createStreetErrorPractice}=await import('../assets/panda-street-call-pilot-v1.mjs');
+ const snap={state:'complete',stats:{corrections:[{zh:'我七点起床。',py:'Wǒ qī diǎn qǐchuáng.',ru:'Я встаю в семь.',why:'Время перед действием.'},{zh:'我叫小明。',py:'Wǒ jiào Xiǎomíng.',ru:'Меня зовут Сяомин.'}]}};
+ const p=createStreetErrorPractice(snap);assert.equal(p.answer('我八点起床').kind,'practice');
+ assert.equal(p.snapshot().card.example.zh,'我七点起床。');p.answer('我七点起床');
+ p.reveal();p.answer('我叫小明');const result=p.snapshot();
+ assert.equal(result.correct,0);assert.equal(result.wrong,1);assert.equal(result.attempts,3);assert.equal(result.complete,true);
+ assert.equal(snap.stats.corrections.length,2);
+});
