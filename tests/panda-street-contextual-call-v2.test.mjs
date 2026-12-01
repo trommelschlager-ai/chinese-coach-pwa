@@ -553,3 +553,26 @@ test('free call rejects unsupported self-report and does not infer a fact from a
  assert.equal(c.snapshot().freeStatements,0);
  const d=createStreetCall({topic:'free'});d.accept();assert.equal(d.snapshot().turn.prompt.zh,'你想聊什么？');
 });
+
+test('reciprocal pronouns refer to the prior answered context without advancing',()=>{
+ const c=createStreetCall({topic:'daily'});c.accept();c.answer('吃了');
+ const a=c.answer('那你呢？');assert.equal(a.kind,'reciprocal');assert.equal(a.aside.zh,'我不用吃饭。');assert.equal(a.index,1);
+ assert.equal(a.turn.prompt.zh,'你早上做什么？');
+ const d=createStreetCall({topic:'hobby'});d.accept();d.answer('听音乐');
+ const b=d.answer('你呢');assert.equal(b.aside.zh,'我喜欢和你聊天。');assert.equal(b.index,1);
+});
+test('explicit time self-repair changes only a known prior fact and does not advance',()=>{
+ const c=createStreetCall({topic:'daily'});c.accept();c.answer('吃了');c.answer('八点');c.answer('起床');
+ const a=c.answer('不对，是七点半');assert.equal(a.kind,'reciprocal');assert.equal(a.index,2);
+ assert.equal(a.sessionFacts.morningTime,'七点半');assert.equal(a.sessionFacts.morning,'起床');
+ const b=c.answer('不对，晚上九点');assert.equal(b.aside.zh,'你是说刚才的回答吗？');assert.equal(b.sessionFacts.morningTime,'七点半');
+ assert.equal(c.answer('看书').kind,'next');assert.equal(c.answer('再见').kind,'complete');
+});
+test('free call explicit topic switch retains scoped meaning, then returns to open question',()=>{
+ const c=createStreetCall({topic:'free'});c.accept();
+ const a=c.answer('我们聊聊工作吧');assert.equal(a.kind,'next');assert.equal(a.freeTopic,'work');assert.equal(a.turn.prompt.zh,'你做什么工作？');
+ const b=c.answer('我是一名教师');assert.equal(b.kind,'next');assert.equal(b.freeTopic,null);assert.equal(b.sessionFacts.lastSemantic.canonical,'我是老师');
+ assert.equal(c.answer('你呢').aside.zh,'我帮你学中文。');
+ const d=c.answer('聊聊爱好吧');assert.equal(d.freeTopic,'hobby');
+ assert.equal(c.answer('听音乐').kind,'next');assert.equal(c.answer('再见').kind,'complete');
+});
