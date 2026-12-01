@@ -731,3 +731,36 @@ test('spaced storage preserves a reviewed rule id for future transfer use',async
  saveStreetReview(storage,{state:'complete',stats:{corrections:[{ruleId:'H39',zh:'我七点起床。',py:'Wǒ qī diǎn qǐchuáng.',ru:'Я встаю в семь.'}]}},1000);
  assert.equal(readStreetReview(storage,1000).cards[0].ruleId,'H39');
 });
+
+test('invalid clock values and contradictory replies trigger clarification without saving facts', () => {
+ for (const [topic, setup, bad, good, field] of [
+   ['meetings', ['有空','好'], '99点见', '七点见', 'meetingTime'],
+   ['daily', ['吃了'], '八点六十分起床', '八点起床', 'morningTime'],
+   ['workstudy', [], '不会，我会用电脑', '不会，我不会用电脑', 'computerSkill'],
+   ['yesterday', ['看了电影'], '没有，我昨天上班了', '没有，我昨天没有上班', 'yesterdayWork'],
+ ]) {
+   const call = createStreetCall({topic});
+   call.accept();
+   setup.forEach(reply => call.answer(reply));
+   const before = call.snapshot();
+   const clarified = call.answer(bad);
+   assert.equal(clarified.kind, 'clarify', bad);
+   assert.equal(clarified.index, before.index);
+   assert.equal(clarified.sessionFacts[field], undefined);
+   assert.equal(clarified.stats.grammarErrors, 0);
+   assert.equal(call.answer(good).kind, 'next', good);
+   assert.ok(call.snapshot().sessionFacts[field]);
+ }
+});
+
+test('explicit hobby self-repair updates recap without consuming a turn', () => {
+ const call = createStreetCall({topic:'free'});
+ call.accept();
+ call.answer('我们聊聊爱好吧');
+ assert.equal(call.answer('我喜欢看电影').recap[0].zh, '我喜欢看电影。');
+ const before = call.snapshot();
+ const repaired = call.answer('不是，我喜欢看书');
+ assert.equal(repaired.kind, 'reciprocal');
+ assert.equal(repaired.stats.accepted, before.stats.accepted);
+ assert.deepEqual(repaired.recap.map(line => line.zh), ['我喜欢看书。']);
+});

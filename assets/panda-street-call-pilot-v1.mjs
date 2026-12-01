@@ -192,6 +192,28 @@ const workHours=turn('你每天工作几个小时？','Nǐ měitiān gōngzuò j
 // An isolated clarification retains the original question and does not count as a completed turn.
 const timeOnly=/^(?:早上|上午|中午|下午|晚上)?(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})点(?:半|(?:[零一二两三四五六七八九十]{1,3}|\d{1,2})分?)?$/;
 const timedActivity=/^(?:我)?(?:每天)?(?:早上|上午|中午|下午|晚上)?(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})点(?:半|(?:[零一二两三四五六七八九十]{1,3}|\d{1,2})分?)?/;
+const clockToken=/(?:(早上|上午|中午|下午|晚上))?([零〇一二两三四五六七八九十]+|\d+)点(?:半|([零〇一二两三四五六七八九十]+|\d+)分?)?/gu;
+const clockDigit='零一二三四五六七八九';
+function clockNumber(value){
+ if(/^\d+$/.test(value))return Number(value);
+ if(value==='两')return 2;
+ const parts=value.replace(/〇/g,'零').split('十');
+ if(parts.length===1)return clockDigit.indexOf(parts[0]);
+ if(parts.length!==2||!/^[二三四五]?$/.test(parts[0])||!/^[一二三四五六七八九]?$/.test(parts[1]))return NaN;
+ return (parts[0]?clockDigit.indexOf(parts[0]):1)*10+(parts[1]?clockDigit.indexOf(parts[1]):0);
+}
+function invalidClock(value){
+ return [...value.matchAll(clockToken)].some(([,period,hour,minute])=>{
+   const h=clockNumber(hour),m=minute?clockNumber(minute):0;
+   return !(h>=(period?1:0)&&h<=(period?12:23)&&m>=0&&m<60);
+ });
+}
+const clarifyClock={zh:'你说的是几点？',py:'Nǐ shuō de shì jǐ diǎn?',ru:'Во сколько? Уточни время, пожалуйста.'};
+const clarifyConflict={zh:'你能再说一遍吗？',py:'Nǐ néng zài shuō yí biàn ma?',ru:'Уточни, пожалуйста: да или нет?'};
+const conflictingAnswer=(raw,positive,negative)=>{
+ const clauses=String(raw).split(/[，,。；;！!、]/u).map(clean);
+ return clauses.some(c=>positive.test(c))&&clauses.some(c=>negative.test(c));
+};
 const reciprocalReply={zh:'挺好的！',py:'Tǐng hǎo de!',ru:'Вполне хорошо!'};
 const clarifyActivity={zh:'你是起床、上班，还是做别的事？',py:'Nǐ shì qǐchuáng, shàngbān, háishi zuò bié de shì?',ru:'Ты встаёшь, идёшь на работу или делаешь что-то другое?'};
 const clarifyEvening={zh:'你是下班、睡觉，还是做别的事？',py:'Nǐ shì xiàbān, shuìjiào, háishi zuò bié de shì?',ru:'Ты заканчиваешь работу, ложишься спать или делаешь что-то другое?'};
@@ -699,11 +721,20 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if(selectedTopic==='daily'&&lastAccepted?.timeSlot&&sessionFacts[lastAccepted.timeSlot+'Time']&&timeRepair&&timeOnly.test(timeRepair[1])&&!/[？?]/u.test(String(text))){
      const replacement=timeRepair[1],slot=lastAccepted.timeSlot;
      const period=replacement.match(/^(?:早上|上午|晚上)/)?.[0]||'';
-     if((slot==='morning'&&period==='晚上')||(slot==='evening'&&/早上|上午/.test(period))||wrongPeriod(replacement,lastAccepted.turn)){
+     if(invalidClock(replacement)||(slot==='morning'&&period==='晚上')||(slot==='evening'&&/早上|上午/.test(period))||wrongPeriod(replacement,lastAccepted.turn)){
        stats.clarifications++;aside=contextClarify;review=false;feedback='';example=null;return {kind:'reciprocal',...snapshot()};
      }
      sessionFacts[slot+'Time']=replacement;stats.context=(stats.context||0)+1;
      aside=correctionAck;review=false;feedback='';example=null;
+     return {kind:'reciprocal',...snapshot()};
+   }
+   if(lastAccepted?.turn===STREET_CALL_TOPICS.hobby[0]&&timeRepair&&
+     /^(?:我)?(?:喜欢|爱)/.test(timeRepair[1])&&STREET_CALL_TOPICS.hobby[0].answers.test(timeRepair[1])&&
+     !/[？?]/u.test(String(text))){
+     const replacement=timeRepair[1];
+     recapEvidence(recapFacts,lastAccepted.turn,replacement,null);
+     if(!free)sessionFacts.hobby=replacement;
+     aside=correctionAck;review=false;feedback='';example=null;stats.context=(stats.context||0)+1;
      return {kind:'reciprocal',...snapshot()};
    }
    if(!mission&&/^(?:那)?(?:你|您)呢$/.test(value)){
@@ -780,6 +811,17 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    const semantic=semanticEquivalent(text,value,semanticGroup(selectedTopic,index,current));
    if(semantic&&!current.answers.test(value)&&current.answers.test(semantic.canonical))value=semantic.canonical;
    const activityQuestion=selectedTopic==='daily'&&(index===1||index===2);
+   const clockQuestion=activityQuestion||current===STREET_CALL_TOPICS.meetings[2]||current===planWhen;
+   const conflict=current===STREET_CALL_TOPICS.workstudy[0]
+     ?conflictingAnswer(text,/^(?:我)?会(?:用电脑)?$/, /^(?:我)?不(?:太)?会(?:用电脑)?$/)
+     :current===STREET_CALL_TOPICS.yesterday[1]&&conflictingAnswer(text,
+       /^(?:是的|对|上了|(?:我)?(?:昨天)?(?:上班|工作)了?)$/,
+       /^(?:没|没有|(?:我)?(?:昨天)?没(?:有)?(?:上班|工作))$/);
+   if((clockQuestion&&invalidClock(value))||conflict){
+     stats.clarifications++;pendingTime=null;clarification=conflict?clarifyConflict:clarifyClock;
+     review=false;feedback='';example=null;
+     return {kind:'clarify',...snapshot()};
+   }
    if(activityQuestion&&!wrongPeriod(value,current)&&timeOnly.test(value)){
      stats.clarifications++;pendingTime=value;clarification=index===1?clarifyActivity:clarifyEvening;
      review=false;feedback='';example=null;
@@ -801,7 +843,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    // Accept natural variants before suggestions, except an exact reviewed rule for a real error.
    const corrected=clean(assessment?.correction?.zh||'');
    const correctedCandidate=activityQuestion?(wrongPeriod(corrected,current)?'':corrected.replace(timedActivity,'')):corrected;
-   const reviewedFix=assessment?.correctionEvidence==='reviewed'&&corrected&&corrected!==clean(text)&&current.answers.test(correctedCandidate)&&!/[？?]/u.test(assessment.correction.zh);
+   const reviewedFix=assessment?.correctionEvidence==='reviewed'&&corrected&&corrected!==clean(text)&&current.answers.test(correctedCandidate)&&!/[？?]/u.test(assessment.correction.zh)&&!(clockQuestion&&invalidClock(corrected));
    // ASR confidence is not proof of what was actually said. Ask to confirm the transcript.
    if(reviewedFix){
      review=true;example=assessment.correction;feedbackWhy=assessment.why||'';
