@@ -70,9 +70,9 @@ assert not probe_path.exists()
 probe_path.write_text(probe)
 try:
     inputs=[prep(c,c['char']) for c in cases]
-    result=subprocess.run(['node','--experimental-strip-types',str(probe_path)],input=''.join(json.dumps(q)+'\\n' for q in inputs),text=True,capture_output=True,check=False,timeout=120,cwd=v7)
+    result=subprocess.run(['node','--experimental-strip-types',str(probe_path)],input=''.join(json.dumps(q)+chr(10) for q in inputs),text=True,capture_output=True,check=False,timeout=120,cwd=v7)
     if result.returncode:
-        print(result.stderr,flush=True)
+        print('Contour probe failed; stderr suppressed to avoid logging PCM payloads',flush=True)
         raise RuntimeError(f'Contour probe exited {result.returncode}')
     measures=[json.loads(line) for line in result.stdout.splitlines()]
     assert len(measures)==len(cases)
