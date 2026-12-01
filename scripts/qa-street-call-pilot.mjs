@@ -178,7 +178,7 @@ try {
   await page.locator('#street-call-topic-start').click();
   await page.locator('#street-call-accept').click();
   await sayInCall('你叫什么名字');
-  assert.match(await page.locator('#body').innerText(),/Вопросов понято: 1/);
+  assert.match(await page.locator('#body').innerText(),/Реплик понято: 1/);
   await sayInCall('你喜欢什么');
   assert.match(await page.locator('#body').innerText(),/我喜欢和你聊天/);
   await sayInCall('你怎么看量子力学');
