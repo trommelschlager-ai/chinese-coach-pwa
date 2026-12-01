@@ -1,0 +1,58 @@
+{
+  "00-cover": {
+    "file": "00-cover.png",
+    "width": 941,
+    "height": 1672,
+    "sha256": "8fd98d1b3892a8b905c216cb5a64f2a46587b7615c00ac0fa6854ab37dc60082",
+    "original": "глянцевая_обложка_урока_panda_street_hsk_2.png"
+  },
+  "01-words": {
+    "file": "01-words.png",
+    "width": 941,
+    "height": 1672,
+    "sha256": "e6f2bbd594ded5af286eed19fa8bfec8f70833ca5ab349e7cdf133899162ccb2",
+    "original": "panda_street_урок_1_новые_слова.png"
+  },
+  "02a-phrases": {
+    "file": "02a-phrases.png",
+    "width": 941,
+    "height": 1672,
+    "sha256": "13c4058c6064856d843fe6ba106a81593c1f91019ba375b180d9c18ac0129219",
+    "original": "panda_street_разговорные_выражения.png"
+  },
+  "02b-secrets": {
+    "file": "02b-secrets.png",
+    "width": 941,
+    "height": 1672,
+    "sha256": "2bb7530a9316611b95cc248b2f1c915e69b3710b2cfd063ef628136847f65324",
+    "original": "panda_street_chinese_lesson_死_sǐ.png"
+  },
+  "02c-builder": {
+    "file": "02c-builder.png",
+    "width": 941,
+    "height": 1672,
+    "sha256": "cc429f2d546aca9036195c3908d1dcbb6794cf9105538c74ebbab0d4f970a21f",
+    "original": "panda_street_chinese_sentence_builder.png"
+  },
+  "02d-practice": {
+    "file": "02d-practice.png",
+    "width": 941,
+    "height": 1672,
+    "sha256": "fc40dcee23e2191444d396ea8324dc380b43b59c7bc8ac73aad5f9eb9c6ae96d",
+    "original": "panda_street_conversation_practice_screen.png"
+  },
+  "03-listening": {
+    "file": "03-listening.png",
+    "width": 941,
+    "height": 1672,
+    "sha256": "503fe7bdc4914de6fbf5ddd30e85169be797c509aee4ee4e966a018cbaa49c78",
+    "original": "a_vivid_high_contrast_mobile_app_lesson_screen_in.png"
+  },
+  "04-tones": {
+    "file": "04-tones.png",
+    "width": 941,
+    "height": 1672,
+    "sha256": "f36cbcd86e75de33934e0425366a69f397a4d307be92cecde641966e48c75f54",
+    "original": "a_vibrant_highly_detailed_mobile_app_lesson_scree.png"
+  }
+}
