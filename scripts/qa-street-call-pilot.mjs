@@ -383,6 +383,13 @@ try {
   await sayInCall('再见');
   assert.match(await page.locator('#street-call-summary').innerText(),/Грамматические ошибки в проверенном тексте: 1/);
   assert.match(await page.locator('#street-call-summary').innerText(),/Проверки распознанного текста: 1/);
+  await page.locator('#street-call-transfer').click();
+  assert.match(await page.locator('#body').innerText(),/Составь новое предложение/);
+  assert.match(await page.locator('#street-transfer-chunks').innerText(),/十点/);
+  await page.locator('#street-review-entry').fill('晚上十点我睡觉');
+  await page.locator('#street-review-check').click();
+  assert.match(await page.locator('#body').innerText(),/Самостоятельно: 1/);
+  await page.locator('#street-review-back').click();
   await page.locator('#street-call-practice').click();
   assert.match(await page.locator('#body').innerText(),/Восстанови изученный образец/);
   await page.locator('#street-review-entry').fill('我八点起床');
