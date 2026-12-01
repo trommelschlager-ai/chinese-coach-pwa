@@ -243,3 +243,43 @@ body[data-screen="call"] #counter::after{content:" · G";font-size:10px;color:#c
  body[data-screen="call"] .call{gap:5px}
  body[data-screen="call"] .call .call-mic{min-height:48px}
 }
+
+/* H — approved compact call layout. Original clean portrait remains unchanged. */
+body[data-screen="call"] main{height:100dvh;min-height:0;max-width:560px;overflow:clip}
+body[data-screen="call"] header{min-height:48px;flex:none;padding:4px 8px}
+body[data-screen="call"] header button{min-height:44px;padding:4px 12px}
+body[data-screen="call"] #view{flex:1;min-height:0;padding:4px 6px max(4px,env(safe-area-inset-bottom))}
+body[data-screen="call"] .call{position:relative;min-height:0;gap:6px;padding:6px;border:1px solid #d6a64d;border-radius:20px;box-shadow:inset 0 0 12px #c3892620;overflow:hidden}
+body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait,body[data-screen="call"][data-call-state="incoming"] .call-portrait,body[data-screen="call"][data-call-state="dialing"] .call-portrait{width:100%;height:auto;min-height:72px;max-height:46dvh;aspect-ratio:auto;flex:1 1 0;align-self:stretch;container-type:size;margin:0}
+body[data-screen="call"][data-call-state="active"] .call-portrait{max-height:43dvh}
+body[data-screen="call"] .call-portrait img,body[data-screen="call"][data-call-state="active"] .call-portrait img,body[data-screen="call"][data-call-state="incoming"] .call-portrait img,body[data-screen="call"][data-call-state="dialing"] .call-portrait img{width:max(100%,153cqh);max-width:none;height:auto;left:50%;top:0;transform:translate(-50%,-8.97%)}
+body[data-screen="call"] .call .call-phrase{flex:none;padding:8px;gap:2px;box-shadow:0 0 10px #d5983530;border-color:#dfa54d;background:linear-gradient(#29231f,#141519)}
+body[data-screen="call"] .call .zh{font-size:clamp(23px,6.6vw,36px);line-height:1.2}
+body[data-screen="call"] .call .py{font-size:clamp(14px,4vw,18px)}
+body[data-screen="call"] .call .cardline{font-size:clamp(13px,3.8vw,16px);line-height:1.25}
+body[data-screen="call"] .call>h2{font-size:clamp(17px,5vw,24px);line-height:1.2}
+body[data-screen="call"] .call>.sub{font-size:12px;line-height:1.2}
+body[data-screen="call"] .call>.result{flex:none;min-height:0;font-size:12px;line-height:1.25;max-height:36px;overflow:auto;color:#e8d4a9}
+body[data-screen="call"] .call .call-mic{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:5px 8px;font-size:21px;border-radius:30px;border:1px solid #e8c86b;box-shadow:0 0 10px #3cf85845,inset 0 0 5px #96ff73}
+body[data-screen="call"] .call-mic .call-glyph{display:grid;place-items:center;width:25px;height:25px}
+.call-round-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:none}
+.call-incoming-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:none}
+body[data-screen="call"] .call .call-round{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;min-width:0;background:transparent;border:0;border-radius:0;box-shadow:none;padding:2px 0;color:#fff;line-height:1.15}
+.call-round .call-glyph{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid #ffc96a;background:radial-gradient(circle at 32% 20%,#745538,#201a18 65%);box-shadow:inset 0 0 4px #d9a14b,0 0 7px #c58b3b40;color:#fff0c8}
+.call-round .call-glyph svg,.call-mic .call-glyph svg{width:25px;height:25px;display:block}
+.call-round .call-round-label{font-size:clamp(10px,2.95vw,13px);white-space:nowrap;font-weight:650}
+.call-round.round-red .call-glyph{color:white;background:radial-gradient(circle at 30% 16%,#ff7b55,#e00012 60%,#a90008);box-shadow:inset 0 0 5px #ffae83,0 0 9px #ff26264a}
+.call-round.round-green .call-glyph{color:white;background:radial-gradient(circle at 30% 16%,#a6ff46,#1abb18 60%,#087414);box-shadow:inset 0 0 5px #c6ff8c,0 0 9px #4aff344a}
+.call-incoming-actions .call-glyph{width:66px;height:66px}
+.call-incoming-actions .call-glyph svg{width:32px;height:32px}
+.call-incoming-actions .call-round-label{font-size:14px}
+body[data-screen="call"] .call .call-self{min-height:44px;padding:5px;border-radius:24px;border-color:#ecb75e;background:linear-gradient(#30251d,#151619)}
+body[data-screen="call"] .call .call-mode{position:absolute;z-index:2;right:5px;top:5px;min-height:44px;padding:5px 8px;border-radius:20px;font-size:11px;background:#111b;color:#f8e3b1}
+body[data-screen="call"] .call .call-mode[aria-pressed="true"]{color:#b6ff9b;border-color:#73b96a}
+body[data-screen="call"] .call-sheet{position:absolute;z-index:3;inset:auto 5px 5px;display:grid;gap:6px;padding:10px;border:1px solid #e0ad5b;border-radius:18px;background:#16181f;box-shadow:0 -4px 25px #000b}
+body[data-screen="call"] .call-sheet textarea{min-height:54px;font-size:16px}
+body[data-screen="call"] .call-sheet-close{justify-self:end;min-height:44px;padding:5px 12px}
+body[data-screen="call"] .call-sheet-hint{font-size:18px;color:#ffe4aa}
+body[data-screen="call"] #counter::after{content:" · H"}
+@media(max-height:700px){body[data-screen="call"] .call{gap:4px;padding:5px}body[data-screen="call"] .call .call-phrase{padding:5px}body[data-screen="call"] .call .call-mic{min-height:48px} .call-incoming-actions .call-glyph{width:58px;height:58px}}
+@media(max-height:460px){body[data-screen="call"] .call-portrait{min-height:40px}body[data-screen="call"] .call .zh{font-size:21px}body[data-screen="call"] .call .py{font-size:13px}}

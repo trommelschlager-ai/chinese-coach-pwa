@@ -186,7 +186,7 @@ function speech(field, status, onRecognized) {
         field.value = transcript;
         const confidence=event.results?.[0]?.[0]?.confidence;
         finish('Проверь текст и отправь ответ.', true);
-        if(onRecognized && !(Number.isFinite(confidence)&&confidence>0&&confidence<.55))onRecognized(transcript);
+        if(onRecognized)onRecognized(transcript,!(Number.isFinite(confidence)&&confidence>0&&confidence<.55));
       };
       recognizer.onerror = () => finish('Речь не удалось распознать. Повтори или напиши ответ.', true);
       recognizer.onend = () => finish('Речь не удалось распознать. Повтори или напиши ответ.');
@@ -300,6 +300,25 @@ function callPortrait(){
   img.onerror=()=>{portrait.replaceChildren(el('p','Портрет временно недоступен.','sub'));portrait.classList.add('portrait-missing')};
   portrait.append(img);return portrait;
 }
+const CALL_ICONS={
+  write:'<path d="m4 20 4-1 12-12-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/>',
+  hint:'<path d="M9 18h6M10 22h4M8 15a7 7 0 1 1 8 0l-1 2H9Z"/>',
+  sound:'<path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+  phone:'<path d="M6 3H3c-1 0-1 2-1 3 1 9 7 15 16 16 1 0 3 0 3-1v-3l-5-3-2 2c-3-1-6-4-7-7l2-2-3-5Z"/>',
+  hang:'<path d="M2 14c0-5 5-7 10-7s10 2 10 7v3h-5v-4a14 14 0 0 0-10 0v4H2Z"/>',
+  mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/>'
+};
+function callIcon(name){
+ const wrap=el('span','','call-glyph');
+ wrap.setAttribute('aria-hidden','true');
+ wrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+CALL_ICONS[name]+'</svg>';
+ return wrap;
+}
+function callRound(label,name,fn,variant=''){
+ const control=button('',fn,'call-round '+variant);control.setAttribute('aria-label',label);
+ control.append(callIcon(name),el('span',label,'call-round-label'));return control;
+}
+function callHangup(){callRecap=practice.engine.summary();callLastLine=null;callActive=false;callConnecting=false;callAutoListen=false;callEnded=true;render()}
 function dialog(host, state, isMission) {
   const prompt = state.engine.getState().prompt;
   const current = [prompt.zh, prompt.py, prompt.ru];
@@ -321,7 +340,7 @@ function dialog(host, state, isMission) {
     if (!answer) { status.textContent = 'Скажи или напиши ответ.'; return; }
     const reply = acceptReply(state, answer);
     if(reply.accepted)callRecap=state.engine.summary();
-    if (!reply.accepted) { callAutoListen=false;status.textContent = reply.message;field.hidden=false;send.hidden=false;return; }
+    if (!reply.accepted) { status.textContent = reply.message;openEditor(false);return; }
     if (!isMission && state.answers > 0) {
       result.said = true;
       persist(lessonKey, result);
@@ -335,19 +354,28 @@ function dialog(host, state, isMission) {
       else {callLastLine=reply.panda;callActive=false;callEnded=true;render();}
     } else {render();if(step===5&&callActive){const nextPrompt=state.engine.getState().prompt;const extra=reply.reciprocal||(reply.kind==='question'?reply.panda:null);speakCall([...(extra?[[extra.zh,extra.py,extra.ru]]:[]),[nextPrompt.zh,nextPrompt.py,nextPrompt.ru]])}}
   }, 'primary');
-  const speak = speech(field, status,()=>{if(step===5&&callActive&&!callConnecting&&callAutoListen){send.click()}});
+  const speak = speech(field, status,(_text,confident)=>{if(step!==5||!callActive||callConnecting)return;if(callAutoListen&&confident){send.click()}else openEditor(false)});
   const audio = playControl([current], 'Послушать Панду', status);
-  if (audio) {audio.className='call-repeat';audio.textContent='♪';audio.setAttribute('aria-label','Послушать Панду');currentCard.append(audio);}
+  const replay=()=>{if(audioAvailable([current]))speakCall([current]);else status.textContent='Для этой реплики пока нет утверждённой записи.'};
   const help = prompt === OPEN ? '还行吧 · 有点儿忙 · 有点儿累'
     : {'你在忙什么呢？':'工作很忙 · 在上班', '为什么有点累？':'工作很忙 · 在工作',
       '最近有什么好事吗？':'还不错 · 最近很好', '最近工作怎么样？':'工作很忙 · 还行',
       '你想休息一下吗？':'想休息 · 不想休息','最近忙啥呢？':'工作很忙 · 在上班','你晚上有什么计划？':'想休息 · 吃饭 · 睡觉','你晚上做什么？':'看电视 · 休息 · 学中文','你今天怎么样？':'很好 · 有点累','你吃饭了吗？':'吃了 · 还没吃','你做什么工作？':'我工作 · 我是老师'}[prompt.zh] || 'Можно ответить коротко.';
-  field.hidden=true;send.hidden=true;
-  const showText=button('Написать',()=>{callAutoListen=false;field.hidden=false;send.hidden=false;field.focus()});
-  if(speak){speak.className='green call-mic';const action=speak.onclick;speak.onclick=()=>{stopAudio();field.hidden=false;send.hidden=false;action()};host.append(speak)}
-  host.append(group(showText,button('Подсказка',()=>{callAutoListen=false;hint.hidden=!hint.hidden})),field,send,status);
-  if(isMission===false){const mode=button(callAutoListen?'Non-Stop: вкл.':'Non-Stop: выкл.',()=>{callAutoListen=!callAutoListen;mode.textContent=callAutoListen?'Non-Stop: вкл.':'Non-Stop: выкл.';mode.setAttribute('aria-pressed',String(callAutoListen))},'call-mode');mode.setAttribute('aria-pressed',String(callAutoListen));host.append(mode)}
-  const hint=el('p',help,'panel');hint.hidden=true;host.append(hint);
+  const editor=el('section','','call-sheet');editor.hidden=true;
+  const hint=el('p',help,'call-sheet-hint');hint.hidden=true;
+  const close=button('Закрыть',()=>{editor.hidden=true;hint.hidden=true},'call-sheet-close');
+  function openEditor(focus=true){hint.hidden=true;field.hidden=false;send.hidden=false;editor.hidden=false;if(focus)field.focus()}
+  function openHint(){field.hidden=true;send.hidden=true;hint.hidden=false;editor.hidden=false}
+  editor.append(close,field,send,hint);
+  const controls=el('div','','call-round-row');
+  controls.append(callRound('Написать','write',()=>openEditor()),callRound('Подсказка','hint',openHint),callRound('Повтор','sound',replay),callRound('Завершить','hang',callHangup,'round-red'));
+  if(speak){speak.className='green call-mic';speak.prepend(callIcon('mic'));const action=speak.onclick;speak.onclick=()=>{stopAudio();editor.hidden=true;action()};host.append(speak)}
+  else{host.append(button('Микрофон недоступен',()=>openEditor(),'call-mic'))}
+  host.append(controls,status,editor);
+  const mode=button(callAutoListen?'Non-Stop ✓':'Non-Stop',()=>{callAutoListen=!callAutoListen;mode.textContent=callAutoListen?'Non-Stop ✓':'Non-Stop';mode.setAttribute('aria-pressed',String(callAutoListen))},'call-mode');
+  mode.setAttribute('aria-label','Non-Stop');mode.setAttribute('aria-pressed',String(callAutoListen));
+  host.querySelector('.call-portrait')?.append(mode);
+
 }
 
 // Original synthesized telephone signals, independent of the approved speech recordings.
@@ -441,7 +469,7 @@ function render() {
   document.body.dataset.writing=writing?'yes':'no';
   document.body.dataset.substep=String(substep);
   document.getElementById('counter').textContent = step < 0 ? 'УРОК 1' : (step + 1) + ' / 8';
-  document.getElementById('counter').dataset.build='G';
+  document.getElementById('counter').dataset.build='H';
   const progress = document.getElementById('progress');
   progress.setAttribute('aria-valuenow', String(step + 1));
   progress.firstChild.style.width = ((step + 1) / 8 * 100) + '%';
@@ -558,7 +586,7 @@ function render() {
     if(callDialing){
       nav.replaceChildren();
       host.append(el('div','正在呼叫…','zh'),el('h2','Вызов Panda Street…','call-ringing'),el('p','Ожидаем ответа','call-status'));
-      host.append(button('Отменить звонок',cancelDial,'hang'));
+      host.append(callRound('Отменить звонок','hang',cancelDial,'round-red'));
       dispose.push(callSignal('outgoing'));
       const timer=setTimeout(()=>{if(step===5&&callDialing&&!document.hidden)connectCall();else if(step===5&&callDialing)cancelDial()},DIAL_DELAY);
       dispose.push(()=>clearTimeout(timer));
@@ -567,8 +595,8 @@ function render() {
     if(!callActive){
       host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p','Учебный звонок'));
       if(callEnded&&callLastLine)host.append(phrase([callLastLine.zh,callLastLine.py,callLastLine.ru]));
-      host.append(group(button(callEnded?'Далее':'Отклонить',()=>go(6),'hang'),button(callEnded?'Позвонить снова':'Ответить',callEnded?dialCall:connectCall,'accept')));
-      if(callEnded)next('К Street Challenge');else{host.append(button('Позвонить самому',dialCall));dispose.push(callSignal('incoming'));}return;
+      const callActions=el('div','','call-incoming-actions');callActions.append(callRound(callEnded?'Далее':'Отклонить','hang',()=>go(6),'round-red'),callRound(callEnded?'Позвонить снова':'Ответить','phone',callEnded?dialCall:connectCall,'round-green'));host.append(callActions);
+      if(callEnded)next('К Street Challenge');else{host.append(button('Позвонить самому',dialCall,'call-self'));dispose.push(callSignal('incoming'));}return;
     }
     nav.replaceChildren();
     if(callConnecting){
@@ -576,10 +604,10 @@ function render() {
       const hello=setTimeout(()=>{if(step!==5||!callConnecting)return;greeting.replaceChildren(phrase(CALL_GREETING));},1000);
       const start=setTimeout(()=>{if(step!==5||!callConnecting)return;callConnecting=false;render();speakCall(audioAvailable([CALL_GREETING])?[CALL_GREETING,question]:[question]);},1650);
       dispose.push(()=>{clearTimeout(hello);clearTimeout(start)});
-      host.append(button('Завершить',()=>{callConnecting=false;callActive=false;callEnded=true;render()},'hang'));return;
+      host.append(callRound('Завершить','hang',callHangup,'round-red'));return;
     }
     dialog(host,practice,false);
-    host.append(button('Завершить',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
+
   }
   if(step===6){view.append(exactArtwork?exactArt('challenge','challenge-illustration'):artwork('challenge'),phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']),el('p','Ответь, как дела, и задай встречный вопрос. Причина — по желанию.'));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const status=statusLine();const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);challengeResult=v;result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary')),status,button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'}));next('К итогам');}
   if (step === 7) {

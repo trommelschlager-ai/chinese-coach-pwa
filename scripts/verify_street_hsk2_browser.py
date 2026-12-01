@@ -33,8 +33,14 @@ with sync_playwright() as p:
             if name in ("06-incoming","06-active","06-followup","06-dialing"):
                 assert page.locator(".call-portrait img").get_attribute("src").endswith("/06a-incoming.png"), "Approved clean portrait must be used"
                 portrait=page.locator(".call-portrait").bounding_box()
-                assert portrait["height"]/portrait["width"] >= 0.84, "Portrait must be substantially taller than the old landscape thumbnail"
-                assert page.locator("#counter").get_attribute("data-build")=="G"
+                assert portrait["height"] >= 72, "Portrait must remain visible"
+                assert sizes["scrollHeight"] <= height+1, "Call must fit one viewport"
+                if name in ("06-active","06-followup"):
+                    assert page.locator(".call-round-row button").count()==4
+                    assert not page.locator(".call textarea").is_visible()
+                    circles=page.locator(".call-round-row .call-glyph").evaluate_all("(nodes)=>nodes.map(n=>({w:n.clientWidth,h:n.clientHeight}))")
+                    assert all(abs(c["w"]-c["h"])<=1 and c["w"]>=44 for c in circles)
+                assert page.locator("#counter").get_attribute("data-build")=="H"
             expected_art={"00-cover":"cover","01-words":"word-recent","01-words-page2":"word-tired","02-1":"phrases","02-2":"secrets","02-3":"builder","02-4":"practice","03-listening":"listening","04-tones":"tones","05-messages":"messages","07-challenge":"challenge","08-recap":"recap"}.get(name)
             if expected_art and page.locator(f'[data-reference-art="{expected_art}"] img').count()!=1: FAIL.append(f"{width} {name}: missing approved artwork {expected_art}")
             page.evaluate("window.scrollTo(0,0)")
@@ -74,6 +80,9 @@ with sync_playwright() as p:
             open_stage(5)
             click("Ответить");page.wait_for_function("document.body.dataset.callState === 'active'", timeout=5000);capture("06-active")
             click("Написать")
+            assert page.locator(".call textarea").is_visible()
+            click("Закрыть")
+            assert not page.locator(".call textarea").is_visible()
             click("Говорить")
             page.evaluate("window.__recognizers.at(-1).onerror({error:'network'})")
             assert page.get_by_role("button",name="Говорить",exact=True).is_enabled()
