@@ -47,7 +47,11 @@ function button(label, action, className = '') {
   return control;
 }
 
+const callInvitation = new Audio('./assets/panda-street-male-voice-v1/03.mp3');
+callInvitation.preload = 'none';
+
 function heading(title) {
+  callInvitation.pause();
   stopListening();
   stopListening = () => {};
   view.replaceChildren();
@@ -153,9 +157,17 @@ function lessonTopics(index) {
   return courseTopics[index];
 }
 
+function cafeScene() {
+  const scene = element('div', '', 'street-cafe');
+  scene.setAttribute('role', 'img');
+  scene.setAttribute('aria-label', 'Панда в золотых очках в шанхайском кафе');
+  return scene;
+}
+
 function showTopics(index) {
   heading('Урок ' + (index + 1) + ' · ' + lessons[index][0]);
   view.append(element('p', 'Ответь по образцу. Можно использовать вымышленные данные.'));
+  if (index === 0) view.append(cafeScene());
   const grid = element('div', '', 'grid');
   lessonTopics(index).forEach((topic, topicIndex) => {
     const label = topicIndex === 0 ? (['Имя', 'Год рождения', 'Место работы', 'Любимое занятие', 'С кем встретиться', 'Что делал', 'Планы на завтра', 'Покупка', 'Что случилось', 'Звонки родным'][index]) : topic[0];
@@ -168,6 +180,17 @@ function showTopics(index) {
 
 function showPracticeCall(lesson) {
   heading('Звонок Панды');
+  view.append(cafeScene());
+  const invitation = phrase('我们聊聊吧！', 'Wǒmen liáoliao ba!', 'Давай поговорим!');
+  const feedback = status();
+  invitation.append(button('Послушать Панду', async () => {
+    callInvitation.pause();
+    callInvitation.currentTime = 0;
+    feedback.textContent = '';
+    try { await callInvitation.play(); }
+    catch { if (feedback.isConnected) feedback.textContent = 'Не удалось воспроизвести запись. Попробуй ещё раз.'; }
+  }), feedback);
+  view.append(invitation);
   view.append(element('p', 'Ответь на три вопроса по-китайски. Ответ можно произнести или написать.'));
   nav.append(button('Назад', () => showTopics(lesson)), button('Ответить', () => showCallTurn(lesson, 0, []), 'primary'));
 }
