@@ -189,7 +189,7 @@ try{
  }
  // The actual course-map button opens the plain, now enabled Panda AI entry.
  const menu=await browser.newPage({viewport:{width:393,height:800},isMobile:true,hasTouch:true});
- await menu.goto(base+'/hsk1-map.html');const ai=menu.locator('a[aria-label="Panda AI"]');await ai.click();await menu.waitForFunction(()=>document.documentElement.dataset.pandaSemanticPilot==='ready');await menu.locator('#pg346-nonstop').click();await menu.evaluate(()=>window.PandaApprovedBridge337.send('我打算坐飞机'));await menu.waitForFunction(()=>window.PandaApprovedBridge337.snapshot().history.at(-1)?.hanzi==='祝你旅途愉快！');await menu.close();
+ await menu.goto(base+'/hsk1-map.html');const ai=menu.getByRole('link',{name:'Panda AI',exact:true});await ai.click();await menu.waitForFunction(()=>document.documentElement.dataset.pandaSemanticPilot==='ready');await menu.locator('#pg346-nonstop').click();await menu.evaluate(()=>window.PandaApprovedBridge337.send('我打算坐飞机'));await menu.waitForFunction(()=>window.PandaApprovedBridge337.snapshot().history.at(-1)?.hanzi==='祝你旅途愉快！');await menu.close();
  console.log('PASS ordinary course-menu Panda AI link activates reviewed free chat');
  const graded=await browser.newPage();await graded.goto(base+'/panda-voice-pilot.html?topic=1&semantic=1');await graded.waitForFunction(()=>document.documentElement.dataset.pandaUiReady==='true');assert.equal(await graded.locator('html').getAttribute('data-panda-semantic-pilot'),null);await graded.close();
  const streetContext=await browser.newContext({viewport:{width:393,height:800},isMobile:true,hasTouch:true});
