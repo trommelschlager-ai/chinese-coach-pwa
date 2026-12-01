@@ -241,3 +241,28 @@ test('audit actual Street replies and exact male recording coverage for everyday
  assert.ok(report.some(r=>r.maleAudio),'At least one actual exact male reply must be available');
  assert.ok(report.some(r=>r.reply),'Conversation should return reviewed replies');
 });
+
+
+test('Panda Brain integration clarifies an ambiguous standalone time, without grading tones or writing memory',()=>{
+ for(const unified of [false,true]){
+  const store=storage(),brain=createStreetBrain({storage:store,unified});
+  brain.start('nonstop');
+  const answer=brain.answer('8点');
+  assert.equal(answer.kind,'question');
+  assert.equal(answer.panda.zh,'八点做什么？');
+  assert.equal(answer.toneVerified,false);
+  assert.equal(answer.nextQuestion,null);
+  assert.equal(brain.answer('7点',{fromSpeech:true,confidence:.3}).kind,'uncertain');
+ }
+});
+test('Street reuses reviewed ordinary Panda natural reply handlers',()=>{
+ const brain=createStreetBrain({storage:storage()});
+ brain.start('nonstop');
+ const reply=brain.answer('你现在在做什么？');
+ assert.equal(reply.kind,'answer');
+ assert.equal(reply.panda.zh,'我在和你聊天。');
+ assert.equal(reply.toneVerified,false);
+ const fragment=brain.answer('睡觉');
+ assert.equal(fragment.panda.zh,'你晚上几点睡觉？');
+ assert.equal(fragment.toneVerified,false);
+});

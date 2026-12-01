@@ -13,6 +13,8 @@ import {readSharedPandaProfile,saveSharedPandaProfile} from './panda-cross-chara
 import {createSemanticPilot} from './panda-unified-pilot-adapter-v1.mjs';
 import {pilotLearnerMetadata} from './panda-unified-pilot-metadata-v1.mjs';
 
+import {respondToNaturalStatement,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=563&rev=568';
+
 const clean=s=>String(s??'').normalize('NFC').replace(/[\s，。？！?!、,.]/g,'');
 const line=(zh,py,ru)=>({zh,py,ru});
 const normalizeLine=r=>r?line(r.hanzi||r.panda||r.zh||'',r.pinyin||r.py||'',r.ru||r.translation||''):null;
@@ -31,7 +33,8 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
  const state={turn:0,mode:'nonstop',prompt:null,pending:null,topic:1,
   questions:[],profile:{...readSharedPandaProfile(storage),recentQuestions:[]},recent:[]};
  const semantic=createSemanticPilot({enabled:unified,lookupExact:typeof lookupMale==='function'?lookupMale:null,metadata:pilotLearnerMetadata,allowTextOnly:true,livingConversation:true,storage});
- const observe=(p,linked=false)=>{if(unified&&state.mode==='nonstop'&&p?.zh)semantic.observePanda({hanzi:p.zh,pinyin:p.py,ru:p.ru},{continuesLearnerTurn:linked});};
+ let previousPanda=null,naturalAwaiting=null;
+ const observe=(p,linked=false)=>{if(p?.zh)previousPanda=p.zh;if(unified&&state.mode==='nonstop'&&p?.zh)semantic.observePanda({hanzi:p.zh,pinyin:p.py,ru:p.ru},{continuesLearnerTurn:linked});};
  const allowed=()=>{try{return accessibleLessons(storage,1)}catch{return [1]}};
  const remember=(input,result)=>{
    if(!result?.spoken?.known||result.spoken.correction)return;
@@ -45,12 +48,13 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    state.prompt={hanzi:opening.zh,lesson:1,instruction:practiceDialogs.length?'Ответь на вопрос Панды.':'Ответь, как у тебя дела.'};
    state.pending=null;state.topic=1;
    state.questions.push(opening.zh);
-   semantic.reset();observe(opening);
+   semantic.reset();naturalAwaiting=null;observe(opening);
    return opening;
  }
  function setPrompt(prompt){
    const p=normalizeLine(prompt);
    if(p?.zh){
+     naturalAwaiting=null;
      state.prompt={hanzi:p.zh,lesson:prompt.lesson||1,instruction:'Ответь на вопрос Панды.'};
      state.questions.push(p.zh);observe(p);
    }
@@ -97,6 +101,15 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
          panda:turn.reply,nextQuestion:null,toneVerified:false,message:'Ответ по смыслу подходит.'};
      }
    }
+   // A bare clock time without an activity is not a fact about the learner.
+   if(/^(?:[01]?\d|2[0-3]|[零一二两三四五六七八九十]{1,3})点(?:半|[零一二三四五六七八九十\d]{1,3}分)?$/u.test(s)&&
+      !/几点|什么时候|什么时间/u.test(previousPanda||'')){
+     const question=/^(?:0?8|八)点$/u.test(s)?
+       line('八点做什么？','Bā diǎn zuò shénme?','Что ты делаешь в восемь?'):
+       line('那个时间你做什么？','Nàge shíjiān nǐ zuò shénme?','Что ты делаешь в это время?');
+     setPrompt(question);state.pending=null;
+     return {kind:'question',panda:question,learner:line(raw,'','Ответ о времени'),nextQuestion:null,toneVerified:false,message:'Уточни, какое действие ты имеешь в виду.'};
+   }
    const learned=allowed();
    if(state.mode==='short')semantic.reset();
    // Preserve the established Street greeting and reviewed correction behavior.
@@ -105,7 +118,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
      const planned=semantic.plan(raw,{mode:'free-chat',confidence:fromSpeech&&Number.isFinite(confidence)?confidence:null,allowMemoryWrite:!fromSpeech});
      if(planned?.spoken){
        const p=normalizeLine(planned.line);
-       state.pending=null;state.prompt=null;
+       state.pending=null;state.prompt=null;naturalAwaiting=null;
        observe(p,planned.continuesLearnerTurn===true);
        return {kind:'answer',panda:p,learner:line(raw,planned.spoken.pinyin,planned.spoken.translation),nextQuestion:null,
          unified:true,voiceStatus:planned.voiceStatus,toneVerified:false,expression:fromSpeech?'neutral':planned.expression||'neutral',
@@ -142,6 +155,24 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
      state.pending={...STREET_NEXT,lesson:1};
      return {kind:'answer',panda:line('挺好的！','Tǐng hǎo de!','Вполне хорошо!'),
        learner:line(raw,py[s],meaning[s]),nextQuestion:normalizeLine(state.pending),message:'Ответ по смыслу подходит.'};
+   }
+   // Reuse ordinary Panda's reviewed natural-language handlers without changing
+   // Street's exact-audio boundary or overriding its established greeting drills.
+   const natural=respondToCourseCityQuestion(raw,previousPanda)||
+     respondToCourseFamilyQuestion(raw,previousPanda)||respondToCourseWorkStudyQuestion(raw)||
+     respondToCourseRoutineQuestion(raw)||respondToCourseFoodShopQuestion(raw)||
+     respondToCourseWellbeing(raw)||respondToCourseSocialTravel(raw,previousPanda)||
+     respondToNaturalStatement(raw,{awaiting:naturalAwaiting,previousPanda});
+   if(natural?.reply&&natural.spoken?.known&&!natural.spoken.correction){
+     const panda=normalizeLine(natural.reply);
+     // A shared reply is text-only unless the Street player's exact male registry has it.
+     if(panda?.zh){
+       naturalAwaiting=natural.next||null;state.pending=null;
+       state.prompt={hanzi:panda.zh,lesson:state.topic};observe(panda);
+       // Do not write unconfirmed speech or questions as personal facts.
+       if(!fromSpeech&&natural.kind!=='question')remember(raw,natural);
+       return {kind:'answer',panda,learner:line(raw,natural.spoken.pinyin||'',natural.spoken.translation||''),nextQuestion:null,toneVerified:false,message:natural.message};
+     }
    }
    const prompt=state.prompt;
    let result;
