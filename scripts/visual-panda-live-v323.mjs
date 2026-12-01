@@ -21,7 +21,7 @@ try{
   await page.waitForFunction(()=>{const art=document.querySelector('.pg-premium-main-menu .pg-six-art');return art?.complete&&art.naturalWidth>0&&art.naturalHeight>0});
   const hits=home.locator('.pg-six-hit');
   assert.equal(await hits.count(),6,'Six approved home hotspots');
-  assert.deepEqual(await hits.evaluateAll(els=>els.map(e=>e.getAttribute('href'))),['./hsk-course-cover.html','./hsk2-life-course.html?view=welcome','./panda-street-hsk1-map.html','./hsk2-life-course.html?view=map','./panda-voice-pilot.html','./panda-street-ai-preview.html']);
+  assert.deepEqual(await hits.evaluateAll(els=>els.map(e=>e.getAttribute('href'))),['./hsk-course-cover.html','./hsk-course-cover.html?level=2','./panda-street-hsk1-map.html','./hsk2-life-course.html?view=map','./panda-voice-pilot.html','./panda-street-ai-preview.html']);
   const layout=await home.evaluate(el=>{
    const stage=el.querySelector('.pg-six-stage').getBoundingClientRect();
    const screen=el.getBoundingClientRect(),images=[...el.querySelectorAll('.pg-six-art')];
@@ -46,6 +46,12 @@ try{
   for(const [i,destination] of routes.entries()){
    if(i>0){await page.goto(base+'/index.html',{waitUntil:'load'});await page.locator('#pg130 .pg-premium-main-menu').waitFor({state:'visible'});}
    await Promise.all([page.waitForURL(destination),hits.nth(i).tap()]);
+   if(new URL(destination).searchParams.get('level')==='2'){
+    assert.equal(await page.locator('body').getAttribute('data-level'),'2');
+    const start=page.getByRole('link',{name:'Начать курс',exact:true});
+    await start.waitFor({state:'visible'});
+    assert.equal(await start.getAttribute('href'),'./hsk2-about-me.html?step=1');
+   }
   }
   res=await page.goto(base+'/hsk1-map.html',{waitUntil:'load'});
   assert.equal(res?.status(),200);
