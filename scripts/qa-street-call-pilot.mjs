@@ -357,6 +357,18 @@ try {
   assert.match(await page.locator('#body').innerText(),/我帮你学中文/);
   await sayInCall('再见');
   await page.locator('#street-call-finish').click();
+  await page.goto(base+'/panda-street-ai-preview.html?call=1&topic=daily');
+  await page.locator('#street-call-accept').click();
+  await sayInCall('吃了');
+  await sayInCall('八点');
+  await sayInCall('起床');
+  await sayInCall('不对是七点半');
+  await sayInCall('看书');
+  await sayInCall('再见');
+  assert.match(await page.locator('#street-call-recap').innerText(),/我早上七点半起床/);
+  assert.match(await page.locator('#street-call-recap').innerText(),/我晚上看书/);
+  assert.doesNotMatch(await page.locator('#street-call-recap').innerText(),/八点/);
+  await page.locator('#street-call-finish').click();
   assert.deepEqual(errors,[]);
   console.log('PASS incoming call, exact slowed audio, microphone retry and three voice turns '+width+'px');
   await context.close();
