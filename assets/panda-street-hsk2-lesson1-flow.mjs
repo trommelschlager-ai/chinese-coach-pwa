@@ -247,7 +247,7 @@ function dialog(host, state, isMission) {
   const current = [prompt.zh, prompt.py, prompt.ru];
   const status = statusLine();
   host.append(phrase(current, 'Панда'));
-  if(state.last?.message)host.append(el('p',state.last.message,'sub'));
+  if(state.last?.message&&state.last.kind!=='answer')host.append(el('p',state.last.message,'sub'));
   if (state.last?.reciprocal || state.last?.kind === 'question') {
     const reply = state.last.reciprocal || state.last.panda;
     host.append(phrase([reply.zh, reply.py, reply.ru], 'Ответ Панды'));
@@ -279,7 +279,7 @@ function dialog(host, state, isMission) {
   }, 'primary');
   const speak = speech(field, status);
   const audio = playControl([current], 'Послушать Панду', status);
-  if (audio) host.append(audio);
+  if (audio) {audio.className='call-repeat';audio.setAttribute('aria-label','Послушать Панду');}
   const help = prompt === OPEN ? '还行吧 · 有点儿忙 · 有点儿累'
     : {'你在忙什么呢？':'工作很忙 · 在上班', '为什么有点累？':'工作很忙 · 在工作',
       '最近有什么好事吗？':'还不错 · 最近很好', '最近工作怎么样？':'工作很忙 · 还行',
@@ -287,7 +287,7 @@ function dialog(host, state, isMission) {
   field.hidden=true;send.hidden=true;
   const showText=button('Написать',()=>{field.hidden=false;send.hidden=false;field.focus()});
   if(speak){speak.className='green call-mic';const action=speak.onclick;speak.onclick=()=>{field.hidden=false;send.hidden=false;action()};host.append(speak)}
-  host.append(group(showText,button('Подсказка',()=>{hint.hidden=!hint.hidden})),field,send,status);
+  host.append(group(showText,button('Подсказка',()=>{hint.hidden=!hint.hidden})),field,send,status);if(audio)host.append(audio);
   const hint=el('p',help,'panel');hint.hidden=true;host.append(hint);
 }
 
@@ -313,16 +313,19 @@ function render() {
   nav.replaceChildren();
   view.replaceChildren();
   document.body.dataset.screen=step===5?'call':'lesson';
+  document.body.dataset.stage=String(step);
+  document.body.dataset.callState=callActive?'active':callEnded?'ended':'incoming';
+  document.body.dataset.writing=writing?'yes':'no';
   document.getElementById('counter').textContent = step < 0 ? 'УРОК 1' : (step + 1) + ' / 8';
   const progress = document.getElementById('progress');
   progress.setAttribute('aria-valuenow', String(step + 1));
   progress.firstChild.style.width = ((step + 1) / 8 * 100) + '%';
-  const title = el('h1', step < 0 ? 'Как дела в последнее время?' : stages[step]);
+  const title = el('h1', step < 0 ? 'Как жизнь?' : stages[step]);
   title.tabIndex = -1;
   view.append(title);
   if (step < 0) {
-    const cover=el('section','','hero cover-heading');const intro=el('div','','cover-intro');intro.append(artwork('cover'),phrase(question));cover.append(el('p','PANDA STREET HSK 2 · 真正的中文','sub'),intro,el('p','8 этапов · разговорная практика'));
-    const grid=el('div','','grid');stages.forEach((name,i)=>grid.append(button((i+1)+'. '+name,()=>go(i),'tile')));view.append(cover,grid);
+    const cover=el('section','','hero cover-heading');const intro=el('div','','cover-intro');intro.append(artwork('cover'),phrase(question));cover.append(intro);
+    const grid=el('div','','grid cover-grid');const icons=['书','语','♫','声','✉','☎','★','✓'];stages.forEach((name,i)=>{const tile=button((i+1)+'. '+name,()=>go(i),'tile');tile.dataset.icon=icons[i];grid.append(tile)});view.append(cover,grid);
     nav.append(button('Начать урок', () => go(0), 'primary'));
     return;
   }
@@ -330,16 +333,16 @@ function render() {
   function next(label = 'Далее') { nav.append(button(label, () => go(step === 7 ? -1 : step + 1), 'primary')); }
 
   if(step===0){
-    if(writing){const host=el('section','','writing');view.append(host);dispose.push(mountWriting(host,{entries:[['忙','máng',6],['累','lèi',11],['近','jìn',7]],onComplete:hz=>{result.written=[...new Set([...(result.written||[]),hz])];persist(lessonKey,result)},onBack:()=>{writing=false;render()}}));return;}
+    if(writing){nav.replaceChildren();const host=el('section','','writing');view.append(host);dispose.push(mountWriting(host,{entries:[['忙','máng',6],['累','lèi',11],['近','jìn',7]],onComplete:hz=>{result.written=[...new Set([...(result.written||[]),hz])];persist(lessonKey,result)},onBack:()=>{writing=false;render()}}));return;}
     const grid=el('div','','word-grid');words.slice(wordPage*4,wordPage*4+4).forEach(item=>grid.append(phrase(item)));
-    const intro=el('div','','words-intro');intro.append(artwork('words'),el('p','Изучи слова, затем потренируй написание иероглифов.','sub'));view.append(intro,grid,group(button('← Слова',()=>{wordPage=0;render()}),button('Слова →',()=>{wordPage=1;render()})),button('Письмо: 忙 · 累 · 近',()=>{writing=true;render()},'primary'),el('p','Написано: '+(result.written||[]).length+'/3','sub'));next(); 
+    const intro=el('div','','words-intro');intro.append(artwork('words'),el('p','Слова '+(wordPage*4+1)+'–'+(wordPage*4+4)+' из '+words.length,'sub'));view.append(intro,grid,group(button('← Слова',()=>{wordPage=0;render()}),button('Слова →',()=>{wordPage=1;render()})),button('Письмо: 忙 · 累 · 近',()=>{writing=true;render()},'primary'),el('p','Написано: '+(result.written||[]).length+'/3','sub'));next(); 
   }
   if(step===1){
     const labels=['Разговорные выражения','Секреты китайской речи','Конструктор предложений','Разговорная мини-практика'];
     view.append(el('p','Экран '+(substep+1)+'/4 · '+labels[substep],'sub'));
     const status=statusLine();
     if(substep===0){const item=streetPhrases[phraseIndex];view.append(phrase(item),el('p',(phraseIndex+1)+' / '+streetPhrases.length,'sub'));const play=playControl([item],'Слушать',status);if(play)view.append(play,status);view.append(group(button('← Фраза',()=>{phraseIndex=(phraseIndex+streetPhrases.length-1)%streetPhrases.length;render()}),button('Фраза →',()=>{phraseIndex=(phraseIndex+1)%streetPhrases.length;render()})),details('Подсказка',el('p','吧 — смягчает ответ; 咋样 — неформальный вариант 怎么样.')));}
-    if(substep===1){view.append(phrase(['死','sǐ','Умирать, смерть']),el('p','В выражениях о состоянии 死 усиливает эмоцию, не означает буквальную смерть.'),phrase(['忙死了！','Máng sǐ le!','Просто завал дел!']),details('Ещё примеры',phrase(['累死我了！','Lèi sǐ wǒ le!','Устал до смерти!']),phrase(['笑死我了！','Xiào sǐ wǒ le!','Умираю со смеху!'])),details('吧 — разговорная частица',el('p','ba, нейтральный тон. Смягчает предложение или передаёт неуверенность.')),details('儿化 — краткая справка',el('p','一会儿 yíhuìr — скоро. 儿 сливается с предыдущим слогом. Особенно характерно для севера Китая.')));}
+    if(substep===1){const key=phrase(['死','sǐ','Буквально: умирать, смерть']);key.append(el('p','В разговоре: усиливает эмоцию (до предела).','notice'));view.append(key,phrase(['忙死了！','Máng sǐ le!','Просто завал дел!']),details('Примеры и справка',phrase(['累死我了！','Lèi sǐ wǒ le!','Устал до смерти!']),phrase(['笑死我了！','Xiào sǐ wǒ le!','Умираю со смеху!']),el('p','吧 ba — нейтральный тон, смягчает ответ или передаёт неуверенность.'),el('p','儿化: 一会儿 yíhuìr — скоро. 儿 сливается с предыдущим слогом, особенно на севере Китая.')));}
     if(substep===2){const target=['我','有点','累'];const tiles=el('div','','tiles');view.append(el('p','Собери: «Я немного устал».'),el('p',selected.join(' ')||'Нажимай на слова','panel'));for(const w of ['累','我','有点']){const t=button(w,()=>{if(target[selected.length]!==w){status.textContent='Попробуй другое слово.';return}selected.push(w);render()});t.disabled=selected.includes(w);tiles.append(t)}view.append(tiles,status,button('Сбросить',()=>{selected=[];render()}));if(selected.length===3)view.append(phrase(['我有点累。','Wǒ yǒudiǎn lèi.','Я немного устал.']));}
     if(substep===3){view.append(phrase(['最近咋样？','Zuìjìn zǎyàng?','Ну как жизнь?']));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const control=speech(field,status);view.append(field,group(...(control?[control]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);status.textContent=v.mood?'Состояние понято.':'Пока не удалось подтвердить смысл. Попробуй проще.'},'primary')),status,details('Подсказка',el('p','还行吧。 / 有点累。 / 我有点忙。')));}
     nav.replaceChildren(button('Назад',()=>{if(substep>0){substep--;render()}else go(0)}),button('Далее',()=>{if(substep<3){substep++;render()}else go(2)},'primary'));return;
@@ -405,17 +408,13 @@ function render() {
       host.append(group(button(callEnded?'Далее':'Отклонить',()=>go(6),'hang'),button(callEnded?'Позвонить снова':'Ответить',()=>{practice=newPractice();callLastLine=null;callActive=true;callEnded=false;render();const live=document.querySelector('.call [role=status]');if(live)playClips([question],live)},'accept')));
       if(callEnded)next('К Street Challenge');return;
     }
-    dialog(host,practice,false);
-    host.append(button('Завершить',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));next('К Street Challenge');
+    nav.replaceChildren();dialog(host,practice,false);
+    host.append(button('Завершить',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
   }
   if(step===6){view.append(artwork('challenge'),phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']),el('p','Ответь, как дела, и задай встречный вопрос. Причина — по желанию.'));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const status=statusLine();const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);challengeResult=v;result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary')),status,button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'}));next('К итогам');}
   if (step === 7) {
-    const recap=callRecap;if(recap.length){const summary=details('Моя история — подтверждённые ответы',...recap.map(x=>phrase([x.zh,x.py,x.ru])));summary.open=true;view.append(summary);}else view.append(el('p','Пока нет подтверждённых ответов для рассказа.','sub'));
-    view.append(
-      el('p', result.listening ? 'Узнал ответ на слух.' : 'Аудирование можно повторить.'),
-      el('p', result.said || result.mission ? 'Сам ответил, как у тебя дела.' : 'Попробуй ответить Панде в диалоге.'),
-      phrase(question, 'Фраза для повторения')
-    );
+    const recap=callRecap;if(recap.length){const summary=el('section','','recap-story');summary.append(phrase([recap[0].zh,recap[0].py,recap[0].ru],'Моя история'));if(recap.length>1)summary.append(details('Продолжение истории',...recap.slice(1).map(x=>phrase([x.zh,x.py,x.ru]))));view.append(summary);}else view.append(el('p','Пока нет подтверждённых ответов для рассказа.','sub'));
+    view.append(el('p', result.said || result.mission ? 'Ты уже рассказал, как у тебя дела.' : 'Попробуй ответить Панде в диалоге.','sub'));
     const storyBox = details('Записать свою историю');
     if (story) {
       const player = el('audio');
@@ -445,7 +444,7 @@ function render() {
       recorder(storyBox, blob => { pending = blob; save.hidden = false; });
       storyBox.append(save, status);
     }
-    view.append(details('Разбор ошибок',el('p','Оценка тонов пока недоступна. Непонятые ответы не считаются языковыми ошибками без подтверждения.')),details('Что повторить',phrase(question),phrase(clipLine)),details('Мой прогресс',el('p',result.listening?'Аудирование: выполнено':'Аудирование: повторить'),el('p',result.mission?'Street Challenge: выполнен':'Street Challenge: не завершён'),el('p','Иероглифы: '+result.written.length+'/3')),storyBox);
+    view.append(details('Разбор ошибок',el('p','Оценка тонов пока недоступна. Непонятые ответы не считаются языковыми ошибками без подтверждения.')),details('Что повторить',phrase(question),phrase(clipLine)),details('Мой прогресс',el('p',result.listening?'Аудирование: выполнено':'Аудирование: повторить'),el('p',result.mission?'Street Challenge: выполнен':'Street Challenge: не завершён'),el('p','Иероглифы: '+result.written.length+'/3'),storyBox));
     nav.append(button('Завершить урок',()=>{persist(lessonKey,result);go(-1)},'green'));
   }
 }
