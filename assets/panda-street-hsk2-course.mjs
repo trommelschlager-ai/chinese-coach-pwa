@@ -1,7 +1,8 @@
 // Initial written practice. Voice assets and open-ended dialogue are integrated separately.
 const lessons = [
   ['О себе', '你叫什么名字？', 'Nǐ jiào shénme míngzi?', 'Как тебя зовут?', '我叫安东。', 'Wǒ jiào Āndōng.', 'Меня зовут Антон.', ['我', '叫', '安东']],
-  ['Мой день', '你几点起床？', 'Nǐ jǐ diǎn qǐchuáng?', 'Во сколько ты встаёшь?', '我七点起床。', 'Wǒ qī diǎn qǐchuáng.', 'Я встаю в семь.', ['我', '七点', '起床']],
+  ['Личные вопросы', '你哪年的？', 'Nǐ nǎ nián de?', 'Ты какого года рождения?', '我八二年的。', 'Wǒ bā èr nián de.', 'Я 82-го года.', ['我', '八二年', '的'],
+    ['哦，知道了。', 'Ó, zhīdào le.', 'О, понятно.']],
   ['Работа и учёба', '你在哪儿工作？', 'Nǐ zài nǎr gōngzuò?', 'Где ты работаешь?', '我在公司工作。', 'Wǒ zài gōngsī gōngzuò.', 'Я работаю в компании.', ['我', '在公司', '工作']],
   ['Увлечения', '你喜欢做什么？', 'Nǐ xǐhuan zuò shénme?', 'Что ты любишь делать?', '我喜欢听音乐。', 'Wǒ xǐhuan tīng yīnyuè.', 'Я люблю слушать музыку.', ['我', '喜欢', '听音乐']],
   ['Друзья', '你周末跟谁见面？', 'Nǐ zhōumò gēn shéi jiànmiàn?', 'С кем ты встречаешься на выходных?', '我跟朋友见面。', 'Wǒ gēn péngyou jiànmiàn.', 'Я встречаюсь с другом.', ['我', '跟朋友', '见面']],
@@ -10,6 +11,15 @@ const lessons = [
   ['В магазине', '你想买什么？', 'Nǐ xiǎng mǎi shénme?', 'Что ты хочешь купить?', '我想买一件衣服。', 'Wǒ xiǎng mǎi yí jiàn yīfu.', 'Я хочу купить одну вещь из одежды.', ['我', '想买', '一件衣服']],
   ['Самочувствие', '你怎么了？', 'Nǐ zěnme le?', 'Что с тобой?', '我有点儿头疼。', 'Wǒ yǒudiǎnr tóuténg.', 'У меня немного болит голова.', ['我', '有点儿', '头疼']],
   ['Отношения', '你常给家人打电话吗？', 'Nǐ cháng gěi jiārén dǎ diànhuà ma?', 'Ты часто звонишь родным?', '我常给妈妈打电话。', 'Wǒ cháng gěi māma dǎ diànhuà.', 'Я часто звоню маме.', ['我', '常给妈妈', '打电话']]
+];
+
+// Lesson 2 uses short spoken turns. Practice with invented details.
+const personalQuestions = [
+  lessons[1],
+  ['Возраст', '你多大了？', 'Nǐ duō dà le?', 'Сколько тебе лет?', '我四十四岁。', 'Wǒ sìshísì suì.', 'Мне 44 года.', ['我', '四十四', '岁']],
+  ['Девушка', '你有女朋友吗？', 'Nǐ yǒu nǚpéngyou ma?', 'У тебя есть девушка?', '我没有女朋友。', 'Wǒ méiyǒu nǚpéngyou.', 'У меня нет девушки.', ['我', '没有', '女朋友']],
+  ['Парень', '你有男朋友吗？', 'Nǐ yǒu nánpéngyou ma?', 'У тебя есть парень?', '我没有男朋友。', 'Wǒ méiyǒu nánpéngyou.', 'У меня нет парня.', ['我', '没有', '男朋友']],
+  ['Заработок', '你一个月赚多少钱？', 'Nǐ yí ge yuè zhuàn duōshao qián?', 'Сколько ты зарабатываешь в месяц?', '我不想说。', 'Wǒ bù xiǎng shuō.', 'Я не хочу говорить.', ['我', '不想', '说']]
 ];
 
 const view = document.querySelector('#view');
@@ -57,24 +67,42 @@ function showMap() {
   heading('Темы HSK 2');
   const grid = element('div', '', 'grid');
   lessons.forEach((lesson, index) => {
-    grid.append(button((index + 1) + '. ' + lesson[0], () => showLesson(index, 0), 'tile'));
+    grid.append(button((index + 1) + '. ' + lesson[0], () => index === 1 ? showPersonalQuestions() : showLesson(index, 0), 'tile'));
   });
   const pilot = element('a', 'Отдельный урок «Как жизнь?»', 'btn');
   pilot.href = './panda-street-hsk2-pilot.html';
   view.append(grid, pilot);
 }
 
-function showLesson(index, stage) {
-  const [title, question, questionPinyin, questionRu, answer, pinyin, ru, parts] = lessons[index];
+function showPersonalQuestions() {
+  heading('Урок 2 · Личные вопросы');
+  view.append(element('p', 'Ответь по образцу. Можно использовать вымышленные данные.'));
+  const grid = element('div', '', 'grid');
+  personalQuestions.forEach((topic, index) => {
+    grid.append(button(index === 0 ? 'Год рождения' : topic[0],
+      () => showLesson(1, 0, index), 'tile'));
+  });
+  view.append(grid);
+  nav.append(button('К темам', showMap));
+}
+
+function showLesson(index, stage, topic = 0) {
+  const [title, question, questionPinyin, questionRu, answer, pinyin, ru, parts, reaction] =
+    index === 1 ? personalQuestions[topic] : lessons[index];
+  const go = step => showLesson(index, step, topic);
+  const backToTopics = index === 1 ? showPersonalQuestions : showMap;
   const steps = ['Образец', 'Собери фразу', 'Вспомни фразу', 'Итог'];
   heading(steps[stage]);
   view.append(element('p', title + ' · ' + (stage + 1) + ' из ' + steps.length, 'sub'));
   nav.append(button(stage === 0 || stage === 3 ? 'К темам' : 'Назад',
-    stage === 0 || stage === 3 ? showMap : () => showLesson(index, stage - 1)));
+    stage === 0 || stage === 3 ? backToTopics : () => go(stage - 1)));
 
   if (stage === 0) {
     view.append(phrase(question, questionPinyin, questionRu), phrase(answer, pinyin, ru));
-    nav.append(button('Потренироваться', () => showLesson(index, 1), 'primary'));
+    if (reaction) {
+      view.append(phrase(...reaction), element('p', '八二 читается как две цифры: bā èr.', 'sub'));
+    }
+    nav.append(button('Потренироваться', () => go(1), 'primary'));
   } else if (stage === 1) {
     const order = [];
     const output = status();
@@ -94,7 +122,7 @@ function showLesson(index, stage) {
       for (const tile of tiles.children) tile.disabled = false;
     });
     const check = button('Проверить', () => {
-      if (order.join('') === parts.join('')) showLesson(index, 2);
+      if (order.join('') === parts.join('')) go(2);
       else output.textContent = 'Проверь порядок слов или начни заново.';
     }, 'primary');
     view.append(element('p', ru), output, tiles, reset);
@@ -110,12 +138,12 @@ function showLesson(index, stage) {
     view.append(phrase(question, questionPinyin, questionRu), element('p', 'Напиши по-китайски: ' + ru), input, message, hint);
     nav.append(button('Проверить', () => {
       const normalize = text => text.replace(/[\s\p{P}]/gu, '');
-      if (normalize(input.value) === normalize(answer)) showLesson(index, 3);
+      if (normalize(input.value) === normalize(answer)) go(3);
       else message.textContent = 'Сравни ответ с образцом и попробуй ещё раз.';
     }, 'primary'));
   } else {
     view.append(phrase(answer, pinyin, ru));
-    nav.append(button('Повторить', () => showLesson(index, 1), 'primary'));
+    nav.append(button('Повторить', () => go(1), 'primary'));
   }
 }
 
