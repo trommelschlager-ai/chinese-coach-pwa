@@ -404,7 +404,20 @@ function submitHSK2(input,checked=null){
  const c=explainPandaAnswer441(input,{prompt:null,confidence:state.confidence})||correctPandaGrammarV2(input,{prompt:null,confidence:state.confidence})||correctCommonPhrase(input);
  if(c){learner(input,c.spoken);recordCorrection(input,c.spoken);note(c.message);render();return;}
  learner(input,spoken);hsk2.unknown++;if(out.line)say(out.line,true);note('Ответ не подтверждён. Текущий вопрос: '+(state.prompt?.line?.panda||q.q));return;
- }else{learner(input,spoken);if(out.action==='slow')state.slow=true;if(out.action==='repeat'&&prior){say(prior,true);return;}if(out.line)say(out.line,!out.followup);if(out.followup)say(out.followup,true);if(out.coachNote)note(out.coachNote);if(out.kind==='end')hsk2.done=true;return;}
+ }else{
+  learner(input,spoken);
+  if(out.action==='slow')state.slow=true;
+  const activeQuestion=state.prompt?.line;
+  const repeatLine=!hsk2.done&&activeQuestion?activeQuestion:prior;
+  if(out.action==='repeat'&&repeatLine){say(repeatLine,true);return;}
+  if(out.line)say(out.line,!out.followup);
+  if(out.followup)say(out.followup,true);
+  if(out.kind==='end')hsk2.done=true;
+  if(out.coachNote)note(out.coachNote);
+  else if(!hsk2.done&&(out.kind==='social'||out.kind==='question'))
+   note('Текущий вопрос: '+q.q+' — '+q.ru);
+  return;
+ }
  if(hsk2.index+1<t.questions.length){hsk2.index++;askHSK2();return;}
  if(state.mode==='nonstop'){hsk2.id=HSK2_TOPICS[(HSK2_TOPICS.findIndex(x=>x.id===hsk2.id)+1)%HSK2_TOPICS.length].id;hsk2.index=0;askHSK2();return;}
  hsk2.done=true;say(hsk2Line(['很好！','Hěn hǎo!','Раунд завершён. Точных ответов: '+hsk2.exact+'. Вариантов по смыслу: '+hsk2.similar+'. Не распознано: '+hsk2.unknown+'. Тоны не оценивались.']));
