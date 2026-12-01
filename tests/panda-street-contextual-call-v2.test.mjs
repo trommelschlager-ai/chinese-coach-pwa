@@ -48,10 +48,10 @@ test('unknown topics fall back and models answer their own question',()=>{
 });
 test('new topic prompts use existing approved male audio',async()=>{
  await import('../assets/panda-street-voice-v20261125.js');
- const pending=new Set(['你家有几口人？','你有兄弟姐妹吗？','你平时喜欢做什么？','你周末有空吗？','您好，您想吃什么？','您想喝什么？','您还需要什么？','您好，您想买什么？','您要多少？','您怎么付款？','您好，您去哪儿？','您着急吗？','到了，您在哪儿下车？',"你昨天做什么了？","你昨天上班了吗？","你去过上海吗？"]);
+ const pending=new Set(['你家有几口人？','你有兄弟姐妹吗？','你平时喜欢做什么？','你周末有空吗？','您好，您想吃什么？','您想喝什么？','您还需要什么？','您好，您想买什么？','您要多少？','您怎么付款？','您好，您去哪儿？','您着急吗？','到了，您在哪儿下车？',"你昨天做什么了？","你昨天上班了吗？","你去过上海吗？","你怎么去上班？","路上需要多久？","你会用电脑吗？"]);
  for(const [topic,turns] of Object.entries(STREET_CALL_TOPICS))for(const t of turns){
   const clip=globalThis.PandaStreetVoiceV20261125.lookup(t.prompt.zh,'male');
-  if(pending.has(t.prompt.zh)){assert.ok(['family','hobby','restaurant','shop','taxi','directions','meetings','yesterday'].includes(topic)); /* Pending audio may be added later without invalidating the lesson. */}
+  if(pending.has(t.prompt.zh)){assert.ok(['family','hobby','restaurant','shop','taxi','directions','meetings','yesterday','transport','workstudy'].includes(topic)); /* Pending audio may be added later without invalidating the lesson. */}
   else assert.ok(clip,t.prompt.zh);
  }
 });
@@ -447,4 +447,35 @@ test('optional particles do not turn an unrelated or negative reply into a corre
  assert.equal(c.answer('工作呢').kind,'next');
  const d=createStreetCall({topic:'yesterday'});d.accept();d.answer('看了电影');
  assert.equal(d.answer('我昨天没有上班了').kind,'retry');
+});
+
+test('transport chooses appropriate follow-up for commuting, public transport and no commute',()=>{
+ const c=createStreetCall({topic:'transport'});c.accept();
+ assert.equal(c.answer('我坐地铁去上班').turn.prompt.zh,'路上需要多久？');
+ assert.equal(c.answer('需要一个小时').turn.prompt.zh,'你需要换车吗？');
+ assert.equal(c.answer('不需要换车').kind,'next');
+ assert.equal(c.answer('再见').kind,'complete');
+ const d=createStreetCall({topic:'transport'});d.accept();
+ assert.equal(d.answer('我在家工作').turn.prompt.zh,'先走啦！');
+ const e=createStreetCall({topic:'transport'});e.accept();e.answer('走路');
+ assert.equal(e.answer('十分钟').turn.prompt.zh,'先走啦！');
+});
+test('work-study accepts negative skill answers and relevant daily tasks',()=>{
+ const c=createStreetCall({topic:'workstudy'});c.accept();
+ assert.equal(c.answer('不会').kind,'next');
+ assert.equal(c.answer('我今天很忙').turn.prompt.zh,'你今天有什么任务？');
+ assert.equal(c.answer('我今天要发邮件').kind,'next');
+ assert.equal(c.answer('再见').kind,'complete');
+ const d=createStreetCall({topic:'workstudy'});d.accept();d.answer('会，我会用电脑');
+ assert.equal(d.answer('不忙').turn.prompt.zh,'先走啦！');
+});
+test('clothing shopping asks color and size before quantity and payment',()=>{
+ const c=createStreetCall({topic:'shop'});c.accept();
+ assert.equal(c.answer('裤子').turn.prompt.zh,'您喜欢什么颜色？');
+ assert.equal(c.answer('黑色').turn.prompt.zh,'您要什么尺码？');
+ assert.equal(c.answer('大号').turn.prompt.zh,'您要多少？');
+ assert.equal(c.answer('一件').kind,'next');
+ assert.equal(c.answer('现金').kind,'complete');
+ assert.equal(c.snapshot().sessionFacts.missionColor,'黑色');
+ assert.equal(c.snapshot().sessionFacts.missionSize,'大号');
 });
