@@ -764,3 +764,33 @@ test('explicit hobby self-repair updates recap without consuming a turn', () => 
  assert.equal(repaired.stats.accepted, before.stats.accepted);
  assert.deepEqual(repaired.recap.map(line => line.zh), ['我喜欢看书。']);
 });
+
+test('daily call understands qualified wake times while keeping clock-only replies distinct',()=>{
+ for(const [text,time] of [
+  ['我今天八点起床。','八点'],
+  ['今天我早上八点半起床了。','八点半'],
+  ['昨天七点起床。','七点'],
+  ['我通常六点起床。','六点'],
+  ['我今天8点起床。','8点'],
+ ]){
+  const call=createStreetCall({topic:'daily'});
+  call.accept();
+  call.answer('吃了');
+  const r=call.answer(text);
+  assert.equal(r.kind,'next',text);
+  assert.equal(r.index,2,text);
+  assert.equal(r.sessionFacts.morningTime,time,text);
+  assert.match(r.sessionFacts.morning,/起床/u);
+ }
+ const call=createStreetCall({topic:'daily'});
+ call.accept();
+ call.answer('吃了');
+ for(const text of ['我今天八点没起床','我今天八点起床？','我今天晚上八点起床']){
+  const r=call.answer(text);
+  assert.equal(r.index,1,text);
+  assert.equal(r.sessionFacts.morningTime,undefined,text);
+ }
+ assert.equal(call.answer('我今天99点起床').kind,'clarify');
+ assert.equal(call.answer('八点').kind,'clarify');
+ assert.equal(call.answer('起床').sessionFacts.morningTime,'八点');
+});
