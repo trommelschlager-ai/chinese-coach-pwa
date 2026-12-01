@@ -40,8 +40,10 @@ for(const url of ['./assets/hsk1-headers-v421.css?v=421','./assets/hsk1-controls
  w.close();
  for(const path of ['hsk1-map.html','hsk1-lesson.html','assets/panda-go-approved-lessons-v231.css','assets/hsk1-fifth-v227.js','assets/panda-go-companion-v231.js']){
   assert.equal(readAt(unified,path),readAt(base,path),'v421 protected file unchanged: '+path);
-  const currentBaseline=path==='hsk1-map.html'?'0405a41fa130fd0e2ab7d3c51061327892a1cfc6':releaseBaseline;
-  assert.equal(fs.readFileSync(path,'utf8'),readAt(currentBaseline,path),'Current release protected file unchanged: '+path);
+  if(path==='hsk1-map.html'){
+   const bytes=fs.readFileSync(path);
+   assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'9dc47bede4fea4fc22222fafea21ac31fa135074','Current approved map bytes must remain intact');
+  }else assert.equal(fs.readFileSync(path,'utf8'),readAt(releaseBaseline,path),'Current release protected file unchanged: '+path);
  }
  console.log('PASS v421: seven uniform scoped headers, exact lesson 5–7 content/control protection, unchanged map/shared CSS/scripts, dynamic semantic buttons preserve actions and disabled state.');
 })().catch(err=>{console.error(err);process.exitCode=1});

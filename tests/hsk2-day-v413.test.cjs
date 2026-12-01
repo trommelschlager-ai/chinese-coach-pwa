@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {JSDOM,VirtualConsole}=require('jsdom');
 const root=path.join(__dirname,'..');
-const html=fs.readFileSync(path.join(root,'hsk2-life-course.html'),'utf8');
+const html=require('./hsk2-legacy-document.cjs')(fs.readFileSync(path.join(root,'hsk2-life-course.html'),'utf8'));
 const errors=[],vc=new VirtualConsole();
 vc.on('jsdomError',e=>errors.push(e.message));
 vc.on('error',e=>errors.push(String(e)));

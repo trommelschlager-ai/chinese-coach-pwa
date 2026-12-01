@@ -325,7 +325,6 @@ const INSTALL_SHELL=[
  "./assets/panda-grammar-hsk12-v1.mjs?v=1",
  "./assets/panda-grammar-hsk12-v2.mjs?v=2",
  "./assets/panda-grammar-voice-v451.mjs?v=451",
- // Retired two-level home artwork is in the explicit offline pack, not the install shell.
  "./assets/panda-home-photo1-v319.css?v=319",
  "./assets/panda-hsk-scenic-v315.css?v=315",
  "./assets/panda-hsk-two-levels-v314.css?v=314",
