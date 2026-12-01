@@ -838,3 +838,26 @@ test('daily recap preserves minute precision in answers and self-corrections',()
  call.answer('说错了，八点六十分。');
  assert.deepEqual(call.snapshot().recap,correction.recap);
 });
+
+test('daily call retains qualified bedtime and corrects it in the recap',()=>{
+ const call=createStreetCall({topic:'daily'});
+ call.accept();
+ call.answer('吃了');
+ call.answer('起床');
+ for(const text of ['昨天我上午十一点睡觉了。','昨天我晚上十一点没睡觉。','昨天我晚上十一点睡觉了？']){
+  const r=call.answer(text);
+  assert.equal(r.index,2,text);
+  assert.equal(r.sessionFacts.eveningTime,undefined,text);
+ }
+ const bedtime=call.answer('昨天我晚上十一点十五分睡觉了。');
+ assert.equal(bedtime.kind,'next');
+ assert.equal(bedtime.sessionFacts.eveningTime,'十一点十五分');
+ assert.deepEqual(bedtime.recap.at(-1),{
+  zh:'我昨天晚上十一点十五分睡觉了。',
+  py:'Wǒ zuótiān wǎnshang shí yī diǎn shí wǔ fēn shuìjiào le.',
+  ru:'Вчера вечером в 11:15 лёг/легла спать.'
+ });
+ const correction=call.answer('说错了，十点半。');
+ assert.equal(correction.index,bedtime.index);
+ assert.equal(correction.recap.at(-1).zh,'我昨天晚上十点半睡觉了。');
+});

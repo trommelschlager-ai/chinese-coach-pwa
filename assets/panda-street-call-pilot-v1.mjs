@@ -215,21 +215,23 @@ const conflictingAnswer=(raw,positive,negative)=>{
  const clauses=String(raw).split(/[，,。；;！!、]/u).map(clean);
  return clauses.some(c=>positive.test(c))&&clauses.some(c=>negative.test(c));
 };
-const wakeRecapDays={
- 今天:['jīntiān','Сегодня утром','встал(а)'],
- 昨天:['zuótiān','Вчера утром','встал(а)'],
- 每天:['měitiān','Каждое утро','встаю'],
- 通常:['tōngcháng','Обычно утром','встаю'],
- 一般:['yìbān','Обычно утром','встаю']
+const dailyRecapDays={
+ 今天:['jīntiān','Сегодня утром','Сегодня вечером','встал(а)','лёг/легла спать'],
+ 昨天:['zuótiān','Вчера утром','Вчера вечером','встал(а)','лёг/легла спать'],
+ 每天:['měitiān','Каждое утро','Каждый вечер','встаю','ложусь спать'],
+ 通常:['tōngcháng','Обычно утром','Обычно вечером','встаю','ложусь спать'],
+ 一般:['yìbān','Обычно утром','Обычно вечером','встаю','ложусь спать']
 };
-function qualifiedWakeTime(raw,value,current){
- if(current!==STREET_CALL_TOPICS.daily[1]||/[？?]/u.test(raw))return null;
- const match=/^(我)?(今天|昨天|每天|通常|一般)(我)?(早上|上午)?([一二两三四五六七八九十]{1,2}|[0-9]{1,2})点(半|(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})分?)?起床(了)?$/u.exec(value);
+function qualifiedDailyTime(raw,value,current){
+ const slot=current===STREET_CALL_TOPICS.daily[1]?'morning':current===STREET_CALL_TOPICS.daily[2]?'evening':null;
+ if(!slot||/[？?]/u.test(raw))return null;
+ const match=/^(我)?(今天|昨天|每天|通常|一般)(我)?(早上|上午|晚上)?([一二两三四五六七八九十]{1,2}|[0-9]{1,2})点(半|(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})分?)?(起床|睡觉)(了)?$/u.exec(value);
  if(!match)return null;
- const [,subject,day,laterSubject,,hour,minuteSuffix,completed]=match;
+ const [,subject,day,laterSubject,period,hour,minuteSuffix,action,completed]=match;
+ if(slot==='morning'?(action!=='起床'||period==='晚上'):(action!=='睡觉'||period&&period!=='晚上'))return null;
  const h=clockNumber(hour);
  if((subject&&laterSubject)||(completed&&['每天','通常','一般'].includes(day))||!(h>=1&&h<=12))return null;
- return {time:hour+'点'+(minuteSuffix||''),day,completed:!!completed};
+ return {time:hour+'点'+(minuteSuffix||''),day,action,slot,completed:!!completed};
 }
 const reciprocalReply={zh:'挺好的！',py:'Tǐng hǎo de!',ru:'Вполне хорошо!'};
 const clarifyActivity={zh:'你是起床、上班，还是做别的事？',py:'Nǐ shì qǐchuáng, shàngbān, háishi zuò bié de shì?',ru:'Ты встаёшь, идёшь на работу или делаешь что-то другое?'};
@@ -486,12 +488,14 @@ function buildRecap(story,facts,mission){
   const evidence=story[slot],actions=evidence?.actions;if(!actions?.length)continue;
   const time=facts[slot+'Time']?recapHour(facts[slot+'Time']):null;
   if(facts[slot+'Time']&&!time)continue;
-  if(evidence.wake&&time){
-    const {day,completed}=evidence.wake;
-    const [dayPy,dayRu,verb]=wakeRecapDays[day];
+  if(evidence.daily&&time){
+    const {day,action,completed}=evidence.daily;
+    const [dayPy,morningRu,eveningRu,wakeVerb,sleepVerb]=dailyRecapDays[day];
+    const morning=slot==='morning';
+    const dayRu=morning?morningRu:eveningRu,verb=morning?wakeVerb:sleepVerb;
     lines.push({
-      zh:'我'+day+'早上'+time.zh+'起床'+(completed?'了':'')+'。',
-      py:'Wǒ '+dayPy+' zǎoshang '+time.py+' qǐchuáng'+(completed?' le':'')+'.',
+      zh:'我'+day+(morning?'早上':'晚上')+time.zh+action+(completed?'了':'')+'。',
+      py:'Wǒ '+dayPy+(morning?' zǎoshang ':' wǎnshang ')+time.py+' '+recapActivities[action][0]+(completed?' le':'')+'.',
       ru:dayRu+' в '+time.ru+' '+verb+'.'
     });
     continue;
@@ -858,8 +862,8 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      review=false;feedback='';example=null;
      return {kind:'clarify',...snapshot()};
    }
-   const wake=qualifiedWakeTime(text,value,current);
-   const rawCandidate=wake?'起床':activityQuestion?(wrongPeriod(value,current)?'':value.replace(timedActivity,'')):value;
+   const daily=qualifiedDailyTime(text,value,current);
+   const rawCandidate=daily?daily.action:activityQuestion?(wrongPeriod(value,current)?'':value.replace(timedActivity,'')):value;
    // Only optional sentence-final particles on a fully matched answer; never strip negation or aspect.
    const particleCandidate=rawCandidate.replace(/[呀啊呢啦吧呗]$/u,'');
    const candidate=current.answers.test(rawCandidate)?rawCandidate:current.answers.test(particleCandidate)?particleCandidate:rawCandidate;
@@ -933,7 +937,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if(selectedTopic==='workstudy'&&current===workTask)sessionFacts.workTask=value;
    if(selectedTopic==='shop'&&current===missions.shop[1])sessionFacts.missionQuantity=value;
    if(selectedTopic==='shop'&&current===shopPay)sessionFacts.missionPayment=value;
-   if(activityQuestion){const slot=index===1?'morning':'evening';sessionFacts[slot]=value;const explicit=value.match(timedActivity)?.[0]||wake?.time;if(explicit)sessionFacts[slot+'Time']=explicit.replace(/^我/,'');else if(pendingTime)sessionFacts[slot+'Time']=pendingTime;pendingTime=null;}
+   if(activityQuestion){const slot=index===1?'morning':'evening';sessionFacts[slot]=value;const explicit=value.match(timedActivity)?.[0]||daily?.time;if(explicit)sessionFacts[slot+'Time']=explicit.replace(/^我/,'');else if(pendingTime)sessionFacts[slot+'Time']=pendingTime;pendingTime=null;}
    if(selectedTopic==='directions'&&index<3)sessionFacts[['directionPlace','directionRoute','directionDistance'][index]]=value;
    if(selectedTopic==='meetings'){
      if(current===STREET_CALL_TOPICS.meetings[0]){
@@ -980,7 +984,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    }
    if(semantic&&value===semantic.canonical){sessionFacts.lastSemantic={...semantic};stats.semantic=(stats.semantic||0)+1;}
    if(grammar){sessionFacts.lastGrammar=grammar;stats.grammar=(stats.grammar||0)+1;}
-   if(wake)recapFacts.morning={actions:['起床'],wake};
+   if(daily)recapFacts[daily.slot]={actions:[daily.action],daily};
    else if(!mission)recapEvidence(recapFacts,current,value,parts,String(text));
    lastAccepted={turn:current,timeSlot:activityQuestion?(index===1?'morning':'evening'):null};
    stats.accepted++;if(parts)stats.compound++;
