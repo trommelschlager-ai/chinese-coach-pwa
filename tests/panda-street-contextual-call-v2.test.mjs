@@ -51,7 +51,7 @@ test('new topic prompts use existing approved male audio',async()=>{
  const pending=new Set(['你家有几口人？','你有兄弟姐妹吗？','你平时喜欢做什么？','你周末有空吗？','您好，您想吃什么？','您想喝什么？','您还需要什么？','您好，您想买什么？','您要多少？','您怎么付款？','您好，您去哪儿？','您着急吗？','到了，您在哪儿下车？',"你昨天做什么了？","你昨天上班了吗？","你去过上海吗？"]);
  for(const [topic,turns] of Object.entries(STREET_CALL_TOPICS))for(const t of turns){
   const clip=globalThis.PandaStreetVoiceV20261125.lookup(t.prompt.zh,'male');
-  if(pending.has(t.prompt.zh)){assert.ok(['family','hobby','restaurant','shop','taxi','directions','meetings','yesterday'].includes(topic)); // Pending audio may be added later without invalidating the lesson.}
+  if(pending.has(t.prompt.zh)){assert.ok(['family','hobby','restaurant','shop','taxi','directions','meetings','yesterday'].includes(topic)); /* Pending audio may be added later without invalidating the lesson. */}
   else assert.ok(clip,t.prompt.zh);
  }
 });
