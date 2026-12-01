@@ -809,10 +809,29 @@ const routineAliases572=Object.freeze({
   ]
  ]
 });
+const wakeHours=['','yī','liǎng','sān','sì','wǔ','liù','qī','bā','jiǔ','shí','shíyī','shí’èr'];
+const wakeChineseHours=['','一','两','三','四','五','六','七','八','九','十','十一','十二'];
+const wakeDays={今天:['jīntiān','сегодня','встал(а)'],昨天:['zuótiān','вчера','встал(а)'],每天:['měitiān','каждый день','встаю'],通常:['tōngcháng','обычно','встаю'],一般:['yìbān','обычно','встаю'],'':['','','встаю']};
+
+function respondToWakeTime(raw,normalized){
+ if(/[？?]/u.test(raw))return null;
+ const match=/^(我)?(今天|昨天|每天|通常|一般)?(我)?(早上|上午)?([一二两三四五六七八九十]{1,2}|[0-9]{1,2})点(半)?起床(了)?$/u.exec(normalized);
+ if(!match)return null;
+ const [,subject,day='',laterSubject,period,hourText,half,completed]=match;
+ if(subject&&laterSubject||laterSubject&&!day||completed&&['每天','通常','一般'].includes(day))return null;
+ const hour=/^[0-9]/u.test(hourText)?Number(hourText):wakeChineseHours.indexOf(hourText==='二'?'两':hourText);
+ if(!wakeHours[hour])return null;
+ const hourPy=hourText==='二'?'èr':wakeHours[hour];
+ const [dayPy,dayRu,verb]=wakeDays[day];
+ const py=[subject?'wǒ':'',dayPy,laterSubject?'wǒ':'',period==='早上'?'zǎoshang':period==='上午'?'shàngwǔ':'',hourPy,'diǎn',half?'bàn':'','qǐchuáng',completed?'le':''].filter(Boolean).join(' ');
+ const ru=['Я',dayRu,period?'утром':'',(completed?'встал(а)':verb),'в '+hour+(half?':30':':00')].filter(Boolean).join(' ');
+ return {...result(raw,py[0].toUpperCase()+py.slice(1)+'.',ru+'.',everydayReplies556.morning,'routine-morning',1),kind:'statement',domain:'course-routine'};
+}
+
 export function respondToCourseRoutineQuestion(raw){
  const full=norm(raw);if(!full)return null;
  const polite=full.startsWith('请问'),s=polite?full.slice(2):full;
- if(!Object.hasOwn(routineAliases572,s))return null;
+ if(!Object.hasOwn(routineAliases572,s))return polite?null:respondToWakeTime(raw,s);
  const [py,ru,a]=routineAliases572[s];
  return {...result(raw,polite?'Qǐngwèn, '+py[0].toLowerCase()+py.slice(1):py,polite?'Извините, '+ru[0].toLowerCase()+ru.slice(1):ru,a,null,1),kind:'question',domain:'course-routine'};
 }

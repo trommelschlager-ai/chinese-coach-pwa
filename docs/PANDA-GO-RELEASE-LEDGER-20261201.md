@@ -169,3 +169,5 @@ Full local clone/test execution unavailable in current environment (DNS to githu
 - Archived 16 exact audit evidence files from 318335d, including 620-input stress corpus, metrics and counterexamples. These measure old 10c5845, not current integration. Preserve evidence and limitations. No runtime changes in this commit.
 
 - Reconciled branch-only 01933d1 (19 commits after 10c5845) into the integration tree: both modified source/test baseline Git blobs matched exactly; copied its four changed files, added new self-correction and semantic-alias tests to CI, adjusted all explicit pack byte counts. Existing improvements cover invalid clock, contradictory answers, self-correction and conversational aliases. No new audio or UI replacement. Source branch had no PR-triggered workflow results; fresh integrated CI required.
+
+- Reconciled branch-only d04b824: bounded wake-time statement handler and both tests, retained current imports and cache URLs with worker cache bump. The shared natural handler is already used by both Panda characters. No new audio, grading or mandatory repetition. Fresh integrated CI required; source had no PR-triggered workflow results.
