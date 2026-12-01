@@ -91,7 +91,7 @@ function grammarDetails(current,value,parts){
   const m=value.match(/^不管(天气好|下雨)还是(不好|晴天)(?:我)?都((?:会|不会|要)运动)$/);
   if(m&&current.answers.test(value))return {structure:'concession',first:m[1],second:m[2],result:m[3]};
  }
- if(parts&&/^我?(?:每天)?(?:早上)?先/.test(value)&&/再/.test(value))return {structure:'sequence',steps:parts.slice()};
+ if(parts&&/^(?:我)?(?:每天)?(?:早上)?先/.test(value)&&/再/.test(value))return {structure:'sequence',steps:parts.slice()};
  return null;
 }
 
@@ -439,11 +439,12 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    const candidate=current.answers.test(rawCandidate)?rawCandidate:current.answers.test(particleCandidate)?particleCandidate:rawCandidate;
    const allowCompound=activityQuestion||(selectedTopic==='hobby'&&index===0)||current===STREET_CALL_TOPICS.plans[0];
    const parts=allowCompound&&!current.answers.test(candidate)?compoundParts(text,current,activityQuestion):null;
-   const grammar=grammarDetails(current,value,parts);
+   const grammar=grammarDetails(current,candidate,parts);
    const grammarAccepted=grammar?.structure==='cause';
+   const invalidComparison=current===choiceCompare&&/^(?:我觉得)?(地铁|公交车)比\1(?:更)?方便$/.test(value);
    let assessment=null;
    try{assessment=assessReply?.(text,current.prompt)||null}catch{}
-   if(!current.answers.test(candidate)&&!parts&&!grammarAccepted){
+   if(invalidComparison||(!current.answers.test(candidate)&&!parts&&!grammarAccepted)){
      stats.retries++;needSupport();review=true;example=current.model;
      if(assessment?.correction?.zh&&current.answers.test(clean(assessment.correction.zh))){
        example=assessment.correction;feedback='Попробуй исправить предложение и повторить.';
