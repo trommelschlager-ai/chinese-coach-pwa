@@ -108,3 +108,6 @@ body[data-screen="call"] .nav:empty{display:none}
   body[data-stage="6"] .cardline{gap:3px}
   body[data-stage="6"] #view>p:not(.result){line-height:1.3}
 }
+
+/* Measured round-3 cover overflow: 2px at 360×640. Reclaim spacing, not type size. */
+@media(max-height:700px){body[data-stage="-1"] #view{padding-block:5px}.cover-grid{row-gap:5px}}
