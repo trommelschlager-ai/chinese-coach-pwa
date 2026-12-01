@@ -587,7 +587,7 @@ test('reviewed recap uses corrected times, explicit actions and no invented name
 test('recap preserves explicitly ordered actions but does not infer sequence or unsupported frequency',()=>{
  const a=createStreetCall({topic:'daily'});a.accept();a.answer('吃了');a.answer('我先刷牙，再吃早饭');a.answer('看书，散步');a.answer('再见');
  assert.deepEqual(a.snapshot().recap.map(x=>x.zh),['我早上先刷牙，再吃早饭。','我晚上看书，散步。']);
- const b=createStreetCall({topic:'daily'});b.accept();b.answer('吃了');b.answer('我每天七点起床');b.answer('我晚上常常看书');b.answer('再见');
+ const b=createStreetCall({topic:'daily'});b.accept();b.answer('吃了');b.answer('我有时候跑步');b.answer('我晚上常常看书');b.answer('再见');
  assert.deepEqual(b.snapshot().recap,[]);
 });
 test('free topic revisits choose an unanswered question; story includes only accepted facts',()=>{
@@ -793,4 +793,30 @@ test('daily call understands qualified wake times while keeping clock-only repli
  assert.equal(call.answer('我今天99点起床').kind,'clarify');
  assert.equal(call.answer('八点').kind,'clarify');
  assert.equal(call.answer('起床').sessionFacts.morningTime,'八点');
+});
+
+test('daily recap preserves the reported day and applies an explicit time correction',()=>{
+ const call=createStreetCall({topic:'daily'});
+ call.accept();
+ call.answer('吃了');
+ const wake=call.answer('昨天我早上八点半起床了。');
+ assert.deepEqual(wake.recap[0],{
+  zh:'我昨天早上八点半起床了。',
+  py:'Wǒ zuótiān zǎoshang bā diǎn bàn qǐchuáng le.',
+  ru:'Вчера утром в 8:30 встал(а).'
+ });
+ const correction=call.answer('说错了，七点半。');
+ assert.equal(correction.index,wake.index);
+ assert.equal(correction.recap[0].zh,'我昨天早上七点半起床了。');
+ call.answer('我晚上看书');
+ assert.equal(call.answer('回头聊').recap[0].ru,'Вчера утром в 7:30 встал(а).');
+});
+
+test('daily recap distinguishes normal routine from a one-off wake time',()=>{
+ const call=createStreetCall({topic:'daily'});
+ call.accept();
+ call.answer('吃了');
+ const {recap}=call.answer('我每天七点起床。');
+ assert.equal(recap[0].zh,'我每天早上七点起床。');
+ assert.equal(recap[0].ru,'Каждое утро в 7:00 встаю.');
 });
