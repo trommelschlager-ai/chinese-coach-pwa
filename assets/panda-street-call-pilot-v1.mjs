@@ -783,6 +783,30 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      aside=correctionAck;review=false;feedback='';example=null;stats.context=(stats.context||0)+1;
      return {kind:'reciprocal',...snapshot()};
    }
+   if(!mission&&timeRepair&&!/[？?]/u.test(String(text))){
+     const replacement=clean(timeRepair[1]);
+     if(selectedTopic==='daily'&&lastAccepted?.turn===STREET_CALL_TOPICS.daily[0]&&sessionFacts.meal){
+       const alias=semanticEquivalent(timeRepair[1],replacement,'meal');
+       const corrected=alias?.canonical||replacement;
+       if(corrected!==sessionFacts.meal&&STREET_CALL_TOPICS.daily[0].answers.test(corrected)){
+         sessionFacts.meal=corrected;stats.context=(stats.context||0)+1;aside=correctionAck;review=false;feedback='';example=null;
+         return {kind:'reciprocal',...snapshot()};
+       }
+     }
+     if(selectedTopic==='meetings'&&lastAccepted?.turn===STREET_CALL_TOPICS.meetings[0]&&sessionFacts.meetingAvailability){
+       const alias=semanticEquivalent(timeRepair[1],replacement,'meeting');
+       const corrected=alias?.canonical||replacement;
+       if(corrected!==sessionFacts.meetingAvailability&&STREET_CALL_TOPICS.meetings[0].answers.test(corrected)){
+         const wasUnavailable=/没空|没有空|没时间|很忙|不一定|可能有空/.test(sessionFacts.meetingAvailability);
+         const isUnavailable=/没空|没有空|没时间|很忙|不一定|可能有空/.test(corrected);
+         sessionFacts.meetingAvailability=corrected;
+         if(!wasUnavailable&&isUnavailable)turns.splice(index,Math.max(0,turns.length-index-1));
+         else if(wasUnavailable&&!isUnavailable)turns.splice(index,0,...STREET_CALL_TOPICS.meetings.slice(1,-1));
+         stats.context=(stats.context||0)+1;aside=correctionAck;review=false;feedback='';example=null;
+         return {kind:'reciprocal',...snapshot()};
+       }
+     }
+   }
    if(!mission&&/^(?:那)?(?:你|您)呢$/.test(value)){
      const previous=lastAccepted?.turn||current;
      const reply=reciprocalFor(selectedTopic,previous);
@@ -948,6 +972,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if(selectedTopic==='workstudy'&&current===workTask)sessionFacts.workTask=value;
    if(selectedTopic==='shop'&&current===missions.shop[1])sessionFacts.missionQuantity=value;
    if(selectedTopic==='shop'&&current===shopPay)sessionFacts.missionPayment=value;
+   if(selectedTopic==='daily'&&index===0)sessionFacts.meal=value;
    if(activityQuestion){const slot=index===1?'morning':'evening';sessionFacts[slot]=value;const matchedTime=value.match(timedActivity)?.[0];const explicit=matchedTime?.includes('点')?matchedTime:daily?.time||matchedTime;if(explicit)sessionFacts[slot+'Time']=explicit.replace(/^我/,'');else if(pendingTime)sessionFacts[slot+'Time']=pendingTime;pendingTime=null;}
    if(selectedTopic==='directions'&&index<3)sessionFacts[['directionPlace','directionRoute','directionDistance'][index]]=value;
    if(selectedTopic==='meetings'){
