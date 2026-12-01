@@ -879,3 +879,20 @@ test('short evening time survives action clarification and a later correction',(
  assert.equal(correction.recap.at(-1).zh,'我晚上十点半睡觉。');
  assert.equal(correction.recap.at(-1).ru,'Вечером в 10:30 ложусь спать.');
 });
+
+test('bedtime accepts both date-first and evening-first word order',()=>{
+ for(const [text,expectedZh,expectedRu] of [
+  ['我今天晚上十一点睡觉。','我今天晚上十一点睡觉。','Сегодня вечером в 11:00 лёг/легла спать.'],
+  ['我晚上十一点睡觉。','我晚上十一点睡觉。','Вечером в 11:00 ложусь спать.'],
+  ['我昨天十一点睡觉。','我昨天晚上十一点睡觉。','Вчера вечером в 11:00 лёг/легла спать.']
+ ]){
+  const call=createStreetCall({topic:'daily'});
+  call.accept();
+  call.answer('吃了');
+  call.answer('起床');
+  const result=call.answer(text);
+  assert.equal(result.kind,'next',text);
+  assert.equal(result.recap.at(-1).zh,expectedZh,text);
+  assert.equal(result.recap.at(-1).ru,expectedRu,text);
+ }
+});
