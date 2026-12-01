@@ -377,6 +377,26 @@ function semanticEquivalent(raw,value,group){
  return null;
 }
 
+// Session-only context. Replies describe the virtual character, not a fictional human biography.
+function reciprocalFor(topic,turn){
+ if(turn===STREET_CALL_TURNS[0]||topic==='greeting'&&/怎么样/.test(turn?.prompt?.zh||''))return reciprocalReply;
+ if(turn===STREET_CALL_TOPICS.daily[0])return {zh:'我不用吃饭。',py:'Wǒ bú yòng chīfàn.',ru:'Мне не нужно есть.'};
+ if(turn===STREET_CALL_TOPICS.daily[1]||turn===STREET_CALL_TOPICS.daily[2])return {zh:'我在这里陪你练习中文。',py:'Wǒ zài zhèlǐ péi nǐ liànxí Zhōngwén.',ru:'Я здесь, чтобы практиковать китайский с тобой.'};
+ if(turn===STREET_CALL_TOPICS.work[0])return {zh:'我帮你学中文。',py:'Wǒ bāng nǐ xué Zhōngwén.',ru:'Я помогаю тебе учить китайский.'};
+ if(turn===STREET_CALL_TOPICS.hobby[0])return {zh:'我喜欢和你聊天。',py:'Wǒ xǐhuan hé nǐ liáotiān.',ru:'Мне нравится общаться с тобой.'};
+ if(turn===STREET_CALL_TOPICS.intro[0])return {zh:'叫我小明就行。',py:'Jiào wǒ Xiǎomíng jiù xíng.',ru:'Зови меня Сяомин.'};
+ if(turn===STREET_CALL_TOPICS.intro[1]||turn===STREET_CALL_TOPICS.intro[2])return {zh:'我是虚拟熊猫，住在你的手机里。',py:'Wǒ shì xūnǐ xióngmāo, zhù zài nǐ de shǒujī li.',ru:'Я виртуальная панда, живу в твоём телефоне.'};
+ return null;
+}
+const correctionAck={zh:'哦，我知道了。',py:'Ò, wǒ zhīdào le.',ru:'А, понял.'};
+const contextClarify={zh:'你是说刚才的回答吗？',py:'Nǐ shì shuō gāngcái de huídá ma?',ru:'Ты имеешь в виду предыдущий ответ?'};
+const topicSwitches=[
+ [/^(?:我们)?(?:来)?聊(?:聊|一下)?(?:工作|工作和学习)(?:吧)?$/, 'work'],
+ [/^(?:我们)?(?:来)?聊(?:聊|一下)?(?:爱好|兴趣)(?:吧)?$/, 'hobby'],
+ [/^(?:我们)?(?:来)?聊(?:聊|一下)?(?:吃饭|美食|吃的)(?:吧)?$/, 'daily'],
+ [/^(?:我们)?(?:来)?聊(?:聊|一下)?(?:计划|打算)(?:吧)?$/, 'plans']
+];
+
 // Separate, opt-in, browser-local call memory. No transcript, mood, location or family data.
 export const STREET_CALL_MEMORY_KEY='panda-street-call-memory-v1';
 const MEMORY_FIELDS=['name','hobby','occupation'];
@@ -435,12 +455,12 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
  const selectedTopic=topic==='free'?'free':Object.hasOwn(STREET_CALL_TOPICS,topic)?topic:'greeting';
  const free=selectedTopic==='free';
  const mission=Object.hasOwn(STREET_MISSIONS,selectedTopic)?STREET_MISSIONS[selectedTopic]:null;
- let freeTurns=0,freeStatements=0,freePending=null;
+ let freeTurns=0,freeStatements=0,freePending=null,lastAccepted=null,freeTopic=null;
  const turns=(free?[FREE_TURN]:selectedTopic==='greeting'?STREET_CALL_TURNS:STREET_CALL_TOPICS[selectedTopic]).slice();
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
  const welcome=priorFacts.name?{zh:priorFacts.name+'，好久不见！',py:'Hǎojiǔ bú jiàn! (имя: '+priorFacts.name+')',ru:'Давно не виделись, '+priorFacts.name+'!'}:null;
- const snapshot=()=>({state,index,free,freeTurns,freeStatements,mission,adaptive,difficulty,stats:{...stats,corrections:stats.corrections.map(x=>({...x}))},welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:supportPrompt()}:null,aside,reaction:styledReaction(reaction,selectedPersonality,mission),review,speed,feedback,example,sessionFacts:{...sessionFacts}});
+ const snapshot=()=>({state,index,free,freeTurns,freeStatements,freeTopic,mission,adaptive,difficulty,stats:{...stats,corrections:stats.corrections.map(x=>({...x}))},welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:supportPrompt()}:null,aside,reaction:styledReaction(reaction,selectedPersonality,mission),review,speed,feedback,example,sessionFacts:{...sessionFacts}});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
@@ -459,6 +479,32 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if(/^(?:我)?(?:听不懂|没听懂|不明白|不懂|什么意思|这是什么意思)$/.test(value)){
      stats.hints++;needSupport();review=true;example=current.model;feedback='Вот пример ответа и перевод вопроса. Можно ответить коротко.';
      return {kind:'hint',...snapshot()};
+   }
+   // Explicit self-repair of a previously stated time, with an unambiguous reference.
+   // Do not advance the pending turn or rewrite other fields.
+   const timeRepair=value.match(/^(?:不对|说错了|我说错了|不是)(?:我)?(?:早上|上午|晚上)?(?:是)?(.+)$/);
+   if(selectedTopic==='daily'&&lastAccepted?.timeSlot&&timeRepair&&timeOnly.test(timeRepair[1])&&!/[？?]/u.test(String(text))){
+     const replacement=timeRepair[1],slot=lastAccepted.timeSlot;
+     const period=String(text).match(/(?:早上|上午|晚上)/)?.[0]||'';
+     if((slot==='morning'&&period==='晚上')||(slot==='evening'&&/早上|上午/.test(period))||wrongPeriod(replacement,lastAccepted.turn)){
+       stats.clarifications++;aside=contextClarify;review=false;feedback='';example=null;return {kind:'reciprocal',...snapshot()};
+     }
+     sessionFacts[slot+'Time']=replacement;stats.context=(stats.context||0)+1;
+     aside=correctionAck;review=false;feedback='';example=null;
+     return {kind:'reciprocal',...snapshot()};
+   }
+   if(!mission&&/^(?:那)?(?:你|您)呢$/.test(value)){
+     const previous=lastAccepted?.turn||current;
+     const reply=reciprocalFor(selectedTopic,previous);
+     if(reply){stats.questions++;stats.context=(stats.context||0)+1;aside=reply;review=false;feedback='';example=null;return {kind:'reciprocal',...snapshot()};}
+   }
+   if(free){
+     const change=topicSwitches.find(([pattern])=>pattern.test(value));
+     if(change&&!/[？?]/u.test(String(text))){
+       freeTopic=change[1];freePending=STREET_CALL_TOPICS[freeTopic][0];turns[0]=freePending;
+       aside={zh:'好，我们聊聊吧！',py:'Hǎo, wǒmen liáoliao ba!',ru:'Хорошо, давай поболтаем!'};
+       stats.context=(stats.context||0)+1;review=false;feedback='';example=null;return {kind:'next',...snapshot()};
+     }
    }
    if(selectedTopic==='greeting'&&index===0&&/^(?:你|您)呢$/.test(value)){
      stats.questions++;aside=reciprocalReply;review=false;feedback='';example=null;
@@ -489,13 +535,13 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      const moodValue=moodAlias?.canonical||value;
      // An answer to the current follow-up takes precedence over another self-report.
      if(!interrogative&&freePending&&(freePending.answers.test(value)||(mealAlias&&freePending.answers.test(mealAlias.canonical)))){
-       const answered=freePending;const answerValue=mealAlias?.canonical||value;
+       const answered=freePending;const answerValue=mealAlias?.canonical||value;lastAccepted={turn:answered};
        if(answered===STREET_CALL_TOPICS.daily[0])reaction=/没/.test(answerValue)?reactions.hungry:reactions.positive;
        else if(/不想说/.test(value))reaction=reactions.private;
        else if(answered===tiredTurn)reaction={zh:'那你休息一下吧。',py:'Nà nǐ xiūxi yíxià ba.',ru:'Тогда немного отдохни.'};
        else if(answered===badTurn&&/生病了/.test(value))reaction=reactions.sick;
        else reaction={zh:'明白了。',py:'Míngbai le.',ru:'Понятно.'};
-       freePending=null;turns[0]=FREE_TURN;freeStatements++;stats.accepted++;if(fromSpeech)voiceTurns++;
+       freePending=null;freeTopic=null;turns[0]=FREE_TURN;freeStatements++;stats.accepted++;if(fromSpeech)voiceTurns++;
        if(mealAlias){sessionFacts.lastSemantic={...mealAlias};stats.semantic=(stats.semantic||0)+1;}
        review=false;feedback='';example=null;return {kind:'next',...snapshot()};
      }
@@ -625,6 +671,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    }
    if(semantic&&value===semantic.canonical){sessionFacts.lastSemantic={...semantic};stats.semantic=(stats.semantic||0)+1;}
    if(grammar){sessionFacts.lastGrammar=grammar;stats.grammar=(stats.grammar||0)+1;}
+   lastAccepted={turn:current,timeSlot:activityQuestion?(index===1?'morning':'evening'):null};
    stats.accepted++;if(parts)stats.compound++;
    // Short correct replies count exactly like long ones. A challenge is optional and bounded.
    if(!struggle)streak++;else streak=0;
