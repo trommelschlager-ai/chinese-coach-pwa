@@ -198,6 +198,36 @@ function showPracticeCall(lesson) {
 
 const normalizeAnswer = text => text.replace(/[\s\p{P}]/gu, '');
 
+const ageDigits = [...'零一二三四五六七八九'];
+const agePinyin = ['líng', 'yī', 'èr', 'sān', 'sì', 'wǔ', 'liù', 'qī', 'bā', 'jiǔ'];
+
+function ageNumber(n, digits, ten) {
+  if (n < 10) return digits[n];
+  if (n < 100) {
+    return (n < 20 ? '' : digits[Math.floor(n / 10)]) + ten + (n % 10 ? digits[n % 10] : '');
+  }
+  if (n === 100) return digits[1] + (ten === '十' ? '百' : 'bǎi');
+  const rest = n - 100;
+  const hundred = digits[1] + (ten === '十' ? '百' : 'bǎi');
+  return hundred + (rest < 10 ? digits[0] + digits[rest] : digits[1] + ageNumber(rest, digits, ten));
+}
+
+const writtenAges = new Map(Array.from({length: 121}, (_, age) => [ageNumber(age, ageDigits, '十'), age]));
+writtenAges.set('两', 2);
+writtenAges.set('兩', 2);
+
+function ageReply(text) {
+  const match = /^(?:我(?:今年|现在)?|今年|现在)?([0-9零一二两兩三四五六七八九十百]+)(?:岁|歲)?(?:了)?[。！？.!?]?$/
+    .exec(text.normalize('NFKC').trim().replace(/\s+/gu, ''));
+  if (!match) return null;
+  const value = match[1];
+  const age = /^\d{1,3}$/.test(value) ? Number(value) : writtenAges.get(value);
+  if (!Number.isInteger(age) || age < 0 || age > 120) return null;
+  const ending = age % 100 >= 11 && age % 100 <= 14 ? 'лет'
+    : age % 10 === 1 ? 'год' : age % 10 >= 2 && age % 10 <= 4 ? 'года' : 'лет';
+  return ['我' + ageNumber(age, ageDigits, '十') + '岁。', 'Wǒ ' + ageNumber(age, agePinyin, 'shí') + ' suì.', 'Мне ' + age + ' ' + ending + '.'];
+}
+
 let stopListening = () => {};
 
 function speechInput(input, feedback) {
@@ -259,16 +289,18 @@ function showCallTurn(lesson, index, replies) {
   nav.append(button('Завершить', () => showTopics(lesson)), button('Отправить', () => {
     const reply = normalizeAnswer(input.value);
     const model = normalizeAnswer(answer);
-    if (reply !== model && !(lesson === 0 && reply === parts.at(-1))) {
+    const spokenAge = lesson === 1 && index === 1 ? ageReply(input.value) : null;
+    if (!spokenAge && reply !== model && !(lesson === 0 && reply === parts.at(-1))) {
       feedback.textContent = 'Для этой тренировки попробуй ответить по образцу.';
       return;
     }
-    const nextReplies = [...replies, [answer, answerPy, answerRu]];
-    if (reply !== model) {
+    const fullReply = spokenAge ?? [answer, answerPy, answerRu];
+    const nextReplies = [...replies, fullReply];
+    if (reply !== normalizeAnswer(fullReply[0])) {
       feedback.textContent = 'Короткий ответ подходит. Попробуй сказать полностью.';
       stopListening();
       mic.hidden = true;
-      input.replaceWith(phrase(answer, answerPy, answerRu));
+      input.replaceWith(phrase(...fullReply));
       hint.hidden = true;
       nav.lastElementChild.replaceWith(button('Дальше', () => advanceCall(lesson, index, nextReplies), 'primary'));
       return;
@@ -287,7 +319,8 @@ function advanceCall(lesson, index, replies) {
   nav.append(button('К уроку', () => showTopics(lesson)), button('Повторить звонок', () => showPracticeCall(lesson), 'primary'));
 }
 
-function showLesson(index, stage, topic = 0) {
+function showLesson(index, stage, topic = 0, practiceReply) {
+  const isAge = index === 1 && topic === 1;
   const topics = lessonTopics(index);
   const [title, question, questionPinyin, questionRu, answer, pinyin, ru, parts, reaction] =
     topics?.[topic] ?? lessons[index];
@@ -301,6 +334,7 @@ function showLesson(index, stage, topic = 0) {
 
   if (stage === 0) {
     view.append(phrase(question, questionPinyin, questionRu), phrase(answer, pinyin, ru));
+    if (isAge) view.append(phrase(...ageReply('30岁')));
     if (reaction) {
       view.append(phrase(...reaction), element('p', '八二 читается как две цифры: bā èr.', 'sub'));
     }
@@ -355,13 +389,15 @@ function showLesson(index, stage, topic = 0) {
     const hint = button('Показать образец', () => {
       hint.replaceWith(phrase(answer, pinyin, ru));
     });
-    view.append(phrase(question, questionPinyin, questionRu), element('p', 'Скажи или напиши по-китайски: ' + ru), input, speechInput(input, message), message, hint);
+    view.append(phrase(question, questionPinyin, questionRu), element('p', isAge ? 'Скажи или напиши свой возраст по-китайски.' : 'Скажи или напиши по-китайски: ' + ru), input, speechInput(input, message), message, hint);
     nav.append(button('Проверить', () => {
-      if (normalizeAnswer(input.value) === normalizeAnswer(answer)) go(3);
+      const spokenAge = isAge ? ageReply(input.value) : null;
+      if (spokenAge) showLesson(index, 3, topic, spokenAge);
+      else if (normalizeAnswer(input.value) === normalizeAnswer(answer)) go(3);
       else message.textContent = 'Сравни ответ с образцом и попробуй ещё раз.';
     }, 'primary'));
   } else {
-    view.append(phrase(answer, pinyin, ru));
+    view.append(phrase(...(practiceReply ?? [answer, pinyin, ru])));
     if (topic + 1 < topics.length) {
       nav.append(button('Следующая тема', () => showLesson(index, 0, topic + 1), 'primary'));
     } else {
