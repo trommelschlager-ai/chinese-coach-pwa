@@ -1,0 +1,38 @@
+name: Panda Street HSK2 visual pilot
+on:
+  pull_request:
+    paths:
+      - 'panda-street-hsk2-pilot.html'
+      - 'assets/panda-street-hsk2-*'
+      - 'docs/design-lock/references/**'
+      - 'scripts/verify_street_hsk2_browser.py'
+      - '.github/workflows/panda-street-hsk2-visual.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: startsWith(github.head_ref, 'feature/street-hsk2-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Run isolated mobile browser audit
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/panda-street-hsk2-pilot.html >/dev/null && break; sleep 1; done
+          python scripts/verify_street_hsk2_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: street-hsk2-mobile-screens
+          path: street-hsk2-browser-report/
+          if-no-files-found: warn
