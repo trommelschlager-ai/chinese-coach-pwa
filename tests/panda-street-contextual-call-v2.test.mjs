@@ -661,3 +661,40 @@ test('review hints and mismatches do not count as independent recall or change c
  assert.equal(result.correct,0);assert.equal(result.wrong,1);assert.equal(result.attempts,3);assert.equal(result.complete,true);
  assert.equal(snap.stats.corrections.length,2);
 });
+
+test('spaced review is opt-in, due immediately, advances intervals and resets after hints',async()=>{
+ const {readStreetReview,setStreetReviewEnabled,saveStreetReview,createStreetSpacedPractice}=await import('../assets/panda-street-call-pilot-v1.mjs');
+ const store=new Map(),storage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+ const day=86400000;let now=1700000000000;
+ const completed={state:'complete',stats:{corrections:[{zh:'我七点起床。',py:'Wǒ qī diǎn qǐchuáng.',ru:'Я встаю в семь.',why:'Время перед действием.'}]}};
+ assert.equal(saveStreetReview(storage,completed,now),false);assert.equal(store.size,0);
+ assert.equal(setStreetReviewEnabled(storage,true),true);
+ assert.equal(saveStreetReview(storage,{...completed,state:'active'},now),false);
+ assert.equal(saveStreetReview(storage,completed,now),true);
+ assert.equal(saveStreetReview(storage,completed,now),true);
+ assert.equal(readStreetReview(storage,now).due.length,1);
+ for(const days of [1,3,7,14,30]){
+  const p=createStreetSpacedPractice(storage,()=>now);
+  assert.equal(p.snapshot().total,1);
+  assert.equal(p.answer('我七点起床').correct,1);
+  assert.equal(readStreetReview(storage,now).due.length,0);
+  assert.equal(readStreetReview(storage,now).cards[0].dueAt,now+day*days);
+  now+=day*days;
+ }
+ const p=createStreetSpacedPractice(storage,()=>now);p.reveal();p.answer('我七点起床');
+ assert.equal(p.snapshot().correct,0);
+ assert.equal(readStreetReview(storage,now).cards[0].stage,0);
+ assert.equal(readStreetReview(storage,now).cards[0].dueAt,now+day);
+});
+test('disabling spaced review deletes stored cards and stale practice cannot recreate them',async()=>{
+ const {readStreetReview,setStreetReviewEnabled,saveStreetReview,createStreetSpacedPractice,STREET_REVIEW_KEY}=await import('../assets/panda-street-call-pilot-v1.mjs');
+ const store=new Map(),storage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+ const now=1700000000000;
+ const complete={state:'complete',stats:{corrections:[{zh:'我叫小明。',py:'Wǒ jiào Xiǎomíng.',ru:'Меня зовут Сяомин.'}]}};
+ setStreetReviewEnabled(storage,true);saveStreetReview(storage,complete,now);
+ const p=createStreetSpacedPractice(storage,()=>now);
+ setStreetReviewEnabled(storage,false);assert.equal(store.has(STREET_REVIEW_KEY),false);
+ p.answer('我叫小明');assert.equal(p.snapshot().saveFailed,true);
+ assert.equal(readStreetReview(storage,now).enabled,false);
+ assert.equal(store.size,0);
+});
