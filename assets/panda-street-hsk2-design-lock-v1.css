@@ -1,12 +1,12 @@
 /* DESIGN LOCK V1.0: common shell; approved artwork remains a separate asset gate. */
-:root{--coffee:#60402b;--cream:#fff5e7;--sand:#e9d7bf;--caramel:#bc936b;--gold:#c5a059;--ink:#302219;--green:#286447;--red:#b52228;--shadow:0 3px 0 #9c6a3890,0 6px 12px #60402b24}
+:root{--coffee:#60402b;--cream:#fff6e8;--sand:#ffecd5;--caramel:#bc936b;--gold:#d1b894;--ink:#302219;--green:#286447;--red:#b52228;--olive:#587223;--terracotta:#aa492f;--shadow:0 3px 0 #9c6a3860,0 6px 12px #60402b24}
 html{background:var(--sand);color:var(--ink);font-size:16px}
-body{background:linear-gradient(180deg,#ead4b5 0%,#fff5e7 46%,#dfbd8d 100%);color:var(--ink);min-height:100dvh;font-size:17px}
+body{background:linear-gradient(180deg,var(--sand),var(--cream));color:var(--ink);min-height:100dvh;font-size:17px}
 main{width:100%;max-width:560px;min-height:100dvh;padding:0;gap:0}
-header{position:sticky;top:0;z-index:5;min-height:58px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:linear-gradient(#82502c,#42271c);color:#fff8e9;box-shadow:0 2px 6px #30221960;border-bottom:2px solid var(--gold)}
-.brand{color:#fff8e9;font-size:16px;line-height:1.2;flex:1;text-align:center;letter-spacing:.02em}
-header .sub{color:#fff5e7;font-size:14px}
-#progress{height:6px;border-radius:0;background:#ead4b5}#progress i{background:linear-gradient(90deg,#36714d,#c5a059)}
+header{position:sticky;top:0;z-index:5;min-height:58px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:var(--sand);color:var(--ink);box-shadow:0 2px 6px #30221920;border-bottom:2px solid var(--gold)}
+.brand{color:inherit;font-size:16px;line-height:1.2;flex:1;text-align:center;letter-spacing:.02em}
+header .sub{color:inherit;font-size:14px}
+#progress{height:6px;border-radius:0;background:#ead4b5}#progress i{background:var(--olive)}
 #view{flex:1;min-width:0;padding:12px 10px;display:grid;align-content:start;gap:10px}
 h1{font-size:clamp(22px,6.4vw,30px);line-height:1.2;overflow-wrap:anywhere}
 .panel,.hero{background:linear-gradient(155deg,#fffaf0,#ffecd1);border:1px solid #d6b17c;border-radius:18px;padding:12px;box-shadow:0 3px 8px #60402b24;min-width:0}
@@ -14,9 +14,10 @@ h1{font-size:clamp(22px,6.4vw,30px);line-height:1.2;overflow-wrap:anywhere}
 .zh{font-size:clamp(32px,8.5vw,46px);line-height:1.2;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;font-weight:700}
 .py{font-size:18px;color:var(--coffee);font-weight:650}.sub,.small{font-size:14px}.result,.notice{font-size:16px}
 button,a.btn{min-height:48px;min-width:0;font-size:16px;line-height:1.2;padding:10px 9px;border:1px solid #b78a51;border-radius:15px;background:linear-gradient(#fffdf5,#f4d8ac);color:var(--ink);box-shadow:var(--shadow);overflow-wrap:anywhere}
-button.primary{background:linear-gradient(#b97c37,#60402b);color:white;border-color:#c5a059}
+button.primary{background:linear-gradient(#bb583b,var(--terracotta));color:#fff;border-color:#994027;border-radius:999px;box-shadow:0 4px 0 #813520,0 7px 12px #71352240}
 button.green{background:linear-gradient(#438b4d,#286447);color:white;border-color:#8bb56b}
 button:active,a.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #60402b40}
+button.primary:active{box-shadow:0 1px 0 #813520,0 3px 7px #71352240}
 button:disabled{opacity:.55}
 .nav{position:sticky;bottom:0;z-index:4;margin:0;padding:10px 10px max(10px,env(safe-area-inset-bottom));background:#fff0d9;border-top:1px solid var(--gold);box-shadow:0 -3px 9px #60402b18}
 .grid,.actions{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
