@@ -15,6 +15,8 @@ import {pilotLearnerMetadata} from './panda-unified-pilot-metadata-v1.mjs';
 
 import {respondToNaturalStatement,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=563&rev=568';
 
+import {parseRoutineClock,routineActivity} from './panda-hsk2-basic-context-v1.mjs?v=5';
+
 const clean=s=>String(s??'').normalize('NFC').replace(/[\s，。？！?!、,.]/g,'');
 const line=(zh,py,ru)=>({zh,py,ru});
 const normalizeLine=r=>r?line(r.hanzi||r.panda||r.zh||'',r.pinyin||r.py||'',r.ru||r.translation||''):null;
@@ -33,7 +35,7 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
  const state={turn:0,mode:'nonstop',prompt:null,pending:null,topic:1,
   questions:[],profile:{...readSharedPandaProfile(storage),recentQuestions:[]},recent:[]};
  const semantic=createSemanticPilot({enabled:unified,lookupExact:typeof lookupMale==='function'?lookupMale:null,metadata:pilotLearnerMetadata,allowTextOnly:true,livingConversation:true,storage});
- let previousPanda=null,naturalAwaiting=null;
+ let previousPanda=null,naturalAwaiting=null,routineContext=null;
  const observe=(p,linked=false)=>{if(p?.zh)previousPanda=p.zh;if(unified&&state.mode==='nonstop'&&p?.zh)semantic.observePanda({hanzi:p.zh,pinyin:p.py,ru:p.ru},{continuesLearnerTurn:linked});};
  const allowed=()=>{try{return accessibleLessons(storage,1)}catch{return [1]}};
  const remember=(input,result)=>{
@@ -48,13 +50,13 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    state.prompt={hanzi:opening.zh,lesson:1,instruction:practiceDialogs.length?'Ответь на вопрос Панды.':'Ответь, как у тебя дела.'};
    state.pending=null;state.topic=1;
    state.questions.push(opening.zh);
-   semantic.reset();naturalAwaiting=null;observe(opening);
+   semantic.reset();naturalAwaiting=null;routineContext=null;observe(opening);
    return opening;
  }
  function setPrompt(prompt){
    const p=normalizeLine(prompt);
    if(p?.zh){
-     naturalAwaiting=null;
+     naturalAwaiting=null;routineContext=null;
      state.prompt={hanzi:p.zh,lesson:prompt.lesson||1,instruction:'Ответь на вопрос Панды.'};
      state.questions.push(p.zh);observe(p);
    }
@@ -91,7 +93,9 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
    if(!raw)return {kind:'empty',message:'Напиши или скажи фразу по-китайски.'};
    if(fromSpeech&&Number.isFinite(confidence)&&confidence<.85)return {kind:'uncertain',message:'Речь распознана неуверенно. Проверь текст или повтори. Тоны не оценивались.',toneVerified:false};
    state.turn++;
-   state.mode=mode==='short'?'short':'nonstop';
+   const nextMode=mode==='short'?'short':'nonstop';
+   if(state.mode!==nextMode)routineContext=null;
+   state.mode=nextMode;
    if(practiceQuestions.size){
      const turn=practiceTurns.get(clean(state.prompt?.hanzi)+':'+s)||practiceQuestions.get(s);
      if(turn){
@@ -101,14 +105,36 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
          panda:turn.reply,nextQuestion:null,toneVerified:false,message:'Ответ по смыслу подходит.'};
      }
    }
-   // A bare clock time without an activity is not a fact about the learner.
-   if(/^(?:[01]?\d|2[0-3]|[零一二两三四五六七八九十]{1,3})点(?:半|[零一二三四五六七八九十\d]{1,3}分)?$/u.test(s)&&
-      !/几点|什么时候|什么时间/u.test(previousPanda||'')){
-     const question=/^(?:0?8|八)点$/u.test(s)?
-       line('八点做什么？','Bā diǎn zuò shénme?','Что ты делаешь в восемь?'):
-       line('那个时间你做什么？','Nàge shíjiān nǐ zuò shénme?','Что ты делаешь в это время?');
+   // Carry an explicit time across the clarification turn, then discard it.
+   // The pending slot is conversation-local, never a durable learner fact.
+   const pendingRoutine=routineContext;routineContext=null;
+   if(pendingRoutine&&previousPanda===pendingRoutine.question){
+     if(pendingRoutine.stage==='action'){
+       const action=routineActivity(raw),clock=pendingRoutine.clock;
+       if(action){
+         const base='你'+clock.zh+action.zh+'。',py='Nǐ '+clock.py+' '+action.py+'.',ru='Ты '+action.ru+' в '+clock.ru+'.';
+         const needsPart=clock.hour>0&&clock.hour<12;
+         const panda=needsPart?line(base+'是早上还是晚上？',py+' Shì zǎoshang háishi wǎnshang?',ru+' Утром или вечером?'):line(base+'你每天都这样吗？',py+' Nǐ měitiān dōu zhèyàng ma?',ru+' Каждый день?');
+         setPrompt(panda);state.pending=null;
+         if(needsPart)routineContext={stage:'daypart',clock,action,question:panda.zh};
+         return {kind:'answer',panda,learner:line(raw,action.learnerPy,action.learnerRu),nextQuestion:null,toneVerified:false,message:'Панда поняла твоё действие и время.'};
+       }
+     }else if(pendingRoutine.stage==='daypart'){
+       const parts={早上:['zǎoshang','утром'],上午:['shàngwǔ','утром'],下午:['xiàwǔ','днём'],晚上:['wǎnshang','вечером']};
+       if(Object.hasOwn(parts,s)){
+         const [partPy,partRu]=parts[s],{clock,action}=pendingRoutine;
+         const panda=line('你'+s+clock.zh+action.zh+'。你每天都这样吗？','Nǐ '+partPy+' '+clock.py+' '+action.py+'. Nǐ měitiān dōu zhèyàng ma?','Ты '+action.ru+' в '+clock.ru+' '+partRu+'. Каждый день?');
+         setPrompt(panda);state.pending=null;
+         return {kind:'answer',panda,learner:line(raw,partPy,partRu),nextQuestion:null,toneVerified:false,message:'Уточнение принято. Тоны не оценивались.'};
+       }
+     }
+   }
+   const clock=parseRoutineClock(raw);
+   if(clock&&!/几点|什么时候|什么时间/u.test(previousPanda||'')){
+     const question=line(clock.zh+'做什么？',clock.py.charAt(0).toUpperCase()+clock.py.slice(1)+' zuò shénme?','Что ты делаешь в '+clock.ru+'?');
      setPrompt(question);state.pending=null;
-     return {kind:'question',panda:question,learner:line(raw,'','Ответ о времени'),nextQuestion:null,toneVerified:false,message:'Уточни, какое действие ты имеешь в виду.'};
+     routineContext={stage:'action',clock,question:question.zh};
+     return {kind:'question',panda:question,learner:line(raw,clock.py,'В '+clock.ru+'.'),nextQuestion:null,toneVerified:false,message:'Уточни, какое действие ты имеешь в виду.'};
    }
    const learned=allowed();
    if(state.mode==='short')semantic.reset();

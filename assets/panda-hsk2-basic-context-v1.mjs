@@ -219,3 +219,45 @@ export function beginnerFragmentModel(raw, question) {
   }
   return null;
 }
+
+
+// Bounded clock/action vocabulary reconciled from PR #304. Only explicit
+// clock fragments are parsed; no day-part or action is inferred.
+const routineDigits=['零','一','二','三','四','五','六','七','八','九'];
+const routinePy=['líng','yī','èr','sān','sì','wǔ','liù','qī','bā','jiǔ'];
+function routineNumber(n){
+ if(n<10)return [routineDigits[n],routinePy[n]];
+ const tens=Math.floor(n/10),units=n%10;
+ return [(tens===1?'':routineDigits[tens])+'十'+(units?routineDigits[units]:''),
+ (tens===1?'':routinePy[tens])+'shí'+(units?(units===2?'’':'')+routinePy[units]:'')];
+}
+function parseRoutineNumber(raw,max){
+ if(/^\d{1,2}$/u.test(raw)){const n=Number(raw);return n<=max?n:null;}
+ const key=raw.replace(/两/u,'二');
+ for(let n=0;n<=max;n++)if(routineNumber(n)[0]===key||(n<10&&'零'+routineDigits[n]===key))return n;
+ return null;
+}
+export function parseRoutineClock(raw){
+ const m=normalize(raw).match(/^([0-9]{1,2}|[零一二两三四五六七八九十]{1,3})点(?:(半)|([0-9]{1,2}|[零一二两三四五六七八九十]{1,3})分)?$/u);
+ if(!m)return null;
+ const h=parseRoutineNumber(m[1],23),min=m[2]?30:m[3]?parseRoutineNumber(m[3],59):0;
+ if(h===null||min===null)return null;
+ const [hz,hpy]=h===2?['两','liǎng']:routineNumber(h);
+ const [mz,mpy]=routineNumber(min);
+ const suffix=m[2]?['半',' bàn']:m[3]?[(min<10?'零':'')+mz+'分',(min<10?' líng ':' ')+mpy+' fēn']:['',''];
+ return {hour:h,minute:min,zh:hz+'点'+suffix[0],py:hpy+' diǎn'+suffix[1],ru:h+':'+String(min).padStart(2,'0')};
+}
+const routineActivityRows={
+ 睡觉:['shuìjiào','ложишься спать','Ложусь спать.'],起床:['qǐchuáng','встаёшь','Встаю.'],
+ 吃饭:['chīfàn','ешь','Ем.'],吃早饭:['chī zǎofàn','завтракаешь','Завтракаю.'],
+ 吃晚饭:['chī wǎnfàn','ужинаешь','Ужинаю.'],上班:['shàngbān','начинаешь работать','Начинаю работать.'],
+ 去上班:['qù shàngbān','идёшь на работу','Иду на работу.'],下班:['xiàbān','заканчиваешь работу','Заканчиваю работу.'],
+ 工作:['gōngzuò','работаешь','Работаю.'],学习:['xuéxí','занимаешься','Занимаюсь.'],
+ 休息:['xiūxi','отдыхаешь','Отдыхаю.'],学中文:['xué Zhōngwén','учишь китайский','Учу китайский.']
+};
+export function routineActivity(raw){
+ const key=normalize(raw),verb=key.replace(/^我/u,'');
+ if(!Object.hasOwn(routineActivityRows,verb))return null;
+ const [py,ru,first]=routineActivityRows[verb];
+ return {zh:verb,py,ru,learnerPy:(key.startsWith('我')?'Wǒ '+py:py.charAt(0).toUpperCase()+py.slice(1))+'.',learnerRu:first};
+}

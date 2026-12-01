@@ -266,3 +266,30 @@ test('Street reuses reviewed ordinary Panda natural reply handlers',()=>{
  assert.equal(fragment.panda.zh,'你晚上几点睡觉？');
  assert.equal(fragment.toneVerified,false);
 });
+
+
+test('Street clock clarification retains time, asks day part and accepts valid short reply',()=>{
+ for(const unified of [false,true]){
+  const store=storage(),brain=createStreetBrain({storage:store,unified});
+  brain.start('nonstop');
+  assert.equal(brain.answer('8点').panda.zh,'八点做什么？');
+  assert.equal(brain.answer('睡觉',{fromSpeech:true,confidence:.3}).kind,'uncertain');
+  const x=brain.answer('睡觉');
+  assert.equal(x.panda.zh,'你八点睡觉。是早上还是晚上？');
+  assert.equal(x.toneVerified,false);
+  const y=brain.answer('晚上');
+  assert.match(y.panda.zh,/你晚上八点睡觉。/);
+  assert.equal(y.toneVerified,false);
+  brain.start('nonstop');
+  assert.equal(brain.answer('21点半').panda.zh,'二十一点半做什么？');
+  assert.match(brain.answer('工作').panda.zh,/你二十一点半工作。/);
+  brain.start('nonstop');
+  assert.equal(brain.answer('7点15分').panda.zh,'七点十五分做什么？');
+  assert.match(brain.answer('吃饭').panda.zh,/你七点十五分吃饭。/);
+  brain.start('nonstop');brain.answer('8点');
+  brain.setPrompt({zh:'你喜欢做什么？'});
+  assert.doesNotMatch(brain.answer('睡觉').panda?.zh||'',/八点睡觉/);
+  brain.start('nonstop');
+  assert.notEqual(brain.answer('99点').panda?.zh,'九十九点做什么？');
+ }
+});
