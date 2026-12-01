@@ -30,7 +30,7 @@ with sync_playwright() as p:
             if sizes["scrollWidth"]>width+1: FAIL.append(f"{width} {name}: horizontal overflow")
             if sizes["smallButtons"]: FAIL.append(f"{width} {name}: small buttons {sizes['smallButtons']}")
             if any(not i["ok"] for i in sizes["images"]): FAIL.append(f"{width} {name}: broken image")
-            expected_art={"00-cover":"cover","01-words":"word-recent","01-words-page2":"word-tired","03-listening":"listening","04-tones":"tones","05-messages":"messages","07-challenge":"challenge","08-recap":"recap"}.get(name)
+            expected_art={"00-cover":"cover","01-words":"word-recent","01-words-page2":"word-tired","02-1":"phrases","02-2":"secrets","02-3":"builder","02-4":"practice","03-listening":"listening","04-tones":"tones","05-messages":"messages","07-challenge":"challenge","08-recap":"recap"}.get(name)
             if expected_art and page.locator(f'[data-reference-art="{expected_art}"] img').count()!=1: FAIL.append(f"{width} {name}: missing approved artwork {expected_art}")
             page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(OUT/f"{width}-{name}.png"),full_page=True,animations="disabled")

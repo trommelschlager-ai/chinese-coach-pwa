@@ -160,6 +160,38 @@ export const REFERENCE_ART=Object.freeze({
     345,
     322,
     305
+  ],
+  "phrases": [
+    "01",
+    "02a-phrases.png",
+    0,
+    704,
+    304,
+    465
+  ],
+  "secrets": [
+    "01",
+    "02b-secrets.png",
+    0,
+    562,
+    306,
+    400
+  ],
+  "builder": [
+    "01",
+    "02c-builder.png",
+    558,
+    1024,
+    348,
+    204
+  ],
+  "practice": [
+    "01",
+    "02d-practice.png",
+    0,
+    414,
+    264,
+    390
   ]
 });
 export function referenceCrop(name){

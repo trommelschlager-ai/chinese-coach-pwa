@@ -6,6 +6,8 @@ on:
       - 'assets/panda-street-hsk2-*'
       - 'docs/design-lock/references/**'
       - 'scripts/verify_street_hsk2_browser.py'
+      - 'tests/panda-street-hsk2-reference-art.test.mjs'
+      - 'assets/offline-pack.json'
       - '.github/workflows/panda-street-hsk2-visual.yml'
 permissions:
   contents: read
@@ -28,6 +30,8 @@ jobs:
         run: |
           command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
           python scripts/verify_street_hsk2_release_assets.py
+      - name: Verify approved illustration map
+        run: node --test tests/panda-street-hsk2-reference-art.test.mjs
       - name: Run isolated mobile browser audit
         run: |
           python -m http.server 4173 --bind 127.0.0.1 &

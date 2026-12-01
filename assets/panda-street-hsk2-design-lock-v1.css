@@ -190,3 +190,10 @@ body:not([data-screen="call"]) .nav button.green{background:linear-gradient(#76c
 body[data-stage="4"] .message-art-row .panel{text-align:left}
 @media(max-width:375px){.word-grid .vocab-card{grid-template-columns:45px minmax(0,1fr);gap:2px 4px}.vocab-card:not(:has(.word-illustration)){grid-template-columns:1fr}}
 @media(max-height:700px){.cover-intro{grid-template-columns:33% minmax(0,1fr)}.word-grid .vocab-card{min-height:75px}.lesson-art-row{grid-template-columns:23% minmax(0,1fr)}body[data-stage="6"] .challenge-illustration{width:100%;max-height:none;aspect-ratio:941/320}}
+
+/* Match the approved green action accents without simulating assessment results. */
+body[data-stage="1"] .lesson-art-row .panel .notice{font-size:14px;line-height:1.3}
+body[data-stage="1"] .lesson-art-row .cardline{font-size:16px}
+body[data-stage="1"] .lesson-art-row .zh{font-size:clamp(28px,7vw,40px)}
+body[data-stage="1"] .tiles button{background:linear-gradient(#fff9e6,#f3d9ae);border-color:#c5a059;min-height:48px}
+body[data-stage="1"] .tiles button:disabled{opacity:.55}

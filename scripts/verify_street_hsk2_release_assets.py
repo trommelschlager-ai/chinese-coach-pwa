@@ -38,6 +38,17 @@ required=[
   "assets/panda-street-hsk2-dialogue-v1.mjs",
   "assets/panda-street-hsk2-writing-v1.mjs",
   "assets/panda-street-hsk2-lesson1-v1.json",
+  "assets/panda-street-hsk2-reference-art-v1.mjs",
+  "docs/design-lock/references/hsk2-v1-part-01/03-listening.png",
+  "docs/design-lock/references/hsk2-v1-part-01/04-tones.png",
+  "docs/design-lock/references/hsk2-v1-part-02/05-messages.png",
+  "docs/design-lock/references/hsk2-v1-part-02/08-recap.png",
+  "docs/design-lock/references/hsk2-v1-part-01/02a-phrases.png",
+  "docs/design-lock/references/hsk2-v1-part-01/02b-secrets.png",
+  "docs/design-lock/references/hsk2-v1-part-01/02c-builder.png",
+  "docs/design-lock/references/hsk2-v1-part-01/02d-practice.png",
+  "assets/panda-street-hsk2-lesson1-flow.mjs?v=20261202c",
+  "assets/panda-street-hsk2-design-lock-v1.css?v=20261202c",
   "assets/panda-street-approved-male-mp3-v1.mjs",
   "assets/hanzi-data/忙.json",
   "assets/hanzi-data/累.json",
@@ -57,10 +68,10 @@ required=[
   "assets/panda-street-voice-v20261125/57.mp3"
 ]
 for path in required:
-    assert (ROOT/path).is_file(), "Missing runtime file: "+path
+    assert (ROOT/path.split("?")[0]).is_file(), "Missing runtime file: "+path
     assert "./"+path in pack, "Missing exact offline URL: "+path
 flow=(ROOT/"assets/panda-street-hsk2-lesson1-flow.mjs").read_text()
 registry=(ROOT/"assets/panda-street-approved-male-mp3-v1.mjs").read_text()
 assert "docs/street-hsk2-audio-review/" not in flow+registry
 assert not any("street-hsk2-audio-review/" in path for path in pack), "Unreviewed voices must not enter learning download"
-print("PASS: 31 pending clips and original, exact archive/manifest bytes, full MP3 decoding; 24 pilot offline dependencies; native review boundary intact.")
+print("PASS: 31 pending clips and original, exact archive/manifest bytes, full MP3 decoding; pilot offline dependencies; native review boundary intact.")
