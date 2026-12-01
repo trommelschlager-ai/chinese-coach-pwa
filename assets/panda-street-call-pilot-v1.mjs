@@ -323,6 +323,60 @@ const easierPrompts=Object.freeze({
 const equivalentSimple=new Set(['你早上做什么？','你晚上做什么？','你平时喜欢做什么？']);
 const dailyExtra=turn('你觉得今天过得怎么样？','Nǐ juéde jīntiān guò de zěnmeyàng?','Как, по-твоему, прошёл сегодняшний день?','我觉得挺好的。','Wǒ juéde tǐng hǎo de.','Думаю, довольно хорошо.',/^(?:我)?(?:觉得)?(?:今天)?(?:过得)?(?:挺好的?|很好|不错|还行|一般|很累|很忙|不太好|不好|不知道|不想说)$/);
 
+// Conservative, context-bound semantic equivalences. Each anchored pattern describes a
+// reviewed meaning; never use substring similarity, remove negation, or infer a new fact.
+// Keep the original learner utterance for assessment and session-local evidence.
+const semanticAliases=Object.freeze({
+ mood:[
+  [/^(?:我)?(?:今天|最近)?(?:心情很好|心情很不错|心情不错|一切都好|一切顺利|过得很好|非常好|特别好|好极了)(?:呀|啊|呢)?$/,'很好','positive'],
+  [/^(?:我)?(?:今天|最近)?(?:过得不太好|心情不太好|心情很差|心情很不好|一切都不顺利)(?:呀|啊|呢)?$/,'不太好','negative'],
+  [/^(?:我)?(?:今天|最近)?(?:累得不行|特别累|非常累|累坏了|累死了|没什么精神)(?:呀|啊|呢)?$/,'很累','tired'],
+  [/^(?:我)?(?:今天|最近)?(?:还过得去|还过得去吧|过得还可以|马马虎虎)(?:呀|啊|呢)?$/,'还行吧','neutral'],
+  [/^(?:我)?(?:今天|最近)?(?:忙得不行|特别忙|非常忙|忙不过来)(?:呀|啊|呢)?$/,'很忙','busy']
+ ],
+ meal:[
+  [/^(?:我)?(?:刚|刚刚|已经)?吃过饭了?(?:呀|啊|呢)?$/,'吃了','eaten'],
+  [/^(?:我)?(?:刚|刚刚|已经)吃完饭了?(?:呀|啊|呢)?$/,'吃了','eaten'],
+  [/^(?:我)?(?:还)?(?:没有|没)吃饭(?:呀|啊|呢)?$/,'还没吃','not-eaten']
+ ],
+ occupation:[
+  [/^(?:我)?(?:是|当)(?:一名|一个)?(?:教师|教员)$/,'我是老师','teacher'],
+  [/^(?:我)?(?:是|当)(?:一名|一个)?大夫$/,'我是医生','doctor'],
+  [/^(?:我)?(?:是|当)(?:一名|一个)(老师|医生|学生|工人|司机|工程师|服务员|经理|厨师|护士|警察|会计)$/,'我是$1','occupation']
+ ],
+ commute:[
+  [/^(?:我)?(?:每天|常常|一般|通常)?乘(?:坐)?(地铁|公交车|公共汽车|出租车|火车)(?:去)?上班$/,'我坐$1去上班','public-transport'],
+  [/^(?:我)?(?:每天)?(?:骑自行车|骑单车)(?:去)?上班$/,'骑车','bicycle'],
+  [/^(?:我)?(?:每天)?(?:步行|走着)(?:去)?上班$/,'走路','walking'],
+  [/^(?:我)?(?:现在)?(?:在家办公|居家办公)$/,'我在家工作','remote-work']
+ ],
+ meeting:[
+  [/^(?:我)?(?:明天)?(?:抽不出时间|没有时间|没时间见面|没有时间见面)(?:呀|啊|呢)?$/,'没时间','unavailable'],
+  [/^(?:我)?(?:明天)?(?:有时间见面|有时间一起吃饭)(?:呀|啊|呢)?$/,'有时间','available']
+ ],
+ busy:[
+  [/^(?:我)?(?:今天)?(?:忙得不行|特别忙|非常忙|忙不过来)$/,'很忙','busy'],
+  [/^(?:我)?(?:今天)?(?:没什么事|没有什么事|没什么事情)$/,'不忙','not-busy']
+ ]
+});
+function semanticGroup(topic,index,current){
+ if(topic==='greeting'&&index===0)return 'mood';
+ if(topic==='daily'&&index===0)return 'meal';
+ if(topic==='work'&&current===STREET_CALL_TOPICS.work[0])return 'occupation';
+ if(topic==='transport'&&current===STREET_CALL_TOPICS.transport[0])return 'commute';
+ if(topic==='meetings'&&current===STREET_CALL_TOPICS.meetings[0])return 'meeting';
+ if(topic==='workstudy'&&current===STREET_CALL_TOPICS.workstudy[1])return 'busy';
+ return null;
+}
+function semanticEquivalent(raw,value,group){
+ if(/[？?]/u.test(String(raw)))return null;
+ const entries=semanticAliases[group]||[];
+ for(const [pattern,canonical,intent] of entries){
+  if(pattern.test(value))return {original:value,canonical:value.replace(pattern,canonical),intent,group};
+ }
+ return null;
+}
+
 // Separate, opt-in, browser-local call memory. No transcript, mood, location or family data.
 export const STREET_CALL_MEMORY_KEY='panda-street-call-memory-v1';
 const MEMORY_FIELDS=['name','hobby','occupation'];
@@ -392,7 +446,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
   end(){if(state!=='complete')state='ended';return snapshot()},
   answer(text,{fromSpeech=false,confidence=null}={}){
    if(state!=='active')return {kind:'inactive',...snapshot()};
-   const value=clean(text);
+   let value=clean(text);
    if(!value||(fromSpeech&&Number.isFinite(confidence)&&confidence<.85)){stats.uncertain++;return {kind:'uncertain',...snapshot()};}
    const current=turns[index],help=helpIntent(value);
    aside=null;reaction=null;
@@ -427,6 +481,8 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      stats.hints++;review=true;example=FREE_TURN.model;feedback='Пока не знаю ответа на эту фразу. Задай простой вопрос, например:';
      return {kind:'hint',...snapshot()};
    }
+   const semantic=semanticEquivalent(text,value,semanticGroup(selectedTopic,index,current));
+   if(semantic&&!current.answers.test(value)&&current.answers.test(semantic.canonical))value=semantic.canonical;
    const activityQuestion=selectedTopic==='daily'&&(index===1||index===2);
    if(activityQuestion&&!wrongPeriod(value,current)&&timeOnly.test(value)){
      stats.clarifications++;pendingTime=value;clarification=index===1?clarifyActivity:clarifyEvening;
@@ -537,6 +593,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
        if(!/不学|没学/.test(value)&&!/^(?:我)?不学/.test(value))turns.splice(index+1,0,learnWhy);
      }
    }
+   if(semantic&&value===semantic.canonical){sessionFacts.lastSemantic={...semantic};stats.semantic=(stats.semantic||0)+1;}
    if(grammar){sessionFacts.lastGrammar=grammar;stats.grammar=(stats.grammar||0)+1;}
    stats.accepted++;if(parts)stats.compound++;
    // Short correct replies count exactly like long ones. A challenge is optional and bounded.
