@@ -108,7 +108,7 @@ test('Street service worker preloads the once-missing memory and motion module f
 
 test('broken module import cannot block Panda Street chat or silent mouth reactions',()=>{
  assert.match(source,/function createStreetOfflineBrain\(\)/);
- assert.match(source,/streetBrainPromise=import\('\.\/assets\/panda-street-shared-brain-v1\.mjs\?v=4'\)/);
+ assert.match(source,/streetBrainPromise=import\('\.\/assets\/panda-street-shared-brain-v1\.mjs\?v=\d+'\)/);
  assert.match(source,/stage\.dataset\.brainState='fallback'/);
  assert.match(source,/createStreetOfflineBrain\(\)\.answer\(zh\)/);
  assert.match(source,/streetFaceRig\?\.acknowledge\?\.\(\)/);
@@ -176,4 +176,68 @@ test('Street uncertain speech does not advance adaptive practice or write memory
  assert.equal(brain.answer('喜欢').panda.zh,'你每天学中文吗？');
  assert.match(source,/respond\(transcript,\{fromSpeech:true,confidence\}\)/);
  assert.match(source,/confidence<\.85/);
+});
+
+
+test('Street voice recovery preserves text and permits a fresh attempt after a provider failure',async()=>{
+ const vm=await import('node:vm');
+ const start=source.indexOf('let streetRecognition=null,streetMicConsent=false');
+ const end=source.indexOf('function phrase(i)',start);
+ assert.ok(start>=0&&end>start);
+ let recognizers=[],responses=[],timers=new Map(),seq=0;
+ const nodes={entry:{value:''},title:{},mic:{style:{},setAttribute(){}}};
+ const messages=[];
+ class SR{
+  constructor(){recognizers.push(this)}
+  start(){this.onstart?.()}
+  abort(){this.aborted=true}
+ }
+ const ctx=vm.createContext({window:{SpeechRecognition:SR,isSecureContext:true},navigator:{userAgent:'Android Chrome'},location:{host:'example.test',pathname:'/street',search:''},document:{createElement:()=>({setAttribute(){}})},body:{prepend:n=>messages.push(n.textContent),append(){}},el:id=>nodes[id],composition:()=>{},tip:()=>{},playing:null,voiceToken:0,streetFaceRig:null,responseSeq:0,respond:(...args)=>responses.push(args),setTimeout:fn=>{timers.set(++seq,fn);return seq},clearTimeout:id=>timers.delete(id)});
+ vm.runInContext(source.slice(start,end),ctx);
+ vm.runInContext('streetMicConsent=true;startStreetRecognition()',ctx);
+ recognizers[0].onerror({error:'network'});
+ assert.ok(recognizers[0].aborted);
+ assert.match(messages.at(-1),/Служба распознавания Chrome недоступна/);
+ assert.equal(timers.size,0);
+ vm.runInContext('startStreetRecognition()',ctx);
+ assert.equal(recognizers.length,2);
+ const results=[[{transcript:'你好',confidence:.96}]];results[0].isFinal=true;
+ recognizers[1].onresult({resultIndex:0,results});
+ assert.equal(responses[0][0],'你好');
+ assert.equal(responses[0][1].fromSpeech,true);
+ assert.equal(timers.size,0);
+ vm.runInContext("streetVoiceRecovery('uncertain','非常好')",ctx);
+ assert.equal(nodes.entry.value,'非常好');
+ vm.runInContext('startStreetRecognition()',ctx);
+ const watchdog=[...timers.values()][0];watchdog();
+ assert.match(messages.at(-1),/не вернуло результат/);
+ assert.ok(recognizers[2].aborted);
+ assert.equal(timers.size,0);
+});
+test('Street keeps approved UI and clips only the bottom control reflection',()=>{
+ assert.match(source,/#send,\.street-live-v12 #mic\{clip-path:ellipse/);
+ assert.match(source,/speak\(streetVisiblePanda\?\.zh\|\|activeCues\[current\]\.zh\)/);
+ assert.match(source,/if\(playing&&!playing\.paused&&!playing\.ended\)\{setTimeout\(askNext,400\);return\}/);
+});
+
+
+test('audit actual Street replies and exact male recording coverage for everyday conversation',async()=>{
+ const vm=await import('node:vm');
+ const registry={};
+ const env=vm.createContext(registry);
+ vm.runInContext(fs.readFileSync(new URL('../assets/panda-street-voice-v20261125.js',import.meta.url),'utf8'),env);
+ const lookupMale=q=>registry.PandaStreetVoiceV20261125.lookup(q,'male');
+ const samples=['你好','非常好','我今天很累','你叫什么名字','你喜欢做什么','我没听懂','请说慢一点','我想去中国','你还记得我吗','我们昨天聊了什么','我有点忙','谢谢','我想练习声调','我想学中文','我今天很开心','我不开心','我想吃饭','我喜欢跑步','你是老师吗','我打算坐飞机'];
+ const report=[];
+ for(const raw of samples){
+  const brain=createStreetBrain({storage:storage(),unified:true,lookupMale});
+  brain.start('nonstop');
+  const r=brain.answer(raw,{mode:'nonstop'});
+  const reply=r?.panda?.zh||null;
+  report.push({input:raw,kind:r?.kind||'none',reply,maleAudio:reply?Boolean(lookupMale(reply)):false});
+ }
+ console.log('STREET_REPLY_AUDIT '+JSON.stringify(report));
+ assert.equal(report.length,samples.length);
+ assert.ok(report.some(r=>r.maleAudio),'At least one actual exact male reply must be available');
+ assert.ok(report.some(r=>r.reply),'Conversation should return reviewed replies');
 });

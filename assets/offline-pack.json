@@ -1,6 +1,6 @@
 {
   "version": 575,
-  "bytes": 101377567,
+  "bytes": 101491445,
   "files": [
     "./assets/panda-v130.js?v=approved-covers-edges-4",
     "./hsk-course-cover.html",
@@ -4101,6 +4101,9 @@
     "./assets/hsk1-map-cartoon-v1-5.webp",
     "./assets/hsk1-map-cartoon-v1-7.webp",
     "./hsk1-rhythm.html",
-    "./assets/hsk2-storyboard-v439.js?v=20261130-jade-count"
+    "./assets/hsk2-storyboard-v439.js?v=20261130-jade-count",
+    "./assets/panda-street-call-pilot-v1.mjs?v=27",
+    "./assets/panda-street-shared-brain-v1.mjs?v=5",
+    "./assets/panda-street-shared-brain-v1.mjs?v=5-retry"
   ]
 }

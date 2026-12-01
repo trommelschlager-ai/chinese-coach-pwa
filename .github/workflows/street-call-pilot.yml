@@ -1,0 +1,37 @@
+name: Street call pilot tests
+on:
+  push:
+    branches: [feat/street-call-pilot-20261129]
+  pull_request:
+    paths:
+      - 'assets/panda-street-call-pilot-v1.mjs'
+      - 'tests/panda-street-call-pilot.test.mjs'
+      - 'tests/panda-street-contextual-call-v2.test.mjs'
+      - 'scripts/qa-street-call-pilot.mjs'
+      - '.github/workflows/street-call-pilot.yml'
+      - 'panda-street-ai-preview.html'
+jobs:
+  call:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/panda-street-call-pilot.test.mjs tests/panda-street-contextual-call-v2.test.mjs
+      - run: node --check assets/panda-street-hsk1-approved-v588.js
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          s=Path('panda-street-ai-preview.html').read_text()
+          scripts=re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',s,re.S)
+          Path('/tmp/street-call-check.js').write_text(scripts[-1])
+          PY
+          node --check /tmp/street-call-check.js
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/street-call.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/panda-street-ai-preview.html >/dev/null && break; sleep 1; done
+          node scripts/qa-street-call-pilot.mjs
