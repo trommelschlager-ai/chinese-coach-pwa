@@ -764,12 +764,18 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    // Explicit self-repair of a previously stated time, with an unambiguous reference.
    // Do not advance the pending turn or rewrite other fields.
    const timeRepair=value.match(/^(?:不对|说错了|我说错了|不是)(?:我)?(?:是)?(.+)$/);
+   const verifySelfCorrection=()=>{
+     if(!fromSpeech)return null;
+     stats.recognitionChecks++;feedbackType='transcript';feedback='Проверь распознанную фразу и отправь исправленный текст.';review=false;example=null;
+     return {kind:'verify',...snapshot()};
+   };
    if(selectedTopic==='daily'&&lastAccepted?.timeSlot&&sessionFacts[lastAccepted.timeSlot+'Time']&&timeRepair&&timeOnly.test(timeRepair[1])&&!/[？?]/u.test(String(text))){
      const replacement=timeRepair[1],slot=lastAccepted.timeSlot;
      const period=replacement.match(/^(?:早上|上午|晚上)/)?.[0]||'';
      if(invalidClock(replacement)||(slot==='morning'&&period==='晚上')||(slot==='evening'&&/早上|上午/.test(period))||wrongPeriod(replacement,lastAccepted.turn)){
        stats.clarifications++;aside=contextClarify;review=false;feedback='';example=null;return {kind:'reciprocal',...snapshot()};
      }
+     const verification=verifySelfCorrection();if(verification)return verification;
      sessionFacts[slot+'Time']=replacement;stats.context=(stats.context||0)+1;
      aside=correctionAck;review=false;feedback='';example=null;
      return {kind:'reciprocal',...snapshot()};
@@ -777,6 +783,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if(lastAccepted?.turn===STREET_CALL_TOPICS.hobby[0]&&timeRepair&&
      /^(?:我)?(?:喜欢|爱)/.test(timeRepair[1])&&STREET_CALL_TOPICS.hobby[0].answers.test(timeRepair[1])&&
      !/[？?]/u.test(String(text))){
+     const verification=verifySelfCorrection();if(verification)return verification;
      const replacement=timeRepair[1];
      recapEvidence(recapFacts,lastAccepted.turn,replacement,null);
      if(!free)sessionFacts.hobby=replacement;
@@ -789,6 +796,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
        const alias=semanticEquivalent(timeRepair[1],replacement,'meal');
        const corrected=alias?.canonical||replacement;
        if(corrected!==sessionFacts.meal&&STREET_CALL_TOPICS.daily[0].answers.test(corrected)){
+         const verification=verifySelfCorrection();if(verification)return verification;
          sessionFacts.meal=corrected;stats.context=(stats.context||0)+1;aside=correctionAck;review=false;feedback='';example=null;
          return {kind:'reciprocal',...snapshot()};
        }
@@ -797,6 +805,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
        const alias=semanticEquivalent(timeRepair[1],replacement,'meeting');
        const corrected=alias?.canonical||replacement;
        if(corrected!==sessionFacts.meetingAvailability&&STREET_CALL_TOPICS.meetings[0].answers.test(corrected)){
+         const verification=verifySelfCorrection();if(verification)return verification;
          const wasUnavailable=/没空|没有空|没时间|很忙|不一定|可能有空/.test(sessionFacts.meetingAvailability);
          const isUnavailable=/没空|没有空|没时间|很忙|不一定|可能有空/.test(corrected);
          sessionFacts.meetingAvailability=corrected;
