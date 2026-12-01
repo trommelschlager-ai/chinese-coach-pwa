@@ -435,12 +435,12 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
  const selectedTopic=topic==='free'?'free':Object.hasOwn(STREET_CALL_TOPICS,topic)?topic:'greeting';
  const free=selectedTopic==='free';
  const mission=Object.hasOwn(STREET_MISSIONS,selectedTopic)?STREET_MISSIONS[selectedTopic]:null;
- let freeTurns=0;
+ let freeTurns=0,freeStatements=0,freePending=null;
  const turns=(free?[FREE_TURN]:selectedTopic==='greeting'?STREET_CALL_TURNS:STREET_CALL_TOPICS[selectedTopic]).slice();
  const selectedPersonality=resolvePersonality(personality,rng);
  if(selectedTopic==='greeting'&&selectedPersonality!=='street')turns[0]={...turns[0],prompt:STREET_CALL_PERSONALITIES[selectedPersonality].greeting};
  const welcome=priorFacts.name?{zh:priorFacts.name+'，好久不见！',py:'Hǎojiǔ bú jiàn! (имя: '+priorFacts.name+')',ru:'Давно не виделись, '+priorFacts.name+'!'}:null;
- const snapshot=()=>({state,index,free,freeTurns,mission,adaptive,difficulty,stats:{...stats,corrections:stats.corrections.map(x=>({...x}))},welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:supportPrompt()}:null,aside,reaction:styledReaction(reaction,selectedPersonality,mission),review,speed,feedback,example,sessionFacts:{...sessionFacts}});
+ const snapshot=()=>({state,index,free,freeTurns,freeStatements,mission,adaptive,difficulty,stats:{...stats,corrections:stats.corrections.map(x=>({...x}))},welcome:index===0?welcome:null,rememberedHobby:index===0&&selectedTopic==='hobby'?priorFacts.hobby||null:null,topic:selectedTopic,personality:selectedPersonality,total:turns.length,voiceTurns,turn:turns[index]?{...turns[index],prompt:supportPrompt()}:null,aside,reaction:styledReaction(reaction,selectedPersonality,mission),review,speed,feedback,example,sessionFacts:{...sessionFacts}});
  return Object.freeze({snapshot,
   accept(){if(state==='ringing')state='active';return snapshot()},
   end(){if(state!=='complete')state='ended';return snapshot()},
@@ -475,10 +475,40 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    const directReply=mission?null:answerLearnerQuestion(value);
    if(directReply){aside=directReply;review=false;feedback='';example=null;
      stats.questions++;if(free){freeTurns++;if(fromSpeech)voiceTurns++;}
+     if(free&&directReply.zh==='我不用吃饭。你呢？'){
+       aside={zh:'我不用吃饭。',py:'Wǒ bú yòng chīfàn.',ru:'Мне не нужно есть.'};
+       freePending=STREET_CALL_TOPICS.daily[0];turns[0]=freePending;
+       return {kind:'next',...snapshot()};
+     }
      return {kind:'reciprocal',...snapshot()};
    }
    if(free){
-     stats.hints++;review=true;example=FREE_TURN.model;feedback='Пока не знаю ответа на эту фразу. Задай простой вопрос, например:';
+     const interrogative=/[？?]/u.test(String(text))||/(?:吗|呢吗)$/.test(value);
+     const mealAlias=freePending===STREET_CALL_TOPICS.daily[0]?semanticEquivalent(text,value,'meal'):null;
+     const moodAlias=semanticEquivalent(text,value,'mood');
+     const moodValue=moodAlias?.canonical||value;
+     // An answer to the current follow-up takes precedence over another self-report.
+     if(!interrogative&&freePending&&(freePending.answers.test(value)||(mealAlias&&freePending.answers.test(mealAlias.canonical)))){
+       const answered=freePending;const answerValue=mealAlias?.canonical||value;
+       if(answered===STREET_CALL_TOPICS.daily[0])reaction=/没/.test(answerValue)?reactions.hungry:reactions.positive;
+       else if(/不想说/.test(value))reaction=reactions.private;
+       else if(answered===tiredTurn)reaction={zh:'那你休息一下吧。',py:'Nà nǐ xiūxi yíxià ba.',ru:'Тогда немного отдохни.'};
+       else if(answered===badTurn&&/生病了/.test(value))reaction=reactions.sick;
+       else reaction={zh:'明白了。',py:'Míngbai le.',ru:'Понятно.'};
+       freePending=null;turns[0]=FREE_TURN;freeStatements++;stats.accepted++;if(fromSpeech)voiceTurns++;
+       if(mealAlias){sessionFacts.lastSemantic={...mealAlias};stats.semantic=(stats.semantic||0)+1;}
+       review=false;feedback='';example=null;return {kind:'next',...snapshot()};
+     }
+     if(!interrogative&&/^我(?:今天|最近|现在)?/.test(value)&&STREET_CALL_TURNS[0].answers.test(moodValue)&&!/你呢|您呢/.test(value)){
+       if(/累/.test(moodValue)){freePending=tiredTurn;reaction=reactions.tired;}
+       else if(/不太好|不好|不怎么样|不开心|心情不好/.test(moodValue)){freePending=badTurn;reaction=reactions.negative;}
+       else if(/忙/.test(moodValue)){freePending=STREET_CALL_TURNS[1];}
+       else{freePending=STREET_CALL_TOPICS.plans[0];}
+       turns[0]=freePending;freeStatements++;stats.accepted++;if(fromSpeech)voiceTurns++;
+       if(moodAlias){sessionFacts.lastSemantic={...moodAlias};stats.semantic=(stats.semantic||0)+1;}
+       review=false;feedback='';example=null;return {kind:'next',...snapshot()};
+     }
+     stats.hints++;review=true;example=freePending?.model||FREE_TURN.model;feedback=freePending?'Пока не уверен, что понял ответ. Можно ответить коротко или задать другой вопрос.':'Пока не знаю ответа на эту фразу. Задай простой вопрос или расскажи, как у тебя дела:';
      return {kind:'hint',...snapshot()};
    }
    const semantic=semanticEquivalent(text,value,semanticGroup(selectedTopic,index,current));
