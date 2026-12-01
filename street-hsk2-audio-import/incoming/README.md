@@ -1,0 +1,1 @@
+Upload the exact Panda_Street_HSK2_L01_31_audio_review.zip to this folder once. The branch-specific workflow validates and stages all clips in docs/street-hsk2-audio-review/lesson1-20261201. Nothing is approved or published automatically.
