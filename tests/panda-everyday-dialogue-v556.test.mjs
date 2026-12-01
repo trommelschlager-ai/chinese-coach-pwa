@@ -458,3 +458,33 @@ for(const [group,items] of Object.entries(matrix))test('Everyday coverage '+grou
 for(const [i,chain] of chains.entries())test('Everyday semantic chain '+i,()=>{let awaiting=null;for(const [zh,expected] of chain){const r=reply(zh,{awaiting});assert.equal(r?.reply.hanzi,expected,zh);awaiting=r.next;}});
 test('Fragments require matching context; weather and shop are not live facts',()=>{for(const zh of ['每天','不经常','七点','十一点','红色','两件','下个月','好多了','米饭','不要','我在放风筝'])assert.equal(reply(zh),null,zh);assert.match(reply('今天天气怎么样').reply.hanzi,/不知道/);assert.match(reply('这件衣服多少钱').reply.hanzi,/练习对话/);assert.match(reply('你去过中国吗').reply.hanzi,/没有实际/);});
 for(const mode of ['short','nonstop'])test('Active default UI all everyday topics '+mode,async()=>{const f=await liveDOM(null,{active:true});try{if(mode==='nonstop')f.w.PandaApprovedBridge337.setMode(mode);for(const chain of chains)for(const [zh,expected] of chain){f.send(zh);const h=f.w.PandaApprovedBridge337.snapshot().history;assert.equal(h.at(-2).hanzi,zh);assert(h.at(-2).pinyin,zh);assert.equal(h.at(-1).hanzi,expected,zh);}}finally{f.close()}});
+
+test('wake-time paraphrases preserve day, time and statement meaning',()=>{
+ for(const [text,translation] of [
+  ['我今天八点起床。','Я сегодня встал(а) в 8:00.'],
+  ['今天我早上八点半起床了。','Я сегодня утром встал(а) в 8:30.'],
+  ['昨天七点起床。','Я вчера встал(а) в 7:00.'],
+  ['我通常六点起床。','Я обычно встаю в 6:00.'],
+  ['我今天8点起床。','Я сегодня встал(а) в 8:00.'],
+ ]){
+  const turn=reply(text);
+  assert.equal(turn?.spoken.translation,translation,text);
+  assert.equal(turn.reply.hanzi,'你起床以后做什么？',text);
+  assert.equal(turn.spoken.toneVerified,false);
+ }
+ for(const text of ['八点','我今天99点起床','我今天八点没起床','我今天八点起床？']){
+  assert.notEqual(reply(text)?.domain,'course-routine',text);
+ }
+});
+
+test('open HSK2 My Day continues after a learner reports waking up',async()=>{
+ const f=await liveDOM(null,{active:true});
+ try {
+  const bridge=f.w.PandaApprovedBridge337;
+  assert.equal(bridge.openTopicForChat(101),true);
+  f.send('我今天八点起床。');
+  const history=bridge.snapshot().history;
+  assert.equal(history.at(-2).pinyin,'Wǒ jīntiān bā diǎn qǐchuáng.');
+  assert.equal(history.at(-1).hanzi,'你起床以后做什么？');
+ } finally {f.close();}
+});
