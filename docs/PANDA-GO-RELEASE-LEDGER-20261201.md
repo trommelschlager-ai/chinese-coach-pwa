@@ -159,3 +159,6 @@ Full local clone/test execution unavailable in current environment (DNS to githu
 
 ## Street HSK2 voice recovery closure
 - Added single active recognition attempt, 12-second watchdog, error recovery, screen-change cancellation, stale-event protection and explicit learner confirmation. Browser gate exercises simulated error and retry at four widths. Real Android remains unverified. No recording or tone approval.
+
+## Eleventh integration checkpoint
+- 809a3b3: 25 successful, 1 failed, 4 skipped, all completed. Street HSK2 visual pilot (46669095854), Android voice simulation and unified chat passed. HSK2 reported mobile regressions 46669096917 still failed exact grammar hint color. Cascade analysis: general `.hint:not(.good):not(.bad)` has three class-level selectors, whereas `.grammar-explain.hint` had only two. Match the same exclusions in the more specific later selector (four class-level selectors). Retain exact expected color and six-width acceptance. CI pending. No audio or artwork modifications.

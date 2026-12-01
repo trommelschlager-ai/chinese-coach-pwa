@@ -509,7 +509,7 @@ html.course-layout body #app#app #pg433#pg433 #workspace .quiz-hero .tag::before
 html.course-layout body #app#app #pg433#pg433 .pg433-tabs button:nth-child(5).section-locked::after {
   content:none!important;
 }
-html.course-layout body #app#app #pg433#pg433 #workspace .grammar-explain.hint {
+html.course-layout body #app#app #pg433#pg433 #workspace .grammar-explain.hint:not(.good):not(.bad) {
   color:#ebd9b8!important;
   text-shadow:none!important;
 }
