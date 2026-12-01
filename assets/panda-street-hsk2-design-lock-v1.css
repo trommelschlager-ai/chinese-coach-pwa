@@ -197,3 +197,8 @@ body[data-stage="1"] .lesson-art-row .cardline{font-size:16px}
 body[data-stage="1"] .lesson-art-row .zh{font-size:clamp(28px,7vw,40px)}
 body[data-stage="1"] .tiles button{background:linear-gradient(#fff9e6,#f3d9ae);border-color:#c5a059;min-height:48px}
 body[data-stage="1"] .tiles button:disabled{opacity:.55}
+
+/* Use the portrait-only area of the already approved clean incoming call reference.
+   Source: 941×1672; crop x=0, y=150, w=941, h=600. Original screenshot is retained untouched. */
+body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait{height:auto;max-height:none;aspect-ratio:941/600;width:min(100%,56.46dvh);margin-inline:auto}
+body[data-screen="call"] .call-portrait img,body[data-screen="call"][data-call-state="active"] .call-portrait img{width:100%;height:auto;max-width:none;left:0;top:-25%}

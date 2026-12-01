@@ -289,7 +289,7 @@ function artwork(kind){
 }
 function callPortrait(){
   const portrait=el('div','','call-portrait');
-  const img=el('img');img.src='./docs/design-lock/references/hsk2-v1-part-02/06-original-user-call.webp';
+  const img=el('img');img.src='./docs/design-lock/references/hsk2-v1-part-02/06a-incoming.png';
   img.alt='Panda Street в золотых очках и кожаной куртке';img.decoding='async';
   img.onerror=()=>{portrait.replaceChildren(el('p','Портрет временно недоступен.','sub'));portrait.classList.add('portrait-missing')};
   portrait.append(img);return portrait;
