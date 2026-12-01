@@ -27,6 +27,18 @@ const reusedLessonAudio = Object.freeze([
 ]);
 const lookupLessonAudio = text => lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true}) || reusedLessonAudio.find(clip=>clip.hanzi.replace(/[\s\p{P}]/gu,'')===String(text??'').replace(/[\s\p{P}]/gu,'')) || null;
 const stages = ['Новые слова и иероглифы','Ключевые фразы и выражения','Аудирование','Произношение и тоны','Сообщения от панды','Звонок панды','Street Challenge','Моя история и итоги'];
+const stageLabels=['Новые слова','Ключевые фразы','Аудирование','Произношение и тоны','Сообщения панды','Звонок панды','Street Challenge','Итог урока'];
+const stageIcons=['书','语','♫','声','✉','☎','★','✓'];
+const stageDescriptions=['Слова и письмо','Живые выражения','Слушай и понимай','Повтори за диктором','Ответь Панде','Разговор по теме','Выполни миссию','Подведи итоги'];
+const assetRoot='./assets/street-hsk2-v1/';
+let exactArtwork=false;
+function exactArt(name, cls=''){
+  const img=el('img','','reference-illustration '+cls);
+  img.alt='';img.decoding='async';img.src=assetRoot+name+'.webp';
+  img.onerror=()=>{img.hidden=true};return img;
+}
+const wordArt={'最近':'word-recent','怎么样':'word-how','还行':'word-okay','忙':'word-busy','累':'word-tired'};
+const tileArt=['icon-words','icon-phrases',null,null,'icon-messages','icon-call','icon-challenge-icon','icon-recap'];
 const words=LESSON1.words;
 const streetPhrases=LESSON1.phrases;
 const normal = ['还行吧。', 'Hái xíng ba.', 'Да нормально.'];
@@ -360,8 +372,26 @@ function render() {
   title.tabIndex = -1;
   view.append(title);
   if (step < 0) {
-    const cover=el('section','','hero cover-heading');const intro=el('div','','cover-intro');intro.append(artwork('cover'),phrase(question));cover.append(intro);
-    const grid=el('div','','grid cover-grid');const icons=['书','语','♫','声','✉','☎','★','✓'];stages.forEach((name,i)=>{const tile=button((i+1)+'. '+name,()=>go(i),'tile');tile.dataset.icon=icons[i];tile.setAttribute('aria-label',(i+1)+'. '+name);grid.append(tile)});view.append(cover,grid);
+    const cover=el('section','','hero cover-heading');
+    const intro=el('div','','cover-intro');
+    intro.append(exactArtwork?exactArt('cover','cover-illustration'):artwork('cover'),phrase(question));
+    cover.append(intro);
+    const facts=el('div','','cover-facts');
+    facts.append(el('span','8 этапов'),el('span',words.length+' слов'),el('span','Разговорная практика'));
+    cover.append(facts);
+    const grid=el('div','','grid cover-grid');
+    stages.forEach((name,i)=>{
+      const tile=button('',()=>go(i),'tile');
+      tile.setAttribute('aria-label',(i+1)+'. '+name);
+      const icon=el('span','','stage-icon');
+      if(exactArtwork&&tileArt[i])icon.append(exactArt(tileArt[i]));else icon.textContent=stageIcons[i];
+      icon.setAttribute('aria-hidden','true');
+      const copy=el('span','','stage-copy');
+      const label=el('strong',stageLabels[i]);
+      copy.append(label,el('small',stageDescriptions[i]));
+      tile.append(icon,copy,el('span',String(i+1),'stage-number'));grid.append(tile);
+    });
+    view.append(cover,el('h2','Этапы урока (8)','cover-section-title'),grid);
     nav.append(button('Начать урок', () => go(0), 'primary'));
     return;
   }
@@ -370,8 +400,13 @@ function render() {
 
   if(step===0){
     if(writing){nav.replaceChildren();const host=el('section','','writing');view.append(host);dispose.push(mountWriting(host,{entries:[['忙','máng',6],['累','lèi',11],['近','jìn',7]],onComplete:hz=>{result.written=[...new Set([...(result.written||[]),hz])];persist(lessonKey,result)},onBack:()=>{writing=false;render()}}));return;}
-    const grid=el('div','','word-grid');words.slice(wordPage*4,wordPage*4+4).forEach(item=>grid.append(phrase(item)));
-    const intro=el('div','','words-intro');intro.append(artwork('words'),el('p','Слова '+(wordPage*4+1)+'–'+(wordPage*4+4)+' из '+words.length+' · письмо '+result.written.length+'/3','sub'));view.append(intro,grid,group(button('← Слова',()=>{wordPage=0;render()}),button('Слова →',()=>{wordPage=1;render()})),button('Письмо: 忙 · 累 · 近',()=>{writing=true;render();window.scrollTo?.(0,0)},'primary'));next(); 
+    const grid=el('div','','word-grid');const wordStatus=statusLine();words.slice(wordPage*4,wordPage*4+4).forEach(item=>{
+      const card=phrase(item);card.classList.add('vocab-card');
+      if(exactArtwork&&wordArt[item[0]])card.prepend(exactArt(wordArt[item[0]],'word-illustration'));
+      const play=playControl([item],'Слушать',wordStatus);if(play){play.classList.add('word-audio');play.setAttribute('aria-label','Слушать '+item[0]);card.append(play)}
+      grid.append(card);
+    });
+    const intro=el('div','','words-intro');intro.append(artwork('words'),el('p','Слова '+(wordPage*4+1)+'–'+(wordPage*4+4)+' из '+words.length+' · письмо '+result.written.length+'/3','sub'));view.append(intro,grid,wordStatus,group(button('← Слова',()=>{wordPage=0;render()}),button('Слова →',()=>{wordPage=1;render()})),button('Письмо: 忙 · 累 · 近',()=>{writing=true;render();window.scrollTo?.(0,0)},'primary'));next(); 
   }
   if(step===1){
     const labels=['Разговорные выражения','Секреты китайской речи','Конструктор предложений','Разговорная мини-практика'];
@@ -401,6 +436,7 @@ function render() {
     };
     const play = playControl(lines, 'Послушать', status, ready);
     const slow = playControl(lines, 'Медленнее', status, ready, 0.9);
+    if(exactArtwork)view.append(exactArt('listening','listening-illustration'));
     view.append(el('p', full ? 'Что знакомый ответил на первый вопрос?' : 'Что означает короткая запись?'));
     if (play) view.append(group(play, slow));
     else {transcript.hidden=false;view.append(el('p', 'Открой текст и проверь смысл фразы.'));}
@@ -426,7 +462,10 @@ function render() {
   }
   if (step === 3) {
     const status = statusLine();
-    view.append(phrase(clipLine));
+    const legend=el('div','','tone-legend');
+    ['1-й · —','2-й · ↗','3-й · ∨','4-й · ↘'].forEach((label,i)=>{const item=el('div',label,'tone-'+(i+1));legend.append(item)});
+    legend.setAttribute('aria-label','Образцы направления четырёх тонов, не оценка записи');
+    view.append(legend,phrase(clipLine));
     const play = playControl([clipLine], 'Слушать образец', status);
     if (play) view.append(play);
     else view.append(el('p', 'Запись вопроса пока недоступна. Произнеси фразу по пиньиню.', 'sub'));
@@ -447,7 +486,7 @@ function render() {
     nav.replaceChildren();dialog(host,practice,false);
     host.append(button('Завершить',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
   }
-  if(step===6){view.append(artwork('challenge'),phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']),el('p','Ответь, как дела, и задай встречный вопрос. Причина — по желанию.'));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const status=statusLine();const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);challengeResult=v;result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary')),status,button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'}));next('К итогам');}
+  if(step===6){view.append(exactArtwork?exactArt('challenge','challenge-illustration'):artwork('challenge'),phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']),el('p','Ответь, как дела, и задай встречный вопрос. Причина — по желанию.'));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const status=statusLine();const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);challengeResult=v;result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary')),status,button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'}));next('К итогам');}
   if (step === 7) {
     const recap=callRecap;if(recap.length){const summary=el('section','','recap-story');summary.append(phrase([recap[0].zh,recap[0].py,recap[0].ru],'Моя история'));if(recap.length>1)summary.append(details('Продолжение истории',...recap.slice(1).map(x=>phrase([x.zh,x.py,x.ru]))));view.append(summary);}else view.append(el('p','Пока нет подтверждённых ответов для рассказа.','sub'));
     view.append(el('p', result.said || result.mission ? 'Ты уже рассказал, как у тебя дела.' : 'Попробуй ответить Панде в диалоге.','sub'));
@@ -487,3 +526,8 @@ function render() {
 
 document.getElementById('home').onclick = () => go(-1);
 render();
+// Exact uploaded artwork is optional until its binary import is verified.
+// Probe once; never render missing files as visible controls or modify the lesson engine.
+const probe=new Image();
+probe.onload=()=>{exactArtwork=true;if(step===-1)render()};
+probe.src=assetRoot+'cover.webp';
