@@ -95,23 +95,20 @@ test('actual scenario uses approved recording only when available',async()=>{
  assert.equal(h.pending().index,0);
 });
 
-test('actual scenario waits for a complete repetition after a valid short answer',async()=>{
+test('actual scenario advances after accepting a valid short answer',async()=>{
  const h=feedbackHarness(true);
  await h.answer('七点');
  assert.equal(h.lines.at(-1)[0],'我七点起床。');
- assert.equal(h.audio.at(-1)[0],'我七点起床。');
- assert.equal(h.answers[0],null);
- assert.equal(h.saved.length,0);
- h.countdown();
- await h.answer('七点');
- assert.equal(h.timers.length,0);
- await h.answer('我25点起床。');
- assert.equal(h.answers[0],null);
- await h.answer('我8点起床。');
- assert.equal(h.answers[0],'我8点起床。');
+ assert.equal(h.answers[0],'我七点起床。');
  assert.equal(h.pending(),null);
+ assert.equal(h.saved.length,0);
+ assert.equal(h.timers.length,1);
  h.timers[0].fn();
  assert.deepEqual(h.next,[1]);
+ const invalid=feedbackHarness(true);
+ await invalid.answer('我25点起床。');
+ assert.equal(invalid.answers[0],null);
+ assert.deepEqual(invalid.next,[]);
 });
 
 test('single words get a model only where the question provides enough context',async()=>{
