@@ -74,8 +74,12 @@ export function createStreetBrain({storage=(()=>{try{return globalThis.localStor
      const checked=correctPandaGrammarV2(raw,{prompt:context})||correctCommonPhrase(raw);
      const spoken=checked?.spoken||analyzeLearner(raw,[1],context,curriculum);
      const correction=spoken?.correction;
+     // Exact reviewed grammar tables are stronger evidence than a guessed live-dialogue correction.
+     // 二/两 and other classifier/register preferences should not be labelled hard grammar errors.
+     const reviewed=Boolean(checked?.kind==='correction'&&correction?.hanzi&&correction?.why&&!correction.uncertain);
+     const preference=reviewed&&/^(?:H2[3-9]|H30|P2[2-7])$/.test(correction.ruleId||'');
      return {known:spoken?.known===true,learner:spoken?.known?line(raw,spoken.pinyin||'',spoken.translation||''):null,
-       correction:correction?.hanzi?normalizeLine(correction):null,why:correction?.why||'',toneVerified:false};
+       correction:correction?.hanzi?normalizeLine(correction):null,correctionEvidence:reviewed?(preference?'preference':'reviewed'):'unverified',ruleId:correction?.ruleId||null,why:correction?.why||'',toneVerified:false};
    }catch{return {known:false,learner:null,correction:null,toneVerified:false}}
  }
  function answer(input,{mode=state.mode,fromSpeech=false,confidence=null}={}){
