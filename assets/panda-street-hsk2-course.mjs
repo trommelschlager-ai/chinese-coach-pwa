@@ -168,7 +168,7 @@ function cafeScene() {
 function showTopics(index) {
   heading('Урок ' + (index + 1) + ' · ' + lessons[index][0]);
   view.append(element('p', 'Ответь по образцу. Можно использовать вымышленные данные.'));
-  if (index === 0) view.append(cafeScene());
+  view.append(cafeScene());
   const grid = element('div', '', 'grid');
   lessonTopics(index).forEach((topic, topicIndex) => {
     const label = topicIndex === 0 ? (['Имя', 'Год рождения', 'Место работы', 'Любимое занятие', 'С кем встретиться', 'Что делал', 'Планы на завтра', 'Покупка', 'Что случилось', 'Звонки родным'][index]) : topic[0];
@@ -328,7 +328,11 @@ function showLesson(index, stage, topic = 0, practiceReply) {
   const backToTopics = topics ? () => showTopics(index) : showMap;
   const steps = ['Образец', 'Собери фразу', 'Вспомни фразу', 'Итог'];
   heading(steps[stage]);
-  view.append(element('p', title + ' · ' + (stage + 1) + ' из ' + steps.length, 'sub'));
+  const progress = element('progress', '', 'street-progress');
+  progress.max = steps.length;
+  progress.value = stage + 1;
+  progress.setAttribute('aria-label', 'Этап упражнения');
+  view.append(element('p', title + ' · ' + (stage + 1) + ' из ' + steps.length, 'street-stage'), progress);
   nav.append(button(stage === 0 || stage === 3 ? 'К темам' : 'Назад',
     stage === 0 || stage === 3 ? backToTopics : () => go(stage - 1)));
 
