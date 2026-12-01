@@ -100,11 +100,18 @@ try {
           assertFullSizeHealthArt(art);
         }
         function assertFullSizeHealthArt(element) {
+          // Jade health scene is an unchanged 512×341 WebP, not the retired 320×320 illustration.
+          // Require the current original and a square display frame, with aspect-preserving cover.
+          const frame=element.parentElement,style=getComputedStyle(element);
+          const actual={src:element.getAttribute('src'),naturalWidth:element.naturalWidth,naturalHeight:element.naturalHeight,width:element.clientWidth,height:element.clientHeight,frameWidth:frame.clientWidth,frameHeight:frame.clientHeight,fit:style.objectFit};
           if (!(element instanceof HTMLImageElement) ||
-              element.naturalWidth !== 320 || element.naturalHeight !== 320 ||
-              Math.abs(element.clientWidth - element.parentElement.clientWidth) > 1 ||
-              Math.abs(element.clientHeight - element.parentElement.clientHeight) > 1) {
-            throw new Error('Health artwork must be a full-size image in its gold frame');
+              actual.src!=='./assets/hsk2-premium/health.webp' ||
+              actual.naturalWidth!==512 || actual.naturalHeight!==341 ||
+              actual.fit!=='cover' ||
+              Math.abs(actual.frameWidth-actual.frameHeight)>1 ||
+              Math.abs(actual.width-actual.frameWidth)>1 ||
+              Math.abs(actual.height-actual.frameHeight)>1) {
+            throw new Error('Health original must fill its square gold frame without stretching: '+JSON.stringify(actual));
           }
         }
         const rect = selector => document.querySelector(selector).getBoundingClientRect();
