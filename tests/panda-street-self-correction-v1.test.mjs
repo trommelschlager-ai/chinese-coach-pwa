@@ -65,7 +65,7 @@ test('spoken self-corrections are shown for transcript confirmation before any f
   {topic:'daily',setup:['吃了'],spoken:'说错了，我还没吃饭',field:'meal',before:'吃了',after:'还没吃'},
   {topic:'meetings',setup:['我明天有空'],spoken:'不对，我明天没空',field:'meetingAvailability',before:'我明天有空',after:'明天没空'},
   {topic:'daily',setup:['吃了','八点','起床'],spoken:'说错了，是七点半',field:'morningTime',before:'八点',after:'七点半'},
-  {topic:'hobby',setup:['听音乐'],spoken:'说错了，我喜欢看书',field:'hobby',before:'听音乐',after:'我喜欢看书'}
+  {topic:'hobby',setup:['听音乐'],spoken:'说错了，我喜欢看书',field:'hobby',before:'听音乐',after:'喜欢看书'}
  ];
  for(const item of cases){
   const call=callFor(item.topic);
