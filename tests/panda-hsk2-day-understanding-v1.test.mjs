@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {replyHSK2} from '../assets/panda-hsk2-brain-v1.mjs';
+import {checkDayAnswer} from '../assets/panda-hsk2-day-coach-v1.mjs';
 import {understandDayAnswer as understand} from '../assets/panda-hsk2-day-understanding-v1.mjs';
 
 const cases=[
@@ -57,4 +59,28 @@ test('My Day preserves time qualifiers and checks whose actions are described', 
  assert.equal(understand('我刷牙刷牙',1).kind,'clarify');
  assert.equal(understand('我吃午饭，妈妈吃早饭',2).kind,'clarify');
  assert.equal(understand('我做早餐但没吃',2).kind,'accepted');
+});
+
+test('HSK2 short replies use the question and reject invalid time or place', () => {
+ for(const [text,topic,index,kind] of [
+  ['我是俄罗斯人',101,0,'variant'],['我是香蕉人',101,0,'unknown'],
+  ['看书',104,0,'variant'],['不太喜欢',104,2,'variant'],
+  ['三点一刻见面吧',105,1,'variant'],['晚上25点见面吧',105,1,'unknown'],
+  ['没去过',106,2,'variant'],['因为工作需要',107,2,'variant'],
+  ['蓝色',108,1,'variant'],['能试试吗？',108,2,'social'],
+  ['就在门口',110,2,'variant'],['我们在昨天见面吧',110,2,'unknown']
+ ]) assert.equal(replyHSK2(text,topic,index).kind,kind,text);
+ assert.equal(replyHSK2('在家',103,0).spoken.ru,'Работаю дома.');
+ assert.equal(replyHSK2('在家',103,1).spoken.ru,'Учусь дома.');
+ assert.equal(replyHSK2('我没发烧，但是头疼',109,1).spoken.ru,'Температуры нет, но болит голова.');
+});
+
+test('My Day distinguishes an activity question from a time question across entry points', () => {
+ assert.equal(understand('8点',0).kind,'accepted');
+ const activity=checkDayAnswer('8点',0,2);
+ assert.equal(activity.ok,false);
+ assert.match(activity.message,/做什么/);
+ assert.equal(checkDayAnswer('先刷牙，再洗脸',1,2).ok,true);
+ assert.equal(checkDayAnswer('我晚上十一点睡觉',4,2).ok,true);
+ assert.equal(checkDayAnswer('我晚上二十五点睡觉',4,2).ok,false);
 });
