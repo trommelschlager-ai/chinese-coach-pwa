@@ -1884,7 +1884,7 @@ async function updateOfflineBar(){const info=document.getElementById('offlineinf
 window.addEventListener('online',updateOfflineBar);window.addEventListener('offline',updateOfflineBar);
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const hadServiceWorkerController=!!navigator.serviceWorker.controller;
- navigator.serviceWorker.register('./sw.js?v=approved-covers-edges-4',{scope:'./',updateViaCache:'none'}).then(reg=>{
+ navigator.serviceWorker.register('./sw.js?v=street-hsk2-route-v1',{scope:'./',updateViaCache:'none'}).then(reg=>{
    const refresh=()=>{if(navigator.onLine)reg.update().catch(()=>{});};
    window.addEventListener('online',refresh);
    window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
