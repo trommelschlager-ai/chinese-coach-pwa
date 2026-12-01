@@ -208,3 +208,11 @@ body[data-screen="call"] .call-portrait img,body[data-screen="call"][data-call-s
 .call-status{color:#e4d7bc;font-size:16px}
 @keyframes call-pulse{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.call-ringing{animation:none}}
+
+/* Taller clean call portrait; source art only (no mockup controls). */
+body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait{width:100%;height:auto;max-height:none;aspect-ratio:941/615}
+body[data-screen="call"] .call-portrait img,body[data-screen="call"][data-call-state="active"] .call-portrait img{top:-24.39%}
+body[data-screen="call"] .call-mode{min-height:44px;font-size:13px;padding:4px 8px;align-self:center}
+.phone-note{grid-column:1/-1;font-size:13px;line-height:1.35;color:#60402b;margin:4px 0}
+body[data-stage="0"] .vocab-card:has(.phone-note){grid-column:1/-1}
+@media(max-height:700px){body[data-screen="call"] .call-portrait{width:min(100%,52dvh)}body[data-screen="call"][data-call-state="active"] .call-portrait{width:min(100%,52dvh)}}

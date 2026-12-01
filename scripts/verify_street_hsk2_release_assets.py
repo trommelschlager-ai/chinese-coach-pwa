@@ -47,8 +47,8 @@ required=[
   "docs/design-lock/references/hsk2-v1-part-01/02b-secrets.png",
   "docs/design-lock/references/hsk2-v1-part-01/02c-builder.png",
   "docs/design-lock/references/hsk2-v1-part-01/02d-practice.png",
-  "assets/panda-street-hsk2-lesson1-flow.mjs?v=20261202e",
-  "assets/panda-street-hsk2-design-lock-v1.css?v=20261202e",
+  "assets/panda-street-hsk2-lesson1-flow.mjs?v=20261202f",
+  "assets/panda-street-hsk2-design-lock-v1.css?v=20261202f",
   "assets/panda-street-approved-male-mp3-v1.mjs",
   "assets/hanzi-data/忙.json",
   "assets/hanzi-data/累.json",
@@ -66,6 +66,15 @@ required=[
   "assets/panda-street-male-voice-v1/02.mp3",
   "assets/panda-street-male-voice-v1/03.mp3",
   "assets/panda-street-voice-v20261125/08.mp3",
+  "assets/panda-street-voice-v20261125/19.mp3",
+  "assets/panda-street-voice-v20261125/25.mp3",
+  "assets/panda-street-voice-v20261125/07.mp3",
+  "assets/panda-street-voice-v20261125/26.mp3",
+  "assets/panda-street-voice-v20261125/31.mp3",
+  "assets/panda-street-voice-v20261125/33.mp3",
+  "assets/panda-street-voice-v20261125/09.mp3",
+  "assets/panda-street-voice-v20261125/27.mp3",
+  "assets/panda-street-voice-v20261125/29.mp3",
   "assets/panda-street-voice-v20261125/57.mp3"
 ]
 for path in required:

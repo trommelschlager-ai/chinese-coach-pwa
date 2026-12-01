@@ -23,3 +23,6 @@ test('challenge rejects unsupported content without marking it wrong',()=>{let x
 test('challenge partial answer',()=>{let x=assessChallenge('累');assert.equal(x.mood,true);assert.equal(x.complete,false)});
 test('challenge reciprocal without mood',()=>assert.equal(assessChallenge('你呢？').complete,false));
 test('challenge unknown text cannot pass',()=>assert.equal(assessChallenge('火星，你呢？').complete,false));
+
+test('voiced non-stop call continues past four turns',()=>{const x=createLessonConversation({nonStop:true,voiced:true});for(const s of ['累','工作很忙','想休息','吃了','还行','谢谢','有点忙']){const r=x.reply(s);assert.equal(r.accepted,true,s);assert.equal(x.getState().ended,false,s)}assert.equal(x.reply('拜拜').kind,'end')});
+test('voiced call accepts greeting without ending',()=>{const x=createLessonConversation({nonStop:true,voiced:true});assert.equal(x.reply('喂').prompt.zh,OPEN.zh);assert.equal(x.reply('累').prompt.zh,'最近忙啥呢？')});
