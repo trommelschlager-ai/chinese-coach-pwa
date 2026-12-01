@@ -23,13 +23,14 @@ export const normalizeStreetMalePhrase=text=>String(text??'').normalize('NFC')
  .replace(/[\s\u3000，。！？?!,.、]/g,'');
 const P0_PATH=/^assets\/panda-street-male-voice-v1\/0[1-6]\.mp3$/;
 const REVIEW_REF=/^reviewed:street-luvvoice-[0-9]{8}-0[1-6]$/;
-export function lookupApprovedStreetMaleMp3(text,catalog=APPROVED_STREET_MALE_MP3){
+export function lookupApprovedStreetMaleMp3(text,catalog=APPROVED_STREET_MALE_MP3,{allowUserReviewed=false}={}){
  const key=normalizeStreetMalePhrase(text);
  if(!key||!Array.isArray(catalog))return null;
  for(const item of catalog){
   if(!item||normalizeStreetMalePhrase(item.hanzi)!==key)continue;
   if(item.voiceId!==STREET_APPROVED_MALE_VOICE_ID||
-     item.status!=='approved'||item.nativeSpeakerChecked!==true||
+     item.status!=='approved'||
+     !(item.nativeSpeakerChecked===true||(allowUserReviewed&&item.userChecked===true))||
      typeof item.src!=='string'||!P0_PATH.test(item.src)||
      typeof item.reviewRef!=='string'||!REVIEW_REF.test(item.reviewRef))continue;
   return Object.freeze({src:'./'+item.src,hanzi:item.hanzi,voiceId:item.voiceId});

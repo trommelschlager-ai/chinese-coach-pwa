@@ -1,0 +1,456 @@
+import {LESSON1} from './panda-street-hsk2-lesson1-content.mjs';
+import {createLessonConversation, OPEN, assessChallenge} from './panda-street-hsk2-dialogue-v1.mjs';
+import {mountWriting} from './panda-street-hsk2-writing-v1.mjs';
+import {lookupApprovedStreetMaleMp3, APPROVED_STREET_MALE_MP3, STREET_APPROVED_MALE_VOICE_ID} from './panda-street-approved-male-mp3-v1.mjs';
+
+// These two tracks were approved for this lesson after listening to the exact MP3s.
+const lessonAudio = [
+  ...APPROVED_STREET_MALE_MP3,
+  ...[['最近怎么样？', '05'], ['还行吧。', '06']].map(([hanzi, number]) => ({
+    hanzi, src: 'assets/panda-street-male-voice-v1/' + number + '.mp3',
+    voiceId: STREET_APPROVED_MALE_VOICE_ID, status: 'approved', userChecked: true,
+    reviewRef: 'reviewed:street-luvvoice-20261201-' + number
+  }))
+];
+const lookupLessonAudio = text => lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true});
+const stages = ['Новые слова и иероглифы','Ключевые фразы и выражения','Аудирование','Произношение и тоны','Сообщения от панды','Звонок панды','Street Challenge','Моя история и итоги'];
+const words=LESSON1.words;
+const streetPhrases=LESSON1.phrases;
+const normal = ['还行吧。', 'Hái xíng ba.', 'Да нормально.'];
+const busy = ['有点儿忙。', 'Yǒudiǎnr máng.', 'Немного занят.'];
+const tired = ['有点儿累。', 'Yǒudiǎnr lèi.', 'Немного устал.'];
+const fullReply = ['还行吧，有点儿忙。', 'Hái xíng ba, yǒudiǎnr máng.', 'Да нормально, немного занят.'];
+const assembly = ['我有点儿忙。', 'Wǒ yǒudiǎnr máng.', 'Я немного занят.'];
+const clipLine = ['我有点忙。', 'Wǒ yǒudiǎn máng.', 'Я немного занят.'];
+const question = [OPEN.zh, OPEN.py, OPEN.ru];
+// Prefer the full scene. The shorter reply is used only when both of its clips are approved.
+const sceneReply = audioAvailable([question, fullReply]) ? fullReply
+  : audioAvailable([question, normal]) ? normal : fullReply;
+const lessonKey = 'panda-street-hsk2-lesson1-flow';
+const recordingKey = lessonKey + ':story';
+
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function persist(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+}
+const saved = load(lessonKey, {}) || {};
+let step = -1;
+let screenVersion = 0;
+let dispose = [];
+let writing = false;
+let selected = [];
+let substep=0,phraseIndex=0,wordPage=0,callActive=false,callEnded=false,challengeHint=false,challengeResult=null;
+let story = load(recordingKey, null);
+let result = {listening: Boolean(saved.listening), said: Boolean(saved.said), mission: Boolean(saved.mission), written:Array.isArray(saved.written)?saved.written.filter(x=>['忙','累','近'].includes(x)):[]};
+let callRecap=[],callLastLine=null;
+let practice = newPractice();
+let mission = newPractice();
+
+function el(tag, text = '', cls = '') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = cls;
+  return node;
+}
+function button(label, fn, cls = '') {
+  const node = el('button', label, cls);
+  node.type = 'button';
+  node.onclick = fn;
+  return node;
+}
+function group(...nodes) {
+  const section = el('div', '', 'actions');
+  section.append(...nodes);
+  return section;
+}
+function statusLine() {
+  const node = el('p', '', 'result');
+  node.setAttribute('role', 'status');
+  return node;
+}
+function phrase([zh, py, ru], speaker = '') {
+  const card = el('section', '', 'panel cardline');
+  const hanzi = el('div', zh, 'zh');
+  hanzi.lang = 'zh-Hans';
+  if (speaker) card.append(el('strong', speaker, 'sub'));
+  card.append(hanzi, el('div', py, 'py'), el('div', ru));
+  return card;
+}
+function details(label, ...nodes) {
+  const item = el('details', '', 'panel');
+  item.append(el('summary', label), ...nodes);
+  return item;
+}
+
+let playing;
+function stopAudio() {
+  if (playing) playing.pause();
+  playing = null;
+}
+function playClips(lines, status, done = () => {}, rate = 1) {
+  const clips = lines.map(x => lookupLessonAudio(x[0]));
+  if (clips.some(x => !x)) return false;
+  stopAudio();
+  const version = screenVersion;
+  function play(index) {
+    if (version !== screenVersion) return;
+    if (index === clips.length) {
+      status.textContent = 'Прослушано.';
+      done();
+      return;
+    }
+    const audio = new Audio(clips[index].src);
+    audio.playbackRate = rate;
+    audio.preservesPitch = true;
+    playing = audio;
+    const active = () => playing === audio && version === screenVersion;
+    status.textContent = 'Воспроизводится запись…';
+    const fail = () => { if (active()) status.textContent = 'Запись не воспроизвелась. Можно продолжить по тексту.'; };
+    audio.onended = () => { if (active()) play(index + 1); };
+    audio.onerror = fail;
+    audio.play().catch(fail);
+  }
+  play(0);
+  return true;
+}
+function audioAvailable(lines) { return lines.every(x => lookupLessonAudio(x[0])); }
+function playControl(lines, label, status, done, rate = 1) {
+  return audioAvailable(lines) ? button(label, () => playClips(lines, status, done, rate), rate === 1 ? 'primary' : '') : null;
+}
+
+function speech(field, status) {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) return null;
+  const control = button('Говорить', () => {
+    const recognizer = new Recognition();
+    const version = screenVersion;
+    recognizer.lang = 'zh-CN';
+    recognizer.onresult = event => {
+      if (version !== screenVersion) return;
+      field.value = event.results[0][0].transcript;
+      status.textContent = 'Проверь текст и отправь ответ.';
+    };
+    recognizer.onerror = () => { if (version === screenVersion) status.textContent = 'Речь не удалось распознать. Повтори или напиши ответ.'; };
+    recognizer.onend = () => { if (version === screenVersion) control.disabled = false; };
+    dispose.push(() => { try { recognizer.abort(); } catch {} });
+    try {
+      recognizer.start();
+      control.disabled = true;
+      status.textContent = 'Слушаю…';
+    } catch { status.textContent = 'Микрофон недоступен. Напиши ответ.'; }
+  });
+  return control;
+}
+
+function recorder(host, onRecord) {
+  const status = statusLine();
+  const player = el('audio');
+  player.controls = true;
+  player.hidden = true;
+  let media;
+  let stream;
+  let timeout;
+  let preview;
+  const version = screenVersion;
+  function release() {
+    clearTimeout(timeout);
+    stream?.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+  const start = button('Записать', async () => {
+    start.disabled = true;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({audio: true});
+      if (version !== screenVersion) { release(); return; }
+      const chunks = [];
+      media = new MediaRecorder(stream);
+      media.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+      media.onerror = () => {
+        release();
+        if (version !== screenVersion) return;
+        stop.hidden = true;
+        start.disabled = false;
+        status.textContent = 'Запись прервалась. Можно попробовать ещё раз.';
+      };
+      media.onstop = () => {
+        release();
+        if (version !== screenVersion) return;
+        start.disabled = false;
+        stop.hidden = true;
+        if (!chunks.length) { status.textContent = 'Запись пуста. Попробуй ещё раз.'; return; }
+        const blob = new Blob(chunks, {type: media.mimeType});
+        if (preview) URL.revokeObjectURL(preview);
+        preview = URL.createObjectURL(blob);
+        player.src = preview;
+        player.hidden = false;
+        status.textContent = 'Послушай свою запись или повтори попытку.';
+        onRecord?.(blob);
+      };
+      media.start();
+      stop.hidden = false;
+      status.textContent = 'Идёт запись.';
+      timeout = setTimeout(() => { if (media.state === 'recording') media.stop(); }, 30000);
+    } catch {
+      release();
+      if (version !== screenVersion) return;
+      start.disabled = false;
+      status.textContent = 'Микрофон недоступен. Можно продолжить.';
+    }
+  });
+  const stop = button('Остановить', () => { if (media?.state === 'recording') media.stop(); });
+  stop.hidden = true;
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    start.disabled = true;
+    status.textContent = 'Запись в этом браузере недоступна.';
+  }
+  dispose.push(() => {
+    if (media?.state === 'recording') media.stop();
+    release();
+    if (preview) URL.revokeObjectURL(preview);
+  });
+  host.append(group(start, stop), status, player);
+}
+
+function newPractice() {
+  return {engine: createLessonConversation(), answers: 0, last: null};
+}
+const normalize = raw => raw.trim();
+function acceptReply(state, raw) {
+  const reply = state.engine.reply(normalize(raw));
+  if (reply.accepted && (reply.kind === 'answer' || reply.kind === 'end' && reply.message)) state.answers++;
+  state.last = reply;
+  return reply;
+}
+// Display only the verified illustration regions; all controls and text remain live HTML.
+function artwork(kind){
+  const files={
+    cover:['01','00-cover.png'],
+    words:['01','01-words.png'],
+    challenge:['02','07-challenge.png']
+  };
+  const [part,name]=files[kind];
+  const art=el('div','','locked-art art-'+kind);
+  const img=el('img');img.src='./docs/design-lock/references/hsk2-v1-part-'+part+'/'+name;
+  img.alt='';img.decoding='async';img.onerror=()=>{art.hidden=true};
+  art.setAttribute('aria-hidden','true');art.append(img);return art;
+}
+function callPortrait(){
+  const portrait=el('div','','call-portrait');
+  const img=el('img');img.src='./docs/design-lock/references/hsk2-v1-part-02/06-original-user-call.webp';
+  img.alt='Panda Street в золотых очках и кожаной куртке';img.decoding='async';
+  img.onerror=()=>{portrait.replaceChildren(el('p','Портрет временно недоступен.','sub'));portrait.classList.add('portrait-missing')};
+  portrait.append(img);return portrait;
+}
+function dialog(host, state, isMission) {
+  const prompt = state.engine.getState().prompt;
+  const current = [prompt.zh, prompt.py, prompt.ru];
+  const status = statusLine();
+  const currentCard=phrase(current);currentCard.classList.add('call-phrase');host.append(currentCard);
+  if(state.last?.message&&state.last.kind!=='answer')host.append(el('p',state.last.message,'sub'));
+  if (state.last?.reciprocal || state.last?.kind === 'question') {
+    const reply = state.last.reciprocal || state.last.panda;
+    host.append(phrase([reply.zh, reply.py, reply.ru], 'Ответ Панды'));
+  }
+  if (isMission) host.append(el('p', 'Ответы: ' + Math.min(state.answers, 2) + ' / 2', 'sub'));
+  const field = el('textarea');
+  field.lang = 'zh-Hans';
+  field.rows = 2;
+  field.placeholder = 'Напиши по-китайски';
+  field.setAttribute('aria-label', 'Ответ Панде');
+  const send = button('Отправить', () => {
+    const answer = field.value.trim();
+    if (!answer) { status.textContent = 'Скажи или напиши ответ.'; return; }
+    const reply = acceptReply(state, answer);
+    if(reply.accepted)callRecap=state.engine.summary();
+    if (!reply.accepted) { status.textContent = reply.message; return; }
+    if (!isMission && state.answers > 0) {
+      result.said = true;
+      persist(lessonKey, result);
+    }
+    if (isMission && state.answers >= 2) {
+      result.mission = true;
+      persist(lessonKey, result);
+      go(7);
+    } else if (reply.kind === 'end') {
+      if (isMission) go(7);
+      else {callLastLine=reply.panda;callActive=false;callEnded=true;render();}
+    } else {render();if(step===5&&callActive){const live=document.querySelector('.call [role=status]');const nextPrompt=state.engine.getState().prompt;if(live)playClips([[nextPrompt.zh,nextPrompt.py,nextPrompt.ru]],live)}}
+  }, 'primary');
+  const speak = speech(field, status);
+  const audio = playControl([current], 'Послушать Панду', status);
+  if (audio) {audio.className='call-repeat';audio.textContent='♪';audio.setAttribute('aria-label','Послушать Панду');currentCard.append(audio);}
+  const help = prompt === OPEN ? '还行吧 · 有点儿忙 · 有点儿累'
+    : {'你在忙什么呢？':'工作很忙 · 在上班', '为什么有点累？':'工作很忙 · 在工作',
+      '最近有什么好事吗？':'还不错 · 最近很好', '最近工作怎么样？':'工作很忙 · 还行',
+      '你想休息一下吗？':'想休息 · 不想休息'}[prompt.zh] || 'Можно ответить коротко.';
+  field.hidden=true;send.hidden=true;
+  const showText=button('Написать',()=>{field.hidden=false;send.hidden=false;field.focus()});
+  if(speak){speak.className='green call-mic';const action=speak.onclick;speak.onclick=()=>{field.hidden=false;send.hidden=false;action()};host.append(speak)}
+  host.append(group(showText,button('Подсказка',()=>{hint.hidden=!hint.hidden})),field,send,status);
+  const hint=el('p',help,'panel');hint.hidden=true;host.append(hint);
+}
+
+function go(next) {
+  if(next!==step){substep=0;selected=[];callActive=false;callEnded=false;challengeHint=false;}
+  step = next;
+  writing = false;
+  if (step === -1) {
+    selected = [];
+    practice = newPractice();
+    mission = newPractice();
+    callRecap=[];callLastLine=null;
+  }
+  render();
+  window.scrollTo?.(0,0);
+  document.querySelector('#view h1')?.focus({preventScroll: true});
+}
+function render() {
+  screenVersion++;
+  stopAudio();
+  for (const stop of dispose.splice(0)) stop();
+  const view = document.getElementById('view');
+  const nav = document.getElementById('nav');
+  nav.replaceChildren();
+  view.replaceChildren();
+  document.body.dataset.screen=step===5?'call':'lesson';
+  document.body.dataset.stage=String(step);
+  document.body.dataset.callState=callActive?'active':callEnded?'ended':'incoming';
+  document.body.dataset.writing=writing?'yes':'no';
+  document.body.dataset.substep=String(substep);
+  document.getElementById('counter').textContent = step < 0 ? 'УРОК 1' : (step + 1) + ' / 8';
+  const progress = document.getElementById('progress');
+  progress.setAttribute('aria-valuenow', String(step + 1));
+  progress.firstChild.style.width = ((step + 1) / 8 * 100) + '%';
+  const title = el('h1', step < 0 ? 'Как жизнь?' : step===0&&writing?'Письмо иероглифов':step===1?['Разговорные выражения','Секреты китайской речи','Конструктор предложений','Разговорная мини-практика'][substep]:stages[step]);
+  title.tabIndex = -1;
+  view.append(title);
+  if (step < 0) {
+    const cover=el('section','','hero cover-heading');const intro=el('div','','cover-intro');intro.append(artwork('cover'),phrase(question));cover.append(intro);
+    const grid=el('div','','grid cover-grid');const icons=['书','语','♫','声','✉','☎','★','✓'];stages.forEach((name,i)=>{const tile=button((i+1)+'. '+name,()=>go(i),'tile');tile.dataset.icon=icons[i];tile.setAttribute('aria-label',(i+1)+'. '+name);grid.append(tile)});view.append(cover,grid);
+    nav.append(button('Начать урок', () => go(0), 'primary'));
+    return;
+  }
+  nav.append(button('Назад', () => go(step - 1)));
+  function next(label = 'Далее') { nav.append(button(label, () => go(step === 7 ? -1 : step + 1), 'primary')); }
+
+  if(step===0){
+    if(writing){nav.replaceChildren();const host=el('section','','writing');view.append(host);dispose.push(mountWriting(host,{entries:[['忙','máng',6],['累','lèi',11],['近','jìn',7]],onComplete:hz=>{result.written=[...new Set([...(result.written||[]),hz])];persist(lessonKey,result)},onBack:()=>{writing=false;render()}}));return;}
+    const grid=el('div','','word-grid');words.slice(wordPage*4,wordPage*4+4).forEach(item=>grid.append(phrase(item)));
+    const intro=el('div','','words-intro');intro.append(artwork('words'),el('p','Слова '+(wordPage*4+1)+'–'+(wordPage*4+4)+' из '+words.length+' · письмо '+result.written.length+'/3','sub'));view.append(intro,grid,group(button('← Слова',()=>{wordPage=0;render()}),button('Слова →',()=>{wordPage=1;render()})),button('Письмо: 忙 · 累 · 近',()=>{writing=true;render();window.scrollTo?.(0,0)},'primary'));next(); 
+  }
+  if(step===1){
+    const labels=['Разговорные выражения','Секреты китайской речи','Конструктор предложений','Разговорная мини-практика'];
+    view.append(el('p','Этап 2 · экран '+(substep+1)+'/4','sub'));
+    const status=statusLine();
+    if(substep===0){const item=streetPhrases[phraseIndex];view.append(phrase(item),el('p',(phraseIndex+1)+' / '+streetPhrases.length,'sub'));const play=playControl([item],'Слушать',status);if(play)view.append(play,status);else view.append(el('p','Озвучка готовится','sub'));view.append(group(button('← Фраза',()=>{phraseIndex=(phraseIndex+streetPhrases.length-1)%streetPhrases.length;render()}),button('Фраза →',()=>{phraseIndex=(phraseIndex+1)%streetPhrases.length;render()})),details('Подсказка',el('p',LESSON1.register[item[0]]||'吧 смягчает ответ, 呀 добавляет эмоциональный оттенок.')));}
+    if(substep===1){const key=phrase(['死','sǐ','Буквально: умирать, смерть']);key.append(el('p','В разговоре: усиливает эмоцию (до предела).','notice'));view.append(key,phrase(['忙死了！','Máng sǐ le!','Просто завал дел!']),details('Примеры и справка',phrase(['累死我了！','Lèi sǐ wǒ le!','Устал до смерти!']),phrase(['笑死我了！','Xiào sǐ wǒ le!','Умираю со смеху!']),el('p','吧 ba — нейтральный тон, смягчает ответ или передаёт неуверенность.'),el('p','儿化: 一会儿 yíhuìr — скоро. 儿 сливается с предыдущим слогом, особенно на севере Китая.')));}
+    if(substep===2){const target=['我','有点','累'];const tiles=el('div','','tiles');view.append(el('p','Собери: «Я немного устал».'),el('p',selected.join(' ')||'Нажимай на слова','panel'));for(const w of ['累','我','有点']){const t=button(w,()=>{if(target[selected.length]!==w){status.textContent='Попробуй другое слово.';return}selected.push(w);render()});t.disabled=selected.includes(w);tiles.append(t)}view.append(tiles,status,button('Сбросить',()=>{selected=[];render()}));if(selected.length===3)view.append(phrase(['我有点累。','Wǒ yǒudiǎn lèi.','Я немного устал.']));}
+    if(substep===3){view.append(phrase(['最近咋样？','Zuìjìn zǎyàng?','Ну как жизнь?']));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const control=speech(field,status);view.append(field,group(...(control?[control]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);status.textContent=v.mood?'Состояние понято.':'Пока не удалось подтвердить смысл. Попробуй проще.'},'primary')),status,details('Подсказка',el('p','还行吧。 / 有点累。 / 我有点忙。')));}
+    nav.replaceChildren(button('Назад',()=>{if(substep>0){substep--;render()}else go(0)}),button('Далее',()=>{if(substep<3){substep++;render()}else go(2)},'primary'));return;
+  }
+  if (step === 2) {
+    const status = statusLine();
+    const choices = el('section', '', 'panel');
+    const full = !audioAvailable([clipLine]) && audioAvailable([question, sceneReply]);
+    const item = full ? sceneReply : clipLine;
+    let heard = false;
+    let revealed = false;
+    const transcript = details('Показать текст', phrase(item));
+    transcript.hidden = true;
+    transcript.addEventListener('toggle', () => { if (transcript.open) { heard = false; revealed = true; } });
+    const options = [item[2], 'Немного устал.', 'У меня всё хорошо.'];
+    const lines = full ? [question, item] : [item];
+    const ready = () => {
+      heard = !revealed && !transcript.open;
+      for (const choice of choices.children) choice.disabled = false;
+    };
+    const play = playControl(lines, 'Послушать', status, ready);
+    const slow = playControl(lines, 'Медленнее', status, ready, 0.9);
+    view.append(el('p', full ? 'Что знакомый ответил на первый вопрос?' : 'Что означает короткая запись?'));
+    if (play) view.append(group(play, slow));
+    else {transcript.hidden=false;view.append(el('p', 'Открой текст и проверь смысл фразы.'));}
+    if(play)view.append(button('Не воспроизводится? Открыть текст',()=>{heard=false;revealed=true;transcript.hidden=false;transcript.open=true;for(const choice of choices.children)choice.disabled=false;status.textContent='Режим чтения: результат не засчитывается как аудирование.'}));
+    [options[2], options[0], options[1]].forEach(option => {
+      const choice = button(option, () => {
+        transcript.hidden=false;
+        if (option === options[0]) {
+          if (heard && !revealed && !transcript.open) { result.listening = true; persist(lessonKey, result); }
+          status.textContent = item === normal ? 'Верно. 还行吧 — «да нормально».' : 'Верно. 忙 значит «занят».';
+          revealed = true;
+          transcript.open = true;
+        } else status.textContent = full ? 'Попробуй ещё раз. Обрати внимание на начало ответа.' : 'Попробуй ещё раз. Обрати внимание на последнее слово.';
+      });
+      choice.disabled = Boolean(play);
+      choices.append(choice);
+    });
+    transcript.addEventListener('toggle', () => {
+      if (transcript.open) for (const choice of choices.children) choice.disabled = false;
+    });
+    view.append(choices, status, transcript);
+    next('К произношению');
+  }
+  if (step === 3) {
+    const status = statusLine();
+    view.append(phrase(clipLine));
+    const play = playControl([clipLine], 'Слушать образец', status);
+    if (play) view.append(play);
+    else view.append(el('p', 'Запись вопроса пока недоступна. Произнеси фразу по пиньиню.', 'sub'));
+    const slow=playControl([clipLine],'Медленнее',status,undefined,.9);if(slow)view.append(slow);
+    view.append(status,details('Подробный разбор',el('p','Словарные тоны: 3–3–3–2. В связной речи третьи тоны меняются. Точный акустический график появится только после проверенной интеграции Panda Tone.')));
+    recorder(view);
+    next('К сообщениям');
+  }
+  if(step===4){const status=statusLine(),field=el('textarea');field.placeholder='Ответ Панде';view.append(phrase(clipLine,'Панда'));const play=playControl([clipLine],'Прослушать сообщение',status);if(play)view.append(play);const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Отправить',()=>{const t=field.value.trim().replace(/[。！？，,.!?\s]/g,'');status.textContent=/^(?:我)?(?:也)?(?:有点|很)?忙$|^(?:好|好的|我知道了|没事|你忙吧|你先忙吧|加油|辛苦了)$/.test(t)?'Ответ подходит.':'Пока смысл не подтверждён. Можно сказать проще.'},'primary')),status,details('Подсказка',phrase(['你先忙吧！','Nǐ xiān máng ba!','Тогда занимайся своими делами!'])));next('К звонку');}
+  if(step===5){
+    const host=el('section','','call');view.append(host);host.append(callPortrait());
+    if(!callActive){
+      host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p','Учебный звонок'));
+      if(callEnded&&callLastLine)host.append(phrase([callLastLine.zh,callLastLine.py,callLastLine.ru]));
+      host.append(group(button(callEnded?'Далее':'Отклонить',()=>go(6),'hang'),button(callEnded?'Позвонить снова':'Ответить',()=>{practice=newPractice();callLastLine=null;callActive=true;callEnded=false;render();const live=document.querySelector('.call [role=status]');if(live)playClips([question],live)},'accept')));
+      if(callEnded)next('К Street Challenge');return;
+    }
+    nav.replaceChildren();dialog(host,practice,false);
+    host.append(button('Завершить',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
+  }
+  if(step===6){view.append(artwork('challenge'),phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']),el('p','Ответь, как дела, и задай встречный вопрос. Причина — по желанию.'));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const status=statusLine();const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);challengeResult=v;result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary')),status,button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'}));next('К итогам');}
+  if (step === 7) {
+    const recap=callRecap;if(recap.length){const summary=el('section','','recap-story');summary.append(phrase([recap[0].zh,recap[0].py,recap[0].ru],'Моя история'));if(recap.length>1)summary.append(details('Продолжение истории',...recap.slice(1).map(x=>phrase([x.zh,x.py,x.ru]))));view.append(summary);}else view.append(el('p','Пока нет подтверждённых ответов для рассказа.','sub'));
+    view.append(el('p', result.said || result.mission ? 'Ты уже рассказал, как у тебя дела.' : 'Попробуй ответить Панде в диалоге.','sub'));
+    const storyBox = details('Записать свою историю');
+    if (story) {
+      const player = el('audio');
+      player.controls = true;
+      player.src = story;
+      storyBox.append(player, button('Удалить запись', () => {
+        if (persist(recordingKey, null)) { story = null; render(); }
+      }));
+    } else {
+      storyBox.append(el('p', 'Расскажи, как дела. Запись сохранится на этом устройстве только после нажатия «Сохранить».'));
+      let pending;
+      const status = statusLine();
+      const save = button('Сохранить в истории', () => {
+        if (!pending) return;
+        const version = screenVersion;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (version !== screenVersion) return;
+          if (!persist(recordingKey, reader.result)) { status.textContent = 'Запись не удалось сохранить.'; return; }
+          story = reader.result;
+          render();
+        };
+        reader.onerror = () => { status.textContent = 'Запись не удалось прочитать.'; };
+        reader.readAsDataURL(pending);
+      });
+      save.hidden = true;
+      recorder(storyBox, blob => { pending = blob; save.hidden = false; });
+      storyBox.append(save, status);
+    }
+    view.append(details('Разбор ошибок',el('p','Оценка тонов пока недоступна. Непонятые ответы не считаются языковыми ошибками без подтверждения.')),details('Что повторить',phrase(question),phrase(clipLine)),details('Мой прогресс',el('p',result.listening?'Аудирование: выполнено':'Аудирование: повторить'),el('p',result.mission?'Street Challenge: выполнен':'Street Challenge: не завершён'),el('p','Иероглифы: '+result.written.length+'/3'),storyBox));
+    nav.append(button('Завершить урок',()=>{persist(lessonKey,result);go(-1)},'green'));
+  }
+}
+
+document.getElementById('home').onclick = () => go(-1);
+render();

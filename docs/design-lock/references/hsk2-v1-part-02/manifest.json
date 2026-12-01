@@ -1,0 +1,51 @@
+{
+  "05-messages": {
+    "file": "05-messages.png",
+    "width": 941,
+    "height": 1672,
+    "sha256": "2623aee03b0c4edea33ec36bc500b8690edf78d29ddbddc516fd8707620bc6c7",
+    "original": "a_vibrant_high_contrast_highly_detailed_mobile_a.png"
+  },
+  "06-original-user-call": {
+    "file": "06-original-user-call.webp",
+    "width": 1147,
+    "height": 1536,
+    "sha256": "2603df70c8ec9032e8f206ab60e8f0ffe85d311162553ddfccd9d4e6671e8f68",
+    "original": "40925.png"
+  },
+  "06a-incoming": {
+    "file": "06a-incoming.png",
+    "width": 941,
+    "height": 1672,
+    "sha256": "4c89301e6b46ec85e978dcd2259f0579ac25fa33bbc16a0639123152478d4c71",
+    "original": "panda_street_incoming_video_call.png"
+  },
+  "06b-active": {
+    "file": "06b-active.png",
+    "width": 941,
+    "height": 1672,
+    "sha256": "87dbc03053b3c1a75f152b31f72b4f298bcdb75dac7f3bd2d96b6abf25fdce93",
+    "original": "panda_street_live_lesson_call.png"
+  },
+  "07-challenge": {
+    "file": "07-challenge.png",
+    "width": 941,
+    "height": 1672,
+    "sha256": "2183d373388781377696c0c7dcdf55478d77053cbb82d2eadc892a356c99979b",
+    "original": "a_detailed_vibrant_mobile_app_lesson_screen_styl.png"
+  },
+  "08-recap": {
+    "file": "08-recap.png",
+    "width": 941,
+    "height": 1672,
+    "sha256": "2a183601d5336dd840cdc1cbb1b398693d9ead85aea3470ed82b98e7f8eead72",
+    "original": "a_vivid_colorful_mobile_app_course_ui_poster_for.png"
+  },
+  "landscape-reference": {
+    "file": "landscape-reference.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "a6ec1591b1f3974b7eadd1ca0fb842d2273d97cd5d9160ae1f3f01bfba5157c9",
+    "original": "a_polished_high_detail_ui_screenshot_app_lesson.png"
+  }
+}

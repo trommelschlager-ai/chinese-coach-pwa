@@ -1,0 +1,80 @@
+"""Browser regression and screenshots for the isolated Street HSK2 pilot."""
+from pathlib import Path
+import json
+from playwright.sync_api import sync_playwright
+
+OUT=Path("street-hsk2-browser-report")
+OUT.mkdir(exist_ok=True)
+URL="http://127.0.0.1:4173/panda-street-hsk2-pilot.html"
+LABELS=["Новые слова и иероглифы","Ключевые фразы и выражения","Аудирование","Произношение и тоны","Сообщения от панды","Звонок панды","Street Challenge","Моя история и итоги"]
+REPORT=[]
+FAIL=[]
+with sync_playwright() as p:
+    browser=p.chromium.launch(headless=True)
+    for width,height in [(360,640),(393,740),(412,800),(430,932)]:
+        context=browser.new_context(viewport={"width":width,"height":height},is_mobile=True,has_touch=True,device_scale_factor=1)
+        page=context.new_page()
+        page.on("pageerror",lambda e: FAIL.append(str(e)))
+        def click(name):
+            page.get_by_role("button",name=name,exact=True).first.click(timeout=5000)
+        def capture(name):
+            page.locator("#view h1").wait_for()
+            page.evaluate("Promise.all(Array.from(document.images, i => i.decode().catch(() => null)))")
+            sizes=page.evaluate("""() => ({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,images:Array.from(document.images).filter(i=>!i.closest('[hidden]')).map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),smallButtons:Array.from(document.querySelectorAll('button')).filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<44).map(b=>b.textContent)})""")
+            REPORT.append({"screen":name,"viewport":[width,height],**sizes})
+            if sizes["scrollWidth"]>width+1: FAIL.append(f"{width} {name}: horizontal overflow")
+            if sizes["smallButtons"]: FAIL.append(f"{width} {name}: small buttons {sizes['smallButtons']}")
+            if any(not i["ok"] for i in sizes["images"]): FAIL.append(f"{width} {name}: broken image")
+            page.evaluate("window.scrollTo(0,0)")
+            page.screenshot(path=str(OUT/f"{width}-{name}.png"),full_page=True,animations="disabled")
+        def home():
+            page.locator("#home").click()
+        def open_stage(i):
+            home()
+            click(f"{i+1}. {LABELS[i]}")
+        try:
+            page.goto(URL)
+            capture("00-cover")
+            open_stage(0);capture("01-words")
+            click("Слова →");capture("01-words-page2")
+            click("Письмо: 忙 · 累 · 近");capture("01-writing")
+            for n in range(4):
+                if n==0: open_stage(1)
+                else: click("Далее")
+                capture(f"02-{n+1}")
+                if n==2:
+                    for word in ["我","有点","累"]: click(word)
+                    assert page.get_by_text("我有点累。",exact=True).is_visible()
+            open_stage(2);capture("03-listening")
+            assert not page.get_by_text("Показать текст",exact=True).is_visible()
+            click("Не воспроизводится? Открыть текст")
+            assert page.get_by_text("Показать текст",exact=True).is_visible()
+            open_stage(3);capture("04-tones")
+            open_stage(4);capture("05-messages")
+            open_stage(5);capture("06-incoming")
+            click("Ответить");capture("06-active")
+            click("Написать");page.locator(".call textarea").fill("忙死了")
+            click("Отправить")
+            assert page.get_by_text("你在忙什么呢？",exact=True).is_visible()
+            capture("06-followup")
+            click("Завершить")
+            click("К Street Challenge")
+            capture("07-challenge")
+            page.locator("#view textarea").fill("马马虎虎。你呢？");click("Проверить")
+            assert "Выполнено самостоятельно." in page.get_by_role("status").inner_text()
+            click("К итогам");capture("08-recap")
+            assert page.get_by_text("忙死了！",exact=True).is_visible()
+            click("Завершить урок")
+            assert page.get_by_role("button",name="Начать урок").is_visible()
+        except Exception as e:
+            FAIL.append(f"{width}: {e}")
+            page.screenshot(path=str(OUT/f"{width}-failure.png"),full_page=True)
+        finally:
+            context.close()
+    browser.close()
+(OUT/"report.json").write_text(json.dumps({"screens":REPORT,"errors":FAIL,"vertical_overflow":[{"screen":x["screen"],"viewport":x["viewport"],"extra_px":x["scrollHeight"]-x["height"]} for x in REPORT if x["scrollHeight"]>x["height"]+1]},ensure_ascii=False,indent=2))
+overflows=[x for x in REPORT if x["scrollHeight"]>x["height"]+1]
+print(f"Captured {len(REPORT)} screens; failures: {len(FAIL)}; vertical overflow: {len(overflows)}")
+for x in overflows:
+    print(f"OVERFLOW {x['viewport']} {x['screen']}: +{x['scrollHeight']-x['height']}px")
+if FAIL: raise SystemExit("\n".join(FAIL))
