@@ -24,20 +24,23 @@ try{
    await home.waitFor({state:'visible'});
    await visibleInViewport(home);
    assert.equal(await page.locator('.pgc-feature-card').count(),10);
-   assert.match(await page.locator('.pg433-pill').innerText(),/10 уроков.*3 демо/);
+   assert.equal((await page.locator('.pg433-pill').innerText()).trim(),'10 уроков');
+   const cardsOnMap=page.locator('.pgc-feature-card');
+   const destinations=await cardsOnMap.evaluateAll(els=>els.map(a=>({href:a.getAttribute('href').split('?')[0],preview:a.querySelector('.pgc-feature-tag').textContent.includes('ПРЕДПРОСМОТР')})));
+   assert.deepEqual(destinations.map(x=>x.href),['./hsk2-about-me.html','./hsk2-lesson1.html','./hsk2-lesson3-work-study-preview.html','./hsk2-lesson4-hobby-preview.html','./hsk2-lesson5-friends-v2.html','./hsk2-lesson6-yesterday-preview.html','./hsk2-lesson7-future-preview.html','./hsk2-lesson8-shop-preview.html','./hsk2-lesson9-health-preview.html','./hsk2-lesson10-relationships-preview.html']);
+   assert.deepEqual(destinations.map(x=>x.preview),[false,false,false,false,false,false,false,true,true,true],'Three preview lessons must still be individually identified');
    await page.screenshot({path:dir+'/'+width+'-catalog.png',animations:'disabled'});
    await home.click();
    await page.waitForURL(/index\.html#panda\/home/);
-   // The approved four-level home replaced the retired two-button artwork.
-   const homeArt=page.locator('.pg-four-approved .pg-four-art');
+   // Current approved six-destination artwork, not the retired four-level menu.
+   const homeArt=page.locator('.pg-six-approved .pg-six-art');
    await homeArt.waitFor({state:'visible'});
-   await page.waitForFunction(()=>{const img=document.querySelector('.pg-four-approved .pg-four-art');return img?.complete&&img.naturalWidth>0;});
-   assert.equal(await page.locator('.pg-four-approved .pg-four-hit').count(),4);
-   const hsk1=page.locator('.pg-four-hit-1'),hsk2=page.locator('.pg-four-hit-2');
-   await visibleInViewport(hsk1);
-   await visibleInViewport(hsk2);
-   assert.equal(await hsk1.getAttribute('href'),'./hsk1-map.html');
-   assert.equal(await hsk2.getAttribute('href'),'./hsk2-life-course.html?view=welcome');
+   await homeArt.evaluate(img=>img.decode());
+   assert.equal(await homeArt.getAttribute('src'),'./assets/panda-go-scenic-motion-v3.webp');
+   const links=page.locator('.pg-six-approved .pg-six-hit');
+   assert.equal(await links.count(),6);
+   assert.deepEqual(await links.evaluateAll(els=>els.map(a=>a.getAttribute('href'))),['./hsk-course-cover.html','./hsk-course-cover.html?level=2','./panda-street-hsk1-map.html','./hsk2-life-course.html?view=map','./panda-voice-pilot.html','./panda-street-ai-preview.html']);
+   for(let i=0;i<6;i++)await visibleInViewport(links.nth(i));
    await page.screenshot({path:dir+'/'+width+'-home.png',animations:'disabled'});
    await page.goto(base+'/hsk2-lesson1.html?step=2',{waitUntil:'domcontentloaded'});
    await page.locator('#app[data-view="2"] .word-row').first().waitFor({state:'visible'});

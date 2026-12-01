@@ -134,9 +134,9 @@ try {
       referenceArtWidth ??= layout.artWidth;
       assert(Math.abs(layout.artWidth-referenceArtWidth) < 1, JSON.stringify(layout));
       assert(Math.abs(layout.artWidth-layout.artHeight) < 1, JSON.stringify(layout));
-      // The current approved standalone About Me theme uses its specific gold border.
-      // Preserve exact expected colors for the other lessons until their individual theme is audited.
-      assert.deepEqual(layout.frames, ['rgb(237, 209, 128)', lesson === 'about-me' ? 'rgb(212, 173, 109)' : 'rgb(233, 203, 134)']);
+      // Keep the approved illustration frame. The current jade theme deliberately
+      // overrides the message border with --jade-border (#c6aa76); About Me has its own gold.
+      assert.deepEqual(layout.frames, ['rgb(237, 209, 128)', lesson === 'about-me' ? 'rgb(212, 173, 109)' : 'rgb(198, 170, 118)'], 'Speech palette '+lesson+' '+width);
       assert(layout.gap >= 8 && layout.gap <= 16 && layout.centered && layout.vertical >= 0, JSON.stringify(layout));
       assert(layout.pinned && layout.scrollable && !layout.overflow && layout.footerGap >= -1 &&
         Math.abs(layout.footerBottom-800) <= 1, JSON.stringify(layout));
