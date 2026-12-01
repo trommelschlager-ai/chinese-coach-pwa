@@ -32,3 +32,19 @@ body[data-screen="call"]{background:#101319;color:#fff}body[data-screen="call"] 
 @media(min-width:561px){main{box-shadow:0 0 30px #60402b30}}
 @media(max-width:375px){#view{padding:10px 8px}.panel,.hero{padding:10px}.brand{font-size:15px}.tile{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* User-selected original screenshot: show only its portrait rectangle.
+   Keep the source immutable, including its original attribution. */
+.call-portrait{position:relative;width:100%;aspect-ratio:1030/580;overflow:hidden;border-radius:20px;background:#101319;border:1px solid #bc936b}
+.call-portrait img{position:absolute;width:111.36%;max-width:none;height:auto;left:-5.53%;top:-27.6%;display:block}
+.call-portrait.portrait-missing{display:grid;place-items:center}
+.call .call-mic{min-height:60px;font-size:22px}
+.call .zh{font-size:clamp(32px,8vw,46px)}
+.call .cardline{font-size:18px}
+.call .hang,.call .accept{min-height:54px;font-size:18px}
+body[data-screen="call"] #view{padding:10px 8px;gap:8px}
+body[data-screen="call"] #view>h1{font-size:20px;text-align:center}
+body[data-screen="call"] .call{padding:9px;gap:8px}
+body[data-screen="call"] #progress{background:#24282e}
+body[data-screen="call"] .nav:empty{display:none}
+@media(max-height:700px){.call-portrait{max-height:30dvh;aspect-ratio:auto;height:30dvh}.call-portrait img{top:-27.6%}}
