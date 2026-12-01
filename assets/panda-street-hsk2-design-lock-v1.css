@@ -1,0 +1,34 @@
+/* DESIGN LOCK V1.0: common shell; approved artwork remains a separate asset gate. */
+:root{--coffee:#60402b;--cream:#fff5e7;--sand:#e9d7bf;--caramel:#bc936b;--gold:#c5a059;--ink:#302219;--green:#286447;--red:#b52228;--shadow:0 3px 0 #9c6a3890,0 6px 12px #60402b24}
+html{background:var(--sand);color:var(--ink);font-size:16px}
+body{background:linear-gradient(180deg,#ead4b5 0%,#fff5e7 46%,#dfbd8d 100%);color:var(--ink);min-height:100dvh;font-size:17px}
+main{width:100%;max-width:560px;min-height:100dvh;padding:0;gap:0}
+header{position:sticky;top:0;z-index:5;min-height:58px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:linear-gradient(#82502c,#42271c);color:#fff8e9;box-shadow:0 2px 6px #30221960;border-bottom:2px solid var(--gold)}
+.brand{color:#fff8e9;font-size:16px;line-height:1.2;flex:1;text-align:center;letter-spacing:.02em}
+header .sub{color:#fff5e7;font-size:14px}
+#progress{height:6px;border-radius:0;background:#ead4b5}#progress i{background:linear-gradient(90deg,#36714d,#c5a059)}
+#view{flex:1;min-width:0;padding:12px 10px;display:grid;align-content:start;gap:10px}
+h1{font-size:clamp(22px,6.4vw,30px);line-height:1.2;overflow-wrap:anywhere}
+.panel,.hero{background:linear-gradient(155deg,#fffaf0,#ffecd1);border:1px solid #d6b17c;border-radius:18px;padding:12px;box-shadow:0 3px 8px #60402b24;min-width:0}
+.cardline{font-size:17px;line-height:1.35;gap:5px;text-align:center;overflow-wrap:anywhere}
+.zh{font-size:clamp(32px,8.5vw,46px);line-height:1.2;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;font-weight:700}
+.py{font-size:18px;color:var(--coffee);font-weight:650}.sub,.small{font-size:14px}.result,.notice{font-size:16px}
+button,a.btn{min-height:48px;min-width:0;font-size:16px;line-height:1.2;padding:10px 9px;border:1px solid #b78a51;border-radius:15px;background:linear-gradient(#fffdf5,#f4d8ac);color:var(--ink);box-shadow:var(--shadow);overflow-wrap:anywhere}
+button.primary{background:linear-gradient(#b97c37,#60402b);color:white;border-color:#c5a059}
+button.green{background:linear-gradient(#438b4d,#286447);color:white;border-color:#8bb56b}
+button:active,a.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #60402b40}
+button:disabled{opacity:.55}
+.nav{position:sticky;bottom:0;z-index:4;margin:0;padding:10px 10px max(10px,env(safe-area-inset-bottom));background:#fff0d9;border-top:1px solid var(--gold);box-shadow:0 -3px 9px #60402b18}
+.grid,.actions{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{min-height:72px;text-align:left;font-size:16px;font-weight:750}
+.tile b{display:block;color:#60402b;font-size:18px}
+.cover-heading{text-align:center}.cover-heading .zh{font-size:clamp(32px,9vw,48px)}
+.word-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.word-grid .panel{padding:9px}.word-grid .zh{font-size:30px}
+.word-grid .py{font-size:18px}.word-grid .cardline{font-size:16px}
+details>summary{font-size:17px;font-weight:750;cursor:pointer;padding:7px;min-height:44px}
+textarea{font-size:18px;min-width:0}
+.call{background:#12161c;color:#fff;border-color:#98763d}.call .sub,.call .py{color:#e4d7bc}.call .panel{background:#20252d;color:#fff;border-color:#9c7945}.call button{background:#22262c;color:white;border-color:#c5a059}.call button.green,.call button.accept{background:linear-gradient(#32a85c,#12692e)}.call button.hang{background:linear-gradient(#e54444,#a61520)}.call textarea{background:#fff;color:#302219}
+body[data-screen="call"]{background:#101319;color:#fff}body[data-screen="call"] header,body[data-screen="call"] .nav{background:#15191f;color:#fff;border-color:#997341}
+@media(min-width:561px){main{box-shadow:0 0 30px #60402b30}}
+@media(max-width:375px){#view{padding:10px 8px}.panel,.hero{padding:10px}.brand{font-size:15px}.tile{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
