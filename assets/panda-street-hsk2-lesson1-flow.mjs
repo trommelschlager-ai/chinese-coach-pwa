@@ -136,24 +136,44 @@ function playControl(lines, label, status, done, rate = 1) {
 function speech(field, status) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Recognition) return null;
+  let cancelActive = null;
   const control = button('Говорить', () => {
-    const recognizer = new Recognition();
+    if (cancelActive) return;
     const version = screenVersion;
-    recognizer.lang = 'zh-CN';
-    recognizer.onresult = event => {
-      if (version !== screenVersion) return;
-      field.value = event.results[0][0].transcript;
-      status.textContent = 'Проверь текст и отправь ответ.';
+    let recognizer, timer, settled = false;
+    const finish = (message, abort = false) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cancelActive = null;
+      if (version === screenVersion) {
+        control.disabled = false;
+        if (message) status.textContent = message;
+      }
+      if (abort) { try { recognizer?.abort(); } catch {} }
     };
-    recognizer.onerror = () => { if (version === screenVersion) status.textContent = 'Речь не удалось распознать. Повтори или напиши ответ.'; };
-    recognizer.onend = () => { if (version === screenVersion) control.disabled = false; };
-    dispose.push(() => { try { recognizer.abort(); } catch {} });
     try {
-      recognizer.start();
+      recognizer = new Recognition();
+      recognizer.lang = 'zh-CN';
+      recognizer.continuous = false;
+      recognizer.interimResults = false;
+      recognizer.onresult = event => {
+        if (settled || version !== screenVersion) return;
+        const transcript = String(event.results?.[0]?.[0]?.transcript || '').trim();
+        if (!transcript) { finish('Речь не удалось распознать. Повтори или напиши ответ.', true); return; }
+        field.value = transcript;
+        finish('Проверь текст и отправь ответ.', true);
+      };
+      recognizer.onerror = () => finish('Речь не удалось распознать. Повтори или напиши ответ.', true);
+      recognizer.onend = () => finish('Речь не удалось распознать. Повтори или напиши ответ.');
+      cancelActive = () => finish('', true);
       control.disabled = true;
       status.textContent = 'Слушаю…';
-    } catch { status.textContent = 'Микрофон недоступен. Напиши ответ.'; }
+      timer = setTimeout(() => finish('Распознавание не ответило. Повтори или напиши ответ.', true), 12000);
+      recognizer.start();
+    } catch { finish('Микрофон недоступен. Напиши ответ.', true); }
   });
+  dispose.push(() => cancelActive?.());
   return control;
 }
 

@@ -14,6 +14,11 @@ with sync_playwright() as p:
     for width,height in [(360,640),(393,740),(412,800),(430,932)]:
         context=browser.new_context(viewport={"width":width,"height":height},is_mobile=True,has_touch=True,device_scale_factor=1)
         page=context.new_page()
+        # Simulated recognizer for recovery and explicit confirmation, not device QA.
+        page.add_init_script("""window.__recognizers=[];window.SpeechRecognition=class {
+            constructor(){window.__recognizers.push(this)}
+            start(){} abort(){this.aborted=true}
+        };""")
         page.on("pageerror",lambda e: FAIL.append(str(e)))
         def click(name):
             page.get_by_role("button",name=name,exact=True).first.click(timeout=5000)
@@ -53,7 +58,16 @@ with sync_playwright() as p:
             open_stage(4);capture("05-messages")
             open_stage(5);capture("06-incoming")
             click("Ответить");capture("06-active")
-            click("Написать");page.locator(".call textarea").fill("忙死了")
+            click("Написать")
+            click("Говорить")
+            page.evaluate("window.__recognizers.at(-1).onerror({error:'network'})")
+            assert page.get_by_role("button",name="Говорить",exact=True).is_enabled()
+            assert "не удалось распознать" in page.locator(".call [role=status]").inner_text()
+            click("Говорить")
+            page.evaluate("window.__recognizers.at(-1).onresult({results:[[{transcript:'忙死了'}]]})")
+            assert page.locator(".call textarea").input_value()=="忙死了"
+            assert page.get_by_role("button",name="Говорить",exact=True).is_enabled()
+            assert "Проверь текст" in page.locator(".call [role=status]").inner_text()
             click("Отправить")
             assert page.get_by_text("你在忙什么呢？",exact=True).is_visible()
             capture("06-followup")

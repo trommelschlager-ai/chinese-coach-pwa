@@ -156,3 +156,6 @@ Full local clone/test execution unavailable in current environment (DNS to githu
 
 ## Tenth integration checkpoint
 - d28eac0: 24 pass, 2 fail, 4 skipped. One failure was infrastructure only (Ubuntu fonts-ipafont download timed out before browser install; run 46665405948, rerun requested). Other failure: #319 Day grammar text remained white because it is nested and has .hint; corrected narrowly scoped descendant selector and specificity. No artwork/voice edits, retain six-width mobile tests.
+
+## Street HSK2 voice recovery closure
+- Added single active recognition attempt, 12-second watchdog, error recovery, screen-change cancellation, stale-event protection and explicit learner confirmation. Browser gate exercises simulated error and retry at four widths. Real Android remains unverified. No recording or tone approval.
