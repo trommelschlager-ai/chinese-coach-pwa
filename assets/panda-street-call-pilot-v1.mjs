@@ -504,6 +504,72 @@ export function saveStreetCallMemory(storage,snapshot){
 
 // Session review is deliberately separate from dialogue and persistent learner memory.
 // Only verified written repairs become cards. Exact target practice does not grade fluency.
+// Optional, device-local spaced review. No raw speech, mistaken utterance or profile facts.
+export const STREET_REVIEW_KEY='panda-street-grammar-review-v1';
+const REVIEW_DAY=86400000,REVIEW_INTERVALS=[1,3,7,14,30];
+function reviewCard(raw){
+ if(!raw||typeof raw.zh!=='string'||typeof raw.py!=='string'||typeof raw.ru!=='string'||!raw.ru||raw.zh.length>100||raw.py.length>240||raw.ru.length>400||!/^[\p{Script=Han}\p{P}\s\d]+$/u.test(raw.zh))return null;
+ return {zh:raw.zh,py:raw.py,ru:raw.ru,why:typeof raw.why==='string'?raw.why.slice(0,600):''};
+}
+export function readStreetReview(storage,now=Date.now()){
+ try{
+  const data=JSON.parse(storage?.getItem(STREET_REVIEW_KEY)||'null');
+  if(data?.enabled!==true)return {enabled:false,cards:[],due:[]};
+  const cards=(Array.isArray(data.cards)?data.cards:[]).slice(0,100).flatMap(x=>{
+   const card=reviewCard(x);if(!card||!Number.isFinite(x.dueAt)||!Number.isInteger(x.stage)||x.stage<0||x.stage>4)return [];
+   return [{...card,dueAt:x.dueAt,stage:x.stage}];
+  });
+  return {enabled:true,cards,due:cards.filter(x=>x.dueAt<=now).sort((a,b)=>a.dueAt-b.dueAt)};
+ }catch{return {enabled:false,cards:[],due:[]}}
+}
+function writeStreetReview(storage,cards){
+ try{if(!storage)return false;storage.setItem(STREET_REVIEW_KEY,JSON.stringify({enabled:true,cards}));return true}catch{return false}
+}
+export function setStreetReviewEnabled(storage,enabled){
+ try{
+  if(!storage)return false;
+  if(enabled!==true){storage.removeItem(STREET_REVIEW_KEY);return true;}
+  return writeStreetReview(storage,readStreetReview(storage).cards);
+ }catch{return false}
+}
+export function saveStreetReview(storage,snapshot,now=Date.now()){
+ const current=readStreetReview(storage,now);
+ if(!current.enabled||snapshot?.state!=='complete'||!Array.isArray(snapshot.stats?.corrections))return false;
+ const cards=current.cards.slice();
+ for(const x of snapshot.stats.corrections.slice(0,5)){
+  const card=reviewCard(x);if(!card)continue;
+  const i=cards.findIndex(c=>clean(c.zh)===clean(card.zh));
+  if(i>=0)cards[i]={...card,stage:0,dueAt:now};
+  else if(cards.length<100)cards.push({...card,stage:0,dueAt:now});
+ }
+ return writeStreetReview(storage,cards);
+}
+export function createStreetSpacedPractice(storage,clock=Date.now){
+ const initial=readStreetReview(storage,clock()),cards=initial.due.slice(0,5);
+ let index=0,attempts=0,correct=0,wrong=0,shown=false,saveFailed=false;
+ const view=()=>({index,total:cards.length,attempts,correct,wrong,saveFailed,complete:index>=cards.length,
+ card:index<cards.length?{ru:cards[index].ru,why:cards[index].why,example:shown?{zh:cards[index].zh,py:cards[index].py}:null}:null});
+ function schedule(aided){
+  const now=clock(),current=readStreetReview(storage,now);
+  if(!current.enabled)return false;
+  const key=clean(cards[index].zh),stored=current.cards.find(x=>clean(x.zh)===key);
+  if(!stored||stored.dueAt!==cards[index].dueAt||stored.stage!==cards[index].stage)return false;
+  const stage=aided?0:Math.min(4,stored.stage+1);
+  const dueAt=now+REVIEW_DAY*(aided?1:REVIEW_INTERVALS[stored.stage]);
+  return writeStreetReview(storage,current.cards.map(x=>clean(x.zh)===key?{...x,stage,dueAt}:x));
+ }
+ return Object.freeze({snapshot:view,reveal(){if(index<cards.length)shown=true;return view()},
+ answer(text){
+  if(index>=cards.length)return {kind:'complete',...view()};
+  const value=clean(text);if(!value)return {kind:'empty',...view()};
+  attempts++;
+  if(value!==clean(cards[index].zh)){wrong++;shown=true;return {kind:'practice',...view()};}
+  if(!shown)correct++;
+  if(!schedule(shown))saveFailed=true;
+  index++;shown=false;return {kind:'matched',...view()};
+ }});
+}
+
 export function createStreetErrorPractice(snapshot){
  const cards=snapshot?.state==='complete'&&Array.isArray(snapshot.stats?.corrections)?
   snapshot.stats.corrections.filter(x=>typeof x.zh==='string'&&x.zh&&typeof x.ru==='string'&&x.ru).slice(0,5).map(x=>({...x})): [];
