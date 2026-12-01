@@ -48,10 +48,10 @@ test('unknown topics fall back and models answer their own question',()=>{
 });
 test('new topic prompts use existing approved male audio',async()=>{
  await import('../assets/panda-street-voice-v20261125.js');
- const pending=new Set(['你家有几口人？','你有兄弟姐妹吗？','你平时喜欢做什么？','你周末有空吗？','您好，您想吃什么？','您想喝什么？','您还需要什么？','您好，您想买什么？','您要多少？','您怎么付款？','您好，您去哪儿？','您着急吗？','到了，您在哪儿下车？',"你昨天做什么了？","你昨天上班了吗？","你去过上海吗？","你怎么去上班？","路上需要多久？","你会用电脑吗？"]);
+ const pending=new Set(['你家有几口人？','你有兄弟姐妹吗？','你平时喜欢做什么？','你周末有空吗？','您好，您想吃什么？','您想喝什么？','您还需要什么？','您好，您想买什么？','您要多少？','您怎么付款？','您好，您去哪儿？','您着急吗？','到了，您在哪儿下车？',"你昨天做什么了？","你昨天上班了吗？","你去过上海吗？","你怎么去上班？","路上需要多久？","你会用电脑吗？","你下个月打算做什么？","你为什么学习中文？","如果明天有空，你做什么？","地铁和公交车，哪个更方便？","不管天气好还是不好，你都会运动吗？"]);
  for(const [topic,turns] of Object.entries(STREET_CALL_TOPICS))for(const t of turns){
   const clip=globalThis.PandaStreetVoiceV20261125.lookup(t.prompt.zh,'male');
-  if(pending.has(t.prompt.zh)){assert.ok(['family','hobby','restaurant','shop','taxi','directions','meetings','yesterday','transport','workstudy'].includes(topic)); /* Pending audio may be added later without invalidating the lesson. */}
+  if(pending.has(t.prompt.zh)){assert.ok(['family','hobby','restaurant','shop','taxi','directions','meetings','yesterday','transport','workstudy','future','choices'].includes(topic)); /* Pending audio may be added later without invalidating the lesson. */}
   else assert.ok(clip,t.prompt.zh);
  }
 });
@@ -478,4 +478,33 @@ test('clothing shopping asks color and size before quantity and payment',()=>{
  assert.equal(c.answer('现金').kind,'complete');
  assert.equal(c.snapshot().sessionFacts.missionColor,'黑色');
  assert.equal(c.snapshot().sessionFacts.missionSize,'大号');
+});
+
+test('grammar cause and condition preserve both clauses and accept relevant short answers',()=>{
+ const c=createStreetCall({topic:'future'});c.accept();
+ assert.equal(c.answer('我打算下个月去上海').kind,'next');
+ assert.equal(c.answer('因为我喜欢中文，所以我要一碗面').kind,'retry');
+ assert.equal(c.answer('因为我喜欢中文，所以我每天学习').kind,'next');
+ assert.deepEqual(c.snapshot().sessionFacts.lastGrammar,{structure:'cause',cause:'我喜欢中文',result:'我每天学习'});
+ assert.equal(c.answer('如果明天没空，我就去公园').kind,'retry');
+ assert.equal(c.answer('如果明天有空，我就去公园').kind,'next');
+ assert.deepEqual(c.snapshot().sessionFacts.lastGrammar,{structure:'condition',condition:'明天有空',result:'去公园'});
+ assert.equal(c.answer('再见').stats.grammar,2);
+ const d=createStreetCall({topic:'future'});d.accept();d.answer('旅游');
+ assert.equal(d.answer('喜欢中文').kind,'next');assert.equal(d.answer('休息').kind,'next');
+});
+test('comparison and concession distinguish meaning and preserve negation',()=>{
+ const c=createStreetCall({topic:'choices'});c.accept();
+ assert.equal(c.answer('地铁比地铁方便').kind,'retry');
+ assert.equal(c.answer('公交车比地铁方便').kind,'next');
+ assert.deepEqual(c.snapshot().sessionFacts.lastGrammar,{structure:'comparison',preferred:'公交车',other:'地铁',property:'方便'});
+ assert.equal(c.answer('不管天气好还是不好，我都不会运动').kind,'next');
+ assert.equal(c.snapshot().sessionFacts.lastGrammar.result,'不会运动');
+ assert.equal(c.answer('再见').stats.grammar,2);
+});
+test('sequence grammar identifies independently validated actions',()=>{
+ const c=createStreetCall({topic:'daily'});c.accept();c.answer('吃了');
+ assert.equal(c.answer('我先刷牙，再吃早饭').kind,'next');
+ assert.equal(c.snapshot().sessionFacts.lastGrammar.structure,'sequence');
+ assert.equal(c.snapshot().sessionFacts.lastGrammar.steps.length,2);
 });
