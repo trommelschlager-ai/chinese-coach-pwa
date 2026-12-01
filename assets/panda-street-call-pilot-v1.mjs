@@ -202,9 +202,10 @@ function clockNumber(value){
  if(parts.length!==2||!/^[二三四五]?$/.test(parts[0])||!/^[一二三四五六七八九]?$/.test(parts[1]))return NaN;
  return (parts[0]?clockDigit.indexOf(parts[0]):1)*10+(parts[1]?clockDigit.indexOf(parts[1]):0);
 }
+const clockMinute=value=>clockNumber(value.replace(/^[零〇](?=[一二三四五六七八九]$)/u,''));
 function invalidClock(value){
  return [...value.matchAll(clockToken)].some(([,period,hour,minute])=>{
-   const h=clockNumber(hour),m=minute?clockNumber(minute):0;
+   const h=clockNumber(hour),m=minute?clockMinute(minute):0;
    return !(h>=(period?1:0)&&h<=(period?12:23)&&m>=0&&m<60);
  });
 }
@@ -223,12 +224,12 @@ const wakeRecapDays={
 };
 function qualifiedWakeTime(raw,value,current){
  if(current!==STREET_CALL_TOPICS.daily[1]||/[？?]/u.test(raw))return null;
- const match=/^(我)?(今天|昨天|每天|通常|一般)(我)?(早上|上午)?([一二两三四五六七八九十]{1,2}|[0-9]{1,2})点(半)?起床(了)?$/u.exec(value);
+ const match=/^(我)?(今天|昨天|每天|通常|一般)(我)?(早上|上午)?([一二两三四五六七八九十]{1,2}|[0-9]{1,2})点(半|(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})分?)?起床(了)?$/u.exec(value);
  if(!match)return null;
- const [,subject,day,laterSubject,,hour,half,completed]=match;
+ const [,subject,day,laterSubject,,hour,minuteSuffix,completed]=match;
  const h=clockNumber(hour);
  if((subject&&laterSubject)||(completed&&['每天','通常','一般'].includes(day))||!(h>=1&&h<=12))return null;
- return {time:hour+'点'+(half||''),day,completed:!!completed};
+ return {time:hour+'点'+(minuteSuffix||''),day,completed:!!completed};
 }
 const reciprocalReply={zh:'挺好的！',py:'Tǐng hǎo de!',ru:'Вполне хорошо!'};
 const clarifyActivity={zh:'你是起床、上班，还是做别的事？',py:'Nǐ shì qǐchuáng, shàngbān, háishi zuò bié de shì?',ru:'Ты встаёшь, идёшь на работу или делаешь что-то другое?'};
@@ -443,14 +444,18 @@ const recapActivities=Object.freeze({
 const recapJobs=Object.freeze({老师:['lǎoshī','учитель'],医生:['yīshēng','врач'],学生:['xuésheng','ученик'],工人:['gōngrén','рабочий'],司机:['sījī','водитель'],工程师:['gōngchéngshī','инженер'],厨师:['chúshī','повар'],护士:['hùshi','медсестра / медбрат'],会计:['kuàijì','бухгалтер']});
 const recapDigits=['líng','yī','èr','sān','sì','wǔ','liù','qī','bā','jiǔ'];
 function recapHour(s){
- const m=String(s||'').match(/^(?:每天)?(?:早上|上午|晚上)?([一二两三四五六七八九十]{1,3}|\d{1,2})点(半)?$/);
+ const m=String(s||'').match(/^(?:每天)?(?:早上|上午|晚上)?([一二两三四五六七八九十]{1,3}|\d{1,2})点(?:(半)|([零〇一二两三四五六七八九十]{1,3}|\d{1,2})分?)?$/);
  if(!m)return null;
- const n=m[1];const digits='零一二三四五六七八九';
- let h=/^\d+$/.test(n)?Number(n):n==='两'?2:n==='十'?10:n.includes('十')?(n.split('十')[0]?digits.indexOf(n.split('十')[0])*10:10)+(n.split('十')[1]?digits.indexOf(n.split('十')[1]):0):digits.indexOf(n);
- if(!Number.isInteger(h)||h<1||h>12)return null;
- const han=h===2?'两':h<10?digits[h]:h===10?'十':'十'+digits[h-10];
- const py=h===2?'liǎng':h<10?recapDigits[h]:h===10?'shí':'shí '+recapDigits[h-10];
- return {zh:han+'点'+(m[2]?'半':''),py:py+' diǎn'+(m[2]?' bàn':''),ru:h+':'+(m[2]?'30':'00')};
+ const h=clockNumber(m[1]),minutes=m[2]?30:m[3]?clockMinute(m[3]):0;
+ if(!(h>=1&&h<=12&&minutes>=0&&minutes<60))return null;
+ const numbers=n=>n<10?[clockDigit[n],recapDigits[n]]:n===10?['十','shí']:
+   [(n>=20?clockDigit[Math.floor(n/10)]:'')+'十'+(n%10?clockDigit[n%10]:''),
+    (n>=20?recapDigits[Math.floor(n/10)]+' ':'')+'shí'+(n%10?' '+recapDigits[n%10]:'')];
+ const [han,py]=h===2?['两','liǎng']:numbers(h);
+ const [minHan,minPy]=numbers(minutes);
+ const zhSuffix=m[2]?'半':minutes?(minutes<10?'零':'')+minHan+'分':'';
+ const pySuffix=m[2]?' bàn':minutes?(minutes<10?' líng ':' ')+minPy+' fēn':'';
+ return {zh:han+'点'+zhSuffix,py:py+' diǎn'+pySuffix,ru:h+':'+String(minutes).padStart(2,'0')};
 }
 function recapEvidence(story,turn,value,parts,rawText=value){
  if(turn===STREET_CALL_TOPICS.work[0]){

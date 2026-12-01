@@ -820,3 +820,21 @@ test('daily recap distinguishes normal routine from a one-off wake time',()=>{
  assert.equal(recap[0].zh,'我每天早上七点起床。');
  assert.equal(recap[0].ru,'Каждое утро в 7:00 встаю.');
 });
+
+test('daily recap preserves minute precision in answers and self-corrections',()=>{
+ const call=createStreetCall({topic:'daily'});
+ call.accept();
+ call.answer('吃了');
+ const wake=call.answer('我今天八点二十五分起床了。');
+ assert.equal(wake.kind,'next');
+ assert.equal(wake.recap[0].ru,'Сегодня утром в 8:25 встал(а).');
+ const correction=call.answer('说错了，七点零五分。');
+ assert.equal(correction.index,wake.index);
+ assert.deepEqual(correction.recap[0],{
+  zh:'我今天早上七点零五分起床了。',
+  py:'Wǒ jīntiān zǎoshang qī diǎn líng wǔ fēn qǐchuáng le.',
+  ru:'Сегодня утром в 7:05 встал(а).'
+ });
+ call.answer('说错了，八点六十分。');
+ assert.deepEqual(call.snapshot().recap,correction.recap);
+});
