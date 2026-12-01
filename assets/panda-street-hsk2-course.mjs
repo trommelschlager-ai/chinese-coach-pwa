@@ -50,7 +50,8 @@ function button(label, action, className = '') {
 const callInvitation = new Audio('./assets/panda-street-male-voice-v1/03.mp3');
 callInvitation.preload = 'none';
 
-function heading(title) {
+function heading(title, scene = '') {
+  view.dataset.scene = scene;
   callInvitation.pause();
   stopListening();
   stopListening = () => {};
@@ -106,7 +107,7 @@ function status() {
 }
 
 function showMap() {
-  heading('Темы HSK 2');
+  heading('Уроки Panda Street', 'catalogue');
   const grid = element('div', '', 'grid');
   lessons.forEach((lesson, index) => {
     grid.append(button((index + 1) + '. ' + lesson[0], () => lessonTopics(index) ? showTopics(index) : showLesson(index, 0), 'tile'));
@@ -175,9 +176,8 @@ function sceneWithDialogue(dialogue) {
 }
 
 function showTopics(index) {
-  heading('Урок ' + (index + 1) + ' · ' + lessons[index][0]);
+  heading('Урок ' + (index + 1) + ' · ' + lessons[index][0], 'cover');
   view.append(element('p', index === 0 ? 'Представься Панде и расскажи о себе.' : 'Ответь по образцу. Можно использовать вымышленные данные.'));
-  view.append(cafeScene());
   const grid = element('div', '', 'grid');
   lessonTopics(index).forEach((topic, topicIndex) => {
     const label = topicIndex === 0 ? (['Имя', 'Год рождения', 'Место работы', 'Любимое занятие', 'С кем встретиться', 'Что делал', 'Планы на завтра', 'Покупка', 'Что случилось', 'Звонки родным'][index]) : topic[0];
@@ -228,7 +228,7 @@ function showLessonWelcome(lesson) {
 }
 
 function showIntroductionWelcome() {
-  heading('Панда знакомится');
+  heading('Панда знакомится', 'dialogue');
   view.append(sceneWithDialogue(phrase('你好！我叫熊猫。', 'Nǐ hǎo! Wǒ jiào Xióngmāo.', 'Привет! Меня зовут Панда.')));
   nav.append(button('К уроку', () => showTopics(0)), button('К словам', () => showLessonWord(0, 0), 'primary'));
 }
@@ -255,7 +255,7 @@ function showIntroductionPattern() {
 }
 
 function showPracticeCall(lesson) {
-  heading('Звонок Панды');
+  heading('Звонок Панды', 'dialogue');
   const invitation = phrase('我们聊聊吧！', 'Wǒmen liáoliao ba!', 'Давай поговорим!');
   const feedback = status();
   invitation.append(button('Послушать Панду', async () => {
@@ -401,7 +401,7 @@ function showLesson(index, stage, topic = 0, practiceReply) {
   const go = step => showLesson(index, step, topic);
   const backToTopics = topics ? () => showTopics(index) : showMap;
   const steps = ['Образец', 'Собери фразу', 'Вспомни фразу', 'Итог'];
-  heading(steps[stage]);
+  heading(steps[stage], stage === 0 ? 'example' : '');
   const progress = element('progress', '', 'street-progress');
   progress.max = steps.length;
   progress.value = stage + 1;
