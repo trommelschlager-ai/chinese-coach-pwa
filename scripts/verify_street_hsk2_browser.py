@@ -60,7 +60,7 @@ with sync_playwright() as p:
             click("К Street Challenge")
             capture("07-challenge")
             page.locator("#view textarea").fill("马马虎虎。你呢？");click("Проверить")
-            assert page.get_by_role("status").get_by_text("Выполнено самостоятельно.",exact=False).is_visible()
+            assert "Выполнено самостоятельно." in page.get_by_role("status").inner_text()
             click("К итогам");capture("08-recap")
             assert page.get_by_text("忙死了！",exact=True).is_visible()
             click("Завершить урок")
