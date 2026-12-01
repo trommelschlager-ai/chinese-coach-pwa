@@ -59,11 +59,39 @@ function heading(title) {
   heading.focus();
 }
 
+view.addEventListener('copy', event => {
+  if (!event.target.closest('textarea')) event.preventDefault();
+});
+view.addEventListener('selectstart', event => {
+  if (!event.target.closest('textarea')) event.preventDefault();
+});
+
+function answerField(feedback) {
+  const input = element('textarea', '');
+  input.rows = 2;
+  input.setAttribute('aria-label', 'Ответ по-китайски');
+  const blockInsertion = event => {
+    event.preventDefault();
+    feedback.textContent = 'Напиши ответ сам или нажми «Говорить».';
+  };
+  input.addEventListener('paste', blockInsertion);
+  input.addEventListener('drop', blockInsertion);
+  input.addEventListener('beforeinput', event => {
+    if (['insertFromPaste', 'insertFromPasteAsQuotation', 'insertFromDrop'].includes(event.inputType)) {
+      blockInsertion(event);
+    }
+  });
+  return input;
+}
+
 function phrase(zh, py, ru) {
   const card = element('section', '', 'panel cardline');
   const hanzi = element('p', zh, 'zh');
   hanzi.lang = 'zh-Hans';
   card.append(hanzi, element('p', py, 'py'), element('p', ru));
+  card.style.userSelect = 'none';
+  card.style.webkitUserSelect = 'none';
+  card.style.webkitTouchCallout = 'none';
   return card;
 }
 
@@ -199,10 +227,8 @@ function speechInput(input, feedback) {
 function showCallTurn(lesson, index, replies) {
   const [, question, py, ru, answer, answerPy, answerRu, parts] = lessonTopics(lesson)[index];
   heading('Разговор · ' + (index + 1) + ' из 3');
-  const input = element('textarea', '');
-  input.rows = 2;
-  input.setAttribute('aria-label', 'Ответ по-китайски');
   const feedback = status();
+  const input = answerField(feedback);
   const hint = button('Подсказка', () => hint.replaceWith(phrase(answer, answerPy, answerRu)));
   const mic = speechInput(input, feedback);
   view.append(phrase(question, py, ru), input, feedback, mic, hint);
@@ -300,14 +326,12 @@ function showLesson(index, stage, topic = 0) {
     view.append(element('p', ru), output, tiles, reset, hint, feedback);
     nav.append(check);
   } else if (stage === 2) {
-    const input = element('textarea', '');
-    input.rows = 2;
-    input.setAttribute('aria-label', 'Ответ по-китайски');
     const message = status();
+    const input = answerField(message);
     const hint = button('Показать образец', () => {
       hint.replaceWith(phrase(answer, pinyin, ru));
     });
-    view.append(phrase(question, questionPinyin, questionRu), element('p', 'Напиши по-китайски: ' + ru), input, message, hint);
+    view.append(phrase(question, questionPinyin, questionRu), element('p', 'Скажи или напиши по-китайски: ' + ru), input, speechInput(input, message), message, hint);
     nav.append(button('Проверить', () => {
       if (normalizeAnswer(input.value) === normalizeAnswer(answer)) go(3);
       else message.textContent = 'Сравни ответ с образцом и попробуй ещё раз.';
