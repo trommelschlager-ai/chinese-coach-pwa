@@ -411,7 +411,9 @@ function showLesson(index, stage, topic = 0, practiceReply) {
     stage === 0 || stage === 3 ? backToTopics : () => go(stage - 1)));
 
   if (stage === 0) {
-    view.append(phrase(question, questionPinyin, questionRu), phrase(answer, pinyin, ru));
+    const questionScene = sceneWithDialogue(phrase(question, questionPinyin, questionRu));
+    questionScene.classList.add('street-example-scene');
+    view.append(questionScene, phrase(answer, pinyin, ru));
     if (isAge) view.append(phrase(...ageReply('30岁')));
     if (reaction) {
       view.append(phrase(...reaction), element('p', '八二 читается как две цифры: bā èr.', 'sub'));
