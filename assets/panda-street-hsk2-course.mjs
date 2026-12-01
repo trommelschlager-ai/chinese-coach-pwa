@@ -165,6 +165,15 @@ function cafeScene() {
   return scene;
 }
 
+function sceneWithDialogue(dialogue) {
+  const scene = element('section', '', 'street-dialogue-scene');
+  const art = cafeScene();
+  art.setAttribute('aria-hidden', 'true');
+  dialogue.classList.add('street-speech-bubble');
+  scene.append(art, dialogue);
+  return scene;
+}
+
 function showTopics(index) {
   heading('Урок ' + (index + 1) + ' · ' + lessons[index][0]);
   view.append(element('p', index === 0 ? 'Представься Панде и расскажи о себе.' : 'Ответь по образцу. Можно использовать вымышленные данные.'));
@@ -220,7 +229,7 @@ function showLessonWelcome(lesson) {
 
 function showIntroductionWelcome() {
   heading('Панда знакомится');
-  view.append(phrase('你好！我叫熊猫。', 'Nǐ hǎo! Wǒ jiào Xióngmāo.', 'Привет! Меня зовут Панда.'), cafeScene());
+  view.append(sceneWithDialogue(phrase('你好！我叫熊猫。', 'Nǐ hǎo! Wǒ jiào Xióngmāo.', 'Привет! Меня зовут Панда.')));
   nav.append(button('К уроку', () => showTopics(0)), button('К словам', () => showLessonWord(0, 0), 'primary'));
 }
 
@@ -247,7 +256,6 @@ function showIntroductionPattern() {
 
 function showPracticeCall(lesson) {
   heading('Звонок Панды');
-  view.append(cafeScene());
   const invitation = phrase('我们聊聊吧！', 'Wǒmen liáoliao ba!', 'Давай поговорим!');
   const feedback = status();
   invitation.append(button('Послушать Панду', async () => {
@@ -257,7 +265,7 @@ function showPracticeCall(lesson) {
     try { await callInvitation.play(); }
     catch { if (feedback.isConnected) feedback.textContent = 'Не удалось воспроизвести запись. Попробуй ещё раз.'; }
   }), feedback);
-  view.append(invitation);
+  view.append(sceneWithDialogue(invitation));
   view.append(element('p', 'Ответь на три вопроса по-китайски. Ответ можно произнести или написать.'));
   nav.append(button('Назад', () => showTopics(lesson)), button('Ответить', () => showCallTurn(lesson, 0, []), 'primary'));
 }
