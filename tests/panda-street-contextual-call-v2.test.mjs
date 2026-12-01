@@ -861,3 +861,21 @@ test('daily call retains qualified bedtime and corrects it in the recap',()=>{
  assert.equal(correction.index,bedtime.index);
  assert.equal(correction.recap.at(-1).zh,'我昨天晚上十点半睡觉了。');
 });
+
+test('short evening time survives action clarification and a later correction',()=>{
+ const call=createStreetCall({topic:'daily'});
+ call.accept();
+ call.answer('吃了');
+ call.answer('起床');
+ const clock=call.answer('十一点二十分');
+ assert.equal(clock.kind,'clarify');
+ assert.equal(clock.sessionFacts.eveningTime,undefined);
+ const action=call.answer('睡觉');
+ assert.equal(action.kind,'next');
+ assert.equal(action.sessionFacts.eveningTime,'十一点二十分');
+ assert.equal(action.recap.at(-1).ru,'Вечером в 11:20 ложусь спать.');
+ const correction=call.answer('说错了，十点半。');
+ assert.equal(correction.index,action.index);
+ assert.equal(correction.recap.at(-1).zh,'我晚上十点半睡觉。');
+ assert.equal(correction.recap.at(-1).ru,'Вечером в 10:30 ложусь спать.');
+});
