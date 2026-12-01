@@ -70,7 +70,10 @@ assert not probe_path.exists()
 probe_path.write_text(probe)
 try:
     inputs=[prep(c,c['char']) for c in cases]
-    result=subprocess.run(['node',str(probe_path)],input=''.join(json.dumps(q)+'\\n' for q in inputs),text=True,capture_output=True,check=True,timeout=120,cwd=v7)
+    result=subprocess.run(['node','--experimental-strip-types',str(probe_path)],input=''.join(json.dumps(q)+'\\n' for q in inputs),text=True,capture_output=True,check=False,timeout=120,cwd=v7)
+    if result.returncode:
+        print(result.stderr,flush=True)
+        raise RuntimeError(f'Contour probe exited {result.returncode}')
     measures=[json.loads(line) for line in result.stdout.splitlines()]
     assert len(measures)==len(cases)
     report=[dict(file=c['id'],sha256=c['sha256'],**m) for c,m in zip(cases,measures)]
