@@ -709,7 +709,7 @@ async function streetCallTopicsView(){
  const previous=streetCall?.snapshot();
  const launch=++responseSeq;stopStreetRecognition();
  if(playing){playing.pause();playing=null;voiceToken++;}streetFaceRig?.setState('idle');
- try{streetCallMemoryApi=await import('./assets/panda-street-call-pilot-v1.mjs?v=24')}catch{}
+ try{streetCallMemoryApi=await import('./assets/panda-street-call-pilot-v1.mjs?v=25')}catch{}
  if(launch!==responseSeq)return;
  popup('Темы разговора','<p class="hint">Пилотные темы. «Семья», «Хобби» и Street Mission пока без полной мужской озвучки. Остальные темы будут добавляться после проверки.</p><label for="street-call-topic-select">Тема</label><select class="action" id="street-call-topic-select"><optgroup label="HSK1"><option value="greeting">Приветствие и самочувствие</option><option value="daily">Мой день</option><option value="family">Семья · текст</option><option value="directions">На улице · направления</option></optgroup><optgroup label="HSK2"><option value="intro">Знакомство</option><option value="work">Работа</option><option value="hobby">Хобби · текст</option><option value="plans">Планы</option><option value="meetings">Друзья и встречи</option><option value="yesterday">Вчера и опыт · текст</option><option value="transport">Транспорт · текст</option><option value="workstudy">Работа и учёба · текст</option><option value="future">Планы и причины · текст</option></optgroup><optgroup label="Практика"><option value="choices">Сравнение и условия · HSK2+ · текст</option><option value="free">Свободный разговор · пилот</option></optgroup><optgroup label="Street Mission"><option value="restaurant">Ресторан · текст</option><option value="shop">Магазин · текст</option><option value="taxi">Такси · текст</option><option value="streetmeet">Знакомство на улице</option></optgroup></select><label for="street-call-personality-select">Характер панды</label><select class="action" id="street-call-personality-select"><option value="street">Уличная</option><option value="friendly">Дружелюбная</option><option value="formal">Формальная</option><option value="assertive">Дерзкая</option><option value="humorous">Юмористическая</option><option value="random">Случайная</option></select><p class="hint">Характер меняет приветствия, некоторые вопросы, реакции и прощания. В миссиях сохраняется стиль роли. Если для фразы нет утверждённой записи, она отображается текстом.</p><label><input type="checkbox" id="street-call-adaptive-enable" checked> Адаптивная сложность (пилот)</label><label><input type="checkbox" id="street-call-memory-enable"> Запоминать имя, хобби и профессию после завершённого звонка на этом устройстве</label><p class="hint" id="street-call-memory-status" role="status"></p><button type="button" class="action" id="street-call-memory-clear">Очистить и отключить память звонков</button><div class="actions"><button type="button" class="action primary" id="street-call-topic-start">'+(active?'Начать новый разговор':'Позвонить')+'</button><button type="button" class="action" id="street-call-topic-back">Назад</button></div>');
  const memory=el('street-call-memory-enable'),status=el('street-call-memory-status'),clear=el('street-call-memory-clear');
@@ -740,6 +740,23 @@ function callSpeakNext(result){
  a.addEventListener('ended',advance,{once:true});a.addEventListener('error',advance,{once:true});
 }
 
+function openStreetErrorPractice(snapshot){
+ const practice=streetCallMemoryApi?.createStreetErrorPractice(snapshot);if(!practice)return;
+ if(playing){playing.pause();playing=null;voiceToken++;}
+ const show=(notice='')=>{
+  const s=practice.snapshot();
+  if(s.complete){
+   popup('Повторение завершено','<p class="hint">Фраз повторено: '+s.total+' · Самостоятельно: '+s.correct+' · С подсказкой: '+(s.total-s.correct)+'</p><p class="hint">Попыток: '+s.attempts+' · Несовпадений с образцом: '+s.wrong+'. Это упражнение на точную конструкцию, не оценка речи.</p><button class="action primary" id="street-review-back">К итогам звонка</button>');
+   el('street-review-back').onclick=()=>callScreen();return;
+  }
+  const card=s.card,example=card.example;
+  popup('Разбор ошибок','<p class="hint">Фраза '+(s.index+1)+' / '+s.total+' · Восстанови изученный образец по переводу.</p><p class="ru">'+esc(card.ru)+'</p>'+(card.why?'<p class="hint">'+esc(card.why)+'</p>':'')+(notice?'<p class="hint" role="status">'+esc(notice)+'</p>':'')+(example?'<p class="hanzi">'+esc(example.zh)+'</p><p class="py">'+esc(example.py)+'</p>':'')+'<textarea id="street-review-entry" lang="zh-Hans" aria-label="Восстанови фразу" placeholder="Напиши по-китайски"></textarea><div class="actions"><button class="action primary" id="street-review-check">Проверить образец</button><button class="action" id="street-review-reveal">Подсказка</button><button class="action" id="street-review-back">К итогам</button></div><p class="hint">Другие правильные варианты возможны; здесь повторяем конкретную фразу.</p>');
+  el('street-review-check').onclick=()=>{const result=practice.answer(el('street-review-entry').value);show(result.kind==='matched'?'Образец восстановлен.':result.kind==='empty'?'Введи фразу.':'Не совпало с образцом. Посмотри подсказку и повтори.');};
+  el('street-review-reveal').onclick=()=>{practice.reveal();show();};el('street-review-back').onclick=()=>callScreen();
+ };
+ show();
+}
+
 function callScreen(note=''){
  if(!streetCall)return;const snap=streetCall.snapshot(),t=snap.turn;
  if(snap.state==='complete'){
@@ -748,7 +765,8 @@ function callScreen(note=''){
   const recap=(snap.recap||[]).map(line=>'<div class="call-review"><p class="hanzi">'+esc(line.zh)+'</p><p class="py">'+esc(line.py)+'</p><p class="ru">'+esc(line.ru)+'</p></div>').join('');
   const story=recap?'<section id="street-call-recap"><p class="hint">Мой рассказ по итогам звонка · только на основании принятых ответов</p>'+recap+'</section>':'';
   const summary='<section id="street-call-summary"><p class="hint">Принятых ответов: '+s.accepted+' · Встречных вопросов: '+s.questions+' · Повторных попыток: '+s.retries+'</p><p class="hint">Подсказок: '+s.hints+' · Уточнений: '+s.clarifications+' · Неуверенное распознавание: '+s.uncertain+'</p><p class="hint">Грамматические ошибки в проверенном тексте: '+s.grammarErrors+' · Проверки распознанного текста: '+s.recognitionChecks+' · Не по теме: '+s.offTopic+' · Не понял: '+s.unrecognized+'</p><p class="hint">Распознано грамматических конструкций: '+(s.grammar||0)+' · Смысловых вариантов: '+(s.semantic||0)+' · Контекстных уточнений: '+(s.context||0)+'</p><p class="hint">'+(s.corrections.length?'Фразы для повторения:':'Подтверждённых исправлений для повторения нет.')+'</p>'+corrections+'</section>';
-  popup('Разговор завершён','<div data-call-panel="complete"><p class="hanzi">'+(snap.mission?'任务完成！':'回头聊！')+'</p><p class="hint">'+(snap.free?'Свободный разговор завершён. Вопросов понято: '+snap.freeTurns+'. Ответов и сообщений понято: '+snap.freeStatements+'. Голосовых реплик: '+snap.voiceTurns+'.':'Задания по разговору выполнены. Голосовых ответов: '+snap.voiceTurns+' / '+snap.total+'.')+' Тоны не оценивались. Этот пилот не открывает следующий урок.</p>'+summary+story+'<button class="action primary" id="street-call-finish">Завершить звонок</button></div>');
+  popup('Разговор завершён','<div data-call-panel="complete"><p class="hanzi">'+(snap.mission?'任务完成！':'回头聊！')+'</p><p class="hint">'+(snap.free?'Свободный разговор завершён. Вопросов понято: '+snap.freeTurns+'. Ответов и сообщений понято: '+snap.freeStatements+'. Голосовых реплик: '+snap.voiceTurns+'.':'Задания по разговору выполнены. Голосовых ответов: '+snap.voiceTurns+' / '+snap.total+'.')+' Тоны не оценивались. Этот пилот не открывает следующий урок.</p>'+summary+story+(s.corrections.length?'<button class="action" id="street-call-practice">Повторить мои ошибки</button>':'')+'<button class="action primary" id="street-call-finish">Завершить звонок</button></div>');
+  if(el('street-call-practice'))el('street-call-practice').onclick=()=>openStreetErrorPractice(snap);
   el('street-call-finish').onclick=endStreetCall;return;
  }
  if(snap.state!=='active'||!t)return;
@@ -782,7 +800,7 @@ function handleStreetCallAnswer(zh,options){
 async function offerStreetCall(config=null){
  if(document.hidden||(!config&&new URLSearchParams(location.search).get('call')!=='1'))return;
  const launch=++responseSeq;
- try{const [memoryApi,brain]=await Promise.all([import('./assets/panda-street-call-pilot-v1.mjs?v=24'),streetBrainPromise]);
+ try{const [memoryApi,brain]=await Promise.all([import('./assets/panda-street-call-pilot-v1.mjs?v=25'),streetBrainPromise]);
   const {createStreetCall}=memoryApi;streetCallMemoryApi=memoryApi;
   if(launch!==responseSeq)return;
   stopCallRing();streetCall?.end();streetCall=createStreetCall({adaptive:config?.adaptive??(new URLSearchParams(location.search).get('adaptive')==='1'),memory:memoryApi.readStreetCallMemory(callMemoryStorage()),assessReply:brain?.assessPracticeReply,topic:config?.topic||new URLSearchParams(location.search).get('topic')||'greeting',personality:config?.personality||new URLSearchParams(location.search).get('personality')||'street'});++responseSeq;stopStreetRecognition();if(playing){playing.pause();playing=null;voiceToken++;}
