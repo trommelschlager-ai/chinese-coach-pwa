@@ -508,3 +508,48 @@ test('sequence grammar identifies independently validated actions',()=>{
  assert.equal(c.snapshot().sessionFacts.lastGrammar.structure,'sequence');
  assert.equal(c.snapshot().sessionFacts.lastGrammar.steps.length,2);
 });
+
+test('semantic mood equivalents preserve intended branches and original text evidence',()=>{
+ for(const phrase of ['我今天特别累','我今天累得不行','我最近没什么精神']){
+  const c=call(),a=c.answer(phrase);assert.equal(a.kind,'next');assert.match(a.turn.prompt.zh,/累/);
+  assert.equal(a.sessionFacts.lastSemantic.original,phrase);assert.equal(a.sessionFacts.lastSemantic.intent,'tired');
+ }
+ const positive=call();assert.equal(positive.answer('我今天心情不错').sessionFacts.mood,'positive');
+ const negative=call();assert.equal(negative.answer('我今天心情很差').turn.prompt.zh,'怎么了？');
+ assert.equal(negative.snapshot().sessionFacts.mood,'negative');
+ const d=call();assert.equal(d.answer('我今天不累').kind,'retry');assert.equal(d.answer('你今天特别累吗？').kind,'retry');
+});
+test('semantic alternatives are scoped to question and do not erase negation',()=>{
+ const c=createStreetCall({topic:'work'});c.accept();
+ assert.equal(c.answer('我不是一名教师').kind,'retry');
+ const a=c.answer('我是一名教师');assert.equal(a.kind,'next');assert.equal(a.sessionFacts.occupation,'我是老师');
+ assert.equal(a.sessionFacts.lastSemantic.original,'我是一名教师');
+ const d=createStreetCall({topic:'daily'});d.accept();
+ assert.equal(d.answer('我不想吃饭').kind,'retry');
+ assert.equal(d.answer('我还没有吃饭').reaction.zh,'那你先吃饭吧。');
+ assert.equal(d.answer('我是一名教师').kind,'retry');
+ const e=createStreetCall({topic:'transport'});e.accept();
+ assert.equal(e.answer('我每天乘地铁上班').turn.prompt.zh,'路上需要多久？');
+ assert.equal(e.answer('十分钟').turn.prompt.zh,'你需要换车吗？');
+ const f=createStreetCall({topic:'meetings'});f.accept();
+ assert.equal(f.answer('我明天抽不出时间').turn.prompt.zh,'先走啦！');
+});
+test('free call understands self-report, accepts follow-up and allows an unrelated question',()=>{
+ const c=createStreetCall({topic:'free'});c.accept();
+ const a=c.answer('我今天累得不行');assert.equal(a.kind,'next');assert.match(a.turn.prompt.zh,/累/);
+ assert.equal(a.reaction.zh,'辛苦了！');assert.equal(a.freeStatements,1);
+ assert.equal(c.answer('你叫什么名字？').kind,'reciprocal');assert.match(c.snapshot().turn.prompt.zh,/累/);
+ assert.equal(c.answer('没睡好').kind,'next');assert.equal(c.snapshot().turn.prompt.zh,'你想聊什么？');
+ assert.equal(c.snapshot().freeStatements,2);
+ assert.equal(c.answer('你吃饭了吗？').turn.prompt.zh,'你吃饭了吗？');
+ assert.equal(c.answer('我刚刚吃完饭了').kind,'next');assert.equal(c.snapshot().reaction.zh,'那就好！');
+ assert.equal(c.snapshot().freeStatements,3);
+ assert.equal(c.answer('再见').kind,'complete');
+});
+test('free call rejects unsupported self-report and does not infer a fact from a question',()=>{
+ const c=createStreetCall({topic:'free'});c.accept();
+ assert.equal(c.answer('我今天不累').kind,'hint');
+ assert.equal(c.answer('我今天特别累？').kind,'hint');
+ assert.equal(c.snapshot().freeStatements,0);
+ const d=createStreetCall({topic:'free'});d.accept();assert.equal(d.snapshot().turn.prompt.zh,'你想聊什么？');
+});
