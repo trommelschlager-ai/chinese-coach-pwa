@@ -2,7 +2,7 @@
    Answers are verified by Chinese text patterns, NOT pronunciation/tone acoustics.
    Existing open-ended HSK1 Panda conversations remain unchanged. */
 import {translateReviewedDayAnswer} from './panda-hsk2-day-meaning-v380.mjs?v=380';
-import {understandDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=8';
+import {understandDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
 const norm=s=>String(s||'').trim().replace(/[，。？！?!,.、\s]/g,'');
 const at=(zh,py,ru,pattern,hint)=>Object.freeze({
  hanzi:zh,pinyin:py,ru,lesson:1,audioKey:null,pattern,hint
