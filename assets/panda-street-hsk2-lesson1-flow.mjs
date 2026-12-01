@@ -327,7 +327,7 @@ function render() {
   view.append(title);
   if (step < 0) {
     const cover=el('section','','hero cover-heading');const intro=el('div','','cover-intro');intro.append(artwork('cover'),phrase(question));cover.append(intro);
-    const grid=el('div','','grid cover-grid');const icons=['书','语','♫','声','✉','☎','★','✓'];stages.forEach((name,i)=>{const tile=button((i+1)+'. '+name,()=>go(i),'tile');tile.dataset.icon=icons[i];grid.append(tile)});view.append(cover,grid);
+    const grid=el('div','','grid cover-grid');const icons=['书','语','♫','声','✉','☎','★','✓'];stages.forEach((name,i)=>{const tile=button((i+1)+'. '+name,()=>go(i),'tile');tile.dataset.icon=icons[i];tile.setAttribute('aria-label',(i+1)+'. '+name);grid.append(tile)});view.append(cover,grid);
     nav.append(button('Начать урок', () => go(0), 'primary'));
     return;
   }
