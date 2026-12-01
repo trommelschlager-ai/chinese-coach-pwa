@@ -120,8 +120,45 @@ function showMap() {
   view.append(grid, pilot);
 }
 
+const courseTopics = [
+  introduction,
+  personalQuestions,
+  [lessons[2],
+    ["Учёба","你在哪儿学习？","Nǐ zài nǎr xuéxí?","Где ты учишься?","我在大学学习。","Wǒ zài dàxué xuéxí.","Я учусь в университете.",["我","在大学","学习"]],
+    ["Китайский","你学什么？","Nǐ xué shénme?","Что ты изучаешь?","我在学中文。","Wǒ zài xué Zhōngwén.","Я учу китайский.",["我","在学","中文"]]
+  ],
+  [lessons[3],
+    ["Спорт","你喜欢什么运动？","Nǐ xǐhuan shénme yùndòng?","Какой спорт ты любишь?","我喜欢跑步。","Wǒ xǐhuan pǎobù.","Я люблю бегать.",["我","喜欢","跑步"]],
+    ["Кино","你常看电影吗？","Nǐ cháng kàn diànyǐng ma?","Ты часто смотришь фильмы?","我常看电影。","Wǒ cháng kàn diànyǐng.","Я часто смотрю фильмы.",["我","常","看电影"]]
+  ],
+  [lessons[4],
+    ["Место встречи","我们在哪儿见面？","Wǒmen zài nǎr jiànmiàn?","Где встретимся?","我们在公园见面吧。","Wǒmen zài gōngyuán jiànmiàn ba.","Давай встретимся в парке.",["我们","在公园","见面吧"]],
+    ["Время встречи","我们几点见面？","Wǒmen jǐ diǎn jiànmiàn?","Во сколько встретимся?","我们三点见面吧。","Wǒmen sān diǎn jiànmiàn ba.","Давай встретимся в три.",["我们","三点","见面吧"]]
+  ],
+  [lessons[5],
+    ["Куда ходил","你昨天去哪儿了？","Nǐ zuótiān qù nǎr le?","Куда ты ходил вчера?","我昨天去超市了。","Wǒ zuótiān qù chāoshì le.","Я вчера ходил в супермаркет.",["我","昨天","去超市了"]],
+    ["Ужин","你昨晚吃了什么？","Nǐ zuówǎn chī le shénme?","Что ты ел вчера вечером?","我昨晚吃面条了。","Wǒ zuówǎn chī miàntiáo le.","Вчера вечером я ел лапшу.",["我","昨晚","吃面条了"]]
+  ],
+  [lessons[6],
+    ["Когда","你打算几点出门？","Nǐ dǎsuàn jǐ diǎn chūmén?","Во сколько собираешься выйти?","我打算九点出门。","Wǒ dǎsuàn jiǔ diǎn chūmén.","Я собираюсь выйти в девять.",["我","打算","九点出门"]],
+    ["С кем","你想跟谁一起去？","Nǐ xiǎng gēn shéi yìqǐ qù?","С кем хочешь пойти?","我想跟朋友一起去。","Wǒ xiǎng gēn péngyou yìqǐ qù.","Я хочу пойти с другом.",["我想","跟朋友","一起去"]]
+  ],
+  [lessons[7],
+    ["Примерка","你想试试吗？","Nǐ xiǎng shìshi ma?","Хочешь примерить?","我想试试这件。","Wǒ xiǎng shìshi zhè jiàn.","Я хочу примерить вот эту вещь.",["我","想试试","这件"]],
+    ["Цена","这件衣服多少钱？","Zhè jiàn yīfu duōshao qián?","Сколько стоит эта вещь?","这件衣服一百块。","Zhè jiàn yīfu yì bǎi kuài.","Эта вещь стоит сто юаней.",["这件衣服","一百","块"]]
+  ],
+  [lessons[8],
+    ["Сон","你昨晚睡得怎么样？","Nǐ zuówǎn shuì de zěnmeyàng?","Как ты спал прошлой ночью?","我昨晚没睡好。","Wǒ zuówǎn méi shuì hǎo.","Я прошлой ночью плохо спал.",["我","昨晚","没睡好"]],
+    ["Отдых","你想休息一下吗？","Nǐ xiǎng xiūxi yíxià ma?","Хочешь немного отдохнуть?","我想休息一下。","Wǒ xiǎng xiūxi yíxià.","Я хочу немного отдохнуть.",["我","想","休息一下"]]
+  ],
+  [lessons[9],
+    ["Переписка","你常给朋友发消息吗？","Nǐ cháng gěi péngyou fā xiāoxi ma?","Ты часто пишешь друзьям?","我常给朋友发消息。","Wǒ cháng gěi péngyou fā xiāoxi.","Я часто пишу друзьям.",["我","常给朋友","发消息"]],
+    ["Поддержка","你想跟朋友聊聊吗？","Nǐ xiǎng gēn péngyou liáoliao ma?","Хочешь поговорить с другом?","我想跟朋友聊聊。","Wǒ xiǎng gēn péngyou liáoliao.","Я хочу поговорить с другом.",["我想","跟朋友","聊聊"]]
+  ]
+];
+
 function lessonTopics(index) {
-  return [introduction, personalQuestions][index];
+  return courseTopics[index];
 }
 
 function showTopics(index) {
@@ -129,18 +166,18 @@ function showTopics(index) {
   view.append(element('p', 'Ответь по образцу. Можно использовать вымышленные данные.'));
   const grid = element('div', '', 'grid');
   lessonTopics(index).forEach((topic, topicIndex) => {
-    const label = topicIndex === 0 ? (index === 0 ? 'Имя' : 'Год рождения') : topic[0];
+    const label = topicIndex === 0 ? (['Имя', 'Год рождения', 'Место работы', 'Любимое занятие', 'С кем встретиться', 'Что делал', 'Планы на завтра', 'Покупка', 'Что случилось', 'Звонки родным'][index]) : topic[0];
     grid.append(button(label, () => showLesson(index, 0, topicIndex), 'tile'));
   });
   view.append(grid);
   nav.append(button('К темам курса', showMap));
-  if (index === 0) nav.append(button('Звонок Панды', showIntroductionCall, 'primary'));
+  nav.append(button('Звонок Панды', () => showPracticeCall(index), 'primary'));
 }
 
-function showIntroductionCall() {
+function showPracticeCall(lesson) {
   heading('Звонок Панды');
   view.append(element('p', 'Ответь на три вопроса по-китайски. Ответ можно произнести или написать.'));
-  nav.append(button('Назад', () => showTopics(0)), button('Ответить', () => showCallTurn(0, []), 'primary'));
+  nav.append(button('Назад', () => showTopics(lesson)), button('Ответить', () => showCallTurn(lesson, 0, []), 'primary'));
 }
 
 const normalizeAnswer = text => text.replace(/[\s\p{P}]/gu, '');
@@ -196,8 +233,8 @@ function speechInput(input, feedback) {
   return mic;
 }
 
-function showCallTurn(index, replies) {
-  const [, question, py, ru, answer, answerPy, answerRu, parts] = introduction[index];
+function showCallTurn(lesson, index, replies) {
+  const [, question, py, ru, answer, answerPy, answerRu, parts] = lessonTopics(lesson)[index];
   heading('Разговор · ' + (index + 1) + ' из 3');
   const input = element('textarea', '');
   input.rows = 2;
@@ -206,10 +243,10 @@ function showCallTurn(index, replies) {
   const hint = button('Подсказка', () => hint.replaceWith(phrase(answer, answerPy, answerRu)));
   const mic = speechInput(input, feedback);
   view.append(phrase(question, py, ru), input, feedback, mic, hint);
-  nav.append(button('Завершить', () => showTopics(0)), button('Отправить', () => {
+  nav.append(button('Завершить', () => showTopics(lesson)), button('Отправить', () => {
     const reply = normalizeAnswer(input.value);
     const model = normalizeAnswer(answer);
-    if (reply !== model && reply !== parts.at(-1)) {
+    if (reply !== model && !(lesson === 0 && reply === parts.at(-1))) {
       feedback.textContent = 'Для этой тренировки попробуй ответить по образцу.';
       return;
     }
@@ -220,21 +257,21 @@ function showCallTurn(index, replies) {
       mic.hidden = true;
       input.replaceWith(phrase(answer, answerPy, answerRu));
       hint.hidden = true;
-      nav.lastElementChild.replaceWith(button('Дальше', () => advanceCall(index, nextReplies), 'primary'));
+      nav.lastElementChild.replaceWith(button('Дальше', () => advanceCall(lesson, index, nextReplies), 'primary'));
       return;
     }
-    advanceCall(index, nextReplies);
+    advanceCall(lesson, index, nextReplies);
   }, 'primary'));
 }
 
-function advanceCall(index, replies) {
+function advanceCall(lesson, index, replies) {
   if (index < 2) {
-    showCallTurn(index + 1, replies);
+    showCallTurn(lesson, index + 1, replies);
     return;
   }
-  heading('Мой рассказ');
+  heading(lesson === 0 ? 'Мой рассказ' : 'Твои ответы');
   view.append(...replies.map(reply => phrase(...reply)));
-  nav.append(button('К уроку', () => showTopics(0)), button('Повторить звонок', showIntroductionCall, 'primary'));
+  nav.append(button('К уроку', () => showTopics(lesson)), button('Повторить звонок', () => showPracticeCall(lesson), 'primary'));
 }
 
 function showLesson(index, stage, topic = 0) {
@@ -294,7 +331,7 @@ function showLesson(index, stage, topic = 0) {
     }, 'primary'));
   } else {
     view.append(phrase(answer, pinyin, ru));
-    if (index === 0 && topic + 1 < topics.length) {
+    if (topic + 1 < topics.length) {
       nav.append(button('Следующая тема', () => showLesson(index, 0, topic + 1), 'primary'));
     } else {
       nav.append(button('Повторить', () => go(1), 'primary'));
