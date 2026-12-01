@@ -576,3 +576,32 @@ test('free call explicit topic switch retains scoped meaning, then returns to op
  const d=c.answer('聊聊爱好吧');assert.equal(d.freeTopic,'hobby');
  assert.equal(c.answer('听音乐').kind,'next');assert.equal(c.answer('再见').kind,'complete');
 });
+
+test('reviewed recap uses corrected times, explicit actions and no invented name',()=>{
+ const c=createStreetCall({topic:'daily'});c.accept();c.answer('吃了');c.answer('八点');c.answer('起床');
+ c.answer('不对，是七点半');c.answer('看书');const done=c.answer('再见');
+ assert.deepEqual(done.recap.map(x=>x.zh),['我早上七点半起床。','我晚上看书。']);
+ assert.equal(done.recap[0].py,'Wǒ zǎoshang qī diǎn bàn qǐchuáng.');
+ assert.equal(done.recap[0].ru,'Утром в 7:30 встаю.');
+});
+test('recap preserves explicitly ordered actions but does not infer sequence or unsupported frequency',()=>{
+ const a=createStreetCall({topic:'daily'});a.accept();a.answer('吃了');a.answer('我先刷牙，再吃早饭');a.answer('看书，散步');a.answer('再见');
+ assert.deepEqual(a.snapshot().recap.map(x=>x.zh),['我早上先刷牙，再吃早饭。','我晚上看书，散步。']);
+ const b=createStreetCall({topic:'daily'});b.accept();b.answer('吃了');b.answer('我每天七点起床');b.answer('我晚上常常看书');b.answer('再见');
+ assert.deepEqual(b.snapshot().recap,[]);
+});
+test('free topic revisits choose an unanswered question; story includes only accepted facts',()=>{
+ const c=createStreetCall({topic:'free'});c.accept();c.answer('聊聊工作吧');c.answer('我是一名教师');
+ c.answer('聊聊爱好吧');c.answer('听音乐');
+ const q=c.answer('聊聊工作吧');
+ assert.equal(q.turn.prompt.zh,'你晚上有什么计划？');
+ c.answer('休息');const done=c.answer('再见');
+ assert.deepEqual(done.recap.map(x=>x.zh),['我是老师。','我喜欢听音乐。']);
+ const d=createStreetCall({topic:'free'});d.accept();assert.deepEqual(d.snapshot().recap,[]);
+});
+test('roleplay and rejected answers are excluded from personal recap',()=>{
+ const c=createStreetCall({topic:'work'});c.accept();c.answer('医生',{fromSpeech:true,confidence:.2});c.answer('我要一碗面');
+ assert.deepEqual(c.snapshot().recap,[]);
+ const d=createStreetCall({topic:'streetmeet'});d.accept();d.answer('安东');d.answer('刚学');d.answer('可以');
+ assert.deepEqual(d.snapshot().recap,[]);
+});
