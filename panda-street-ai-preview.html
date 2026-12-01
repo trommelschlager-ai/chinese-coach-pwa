@@ -427,10 +427,10 @@ const makeStreetBrain=m=>m.createStreetBrain({storage:(()=>{try{return localStor
  curriculum:window.PANDA_HSK1_FOUNDATIONS||[],unified:new URLSearchParams(location.search).get('semantic')!=='0',
  practiceDialogs:lesson3?.dialogs.map(dialogue=>dialogue.map(i=>lesson3Cues[i]))||[],
  lookupMale:text=>globalThis.PandaStreetVoiceV20261125?.lookup(text,'male')||null});
-const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=4')
+const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=5')
  .catch(firstError=>{
   console.warn('Street brain first load failed; retrying:',firstError);
-  return import('./assets/panda-street-shared-brain-v1.mjs?v=4-retry');
+  return import('./assets/panda-street-shared-brain-v1.mjs?v=5-retry');
  })
  .then(m=>{const brain=makeStreetBrain(m);stage.dataset.brainState='full';return brain})
  .catch(error=>{
@@ -486,6 +486,7 @@ async function respond(text,{fromSpeech=false,confidence=null}={}){
  if(!zh){tip('Введи или произнеси фразу по-китайски');return}
  const token=++responseSeq;
  if(fromSpeech&&Number.isFinite(confidence)&&confidence<.85){
+  if(streetCall?.snapshot().state==='active')streetCall.answer(zh,{fromSpeech,confidence});
   streetVoiceRecovery('uncertain',zh);return;
  }
  if(streetCall?.snapshot().state==='active'){handleStreetCallAnswer(zh,{fromSpeech,confidence});return;}
@@ -644,7 +645,8 @@ function topicsView(){
   {title:'Занятость и общение',items:[0,2]},
   {title:'Вечер и планы',items:[1,5]}
  ];
- popup('Все темы',groups.map((g,i)=>'<button type="button" class="example" data-topic="'+i+'">'+esc(g.title)+'</button>').join(''));
+ popup('Все темы','<button type="button" class="action primary" id="street-call-topics">📞 Темы звонка HSK1 / HSK2</button>'+groups.map((g,i)=>'<button type="button" class="example" data-topic="'+i+'">'+esc(g.title)+'</button>').join(''));
+ el('street-call-topics').onclick=streetCallTopicsView;
  body.querySelectorAll('[data-topic]').forEach(button=>button.onclick=()=>{
   const group=groups[Number(button.dataset.topic)];
   popup(group.title,group.items.map(i=>'<button type="button" class="example" data-topic-phrase="'+i+'">'+esc(activeCues[i].zh)+' — '+esc(activeCues[i].ru)+'</button>').join('')+'<button type="button" class="action" id="street-topics-back">← Все темы</button>');
@@ -700,39 +702,120 @@ function startCallRing(){
   ctx.resume().catch(()=>stopCallRing());callAudioTimer=setTimeout(stopCallRing,1600);
  }catch{stopCallRing()}
 }
+let streetCallMemoryApi=null;
+const callMemoryStorage=()=>{try{return localStorage}catch{return null}};
+async function streetCallTopicsView(){
+ const active=streetCall?.snapshot().state==='active';
+ const previous=streetCall?.snapshot();
+ const launch=++responseSeq;stopStreetRecognition();
+ if(playing){playing.pause();playing=null;voiceToken++;}streetFaceRig?.setState('idle');
+ try{streetCallMemoryApi=await import('./assets/panda-street-call-pilot-v1.mjs?v=27')}catch{}
+ if(launch!==responseSeq)return;
+ popup('Темы разговора','<p class="hint">Пилотные темы. «Семья», «Хобби» и Street Mission пока без полной мужской озвучки. Остальные темы будут добавляться после проверки.</p><label for="street-call-topic-select">Тема</label><select class="action" id="street-call-topic-select"><optgroup label="HSK1"><option value="greeting">Приветствие и самочувствие</option><option value="daily">Мой день</option><option value="family">Семья · текст</option><option value="directions">На улице · направления</option></optgroup><optgroup label="HSK2"><option value="intro">Знакомство</option><option value="work">Работа</option><option value="hobby">Хобби · текст</option><option value="plans">Планы</option><option value="meetings">Друзья и встречи</option><option value="yesterday">Вчера и опыт · текст</option><option value="transport">Транспорт · текст</option><option value="workstudy">Работа и учёба · текст</option><option value="future">Планы и причины · текст</option></optgroup><optgroup label="Практика"><option value="choices">Сравнение и условия · HSK2+ · текст</option><option value="free">Свободный разговор · пилот</option></optgroup><optgroup label="Street Mission"><option value="restaurant">Ресторан · текст</option><option value="shop">Магазин · текст</option><option value="taxi">Такси · текст</option><option value="streetmeet">Знакомство на улице</option></optgroup></select><label for="street-call-personality-select">Характер панды</label><select class="action" id="street-call-personality-select"><option value="street">Уличная</option><option value="friendly">Дружелюбная</option><option value="formal">Формальная</option><option value="assertive">Дерзкая</option><option value="humorous">Юмористическая</option><option value="random">Случайная</option></select><p class="hint">Характер меняет приветствия, некоторые вопросы, реакции и прощания. В миссиях сохраняется стиль роли. Если для фразы нет утверждённой записи, она отображается текстом.</p><label><input type="checkbox" id="street-call-adaptive-enable" checked> Адаптивная сложность (пилот)</label><label><input type="checkbox" id="street-call-memory-enable"> Запоминать имя, хобби и профессию после завершённого звонка на этом устройстве</label><p class="hint" id="street-call-memory-status" role="status"></p><button type="button" class="action" id="street-call-memory-clear">Очистить и отключить память звонков</button><label><input type="checkbox" id="street-review-enable"> Сохранять грамматические карточки на этом устройстве</label><p class="hint" id="street-review-status" role="status"></p><button type="button" class="action" id="street-review-due">Повторить грамматику</button><button type="button" class="action" id="street-review-clear">Очистить карточки и отключить повторение</button><div class="actions"><button type="button" class="action primary" id="street-call-topic-start">'+(active?'Начать новый разговор':'Позвонить')+'</button><button type="button" class="action" id="street-call-topic-back">Назад</button></div>');
+ const memory=el('street-call-memory-enable'),status=el('street-call-memory-status'),clear=el('street-call-memory-clear');
+ const refreshMemory=()=>{const m=streetCallMemoryApi?.readStreetCallMemory(callMemoryStorage());memory.checked=!!m?.enabled;status.textContent=m?.enabled?'Память включена · сохранено фактов: '+Object.keys(m.facts).length:'Память отключена';};
+ refreshMemory();
+ if(!streetCallMemoryApi){memory.disabled=true;clear.disabled=true;}
+ memory.onchange=()=>{const ok=streetCallMemoryApi?.setStreetCallMemoryEnabled(callMemoryStorage(),memory.checked);refreshMemory();if(!ok)status.textContent='Не удалось изменить настройку памяти.';};
+ clear.onclick=()=>{const ok=streetCallMemoryApi?.setStreetCallMemoryEnabled(callMemoryStorage(),false);refreshMemory();if(ok)status.textContent='Память звонков очищена и отключена.';else status.textContent='Не удалось очистить память.';};
+ const reviewToggle=el('street-review-enable'),reviewStatus=el('street-review-status'),reviewDue=el('street-review-due'),reviewClear=el('street-review-clear');
+ const refreshReview=()=>{const v=streetCallMemoryApi?.readStreetReview(callMemoryStorage());reviewToggle.checked=!!v?.enabled;reviewStatus.textContent=v?.enabled?'Карточек: '+v.cards.length+' · К повторению: '+v.due.length:'Интервальное повторение отключено';reviewDue.disabled=!v?.enabled||!v.due.length||active;};
+ refreshReview();
+ if(!streetCallMemoryApi){reviewToggle.disabled=true;reviewClear.disabled=true;}
+ reviewToggle.onchange=()=>{const ok=streetCallMemoryApi?.setStreetReviewEnabled(callMemoryStorage(),reviewToggle.checked);refreshReview();if(!ok)reviewStatus.textContent='Не удалось изменить настройку.';};
+ reviewClear.onclick=()=>{const ok=streetCallMemoryApi?.setStreetReviewEnabled(callMemoryStorage(),false);refreshReview();if(!ok)reviewStatus.textContent='Не удалось удалить карточки.';};
+ reviewDue.onclick=()=>openStreetErrorPractice(null,true);
+ if(previous){el('street-call-topic-select').value=previous.topic;el('street-call-personality-select').value=previous.personality;el('street-call-adaptive-enable').checked=previous.adaptive;}
+ el('street-call-topic-start').onclick=()=>{const topic=el('street-call-topic-select').value,personality=el('street-call-personality-select').value;offerStreetCall({topic,personality,adaptive:el('street-call-adaptive-enable').checked});};
+ el('street-call-topic-back').onclick=()=>active?callScreen():topicsView();
+}
+
 function endStreetCall(){
  stopCallRing();++responseSeq;streetCall?.end();streetCall=null;stopStreetRecognition();
  if(playing){playing.pause();playing=null;voiceToken++;}streetFaceRig?.setState('idle');
  closePopup();tip('Звонок завершён. Можно продолжить обычный разговор.');
 }
 function callSpeak(text){return speak(text,'neutral',streetCall?.snapshot().speed||1)}
+// Play an approved reaction before the question. Manual speech or microphone input cancels the queued question.
+function callSpeakNext(result){
+ const call=streetCall,first=result.aside||result.reaction,next=result.turn.prompt.zh;
+ if(!first||!globalThis.PandaStreetVoiceV20261125?.lookup(first.zh,'male'))return callSpeak(next);
+ if(!callSpeak(first.zh)||!playing)return callSpeak(next);
+ const token=voiceToken,a=playing,advance=()=>{
+  if(streetCall===call&&voiceToken===token&&call?.snapshot().state==='active'&&call.snapshot().index===result.index&&!streetRecognition)callSpeak(next);
+ };
+ a.addEventListener('ended',advance,{once:true});a.addEventListener('error',advance,{once:true});
+}
+
+function openStreetErrorPractice(snapshot,spaced=false,transfer=false){
+ const practice=transfer?streetCallMemoryApi?.createStreetTransferPractice(snapshot):spaced?streetCallMemoryApi?.createStreetSpacedPractice(callMemoryStorage()):streetCallMemoryApi?.createStreetErrorPractice(snapshot);if(!practice)return;
+ const back=()=>spaced?streetCallTopicsView():callScreen();
+ if(playing){playing.pause();playing=null;voiceToken++;}
+ const show=(notice='')=>{
+  const s=practice.snapshot();
+  if(s.complete){
+   popup(transfer?'Применение правила завершено':'Повторение завершено','<p class="hint">Фраз повторено: '+s.total+' · Самостоятельно: '+s.correct+' · С подсказкой: '+(s.total-s.correct)+'</p><p class="hint">Попыток: '+s.attempts+' · Несовпадений с образцом: '+s.wrong+'. Это упражнение на точную конструкцию, не оценка речи.</p>'+(spaced?'<p class="hint">'+(s.saveFailed?'Не удалось сохранить расписание одной или нескольких карточек.':'Следующее повторение назначено по результатам.')+'</p>':'')+'<button class="action primary" id="street-review-back">'+(spaced?'К темам':'К итогам звонка')+'</button>');
+   el('street-review-back').onclick=back;return;
+  }
+  const card=s.card,example=card.example;
+  popup(transfer?'Примени правило':'Разбор ошибок','<p class="hint">Фраза '+(s.index+1)+' / '+s.total+' · '+(transfer?'Составь новое предложение из данных слов.':'Восстанови изученный образец по переводу.')+'</p><p class="ru">'+esc(card.ru)+'</p>'+(card.why?'<p class="hint">'+esc(card.why)+'</p>':'')+(transfer?'<p class="hanzi" id="street-transfer-chunks">'+card.chunks.map(esc).join(' · ')+'</p>':'')+(notice?'<p class="hint" role="status">'+esc(notice)+'</p>':'')+(example?'<p class="hanzi">'+esc(example.zh)+'</p><p class="py">'+esc(example.py)+'</p>':'')+'<textarea id="street-review-entry" lang="zh-Hans" aria-label="Восстанови фразу" placeholder="Напиши по-китайски"></textarea><div class="actions"><button class="action primary" id="street-review-check">'+(transfer?'Проверить предложение':'Проверить образец')+'</button><button class="action" id="street-review-reveal">Подсказка</button><button class="action" id="street-review-back">'+(spaced?'К темам':'К итогам')+'</button></div><p class="hint">Другие правильные варианты возможны; здесь проверяем предусмотренные варианты конструкции.</p>');
+  el('street-review-check').onclick=()=>{const result=practice.answer(el('street-review-entry').value);show(result.kind==='matched'?'Образец восстановлен.':result.kind==='empty'?'Введи фразу.':'Не совпало с образцом. Посмотри подсказку и повтори.');};
+  el('street-review-reveal').onclick=()=>{practice.reveal();show();};el('street-review-back').onclick=back;
+ };
+ show();
+}
+
 function callScreen(note=''){
  if(!streetCall)return;const snap=streetCall.snapshot(),t=snap.turn;
  if(snap.state==='complete'){
-  popup('Разговор завершён','<div data-call-panel="complete"><p class="hanzi">回头聊！</p><p class="hint">Три задания по разговору выполнены. Голосовых ответов: '+snap.voiceTurns+' / 3. Тоны не оценивались. Этот пилот не открывает следующий урок.</p><button class="action primary" id="street-call-finish">Завершить звонок</button></div>');
+  const s=snap.stats;
+  const transferCount=streetCallMemoryApi?.createStreetTransferPractice(snap).snapshot().total||0;
+  const corrections=s.corrections.map(c=>'<div class="call-review"><p class="hanzi">'+esc(c.zh)+'</p><p class="py">'+esc(c.py)+'</p><p class="ru">'+esc(c.ru)+'</p></div>').join('');
+  const recap=(snap.recap||[]).map(line=>'<div class="call-review"><p class="hanzi">'+esc(line.zh)+'</p><p class="py">'+esc(line.py)+'</p><p class="ru">'+esc(line.ru)+'</p></div>').join('');
+  const story=recap?'<section id="street-call-recap"><p class="hint">Мой рассказ по итогам звонка · только на основании принятых ответов</p>'+recap+'</section>':'';
+  const summary='<section id="street-call-summary"><p class="hint">Принятых ответов: '+s.accepted+' · Встречных вопросов: '+s.questions+' · Повторных попыток: '+s.retries+'</p><p class="hint">Подсказок: '+s.hints+' · Уточнений: '+s.clarifications+' · Неуверенное распознавание: '+s.uncertain+'</p><p class="hint">Грамматические ошибки в проверенном тексте: '+s.grammarErrors+' · Проверки распознанного текста: '+s.recognitionChecks+' · Не по теме: '+s.offTopic+' · Не понял: '+s.unrecognized+'</p><p class="hint">Распознано грамматических конструкций: '+(s.grammar||0)+' · Смысловых вариантов: '+(s.semantic||0)+' · Контекстных уточнений: '+(s.context||0)+'</p><p class="hint">'+(s.corrections.length?'Фразы для повторения:':'Подтверждённых исправлений для повторения нет.')+'</p>'+corrections+'</section>';
+  popup('Разговор завершён','<div data-call-panel="complete"><p class="hanzi">'+(snap.mission?'任务完成！':'回头聊！')+'</p><p class="hint">'+(snap.free?'Свободный разговор завершён. Вопросов понято: '+snap.freeTurns+'. Ответов и сообщений понято: '+snap.freeStatements+'. Голосовых реплик: '+snap.voiceTurns+'.':'Задания по разговору выполнены. Голосовых ответов: '+snap.voiceTurns+' / '+snap.total+'.')+' Тоны не оценивались. Этот пилот не открывает следующий урок.</p>'+summary+story+(s.corrections.length?'<button class="action" id="street-call-practice">Повторить мои ошибки</button>':'')+(transferCount?'<button class="action" id="street-call-transfer">Применить правило в новой фразе</button>':'')+'<button class="action primary" id="street-call-finish">Завершить звонок</button></div>');
+  if(el('street-call-practice'))el('street-call-practice').onclick=()=>openStreetErrorPractice(snap);
+  if(el('street-call-transfer'))el('street-call-transfer').onclick=()=>openStreetErrorPractice(snap,false,true);
   el('street-call-finish').onclick=endStreetCall;return;
  }
  if(snap.state!=='active'||!t)return;
+ const memoryEnabled=streetCallMemoryApi?.readStreetCallMemory(callMemoryStorage()).enabled;
+ const welcome=!snap.mission&&memoryEnabled&&snap.welcome?'<div class="call-review"><p class="hint">Панда помнит тебя</p><p class="hanzi">'+esc(snap.welcome.zh)+'</p><p class="ru">'+esc(snap.welcome.ru)+'</p><button class="action" id="street-call-welcome">🔊 好久不见！</button></div>':'';
+ const recalled=memoryEnabled&&snap.rememberedHobby?'<p class="hint">В прошлый раз ты говорил о хобби: '+esc(snap.rememberedHobby)+'</p>':'';
+ const mission=snap.mission?'<p class="hint">Street Mission · '+esc(snap.mission.role)+'<br>'+esc(snap.mission.goal)+'<br>Учебная ситуация. Цены условные.</p>':'';
  const example=snap.example||t.model,modelAudio=globalThis.PandaStreetVoiceV20261125?.lookup(example.zh,'male');
- const review=snap.review?'<div class="call-review"><p class="hint">'+esc(snap.feedback)+'</p><p class="hanzi">'+esc(example.zh)+'</p><p class="py">'+esc(example.py)+'</p><p class="ru">'+esc(example.ru)+'</p>'+(modelAudio?'<button class="action" id="street-call-model">🔊 Послушать пример</button>':'<p class="hint">Точной мужской записи для этой фразы пока нет.</p>')+'</div>':'';
- popup('📞 Panda Street · Разговор', '<div data-call-panel="active"><p class="hint">Урок 1 · Реплика '+(snap.index+1)+' / '+snap.total+' · '+(snap.speed===.8?'Медленнее':'Обычная скорость')+'</p><div class="hanzi">'+esc(t.prompt.zh)+'</div><div class="py">'+esc(t.prompt.py)+'</div><div class="ru">'+esc(t.prompt.ru)+'</div>'+review+(note?'<p role="status" class="hint">'+esc(note)+'</p>':'')+'<div class="actions"><button class="action primary" id="street-call-mic">🎙 Ответить</button><button class="action" id="street-call-repeat">🔊 Повторить</button><button class="action" id="street-call-text">Написать</button><button class="action" id="street-call-end">Завершить</button></div><p class="hint">Распознавание слов не является проверкой тонов.</p></div>');
- el('street-call-mic').onclick=listen;el('street-call-repeat').onclick=()=>callSpeak(t.prompt.zh);el('street-call-text').onclick=composition;el('street-call-end').onclick=endStreetCall;
+ const aside=snap.aside?'<div class="call-review"><p class="hint">'+(snap.topic==='intro'?'Реакция Панды':'Ответ Панды')+'</p><p class="hanzi">'+esc(snap.aside.zh)+'</p><p class="py">'+esc(snap.aside.py)+'</p><p class="ru">'+esc(snap.aside.ru)+'</p>'+(globalThis.PandaStreetVoiceV20261125?.lookup(snap.aside.zh,'male')?'<button class="action" id="street-call-aside">🔊 Слушать</button>':'<p class="hint">Точная мужская запись пока не загружена.</p>')+'</div>':'';
+ const reaction=snap.reaction?'<div class="call-review"><p class="hint">Реакция Панды</p><p class="hanzi">'+esc(snap.reaction.zh)+'</p><p class="py">'+esc(snap.reaction.py)+'</p><p class="ru">'+esc(snap.reaction.ru)+'</p>'+(globalThis.PandaStreetVoiceV20261125?.lookup(snap.reaction.zh,'male')?'<button class="action" id="street-call-reaction">🔊 Слушать</button>':'<p class="hint">Точная мужская запись пока не загружена.</p>')+'</div>':'';
+ const review=snap.review?'<div class="call-review"><p class="hint">'+esc(snap.feedback)+'</p>'+(snap.feedbackWhy?'<p class="hint">'+esc(snap.feedbackWhy)+'</p>':'')+'<p class="hanzi">'+esc(example.zh)+'</p><p class="py">'+esc(example.py)+'</p><p class="ru">'+esc(example.ru)+'</p>'+(modelAudio?'<button class="action" id="street-call-model">🔊 Послушать пример</button>':'<p class="hint">Точной мужской записи для этой фразы пока нет.</p>')+'</div>':'';
+ popup('📞 Panda Street · Разговор', '<div data-call-panel="active"><p class="hint">'+esc(({daily:'Мой день',work:'Работа',intro:'Знакомство',family:'Семья',hobby:'Хобби',plans:'Планы',directions:'На улице',meetings:'Друзья и встречи',yesterday:'Вчера и опыт',transport:'Транспорт',workstudy:'Работа и учёба',future:'Планы и причины',choices:'Сравнение и условия',free:'Свободный разговор',restaurant:'Ресторан',shop:'Магазин',taxi:'Такси',streetmeet:'Знакомство на улице',greeting:'Урок 1'})[snap.topic]||'Урок 1')+(snap.free?' · Реплик понято: '+(snap.freeTurns+snap.freeStatements)+(snap.freeTopic?' · '+esc(({work:'Работа',hobby:'Хобби',daily:'Еда',plans:'Планы'})[snap.freeTopic]||''):''):' · Реплика '+(snap.index+1)+' / '+snap.total)+' · '+esc(({friendly:'Дружелюбная',formal:'Формальная',street:'Уличная',assertive:'Дерзкая',humorous:'Юмористическая'})[snap.personality]||'Уличная')+' · '+(snap.speed===.8?'Медленнее':'Обычная скорость')+'</p>'+mission+welcome+recalled+(snap.adaptive&&snap.difficulty!=='normal'?'<p class="hint" id="street-call-difficulty">'+(snap.difficulty==='supported'?'Поддержка: попробуй ответить проще.':'Дополнительный вопрос — повышенная сложность.')+'</p>':'')+'<div class="hanzi">'+esc(t.prompt.zh)+'</div><div class="py">'+esc(t.prompt.py)+'</div><div class="ru">'+esc(t.prompt.ru)+'</div>'+reaction+aside+review+(note?'<p role="status" class="hint">'+esc(note)+'</p>':'')+'<div class="actions"><button class="action primary" id="street-call-mic">'+(snap.free?'🎙 Говорить':'🎙 Ответить')+'</button><button class="action" id="street-call-repeat">🔊 Повторить</button><button class="action" id="street-call-text">Написать</button><button class="action" id="street-call-topics-active">Темы</button><button class="action" id="street-call-end">Завершить</button></div><p class="hint">Распознавание слов не является проверкой тонов.</p></div>');
+ el('street-call-mic').onclick=listen;el('street-call-repeat').onclick=()=>callSpeak(t.prompt.zh);el('street-call-text').onclick=composition;el('street-call-end').onclick=endStreetCall;el('street-call-topics-active').onclick=streetCallTopicsView;
+ if(el('street-call-welcome'))el('street-call-welcome').onclick=()=>callSpeak('好久不见！');
  if(el('street-call-model'))el('street-call-model').onclick=()=>callSpeak(example.zh);
+ if(el('street-call-aside'))el('street-call-aside').onclick=()=>callSpeak(snap.aside.zh);
+ if(el('street-call-reaction'))el('street-call-reaction').onclick=()=>callSpeak(snap.reaction.zh);
 }
 function handleStreetCallAnswer(zh,options){
  const result=streetCall.answer(zh,options);
  if(result.kind==='help'){callScreen(result.help==='slow'?'Повторяю медленнее.':result.help==='normal'?'Повторяю в обычном темпе.':'Повторяю вопрос.');callSpeak(result.turn.prompt.zh);return;}
+ if(result.kind==='hint'){callScreen();return;}
+ if(result.kind==='clarify'){liveRow('live-learner',recognizedDetail(zh));liveRow('live-panda',result.turn.prompt);callScreen();callSpeak(result.turn.prompt.zh);return;}
+ if(result.kind==='reciprocal'){liveRow('live-learner',recognizedDetail(zh));callScreen();callSpeak(result.aside.zh);return;}
+ if(result.kind==='verify'){streetVoiceRecovery('uncertain',zh);return;}
  if(result.kind==='retry'){callScreen();const example=result.example||result.turn.model;if(globalThis.PandaStreetVoiceV20261125?.lookup(example.zh,'male'))callSpeak(example.zh);return;}
  if(result.kind==='uncertain'){callScreen('Речь не разобрана уверенно. Повтори или проверь текст.');return;}
- if(result.kind==='next'){liveRow('live-learner',result.learner||recognizedDetail(zh));liveRow('live-panda',result.turn.prompt);callScreen();callSpeak(result.turn.prompt.zh);return;}
- if(result.kind==='complete'){liveRow('live-learner',result.learner||recognizedDetail(zh));callScreen();callSpeak('回头聊！');}
+ if(result.kind==='next'){liveRow('live-learner',result.learner||recognizedDetail(zh));liveRow('live-panda',result.turn.prompt);callScreen();callSpeakNext(result);return;}
+ if(result.kind==='complete'){streetCallMemoryApi?.saveStreetCallMemory(callMemoryStorage(),result);streetCallMemoryApi?.saveStreetReview(callMemoryStorage(),result);liveRow('live-learner',result.learner||recognizedDetail(zh));callScreen();if(!result.mission)callSpeak('回头聊！');}
 }
-async function offerStreetCall(){
- if(document.hidden||new URLSearchParams(location.search).get('call')!=='1')return;
- try{const [{createStreetCall},brain]=await Promise.all([import('./assets/panda-street-call-pilot-v1.mjs?v=2'),streetBrainPromise]);
-  streetCall=createStreetCall({assessReply:brain?.assessPracticeReply});++responseSeq;stopStreetRecognition();if(playing){playing.pause();playing=null;voiceToken++;}
-  if(new URLSearchParams(location.search).get('accepted')==='1'){const snap=streetCall.accept();mode='short';paint();liveRow('live-panda',snap.turn.prompt);callScreen('Нажми «Повторить», если звук не запустился автоматически.');speak(snap.turn.prompt.zh);return;}
-  popup('📞 Входящий звонок','<div data-call-panel="ringing" class="street-call-ring"><img class="street-call-avatar" src="./assets/panda-street-day-night/night.webp" alt="Panda Street"><strong>PANDA STREET</strong><p>Поздоровайся с Пандой</p><p class="hint">Урок 1 · 3 короткие реплики</p><div class="actions"><button class="action primary" id="street-call-accept">📞 Принять</button><button class="action" id="street-call-decline">Отклонить</button></div></div>');
+async function offerStreetCall(config=null){
+ if(document.hidden||(!config&&new URLSearchParams(location.search).get('call')!=='1'))return;
+ const launch=++responseSeq;
+ try{const [memoryApi,brain]=await Promise.all([import('./assets/panda-street-call-pilot-v1.mjs?v=27'),streetBrainPromise]);
+  const {createStreetCall}=memoryApi;streetCallMemoryApi=memoryApi;
+  if(launch!==responseSeq)return;
+  stopCallRing();streetCall?.end();streetCall=createStreetCall({adaptive:config?.adaptive??(new URLSearchParams(location.search).get('adaptive')==='1'),memory:memoryApi.readStreetCallMemory(callMemoryStorage()),assessReply:brain?.assessPracticeReply,topic:config?.topic||new URLSearchParams(location.search).get('topic')||'greeting',personality:config?.personality||new URLSearchParams(location.search).get('personality')||'street'});++responseSeq;stopStreetRecognition();if(playing){playing.pause();playing=null;voiceToken++;}
+  if(!config&&new URLSearchParams(location.search).get('accepted')==='1'){const snap=streetCall.accept();mode='short';paint();liveRow('live-panda',snap.turn.prompt);callScreen('Нажми «Повторить», если звук не запустился автоматически.');speak(snap.turn.prompt.zh);return;}
+  popup('📞 Входящий звонок','<div data-call-panel="ringing" class="street-call-ring"><img class="street-call-avatar" src="./assets/panda-street-day-night/night.webp" alt="Panda Street"><strong>PANDA STREET</strong><p>'+esc(({daily:'Мой день',work:'Работа',intro:'Знакомство',family:'Семья',hobby:'Хобби',plans:'Планы',directions:'На улице',meetings:'Друзья и встречи',yesterday:'Вчера и опыт',transport:'Транспорт',workstudy:'Работа и учёба',future:'Планы и причины',choices:'Сравнение и условия',free:'Свободный разговор',restaurant:'Ресторан',shop:'Магазин',taxi:'Такси',streetmeet:'Знакомство на улице',greeting:'Поздоровайся с Пандой'})[streetCall.snapshot().topic])+'</p><p class="hint">'+(streetCall.snapshot().free?'Расскажи, как дела, задай простой вопрос или скажи 再见':streetCall.snapshot().total+' короткие реплики')+'</p><div class="actions"><button class="action primary" id="street-call-accept">📞 Принять</button><button class="action" id="street-call-decline">Отклонить</button></div></div>');
   startCallRing();el('street-call-decline').onclick=endStreetCall;
   el('street-call-accept').onclick=()=>{stopCallRing();const snap=streetCall?.accept();if(snap?.state!=='active')return;mode='short';paint();liveRow('live-panda',snap.turn.prompt);callScreen();speak(snap.turn.prompt.zh);};
  }catch(error){console.warn('Street call pilot unavailable',error);tip('Звонок недоступен. Обычный разговор работает.');}

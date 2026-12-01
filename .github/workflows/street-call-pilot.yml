@@ -6,16 +6,19 @@ on:
     paths:
       - 'assets/panda-street-call-pilot-v1.mjs'
       - 'tests/panda-street-call-pilot.test.mjs'
+      - 'tests/panda-street-contextual-call-v2.test.mjs'
+      - 'scripts/qa-street-call-pilot.mjs'
+      - '.github/workflows/street-call-pilot.yml'
       - 'panda-street-ai-preview.html'
 jobs:
   call:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/panda-street-call-pilot.test.mjs
+      - run: node --test tests/panda-street-call-pilot.test.mjs tests/panda-street-contextual-call-v2.test.mjs
       - run: node --check assets/panda-street-hsk1-approved-v588.js
       - run: |
           python3 - <<'PY'
