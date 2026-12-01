@@ -365,7 +365,7 @@ test('adaptive challenge follows successful compound answer, never short answer 
  assert.equal(d.answer('再见').stats.accepted,4);
 });
 test('summary lists only explicit contextual corrections, not uncertain transcription',()=>{
- const c=createStreetCall({topic:'work',assessReply:(input)=>input==='我是医生了'?{known:true,correction:{zh:'我是医生。',py:'Wǒ shì yīshēng.',ru:'Я врач.'}}:null});c.accept();
+ const c=createStreetCall({topic:'work',assessReply:(input)=>input==='我是医生了'?{known:true,correctionEvidence:'reviewed',correction:{zh:'我是医生。',py:'Wǒ shì yīshēng.',ru:'Я врач.'}}:null});c.accept();
  c.answer('我是医生了',{fromSpeech:true,confidence:.2});
  assert.equal(c.snapshot().stats.corrections.length,0);
  c.answer('我是医生了');
@@ -604,4 +604,37 @@ test('roleplay and rejected answers are excluded from personal recap',()=>{
  assert.deepEqual(c.snapshot().recap,[]);
  const d=createStreetCall({topic:'streetmeet'});d.accept();d.answer('安东');d.answer('刚学');d.answer('可以');
  assert.deepEqual(d.snapshot().recap,[]);
+});
+
+test('reviewed grammar rule corrects time ordering and a typed confirmation, never counts unverified speech',async()=>{
+ const {createStreetBrain}=await import('../assets/panda-street-shared-brain-v1.mjs');
+ const brain=createStreetBrain({storage:null});const c=createStreetCall({topic:'daily',assessReply:brain.assessPracticeReply});
+ c.accept();c.answer('吃了');
+ const a=c.answer('我起床七点',{fromSpeech:true,confidence:.99});
+ assert.equal(a.kind,'verify');assert.equal(a.feedbackType,'transcript');assert.equal(a.index,1);
+ assert.equal(a.stats.grammarErrors,0);assert.equal(a.stats.recognitionChecks,1);assert.equal(a.stats.corrections.length,0);
+ const b=c.answer('我起床七点');assert.equal(b.kind,'retry');assert.equal(b.feedbackType,'grammar');
+ assert.equal(b.example.zh,'我七点起床。');assert.ok(b.feedbackWhy);
+ assert.equal(b.stats.grammarErrors,1);
+ assert.equal(c.answer('我七点起床').kind,'next');
+ assert.equal(c.answer('看书').kind,'next');assert.equal(c.answer('再见').kind,'complete');
+});
+test('reviewed introduction rule is not bypassed by permissive name regex',async()=>{
+ const {createStreetBrain}=await import('../assets/panda-street-shared-brain-v1.mjs');
+ const brain=createStreetBrain({storage:null});const c=createStreetCall({topic:'intro',assessReply:brain.assessPracticeReply});
+ c.accept();const a=c.answer('我叫是小明');assert.equal(a.kind,'retry');assert.equal(a.feedbackType,'grammar');
+ assert.equal(a.example.zh,'我叫小明。');assert.equal(a.sessionFacts.name,undefined);
+ assert.equal(c.answer('我叫小明').kind,'next');assert.equal(c.snapshot().sessionFacts.name,'小明');
+});
+test('unverified proposed correction is not labelled a grammar error or stored',()=>{
+ const c=createStreetCall({assessReply:()=>({known:true,correction:{zh:'很好。',py:'Hěn hǎo.',ru:'Хорошо.'},correctionEvidence:'unverified'})});
+ c.accept();const a=c.answer('我要一碗面');
+ assert.equal(a.kind,'retry');assert.equal(a.feedbackType,'off-topic');assert.equal(a.stats.grammarErrors,0);assert.deepEqual(a.stats.corrections,[]);
+ const d=createStreetCall();d.accept();const b=d.answer('量子力学');
+ assert.equal(b.feedbackType,'unknown');assert.equal(b.stats.grammarErrors,0);
+});
+test('natural short answers and stylistic preferences are never forced into a correction',()=>{
+ const c=createStreetCall({assessReply:()=>({known:true,correctionEvidence:'preference',correction:{zh:'我很好。'}})});
+ c.accept();assert.equal(c.answer('还行吧').kind,'next');assert.equal(c.snapshot().stats.grammarErrors,0);
+ assert.equal(c.answer('工作').kind,'next');assert.equal(c.answer('再见').kind,'complete');
 });
