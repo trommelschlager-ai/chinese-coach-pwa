@@ -482,10 +482,10 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    }
    // Explicit self-repair of a previously stated time, with an unambiguous reference.
    // Do not advance the pending turn or rewrite other fields.
-   const timeRepair=value.match(/^(?:不对|说错了|我说错了|不是)(?:我)?(?:早上|上午|晚上)?(?:是)?(.+)$/);
-   if(selectedTopic==='daily'&&lastAccepted?.timeSlot&&timeRepair&&timeOnly.test(timeRepair[1])&&!/[？?]/u.test(String(text))){
+   const timeRepair=value.match(/^(?:不对|说错了|我说错了|不是)(?:我)?(?:是)?(.+)$/);
+   if(selectedTopic==='daily'&&lastAccepted?.timeSlot&&sessionFacts[lastAccepted.timeSlot+'Time']&&timeRepair&&timeOnly.test(timeRepair[1])&&!/[？?]/u.test(String(text))){
      const replacement=timeRepair[1],slot=lastAccepted.timeSlot;
-     const period=String(text).match(/(?:早上|上午|晚上)/)?.[0]||'';
+     const period=replacement.match(/^(?:早上|上午|晚上)/)?.[0]||'';
      if((slot==='morning'&&period==='晚上')||(slot==='evening'&&/早上|上午/.test(period))||wrongPeriod(replacement,lastAccepted.turn)){
        stats.clarifications++;aside=contextClarify;review=false;feedback='';example=null;return {kind:'reciprocal',...snapshot()};
      }
@@ -530,13 +530,16 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    }
    if(free){
      const interrogative=/[？?]/u.test(String(text))||/(?:吗|呢吗)$/.test(value);
-     const mealAlias=freePending===STREET_CALL_TOPICS.daily[0]?semanticEquivalent(text,value,'meal'):null;
+     const pendingGroup=freePending===STREET_CALL_TOPICS.daily[0]?'meal':freePending===STREET_CALL_TOPICS.work[0]?'occupation':null;
+     const mealAlias=semanticEquivalent(text,value,pendingGroup);
      const moodAlias=semanticEquivalent(text,value,'mood');
      const moodValue=moodAlias?.canonical||value;
      // An answer to the current follow-up takes precedence over another self-report.
      if(!interrogative&&freePending&&(freePending.answers.test(value)||(mealAlias&&freePending.answers.test(mealAlias.canonical)))){
        const answered=freePending;const answerValue=mealAlias?.canonical||value;lastAccepted={turn:answered};
-       if(answered===STREET_CALL_TOPICS.daily[0])reaction=/没/.test(answerValue)?reactions.hungry:reactions.positive;
+       if(answered===STREET_CALL_TOPICS.work[0])reaction={zh:'明白了。',py:'Míngbai le.',ru:'Понятно.'};
+       else if(answered===STREET_CALL_TOPICS.hobby[0])reaction=/没有爱好|没什么爱好/.test(answerValue)?reactions.private:reactions.positive;
+       else if(answered===STREET_CALL_TOPICS.daily[0])reaction=/没/.test(answerValue)?reactions.hungry:reactions.positive;
        else if(/不想说/.test(value))reaction=reactions.private;
        else if(answered===tiredTurn)reaction={zh:'那你休息一下吧。',py:'Nà nǐ xiūxi yíxià ba.',ru:'Тогда немного отдохни.'};
        else if(answered===badTurn&&/生病了/.test(value))reaction=reactions.sick;
