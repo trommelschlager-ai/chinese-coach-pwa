@@ -1,3 +1,4 @@
+import {LESSON1} from './panda-street-hsk2-lesson1-content.mjs';
 import {createLessonConversation, OPEN, assessChallenge} from './panda-street-hsk2-dialogue-v1.mjs';
 import {mountWriting} from './panda-street-hsk2-writing-v1.mjs';
 import {lookupApprovedStreetMaleMp3, APPROVED_STREET_MALE_MP3, STREET_APPROVED_MALE_VOICE_ID} from './panda-street-approved-male-mp3-v1.mjs';
@@ -13,8 +14,8 @@ const lessonAudio = [
 ];
 const lookupLessonAudio = text => lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true});
 const stages = ['Новые слова и иероглифы','Ключевые фразы и выражения','Аудирование','Произношение и тоны','Сообщения от панды','Звонок панды','Street Challenge','Моя история и итоги'];
-const words=[['最近','zuìjìn','в последнее время'],['怎么样','zěnmeyàng','как дела'],['还行','hái xíng','нормально'],['有点','yǒudiǎn','немного'],['累','lèi','устал'],['忙','máng','занят'],['不错','búcuò','неплохо'],['工作','gōngzuò','работа']];
-const streetPhrases=[['还行吧。','Hái xíng ba.','Да нормально вроде.'],['最近咋样？','Zuìjìn zǎyàng?','Ну как жизнь?'],['马马虎虎。','Mǎmǎhūhū.','Так себе.'],['就那样吧。','Jiù nàyàng ba.','Да так, как обычно.'],['挺好的呀！','Tǐng hǎo de ya!','Да вполне хорошо!'],['忙死了！','Máng sǐ le!','Просто завал дел!'],['累死我了！','Lèi sǐ wǒ le!','Устал до смерти!'],['别提了！','Bié tí le!','Даже не спрашивай!'],['还凑合。','Hái còuhe.','Более-менее.'],['老样子。','Lǎo yàngzi.','Всё по-старому.'],['没啥事儿。','Méi shá shìr.','Ничего особенного.'],['你呢？','Nǐ ne?','А у тебя?']];
+const words=LESSON1.words;
+const streetPhrases=LESSON1.phrases;
 const normal = ['还行吧。', 'Hái xíng ba.', 'Да нормально.'];
 const busy = ['有点儿忙。', 'Yǒudiǎnr máng.', 'Немного занят.'];
 const tired = ['有点儿累。', 'Yǒudiǎnr lèi.', 'Немного устал.'];
@@ -343,7 +344,7 @@ function render() {
     const labels=['Разговорные выражения','Секреты китайской речи','Конструктор предложений','Разговорная мини-практика'];
     view.append(el('p','Этап 2 · экран '+(substep+1)+'/4','sub'));
     const status=statusLine();
-    if(substep===0){const item=streetPhrases[phraseIndex];view.append(phrase(item),el('p',(phraseIndex+1)+' / '+streetPhrases.length,'sub'));const play=playControl([item],'Слушать',status);if(play)view.append(play,status);view.append(group(button('← Фраза',()=>{phraseIndex=(phraseIndex+streetPhrases.length-1)%streetPhrases.length;render()}),button('Фраза →',()=>{phraseIndex=(phraseIndex+1)%streetPhrases.length;render()})),details('Подсказка',el('p','吧 — смягчает ответ; 咋样 — неформальный вариант 怎么样.')));}
+    if(substep===0){const item=streetPhrases[phraseIndex];view.append(phrase(item),el('p',(phraseIndex+1)+' / '+streetPhrases.length,'sub'));const play=playControl([item],'Слушать',status);if(play)view.append(play,status);else view.append(el('p','Озвучка готовится','sub'));view.append(group(button('← Фраза',()=>{phraseIndex=(phraseIndex+streetPhrases.length-1)%streetPhrases.length;render()}),button('Фраза →',()=>{phraseIndex=(phraseIndex+1)%streetPhrases.length;render()})),details('Подсказка',el('p',LESSON1.register[item[0]]||'吧 смягчает ответ, 呀 добавляет эмоциональный оттенок.')));}
     if(substep===1){const key=phrase(['死','sǐ','Буквально: умирать, смерть']);key.append(el('p','В разговоре: усиливает эмоцию (до предела).','notice'));view.append(key,phrase(['忙死了！','Máng sǐ le!','Просто завал дел!']),details('Примеры и справка',phrase(['累死我了！','Lèi sǐ wǒ le!','Устал до смерти!']),phrase(['笑死我了！','Xiào sǐ wǒ le!','Умираю со смеху!']),el('p','吧 ba — нейтральный тон, смягчает ответ или передаёт неуверенность.'),el('p','儿化: 一会儿 yíhuìr — скоро. 儿 сливается с предыдущим слогом, особенно на севере Китая.')));}
     if(substep===2){const target=['我','有点','累'];const tiles=el('div','','tiles');view.append(el('p','Собери: «Я немного устал».'),el('p',selected.join(' ')||'Нажимай на слова','panel'));for(const w of ['累','我','有点']){const t=button(w,()=>{if(target[selected.length]!==w){status.textContent='Попробуй другое слово.';return}selected.push(w);render()});t.disabled=selected.includes(w);tiles.append(t)}view.append(tiles,status,button('Сбросить',()=>{selected=[];render()}));if(selected.length===3)view.append(phrase(['我有点累。','Wǒ yǒudiǎn lèi.','Я немного устал.']));}
     if(substep===3){view.append(phrase(['最近咋样？','Zuìjìn zǎyàng?','Ну как жизнь?']));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const control=speech(field,status);view.append(field,group(...(control?[control]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);status.textContent=v.mood?'Состояние понято.':'Пока не удалось подтвердить смысл. Попробуй проще.'},'primary')),status,details('Подсказка',el('p','还行吧。 / 有点累。 / 我有点忙。')));}
