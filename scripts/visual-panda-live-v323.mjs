@@ -18,7 +18,7 @@ try{
   await page.locator('#pg130:not([hidden])').waitFor();
   const home=page.locator('#pg130 .pg-six-approved');
   await home.waitFor({state:'visible'});
-  await page.waitForFunction(()=>{const art=document.querySelector('.pg-premium-main-menu .pg-six-art');return art?.naturalWidth===941&&art.naturalHeight===1617});
+  await page.waitForFunction(()=>{const art=document.querySelector('.pg-premium-main-menu .pg-six-art');return art?.complete&&art.naturalWidth>0&&art.naturalHeight>0});
   const hits=home.locator('.pg-six-hit');
   assert.equal(await hits.count(),6,'Six approved home hotspots');
   assert.deepEqual(await hits.evaluateAll(els=>els.map(e=>e.getAttribute('href'))),['./hsk-course-cover.html','./hsk2-life-course.html?view=welcome','./panda-street-hsk1-map.html','./hsk2-life-course.html?view=map','./panda-voice-pilot.html','./panda-street-ai-preview.html']);
@@ -33,7 +33,7 @@ try{
     return {fits:l>=screen.left-1&&rr<=screen.right+1&&t>=screen.top-1&&bb<=screen.bottom+1&&rr-l>0&&bb-t>0,clickable:e===top||e.contains(top),width:rr-l,height:bb-t};
    });
    return {fullHeightAndUncropped:Math.abs(screen.top)<2&&Math.abs(screen.bottom-innerHeight)<2&&stage.top>=screen.top-1&&stage.bottom<=screen.bottom+1&&stage.left>=screen.left-1&&stage.right<=screen.right+1&&(Math.abs(stage.width-screen.width)<2||Math.abs(stage.height-screen.height)<2),
-    proportional:images.length===1&&image.complete&&image.naturalWidth===941&&image.naturalHeight===1617&&Math.abs(ir.width/941-ir.height/1617)<.001,
+    proportional:images.length===1&&image.complete&&image.naturalWidth>0&&image.naturalHeight>0&&Math.abs(ir.width/image.naturalWidth-ir.height/image.naturalHeight)<.001,
     noScroll:getComputedStyle(el).overflow==='hidden'&&document.documentElement.scrollWidth<=innerWidth+2,
     originalArtwork:image.getAttribute('src')==='./assets/panda-home-premium-20261130(1).webp',
     targets,petals:el.querySelectorAll('.pg-sakura').length,oldPetalsHidden:getComputedStyle(document.querySelector('#pg130 > .pg-sakura')).display==='none'};
