@@ -25,6 +25,7 @@ with sync_playwright() as p:
             if sizes["scrollWidth"]>width+1: FAIL.append(f"{width} {name}: horizontal overflow")
             if sizes["smallButtons"]: FAIL.append(f"{width} {name}: small buttons {sizes['smallButtons']}")
             if any(not i["ok"] for i in sizes["images"]): FAIL.append(f"{width} {name}: broken image")
+            page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(OUT/f"{width}-{name}.png"),full_page=True,animations="disabled")
         def home():
             page.locator("#home").click()
@@ -72,5 +73,8 @@ with sync_playwright() as p:
             context.close()
     browser.close()
 (OUT/"report.json").write_text(json.dumps({"screens":REPORT,"errors":FAIL,"vertical_overflow":[{"screen":x["screen"],"viewport":x["viewport"],"extra_px":x["scrollHeight"]-x["height"]} for x in REPORT if x["scrollHeight"]>x["height"]+1]},ensure_ascii=False,indent=2))
-print(f"Captured {len(REPORT)} screens; failures: {len(FAIL)}")
+overflows=[x for x in REPORT if x["scrollHeight"]>x["height"]+1]
+print(f"Captured {len(REPORT)} screens; failures: {len(FAIL)}; vertical overflow: {len(overflows)}")
+for x in overflows:
+    print(f"OVERFLOW {x['viewport']} {x['screen']}: +{x['scrollHeight']-x['height']}px")
 if FAIL: raise SystemExit("\n".join(FAIL))
