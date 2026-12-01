@@ -1,0 +1,3792 @@
+{
+  "cases": [
+    {
+      "topic": "plans",
+      "text": "听音乐",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢听音乐。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱听音乐呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢听音乐。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先听音乐，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢听音乐，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "hobby",
+      "text": "唱歌",
+      "expected": "accept",
+      "family": "hobby-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢唱歌。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱唱歌呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢唱歌。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先唱歌，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢唱歌，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "hobby",
+      "text": "跳舞",
+      "expected": "accept",
+      "family": "hobby-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢跳舞。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱跳舞呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢跳舞。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先跳舞，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢跳舞，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "plans",
+      "text": "看书",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢看书。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱看书呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢看书。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先看书，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢看书，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "hobby",
+      "text": "看电影",
+      "expected": "accept",
+      "family": "hobby-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢看电影。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱看电影呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢看电影。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先看电影，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢看电影，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "hobby",
+      "text": "跑步",
+      "expected": "accept",
+      "family": "hobby-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢跑步。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱跑步呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢跑步。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先跑步，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢跑步，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "hobby",
+      "text": "游泳",
+      "expected": "accept",
+      "family": "hobby-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢游泳。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱游泳呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢游泳。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先游泳，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢游泳，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "plans",
+      "text": "打篮球",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢打篮球。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱打篮球呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢打篮球。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先打篮球，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢打篮球，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "plans",
+      "text": "做饭",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢做饭。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱做饭呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢做饭。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先做饭，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢做饭，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "hobby",
+      "text": "学中文",
+      "expected": "accept",
+      "family": "hobby-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢学中文。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱学中文呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢学中文。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先学中文，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢学中文，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "transport",
+      "text": "骑自行车",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢骑自行车。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱骑自行车呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢骑自行车。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先骑自行车，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢骑自行车，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "plans",
+      "text": "喝茶",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢喝茶。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱喝茶呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢喝茶。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先喝茶，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢喝茶，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "plans",
+      "text": "去公园",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢去公园。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱去公园呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢去公园。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先去公园，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢去公园，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "hobby",
+      "text": "逛商店",
+      "expected": "accept",
+      "family": "hobby-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢逛商店。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱逛商店呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢逛商店。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先逛商店，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢逛商店，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "plans",
+      "text": "写汉字",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢写汉字。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱写汉字呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢写汉字。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先写汉字，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢写汉字，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "hobby",
+      "text": "和朋友聊天",
+      "expected": "accept",
+      "family": "hobby-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢和朋友聊天。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱和朋友聊天呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢和朋友聊天。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先和朋友聊天，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢和朋友聊天，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "plans",
+      "text": "给妈妈打电话",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢给妈妈打电话。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱给妈妈打电话呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢给妈妈打电话。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先给妈妈打电话，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢给妈妈打电话，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "hobby",
+      "text": "买东西",
+      "expected": "accept",
+      "family": "hobby-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢买东西。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱买东西呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢买东西。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先买东西，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢买东西，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "hobby",
+      "text": "看中文书",
+      "expected": "accept",
+      "family": "hobby-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢看中文书。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱看中文书呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢看中文书。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先看中文书，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢看中文书，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "hobby",
+      "text": "打乒乓球",
+      "expected": "accept",
+      "family": "hobby-0"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢打乒乓球。",
+      "expected": "accept",
+      "family": "hobby-1"
+    },
+    {
+      "topic": "hobby",
+      "text": "我平时爱打乒乓球呀。",
+      "expected": "accept",
+      "family": "hobby-2"
+    },
+    {
+      "topic": "hobby",
+      "text": "周末我最喜欢打乒乓球。",
+      "expected": "accept",
+      "family": "hobby-3"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢先打乒乓球，然后休息。",
+      "expected": "accept",
+      "family": "hobby-4"
+    },
+    {
+      "topic": "hobby",
+      "text": "我以前不喜欢打乒乓球，现在喜欢了。",
+      "expected": "accept",
+      "family": "hobby-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "看了电影",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天看了电影。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我看了电影呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午看了电影。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天看了电影，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我看了电影。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "看了书",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天看了书。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我看了书呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午看了书。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天看了书，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我看了书。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "上班了",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天上班了。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我上班了呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午上班了。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天上班了，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我上班了。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "学了中文",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天学了中文。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我学了中文呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午学了中文。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天学了中文，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我学了中文。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "去了超市",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天去了超市。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我去了超市呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午去了超市。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天去了超市，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我去了超市。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "吃了饭",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天吃了饭。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我吃了饭呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午吃了饭。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天吃了饭，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我吃了饭。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "做了饭",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天做了饭。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我做了饭呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午做了饭。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天做了饭，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我做了饭。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "休息了",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天休息了。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我休息了呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午休息了。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天休息了，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我休息了。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "睡觉了",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天睡觉了。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我睡觉了呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午睡觉了。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天睡觉了，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我睡觉了。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "买了水果",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天买了水果。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我买了水果呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午买了水果。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天买了水果，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我买了水果。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "去了学校",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天去了学校。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我去了学校呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午去了学校。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天去了学校，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我去了学校。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "见了朋友",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天见了朋友。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我见了朋友呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午见了朋友。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天见了朋友，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我见了朋友。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "喝了茶",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天喝了茶。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我喝了茶呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午喝了茶。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天喝了茶，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我喝了茶。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "打了电话",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天打了电话。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我打了电话呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午打了电话。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天打了电话，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我打了电话。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "听了音乐",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天听了音乐。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我听了音乐呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午听了音乐。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天听了音乐，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我听了音乐。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "写了汉字",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天写了汉字。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我写了汉字呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午写了汉字。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天写了汉字，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我写了汉字。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "买了衣服",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天买了衣服。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我买了衣服呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午买了衣服。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天买了衣服，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我买了衣服。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "打了球",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天打了球。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我打了球呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午打了球。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天打了球，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我打了球。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "坐了地铁",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天坐了地铁。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我坐了地铁呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午坐了地铁。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天坐了地铁，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我坐了地铁。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "yesterday",
+      "text": "看了医生",
+      "expected": "accept",
+      "family": "yesterday-0"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天看了医生。",
+      "expected": "accept",
+      "family": "yesterday-1"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天我看了医生呀。",
+      "expected": "accept",
+      "family": "yesterday-2"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我上午看了医生。",
+      "expected": "accept",
+      "family": "yesterday-3"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天看了医生，然后就回家了。",
+      "expected": "accept",
+      "family": "yesterday-4"
+    },
+    {
+      "topic": "yesterday",
+      "text": "昨天没去上班，我看了医生。",
+      "expected": "accept",
+      "family": "yesterday-5"
+    },
+    {
+      "topic": "plans",
+      "text": "去超市",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想去超市。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备去超市呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会去超市。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先去超市，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想去超市。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想去公园。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备去公园呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会去公园。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先去公园，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想去公园。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想看书。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备看书呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会看书。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先看书，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想看书。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "看电视",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想看电视。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备看电视呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会看电视。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先看电视，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想看电视。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "吃饭",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想吃饭。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备吃饭呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会吃饭。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先吃饭，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想吃饭。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想做饭。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备做饭呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会做饭。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先做饭，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想做饭。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "学习",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想学习。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备学习呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会学习。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先学习，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想学习。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "工作",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想工作。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备工作呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会工作。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先工作，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想工作。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "散步",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想散步。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备散步呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会散步。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先散步，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想散步。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "见朋友",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想见朋友。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备见朋友呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会见朋友。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先见朋友，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想见朋友。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想给妈妈打电话。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备给妈妈打电话呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会给妈妈打电话。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先给妈妈打电话，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想给妈妈打电话。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "去学校",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想去学校。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备去学校呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会去学校。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先去学校，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想去学校。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "买衣服",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想买衣服。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备买衣服呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会买衣服。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先买衣服，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想买衣服。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想听音乐。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备听音乐呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会听音乐。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先听音乐，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想听音乐。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想写汉字。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备写汉字呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会写汉字。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先写汉字，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想写汉字。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想打篮球。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备打篮球呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会打篮球。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先打篮球，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想打篮球。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想喝茶。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备喝茶呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会喝茶。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先喝茶，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想喝茶。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "洗衣服",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想洗衣服。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备洗衣服呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会洗衣服。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先洗衣服，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想洗衣服。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "看医生",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想看医生。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备看医生呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会看医生。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先看医生，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想看医生。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "plans",
+      "text": "去朋友家",
+      "expected": "accept",
+      "family": "plans-0"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上想去朋友家。",
+      "expected": "accept",
+      "family": "plans-1"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我准备去朋友家呢。",
+      "expected": "accept",
+      "family": "plans-2"
+    },
+    {
+      "topic": "plans",
+      "text": "我可能会去朋友家。",
+      "expected": "accept",
+      "family": "plans-3"
+    },
+    {
+      "topic": "plans",
+      "text": "我打算先去朋友家，再回家。",
+      "expected": "accept",
+      "family": "plans-4"
+    },
+    {
+      "topic": "plans",
+      "text": "我今晚不加班，想去朋友家。",
+      "expected": "accept",
+      "family": "plans-5"
+    },
+    {
+      "topic": "directions",
+      "text": "前面",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在前面。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在前面呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "前面有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往前面看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在前面，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "后面",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在后面。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在后面呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "后面有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往后面看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在后面，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "左边",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在左边。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在左边呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "左边有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往左边看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在左边，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "右边",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在右边。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在右边呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "右边有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往右边看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在右边，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "附近",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在附近。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在附近呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "附近有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往附近看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在附近，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "学校旁边",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在学校旁边。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在学校旁边呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "学校旁边有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往学校旁边看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在学校旁边，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "医院旁边",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在医院旁边。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在医院旁边呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "医院旁边有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往医院旁边看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在医院旁边，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "银行旁边",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在银行旁边。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在银行旁边呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "银行旁边有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往银行旁边看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在银行旁边，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "公园旁边",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在公园旁边。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在公园旁边呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "公园旁边有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往公园旁边看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在公园旁边，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "超市旁边",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在超市旁边。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在超市旁边呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "超市旁边有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往超市旁边看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在超市旁边，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "饭店旁边",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在饭店旁边。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在饭店旁边呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "饭店旁边有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往饭店旁边看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在饭店旁边，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "商店旁边",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在商店旁边。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在商店旁边呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "商店旁边有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往商店旁边看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在商店旁边，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "那边",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在那边。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在那边呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "那边有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往那边看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在那边，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "这边",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在这边。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在这边呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "这边有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往这边看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在这边，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "路口",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在路口。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在路口呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "路口有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往路口看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在路口，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "学校后面",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在学校后面。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在学校后面呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "学校后面有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往学校后面看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在学校后面，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "医院前面",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在医院前面。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在医院前面呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "医院前面有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往医院前面看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在医院前面，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "公园东边",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在公园东边。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在公园东边呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "公园东边有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往公园东边看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在公园东边，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "商店对面",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在商店对面。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在商店对面呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "商店对面有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往商店对面看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在商店对面，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "directions",
+      "text": "银行对面",
+      "expected": "accept",
+      "family": "directions-0"
+    },
+    {
+      "topic": "directions",
+      "text": "就在银行对面。",
+      "expected": "accept",
+      "family": "directions-1"
+    },
+    {
+      "topic": "directions",
+      "text": "地铁站在银行对面呀。",
+      "expected": "accept",
+      "family": "directions-2"
+    },
+    {
+      "topic": "directions",
+      "text": "银行对面有个地铁站。",
+      "expected": "accept",
+      "family": "directions-3"
+    },
+    {
+      "topic": "directions",
+      "text": "您往银行对面看，就能看见。",
+      "expected": "accept",
+      "family": "directions-4"
+    },
+    {
+      "topic": "directions",
+      "text": "我记得在银行对面，您再问一下吧。",
+      "expected": "accept",
+      "family": "directions-5"
+    },
+    {
+      "topic": "transport",
+      "text": "坐地铁",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般坐地铁。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天坐地铁去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常坐地铁。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就坐地铁吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我坐地铁。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "坐公交车",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般坐公交车。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天坐公交车去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常坐公交车。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就坐公交车吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我坐公交车。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "坐出租车",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般坐出租车。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天坐出租车去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常坐出租车。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就坐出租车吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我坐出租车。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "坐火车",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般坐火车。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天坐火车去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常坐火车。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就坐火车吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我坐火车。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "骑车",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般骑车。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天骑车去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常骑车。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就骑车吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我骑车。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般骑自行车。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天骑自行车去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常骑自行车。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就骑自行车吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我骑自行车。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "走路",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般走路。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天走路去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常走路。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就走路吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我走路。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "步行",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般步行。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天步行去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常步行。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就步行吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我步行。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "开车",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般开车。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天开车去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常开车。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就开车吧。",
+      "expected": "clarify",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我开车。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "坐公共汽车",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般坐公共汽车。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天坐公共汽车去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常坐公共汽车。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就坐公共汽车吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我坐公共汽车。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "坐朋友的车",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般坐朋友的车。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天坐朋友的车去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常坐朋友的车。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就坐朋友的车吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我坐朋友的车。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "坐公司的车",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般坐公司的车。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天坐公司的车去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常坐公司的车。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就坐公司的车吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我坐公司的车。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "骑电动车",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般骑电动车。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天骑电动车去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常骑电动车。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就骑电动车吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我骑电动车。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "坐一号线",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般坐一号线。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天坐一号线去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常坐一号线。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就坐一号线吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我坐一号线。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "坐二号线",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般坐二号线。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天坐二号线去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常坐二号线。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就坐二号线吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我坐二号线。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "搭地铁",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般搭地铁。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天搭地铁去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常搭地铁。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就搭地铁吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我搭地铁。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "打车",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般打车。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天打车去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常打车。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就打车吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我打车。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "坐公交",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般坐公交。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天坐公交去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常坐公交。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就坐公交吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我坐公交。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "开自己的车",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般开自己的车。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天开自己的车去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常开自己的车。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就开自己的车吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我开自己的车。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "transport",
+      "text": "走着去",
+      "expected": "accept",
+      "family": "transport-0"
+    },
+    {
+      "topic": "transport",
+      "text": "我一般走着去。",
+      "expected": "accept",
+      "family": "transport-1"
+    },
+    {
+      "topic": "transport",
+      "text": "我每天走着去去上班呀。",
+      "expected": "accept",
+      "family": "transport-2"
+    },
+    {
+      "topic": "transport",
+      "text": "上班我通常走着去。",
+      "expected": "accept",
+      "family": "transport-3"
+    },
+    {
+      "topic": "transport",
+      "text": "我不想开车，就走着去吧。",
+      "expected": "accept",
+      "family": "transport-4"
+    },
+    {
+      "topic": "transport",
+      "text": "有时候我步行，今天我走着去。",
+      "expected": "accept",
+      "family": "transport-5"
+    },
+    {
+      "topic": "hobby",
+      "text": "你喜欢做什么？",
+      "expected": "question",
+      "family": "challenge"
+    },
+    {
+      "topic": "hobby",
+      "text": "我不喜欢。",
+      "expected": "clarify",
+      "family": "challenge"
+    },
+    {
+      "topic": "hobby",
+      "text": "八点。",
+      "expected": "reject",
+      "family": "challenge"
+    },
+    {
+      "topic": "hobby",
+      "text": "我们说说明天吧。",
+      "expected": "switch",
+      "family": "challenge"
+    },
+    {
+      "topic": "hobby",
+      "text": "我爱游水。",
+      "expected": "accept",
+      "family": "challenge"
+    },
+    {
+      "topic": "hobby",
+      "text": "不是，我喜欢唱歌。",
+      "expected": "accept",
+      "family": "challenge"
+    },
+    {
+      "topic": "hobby",
+      "text": "我游泳喜欢。",
+      "expected": "repair",
+      "family": "challenge"
+    },
+    {
+      "topic": "hobby",
+      "text": "我喜欢跑布。",
+      "expected": "verify",
+      "family": "challenge"
+    },
+    {
+      "topic": "yesterday",
+      "text": "不是昨天，是今天。",
+      "expected": "clarify",
+      "family": "challenge"
+    },
+    {
+      "topic": "yesterday",
+      "text": "你昨天呢？",
+      "expected": "question",
+      "family": "challenge"
+    },
+    {
+      "topic": "yesterday",
+      "text": "明天去学校。",
+      "expected": "reject",
+      "family": "challenge"
+    },
+    {
+      "topic": "yesterday",
+      "text": "我昨天没做什么。",
+      "expected": "accept",
+      "family": "challenge"
+    },
+    {
+      "topic": "yesterday",
+      "text": "不对，我昨天去了超市。",
+      "expected": "accept",
+      "family": "challenge"
+    },
+    {
+      "topic": "transport",
+      "text": "我在家工作。",
+      "expected": "accept",
+      "family": "challenge"
+    },
+    {
+      "topic": "transport",
+      "text": "我今天不上班。",
+      "expected": "clarify",
+      "family": "challenge"
+    },
+    {
+      "topic": "transport",
+      "text": "你是开车来的吗？",
+      "expected": "question",
+      "family": "challenge"
+    },
+    {
+      "topic": "transport",
+      "text": "三个人。",
+      "expected": "reject",
+      "family": "challenge"
+    },
+    {
+      "topic": "transport",
+      "text": "我座地铁。",
+      "expected": "verify",
+      "family": "challenge"
+    },
+    {
+      "topic": "transport",
+      "text": "我不是坐地铁，是坐公交车。",
+      "expected": "accept",
+      "family": "challenge"
+    },
+    {
+      "topic": "directions",
+      "text": "您要去哪一个地铁站？",
+      "expected": "clarify",
+      "family": "challenge"
+    },
+    {
+      "topic": "directions",
+      "text": "我不知道。",
+      "expected": "clarify",
+      "family": "challenge"
+    },
+    {
+      "topic": "directions",
+      "text": "我昨天去了。",
+      "expected": "reject",
+      "family": "challenge"
+    },
+    {
+      "topic": "directions",
+      "text": "别问这个了，聊聊吃饭吧。",
+      "expected": "switch",
+      "family": "challenge"
+    },
+    {
+      "topic": "directions",
+      "text": "不是右边，是左边。",
+      "expected": "accept",
+      "family": "challenge"
+    },
+    {
+      "topic": "plans",
+      "text": "我还没想好。",
+      "expected": "accept",
+      "family": "challenge"
+    },
+    {
+      "topic": "plans",
+      "text": "你呢，有什么计划？",
+      "expected": "question",
+      "family": "challenge"
+    },
+    {
+      "topic": "plans",
+      "text": "我喜欢蓝色。",
+      "expected": "reject",
+      "family": "challenge"
+    },
+    {
+      "topic": "plans",
+      "text": "我晚上回加。",
+      "expected": "verify",
+      "family": "challenge"
+    },
+    {
+      "topic": "plans",
+      "text": "晚上我去想超市。",
+      "expected": "repair",
+      "family": "challenge"
+    }
+  ],
+  "dialogues": [
+    [
+      "你好吗",
+      "我今天很累",
+      "工作太忙了",
+      "你呢",
+      "我们聊聊家人吧",
+      "我家有三口人",
+      "我有一个姐姐",
+      "不对，我还有一个弟弟",
+      "那你呢",
+      "再见"
+    ],
+    [
+      "你好",
+      "我很好",
+      "你叫什么名字",
+      "我叫安东",
+      "我在学习中文",
+      "你会说俄语吗",
+      "我们聊聊工作吧",
+      "我是老师",
+      "不是，我是学生",
+      "我在学校学习",
+      "我每天七点起床",
+      "今天八点",
+      "不对，今天九点",
+      "你几点起床",
+      "我们聊聊吃饭吧",
+      "我吃过了",
+      "我还没吃晚饭",
+      "你吃了吗",
+      "我不想说这个",
+      "下次聊"
+    ],
+    [
+      "你好",
+      "我很好",
+      "你呢",
+      "我今天八点起床",
+      "说错了，七点",
+      "昨天也是七点",
+      "我们聊聊爱好吧",
+      "我喜欢看电影",
+      "你喜欢看电影吗",
+      "我也喜欢看书",
+      "我不喜欢跑步",
+      "你呢",
+      "换个话题吧",
+      "我家有四口人",
+      "我有两个姐姐",
+      "不，是一个姐姐",
+      "她住在北京",
+      "我住在上海",
+      "你住在哪里",
+      "我明天有空",
+      "我们明天见吧",
+      "我上午没空",
+      "下午可以",
+      "三点见",
+      "在学校门口见",
+      "不是学校，是公园",
+      "我想先坐地铁",
+      "你能再说一遍吗",
+      "谢谢",
+      "再见"
+    ]
+  ]
+}
