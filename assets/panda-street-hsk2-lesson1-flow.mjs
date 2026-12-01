@@ -1,4 +1,4 @@
-import {createLessonConversation, OPEN} from './panda-street-hsk2-dialogue-v1.mjs';
+import {createLessonConversation, OPEN, assessChallenge} from './panda-street-hsk2-dialogue-v1.mjs';
 import {mountWriting} from './panda-street-hsk2-writing-v1.mjs';
 import {lookupApprovedStreetMaleMp3, APPROVED_STREET_MALE_MP3, STREET_APPROVED_MALE_VOICE_ID} from './panda-street-approved-male-mp3-v1.mjs';
 
@@ -12,7 +12,9 @@ const lessonAudio = [
   }))
 ];
 const lookupLessonAudio = text => lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true});
-const stages = ['Услышь разговор', 'Вопрос и три ответа', 'Проверь себя на слух', 'Повтори за Пандой', 'Собери свой ответ', 'Ответь Панде', 'Поговори с Пандой', 'Твой итог'];
+const stages = ['Новые слова и иероглифы','Ключевые фразы и выражения','Аудирование','Произношение и тоны','Сообщения от панды','Звонок панды','Street Challenge','Моя история и итоги'];
+const words=[['最近','zuìjìn','в последнее время'],['怎么样','zěnmeyàng','как дела'],['还行','hái xíng','нормально'],['有点','yǒudiǎn','немного'],['累','lèi','устал'],['忙','máng','занят'],['不错','bùcuò','неплохо'],['工作','gōngzuò','работа']];
+const streetPhrases=[['还行吧。','Hái xíng ba.','Да нормально вроде.'],['最近咋样？','Zuìjìn zǎyàng?','Ну как жизнь?'],['马马虎虎。','Mǎmǎhūhū.','Так себе.'],['就那样吧。','Jiù nàyàng ba.','Да так, как обычно.'],['挺好的呀！','Tǐng hǎo de ya!','Да вполне хорошо!'],['忙死了！','Máng sǐ le!','Просто завал дел!'],['累死我了！','Lèi sǐ wǒ le!','Устал до смерти!'],['别提了！','Bié tí le!','Даже не спрашивай!'],['还凑合。','Hái còuhe.','Более-менее.'],['老样子。','Lǎo yàngzi.','Всё по-старому.'],['没啥事儿。','Méi shá shìr.','Ничего особенного.'],['你呢？','Nǐ ne?','А у тебя?']];
 const normal = ['还行吧。', 'Hái xíng ba.', 'Да нормально.'];
 const busy = ['有点儿忙。', 'Yǒudiǎnr máng.', 'Немного занят.'];
 const tired = ['有点儿累。', 'Yǒudiǎnr lèi.', 'Немного устал.'];
@@ -38,6 +40,7 @@ let screenVersion = 0;
 let dispose = [];
 let writing = false;
 let selected = [];
+let substep=0,phraseIndex=0,wordPage=0,callActive=false,callEnded=false,challengeHint=false,challengeResult=null;
 let story = load(recordingKey, null);
 let result = {listening: Boolean(saved.listening), said: Boolean(saved.said), mission: Boolean(saved.mission)};
 let practice = newPractice();
@@ -248,7 +251,7 @@ function dialog(host, state, isMission) {
       go(7);
     } else if (reply.kind === 'end') {
       if (isMission) go(7);
-      else go(6);
+      else {callActive=false;callEnded=true;render();}
     } else render();
   }, 'primary');
   const speak = speech(field, status);
@@ -262,6 +265,7 @@ function dialog(host, state, isMission) {
 }
 
 function go(next) {
+  if(next!==step){substep=0;selected=[];callActive=false;callEnded=false;challengeHint=false;}
   step = next;
   writing = false;
   if (step === -1) {
@@ -280,6 +284,7 @@ function render() {
   const nav = document.getElementById('nav');
   nav.replaceChildren();
   view.replaceChildren();
+  document.body.dataset.screen=step===5?'call':'lesson';
   document.getElementById('counter').textContent = step < 0 ? 'УРОК 1' : (step + 1) + ' / 8';
   const progress = document.getElementById('progress');
   progress.setAttribute('aria-valuenow', String(step + 1));
@@ -288,43 +293,28 @@ function render() {
   title.tabIndex = -1;
   view.append(title);
   if (step < 0) {
-    view.append(phrase(question), el('p', 'Научись спрашивать, как дела, и рассказывать о себе одной фразой.'));
+    const cover=el('section','','hero cover-heading');cover.append(el('p','PANDA STREET HSK 2 · 真正的中文','sub'),phrase(question),el('p','8 этапов · разговорная практика'));
+    const grid=el('div','','grid');stages.forEach((name,i)=>grid.append(button((i+1)+'. '+name,()=>go(i),'tile')));view.append(cover,grid);
     nav.append(button('Начать урок', () => go(0), 'primary'));
     return;
   }
   nav.append(button('Назад', () => go(step - 1)));
   function next(label = 'Далее') { nav.append(button(label, () => go(step === 7 ? -1 : step + 1), 'primary')); }
 
-  if (step === 0) {
-    const status = statusLine();
-    const play = playControl([question, sceneReply], 'Послушать сцену', status);
-    const script = details('Показать реплики', phrase(question, 'Панда'), phrase(sceneReply, 'Знакомый'));
-    if (!play) script.open = true;
-    view.append(el('p', 'Панда встретила знакомого. Как она спрашивает о его делах?'));
-    if (play) view.append(play, status);
-    else view.append(el('p', 'Запись сцены пока недоступна. Прочитай реплики.', 'sub'));
-    view.append(script);
-    next('Разобрать реплики');
+  if(step===0){
+    if(writing){const host=el('section','','writing');view.append(host);dispose.push(mountWriting(host,{entries:[['忙','máng',6],['累','lèi',11],['近','jìn',7]],onComplete:hz=>{result.written=[...new Set([...(result.written||[]),hz])];persist(lessonKey,result)},onBack:()=>{writing=false;render()}}));return;}
+    const grid=el('div','','word-grid');words.slice(wordPage*4,wordPage*4+4).forEach(item=>grid.append(phrase(item)));
+    view.append(grid,group(button('← Слова',()=>{wordPage=0;render()}),button('Слова →',()=>{wordPage=1;render()})),button('Письмо: 忙 · 累 · 近',()=>{writing=true;render()},'primary'),el('p','Написано: '+(result.written||[]).length+'/3','sub'));next(); 
   }
-  if (step === 1) {
-    if (writing) {
-      const host = el('section', '', 'writing');
-      view.append(host);
-      dispose.push(mountWriting(host, {
-        entries: [['忙', 'máng', 6], ['累', 'lèi', 11], ['近', 'jìn', 7]],
-        onComplete: () => {}, onBack: () => { writing = false; render(); }
-      }));
-      return;
-    }
-    view.append(...[question, normal, busy, tired].map(item => phrase(item)));
-    const ref = details('Разбор слов и произношения',
-      phrase(['忙死了！', 'Máng sǐ le!', 'Дел просто завал!']),
-      el('p', '死 (sǐ) означает «умирать». После 忙 оно усиливает эмоцию.'),
-      phrase(['有点儿 · 一会儿', 'yǒudiǎnr · yíhuìr', 'немного · немного / скоро']),
-      el('p', 'При эризации r присоединяется к предыдущему слогу.'),
-      button('Письмо: 忙 · 累 · 近', () => { writing = true; render(); }));
-    view.append(ref);
-    next('Проверить понимание');
+  if(step===1){
+    const labels=['Разговорные выражения','Секреты китайской речи','Конструктор предложений','Разговорная мини-практика'];
+    view.append(el('p','Экран '+(substep+1)+'/4 · '+labels[substep],'sub'));
+    const status=statusLine();
+    if(substep===0){const item=streetPhrases[phraseIndex];view.append(phrase(item),el('p',(phraseIndex+1)+' / '+streetPhrases.length,'sub'));const play=playControl([item],'Слушать',status);if(play)view.append(play,status);view.append(group(button('← Фраза',()=>{phraseIndex=(phraseIndex+streetPhrases.length-1)%streetPhrases.length;render()}),button('Фраза →',()=>{phraseIndex=(phraseIndex+1)%streetPhrases.length;render()})),details('Подсказка',el('p','吧 — смягчает ответ; 咋样 — неформальный вариант 怎么样.')));}
+    if(substep===1){view.append(phrase(['死','sǐ','Умирать, смерть']),el('p','В выражениях о состоянии 死 усиливает эмоцию, не означает буквальную смерть.'),phrase(['忙死了！','Máng sǐ le!','Просто завал дел!']),details('Ещё примеры',phrase(['累死我了！','Lèi sǐ wǒ le!','Устал до смерти!']),phrase(['笑死我了！','Xiào sǐ wǒ le!','Умираю со смеху!'])),details('吧 — разговорная частица',el('p','ba, нейтральный тон. Смягчает предложение или передаёт неуверенность.')),details('儿化 — краткая справка',el('p','一会儿 yíhuìr — скоро. 儿 сливается с предыдущим слогом. Особенно характерно для севера Китая.')));}
+    if(substep===2){const target=['我','有点','累'];const tiles=el('div','','tiles');view.append(el('p','Собери: «Я немного устал».'),el('p',selected.join(' ')||'Нажимай на слова','panel'));for(const w of ['累','我','有点']){const t=button(w,()=>{if(target[selected.length]!==w){status.textContent='Попробуй другое слово.';return}selected.push(w);render()});t.disabled=selected.includes(w);tiles.append(t)}view.append(tiles,status,button('Сбросить',()=>{selected=[];render()}));if(selected.length===3)view.append(phrase(['我有点累。','Wǒ yǒudiǎn lèi.','Я немного устал.']));}
+    if(substep===3){view.append(phrase(['最近咋样？','Zuìjìn zǎyàng?','Ну как жизнь?']));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const control=speech(field,status);view.append(field,group(...(control?[control]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);status.textContent=v.mood?'Состояние понято.':'Пока не удалось подтвердить смысл. Попробуй проще.'},'primary')),status,details('Подсказка',el('p','还行吧。 / 有点累。 / 我有点忙。')));}
+    nav.replaceChildren(button('Назад',()=>{if(substep>0){substep--;render()}else go(0)}),button('Далее',()=>{if(substep<3){substep++;render()}else go(2)},'primary'));return;
   }
   if (step === 2) {
     const status = statusLine();
@@ -334,6 +324,7 @@ function render() {
     let heard = false;
     let revealed = false;
     const transcript = details('Показать текст', phrase(item));
+    transcript.hidden = true;
     transcript.addEventListener('toggle', () => { if (transcript.open) { heard = false; revealed = true; } });
     const options = [item[2], 'Немного устал.', 'У меня всё хорошо.'];
     const lines = full ? [question, item] : [item];
@@ -345,9 +336,10 @@ function render() {
     const slow = playControl(lines, 'Медленнее', status, ready, 0.9);
     view.append(el('p', full ? 'Что знакомый ответил на первый вопрос?' : 'Что означает короткая запись?'));
     if (play) view.append(group(play, slow));
-    else view.append(el('p', 'Открой текст и проверь смысл фразы.'));
+    else {transcript.hidden=false;view.append(el('p', 'Открой текст и проверь смысл фразы.'));}
     [options[2], options[0], options[1]].forEach(option => {
       const choice = button(option, () => {
+        transcript.hidden=false;
         if (option === options[0]) {
           if (heard && !revealed && !transcript.open) { result.listening = true; persist(lessonKey, result); }
           status.textContent = item === normal ? 'Верно. 还行吧 — «да нормально».' : 'Верно. 忙 значит «занят».';
@@ -366,42 +358,20 @@ function render() {
   }
   if (step === 3) {
     const status = statusLine();
-    view.append(phrase(question));
-    const play = playControl([question], 'Слушать эталон', status);
+    view.append(phrase(clipLine));
+    const play = playControl([clipLine], 'Слушать образец', status);
     if (play) view.append(play);
     else view.append(el('p', 'Запись вопроса пока недоступна. Произнеси фразу по пиньиню.', 'sub'));
-    view.append(status, el('p', 'zěn часто звучит низко, me коротко и легко, yàng произносится с чётким падением.'));
+    const slow=playControl([clipLine],'Медленнее',status,undefined,.9);if(slow)view.append(slow);
+    view.append(status,details('Подробный разбор',el('p','Словарные тоны: 3–3–3–2. В связной речи третьи тоны меняются. Точный акустический график появится только после проверенной интеграции Panda Tone.')));
     recorder(view);
-    next('Собрать ответ');
+    next('К сообщениям');
   }
-  if (step === 4) {
-    const target = ['我', '有点儿', '忙'];
-    const status = statusLine();
-    const slots = el('p', selected.join(' ') || 'Выбранные слова появятся здесь.', 'panel');
-    const tiles = el('div', '', 'tiles');
-    for (const word of ['忙', '我', '有点儿']) {
-      const tile = button(word, () => {
-        if (target[selected.length] !== word) { status.textContent = 'Попробуй другое слово.'; return; }
-        selected.push(word);
-        render();
-      });
-      tile.lang = 'zh-Hans';
-      tile.disabled = selected.includes(word);
-      tiles.append(tile);
-    }
-    view.append(el('p', '«Я немного занят». Нажимай на слова по порядку.'), slots, tiles, status);
-    if (selected.length) view.append(button('Сбросить', () => { selected = []; render(); }));
-    if (selected.length === target.length) {
-      view.append(phrase(assembly), el('p', 'Произнеси фразу вслух.'));
-      next('Ответить Панде');
-    }
-  }
-  if (step === 5) { dialog(view, practice, false); next('К самостоятельному разговору'); }
-  if (step === 6) {
-    dialog(view, mission, true);
-    nav.append(button('Завершить разговор', () => go(7), 'primary'));
-  }
+  if(step===4){const status=statusLine(),field=el('textarea');field.placeholder='Ответ Панде';view.append(phrase(clipLine,'Панда'));const play=playControl([clipLine],'Прослушать сообщение',status);if(play)view.append(play);const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Отправить',()=>{const t=field.value.trim().replace(/[。！？，,.!?\s]/g,'');status.textContent=/^(?:我)?(?:也)?(?:有点|很)?忙$|^(?:好|好的|我知道了|没事|你忙吧|你先忙吧|加油|辛苦了)$/.test(t)?'Ответ подходит.':'Пока смысл не подтверждён. Можно сказать проще.'},'primary')),status,details('Подсказка',phrase(['你先忙吧！','Nǐ xiān máng ba!','Тогда занимайся своими делами!'])));next('К звонку');}
+  if(step===5){const host=el('section','','call');view.append(host);if(!callActive){host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p','Учебный звонок'));host.append(group(button('Отклонить',()=>go(6),'hang'),button(callEnded?'Позвонить снова':'Ответить',()=>{practice=newPractice();callActive=true;callEnded=false;render()},'accept')));return}dialog(host,practice,false);host.append(button('Завершить',()=>{callActive=false;callEnded=true;render()},'hang'));next('К Street Challenge');}
+  if(step===6){view.append(phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']),el('p','Ответь, как дела, и задай встречный вопрос. Причина — по желанию.'));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const status=statusLine();const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);challengeResult=v;result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary')),status,button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'}));next('К итогам');}
   if (step === 7) {
+    const recap=practice.engine.summary();if(recap.length)view.append(details('Моя история',...recap.map(x=>phrase([x.zh,x.py,x.ru]))));
     view.append(
       el('p', result.listening ? 'Узнал ответ на слух.' : 'Аудирование можно повторить.'),
       el('p', result.said || result.mission ? 'Сам ответил, как у тебя дела.' : 'Попробуй ответить Панде в диалоге.'),
