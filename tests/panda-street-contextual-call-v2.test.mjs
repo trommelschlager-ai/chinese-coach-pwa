@@ -896,3 +896,50 @@ test('bedtime accepts both date-first and evening-first word order',()=>{
   assert.equal(result.recap.at(-1).ru,expectedRu,text);
  }
 });
+
+test('daily routine accepts a broader set of natural morning and bedtime forms',()=>{
+ const morning=[
+  ['我每天早上七点起床。','我每天早上七点起床。','Каждое утро в 7:00 встаю.','每天早上七点'],
+  ['我通常六点半起床。','我通常早上六点半起床。','Обычно утром в 6:30 встаю.','六点半'],
+  ['我今天早上6点15分起床。','我今天早上六点十五分起床。','Сегодня утром в 6:15 встал(а).','6点15分'],
+  ['今天我早上七点零五分起床。','我今天早上七点零五分起床。','Сегодня утром в 7:05 встал(а).','七点零五分'],
+  ['我明天早上七点起床。','我明天早上七点起床。','Завтра утром в 7:00 встану.','七点']
+ ];
+ for(const [text,zh,ru,expectedTime] of morning){
+  const call=createStreetCall({topic:'daily'});call.accept();call.answer('吃了');
+  const r=call.answer(text);
+  assert.equal(r.kind,'next',text);
+  assert.equal(r.recap[0].zh,zh,text);
+  assert.equal(r.recap[0].ru,ru,text);
+  assert.equal(r.sessionFacts.morningTime,expectedTime,text);
+ }
+ const evening=[
+  ['昨晚十一点睡了。','我昨天晚上十一点睡觉了。','Вчера вечером в 11:00 лёг/легла спать.'],
+  ['我明天晚上十一点睡觉。','我明天晚上十一点睡觉。','Завтра вечером в 11:00 лягу спать.'],
+  ['我每天晚上十一点睡觉。','我每天晚上十一点睡觉。','Каждый вечер в 11:00 ложусь спать.'],
+  ['我昨天晚上11点睡觉。','我昨天晚上十一点睡觉。','Вчера вечером в 11:00 лёг/легла спать.']
+ ];
+ for(const [text,zh,ru] of evening){
+  const call=createStreetCall({topic:'daily'});call.accept();call.answer('吃了');call.answer('起床');
+  const r=call.answer(text);
+  assert.equal(r.kind,'next',text);
+  assert.equal(r.recap.at(-1).zh,zh,text);
+  assert.equal(r.recap.at(-1).ru,ru,text);
+  assert.notEqual(r.sessionFacts.eveningTime,'我',text);
+ }
+});
+
+test('daily routine does not save negated or time-shifted statements as facts',()=>{
+ for(const [slot,invalid] of [
+  ['morning',['我每天早上七点没起床。','我每天晚上七点起床。','我明天早上十三点起床。']],
+  ['evening',['我昨天晚上十一点没睡觉。','我昨天早上十一点睡觉。','我明天晚上十一点睡觉了。']]
+ ]){
+  const call=createStreetCall({topic:'daily'});call.accept();call.answer('吃了');
+  if(slot==='evening')call.answer('起床');
+  for(const text of invalid){
+   const r=call.answer(text);
+   assert.equal(r.index,slot==='morning'?1:2,text);
+   assert.equal(r.sessionFacts[slot+'Time'],undefined,text);
+  }
+ }
+});

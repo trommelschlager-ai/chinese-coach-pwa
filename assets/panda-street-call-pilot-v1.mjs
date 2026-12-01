@@ -217,6 +217,7 @@ const conflictingAnswer=(raw,positive,negative)=>{
 };
 const dailyRecapDays={
  今天:['jīntiān','Сегодня утром','Сегодня вечером','встал(а)','лёг/легла спать'],
+ 明天:['míngtiān','Завтра утром','Завтра вечером','встану','лягу спать'],
  昨天:['zuótiān','Вчера утром','Вчера вечером','встал(а)','лёг/легла спать'],
  每天:['měitiān','Каждое утро','Каждый вечер','встаю','ложусь спать'],
  通常:['tōngcháng','Обычно утром','Обычно вечером','встаю','ложусь спать'],
@@ -225,12 +226,16 @@ const dailyRecapDays={
 function qualifiedDailyTime(raw,value,current){
  const slot=current===STREET_CALL_TOPICS.daily[1]?'morning':current===STREET_CALL_TOPICS.daily[2]?'evening':null;
  if(!slot||/[？?]/u.test(raw))return null;
- const match=/^(我)?(今天|昨天|每天|通常|一般)(我)?(早上|上午|晚上)?([一二两三四五六七八九十]{1,2}|[0-9]{1,2})点(半|(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})分?)?(起床|睡觉)(了)?$/u.exec(value);
+ const match=/^(我)?(今天|昨天|明天|每天|通常|一般|昨晚)(我)?(早上|上午|晚上)?([一二两三四五六七八九十]{1,2}|[0-9]{1,2})点(半|(?:[零〇一二两三四五六七八九十]{1,3}|\d{1,2})分?)?(起床|睡觉|睡了|睡)(了)?$/u.exec(value);
  if(!match)return null;
- const [,subject,day,laterSubject,period,hour,minuteSuffix,action,completed]=match;
+ const [,subject,rawDay,laterSubject,rawPeriod,hour,minuteSuffix,rawAction,completedSuffix]=match;
+ const day=rawDay==='昨晚'?'昨天':rawDay;
+ const period=rawDay==='昨晚'?'晚上':rawPeriod;
+ const action=rawAction==='起床'?'起床':'睡觉';
+ const completed=Boolean(completedSuffix)||rawAction==='睡了';
  if(slot==='morning'?(action!=='起床'||period==='晚上'):(action!=='睡觉'||period&&period!=='晚上'))return null;
  const h=clockNumber(hour);
- if((subject&&laterSubject)||(completed&&['每天','通常','一般'].includes(day))||!(h>=1&&h<=12))return null;
+ if((subject&&laterSubject)||(completed&&['明天','每天','通常','一般'].includes(day))||!(h>=1&&h<=12))return null;
  return {time:hour+'点'+(minuteSuffix||''),day,action,slot,completed:!!completed};
 }
 const reciprocalReply={zh:'挺好的！',py:'Tǐng hǎo de!',ru:'Вполне хорошо!'};
@@ -937,7 +942,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if(selectedTopic==='workstudy'&&current===workTask)sessionFacts.workTask=value;
    if(selectedTopic==='shop'&&current===missions.shop[1])sessionFacts.missionQuantity=value;
    if(selectedTopic==='shop'&&current===shopPay)sessionFacts.missionPayment=value;
-   if(activityQuestion){const slot=index===1?'morning':'evening';sessionFacts[slot]=value;const explicit=value.match(timedActivity)?.[0]||daily?.time;if(explicit)sessionFacts[slot+'Time']=explicit.replace(/^我/,'');else if(pendingTime)sessionFacts[slot+'Time']=pendingTime;pendingTime=null;}
+   if(activityQuestion){const slot=index===1?'morning':'evening';sessionFacts[slot]=value;const matchedTime=value.match(timedActivity)?.[0];const explicit=matchedTime?.includes('点')?matchedTime:daily?.time||matchedTime;if(explicit)sessionFacts[slot+'Time']=explicit.replace(/^我/,'');else if(pendingTime)sessionFacts[slot+'Time']=pendingTime;pendingTime=null;}
    if(selectedTopic==='directions'&&index<3)sessionFacts[['directionPlace','directionRoute','directionDistance'][index]]=value;
    if(selectedTopic==='meetings'){
      if(current===STREET_CALL_TOPICS.meetings[0]){
