@@ -96,6 +96,53 @@ function showTopics(index) {
   });
   view.append(grid);
   nav.append(button('К темам курса', showMap));
+  if (index === 0) nav.append(button('Звонок Панды', showIntroductionCall, 'primary'));
+}
+
+function showIntroductionCall() {
+  heading('Звонок Панды');
+  view.append(element('p', 'Ответь на три вопроса по-китайски. В этой тренировке ответы пишутся текстом.'));
+  nav.append(button('Назад', () => showTopics(0)), button('Ответить', () => showCallTurn(0, []), 'primary'));
+}
+
+const normalizeAnswer = text => text.replace(/[\s\p{P}]/gu, '');
+
+function showCallTurn(index, replies) {
+  const [, question, py, ru, answer, answerPy, answerRu, parts] = introduction[index];
+  heading('Разговор · ' + (index + 1) + ' из 3');
+  const input = element('textarea', '');
+  input.rows = 2;
+  input.setAttribute('aria-label', 'Ответ по-китайски');
+  const feedback = status();
+  const hint = button('Подсказка', () => hint.replaceWith(phrase(answer, answerPy, answerRu)));
+  view.append(phrase(question, py, ru), input, feedback, hint);
+  nav.append(button('Завершить', () => showTopics(0)), button('Отправить', () => {
+    const reply = normalizeAnswer(input.value);
+    const model = normalizeAnswer(answer);
+    if (reply !== model && reply !== parts.at(-1)) {
+      feedback.textContent = 'Для этой тренировки попробуй ответить по образцу.';
+      return;
+    }
+    const nextReplies = [...replies, [answer, answerPy, answerRu]];
+    if (reply !== model) {
+      feedback.textContent = 'Короткий ответ подходит. Попробуй сказать полностью.';
+      input.replaceWith(phrase(answer, answerPy, answerRu));
+      hint.hidden = true;
+      nav.lastElementChild.replaceWith(button('Дальше', () => advanceCall(index, nextReplies), 'primary'));
+      return;
+    }
+    advanceCall(index, nextReplies);
+  }, 'primary'));
+}
+
+function advanceCall(index, replies) {
+  if (index < 2) {
+    showCallTurn(index + 1, replies);
+    return;
+  }
+  heading('Мой рассказ');
+  view.append(...replies.map(reply => phrase(...reply)));
+  nav.append(button('К уроку', () => showTopics(0)), button('Повторить звонок', showIntroductionCall, 'primary'));
 }
 
 function showLesson(index, stage, topic = 0) {
@@ -150,8 +197,7 @@ function showLesson(index, stage, topic = 0) {
     });
     view.append(phrase(question, questionPinyin, questionRu), element('p', 'Напиши по-китайски: ' + ru), input, message, hint);
     nav.append(button('Проверить', () => {
-      const normalize = text => text.replace(/[\s\p{P}]/gu, '');
-      if (normalize(input.value) === normalize(answer)) go(3);
+      if (normalizeAnswer(input.value) === normalizeAnswer(answer)) go(3);
       else message.textContent = 'Сравни ответ с образцом и попробуй ещё раз.';
     }, 'primary'));
   } else {
