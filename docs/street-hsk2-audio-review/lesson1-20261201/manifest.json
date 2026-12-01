@@ -1,0 +1,292 @@
+{
+  "source": "luvvoice.com-20261201-Nghw6S.mp3",
+  "source_sha256": "041af822d65757371764ec7e20cc308139506240451841dcd0a06a73217c9d6f",
+  "voice_profile_reported": {
+    "voice": "Yunjian (Male)",
+    "rate": "-15%",
+    "volume": "+10%",
+    "pitch": 0
+  },
+  "note": "Split at detected long pauses. Labels follow supplied recording order; text and tone verification pending. No normalization or speed changes. MP3 reencoded for accurate boundaries.",
+  "clips": [
+    {
+      "id": "L01-001",
+      "hanzi": "最近。",
+      "file": "L01-001.mp3",
+      "source_start": 0,
+      "source_end": 0.98,
+      "sha256": "7de073d6f8243e11dfef5176aac1617524483e42e2767eb65c9cfbeaab12a683",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-002",
+      "hanzi": "怎么样？",
+      "file": "L01-002.mp3",
+      "source_start": 1.26,
+      "source_end": 2.31,
+      "sha256": "56cd0782ea09c1d7e1d0aebebb4f2810af108515566d2817025ebbdd1b0fffdd",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-003",
+      "hanzi": "还行。",
+      "file": "L01-003.mp3",
+      "source_start": 2.65,
+      "source_end": 3.64,
+      "sha256": "f40daa823dfcdef7ba42fab88836ee9d2e4150d3bdafb38f9e1880ceb83a2a19",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-004",
+      "hanzi": "有点。",
+      "file": "L01-004.mp3",
+      "source_start": 3.93,
+      "source_end": 4.9,
+      "sha256": "22db0afffa56502cedc9b772f855b554136b36e3075eb05abab0458f3aab843f",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-005",
+      "hanzi": "累。",
+      "file": "L01-005.mp3",
+      "source_start": 5.19,
+      "source_end": 5.86,
+      "sha256": "68363087208106e81fbbb2e48798cee2ce927064f7d1c8915165a6778dcf0503",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-006",
+      "hanzi": "忙。",
+      "file": "L01-006.mp3",
+      "source_start": 6.19,
+      "source_end": 6.88,
+      "sha256": "662830cb8ec34e052bea88c84e3769648dc5544b4c22464eb8862eef9b7824f5",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-007",
+      "hanzi": "不错。",
+      "file": "L01-007.mp3",
+      "source_start": 7.19,
+      "source_end": 8.11,
+      "sha256": "1bf990606c0f44bc2f8e8fa1e7ecc32f2de591c407e47c75521e970d54ff1e1d",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-008",
+      "hanzi": "工作。",
+      "file": "L01-008.mp3",
+      "source_start": 8.42,
+      "source_end": 9.4,
+      "sha256": "a2e4351c27ce14d17b1f37209dca7287b9c1751780c1473abeea8484ffa8e412",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-010",
+      "hanzi": "最近咋样？",
+      "file": "L01-010.mp3",
+      "source_start": 9.7,
+      "source_end": 11.14,
+      "sha256": "d7398e925b66f1370022d766bbd20b03e14a8bd8911d7d880ae491bd8484a3d3",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-011",
+      "hanzi": "马马虎虎。",
+      "file": "L01-011.mp3",
+      "source_start": 11.47,
+      "source_end": 12.85,
+      "sha256": "acad3e78f05d299701df62b9914f8100df67d63f14c7fd331f605964ad1a977e",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-012",
+      "hanzi": "就那样吧。",
+      "file": "L01-012.mp3",
+      "source_start": 13.15,
+      "source_end": 14.51,
+      "sha256": "b1bfbcf5fe2397c7f92edcbf95a8e8b732cdc62ffce23edeacb3a614211c9231",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-013",
+      "hanzi": "挺好的呀！",
+      "file": "L01-013.mp3",
+      "source_start": 14.86,
+      "source_end": 16.35,
+      "sha256": "61db966caca88244d74713e36694661af255b935486006706fbc3cbe90f8f206",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-014",
+      "hanzi": "忙死了！",
+      "file": "L01-014.mp3",
+      "source_start": 16.71,
+      "source_end": 17.89,
+      "sha256": "8b0d5cdfa841a8c195c624200db8a406c9566864c5908faf63f94b3ead6d908b",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-015",
+      "hanzi": "累死我了！",
+      "file": "L01-015.mp3",
+      "source_start": 18.22,
+      "source_end": 19.66,
+      "sha256": "a90d108a34a4cc3e022fc7b9af58505190e6c1942fa22bfa1973b355d49ca1b1",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-016",
+      "hanzi": "别提了！",
+      "file": "L01-016.mp3",
+      "source_start": 20.02,
+      "source_end": 21.16,
+      "sha256": "894f9f4fd089ac0c089544a7f44f25e62146885256f353a7434489fbc7fd21fb",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-017",
+      "hanzi": "还凑合。",
+      "file": "L01-017.mp3",
+      "source_start": 21.54,
+      "source_end": 22.78,
+      "sha256": "f4933ea8fbbe67cbde16a9df981ac7b3160f9b5dd9a28770152e0f3641563a36",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-019",
+      "hanzi": "没啥事儿。",
+      "file": "L01-019.mp3",
+      "source_start": 23.09,
+      "source_end": 24.18,
+      "sha256": "6831e1ab307f2f3c53293df6afd01481cb83e01798fea6e1284a55b321e8956a",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-021",
+      "hanzi": "我最近有点累。",
+      "file": "L01-021.mp3",
+      "source_start": 24.49,
+      "source_end": 26.12,
+      "sha256": "adb8506d897e9e23e1b3cb6da7e41d0ba6c587605c9cc4607fe4f5afe0604b38",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-023",
+      "hanzi": "工作很忙。",
+      "file": "L01-023.mp3",
+      "source_start": 26.43,
+      "source_end": 27.82,
+      "sha256": "3797c5e10fa7335076cdbe026c626f9fcfac992bb185d7d019890dc217dc4258",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-024",
+      "hanzi": "没睡好。",
+      "file": "L01-024.mp3",
+      "source_start": 28.12,
+      "source_end": 29.26,
+      "sha256": "9fd4544170b3cc60874d6b28f9b6d6e9e8f90ed6124d3a27e6717490e943b6d6",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-025",
+      "hanzi": "我想休息一下。",
+      "file": "L01-025.mp3",
+      "source_start": 29.58,
+      "source_end": 31.21,
+      "sha256": "781d51207cced0ee27496b114ac44720ea6423d981b1f9c750b3c8219fa2827c",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-026",
+      "hanzi": "你先忙吧！",
+      "file": "L01-026.mp3",
+      "source_start": 31.56,
+      "source_end": 33.03,
+      "sha256": "3c51cf68fd3f23139257e00af5c1059844593ab57156e5fa81cf647324971918",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-028",
+      "hanzi": "你在忙什么呢？",
+      "file": "L01-028.mp3",
+      "source_start": 33.37,
+      "source_end": 35.12,
+      "sha256": "7dec0ff9ab2ed9d4d1437e3029fb9dbb979d26ee8a73116feca285ff3490def7",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-029",
+      "hanzi": "为什么有点累？",
+      "file": "L01-029.mp3",
+      "source_start": 35.45,
+      "source_end": 37.1,
+      "sha256": "90da5255ef326bc6c9275b3311d7a492ff653a6e05f7b912091f4ff45c649823",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-030",
+      "hanzi": "最近有什么好事吗？",
+      "file": "L01-030.mp3",
+      "source_start": 37.41,
+      "source_end": 39.5,
+      "sha256": "1904b9bcbf7a24354a884137b0cd239701c4cf4edbf385ae272e4e4c09997240",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-031",
+      "hanzi": "最近工作怎么样？",
+      "file": "L01-031.mp3",
+      "source_start": 39.83,
+      "source_end": 41.8,
+      "sha256": "cabfcb04a0ad4488bf15ee169c94d5059acb7ba49ce3308176ac6ae8c6ae109e",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-032",
+      "hanzi": "你想休息一下吗？",
+      "file": "L01-032.mp3",
+      "source_start": 42.13,
+      "source_end": 44.07,
+      "sha256": "354be93586b01333f3c2c09df59f756edde7f0e7005a1103b1cc43d8eda1c04c",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-033",
+      "hanzi": "好，我们下次再聊吧！",
+      "file": "L01-033.mp3",
+      "source_start": 44.45,
+      "source_end": 46.81,
+      "sha256": "d9b5ab935a5266c0ba6f7680d3728e37461bc6e4b86b77c69dbc0faf47e36a25",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-034",
+      "hanzi": "我挺好的，谢谢！",
+      "file": "L01-034.mp3",
+      "source_start": 47.15,
+      "source_end": 49.41,
+      "sha256": "96f43bd218f5179612013d2394a17db32a5abf5b3b0084dc507b2d183fe0ed20",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-035",
+      "hanzi": "笑死我了！",
+      "file": "L01-035.mp3",
+      "source_start": 49.74,
+      "source_end": 51.3,
+      "sha256": "b0618f7fb84a8db6b9e790b9292c55a82eafb69997e360735f761309d312a951",
+      "status": "pending_text_tone_review"
+    },
+    {
+      "id": "L01-036",
+      "hanzi": "我有点累。",
+      "file": "L01-036.mp3",
+      "source_start": 51.66,
+      "source_end": 52.83,
+      "sha256": "de887c2c06ff99a8c72684938543b9768fae5be1ea5200b812c2f57103e6deed",
+      "status": "pending_text_tone_review"
+    }
+  ]
+}
