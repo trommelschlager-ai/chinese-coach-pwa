@@ -56,6 +56,12 @@ with sync_playwright() as p:
             open_stage(0);capture("01-words")
             click("Слова →");capture("01-words-page2")
             click("Письмо: 忙 · 累 · 近");capture("01-writing")
+            paper=page.locator(".hanzi-paper")
+            box=paper.bounding_box()
+            assert abs(box["width"]-box["height"])<=1, "Writing surface must be square"
+            assert box["width"]>=min(width-20,380,height-420)-1, "Writing surface too small"
+            assert page.locator(".hanzi-paper svg").count()==1, "Missing writing surface"
+            assert page.get_by_role("button",name="Вернуться к словам",exact=True).bounding_box()["y"]+44<=height+1, "Writing controls must fit viewport"
             for n in range(4):
                 if n==0: open_stage(1)
                 else: click("Далее")
