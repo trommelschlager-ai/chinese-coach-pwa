@@ -383,6 +383,18 @@ try {
   await sayInCall('再见');
   assert.match(await page.locator('#street-call-summary').innerText(),/Грамматические ошибки в проверенном тексте: 1/);
   assert.match(await page.locator('#street-call-summary').innerText(),/Проверки распознанного текста: 1/);
+  await page.locator('#street-call-practice').click();
+  assert.match(await page.locator('#body').innerText(),/Восстанови изученный образец/);
+  await page.locator('#street-review-entry').fill('我八点起床');
+  await page.locator('#street-review-check').click();
+  assert.match(await page.locator('#body').innerText(),/Не совпало с образцом/);
+  assert.match(await page.locator('#body').innerText(),/我七点起床/);
+  await page.locator('#street-review-entry').fill('我七点起床');
+  await page.locator('#street-review-check').click();
+  assert.match(await page.locator('#body').innerText(),/Самостоятельно: 0/);
+  assert.match(await page.locator('#body').innerText(),/С подсказкой: 1/);
+  await page.locator('#street-review-back').click();
+  assert.match(await page.locator('#street-call-summary').innerText(),/Грамматические ошибки в проверенном тексте: 1/);
   await page.locator('#street-call-finish').click();
   assert.deepEqual(errors,[]);
   console.log('PASS incoming call, exact slowed audio, microphone retry and three voice turns '+width+'px');
