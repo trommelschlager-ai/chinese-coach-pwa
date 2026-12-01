@@ -67,8 +67,42 @@ const workTask=turn('你今天有什么任务？','Nǐ jīntiān yǒu shénme r�
 const shopColor=turn('您喜欢什么颜色？','Nín xǐhuan shénme yánsè?','Какой цвет вам нравится?','我喜欢黑色。','Wǒ xǐhuan hēisè.','Мне нравится чёрный.',/^(?:我)?(?:喜欢|想要|要)?(?:黑色|白色|红色|蓝色|绿色|黄色|灰色|棕色|粉色|黑的|白的|红的|蓝的|都可以|什么颜色都可以)$/);
 const shopSize=turn('您要什么尺码？','Nín yào shénme chǐmǎ?','Какой размер вам нужен?','我要大号。','Wǒ yào dà hào.','Мне нужен большой размер.',/^(?:我)?(?:要|想要|穿)?(?:小号|中号|大号|加大号|[sSmMlL]|[xX][lL]|[一二三四五六七八九十]{1,4}号|\d{2}号|不知道|还不知道)$/);
 
+
+// Contextual grammar: full constructions and meaningful short answers share the same task.
+const futureReason=turn('你为什么学习中文？','Nǐ wèishénme xuéxí Zhōngwén?','Почему ты учишь китайский?','因为我喜欢中文。','Yīnwèi wǒ xǐhuan Zhōngwén.','Потому что мне нравится китайский.',/^(?:因为)?(?:我)?(?:喜欢中文|喜欢汉语|喜欢中国|想去中国|想在中国工作|想和中国人聊天|工作需要|为了工作|为了旅游|有兴趣|有意思|不知道|不想说)$/);
+const futureCondition=turn('如果明天有空，你做什么？','Rúguǒ míngtiān yǒu kòng, nǐ zuò shénme?','Если завтра будет время, что ты сделаешь?','我就去公园。','Wǒ jiù qù gōngyuán.','Тогда пойду в парк.',/^(?:如果明天有空)?(?:我)?(?:就|想|要|打算)?(?:去公园|去超市|去图书馆|去中国|看书|学习|学中文|练习中文|运动|跑步|游泳|休息|见朋友|看电影|不知道|还没想好)$/);
+const choiceCompare=turn('地铁和公交车，哪个更方便？','Dìtiě hé gōngjiāochē, nǎ ge gèng fāngbiàn?','Метро или автобус — что удобнее?','地铁比公交车方便。','Dìtiě bǐ gōngjiāochē fāngbiàn.','Метро удобнее автобуса.',/^(?:(?:我觉得)?(?:地铁|公交车)(?:更|比较)?方便|(?:我觉得)?地铁比公交车(?:更)?方便|(?:我觉得)?公交车比地铁(?:更)?方便|地铁|公交车|一样方便|都方便|不知道)$/);
+const choiceConcession=turn('不管天气好还是不好，你都会运动吗？','Bùguǎn tiānqì hǎo háishi bù hǎo, nǐ dōu huì yùndòng ma?','Будешь заниматься спортом независимо от погоды?','不管天气好还是不好，我都会运动。','Bùguǎn tiānqì hǎo háishi bù hǎo, wǒ dōu huì yùndòng.','Буду заниматься спортом при любой погоде.',/^(?:会|不会|不一定|看天气|(?:我)?(?:都)?(?:会|不会)运动|(?:不管天气好还是不好|不管下雨还是晴天)(?:我)?都(?:会|不会|要)运动|天气好(?:我)?就运动(?:天气不好(?:我)?就不运动)?)$/);
+const causeParts=/^因为((?:我)?(?:喜欢中文|喜欢汉语|喜欢中国|想去中国|想在中国工作|想和中国人聊天|工作需要))所以((?:我)?(?:每天|常常|经常)?(?:学习中文|学中文|学习汉语|学汉语|学习|练习中文|练习汉语|练习))$/;
+function grammarDetails(current,value,parts){
+ if(current===futureReason||current===learnWhy){
+  const m=value.match(causeParts);
+  if(m)return {structure:'cause',cause:m[1],result:m[2]};
+ }
+ if(current===futureCondition){
+  const m=value.match(/^如果(明天有空)(?:我)?就(.+)$/);
+  if(m&&current.answers.test(m[2]))return {structure:'condition',condition:m[1],result:m[2]};
+ }
+ if(current===choiceCompare){
+  const m=value.match(/^(?:我觉得)?(地铁|公交车)比(地铁|公交车)(?:更)?方便$/);
+  if(m&&m[1]!==m[2])return {structure:'comparison',preferred:m[1],other:m[2],property:'方便'};
+ }
+ if(current===choiceConcession){
+  const m=value.match(/^不管(天气好|下雨)还是(不好|晴天)(?:我)?都((?:会|不会|要)运动)$/);
+  if(m&&current.answers.test(value))return {structure:'concession',first:m[1],second:m[2],result:m[3]};
+ }
+ if(parts&&/^我?(?:每天)?(?:早上)?先/.test(value)&&/再/.test(value))return {structure:'sequence',steps:parts.slice()};
+ return null;
+}
+
 export const STREET_CALL_TOPICS=Object.freeze({
  ...missions,
+ future:Object.freeze([
+  turn('你下个月打算做什么？','Nǐ xià ge yuè dǎsuàn zuò shénme?','Что планируешь делать в следующем месяце?','我打算去上海。','Wǒ dǎsuàn qù Shànghǎi.','Собираюсь в Шанхай.',/^(?:我)?(?:下个月)?(?:打算|想|要|准备|希望)?(?:下个月)?(?:去上海|去北京|去中国|旅游|旅行|学习中文|学中文|提高中文水平|工作|休息|看朋友|没有计划|没计划|还没想好)$/),
+  futureReason,futureCondition,STREET_CALL_TURNS[2]
+ ]),
+ choices:Object.freeze([choiceCompare,choiceConcession,STREET_CALL_TURNS[2]]),
+
 
  transport:Object.freeze([
   turn('你怎么去上班？','Nǐ zěnme qù shàngbān?','Как ты добираешься до работы?','我坐地铁去上班。','Wǒ zuò dìtiě qù shàngbān.','Я езжу на работу на метро.',/^(?:我)?(?:每天|常常|一般|通常)?(?:坐(?:地铁|公交车|公共汽车|出租车|火车)|骑车|骑自行车|走路|步行|开车)(?:去(?:上班|公司|工作))?$|^(?:我)?(?:在家工作|不上班|不工作|没工作|退休了?)$/),
@@ -405,9 +439,11 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    const candidate=current.answers.test(rawCandidate)?rawCandidate:current.answers.test(particleCandidate)?particleCandidate:rawCandidate;
    const allowCompound=activityQuestion||(selectedTopic==='hobby'&&index===0)||current===STREET_CALL_TOPICS.plans[0];
    const parts=allowCompound&&!current.answers.test(candidate)?compoundParts(text,current,activityQuestion):null;
+   const grammar=grammarDetails(current,value,parts);
+   const grammarAccepted=grammar?.structure==='cause';
    let assessment=null;
    try{assessment=assessReply?.(text,current.prompt)||null}catch{}
-   if(!current.answers.test(candidate)&&!parts){
+   if(!current.answers.test(candidate)&&!parts&&!grammarAccepted){
      stats.retries++;needSupport();review=true;example=current.model;
      if(assessment?.correction?.zh&&current.answers.test(clean(assessment.correction.zh))){
        example=assessment.correction;feedback='Попробуй исправить предложение и повторить.';
@@ -500,6 +536,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
        if(!/不学|没学/.test(value)&&!/^(?:我)?不学/.test(value))turns.splice(index+1,0,learnWhy);
      }
    }
+   if(grammar){sessionFacts.lastGrammar=grammar;stats.grammar=(stats.grammar||0)+1;}
    stats.accepted++;if(parts)stats.compound++;
    // Short correct replies count exactly like long ones. A challenge is optional and bounded.
    if(!struggle)streak++;else streak=0;
