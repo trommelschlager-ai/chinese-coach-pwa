@@ -34,14 +34,14 @@ test('unsupported meal correction cannot erase or invent a negated fact',()=>{
 
 test('correcting meeting availability from free to unavailable skips the invite steps',()=>{
  const call=callFor('meetings');
- const first=call.answer('我明天有空');
+ const first=call.answer('明天有空');
  assert.equal(first.index,1);
  assert.equal(first.turn.prompt.zh,'一起吃饭吧！');
  const acceptedBefore=first.stats.accepted;
  const correction=call.answer('不对，我明天没空');
  assert.equal(correction.kind,'reciprocal');
  assert.equal(correction.index,1);
- assert.equal(correction.sessionFacts.meetingAvailability,'我明天没空');
+ assert.equal(correction.sessionFacts.meetingAvailability,'明天没空');
  assert.equal(correction.stats.accepted,acceptedBefore);
  assert.equal(correction.turn.prompt.zh,'先走啦！');
  assert.equal(correction.stats.context,1);
