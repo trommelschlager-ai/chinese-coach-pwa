@@ -44,6 +44,40 @@ os.chdir(v71)
 model_ctx=runpy.run_path(str(v71/'scripts/fit-street-v71.py'))
 os.chdir(audit)
 model=model_ctx['m']; rules=model_ctx['rules']; vector=model_ctx['vector']; eligible=model_ctx['eligible']
+# Read-only probe of frozen V6, independent of hybrid decision thresholds.
+probe = r"""
+import {createInterface} from 'node:readline';
+import {analyzeAlignedPrompt} from '../assets/panda-tone-validator-v6.mjs';
+for await (const line of createInterface({input:process.stdin})) {
+ const q=JSON.parse(line);
+ if(!q.intervals){console.log(JSON.stringify({reason:'missing_alignment'}));continue;}
+ const raw=Buffer.from(q.pcm,'base64');
+ const x=Float32Array.from({length:raw.length/4},(_,i)=>raw.readFloatLE(i*4));
+ const a=analyzeAlignedPrompt({sampleRate:24000,getChannelData:()=>x},q.tokens,q.intervals);
+ const s=a.syllables[0];
+ if(!s){console.log(JSON.stringify({reason:a.status}));continue;}
+ const points=a.points.filter(p=>p.t>=s.start&&p.t<s.end);
+ const span=points.length?points.at(-1).t-points[0].t:0;
+ const bins=[0,0,0,0,0];
+ if(span>0)for(const p of points)bins[Math.min(4,Math.floor(5*(p.t-points[0].t)/span))]++;
+ const reason=points.length<8?'few_points':span<.05||span<(s.end-s.start)*.35?'short_span':!bins[0]||!bins[4]||bins.filter(Boolean).length<4?'sparse_bins':s.contour?'ok':'other';
+ const pp=q.praat.filter(p=>p.time>=s.start&&p.time<s.end);
+ console.log(JSON.stringify({reason,points:points.length,span,bins,duration:s.end-s.start,praat_points:pp.length,praat_span:pp.length?pp.at(-1).time-pp[0].time:0}));
+}
+"""
+probe_path=v7/'scripts/contour-probe.mjs'
+assert not probe_path.exists()
+probe_path.write_text(probe)
+try:
+    inputs=[prep(c,c['char']) for c in cases]
+    result=subprocess.run(['node',str(probe_path)],input=''.join(json.dumps(q)+'\\n' for q in inputs),text=True,capture_output=True,check=True,timeout=120,cwd=v7)
+    measures=[json.loads(line) for line in result.stdout.splitlines()]
+    assert len(measures)==len(cases)
+    report=[dict(file=c['id'],sha256=c['sha256'],**m) for c,m in zip(cases,measures)]
+    (out/'contour-probe.json').write_text(json.dumps(report,indent=2))
+    print('CONTOUR_PROBE '+json.dumps(report))
+finally:
+    probe_path.unlink()
 nodes=[subprocess.Popen(['node','--experimental-strip-types','scripts/measure-street-v7.mjs'],cwd=p,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) for p in (v7,v71)]
 def send(node,q):
     node.stdin.write(json.dumps(q)+'\n');node.stdin.flush()
