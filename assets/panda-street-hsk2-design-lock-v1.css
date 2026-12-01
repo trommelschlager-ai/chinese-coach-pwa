@@ -75,7 +75,7 @@ body[data-screen="call"] .nav:empty{display:none}
 .cover-grid .tile:before{content:attr(data-icon);float:left;margin-right:6px;color:#986224;font-size:19px;line-height:1.15}
 .writing .cardline{grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:12px}
 .writing .cardline .sub{grid-column:1/-1}
-.writing .hanzi-paper{width:min(100%,250px,28dvh);min-width:min(100%,160px)}
+.writing .hanzi-paper{width:min(100%,380px,max(160px,calc(100dvh - 420px)));min-width:0}
 @media(max-height:800px){
   body[data-writing="yes"] #view{gap:6px;padding-block:6px}
   .writing{gap:6px}
@@ -101,7 +101,7 @@ body[data-screen="call"] .nav:empty{display:none}
   .word-grid .panel{padding-block:7px;gap:3px}
   .word-grid{gap:6px}
   .words-intro{grid-template-columns:42px minmax(0,1fr)}
-  .writing .hanzi-paper{width:min(100%,190px,26dvh)}
+  .writing .hanzi-paper{width:min(100%,380px,max(160px,calc(100dvh - 420px)))}
   body[data-stage="6"] .art-challenge{height:clamp(65px,12dvh,90px);aspect-ratio:auto}
   body[data-stage="6"] .art-challenge img{top:-155%}
   body[data-stage="6"] textarea{min-height:48px;padding:6px 9px}
@@ -283,3 +283,12 @@ body[data-screen="call"] .call-sheet-hint{font-size:18px;color:#ffe4aa}
 body[data-screen="call"] #counter::after{content:" · H"}
 @media(max-height:700px){body[data-screen="call"] .call{gap:4px;padding:5px}body[data-screen="call"] .call .call-phrase{padding:5px}body[data-screen="call"] .call .call-mic{min-height:48px} .call-incoming-actions .call-glyph{width:58px;height:58px}}
 @media(max-height:460px){body[data-screen="call"] .call-portrait{min-height:40px}body[data-screen="call"] .call .zh{font-size:21px}body[data-screen="call"] .call .py{font-size:13px}}
+
+/* Writing: prioritize usable stroke area, preserve all seven controls and square aspect. */
+body[data-writing="yes"] #view{gap:6px;padding-block:6px}
+.writing{gap:6px;min-width:0}
+.writing .cardline{padding-block:0;gap:2px 12px;text-align:center}
+.writing .actions{gap:6px}
+.writing button{min-height:44px;padding-block:7px}
+.writing .result{min-height:40px;line-height:1.25;font-size:15px}
+.writing .hanzi-paper{aspect-ratio:1;align-self:start}
