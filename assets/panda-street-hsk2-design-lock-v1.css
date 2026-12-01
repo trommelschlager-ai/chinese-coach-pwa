@@ -48,3 +48,19 @@ body[data-screen="call"] .call{padding:9px;gap:8px}
 body[data-screen="call"] #progress{background:#24282e}
 body[data-screen="call"] .nav:empty{display:none}
 @media(max-height:700px){.call-portrait{max-height:30dvh;aspect-ratio:auto;height:30dvh}.call-portrait img{top:-27.6%}}
+
+/* Crops from immutable approved illustrations, not flattened interactive screens. */
+.locked-art{position:relative;overflow:hidden;border-radius:14px;min-width:0;background:#d7ad78;isolation:isolate}
+.locked-art img{position:absolute;height:auto;max-width:none;display:block}
+.cover-intro{display:grid;grid-template-columns:31% minmax(0,1fr);gap:8px;align-items:stretch}
+.cover-intro .cardline{padding:9px 5px}
+.cover-intro .zh{font-size:clamp(29px,7vw,39px)}
+.art-cover{aspect-ratio:0.76}
+.art-cover img{width:277.78%;left:0;top:-35%}
+.words-intro{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:12px}
+.art-words{aspect-ratio:1}
+.art-words img{width:277.78%;left:0;top:-45%}
+.art-challenge{aspect-ratio:2.55;max-height:23dvh}
+.art-challenge img{width:102.04%;left:-1.02%;top:-94%}
+#view>.panel,.call,.hero{overflow-wrap:anywhere}
+@media(max-height:740px){.art-challenge{max-height:18dvh}.tile{min-height:60px}.words-intro{grid-template-columns:52px minmax(0,1fr)}}
