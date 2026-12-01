@@ -17,9 +17,9 @@ const lessons = [
 const introduction = [
   lessons[0],
   ['Страна', '你来自哪里？', 'Nǐ láizì nǎlǐ?', 'Ты откуда?', '我来自俄罗斯。', 'Wǒ láizì Éluósī.', 'Я из России.', ['我', '来自', '俄罗斯']],
-  ['Город', '你现在住在哪儿？', 'Nǐ xiànzài zhù zài nǎr?', 'Где ты сейчас живёшь?', '我现在住在莫斯科。', 'Wǒ xiànzài zhù zài Mòsīkē.', 'Я сейчас живу в Москве.', ['我', '现在', '住在', '莫斯科']],
+  ['Город', '你现在住在哪里？', 'Nǐ xiànzài zhù zài nǎlǐ?', 'Где ты сейчас живёшь?', '我现在住在莫斯科。', 'Wǒ xiànzài zhù zài Mòsīkē.', 'Я сейчас живу в Москве.', ['我', '现在', '住在', '莫斯科']],
   ['Работа', ...lessons[2].slice(1)],
-  ['Увлечения', ...lessons[3].slice(1)]
+  ['Увлечения', '你的爱好是什么？', 'Nǐ de àihào shì shénme?', 'Какое у тебя хобби?', '我的爱好是听音乐。', 'Wǒ de àihào shì tīng yīnyuè.', 'Моё хобби — слушать музыку.', ['我的爱好', '是', '听音乐']]
 ];
 
 const personalQuestions = [
@@ -50,6 +50,7 @@ function button(label, action, className = '') {
 function heading(title) {
   stopListening();
   stopListening = () => {};
+  stopClip();
   view.replaceChildren();
   nav.replaceChildren();
   const heading = element('h1', title);
@@ -59,11 +60,46 @@ function heading(title) {
   heading.focus();
 }
 
+// User-supplied LuvVoice recordings for the lesson preview. Android listening QA is pending.
+const introductionClips = new Map([
+  ["我叫米沙。","about07.mp3"],
+  ["我来自俄罗斯。","about08.mp3"],
+  ["我现在住在莫斯科。","about09.mp3"],
+  ["我在公司工作。","about10.mp3"],
+  ["我的爱好是听音乐。","about11.mp3"],
+  ["你来自哪里？","about13.mp3"],
+  ["你现在住在哪里？","about15.mp3"],
+  ["你的爱好是什么？","about17.mp3"]
+]);
+let currentClip;
+
+function stopClip() {
+  currentClip?.pause();
+  currentClip = undefined;
+}
+
 function phrase(zh, py, ru) {
   const card = element('section', '', 'panel cardline');
   const hanzi = element('p', zh, 'zh');
   hanzi.lang = 'zh-Hans';
   card.append(hanzi, element('p', py, 'py'), element('p', ru));
+  const clip = introductionClips.get(zh);
+  if (clip) {
+    const feedback = status();
+    const play = button('Послушать', async () => {
+      stopListening();
+      stopClip();
+      feedback.textContent = '';
+      const audio = new Audio('./assets/hsk2-about-me/voice-luvvoice-20261120/' + clip);
+      currentClip = audio;
+      try {
+        await audio.play();
+      } catch {
+        if (currentClip === audio) feedback.textContent = 'Аудио не загрузилось. Попробуй ещё раз.';
+      }
+    });
+    card.append(play, feedback);
+  }
   return card;
 }
 
@@ -119,6 +155,7 @@ function speechInput(input, feedback) {
       feedback.textContent = 'Голосовой ввод недоступен. Напиши ответ.';
       return;
     }
+    stopClip();
     const recognition = new Recognition();
     recognition.lang = 'zh-CN';
     recognition.interimResults = false;
@@ -150,7 +187,11 @@ function speechInput(input, feedback) {
   stopListening = () => {
     const recognition = active;
     active = undefined;
-    if (recognition) recognition.abort();
+    if (recognition) {
+      recognition.abort();
+      mic.disabled = false;
+      feedback.textContent = '';
+    }
   };
   return mic;
 }
