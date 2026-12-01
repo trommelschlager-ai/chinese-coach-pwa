@@ -24,7 +24,6 @@ test('meeting semantics handles availability statements without demanding a fixe
  for(const [text,canonical] of [
   ['我明天有事','没时间'],
   ['明天我有安排','没时间'],
-  ['我明天要上班','没时间'],
   ['我明天可以','有时间'],
   ['明天没问题','有时间']
  ]){
@@ -54,6 +53,11 @@ test('busy semantics understands everyday paraphrases but does not collapse nega
  naturalDirect.answer('会');
  const direct=naturalDirect.answer('我不太忙');
  assert.equal(direct.kind,'next');
+ const workIsAmbiguous=practice('meetings');
+ const ambiguous=workIsAmbiguous.answer('我明天要上班');
+ assert.notEqual(ambiguous.kind,'next');
+ assert.equal(ambiguous.index,0);
+ assert.notEqual(ambiguous.sessionFacts.meetingAvailability,'没时间');
  for(const [topic,setup,text] of [
   ['daily',[],'我不吃饭'],
   ['daily',[],'我还没吃饱'],
