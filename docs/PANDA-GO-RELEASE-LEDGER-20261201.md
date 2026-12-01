@@ -120,3 +120,9 @@ Full local clone/test execution unavailable in current environment (DNS to githu
 
 ## Brain memory reconciliation (PR #306)
 - Imported only the four conflict-free bounded-memory hunks and three matching tests from #306: summaries of reviewed confirmed name/city/profession/family facts, explicit study-focus deletion/replacement, contextual short preferences, optional focused review. Added unknown-field/opt-out and unconfirmed-ASR no-write checks. Shared opt-in and exact-audio boundaries remain in place. Corrected bú zài sandhi in the new deletion phrase. Kept #338 short-answer behavior: do not activate the old mandatory full-answer coach in ordinary conversation, and do not wholesale replace newer preview/core or grammar modules. Other #306 hunks still require separate reconciliation. CI pending.
+
+## Sixth integration checkpoint
+- 672cac8 checks: HSK1 foundations now passed; next legacy failures v172/v175 use retired v373 DOM. Updated those checks to execute the real current seven-route map and six-link home, preserve exact archived artwork, and test actual lock labels, tap prevention and progress non-mutation. No historical gate code removed.
+- HSK2 full-cover workflow failed only obsolete data-lesson overlay links. All ten original PNG checksum/dimension checks retained; new checks require all current jade catalog links, per-lesson cover renderer bindings, exact ten active cover Git blob hashes and their offline presence. No images changed.
+- HSK2 About Me speech art had restored visibility but generic premium detail-hero display:block forced 336px image and stacked message; scoped speech grid restores side-by-side layout. No palette or audio change; CI pending.
+- #260 verified all 27 split audio files and three original MP3s equal the import PR by Git blob and size, all 27 registered and in offline pack. Recorded in PR #340 comment 7312973819. Not a tone correctness guarantee.

@@ -11,10 +11,11 @@ const sw=read('sw.js');
 const pack=JSON.parse(read('assets/offline-pack.json'));
 assert(root.includes('assets/panda-reference-v175.css?v=175'),'Home approved stylesheet must remain');
 assert(lesson.includes('assets/panda-approved-three-screen-v172.css?v=172'),'Legacy lesson approved stylesheet must remain');
-assert(map.includes('assets/hsk1-approved-v373.png'),'Map must preserve the approved v373 artwork');
+assert.equal(require('node:crypto').createHash('sha1').update('blob '+fs.statSync('assets/hsk1-approved-v373.png').size+'\0').update(fs.readFileSync('assets/hsk1-approved-v373.png')).digest('hex'),'07b047ca617b49217d7b6d3edac5e88c09e5b01f','Archived approved v373 art must remain intact');
+require('./hsk1-map-contract.cjs').mapLinks(map);
 assert(map.includes('href="./panda-voice-pilot.html"'),'Panda AI must remain accessible as the third practice button');
 assert(map.includes('href="./hsk1-pronunciation.html"')&&map.includes('href="./hsk1-rhythm.html"'),'Both practice routes must remain');
-const currentHome=root.match(/panda-v130\.js\?v=\d+/)?.[0];assert(currentHome,'Home must use versioned Panda script');
+const currentHome=root.match(/panda-v130\.js\?v=[A-Za-z0-9._-]+/)?.[0];assert(currentHome,'Home must use versioned Panda script');
 assert(root.includes('panda-hsk-scenic-v315.css?v=315'),'Approved scenic home CSS missing');
 assert(root.includes('panda-home-photo1-v319.css?v=319'),'Exact photo1 CSS must load');
 assert(lesson.includes('hsk1-foundations-v152.js?v=230'),'Lesson step icons must refresh');
@@ -25,15 +26,14 @@ assert(lesson.includes('hsk1-voices-map-v160.js'),'Do not alter the female and m
 assert(lesson.includes('hsk1-native-human-map-v167.js'),'Existing 59 real voice samples remain available');
 for(const name of ['fan','lantern','pagoda'])
  assert(homeJs.includes(name+':'),'HSK 4–6 motif '+name+' missing');
-const levelSection=homeJs.slice(homeJs.indexOf('function home(){'),homeJs.indexOf('function learn(){'));
-for(const name of ['Начальный уровень','Продолжающий уровень'])assert(levelSection.includes(name),'Required visible level missing: '+name);
-assert(!levelSection.includes("['3','chat'")&&!levelSection.includes('pg-hsk-unavailable'),'Old HSK3–6 controls must not remain');
-assert(levelSection.includes('./hsk1-map.html'),'HSK1 must open actual map');
-assert(levelSection.includes('./hsk2-life-course.html?view=welcome'),'HSK2 must open the current ten-theme course');
-const m=new JSDOM(map).window.document;
-assert.equal(m.querySelectorAll('nav.hotspots > a.lesson').length,7,'Map must preserve seven approved clickable hotspots');
-for(const [i,file] of ['hsk1-first-v189.html','hsk1-second-v203.html','hsk1-third-v212.html','hsk1-fourth-v214.html','hsk1-fifth-v227.html','hsk1-family-v231.html','hsk1-weather-v231.html'].entries())
- assert.equal(m.querySelector('nav.hotspots > a[data-num="'+(i+1)+'"]')?.getAttribute('href').split('?')[0],'./'+file,'HSK1 route changed');
+const levelSection=homeJs.slice(homeJs.indexOf('const homeSixArt='),homeJs.indexOf('const homeFourArt='));
+const rendered=[];
+require('node:vm').runInNewContext(levelSection+'\nhome();',{frame:(html,cls)=>rendered.push(html)});
+const homeDoc=new JSDOM(rendered[0]).window.document;
+const routes=[...homeDoc.querySelectorAll('nav.pg-six-menu>a.pg-six-hit')];
+assert.deepEqual(routes.map(x=>x.getAttribute('href')),['./hsk-course-cover.html','./hsk-course-cover.html?level=2','./panda-street-hsk1-map.html','./hsk2-life-course.html?view=map','./panda-voice-pilot.html','./panda-street-ai-preview.html']);
+assert(routes.every(a=>a.getAttribute('aria-label')&&fs.existsSync(a.getAttribute('href').split('?')[0])));
+assert(!levelSection.includes('pg-hsk-unavailable'));
 assert(map.includes('pg-hsk1-path-v371')&&!map.includes('localStorage.clear('),'Approved map must preserve progress without destructive clearing');
 assert(read('assets/panda-reference-v175.css').includes('mountain-stairs.webp'),'Approved reference requires a traveller panda on the mountain route');
 const l=new JSDOM(lesson).window.document;
