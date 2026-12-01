@@ -502,6 +502,29 @@ export function saveStreetCallMemory(storage,snapshot){
  }catch{return false;}
 }
 
+// Session review is deliberately separate from dialogue and persistent learner memory.
+// Only verified written repairs become cards. Exact target practice does not grade fluency.
+export function createStreetErrorPractice(snapshot){
+ const cards=snapshot?.state==='complete'&&Array.isArray(snapshot.stats?.corrections)?
+  snapshot.stats.corrections.filter(x=>typeof x.zh==='string'&&x.zh&&typeof x.ru==='string'&&x.ru).slice(0,5).map(x=>({...x})): [];
+ let index=0,attempts=0,correct=0,wrong=0,shown=false;
+ const view=()=>({index,total:cards.length,attempts,correct,wrong,complete:index>=cards.length,
+  card:index<cards.length?{ru:cards[index].ru,why:cards[index].why||'',example:shown?{zh:cards[index].zh,py:cards[index].py}:null}:null});
+ return Object.freeze({snapshot:view,
+  reveal(){if(index<cards.length)shown=true;return view()},
+  answer(text){
+   if(index>=cards.length)return {kind:'complete',...view()};
+   const value=clean(text);if(!value)return {kind:'empty',...view()};
+   attempts++;
+   if(value===clean(cards[index].zh)){
+     if(!shown)correct++;
+     index++;shown=false;return {kind:'matched',...view()};
+   }
+   wrong++;shown=true;return {kind:'practice',...view()};
+  }
+ });
+}
+
 export function createStreetCall({assessReply=null,topic='greeting',personality='street',rng=Math.random,memory=null,adaptive=false}={}){
  let state='ringing',index=0,voiceTurns=0,review=false,speed=1,feedback='',example=null,clarification=null,aside=null,reaction=null,feedbackType=null,feedbackWhy='';
  const sessionFacts={},recapFacts={};
@@ -658,7 +681,7 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
      }
      stats.retries++;stats.grammarErrors++;needSupport();feedbackType='grammar';
      feedback='Грамматическая ошибка. Попробуй исправленный вариант.';
-     if(stats.corrections.length<5&&!stats.corrections.some(c=>c.zh===example.zh))stats.corrections.push({zh:example.zh,py:example.py||'',ru:example.ru||''});
+     if(stats.corrections.length<5&&!stats.corrections.some(c=>c.zh===example.zh))stats.corrections.push({zh:example.zh,py:example.py||'',ru:example.ru||'',why:feedbackWhy});
      return {kind:'retry',...snapshot()};
    }
    if(!fits){
