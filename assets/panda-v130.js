@@ -130,11 +130,9 @@ function homeFour(){
  '<a class="pg-four-hit pg-four-hit-1" href="./hsk-course-cover.html" aria-label="Начальный уровень HSK 1"></a>'+
  '<a class="pg-four-hit pg-four-hit-2" href="./hsk2-life-course.html?view=welcome" aria-label="Продолжающий уровень HSK 2"></a>'+
  '<a class="pg-four-hit pg-four-hit-3" href="./panda-street-hsk1-map.html" aria-label="Начальный разговорный уровень, Panda Street HSK 1"></a>'+
- '<button type="button" class="pg-four-hit pg-four-hit-4" aria-label="Продолжающий разговорный уровень, Panda Street HSK 2, скоро"></button>'+
- '</nav></div><div class="pg-four-note" role="status" hidden>Разговорный HSK 2 пока в разработке.</div><button hidden data-action="resume" aria-label="Продолжить предыдущий курс">Продолжить</button>',
+ '<a class="pg-four-hit pg-four-hit-4" href="./panda-street-hsk2-course.html" aria-label="Продолжающий разговорный уровень, Panda Street HSK 2"></a>'+
+ '</nav></div><button hidden data-action="resume" aria-label="Продолжить предыдущий курс">Продолжить</button>',
  'pg-home pg-hsk-page pg-photo1-home pg-four-approved');
- const note=root.querySelector('.pg-four-note');
- root.querySelector('.pg-four-hit-4').onclick=()=>{note.hidden=false;setTimeout(()=>{note.hidden=true},3500)};
 }
 function homeLegacy(){
  // v319: the approved original is shown unchanged; links are HTML hotspots.
