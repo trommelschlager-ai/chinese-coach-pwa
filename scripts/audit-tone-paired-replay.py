@@ -62,7 +62,7 @@ for await (const line of createInterface({input:process.stdin})) {
  if(span>0)for(const p of points)bins[Math.min(4,Math.floor(5*(p.t-points[0].t)/span))]++;
  const reason=points.length<8?'few_points':span<.05||span<(s.end-s.start)*.35?'short_span':!bins[0]||!bins[4]||bins.filter(Boolean).length<4?'sparse_bins':s.contour?'ok':'other';
  const pp=q.praat.filter(p=>p.time>=s.start&&p.time<s.end);
- console.log(JSON.stringify({reason,points:points.length,span,bins,duration:s.end-s.start,praat_points:pp.length,praat_span:pp.length?pp.at(-1).time-pp[0].time:0}));
+ console.log(JSON.stringify({reason,points:points.length,span,bins,duration:s.end-s.start,praat_points:pp.length,praat_span:pp.length?pp.at(-1).time-pp[0].time:0,start:s.start,end:s.end,audio_duration:x.length/24000,full_v6_points:a.points.length,full_praat_points:q.praat.length,v6_before:a.points.filter(p=>p.t<s.start).length,v6_after:a.points.filter(p=>p.t>=s.end).length,praat_before:q.praat.filter(p=>p.time<s.start).length,praat_after:q.praat.filter(p=>p.time>=s.end).length,full_praat_span:q.praat.length?q.praat.at(-1).time-q.praat[0].time:0}));
 }
 """
 probe_path=v7/'scripts/contour-probe.mjs'
