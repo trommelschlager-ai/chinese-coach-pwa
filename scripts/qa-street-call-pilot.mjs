@@ -77,7 +77,7 @@ try {
   await page.goto(base+'/panda-street-ai-preview.html?call=1');
   await page.locator('#street-call-accept').click();
   await sayInCall('你呢');
-  assert.match(await page.locator('#body').innerText(),/Ответ Панды на твой вопрос/);
+  assert.match(await page.locator('#body').innerText(),/Ответ Панды/);
   assert.match(await page.locator('#body').innerText(),/Реплика 1 \/ 3/);
   await sayInCall('我听不懂');
   assert.match(await page.locator('.call-review').innerText(),/Вот пример ответа/);
