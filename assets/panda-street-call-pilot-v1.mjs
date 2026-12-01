@@ -61,8 +61,26 @@ const missions={
 };
 const missionPriceQuestion=/^(?:请问)?(?:这个|那个|一斤|一公斤|苹果|香蕉|这件衣服|这双鞋|一碗面|这碗面|面条|牛肉面)?(?:多少钱|什么价钱|怎么卖|多少钱一斤)$/;
 
+
+const transportTransfer=turn('你需要换车吗？','Nǐ xūyào huàn chē ma?','Тебе нужна пересадка?','不需要换车。','Bù xūyào huàn chē.','Пересадка не нужна.',/^(?:我)?(?:需要|要|不用|不需要|不要)?换车$|^(?:需要|要|不需要|不用|不换车|换一次车|换两次车)$/);
+const workTask=turn('你今天有什么任务？','Nǐ jīntiān yǒu shénme rènwu?','Какие у тебя сегодня задачи?','我今天要发邮件。','Wǒ jīntiān yào fā yóujiàn.','Сегодня нужно отправить письмо.',/^(?:我)?(?:今天)?(?:要|需要|得|正在|在)?(?:发邮件|开会|准备会议|完成任务|帮助同事|学习|练习中文|回答问题|工作|没有任务|没任务|没什么)$/);
+const shopColor=turn('您喜欢什么颜色？','Nín xǐhuan shénme yánsè?','Какой цвет вам нравится?','我喜欢黑色。','Wǒ xǐhuan hēisè.','Мне нравится чёрный.',/^(?:我)?(?:喜欢|想要|要)?(?:黑色|白色|红色|蓝色|绿色|黄色|灰色|棕色|粉色|黑的|白的|红的|蓝的|都可以|什么颜色都可以)$/);
+const shopSize=turn('您要什么尺码？','Nín yào shénme chǐmǎ?','Какой размер вам нужен?','我要大号。','Wǒ yào dà hào.','Мне нужен большой размер.',/^(?:我)?(?:要|想要|穿)?(?:小号|中号|大号|加大号|[sSmMlL]|[xX][lL]|[一二三四五六七八九十]{1,4}号|\d{2}号|不知道|还不知道)$/);
+
 export const STREET_CALL_TOPICS=Object.freeze({
  ...missions,
+
+ transport:Object.freeze([
+  turn('你怎么去上班？','Nǐ zěnme qù shàngbān?','Как ты добираешься до работы?','我坐地铁去上班。','Wǒ zuò dìtiě qù shàngbān.','Я езжу на работу на метро.',/^(?:我)?(?:每天|常常|一般|通常)?(?:坐(?:地铁|公交车|公共汽车|出租车|火车)|骑车|骑自行车|走路|步行|开车)(?:去(?:上班|公司|工作))?$|^(?:我)?(?:在家工作|不上班|不工作|没工作|退休了?)$/),
+  turn('路上需要多久？','Lùshang xūyào duōjiǔ?','Сколько времени занимает дорога?','需要一个小时。','Xūyào yí ge xiǎoshí.','Нужен час.',/^(?:我)?(?:路上)?(?:大概|差不多|需要|要|大约)?(?:半个小时|一个半小时|[一二两三四五六七八九十]{1,3}(?:个)?小时|[一二两三四五六七八九十]{1,3}分钟|\d{1,3}(?:分钟|个?小时))$/),
+  STREET_CALL_TURNS[2]
+ ]),
+ workstudy:Object.freeze([
+  turn('你会用电脑吗？','Nǐ huì yòng diànnǎo ma?','Ты умеешь пользоваться компьютером?','会，我会用电脑。','Huì, wǒ huì yòng diànnǎo.','Да, умею.',/^(?:会|不会|不太会|会一点[儿]?|(?:会|不会)?(?:我)?(?:会|不会|不太会)用电脑)$/),
+  turn('你今天忙吗？','Nǐ jīntiān máng ma?','Ты сегодня занят?','我今天很忙。','Wǒ jīntiān hěn máng.','Я сегодня очень занят.',/^(?:我)?(?:今天)?(?:忙|很忙|有点[儿]?忙|太忙了|不忙|不太忙|有空|没空)$/),
+  STREET_CALL_TURNS[2]
+ ]),
+
  directions:Object.freeze([
   turn('地铁站在哪儿？','Dìtiězhàn zài nǎr?','Где станция метро?','就在前面。','Jiù zài qiánmiàn.','Прямо впереди.',/^(?:地铁站)?(?:就)?(?:在)?(?:前面|后面|左边|右边|附近|学校旁边|医院旁边|银行旁边|公园旁边)$/),
   turn('怎么走？','Zěnme zǒu?','Как пройти?','一直走。','Yìzhí zǒu.','Идите прямо.',/^(?:从这儿|从这里|到前面)?(?:一直走|直走|往前走|往左拐|往右拐|向左转|向右转|左转|右转)$/),
@@ -419,7 +437,22 @@ export function createStreetCall({assessReply=null,topic='greeting',personality=
    if(selectedTopic==='restaurant'&&current===restaurantSpice)sessionFacts.missionSpice=value;
    if(selectedTopic==='restaurant'&&current===missions.restaurant[1])sessionFacts.missionDrink=value;
    if(selectedTopic==='restaurant'&&current===restaurantBill&&!/买单|结账|算账/.test(value)){sessionFacts.missionExtra=value;turns.splice(index+1,0,restaurantFinalBill);}
-   if(selectedTopic==='shop'&&current===missions.shop[0])sessionFacts.missionProduct=value;
+   if(selectedTopic==='shop'&&current===missions.shop[0]){
+     sessionFacts.missionProduct=value;
+     if(/衣服|裤子|鞋/.test(value))turns.splice(index+1,0,shopColor,shopSize);
+   }
+   if(selectedTopic==='shop'&&current===shopColor)sessionFacts.missionColor=value;
+   if(selectedTopic==='shop'&&current===shopSize)sessionFacts.missionSize=value;
+   if(selectedTopic==='transport'&&current===STREET_CALL_TOPICS.transport[0]){
+     sessionFacts.transportMethod=value;
+     if(/在家工作|不上班|不工作|没工作|退休/.test(value))turns.splice(index+1,1);
+     else if(/坐地铁|坐公交车|坐公共汽车|坐火车/.test(value))turns.splice(index+2,0,transportTransfer);
+   }
+   if(selectedTopic==='transport'&&current===STREET_CALL_TOPICS.transport[1])sessionFacts.transportDuration=value;
+   if(selectedTopic==='transport'&&current===transportTransfer)sessionFacts.transportTransfer=value;
+   if(selectedTopic==='workstudy'&&current===STREET_CALL_TOPICS.workstudy[0])sessionFacts.computerSkill=value;
+   if(selectedTopic==='workstudy'&&current===STREET_CALL_TOPICS.workstudy[1]&&!/不忙|不太忙|有空/.test(value))turns.splice(index+1,0,workTask);
+   if(selectedTopic==='workstudy'&&current===workTask)sessionFacts.workTask=value;
    if(selectedTopic==='shop'&&current===missions.shop[1])sessionFacts.missionQuantity=value;
    if(selectedTopic==='shop'&&current===shopPay)sessionFacts.missionPayment=value;
    if(activityQuestion){const slot=index===1?'morning':'evening';sessionFacts[slot]=value;const explicit=value.match(timedActivity)?.[0];if(explicit)sessionFacts[slot+'Time']=explicit.replace(/^我/,'');else if(pendingTime)sessionFacts[slot+'Time']=pendingTime;pendingTime=null;}
