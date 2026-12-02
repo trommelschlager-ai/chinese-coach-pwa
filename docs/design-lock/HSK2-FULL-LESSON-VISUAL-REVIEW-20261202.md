@@ -1,5 +1,25 @@
 # Full lesson visual review — 2026-12-02
 
+## Решение владельца от 03.12.2026
+
+Визуально отклонён весь первый урок Panda Street HSK2. Приёмка открыта для всех 13 экранов. Исходные макеты остаются эталоном. Совпадение присланных изображений с эталонами в репозитории проверено по содержимому.
+
+| Присланный оригинал | Эталон в разделе `references/hsk2-v1-part-01` или `references/hsk2-v1-part-02` |
+|---|---|
+| 41344 | `00-cover.png` |
+| 41345 | `01-words.png` |
+| 41346 | `02a-phrases.png` |
+| 41347 | `02c-builder.png` |
+| 41348 | `02d-practice.png` |
+| 41349 | `02b-secrets.png` |
+| 41350 | `05-messages.png` |
+| 41351 | `04-tones.png` |
+| 41352 | `03-listening.png` |
+| 41354 | `07-challenge.png` |
+
+Для входящего звонка, разговора и итогов действуют сохранённые `06a-incoming.png`, `06b-active.png` и `08-recap.png`. После переработки требуется новая сверка всех экранов. Vercel для следующих проверок исключён по решению владельца.
+
+
 Scope: cover plus stages 1–8, not call alone. Android rejection remains blocking. Evidence: approved design-lock documents; actual Android screenshots 41270/41271/41274 and video 41273; original 03-listening.png and 04-tones.png inspected directly; current flow, CSS and component code. Not a completed visual inspection of all rendered screens.
 
 | Screen | Finding / required gate | Status |
