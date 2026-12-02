@@ -217,6 +217,12 @@ with sync_playwright() as p:
             assert "Не все части ответа понятны." in page.get_by_role("status").inner_text()
             click("К итогам");capture("08-recap")
             assert page.locator(".recap-scene img").get_attribute("src").endswith("/recap-scene.webp")
+            if height>=720:
+                assert page.locator(".recap-topic").is_visible()
+                assert page.locator(".recap-actions").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length === 1"), "recap action cards must be stacked as in the reference"
+                assert page.locator(".recap-scene").evaluate("(el) => el.getBoundingClientRect().height >= 100"), "recap illustration too small"
+            assert page.locator(".recap-actions > details").count()==3
+
             assert "马马虎虎。" in page.locator(".recap-story .zh").first.inner_text()
             assert "По ответу в Street Challenge" in page.locator(".recap-story").inner_text()
             assert not page.get_by_text("忙死了！",exact=True).is_visible()

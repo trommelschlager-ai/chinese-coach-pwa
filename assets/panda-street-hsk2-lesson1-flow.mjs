@@ -967,11 +967,23 @@ body[data-screen="lesson"][data-stage="7"] .nav{padding:5px 8px max(5px,env(safe
 body[data-stage="7"] .recap-actions>details>summary::before{content:attr(data-symbol);flex:none;font-size:20px;line-height:1;margin-right:8px;color:#783909}
 body[data-stage="7"] .recap-story details>summary::after{content:'›';margin-left:auto;font-size:20px}
 body[data-stage="7"] .recap-story details[open]>summary::after{content:'⌄'}
-@media(min-height:741px){
-  body[data-stage="7"] .recap-actions{grid-template-columns:1fr}
-  body[data-stage="7"] .recap-scene{height:clamp(90px,15dvh,140px)}
+/* Use the original stacked action layout at the 393x740 reference viewport.
+   Keep the compact short-screen fallback for 360x640. */
+.recap-topic{display:none}
+@media(min-height:720px){
+  body[data-stage="7"] #view{align-content:space-between;flex:1}
+  body[data-stage="7"] .recap-actions{grid-template-columns:1fr;gap:5px}
+  body[data-stage="7"] .recap-scene{height:clamp(100px,16dvh,140px)}
   body[data-stage="7"] .recap-actions>details>summary{font-size:17px}
+  body[data-stage="7"] .recap-topic{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 7px;border-radius:12px;border:1px solid #e6b45e;background:linear-gradient(#fff9e6,#f3c27b);color:#672b12;text-align:center;font-size:12px;font-weight:800;line-height:1.15}
+  .recap-topic strong{display:block;font-size:clamp(17px,5vw,22px)}
+  .recap-topic small{display:block;font-size:11px}
 }
+body[data-stage="7"] .recap-actions>details>summary{border-radius:999px}
+body[data-stage="7"] .recap-actions>details{border-radius:24px;border:2px solid #ffdc8d}
+body[data-stage="7"] .nav button.green{border-radius:999px;border:2px solid #ffdc79;box-shadow:inset 0 1px 3px #d8ff9c,0 3px 4px #80500f55}
+body[data-stage="7"] .recap-scene .approved-crop{filter:none;object-fit:contain}
+
 @media(min-height:850px){
   body[data-screen="lesson"][data-stage="7"] #view{gap:9px;padding:10px 12px}
   body[data-stage="7"] .recap-story{padding:10px;gap:7px}
@@ -980,6 +992,12 @@ body[data-stage="7"] .recap-story details[open]>summary::after{content:'⌄'}
   body[data-stage="7"] .recap-scene{height:clamp(130px,17dvh,160px)}
 }
 `;
+    const topic=el('div','','recap-topic');
+    const topicText=el('span');
+    const topicChinese=el('strong',question[0]);topicChinese.lang='zh-Hans';
+    topicText.append(topicChinese,el('small',question[1]));
+    topic.append(el('span','Урок 1'),topicText,el('span','Как жизнь?'));
+    view.insertBefore(topic,title);
     const recapBadge=el('span','8/8','recap-stage');
     recapBadge.setAttribute('aria-label','Этап 8 из 8');
     title.append(recapBadge);
