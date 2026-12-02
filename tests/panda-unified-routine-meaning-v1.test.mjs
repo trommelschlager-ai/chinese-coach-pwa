@@ -176,5 +176,16 @@ test('reviewed routine paraphrases reuse exact virtual-character voice answers',
  }
 });
 test('learner facts, incomplete phrases and canonical questions retain their existing handling',()=>{
- for(const q of ['我每天七点起床。','我今天没吃早饭。','我想睡觉。','我需要休息。','几点','早饭','你几点起床？','你几点睡觉？','你明天几点起床？','你妈妈几点起床？'])assert.equal(respondToCourseRoutineQuestion(q),null,q);
+ for(const q of ['我今天没吃早饭。','我想睡觉。','我需要休息。','几点','早饭','你几点起床？','你几点睡觉？','你明天几点起床？','你妈妈几点起床？'])assert.equal(respondToCourseRoutineQuestion(q),null,q);
+});
+test('recognized explicit wake time remains a learner statement, not an acoustic evaluation',()=>{
+ const raw='我每天七点起床。';
+ for(const x of [respondToCourseRoutineQuestion(raw),respondToNaturalStatement(raw)]){
+  assert.equal(x?.kind,'statement');
+  assert.equal(x.spoken.hanzi,raw);
+  assert.equal(x.spoken.pinyin,'Wǒ měitiān qī diǎn qǐchuáng.');
+  assert.equal(x.spoken.translation,'Я каждый день встаю в 7:00.');
+  assert.equal(x.spoken.toneVerified,false);
+  assert.equal(x.reply.hanzi,'你起床以后做什么？');
+ }
 });

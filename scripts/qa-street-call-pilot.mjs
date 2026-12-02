@@ -342,6 +342,9 @@ try {
   await sayInCall('八点');
   await sayInCall('起床');
   await sayInCall('不对是七点半');
+  assert.match(await page.locator('#body').innerText(),/Проверь распознанную фразу/);
+  assert.equal(await page.locator('#entry').inputValue(),'不对是七点半');
+  await page.locator('#submit').click();
   assert.match(await page.locator('#body').innerText(),/哦，我知道了/);
   assert.match(await page.locator('#body').innerText(),/你晚上做什么/);
   await sayInCall('看书');
@@ -363,6 +366,9 @@ try {
   await sayInCall('八点');
   await sayInCall('起床');
   await sayInCall('不对是七点半');
+  assert.match(await page.locator('#body').innerText(),/Проверь распознанную фразу/);
+  assert.equal(await page.locator('#entry').inputValue(),'不对是七点半');
+  await page.locator('#submit').click();
   await sayInCall('看书');
   await sayInCall('再见');
   assert.match(await page.locator('#street-call-recap').innerText(),/我早上七点半起床/);
