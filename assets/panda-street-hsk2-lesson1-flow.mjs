@@ -105,6 +105,12 @@ function recapChallenge(raw){
   const checked=assessChallenge(raw);
   if(!checked.mood||checked.unknown.length)return [];
   const engine=createLessonConversation();
+  // Preserve the taught compound answer as one fact, including a reciprocal.
+  if(!checked.reason){
+    const whole=engine.reply(raw);
+    if(whole.accepted&&engine.summary().length)return engine.summary();
+    engine.reset();
+  }
   const parts=String(raw).split(/[，。！？、,.?!]+/).map(x=>x.trim()).filter(Boolean);
   for(const part of parts){
     const withoutQuestion=part.replace(/(你呢|你最近怎么样|你怎么样|你咋样|你最近咋样)$/,'').trim();

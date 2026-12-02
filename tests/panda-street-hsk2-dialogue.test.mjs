@@ -30,3 +30,11 @@ test('short neutral answer leads to work question',()=>{let x=createLessonConver
 test('good-news question accepts a negative answer without inventing news',()=>{let x=createLessonConversation();x.reply('挺好的呀');assert.equal(x.reply('没什么好事').kind,'end');assert.equal(x.summary()[1].zh,'最近没什么好事。')});
 test('unrelated input does not invent sleep facts',()=>{let x=createLessonConversation();x.reply('累');assert.equal(x.reply('没睡好火星').accepted,false);assert.equal(x.summary().length,1)});
 test('explicit affirmative answer to rest question is preserved',()=>{let x=createLessonConversation();x.reply('没睡好');x.reply('对');assert.equal(x.summary()[1].zh,'我想休息一下。')});
+
+test('lesson model answer is accepted as one busy turn',()=>{let x=createLessonConversation();let a=x.reply('还行吧，有点儿忙。');assert.equal(a.panda.zh,'你在忙什么呢？');assert.equal(x.getState().turns,1);assert.deepEqual(x.summary().map(v=>v.zh),['还行吧，有点忙。'])});
+test('unpunctuated compound ASR answer and reciprocal',()=>{let x=createLessonConversation();let a=x.reply('还行吧有点儿累你呢');assert.equal(a.panda.zh,'为什么有点累？');assert.equal(a.reciprocal.zh,'我挺好的，谢谢！');assert.equal(x.summary()[0].py,'Hái xíng ba, yǒudiǎn lèi.')});
+test('compound response with explicit contrast',()=>{let x=createLessonConversation();assert.equal(x.reply('还不错，不过我很累。').panda.zh,'为什么有点累？');assert.equal(x.summary()[0].zh,'还不错，很累。')});
+test('compound response rejects extra unknown characters',()=>{let x=createLessonConversation();assert.equal(x.reply('还行吧有点忙火星').accepted,false);assert.equal(x.summary().length,0)});
+test('challenge accepts unpunctuated model answer',()=>{assert.equal(assessChallenge('还行吧有点儿忙你呢').complete,true)});
+test('challenge accepts punctuated model answer',()=>{assert.equal(assessChallenge('还行吧，有点儿忙。你呢？').complete,true)});
+test('compound response preserves negative degree',()=>{let x=createLessonConversation();assert.equal(x.reply('还行，不太忙').panda.zh,'最近工作怎么样？');assert.equal(x.summary()[0].zh,'还行，不太忙。')});

@@ -23,6 +23,19 @@ const moods=[
  [/^(?:我)?(?:最近)?(?:很好|挺好(?:的)?|不错|还不错|还好|还行)(?:啊|呀|吧)?$/, 'good',line('我最近还不错。','Wǒ zuìjìn hái búcuò.','В последнее время у меня всё неплохо.')],
  [/^(?:我)?(?:最近)?(?:一般|就那样|不太好|不好)(?:吧|啊)?$/, 'neutral',null]
 ];
+// Complete model reply; ASR punctuation is optional, unknown text is not.
+function combinedMood(value){
+ const s=clean(value).replace(/有点儿/g,'有点');
+ const m=s.match(/^(?:我)?(还行|还好|还不错|不错)(吧|啊|呀)?(?:但(?:是)?|不过)?(?:我)?(有点|很|挺|太|不太)?(忙|累)(?:了|啊|呀|呢|吧)?$/);
+ if(!m)return null;
+ const [,opening,particle='',degree='',condition]=m;
+ if(degree==='不太'&&condition==='累')return null;
+ const opens={'还行':['Hái xíng','Нормально'],'还好':['Hái hǎo','Нормально'],'还不错':['Hái búcuò','Неплохо'],'不错':['Búcuò','Неплохо']};
+ const degrees={'有点':['yǒudiǎn ','немного '],'很':['hěn ','очень '],'挺':['tǐng ','довольно '],'太':['tài ','слишком '],'不太':['bú tài ','не очень '],'':['','']};
+ const [op,ru]=opens[opening], [dp,dr]=degrees[degree];
+ const pyParticle={'吧':' ba','啊':' a','呀':' ya','':''}[particle];
+ return {kind:condition==='忙'?(degree==='不太'?'neutral':'busy'):'tired',line:line(opening+particle+'，'+degree+condition+'。',op+pyParticle+', '+dp+(condition==='忙'?'máng.':'lèi.'),ru+', '+dr+(condition==='忙'?'занят.':'устал.'))};
+}
 export function createLessonConversation({brain=null}={}){
  let prompt=OPEN, facts=[],turns=0,ended=false;
  const keep=(id,f)=>{const i=facts.findIndex(x=>x.id===id);if(i<0)facts.push({id,line:f});else facts[i]={id,line:f};};
@@ -37,7 +50,9 @@ export function createLessonConversation({brain=null}={}){
   // Split only a trailing, explicit reciprocal question; never treat arbitrary text as a fact.
   const combined=String(raw).trim().match(/^(.+?)[，。！？、,.?!\s]*(你呢|你怎么样|你最近怎么样|你咋样|你最近咋样)[？?。]?$/);
   if(combined&&clean(combined[1])){const first=reply(combined[1]);if(first.accepted)return {...first,reciprocal:Q.back,message:'Ответ и встречный вопрос приняты.'};return first;}
-  if(prompt===Q.rest&&/^(?:(?:我)?(?:不)?想(?:休息(?:一下)?)?|是|对|好|好啊)$/.test(s)){
+  const fullMood=prompt===OPEN?combinedMood(raw):null;
+  if(fullMood){matched=true;keep('mood',fullMood.line);next=Q[fullMood.kind];}
+  else if(prompt===Q.rest&&/^(?:(?:我)?(?:不)?想(?:休息(?:一下)?)?|是|对|好|好啊)$/.test(s)){
    matched=true;
    if(/^(?:我)?不想/.test(s))keep('rest',line('我不想休息。','Wǒ bù xiǎng xiūxi.','Я не хочу отдыхать.'));
    else keep('rest',line('我想休息一下。','Wǒ xiǎng xiūxi yíxià.','Я хочу немного отдохнуть.'));
@@ -85,4 +100,4 @@ export function createLessonConversation({brain=null}={}){
  return {reset,reply,summary:()=>facts.map(x=>({...x.line})),getState:()=>({prompt,turns,ended})};
 }
 
-export function assessChallenge(raw){const text=String(raw??'').trim();const parts=text.split(/[，。！？、,.?!]+/).map(x=>x.trim()).filter(Boolean);let mood=false,reciprocal=false,reason=false;const unknown=[];for(let part of parts){let s=clean(part);const tail=s.match(/^(.*?)(你呢|你最近怎么样|你怎么样|你咋样|你最近咋样)$/);if(tail){reciprocal=true;s=tail[1];if(!s)continue}if(streetMood(s)||moods.some(x=>x[0].test(s.replace(/有点儿/g,'有点')))){mood=true;continue}if(/^(?:因为)?(?:我)?(?:最近|今天)?(?:工作(?:很|太|有点)?忙|加班|没睡好|睡得不好)$/.test(s)){reason=true;continue}const combo=s.match(/^(.+?)因为(.+)$/);if(combo&&(streetMood(combo[1])||moods.some(x=>x[0].test(combo[1].replace(/有点儿/g,'有点'))))&&/^(?:我)?(?:最近|今天)?(?:工作(?:很|太|有点)?忙|加班|没睡好)$/.test(combo[2])){mood=true;reason=true;continue}unknown.push(part)}return {mood,reciprocal,reason,unknown,complete:mood&&reciprocal&&unknown.length===0};}
+export function assessChallenge(raw){const text=String(raw??'').trim();const parts=text.split(/[，。！？、,.?!]+/).map(x=>x.trim()).filter(Boolean);let mood=false,reciprocal=false,reason=false;const unknown=[];for(let part of parts){let s=clean(part);const tail=s.match(/^(.*?)(你呢|你最近怎么样|你怎么样|你咋样|你最近咋样)$/);if(tail){reciprocal=true;s=tail[1];if(!s)continue}if(combinedMood(s)||streetMood(s)||moods.some(x=>x[0].test(s.replace(/有点儿/g,'有点')))){mood=true;continue}if(/^(?:因为)?(?:我)?(?:最近|今天)?(?:工作(?:很|太|有点)?忙|加班|没睡好|睡得不好)$/.test(s)){reason=true;continue}const combo=s.match(/^(.+?)因为(.+)$/);if(combo&&(streetMood(combo[1])||moods.some(x=>x[0].test(combo[1].replace(/有点儿/g,'有点'))))&&/^(?:我)?(?:最近|今天)?(?:工作(?:很|太|有点)?忙|加班|没睡好)$/.test(combo[2])){mood=true;reason=true;continue}unknown.push(part)}return {mood,reciprocal,reason,unknown,complete:mood&&reciprocal&&unknown.length===0};}
