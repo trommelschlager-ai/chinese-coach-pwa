@@ -101,8 +101,26 @@ const GRID_CSS = `
 @media(min-height:741px){.hero{max-height:29dvh}.words{flex:1;grid-auto-rows:minmax(62px,1fr)}}
 
 `;
+
+/* CI #271 direct comparison: the original gold street logo and neon
+   street border replace generic brown rectangles. No mockup statistics
+   or flattened interactive controls are introduced. */
+const STREET_HEADER_CSS=`
+.brand{position:relative;min-height:44px;padding:0 6px;justify-content:flex-start;overflow:hidden;background:linear-gradient(100deg,#723a10,#361605);border:2px solid #ffc96a}
+.brand::before{content:'';display:block;width:clamp(150px,55%,240px);aspect-ratio:463/110;max-height:40px;background:url('${new URL('../docs/design-lock/references/hsk2-v1-part-01/01-words.png',import.meta.url).href}') left top / 203.24% auto no-repeat;flex:none}
+.brand em,.brand strong{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hero{position:relative;isolation:isolate;background:radial-gradient(ellipse at 68% 15%,#f8b854,#b66b24 55%,#5f290d)}
+.hero::before{content:'';position:absolute;inset:0 0 0 auto;width:17%;background:url('${new URL('../docs/design-lock/references/hsk2-v1-part-01/01-words.png',import.meta.url).href}') right 8.7% / auto 414% no-repeat;pointer-events:none;z-index:-1}
+.hero-art{position:relative;z-index:0}
+.hero-copy{position:relative;z-index:1;margin-right:8px;padding:8px 4px;border-radius:20px;border:3px solid #ffdc81;background:radial-gradient(ellipse at 50% 25%,#fffdf1,#ffdfa4);box-shadow:inset 0 0 0 2px #fff3cc,0 2px 6px #70320b99}
+.hero-copy .badge{background:linear-gradient(#fff7d3,#efbd67);color:#54230c;border:1px solid #c47a24;box-shadow:inset 0 1px 2px #fffdf0,0 1px 2px #8f4b1544}
+.hero-copy h1{font-weight:900;color:#4b130b;line-height:1.04}
+.hero-copy p{color:#672311}
+@media(max-height:700px){.brand{min-height:32px}.brand::before{max-height:29px;width:135px}.hero-copy{padding:3px 4px;border-width:2px;margin-right:4px}.hero-copy h1{margin:2px 0}}
+`;
+
 export function mountApprovedWords(host,opts){
- const shell=document.createElement('div');shell.className='approved-words-host';host.append(shell);const root=shell.attachShadow({mode:'open'});const style=document.createElement('style');style.textContent=CSS+GRID_CSS;const frame=document.createElement('div');frame.className='stage-shell';frame.innerHTML=MARKUP;root.append(style,frame);
+ const shell=document.createElement('div');shell.className='approved-words-host';host.append(shell);const root=shell.attachShadow({mode:'open'});const style=document.createElement('style');style.textContent=CSS+GRID_CSS+STREET_HEADER_CSS;const frame=document.createElement('div');frame.className='stage-shell';frame.innerHTML=MARKUP;root.append(style,frame);
  const list=root.getElementById('words'),status=root.getElementById('notice'),dots=root.getElementById('dots');const page=opts.page;list.dataset.page=String(page);
  const order=['最近','怎么样','还行','有点','累','忙','不错','工作'];const ordered=ITEMS.slice().sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])).map(([zh,py,ru,src])=>({item:opts.words.find(x=>x[0]===zh),zh,py,ru,src}));if(ordered.some(x=>!x.item)||ordered.length!==opts.words.length)throw Error('Approved vocabulary no longer matches lesson data');
  for(const {item,zh,py,ru,src} of ordered.slice(page===0?0:6,page===0?6:8)){const row=document.createElement('article');row.className='word word-row';const pic=src?document.createElement('img'):opts.art(item);pic.classList.add('pic');if(src){pic.src=new URL(src,import.meta.url).href;pic.alt='';pic.dataset.artKey='approved-stage1:'+zh;}const txt=document.createElement('div');const a=document.createElement('div');a.className='hanzi';a.lang='zh-Hans';a.textContent=zh;const b=document.createElement('div');b.className='py';b.textContent=py;txt.append(a,b);const t=document.createElement('div');t.className='ru';t.textContent=ru;const btn=document.createElement('button');btn.className='gold audio';btn.type='button';btn.innerHTML=SPEAKER+'<span>Слушать</span>';btn.disabled=!opts.available(item);btn.setAttribute('aria-label',(btn.disabled?'Озвучка пока недоступна: ':'Прослушать: ')+zh);btn.onclick=()=>opts.play(item,status);row.append(pic,txt,t,btn);list.append(row);}
