@@ -1,3 +1,4 @@
+import {mountApprovedWords} from './panda-street-hsk2-approved-words-v1.mjs';
 import {mountApprovedCover} from './panda-street-hsk2-approved-cover-v1.mjs';
 import {LESSON1} from './panda-street-hsk2-lesson1-content.mjs';
 import {createLessonConversation, OPEN, assessChallenge} from './panda-street-hsk2-dialogue-v1.mjs';
@@ -453,8 +454,8 @@ function dialog(host, state, isMission) {
 }
 
 export function go(next) {
-  if(next!==step){substep=0;selected=[];callActive=false;callEnded=false;challengeHint=false;}
   if(!Number.isInteger(next)||next < -1||next > 7)return;
+  if(next!==step){substep=0;selected=[];callActive=false;callEnded=false;challengeHint=false;if(next===0)wordPage=0;}
   step = next;
   writing = false;
   if (step === -1) {
@@ -478,8 +479,9 @@ function render() {
   view.replaceChildren();
   document.body.dataset.screen=step===5?'call':'lesson';
   document.body.dataset.stage=String(step);
-  document.getElementById('home').closest('header').hidden=step<0;
-  document.getElementById('progress').hidden=step<0;
+  const fullScreen=step<0||(step===0&&!writing);
+  document.getElementById('home').closest('header').hidden=fullScreen;
+  document.getElementById('progress').hidden=fullScreen;
   document.body.dataset.callState=callActive?'active':callEnded?'ended':'incoming';
   document.body.dataset.writing=writing?'yes':'no';
   document.body.dataset.substep=String(substep);
@@ -500,8 +502,9 @@ function render() {
 
   if(step===0){
     if(writing){nav.replaceChildren();const host=el('section','','writing');view.append(host);dispose.push(mountWriting(host,{entries:[['忙','máng',6],['累','lèi',11],['近','jìn',7]],onComplete:hz=>{result.written=[...new Set([...(result.written||[]),hz])];persist(lessonKey,result)},onBack:()=>{writing=false;render()}}));return;}
-    const wordStatus=statusLine();const grid=el('div','','word-grid');words.slice(wordPage*4,wordPage*4+4).forEach(item=>grid.append(wordRow(item,wordStatus)));
-    const intro=el('div','','words-intro');intro.append(artwork('words'),el('p','Слова '+(wordPage*4+1)+'–'+(wordPage*4+4)+' из '+words.length+' · письмо '+result.written.length+'/3','sub'));view.append(intro,grid,wordStatus,group(button('← Слова',()=>{wordPage=0;render()}),button('Слова →',()=>{wordPage=1;render()})),button('Письмо: 忙 · 累 · 近',()=>{writing=true;render();window.scrollTo?.(0,0)},'primary'));next(); 
+    view.replaceChildren();nav.replaceChildren();
+    mountApprovedWords(view,{words,page:wordPage,available:item=>audioAvailable([item]),play:(item,status)=>playClips([item],status),art:item=>wordRow(item,statusLine()).querySelector('.word-icon'),setPage:p=>{wordPage=p;render()},write:()=>{writing=true;render();window.scrollTo?.(0,0)},back:()=>go(-1),next:()=>go(1)});
+    return;
   }
   if(step===1){
     const labels=['Разговорные выражения','Секреты китайской речи','Конструктор предложений','Разговорная мини-практика'];
