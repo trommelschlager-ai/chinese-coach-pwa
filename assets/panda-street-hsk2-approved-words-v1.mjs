@@ -129,7 +129,13 @@ const STREET_HEADER_CSS=`
 .words[data-page="0"]{flex:1;grid-auto-rows:minmax(min-content,1fr)}
 .word .hanzi{font-family:"Noto Serif CJK SC",Georgia,serif;font-weight:900}
 .word>.pic{filter:none;box-shadow:inset 0 0 0 1px #fff3bc,0 1px 3px #80360077}
-.write-cell{background:linear-gradient(#fffef2,#ffedc5);border-color:#e4b46c;box-shadow:inset 0 0 0 1px #fff9df}
+
+.write-cell{background:linear-gradient(#fffef2,#ffedc5);border-color:#e4b46c;box-shadow:inset 0 0 0 1px #fff9df;gap:4px}
+.write-cell b{display:grid;place-items:center;min-width:1.55em;aspect-ratio:1;border:1px solid #cd9454;border-radius:4px;font-family:"Noto Serif CJK SC",Georgia,serif;background:linear-gradient(90deg,transparent 49%,#bd734344 49% 51%,transparent 51%),linear-gradient(transparent 49%,#bd734344 49% 51%,transparent 51%),#fffaf0;color:#3e1a0b}
+.write-cell span{text-align:left}
+.write-title{font-size:clamp(14px,4.2vw,18px)}
+.write:active{transform:translateY(1px)}
+
 .nav #next{border-radius:999px;border:3px solid #ffdc81;box-shadow:inset 0 1px 4px #fff0ae,0 2px 4px #744010aa}
 @media(max-height:700px){.hero-copy{margin-bottom:3px}.hero-copy::before{font-size:12px;bottom:calc(100% + 1px)}}
 `;

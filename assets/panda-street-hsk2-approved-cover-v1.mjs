@@ -46,6 +46,14 @@ const COVER_FINISH_CSS=`
 .hero .art img{position:absolute;inset:0;width:100%;height:auto;max-width:none;transform:translateY(-6.58%);clip-path:polygon(0 6.58%,100% 6.58%,100% 36.3%,97% 36.3%,97% 12.3%,54% 12.3%,43% 18.1%,41% 24%,47% 36.2%,0 36.6%);visibility:visible}
 .hero .heading{bottom:4%;right:2%;width:57%;background:radial-gradient(ellipse at 40% 15%,#fffdf5,#ffdf98 78%,#edb251)}
 .hero .heading h1{font-family:Georgia,"Noto Serif CJK SC",serif;font-size:clamp(22px,6.7vw,32px);font-weight:900}
+.cover{position:relative}
+.cover .map-tile{background:linear-gradient(165deg,#fffef0 0%,#ffe8b7 58%,#f1bd76);box-shadow:inset 0 0 0 1px #b87129,inset 0 2px 3px #fffbee,0 2px 4px #81450b70}
+.cover .stage-icon{border:2px solid #fff0b4;box-shadow:0 2px 4px #7f3b0880}
+.cover .start{width:calc(100% - 24px);justify-self:center;z-index:1}
+.cover::before,.cover::after{content:'';position:absolute;bottom:2px;width:clamp(22px,8%,36px);height:57px;background-repeat:no-repeat;background-size:100% auto;background-position:bottom;pointer-events:none}
+.cover::before{left:2px;background-image:url("${new URL('./panda-street-hsk2-words-ornament-left.webp',import.meta.url).href}")}
+.cover::after{right:2px;background-image:url("${new URL('./panda-street-hsk2-words-ornament-right.webp',import.meta.url).href}")}
+
 @media(min-height:701px){.cover{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}}
 @media(max-height:700px){.cover{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}}
 `;

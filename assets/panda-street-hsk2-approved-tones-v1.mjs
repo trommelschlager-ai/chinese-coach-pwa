@@ -52,6 +52,12 @@ export function mountApprovedTones(host,opts){
  .tone{padding-block:3px}
  .tone-guide{padding-block:2px}
 }
+
+.heading .badge{background:linear-gradient(#6ba836,#2e610b);border:1px solid #e1ef9c;color:#fff4d8;box-shadow:inset 0 1px 2px #f3ffc188}
+.phrase .py{justify-self:center;border-radius:999px;padding-inline:8px;background:linear-gradient(90deg,#eef2bd,#dbe79e,#eef2bd)}
+.phrase .hanzi{font-family:"Noto Serif CJK SC",Georgia,serif}
+.tone-guide{color:#fffbea;background:linear-gradient(#679428,#3a680d);border-color:#daef91}
+.tone svg{background:linear-gradient(transparent 24%,#d1aa6636 25% 27%,transparent 28% 49%,#d1aa6636 50% 52%,transparent 53% 74%,#d1aa6636 75% 77%,transparent 78%)}
 `;const frame=document.createElement('div');frame.className='stage-shell';frame.innerHTML=MARKUP;root.append(style,frame);
  const mic=root.getElementById('mic'),status=root.getElementById('status'),wave=root.getElementById('wave'),player=root.getElementById('recorded'),listen=root.getElementById('listen');
  const screen=frame.querySelector('.screen'),heading=frame.querySelector('.heading'),phrase=frame.querySelector('.phrase');screen.prepend(streetReferenceArt('listening-banner','brand-art','Panda Street HSK 2 — Урок 1 最近怎么样？'));heading.append(screen.querySelector('.badge'));phrase.prepend(streetReferenceArt('tones-panda','panda-art','Панда в наушниках'));const translation=document.createElement('div');translation.className='translation';phrase.append(translation);const tones=frame.querySelector('.tones');const guide=document.createElement('p');guide.className='tone-guide';guide.textContent='Словарные тоны · схемы, не измерение';
