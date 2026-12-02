@@ -59,7 +59,13 @@ const openingHintAudio = Object.freeze({
   src: './assets/panda-street-audio/hsk2-pack01-20261202/12_you_can_say_okay.mp3',
   voiceId: STREET_APPROVED_MALE_VOICE_ID
 });
-const lookupLessonAudio = text => text===openingHint[0] ? openingHintAudio : (String(text??'').replace(/[\s\p{P}]/gu,'')==='喂'?verifiedGreeting:null) || lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true}) || reusedLessonAudio.find(clip=>clip.hanzi.replace(/[\s\p{P}]/gu,'')===String(text??'').replace(/[\s\p{P}]/gu,'')) || null;
+const tiredHint = ['你可以说：我有点累。','Nǐ kěyǐ shuō: wǒ yǒudiǎn lèi.','Можно сказать: «Я немного устал».'];
+const tiredHintAudio = Object.freeze({
+  hanzi: tiredHint[0],
+  src: './assets/panda-street-audio/hsk2-pack01-20261202/13_you_can_say_tired.mp3',
+  voiceId: STREET_APPROVED_MALE_VOICE_ID
+});
+const lookupLessonAudio = text => text===tiredHint[0] ? tiredHintAudio : text===openingHint[0] ? openingHintAudio : (String(text??'').replace(/[\s\p{P}]/gu,'')==='喂'?verifiedGreeting:null) || lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true}) || reusedLessonAudio.find(clip=>clip.hanzi.replace(/[\s\p{P}]/gu,'')===String(text??'').replace(/[\s\p{P}]/gu,'')) || null;
 const stages = ['Новые слова и иероглифы','Ключевые фразы и выражения','Аудирование','Произношение и тоны','Диалог','Конструктор предложений','Street Challenge','Моя история и итоги'];
 const words=LESSON1.words;
 const streetPhrases=LESSON1.phrases;
@@ -480,10 +486,18 @@ function dialog(host, state, isMission) {
   hint.hidden=true;
   const helpText=el('p',help);helpText.lang='zh-Hans';hint.append(helpText);
   if(prompt===OPEN){
-    hint.append(phrase(openingHint),button('Послушать подсказку',()=>{
+    let activeHint=openingHint;
+    const hintExample=el('div','','call-hint-example');
+    hintExample.append(phrase(activeHint));
+    const otherHint=button('Другой пример',()=>{
+      stopAudio();
+      activeHint=activeHint===openingHint?tiredHint:openingHint;
+      hintExample.replaceChildren(phrase(activeHint));
+    });
+    hint.append(hintExample,group(button('Послушать подсказку',()=>{
       stopSpeech();
-      playClips([openingHint],status);
-    }));
+      playClips([activeHint],status);
+    }),otherHint));
   }
   const controls=el('div','','call-controls');
   const hintButton=phoneButton('Подсказка','💡',()=>{
