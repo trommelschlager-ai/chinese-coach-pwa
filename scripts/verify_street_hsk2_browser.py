@@ -58,15 +58,17 @@ with sync_playwright() as p:
             assert page.get_by_role("button",name="Начать урок").is_visible()
             assert page.locator(".approved-cover-host img").evaluate_all("(nodes) => nodes.every(n => n.complete && n.naturalWidth > 0)")
             click("Начать урок");capture("01-words")
-            assert page.locator(".approved-words-host .word").count()==4
+            assert page.locator(".approved-words-host .word").count()==6
+            assert page.get_by_role("button",name="Письмо: 忙 · 累 · 近").is_visible()
             assert page.locator(".approved-words-host .words").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length === 2"), "word grid must have two columns"
             click("Назад");assert page.get_by_role("button",name="Начать урок").is_visible()
             click("Начать урок")
             first_art=page.locator(".approved-words-host .pic").evaluate_all("(nodes) => nodes.map(n => n.dataset.artKey)")
-            assert page.locator(".approved-words-host .hanzi").all_text_contents()==["最近","怎么样","还行","忙"]
+            assert page.locator(".approved-words-host .hanzi").all_text_contents()==["最近","怎么样","还行","有点","累","忙"]
             click("Страница 2");capture("01-words-page2")
+            assert page.locator(".approved-words-host .word").count()==2
             second_art=page.locator(".approved-words-host .pic").evaluate_all("(nodes) => nodes.map(n => n.dataset.artKey)")
-            assert page.locator(".approved-words-host .hanzi").all_text_contents()==["累","有点","不错","工作"]
+            assert page.locator(".approved-words-host .hanzi").all_text_contents()==["不错","工作"]
             art_keys=first_art+second_art
             assert len(art_keys)==8 and all(art_keys) and len(set(art_keys))==8
             assert page.locator(".approved-words-host .pic img").count()==2
