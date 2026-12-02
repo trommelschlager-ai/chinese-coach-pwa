@@ -326,8 +326,11 @@ function callTimer(){
 }
 function wordRow(item,status){
   const [zh,py,ru]=item;const card=el('section','','panel word-row');
-  const crops={'最近':[34,534,168,137],'怎么样':[489,534,168,137],'还行':[34,706,168,136],'有点':[489,706,168,136],'累':[34,877,168,137],'忙':[489,877,168,137],'不错':[34,706,168,136],'工作':[489,877,168,137]};
-  const pic=el('span','','word-icon');pic.setAttribute('aria-hidden','true');if(crops[zh])pic.append(approvedCrop('01','01-words.png',crops[zh]));
+  const crops={'最近':[34,534,168,137],'怎么样':[489,534,168,137],'还行':[34,706,168,136],'有点':[489,706,168,136],'累':[34,877,168,137],'忙':[489,877,168,137]};
+  const extraArt={'不错':'bucuo','工作':'gongzuo'};
+  const pic=el('span','','word-icon');pic.setAttribute('aria-hidden','true');
+  if(crops[zh]){pic.dataset.artKey='approved:'+crops[zh].join(',');pic.append(approvedCrop('01','01-words.png',crops[zh]));}
+  else if(extraArt[zh]){pic.dataset.artKey='local:'+extraArt[zh];const img=el('img');img.src='./assets/panda-street-hsk2-word-'+extraArt[zh]+'.svg';img.alt='';img.decoding='async';img.style.width='100%';img.style.height='100%';img.style.objectFit='cover';pic.append(img);}
   const content=el('div','','word-text');const hz=el('div',zh,'zh');hz.lang='zh-Hans';content.append(hz,el('div',py,'py'),el('div',ru,'word-ru'));
   const audio=button('♪',()=>playClips([item],status),'primary word-audio');audio.disabled=!audioAvailable([item]);audio.setAttribute('aria-label',audio.disabled?'Озвучка пока недоступна: '+zh:'Прослушать: '+zh);
   card.append(pic,content,audio);return card;
