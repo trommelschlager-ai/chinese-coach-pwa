@@ -417,9 +417,9 @@ function dialog(host, state, isMission) {
   const audio = button('♪',()=>playClips([current],status),'call-repeat');
   audio.disabled=!audioAvailable([current]);audio.setAttribute('aria-label','Послушать Панду');currentCard.append(audio);
   const help = prompt === OPEN ? '还行吧 · 有点儿忙 · 有点儿累'
-    : {'你在忙什么呢？':'工作很忙 · 在上班', '为什么有点累？':'工作很忙 · 在工作',
-      '最近有什么好事吗？':'还不错 · 最近很好', '最近工作怎么样？':'工作很忙 · 还行',
-      '你想休息一下吗？':'想休息 · 不想休息'}[prompt.zh] || 'Можно ответить коротко.';
+    : {'你在忙什么呢？':'工作很忙 · 在上班', '为什么有点累？':'没睡好 · 工作很忙',
+      '最近有什么好事吗？':'没什么好事 · 没啥事儿', '最近工作怎么样？':'工作很忙 · 还行',
+      '你想休息一下吗？':'我想休息一下 · 不想休息'}[prompt.zh] || 'Можно ответить коротко.';
   field.hidden=true;send.hidden=true;
   const showText=phoneButton('Написать','✎',()=>{stopSpeech();stopAudio();field.hidden=false;send.hidden=false;field.focus()});
   if(speak){speak.className='green call-mic';const action=speak.onclick;speak.onclick=()=>{field.hidden=false;send.hidden=false;action()};host.append(speak)}else{const unavailable=button('Говорить',()=>{},'call-mic');unavailable.disabled=true;unavailable.setAttribute('aria-label','Голосовой ввод недоступен в этом браузере');host.append(unavailable)}
