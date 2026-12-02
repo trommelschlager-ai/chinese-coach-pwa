@@ -26,6 +26,9 @@ with sync_playwright() as p:
             if any(not i["ok"] for i in crops): FAIL.append(f"{width} {name}: broken approved illustration")
             REPORT.append({"screen":name,"viewport":[width,height],**sizes})
             if sizes["scrollWidth"]>width+1: FAIL.append(f"{width} {name}: horizontal overflow")
+            # All default screens are required to fit the visible mobile viewport.
+            # Details and the keyboard are not opened for these baseline captures.
+            if sizes["scrollHeight"]>sizes["height"]+1: FAIL.append(f"{width} {name}: vertical overflow +{sizes['scrollHeight']-sizes['height']}px")
             if sizes["smallButtons"]: FAIL.append(f"{width} {name}: small buttons {sizes['smallButtons']}")
             if any(not i["ok"] for i in sizes["images"]): FAIL.append(f"{width} {name}: broken image")
             page.evaluate("window.scrollTo(0,0)")
@@ -61,9 +64,16 @@ with sync_playwright() as p:
             click("Ответить");capture("06-active")
             assert page.locator(".call-timer").is_visible()
             assert page.locator(".call-controls button").count()==4
+            pinyin=page.locator(".call-phrase .py")
+            assert pinyin.is_visible()
+            click("Показать или скрыть пиньинь")
+            assert not pinyin.is_visible()
             click("Написать");page.locator(".call textarea").fill("忙死了")
             click("Отправить")
             assert page.get_by_text("你在忙什么呢？",exact=True).is_visible()
+            assert not page.locator(".call-phrase .py").is_visible()
+            click("Показать или скрыть пиньинь")
+            assert page.locator(".call-phrase .py").is_visible()
             capture("06-followup")
             click("Завершить")
             click("К Street Challenge")
