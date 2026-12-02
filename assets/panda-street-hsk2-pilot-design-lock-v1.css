@@ -956,29 +956,36 @@ body[data-stage="1"] .practice-mic{
 }
 
 
-/* CI #268: recover 12px / 7px on 360x640 by reducing decorative spacing,
-   not Chinese type or the 44px interactive targets. */
+
+/* CI #270: report labels 02-1 and 02-3 are ONE-based; dataset.substep
+   is ZERO-based. Correct the selectors to 0 and 2, not 1 and 3.
+   Keep the approved tall-screen layout and full-size touch targets. */
 @media(max-height:700px){
-  body[data-screen="lesson"][data-stage="1"]:is([data-substep="1"],[data-substep="3"]) main{
+  body[data-screen="lesson"][data-stage="1"]:is([data-substep="0"],[data-substep="2"]) main:has(#view){
     padding:2px;gap:2px;
   }
-  body[data-screen="lesson"][data-stage="1"]:is([data-substep="1"],[data-substep="3"]) #view{
-    padding:2px;gap:2px;
+  body[data-screen="lesson"][data-stage="1"]:is([data-substep="0"],[data-substep="2"]) main #view{
+    padding:2px;gap:2px;align-content:start;
   }
-  body[data-screen="lesson"][data-stage="1"]:is([data-substep="1"],[data-substep="3"]) #view>h1{
-    padding:2px 4px;
+  body[data-screen="lesson"][data-stage="1"]:is([data-substep="0"],[data-substep="2"]) main #view>h1{
+    padding:2px 4px;line-height:1.15;
   }
-  body[data-screen="lesson"][data-stage="1"][data-substep="1"] #view .phrase-teaching .approved-crop{
-    max-height:76px;
+  body[data-screen="lesson"][data-stage="1"][data-substep="0"] main #view .phrase-hero-card{
+    padding:5px 6px;gap:3px;
   }
-  body[data-screen="lesson"][data-stage="1"][data-substep="1"] #view .phrase-note{
-    padding:3px 6px;
+  body[data-screen="lesson"][data-stage="1"][data-substep="0"] main #view .phrase-panda-art{
+    min-height:90px;max-height:102px;object-fit:contain;
   }
-  body[data-screen="lesson"][data-stage="1"][data-substep="3"] #view .practice-answer{
-    padding:3px 6px;
+  body[data-screen="lesson"][data-stage="1"][data-substep="0"] main #view .phrase-dialogue-card{
+    padding:3px;gap:2px;
   }
-  body[data-screen="lesson"][data-stage="1"][data-substep="3"] #view .practice-answers{gap:2px}
-  body[data-screen="lesson"][data-stage="1"]:is([data-substep="1"],[data-substep="3"]) .nav{
+  body[data-screen="lesson"][data-stage="1"][data-substep="0"] main #view .phrase-tip{padding:3px 5px}
+  body[data-screen="lesson"][data-stage="1"][data-substep="2"] main #view .phrase-builder-note{
+    padding:3px 5px;
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="2"] main #view .phrase-builder-note .approved-crop{max-height:58px}
+  body[data-screen="lesson"][data-stage="1"][data-substep="2"] main #view .phrase-token{padding:2px}
+  body[data-screen="lesson"][data-stage="1"]:is([data-substep="0"],[data-substep="2"]) main .nav{
     padding-block:3px max(3px,env(safe-area-inset-bottom));
   }
 }
