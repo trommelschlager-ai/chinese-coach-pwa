@@ -219,3 +219,14 @@ body[data-screen="lesson"][data-stage="6"] #view{align-content:space-between}
 body[data-screen="call"] .brand,body[data-screen="call"] #counter{color:#f5dcad}
 body[data-screen="call"] .call-portrait .approved-crop{display:block;width:100%;height:100%}
 @media(max-height:700px){body[data-screen="call"] .call{gap:6px;padding:7px}.call .call-phrase{padding-block:7px}.call-controls button{min-height:58px}.call .call-mic{min-height:48px}}
+
+/* Active call: match approved control hierarchy, retain a compact mobile layout.
+   Replay is available once, beside the current phrase. */
+body[data-screen="call"][data-call-state="active"] .call-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+body[data-screen="call"][data-call-state="active"] .call-controls button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:5px 8px;border:1px solid #efc271;border-radius:26px;background:linear-gradient(#39332b,#151419);font-size:clamp(14px,4vw,18px);font-weight:750;box-shadow:0 0 8px #dbab5440}
+body[data-screen="call"][data-call-state="active"] .call-controls .phone-symbol{width:26px;height:26px;flex:none;border:0;border-radius:0;background:none;box-shadow:none;font-size:20px}
+body[data-screen="call"][data-call-state="active"] .call-controls .hang{grid-column:1/-1;background:linear-gradient(#fb4b39,#b40e1b);border-color:#ff8b79;box-shadow:0 0 12px #f34b4b55;font-size:19px}
+body[data-screen="call"][data-call-state="active"] .call-controls .hang .phone-symbol{background:none;box-shadow:none}
+body[data-screen="call"][data-call-state="active"] .call-pinyin[aria-pressed="true"]{background:linear-gradient(#38a747,#17672b);border-color:#bce39a;color:white}
+body[data-screen="call"][data-call-state="active"][data-listening="yes"] .call-mic{outline:2px solid #c7f5a1;outline-offset:2px;opacity:1}
+@media(max-height:700px){body[data-screen="call"][data-call-state="active"] .call-controls{gap:5px}body[data-screen="call"][data-call-state="active"] .call-controls button{min-height:44px;padding-block:4px}body[data-screen="call"][data-call-state="active"] .call-phrase{min-height:100px}}
