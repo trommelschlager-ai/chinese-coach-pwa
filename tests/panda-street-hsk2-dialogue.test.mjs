@@ -8,7 +8,7 @@ test("follow up",()=>{const m={createLessonConversation,OPEN};assert.ok((()=>{le
 test("question",()=>{const m={createLessonConversation,OPEN};assert.ok((()=>{let x=m.createLessonConversation();return x.reply("你呢？").accepted&&x.getState().turns===0})());});
 test("unknown",()=>{const m={createLessonConversation,OPEN};assert.ok((()=>{let x=m.createLessonConversation();return x.reply("火星").accepted===false&&x.summary().length===0})());});
 test("recap",()=>{const m={createLessonConversation,OPEN};assert.ok((()=>{let x=m.createLessonConversation();x.reply("有点累");x.reply("工作很忙");x.reply("想");return x.summary().map(v=>v.zh).join("")==="我有点累。工作很忙。我想休息一下。"})());});
-test("negative rest",()=>{const m={createLessonConversation,OPEN};assert.ok((()=>{let x=m.createLessonConversation();x.reply("累");x.reply("工作很忙");x.reply("不想休息");return x.summary().length===2})());});
+test("negative rest",()=>{const m={createLessonConversation,OPEN};assert.ok((()=>{let x=m.createLessonConversation();x.reply("累");x.reply("工作很忙");x.reply("不想休息");return x.summary().length===3&&x.summary()[2].zh==="我不想休息。"})());});
 test("empty",()=>{const m={createLessonConversation,OPEN};assert.ok((()=>m.createLessonConversation().reply("").kind==="empty")());});
 test("help",()=>{const m={createLessonConversation,OPEN};assert.ok((()=>m.createLessonConversation().reply("没听懂").kind==="help")());});
 test("reset",()=>{const m={createLessonConversation,OPEN};assert.ok((()=>{let x=m.createLessonConversation();x.reply("累");x.reset();return x.summary().length===0&&x.getState().turns===0})());});
@@ -23,3 +23,10 @@ test('challenge rejects unsupported content without marking it wrong',()=>{let x
 test('challenge partial answer',()=>{let x=assessChallenge('累');assert.equal(x.mood,true);assert.equal(x.complete,false)});
 test('challenge reciprocal without mood',()=>assert.equal(assessChallenge('你呢？').complete,false));
 test('challenge unknown text cannot pass',()=>assert.equal(assessChallenge('火星，你呢？').complete,false));
+
+test('taught sleep and rest phrases work in a full call',()=>{let x=createLessonConversation();x.reply('累');assert.equal(x.reply('没睡好').panda.zh,'你想休息一下吗？');assert.equal(x.reply('我想休息一下。').kind,'end');assert.deepEqual(x.summary().map(v=>v.zh),['我累。','我没睡好。','我想休息一下。'])});
+test('sleep explanation preserves time and negative rest',()=>{let x=createLessonConversation();x.reply('有点累');x.reply('因为我昨晚睡得不好');x.reply('不想休息');assert.deepEqual(x.summary().map(v=>v.zh),['我有点累。','我昨晚睡得不好。','我不想休息。'])});
+test('short neutral answer leads to work question',()=>{let x=createLessonConversation();assert.equal(x.reply('还行吧').panda.zh,'最近工作怎么样？');x.reply('工作');assert.equal(x.summary()[1].zh,'我在工作。')});
+test('good-news question accepts a negative answer without inventing news',()=>{let x=createLessonConversation();x.reply('挺好的呀');assert.equal(x.reply('没什么好事').kind,'end');assert.equal(x.summary()[1].zh,'最近没什么好事。')});
+test('unrelated input does not invent sleep facts',()=>{let x=createLessonConversation();x.reply('累');assert.equal(x.reply('没睡好火星').accepted,false);assert.equal(x.summary().length,1)});
+test('explicit affirmative answer to rest question is preserved',()=>{let x=createLessonConversation();x.reply('没睡好');x.reply('对');assert.equal(x.summary()[1].zh,'我想休息一下。')});
