@@ -21,6 +21,9 @@ with sync_playwright() as p:
             page.locator("#view h1").wait_for()
             page.evaluate("Promise.all(Array.from(document.images, i => i.decode().catch(() => null)))")
             sizes=page.evaluate("""() => ({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,images:Array.from(document.images).filter(i=>!i.closest('[hidden]')).map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),smallButtons:Array.from(document.querySelectorAll('button')).filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<44).map(b=>b.textContent)})""")
+            crops=page.evaluate("""async () => await Promise.all(Array.from(document.querySelectorAll('svg.approved-crop image'), async node => {const src=node.getAttribute('href');const image=new Image();image.src=src;try{await image.decode();return {src,ok:image.naturalWidth>0}}catch{return {src,ok:false}}}))""")
+            sizes["approvedCrops"]=crops
+            if any(not i["ok"] for i in crops): FAIL.append(f"{width} {name}: broken approved illustration")
             REPORT.append({"screen":name,"viewport":[width,height],**sizes})
             if sizes["scrollWidth"]>width+1: FAIL.append(f"{width} {name}: horizontal overflow")
             if sizes["smallButtons"]: FAIL.append(f"{width} {name}: small buttons {sizes['smallButtons']}")
@@ -35,7 +38,9 @@ with sync_playwright() as p:
         try:
             page.goto(URL)
             capture("00-cover")
+            assert page.locator(".cover-grid .approved-crop").count()==8
             open_stage(0);capture("01-words")
+            assert page.locator(".word-row .approved-crop").count()==4
             click("Слова →");capture("01-words-page2")
             click("Письмо: 忙 · 累 · 近");capture("01-writing")
             for n in range(4):
@@ -52,7 +57,10 @@ with sync_playwright() as p:
             open_stage(3);capture("04-tones")
             open_stage(4);capture("05-messages")
             open_stage(5);capture("06-incoming")
+            assert page.get_by_role("button",name="☎ Позвонить самому").is_visible()
             click("Ответить");capture("06-active")
+            assert page.locator(".call-timer").is_visible()
+            assert page.locator(".call-controls button").count()==4
             click("Написать");page.locator(".call textarea").fill("忙死了")
             click("Отправить")
             assert page.get_by_text("你在忙什么呢？",exact=True).is_visible()
