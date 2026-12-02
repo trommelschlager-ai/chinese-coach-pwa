@@ -594,25 +594,44 @@ function render() {
     // Only the illustration is cropped from the reference; no screenshot buttons.
     const style=el('style');
     style.textContent=`
-body[data-stage="6"] main{background:linear-gradient(145deg,#fff1ce,#e4ad65,#fff3d4);gap:5px}
-body[data-stage="6"] #view{gap:6px;padding:5px 8px;align-content:start}
-body[data-stage="6"] #view>h1{color:#fff7df;text-align:center;border:2px solid #f6cf73;border-radius:22px;padding:7px;background:linear-gradient(#b97528,#713500);font-size:clamp(20px,6vw,29px);box-shadow:0 2px 3px #8c4a24}
+body[data-stage="6"] main{background:linear-gradient(145deg,#fff1ce,#e4ad65,#fff3d4);gap:3px;padding:3px;border:2px solid #ffe4a0;border-radius:20px}
+body[data-stage="6"] header{min-height:44px;background:linear-gradient(145deg,#73360d,#b87628,#542408);border:1px solid #f5ca72;border-radius:14px;padding:3px 6px}
+body[data-stage="6"] header .brand{color:#fff2cb;font-size:clamp(13px,3.8vw,18px);font-weight:900;letter-spacing:.025em}
+body[data-stage="6"] header #counter{color:#ffe6a3;font-weight:850}
+body[data-stage="6"] #progress{background:#ffedc8}
+body[data-stage="6"] #progress i{background:linear-gradient(90deg,#398a09,#9ddd28)}
+body[data-stage="6"] #view{gap:5px;padding:3px 5px;align-content:start;flex:1;min-width:0}
+.challenge-lesson{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 6px;background:linear-gradient(#fff9e6,#f3c27b);border:1px solid #e1aa54;border-radius:12px;font-size:12px;font-weight:850;color:#672b12;text-align:center}
+.challenge-lesson strong{font-size:clamp(17px,5vw,22px);line-height:1.15}
+.challenge-lesson small{display:block;font-size:10px;line-height:1.1}
+.challenge-title-label{flex:1;min-width:0}
+.challenge-stage{flex:none;padding:3px 7px;border-radius:10px;background:linear-gradient(#63b711,#174a04);border:1px solid #d3eb86;color:#fff4bb;font-size:14px;line-height:1.05}
+.challenge-stage strong{display:block;font-size:20px;color:#ffe64c}
+body[data-stage="6"] #view>h1{color:#fff7df;text-align:center;border:2px solid #f6cf73;border-radius:22px;padding:7px;background:linear-gradient(#b97528,#713500);font-size:clamp(19px,5.7vw,27px);box-shadow:0 2px 3px #8c4a24;display:flex;align-items:center;gap:5px;justify-content:center}
 .challenge-scene{overflow:hidden;border-radius:15px;min-width:0;background:#c08c50}
-.challenge-scene svg{width:100%;height:auto;max-height:24dvh;display:block}
+.challenge-scene svg{width:100%;height:auto;display:block}
+.challenge-scene{border:1px solid #edc27a;border-radius:8px;box-shadow:0 2px 4px #85490d44}
 .challenge-question{border:2px solid #dca35b;background:linear-gradient(#fff9e9,#ffe5b1);border-radius:20px;text-align:center;justify-items:center;gap:4px;padding:8px;box-shadow:0 3px 4px #a16c4038}
 .challenge-question .zh{font-size:clamp(30px,9vw,45px);color:#441b10}
 .challenge-question .py{background:#dce99a;color:#421e12;border-radius:12px;padding:2px 10px;font-size:clamp(16px,5vw,22px)}
-.challenge-question>div:last-child{font-size:20px;font-weight:800;color:#6b2614}
+.challenge-question>div:last-child{font-size:clamp(17px,5.3vw,23px);font-weight:850;color:#6b2614;background:linear-gradient(#fff8dc,#ffd98b);border:1px solid #e1b06b;border-radius:20px;padding:2px 16px;box-shadow:0 2px 2px #b17a3740}
 .challenge-goal{border:1px solid #e1b06d;border-radius:16px;background:#fff0cd;padding:8px;font-size:14px;font-weight:750;line-height:1.28;color:#542b18}
 .challenge-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .challenge-controls button{min-height:44px;padding:6px;font-size:16px;border:1px solid #d6a356;background:linear-gradient(#fff9e8,#ffd994);color:#572910}
-.challenge-controls .challenge-mic{grid-column:1/-1;background:linear-gradient(#6bbd12,#195903);border:2px solid #e8c35a;color:#fff;font-size:22px;min-height:52px}
+.challenge-controls .challenge-mic{grid-column:1/-1;background:linear-gradient(#91df1d,#328a00 30%,#195903);border:2px solid #ffdc79;color:#fff;font-size:clamp(21px,6.6vw,29px);min-height:52px;border-radius:40px;box-shadow:0 3px 4px #80500f55,inset 0 1px 2px #e6ffa0;text-shadow:0 1px 2px #174700}
 .challenge-entry{display:grid;gap:5px}
 .challenge-entry textarea{min-height:54px}
 body[data-stage="6"] .nav{background:linear-gradient(#ffedc5,#eec17b);padding:6px 8px}
 body[data-stage="6"] .nav button{background:linear-gradient(#c17a27,#773901);border:2px solid #ffdc8d;color:white}
-@media(max-height:700px){.challenge-scene svg{max-height:18dvh}.challenge-question{padding:5px;gap:2px}.challenge-goal{font-size:13px;padding:6px}.challenge-controls .challenge-mic{min-height:44px}}
+@media(min-height:741px){body[data-stage="6"] #view{gap:8px;align-content:space-between}.challenge-question{padding:10px;gap:5px}.challenge-goal{padding:10px}.challenge-controls .challenge-mic{min-height:62px}}
+@media(max-height:700px){.challenge-scene svg{max-height:19dvh}.challenge-question{padding:5px;gap:2px}.challenge-goal{font-size:13px;padding:6px}.challenge-controls .challenge-mic{min-height:44px}.challenge-lesson{padding:2px 4px}.challenge-lesson strong{font-size:16px}.challenge-lesson small{font-size:9px}}
 `;
+    const lesson=el('div','','challenge-lesson');
+    const lessonTopic=el('span');lessonTopic.append(el('strong','最近怎么样？'),el('small','Zuìjìn zěnmeyàng?'));
+    lesson.append(el('span','Урок 1'),lessonTopic,el('span','Как жизнь?'));
+    view.insertBefore(lesson,title);
+    title.replaceChildren(el('span','Street Challenge','challenge-title-label'));
+    const badge=el('span','','challenge-stage');badge.append(el('span','Этап'),el('strong','7/8'));title.append(badge);
     const scene=el('div','','challenge-scene');
     scene.append(approvedCrop('02','07-challenge.png',[0,350,941,338]));
     const questionCard=phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']);questionCard.classList.add('challenge-question');
