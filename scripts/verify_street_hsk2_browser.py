@@ -53,14 +53,15 @@ with sync_playwright() as p:
             assert page.locator(".cover-grid").count()==0
             assert page.locator(".approved-cover-host img").evaluate_all("(nodes) => nodes.every(n => n.complete && n.naturalWidth > 0)")
             click("Начать урок");capture("01-words")
-            assert page.locator(".approved-words-host .word").count()==5
+            assert page.locator(".approved-words-host .word").count()==4
+            assert page.locator(".approved-words-host .words").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length === 2"), "word grid must have two columns"
             click("Назад");assert page.get_by_role("button",name="Начать урок").is_visible()
             click("Начать урок")
             first_art=page.locator(".approved-words-host .pic").evaluate_all("(nodes) => nodes.map(n => n.dataset.artKey)")
-            assert page.locator(".approved-words-host .hanzi").all_text_contents()==["最近","怎么样","还行","忙","累"]
+            assert page.locator(".approved-words-host .hanzi").all_text_contents()==["最近","怎么样","还行","忙"]
             click("Страница 2");capture("01-words-page2")
             second_art=page.locator(".approved-words-host .pic").evaluate_all("(nodes) => nodes.map(n => n.dataset.artKey)")
-            assert page.locator(".approved-words-host .hanzi").all_text_contents()==["有点","不错","工作"]
+            assert page.locator(".approved-words-host .hanzi").all_text_contents()==["累","有点","不错","工作"]
             art_keys=first_art+second_art
             assert len(art_keys)==8 and all(art_keys) and len(set(art_keys))==8
             assert page.locator(".approved-words-host .pic img").count()==2
@@ -359,4 +360,32 @@ overflows=[x for x in REPORT if x["scrollHeight"]>x["height"]+1]
 print(f"Captured {len(REPORT)} screens; failures: {len(FAIL)}; vertical overflow: {len(overflows)}")
 for x in overflows:
     print(f"OVERFLOW {x['viewport']} {x['screen']}: +{x['scrollHeight']-x['height']}px")
+
+# Export a self-contained side-by-side review. A comparison is not approval.
+from html import escape
+from shutil import copyfile
+ref_root=Path("docs/design-lock/references")
+ref_out=OUT/"references"
+ref_out.mkdir(exist_ok=True)
+pairs={
+ "00-cover":("01","00-cover.png"),"01-words":("01","01-words.png"),"01-words-page2":("01","01-words.png"),
+ "02-1":("01","02a-phrases.png"),"02-2":("01","02b-secrets.png"),"02-3":("01","02c-builder.png"),"02-4":("01","02d-practice.png"),
+ "03-listening":("01","03-listening.png"),"04-tones":("01","04-tones.png"),"05-messages":("02","05-messages.png"),
+ "05-incoming":("02","06a-incoming.png"),"06-active":("02","06b-active.png"),"06-builder":("01","02c-builder.png"),
+ "07-challenge":("02","07-challenge.png"),"08-recap":("02","08-recap.png")}
+sections=[]
+for screen,(part,name) in pairs.items():
+    source=ref_root/f"hsk2-v1-part-{part}"/name
+    captures=sorted(OUT.glob(f"*-{screen}.png"))
+    if source.is_file():
+        copyfile(source,ref_out/name)
+        left=f'<figure><img src="references/{escape(name)}"><figcaption>Original: {escape(name)}</figcaption></figure>'
+    else:
+        left=f'<p>Missing reference: {escape(name)}</p>'
+    right="".join(f'<figure><img src="{escape(p.name)}"><figcaption>{escape(p.name)}</figcaption></figure>' for p in captures) or "<p>Capture missing</p>"
+    sections.append(f'<section><h2>{escape(screen)}</h2><div class="row">{left}{right}</div></section>')
+unmatched=[p for p in sorted(OUT.glob("*.png")) if p.name.split("-",1)[-1] not in {k+".png" for k in pairs}]
+sections.append('<section><h2>Other captured states — no direct reference mapped</h2><div class="row">'+''.join(f'<figure><img src="{escape(p.name)}"><figcaption>{escape(p.name)}</figcaption></figure>' for p in unmatched)+'</div></section>')
+(OUT/"visual-review.html").write_text('<!doctype html><meta charset="utf-8"><title>HSK2 visual review — pending</title><style>body{font:16px system-ui;background:#f5eee4;color:#35271a;margin:24px}.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}figure{margin:0;width:230px}img{display:block;width:100%;height:auto;border:1px solid #977b57}section{border-bottom:1px solid #c8b49a;padding:20px 0}figcaption{overflow-wrap:anywhere}</style><h1>Reference / actual browser screenshots</h1><p>Manual visual approval still required. Builder reuses the stage 2 reference; second vocabulary page uses the first-page reference for style only. Missing images must not be interpreted as passing.</p>'+''.join(sections),encoding="utf-8")
+
 if FAIL: raise SystemExit("\n".join(FAIL))

@@ -15,3 +15,8 @@ Scope: cover plus stages 1–8, not call alone. Android rejection remains blocki
 | 8 Recap | Compare original artwork, personal story, buttons and navigation | open |
 
 Acceptance: same-reference/current captures side by side for each screen at 360/393/412/430 CSS px; verify readable controls and real functionality. No CI-only claim of visual approval. No new lessons; no merge or production promotion before review. Existing audio and logic preserved; only visual component code changed, no new audio. Do not copy fake statistics or render reference buttons as interactive images.
+
+## Second pass — 2026-12-02
+- Stage 1: actual component had five horizontal rows, conflicting with the two-column requirement. Changed to 2×2 cards on each of two pages (4+4; all eight words and writing preserved). This pagination is an implementation choice, not a new approved reference.
+- Stage 2: added dedicated styling for all four exercise subpages, larger text, clearer builder tiles and differentiated hierarchy; no logic/audio changes. Existing overview retained. Exact reference image inspection was unavailable in this turn; these changes follow the written design lock, not a claim of pixel fidelity.
+- Browser script exports visual-review.html with all mapped original images and current captures at four widths; also shows other captured states. The artifact is for comparison, not approval. CI and physical Android review pending. All screens remain subject to visual acceptance.
