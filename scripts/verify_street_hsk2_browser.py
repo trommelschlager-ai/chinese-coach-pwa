@@ -125,6 +125,8 @@ with sync_playwright() as p:
             abort(){window.__callMicAborts++;this.onend?.();}
           };
         }""")
+        # Explicit missing-file scenario; production must still ask the next question.
+        page.route("**/panda-street-hsk2-audio/L01-037.mp3",lambda route: route.fulfill(status=404,body=""))
         page.clock.install()
         page.goto(URL)
         page.get_by_role("button",name="6. Звонок панды",exact=True).click()
@@ -135,6 +137,7 @@ with sync_playwright() as p:
         page.clock.run_for(1500)
         assert page.evaluate("window.__ringCloses")==1, "answer did not stop ringtone"
         assert page.evaluate("window.__ringNotes")==ring_notes, "ringtone continued after answering"
+        page.wait_for_function("window.__callAudioStarts.length>0",timeout=5000)
         assert page.evaluate("window.__callAudioStarts.length")>0, "automatic question did not start"
         mouth=page.locator(".street-face-mouth .street-face-pixels")
         blink=page.locator(".street-face-blink")
