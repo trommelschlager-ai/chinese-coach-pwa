@@ -11,8 +11,8 @@ REPORT=[]
 FAIL=[]
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True)
-    for width,height in [(360,640),(393,740),(412,800),(430,932)]:
-        context=browser.new_context(viewport={"width":width,"height":height},is_mobile=True,has_touch=True,device_scale_factor=1)
+    for width,height in [(360,640),(393,740),(412,800),(430,932),(1366,768)]:
+        context=browser.new_context(viewport={"width":width,"height":height},is_mobile=width<1000,has_touch=width<1000,device_scale_factor=1)
         page=context.new_page()
         page.on("pageerror",lambda e: FAIL.append(str(e)))
         def click(name):

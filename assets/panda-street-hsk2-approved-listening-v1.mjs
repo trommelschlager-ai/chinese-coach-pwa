@@ -19,6 +19,7 @@ export function mountApprovedListening(host,opts){
 .choice .cn{display:none}.choice .ru{font-size:clamp(17px,5.2vw,23px);font-weight:800;color:#4e190e}.choice:disabled{opacity:.83}
 .quiz h2{font-size:15px;text-align:center}.text-mode{font-weight:700;font-size:15px;border:1px solid #a68c65;background:linear-gradient(#fff7df,#eed6a9);border-radius:20px;text-decoration:none}
 .nav button{width:auto;min-width:105px;font-size:17px;padding:5px 14px}.nav{align-items:center;gap:6px}.nav-progress{font-size:18px;font-weight:850}
+@media(min-width:900px){.screen{gap:4px}}
 @media(max-height:700px){.screen{gap:4px;padding:5px 6px}.brand-art{max-height:78px}.hero{min-height:90px}.panda-art{max-height:19dvh}.instruction{padding:4px}.choice{min-height:44px;padding:5px 10px}.quiz{gap:4px}.heading{min-height:40px}}
 `;const frame=document.createElement('div');frame.className='stage-shell';frame.innerHTML=MARKUP;root.append(style,frame);
  const screen=frame.querySelector('.screen'),heading=frame.querySelector('.heading');screen.prepend(referenceArt([0,0,941,232],'brand-art','Panda Street HSK 2 — Урок 1 最近怎么样？'));heading.append(screen.querySelector('.badge'));const hero=frame.querySelector('.hero');hero.querySelector('img').replaceWith(referenceArt([0,365,333,390],'panda-art','Панда в наушниках'));const nav=frame.querySelector('.nav'),counter=document.createElement('span');counter.className='nav-progress';counter.textContent='3/8';nav.insertBefore(counter,nav.lastElementChild);nav.firstElementChild.textContent='‹ Назад';nav.lastElementChild.textContent='Далее ›';

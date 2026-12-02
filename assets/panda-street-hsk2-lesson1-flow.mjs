@@ -548,6 +548,7 @@ body[data-screen="lesson"][data-stage="1"][data-substep="0"] #view{gap:5px;align
 body[data-screen="lesson"][data-stage="1"][data-substep="0"] #view>h1{font-size:clamp(18px,5.2vw,24px);color:#4b190e;margin:0;text-align:left}
 body[data-screen="lesson"][data-stage="1"][data-substep="0"] #view>.sub:first-of-type{background:linear-gradient(#65b62c,#266700);color:white;justify-self:end;padding:4px 9px}
 .phrase-lesson-banner{background:linear-gradient(#fff4d8,#e6b16b);border:1px solid #dca35b;border-radius:13px;text-align:center;padding:5px;font-weight:850;color:#4b170c}
+.phrase-lesson-banner span{display:block;font-size:13px;line-height:1.2}
 .phrase-lesson-banner strong{font-size:clamp(18px,5.2vw,26px);display:block}
 .phrase-hero-card{background:linear-gradient(#fff9e9,#ffe4b2);border:2px solid #d7a460;box-shadow:inset 0 0 0 2px #fff3d3,0 2px 4px #a46b2d55;text-align:center;justify-items:center;border-radius:17px}
 body[data-stage="1"][data-substep="0"] .phrase-hero-card .zh{font-size:clamp(37px,11vw,56px);color:#46170e;font-weight:900}
@@ -563,6 +564,17 @@ body[data-stage="1"][data-substep="0"] .phrase-hero-card .py{background:#dce89a;
 .phrase-tip{border:1px solid #d6a75d;border-radius:12px;background:#fff2d6;padding:7px;color:#542212;font-size:14px;line-height:1.25;font-weight:650}
 .phrase-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.phrase-controls button{min-height:44px;padding:4px;background:linear-gradient(#fff9e6,#edc17d);border:1px solid #d5a25c;color:#542212;font-weight:750}
 .phrase-controls button.primary{background:linear-gradient(#88ca36,#357c09);color:white}
+.phrase-pagination{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px}
+.phrase-pagination button{min-height:44px;padding:4px}.phrase-pagination output{font-size:12px;white-space:nowrap}
+@media(max-height:760px){
+  body[data-screen="lesson"][data-stage="1"][data-substep="0"] #view{gap:3px}
+  .phrase-lesson-banner,.phrase-tip,.phrase-dialogue-card{padding:3px}
+  .phrase-panda-art{min-height:90px}
+  body[data-stage="1"][data-substep="0"] .phrase-hero-card .zh{font-size:clamp(31px,9vw,42px)}
+  body[data-stage="1"][data-substep="0"] .phrase-hero-card .py{font-size:17px}
+  body[data-stage="1"][data-substep="0"] .nav{padding-block:4px}
+  .phrase-tip{font-size:13px}
+}
 body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#cb8b38,#773600);border:1px solid #ffd78b;color:white;font-weight:850}
 `;view.append(design);
       const lessonBanner=el('div','','phrase-lesson-banner');lessonBanner.append(el('strong','最近怎么样？'),el('span','Урок 1 · Zuìjìn zěnmeyàng? · Как жизнь?'));view.append(lessonBanner);
@@ -581,7 +593,9 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       for(const label of ['Слушать','Повторить']){const control=playControl([item],label,status)||button(label,()=>{});control.disabled=!audioAvailable([item]);actions.append(control);}
       view.append(actions,status);
       if(!audioAvailable([item]))view.append(el('p','Озвучка этой фразы пока недоступна.','sub'));
-      view.append(group(button('← Фраза',()=>{phraseIndex=(phraseIndex+streetPhrases.length-1)%streetPhrases.length;render()}),button('Фраза →',()=>{phraseIndex=(phraseIndex+1)%streetPhrases.length;render()})),el('p',(phraseIndex+1)+' / '+streetPhrases.length,'sub'));
+      const pager=el('div','','phrase-pagination');
+      pager.append(button('← Фраза',()=>{phraseIndex=(phraseIndex+streetPhrases.length-1)%streetPhrases.length;render()}),el('output',(phraseIndex+1)+' / '+streetPhrases.length),button('Фраза →',()=>{phraseIndex=(phraseIndex+1)%streetPhrases.length;render()}));
+      view.append(pager);
     }
     if(substep===1){const key=phrase(['死','sǐ','Буквально: умирать, смерть']);key.append(el('p','В разговоре: усиливает эмоцию (до предела).','notice'));view.append(key,phrase(['忙死了！','Máng sǐ le!','Просто завал дел!']),details('Примеры и справка',phrase(['累死我了！','Lèi sǐ wǒ le!','Устал до смерти!']),phrase(['笑死我了！','Xiào sǐ wǒ le!','Умираю со смеху!']),el('p','吧 ba — нейтральный тон, смягчает ответ или передаёт неуверенность.'),el('p','儿化: 一会儿 yíhuìr — скоро. 儿 сливается с предыдущим слогом, особенно на севере Китая.')));}
     if(substep===2){const target=['我','有点','累'];const tiles=el('div','','tiles');view.append(el('p','Собери: «Я немного устал».'),el('p',selected.join(' ')||'Нажимай на слова','panel'));for(const w of ['累','我','有点']){const t=button(w,()=>{if(target[selected.length]!==w){status.textContent='Попробуй другое слово.';return}selected.push(w);render()});t.disabled=selected.includes(w);tiles.append(t)}view.append(tiles,status,button('Сбросить',()=>{selected=[];render()}));if(selected.length===3)view.append(phrase(['我有点累。','Wǒ yǒudiǎn lèi.','Я немного устал.']));}
@@ -668,10 +682,11 @@ body[data-stage="6"] #view>h1{color:#fff7df;text-align:center;border:2px solid #
 body[data-stage="6"] #view>[role="status"]:empty{display:none}
 @media(max-height:700px){body[data-stage="6"] #view{gap:3px;padding-block:2px}.challenge-scene svg{max-height:17dvh}body[data-stage="6"] #view>h1{padding:4px}.challenge-goal{margin:0}}
 .challenge-entry textarea{min-height:54px}
+@media(min-width:900px){.challenge-scene svg{max-height:14dvh}}
 body[data-stage="6"] .nav{background:linear-gradient(#ffedc5,#eec17b);padding:6px 8px}
 body[data-stage="6"] .nav button{background:linear-gradient(#c17a27,#773901);border:2px solid #ffdc8d;color:white}
 @media(min-height:741px){body[data-stage="6"] #view{gap:8px;align-content:space-between}.challenge-question{padding:10px;gap:5px}.challenge-goal{padding:10px}.challenge-controls .challenge-mic{min-height:62px}}
-@media(max-height:700px){.challenge-scene svg{max-height:19dvh}.challenge-question{padding:5px;gap:2px}.challenge-goal{font-size:13px;padding:6px}.challenge-controls .challenge-mic{min-height:44px}.challenge-lesson{padding:2px 4px}.challenge-lesson strong{font-size:16px}.challenge-lesson small{font-size:9px}}
+@media(max-height:700px){.challenge-scene svg{max-height:16dvh}.challenge-question{padding:5px;gap:2px}.challenge-goal{font-size:13px;padding:6px}.challenge-controls .challenge-mic{min-height:44px}.challenge-lesson{padding:2px 4px}.challenge-lesson strong{font-size:16px}.challenge-lesson small{font-size:9px}}
 `;
     const lesson=el('div','','challenge-lesson');
     const lessonTopic=el('span');lessonTopic.append(el('strong','最近怎么样？'),el('small','Zuìjìn zěnmeyàng?'));
