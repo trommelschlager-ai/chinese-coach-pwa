@@ -7,6 +7,20 @@ FFmpeg и ffprobe. Каждый ZIP содержит отдельные MP3 и `
 относятся к началу своего оригинала, при переходе к новому исходнику отсчёт
 начинается заново. Укажите `--role female` для пакета женского голоса.
 
+Если ZIP уже содержит отдельные MP3-фрагменты и манифест с полями `text`,
+`start_ms`, `end_ms`, импортируйте их без исходных длинных записей:
+
+```sh
+python3 scripts/import-panda-street-audio.py \
+  --direct --batch hsk2-pack01-20261202 --lesson 1 \
+  /path/to/Panda_Street_HSK2_pack01_15_MP3.zip
+python3 scripts/import-panda-street-audio.py --check
+```
+
+Фрагменты сохраняются с исходными именами и байтами. Точные фразы добавляются
+в общий реестр мужской озвучки Panda Street; соответствующий звонок Панды
+воспроизводит запись только при точном совпадении реплики.
+
 ```sh
 python3 scripts/import-panda-street-audio.py \
   --batch lesson3-20261127 --lesson 3 \

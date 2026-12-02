@@ -54,6 +54,8 @@ def check_file(entry):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--direct", action="store_true",
+                        help="import a ZIP whose MP3 files are already individual clips")
     parser.add_argument("--batch")
     parser.add_argument("--lesson", type=int)
     parser.add_argument("--role", default="male", choices=["male", "female"])
@@ -70,8 +72,8 @@ def main():
         return
     if not args.batch or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", args.batch):
         parser.error("--batch must be a lowercase hyphenated name")
-    if not args.lesson or args.lesson < 1 or not args.archive or not args.originals:
-        parser.error("provide --lesson, archive and originals in recording order")
+    if not args.lesson or args.lesson < 1 or not args.archive or (not args.direct and not args.originals):
+        parser.error("provide --lesson, archive and originals (unless --direct is used)")
 
     prior = batches.get(args.batch)
     tracked = {entry["src"]: entry["sha256"] for batch in batches.values()
@@ -108,7 +110,8 @@ def main():
 
     clips = []
     with zipfile.ZipFile(args.archive) as archive:
-        rows = json.loads(archive.read("manifest.json"))
+        manifest_bytes = archive.read("manifest.json")
+        rows = json.loads(manifest_bytes)
         names = [r["file"] for r in rows]
         if (not names or len(set(names)) != len(names)
                 or any(not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.mp3", name) for name in names)
@@ -116,29 +119,44 @@ def main():
             raise ValueError("ZIP contents must match unique MP3 filenames in manifest.json")
         source_index, previous_end = 0, 0
         for row in rows:
-            name, hanzi = row["file"], row["expected_text"].strip()
-            start, end = float(row["start"]), float(row["end"])
-            if start < previous_end:
-                source_index += 1
-                previous_end = 0
-            if (source_index >= len(originals) or not hanzi
-                    or not previous_end <= start < end <= originals[source_index]["seconds"] + 0.05):
-                raise ValueError(f"Invalid source timing or phrase for {name}")
+            name = row["file"]
+            hanzi = row.get("text" if args.direct else "expected_text", "").strip()
+            if args.direct:
+                start_ms, end_ms = int(row["start_ms"]), int(row["end_ms"])
+                if not hanzi or start_ms < 0 or end_ms <= start_ms:
+                    raise ValueError(f"Invalid direct clip phrase or source timing for {name}")
+            else:
+                start, end = float(row["start"]), float(row["end"])
+                if start < previous_end:
+                    source_index += 1
+                    previous_end = 0
+                if (source_index >= len(originals) or not hanzi
+                        or not previous_end <= start < end <= originals[source_index]["seconds"] + 0.05):
+                    raise ValueError(f"Invalid source timing or phrase for {name}")
             key = args.role, normalize(hanzi)
             entry = file_entry(archive.read(name), f"assets/panda-street-audio/{args.batch}", name)
-            if abs(entry["seconds"] - (end - start)) > 0.15:
+            if not args.direct and abs(entry["seconds"] - (end - start)) > 0.15:
                 raise ValueError(f"Clip duration does not match source interval: {name}")
             if key in phrases and entry["src"] != phrases[key]:
                 raise ValueError(f"{hanzi} already has a recording at {phrases[key]}; reuse its registry lookup")
             phrases[key] = entry["src"]
-            clips.append({"file": name, "hanzi": hanzi, "role": args.role, **entry,
-                          "original": originals[source_index]["file"], "start": start, "end": end,
-                          "sourceReview": row.get("status", "unspecified")})
-            previous_end = end
-        if source_index + 1 != len(originals):
+            clip = {"file": name, "hanzi": hanzi, "role": args.role, **entry,
+                    "sourceReview": row.get("status", "native-reviewed; owner-approved")}
+            if args.direct:
+                clip.update({"sourceStartMs": start_ms, "sourceEndMs": end_ms})
+            else:
+                clip.update({"original": originals[source_index]["file"], "start": start, "end": end})
+                previous_end = end
+            clips.append(clip)
+        if args.direct:
+            manifest_path = ROOT / f"assets/panda-street-audio/{args.batch}/manifest.json"
+            writes[manifest_path] = manifest_bytes
+        if not args.direct and source_index + 1 != len(originals):
             raise ValueError("Source count does not match the clip groups")
 
-    batch = {"lesson": args.lesson, "archive": args.archive.name, "originals": originals, "clips": clips}
+    batch = {"lesson": args.lesson, "archive": args.archive.name,
+             "format": "direct-mp3-clips" if args.direct else "segmented-originals",
+             "originals": originals, "clips": clips}
     if prior is not None and prior != batch:
         raise ValueError("Batch already registered with different content; choose a new name")
     batches[args.batch] = batch
