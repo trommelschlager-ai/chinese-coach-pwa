@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panda Street · HSK 2</title>
+<link rel="stylesheet" href="./assets/panda-street-hsk2-course-style-v1.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:1rem/1.45 system-ui,sans-serif}
+main{margin:auto;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:center;padding-bottom:8px}
+.street-brand{font-weight:850;font-size:clamp(18px,5vw,24px)}
+.street-level{display:inline-block;border-radius:20px;background:#587223;color:#fff;padding:3px 8px;font-size:13px;vertical-align:middle}
+.street-stage{justify-self:start;border:1px solid #d1b894;border-radius:20px;padding:3px 10px;background:#fff6e8;font-size:.875rem}
+.street-progress{width:100%;height:7px;accent-color:#587223}
+#view h1{justify-self:start;background:#fff6e8;border:1px solid #aeb77e;border-radius:16px;padding:4px 12px;box-shadow:0 2px 6px #30221920}
+#view .zh{font-size:clamp(24px,7vw,38px)}
+#view .py{font-size:1rem}
+#view .tile{min-height:48px}
+#view textarea{resize:none}
+#view{align-content:start;padding-top:clamp(10px,2svh,22px)}
+h1,p{margin:0}
+.panel{display:grid;gap:8px}
+.actions,.grid{display:grid}
+.nav{display:flex;gap:10px}
+.nav button{flex:1}
+a.btn{display:grid;text-decoration:none;text-align:center;place-items:center}
+textarea{width:100%;resize:vertical;padding:10px;border:1px solid var(--coffee);border-radius:12px}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--olive);outline-offset:3px}
+#view{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#view textarea{-webkit-user-select:text;user-select:text}
+.street-cafe{width:100%;aspect-ratio:400/260;max-height:24svh;border-radius:18px;background:#ffecd5 url('./assets/street-hsk2-cafe-scene.webp') center 62% / cover no-repeat}
+.street-dialogue-scene{display:grid;align-content:space-between;isolation:isolate;overflow:hidden;min-height:clamp(235px,46svh,410px);border-radius:20px;background:#ffecd5;box-shadow:0 3px 12px #60402b28}
+.street-dialogue-scene .street-cafe{grid-area:1 / 1 / 3 / 2;align-self:end;aspect-ratio:400/260;max-height:none;border-radius:0}
+.street-dialogue-scene .street-speech-bubble{position:relative;z-index:1;grid-area:1 / 1;align-self:start;justify-self:center;width:calc(100% - 24px);max-width:420px;margin:9px 0 0;padding:10px 12px;border-radius:24px;background:#fff8eb;box-shadow:0 3px 10px #60402b38}
+.street-speech-bubble::after{content:"";position:absolute;bottom:-9px;left:63%;width:17px;height:17px;transform:rotate(45deg);background:#fff8eb;border-bottom:1px solid #d6b17c;border-right:1px solid #d6b17c;pointer-events:none}
+.street-speech-bubble .result:empty{display:none}
+@media(max-height:700px){.street-dialogue-scene{min-height:clamp(225px,43svh,300px)}.street-dialogue-scene .street-speech-bubble{padding:7px 10px;gap:4px}}
+.street-example-scene{display:grid;grid-template-columns:clamp(72px,24%,120px) minmax(0,1fr);align-content:stretch;min-height:0;border:1px solid #d6b17c;background:#fff8eb}
+.street-example-scene .street-cafe{grid-area:1 / 1;align-self:stretch;width:100%;height:auto;aspect-ratio:auto;background-size:auto 350%;background-position:8% 52%}
+.street-example-scene .street-speech-bubble{grid-area:1 / 2;align-self:center;width:100%;margin:0;padding:12px 8px;border:0;border-radius:0;box-shadow:none;background:transparent}
+.street-example-scene .street-speech-bubble::after{display:none}
+
+#view[data-scene]:not([data-scene=""]){
+  flex:1 0 auto;align-content:stretch;
+  background:linear-gradient(180deg,#fff1dedc 0%,transparent 34%,transparent 64%,#fff1dee8 100%),url("./assets/street-hsk2-cafe-scene.webp") center 66% / cover no-repeat;
+}
+#view[data-scene="cover"]{grid-template-rows:auto auto 1fr auto}
+#view[data-scene="cover"] .grid{align-self:end}
+#view[data-scene="cover"] > p{justify-self:start;background:#fff6e8ed;padding:5px 10px;border-radius:12px}
+#view[data-scene="catalogue"]{grid-template-rows:auto 1fr}
+#view[data-scene="catalogue"] .grid{align-self:end}
+#view[data-scene="dialogue"]{align-content:start}
+#view[data-scene="dialogue"] > p{background:#fff6e8ed;border-radius:12px;padding:5px 10px}
+#view[data-scene="example"]{grid-template-rows:auto auto auto auto 1fr}
+#view[data-scene="example"] > .cardline:last-child{align-self:end}
+#view[data-scene="example"] > .cardline:not(:last-child){align-self:start}
+#view[data-scene]:not([data-scene=""]) .street-dialogue-scene{display:block;min-height:0;background:none;box-shadow:none;border:0;overflow:visible}
+#view[data-scene]:not([data-scene=""]) .street-dialogue-scene .street-cafe{display:none}
+#view[data-scene]:not([data-scene=""]) .street-dialogue-scene .street-speech-bubble{
+  width:min(100%,370px);margin:0 auto;border:1px solid #d6b17c;border-radius:24px;
+  background:#fff8eb;box-shadow:0 3px 10px #60402b38;
+}
+#view[data-scene="example"] .street-speech-bubble::after{display:block}
+#view[data-scene="dialogue"] .street-speech-bubble::after{left:60%}
+#view[data-scene]:not([data-scene=""]) h1{font-weight:850}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><div class="street-brand">Panda Street <span class="street-level">HSK 2</span></div><div class="sub"><span lang="zh-Hans">真正的中文</span> · Учебный пилот</div></div></header>
+<section id="view" aria-labelledby="heading"></section>
+<nav id="nav" class="nav" aria-label="Навигация урока"></nav>
+</main>
+<script type="module" src="./assets/panda-street-hsk2-course.mjs?v=street-cafe-full-pack01"></script>
+</body>
+</html>

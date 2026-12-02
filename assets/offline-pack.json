@@ -4167,6 +4167,11 @@
     "./assets/panda-street-audio/hsk2-pack01-20261202/15_repeat.mp3",
     "./assets/panda-street-hsk2-lesson1-flow.mjs?v=20261202h-pack01",
     "./assets/panda-street-hsk2-design-lock-v1.css?v=20261202-writing-fit",
-    "./assets/panda-street-hsk2-design-lock-v1.css?v=20261202-writing-recap-fit"
+    "./assets/panda-street-hsk2-design-lock-v1.css?v=20261202-writing-recap-fit",
+    "./panda-street-hsk2-course.html",
+    "./assets/panda-street-hsk2-course.mjs",
+    "./assets/panda-street-hsk2-course.mjs?v=street-cafe-full-pack01",
+    "./assets/panda-street-hsk2-course-style-v1.css",
+    "./assets/street-hsk2-cafe-scene.webp"
   ]
 }

@@ -202,7 +202,7 @@ function mapView(topics,completed,expandedTopic=null,mainProgress=[],grammarPage
    '</div></header>'+
    '<main class="pg433-content">'+
      '<div class="pgc-hero"><div class="pgc-hero-copy"><h2>Моя жизнь на китайском</h2></div></div>'+
-     '<div class="pgc-feature-list">'+cards+'</div>'+
+     '<a class="pgc-grammar-link" href="./panda-street-hsk2-course.html">Panda Street HSK 2 · 10 уроков</a>'+'<div class="pgc-feature-list">'+cards+'</div>'+
      '<a class="pgc-grammar-link" href="?view=grammar"><span aria-hidden="true">📖</span> Грамматика HSK 2</a>'+
      (topicsMarkup?'<div class="pgc-topic-list">'+topicsMarkup+'</div>':'')+
      '<p class="pgc-endnote">Твой прогресс сохраняется на этом устройстве ✨</p>'+
