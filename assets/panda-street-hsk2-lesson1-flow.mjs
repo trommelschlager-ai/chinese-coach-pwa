@@ -177,6 +177,18 @@ function playClips(lines, status, done = () => {}, rate = 1) {
   return true;
 }
 function audioAvailable(lines) { return lines.every(x => lookupLessonAudio(x[0])); }
+// Play the actual reply first; if it has no approved audio, leave it visibly
+// as text instead of substituting an unrelated recording.
+function playCallReply(reply,state,status){
+  const toLine=v=>[v.zh,v.py,v.ru];
+  const response=reply.kind==='question'?reply.panda:reply.reciprocal;
+  const lines=response?[toLine(response),toLine(state.engine.getState().prompt)]:[toLine(state.engine.getState().prompt)];
+  const ready=lines.filter(line=>audioAvailable([line]));
+  const missing=ready.length!==lines.length;
+  const notice='Часть реплик доступна только по тексту.';
+  if(!ready.length){status.textContent=notice;return;}
+  if(!playClips(ready,status,()=>{if(missing)status.textContent=notice})&&missing)status.textContent=notice;
+}
 function playControl(lines, label, status, done, rate = 1) {
   return audioAvailable(lines) ? button(label, () => playClips(lines, status, done, rate), rate === 1 ? 'primary' : '') : null;
 }
@@ -368,7 +380,13 @@ function dialog(host, state, isMission) {
   if(state.last?.message&&state.last.kind!=='answer')host.append(el('p',state.last.message,'sub'));
   if (state.last?.reciprocal || state.last?.kind === 'question') {
     const reply = state.last.reciprocal || state.last.panda;
-    host.append(phrase([reply.zh, reply.py, reply.ru], 'Ответ Панды'));
+    const responseLine=[reply.zh,reply.py,reply.ru];
+    const responseCard=phrase(responseLine,'Ответ Панды');responseCard.classList.add('call-response');
+    if(audioAvailable([responseLine])){
+      const replay=button('♪',()=>playClips([responseLine],status),'call-response-repeat');
+      replay.setAttribute('aria-label','Послушать ответ Панды');responseCard.append(replay);
+    }else responseCard.append(el('div','Ответ пока доступен только по тексту.','sub'));
+    host.append(responseCard);
   }
   if (isMission) host.append(el('p', 'Ответы: ' + Math.min(state.answers, 2) + ' / 2', 'sub'));
   const field = el('textarea');
@@ -392,8 +410,8 @@ function dialog(host, state, isMission) {
       go(7);
     } else if (reply.kind === 'end') {
       if (isMission) go(7);
-      else {callLastLine=reply.panda;callActive=false;callEnded=true;render();}
-    } else {render();if(step===5&&callActive){const live=document.querySelector('.call [role=status]');const nextPrompt=state.engine.getState().prompt;if(live)playClips([[nextPrompt.zh,nextPrompt.py,nextPrompt.ru]],live)}}
+      else {callLastLine=reply.panda;callActive=false;callEnded=true;render();const live=document.querySelector('.call [role=status]');if(live&&reply.panda){if(!playClips([[reply.panda.zh,reply.panda.py,reply.panda.ru]],live))live.textContent='Прощание доступно по тексту.';}}
+    } else {render();if(step===5&&callActive){const live=document.querySelector('.call [role=status]');if(live)playCallReply(reply,state,live)}}
   }, 'primary');
   const speak = speech(field, status);
   const audio = button('♪',()=>playClips([current],status),'call-repeat');
@@ -531,7 +549,11 @@ function render() {
     if(callActive)host.append(callTimer());
     if(!callActive){
       host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p','Учебный звонок'));
-      if(callEnded&&callLastLine)host.append(phrase([callLastLine.zh,callLastLine.py,callLastLine.ru]));
+      if(callEnded&&callLastLine){
+        const farewell=[callLastLine.zh,callLastLine.py,callLastLine.ru],status=statusLine();
+        host.append(phrase(farewell));
+        const replay=playControl([farewell],'Прослушать прощание',status);if(replay)host.append(replay);host.append(status);
+      }
       const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];live.textContent='喂？ · Wéi? · Алло?';const ask=()=>{if(version!==screenVersion)return;if(!playClips([question],live))live.textContent='Вопрос доступен по тексту.'};pendingCallGreeting=setTimeout(()=>{pendingCallGreeting=null;if(version!==screenVersion)return;if(!playClips([greeting],live,ask))ask()},1000);};
       const incoming=group(phoneButton(callEnded?'Далее':'Отклонить','☎',()=>go(6),'hang'),phoneButton(callEnded?'Позвонить снова':'Ответить','☎',startCall,'accept'));incoming.classList.add('call-incoming-actions');
       host.append(callWave(),incoming);
