@@ -191,7 +191,7 @@ function speech(field, status) {
     let cancelled=false;
     const active=()=>!cancelled&&version===screenVersion&&cancelSpeech===cancel;
     const finish=()=>{if(cancelSpeech===cancel)cancelSpeech=null;control.disabled=false;document.body.dataset.listening='no';};
-    const cancel=()=>{cancelled=true;finish();try{recognizer.abort()}catch{}};
+    const cancel=()=>{cancelled=true;if(status.textContent==='Слушаю…')status.textContent='';finish();try{recognizer.abort()}catch{}};
     cancelSpeech=cancel;
     recognizer.lang = 'zh-CN';
     recognizer.onresult = event => {
