@@ -85,6 +85,23 @@ let substep=0,phraseIndex=0,wordPage=0,callActive=false,callEnded=false,challeng
 let story = load(recordingKey, null);
 let result = {builder:saved.builder??null,listening: Boolean(saved.listening), said: Boolean(saved.said), mission: Boolean(saved.mission), written:Array.isArray(saved.written)?saved.written.filter(x=>['忙','累','近'].includes(x)):[]};
 let callRecap=[],callLastLine=null;
+let challengeRecap=[],challengeWasAssisted=false;
+// In-memory only; the learner explicitly submits the transcript before it is used.
+function recapChallenge(raw){
+  const checked=assessChallenge(raw);
+  if(!checked.mood||checked.unknown.length)return [];
+  const engine=createLessonConversation();
+  const parts=String(raw).split(/[，。！？、,.?!]+/).map(x=>x.trim()).filter(Boolean);
+  for(const part of parts){
+    const withoutQuestion=part.replace(/(你呢|你最近怎么样|你怎么样|你咋样|你最近咋样)$/,'').trim();
+    if(!withoutQuestion)continue;
+    // Handle a recognized reason in a separate turn; never synthesize unsupported facts.
+    const combined=withoutQuestion.match(/^(.+?)因为(.+)$/);
+    if(combined){engine.reply(combined[1]);engine.reply('因为'+combined[2]);}
+    else engine.reply(withoutQuestion);
+  }
+  return engine.summary();
+}
 let callPinyinVisible=true;
 let practice = newPractice();
 let mission = newPractice();
@@ -470,7 +487,7 @@ export function go(next, showCall=false) {
     selected = [];wordPage=0;phraseIndex=0;callPinyinVisible=true;
     practice = newPractice();
     mission = newPractice();
-    callRecap=[];callLastLine=null;
+    callRecap=[];callLastLine=null;challengeRecap=[];challengeResult=null;challengeWasAssisted=false;
   }
   render();
   window.scrollTo?.(0,0);
@@ -610,13 +627,51 @@ body[data-stage="6"] .nav button{background:linear-gradient(#c17a27,#773901);bor
     else{const unavailable=button('🎙 Говорить',()=>{},'challenge-mic');unavailable.disabled=true;unavailable.setAttribute('aria-label','Говорить');unavailable.title='Голосовой ввод недоступен в этом браузере';controls.append(unavailable)}
     const write=button('Написать',()=>{stopSpeech();reveal();field.focus()});const hint=button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'});
     controls.append(write,hint);
-    entry.append(field,button('Проверить',()=>{stopSpeech();const v=assessChallenge(field.value);challengeResult=v;result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary'));
+    entry.append(field,button('Проверить',()=>{stopSpeech();const v=assessChallenge(field.value);challengeResult=v;challengeWasAssisted=challengeHint;challengeRecap=recapChallenge(field.value);result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary'));
     view.append(style,scene,questionCard,goal,controls,entry,status);
     next('К итогам');
   }
   if (step === 7) {
-    const recap=callRecap;if(recap.length){const summary=el('section','','recap-story');summary.append(phrase([recap[0].zh,recap[0].py,recap[0].ru],'Моя история'));if(recap.length>1)summary.append(details('Продолжение истории',...recap.slice(1).map(x=>phrase([x.zh,x.py,x.ru]))));view.append(summary);}else view.append(el('p','Пока нет подтверждённых ответов для рассказа.','sub'));
-    view.append(el('p', result.said || result.mission ? 'Ты уже рассказал, как у тебя дела.' : 'Попробуй ответить Панде в диалоге.','sub'));
+    const style=el('style');style.textContent=`
+body[data-stage="7"] main{background:linear-gradient(145deg,#fff1ce,#e4ad65,#fff3d4);gap:5px;padding:8px}
+body[data-stage="7"] #view{gap:6px;min-width:0}
+body[data-stage="7"] #view>h1{color:#fff7df;text-align:center;border:2px solid #f6cf73;border-radius:20px;padding:7px;background:linear-gradient(#b97528,#713500);font-size:clamp(20px,5.6vw,27px);box-shadow:0 2px 3px #8c4a24}
+.recap-scene{overflow:hidden;border-radius:14px;background:#e6b778}
+.recap-scene svg{width:100%;height:auto;max-height:20dvh;display:block}
+.recap-story{display:grid;gap:4px;padding:7px;border:2px solid #dda752;border-radius:19px;background:linear-gradient(#fff9e9,#ffe4b2);box-shadow:0 3px 4px #a16c4038;min-width:0}
+.recap-story h2{background:linear-gradient(#69ac13,#245703);border:1px solid #e8c35a;color:#fff;text-align:center;border-radius:14px;padding:4px;font-size:17px}
+.recap-story .cardline{background:transparent;border:0;box-shadow:none;padding:4px;text-align:center;overflow-wrap:anywhere}
+.recap-story .zh{font-size:clamp(23px,6.4vw,32px);color:#441b10}
+.recap-story .py{color:#542b18;background:#e5ecaf;border-radius:8px;padding:2px}
+.recap-story .sub{font-size:12px}
+.recap-actions{display:grid;gap:5px;min-width:0}
+.recap-actions>details{padding:0;border:1px solid #d6a356;border-radius:20px;background:linear-gradient(#fffaf0,#ffdfa5);min-width:0}
+.recap-actions>details>summary{min-height:44px;display:flex;align-items:center;padding:6px 12px;font-size:17px;font-weight:800;color:#672b12;cursor:pointer;list-style:none}
+.recap-actions>details>summary::after{content:'›';margin-left:auto;font-size:24px}
+.recap-actions>details[open]>summary::after{content:'⌄'}
+.recap-actions>details>summary::-webkit-details-marker{display:none}
+.recap-actions>details>:not(summary){margin:0 10px 8px;overflow-wrap:anywhere}
+body[data-stage="7"] .nav{gap:5px}
+body[data-stage="7"] .nav button:first-child{background:linear-gradient(#c17a27,#773901);color:white;border:2px solid #ffdc8d}
+body[data-stage="7"] .nav button.green{grid-column:1/-1;background:linear-gradient(#6bbd12,#195903);border:2px solid #e8c35a;color:white;font-size:20px;min-height:48px}
+@media(max-height:700px){.recap-scene svg{max-height:15dvh}.recap-story .zh{font-size:23px}.recap-actions>details>summary{font-size:15px}}
+`;
+    const scene=el('div','','recap-scene');
+    // Illustration from the exact stored reference, excluding the example story and fake buttons.
+    scene.append(approvedCrop('02','08-recap.png',[0,350,941,298]));
+    const summary=el('section','','recap-story');
+    summary.append(el('h2','Моя история'));
+    const recap=challengeRecap.length?challengeRecap:callRecap;
+    if(recap.length){
+      const lines=recap.map(x=>[x.zh,x.py,x.ru]);
+      summary.append(el('p',challengeRecap.length?'По ответу в Street Challenge':'По ответам в звонке','sub'));
+      summary.append(phrase([lines.map(x=>x[0]).join(' '),lines.map(x=>x[1]).join(' '),lines.map(x=>x[2]).join(' ')]));
+      const status=statusLine(),play=playControl(lines,'Прослушать историю',status);
+      if(play)summary.append(play,status);else summary.append(el('p','Озвучка истории пока недоступна.','sub'));
+      // Do not mix possibly contradictory statements from different exercises.
+      if(challengeRecap.length&&callRecap.length)summary.append(details('История из звонка',...callRecap.map(x=>phrase([x.zh,x.py,x.ru]))));
+    }else summary.append(el('p','Пока нет подтверждённых ответов для рассказа. Ответь Панде или пройди Street Challenge.','sub'));
+    view.append(style,scene,summary);
     const storyBox = details('Записать свою историю');
     if (story) {
       const player = el('audio');
@@ -646,7 +701,29 @@ body[data-stage="6"] .nav button{background:linear-gradient(#c17a27,#773901);bor
       recorder(storyBox, blob => { pending = blob; save.hidden = false; });
       storyBox.append(save, status);
     }
-    view.append(details('Разбор ошибок',el('p','Оценка тонов пока недоступна. Непонятые ответы не считаются языковыми ошибками без подтверждения.')),details('Что повторить',phrase(question),phrase(clipLine)),details('Мой прогресс',el('p',result.listening?'Аудирование: выполнено':'Аудирование: повторить'),el('p',result.mission?'Street Challenge: выполнен':'Street Challenge: не завершён'),el('p','Иероглифы: '+result.written.length+'/3'),storyBox));
+    const errorPanel=details('Разбор ошибок',el('p','Подтверждённые языковые ошибки не оценивались. Оценка тонов пока недоступна.'));
+    if(challengeResult?.unknown.length)errorPanel.append(el('p','Часть ответа не удалось уверенно понять. Это не доказанная языковая ошибка.'));
+    const reviewPanel=details('Что повторить');
+    const review=[];
+    if(!result.listening)review.push(question);
+    if(!challengeResult?.mood)review.push(clipLine);
+    if(!challengeResult?.reciprocal)review.push(['你呢？','Nǐ ne?','А ты?']);
+    if(!review.length)review.push(question);
+    reviewPanel.append(...review.map(x=>phrase(x)));
+    const progressPanel=details('Мой прогресс',
+      el('p',result.listening?'Аудирование: выполнено':'Аудирование: повторить'),
+      el('p',callRecap.length?'Звонок: есть подтверждённые ответы':'Звонок: нет подтверждённых ответов в текущем проходе'),
+      el('p',challengeResult?(challengeResult.complete?(challengeWasAssisted?'Street Challenge: выполнен с подсказкой':'Street Challenge: выполнен самостоятельно'):'Street Challenge: не завершён'):(result.mission?'Street Challenge: ранее выполнен':'Street Challenge: нет попытки')),
+      el('p',result.builder?'Конструктор: '+result.builder.total+'; самостоятельно: '+result.builder.independent:'Конструктор: нет сохранённого результата'),
+      el('p','Иероглифы: '+result.written.length+'/3'),
+      storyBox);
+    const panels=el('div','','recap-actions');
+    for(const panel of [errorPanel,reviewPanel,progressPanel]){
+      panel.setAttribute('name','street-recap-details');
+      panel.addEventListener('toggle',()=>{if(panel.open)for(const other of panels.children)if(other!==panel)other.open=false});
+      panels.append(panel);
+    }
+    view.append(panels);
     nav.append(button('Завершить урок',()=>{persist(lessonKey,result);go(-1)},'green'));
   }
 }
