@@ -25,7 +25,27 @@ const reusedLessonAudio = Object.freeze([
     "voiceId": "panda-street-luvvoice-male-approved-v1"
   }
 ]);
-const lookupLessonAudio = text => lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true}) || reusedLessonAudio.find(clip=>clip.hanzi.replace(/[\s\p{P}]/gu,'')===String(text??'').replace(/[\s\p{P}]/gu,'')) || null;
+// One approved exception: the exact native-reviewed greeting at -30%.
+// The clip is enabled only after verifying the actual bytes in this pilot.
+const greetingPath='./assets/panda-street-hsk2-audio/L01-037.mp3';
+const greetingHash='dcfc36f8c64808eb8b688d997258d6a3a5f657069d9074fa28c9722598b5f32e';
+let verifiedGreeting=null;
+async function loadVerifiedGreeting(signal){
+  if(verifiedGreeting)return verifiedGreeting;
+  if(!globalThis.crypto?.subtle)return null;
+  try{
+    const response=await fetch(greetingPath,{signal,cache:'no-cache'});
+    if(!response.ok)return null;
+    const bytes=await response.arrayBuffer();
+    if(bytes.byteLength!==12096)return null;
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+    if(hash!==greetingHash||signal.aborted)return null;
+    verifiedGreeting=Object.freeze({hanzi:'喂？',src:URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'})),voiceId:STREET_APPROVED_MALE_VOICE_ID});
+    return verifiedGreeting;
+  }catch{return null;}
+}
+const lookupLessonAudio = text => (String(text??'').replace(/[\s\p{P}]/gu,'')==='喂'?verifiedGreeting:null) || lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true}) || reusedLessonAudio.find(clip=>clip.hanzi.replace(/[\s\p{P}]/gu,'')===String(text??'').replace(/[\s\p{P}]/gu,'')) || null;
 const stages = ['Новые слова и иероглифы','Ключевые фразы и выражения','Аудирование','Произношение и тоны','Сообщения от панды','Звонок панды','Street Challenge','Моя история и итоги'];
 const words=LESSON1.words;
 const streetPhrases=LESSON1.phrases;
@@ -100,6 +120,7 @@ function details(label, ...nodes) {
 
 let playing;
 let pendingCallGreeting=null;
+let greetingRequest=null;
 let cancelSpeech=null;
 let callStartedAt=0;
 function stopSpeech(){const cancel=cancelSpeech;cancelSpeech=null;cancel?.();}
@@ -140,6 +161,7 @@ function startIncomingRingtone(){
 function stopAudio() {
   // Manual input, replay and navigation must cancel the delayed auto-greeting.
   if(pendingCallGreeting!==null){clearTimeout(pendingCallGreeting);pendingCallGreeting=null;}
+  if(greetingRequest){greetingRequest.abort();greetingRequest=null;}
   document.body.dataset.audioPlaying='no';
   const audio=playing;
   playing=null;
@@ -554,7 +576,17 @@ function render() {
         host.append(phrase(farewell));
         const replay=playControl([farewell],'Прослушать прощание',status);if(replay)host.append(replay);host.append(status);
       }
-      const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];live.textContent='喂？ · Wéi? · Алло?';const ask=()=>{if(version!==screenVersion)return;if(!playClips([question],live))live.textContent='Вопрос доступен по тексту.'};pendingCallGreeting=setTimeout(()=>{pendingCallGreeting=null;if(version!==screenVersion)return;if(!playClips([greeting],live,ask))ask()},1000);};
+      const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];live.textContent='喂？ · Wéi? · Алло?';const ask=()=>{if(version!==screenVersion)return;if(!playClips([question],live))live.textContent='Вопрос доступен по тексту.'};pendingCallGreeting=setTimeout(async()=>{
+        pendingCallGreeting=null;
+        if(version!==screenVersion)return;
+        const request=new AbortController();greetingRequest=request;
+        const timeout=setTimeout(()=>request.abort(),2500);
+        const clip=await loadVerifiedGreeting(request.signal);
+        clearTimeout(timeout);
+        if(greetingRequest!==request||version!==screenVersion)return;
+        greetingRequest=null;
+        if(!clip||!playClips([greeting],live,ask))ask();
+      },1000);};
       const incoming=group(phoneButton(callEnded?'Далее':'Отклонить','☎',()=>go(6),'hang'),phoneButton(callEnded?'Позвонить снова':'Ответить','☎',startCall,'accept'));incoming.classList.add('call-incoming-actions');
       host.append(callWave(),incoming);
       if(!callEnded){startIncomingRingtone();host.append(button('☎ Позвонить самому',startCall));const word=el('div','','call-word');word.append(el('strong','喂 · wéi'),el('p','Алло? — так отвечают на телефонный звонок.'));host.append(word);}
