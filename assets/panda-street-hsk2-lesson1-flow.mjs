@@ -680,12 +680,16 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       guide.append(el('strong','Подсказка'),el('p','有点 yǒudiǎn — немного. 累 lèi — устал.'));
       note.append(guide,streetReferenceArt('builder-hint','approved-crop'));
       const tiles=el('div','','tiles');
-      for(const word of ['累','我','有点']){
+      for(const [word,pinyin] of [target[2],target[0],target[1]]){
         const tile=button(word,()=>{
           if(target[selected.length]?.[0]!==word){status.textContent='Попробуй другое слово.';return;}
           selected.push(word);render();
         });
-        tile.lang='zh-Hans';tile.disabled=selected.includes(word);tiles.append(tile);
+        tile.lang='zh-Hans';
+        tile.setAttribute('aria-label',word);
+        tile.append(el('span',pinyin,'phrase-tile-pinyin'));
+        tile.disabled=selected.includes(word);
+        tiles.append(tile);
       }
       const assembled=el('p',selected.length===3?'我有点累。':selected.join(' ')||'Нажимай на слова','phrase-assembled');
       assembled.setAttribute('aria-live','polite');
@@ -819,6 +823,10 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       if(!text){status.textContent='Скажи или напиши ответ.';return;}
       replyText.textContent=field.value.trim();replyText.lang='zh-Hans';replyBubble.dataset.sent='yes';
       status.textContent=understood?'Ответ подходит.':'Пока смысл не подтверждён. Можно сказать проще.';
+      if(understood){
+        reply.hidden=true;
+        write.focus({preventScroll:true});
+      }
     },'primary');
     reply.append(field,send);
     const mic=speech(field,status);
@@ -827,7 +835,7 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       mic.classList.add('green');
       mic.onclick=()=>{reply.hidden=false;start();};
     }
-    const write=button('Написать',()=>{reply.hidden=false;field.focus();});
+    const write=button('Написать',()=>{hint.open=false;reply.hidden=false;field.focus();});
     const hint=details('Подсказка',example,el('p','先 xiān — сначала. 吧 ba смягчает предложение.'));
     const micControl=mic||button('Говорить',()=>{});if(!mic){micControl.disabled=true;micControl.title='Голосовой ввод недоступен в этом браузере'}
     micControl.prepend(phoneIcon('mic'));write.prepend(phoneIcon('message'));

@@ -175,6 +175,9 @@ with sync_playwright() as p:
             assert page.get_by_role("status").get_by_text("Ответ подходит.").is_visible()
             assert page.locator(".message-learner-text").inner_text()=="你先忙吧！"
             assert page.locator(".message-learner").get_attribute("data-sent")=="yes"
+            assert not reply.is_visible(), "accepted reply should leave the message bubble visible and close the editor"
+            click("Написать")
+            assert reply.input_value()=="你先忙吧！", "reopening the editor should preserve the reply"
             click("К звонку");capture("05-incoming")
             assert page.locator(".call-portrait svg image").get_attribute("href").endswith("/06a-incoming.png")
             assert page.get_by_role("button",name="☎ Позвонить самому").is_visible()
@@ -218,9 +221,15 @@ with sync_playwright() as p:
             assert not builder.locator("#hint").is_visible()
             assert builder.locator("#slots").evaluate("(el) => el.getBoundingClientRect().top") < builder.locator(".task-prompt").evaluate("(el) => el.getBoundingClientRect().top")
             assert builder.locator("#words").evaluate("(el) => el.getBoundingClientRect().top") > builder.locator("#help").evaluate("(el) => el.getBoundingClientRect().top")
-            for words in [("我","有点","累"),("我","有点","忙"),("你","最近","怎么样")]:
-                for word in words:
-                    page.locator(".draft-builder-host").get_by_role("button",name=word,exact=True).click()
+            for exercise, words in enumerate([("我","有点","累"),("我","有点","忙"),("你","最近","怎么样")]):
+                for position, word in enumerate(words):
+                    tile=builder.get_by_role("button",name=word,exact=True)
+                    if width>=1000 and exercise==0 and position==0:
+                        tile.focus()
+                        tile.press("Enter")
+                        assert builder.locator(".word:focus").count()==1, "keyboard focus lost after selecting a word"
+                    else:
+                        tile.click()
                 click("Проверить")
                 assert "Правильно" in page.locator(".draft-builder-host #status").inner_text()
                 click("К Street Challenge" if words[0]=="你" else "Далее →")
