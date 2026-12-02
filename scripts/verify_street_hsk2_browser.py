@@ -55,6 +55,10 @@ with sync_playwright() as p:
             assert page.locator(".approved-cover-host .stage-icon").count()==8
             assert page.locator(".approved-cover-host .lesson-map").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length === 2")
             assert page.locator(".approved-cover-host .lesson-map li").evaluate_all("(els) => els.every(el => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0)")
+            assert page.locator(".approved-cover-host .hero .lesson-map").count()==0, "cover map must be outside the clipped hero"
+            assert page.locator(".approved-cover-host h1").count()==1
+            start=page.get_by_role("button",name="Начать урок")
+            assert start.evaluate("(button) => {const r=button.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight+1}")
             assert page.get_by_role("button",name="Начать урок").is_visible()
             assert page.locator(".approved-cover-host img").evaluate_all("(nodes) => nodes.every(n => n.complete && n.naturalWidth > 0)")
             click("Начать урок");capture("01-words")
