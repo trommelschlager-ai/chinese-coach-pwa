@@ -31,6 +31,7 @@ with sync_playwright() as p:
             sizes=page.evaluate("""() => ({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,images:Array.from(document.images).filter(i=>!i.closest('[hidden]')).map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),smallButtons:Array.from(document.querySelectorAll('button')).filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<44).map(b=>b.textContent)})""")
             REPORT.append({"screen":name,"viewport":[width,height],**sizes})
             if sizes["scrollWidth"]>width+1: FAIL.append(f"{width} {name}: horizontal overflow")
+            if name in ("01-writing","07-challenge","08-recap") and sizes["scrollHeight"]>height+1: FAIL.append(f"{width} {name}: default screen vertical overflow {sizes['scrollHeight']-height}px")
             if sizes["smallButtons"]: FAIL.append(f"{width} {name}: small buttons {sizes['smallButtons']}")
             if any(not i["ok"] for i in sizes["images"]): FAIL.append(f"{width} {name}: broken image")
             if name in ("06-incoming","06-active","06-followup","06-dialing"):

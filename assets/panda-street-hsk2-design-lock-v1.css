@@ -302,3 +302,13 @@ body[data-writing="yes"] .writing{gap:2px}
 body[data-writing="yes"] .writing .actions{gap:2px}
 body[data-writing="yes"] .writing button{min-height:44px;padding-block:4px}
 body[data-writing="yes"] .writing .result{min-height:38px;margin:0}
+
+/* Compact default challenge/recap on short phones; expanded details remain scrollable. */
+@media(max-height:760px){
+ body[data-stage="6"] #view,body[data-stage="7"] #view{gap:4px;padding-block:4px}
+ body[data-stage="7"] #view>details:not([open]){padding-block:2px}
+ body[data-stage="7"] #view>details:not([open])>summary{min-height:44px;display:flex;align-items:center;padding-block:4px}
+ body[data-stage="7"] .recap-story .cardline{padding-block:6px;gap:2px}
+ body[data-stage="7"] .recap-art-row{gap:6px}
+ body[data-stage="6"] .nav,body[data-stage="7"] .nav{padding-block:5px}
+}
