@@ -1,3 +1,4 @@
+import {mountApprovedListening} from './panda-street-hsk2-approved-listening-v1.mjs';
 import {mountApprovedConstructions} from './panda-street-hsk2-approved-constructions-v1.mjs';
 import {mountApprovedWords} from './panda-street-hsk2-approved-words-v1.mjs';
 import {mountApprovedCover} from './panda-street-hsk2-approved-cover-v1.mjs';
@@ -170,7 +171,7 @@ function stopAudio() {
   playing=null;
   if(audio){audio.onplaying=null;audio.onpause=null;audio.onwaiting=null;audio.onended=null;audio.onerror=null;audio.pause();}
 }
-function playClips(lines, status, done = () => {}, rate = 1, onError = () => {}) {
+function playClips(lines, status, done = () => {}, rate = 1, onError = () => {}, onProgress = null) {
   const clips = lines.map(x => lookupLessonAudio(x[0]));
   if (clips.some(x => !x)) return false;
   stopSpeech();
@@ -191,6 +192,7 @@ function playClips(lines, status, done = () => {}, rate = 1, onError = () => {})
     playing = audio;
     const active = () => playing === audio && version === screenVersion;
     status.textContent = 'Воспроизводится запись…';
+    if(onProgress){const report=()=>{if(active())onProgress(index,audio.currentTime,audio.duration)};audio.addEventListener('loadedmetadata',report);audio.addEventListener('timeupdate',report);audio.addEventListener('ended',report);}
     audio.onplaying=()=>{if(active())document.body.dataset.audioPlaying='yes'};
     audio.onpause=audio.onwaiting=()=>{if(active())document.body.dataset.audioPlaying='no'};
     const fail = () => { if (active()) { stopAudio(); status.textContent = 'Запись не воспроизвелась. Можно продолжить по тексту.'; onError(); } };
@@ -480,7 +482,7 @@ function render() {
   view.replaceChildren();
   document.body.dataset.screen=step===5?'call':'lesson';
   document.body.dataset.stage=String(step);
-  const fullScreen=step<0||(step===0&&!writing)||(step===1&&substep===-1);
+  const fullScreen=step<0||(step===0&&!writing)||(step===1&&substep===-1)||step===2;
   document.getElementById('home').closest('header').hidden=fullScreen;
   document.getElementById('progress').hidden=fullScreen;
   document.body.dataset.callState=callActive?'active':callEnded?'ended':'incoming';
@@ -523,47 +525,14 @@ function render() {
     nav.replaceChildren(button('Назад',()=>{if(substep>=0){substep--;render()}else go(0)}),button('Далее',()=>{if(substep<3){substep++;render()}else go(2)},'primary'));return;
   }
   if (step === 2) {
-    const status = statusLine();
-    const choices = el('section', '', 'panel listening-choices');
-    const full = audioAvailable([question, sceneReply]);
-    const item = full ? sceneReply : clipLine;
-    let heard = false;
-    let revealed = false;
-    const transcript = details('Показать текст', phrase(item));
-    transcript.hidden = true;
-    transcript.addEventListener('toggle', () => { if (transcript.open) { heard = false; revealed = true; } });
-    const options = [item[2], 'Немного устал.', 'У меня всё хорошо.'];
-    const lines = full ? [question, item] : [item];
-    const ready = () => {
-      heard = !revealed && !transcript.open;
-      for (const choice of choices.children) choice.disabled = false;
-    };
-    const play = playControl(lines, 'Послушать', status, ready);
-    const slow = playControl(lines, 'Медленнее', status, ready, 0.9);
-    view.append(el('p', full ? 'Что знакомый ответил на первый вопрос?' : 'Что означает короткая запись?'));
-    if (play) {const player=el('section','','panel listening-player');const art=el('div','','listening-art');art.append(approvedCrop('01','03-listening.png',[0,361,342,385]));const controls=el('div','','listening-controls');controls.append(callWave(),group(play,slow));player.append(art,controls);view.append(player);}
-    else {transcript.hidden=false;view.append(el('p', 'Открой текст и проверь смысл фразы.'));}
-    if(play)view.append(button('Не воспроизводится? Открыть текст',()=>{heard=false;revealed=true;transcript.hidden=false;transcript.open=true;for(const choice of choices.children)choice.disabled=false;status.textContent='Режим чтения: результат не засчитывается как аудирование.'}));
-    [options[2], options[0], options[1]].forEach(option => {
-      const choice = button(option, () => {
-        transcript.hidden=false;
-        for(const row of choices.children){row.removeAttribute('data-choice');row.setAttribute('aria-pressed','false')}choice.dataset.choice=option===options[0]?'correct':'retry';choice.setAttribute('aria-pressed','true');
-        if (option === options[0]) {
-          if (heard && !revealed && !transcript.open) { result.listening = true; persist(lessonKey, result); }
-          status.textContent = item === normal ? 'Верно. 还行吧 — «да нормально».' : 'Верно. 忙 значит «занят».';
-          revealed = true;
-          transcript.open = true;
-        } else status.textContent = full ? 'Попробуй ещё раз. Обрати внимание на начало ответа.' : 'Попробуй ещё раз. Обрати внимание на последнее слово.';
-      });
-      choice.classList.add('listen-choice');choice.setAttribute('aria-pressed','false');
-      choice.disabled = Boolean(play);
-      choices.append(choice);
-    });
-    transcript.addEventListener('toggle', () => {
-      if (transcript.open) for (const choice of choices.children) choice.disabled = false;
-    });
-    view.append(choices, status, transcript);
-    next('К произношению');
+    // Match the exact approved dialogue rather than a similar but different reply.
+    const dialogue=[question,normal];
+    const dialog=audioAvailable(dialogue);
+    const answer=dialog?normal:clipLine;
+    const lines=dialog?dialogue:[answer];
+    view.replaceChildren();nav.replaceChildren();
+    mountApprovedListening(view,{dialog,answer,lines,available:audioAvailable(lines),play:(status,done,rate,fail,progress)=>playClips(lines,status,done,rate,fail,progress),stop:stopAudio,success:()=>{result.listening=true;persist(lessonKey,result)},back:()=>go(1),next:()=>go(3)});
+    return;
   }
   if (step === 3) {
     const status = statusLine();
