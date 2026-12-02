@@ -293,7 +293,7 @@ body[data-screen="call"] #progress{display:none}
 body[data-screen="call"] #view{padding:0;gap:0;display:flex;flex-direction:column;justify-content:center}
 body[data-screen="call"] #view>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body[data-screen="call"] .call{flex:1;align-content:center;gap:clamp(5px,1.15dvh,12px);padding:0 12px 8px;border:0;border-radius:0;box-shadow:none;background:transparent}
-body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait,body[data-screen="call"][data-call-state="incoming"] .call-portrait{width:calc(100% + 24px);margin-inline:-12px;height:auto;max-height:none;aspect-ratio:1033/583;border:0;border-radius:0;background:transparent}
+body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait,body[data-screen="call"][data-call-state="incoming"] .call-portrait{width:100%;max-width:100%;min-width:0;margin-inline:0;height:auto;max-height:none;aspect-ratio:1033/583;border:0;border-radius:0;background:transparent}
 body[data-screen="call"] .call-portrait svg{display:block;width:100%;height:100%}
 body[data-screen="call"] .call-timer{top:6px;right:9px}
 body[data-screen="call"] .call>.zh{font-size:clamp(32px,9vw,52px);line-height:1.15;color:white}
@@ -321,3 +321,7 @@ body[data-screen="call"] .nav{background:transparent;border:0;box-shadow:none;pa
 body[data-screen="call"] .nav button{background:#13191f;color:#f2dfb6;border:1px solid #6b542d;box-shadow:none}
 @media(min-height:741px){body[data-screen="call"] .call{gap:clamp(10px,1.8dvh,18px)}}
 @media(max-height:700px){body[data-screen="call"] .call{gap:4px}body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait,body[data-screen="call"][data-call-state="incoming"] .call-portrait{max-height:30dvh}body[data-screen="call"] .call .call-phrase{min-height:88px}body[data-screen="call"] .call-word{padding:3px 6px}}
+
+/* Constrain intrinsic grid sizing; do not hide overflow to pass viewport checks. */
+body[data-screen="call"] .call{width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+body[data-screen="call"] .call-incoming-actions{width:100%;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
