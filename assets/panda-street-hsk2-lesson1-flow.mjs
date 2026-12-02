@@ -100,7 +100,43 @@ function details(label, ...nodes) {
 
 let playing;
 let pendingCallGreeting=null;
+let cancelSpeech=null;
 let callStartedAt=0;
+function stopSpeech(){const cancel=cancelSpeech;cancelSpeech=null;cancel?.();}
+
+// Local, non-voice ringtone: short double chime with bounded duration.
+// Started from the learner's navigation gesture; never on initial page load.
+function startIncomingRingtone(){
+  const AudioContext=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContext||document.hidden)return;
+  let ctx;
+  try{ctx=new AudioContext()}catch{return;}
+  let stopped=false,interval=null,timeout=null;
+  const stop=()=>{
+    if(stopped)return;stopped=true;clearInterval(interval);clearTimeout(timeout);
+    document.removeEventListener('visibilitychange',onVisibility);
+    window.removeEventListener('pagehide',stop);
+    try{ctx.close().catch(()=>{})}catch{}
+  };
+  const onVisibility=()=>{if(document.hidden)stop()};
+  const chime=()=>{
+    if(stopped||ctx.state!=='running')return;
+    try{
+      for(const [offset,hz] of [[0,660],[.22,880]]){
+        const t=ctx.currentTime+offset;const osc=ctx.createOscillator(),gain=ctx.createGain();
+        osc.type='sine';osc.frequency.value=hz;
+        gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.065,t+.025);
+        gain.gain.exponentialRampToValueAtTime(.001,t+.18);
+        osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+.2);
+        osc.onended=()=>{osc.disconnect();gain.disconnect()};
+      }
+    }catch{stop()}
+  };
+  dispose.push(stop);document.addEventListener('visibilitychange',onVisibility);
+  window.addEventListener('pagehide',stop,{once:true});
+  timeout=setTimeout(stop,18000);
+  try{ctx.resume().then(()=>{if(!stopped){chime();if(!stopped)interval=setInterval(chime,2400)}}).catch(stop)}catch{stop()}
+}
 function stopAudio() {
   // Manual input, replay and navigation must cancel the delayed auto-greeting.
   if(pendingCallGreeting!==null){clearTimeout(pendingCallGreeting);pendingCallGreeting=null;}
@@ -111,6 +147,7 @@ function stopAudio() {
 function playClips(lines, status, done = () => {}, rate = 1) {
   const clips = lines.map(x => lookupLessonAudio(x[0]));
   if (clips.some(x => !x)) return false;
+  stopSpeech();
   stopAudio();
   const version = screenVersion;
   function play(index) {
@@ -146,23 +183,27 @@ function speech(field, status) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Recognition) return null;
   const control = button('Говорить', () => {
-    const recognizer = new Recognition();
-    const version = screenVersion;
+    stopSpeech();
     stopAudio();
+    let recognizer;
+    try{recognizer=new Recognition()}catch{status.textContent='Микрофон недоступен. Напиши ответ.';return;}
+    const version = screenVersion;
+    let cancelled=false;
+    const active=()=>!cancelled&&version===screenVersion&&cancelSpeech===cancel;
+    const finish=()=>{if(cancelSpeech===cancel)cancelSpeech=null;control.disabled=false;document.body.dataset.listening='no';};
+    const cancel=()=>{cancelled=true;finish();try{recognizer.abort()}catch{}};
+    cancelSpeech=cancel;
     recognizer.lang = 'zh-CN';
     recognizer.onresult = event => {
-      if (version !== screenVersion) return;
+      if (!active()) return;
       field.value = event.results[0][0].transcript;
       status.textContent = 'Проверь текст и отправь ответ.';
     };
-    recognizer.onerror = () => { if (version === screenVersion) status.textContent = 'Речь не удалось распознать. Повтори или напиши ответ.'; };
-    recognizer.onend = () => { if (version === screenVersion) control.disabled = false; };
-    dispose.push(() => { try { recognizer.abort(); } catch {} });
+    recognizer.onerror = () => { if(active()){status.textContent='Речь не удалось распознать. Повтори или напиши ответ.';finish();} };
+    recognizer.onend = () => { if(active()){if(status.textContent==='Слушаю…')status.textContent='Не услышал ответ. Повтори или напиши.';finish();} };
     try {
-      recognizer.start();
-      control.disabled = true;
-      status.textContent = 'Слушаю…';
-    } catch { status.textContent = 'Микрофон недоступен. Напиши ответ.'; }
+      control.disabled=true;document.body.dataset.listening='yes';status.textContent='Слушаю…';recognizer.start();
+    } catch { cancel();status.textContent='Микрофон недоступен. Напиши ответ.'; }
   });
   return control;
 }
@@ -337,7 +378,7 @@ function dialog(host, state, isMission) {
       '最近有什么好事吗？':'还不错 · 最近很好', '最近工作怎么样？':'工作很忙 · 还行',
       '你想休息一下吗？':'想休息 · 不想休息'}[prompt.zh] || 'Можно ответить коротко.';
   field.hidden=true;send.hidden=true;
-  const showText=phoneButton('Написать','✎',()=>{stopAudio();field.hidden=false;send.hidden=false;field.focus()});
+  const showText=phoneButton('Написать','✎',()=>{stopSpeech();stopAudio();field.hidden=false;send.hidden=false;field.focus()});
   if(speak){speak.className='green call-mic';const action=speak.onclick;speak.onclick=()=>{field.hidden=false;send.hidden=false;action()};host.append(speak)}else{const unavailable=button('Говорить',()=>{},'call-mic');unavailable.disabled=true;unavailable.setAttribute('aria-label','Голосовой ввод недоступен в этом браузере');host.append(unavailable)}
   const hint=el('p',help,'panel');hint.hidden=true;
   const controls=el('div','','call-controls');
@@ -362,6 +403,7 @@ function go(next) {
 }
 function render() {
   screenVersion++;
+  stopSpeech();
   stopAudio();
   for (const stop of dispose.splice(0)) stop();
   const view = document.getElementById('view');
@@ -469,7 +511,7 @@ function render() {
       const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];live.textContent='喂？ · Wéi? · Алло?';const ask=()=>{if(version!==screenVersion)return;if(!playClips([question],live))live.textContent='Вопрос доступен по тексту.'};pendingCallGreeting=setTimeout(()=>{pendingCallGreeting=null;if(version!==screenVersion)return;if(!playClips([greeting],live,ask))ask()},1000);};
       const incoming=group(phoneButton(callEnded?'Далее':'Отклонить','☎',()=>go(6),'hang'),phoneButton(callEnded?'Позвонить снова':'Ответить','☎',startCall,'accept'));incoming.classList.add('call-incoming-actions');
       host.append(callWave(),incoming);
-      if(!callEnded){host.append(button('☎ Позвонить самому',startCall));const word=el('div','','call-word');word.append(el('strong','喂 · wéi'),el('p','Алло? — так отвечают на телефонный звонок.'));host.append(word);}
+      if(!callEnded){startIncomingRingtone();host.append(button('☎ Позвонить самому',startCall));const word=el('div','','call-word');word.append(el('strong','喂 · wéi'),el('p','Алло? — так отвечают на телефонный звонок.'));host.append(word);}
       if(callEnded)next('К Street Challenge');return;
     }
     nav.replaceChildren();host.append(callWave());dialog(host,practice,false);
