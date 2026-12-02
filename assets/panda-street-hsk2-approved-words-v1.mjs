@@ -86,6 +86,20 @@ const GRID_CSS = `
 .word{border-color:#fffdf0;background:linear-gradient(145deg,#fff9e6,#ffdead);box-shadow:inset 0 0 0 1px #cc8e44,0 2px 3px #91500c88}
 .word>.pic{object-fit:contain;filter:saturate(1.13) contrast(1.04);background:#915018}
 .write-title,.nav #next{box-shadow:inset 0 0 0 1px #f4bc64,inset 0 4px 5px #ffedac77,0 3px 4px #84430a88}
+.hero{flex:1;min-height:110px;grid-template-columns:39% minmax(0,1fr);background:linear-gradient(130deg,#a35317,#48200b)}
+.hero-art{height:100%;min-height:110px;background:url('${new URL('./panda-street-hsk2-words-panda.webp',import.meta.url).href}') center / cover no-repeat}
+.hero-copy{background:radial-gradient(ellipse at 50% 25%,#fffbe8,#ffdc9b);border:2px solid #ffdc81;outline:1px solid #c97d26;margin-right:5px}
+.hero-copy h1{font-family:Georgia,serif;font-size:clamp(18px,5.2vw,28px)}
+.words,.words[data-page="1"]{gap:4px}
+.word{min-height:clamp(59px,10dvh,82px);grid-template-columns:35% minmax(0,1fr);grid-template-rows:auto auto}
+.word>.pic{align-self:center;max-height:68px}
+.word>.audio:disabled{display:none}
+.word>.audio{grid-column:2;grid-row:auto;min-height:44px}
+.write-cell{min-height:42px}
+.nav{padding:4px 8px;background:url('${new URL('./panda-street-hsk2-words-ornament-left.webp',import.meta.url).href}') left bottom / auto 100% no-repeat,url('${new URL('./panda-street-hsk2-words-ornament-right.webp',import.meta.url).href}') right bottom / auto 100% no-repeat}
+.nav #next{min-height:48px}
+@media(min-height:741px){.hero{max-height:29dvh}.words{flex:1;grid-auto-rows:minmax(62px,1fr)}}
+
 `;
 export function mountApprovedWords(host,opts){
  const shell=document.createElement('div');shell.className='approved-words-host';host.append(shell);const root=shell.attachShadow({mode:'open'});const style=document.createElement('style');style.textContent=CSS+GRID_CSS;const frame=document.createElement('div');frame.className='stage-shell';frame.innerHTML=MARKUP;root.append(style,frame);

@@ -673,21 +673,41 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       const questionCard=phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']);
       questionCard.classList.add('phrase-focus');
       const teaching=el('section','','phrase-teaching');
-      teaching.append(approvedCrop('01','02d-practice.png',[4,402,280,409]),questionCard);
+      teaching.classList.add('practice-scene');
+      const portrait=el('img','','practice-panda');
+      portrait.src=new URL('./panda-street-hsk2-practice-panda.webp',import.meta.url).href;
+      portrait.alt='Панда на вечерней улице';
+      teaching.append(portrait,questionCard);
       const field=el('textarea');
       field.placeholder='Скажи или напиши ответ';
       field.setAttribute('aria-label','Ответ на китайском');
       field.lang='zh-Hans';
       const control=speech(field,status);
-      const hints=details('Подсказка',...[
+      const examples=el('section','','practice-answers');
+      examples.append(el('h2','Варианты ответа'));
+      for(const [hanzi,,translation] of [
         ['我很好。','Wǒ hěn hǎo.','У меня всё хорошо.'],
         ['还行吧。','Hái xíng ba.','В целом нормально.'],
         ['有点累。','Yǒudiǎn lèi.','Немного устал.']
-      ].map(line=>phrase(line)));
-      view.append(teaching,hints,field,group(...(control?[control]:[]),button('Проверить',()=>{
+      ]){
+        const row=el('div','','practice-answer');
+        const text=el('strong',hanzi);text.lang='zh-Hans';
+        row.append(text,el('span',translation));examples.append(row);
+      }
+      const entry=el('div','','practice-entry');
+      entry.hidden=true;
+      const write=button('Написать',()=>{entry.hidden=false;field.focus();});
+      if(control){
+        const action=control.onclick;
+        control.classList.add('practice-mic');
+        control.prepend(phoneIcon('mic'));
+        control.onclick=()=>{entry.hidden=false;action();};
+      }
+      entry.append(field,button('Проверить',()=>{
         const value=assessChallenge(field.value);
         status.textContent=value.mood?'Состояние понято.':'Пока не удалось подтвердить смысл. Попробуй проще.';
-      },'primary')),status);
+      },'primary'));
+      view.append(teaching,examples,group(...(control?[control]:[]),write),entry,status);
     }
     nav.replaceChildren(button('Назад',()=>{if(substep>=0){substep--;render()}else go(0)}),button('Далее',()=>{if(substep<3){substep++;render()}else go(2)},'primary'));return;
   }
