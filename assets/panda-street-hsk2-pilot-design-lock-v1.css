@@ -488,3 +488,23 @@ body[data-screen="lesson"][data-stage="4"] #view {gap:6px;align-content:start}
   body[data-screen="lesson"][data-stage="1"][data-substep="1"] .phrase-teaching svg {max-height:82px}
   body[data-screen="lesson"][data-stage="1"][data-substep="1"] details {padding-block:3px}
 }
+
+/* Gold trim and amber lighting from the approved lesson cover. */
+body[data-screen="lesson"]:is([data-stage="1"],[data-stage="4"],[data-stage="6"],[data-stage="7"]) main {
+  --street-gold:#ffda82;
+  --street-shadow:#88480e66;
+}
+body[data-screen="lesson"]:is([data-stage="1"],[data-stage="4"],[data-stage="6"],[data-stage="7"]) main:is(:has(.phrase-topic),:has(.phrase-lesson-banner),:has(.challenge-scene),:has(.recap)) {
+  background:radial-gradient(ellipse at 68% 32%,#fff5ce,#edba71 70%,#af622b);
+  box-shadow:inset 0 0 0 2px var(--street-gold),inset 0 0 0 4px #a95a18;
+}
+body[data-screen="lesson"]:is([data-stage="1"],[data-stage="4"],[data-stage="6"],[data-stage="7"]) .nav button {
+  box-shadow:inset 0 1px 2px #ffe4a8cc,0 3px 4px var(--street-shadow);
+}
+.phrase-hero-card,.phrase-focus,.message-scene .cardline,.challenge-question {
+  border-color:#ffe7a4;
+  box-shadow:inset 0 0 0 1px #b97831,inset 0 2px #fff3d4,0 3px 6px #864b2277;
+}
+.phrase-teaching svg,.phrase-builder-note svg,.message-scene svg,.challenge-scene svg {
+  filter:saturate(1.12) contrast(1.04);
+}
