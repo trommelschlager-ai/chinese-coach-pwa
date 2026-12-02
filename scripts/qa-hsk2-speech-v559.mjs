@@ -100,11 +100,18 @@ try {
           assertFullSizeHealthArt(art);
         }
         function assertFullSizeHealthArt(element) {
+          // Jade health scene is an unchanged 512×341 WebP, not the retired 320×320 illustration.
+          // Require the current original and a square display frame, with aspect-preserving cover.
+          const frame=element.parentElement,style=getComputedStyle(element);
+          const actual={src:element.getAttribute('src'),naturalWidth:element.naturalWidth,naturalHeight:element.naturalHeight,width:element.clientWidth,height:element.clientHeight,frameWidth:frame.clientWidth,frameHeight:frame.clientHeight,fit:style.objectFit};
           if (!(element instanceof HTMLImageElement) ||
-              element.naturalWidth !== 320 || element.naturalHeight !== 320 ||
-              Math.abs(element.clientWidth - element.parentElement.clientWidth) > 1 ||
-              Math.abs(element.clientHeight - element.parentElement.clientHeight) > 1) {
-            throw new Error('Health artwork must be a full-size image in its gold frame');
+              actual.src!=='./assets/hsk2-premium/health.webp' ||
+              actual.naturalWidth!==512 || actual.naturalHeight!==341 ||
+              actual.fit!=='cover' ||
+              Math.abs(actual.frameWidth-actual.frameHeight)>1 ||
+              Math.abs(actual.width-actual.frameWidth)>1 ||
+              Math.abs(actual.height-actual.frameHeight)>1) {
+            throw new Error('Health original must fill its square gold frame without stretching: '+JSON.stringify(actual));
           }
         }
         const rect = selector => document.querySelector(selector).getBoundingClientRect();
@@ -130,10 +137,13 @@ try {
           pinned, scrollable
         };
       });
+      assert(layout.artWidth >= 100 && layout.artHeight >= 100, 'Speech artwork is missing or too small: '+lesson+' '+width+' '+JSON.stringify(layout));
       referenceArtWidth ??= layout.artWidth;
       assert(Math.abs(layout.artWidth-referenceArtWidth) < 1, JSON.stringify(layout));
       assert(Math.abs(layout.artWidth-layout.artHeight) < 1, JSON.stringify(layout));
-      assert.deepEqual(layout.frames, ['rgb(237, 209, 128)', 'rgb(233, 203, 134)']);
+      // Keep the approved illustration frame. The current jade theme deliberately
+      // overrides the message border with --jade-border (#c6aa76); About Me has its own gold.
+      assert.deepEqual(layout.frames, ['rgb(237, 209, 128)', lesson === 'about-me' ? 'rgb(212, 173, 109)' : 'rgb(198, 170, 118)'], 'Speech palette '+lesson+' '+width);
       assert(layout.gap >= 8 && layout.gap <= 16 && layout.centered && layout.vertical >= 0, JSON.stringify(layout));
       assert(layout.pinned && layout.scrollable && !layout.overflow && layout.footerGap >= -1 &&
         Math.abs(layout.footerBottom-800) <= 1, JSON.stringify(layout));

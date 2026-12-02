@@ -1,4 +1,5 @@
-// Initial written practice. Voice assets and open-ended dialogue are integrated separately.
+// Written practice with exact, owner-approved Street call reactions only.
+import './panda-street-voice-v20261125.js';
 const lessons = [
   ['О себе', '你叫什么名字？', 'Nǐ jiào shénme míngzi?', 'Как тебя зовут?', '我叫米沙。', 'Wǒ jiào Mǐshā.', 'Меня зовут Миша.', ['我', '叫', '米沙']],
   ['Личные вопросы', '你哪年的？', 'Nǐ nǎ nián de?', 'Ты какого года рождения?', '我八二年的。', 'Wǒ bā èr nián de.', 'Я 82-го года.', ['我', '八二年', '的'],
@@ -49,10 +50,79 @@ function button(label, action, className = '') {
 
 const callInvitation = new Audio('./assets/panda-street-male-voice-v1/03.mp3');
 callInvitation.preload = 'none';
+const callReactions = Object.freeze([
+  ['喂？', 'Wéi?', 'Алло?'],
+  ['喂，最近怎么样？', 'Wéi, zuìjìn zěnmeyàng?', 'Алло, как дела в последнее время?'],
+  ['嗯……', 'Ńg…', 'Хм…'],
+  ['啊，明白了。', 'À, míngbai le.', 'А, понял.'],
+  ['哦，原来这样。', 'Ó, yuánlái zhèyàng.', 'А, вот как.'],
+  ['好，继续。', 'Hǎo, jìxù.', 'Хорошо, продолжай.'],
+  ['那为什么呢？', 'Nà wèishénme ne?', 'А почему?'],
+  ['那你晚上做什么？', 'Nà nǐ wǎnshang zuò shénme?', 'А что ты делаешь вечером?'],
+  ['怎么了？', 'Zěnme le?', 'Что случилось?'],
+  ['听得到吗？', 'Tīng de dào ma?', 'Меня слышно?'],
+  ['不会也没关系。', 'Bú huì yě méi guānxi.', 'Ничего страшного, если не умеешь.'],
+  ['你可以说：还行。', 'Nǐ kěyǐ shuō: hái xíng.', 'Можешь сказать: нормально.'],
+  ['你可以说：我有点累。', 'Nǐ kěyǐ shuō: wǒ yǒudiǎn lèi.', 'Можешь сказать: я немного устал.'],
+  ['那我换一个问题。', 'Nà wǒ huàn yí ge wèntí.', 'Тогда задам другой вопрос.'],
+  ['再说一遍。', 'Zài shuō yí biàn.', 'Скажи ещё раз.']
+]);
+let reactionAudio = null;
+function stopCallAudio() {
+  callInvitation.pause();
+  if (reactionAudio) { reactionAudio.pause(); reactionAudio = null; }
+}
+function exactReaction(text) {
+  const clip = globalThis.PandaStreetVoiceV20261125?.lookup(text, 'male');
+  return clip?.src?.startsWith('./assets/panda-street-audio/hsk2-pack01-20261202/') ? clip : null;
+}
+async function playReaction(text, feedback) {
+  const clip = exactReaction(text);
+  stopCallAudio();
+  if (!clip) { feedback.textContent = 'Для этой реплики записи нет.'; return; }
+  const audio = new Audio(clip.src);
+  reactionAudio = audio;
+  const fail = () => {
+    if (reactionAudio === audio && feedback.isConnected) feedback.textContent = 'Не удалось воспроизвести запись. Можно продолжить по тексту.';
+  };
+  feedback.textContent = '';
+  audio.onerror = fail;
+  try { await audio.play(); } catch { fail(); }
+}
+function reactionCard(line, autoplay = false) {
+  const card = phrase(...line);
+  const feedback = status();
+  if (exactReaction(line[0])) {
+    card.append(button('Слушать Панду', () => playReaction(line[0], feedback)), feedback);
+    if (autoplay) {
+      // The caller appends the card synchronously in the same click event.
+      void playReaction(line[0], feedback);
+    }
+  } else card.append(element('p', 'Озвучка недоступна.', 'sub'));
+  return card;
+}
+function reactionLibrary() {
+  const panel = element('details', '', 'panel');
+  panel.append(element('summary', 'Разговорные реплики · 15'));
+  const select = element('select', '');
+  select.setAttribute('aria-label', 'Разговорная реплика');
+  callReactions.forEach((line, i) => {
+    const option = element('option', line[0]);
+    option.value = String(i);
+    select.append(option);
+  });
+  const result = element('div', '', 'panel');
+  const refresh = () => { stopCallAudio(); result.replaceChildren(reactionCard(callReactions[Number(select.value)])); };
+  select.addEventListener('change', refresh);
+  panel.addEventListener('toggle', () => { if (!panel.open) stopCallAudio(); });
+  panel.append(select, result);
+  result.append(reactionCard(callReactions[0]));
+  return panel;
+}
 
 function heading(title, scene = '') {
   view.dataset.scene = scene;
-  callInvitation.pause();
+  stopCallAudio();
   stopListening();
   stopListening = () => {};
   view.replaceChildren();
@@ -259,14 +329,14 @@ function showPracticeCall(lesson) {
   const invitation = phrase('我们聊聊吧！', 'Wǒmen liáoliao ba!', 'Давай поговорим!');
   const feedback = status();
   invitation.append(button('Послушать Панду', async () => {
-    callInvitation.pause();
+    stopCallAudio();
     callInvitation.currentTime = 0;
     feedback.textContent = '';
     try { await callInvitation.play(); }
     catch { if (feedback.isConnected) feedback.textContent = 'Не удалось воспроизвести запись. Попробуй ещё раз.'; }
   }), feedback);
   view.append(sceneWithDialogue(invitation));
-  view.append(element('p', 'Ответь на три вопроса по-китайски. Ответ можно произнести или написать.'));
+  view.append(element('p', 'Ответь на три вопроса по-китайски. Ответ можно произнести или написать.'), reactionLibrary());
   nav.append(button('Назад', () => showTopics(lesson)), button('Ответить', () => showCallTurn(lesson, 0, []), 'primary'));
 }
 
@@ -308,6 +378,7 @@ function speechInput(input, feedback) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let active;
   const mic = button('Говорить', () => {
+    stopCallAudio();
     if (!Recognition) {
       feedback.textContent = 'Голосовой ввод недоступен. Напиши ответ.';
       return;
@@ -359,19 +430,23 @@ function showCallTurn(lesson, index, replies) {
   const input = answerField(feedback);
   const hint = button('Подсказка', () => hint.replaceWith(phrase(answer, answerPy, answerRu)));
   const mic = speechInput(input, feedback);
-  view.append(phrase(question, py, ru), input, feedback, mic, hint);
+  const reaction = element('div', '');
+  view.append(reaction, phrase(question, py, ru), input, feedback, mic, hint);
+  reaction.replaceChildren(reactionCard(callReactions[index === 0 ? 0 : 5], true));
   nav.append(button('Завершить', () => showTopics(lesson)), button('Отправить', () => {
     const reply = normalizeAnswer(input.value);
     const model = normalizeAnswer(answer);
     const spokenAge = lesson === 1 && index === 1 ? ageReply(input.value) : null;
     if (!spokenAge && reply !== model && !(lesson === 0 && reply === parts.at(-1))) {
       feedback.textContent = 'Для этой тренировки попробуй ответить по образцу.';
+      reaction.replaceChildren(reactionCard(callReactions[10], true));
       return;
     }
     const fullReply = spokenAge ?? [answer, answerPy, answerRu];
     const nextReplies = [...replies, fullReply];
     if (reply !== normalizeAnswer(fullReply[0])) {
       feedback.textContent = 'Короткий ответ подходит. Попробуй сказать полностью.';
+      reaction.replaceChildren(reactionCard(callReactions[14], true));
       stopListening();
       mic.hidden = true;
       input.replaceWith(phrase(...fullReply));
@@ -389,7 +464,7 @@ function advanceCall(lesson, index, replies) {
     return;
   }
   heading(lesson === 0 ? 'Мой рассказ' : 'Твои ответы');
-  view.append(...replies.map(reply => phrase(...reply)));
+  view.append(reactionCard(callReactions[3], true), ...replies.map(reply => phrase(...reply)));
   nav.append(button('К уроку', () => showTopics(lesson)), button('Повторить звонок', () => showPracticeCall(lesson), 'primary'));
 }
 

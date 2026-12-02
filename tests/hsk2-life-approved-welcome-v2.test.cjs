@@ -16,7 +16,7 @@ for(const [name,sha] of images){
  assert.equal(data.readUInt32BE(20),1672,'approved image height');
  assert.equal(crypto.createHash('sha1').update(Buffer.from('blob '+data.length+'\0')).update(data).digest('hex'),sha,'exact binary approved design');
 }
-const html=fs.readFileSync(path.join(root,'hsk2-life-course.html'),'utf8');
+const html=require('./hsk2-legacy-document.cjs')(fs.readFileSync(path.join(root,'hsk2-life-course.html'),'utf8'));
 const css=fs.readFileSync(path.join(root,'assets/approved-course-v390/course-art-v391.css'),'utf8');
 assert.match(html,/approved-course-v390\/course-art-v391\.css/);
 assert.match(html,/hsk2-day-topic-one-v391\.js/);

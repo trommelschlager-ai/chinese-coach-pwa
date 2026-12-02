@@ -1,0 +1,60 @@
+name: Panda Street HSK2 pack 01 exact audio gate
+on:
+  push:
+    branches: ['integration/panda-go-release-20261201']
+    paths:
+      - 'panda-street-hsk2-course.html'
+      - 'assets/panda-street-hsk2-course*'
+      - 'assets/panda-street-voice-v20261125.js'
+      - 'assets/panda-street-audio/hsk2-pack01-20261202/**'
+      - 'tests/panda-street-hsk2-pack01-*'
+      - '.github/workflows/panda-street-hsk2-pack01-audio.yml'
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, 'integration/**']
+permissions:
+  contents: read
+jobs:
+  pack01:
+    if: github.ref_name == 'integration/panda-go-release-20261201' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/panda-street-hsk2-pack01-audio-20261202' || github.head_ref == 'integration/panda-go-release-20261201'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate exact male voice mapping, bytes and cache references
+        run: node --test tests/panda-street-hsk2-pack01-audio.test.mjs
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
+      - name: Decode each new MP3 and check registry duration
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, re, subprocess
+          root = pathlib.Path('.')
+          js = (root / 'assets/panda-street-voice-v20261125.js').read_text()
+          batch = json.loads(re.search(r'/\* street-audio-batches \*/(.*?)/\* end street-audio-batches \*/', js, re.S)[1])['hsk2-pack01-20261202']
+          assert len(batch['clips']) == 15
+          for clip in batch['clips']:
+              data = (root / clip['src']).read_bytes()
+              assert len(data) == clip['bytes']
+              assert hashlib.sha256(data).hexdigest() == clip['sha256']
+              pcm = subprocess.run(['ffmpeg','-v','error','-xerror','-i','pipe:0','-map','0:a:0','-ac','1','-ar','12000','-f','s16le','pipe:1'],input=data,check=True,capture_output=True).stdout
+              assert any(pcm) and abs(len(pcm)/24000-clip['seconds']) <= .05, clip['file']
+              print('Verified', clip['file'])
+          PY
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Test real playback and call reactions on mobile viewports
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/street-pack01-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/panda-street-hsk2-course.html > /dev/null && break; sleep 1; done
+          node tests/panda-street-hsk2-pack01-browser.mjs

@@ -67,7 +67,7 @@ function timeAnswer(s,i){
   return correct('我'+reversed[1]+m.text+after+action,'Время ставится перед действием. Повтори исправленный вариант.');
  if(!after||after==='左右'||after==='前后'){
   if(!/^(?:我)?(?:(?:每天|平时|一般|通常|大概|差不多|早上|晚上|凌晨|上午|下午|有时候|今天|周末))*$/.test(before))return unknown();
-  return accept(i===0?'我每天'+m.text+'起床':'我晚上'+m.text+'睡觉');
+  return accept('我'+before.replace(/^我/u,'')+m.text+after+action);
  }
  if(!s.endsWith(action)&&!s.endsWith(i===0?'起来':'睡'))return clarify(i===0?'你几点起床？ — Назови время подъёма.':'你几点睡觉？ — Назови время сна.');
  if(m.index>s.indexOf(i===0?'起':'睡'))
@@ -77,6 +77,8 @@ function timeAnswer(s,i){
  return accept(s);
 }
 const activities=['刷牙','洗脸','洗澡','喝水','喝茶','喝咖啡','吃早饭','吃早餐','做早饭','做早餐','做饭','吃饭','跑步','运动','锻炼','看手机','看书','学习中文','学中文','上厕所','穿衣服','收拾房间','去上班','去上学','工作','休息','遛狗'];
+const morningAction='(?:'+activities.join('|')+')';
+const morningSequence=new RegExp('^(?:我)?(?:起床(?:以后|之后|后))?(?:先)?(?:不|没)?'+morningAction+'(?:(?:我|然后|再|还|就|又|接着|和)+(?:不|没)?'+morningAction+')*$','u');
 function afterWake(s){
  // A short, perfectly intelligible activity answer: 睡觉 — to sleep.
  // It is unusual after getting up, but not a recognition error. Do not
@@ -89,11 +91,11 @@ function afterWake(s){
  if(/不知道|忘了/.test(s))return clarify('你起床以后做什么？ — Назови хотя бы одно действие.');
  if(/下班以后|下班之后|睡觉以后/.test(s))return clarify('Это действие после работы или сна. Что ты делаешь сразу после утреннего подъёма?');
  if(/(?:起床|起来)(?:以后|之后|后)?$/.test(s))return clarify('А что ты делаешь после того, как встанешь?');
- const found=activities.filter(v=>s.includes(v));
- if(!found.length)return clarify('你起床以后做什么？ — Например: 喝水, 刷牙, 洗脸.');
+
  if(/喜欢|想要|应该|打算|计划/.test(s))return clarify('А что ты делаешь обычно, а не только планируешь?');
  if(s.length>85)return unknown();
- return accept(s,found.length>1?'Поняла несколько действий после подъёма.':'Поняла твоё действие после подъёма.');
+ if(!morningSequence.test(s))return clarify('你起床以后做什么？ — Например: 喝水, 刷牙, 洗脸.');
+ return accept(s,activities.filter(v=>s.includes(v)).length>1?'Поняла несколько действий после подъёма.':'Поняла твоё действие после подъёма.');
 }
 function breakfast(s){
  if(s==='吃'||s==='吃了'||s==='吃过')return accept('我早上吃早饭');
@@ -103,7 +105,7 @@ function breakfast(s){
   if(!/(?:早饭|早餐)/.test(s)&&s.length>8)return clarify('Уточни, речь именно о завтраке?');
   return accept(s);
  }
- if(/(?:早饭|早餐)/.test(s)&&/吃/.test(s)&&s.length<70)return accept(s);
+ if(/^(?:我)?(?:今天|早上)?做了?(?:早饭|早餐)但(?:是)?没吃(?:早饭|早餐)?$/u.test(s))return accept(s);
  return clarify('你早上吃早饭吗？ — Можно сказать 吃 / 不吃 / 我有时候吃早饭.');
 }
 function work(s){

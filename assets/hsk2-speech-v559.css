@@ -140,3 +140,15 @@ html.course-layout body #app[data-view="6"] #pg433 .pg-standard-copy > * {
 #pg433 .pg433-content:has(.pg-standard-list) button {
   touch-action: manipulation;
 }
+
+/* About Me's premium general detail-hero rule otherwise wins on the speech step.
+   Keep the same two-column approved speech geometry without changing its palette. */
+html.course-layout body #app#app[data-view="6"] #pg433#pg433 #workspace > .tones-hero {
+  display:grid!important;
+  grid-template-columns:minmax(0,43fr) minmax(0,54fr)!important;
+  gap:clamp(8px,2.4vw,16px)!important;
+  align-items:center!important;
+  margin:0!important;
+  padding:0!important;
+  background:none!important;
+}

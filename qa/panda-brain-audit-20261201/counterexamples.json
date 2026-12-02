@@ -1,0 +1,191 @@
+[
+  {
+    "topic": "family",
+    "turns": [
+      {
+        "text": "十十人",
+        "kind": "next",
+        "reply": "你有兄弟姐妹吗？",
+        "facts": {
+          "familySize": "十十人"
+        },
+        "recap": []
+      },
+      {
+        "text": "我有姐姐",
+        "kind": "next",
+        "reply": "先走啦！",
+        "facts": {
+          "familySize": "十十人",
+          "siblings": "我有姐姐"
+        },
+        "recap": []
+      }
+    ]
+  },
+  {
+    "topic": "daily",
+    "turns": [
+      {
+        "text": "吃了",
+        "kind": "next",
+        "reply": "你早上做什么？",
+        "facts": {},
+        "recap": []
+      },
+      {
+        "text": "99点",
+        "kind": "clarify",
+        "reply": "你是起床、上班，还是做别的事？",
+        "facts": {},
+        "recap": []
+      },
+      {
+        "text": "起床",
+        "kind": "next",
+        "reply": "你晚上做什么？",
+        "facts": {
+          "morning": "起床",
+          "morningTime": "99点"
+        },
+        "recap": []
+      }
+    ]
+  },
+  {
+    "topic": "meetings",
+    "turns": [
+      {
+        "text": "有空",
+        "kind": "next",
+        "reply": "一起吃饭吧！",
+        "facts": {
+          "meetingAvailability": "有空"
+        },
+        "recap": []
+      },
+      {
+        "text": "好",
+        "kind": "next",
+        "reply": "几点见？",
+        "facts": {
+          "meetingAvailability": "有空"
+        },
+        "recap": []
+      },
+      {
+        "text": "99点见",
+        "kind": "next",
+        "reply": "在哪儿见？",
+        "facts": {
+          "meetingAvailability": "有空",
+          "meetingTime": "99点见"
+        },
+        "recap": []
+      }
+    ]
+  },
+  {
+    "topic": "yesterday",
+    "turns": [
+      {
+        "text": "看了电影",
+        "kind": "next",
+        "reply": "你昨天上班了吗？",
+        "facts": {
+          "yesterdayActivity": "看了电影"
+        },
+        "recap": []
+      },
+      {
+        "text": "没有，我昨天上班了",
+        "kind": "next",
+        "reply": "你去过上海吗？",
+        "facts": {
+          "yesterdayActivity": "看了电影",
+          "yesterdayWork": "没有我昨天上班了"
+        },
+        "recap": []
+      }
+    ]
+  },
+  {
+    "topic": "workstudy",
+    "turns": [
+      {
+        "text": "不会，我会用电脑",
+        "kind": "next",
+        "reply": "你今天忙吗？",
+        "facts": {
+          "computerSkill": "不会我会用电脑"
+        },
+        "recap": []
+      }
+    ]
+  },
+  {
+    "topic": "free",
+    "turns": [
+      {
+        "text": "我今天很累",
+        "kind": "next",
+        "reply": "你今天为什么这么累？",
+        "facts": {},
+        "recap": []
+      },
+      {
+        "text": "工作太忙了",
+        "kind": "next",
+        "reply": "你想聊什么？",
+        "facts": {},
+        "recap": []
+      },
+      {
+        "text": "我们聊聊爱好吧",
+        "kind": "next",
+        "reply": "好，我们聊聊吧！",
+        "facts": {},
+        "recap": []
+      },
+      {
+        "text": "我喜欢看电影",
+        "kind": "next",
+        "reply": "你想聊什么？",
+        "facts": {},
+        "recap": [
+          {
+            "zh": "我喜欢看电影。",
+            "py": "Wǒ xǐhuan kàn diànyǐng.",
+            "ru": "Мне нравится: смотрю фильм."
+          }
+        ]
+      },
+      {
+        "text": "不是，我喜欢看书",
+        "kind": "hint",
+        "reply": "你想聊什么？",
+        "facts": {},
+        "recap": [
+          {
+            "zh": "我喜欢看电影。",
+            "py": "Wǒ xǐhuan kàn diànyǐng.",
+            "ru": "Мне нравится: смотрю фильм."
+          }
+        ]
+      },
+      {
+        "text": "我们聊聊爱好吧",
+        "kind": "next",
+        "reply": "好，我们聊聊吧！",
+        "facts": {},
+        "recap": [
+          {
+            "zh": "我喜欢看电影。",
+            "py": "Wǒ xǐhuan kàn diànyǐng.",
+            "ru": "Мне нравится: смотрю фильм."
+          }
+        ]
+      }
+    ]
+  }
+]

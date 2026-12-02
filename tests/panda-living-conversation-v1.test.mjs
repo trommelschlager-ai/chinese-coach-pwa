@@ -89,7 +89,7 @@ test('summary cannot leak across reset or unrelated turn; empty summary invents 
  }
 });
 
-import {setSharedPandaMemoryEnabled,readSharedPandaProfile} from '../assets/panda-cross-character-memory-v1.mjs';
+import {setSharedPandaMemoryEnabled,readSharedPandaProfile,saveSharedPandaProfile,clearSharedPandaProfile} from '../assets/panda-cross-character-memory-v1.mjs';
 function preferenceStorage(){const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};}
 test('opt-in shared preference survives new character and can be recalled and corrected',()=>{
  const storage=preferenceStorage();setSharedPandaMemoryEnabled(storage,true);
@@ -168,4 +168,63 @@ test('movie intention alone or low confidence is not a lasting hobby',()=>{
  assert.equal(readSharedPandaProfile(storage).hobby,undefined);
  observe(p,'你有什么爱好？');morningSend(p,'看电影');
  assert.equal(readSharedPandaProfile(storage).hobby,'看电影');
+});
+
+test('memory v2 summarizes confirmed reviewed fields, negatives and nothing unknown',()=>{
+ const storage=preferenceStorage();setSharedPandaMemoryEnabled(storage,true);
+ saveSharedPandaProfile(storage,{name:'安东',city:'北京',profession:'医生',family:{哥哥:true,妹妹:false}});
+ const p=make({storage});let x=morningSend(p,'说说我吧');
+ assert.equal(x.line.hanzi,'你叫安东。你住在北京。你是医生。你有哥哥。你没有妹妹。');
+ assert.match(x.line.pinyin,/Āndōng.*Běijīng.*yīshēng.*méiyǒu mèimei/);
+ assert.equal(x.voiceStatus,'text-only');assert.equal(x.audio,null);assert.equal(x.toneVerified,false);
+ saveSharedPandaProfile(storage,{city:'上海',family:{哥哥:false}});
+ x=morningSend(make({storage}),'说说我吧');
+ assert.match(x.line.hanzi,/上海.*没有哥哥/);assert.doesNotMatch(x.line.hanzi,/北京|你有哥哥/);
+ clearSharedPandaProfile(storage);assert.equal(morningSend(make({storage}),'说说我吧').line.hanzi,'我还不知道。');
+});
+test('memory v2 contextual short answer, replacement and deletion across characters',()=>{
+ const storage=preferenceStorage();setSharedPandaMemoryEnabled(storage,true);
+ const p=make({storage});
+ answer(p,'游泳');assert.equal(readSharedPandaProfile(storage).hobby,undefined);
+ observe(p,'你的爱好是什么？');morningSend(p,'游泳');
+ assert.equal(readSharedPandaProfile(storage).hobby,'游泳');
+ observe(p,'你最想练习什么？');morningSend(p,'语法');
+ assert.equal(readSharedPandaProfile(storage).studyFocus,'语法');
+ const stale=readSharedPandaProfile(storage);
+ const q=make({storage});morningSend(q,'我想练习口语');
+ assert.equal(readSharedPandaProfile(storage).studyFocus,'口语');
+ answer(q,'我不想练习口语了',{confidence:.6});assert.equal(readSharedPandaProfile(storage).studyFocus,'口语');
+ morningSend(q,'我不想练习口语了');
+ saveSharedPandaProfile(storage,stale);
+ assert.equal(readSharedPandaProfile(storage).studyFocus,undefined);
+ assert.match(morningSend(make({storage}),'你记得我想练习什么吗').line.hanzi,/还不知道/);
+});
+test('memory v2 focused review is optional, respects mode and never asserts tone verification',()=>{
+ const storage=preferenceStorage();setSharedPandaMemoryEnabled(storage,true);
+ const p=make({storage});morningSend(p,'我想练习声调');
+ const x=morningSend(p,'我们复习吧');
+ assert.equal(x.line.hanzi,'你想练习第几声？');assert.equal(x.toneVerified,false);assert.equal(x.voiceStatus,'text-only');
+ assert.equal(answer(p,'我们复习吧',{mode:'graded'}),null);
+ morningSend(p,'我想练习语法');assert.match(morningSend(p,'我们复习吧').line.hanzi,/因为/);
+ setSharedPandaMemoryEnabled(storage,false);assert.notEqual(answer(p,'我们复习吧')?.kind,'living-memory');
+});
+
+
+test('memory summary never guesses unknown names or cities, and explicit opt-out clears facts',()=>{
+ const storage=preferenceStorage();setSharedPandaMemoryEnabled(storage,true);
+ saveSharedPandaProfile(storage,{name:'未审核姓名',city:'未审核城市',profession:'老师'});
+ const p=make({storage});let x=morningSend(p,'说说我吧');
+ assert.equal(x.line.hanzi,'你是老师。');
+ assert.doesNotMatch(x.line.hanzi,/未审核/);
+ setSharedPandaMemoryEnabled(storage,false);
+ x=morningSend(p,'说说我吧');
+ assert.equal(x.line.hanzi,'我还不知道。');
+ assert.equal(x.toneVerified,false);
+});
+test('unconfirmed recognition cannot replace or remove stored preferences',()=>{
+ const storage=preferenceStorage();setSharedPandaMemoryEnabled(storage,true);
+ const p=make({storage});morningSend(p,'我想练习声调');
+ answer(p,'我不想练习声调了',{allowMemoryWrite:false});
+ answer(p,'我想练习语法',{allowMemoryWrite:false});
+ assert.equal(readSharedPandaProfile(storage).studyFocus,'声调');
 });

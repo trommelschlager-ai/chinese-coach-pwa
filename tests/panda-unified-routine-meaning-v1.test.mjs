@@ -176,5 +176,34 @@ test('reviewed routine paraphrases reuse exact virtual-character voice answers',
  }
 });
 test('learner facts, incomplete phrases and canonical questions retain their existing handling',()=>{
- for(const q of ['我每天七点起床。','我今天没吃早饭。','我想睡觉。','我需要休息。','几点','早饭','你几点起床？','你几点睡觉？','你明天几点起床？','你妈妈几点起床？'])assert.equal(respondToCourseRoutineQuestion(q),null,q);
+ for(const q of ['我今天没吃早饭。','我想睡觉。','我需要休息。','几点','早饭','你几点起床？','你几点睡觉？','你明天几点起床？','你妈妈几点起床？'])assert.equal(respondToCourseRoutineQuestion(q),null,q);
+});
+test('recognized explicit wake time remains a learner statement, not an acoustic evaluation',()=>{
+ const raw='我每天七点起床。';
+ for(const [x,translation] of [[respondToCourseRoutineQuestion(raw),'Я каждый день встаю в 7:00.'],[respondToNaturalStatement(raw),'Я каждый день встаю в 7:00.']]){
+  assert.equal(x?.kind,'statement');
+  assert.equal(x.spoken.hanzi,raw);
+  assert.equal(x.spoken.pinyin,'Wǒ měitiān qī diǎn qǐchuáng.');
+  assert.equal(x.spoken.translation,translation);
+  assert.equal(x.spoken.toneVerified,false);
+  assert.equal(x.reply.hanzi,'你起床以后做什么？');
+ }
+});
+
+test('both dialogue entry points share explicit wake-time interpretation',()=>{
+ for(const [raw,translation] of [
+  ['我八点起床。','Я встаю в 8:00.'],
+  ['我每天八点半起床。','Я каждый день встаю в 8:30.'],
+  ['我今天早上六点起床了。','Я сегодня утром встал(а) в 6:00.'],
+  ['昨天我七点起床了。','Я вчера встал(а) в 7:00.'],
+  ['我通常两点起床。','Я обычно встаю в 2:00.'],
+  ['我7点起床。','Я встаю в 7:00.']
+ ]){
+  const direct=respondToCourseRoutineQuestion(raw);
+  assert.deepEqual(respondToNaturalStatement(raw),direct,raw);
+  assert.equal(direct.kind,'statement');
+  assert.equal(direct.spoken.translation,translation);
+  assert.equal(direct.spoken.toneVerified,false);
+  assert.equal(direct.reply.hanzi,'你起床以后做什么？');
+ }
 });

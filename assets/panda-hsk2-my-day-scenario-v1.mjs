@@ -528,7 +528,7 @@ function init(stage){
    status('Ответь полной фразой. Можно назвать своё время или нажать «След.» для пропуска.');
    return;
   }
-  const model=!(pendingCorrection?.index===idx)&&result.kind!=='user-question'&&result.kind!=='other-question'
+  const model=result.kind!=='accepted'&&!(pendingCorrection?.index===idx)&&result.kind!=='user-question'&&result.kind!=='other-question'
    ?fullDayAnswer(statement,idx):null;
   if(model){
    pendingCorrection={index:idx,line:model,fullAnswer:true};

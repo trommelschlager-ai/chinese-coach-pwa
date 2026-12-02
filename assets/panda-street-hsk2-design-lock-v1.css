@@ -1,12 +1,12 @@
 /* DESIGN LOCK V1.0: common shell; approved artwork remains a separate asset gate. */
-:root{--coffee:#60402b;--cream:#fff6e8;--sand:#ffecd5;--caramel:#bc936b;--gold:#d1b894;--ink:#302219;--green:#286447;--red:#b52228;--olive:#587223;--terracotta:#aa492f;--shadow:0 3px 0 #9c6a3860,0 6px 12px #60402b24}
+:root{--coffee:#60402b;--cream:#fff5e7;--sand:#e9d7bf;--caramel:#bc936b;--gold:#c5a059;--ink:#302219;--green:#286447;--red:#b52228;--shadow:0 3px 0 #9c6a3890,0 6px 12px #60402b24}
 html{background:var(--sand);color:var(--ink);font-size:16px}
-body{background:linear-gradient(180deg,var(--sand),var(--cream));color:var(--ink);min-height:100dvh;font-size:17px}
+body{background:linear-gradient(180deg,#ead4b5 0%,#fff5e7 46%,#dfbd8d 100%);color:var(--ink);min-height:100dvh;font-size:17px}
 main{width:100%;max-width:560px;min-height:100dvh;padding:0;gap:0}
-header{position:sticky;top:0;z-index:5;min-height:58px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:var(--sand);color:var(--ink);box-shadow:0 2px 6px #30221920;border-bottom:2px solid var(--gold)}
-.brand{color:inherit;font-size:16px;line-height:1.2;flex:1;text-align:center;letter-spacing:.02em}
-header .sub{color:inherit;font-size:14px}
-#progress{height:6px;border-radius:0;background:#ead4b5}#progress i{background:var(--olive)}
+header{position:sticky;top:0;z-index:5;min-height:58px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:linear-gradient(#82502c,#42271c);color:#fff8e9;box-shadow:0 2px 6px #30221960;border-bottom:2px solid var(--gold)}
+.brand{color:#fff8e9;font-size:16px;line-height:1.2;flex:1;text-align:center;letter-spacing:.02em}
+header .sub{color:#fff5e7;font-size:14px}
+#progress{height:6px;border-radius:0;background:#ead4b5}#progress i{background:linear-gradient(90deg,#36714d,#c5a059)}
 #view{flex:1;min-width:0;padding:12px 10px;display:grid;align-content:start;gap:10px}
 h1{font-size:clamp(22px,6.4vw,30px);line-height:1.2;overflow-wrap:anywhere}
 .panel,.hero{background:linear-gradient(155deg,#fffaf0,#ffecd1);border:1px solid #d6b17c;border-radius:18px;padding:12px;box-shadow:0 3px 8px #60402b24;min-width:0}
@@ -14,10 +14,9 @@ h1{font-size:clamp(22px,6.4vw,30px);line-height:1.2;overflow-wrap:anywhere}
 .zh{font-size:clamp(32px,8.5vw,46px);line-height:1.2;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;font-weight:700}
 .py{font-size:18px;color:var(--coffee);font-weight:650}.sub,.small{font-size:14px}.result,.notice{font-size:16px}
 button,a.btn{min-height:48px;min-width:0;font-size:16px;line-height:1.2;padding:10px 9px;border:1px solid #b78a51;border-radius:15px;background:linear-gradient(#fffdf5,#f4d8ac);color:var(--ink);box-shadow:var(--shadow);overflow-wrap:anywhere}
-button.primary{background:linear-gradient(#bb583b,var(--terracotta));color:#fff;border-color:#994027;border-radius:999px;box-shadow:0 4px 0 #813520,0 7px 12px #71352240}
+button.primary{background:linear-gradient(#b97c37,#60402b);color:white;border-color:#c5a059}
 button.green{background:linear-gradient(#438b4d,#286447);color:white;border-color:#8bb56b}
 button:active,a.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #60402b40}
-button.primary:active{box-shadow:0 1px 0 #813520,0 3px 7px #71352240}
 button:disabled{opacity:.55}
 .nav{position:sticky;bottom:0;z-index:4;margin:0;padding:10px 10px max(10px,env(safe-area-inset-bottom));background:#fff0d9;border-top:1px solid var(--gold);box-shadow:0 -3px 9px #60402b18}
 .grid,.actions{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -76,7 +75,7 @@ body[data-screen="call"] .nav:empty{display:none}
 .cover-grid .tile:before{content:attr(data-icon);float:left;margin-right:6px;color:#986224;font-size:19px;line-height:1.15}
 .writing .cardline{grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:12px}
 .writing .cardline .sub{grid-column:1/-1}
-.writing .hanzi-paper{width:min(100%,250px,28dvh);min-width:min(100%,160px)}
+.writing .hanzi-paper{width:min(100%,380px,max(160px,calc(100dvh - 420px)));min-width:0}
 @media(max-height:800px){
   body[data-writing="yes"] #view{gap:6px;padding-block:6px}
   .writing{gap:6px}
@@ -102,7 +101,7 @@ body[data-screen="call"] .nav:empty{display:none}
   .word-grid .panel{padding-block:7px;gap:3px}
   .word-grid{gap:6px}
   .words-intro{grid-template-columns:42px minmax(0,1fr)}
-  .writing .hanzi-paper{width:min(100%,190px,26dvh)}
+  .writing .hanzi-paper{width:min(100%,380px,max(160px,calc(100dvh - 420px)))}
   body[data-stage="6"] .art-challenge{height:clamp(65px,12dvh,90px);aspect-ratio:auto}
   body[data-stage="6"] .art-challenge img{top:-155%}
   body[data-stage="6"] textarea{min-height:48px;padding:6px 9px}
@@ -112,3 +111,204 @@ body[data-screen="call"] .nav:empty{display:none}
 
 /* Measured round-3 cover overflow: 2px at 360×640. Reclaim spacing, not type size. */
 @media(max-height:700px){body[data-stage="-1"] #view{padding-block:5px}.cover-grid{row-gap:5px}}
+
+/* User re-confirmed coffee / gold V1.0, 2026-12-02.
+   UI stays semantic and interactive; never flatten whole screenshots into buttons. */
+:root{--caramel:#bc936b;--gold:#c5a059;--cream:#fff5e7;--sand:#e9d7bf;--ink:#302219;--gold-border:#bd8135;--button-gold:linear-gradient(180deg,#fbd799 0%,#ca8d45 15%,#96521b 53%,#633012 100%);--card-shine:linear-gradient(155deg,#fffdf5,#fff0d6 65%,#eed0a6)}
+body:not([data-screen="call"]){background:radial-gradient(ellipse at 50% 12%,#fff5e7,#e9d7bf 75%)}
+body:not([data-screen="call"]) header{background:linear-gradient(#fff5e7,#ead3b0);color:#302219;border-bottom:1px solid #c5a059;box-shadow:0 2px 6px #60402b26}
+body:not([data-screen="call"]) .brand,body:not([data-screen="call"]) header .sub{color:#302219}
+body:not([data-screen="call"]) header button,.nav button.primary,.nav button.green,button.primary{background:var(--button-gold);border:1px solid #f8d68e;color:white;box-shadow:inset 0 0 0 2px #ffffff38,0 3px 0 #865120,0 5px 10px #60402b38;text-shadow:0 1px 2px #321705}
+body:not([data-screen="call"]) .panel,body:not([data-screen="call"]) .hero{background:var(--card-shine);border:1px solid #d5ad72;box-shadow:inset 0 0 0 1px #fff8eb,0 3px 8px #60402b20}
+body:not([data-screen="call"]) .nav{background:linear-gradient(#fff3df,#e9d7bf)}
+#view>h1{font-weight:800;color:#4c281c}
+body[data-screen="call"] #view>h1{color:#fff5e7}
+body[data-stage="-1"] #view{gap:7px;padding:8px 9px}
+body[data-stage="-1"] #view>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cover-heading{padding:7px!important}
+.cover-intro{grid-template-columns:40% minmax(0,1fr);gap:7px;align-items:stretch}
+.cover-intro .art-cover,.cover-illustration{aspect-ratio:0.76;max-height:30dvh;min-height:110px;width:100%;border-radius:11px}
+.cover-intro .panel{border:0;box-shadow:none;background:transparent;padding:5px}
+.cover-intro .zh{font-size:clamp(24px,6.8vw,40px);line-height:1.22}
+.cover-intro .py{font-size:clamp(14px,4vw,18px)}
+.cover-intro .cardline{font-weight:700;font-size:16px}
+.cover-facts{margin-top:7px;display:grid;grid-template-columns:1fr .8fr 1.4fr;gap:3px;padding:6px 4px;border-radius:9px;background:#fff5e7;border:1px solid #d5ad72;font-weight:700;font-size:11px;text-align:center;align-items:center}
+.cover-facts span+span{border-left:1px solid #c5a059}
+.cover-section-title{text-align:center;background:var(--button-gold);color:white;border:1px solid #f8d68e;border-radius:16px;padding:3px 8px;font-size:16px;box-shadow:0 2px 4px #60402b36}
+.cover-grid{gap:7px}
+.cover-grid .tile{display:grid;grid-template-columns:38px minmax(0,1fr);position:relative;gap:6px;align-items:center;min-height:60px;padding:6px 7px!important;background:var(--card-shine);border-radius:13px;border:1px solid #d5ad72;box-shadow:inset 0 0 0 1px #fff9f0,0 3px 0 #bc936b77,0 4px 8px #60402b20}
+.cover-grid .tile:before{display:none;content:none}
+.stage-icon{width:38px;aspect-ratio:1;border-radius:9px;display:grid;place-items:center;background:var(--button-gold);color:#fff8df;border:1px solid #f8d68e;box-shadow:inset 0 0 0 1px #fff4d255;font-size:24px;overflow:hidden}
+.stage-copy{display:grid;gap:2px;min-width:0;padding-right:2px}
+.stage-copy strong{font-size:clamp(12px,3.55vw,16px);line-height:1.14;overflow-wrap:normal}
+.stage-copy small{color:#60402b;font-size:11px;font-weight:500;line-height:1.15;margin:0}
+.stage-number{position:absolute;top:3px;left:4px;display:grid;place-items:center;width:16px;height:16px;font-size:10px;border-radius:50%;background:#fff5e7;border:1px solid #c5a059;color:#60402b}
+.reference-illustration{display:block;width:100%;height:auto;object-fit:cover;border-radius:11px}
+.stage-icon img{height:100%;width:100%;border-radius:0}
+.word-illustration{max-height:64px;object-fit:contain}
+.vocab-card{position:relative;align-content:center}
+.word-audio{font-size:13px;min-height:44px}
+.listening-illustration{max-height:21dvh}
+.challenge-illustration{max-height:20dvh;object-fit:contain}
+.tone-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.tone-legend>div{text-align:center;padding:8px 2px;background:#fff5e7;border:1px solid #d5ad72;border-radius:9px;font-weight:800;font-size:16px}
+.tone-1{color:#1858b3}.tone-2{color:#287747}.tone-3{color:#a9601e}.tone-4{color:#a22624}
+body[data-stage="4"] #view>.cardline{border-radius:18px 18px 18px 5px;text-align:left;background:#fff5e7}
+body[data-stage="4"] textarea{background:#edf5dc;border-color:#94af61;border-radius:18px 18px 5px 18px}
+body[data-stage="-1"] .nav button{font-size:20px;min-height:48px}
+@media(max-height:700px){body[data-stage="-1"] #view{gap:5px;padding:5px 7px}.cover-heading{padding:5px!important}.cover-intro .art-cover,.cover-illustration{max-height:25dvh;min-height:95px}.cover-grid{gap:5px}.cover-grid .tile{min-height:52px;padding:4px!important;grid-template-columns:32px minmax(0,1fr);gap:4px}.stage-icon{width:32px;font-size:20px}.stage-copy small{font-size:10px}.cover-facts{margin-top:4px;padding-block:4px}.cover-section-title{font-size:14px;padding-block:2px}.cover-intro .cardline{font-size:14px}}
+@media(max-width:375px){.cover-grid .tile{gap:4px}.stage-copy strong{font-size:12px}.stage-copy small{font-size:10px}}
+
+/* V1 source artwork restored directly from committed, approved PNGs.
+   Native size ratios prevent stretching; wrappers clip to illustration-only bounds. */
+.reference-crop{display:block;position:relative;overflow:hidden;isolation:isolate;width:100%;height:auto;min-width:0;background:#e9d7bf;border-radius:11px}
+.reference-crop>img{display:block;position:absolute;max-width:none!important;height:auto!important;object-fit:initial!important;border-radius:0!important}
+.reference-crop.art-unavailable{background:#e9d7bf}
+.stage-icon .reference-crop{width:100%;height:auto;min-height:0;border-radius:0}
+.cover-intro .cover-illustration{max-height:none;min-height:0;align-self:start;aspect-ratio:auto}
+.cover-intro{grid-template-columns:42% minmax(0,1fr);align-items:center}
+.cover-intro .cover-illustration{aspect-ratio:420/500}
+.word-grid .vocab-card{grid-template-columns:56px minmax(0,1fr);gap:2px 6px;text-align:left;align-items:center;padding:7px;min-height:88px}
+.vocab-card .word-illustration{grid-row:1/4;max-height:none;align-self:center}
+.vocab-card .zh,.vocab-card .py,.vocab-card>div:not(.zh):not(.py){grid-column:2;min-width:0;overflow-wrap:anywhere}
+.vocab-card:not(:has(.word-illustration)){grid-template-columns:1fr;text-align:center}
+.vocab-card:not(:has(.word-illustration))>div{grid-column:1}
+.vocab-card .zh{font-size:clamp(23px,6.6vw,32px)}
+.vocab-card .py{font-size:clamp(13px,3.8vw,16px)}
+.vocab-card>div:not(.zh):not(.py){font-size:13px}
+.vocab-card .word-audio{grid-column:1/-1}
+.lesson-art-row{display:grid;grid-template-columns:28% minmax(0,1fr);align-items:center;gap:8px;min-width:0;background:var(--card-shine);border:1px solid #d5ad72;border-radius:14px;padding:6px;box-shadow:0 3px 8px #60402b20}
+.lesson-art-row .panel{border:0;box-shadow:none;background:transparent;padding:4px}
+.lesson-art-row .zh{font-size:clamp(28px,7vw,40px)}
+.lesson-art-row .py{font-size:15px}
+.lesson-art-row .stage-instruction{font-weight:750;font-size:17px}
+.stage-portrait{max-height:none;align-self:center}
+.challenge-illustration{max-height:none;aspect-ratio:941/320}
+body:not([data-screen="call"]):not([data-stage="-1"]) #view>h1{background:var(--button-gold);border:1px solid #f8d68e;border-radius:15px;color:#fff8e9;text-shadow:0 1px 2px #321705;padding:7px 8px;text-align:center;font-size:clamp(18px,5vw,25px);box-shadow:0 3px 5px #60402b35}
+body:not([data-screen="call"]) .nav button:not(.green){background:var(--button-gold);color:white;border-color:#f8d68e}
+body:not([data-screen="call"]) .nav button.green{background:linear-gradient(#76c32f,#286447);color:white;border-color:#d6e8a9}
+body[data-stage="4"] .message-art-row .panel{text-align:left}
+@media(max-width:375px){.word-grid .vocab-card{grid-template-columns:45px minmax(0,1fr);gap:2px 4px}.vocab-card:not(:has(.word-illustration)){grid-template-columns:1fr}}
+@media(max-height:700px){.cover-intro{grid-template-columns:33% minmax(0,1fr)}.word-grid .vocab-card{min-height:75px}.lesson-art-row{grid-template-columns:23% minmax(0,1fr)}body[data-stage="6"] .challenge-illustration{width:100%;max-height:none;aspect-ratio:941/320}}
+
+/* Match the approved green action accents without simulating assessment results. */
+body[data-stage="1"] .lesson-art-row .panel .notice{font-size:14px;line-height:1.3}
+body[data-stage="1"] .lesson-art-row .cardline{font-size:16px}
+body[data-stage="1"] .lesson-art-row .zh{font-size:clamp(28px,7vw,40px)}
+body[data-stage="1"] .tiles button{background:linear-gradient(#fff9e6,#f3d9ae);border-color:#c5a059;min-height:48px}
+body[data-stage="1"] .tiles button:disabled{opacity:.55}
+
+/* Use the portrait-only area of the already approved clean incoming call reference.
+   Source: 941×1672; crop x=0, y=150, w=941, h=600. Original screenshot is retained untouched. */
+body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait{height:auto;max-height:none;aspect-ratio:941/600;width:min(100%,56.46dvh);margin-inline:auto}
+body[data-screen="call"] .call-portrait img,body[data-screen="call"][data-call-state="active"] .call-portrait img{width:100%;height:auto;max-width:none;left:0;top:-25%}
+
+/* Separate dialing state: never show the active conversation before the answer. */
+.call-ringing{font-size:clamp(20px,5.5vw,27px);animation:call-pulse 1.4s ease-in-out infinite}
+.call-status{color:#e4d7bc;font-size:16px}
+@keyframes call-pulse{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.call-ringing{animation:none}}
+
+/* Taller clean call portrait; source art only (no mockup controls). */
+body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait{width:100%;height:auto;max-height:none;aspect-ratio:941/615}
+body[data-screen="call"] .call-portrait img,body[data-screen="call"][data-call-state="active"] .call-portrait img{top:-24.39%}
+body[data-screen="call"] .call-mode{min-height:44px;font-size:13px;padding:4px 8px;align-self:center}
+.phone-note{grid-column:1/-1;font-size:13px;line-height:1.35;color:#60402b;margin:4px 0}
+body[data-stage="0"] .vocab-card:has(.phone-note){grid-column:1/-1}
+@media(max-height:700px){body[data-screen="call"] .call-portrait{width:min(100%,52dvh)}body[data-screen="call"][data-call-state="active"] .call-portrait{width:min(100%,52dvh)}}
+
+/* Revision G: the portrait is the dominant element, not a thumbnail in a card.
+   Retain the approved portrait source; increase scale uniformly and crop only side scenery. */
+body[data-screen="call"] main{min-height:100dvh;gap:0;padding:0;max-width:560px}
+body[data-screen="call"] #view{display:flex;flex-direction:column;flex:1;min-height:0;padding:6px 6px max(6px,env(safe-area-inset-bottom));gap:0}
+body[data-screen="call"] #view>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-screen="call"] #progress{height:3px;flex-shrink:0}
+body[data-screen="call"] .call{display:flex;flex-direction:column;flex:1;gap:8px;align-items:stretch;padding:7px;min-width:0;border-radius:20px;justify-content:flex-start;background:radial-gradient(ellipse at 50% 20%,#20242c,#101319 80%)}
+body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait{width:100%;height:auto;max-height:none;min-height:0;aspect-ratio:941/800;flex:none;position:relative;overflow:hidden;border-radius:16px;margin:0}
+body[data-screen="call"] .call-portrait img,body[data-screen="call"][data-call-state="active"] .call-portrait img{width:130%;height:auto;max-width:none;left:-15%;top:-24.375%;display:block}
+body[data-screen="call"][data-call-state="incoming"] .call-portrait,body[data-screen="call"][data-call-state="dialing"] .call-portrait{aspect-ratio:941/840}
+body[data-screen="call"][data-call-state="incoming"] .call-portrait img,body[data-screen="call"][data-call-state="dialing"] .call-portrait img{width:136%;left:-18%;top:-24.2857%}
+body[data-screen="call"] .call .hang,body[data-screen="call"] .call .accept{border-radius:28px;min-height:48px}
+body[data-screen="call"] .call .hang{background:linear-gradient(#ff5757,#d10b15 50%,#97060b);box-shadow:inset 0 0 0 1px #ff8279,0 3px 8px #d10b1538}
+body[data-screen="call"] .call .accept,body[data-screen="call"] .call .call-mic{background:linear-gradient(#35dd58,#0a9c2c 50%,#07651c);border-radius:28px;box-shadow:inset 0 0 0 1px #81f58e,0 3px 8px #16c93e35}
+body[data-screen="call"] .call .cardline{padding:8px;text-align:center;gap:3px}
+body[data-screen="call"] .call .zh{font-size:clamp(28px,7vw,40px)}
+body[data-screen="call"] .call .call-phrase:has(.call-repeat){padding-right:54px}
+body[data-screen="call"] .call .call-mode{align-self:stretch}
+body[data-screen="call"] .call>.hang:last-child{margin-top:auto}
+body[data-screen="call"] #counter::after{content:" · G";font-size:10px;color:#c5a059}
+@media(max-height:700px){
+ body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait{width:min(100%,42dvh);align-self:center}
+ body[data-screen="call"][data-call-state="incoming"] .call-portrait,body[data-screen="call"][data-call-state="dialing"] .call-portrait{width:min(100%,54dvh)}
+ body[data-screen="call"] .call{gap:5px}
+ body[data-screen="call"] .call .call-mic{min-height:48px}
+}
+
+/* H — approved compact call layout. Original clean portrait remains unchanged. */
+body[data-screen="call"] main{height:100dvh;min-height:0;max-width:560px;overflow:clip}
+body[data-screen="call"] header{min-height:48px;flex:none;padding:4px 8px}
+body[data-screen="call"] header button{min-height:44px;padding:4px 12px}
+body[data-screen="call"] #view{flex:1;min-height:0;padding:4px 6px max(4px,env(safe-area-inset-bottom))}
+body[data-screen="call"] .call{position:relative;min-height:0;gap:6px;padding:6px;border:1px solid #d6a64d;border-radius:20px;box-shadow:inset 0 0 12px #c3892620;overflow:hidden}
+body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait,body[data-screen="call"][data-call-state="incoming"] .call-portrait,body[data-screen="call"][data-call-state="dialing"] .call-portrait{width:100%;height:auto;min-height:72px;max-height:46dvh;aspect-ratio:auto;flex:1 1 0;align-self:stretch;container-type:size;margin:0}
+body[data-screen="call"][data-call-state="active"] .call-portrait{max-height:43dvh}
+body[data-screen="call"] .call-portrait img,body[data-screen="call"][data-call-state="active"] .call-portrait img,body[data-screen="call"][data-call-state="incoming"] .call-portrait img,body[data-screen="call"][data-call-state="dialing"] .call-portrait img{width:max(100%,153cqh);max-width:none;height:auto;left:50%;top:0;transform:translate(-50%,-8.97%)}
+body[data-screen="call"] .call .call-phrase{flex:none;padding:8px;gap:2px;box-shadow:0 0 10px #d5983530;border-color:#dfa54d;background:linear-gradient(#29231f,#141519)}
+body[data-screen="call"] .call .zh{font-size:clamp(23px,6.6vw,36px);line-height:1.2}
+body[data-screen="call"] .call .py{font-size:clamp(14px,4vw,18px)}
+body[data-screen="call"] .call .cardline{font-size:clamp(13px,3.8vw,16px);line-height:1.25}
+body[data-screen="call"] .call>h2{font-size:clamp(17px,5vw,24px);line-height:1.2}
+body[data-screen="call"] .call>.sub{font-size:12px;line-height:1.2}
+body[data-screen="call"] .call>.result{flex:none;min-height:0;font-size:12px;line-height:1.25;max-height:36px;overflow:auto;color:#e8d4a9}
+body[data-screen="call"] .call .call-mic{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:5px 8px;font-size:21px;border-radius:30px;border:1px solid #e8c86b;box-shadow:0 0 10px #3cf85845,inset 0 0 5px #96ff73}
+body[data-screen="call"] .call-mic .call-glyph{display:grid;place-items:center;width:25px;height:25px}
+.call-round-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:none}
+.call-incoming-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:none}
+body[data-screen="call"] .call .call-round{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;min-width:0;background:transparent;border:0;border-radius:0;box-shadow:none;padding:2px 0;color:#fff;line-height:1.15}
+.call-round .call-glyph{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid #ffc96a;background:radial-gradient(circle at 32% 20%,#745538,#201a18 65%);box-shadow:inset 0 0 4px #d9a14b,0 0 7px #c58b3b40;color:#fff0c8}
+.call-round .call-glyph svg,.call-mic .call-glyph svg{width:25px;height:25px;display:block}
+.call-round .call-round-label{font-size:clamp(10px,2.95vw,13px);white-space:nowrap;font-weight:650}
+.call-round.round-red .call-glyph{color:white;background:radial-gradient(circle at 30% 16%,#ff7b55,#e00012 60%,#a90008);box-shadow:inset 0 0 5px #ffae83,0 0 9px #ff26264a}
+.call-round.round-green .call-glyph{color:white;background:radial-gradient(circle at 30% 16%,#a6ff46,#1abb18 60%,#087414);box-shadow:inset 0 0 5px #c6ff8c,0 0 9px #4aff344a}
+.call-incoming-actions .call-glyph{width:66px;height:66px}
+.call-incoming-actions .call-glyph svg{width:32px;height:32px}
+.call-incoming-actions .call-round-label{font-size:14px}
+body[data-screen="call"] .call .call-self{min-height:44px;padding:5px;border-radius:24px;border-color:#ecb75e;background:linear-gradient(#30251d,#151619)}
+body[data-screen="call"] .call .call-mode{position:absolute;z-index:2;right:5px;top:5px;min-height:44px;padding:5px 8px;border-radius:20px;font-size:11px;background:#111b;color:#f8e3b1}
+body[data-screen="call"] .call .call-mode[aria-pressed="true"]{color:#b6ff9b;border-color:#73b96a}
+body[data-screen="call"] .call-sheet{position:absolute;z-index:3;inset:auto 5px 5px;display:grid;gap:6px;padding:10px;border:1px solid #e0ad5b;border-radius:18px;background:#16181f;box-shadow:0 -4px 25px #000b}
+body[data-screen="call"] .call-sheet textarea{min-height:54px;font-size:16px}
+body[data-screen="call"] .call-sheet-close{justify-self:end;min-height:44px;padding:5px 12px}
+body[data-screen="call"] .call-sheet-hint{font-size:18px;color:#ffe4aa}
+body[data-screen="call"] #counter::after{content:" · H"}
+@media(max-height:700px){body[data-screen="call"] .call{gap:4px;padding:5px}body[data-screen="call"] .call .call-phrase{padding:5px}body[data-screen="call"] .call .call-mic{min-height:48px} .call-incoming-actions .call-glyph{width:58px;height:58px}}
+@media(max-height:460px){body[data-screen="call"] .call-portrait{min-height:40px}body[data-screen="call"] .call .zh{font-size:21px}body[data-screen="call"] .call .py{font-size:13px}}
+
+/* Writing: prioritize usable stroke area, preserve all seven controls and square aspect. */
+body[data-writing="yes"] #view{gap:6px;padding-block:6px}
+.writing{gap:6px;min-width:0}
+.writing .cardline{padding-block:0;gap:2px 12px;text-align:center}
+.writing .actions{gap:6px}
+.writing button{min-height:44px;padding-block:7px}
+.writing .result{min-height:40px;line-height:1.25;font-size:15px}
+.writing .hanzi-paper{aspect-ratio:1;align-self:start}
+
+/* Writing only: reclaim vertical chrome, retain square writing area and 44px touch targets. */
+body[data-writing="yes"] header{min-height:48px;padding-block:2px;flex-shrink:0}
+body[data-writing="yes"] header button{min-height:44px;padding-block:4px}
+body[data-writing="yes"] #view{gap:2px;padding-block:2px}
+body[data-writing="yes"] #view>h1{line-height:1.15}
+body[data-writing="yes"] .writing{gap:2px}
+body[data-writing="yes"] .writing .actions{gap:2px}
+body[data-writing="yes"] .writing button{min-height:44px;padding-block:4px}
+body[data-writing="yes"] .writing .result{min-height:38px;margin:0}
+
+/* Compact default challenge/recap on short phones; expanded details remain scrollable. */
+@media(max-height:760px){
+ body[data-stage="6"] #view,body[data-stage="7"] #view{gap:4px;padding-block:4px}
+ body[data-stage="7"] #view>details:not([open]){padding-block:2px}
+ body[data-stage="7"] #view>details:not([open])>summary{min-height:44px;display:flex;align-items:center;padding-block:4px}
+ body[data-stage="7"] .recap-story .cardline{padding-block:6px;gap:2px}
+ body[data-stage="7"] .recap-art-row{gap:6px}
+ body[data-stage="6"] .nav,body[data-stage="7"] .nav{padding-block:5px}
+}

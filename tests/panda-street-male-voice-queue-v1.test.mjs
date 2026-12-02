@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import {lookupApprovedStreetMaleMp3} from '../assets/panda-street-approved-male-mp3-v1.mjs';
 const root=new URL('../',import.meta.url);
 const html=fs.readFileSync(new URL('panda-street-ai-preview.html',root),'utf8');
 const queue=JSON.parse(fs.readFileSync(new URL('assets/panda-street-male-voice-queue-v1.json',root),'utf8'));
@@ -34,7 +36,8 @@ test('new male voice queue matches 18 missing unique phrases from current Street
  assert.equal(queue.phrases.filter(x=>x.priority==='P1').length,7);
  assert.equal(queue.phrases.filter(x=>x.priority==='P2').length,5);
 });
-test('queue is only a recording checklist, not imaginary approved new clips',()=>{
+test('lesson-only recordings stay outside the shared Street player',()=>{
+ const lessonOnly=new Map([[5,'7ed19c6e2c69dfee8ab9126176ee6e8c9fd65265ed655094af186d20d2a9ecd1'],[6,'7fca90135744b9adfcbea5cfd0ba1accc4f6980cc680ebabbc41f12639f98a6a']]);
  for(const row of queue.phrases){
   const index=Number(row.id.slice(-2));
   if(index<=3){
@@ -46,7 +49,12 @@ test('queue is only a recording checklist, not imaginary approved new clips',()=
    assert.equal(fs.statSync(filePath).size,row.mp3Bytes);
   }else {
    assert.equal(row.status,'awaiting-approved-male-luvvoice');
-   assert.equal(fs.existsSync(new URL(row.audioPath,root)),false,'audio unexpectedly present: '+row.audioPath);
+   const filePath=new URL(row.audioPath,root);
+   const lessonHash=lessonOnly.get(index);
+   if(lessonHash){
+    assert.equal(createHash('sha256').update(fs.readFileSync(filePath)).digest('hex'),lessonHash);
+    assert.equal(lookupApprovedStreetMaleMp3(row.hanzi),null);
+   }else assert.equal(fs.existsSync(filePath),false,'audio unexpectedly present: '+row.audioPath);
   }
   assert.ok(!audioKeys.includes(normalize(row.hanzi)));
  }

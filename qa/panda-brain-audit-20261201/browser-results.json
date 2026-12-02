@@ -1,0 +1,650 @@
+[
+  {
+    "width": 360,
+    "route": "panda-street-ai-preview.html?call=1&topic=daily",
+    "pageErrors": [],
+    "httpFailures": [],
+    "steps": [
+      "street-incoming",
+      "street-active",
+      "street-topics",
+      "street-editor"
+    ],
+    "topicOptions": 19,
+    "personalityOptions": 6,
+    "memoryCleared": true,
+    "editor": true,
+    "controls": [
+      {
+        "id": "back",
+        "width": 62,
+        "height": 34
+      },
+      {
+        "id": "short",
+        "width": 169,
+        "height": 34
+      },
+      {
+        "id": "nonstop",
+        "width": 164,
+        "height": 34
+      },
+      {
+        "id": "history",
+        "width": 75,
+        "height": 33
+      },
+      {
+        "id": "theme",
+        "width": 57,
+        "height": 33
+      },
+      {
+        "id": "row1",
+        "width": 334,
+        "height": 45
+      },
+      {
+        "id": "row2",
+        "width": 335,
+        "height": 51
+      },
+      {
+        "id": "game",
+        "width": 57,
+        "height": 59
+      },
+      {
+        "id": "topics",
+        "width": 57,
+        "height": 59
+      },
+      {
+        "id": "book",
+        "width": 58,
+        "height": 61
+      },
+      {
+        "id": "send",
+        "width": 58,
+        "height": 58
+      },
+      {
+        "id": "mic",
+        "width": 69,
+        "height": 75
+      },
+      {
+        "id": "home",
+        "width": 45,
+        "height": 49
+      },
+      {
+        "id": "lessons",
+        "width": 48,
+        "height": 49
+      },
+      {
+        "id": "trainer",
+        "width": 48,
+        "height": 49
+      },
+      {
+        "id": "chat",
+        "width": 48,
+        "height": 49
+      },
+      {
+        "id": "profile",
+        "width": 47,
+        "height": 49
+      },
+      {
+        "id": "close",
+        "width": 39,
+        "height": 39
+      },
+      {
+        "id": "submit",
+        "width": 122,
+        "height": 42
+      },
+      {
+        "id": "voice",
+        "width": 116,
+        "height": 42
+      }
+    ]
+  },
+  {
+    "width": 360,
+    "route": "panda-voice-pilot.html",
+    "pageErrors": [],
+    "httpFailures": [],
+    "steps": [
+      "panda-ai"
+    ],
+    "snapshot": {
+      "history": [
+        {
+          "who": "panda",
+          "hanzi": "你想聊什么？",
+          "pinyin": "Nǐ xiǎng liáo shénme?",
+          "ru": "О чём ты хочешь поговорить?",
+          "analysis": null,
+          "confidence": null
+        },
+        {
+          "who": "you",
+          "hanzi": "我今天八点起床。",
+          "pinyin": null,
+          "ru": null,
+          "analysis": null,
+          "confidence": null
+        },
+        {
+          "who": "panda",
+          "hanzi": "你可以用简单一点的中文说吗？",
+          "pinyin": "Nǐ kěyǐ yòng jiǎndān yìdiǎn de Zhōngwén shuō ma?",
+          "ru": "Можешь сказать на более простом китайском?",
+          "analysis": null,
+          "confidence": null
+        }
+      ],
+      "current": {
+        "hanzi": "你可以用简单一点的中文说吗？",
+        "pinyin": "Nǐ kěyǐ yòng jiǎndān yìdiǎn de Zhōngwén shuō ma?",
+        "ru": "Можешь сказать на более простом китайском?",
+        "audioKey": "你可以用简单一点的中文说吗？"
+      },
+      "allowed": [
+        1,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ],
+      "topic": 101,
+      "mode": "nonstop",
+      "slow": false,
+      "active": false,
+      "pose": "idle",
+      "feedback": "",
+      "status": "Загрузка аудио задерживается…",
+      "awaitingFullAnswer": false,
+      "audioAvailable": true,
+      "speechSignal": null
+    },
+    "controls": [
+      {
+        "id": "pg346-short",
+        "width": 113,
+        "height": 46
+      },
+      {
+        "id": "pg346-nonstop",
+        "width": 113,
+        "height": 46
+      },
+      {
+        "id": "pg346-topics-btn",
+        "width": 49,
+        "height": 49
+      },
+      {
+        "id": "pg346-send",
+        "width": 48,
+        "height": 48
+      },
+      {
+        "id": "pg346-mic",
+        "width": 48,
+        "height": 48
+      },
+      {
+        "id": "pg346-history",
+        "width": 88,
+        "height": 47
+      }
+    ]
+  },
+  {
+    "width": 393,
+    "route": "panda-street-ai-preview.html?call=1&topic=daily",
+    "pageErrors": [],
+    "httpFailures": [],
+    "steps": [
+      "street-incoming",
+      "street-active",
+      "street-topics",
+      "street-editor"
+    ],
+    "topicOptions": 19,
+    "personalityOptions": 6,
+    "memoryCleared": true,
+    "editor": true,
+    "controls": [
+      {
+        "id": "back",
+        "width": 68,
+        "height": 37
+      },
+      {
+        "id": "short",
+        "width": 184,
+        "height": 37
+      },
+      {
+        "id": "nonstop",
+        "width": 179,
+        "height": 37
+      },
+      {
+        "id": "history",
+        "width": 82,
+        "height": 36
+      },
+      {
+        "id": "theme",
+        "width": 62,
+        "height": 36
+      },
+      {
+        "id": "row1",
+        "width": 365,
+        "height": 49
+      },
+      {
+        "id": "row2",
+        "width": 366,
+        "height": 56
+      },
+      {
+        "id": "game",
+        "width": 62,
+        "height": 65
+      },
+      {
+        "id": "topics",
+        "width": 62,
+        "height": 65
+      },
+      {
+        "id": "book",
+        "width": 64,
+        "height": 66
+      },
+      {
+        "id": "send",
+        "width": 64,
+        "height": 64
+      },
+      {
+        "id": "mic",
+        "width": 75,
+        "height": 82
+      },
+      {
+        "id": "home",
+        "width": 49,
+        "height": 54
+      },
+      {
+        "id": "lessons",
+        "width": 52,
+        "height": 54
+      },
+      {
+        "id": "trainer",
+        "width": 52,
+        "height": 54
+      },
+      {
+        "id": "chat",
+        "width": 52,
+        "height": 54
+      },
+      {
+        "id": "profile",
+        "width": 52,
+        "height": 54
+      },
+      {
+        "id": "close",
+        "width": 39,
+        "height": 39
+      },
+      {
+        "id": "submit",
+        "width": 122,
+        "height": 42
+      },
+      {
+        "id": "voice",
+        "width": 116,
+        "height": 42
+      }
+    ]
+  },
+  {
+    "width": 393,
+    "route": "panda-voice-pilot.html",
+    "pageErrors": [],
+    "httpFailures": [],
+    "steps": [
+      "panda-ai"
+    ],
+    "snapshot": {
+      "history": [
+        {
+          "who": "panda",
+          "hanzi": "你想聊什么？",
+          "pinyin": "Nǐ xiǎng liáo shénme?",
+          "ru": "О чём ты хочешь поговорить?",
+          "analysis": null,
+          "confidence": null
+        },
+        {
+          "who": "you",
+          "hanzi": "我今天八点起床。",
+          "pinyin": null,
+          "ru": null,
+          "analysis": null,
+          "confidence": null
+        },
+        {
+          "who": "panda",
+          "hanzi": "你可以用简单一点的中文说吗？",
+          "pinyin": "Nǐ kěyǐ yòng jiǎndān yìdiǎn de Zhōngwén shuō ma?",
+          "ru": "Можешь сказать на более простом китайском?",
+          "analysis": null,
+          "confidence": null
+        }
+      ],
+      "current": {
+        "hanzi": "你可以用简单一点的中文说吗？",
+        "pinyin": "Nǐ kěyǐ yòng jiǎndān yìdiǎn de Zhōngwén shuō ma?",
+        "ru": "Можешь сказать на более простом китайском?",
+        "audioKey": "你可以用简单一点的中文说吗？"
+      },
+      "allowed": [
+        1,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ],
+      "topic": 101,
+      "mode": "nonstop",
+      "slow": false,
+      "active": false,
+      "pose": "idle",
+      "feedback": "",
+      "status": "Загрузка аудио задерживается…",
+      "awaitingFullAnswer": false,
+      "audioAvailable": true,
+      "speechSignal": null
+    },
+    "controls": [
+      {
+        "id": "pg346-short",
+        "width": 126,
+        "height": 46
+      },
+      {
+        "id": "pg346-nonstop",
+        "width": 126,
+        "height": 46
+      },
+      {
+        "id": "pg346-topics-btn",
+        "width": 51,
+        "height": 51
+      },
+      {
+        "id": "pg346-send",
+        "width": 49,
+        "height": 49
+      },
+      {
+        "id": "pg346-mic",
+        "width": 49,
+        "height": 49
+      },
+      {
+        "id": "pg346-history",
+        "width": 96,
+        "height": 47
+      }
+    ]
+  },
+  {
+    "width": 412,
+    "route": "panda-street-ai-preview.html?call=1&topic=daily",
+    "pageErrors": [],
+    "httpFailures": [],
+    "steps": [
+      "street-incoming",
+      "street-active",
+      "street-topics",
+      "street-editor"
+    ],
+    "topicOptions": 19,
+    "personalityOptions": 6,
+    "memoryCleared": true,
+    "editor": true,
+    "controls": [
+      {
+        "id": "back",
+        "width": 71,
+        "height": 38
+      },
+      {
+        "id": "short",
+        "width": 191,
+        "height": 39
+      },
+      {
+        "id": "nonstop",
+        "width": 186,
+        "height": 39
+      },
+      {
+        "id": "history",
+        "width": 85,
+        "height": 37
+      },
+      {
+        "id": "theme",
+        "width": 65,
+        "height": 37
+      },
+      {
+        "id": "row1",
+        "width": 379,
+        "height": 51
+      },
+      {
+        "id": "row2",
+        "width": 380,
+        "height": 58
+      },
+      {
+        "id": "game",
+        "width": 65,
+        "height": 67
+      },
+      {
+        "id": "topics",
+        "width": 65,
+        "height": 67
+      },
+      {
+        "id": "book",
+        "width": 66,
+        "height": 69
+      },
+      {
+        "id": "send",
+        "width": 66,
+        "height": 66
+      },
+      {
+        "id": "mic",
+        "width": 78,
+        "height": 85
+      },
+      {
+        "id": "home",
+        "width": 51,
+        "height": 56
+      },
+      {
+        "id": "lessons",
+        "width": 54,
+        "height": 56
+      },
+      {
+        "id": "trainer",
+        "width": 54,
+        "height": 56
+      },
+      {
+        "id": "chat",
+        "width": 54,
+        "height": 56
+      },
+      {
+        "id": "profile",
+        "width": 54,
+        "height": 56
+      },
+      {
+        "id": "close",
+        "width": 39,
+        "height": 39
+      },
+      {
+        "id": "submit",
+        "width": 122,
+        "height": 42
+      },
+      {
+        "id": "voice",
+        "width": 116,
+        "height": 42
+      }
+    ]
+  },
+  {
+    "width": 412,
+    "route": "panda-voice-pilot.html",
+    "pageErrors": [],
+    "httpFailures": [],
+    "steps": [
+      "panda-ai"
+    ],
+    "snapshot": {
+      "history": [
+        {
+          "who": "panda",
+          "hanzi": "你想聊什么？",
+          "pinyin": "Nǐ xiǎng liáo shénme?",
+          "ru": "О чём ты хочешь поговорить?",
+          "analysis": null,
+          "confidence": null
+        },
+        {
+          "who": "you",
+          "hanzi": "我今天八点起床。",
+          "pinyin": null,
+          "ru": null,
+          "analysis": null,
+          "confidence": null
+        },
+        {
+          "who": "panda",
+          "hanzi": "你可以用简单一点的中文说吗？",
+          "pinyin": "Nǐ kěyǐ yòng jiǎndān yìdiǎn de Zhōngwén shuō ma?",
+          "ru": "Можешь сказать на более простом китайском?",
+          "analysis": null,
+          "confidence": null
+        }
+      ],
+      "current": {
+        "hanzi": "你可以用简单一点的中文说吗？",
+        "pinyin": "Nǐ kěyǐ yòng jiǎndān yìdiǎn de Zhōngwén shuō ma?",
+        "ru": "Можешь сказать на более простом китайском?",
+        "audioKey": "你可以用简单一点的中文说吗？"
+      },
+      "allowed": [
+        1,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ],
+      "topic": 101,
+      "mode": "nonstop",
+      "slow": false,
+      "active": false,
+      "pose": "idle",
+      "feedback": "",
+      "status": "Загрузка аудио задерживается…",
+      "awaitingFullAnswer": false,
+      "audioAvailable": true,
+      "speechSignal": null
+    },
+    "controls": [
+      {
+        "id": "pg346-short",
+        "width": 133,
+        "height": 46
+      },
+      {
+        "id": "pg346-nonstop",
+        "width": 133,
+        "height": 46
+      },
+      {
+        "id": "pg346-topics-btn",
+        "width": 54,
+        "height": 54
+      },
+      {
+        "id": "pg346-send",
+        "width": 52,
+        "height": 52
+      },
+      {
+        "id": "pg346-mic",
+        "width": 52,
+        "height": 52
+      },
+      {
+        "id": "pg346-history",
+        "width": 101,
+        "height": 47
+      }
+    ]
+  }
+]

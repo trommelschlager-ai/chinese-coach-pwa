@@ -36,7 +36,9 @@
     function render() {
       if (completed(lesson)) {
         const next = lesson < 7 ? '<a class="street-gold-link" href="' + lessonUrl(lesson + 1) + '">Следующий урок →</a>' : '';
-        return '<div class="sheet street-conversation"><p>✓ Разговор зачтён.</p>' + next + '</div>';
+        const destination = lesson === 1 ? './panda-street-ai-preview.html?call=1' : lesson === 3 ? './panda-street-ai-preview.html?lesson=3' : './panda-street-ai-preview.html';
+        const practice = '<a class="ai-link street-pink-link" href="' + destination + '">' + (lesson === 1 ? '📞 Позвонить Панде' : 'Поговорить с Пандой') + '</a>';
+        return '<div class="sheet street-conversation"><p>✓ Разговор зачтён.</p>' + practice + next + '</div>';
       }
       if (turn >= exchanges.length) {
         return '<div class="sheet street-conversation"><p>Разговор пройден. Разреши сайту сохранять данные и нажми «Сохранить прогресс».</p><button type="button" data-street-save>Сохранить прогресс</button>' + status() + '</div>';

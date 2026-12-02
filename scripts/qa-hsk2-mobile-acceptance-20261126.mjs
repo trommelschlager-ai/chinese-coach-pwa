@@ -13,7 +13,7 @@ const visibleInViewport=async locator=>{
   'Control is clipped: '+JSON.stringify({box,viewport}));
 };
 try{
- for(const [width,height] of [[360,800],[393,852],[412,915]]){
+ for(const [width,height] of [[320,694],[360,800],[375,812],[393,852],[412,915],[430,932]]){
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,locale:'ru-RU',serviceWorkers:'block'});
   const page=await context.newPage();
   const errors=[];
@@ -24,20 +24,23 @@ try{
    await home.waitFor({state:'visible'});
    await visibleInViewport(home);
    assert.equal(await page.locator('.pgc-feature-card').count(),10);
-   assert.match(await page.locator('.pg433-pill').innerText(),/10 уроков.*3 демо/);
+   assert.equal((await page.locator('.pg433-pill').innerText()).trim(),'10 уроков');
+   const cardsOnMap=page.locator('.pgc-feature-card');
+   const destinations=await cardsOnMap.evaluateAll(els=>els.map(a=>({href:a.getAttribute('href').split('?')[0],preview:a.querySelector('.pgc-feature-tag').textContent.includes('ПРЕДПРОСМОТР')})));
+   assert.deepEqual(destinations.map(x=>x.href),['./hsk2-about-me.html','./hsk2-lesson1.html','./hsk2-lesson3-work-study-preview.html','./hsk2-lesson4-hobby-preview.html','./hsk2-lesson5-friends-v2.html','./hsk2-lesson6-yesterday-preview.html','./hsk2-lesson7-future-preview.html','./hsk2-lesson8-shop-preview.html','./hsk2-lesson9-health-preview.html','./hsk2-lesson10-relationships-preview.html']);
+   assert.deepEqual(destinations.map(x=>x.preview),[false,false,false,false,false,false,false,true,true,true],'Three preview lessons must still be individually identified');
    await page.screenshot({path:dir+'/'+width+'-catalog.png',animations:'disabled'});
    await home.click();
    await page.waitForURL(/index\.html#panda\/home/);
-   // The approved four-level home replaced the retired two-button artwork.
-   const homeArt=page.locator('.pg-four-approved .pg-four-art');
+   // Current approved six-destination artwork, not the retired four-level menu.
+   const homeArt=page.locator('.pg-six-approved .pg-six-art');
    await homeArt.waitFor({state:'visible'});
-   await page.waitForFunction(()=>{const img=document.querySelector('.pg-four-approved .pg-four-art');return img?.complete&&img.naturalWidth>0;});
-   assert.equal(await page.locator('.pg-four-approved .pg-four-hit').count(),4);
-   const hsk1=page.locator('.pg-four-hit-1'),hsk2=page.locator('.pg-four-hit-2');
-   await visibleInViewport(hsk1);
-   await visibleInViewport(hsk2);
-   assert.equal(await hsk1.getAttribute('href'),'./hsk1-map.html');
-   assert.equal(await hsk2.getAttribute('href'),'./hsk2-life-course.html?view=welcome');
+   await homeArt.evaluate(img=>img.decode());
+   assert.equal(await homeArt.getAttribute('src'),'./assets/panda-go-scenic-motion-v3.webp');
+   const links=page.locator('.pg-six-approved .pg-six-hit');
+   assert.equal(await links.count(),6);
+   assert.deepEqual(await links.evaluateAll(els=>els.map(a=>a.getAttribute('href'))),['./hsk-course-cover.html','./hsk-course-cover.html?level=2','./panda-street-hsk1-map.html','./hsk2-life-course.html?view=map','./panda-voice-pilot.html','./panda-street-ai-preview.html']);
+   for(let i=0;i<6;i++)await visibleInViewport(links.nth(i));
    await page.screenshot({path:dir+'/'+width+'-home.png',animations:'disabled'});
    await page.goto(base+'/hsk2-lesson1.html?step=2',{waitUntil:'domcontentloaded'});
    await page.locator('#app[data-view="2"] .word-row').first().waitFor({state:'visible'});
@@ -51,6 +54,15 @@ try{
    assert.match(await page.locator('.audio-note').first().innerText(),/6 из 6.*Можно продолжать/);
    assert.equal(await page.locator('#next').isEnabled(),true);
    await visibleInViewport(page.locator('#next'));
+   const examples=page.locator('.pg433-tabs button').nth(4);
+   assert.equal(await examples.isEnabled(),false,'Examples remains locked until prerequisites');
+   assert.equal(await examples.evaluate(el=>getComputedStyle(el,'::after').content),'none');
+   await page.locator('#next').click();
+   const rule=page.locator('.rule-cloud');await rule.waitFor();
+   assert.equal(await rule.evaluate(el=>getComputedStyle(el).backgroundImage),'none');
+   assert.equal(await rule.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(246, 235, 214)');
+   assert.equal(await page.locator('.grammar-explain').evaluate(el=>getComputedStyle(el).color),'rgb(235, 217, 184)');
+   await page.screenshot({path:dir+'/'+width+'-day-rule.png',animations:'disabled'});
    await page.goto(base+'/hsk2-lesson7-future-preview.html?step=2',{waitUntil:'domcontentloaded'});
    const cards=page.locator('.l7-horizontal-card');
    await cards.first().waitFor({state:'visible'});
@@ -59,10 +71,13 @@ try{
    assert(layout.every((r,i)=>Math.abs(r.x-layout[0].x)<2&&r.w>width*.8&&r.audio&&r.py&&r.ru&&(!i||r.y>=layout[i-1].y+layout[i-1].h-1)),JSON.stringify(layout));
    await visibleInViewport(page.locator('#next'));
    await page.screenshot({path:dir+'/'+width+'-future-words.png',animations:'disabled'});
+   const workspace=page.locator('.pg433-content');
+   assert(await workspace.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Vocabulary workspace horizontal overflow '+width);
    const collisions=await cards.evaluateAll(els=>els.flatMap((card,i)=>{
     const parts=[...card.querySelectorAll(':scope > .l7-horizontal-art,:scope > .l7-horizontal-hanzi,:scope > .l7-horizontal-translation,:scope > button.orb')];
     const rects=parts.map(el=>el.getBoundingClientRect());const result=[];
     if(parts.length!==4)result.push('missing components '+i);
+    if(parts.length===4){const hit=rects[3],cardBox=card.getBoundingClientRect();if(hit.left<cardBox.left-1||hit.right>cardBox.right+1||hit.top<cardBox.top-1||hit.bottom>cardBox.bottom+1)result.push('audio hit area outside card '+i);}
     for(let j=1;j<rects.length;j++)if(rects[j].left<rects[j-1].right-1)result.push('column collision '+i+':'+j);
     for(const selectors of [['.cn','.tone-strokes'],['.py','.ru']]){
      const a=card.querySelector(selectors[0])?.getBoundingClientRect(),b=card.querySelector(selectors[1])?.getBoundingClientRect();
