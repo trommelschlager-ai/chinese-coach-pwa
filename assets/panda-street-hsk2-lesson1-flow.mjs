@@ -1,3 +1,4 @@
+import {mountApprovedTones} from './panda-street-hsk2-approved-tones-v1.mjs';
 import {mountApprovedListening} from './panda-street-hsk2-approved-listening-v1.mjs';
 import {mountApprovedConstructions} from './panda-street-hsk2-approved-constructions-v1.mjs';
 import {mountApprovedWords} from './panda-street-hsk2-approved-words-v1.mjs';
@@ -482,7 +483,7 @@ function render() {
   view.replaceChildren();
   document.body.dataset.screen=step===5?'call':'lesson';
   document.body.dataset.stage=String(step);
-  const fullScreen=step<0||(step===0&&!writing)||(step===1&&substep===-1)||step===2;
+  const fullScreen=step<0||(step===0&&!writing)||(step===1&&substep===-1)||step===2||step===3;
   document.getElementById('home').closest('header').hidden=fullScreen;
   document.getElementById('progress').hidden=fullScreen;
   document.body.dataset.callState=callActive?'active':callEnded?'ended':'incoming';
@@ -535,15 +536,9 @@ function render() {
     return;
   }
   if (step === 3) {
-    const status = statusLine();
-    const guide=el('div','','panel tone-guide');[['1-й','—'],['2-й','╱'],['3-й','∨'],['4-й','╲']].forEach(([label,mark])=>{const cell=el('span',label);cell.append(el('b',mark));guide.append(cell)});view.append(guide,phrase(clipLine));
-    const play = playControl([clipLine], 'Слушать образец', status);
-    if (play) view.append(play);
-    else view.append(el('p', 'Запись вопроса пока недоступна. Произнеси фразу по пиньиню.', 'sub'));
-    const slow=playControl([clipLine],'Медленнее',status,undefined,.9);if(slow)view.append(slow);
-    view.append(status,details('Подробный разбор',el('p','Словарные тоны: 3–3–3–2. В связной речи третьи тоны меняются. Точный акустический график появится только после проверенной интеграции Panda Tone.')));
-    recorder(view);
-    next('К сообщениям');
+    view.replaceChildren();nav.replaceChildren();
+    mountApprovedTones(view,{items:[question,clipLine],available:item=>audioAvailable([item]),play:(item,status,rate)=>playClips([item],status,undefined,rate),stopAudio,registerCleanup:fn=>dispose.push(fn),back:()=>go(2),next:()=>go(4)});
+    return;
   }
   if(step===4){const status=statusLine(),field=el('textarea');field.placeholder='Ответ Панде';view.append(phrase(clipLine,'Панда'));const play=playControl([clipLine],'Прослушать сообщение',status);if(play)view.append(play);const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Отправить',()=>{const t=field.value.trim().replace(/[。！？，,.!?\s]/g,'');status.textContent=/^(?:我)?(?:也)?(?:有点|很)?忙$|^(?:好|好的|我知道了|没事|你忙吧|你先忙吧|加油|辛苦了)$/.test(t)?'Ответ подходит.':'Пока смысл не подтверждён. Можно сказать проще.'},'primary')),status,details('Подсказка',phrase(['你先忙吧！','Nǐ xiān máng ba!','Тогда занимайся своими делами!'])));next('К звонку');}
   if(step===5){
