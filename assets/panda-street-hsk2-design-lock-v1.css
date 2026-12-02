@@ -230,3 +230,13 @@ body[data-screen="call"][data-call-state="active"] .call-controls .hang .phone-s
 body[data-screen="call"][data-call-state="active"] .call-pinyin[aria-pressed="true"]{background:linear-gradient(#38a747,#17672b);border-color:#bce39a;color:white}
 body[data-screen="call"][data-call-state="active"][data-listening="yes"] .call-mic{outline:2px solid #c7f5a1;outline-offset:2px;opacity:1}
 @media(max-height:700px){body[data-screen="call"][data-call-state="active"] .call-controls{gap:5px}body[data-screen="call"][data-call-state="active"] .call-controls button{min-height:44px;padding-block:4px}body[data-screen="call"][data-call-state="active"] .call-phrase{min-height:100px}}
+
+/* Experimental portrait motion: fixed feathered masks, original source pixels only.
+   This is playback-driven motion, not phoneme/viseme alignment. */
+.call-portrait .street-face-patch{opacity:0;pointer-events:none}
+body[data-screen="call"][data-call-state="active"][data-audio-playing="yes"] .street-face-mouth{opacity:1}
+body[data-screen="call"][data-call-state="active"][data-audio-playing="yes"] .street-face-mouth .street-face-pixels{animation:streetJawMotion .34s ease-in-out infinite alternate}
+body[data-screen="call"][data-call-state="active"] .street-face-blink{animation:streetEyeBlink 5.7s linear infinite}
+@keyframes streetJawMotion{0%,100%{transform:translateY(0)}40%{transform:translateY(8px)}72%{transform:translateY(3px)}}
+@keyframes streetEyeBlink{0%,86%,91%,100%{opacity:0}88%,89%{opacity:.95}}
+@media(prefers-reduced-motion:reduce){.call-portrait .street-face-patch{display:none!important}}
