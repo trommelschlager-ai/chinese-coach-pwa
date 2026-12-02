@@ -50,7 +50,12 @@ with sync_playwright() as p:
             page.goto(URL)
             capture("00-cover")
             assert page.locator(".approved-cover-host").count()==1
-            assert page.locator(".cover-grid").count()==0
+            # The previous green CI accepted a cover with no eight-stage map.
+            assert page.locator(".approved-cover-host .lesson-map li").count()==8
+            assert page.locator(".approved-cover-host .stage-icon").count()==8
+            assert page.locator(".approved-cover-host .lesson-map").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length === 2")
+            assert page.locator(".approved-cover-host .lesson-map li").evaluate_all("(els) => els.every(el => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0)")
+            assert page.get_by_role("button",name="Начать урок").is_visible()
             assert page.locator(".approved-cover-host img").evaluate_all("(nodes) => nodes.every(n => n.complete && n.naturalWidth > 0)")
             click("Начать урок");capture("01-words")
             assert page.locator(".approved-words-host .word").count()==4
