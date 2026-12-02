@@ -21,6 +21,17 @@ export function mountApprovedListening(host,opts){
 .nav button{width:auto;min-width:105px;font-size:17px;padding:5px 14px}.nav{align-items:center;gap:6px}.nav-progress{font-size:18px;font-weight:850}
 @media(min-width:900px){.screen{gap:4px}}
 @media(max-height:700px){.screen{gap:4px;padding:5px 6px}.brand-art{max-height:78px}.hero{min-height:90px}.panda-art{max-height:19dvh}.instruction{padding:4px}.choice{min-height:44px;padding:5px 10px}.quiz{gap:4px}.heading{min-height:40px}}
+
+.screen{border-color:#ffda82;box-shadow:inset 0 0 0 2px #ad651d;background:radial-gradient(ellipse at 70% 22%,#fff5ce,#efc181 75%,#c47b3a)}
+.brand-art{filter:saturate(1.13) contrast(1.04);outline:1px solid #ffd47c}
+.panda-art{filter:saturate(1.12) contrast(1.04)}
+.heading,.nav .gold{box-shadow:inset 0 1px 2px #ffe4a8cc,0 3px 4px #88480e66}
+
+.hero{border:1px solid #ffdc80;border-radius:16px;box-shadow:inset 0 0 0 1px #b97831,0 3px 4px #88480e45}
+.player{background:linear-gradient(#c78732,#8e4308 55%,#5f2805);box-shadow:inset 0 2px 3px #f7c166,0 3px 5px #8e592e66}
+.player .play{box-shadow:inset 0 2px 3px #deff90,0 2px 3px #3b2908}
+.choice,.instruction{border-color:#ffe7a4;box-shadow:inset 0 0 0 1px #c38949,0 2px 3px #864b2244}
+.text-mode{background:linear-gradient(#fff9e6,#f3ce88);box-shadow:inset 0 1px #fff3d4,0 2px 3px #88480e55}
 `;const frame=document.createElement('div');frame.className='stage-shell';frame.innerHTML=MARKUP;root.append(style,frame);
  const screen=frame.querySelector('.screen'),heading=frame.querySelector('.heading');screen.prepend(referenceArt([0,0,941,232],'brand-art','Panda Street HSK 2 — Урок 1 最近怎么样？'));heading.append(screen.querySelector('.badge'));const hero=frame.querySelector('.hero');hero.querySelector('img').replaceWith(referenceArt([0,365,333,390],'panda-art','Панда в наушниках'));const nav=frame.querySelector('.nav'),counter=document.createElement('span');counter.className='nav-progress';counter.textContent='3/8';nav.insertBefore(counter,nav.lastElementChild);nav.firstElementChild.textContent='‹ Назад';nav.lastElementChild.textContent='Далее ›';
  const status=root.getElementById('notice'),play=root.getElementById('play'),speedBtn=root.getElementById('speed'),time=root.getElementById('time'),wave=root.querySelector('.wave'),choices=[...root.querySelectorAll('.choice')];let heard=false,revealed=false,running=false,rate=1,token=0;const durations=[];

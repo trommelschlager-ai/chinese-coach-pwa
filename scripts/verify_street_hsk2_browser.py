@@ -124,14 +124,14 @@ with sync_playwright() as p:
             assert page.locator("body").get_attribute("data-stage")=="3"
             capture("04-tones")
             assert page.locator(".approved-tones-host .tone").count()==4
-            assert page.locator(".approved-tones-host .hanzi").inner_text()=="最近怎么样？"
+            assert page.locator(".approved-tones-host .hanzi").inner_text()=="我有点忙。"
             assert page.locator(".approved-tones-host .score strong").inner_text()=="—"
             click("Скорость эталона")
             assert page.locator(".approved-tones-host .rate").inner_text()=="×0.9"
             click("Другой пример")
-            assert page.locator(".approved-tones-host .hanzi").inner_text()=="我有点忙。"
-            click("Вернуться к основной фразе")
             assert page.locator(".approved-tones-host .hanzi").inner_text()=="最近怎么样？"
+            click("Вернуться к основной фразе")
+            assert page.locator(".approved-tones-host .hanzi").inner_text()=="我有点忙。"
             click("Далее")
             assert page.locator("body").get_attribute("data-stage")=="4"
             capture("05-messages")
@@ -385,10 +385,23 @@ with sync_playwright() as p:
         assert audio[1]["rate"]==1 and not audio[1]["error"]
         page.get_by_role("button",name="Завершить",exact=True).click()
         assert page.locator("body").get_attribute("data-audio-playing")=="no"
-        print("Real browser media: verified greeting decoded and played before opening question")
+        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).go(2)")
+        page.get_by_role("button",name="Воспроизвести диалог",exact=True).click()
+        page.wait_for_function("window.__realCallAudio[3]?.ended",timeout=12000)
+        listening=page.evaluate("window.__realCallAudio.slice(2)")
+        assert [x["src"].split("/")[-1] for x in listening]==["05.mp3","06.mp3"]
+        assert all(x["started"] and x["ended"] and not x["error"] for x in listening)
+        page.locator(".approved-listening-host .choice[data-answer=B]").click()
+        assert page.evaluate("JSON.parse(localStorage.getItem('panda-street-hsk2-lesson1-flow')).listening")
+        page.get_by_role("button",name="Далее",exact=True).click()
+        page.get_by_role("button",name="Слушать эталон",exact=False).click()
+        page.wait_for_function("window.__realCallAudio[4]?.ended",timeout=10000)
+        example=page.evaluate("window.__realCallAudio[4]")
+        assert example["src"].endswith("/01.mp3") and example["started"] and not example["error"]
+        print("Real browser media: verified call opening, listening dialogue and pronunciation example")
     except Exception as e:
-        FAIL.append(f"real greeting playback: {e}")
-        page.screenshot(path=str(OUT/"real-greeting-failure.png"),full_page=True)
+        FAIL.append(f"real lesson media playback: {e}")
+        page.screenshot(path=str(OUT/"real-lesson-media-failure.png"),full_page=True)
     finally:
         context.close()
     browser.close()

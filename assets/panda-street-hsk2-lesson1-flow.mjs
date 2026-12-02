@@ -683,7 +683,7 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
   }
   if (step === 3) {
     view.replaceChildren();nav.replaceChildren();
-    mountApprovedTones(view,{items:[question,clipLine],available:item=>audioAvailable([item]),play:(item,status,rate)=>playClips([item],status,undefined,rate),stopAudio,registerCleanup:fn=>dispose.push(fn),back:()=>go(2),next:()=>go(4)});
+    mountApprovedTones(view,{items:[clipLine,question],available:item=>audioAvailable([item]),play:(item,status,rate)=>playClips([item],status,undefined,rate),stopAudio,registerCleanup:fn=>dispose.push(fn),back:()=>go(2),next:()=>go(4)});
     return;
   }
   if(step===4&&!callScreen){
