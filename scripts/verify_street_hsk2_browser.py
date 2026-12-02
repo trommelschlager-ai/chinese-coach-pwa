@@ -150,6 +150,11 @@ with sync_playwright() as p:
             click("Далее")
             assert page.locator("body").get_attribute("data-stage")=="4"
             capture("05-messages")
+            assert page.locator(".message-stage strong").inner_text()=="5/8"
+            assert page.locator(".message-dots i").count()==8
+            assert page.locator(".message-controls > button").count()==3
+            assert page.get_by_role("button",name="Пропустить").is_visible()
+            assert page.locator(".message-learner").get_attribute("data-sent") is None
             assert page.get_by_role("button",name="Прослушать сообщение").is_enabled()
             reply=page.get_by_role("textbox",name="Ответ Панде")
             assert not reply.is_visible()
@@ -161,9 +166,13 @@ with sync_playwright() as p:
             reply.fill("你先忙吧！")
             click("Отправить")
             assert page.get_by_role("status").get_by_text("Ответ подходит.").is_visible()
+            assert page.locator(".message-learner-text").inner_text()=="你先忙吧！"
+            assert page.locator(".message-learner").get_attribute("data-sent")=="yes"
             click("К звонку");capture("05-incoming")
+            assert page.locator(".call-portrait svg image").get_attribute("href").endswith("/06a-incoming.png")
             assert page.get_by_role("button",name="☎ Позвонить самому").is_visible()
             click("Ответить");capture("06-active")
+            assert page.locator(".call-portrait svg image").get_attribute("href").endswith("/06b-active.png")
             assert page.locator(".call-timer").is_visible()
             assert page.locator(".call-controls button").count()==3
             assert page.locator(".call-repeat").count()==1
