@@ -32,6 +32,27 @@ export function mountApprovedListening(host,opts){
 .player .play{box-shadow:inset 0 2px 3px #deff90,0 2px 3px #3b2908}
 .choice,.instruction{border-color:#ffe7a4;box-shadow:inset 0 0 0 1px #c38949,0 2px 3px #864b2244}
 .text-mode{background:linear-gradient(#fff9e6,#f3ce88);box-shadow:inset 0 1px #fff3d4,0 2px 3px #88480e55}
+
+/* CI #276 reference comparison: use the original portrait and make
+   the live gold audio player and green play control the focal point.
+   Keep the answer choices tied to the actual recording. */
+.hero{grid-template-columns:39% minmax(0,1fr);gap:4px;padding:3px;border:2px solid #ffdc80;background:radial-gradient(ellipse at 30% 35%,#fff5cf,#e7b46a);border-radius:19px}
+.hero .panda-art{height:100%;width:100%;object-fit:contain;max-height:24dvh}
+.player{grid-template-columns:56px minmax(0,1fr);gap:4px;padding:6px;border:2px solid #ffdc81;border-radius:20px}
+.player .play{width:54px;height:54px;border:3px solid #d5ef91;background:linear-gradient(#8ed234,#45880d 55%,#266009);box-shadow:inset 0 2px 3px #d8fd8b,0 3px 4px #4e6d2a55}
+.player .wave{height:34px}
+.player .speed{background:linear-gradient(#fff9e6,#f3ce88);border:2px solid #ffdc8d;border-radius:999px;font-size:15px;box-shadow:inset 0 1px 2px #fff3cc,0 2px 3px #5b290a88}
+.player .time{font-size:13px;font-weight:750}
+.instruction{font-weight:850;color:#54230c}
+.quiz h2{color:#54230c;font-size:clamp(16px,4.6vw,20px)}
+.choice{grid-template-columns:28px minmax(0,1fr);border:2px solid #fff3cf;border-radius:25px;background:linear-gradient(145deg,#fffdf0,#ffdfa5);box-shadow:inset 0 0 0 1px #c28a43,0 2px 3px #7f44195a}
+.choice .radio{width:24px;height:24px;border:2px solid #bf8b3c;background:#fff8df}
+.choice[data-state=correct]{background:linear-gradient(#e9ffc8,#b8e595);border-color:#85b858}
+.choice[data-state=retry]{border-color:#be765e;background:#fff0df}
+.choice[data-state=correct] .radio{background:#419f34;border-color:#3a8b2f}
+.nav .gold{border:2px solid #ffdc8d;border-radius:999px}
+@media(min-height:721px){.hero{min-height:180px}.hero .panda-art{max-height:26dvh}.choice{min-height:57px}}
+@media(max-height:700px){.hero{padding:2px;gap:3px}.hero .panda-art{max-height:19dvh}.player{grid-template-columns:44px minmax(0,1fr);gap:3px;padding:3px}.player .play{width:44px;height:44px;border-width:2px}.player .wave{height:28px}.player .time{font-size:12px}.choice{padding:4px 9px;min-height:44px}.player .speed{font-size:13px}}
 `;const frame=document.createElement('div');frame.className='stage-shell';frame.innerHTML=MARKUP;root.append(style,frame);
  const screen=frame.querySelector('.screen'),heading=frame.querySelector('.heading');screen.prepend(streetReferenceArt('listening-banner','brand-art','Panda Street HSK 2 — Урок 1 最近怎么样？'));heading.append(screen.querySelector('.badge'));const hero=frame.querySelector('.hero');hero.querySelector('img').replaceWith(streetReferenceArt('listening-panda','panda-art','Панда в наушниках'));const nav=frame.querySelector('.nav'),counter=document.createElement('span');counter.className='nav-progress';counter.textContent='3/8';nav.insertBefore(counter,nav.lastElementChild);nav.firstElementChild.textContent='‹ Назад';nav.lastElementChild.textContent='Далее ›';
  const status=root.getElementById('notice'),play=root.getElementById('play'),speedBtn=root.getElementById('speed'),time=root.getElementById('time'),wave=root.querySelector('.wave'),choices=[...root.querySelectorAll('.choice')];let heard=false,revealed=false,running=false,rate=1,token=0;const durations=[];
