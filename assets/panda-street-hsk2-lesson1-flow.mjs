@@ -636,8 +636,30 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       }
       view.append(el('div','Подсказка: '+(LESSON1.register[item[0]]||(item[0].includes('吧')?'吧 смягчает ответ и может выражать неуверенность.':item[0].includes('呀')?'呀 добавляет эмоциональный оттенок.':item[2])),'phrase-tip'));
       const actions=el('div','','phrase-controls');
-      for(const label of ['Слушать','Повторить']){const control=playControl([item],label,status)||button(label,()=>{});control.disabled=!audioAvailable([item]);actions.append(control);}
-      view.append(actions,status);
+      for(const label of ['Слушать','Повторить']){
+        const control=playControl([item],label,status)||button(label,()=>{});
+        control.disabled=!audioAvailable([item]);
+        actions.append(control);
+      }
+      const response=el('div','','phrase-response');
+      response.hidden=true;
+      const field=el('input');field.type='text';field.lang='zh-Hans';
+      field.placeholder='Фраза по-китайски';field.setAttribute('aria-label','Фраза для проверки');
+      const recognition=speech(field,status);
+      const say=button(recognition?'Сказать':'Написать',()=>{
+        response.hidden=false;
+        if(recognition)recognition.onclick();
+        else field.focus();
+      },'phrase-say');
+      response.append(field,button('Проверить',()=>{
+        stopSpeech();
+        const normalize=value=>value.replace(/[\p{P}\s]/gu,'');
+        status.textContent=normalize(field.value)===normalize(item[0])
+          ?'Текст совпадает. Тоны не оценивались.'
+          :'Сравни текст с образцом и попробуй ещё раз.';
+      }));
+      actions.append(say);
+      view.append(actions,response,status);
       if(!audioAvailable([item]))view.append(el('p','Озвучка этой фразы пока недоступна.','sub'));
       const pager=el('div','','phrase-pagination');
       pager.append(button('← Фраза',()=>{phraseIndex=(phraseIndex+streetPhrases.length-1)%streetPhrases.length;render()}),el('output',(phraseIndex+1)+' / '+streetPhrases.length),button('Фраза →',()=>{phraseIndex=(phraseIndex+1)%streetPhrases.length;render()}));
