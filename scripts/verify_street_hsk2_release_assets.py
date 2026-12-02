@@ -85,3 +85,21 @@ registry=(ROOT/"assets/panda-street-approved-male-mp3-v1.mjs").read_text()
 assert "docs/street-hsk2-audio-review/" not in flow+registry
 assert not any("street-hsk2-audio-review/" in path for path in pack), "Unreviewed voices must not enter learning download"
 print("PASS: 31 pending clips and original, exact archive/manifest bytes, full MP3 decoding; pilot offline dependencies; native review boundary intact.")
+
+# Owner approved implementation of pack01; staged 31-clip review stays isolated.
+import re
+registry=(ROOT/"assets/panda-street-voice-v20261125.js").read_text()
+batch=json.loads(re.search(r"/\* street-audio-batches \*/(.*?)/\* end street-audio-batches \*/",registry,re.S)[1])["hsk2-pack01-20261202"]
+manifest=json.loads((ROOT/"assets/panda-street-audio/hsk2-pack01-20261202/manifest.json").read_text())
+assert len(batch["clips"])==len(manifest)==15
+assert len({c["src"] for c in batch["clips"]})==15
+for row,clip in zip(manifest,batch["clips"]):
+    assert clip["file"]==row["file"] and clip["hanzi"]==row["text"] and clip["role"]=="male"
+    data=(ROOT/clip["src"]).read_bytes()
+    assert len(data)==clip["bytes"] and sha(data)==clip["sha256"]
+    assert clip["src"] in pack
+    pcm=subprocess.run(["ffmpeg","-v","error","-xerror","-i","pipe:0","-map","0:a:0","-ac","1","-ar","12000","-f","s16le","pipe:1"],input=data,check=True,capture_output=True).stdout
+    assert any(pcm) and abs(len(pcm)/24000-clip["seconds"])<=.05,clip["file"]
+assert "./assets/panda-street-hsk2-lesson1-flow.mjs?v=20261202h-pack01" in pack
+assert "lookupPack01(text)" in flow
+print("PASS: pack01, 15 exact MP3 and offline references; original 31 pending-review clips remain isolated.")

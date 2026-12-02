@@ -1,6 +1,6 @@
 {
   "version": 581,
-  "bytes": 130384215,
+  "bytes": 130848674,
   "files": [
     "./assets/panda-v130.js?v=approved-covers-edges-4",
     "./hsk-course-cover.html",
@@ -4149,6 +4149,22 @@
     "./docs/design-lock/references/hsk2-v1-part-01/02d-practice.png",
     "./assets/panda-street-hsk2-lesson1-flow.mjs?v=20261202h",
     "./assets/panda-street-hsk2-design-lock-v1.css?v=20261202h",
-    "./docs/design-lock/references/hsk2-v1-part-02/06a-incoming.png"
+    "./docs/design-lock/references/hsk2-v1-part-02/06a-incoming.png",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/01_hello_phone.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/02_how_recently.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/03_hmm.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/04_understood.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/05_i_see.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/06_continue.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/07_why.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/08_evening.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/09_whats_wrong.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/10_can_hear.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/11_no_problem.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/12_you_can_say_okay.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/13_you_can_say_tired.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/14_another_question.mp3",
+    "./assets/panda-street-audio/hsk2-pack01-20261202/15_repeat.mp3",
+    "./assets/panda-street-hsk2-lesson1-flow.mjs?v=20261202h-pack01"
   ]
 }

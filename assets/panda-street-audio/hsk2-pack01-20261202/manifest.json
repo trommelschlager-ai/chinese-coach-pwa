@@ -1,0 +1,92 @@
+[
+  {
+    "file": "01_hello_phone.mp3",
+    "text": "喂？",
+    "start_ms": 0,
+    "end_ms": 850
+  },
+  {
+    "file": "02_how_recently.mp3",
+    "text": "喂，最近怎么样？",
+    "start_ms": 1050,
+    "end_ms": 3200
+  },
+  {
+    "file": "03_hmm.mp3",
+    "text": "嗯……",
+    "start_ms": 3490,
+    "end_ms": 4450
+  },
+  {
+    "file": "04_understood.mp3",
+    "text": "啊，明白了。",
+    "start_ms": 4650,
+    "end_ms": 6450
+  },
+  {
+    "file": "05_i_see.mp3",
+    "text": "哦，原来这样。",
+    "start_ms": 6800,
+    "end_ms": 8850
+  },
+  {
+    "file": "06_continue.mp3",
+    "text": "好，继续。",
+    "start_ms": 9250,
+    "end_ms": 10850
+  },
+  {
+    "file": "07_why.mp3",
+    "text": "那为什么呢？",
+    "start_ms": 11050,
+    "end_ms": 12500
+  },
+  {
+    "file": "08_evening.mp3",
+    "text": "那你晚上做什么？",
+    "start_ms": 12750,
+    "end_ms": 14800
+  },
+  {
+    "file": "09_whats_wrong.mp3",
+    "text": "怎么了？",
+    "start_ms": 15150,
+    "end_ms": 16100
+  },
+  {
+    "file": "10_can_hear.mp3",
+    "text": "听得到吗？",
+    "start_ms": 16350,
+    "end_ms": 17800
+  },
+  {
+    "file": "11_no_problem.mp3",
+    "text": "不会也没关系。",
+    "start_ms": 18100,
+    "end_ms": 19850
+  },
+  {
+    "file": "12_you_can_say_okay.mp3",
+    "text": "你可以说：还行。",
+    "start_ms": 20100,
+    "end_ms": 22350
+  },
+  {
+    "file": "13_you_can_say_tired.mp3",
+    "text": "你可以说：我有点累。",
+    "start_ms": 22550,
+    "end_ms": 24900
+  },
+  {
+    "file": "14_another_question.mp3",
+    "text": "那我换一个问题。",
+    "start_ms": 25150,
+    "end_ms": 27000
+  },
+  {
+    "file": "15_repeat.mp3",
+    "text": "再说一遍。",
+    "start_ms": 27300,
+    "end_ms": 28800
+  }
+]

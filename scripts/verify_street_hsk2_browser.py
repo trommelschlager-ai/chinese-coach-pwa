@@ -15,7 +15,10 @@ with sync_playwright() as p:
         context=browser.new_context(viewport={"width":width,"height":height},is_mobile=True,has_touch=True,device_scale_factor=1)
         page=context.new_page()
         # Simulated recognizer for recovery and explicit confirmation, not device QA.
-        page.add_init_script("""window.__recognizers=[];window.SpeechRecognition=class {
+        page.add_init_script("""window.__playedPack01=[];const NativeAudio=window.Audio;
+            window.Audio=function(...args){const a=new NativeAudio(...args);a.addEventListener('playing',()=>window.__playedPack01.push(a.currentSrc));return a};
+            window.Audio.prototype=NativeAudio.prototype;
+            window.__recognizers=[];window.SpeechRecognition=class {
             constructor(){window.__recognizers.push(this)}
             start(){} abort(){this.aborted=true}
         };""")
@@ -84,7 +87,12 @@ with sync_playwright() as p:
             capture("06-active")
             click("Завершить")
             open_stage(5)
+            page.evaluate("window.__playedPack01=[]")
             click("Ответить");page.wait_for_function("document.body.dataset.callState === 'active'", timeout=5000);capture("06-active")
+            page.wait_for_function("window.__playedPack01.some(s=>s.endsWith('/01_hello_phone.mp3'))", timeout=7000)
+            click("Подсказка")
+            page.wait_for_function("window.__playedPack01.some(s=>s.endsWith('/12_you_can_say_okay.mp3'))", timeout=7000)
+            click("Закрыть")
             click("Написать")
             assert page.locator(".call textarea").is_visible()
             click("Закрыть")

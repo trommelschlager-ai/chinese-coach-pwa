@@ -1,3 +1,4 @@
+import './panda-street-voice-v20261125.js';
 import {referenceCrop} from './panda-street-hsk2-reference-art-v1.mjs';
 import {LESSON1} from './panda-street-hsk2-lesson1-content.mjs';
 import {createLessonConversation, OPEN, assessChallenge} from './panda-street-hsk2-dialogue-v1.mjs';
@@ -27,7 +28,12 @@ const reusedLessonAudio = Object.freeze([
     "voiceId": "panda-street-luvvoice-male-approved-v1"
   }
 ]);
-const lookupLessonAudio = text => lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true}) || reusedLessonAudio.find(clip=>clip.hanzi.replace(/[\s\p{P}]/gu,'')===String(text??'').replace(/[\s\p{P}]/gu,'')) || null;
+// Exact owner-approved pack only; do not activate provisional batches.
+const lookupPack01 = text => {
+  const clip=globalThis.PandaStreetVoiceV20261125?.lookup(text,'male');
+  return clip?.src?.startsWith('./assets/panda-street-audio/hsk2-pack01-20261202/') ? clip : null;
+};
+const lookupLessonAudio = text => lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true}) || reusedLessonAudio.find(clip=>clip.hanzi.replace(/[\s\p{P}]/gu,'')===String(text??'').replace(/[\s\p{P}]/gu,'')) || lookupPack01(text) || null;
 const stages = ['Новые слова и иероглифы','Ключевые фразы и выражения','Аудирование','Произношение и тоны','Сообщения от панды','Звонок панды','Street Challenge','Моя история и итоги'];
 const stageLabels=['Новые слова','Ключевые фразы','Аудирование','Произношение и тоны','Сообщения панды','Звонок панды','Street Challenge','Итог урока'];
 const stageIcons=['书','语','♫','声','✉','☎','★','✓'];
@@ -365,7 +371,13 @@ function dialog(host, state, isMission) {
   const hint=el('p',help,'call-sheet-hint');hint.hidden=true;
   const close=button('Закрыть',()=>{editor.hidden=true;hint.hidden=true},'call-sheet-close');
   function openEditor(focus=true){hint.hidden=true;field.hidden=false;send.hidden=false;editor.hidden=false;if(focus)field.focus()}
-  function openHint(){field.hidden=true;send.hidden=true;hint.hidden=false;editor.hidden=false}
+  function openHint(){field.hidden=true;send.hidden=true;hint.hidden=false;editor.hidden=false;
+    if(prompt===OPEN){
+      const model=['你可以说：还行。','Nǐ kěyǐ shuō: hái xíng.','Можешь сказать: нормально.'];
+      hint.textContent=model[0]+' · '+help;
+      playClips([model],status);
+    }
+  }
   editor.append(close,field,send,hint);
   const controls=el('div','','call-round-row');
   controls.append(callRound('Написать','write',()=>openEditor()),callRound('Подсказка','hint',openHint),callRound('Повтор','sound',replay),callRound('Завершить','hang',callHangup,'round-red'));

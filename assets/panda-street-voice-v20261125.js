@@ -550,7 +550,7 @@ const batches=/* street-audio-batches */{
         "bytes": 16748,
         "seconds": 2.018,
         "original": "luvvoice.com-20261129-GI0CrW.mp3",
-        "start": 0.0,
+        "start": 0,
         "end": 2.010208,
         "sourceReview": "Mapped from supplied order and detected pauses; independent text and tone review pending"
       },
@@ -708,7 +708,7 @@ const batches=/* street-audio-batches */{
         "bytes": 18092,
         "seconds": 2.186,
         "original": "luvvoice.com-20261129-9hio8i.mp3",
-        "start": 0.0,
+        "start": 0,
         "end": 2.182333,
         "sourceReview": "Mapped from supplied order and detected pauses; independent text and tone review pending"
       },
@@ -801,7 +801,7 @@ const batches=/* street-audio-batches */{
         "bytes": 14636,
         "seconds": 1.754,
         "original": "luvvoice.com-20261129-jeAWNj.mp3",
-        "start": 0.0,
+        "start": 0,
         "end": 1.749125,
         "sourceReview": "Mapped from supplied order and detected pauses; independent text and tone review pending"
       },
@@ -920,7 +920,7 @@ const batches=/* street-audio-batches */{
         "bytes": 28556,
         "seconds": 2.306,
         "original": "luvvoice.com-20261129-BzzfZv.mp3",
-        "start": 0.0,
+        "start": 0,
         "end": 2.295,
         "sourceReview": "provisional; segmentation based on expected order and pauses; linguistic and tone verification pending"
       },
@@ -972,7 +972,7 @@ const batches=/* street-audio-batches */{
         "bytes": 42380,
         "seconds": 3.458,
         "original": "luvvoice.com-20261129-BzzfZv.mp3",
-        "start": 12.0,
+        "start": 12,
         "end": 15.445,
         "sourceReview": "provisional; segmentation based on expected order and pauses; linguistic and tone verification pending"
       },
@@ -1169,7 +1169,7 @@ const batches=/* street-audio-batches */{
         "bytes": 36332,
         "seconds": 2.954,
         "original": "luvvoice.com-20261129-w2eRDg.mp3",
-        "start": 0.0,
+        "start": 0,
         "end": 2.951,
         "sourceReview": "provisional; segmentation based on expected order and pauses; linguistic and tone verification pending"
       },
@@ -1418,7 +1418,7 @@ const batches=/* street-audio-batches */{
         "bytes": 20612,
         "seconds": 2.736,
         "original": "luvvoice.com-20261129-wSk1eg.mp3",
-        "start": 0.0,
+        "start": 0,
         "end": 2.683792,
         "sourceReview": "Mapped by supplied order and 24 detected speech units; text and tones not independently verified"
       },
@@ -1665,9 +1665,9 @@ const batches=/* street-audio-batches */{
         "src": "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_01.mp3",
         "sha256": "45090859e5779fcde0dfc5e221e213a77e54b1de785bf2d78d4fcf380f8508fb",
         "bytes": 24284,
-        "seconds": 3.0,
+        "seconds": 3,
         "original": "luvvoice.com-20261129-buo6lj.mp3",
-        "start": 0.0,
+        "start": 0,
         "end": 2.93,
         "sourceReview": "Corrected lesson assignment based on acoustic matching of 8 reference phrases; full transcription and tone review pending"
       },
@@ -1732,7 +1732,7 @@ const batches=/* street-audio-batches */{
         "bytes": 16028,
         "seconds": 2.088,
         "original": "luvvoice.com-20261129-buo6lj.mp3",
-        "start": 18.0,
+        "start": 18,
         "end": 20.02,
         "sourceReview": "Corrected lesson assignment based on acoustic matching of 8 reference phrases; full transcription and tone review pending"
       },
@@ -1849,7 +1849,7 @@ const batches=/* street-audio-batches */{
         "bytes": 16796,
         "seconds": 2.016,
         "original": "luvvoice.com-20261129-buo6lj.mp3",
-        "start": 45.0,
+        "start": 45,
         "end": 46.96,
         "sourceReview": "Corrected lesson assignment based on acoustic matching of 8 reference phrases; full transcription and tone review pending"
       },
@@ -1891,6 +1891,194 @@ const batches=/* street-audio-batches */{
         "start": 54.78,
         "end": 57.1,
         "sourceReview": "Corrected lesson assignment based on acoustic matching of 8 reference phrases; full transcription and tone review pending"
+      }
+    ]
+  },
+  "hsk2-pack01-20261202": {
+    "lesson": 1,
+    "archive": "Panda_Street_HSK2_pack01_15_MP3.zip",
+    "format": "direct-mp3-clips",
+    "originals": [],
+    "clips": [
+      {
+        "file": "01_hello_phone.mp3",
+        "hanzi": "喂？",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/01_hello_phone.mp3",
+        "sha256": "1c1fed3fde02ed0afc890bead719c4bf33ff09aabc123a22a61000e17f188eda",
+        "bytes": 15020,
+        "seconds": 0.866,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 0,
+        "sourceEndMs": 850
+      },
+      {
+        "file": "02_how_recently.mp3",
+        "hanzi": "喂，最近怎么样？",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/02_how_recently.mp3",
+        "sha256": "d2f5571d52d937a1d3732ca4ae4e7bc36b8636519f47fb8aca4505df24a995d1",
+        "bytes": 35756,
+        "seconds": 2.162,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 1050,
+        "sourceEndMs": 3200
+      },
+      {
+        "file": "03_hmm.mp3",
+        "hanzi": "嗯……",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/03_hmm.mp3",
+        "sha256": "4022e5f3c99515d57fa43dbd622c9435d105712af4d813fed20319ea72c452c5",
+        "bytes": 16556,
+        "seconds": 0.962,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 3490,
+        "sourceEndMs": 4450
+      },
+      {
+        "file": "04_understood.mp3",
+        "hanzi": "啊，明白了。",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/04_understood.mp3",
+        "sha256": "b1e2cd148e32fa1abb7dac2a59ee261c6f31da37c77df1d346ae41749a30ce6b",
+        "bytes": 29996,
+        "seconds": 1.802,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 4650,
+        "sourceEndMs": 6450
+      },
+      {
+        "file": "05_i_see.mp3",
+        "hanzi": "哦，原来这样。",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/05_i_see.mp3",
+        "sha256": "4021dcc40560a090434f29004aa10a7ebdc0455f0a113969428303f319d4a7b9",
+        "bytes": 34220,
+        "seconds": 2.066,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 6800,
+        "sourceEndMs": 8850
+      },
+      {
+        "file": "06_continue.mp3",
+        "hanzi": "好，继续。",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/06_continue.mp3",
+        "sha256": "18ab0c8f56f9367e2c0e39c402b007553179af0d59ced7c82bd0df2ce6499136",
+        "bytes": 26924,
+        "seconds": 1.61,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 9250,
+        "sourceEndMs": 10850
+      },
+      {
+        "file": "07_why.mp3",
+        "hanzi": "那为什么呢？",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/07_why.mp3",
+        "sha256": "b38fae6929a75e22f4cf5c8c48e9655a726f729c2ea0423ba6fbbef40f29025b",
+        "bytes": 24620,
+        "seconds": 1.466,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 11050,
+        "sourceEndMs": 12500
+      },
+      {
+        "file": "08_evening.mp3",
+        "hanzi": "那你晚上做什么？",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/08_evening.mp3",
+        "sha256": "a35f846064c4271807406a3a612f68f5b62fe1b29bd832c0c0863682447368ca",
+        "bytes": 34220,
+        "seconds": 2.066,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 12750,
+        "sourceEndMs": 14800
+      },
+      {
+        "file": "09_whats_wrong.mp3",
+        "hanzi": "怎么了？",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/09_whats_wrong.mp3",
+        "sha256": "cb4d8401b45cc416d4a4d72546d766c87733ffeb9e6ecae9aeff06285a259e1a",
+        "bytes": 16556,
+        "seconds": 0.962,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 15150,
+        "sourceEndMs": 16100
+      },
+      {
+        "file": "10_can_hear.mp3",
+        "hanzi": "听得到吗？",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/10_can_hear.mp3",
+        "sha256": "62e5774c11bdab76a9e91f6dd5741d7b3780e6ff7280955f4a2f36958893b0ab",
+        "bytes": 24620,
+        "seconds": 1.466,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 16350,
+        "sourceEndMs": 17800
+      },
+      {
+        "file": "11_no_problem.mp3",
+        "hanzi": "不会也没关系。",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/11_no_problem.mp3",
+        "sha256": "65cdc2be1384077fdb0ae3913d5a6d0915adc4a35bccbbe7e31bf8cdd5b544b4",
+        "bytes": 29228,
+        "seconds": 1.754,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 18100,
+        "sourceEndMs": 19850
+      },
+      {
+        "file": "12_you_can_say_okay.mp3",
+        "hanzi": "你可以说：还行。",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/12_you_can_say_okay.mp3",
+        "sha256": "51a68dc2e5123c01c25409d66e9f750947cf926386051dbc4ed019e35f7d3f64",
+        "bytes": 37292,
+        "seconds": 2.258,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 20100,
+        "sourceEndMs": 22350
+      },
+      {
+        "file": "13_you_can_say_tired.mp3",
+        "hanzi": "你可以说：我有点累。",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/13_you_can_say_tired.mp3",
+        "sha256": "58f85408eafad57695587c8cc20dbe4101b6c946967c66ed21f88214880a3b13",
+        "bytes": 38828,
+        "seconds": 2.354,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 22550,
+        "sourceEndMs": 24900
+      },
+      {
+        "file": "14_another_question.mp3",
+        "hanzi": "那我换一个问题。",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/14_another_question.mp3",
+        "sha256": "f65a9b074fab3a8d466a03c0905d1cfcf7350fe5ffc6de2887ed1917f67465cb",
+        "bytes": 31148,
+        "seconds": 1.874,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 25150,
+        "sourceEndMs": 27000
+      },
+      {
+        "file": "15_repeat.mp3",
+        "hanzi": "再说一遍。",
+        "role": "male",
+        "src": "./assets/panda-street-audio/hsk2-pack01-20261202/15_repeat.mp3",
+        "sha256": "dc3308d98cf5bc4e76431f3128a42e9447fea7385b0253d525f0dec3b566a7fb",
+        "bytes": 25388,
+        "seconds": 1.514,
+        "sourceReview": "native-reviewed; owner-approved",
+        "sourceStartMs": 27300,
+        "sourceEndMs": 28800
       }
     ]
   }
