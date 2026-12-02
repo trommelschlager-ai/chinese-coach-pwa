@@ -392,7 +392,9 @@ function artwork(kind){
 function callPortrait(){
   const portrait=el('div','','call-portrait');
   portrait.setAttribute('role','img');portrait.setAttribute('aria-label','Panda Street в золотых очках и кожаной куртке');
-  const image=callActive?approvedCrop('02','06b-active.png',[0,145,941,520]):approvedCrop('02','06a-incoming.png',[0,145,941,609]);
+  const image=callActive?approvedCrop('02','06b-active.png',[0,145,941,657]):approvedCrop('02','06a-incoming.png',[0,145,941,748]);
+  // Match the native artwork ratio, including the original gold arc and camera medallion.
+  portrait.style.aspectRatio=callActive?'941 / 657':'941 / 748';
   // Preserve the approved portrait; do not simulate speech by deforming a still image.
   portrait.append(image);return portrait;
 }
