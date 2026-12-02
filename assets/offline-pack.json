@@ -1,6 +1,6 @@
 {
   "version": 581,
-  "bytes": 130848674,
+  "bytes": 130877037,
   "files": [
     "./assets/panda-v130.js?v=approved-covers-edges-4",
     "./hsk-course-cover.html",
@@ -4165,6 +4165,7 @@
     "./assets/panda-street-audio/hsk2-pack01-20261202/13_you_can_say_tired.mp3",
     "./assets/panda-street-audio/hsk2-pack01-20261202/14_another_question.mp3",
     "./assets/panda-street-audio/hsk2-pack01-20261202/15_repeat.mp3",
-    "./assets/panda-street-hsk2-lesson1-flow.mjs?v=20261202h-pack01"
+    "./assets/panda-street-hsk2-lesson1-flow.mjs?v=20261202h-pack01",
+    "./assets/panda-street-hsk2-design-lock-v1.css?v=20261202-writing-fit"
   ]
 }

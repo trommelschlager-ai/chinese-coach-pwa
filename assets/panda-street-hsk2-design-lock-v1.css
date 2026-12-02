@@ -292,3 +292,13 @@ body[data-writing="yes"] #view{gap:6px;padding-block:6px}
 .writing button{min-height:44px;padding-block:7px}
 .writing .result{min-height:40px;line-height:1.25;font-size:15px}
 .writing .hanzi-paper{aspect-ratio:1;align-self:start}
+
+/* Writing only: reclaim vertical chrome, retain square writing area and 44px touch targets. */
+body[data-writing="yes"] header{min-height:48px;padding-block:2px;flex-shrink:0}
+body[data-writing="yes"] header button{min-height:44px;padding-block:4px}
+body[data-writing="yes"] #view{gap:2px;padding-block:2px}
+body[data-writing="yes"] #view>h1{line-height:1.15}
+body[data-writing="yes"] .writing{gap:2px}
+body[data-writing="yes"] .writing .actions{gap:2px}
+body[data-writing="yes"] .writing button{min-height:44px;padding-block:4px}
+body[data-writing="yes"] .writing .result{min-height:38px;margin:0}
