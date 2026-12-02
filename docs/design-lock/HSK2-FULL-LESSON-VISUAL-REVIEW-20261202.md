@@ -33,3 +33,17 @@ Source: [run 46823313789](https://github.com/trommelschlager-ai/chinese-coach-pw
 - Stage 7: two-panda artwork present, but generic header, cropped narrow scene and separated question/buttons differ substantially.
 - Stage 8: original recap artwork compressed, three action rows changed to two-column layout, excessive blank space. Preserve actual personalized history and absence of unsupported audio; do not copy fictional sample as actual user data.
 No screen is visually accepted. Do not merge or publish. New cover changes are code-only until new artifact inspection; no new audio, no change to main, no new lesson. 
+
+
+## Direct image audit — CI 198 (2026-12-02)
+Downloaded artifact 15576397706 from run 46823313789 (HEAD d98cacff9b7767b16f90b6a83cc696de7a0f4100). Directly compared 13 original PNG references to actual 393 px captures (14 pairs, including reuse of stage-2 builder for stage 6). Visual gate **NOT PASSED** even though 27/27 logic tests, 72 captures, zero reported failures and vertical overflow.
+- Cover: missing 2×4 overview and compact full-bleed composition; large portrait and facts replaced the lesson map.
+- Words: two columns present, but original branded header, compact card proportions and visible writing entry are missing from the first captured page.
+- Phrases: all four subpages diverge materially in composition, artwork, instructional examples, and control hierarchy; generic brown header and large empty spaces.
+- Listening: improved header and Panda artwork; still differs in player controls, framing and visual hierarchy. Current question content need not duplicate the illustrative reference.
+- Tones: generic four-tone cards and smaller portrait differ from approved phrase-specific presentation. Do not depict an unmeasured learner contour or fabricated assessment.
+- Messages: original illustrated messaging layout replaced by generic form. Incoming/active call portrait is smaller and has baked-in app watermark; button shapes and composition differ. Static screenshots cannot establish speech animation or microphone quality.
+- Builder: substantial empty lower area, narrow header, missing illustrative hint composition; compare to the stage-2 builder reference as an explicit proxy, not a separately approved stage-6 image.
+- Challenge and recap: original illustrations retained in part, but branded header, proportions, progress and recap action stacking differ.
+- Cover map restored in code (02610a188d89868effca17c876ea0df672e3453e), selectors aligned with existing acceptance checks (d3b9a29580a5e9af16c2ae2cbd617dc4584f376d). Current live lesson sequence used for labels; existing portrait and start callback retained. New cover not yet visually verified. Emoji tile icons are provisional implementation choices, not original artwork.
+- No production promotion, no new lesson. Four other workflows failed on the audited SHA; isolated success is not a release gate. All remaining screens require direct reference comparison after fixes; real Android microphone and articulation remain open.
