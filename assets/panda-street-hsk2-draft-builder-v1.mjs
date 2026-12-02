@@ -59,6 +59,12 @@ h1{text-align:center;font-size:clamp(20px,5.5vw,25px);color:#54230c}
 @media(max-height:760px){.builder-title{padding:3px}.builder-title .puzzle-art{width:35px;height:35px}.instruction{font-size:15px}.hero{height:65px}.screen{gap:4px}.task-prompt{min-height:44px}}
 `;
  
+style.textContent+=`
+.hero{height:auto;aspect-ratio:941/295;max-height:16dvh;background:transparent;flex-shrink:0}
+.voice-row{display:grid;grid-template-columns:1fr;gap:5px}.voice-row button{width:100%;font-size:16px;min-height:44px}
+.screen{justify-content:space-between}.nav{margin-top:0}.builder-title h1{font-weight:850}.word{min-height:clamp(44px,8dvh,70px)}.slot{min-height:clamp(44px,8dvh,70px)}
+@media(max-height:760px){.hero{max-height:80px}.screen{justify-content:flex-start}.nav{margin-top:auto}.voice-row button{font-size:14px}}
+`;
 const tasks=[{"ru":"Я немного устал.","tokens":["累","我","有点"],"target":["我","有点","累"],"py":"Wǒ yǒudiǎn lèi."},{"ru":"Я немного занят.","tokens":["忙","有点","我"],"target":["我","有点","忙"],"py":"Wǒ yǒudiǎn máng."},{"ru":"Как ты в последнее время?","tokens":["怎么样","最近","你"],"target":["你","最近","怎么样"],"py":"Nǐ zuìjìn zěnmeyàng?"}];
 const tones={'我':'wǒ','有点':'yǒudiǎn','累':'lèi','忙':'máng','你':'nǐ','最近':'zuìjìn','怎么样':'zěnmeyàng'};const notes=['有点 — немного; 累 — усталый','有点 — немного; 忙 — занят','最近 — в последнее время; 怎么样 — как'];const check=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 const q=id=>root.getElementById(id);q('back').onclick=opts.back;
