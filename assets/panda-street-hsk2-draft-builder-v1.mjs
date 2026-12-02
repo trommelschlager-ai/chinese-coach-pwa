@@ -63,6 +63,34 @@ style.textContent+=`
 .screen{justify-content:space-between}.nav{margin-top:0}.builder-title h1{font-weight:850}.word{min-height:clamp(44px,8dvh,70px)}.slot{min-height:clamp(44px,8dvh,70px)}
 @media(max-height:760px){.hero{max-height:80px}.screen{justify-content:flex-start}.nav{margin-top:auto}.voice-row button{font-size:14px}}
 `;
+
+/* CI #264 visual comparison: reference-led stage 6 layout.
+   Preserve interactive slots, help disclosure, and all navigation. */
+style.textContent+=`
+.screen{border-color:#ffe2a0;box-shadow:inset 0 0 0 2px #b87932,inset 0 0 0 4px #fff3d4,0 1px 5px #442109}
+.hero{width:100%;object-fit:contain;align-self:center;border-radius:12px;flex-shrink:0}
+.builder-title{border:2px solid #e6ba70;box-shadow:inset 0 1px 2px #fff6d5,0 2px 3px #8f5b3055}
+.builder-title .badge{color:#fff7c0;border-color:#cfe47b;box-shadow:inset 0 1px #b7de71}
+.instruction{color:#53270e;background:linear-gradient(90deg,#fff1ce,#d9eb95,#fff1ce);border-radius:12px;line-height:1.2}
+.slot{border-color:#c08a42;box-shadow:inset 0 1px 3px #dcae6544}
+.word{border-color:#a1bb53;background:linear-gradient(#fffef1,#e8edb7);box-shadow:inset 0 1px 2px #fffce7,0 2px 3px #6c832855}
+.word .token-py{font-size:clamp(12px,3.8vw,15px);line-height:1.2}
+.help-toggle{border:2px solid #d5e791;background:linear-gradient(#f5fbdb,#c4df78);box-shadow:inset 0 1px 2px #fffef0,0 2px 3px #7f9b3455}
+.voice-row button{background:linear-gradient(#7fcf25,#388809 48%,#205804);border:2px solid #d7ed91;border-radius:24px;box-shadow:inset 0 1px 3px #e0ff9b,0 3px 4px #8b5a2655}
+#check{background:linear-gradient(#80c840,#3a7e20 48%,#235111);border:1px solid #c9e494}
+#status:empty{display:none}
+.nav button{border:2px solid #ffdc8d;border-radius:24px;box-shadow:inset 0 1px 3px #fff0bc,0 2px 3px #80500f55}
+@media(min-height:720px){
+  .screen{justify-content:space-between;gap:6px;padding:8px 9px}
+  .hero{height:auto;max-height:clamp(100px,16dvh,145px);aspect-ratio:941/295}
+  .builder-title h1{font-size:clamp(18px,5.4vw,25px)}
+  .slot,.word{min-height:clamp(50px,7.8dvh,70px)}
+  .task-prompt{min-height:50px}
+  .nav{margin-top:0}
+  .screen:has(#hint:not([hidden])),.screen:has(.voice-row input:not([hidden])){justify-content:flex-start}
+}
+`;
+
 const tasks=[{"ru":"Я немного устал.","tokens":["累","我","有点"],"target":["我","有点","累"],"py":"Wǒ yǒudiǎn lèi."},{"ru":"Я немного занят.","tokens":["忙","有点","我"],"target":["我","有点","忙"],"py":"Wǒ yǒudiǎn máng."},{"ru":"Как ты в последнее время?","tokens":["怎么样","最近","你"],"target":["你","最近","怎么样"],"py":"Nǐ zuìjìn zěnmeyàng?"}];
 const tones={'我':'wǒ','有点':'yǒudiǎn','累':'lèi','忙':'máng','你':'nǐ','最近':'zuìjìn','怎么样':'zěnmeyàng'};const notes=['有点 — немного; 累 — усталый','有点 — немного; 忙 — занят','最近 — в последнее время; 怎么样 — как'];const check=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 const q=id=>root.getElementById(id);q('back').onclick=opts.back;
