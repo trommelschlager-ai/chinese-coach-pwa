@@ -1030,13 +1030,67 @@ body[data-stage="7"] .recap-actions>details>summary{border-radius:999px}
 body[data-stage="7"] .recap-actions>details{border-radius:24px;border:2px solid #ffdc8d}
 body[data-stage="7"] .nav button.green{border-radius:999px;border:2px solid #ffdc79;box-shadow:inset 0 1px 3px #d8ff9c,0 3px 4px #80500f55}
 body[data-stage="7"] .recap-scene .approved-crop{filter:none;object-fit:contain}
+/* Stage 8: original recap artwork and decorative icons, real DOM controls. */
+body[data-screen="lesson"][data-stage="7"] header .brand{
+  background-image:url('./docs/design-lock/references/hsk2-v1-part-02/08-recap.png');
+  background-size:168.04% auto;aspect-ratio:560/105;
+}
+body[data-screen="lesson"][data-stage="7"] #view>h1{
+  justify-content:space-between;text-align:left;gap:5px;
+  background:linear-gradient(#c17a27,#864307 48%,#603006);
+  border-color:#ffdc79;box-shadow:inset 0 1px 2px #fff4c2,0 2px 4px #88450e88;
+}
+body[data-stage="7"] .recap-stage{
+  flex:none;white-space:nowrap;color:#fff4a8;font-size:clamp(15px,4vw,20px);
+  border:1px solid #b7d85a;background:linear-gradient(#629f17,#225400);
+}
+body[data-stage="7"] .recap-story{
+  border-color:#e1a34b;
+  box-shadow:inset 0 0 0 2px #fff6d8,inset 0 0 0 3px #e6b761,0 3px 4px #a16c4055;
+}
+body[data-stage="7"] .recap-story h2{
+  border-radius:999px;border:2px solid #ffdc79;
+  box-shadow:inset 0 1px 2px #d6ff9a,0 2px 3px #78410955;
+}
+body[data-stage="7"] .recap-actions>details{
+  background:linear-gradient(#fffdf3,#ffe5b5 58%,#ffd592);
+  box-shadow:0 2px 4px #8e4a1266;
+}
+body[data-stage="7"] .recap-actions>details>summary::before{
+  content:'';width:30px;height:30px;border-radius:4px;
+  background-image:url('./docs/design-lock/references/hsk2-v1-part-02/08-recap.png');
+  background-repeat:no-repeat;background-size:871.296% 1548.148%;
+  background-position:14.4% 67.3%;
+}
+body[data-stage="7"] .recap-actions>details:nth-child(2)>summary::before{background-position:14.4% 75.1%}
+body[data-stage="7"] .recap-actions>details:nth-child(3)>summary::before{background-position:14.4% 83%}
+body[data-stage="7"] .recap-actions>details>summary:focus-visible{outline:3px solid #704314;outline-offset:2px}
+body[data-screen="lesson"][data-stage="7"] .nav{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);align-items:center;
+  border-top:1px solid #ffdc8d;border-radius:20px 20px 0 0;
+  background:linear-gradient(#fff8e4,#ffd28d);
+}
+body[data-stage="7"] .nav button.green{
+  background:linear-gradient(#7ed313,#338400 45%,#165104);
+  box-shadow:inset 0 1px 3px #e1ffa4,0 3px 4px #80500f77;
+}
+@media(min-height:720px){
+  body[data-stage="7"] .recap-actions>details>summary{font-size:clamp(18px,4.8vw,22px)}
+  body[data-stage="7"] .recap-scene{height:auto;aspect-ratio:720/228}
+  body[data-stage="7"] .recap-scene .approved-crop{width:100%;height:100%;object-fit:contain}
+  body[data-stage="7"] .recap-progress-dots i{width:10px;height:10px}
+}
+@media(max-height:719px){
+  body[data-stage="7"] .recap-actions>details>summary::before{width:23px;height:23px;margin-right:5px}
+}
+
 
 @media(min-height:850px){
   body[data-screen="lesson"][data-stage="7"] #view{gap:9px;padding:10px 12px}
   body[data-stage="7"] .recap-story{padding:10px;gap:7px}
   body[data-stage="7"] .recap-actions{gap:8px}
   body[data-stage="7"] .recap-actions>details>summary{min-height:52px;font-size:19px}
-  body[data-stage="7"] .recap-scene{height:clamp(130px,17dvh,160px)}
+  body[data-stage="7"] .recap-scene{height:auto;aspect-ratio:720/228}
 }
 `;
     const topic=el('div','','recap-topic');
