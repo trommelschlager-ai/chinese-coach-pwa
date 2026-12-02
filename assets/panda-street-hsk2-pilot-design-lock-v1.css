@@ -281,3 +281,12 @@ body[data-screen="call"][data-call-state="active"] .street-face-blink{animation:
   body[data-screen="call"][data-call-state="incoming"] .call-portrait{height:115px}
   body[data-screen="call"][data-call-state="incoming"] .call h2{line-height:1.18}
 }
+
+/* CI #100: only incoming call at 360×640 exceeds height (11px).
+   Reclaim spacing, not portrait size, text or touch targets. */
+@media(max-height:660px){
+  body[data-screen="call"][data-call-state="incoming"] #view{padding-block:4px;gap:4px}
+  body[data-screen="call"][data-call-state="incoming"] .call{gap:4px;padding-block:5px}
+  body[data-screen="call"][data-call-state="incoming"] .call-incoming-actions button{min-height:68px}
+  body[data-screen="call"][data-call-state="incoming"] .call-wave{height:14px}
+}
