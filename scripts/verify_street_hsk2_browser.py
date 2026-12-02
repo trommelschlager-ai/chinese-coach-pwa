@@ -18,8 +18,8 @@ with sync_playwright() as p:
         def click(name):
             page.get_by_role("button",name=name,exact=True).first.click(timeout=5000)
         def capture(name):
-            page.locator("#view h1, .approved-cover-host, .approved-words-host, .approved-constructions-host").first.wait_for()
-            page.evaluate("""() => Promise.all([...document.images,...[...document.querySelectorAll(".approved-cover-host,.approved-words-host,.approved-constructions-host")].flatMap(h=>[...h.shadowRoot.querySelectorAll("img")])].map(i=>i.decode().catch(()=>null)))""")
+            page.locator("#view h1, .approved-cover-host, .approved-words-host, .approved-constructions-host, .approved-listening-host").first.wait_for()
+            page.evaluate("""() => Promise.all([...document.images,...[...document.querySelectorAll(".approved-cover-host,.approved-words-host,.approved-constructions-host,.approved-listening-host")].flatMap(h=>[...h.shadowRoot.querySelectorAll("img")])].map(i=>i.decode().catch(()=>null)))""")
             sizes=page.evaluate("""() => ({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,images:Array.from(document.images).filter(i=>!i.closest('[hidden]')).map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),smallButtons:Array.from(document.querySelectorAll('button')).filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<44).map(b=>b.textContent)})""")
             crops=page.evaluate("""async () => await Promise.all(Array.from(document.querySelectorAll('svg.approved-crop image'), async node => {const src=node.getAttribute('href');const image=new Image();image.src=src;try{await image.decode();return {src,ok:image.naturalWidth>0}}catch{return {src,ok:false}}}))""")
             sizes["approvedCrops"]=crops
@@ -71,9 +71,18 @@ with sync_playwright() as p:
                     for word in ["我","有点","累"]: click(word)
                     assert page.get_by_text("我有点累。",exact=True).is_visible()
             open_stage(2);capture("03-listening")
-            assert not page.get_by_text("Показать текст",exact=True).is_visible()
+            assert page.locator(".approved-listening-host .choice").count()==3
+            assert not page.locator(".approved-listening-host .transcript").is_visible()
+            assert page.locator(".approved-listening-host .choice[data-answer=B]").is_disabled()
+            click("Скорость воспроизведения")
+            assert page.locator(".approved-listening-host #speed").inner_text()=="×0.9"
             click("Не воспроизводится? Открыть текст")
-            assert page.get_by_text("Показать текст",exact=True).is_visible()
+            assert page.locator(".approved-listening-host .transcript").is_visible()
+            page.locator(".approved-listening-host .choice[data-answer=B]").click()
+            assert page.locator(".approved-listening-host .choice[data-answer=B]").get_attribute("data-state")=="correct"
+            assert page.evaluate("!JSON.parse(localStorage.getItem('panda-street-hsk2-lesson1-flow')||'{}').listening")
+            click("Далее")
+            assert page.locator("body").get_attribute("data-stage")=="3"
             open_stage(3);capture("04-tones")
             open_stage(4);capture("05-messages")
             open_stage(5);capture("06-incoming")
