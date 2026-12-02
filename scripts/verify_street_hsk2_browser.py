@@ -18,8 +18,8 @@ with sync_playwright() as p:
         def click(name):
             page.get_by_role("button",name=name,exact=True).first.click(timeout=5000)
         def capture(name):
-            page.locator("#view h1, .approved-cover-host, .approved-words-host, .approved-constructions-host, .approved-listening-host").first.wait_for()
-            page.evaluate("""() => Promise.all([...document.images,...[...document.querySelectorAll(".approved-cover-host,.approved-words-host,.approved-constructions-host,.approved-listening-host")].flatMap(h=>[...h.shadowRoot.querySelectorAll("img")])].map(i=>i.decode().catch(()=>null)))""")
+            page.locator("#view h1, .approved-cover-host, .approved-words-host, .approved-constructions-host, .approved-listening-host, .approved-tones-host").first.wait_for()
+            page.evaluate("""() => Promise.all([...document.images,...[...document.querySelectorAll(".approved-cover-host,.approved-words-host,.approved-constructions-host,.approved-listening-host,.approved-tones-host")].flatMap(h=>[...h.shadowRoot.querySelectorAll("img")])].map(i=>i.decode().catch(()=>null)))""")
             sizes=page.evaluate("""() => ({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,images:Array.from(document.images).filter(i=>!i.closest('[hidden]')).map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),smallButtons:Array.from(document.querySelectorAll('button')).filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<44).map(b=>b.textContent)})""")
             crops=page.evaluate("""async () => await Promise.all(Array.from(document.querySelectorAll('svg.approved-crop image'), async node => {const src=node.getAttribute('href');const image=new Image();image.src=src;try{await image.decode();return {src,ok:image.naturalWidth>0}}catch{return {src,ok:false}}}))""")
             sizes["approvedCrops"]=crops
@@ -84,6 +84,17 @@ with sync_playwright() as p:
             click("Далее")
             assert page.locator("body").get_attribute("data-stage")=="3"
             open_stage(3);capture("04-tones")
+            assert page.locator(".approved-tones-host .tone").count()==4
+            assert page.locator(".approved-tones-host .hanzi").inner_text()=="最近怎么样？"
+            assert page.locator(".approved-tones-host .score strong").inner_text()=="—"
+            click("Скорость эталона")
+            assert page.locator(".approved-tones-host .rate").inner_text()=="×0.9"
+            click("Другой пример")
+            assert page.locator(".approved-tones-host .hanzi").inner_text()=="我有点忙。"
+            click("Вернуться к основной фразе")
+            assert page.locator(".approved-tones-host .hanzi").inner_text()=="最近怎么样？"
+            click("Далее")
+            assert page.locator("body").get_attribute("data-stage")=="4"
             open_stage(4);capture("05-messages")
             open_stage(5);capture("06-incoming")
             assert page.get_by_role("button",name="☎ Позвонить самому").is_visible()
