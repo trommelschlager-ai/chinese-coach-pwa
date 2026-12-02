@@ -15,8 +15,31 @@ const ILLUSTRATED_COVER=`
 .cover .map-tile:nth-child(-n+4){--icon-y:0%}.cover .map-tile:nth-child(n+5){--icon-y:100%}
 .cover .start{border-color:#ffda74;background:linear-gradient(#ffd671,#ba620d 40%,#6b2b05 90%);box-shadow:inset 0 0 0 1px #fead38,inset 0 4px 5px #ffedac77,0 3px 5px #653206aa}
 `;
+
+/* CI #276 direct cover comparison: restore the original gold tile
+   hierarchy, real lesson badge and readable numbering. Keep live labels
+   and true lesson statistics, never flatten interactive mockup UI. */
+const COVER_FINISH_CSS=`
+.hero .art img{object-position:center 35%}
+.hero .heading{width:57%;max-width:57%;bottom:6%;right:3%;padding:7px 3px;border:3px solid #ffdc81;border-radius:20px;box-shadow:inset 0 0 0 2px #fff3cc,0 3px 7px #502300a0}
+.hero .heading::before{content:'Урок 1';display:block;position:absolute;bottom:calc(100% + 6px);right:10%;width:80%;background:linear-gradient(#dd9a3e,#94500b 48%,#603005);color:#fff9e6;border:2px solid #ffdd87;border-radius:999px;font-size:clamp(15px,4.5vw,20px);font-weight:850;padding:3px 0;box-shadow:inset 0 1px 2px #ffe9a4,0 2px 3px #50230099}
+.hero .heading h1{font-size:clamp(21px,6.2vw,30px);letter-spacing:-.07em;white-space:normal;overflow-wrap:normal}
+.hero .pinyin{font-size:clamp(13px,3.8vw,16px);line-height:1.15;margin:3px 0}
+.hero .translation{display:inline-block;padding:2px 10px;border:1px solid #e6ba70;border-radius:999px;background:linear-gradient(#fffdf1,#ffedc5);font-size:clamp(16px,4.6vw,22px)}
+.cover-facts{border:2px solid #ffdf97;font-size:clamp(11px,3.1vw,14px);border-radius:16px}
+.cover .map-tile{padding:4px 5px;gap:7px;border:2px solid #fff3cf;border-radius:13px;background:linear-gradient(145deg,#fffdf0,#ffdfa5);box-shadow:inset 0 0 0 1px #c28a43,0 2px 3px #7f44195a}
+.cover .stage-icon{flex:0 0 clamp(35px,10.4vw,48px);width:clamp(35px,10.4vw,48px);border:1px solid #f4c679;border-radius:10px}
+.map-copy strong{font-size:clamp(11px,3.3vw,15px);line-height:1.16;letter-spacing:-.025em}
+.map-copy small{font-size:clamp(10px,2.9vw,13px);line-height:1.15}
+.map-num{display:inline-grid;place-items:center;vertical-align:baseline;min-width:17px;height:17px;margin-right:2px;border-radius:50%;border:1px solid #ffdb8d;color:#fff9e6;background:linear-gradient(#e9aa45,#a35509 55%,#683007);box-shadow:inset 0 1px 1px #ffe8ac,0 1px 2px #8f4b1544;font-size:12px;line-height:1}
+.cover .map-title{font-size:clamp(15px,4.7vw,21px);border-radius:999px;border:2px solid #ffdb81}
+.cover .start{font-size:clamp(21px,6.5vw,29px);min-height:50px;border-radius:999px}
+@media(min-height:701px){.cover{grid-template-rows:minmax(0,1.3fr) auto auto minmax(0,1.4fr) auto;gap:5px}}
+@media(max-height:700px){.hero .heading{padding:4px 3px;border-width:2px}.hero .heading::before{bottom:calc(100% + 3px);font-size:14px;padding:2px 0}.hero .pinyin{font-size:12px}.cover .map-tile{padding:3px;gap:5px}.cover .start{min-height:46px}.cover-facts{padding:3px 2px}}
+`;
+
 export function mountApprovedCover(host,onStart){
   const shell=document.createElement('div');shell.className='approved-cover-host';host.append(shell);
-  const root=shell.attachShadow({mode:'open'});const style=document.createElement('style');style.textContent=CSS+ILLUSTRATED_COVER;const frame=document.createElement('div');frame.className='cover-shell';frame.innerHTML=MARKUP;root.append(style,frame);
+  const root=shell.attachShadow({mode:'open'});const style=document.createElement('style');style.textContent=CSS+ILLUSTRATED_COVER+COVER_FINISH_CSS;const frame=document.createElement('div');frame.className='cover-shell';frame.innerHTML=MARKUP;root.append(style,frame);
   root.getElementById('start').addEventListener('click',onStart);return root;
 }
