@@ -538,7 +538,51 @@ function render() {
     const labels=['Разговорные выражения','Секреты китайской речи','Конструктор предложений','Разговорная мини-практика'];
     view.append(el('p','Этап 2 · экран '+(substep+1)+'/4','sub'));
     const status=statusLine();
-    if(substep===0){const item=streetPhrases[phraseIndex];view.append(phrase(item),el('p',(phraseIndex+1)+' / '+streetPhrases.length,'sub'));const play=playControl([item],'Слушать',status);if(play)view.append(play,status);else view.append(el('p','Озвучка готовится','sub'));view.append(group(button('← Фраза',()=>{phraseIndex=(phraseIndex+streetPhrases.length-1)%streetPhrases.length;render()}),button('Фраза →',()=>{phraseIndex=(phraseIndex+1)%streetPhrases.length;render()})),details('Подсказка',el('p',LESSON1.register[item[0]]||'吧 смягчает ответ, 呀 добавляет эмоциональный оттенок.')));}
+    if(substep===0){
+      const item=streetPhrases[phraseIndex];
+      const design=el('style');design.textContent=`
+body[data-screen="lesson"][data-stage="1"][data-substep="0"] main{background:linear-gradient(145deg,#fff1ce,#e7b46d,#fff3d4);gap:4px;padding:4px}
+body[data-screen="lesson"][data-stage="1"][data-substep="0"] header{background:linear-gradient(#653919,#361708);border:1px solid #f1b85d;border-radius:12px;padding:4px 8px}
+body[data-screen="lesson"][data-stage="1"][data-substep="0"] header .brand,body[data-screen="lesson"][data-stage="1"][data-substep="0"] header #counter{color:#fff3d3;font-weight:850}
+body[data-screen="lesson"][data-stage="1"][data-substep="0"] #view{gap:5px;align-content:start;padding:4px;min-width:0}
+body[data-screen="lesson"][data-stage="1"][data-substep="0"] #view>h1{font-size:clamp(18px,5.2vw,24px);color:#4b190e;margin:0;text-align:left}
+body[data-screen="lesson"][data-stage="1"][data-substep="0"] #view>.sub:first-of-type{background:linear-gradient(#65b62c,#266700);color:white;justify-self:end;padding:4px 9px}
+.phrase-lesson-banner{background:linear-gradient(#fff4d8,#e6b16b);border:1px solid #dca35b;border-radius:13px;text-align:center;padding:5px;font-weight:850;color:#4b170c}
+.phrase-lesson-banner strong{font-size:clamp(18px,5.2vw,26px);display:block}
+.phrase-hero-card{background:linear-gradient(#fff9e9,#ffe4b2);border:2px solid #d7a460;box-shadow:inset 0 0 0 2px #fff3d3,0 2px 4px #a46b2d55;text-align:center;justify-items:center;border-radius:17px}
+body[data-stage="1"][data-substep="0"] .phrase-hero-card .zh{font-size:clamp(37px,11vw,56px);color:#46170e;font-weight:900}
+body[data-stage="1"][data-substep="0"] .phrase-hero-card .py{background:#dce89a;border-radius:10px;font-size:clamp(19px,5.2vw,24px);color:#45200c;padding:1px 9px}
+.phrase-hero-card>div:last-child{font-size:clamp(16px,4.7vw,21px);font-weight:850;color:#542212}
+.phrase-dialogue-scene{display:grid;grid-template-columns:29% minmax(0,1fr);gap:4px;align-items:stretch}
+.phrase-panda-art{min-height:110px;border-radius:12px;overflow:hidden;background-image:url('${new URL('../docs/design-lock/references/hsk2-v1-part-01/02a-phrases.png',import.meta.url).href}');background-size:325% auto;background-position:left 62%;background-repeat:no-repeat}
+.phrase-dialogue-card{display:grid;gap:3px;padding:5px;background:#fff2cf;border:1px solid #d6a75d;border-radius:12px;min-width:0}
+.phrase-dialogue-card h2{margin:0;background:linear-gradient(#61a82b,#316804);border-radius:8px;color:#fff4d8;text-align:center;font-size:14px;padding:3px}
+.phrase-dialogue-row{display:grid;grid-template-columns:20px minmax(0,1fr) 44px;align-items:center;gap:3px}
+.phrase-dialogue-row strong{font-size:15px;color:#672b12}.phrase-dialogue-row .zh{font-size:clamp(17px,5vw,23px);line-height:1.15;font-weight:800}.phrase-dialogue-row .py{font-size:12px;line-height:1.15}
+.phrase-dialogue-row button{min-width:44px;min-height:44px;padding:0;border-radius:50%;background:linear-gradient(#72c32b,#286500);color:white;border:1px solid #e4d18c}
+.phrase-tip{border:1px solid #d6a75d;border-radius:12px;background:#fff2d6;padding:7px;color:#542212;font-size:14px;line-height:1.25;font-weight:650}
+.phrase-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.phrase-controls button{min-height:44px;padding:4px;background:linear-gradient(#fff9e6,#edc17d);border:1px solid #d5a25c;color:#542212;font-weight:750}
+.phrase-controls button.primary{background:linear-gradient(#88ca36,#357c09);color:white}
+body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#cb8b38,#773600);border:1px solid #ffd78b;color:white;font-weight:850}
+`;view.append(design);
+      const lessonBanner=el('div','','phrase-lesson-banner');lessonBanner.append(el('strong','最近怎么样？'),el('span','Урок 1 · Zuìjìn zěnmeyàng? · Как жизнь?'));view.append(lessonBanner);
+      const card=phrase(item);card.classList.add('phrase-hero-card');view.append(card);
+      if(phraseIndex===0){
+        const scene=el('div','','phrase-dialogue-scene'),art=el('div','','phrase-panda-art');art.setAttribute('aria-hidden','true');
+        const dialogueCard=el('section','','phrase-dialogue-card');dialogueCard.append(el('h2','Пример диалога'));
+        for(const [label,line] of [['A',['最近怎么样？','Zuìjìn zěnmeyàng?','Как жизнь?']],['B',item]]){
+          const row=el('div','','phrase-dialogue-row'),copy=el('div');copy.append(el('div',line[0],'zh'),el('div',line[1],'py'));
+          const listen=playControl([line],'🔊',status)||button('🔊',()=>{});listen.disabled=!audioAvailable([line]);listen.setAttribute('aria-label',(listen.disabled?'Озвучка пока недоступна: ':'Прослушать: ')+line[0]);row.append(el('strong',label),copy,listen);dialogueCard.append(row);
+        }
+        scene.append(art,dialogueCard);view.append(scene);
+      }
+      view.append(el('div','Подсказка: '+(LESSON1.register[item[0]]||(item[0].includes('吧')?'吧 смягчает ответ, может выражать неуверенность.':'呀 добавляет эмоциональный оттенок в подходящем контексте.')),'phrase-tip'));
+      const actions=el('div','','phrase-controls');
+      for(const label of ['Слушать','Повторить']){const control=playControl([item],label,status)||button(label,()=>{});control.disabled=!audioAvailable([item]);actions.append(control);}
+      view.append(actions,status);
+      if(!audioAvailable([item]))view.append(el('p','Озвучка этой фразы пока недоступна.','sub'));
+      view.append(group(button('← Фраза',()=>{phraseIndex=(phraseIndex+streetPhrases.length-1)%streetPhrases.length;render()}),button('Фраза →',()=>{phraseIndex=(phraseIndex+1)%streetPhrases.length;render()})),el('p',(phraseIndex+1)+' / '+streetPhrases.length,'sub'));
+    }
     if(substep===1){const key=phrase(['死','sǐ','Буквально: умирать, смерть']);key.append(el('p','В разговоре: усиливает эмоцию (до предела).','notice'));view.append(key,phrase(['忙死了！','Máng sǐ le!','Просто завал дел!']),details('Примеры и справка',phrase(['累死我了！','Lèi sǐ wǒ le!','Устал до смерти!']),phrase(['笑死我了！','Xiào sǐ wǒ le!','Умираю со смеху!']),el('p','吧 ba — нейтральный тон, смягчает ответ или передаёт неуверенность.'),el('p','儿化: 一会儿 yíhuìr — скоро. 儿 сливается с предыдущим слогом, особенно на севере Китая.')));}
     if(substep===2){const target=['我','有点','累'];const tiles=el('div','','tiles');view.append(el('p','Собери: «Я немного устал».'),el('p',selected.join(' ')||'Нажимай на слова','panel'));for(const w of ['累','我','有点']){const t=button(w,()=>{if(target[selected.length]!==w){status.textContent='Попробуй другое слово.';return}selected.push(w);render()});t.disabled=selected.includes(w);tiles.append(t)}view.append(tiles,status,button('Сбросить',()=>{selected=[];render()}));if(selected.length===3)view.append(phrase(['我有点累。','Wǒ yǒudiǎn lèi.','Я немного устал.']));}
     if(substep===3){view.append(phrase(['最近咋样？','Zuìjìn zǎyàng?','Ну как жизнь?']));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const control=speech(field,status);view.append(field,group(...(control?[control]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);status.textContent=v.mood?'Состояние понято.':'Пока не удалось подтвердить смысл. Попробуй проще.'},'primary')),status,details('Подсказка',el('p','还行吧。 / 有点累。 / 我有点忙。')));}
