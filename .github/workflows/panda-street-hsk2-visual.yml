@@ -1,5 +1,16 @@
 name: Panda Street HSK2 visual pilot
 on:
+  push:
+    branches: ['integration/panda-go-release-20261201']
+    paths:
+      - 'panda-street-hsk2-pilot.html'
+      - 'assets/panda-street-hsk2-*'
+      - 'assets/panda-street-audio/hsk2-pack01-20261202/**'
+      - 'assets/panda-street-voice-v20261125.js'
+      - 'scripts/verify_street_hsk2_*'
+      - 'assets/offline-pack.json'
+      - 'sw.js'
+      - '.github/workflows/panda-street-hsk2-visual.yml'
   pull_request:
     paths:
       - 'panda-street-hsk2-pilot.html'
@@ -13,7 +24,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    if: startsWith(github.head_ref, 'feature/street-hsk2-') || github.head_ref == 'integration/panda-go-release-20261201'
+    if: startsWith(github.head_ref, 'feature/street-hsk2-') || (github.head_ref == 'integration/panda-go-release-20261201' || github.ref_name == 'integration/panda-go-release-20261201')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -26,7 +37,7 @@ jobs:
           python -m pip install playwright==1.51.0
           python -m playwright install --with-deps chromium
       - name: Verify complete pilot offline dependencies and staged review audio
-        if: github.head_ref == 'integration/panda-go-release-20261201'
+        if: (github.head_ref == 'integration/panda-go-release-20261201' || github.ref_name == 'integration/panda-go-release-20261201')
         run: |
           command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
           python scripts/verify_street_hsk2_release_assets.py
