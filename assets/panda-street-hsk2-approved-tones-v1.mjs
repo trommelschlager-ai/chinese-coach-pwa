@@ -24,9 +24,45 @@ export function mountApprovedTones(host,opts){
 .hanzi{font-size:clamp(29px,8.5vw,41px);color:#4b190e}
 .listen-row :is(.listen,.mic){border-color:#e4ff9d;background:linear-gradient(#8bc943,#3f7919);box-shadow:inset 0 1px 2px #d8fd8b,0 2px 3px #4e6d2a55}
 .tone-guide{font-size:13px;font-weight:800;text-align:center;color:#45651a;margin:0}
+
+/* CI #276 visual comparison: syllable-level lexical tone guide, never
+   a fabricated F0 measurement. Larger portrait and original gold controls. */
+.phrase{grid-template-columns:34% minmax(0,1fr);gap:3px 5px}
+.phrase .panda-art{height:100%;max-height:24dvh;object-fit:contain}
+.phrase .hanzi{font-size:clamp(29px,8.5vw,41px);line-height:1.13}
+.tone-guide{border:1px solid #c7d878;border-radius:999px;background:linear-gradient(#f5fad1,#dce89a);padding:3px 5px;color:#36530e;line-height:1.15}
+.tones{grid-template-columns:repeat(var(--syllables,4),minmax(0,1fr));border-radius:14px}
+.tone{padding:5px 2px}
+.tone span{font-size:clamp(17px,4.7vw,21px);line-height:1.12;color:#4b190e}
+.tone small{font-size:11px;font-weight:750;margin:3px 0;padding:2px 1px;border-radius:8px;background:#ffe8b6;color:#63320d!important}
+.tone[data-lexical-tone="2"] small{background:#e2edaf}
+.tone svg{height:48px}
+.tone[data-lexical-tone="0"] small{background:#eee3d1}
+.listen-row :is(.listen,.mic){border:2px solid #e4ff9d;border-radius:19px;background:linear-gradient(#8ed234,#45880d 55%,#266009);box-shadow:inset 0 1px 3px #d8fd8b,0 3px 4px #4e6d2a55}
+.listen-row :is(.rate,.analysis){border:2px solid #ffdc8d;box-shadow:inset 0 1px 2px #fff3cc,0 2px 3px #8f4b1544}
+@media(max-height:700px){.phrase .panda-art{max-height:15dvh}.tone-guide{padding:2px 3px;font-size:12px}.tone{padding:3px 1px}.tone span{font-size:17px}.tone small{margin:2px 0;font-size:10px}.tone svg{height:34px}}
 `;const frame=document.createElement('div');frame.className='stage-shell';frame.innerHTML=MARKUP;root.append(style,frame);
  const mic=root.getElementById('mic'),status=root.getElementById('status'),wave=root.getElementById('wave'),player=root.getElementById('recorded'),listen=root.getElementById('listen');
- const screen=frame.querySelector('.screen'),heading=frame.querySelector('.heading'),phrase=frame.querySelector('.phrase');screen.prepend(streetReferenceArt('tones-banner','brand-art','Panda Street HSK 2 — Урок 1 最近怎么样？'));heading.append(screen.querySelector('.badge'));phrase.prepend(streetReferenceArt('tones-panda','panda-art','Панда в наушниках'));const translation=document.createElement('div');translation.className='translation';phrase.append(translation);const tones=frame.querySelector('.tones');const guide=document.createElement('p');guide.className='tone-guide';guide.textContent='Схемы четырёх тонов';phrase.after(guide,tones);const nav=frame.querySelector('.nav'),counter=document.createElement('span');counter.className='nav-progress';counter.textContent='4/8';nav.insertBefore(counter,nav.lastElementChild);nav.firstElementChild.textContent='‹ Назад';nav.lastElementChild.textContent='Далее ›';
+ const screen=frame.querySelector('.screen'),heading=frame.querySelector('.heading'),phrase=frame.querySelector('.phrase');screen.prepend(streetReferenceArt('listening-banner','brand-art','Panda Street HSK 2 — Урок 1 最近怎么样？'));heading.append(screen.querySelector('.badge'));phrase.prepend(streetReferenceArt('tones-panda','panda-art','Панда в наушниках'));const translation=document.createElement('div');translation.className='translation';phrase.append(translation);const tones=frame.querySelector('.tones');const guide=document.createElement('p');guide.className='tone-guide';guide.textContent='Словарные тоны · схемы, не измерение';
+ const toneTemplates=[...tones.querySelectorAll('.tone')].map(node=>node.cloneNode(true));
+ const lexicalGuides={
+   '我有点忙。':[['wǒ',3],['yǒu',3],['diǎn',3],['máng',2]],
+   '最近怎么样？':[['zuì',4],['jìn',4],['zěn',3],['me',0],['yàng',4]]
+ };
+ function renderLexicalGuide(item){
+   const syllables=lexicalGuides[item[0]];
+   if(!syllables){tones.replaceChildren(...toneTemplates.map(node=>node.cloneNode(true)));tones.style.setProperty('--syllables','4');tones.setAttribute('aria-label','Четыре словарных тона');guide.textContent='Схемы четырёх тонов · не измерение';return;}
+   guide.textContent='Словарные тоны · схемы, не измерение';
+   tones.style.setProperty('--syllables',String(syllables.length));tones.setAttribute('aria-label','Словарные тоны слогов, не измеренная интонация');
+   tones.replaceChildren(...syllables.map(([syllable,tone])=>{
+     const node=toneTemplates[tone? tone-1:0].cloneNode(true);node.dataset.lexicalTone=String(tone);
+     node.querySelector('span').textContent=syllable;
+     node.querySelector('small').textContent=tone?String(tone)+'-й тон':'Нейтр.';
+     node.setAttribute('aria-label',syllable+' — '+(tone?String(tone)+'-й словарный тон':'нейтральный тон'));
+     if(tone===0){const svg=node.querySelector('svg');svg.setAttribute('aria-label','Нейтральный тон: высота зависит от контекста');svg.replaceChildren();const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx','35');dot.setAttribute('cy','30');dot.setAttribute('r','4');dot.setAttribute('fill','#967144');svg.append(dot);}
+     return node;
+   }));
+ }phrase.after(guide,tones);const nav=frame.querySelector('.nav'),counter=document.createElement('span');counter.className='nav-progress';counter.textContent='4/8';nav.insertBefore(counter,nav.lastElementChild);nav.firstElementChild.textContent='‹ Назад';nav.lastElementChild.textContent='Далее ›';
  let rec=null,stream=null,preview=null,timer=null,starting=false,disposed=false,rate=1,selected=0;
  const row=document.createElement('div');row.className='listen-row';listen.before(row);row.append(listen);
  const speed=document.createElement('button');speed.type='button';speed.className='gold rate';speed.textContent='×1.0';speed.setAttribute('aria-label','Скорость эталона');row.append(mic,speed);const micLabel=document.createElement('span');micLabel.textContent='Говорить';mic.append(micLabel);const analysis=document.createElement('button');analysis.type='button';analysis.className='gold analysis';analysis.textContent='Подробный разбор';analysis.setAttribute('aria-expanded','false');const tip=root.querySelector('.tip');tip.hidden=true;analysis.onclick=()=>{tip.hidden=!tip.hidden;analysis.setAttribute('aria-expanded',String(!tip.hidden))};row.append(analysis);const toggle=document.createElement('button');toggle.type='button';toggle.className='gold';toggle.style.minWidth='35px';toggle.textContent='汉';toggle.setAttribute('aria-label','Показать или скрыть пиньинь');toggle.setAttribute('aria-pressed','true');heading.append(toggle);toggle.onclick=()=>{const py=root.querySelector('.py');py.hidden=!py.hidden;toggle.setAttribute('aria-pressed',String(!py.hidden))};const previewButton=document.createElement('button');previewButton.type='button';previewButton.className='record-preview';previewButton.hidden=true;previewButton.textContent='▶ Моя запись';player.after(previewButton);previewButton.onclick=()=>{if(player.paused){opts.stopAudio();player.play().catch(()=>{status.textContent='Не удалось воспроизвести запись.'})}else player.pause()};player.onplay=()=>{previewButton.textContent='■ Остановить запись'};player.onpause=player.onended=()=>{previewButton.textContent='▶ Моя запись'};
@@ -34,7 +70,7 @@ export function mountApprovedTones(host,opts){
  const release=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;mic.dataset.recording='false';wave.dataset.recording='false';mic.setAttribute('aria-label','Записать произношение');mic.disabled=disposed||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder;};
  const stop=()=>{if(rec?.state==='recording')rec.stop()};
  const clearPreview=()=>{player.pause();player.hidden=true;previewButton.hidden=true;player.removeAttribute('src');if(preview){URL.revokeObjectURL(preview);preview=null}};
- function update(){const item=opts.items[selected];root.querySelector('.hanzi').textContent=item[0];root.querySelector('.py').textContent=item[1];translation.textContent=item[2];listen.disabled=!opts.available(item);extra.textContent=selected?'Вернуться к основной фразе':'Другой пример';root.querySelector('.tip span').textContent=!selected?'Совет: 我、有、点 — словарные третьи тоны; в связной речи возможен сандхи. 忙 — восходящий второй тон.':'Совет: zěn (3-й тон) — держи голос низко, me — нейтральный тон, yàng (4-й тон) — чёткое падение.';status.textContent=listen.disabled?'Эталонная запись пока недоступна.':'';}
+ function update(){const item=opts.items[selected];root.querySelector('.hanzi').textContent=item[0];root.querySelector('.py').textContent=item[1];translation.textContent=item[2];renderLexicalGuide(item);listen.disabled=!opts.available(item);extra.textContent=selected?'Вернуться к основной фразе':'Другой пример';root.querySelector('.tip span').textContent=!selected?'Совет: 我、有、点 — словарные третьи тоны. В сочетании 有点 первый слог произносится со вторым тоном (yóu diǎn); произношение 我 зависит от группировки. Перед máng третий тон 点 обычно низкий, без полного подъёма. Слушай эталон.':'Совет: zěn (3-й тон) — держи голос низко, me — нейтральный тон, yàng (4-й тон) — чёткое падение.';status.textContent=listen.disabled?'Эталонная запись пока недоступна.':'';}
  speed.onclick=()=>{rate=rate===1?.9:1;speed.textContent='×'+rate.toFixed(1)};
  extra.onclick=()=>{if(starting||rec?.state==='recording')return;opts.stopAudio();clearPreview();selected=1-selected;update()};
  listen.onclick=()=>{if(starting||rec?.state==='recording')return;player.pause();opts.play(opts.items[selected],status,rate)};
