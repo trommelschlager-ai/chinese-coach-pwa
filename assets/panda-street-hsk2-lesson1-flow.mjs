@@ -167,7 +167,7 @@ function stopAudio() {
   playing=null;
   if(audio){audio.onplaying=null;audio.onpause=null;audio.onwaiting=null;audio.onended=null;audio.onerror=null;audio.pause();}
 }
-function playClips(lines, status, done = () => {}, rate = 1) {
+function playClips(lines, status, done = () => {}, rate = 1, onError = () => {}) {
   const clips = lines.map(x => lookupLessonAudio(x[0]));
   if (clips.some(x => !x)) return false;
   stopSpeech();
@@ -190,7 +190,7 @@ function playClips(lines, status, done = () => {}, rate = 1) {
     status.textContent = 'Воспроизводится запись…';
     audio.onplaying=()=>{if(active())document.body.dataset.audioPlaying='yes'};
     audio.onpause=audio.onwaiting=()=>{if(active())document.body.dataset.audioPlaying='no'};
-    const fail = () => { if (active()) { stopAudio(); status.textContent = 'Запись не воспроизвелась. Можно продолжить по тексту.'; } };
+    const fail = () => { if (active()) { stopAudio(); status.textContent = 'Запись не воспроизвелась. Можно продолжить по тексту.'; onError(); } };
     audio.onended = () => { if (active()) play(index + 1); };
     audio.onerror = fail;
     audio.play().catch(fail);
@@ -585,7 +585,7 @@ function render() {
         clearTimeout(timeout);
         if(greetingRequest!==request||version!==screenVersion)return;
         greetingRequest=null;
-        if(!clip||!playClips([greeting],live,ask))ask();
+        if(!clip||!playClips([greeting],live,ask,1,ask))ask();
       },1000);};
       const incoming=group(phoneButton(callEnded?'Далее':'Отклонить','☎',()=>go(6),'hang'),phoneButton(callEnded?'Позвонить снова':'Ответить','☎',startCall,'accept'));incoming.classList.add('call-incoming-actions');
       host.append(callWave(),incoming);
