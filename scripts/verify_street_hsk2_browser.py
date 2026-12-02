@@ -188,9 +188,16 @@ with sync_playwright() as p:
             assert pinyin.is_visible()
             click("Показать или скрыть пиньинь")
             assert not pinyin.is_visible()
+            portrait = page.locator(".call-portrait")
+            before_reply = portrait.bounding_box()
+            assert before_reply, "active portrait must have a visible frame"
             click("Написать");page.locator(".call textarea").fill("忙死了")
+            writing_reply = portrait.bounding_box()
             click("Отправить")
             assert page.get_by_text("你在忙什么呢？",exact=True).is_visible()
+            after_reply = portrait.bounding_box()
+            for frame in (writing_reply, after_reply):
+                assert frame and all(abs(frame[key] - before_reply[key]) <= 1 for key in ("x", "width", "height")), "portrait resized during the call"
             assert not page.locator(".call-phrase .py").is_visible()
             click("Показать или скрыть пиньинь")
             assert page.locator(".call-phrase .py").is_visible()

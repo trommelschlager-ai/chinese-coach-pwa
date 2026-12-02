@@ -860,8 +860,16 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       },1000);};
       const incoming=group(phoneButton(callEnded?'Далее':'Отклонить','☎',()=>go(5),'hang'),phoneButton(callEnded?'Позвонить снова':'Ответить','☎',startCall,'accept'));incoming.classList.add('call-incoming-actions');
       host.append(callWave(),incoming);
-      if(!callEnded){startIncomingRingtone();host.append(button('☎ Позвонить самому',startCall));const word=el('div','','call-word');word.append(el('strong','喂 · wéi'),el('p','Алло? — так отвечают на телефонный звонок.'));host.append(word);}
-      nav.replaceChildren(button('Назад к диалогу',()=>go(4)));if(callEnded)next('К конструктору');return;
+      nav.replaceChildren(button('Назад к диалогу',()=>go(4)));
+      if(callEnded)next('К конструктору');
+      else{
+        const word=el('div','','call-word');
+        word.append(el('strong','喂 · wéi'),el('p','Алло? — так отвечают на телефонный звонок.'));
+        host.append(word);
+        nav.append(button('☎ Позвонить самому',startCall));
+        startIncomingRingtone();
+      }
+      return;
     }
     nav.replaceChildren();host.append(callWave());dialog(host,practice,false);
   }

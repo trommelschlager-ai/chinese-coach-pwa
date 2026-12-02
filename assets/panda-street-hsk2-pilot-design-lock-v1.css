@@ -705,7 +705,6 @@ body[data-screen="call"] .call-incoming-actions .phone-symbol{
 }
 body[data-screen="call"] .call-incoming-actions .hang .phone-symbol{box-shadow:inset 0 3px 8px #ffffff38,0 0 18px #ff172b44}
 body[data-screen="call"] .call-incoming-actions .accept .phone-symbol{box-shadow:inset 0 3px 8px #ffffff38,0 0 18px #00ff4444}
-body[data-screen="call"][data-call-state="active"] .call:has(textarea:not([hidden]),.call-help:not([hidden]),.call-response) .call-portrait{max-height:23dvh}
 @media(max-height:700px){
   body[data-screen="call"][data-call-state="incoming"] .call-portrait{max-height:27dvh}
   body[data-screen="call"][data-call-state="active"] .call-portrait{max-height:30dvh}
@@ -1045,4 +1044,55 @@ body[data-stage="1"] .phrase-dialogue-row strong {
 body[data-stage="1"] .phrase-dialogue-row:nth-of-type(2) strong {
   background:linear-gradient(#ffb76e,#a83f15);
   border-color:#ffd79e;
+}
+
+
+/* Preserve the native portrait proportions and a stable frame during replies. */
+body[data-screen="call"] main #view .call-portrait {
+  border:0;
+  box-shadow:none;
+  border-radius:0;
+}
+body[data-screen="call"][data-call-state="incoming"] main #view .call-portrait {
+  height:clamp(210px,38dvh,350px);
+  max-height:40dvh;
+}
+body[data-screen="call"][data-call-state="active"] main #view .call-portrait {
+  max-height:clamp(190px,39dvh,330px);
+}
+body[data-screen="call"][data-call-state="incoming"] main .nav {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:4px 10px 8px;
+  position:static;
+  gap:6px;
+}
+body[data-screen="call"][data-call-state="incoming"] main .nav button {
+  min-width:0;
+  min-height:44px;
+  padding:3px 4px;
+  font-size:clamp(11px,3.55vw,15px);
+}
+body[data-screen="call"][data-call-state="incoming"] main #view .call-incoming-actions {
+  max-width:370px;
+  justify-self:center;
+}
+body[data-screen="call"][data-call-state="active"] main #view .call .call-phrase {
+  min-height:clamp(100px,15dvh,126px);
+  border-top:0;
+  border-radius:0;
+  box-shadow:none;
+}
+body[data-screen="call"][data-call-state="active"] main #view .call .call-phrase .zh {
+  font-family:Georgia,"Noto Serif CJK SC",serif;
+}
+body[data-screen="call"][data-call-state="active"] main #view .call :is(.call-mic,.call-controls) {
+  width:94%;
+  justify-self:center;
+}
+@media(max-height:700px) {
+  body[data-screen="call"][data-call-state="incoming"] main #view .call-portrait {
+    height:min(34dvh,220px);
+    max-height:none;
+  }
 }
