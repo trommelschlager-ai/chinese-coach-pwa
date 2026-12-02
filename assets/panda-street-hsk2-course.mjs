@@ -378,6 +378,7 @@ function speechInput(input, feedback) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let active;
   const mic = button('Говорить', () => {
+    stopCallAudio();
     if (!Recognition) {
       feedback.textContent = 'Голосовой ввод недоступен. Напиши ответ.';
       return;
