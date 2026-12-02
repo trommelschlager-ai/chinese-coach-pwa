@@ -242,6 +242,12 @@ function acceptReply(state, raw) {
   return reply;
 }
 // Display only the verified illustration regions; all controls and text remain live HTML.
+const designRoot='./docs/design-lock/references/hsk2-v1-part-';
+function approvedCrop(part,name,rect,source=[941,1672]){
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',rect.join(' '));svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','approved-crop');
+  const img=document.createElementNS(ns,'image');img.setAttribute('href',designRoot+part+'/'+name);img.setAttribute('width',source[0]);img.setAttribute('height',source[1]);svg.append(img);return svg;
+}
 function artwork(kind){
   const files={
     cover:['01','00-cover.png'],
@@ -250,16 +256,15 @@ function artwork(kind){
   };
   const [part,name]=files[kind];
   const art=el('div','','locked-art art-'+kind);
+  if(kind==='cover'){art.append(approvedCrop(part,name,[0,110,390,500]));art.setAttribute('aria-hidden','true');return art;}
   const img=el('img');img.src='./docs/design-lock/references/hsk2-v1-part-'+part+'/'+name;
   img.alt='';img.decoding='async';img.onerror=()=>{art.hidden=true};
   art.setAttribute('aria-hidden','true');art.append(img);return art;
 }
 function callPortrait(){
   const portrait=el('div','','call-portrait');
-  const img=el('img');img.src='./docs/design-lock/references/hsk2-v1-part-02/06-original-user-call.webp';
-  img.alt='Panda Street в золотых очках и кожаной куртке';img.decoding='async';
-  img.onerror=()=>{portrait.replaceChildren(el('p','Портрет временно недоступен.','sub'));portrait.classList.add('portrait-missing')};
-  portrait.append(img);return portrait;
+  portrait.setAttribute('role','img');portrait.setAttribute('aria-label','Panda Street в золотых очках и кожаной куртке');
+  portrait.append(approvedCrop('02','06-original-user-call.webp',[57,160,1033,583],[1152,1536]));return portrait;
 }
 function phoneButton(label, symbol, fn, cls=''){
   const node=button('',fn,cls);node.append(el('span',symbol,'phone-symbol'),el('span',label));node.setAttribute('aria-label',label);return node;
@@ -274,8 +279,8 @@ function callTimer(){
 }
 function wordRow(item,status){
   const [zh,py,ru]=item;const card=el('section','','panel word-row');
-  const pictograms={'最近':'📅','怎么样':'💬','还行':'👌','有点':'◐','累':'😮‍💨','忙':'💼','不错':'👍','工作':'💻'};
-  const pic=el('span',pictograms[zh]||'字','word-icon');pic.setAttribute('aria-hidden','true');
+  const crops={'最近':[34,534,168,137],'怎么样':[489,534,168,137],'还行':[34,706,168,136],'有点':[489,706,168,136],'累':[34,877,168,137],'忙':[489,877,168,137],'不错':[34,706,168,136],'工作':[489,877,168,137]};
+  const pic=el('span','','word-icon');pic.setAttribute('aria-hidden','true');if(crops[zh])pic.append(approvedCrop('01','01-words.png',crops[zh]));
   const content=el('div','','word-text');const hz=el('div',zh,'zh');hz.lang='zh-Hans';content.append(hz,el('div',py,'py'),el('div',ru,'word-ru'));
   const audio=button('♪',()=>playClips([item],status),'primary word-audio');audio.disabled=!audioAvailable([item]);audio.setAttribute('aria-label',audio.disabled?'Озвучка пока недоступна: '+zh:'Прослушать: '+zh);
   card.append(pic,content,audio);return card;
@@ -369,7 +374,7 @@ function render() {
   if (step < 0) {
     const cover=el('section','','hero cover-heading');const intro=el('div','','cover-intro');intro.append(artwork('cover'),phrase(question));cover.append(intro);
     const meta=el('div','','cover-meta');meta.append(el('span','◉ Общение'),el('span',words.length+' слов'),el('span','8 этапов'));cover.append(meta);
-    const grid=el('div','','grid cover-grid');const icons=['书','语','♫','声','✉','☎','★','✓'];const descriptions=['Выучи и повтори','Живые выражения','Пойми на слух','Тренируй произношение','Ответь Панде','Разговор по теме','Выполни миссию','Сохрани результат'];stages.forEach((name,i)=>{const tile=button('',()=>go(i),'tile');tile.dataset.icon=icons[i];tile.setAttribute('aria-label',(i+1)+'. '+name);const icon=el('span',icons[i],'tile-icon');icon.setAttribute('aria-hidden','true');const label=el('span',(i+1)+'. '+name,'tile-name');label.append(el('small',descriptions[i],'tile-desc'));tile.append(icon,label);grid.append(tile)});view.append(cover,grid);
+    const grid=el('div','','grid cover-grid');const icons=['书','语','♫','声','✉','☎','★','✓'];const descriptions=['Выучи и повтори','Живые выражения','Пойми на слух','Тренируй произношение','Ответь Панде','Разговор по теме','Выполни миссию','Сохрани результат'];stages.forEach((name,i)=>{const tile=button('',()=>go(i),'tile');tile.dataset.icon=icons[i];tile.setAttribute('aria-label',(i+1)+'. '+name);const icon=el('span','','tile-icon');icon.setAttribute('aria-hidden','true');const iconCrops=[[32,817,140,135],[489,817,137,135],[32,990,140,125],[489,990,137,125],[32,1155,140,125],[489,1155,137,125],[32,1322,140,126],[489,1322,137,126]];icon.append(approvedCrop('01','00-cover.png',iconCrops[i]));const label=el('span',(i+1)+'. '+name,'tile-name');label.append(el('small',descriptions[i],'tile-desc'));tile.append(icon,label);grid.append(tile)});view.append(cover,grid);
     nav.append(button('Начать урок', () => go(0), 'primary'));
     return;
   }
@@ -393,7 +398,7 @@ function render() {
   }
   if (step === 2) {
     const status = statusLine();
-    const choices = el('section', '', 'panel');
+    const choices = el('section', '', 'panel listening-choices');
     const full = !audioAvailable([clipLine]) && audioAvailable([question, sceneReply]);
     const item = full ? sceneReply : clipLine;
     let heard = false;
@@ -410,12 +415,13 @@ function render() {
     const play = playControl(lines, 'Послушать', status, ready);
     const slow = playControl(lines, 'Медленнее', status, ready, 0.9);
     view.append(el('p', full ? 'Что знакомый ответил на первый вопрос?' : 'Что означает короткая запись?'));
-    if (play) view.append(group(play, slow));
+    if (play) {const player=el('section','','panel listening-player');const art=el('div','','listening-art');art.append(approvedCrop('01','03-listening.png',[0,361,342,385]));const controls=el('div','','listening-controls');controls.append(callWave(),group(play,slow));player.append(art,controls);view.append(player);}
     else {transcript.hidden=false;view.append(el('p', 'Открой текст и проверь смысл фразы.'));}
     if(play)view.append(button('Не воспроизводится? Открыть текст',()=>{heard=false;revealed=true;transcript.hidden=false;transcript.open=true;for(const choice of choices.children)choice.disabled=false;status.textContent='Режим чтения: результат не засчитывается как аудирование.'}));
     [options[2], options[0], options[1]].forEach(option => {
       const choice = button(option, () => {
         transcript.hidden=false;
+        for(const row of choices.children){row.removeAttribute('data-choice');row.setAttribute('aria-pressed','false')}choice.dataset.choice=option===options[0]?'correct':'retry';choice.setAttribute('aria-pressed','true');
         if (option === options[0]) {
           if (heard && !revealed && !transcript.open) { result.listening = true; persist(lessonKey, result); }
           status.textContent = item === normal ? 'Верно. 还行吧 — «да нормально».' : 'Верно. 忙 значит «занят».';
@@ -423,6 +429,7 @@ function render() {
           transcript.open = true;
         } else status.textContent = full ? 'Попробуй ещё раз. Обрати внимание на начало ответа.' : 'Попробуй ещё раз. Обрати внимание на последнее слово.';
       });
+      choice.classList.add('listen-choice');choice.setAttribute('aria-pressed','false');
       choice.disabled = Boolean(play);
       choices.append(choice);
     });
