@@ -624,7 +624,20 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       const lessonBanner=el('div','','phrase-lesson-banner');lessonBanner.append(el('strong','最近怎么样？'),el('span','Урок 1 · Zuìjìn zěnmeyàng? · Как жизнь?'));view.insertBefore(lessonBanner,title);
       screenLabel.classList.add('phrase-screen-count');
       title.append(screenLabel);
-      const card=phrase(item);card.classList.add('phrase-hero-card');view.append(card);
+      const card=phrase(item);
+      card.classList.add('phrase-hero-card');
+      const blossom=approvedCrop('01','02a-phrases.png',[36,376,144,236]);
+      const pavilion=approvedCrop('01','02a-phrases.png',[810,444,93,207]);
+      blossom.classList.add('phrase-blossom');
+      pavilion.classList.add('phrase-pavilion');
+      card.prepend(blossom,pavilion);
+      const hearPhrase=playControl([item],'♪',status);
+      if(hearPhrase){
+        hearPhrase.classList.add('phrase-hero-play');
+        hearPhrase.setAttribute('aria-label','Прослушать основную фразу');
+        card.append(hearPhrase);
+      }
+      view.append(card);
       if(phraseIndex===0){
         const scene=el('div','','phrase-dialogue-scene'),art=streetReferenceArt('phrases-panda','phrase-panda-art');
         const dialogueCard=el('section','','phrase-dialogue-card');dialogueCard.append(el('h2','Пример диалога'));
@@ -680,14 +693,27 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       key.classList.add('phrase-focus');
       const teaching=el('section','','phrase-teaching');
       teaching.append(streetReferenceArt('secrets-panda','approved-crop'),key);
-      const meaning=el('div','','phrase-note');
-      meaning.append(el('strong','В разговоре'),el('p','После глагола или прилагательного 死 усиливает значение: «ужасно», «до смерти».'));
-      const example=phrase(['忙死了！','Máng sǐ le!','Ужасно занят!']);
-      example.classList.add('phrase-focus');
+      title.prepend(el('span','💡','secret-title-icon'));
+      title.firstChild.setAttribute('aria-hidden','true');
+      const meaning=el('dl','','phrase-note secret-meaning');
+      meaning.append(el('dt','Буквально'),el('dd','Смерть, умереть'),
+        el('dt','В разговоре'),el('dd','Усиление после глагола или прилагательного: «ужасно», «до смерти».'));
+      const exampleLine=['忙死了！','Máng sǐ le!','Ужасно занят!'];
+      const example=phrase(exampleLine,'Пример');
+      example.classList.add('phrase-focus','secret-example');
+      const illustration=approvedCrop('01','02b-secrets.png',[590,1182,317,147]);
+      illustration.classList.add('secret-desk');
+      example.prepend(illustration);
+      const play=playControl([exampleLine],'♪',status);
+      if(play){
+        play.classList.add('secret-play');
+        play.setAttribute('aria-label','Прослушать пример: '+exampleLine[0]);
+        example.append(play);
+      }
       view.append(teaching,meaning,example,details('Примеры и справка',
         phrase(['累死我了！','Lèi sǐ wǒ le!','Устал до смерти!']),
         phrase(['笑死我了！','Xiào sǐ wǒ le!','Умираю со смеху!']),
-        el('p','吧 ba — нейтральный тон. 一会儿 yíhuìr — скоро.')));
+        el('p','吧 ba — нейтральный тон. 一会儿 yíhuìr — скоро.')),status);
     }
     if(substep===2){
       const target=[['我','wǒ'],['有点','yǒudiǎn'],['累','lèi']];
