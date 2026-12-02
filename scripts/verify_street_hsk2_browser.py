@@ -18,10 +18,19 @@ with sync_playwright() as p:
         def click(name):
             page.get_by_role("button",name=name,exact=True).first.click(timeout=5000)
         def capture(name):
-            page.locator("#view h1, .approved-cover-host, .approved-words-host, .approved-constructions-host, .approved-listening-host, .approved-tones-host").first.wait_for()
+            page.locator("#view h1, .approved-cover-host, .approved-words-host, .approved-constructions-host, .approved-listening-host, .approved-tones-host, .draft-builder-host").first.wait_for()
             page.evaluate("""() => Promise.all([...document.images,...[...document.querySelectorAll(".approved-cover-host,.approved-words-host,.approved-constructions-host,.approved-listening-host,.approved-tones-host")].flatMap(h=>[...h.shadowRoot.querySelectorAll("img")])].map(i=>i.decode().catch(()=>null)))""")
             sizes=page.evaluate("""() => ({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,images:Array.from(document.images).filter(i=>!i.closest('[hidden]')).map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),smallButtons:Array.from(document.querySelectorAll('button')).filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<44).map(b=>b.textContent)})""")
             crops=page.evaluate("""async () => await Promise.all(Array.from(document.querySelectorAll('svg.approved-crop image'), async node => {const src=node.getAttribute('href');const image=new Image();image.src=src;try{await image.decode();return {src,ok:image.naturalWidth>0}}catch{return {src,ok:false}}}))""")
+            if name=="06-builder":
+                builder=page.locator(".draft-builder-host")
+                assert builder.count()==1
+                assert builder.locator(".hero image").get_attribute("href").endswith("/02c-builder.png")
+                assert builder.locator("#words .token-py").all_text_contents()==["lèi","wǒ","yǒudiǎn"]
+                assert builder.locator("#listen").count()==1
+                assert builder.locator("button").evaluate_all("(nodes)=>nodes.filter(n=>n.getClientRects().length).every(n=>n.getBoundingClientRect().height>=43.5)"), "builder touch targets too small"
+                ref_ok=builder.locator(".hero image").evaluate("async n=>{const img=new Image();img.src=n.getAttribute('href');try{await img.decode();return img.naturalWidth===941&&img.naturalHeight===1672}catch{return false}}")
+                assert ref_ok, "original builder artwork unavailable"
             sizes["approvedCrops"]=crops
             if any(not i["ok"] for i in crops): FAIL.append(f"{width} {name}: broken approved illustration")
             REPORT.append({"screen":name,"viewport":[width,height],**sizes})
@@ -235,8 +244,20 @@ with sync_playwright() as p:
         page.clock.run_for(3000)
         assert page.evaluate("window.__ringNotes")==ring_notes, "ringtone continued after decline"
         assert page.locator("body").get_attribute("data-stage")=="5", "declined call did not open constructor"
-        page.locator(".draft-builder-host").get_by_role("button",name="Назад",exact=True).click()
+        builder=page.locator(".draft-builder-host")
+        builder.get_by_role("button",name="🎙 Говорить",exact=True).click()
+        page.evaluate("window.__lastRecognizer.onresult({results:[[{transcript:'我有点累'}]]});window.__lastRecognizer.onend()")
+        assert builder.get_by_role("textbox",name="Распознанный текст").input_value()=="我有点累"
+        builder.get_by_role("button",name="Сверить текст").click()
+        assert "Тоны не оценивались" in builder.locator(".voice-status").inner_text()
+        assert builder.locator("#next").is_disabled(), "ASR must not bypass sentence assembly"
+        builder.get_by_role("button",name="🎙 Говорить",exact=True).click()
+        page.evaluate("window.__oldBuilderRecognizer=window.__lastRecognizer")
+        builder.get_by_role("button",name="Назад",exact=True).click()
         assert page.locator("body").get_attribute("data-stage")=="4", "constructor back did not return to dialogue"
+        assert page.locator("body").get_attribute("data-listening")=="no", "builder microphone not cancelled on leave"
+        page.evaluate("window.__oldBuilderRecognizer.onresult({results:[[{transcript:'迟到的结果'}]]})")
+        assert page.locator(".draft-builder-host").count()==0
         page.locator("#home").click()
         page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).openLessonCall()")
         page.clock.run_for(19000)
