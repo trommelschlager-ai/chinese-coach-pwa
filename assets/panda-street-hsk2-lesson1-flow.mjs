@@ -654,7 +654,35 @@ body[data-stage="7"] #view>h1{color:#fff7df;text-align:center;border:2px solid #
 body[data-stage="7"] .nav{gap:5px}
 body[data-stage="7"] .nav button:first-child{background:linear-gradient(#c17a27,#773901);color:white;border:2px solid #ffdc8d}
 body[data-stage="7"] .nav button.green{grid-column:1/-1;background:linear-gradient(#6bbd12,#195903);border:2px solid #e8c35a;color:white;font-size:20px;min-height:48px}
-@media(max-height:700px){.recap-scene svg{max-height:15dvh}.recap-story .zh{font-size:23px}.recap-actions>details>summary{font-size:15px}}
+/* Keep the baseline recap compact without concealing any opened panel.
+   Closed details explicitly exclude their content from the grid layout. */
+body[data-screen="lesson"][data-stage="7"] main{padding:0;gap:0}
+body[data-screen="lesson"][data-stage="7"] #view{padding:6px 8px;gap:5px;align-content:start}
+body[data-stage="7"] .recap-scene{height:clamp(64px,12dvh,104px)}
+body[data-stage="7"] .recap-scene svg{height:100%;max-height:none;width:100%}
+body[data-stage="7"] .recap-story{gap:3px;padding:5px}
+body[data-stage="7"] .recap-story .cardline{min-height:0;padding:2px;gap:2px;line-height:1.2}
+body[data-stage="7"] .recap-story .zh{line-height:1.15}
+body[data-stage="7"] .recap-story .py{font-size:15px;line-height:1.2}
+body[data-stage="7"] .recap-story details,body[data-stage="7"] .recap-actions>details{display:block;padding:0;box-shadow:none}
+body[data-stage="7"] details:not([open])>:not(summary){display:none}
+body[data-stage="7"] .recap-story details>summary,body[data-stage="7"] .recap-actions>details>summary{min-height:44px;padding:6px 9px;font-size:15px;line-height:1.2}
+body[data-stage="7"] .recap-story details>summary{display:flex;align-items:center}
+body[data-stage="7"] .recap-story details[open]>.cardline{margin:4px}
+body[data-stage="7"] .recap-actions{gap:4px}
+body[data-screen="lesson"][data-stage="7"] .nav{padding:5px 8px max(5px,env(safe-area-inset-bottom))}
+@media(max-height:820px){
+  body[data-stage="7"] #view>h1{padding:5px;font-size:clamp(20px,5.6vw,25px)}
+  body[data-stage="7"] .recap-story .zh{font-size:clamp(23px,6.4vw,27px)}
+  body[data-stage="7"] .recap-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body[data-stage="7"] .recap-actions>details:last-child,
+  body[data-stage="7"] .recap-actions>details[open]{grid-column:1/-1}
+}
+@media(max-height:700px){
+  body[data-stage="7"] .recap-scene{height:64px}
+  body[data-stage="7"] .recap-story .zh{font-size:23px}
+  body[data-stage="7"] .recap-story h2{padding:2px;font-size:16px}
+}
 `;
     const scene=el('div','','recap-scene');
     // Illustration from the exact stored reference, excluding the example story and fake buttons.
