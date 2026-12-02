@@ -372,12 +372,21 @@ function artwork(kind){
 function callPortrait(){
   const portrait=el('div','','call-portrait');
   portrait.setAttribute('role','img');portrait.setAttribute('aria-label','Panda Street в золотых очках и кожаной куртке');
-  const svg=approvedCrop('02','06-original-user-call.webp',[57,160,1033,583],[1152,1536]);
+  const svg=approvedCrop('02','06-original-user-call.webp',[57,160,1033,583],[1147,1536]);
   // Preserve the approved portrait; do not simulate speech by deforming a still image.
   portrait.append(svg);return portrait;
 }
+function phoneIcon(kind){
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','24');svg.setAttribute('height','24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
+  const shapes={mic:['M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z','M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8'],phone:['M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 2l-1.3 1.3a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2-.6l3 .5a2 2 0 0 1 2 2Z'],message:['M21 11a8 8 0 0 1-8 8H8l-5 3 1.4-5.3A8 8 0 1 1 21 11Z','M8 11h.01M12 11h.01M16 11h.01'],hint:['M9 18h6M10 22h4M8 15a6 6 0 1 1 8 0c-.7.6-1 1.2-1 3H9c0-1.8-.3-2.4-1-3Z']};
+  for(const d of shapes[kind]||shapes.phone){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);svg.append(path)}
+  return svg;
+}
 function phoneButton(label, symbol, fn, cls=''){
-  const node=button('',fn,cls);node.append(el('span',symbol,'phone-symbol'),el('span',label));node.setAttribute('aria-label',label);return node;
+  const node=button('',fn,cls),icon=el('span','','phone-symbol');
+  icon.append(phoneIcon(symbol==='✎'?'message':symbol==='💡'?'hint':'phone'));
+  node.append(icon,el('span',label));node.setAttribute('aria-label',label);return node;
 }
 function callWave(){
   const wave=el('div','','call-wave');wave.setAttribute('aria-hidden','true');
@@ -458,7 +467,7 @@ function dialog(host, state, isMission) {
       '你想休息一下吗？':'我想休息一下 · 不想休息'}[prompt.zh] || 'Можно ответить коротко.';
   field.hidden=true;send.hidden=true;
   const showText=phoneButton('Написать','✎',()=>{stopSpeech();stopAudio();field.hidden=false;send.hidden=false;field.focus()});
-  if(speak){speak.className='green call-mic';const action=speak.onclick;speak.onclick=()=>{field.hidden=false;send.hidden=false;action()};host.append(speak)}else{const unavailable=button('Говорить',()=>{},'call-mic');unavailable.disabled=true;unavailable.setAttribute('aria-label','Голосовой ввод недоступен в этом браузере');host.append(unavailable)}
+  if(speak){speak.className='green call-mic';speak.prepend(phoneIcon('mic'));const action=speak.onclick;speak.onclick=()=>{field.hidden=false;send.hidden=false;action()};host.append(speak)}else{const unavailable=button('Говорить',()=>{},'call-mic');unavailable.disabled=true;unavailable.setAttribute('aria-label','Голосовой ввод недоступен в этом браузере');host.append(unavailable)}
   const hint=el('p',help,'panel');hint.hidden=true;
   const controls=el('div','','call-controls');
   controls.append(showText,phoneButton('Подсказка','💡',()=>{hint.hidden=!hint.hidden}),phoneButton('Завершить','☎',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
@@ -555,7 +564,7 @@ function render() {
     const host=el('section','','call');view.append(host);host.append(callPortrait());
     if(callActive)host.append(callTimer());
     if(!callActive){
-      host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p','Учебный звонок'));
+      host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p',callEnded?'Учебный звонок':'Входящий учебный звонок','call-caption'));
       if(callEnded&&callLastLine){
         const farewell=[callLastLine.zh,callLastLine.py,callLastLine.ru],status=statusLine();
         host.append(phrase(farewell));
