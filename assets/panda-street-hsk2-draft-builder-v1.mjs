@@ -18,7 +18,7 @@ if(mic){mic.textContent='🎙 Говорить';transcript.hidden=true;confirm.h
 // Reference layout: artwork, title, assembly slots, translation, help, practice, navigation.
 const titleRow=document.createElement('div');titleRow.className='builder-title';const puzzle=crop([30,405,155,134]);puzzle.classList.add('puzzle-art');heading.before(titleRow);titleRow.append(puzzle,heading,badge);
 const slotsPanel=frame.querySelector('#slots').parentElement;const instruction=document.createElement('p');instruction.className='instruction';instruction.textContent='Составь предложение';slotsPanel.prepend(instruction);promptPanel.before(slotsPanel);promptPanel.querySelector('p:nth-child(2)').hidden=true;
-const help=qEarly('help');help.classList.add('help-toggle');help.textContent='💡 Подсказка';promptPanel.after(help,hintPanel);help.setAttribute('aria-expanded','false');
+const help=qEarly('help');help.classList.add('help-toggle');help.textContent='💡 Подсказка';help.setAttribute('aria-label','Подсказка');promptPanel.after(help,hintPanel);help.setAttribute('aria-expanded','false');
 const practiceLabel=document.createElement('p');practiceLabel.className='instruction practice-label';practiceLabel.textContent='🎯 Собери предложение';frame.querySelector('#words').before(practiceLabel);
 const nav=frame.querySelector('.nav');nav.prepend(qEarly('back'));const counter=document.createElement('span');counter.className='nav-count';counter.setAttribute('aria-hidden','true');nav.insertBefore(counter,qEarly('next'));
 function qEarly(id){return root.getElementById(id)}
