@@ -483,3 +483,8 @@ body[data-screen="lesson"][data-stage="4"] #view {gap:6px;align-content:start}
   border-radius:9px;
   background:#e1ebaa;
 }
+@media (max-height:700px) {
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] #view {gap:3px}
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] .phrase-teaching svg {max-height:82px}
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] details {padding-block:3px}
+}
