@@ -139,12 +139,19 @@ with sync_playwright() as p:
             assert page.locator("body").get_attribute("data-stage")=="3"
             capture("04-tones")
             assert page.locator(".approved-tones-host .tone").count()==4
+            assert page.locator(".approved-tones-host .tone span").all_text_contents()==["wǒ","yǒu","diǎn","máng"]
+            assert page.locator(".approved-tones-host .tone").evaluate_all("(nodes)=>nodes.map(n=>n.dataset.lexicalTone)")==["3","3","3","2"]
+            assert "не измерение" in page.locator(".approved-tones-host .tone-guide").inner_text()
+            assert page.locator(".approved-tones-host .brand-art").get_attribute("src").endswith("/listening-banner.webp")
             assert page.locator(".approved-tones-host .hanzi").inner_text()=="我有点忙。"
             assert page.locator(".approved-tones-host .score strong").inner_text()=="—"
             click("Скорость эталона")
             assert page.locator(".approved-tones-host .rate").inner_text()=="×0.9"
             click("Другой пример")
             assert page.locator(".approved-tones-host .hanzi").inner_text()=="最近怎么样？"
+            assert page.locator(".approved-tones-host .tone span").all_text_contents()==["zuì","jìn","zěn","me","yàng"]
+            assert page.locator(".approved-tones-host .tone").evaluate_all("(nodes)=>nodes.map(n=>n.dataset.lexicalTone)")==["4","4","3","0","4"]
+            assert page.locator(".approved-tones-host .tone[data-lexical-tone='0'] svg circle").count()==1
             click("Вернуться к основной фразе")
             assert page.locator(".approved-tones-host .hanzi").inner_text()=="我有点忙。"
             click("Далее")
