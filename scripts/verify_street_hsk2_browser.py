@@ -114,7 +114,7 @@ with sync_playwright() as p:
                     assert page.get_by_text("Умирать, смерть",exact=True).is_visible()
                     assert page.get_by_text("В разговоре",exact=True).is_visible()
                     panda=page.locator(".secret-panda-art")
-                    assert panda.count()==1 and panda.get_attribute("viewBox")=="0 535 335 620"
+                    assert panda.count()==1 and panda.get_attribute("viewBox")=="0 570 335 360"
                     assert panda.locator("image").get_attribute("href").endswith("/02b-secrets.png")
                 if n==2:
                     click("累")
