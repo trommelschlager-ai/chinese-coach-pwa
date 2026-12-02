@@ -9,7 +9,7 @@ assert.match(html,/hsk2-six-screens-v414\.js\?v=418/);
 assert.match(html,/hsk2-six-screens-v414\.css\?v=414/);
 const vc=new VirtualConsole(),errors=[];
 vc.on('jsdomError',e=>errors.push(e.message));vc.on('error',e=>errors.push(String(e)));
-const dom=new JSDOM(html,{url:'https://example.org/hsk2-life-course.html?topic=0',runScripts:'dangerously',virtualConsole:vc});
+const dom=new JSDOM(html,{url:'https://example.org/hsk2-life-course.html?view=topic&topic=0',runScripts:'dangerously',virtualConsole:vc});
 const w=dom.window,doc=w.document;
 let current=null,starts=0;
 class SR{

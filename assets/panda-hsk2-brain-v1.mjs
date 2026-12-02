@@ -4,18 +4,19 @@ import {recordedPandaAnswer} from './panda-recorded-qa-v358.mjs?v=381';
 import {clarificationLine} from './panda-clarification-map-v504.mjs?v=505';
 import {everydayMeaning} from './panda-everyday-meaning-v515.mjs';
 import {knownBasicContext,replyBasicContext} from './panda-hsk2-basic-context-v1.mjs?v=5';
+import {fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
 export const norm=s=>String(s||'').normalize('NFC').replace(/[\p{P}\s]/gu,'').toLowerCase();
 export const getTopic=id=>HSK2_TOPICS.find(t=>t.id===Number(id));
 export const line=a=>({hanzi:a[0],pinyin:a[1]||'',ru:a[2]||'',audioKey:a[0]});
 export const prompt=q=>line([q.q,q.p,q.ru]);
 const patterns={
-101:[/^我(?:来自|是)[\p{Script=Han}]{1,12}$/u,/^我(?:现在)?住在[\p{Script=Han}]{1,14}$/u,/^我(?:的爱好是|喜欢|不喜欢)[\p{Script=Han}]{1,15}$/u],
+101:[/^我来自[\p{Script=Han}]{1,12}$/u,/^我(?:现在)?住在[\p{Script=Han}]{1,14}$/u,/^我(?:的爱好是|喜欢|不喜欢)[\p{Script=Han}]{1,15}$/u],
 102:[/^(?:我)?(?:每天|早上)?[一二两三四五六七八九十0-9]{1,3}点半?起床$/u,/^(?:我)?(?:早上)?(?:洗脸|刷牙|吃早饭|不吃早饭|喝茶|喝咖啡|去上班)$/u,/^(?:我)?起床以后(?:洗脸|刷牙|吃早饭|喝茶|喝咖啡)$/u,/^(?:我)?(?:早上)?(?:吃|不吃)早饭$/u,/^(?:我)?(?:每天)?[一二两三四五六七八九十0-9]{1,3}点半?去上班$/u,/^(?:我)?(?:晚上)?[一二两三四五六七八九十0-9]{1,3}点半?睡觉$/u],
 103:[/^我(?:现在)?(?:不工作|在[\p{Script=Han}]{1,12}工作)$/u,/^(?:我)?(?:在[\p{Script=Han}]{1,12}学习|不在学校学习)$/u,/^(?:我)?(?:会|不会)说(?:一点)?中文$/u],
 104:[/^我(?:喜欢|不喜欢|的爱好是)[\p{Script=Han}]{1,16}$/u,/^我周末(?:喜欢|常常|有时候|不)[\p{Script=Han}]{1,16}$/u,/^(?:我)?(?:很喜欢|喜欢|不喜欢)运动$/u],
-105:[/^(?:我)?(?:明天(?:下午)?)?(?:有空|没空|没有时间|有时间)$/u,/^(?:我们)?(?:上午|下午|晚上)?[一二两三四五六七八九十0-9]{1,3}点半?(?:见面)?吧?$/u,/^(?:我们)?一起(?:去公园|吃饭|喝咖啡|看电影|学习中文)吧?$/u],
-106:[/^我昨天(?:看了电影|听了音乐|看了书|去了公园|上班了|没有上班|跑步了|游泳了|没做什么)$/u,/^(?:我)?(?:昨天)?(?:没有运动|没运动|跑步了|游泳了|运动了)$/u,/^(?:我)?(?:去过|没去过|没有去过)上海$/u],
-107:[/^我(?:明天)?(?:打算|想|准备|不打算)[\p{Script=Han}]{1,16}$/u,/^我(?:下个月)?(?:想去[\p{Script=Han}]{1,12}|不打算旅行)$/u,/^因为我(?:喜欢|想)[\p{Script=Han}]{1,16}$/u],
+105:[/^(?:我)?(?:明天(?:下午)?)?(?:我)?(?:有空|没空|没有时间|有时间)$/u,/^(?:我们)?(?:上午|下午|晚上)?[零〇一二两三四五六七八九十0-9]{1,3}点(?:半|一刻|三刻|[零〇一二两三四五六七八九十0-9]{1,3}分?)?(?:见面)?吧?$/u,/^(?:我们)?一起(?:去公园|吃饭|喝咖啡|看电影|学习中文)吧?$/u],
+106:[/^我昨天(?:看了电影|听了音乐|看了书|去了公园|上班了|没有上班|跑步了|游泳了|没做什么)$/u,/^(?:我)?(?:昨天)?(?:没有运动|没运动|跑步了|游泳了|运动了)$/u,/^(?:我)?(?:去年)?(?:去过|没去过|没有去过)上海$/u],
+107:[/^我(?:明天)?(?:不打算|打算|想|准备)(?:在家)?(?:去|学|看|听|吃|喝|做|买|参加|练习|工作|上班|上学|休息|运动|跑步|游泳|旅行|睡觉|见|约|读|写|打|玩|帮|准备|学习|复习)[\p{Script=Han}]{0,16}$/u,/^我(?:下个月)?(?:想去[\p{Script=Han}]{1,12}|不打算旅行)$/u,/^因为我(?:喜欢|想)[\p{Script=Han}]{1,16}$/u],
 108:[/^我(?:想|不想)买[\p{Script=Han}]{1,16}$/u,/^我喜欢[\p{Script=Han}]{1,6}色$/u,/^(?:这件衣服)?(?:很好看|很漂亮|太贵了|很便宜|不喜欢)$/u],
 109:[/^(?:我)?(?:今天)?(?:很好|身体很好|不舒服|有点儿不舒服|好多了)$/u,/^(?:我)?(?:有点儿)?(?:头疼|发烧了|不舒服|没事)$/u,/^我(?:现在)?想(?:休息|休息一下|看医生|喝水)$/u],
 110:[/^(?:你好)?我(?:也)?很高兴认识你$/u,/^(?:好啊|可以|不好意思我没空|下次吧|我周末没空)$/u,/^(?:我们)?在[\p{Script=Han}]{1,12}见面吧?$/u]};
@@ -250,6 +251,97 @@ export function replyHSK2(raw,id,index,done=false,context=null){
  const spoken=restoreDiscourse(raw,d,out.spoken||out.answer||knownHSK2(d.body));return {...out,...(spoken?{spoken}:{}),...(out.kind==='accepted'&&spoken?{answer:spoken}:{})};}
  return out;}
  const input=norm(raw);
+ if(!done&&Number(id)===105&&index===1&&patterns[105][1].test(input.normalize('NFKC'))){
+  const normalized=input.normalize('NFKC');
+  const clock=normalized.replace(/^(?:我们)?(?:上午|下午|晚上)?/u,'').replace(/(?:见面)?吧?$/u,'');
+  if(!fullDayAnswer(clock,0))return {kind:'unknown',line:clarificationLine(6),context};
+  if(!/[?？]/u.test(raw)&&normalized!==input)return {kind:'variant',spoken:knownHSK2(normalized)};
+ }
+ if(!done&&Number(id)===106&&index===2&&!/[?？]/u.test(raw)){
+  const experience=/^(?:我)?(?:去年)?(去过|没去过|没有去过)(上海)?$/u.exec(input);
+  if(experience&&!experience[2]&&!input.includes('去年')){
+   const [pinyin,ru]={
+    去过:['qùguo','Я бывал(а) в Шанхае.'],
+    没去过:['méi qùguo','Я не бывал(а) в Шанхае.'],
+    没有去过:['méiyǒu qùguo','Я не бывал(а) в Шанхае.']
+   }[experience[1]];
+   return {kind:'variant',spoken:line([raw,(input.startsWith('我')?'wǒ ':'')+pinyin,ru])};
+  }
+ }
+ const topicId=Number(id);
+ if(!done&&topicId===104&&!/[?？]/u.test(raw)){
+  if((index===0||index===1)&&Object.hasOwn(HOBBIES,input)){
+   const [py,ru]=HOBBIES[input];
+   return {kind:'variant',spoken:line([raw,py+'.',index===1?'По выходным люблю '+ru+'.':'Мне нравится: '+ru+'.'])};
+  }
+  if(index===0&&/^(?:我)?(?:没有(?:什么)?爱好|没什么爱好)$/u.test(input))
+   return {kind:'variant',spoken:line([raw,'','У меня нет особых увлечений.'])};
+  const sportAnswers={
+   喜欢:['Xǐhuan.','Да, люблю заниматься спортом.'],
+   不喜欢:['Bù xǐhuan.','Не люблю заниматься спортом.'],
+   不太喜欢:['Bú tài xǐhuan.','Не очень люблю заниматься спортом.']
+  };
+  if(index===2&&Object.hasOwn(sportAnswers,input)){
+   const [py,ru]=sportAnswers[input];
+   return {kind:'variant',spoken:line([raw,py,ru])};
+  }
+ }
+
+ if(!done&&topicId===103&&!/[?？]/u.test(raw)){
+  const workAnswers=[
+   {在家:['Zài jiā.','Работаю дома.'],在公司:['Zài gōngsī.','Работаю в компании.'],在办公室:['Zài bàngōngshì.','Работаю в офисе.'],不工作:['Bù gōngzuò.','Не работаю.']},
+   {在学校:['Zài xuéxiào.','Учусь в школе.'],在家:['Zài jiā.','Учусь дома.'],是的:['Shì de.','Да, учусь в школе.'],不是:['Bú shì.','Нет, я не учусь в школе.']},
+   {会:['Huì.','Умею говорить по-китайски.'],不会:['Bú huì.','Не умею говорить по-китайски.'],会一点:['Huì yìdiǎn.','Немного говорю по-китайски.'],一点儿:['Yìdiǎnr.','Немного говорю по-китайски.'],一点:['Yìdiǎn.','Немного говорю по-китайски.']}
+  ][index];
+  if(workAnswers&&Object.hasOwn(workAnswers,input)){
+   const [py,ru]=workAnswers[input];
+   return {kind:'variant',spoken:line([raw,py,ru])};
+  }
+ }
+
+ if(!done&&topicId===101&&index===0&&!/[?？]/u.test(raw)){
+  const origin=input.match(/^(?:我是)?(俄罗斯|中国|美国|英国|法国|德国|日本|韩国|加拿大|澳大利亚|印度|泰国|荷兰|意大利|西班牙|越南|新加坡)(人)?$/u);
+  if(origin&&(!input.startsWith('我是')||origin[2])){
+   const option=getTopic(101).questions[0].options.find(([hanzi])=>norm(hanzi)==='我来自'+origin[1]);
+   return {kind:'variant',spoken:option?line([raw,'',option[2]]):knownHSK2(raw)};
+  }
+  if(/^我(?:不)?是/u.test(input))
+   return {kind:'unknown',line:line(['那你来自哪里？','Nà nǐ láizì nǎlǐ?','А откуда ты?']),context};
+ }
+
+ if(!done&&topicId===108&&index===2&&/^(?:我)?(?:能|可以)(?:试试|试穿)(?:吗)?$/u.test(input))
+  return {kind:'social',line:line(['可以。','Kěyǐ.','Можно.']),context};
+ if(!done&&!/[?？]/u.test(raw)){
+  const color=/^(?:我喜欢)?(?:红|蓝|黑|白|绿|黄|紫|粉|橙|灰|棕|米|深蓝|浅蓝)色$/u.test(input);
+  const reviewed=topicId===107&&index===0?/^(?:我)?(?:明天)?(?:没有计划|还没想好)$/u.test(input)
+   :topicId===107&&index===2?input==='因为工作需要'
+   :topicId===108&&index===1?color
+   :topicId===108&&index===2?/^(?:有点儿?贵|太小了|太大了)$/u.test(input):false;
+  if(reviewed)return {kind:'variant',spoken:knownHSK2(raw)};
+  if(topicId===108&&index===1&&/^我喜欢.+色$/u.test(input)&&!/^我喜欢(?:这|那)个颜色$/u.test(input))
+   return {kind:'unknown',line:clarificationLine(6),context};
+ }
+ if(!done&&!/[?？]/u.test(raw)){
+  if(topicId===109&&index===1){
+   const symptoms={
+    肚子疼:['dùzi téng','Болит живот.'],
+    嗓子疼:['sǎngzi téng','Болит горло.']
+   };
+   const symptom=input.replace(/^我/u,'');
+   const fever=/^(?:我)?(不|没)发烧但是头疼$/u.exec(input);
+   if(fever)return {kind:'variant',spoken:line([raw,(input.startsWith('我')?'Wǒ ':'')+(fever[1]==='没'?'méi':'bù')+' fāshāo, dànshì tóu téng.','Температуры нет, но болит голова.'])};
+   if(Object.hasOwn(symptoms,symptom)){
+    const [py,ru]=symptoms[symptom];
+    return {kind:'variant',spoken:line([raw,(input.startsWith('我')?'Wǒ ':'')+py+'.',ru])};
+   }
+  }
+  if(topicId===110&&index===2){
+   if(/^(?:我们)?(?:就)?在(?:昨天|今天|明天|后天|早上|上午|下午|晚上)(?:见(?:面)?吧?)?$/u.test(input))
+    return {kind:'unknown',line:line(['我们在哪儿见面？','Wǒmen zài nǎr jiànmiàn?','Где мы встретимся? Назови место.']),context};
+   if(/^(?:我们)?(?:就)?在(?:地铁站|门口|咖啡馆|公园|学校)(?:见(?:面)?吧?)?$/u.test(input))
+    return {kind:'variant',spoken:knownHSK2(raw)};
+  }
+ }
  const aspect=everydayAspect(raw,context);if(aspect)return aspect;
  const early=spokenEveryday(raw,context);if(early)return early;
  const basicContext=replyBasicContext(raw,context);if(basicContext)return basicContext;

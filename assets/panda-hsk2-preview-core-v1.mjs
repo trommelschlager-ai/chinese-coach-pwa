@@ -366,7 +366,7 @@ function respondIndependentNatural(input){
  note(natural.message);
  return true;
 }
-function submitHSK2(input){
+function submitHSK2(input,checked=null){
  // "Своя фраза" is conversation, not a scored HSK2 quiz.
  if(hsk2.openChat){
   const out=replyHSK2(input,hsk2.id,hsk2.index,true,hsk2.context);
@@ -393,11 +393,8 @@ function submitHSK2(input){
    'Продолжай разговор своими словами. Тоны произношения не оценивались.');
   return;
  }
- const t=getTopic(hsk2.id),q=t.questions[hsk2.index],prior=state.display,out=replyHSK2(input,hsk2.id,hsk2.index,hsk2.done,hsk2.context);
- // Origin-question wildcard used to accept any 我是… as a nationality.
- // A reviewed profession is an independent statement, not an origin answer.
- const possibleRoleInsteadOfOrigin=hsk2.id===101&&hsk2.index===0&&/^我(?:不)?是/.test(normalize(input));
- if(out.kind!=='accepted'&&(out.kind!=='variant'||possibleRoleInsteadOfOrigin||(['work-place','job-role','job-liking','work-busy','job-change','after-work'].includes(state.naturalAwaiting)||/^(intro-|family-|hobby-frequency:|food-|routine-|weather-|shop-|travel-|health-)/.test(String(state.naturalAwaiting||''))))&&respondIndependentNatural(input))return;
+ const t=getTopic(hsk2.id),q=t.questions[hsk2.index],prior=state.display,out=checked??replyHSK2(input,hsk2.id,hsk2.index,hsk2.done,hsk2.context);
+ if(out.kind!=='accepted'&&(out.kind!=='variant'||(['work-place','job-role','job-liking','work-busy','job-change','after-work'].includes(state.naturalAwaiting)||/^(intro-|family-|hobby-frequency:|food-|routine-|weather-|shop-|travel-|health-)/.test(String(state.naturalAwaiting||''))))&&respondIndependentNatural(input))return;
  const known=out.spoken||knownHSK2(input);const legacy=known?null:analyzeLearner(input,[1,2,3,4,5,6,7],null,curriculum,false);
  const spoken=known?{known:true,pinyin:known.pinyin,translation:known.ru}:legacy?.known?legacy:null;
  if('context' in out)hsk2.context=out.context;
@@ -407,7 +404,20 @@ function submitHSK2(input){
  const c=explainPandaAnswer441(input,{prompt:null,confidence:state.confidence})||correctPandaGrammarV2(input,{prompt:null,confidence:state.confidence})||correctCommonPhrase(input);
  if(c){learner(input,c.spoken);recordCorrection(input,c.spoken);note(c.message);render();return;}
  learner(input,spoken);hsk2.unknown++;if(out.line)say(out.line,true);note('Ответ не подтверждён. Текущий вопрос: '+(state.prompt?.line?.panda||q.q));return;
- }else{learner(input,spoken);if(out.action==='slow')state.slow=true;if(out.action==='repeat'&&prior){say(prior,true);return;}if(out.line)say(out.line,!out.followup);if(out.followup)say(out.followup,true);if(out.coachNote)note(out.coachNote);if(out.kind==='end')hsk2.done=true;return;}
+ }else{
+  learner(input,spoken);
+  if(out.action==='slow')state.slow=true;
+  const activeQuestion=state.prompt?.line;
+  const repeatLine=!hsk2.done&&activeQuestion?activeQuestion:prior;
+  if(out.action==='repeat'&&repeatLine){say(repeatLine,true);return;}
+  if(out.line)say(out.line,!out.followup);
+  if(out.followup)say(out.followup,true);
+  if(out.kind==='end')hsk2.done=true;
+  if(out.coachNote)note(out.coachNote);
+  else if(!hsk2.done&&(out.kind==='social'||out.kind==='question'))
+   note('Текущий вопрос: '+q.q+' — '+q.ru);
+  return;
+ }
  if(hsk2.index+1<t.questions.length){hsk2.index++;askHSK2();return;}
  if(state.mode==='nonstop'){hsk2.id=HSK2_TOPICS[(HSK2_TOPICS.findIndex(x=>x.id===hsk2.id)+1)%HSK2_TOPICS.length].id;hsk2.index=0;askHSK2();return;}
  hsk2.done=true;say(hsk2Line(['很好！','Hěn hǎo!','Раунд завершён. Точных ответов: '+hsk2.exact+'. Вариантов по смыслу: '+hsk2.similar+'. Не распознано: '+hsk2.unknown+'. Тоны не оценивались.']));
@@ -503,6 +513,11 @@ function submit(raw){
   const question=getTopic(hsk2.id).questions[hsk2.index];
   const full=courseFragmentModel(input,hsk2.id,hsk2.index,question);
   if(full){
+   const result=replyHSK2(input,hsk2.id,hsk2.index,false,hsk2.context);
+   if(result.kind==='accepted'||result.kind==='variant'){
+    submitHSK2(input,result);
+    return;
+   }
    learner(input,null);
    modelFullAnswer(full);
    return;
@@ -760,11 +775,8 @@ function submit(raw){
      followup=q?{hanzi:q.hanzi,pinyin:q.pinyin,ru:q.ru,lesson:state.lockedTopic,audioKey:q.hanzi,accepted:[]}:null;
    }
    else if(followup&&followup.intent!=='relative-age'&&!followup.isContextual){
-     if(state.allowed.length>1&&state.turns%3===0){
-      const currentIndex=state.allowed.indexOf(state.topic);
-      state.cursor=(currentIndex+1)%state.allowed.length;state.askedInTopic=0;
-     }
-     const selected=state.allowed[state.cursor%state.allowed.length]||state.topic;
+     // A generic follow-up stays on the learner's current topic.
+     const selected=state.allowed.includes(state.topic)?state.topic:state.allowed[state.cursor%state.allowed.length];
      followup=pickCoursePrompt(selected,curriculum,state.questions.concat(input),new Date(),{...state.profile,unlocked:state.allowed})||followup;
     }
    // v425: keep a spontaneous learner question on its own topic and avoid echoing it.
@@ -947,7 +959,7 @@ function startRecognition(){
   clearTimeout(watchdog);
   stopRecognition();
   const confidence=selected.confidence;
-  if(confidence!==null&&confidence<.65){
+  if(selected.recovered||confidence===null||confidence<.65){
    // The ASR transcript is uncertain: the learner must approve it before any dialogue update.
    state.confidence=null;$('message').value=text;
    state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence,contentVerified:false,toneVerified:false};
