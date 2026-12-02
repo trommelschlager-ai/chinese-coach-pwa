@@ -17,6 +17,12 @@ body[data-stage="-1"] .street-course-name{display:block;color:#f5dcad;font-size:
   body[data-stage="-1"] .cover-grid{grid-auto-rows:minmax(60px,1fr);align-content:stretch}
   body[data-stage="-1"] .cover-grid .tile{height:100%}
 }
+
+/* Approved cover is full-bleed; its shadow root preserves the exact approved CSS. */
+body[data-stage="-1"]{background:#40230e}
+body[data-stage="-1"] main{padding:0;gap:0;max-width:480px;background:#40230e;min-height:100dvh}
+body[data-stage="-1"] #view{display:block;flex:1;padding:0;gap:0;min-width:0}
+body[data-stage="-1"] .nav{display:none}
 </style><script src="./assets/vendor/hanzi-writer.min.js"></script></head>
 <body><main>
 <header><button id="home" aria-label="К началу урока">←</button><div class="brand">PANDA STREET · HSK 2<span class="street-course-name" lang="zh-Hans">真正的中文</span></div><span id="counter" class="sub"></span></header>
