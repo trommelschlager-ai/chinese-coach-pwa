@@ -1092,6 +1092,59 @@ body[data-stage="7"] .nav button.green{
   body[data-stage="7"] .recap-actions>details>summary{min-height:52px;font-size:19px}
   body[data-stage="7"] .recap-scene{height:auto;aspect-ratio:720/228}
 }
+
+/* Recap: approved 08-recap.png composition. Keep original artwork and actual controls. */
+body[data-screen="lesson"][data-stage="7"] #view>h1{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:clamp(18px,5.1vw,25px);line-height:1.12;text-shadow:0 2px 2px #4e210b;
+}
+body[data-screen="lesson"][data-stage="7"] #view>h1::before{
+  content:'';flex:none;width:clamp(26px,8vw,36px);aspect-ratio:1;border-radius:50%;
+  background:url('./docs/design-lock/references/hsk2-v1-part-02/08-recap.png') no-repeat 3.5% 13.9%;
+  background-size:672.14% 1194.29%;
+}
+body[data-stage="7"] .recap-topic>span:first-child,
+body[data-stage="7"] .recap-topic>span:last-child{
+  padding:4px 8px;border:1px solid #ffc96a;border-radius:999px;
+  box-shadow:inset 0 1px #fff3cc,0 1px 3px #8f4b1544;white-space:nowrap;
+}
+body[data-stage="7"] .recap-topic>span:first-child{
+  background:linear-gradient(#c17a27,#713500);color:#fff8df;
+}
+body[data-stage="7"] .recap-topic>span:last-child{
+  background:linear-gradient(#fffdf1,#ffdfa4);color:#672b12;
+}
+body[data-stage="7"] .recap-story>.cardline>.zh{font-weight:850}
+body[data-stage="7"] .recap-story>.cardline>.py{
+  background:linear-gradient(90deg,#f6f7ce,#dbe79a,#f6f7ce);font-weight:750;
+}
+body[data-stage="7"] .recap-story>.cardline>div:last-child:not(.zh):not(.py){
+  border:1px solid #e6b45e;border-radius:999px;background:linear-gradient(#fffaf0,#ffdeb0);
+  padding:4px 7px;font-size:clamp(14px,4vw,18px);font-weight:750;color:#672b12;line-height:1.18;
+}
+body[data-stage="7"] .recap-actions>details>summary::before{box-shadow:1px 0 0 #b77632}
+body[data-screen="lesson"][data-stage="7"] .nav{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);grid-template-areas:"back progress" "finish finish";
+}
+body[data-screen="lesson"][data-stage="7"] .nav>button:first-child{grid-area:back}
+body[data-screen="lesson"][data-stage="7"] .nav>.recap-progress{grid-area:progress}
+body[data-screen="lesson"][data-stage="7"] .nav>button.green{
+  grid-area:finish;display:flex;align-items:center;justify-content:center;gap:8px;
+  color:#fff9e6;font-weight:900;text-shadow:0 2px 2px #235508;
+}
+body[data-screen="lesson"][data-stage="7"] .nav>button.green::before{
+  content:'';width:30px;aspect-ratio:1;flex:none;border-radius:5px;
+  background:url('./docs/design-lock/references/hsk2-v1-part-02/08-recap.png') no-repeat 19.2% 98.2%;
+  background-size:871.3% 1548.1%;
+}
+@media(min-height:720px){
+  body[data-stage="7"] .recap-scene{border-radius:8px}
+  body[data-stage="7"] .recap-actions>details>summary::before{margin-right:12px}
+}
+@media(max-height:719px){
+  body[data-stage="7"] .recap-story>.cardline>div:last-child:not(.zh):not(.py){padding:2px 5px}
+  body[data-screen="lesson"][data-stage="7"] .nav>button.green::before{width:24px}
+}
 `;
     const topic=el('div','','recap-topic');
     const topicText=el('span');
