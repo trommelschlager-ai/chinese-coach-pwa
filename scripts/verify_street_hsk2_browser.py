@@ -234,6 +234,9 @@ with sync_playwright() as p:
         ring_notes=page.evaluate("window.__ringNotes")
         page.clock.run_for(3000)
         assert page.evaluate("window.__ringNotes")==ring_notes, "ringtone continued after decline"
+        assert page.locator("body").get_attribute("data-stage")=="5", "declined call did not open constructor"
+        page.locator(".draft-builder-host").get_by_role("button",name="Назад",exact=True).click()
+        assert page.locator("body").get_attribute("data-stage")=="4", "constructor back did not return to dialogue"
         page.locator("#home").click()
         page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).openLessonCall()")
         page.clock.run_for(19000)
