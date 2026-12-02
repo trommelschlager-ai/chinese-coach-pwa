@@ -477,20 +477,27 @@ with sync_playwright() as p:
         assert tired_audio["src"].endswith("/13_you_can_say_tired.mp3") and tired_audio["started"] and not tired_audio["error"]
         page.get_by_role("button",name="Другой пример",exact=True).click()
         assert page.get_by_text("你可以说：还行。",exact=True).is_visible()
+        page.get_by_role("button",name="Написать",exact=True).click()
+        page.get_by_role("textbox",name="Ответ Панде").fill("我有点累。")
+        page.get_by_role("button",name="Отправить",exact=True).click()
+        assert page.get_by_text("为什么有点累？",exact=True).is_visible()
+        page.wait_for_function("window.__realCallAudio[4]?.ended",timeout=10000)
+        followup=page.evaluate("window.__realCallAudio[4]")
+        assert followup["src"].endswith("/L01-029.mp3") and followup["started"] and not followup["error"]
         page.get_by_role("button",name="Завершить",exact=True).click()
         assert page.locator("body").get_attribute("data-audio-playing")=="no"
         page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).go(2)")
         page.get_by_role("button",name="Воспроизвести диалог",exact=True).click()
-        page.wait_for_function("window.__realCallAudio[5]?.ended",timeout=12000)
-        listening=page.evaluate("window.__realCallAudio.slice(4)")
+        page.wait_for_function("window.__realCallAudio[6]?.ended",timeout=12000)
+        listening=page.evaluate("window.__realCallAudio.slice(5)")
         assert [x["src"].split("/")[-1] for x in listening]==["05.mp3","06.mp3"]
         assert all(x["started"] and x["ended"] and not x["error"] for x in listening)
         page.locator(".approved-listening-host .choice[data-answer=B]").click()
         assert page.evaluate("JSON.parse(localStorage.getItem('panda-street-hsk2-lesson1-flow')).listening")
         page.get_by_role("button",name="Далее",exact=True).click()
         page.get_by_role("button",name="Слушать эталон",exact=False).click()
-        page.wait_for_function("window.__realCallAudio[6]?.ended",timeout=10000)
-        example=page.evaluate("window.__realCallAudio[6]")
+        page.wait_for_function("window.__realCallAudio[7]?.ended",timeout=10000)
+        example=page.evaluate("window.__realCallAudio[7]")
         assert example["src"].endswith("/01.mp3") and example["started"] and not example["error"]
         print("Real browser media: verified call opening, spoken hint, listening dialogue and pronunciation example")
     except Exception as e:

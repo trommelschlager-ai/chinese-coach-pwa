@@ -137,6 +137,12 @@ const STREET_HEADER_CSS=`
 .write:active{transform:translateY(1px)}
 
 .nav #next{border-radius:999px;border:3px solid #ffdc81;box-shadow:inset 0 1px 4px #fff0ae,0 2px 4px #744010aa}
+.word{position:relative;grid-template-rows:auto auto;align-content:center}
+.word>.audio:not(:disabled){position:absolute;inset:0;grid-area:auto;min-height:44px;width:100%;height:100%;justify-content:flex-end;align-items:flex-start;padding:4px;background:transparent;border:0;box-shadow:none}
+.word>.audio svg{width:18px;height:18px;padding:2px;color:#742e0a;background:#ffe5ad;border:1px solid #cf9147;border-radius:50%}
+.word>.audio span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.word>.pic+div{padding-right:17px}
+
 @media(max-height:700px){.hero-copy{margin-bottom:3px}.hero-copy::before{font-size:12px;bottom:calc(100% + 1px)}}
 `;
 

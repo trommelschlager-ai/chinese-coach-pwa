@@ -1,3 +1,4 @@
+import {findApprovedLessonOneClip} from './panda-street-hsk2-approved-l01-audio.mjs';
 import {streetReferenceArt} from './panda-street-hsk2-ref-art.mjs';
 import {mountDraftBuilder} from './panda-street-hsk2-draft-builder-v1.mjs';
 import {mountApprovedTones} from './panda-street-hsk2-approved-tones-v1.mjs';
@@ -65,7 +66,7 @@ const tiredHintAudio = Object.freeze({
   src: './assets/panda-street-audio/hsk2-pack01-20261202/13_you_can_say_tired.mp3',
   voiceId: STREET_APPROVED_MALE_VOICE_ID
 });
-const lookupLessonAudio = text => text===tiredHint[0] ? tiredHintAudio : text===openingHint[0] ? openingHintAudio : (String(text??'').replace(/[\s\p{P}]/gu,'')==='喂'?verifiedGreeting:null) || lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true}) || reusedLessonAudio.find(clip=>clip.hanzi.replace(/[\s\p{P}]/gu,'')===String(text??'').replace(/[\s\p{P}]/gu,'')) || null;
+const lookupLessonAudio = text => text===tiredHint[0] ? tiredHintAudio : text===openingHint[0] ? openingHintAudio : (String(text??'').replace(/[\s\p{P}]/gu,'')==='喂'?verifiedGreeting:null) || lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true}) || reusedLessonAudio.find(clip=>clip.hanzi.replace(/[\s\p{P}]/gu,'')===String(text??'').replace(/[\s\p{P}]/gu,'')) || findApprovedLessonOneClip(text);
 const stages = ['Новые слова и иероглифы','Ключевые фразы и выражения','Аудирование','Произношение и тоны','Диалог','Конструктор предложений','Street Challenge','Моя история и итоги'];
 const words=LESSON1.words;
 const streetPhrases=LESSON1.phrases;
@@ -1209,14 +1210,22 @@ body[data-screen="lesson"][data-stage="7"] .nav>button.green::before{
     // Illustration from the exact stored reference, excluding the example story and fake buttons.
     scene.append(streetReferenceArt('recap-scene','approved-crop'));
     const summary=el('section','','recap-story');
-    summary.append(el('h2','Моя история'));
+    const storyHeading=el('h2','Моя история');
+    summary.append(storyHeading);
     const recap=challengeRecap.length?challengeRecap:callRecap;
     if(recap.length){
       const lines=recap.map(x=>[x.zh,x.py,x.ru]);
       summary.append(el('p',challengeRecap.length?'По ответу в Street Challenge':'По ответам в звонке','sub'));
       summary.append(phrase([lines.map(x=>x[0]).join(' '),lines.map(x=>x[1]).join(' '),lines.map(x=>x[2]).join(' ')]));
       const status=statusLine(),play=playControl(lines,'Прослушать историю',status);
-      if(play)summary.append(play,status);else summary.append(el('p','Озвучка истории пока недоступна.','sub'));
+      if(play){
+        const storyHeader=el('div','','recap-story-header');
+        storyHeading.replaceWith(storyHeader);
+        play.textContent='♪';
+        play.setAttribute('aria-label','Прослушать историю');
+        storyHeader.append(storyHeading,play);
+        summary.append(status);
+      }else summary.append(el('p','Озвучка истории пока недоступна.','sub'));
       // Do not mix possibly contradictory statements from different exercises.
       if(challengeRecap.length&&callRecap.length)summary.append(details('История из звонка',...callRecap.map(x=>phrase([x.zh,x.py,x.ru]))));
     }else summary.append(el('p','Пока нет подтверждённых ответов для рассказа. Ответь Панде или пройди Street Challenge.','sub'));
