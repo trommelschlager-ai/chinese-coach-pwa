@@ -1432,3 +1432,15 @@ body[data-stage="1"][data-substep="0"] #view .phrase-hero-card {
     padding-block:4px;
   }
 }
+@media(max-height:700px) {
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view {gap:2px;padding-block:2px}
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .phrase-topic {padding-block:2px}
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .phrase-teaching {grid-template-columns:minmax(0,1.05fr) minmax(0,2fr);gap:4px}
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .secret-panda-art {width:100%;height:auto;max-height:none;object-fit:contain;filter:none}
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .phrase-focus {padding:3px;gap:2px}
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .secret-meaning {grid-template-columns:max-content minmax(0,1fr);gap:2px 5px;padding:3px 6px;font-size:12px;line-height:1.15}
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .secret-meaning dt {padding:1px 5px}
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .secret-example {padding:3px 48px 4px 6px;gap:2px}
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .secret-example .zh {font-size:clamp(25px,7vw,34px);line-height:1.05}
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view > details {padding-block:2px}
+}

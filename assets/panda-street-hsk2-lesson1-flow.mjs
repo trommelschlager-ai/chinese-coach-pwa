@@ -700,7 +700,9 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       const key=phrase(['死','sǐ','Умирать, смерть']);
       key.classList.add('phrase-focus');
       const teaching=el('section','','phrase-teaching');
-      teaching.append(streetReferenceArt('secrets-panda','approved-crop'),key);
+      const panda=approvedCrop('01','02b-secrets.png',[0,535,335,620]);
+      panda.classList.add('secret-panda-art');
+      teaching.append(panda,key);
       title.prepend(el('span','💡','secret-title-icon'));
       title.firstChild.setAttribute('aria-hidden','true');
       const meaning=el('dl','','phrase-note secret-meaning');
