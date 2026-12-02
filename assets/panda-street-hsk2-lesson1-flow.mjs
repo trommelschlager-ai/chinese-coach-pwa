@@ -664,6 +664,9 @@ body[data-stage="6"] #view>h1{color:#fff7df;text-align:center;border:2px solid #
 .challenge-controls button{min-height:44px;padding:6px;font-size:16px;border:1px solid #d6a356;background:linear-gradient(#fff9e8,#ffd994);color:#572910}
 .challenge-controls .challenge-mic{grid-column:1/-1;background:linear-gradient(#91df1d,#328a00 30%,#195903);border:2px solid #ffdc79;color:#fff;font-size:clamp(21px,6.6vw,29px);min-height:52px;border-radius:40px;box-shadow:0 3px 4px #80500f55,inset 0 1px 2px #e6ffa0;text-shadow:0 1px 2px #174700}
 .challenge-entry{display:grid;gap:5px}
+.challenge-entry[hidden]{display:none}
+body[data-stage="6"] #view>[role="status"]:empty{display:none}
+@media(max-height:700px){body[data-stage="6"] #view{gap:3px;padding-block:2px}.challenge-scene svg{max-height:17dvh}body[data-stage="6"] #view>h1{padding:4px}.challenge-goal{margin:0}}
 .challenge-entry textarea{min-height:54px}
 body[data-stage="6"] .nav{background:linear-gradient(#ffedc5,#eec17b);padding:6px 8px}
 body[data-stage="6"] .nav button{background:linear-gradient(#c17a27,#773901);border:2px solid #ffdc8d;color:white}
