@@ -17,6 +17,11 @@ jobs:
           node-version: '24'
       - name: Validate exact male voice mapping, bytes and cache references
         run: node --test tests/panda-street-hsk2-pack01-audio.test.mjs
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
       - name: Decode each new MP3 and check registry duration
         run: |
           python3 - <<'PY'
