@@ -126,6 +126,19 @@ with sync_playwright() as p:
             click("Завершить")
             click("К конструктору")
             capture("06-builder")
+            # Stage 6 uses the original artwork with live controls, not a flattened screenshot.
+            builder=page.locator(".draft-builder-host")
+            assert builder.locator(".builder-title .puzzle-art").count()==1
+            assert builder.locator(".nav-count").inner_text()=="1 / 3"
+            assert builder.locator("#help").get_attribute("aria-expanded")=="false"
+            assert not builder.locator("#hint").is_visible()
+            click("Подсказка")
+            assert builder.locator("#hint").is_visible()
+            assert builder.locator("#help").get_attribute("aria-expanded")=="true"
+            click("Подсказка")
+            assert not builder.locator("#hint").is_visible()
+            assert builder.locator("#slots").evaluate("(el) => el.getBoundingClientRect().top") < builder.locator(".task-prompt").evaluate("(el) => el.getBoundingClientRect().top")
+            assert builder.locator("#words").evaluate("(el) => el.getBoundingClientRect().top") > builder.locator("#help").evaluate("(el) => el.getBoundingClientRect().top")
             for words in [("我","有点","累"),("我","有点","忙"),("你","最近","怎么样")]:
                 for word in words:
                     page.locator(".draft-builder-host").get_by_role("button",name=word,exact=True).click()
