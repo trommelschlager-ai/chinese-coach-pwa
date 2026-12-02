@@ -208,6 +208,45 @@ with sync_playwright() as p:
         page.screenshot(path=str(OUT/"call-audio-cancellation-failure.png"),full_page=True)
     finally:
         context.close()
+    # Positive-path test with actual uploaded MP3 bytes and browser decoding.
+    # Muting output in headless CI avoids noise; no claim about phone acoustics.
+    context=browser.new_context(viewport={"width":393,"height":740},is_mobile=True,has_touch=True)
+    page=context.new_page()
+    page.on("pageerror",lambda e: FAIL.append(str(e)))
+    try:
+        page.add_init_script("""() => {
+          const OriginalAudio=window.Audio;
+          window.__realCallAudio=[];
+          window.Audio=class extends OriginalAudio {
+            constructor(src){
+              super(src);this.muted=true;
+              const info={src,started:false,ended:false,error:false,rate:1,duration:null};
+              window.__realCallAudio.push(info);
+              this.addEventListener('playing',()=>{info.started=true;info.rate=this.playbackRate;info.duration=this.duration;});
+              this.addEventListener('ended',()=>{info.ended=true;});
+              this.addEventListener('error',()=>{info.error=true;});
+            }
+          };
+        }""")
+        page.goto(URL)
+        page.get_by_role("button",name="6. Звонок панды",exact=True).click()
+        page.get_by_role("button",name="Ответить",exact=True).click()
+        page.wait_for_function("window.__realCallAudio.length>=2 && window.__realCallAudio[1].started",timeout=20000)
+        audio=page.evaluate("window.__realCallAudio")
+        assert audio[0]["src"].startswith("blob:"), "first clip must be the hash-verified greeting"
+        assert audio[0]["started"] and audio[0]["ended"] and not audio[0]["error"], "greeting did not decode and finish"
+        assert abs(audio[0]["duration"]-2.016)<0.15, "unexpected greeting duration"
+        assert audio[0]["rate"]==1, "approved greeting must not be slowed down again"
+        assert audio[1]["src"].endswith("/05.mp3"), "the approved opening question must follow the greeting"
+        assert audio[1]["rate"]==1 and not audio[1]["error"]
+        page.get_by_role("button",name="Завершить",exact=True).click()
+        assert page.locator("body").get_attribute("data-audio-playing")=="no"
+        print("Real browser media: verified greeting decoded and played before opening question")
+    except Exception as e:
+        FAIL.append(f"real greeting playback: {e}")
+        page.screenshot(path=str(OUT/"real-greeting-failure.png"),full_page=True)
+    finally:
+        context.close()
     browser.close()
 (OUT/"report.json").write_text(json.dumps({"screens":REPORT,"errors":FAIL,"vertical_overflow":[{"screen":x["screen"],"viewport":x["viewport"],"extra_px":x["scrollHeight"]-x["height"]} for x in REPORT if x["scrollHeight"]>x["height"]+1]},ensure_ascii=False,indent=2))
 overflows=[x for x in REPORT if x["scrollHeight"]>x["height"]+1]
