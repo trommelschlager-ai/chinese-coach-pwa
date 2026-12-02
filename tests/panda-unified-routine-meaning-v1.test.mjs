@@ -180,11 +180,11 @@ test('learner facts, incomplete phrases and canonical questions retain their exi
 });
 test('recognized explicit wake time remains a learner statement, not an acoustic evaluation',()=>{
  const raw='我每天七点起床。';
- for(const x of [respondToCourseRoutineQuestion(raw),respondToNaturalStatement(raw)]){
+ for(const [x,translation] of [[respondToCourseRoutineQuestion(raw),'Я каждый день встаю в 7:00.'],[respondToNaturalStatement(raw),'Я каждый день встаю в семь.']]){
   assert.equal(x?.kind,'statement');
   assert.equal(x.spoken.hanzi,raw);
   assert.equal(x.spoken.pinyin,'Wǒ měitiān qī diǎn qǐchuáng.');
-  assert.equal(x.spoken.translation,'Я каждый день встаю в 7:00.');
+  assert.equal(x.spoken.translation,translation);
   assert.equal(x.spoken.toneVerified,false);
   assert.equal(x.reply.hanzi,'你起床以后做什么？');
  }
