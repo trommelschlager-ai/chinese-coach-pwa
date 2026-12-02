@@ -1,0 +1,35 @@
+name: Panda Street HSK2 pack 01 exact audio gate
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, 'integration/**']
+permissions:
+  contents: read
+jobs:
+  pack01:
+    if: github.event.pull_request.head.ref == 'feature/panda-street-hsk2-pack01-audio-20261202' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate exact male voice mapping, bytes and cache references
+        run: node --test tests/panda-street-hsk2-pack01-audio.test.mjs
+      - name: Decode each new MP3 and check registry duration
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, re, subprocess
+          root = pathlib.Path('.')
+          js = (root / 'assets/panda-street-voice-v20261125.js').read_text()
+          batch = json.loads(re.search(r'/\* street-audio-batches \*/(.*?)/\* end street-audio-batches \*/', js, re.S)[1])['hsk2-pack01-20261202']
+          assert len(batch['clips']) == 15
+          for clip in batch['clips']:
+              data = (root / clip['src']).read_bytes()
+              assert len(data) == clip['bytes']
+              assert hashlib.sha256(data).hexdigest() == clip['sha256']
+              pcm = subprocess.run(['ffmpeg','-v','error','-xerror','-i','pipe:0','-map','0:a:0','-ac','1','-ar','12000','-f','s16le','pipe:1'],input=data,check=True,capture_output=True).stdout
+              assert any(pcm) and abs(len(pcm)/24000-clip['seconds']) <= .05, clip['file']
+              print('Verified', clip['file'])
+          PY
