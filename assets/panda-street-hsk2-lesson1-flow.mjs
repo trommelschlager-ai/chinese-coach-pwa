@@ -141,8 +141,9 @@ function stopAudio() {
   // Manual input, replay and navigation must cancel the delayed auto-greeting.
   if(pendingCallGreeting!==null){clearTimeout(pendingCallGreeting);pendingCallGreeting=null;}
   document.body.dataset.audioPlaying='no';
-  if (playing) playing.pause();
-  playing = null;
+  const audio=playing;
+  playing=null;
+  if(audio){audio.onplaying=null;audio.onpause=null;audio.onwaiting=null;audio.onended=null;audio.onerror=null;audio.pause();}
 }
 function playClips(lines, status, done = () => {}, rate = 1) {
   const clips = lines.map(x => lookupLessonAudio(x[0]));
@@ -154,6 +155,7 @@ function playClips(lines, status, done = () => {}, rate = 1) {
     if (version !== screenVersion) return;
     if (index === clips.length) {
       document.body.dataset.audioPlaying='no';
+      playing=null;
       status.textContent = 'Прослушано.';
       done();
       return;
@@ -165,8 +167,8 @@ function playClips(lines, status, done = () => {}, rate = 1) {
     const active = () => playing === audio && version === screenVersion;
     status.textContent = 'Воспроизводится запись…';
     audio.onplaying=()=>{if(active())document.body.dataset.audioPlaying='yes'};
-    audio.onpause=()=>{if(active())document.body.dataset.audioPlaying='no'};
-    const fail = () => { if (active()) { document.body.dataset.audioPlaying='no'; status.textContent = 'Запись не воспроизвелась. Можно продолжить по тексту.'; } };
+    audio.onpause=audio.onwaiting=()=>{if(active())document.body.dataset.audioPlaying='no'};
+    const fail = () => { if (active()) { stopAudio(); status.textContent = 'Запись не воспроизвелась. Можно продолжить по тексту.'; } };
     audio.onended = () => { if (active()) play(index + 1); };
     audio.onerror = fail;
     audio.play().catch(fail);
@@ -311,7 +313,27 @@ function artwork(kind){
 function callPortrait(){
   const portrait=el('div','','call-portrait');
   portrait.setAttribute('role','img');portrait.setAttribute('aria-label','Panda Street в золотых очках и кожаной куртке');
-  portrait.append(approvedCrop('02','06-original-user-call.webp',[57,160,1033,583],[1152,1536]));return portrait;
+  const svg=approvedCrop('02','06-original-user-call.webp',[57,160,1033,583],[1152,1536]);
+  // Experimental, feathered local motion using the unchanged original image.
+  // Coordinates are in the original 1152×1536 screenshot, not the viewport.
+  const ns='http://www.w3.org/2000/svg';
+  const node=(name,attrs={})=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
+  const defs=node('defs');svg.prepend(defs);
+  function patch(name,cx,cy,rx,ry,shift){
+    const id='street-face-'+(++cropSequence);
+    const gradient=node('radialGradient',{id:id+'-fade'});
+    for(const [offset,color] of [['0%','white'],['65%','white'],['100%','black']])gradient.append(node('stop',{offset,'stop-color':color}));
+    const mask=node('mask',{id,maskUnits:'userSpaceOnUse',x:cx-rx,y:cy-ry,width:rx*2,height:ry*2});
+    mask.append(node('ellipse',{cx,cy,rx,ry,fill:'url(#'+id+'-fade)'}));defs.append(gradient,mask);
+    const layer=node('g',{class:'street-face-patch street-face-'+name,mask:'url(#'+id+')'});
+    const pixels=node('image',{href:designRoot+'02/06-original-user-call.webp',width:1152,height:1536,transform:'translate(0 '+shift+')',class:'street-face-pixels'});
+    layer.append(pixels);svg.append(layer);
+  }
+  // Keep the nose, glasses, head outline, jacket and attribution fixed.
+  patch('mouth',576,583,111,43,0);
+  // Only the visible eye inside the left lens; do not animate the glasses/reflection.
+  patch('blink',497,410,24,17,14);
+  portrait.append(svg);return portrait;
 }
 function phoneButton(label, symbol, fn, cls=''){
   const node=button('',fn,cls);node.append(el('span',symbol,'phone-symbol'),el('span',label));node.setAttribute('aria-label',label);return node;
