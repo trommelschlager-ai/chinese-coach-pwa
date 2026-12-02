@@ -830,3 +830,34 @@ body[data-screen="call"][data-call-state="incoming"] .nav{padding:3px 8px;gap:4p
   }
   body[data-screen="lesson"][data-stage="7"] .nav{gap:2px;padding:2px 4px}
 }
+
+
+/* Direct visual comparison, CI #259: incoming call original artwork and
+   round red/green phone controls, not rectangular filled button cards.
+   Preserve self-call, educational greeting and back navigation. */
+body[data-screen="call"][data-call-state="incoming"] #view .call-portrait{
+  height:clamp(190px,32dvh,300px);max-height:300px;
+}
+body[data-screen="call"][data-call-state="incoming"] #view .call-incoming-actions{
+  gap:12px;justify-items:stretch;
+}
+body[data-screen="call"][data-call-state="incoming"] #view .call-incoming-actions button{
+  background:transparent;border:0;box-shadow:none;
+  min-height:88px;padding:3px 4px;gap:5px;font-weight:700;
+}
+body[data-screen="call"][data-call-state="incoming"] #view .call-incoming-actions .phone-symbol{
+  width:clamp(62px,9dvh,82px);height:clamp(62px,9dvh,82px);
+  border-radius:50%;
+}
+body[data-screen="call"][data-call-state="incoming"] #view .call-incoming-actions .hang .phone-symbol svg{
+  transform:rotate(135deg);
+}
+body[data-screen="call"][data-call-state="incoming"] #view .call-incoming-actions button:focus-visible{
+  outline:2px solid #f4c572;outline-offset:1px;
+}
+@media(max-height:700px){
+  body[data-screen="call"][data-call-state="incoming"] #view .call-portrait{
+    height:clamp(172px,29dvh,205px);
+  }
+  body[data-screen="call"][data-call-state="incoming"] #view .call-incoming-actions button{min-height:84px}
+}
