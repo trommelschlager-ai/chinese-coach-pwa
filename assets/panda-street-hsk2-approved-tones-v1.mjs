@@ -41,6 +41,17 @@ export function mountApprovedTones(host,opts){
 .listen-row :is(.listen,.mic){border:2px solid #e4ff9d;border-radius:19px;background:linear-gradient(#8ed234,#45880d 55%,#266009);box-shadow:inset 0 1px 3px #d8fd8b,0 3px 4px #4e6d2a55}
 .listen-row :is(.rate,.analysis){border:2px solid #ffdc8d;box-shadow:inset 0 1px 2px #fff3cc,0 2px 3px #8f4b1544}
 @media(max-height:700px){.phrase .panda-art{max-height:15dvh}.tone-guide{padding:2px 3px;font-size:12px}.tone{padding:3px 1px}.tone span{font-size:17px}.tone small{margin:2px 0;font-size:10px}.tone svg{height:34px}}
+
+/* CI #284: desktop uses the same bounded lesson column; remove decorative
+   height, not syllable labels or interactive controls. */
+@media(min-width:900px) and (max-height:850px){
+ .screen{gap:4px;padding-block:4px}
+ .brand-art{max-height:94px}
+ .phrase .panda-art{max-height:18dvh}
+ .tone svg{height:42px}
+ .tone{padding-block:3px}
+ .tone-guide{padding-block:2px}
+}
 `;const frame=document.createElement('div');frame.className='stage-shell';frame.innerHTML=MARKUP;root.append(style,frame);
  const mic=root.getElementById('mic'),status=root.getElementById('status'),wave=root.getElementById('wave'),player=root.getElementById('recorded'),listen=root.getElementById('listen');
  const screen=frame.querySelector('.screen'),heading=frame.querySelector('.heading'),phrase=frame.querySelector('.phrase');screen.prepend(streetReferenceArt('listening-banner','brand-art','Panda Street HSK 2 — Урок 1 最近怎么样？'));heading.append(screen.querySelector('.badge'));phrase.prepend(streetReferenceArt('tones-panda','panda-art','Панда в наушниках'));const translation=document.createElement('div');translation.className='translation';phrase.append(translation);const tones=frame.querySelector('.tones');const guide=document.createElement('p');guide.className='tone-guide';guide.textContent='Словарные тоны · схемы, не измерение';
