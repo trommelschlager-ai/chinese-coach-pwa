@@ -1,3 +1,4 @@
+import {mountApprovedCover} from './panda-street-hsk2-approved-cover-v1.mjs';
 import {LESSON1} from './panda-street-hsk2-lesson1-content.mjs';
 import {createLessonConversation, OPEN, assessChallenge} from './panda-street-hsk2-dialogue-v1.mjs';
 import {mountWriting} from './panda-street-hsk2-writing-v1.mjs';
@@ -451,8 +452,9 @@ function dialog(host, state, isMission) {
   host.append(controls,field,send,status,hint);
 }
 
-function go(next) {
+export function go(next) {
   if(next!==step){substep=0;selected=[];callActive=false;callEnded=false;challengeHint=false;}
+  if(!Number.isInteger(next)||next < -1||next > 7)return;
   step = next;
   writing = false;
   if (step === -1) {
@@ -476,6 +478,8 @@ function render() {
   view.replaceChildren();
   document.body.dataset.screen=step===5?'call':'lesson';
   document.body.dataset.stage=String(step);
+  document.getElementById('home').closest('header').hidden=step<0;
+  document.getElementById('progress').hidden=step<0;
   document.body.dataset.callState=callActive?'active':callEnded?'ended':'incoming';
   document.body.dataset.writing=writing?'yes':'no';
   document.body.dataset.substep=String(substep);
@@ -487,10 +491,8 @@ function render() {
   title.tabIndex = -1;
   view.append(title);
   if (step < 0) {
-    const cover=el('section','','hero cover-heading');const intro=el('div','','cover-intro');intro.append(artwork('cover'),phrase(question));cover.append(intro);
-    const meta=el('div','','cover-meta');meta.append(el('span','◉ Общение'),el('span',words.length+' слов'),el('span','8 этапов'));cover.append(meta);
-    const grid=el('div','','grid cover-grid');const icons=['书','语','♫','声','✉','☎','★','✓'];const descriptions=['Выучи и повтори','Живые выражения','Пойми на слух','Тренируй произношение','Ответь Панде','Разговор по теме','Выполни миссию','Сохрани результат'];stages.forEach((name,i)=>{const tile=button('',()=>go(i),'tile');tile.dataset.icon=icons[i];tile.setAttribute('aria-label',(i+1)+'. '+name);const icon=el('span','','tile-icon');icon.setAttribute('aria-hidden','true');const iconCrops=[[32,817,140,135],[489,817,137,135],[32,990,140,125],[489,990,137,125],[32,1155,140,125],[489,1155,137,125],[32,1322,140,126],[489,1322,137,126]];icon.append(approvedCrop('01','00-cover.png',iconCrops[i]));const label=el('span',(i+1)+'. '+name,'tile-name');label.append(el('small',descriptions[i],'tile-desc'));tile.append(icon,label);grid.append(tile)});view.append(cover,grid);
-    nav.append(button('Начать урок', () => go(0), 'primary'));
+    view.replaceChildren();
+    mountApprovedCover(view,()=>go(0));
     return;
   }
   nav.append(button('Назад', () => go(step - 1)));
