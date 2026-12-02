@@ -294,7 +294,7 @@ body[data-screen="call"] #view{padding:0;gap:0;display:flex;flex-direction:colum
 body[data-screen="call"] #view>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body[data-screen="call"] .call{flex:1;align-content:center;gap:clamp(5px,1.15dvh,12px);padding:0 12px 8px;border:0;border-radius:0;box-shadow:none;background:transparent}
 body[data-screen="call"] .call-portrait,body[data-screen="call"][data-call-state="active"] .call-portrait,body[data-screen="call"][data-call-state="incoming"] .call-portrait{width:100%;max-width:100%;min-width:0;margin-inline:0;height:auto;max-height:none;aspect-ratio:1033/583;border:0;border-radius:0;background:transparent}
-body[data-screen="call"] .call-portrait svg{display:block;width:100%;height:100%}
+body[data-screen="call"] .call-portrait .approved-crop{display:block;width:100%;height:100%}
 body[data-screen="call"] .call-timer{top:6px;right:9px}
 body[data-screen="call"] .call>.zh{font-size:clamp(32px,9vw,52px);line-height:1.15;color:white}
 body[data-screen="call"] .call>h2{font-size:clamp(22px,6vw,32px);line-height:1.2;color:white}
@@ -394,7 +394,7 @@ body[data-stage="1"]:is([data-substep="1"],[data-substep="2"],[data-substep="3"]
   align-items:center;
   gap:5px;
 }
-.phrase-teaching svg,.phrase-builder-note svg {
+.phrase-teaching .approved-crop,.phrase-builder-note .approved-crop {
   display:block;
   width:100%;
   max-height:105px;
@@ -410,7 +410,7 @@ body[data-screen="lesson"][data-stage="1"] .phrase-focus {
 .phrase-note strong {color:#386116}
 .phrase-note p {margin:2px 0}
 .phrase-builder-note {grid-template-columns: minmax(0,1.35fr) minmax(0,1fr)}
-.phrase-builder-note svg {max-height:70px}
+.phrase-builder-note .approved-crop {max-height:70px}
 .phrase-model {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .phrase-token {display:grid;justify-items:center;padding:3px;line-height:1.1}
 .phrase-token strong {font-size:32px}
@@ -462,7 +462,7 @@ body[data-screen="lesson"][data-stage="4"] #view {gap:6px;align-content:start}
   align-items:center;
   gap:4px;
 }
-.message-scene svg {height:auto;max-height:160px;border-radius:12px}
+.message-scene .approved-crop {height:auto;max-height:160px;border-radius:12px}
 .message-scene .cardline,.message-example {
   padding:6px;
   text-align:center;
@@ -475,7 +475,7 @@ body[data-screen="lesson"][data-stage="4"] #view {gap:6px;align-content:start}
 .message-reply[hidden] {display:none}
 .message-reply textarea {min-height:60px}
 .message-scene {min-height:clamp(170px,33dvh,270px)}
-.message-scene svg {max-height:clamp(155px,32dvh,250px)}
+.message-scene .approved-crop {max-height:clamp(155px,32dvh,250px)}
 .message-scene .zh {font-size:clamp(30px,8.5vw,43px)}
 .message-scene .py {
   justify-self:center;
@@ -485,7 +485,7 @@ body[data-screen="lesson"][data-stage="4"] #view {gap:6px;align-content:start}
 }
 @media (max-height:700px) {
   body[data-screen="lesson"][data-stage="1"][data-substep="1"] #view {gap:3px}
-  body[data-screen="lesson"][data-stage="1"][data-substep="1"] .phrase-teaching svg {max-height:82px}
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] .phrase-teaching .approved-crop {max-height:82px}
   body[data-screen="lesson"][data-stage="1"][data-substep="1"] details {padding-block:3px}
 }
 
@@ -505,7 +505,7 @@ body[data-screen="lesson"]:is([data-stage="1"],[data-stage="4"],[data-stage="6"]
   border-color:#ffe7a4;
   box-shadow:inset 0 0 0 1px #b97831,inset 0 2px #fff3d4,0 3px 6px #864b2277;
 }
-.phrase-teaching svg,.phrase-builder-note svg,.message-scene svg,.challenge-scene svg {
+.phrase-teaching .approved-crop,.phrase-builder-note .approved-crop,.message-scene .approved-crop,.challenge-scene .approved-crop {
   filter:saturate(1.12) contrast(1.04);
 }
 
@@ -533,7 +533,7 @@ body[data-stage="7"] #view > h1:has(.recap-stage) {
   outline:1px solid #ffc964;
   box-shadow:0 2px 4px #88480e66;
 }
-.recap-scene svg {filter:saturate(1.12) contrast(1.04)}
+.recap-scene .approved-crop {filter:saturate(1.12) contrast(1.04)}
 .recap-actions > details > summary {
   border-radius:inherit;
   box-shadow:inset 0 1px #fff9db,0 2px 3px #88480e44;
@@ -587,3 +587,5 @@ body[data-stage="1"][data-substep="3"] #view:has(.practice-scene) {
 }
 .practice-mic svg {width:23px;height:23px}
 .practice-entry:not([hidden]) {display:grid;gap:5px}
+
+img.approved-crop {object-fit:contain}

@@ -21,15 +21,22 @@ with sync_playwright() as p:
             page.locator("#view h1, .approved-cover-host, .approved-words-host, .approved-constructions-host, .approved-listening-host, .approved-tones-host, .draft-builder-host").first.wait_for()
             page.evaluate("""() => Promise.all([...document.images,...[...document.querySelectorAll(".approved-cover-host,.approved-words-host,.approved-constructions-host,.approved-listening-host,.approved-tones-host")].flatMap(h=>[...h.shadowRoot.querySelectorAll("img")])].map(i=>i.decode().catch(()=>null)))""")
             sizes=page.evaluate("""() => ({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,images:Array.from(document.images).filter(i=>!i.closest('[hidden]')).map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),smallButtons:Array.from(document.querySelectorAll('button')).filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<44).map(b=>b.textContent)})""")
-            crops=page.evaluate("""async () => await Promise.all(Array.from(document.querySelectorAll('svg.approved-crop image'), async node => {const src=node.getAttribute('href');const image=new Image();image.src=src;try{await image.decode();return {src,ok:image.naturalWidth>0}}catch{return {src,ok:false}}}))""")
+            crops=page.evaluate("""async () => {
+                const roots=[document,...Array.from(document.querySelectorAll('#view > div'),host=>host.shadowRoot).filter(Boolean)];
+                const images=roots.flatMap(root=>Array.from(root.querySelectorAll('img[src*="/panda-street-hsk2-ref/"]')));
+                return Promise.all(images.map(async image=>{
+                    try { await image.decode(); return {src:image.src,ok:image.naturalWidth>0}; }
+                    catch { return {src:image.src,ok:false}; }
+                }));
+            }""")
             if name=="06-builder":
                 builder=page.locator(".draft-builder-host")
                 assert builder.count()==1
-                assert builder.locator(".hero image").get_attribute("href").endswith("/02c-builder.png")
+                assert builder.locator("img.hero").get_attribute("src").endswith("/builder-banner.webp")
                 assert builder.locator("#words .token-py").all_text_contents()==["lèi","wǒ","yǒudiǎn"]
                 assert builder.locator("#listen").count()==1
                 assert builder.locator("button").evaluate_all("(nodes)=>nodes.filter(n=>n.getClientRects().length).every(n=>n.getBoundingClientRect().height>=43.5)"), "builder touch targets too small"
-                ref_ok=builder.locator(".hero image").evaluate("async n=>{const img=new Image();img.src=n.getAttribute('href');try{await img.decode();return img.naturalWidth===941&&img.naturalHeight===1672}catch{return false}}")
+                ref_ok=builder.locator("img.hero").evaluate("async n=>{await n.decode();return n.naturalWidth===720 && n.naturalHeight>0}")
                 assert ref_ok, "original builder artwork unavailable"
             sizes["approvedCrops"]=crops
             if any(not i["ok"] for i in crops): FAIL.append(f"{width} {name}: broken approved illustration")
@@ -190,7 +197,7 @@ with sync_playwright() as p:
                 assert "Правильно" in page.locator(".draft-builder-host #status").inner_text()
                 click("К Street Challenge" if words[0]=="你" else "Далее →")
             capture("07-challenge")
-            assert page.locator(".challenge-scene svg image").get_attribute("href").endswith("/07-challenge.png")
+            assert page.locator(".challenge-scene img").get_attribute("src").endswith("/challenge-scene.webp")
             assert page.get_by_role("button",name="Говорить",exact=True).is_visible()
             assert page.get_by_role("button",name="Написать",exact=True).is_visible()
             assert page.get_by_role("button",name="Подсказка",exact=True).is_visible()
@@ -204,7 +211,7 @@ with sync_playwright() as p:
             page.locator("#view textarea").fill("北京");click("Проверить")
             assert "Не все части ответа понятны." in page.get_by_role("status").inner_text()
             click("К итогам");capture("08-recap")
-            assert page.locator(".recap-scene svg image").get_attribute("href").endswith("/08-recap.png")
+            assert page.locator(".recap-scene img").get_attribute("src").endswith("/recap-scene.webp")
             assert "马马虎虎。" in page.locator(".recap-story .zh").first.inner_text()
             assert "По ответу в Street Challenge" in page.locator(".recap-story").inner_text()
             assert not page.get_by_text("忙死了！",exact=True).is_visible()

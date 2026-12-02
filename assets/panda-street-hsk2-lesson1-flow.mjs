@@ -1,3 +1,4 @@
+import {streetReferenceArt} from './panda-street-hsk2-ref-art.mjs';
 import {mountDraftBuilder} from './panda-street-hsk2-draft-builder-v1.mjs';
 import {mountApprovedTones} from './panda-street-hsk2-approved-tones-v1.mjs';
 import {mountApprovedListening} from './panda-street-hsk2-approved-listening-v1.mjs';
@@ -379,9 +380,9 @@ function artwork(kind){
 function callPortrait(){
   const portrait=el('div','','call-portrait');
   portrait.setAttribute('role','img');portrait.setAttribute('aria-label','Panda Street в золотых очках и кожаной куртке');
-  const svg=approvedCrop('02','06-original-user-call.webp',[57,160,1033,583],[1147,1536]);
+  const image=streetReferenceArt('call-panda','approved-crop');
   // Preserve the approved portrait; do not simulate speech by deforming a still image.
-  portrait.append(svg);return portrait;
+  portrait.append(image);return portrait;
 }
 function phoneIcon(kind){
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
@@ -576,7 +577,7 @@ body[data-stage="1"][data-substep="0"] .phrase-hero-card .zh{font-size:clamp(37p
 body[data-stage="1"][data-substep="0"] .phrase-hero-card .py{background:#dce89a;border-radius:10px;font-size:clamp(19px,5.2vw,24px);color:#45200c;padding:1px 9px}
 .phrase-hero-card>div:last-child{font-size:clamp(16px,4.7vw,21px);font-weight:850;color:#542212}
 .phrase-dialogue-scene{display:grid;grid-template-columns:29% minmax(0,1fr);gap:4px;align-items:stretch}
-.phrase-panda-art{min-height:110px;border-radius:12px;overflow:hidden;background-image:url('${new URL('../docs/design-lock/references/hsk2-v1-part-01/02a-phrases.png',import.meta.url).href}');background-size:325% auto;background-position:left 62%;background-repeat:no-repeat}
+.phrase-panda-art{min-height:110px;border-radius:12px;overflow:hidden;object-fit:cover;width:100%;height:100%;max-height:112px}
 .phrase-dialogue-card{display:grid;gap:3px;padding:5px;background:#fff2cf;border:1px solid #d6a75d;border-radius:12px;min-width:0}
 .phrase-dialogue-card h2{margin:0;background:linear-gradient(#61a82b,#316804);border-radius:8px;color:#fff4d8;text-align:center;font-size:14px;padding:3px}
 .phrase-dialogue-row{display:grid;grid-template-columns:20px minmax(0,1fr) 44px;align-items:center;gap:3px}
@@ -601,7 +602,7 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       const lessonBanner=el('div','','phrase-lesson-banner');lessonBanner.append(el('strong','最近怎么样？'),el('span','Урок 1 · Zuìjìn zěnmeyàng? · Как жизнь?'));view.append(lessonBanner);
       const card=phrase(item);card.classList.add('phrase-hero-card');view.append(card);
       if(phraseIndex===0){
-        const scene=el('div','','phrase-dialogue-scene'),art=el('div','','phrase-panda-art');art.setAttribute('aria-hidden','true');
+        const scene=el('div','','phrase-dialogue-scene'),art=streetReferenceArt('phrases-panda','phrase-panda-art');
         const dialogueCard=el('section','','phrase-dialogue-card');dialogueCard.append(el('h2','Пример диалога'));
         for(const [label,line] of [['A',['最近怎么样？','Zuìjìn zěnmeyàng?','Как жизнь?']],['B',item]]){
           const row=el('div','','phrase-dialogue-row'),copy=el('div');copy.append(el('div',line[0],'zh'),el('div',line[1],'py'));
@@ -632,7 +633,7 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       const key=phrase(['死','sǐ','Умирать, смерть']);
       key.classList.add('phrase-focus');
       const teaching=el('section','','phrase-teaching');
-      teaching.append(approvedCrop('01','02b-secrets.png',[8,595,302,367]),key);
+      teaching.append(streetReferenceArt('secrets-panda','approved-crop'),key);
       const meaning=el('div','','phrase-note');
       meaning.append(el('strong','В разговоре'),el('p','После глагола или прилагательного 死 усиливает значение: «ужасно», «до смерти».'));
       const example=phrase(['忙死了！','Máng sǐ le!','Ужасно занят!']);
@@ -654,7 +655,7 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       const note=el('section','','phrase-note phrase-builder-note');
       const guide=el('div');
       guide.append(el('strong','Подсказка'),el('p','有点 yǒudiǎn — немного. 累 lèi — устал.'));
-      note.append(guide,approvedCrop('01','02c-builder.png',[550,1030,358,201]));
+      note.append(guide,streetReferenceArt('builder-hint','approved-crop'));
       const tiles=el('div','','tiles');
       for(const word of ['累','我','有点']){
         const tile=button(word,()=>{
@@ -740,7 +741,7 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
     const message=phrase(clipLine,'Панда');
     const replay=playControl([clipLine],'Прослушать сообщение',status);
     if(replay)message.append(replay);
-    scene.append(approvedCrop('02','05-messages.png',[0,390,273,531]),message);
+    scene.append(streetReferenceArt('messages-panda','approved-crop'),message);
 
     const example=phrase(['你先忙吧！','Nǐ xiān máng ba!','Тогда занимайся своими делами!'],'Пример ответа');
     example.classList.add('message-example');
@@ -816,7 +817,7 @@ body[data-stage="6"] #view{gap:5px;padding:3px 5px;align-content:start;flex:1;mi
 .challenge-stage strong{display:block;font-size:20px;color:#ffe64c}
 body[data-stage="6"] #view>h1{color:#fff7df;text-align:center;border:2px solid #f6cf73;border-radius:22px;padding:7px;background:linear-gradient(#b97528,#713500);font-size:clamp(19px,5.7vw,27px);box-shadow:0 2px 3px #8c4a24;display:flex;align-items:center;gap:5px;justify-content:center}
 .challenge-scene{overflow:hidden;border-radius:15px;min-width:0;background:#c08c50}
-.challenge-scene svg{width:100%;height:auto;display:block}
+.challenge-scene .approved-crop{width:100%;height:auto;display:block}
 .challenge-scene{border:1px solid #edc27a;border-radius:8px;box-shadow:0 2px 4px #85490d44}
 .challenge-question{border:2px solid #dca35b;background:linear-gradient(#fff9e9,#ffe5b1);border-radius:20px;text-align:center;justify-items:center;gap:4px;padding:8px;box-shadow:0 3px 4px #a16c4038}
 .challenge-question .zh{font-size:clamp(30px,9vw,45px);color:#441b10}
@@ -829,13 +830,13 @@ body[data-stage="6"] #view>h1{color:#fff7df;text-align:center;border:2px solid #
 .challenge-entry{display:grid;gap:5px}
 .challenge-entry[hidden]{display:none}
 body[data-stage="6"] #view>[role="status"]:empty{display:none}
-@media(max-height:700px){body[data-stage="6"] #view{gap:3px;padding-block:2px}.challenge-scene svg{max-height:17dvh}body[data-stage="6"] #view>h1{padding:4px}.challenge-goal{margin:0}}
+@media(max-height:700px){body[data-stage="6"] #view{gap:3px;padding-block:2px}.challenge-scene .approved-crop{max-height:17dvh}body[data-stage="6"] #view>h1{padding:4px}.challenge-goal{margin:0}}
 .challenge-entry textarea{min-height:54px}
-@media(min-width:900px){.challenge-scene svg{max-height:14dvh}}
+@media(min-width:900px){.challenge-scene .approved-crop{max-height:14dvh}}
 body[data-stage="6"] .nav{background:linear-gradient(#ffedc5,#eec17b);padding:6px 8px}
 body[data-stage="6"] .nav button{background:linear-gradient(#c17a27,#773901);border:2px solid #ffdc8d;color:white}
 @media(min-height:741px){body[data-stage="6"] #view{gap:8px;align-content:space-between}.challenge-question{padding:10px;gap:5px}.challenge-goal{padding:10px}.challenge-controls .challenge-mic{min-height:62px}}
-@media(max-height:700px){.challenge-scene svg{max-height:16dvh}.challenge-question{padding:5px;gap:2px}.challenge-goal{font-size:13px;padding:6px}.challenge-controls .challenge-mic{min-height:44px}.challenge-lesson{padding:2px 4px}.challenge-lesson strong{font-size:16px}.challenge-lesson small{font-size:9px}}
+@media(max-height:700px){.challenge-scene .approved-crop{max-height:16dvh}.challenge-question{padding:5px;gap:2px}.challenge-goal{font-size:13px;padding:6px}.challenge-controls .challenge-mic{min-height:44px}.challenge-lesson{padding:2px 4px}.challenge-lesson strong{font-size:16px}.challenge-lesson small{font-size:9px}}
 `;
     const lesson=el('div','','challenge-lesson');
     const lessonTopic=el('span');lessonTopic.append(el('strong','最近怎么样？'),el('small','Zuìjìn zěnmeyàng?'));
@@ -844,7 +845,7 @@ body[data-stage="6"] .nav button{background:linear-gradient(#c17a27,#773901);bor
     title.replaceChildren(el('span','Street Challenge','challenge-title-label'));
     const badge=el('span','','challenge-stage');badge.append(el('span','Этап'),el('strong','7/8'));title.append(badge);
     const scene=el('div','','challenge-scene');
-    scene.append(approvedCrop('02','07-challenge.png',[0,350,941,338]));
+    scene.append(streetReferenceArt('challenge-scene','approved-crop'));
     const questionCard=phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']);questionCard.classList.add('challenge-question');
     const goal=el('p','Ответь, как у тебя дела, и задай встречный вопрос. Причина — по желанию.','challenge-goal');
     const entry=el('section','','challenge-entry'),field=el('textarea');field.placeholder='Скажи или напиши ответ';field.lang='zh-Hans';field.rows=2;field.setAttribute('aria-label','Ответ для Street Challenge');entry.hidden=true;
@@ -887,7 +888,7 @@ body[data-stage="7"] main{background:linear-gradient(145deg,#fff1ce,#e4ad65,#fff
 body[data-stage="7"] #view{gap:6px;min-width:0}
 body[data-stage="7"] #view>h1{color:#fff7df;text-align:center;border:2px solid #f6cf73;border-radius:20px;padding:7px;background:linear-gradient(#b97528,#713500);font-size:clamp(20px,5.6vw,27px);box-shadow:0 2px 3px #8c4a24}
 .recap-scene{overflow:hidden;border-radius:14px;background:#e6b778}
-.recap-scene svg{width:100%;height:auto;max-height:20dvh;display:block}
+.recap-scene .approved-crop{width:100%;height:auto;max-height:20dvh;display:block}
 .recap-story{display:grid;gap:4px;padding:7px;border:2px solid #dda752;border-radius:19px;background:linear-gradient(#fff9e9,#ffe4b2);box-shadow:0 3px 4px #a16c4038;min-width:0}
 .recap-story h2{background:linear-gradient(#69ac13,#245703);border:1px solid #e8c35a;color:#fff;text-align:center;border-radius:14px;padding:4px;font-size:17px}
 .recap-story .cardline{background:transparent;border:0;box-shadow:none;padding:4px;text-align:center;overflow-wrap:anywhere}
@@ -909,7 +910,7 @@ body[data-stage="7"] .nav button.green{grid-column:1/-1;background:linear-gradie
 body[data-screen="lesson"][data-stage="7"] main{padding:0;gap:0}
 body[data-screen="lesson"][data-stage="7"] #view{padding:6px 8px;gap:5px;align-content:start}
 body[data-stage="7"] .recap-scene{height:clamp(64px,12dvh,104px)}
-body[data-stage="7"] .recap-scene svg{height:100%;max-height:none;width:100%}
+body[data-stage="7"] .recap-scene .approved-crop{height:100%;max-height:none;width:100%}
 body[data-stage="7"] .recap-story{gap:3px;padding:5px}
 body[data-stage="7"] .recap-story .cardline{min-height:0;padding:2px;gap:2px;line-height:1.2}
 body[data-stage="7"] .recap-story .zh{line-height:1.15}
@@ -959,7 +960,7 @@ body[data-stage="7"] .recap-story details[open]>summary::after{content:'⌄'}
     title.append(recapBadge);
     const scene=el('div','','recap-scene');
     // Illustration from the exact stored reference, excluding the example story and fake buttons.
-    scene.append(approvedCrop('02','08-recap.png',[0,350,941,298]));
+    scene.append(streetReferenceArt('recap-scene','approved-crop'));
     const summary=el('section','','recap-story');
     summary.append(el('h2','Моя история'));
     const recap=challengeRecap.length?challengeRecap:callRecap;
