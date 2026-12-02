@@ -985,7 +985,9 @@ body[data-stage="6"] .nav .challenge-progress{display:grid;justify-items:center;
         (attempt.unknown.length?' · Не все части ответа понятны.':attempt.complete?
           (challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.');
     },'primary'));
-    view.append(style,scene,questionCard,goal,controls,entry,status);
+    const promptScene=el('div','','challenge-prompt-scene');
+    promptScene.append(scene,questionCard);
+    view.append(style,promptScene,goal,controls,entry,status);
     const stageIndicator=el('span','','challenge-progress');
     stageIndicator.setAttribute('aria-label','Этап 7 из 8');
     const stageDots=el('span','','challenge-progress-dots');stageDots.setAttribute('aria-hidden','true');

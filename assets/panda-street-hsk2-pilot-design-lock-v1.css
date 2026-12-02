@@ -1096,3 +1096,53 @@ body[data-screen="call"][data-call-state="active"] main #view .call :is(.call-mi
     max-height:none;
   }
 }
+
+/* The final two screens already show their progress in the footer. */
+body[data-screen="lesson"]:is([data-stage="6"],[data-stage="7"]) #progress {
+  display:none;
+}
+
+body[data-screen="lesson"][data-stage="6"] #view .challenge-prompt-scene {
+  display:grid;
+  min-width:0;
+}
+body[data-screen="lesson"][data-stage="6"] #view .challenge-scene {
+  border-radius:14px 14px 6px 6px;
+}
+body[data-screen="lesson"][data-stage="6"] #view .challenge-question {
+  position:relative;
+  margin:-8px 3px 0;
+  background:linear-gradient(155deg,#fffdf0,#ffe2ac 80%,#ffc77a);
+  border:2px solid #fff3cc;
+  box-shadow:inset 0 0 0 1px #c38949,0 3px 5px #8f4b1544;
+}
+body[data-screen="lesson"][data-stage="6"] #view .challenge-question .zh,
+body[data-screen="lesson"][data-stage="7"] #view .recap-story .zh {
+  font-family:Georgia,"Noto Serif CJK SC",serif;
+}
+body[data-screen="lesson"][data-stage="6"] #view .challenge-lesson > span:is(:first-child,:last-child) {
+  border-radius:999px;
+  padding:2px 6px;
+  box-shadow:inset 0 1px 2px #fff3cc,0 1px 2px #8f4b1544;
+}
+body[data-screen="lesson"][data-stage="6"] #view .challenge-lesson > span:first-child {
+  background:linear-gradient(#b97528,#713500);
+  color:#fff9e6;
+}
+body[data-screen="lesson"][data-stage="6"] #view .challenge-lesson > span:last-child {
+  background:linear-gradient(#fffdf1,#ffdfa4);
+}
+body[data-screen="lesson"][data-stage="7"] #view .recap-story h2 {
+  width:fit-content;
+  min-width:60%;
+  justify-self:center;
+  padding-inline:8px;
+}
+@media(min-height:720px) and (max-width:899px) {
+  body[data-screen="lesson"][data-stage="7"] #view .recap-scene {
+    height:auto;
+    min-height:100px;
+    max-height:none;
+    aspect-ratio:720/228;
+  }
+}
