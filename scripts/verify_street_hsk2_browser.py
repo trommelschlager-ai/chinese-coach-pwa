@@ -89,6 +89,51 @@ with sync_playwright() as p:
             page.screenshot(path=str(OUT/f"{width}-failure.png"),full_page=True)
         finally:
             context.close()
+    # Separate deterministic test: simulate browser audio and ASR lifecycle, not
+    # microphone acoustics or the quality of the actual MP3 recordings.
+    context=browser.new_context(viewport={"width":393,"height":740},is_mobile=True,has_touch=True)
+    page=context.new_page()
+    try:
+        page.add_init_script("""() => {
+          window.__callAudioStarts=[];
+          window.__callMicStarts=0;
+          window.Audio=class {
+            constructor(src){this.src=src;}
+            play(){window.__callAudioStarts.push(this.src);this.onplaying?.();return Promise.resolve();}
+            pause(){this.onpause?.();}
+          };
+          window.SpeechRecognition=class {
+            start(){window.__callMicStarts++;}
+            abort(){this.onend?.();}
+          };
+        }""")
+        page.clock.install()
+        page.goto(URL)
+        page.get_by_role("button",name="6. Звонок панды",exact=True).click()
+        page.get_by_role("button",name="Ответить",exact=True).click()
+        page.clock.run_for(1500)
+        assert page.evaluate("window.__callAudioStarts.length")>0, "automatic question did not start"
+        page.locator("#home").click()
+        page.get_by_role("button",name="6. Звонок панды",exact=True).click()
+        page.get_by_role("button",name="Ответить",exact=True).click()
+        page.get_by_role("button",name="Написать",exact=True).click()
+        page.evaluate("window.__callAudioStarts.length=0")
+        page.clock.run_for(1500)
+        assert page.evaluate("window.__callAudioStarts.length")==0, "delayed audio interrupted typing"
+        page.locator("#home").click()
+        page.get_by_role("button",name="6. Звонок панды",exact=True).click()
+        page.get_by_role("button",name="Ответить",exact=True).click()
+        page.get_by_role("button",name="Говорить",exact=True).click()
+        page.evaluate("window.__callAudioStarts.length=0")
+        page.clock.run_for(1500)
+        assert page.evaluate("window.__callMicStarts")==1, "simulated microphone did not start"
+        assert page.evaluate("window.__callAudioStarts.length")==0, "delayed audio interrupted microphone"
+        print("Call audio cancellation: simulated typing and microphone checks passed")
+    except Exception as e:
+        FAIL.append(f"call audio cancellation: {e}")
+        page.screenshot(path=str(OUT/"call-audio-cancellation-failure.png"),full_page=True)
+    finally:
+        context.close()
     browser.close()
 (OUT/"report.json").write_text(json.dumps({"screens":REPORT,"errors":FAIL,"vertical_overflow":[{"screen":x["screen"],"viewport":x["viewport"],"extra_px":x["scrollHeight"]-x["height"]} for x in REPORT if x["scrollHeight"]>x["height"]+1]},ensure_ascii=False,indent=2))
 overflows=[x for x in REPORT if x["scrollHeight"]>x["height"]+1]
