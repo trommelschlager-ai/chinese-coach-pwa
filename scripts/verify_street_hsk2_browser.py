@@ -44,7 +44,13 @@ with sync_playwright() as p:
             assert page.locator(".cover-grid .approved-crop").count()==8
             open_stage(0);capture("01-words")
             assert page.locator(".word-row .approved-crop").count()==4
+            first_art=page.locator(".word-row .word-icon").evaluate_all("(nodes) => nodes.map(n => n.dataset.artKey)")
             click("Слова →");capture("01-words-page2")
+            second_art=page.locator(".word-row .word-icon").evaluate_all("(nodes) => nodes.map(n => n.dataset.artKey)")
+            art_keys=first_art+second_art
+            assert len(art_keys)==8 and all(art_keys) and len(set(art_keys))==8, "vocabulary illustrations must be unique"
+            assert page.locator(".word-row .word-icon img").count()==2
+            assert page.locator(".word-row .word-icon img").evaluate_all("(nodes) => nodes.every(n => n.complete && n.naturalWidth > 0)"), "new vocabulary illustration did not load"
             click("Письмо: 忙 · 累 · 近");capture("01-writing")
             for n in range(4):
                 if n==0: open_stage(1)
