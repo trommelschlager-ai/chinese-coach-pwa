@@ -1881,5 +1881,7 @@ export function respondToNaturalStatement(raw,{awaiting=null,introduced=false,pr
  const name=/^我叫([\p{Script=Han}]{1,6})$/u.exec(s);
  if(name)return result(raw,null,'Меня зовут '+name[1]+'.',
   ['很高兴认识你！你是老师还是学生？','Hěn gāoxìng rènshi nǐ! Nǐ shì lǎoshī háishi xuésheng?','Рад познакомиться! Ты учитель или студент?'],'job-role');
- return everydayConversation556(raw,s,awaiting)||courseConversation563(raw,s)||respondToCourseCityQuestion(raw,previousPanda)||respondToCourseFamilyQuestion(raw,previousPanda)||respondToCourseWorkStudyQuestion(raw)||respondToCourseRoutineQuestion(raw)||respondToCourseFoodShopQuestion(raw)||respondToCourseWellbeing(raw)||respondToCourseSocialTravel(raw,previousPanda)||contextualFragments568(raw,previousPanda);
+ // Use the canonical explicit wake-time parser before fixed everyday/course examples.
+ // This keeps time, follow-up and unverified acoustic status identical across entry points.
+ return respondToWakeTime(raw,s)||everydayConversation556(raw,s,awaiting)||courseConversation563(raw,s)||respondToCourseCityQuestion(raw,previousPanda)||respondToCourseFamilyQuestion(raw,previousPanda)||respondToCourseWorkStudyQuestion(raw)||respondToCourseRoutineQuestion(raw)||respondToCourseFoodShopQuestion(raw)||respondToCourseWellbeing(raw)||respondToCourseSocialTravel(raw,previousPanda)||contextualFragments568(raw,previousPanda);
 }
