@@ -494,6 +494,31 @@ pairs={
  "03-listening":("01","03-listening.png"),"04-tones":("01","04-tones.png"),"05-messages":("02","05-messages.png"),
  "05-incoming":("02","06a-incoming.png"),"06-active":("02","06b-active.png"),"06-builder":("01","02c-builder.png"),
  "07-challenge":("02","07-challenge.png"),"08-recap":("02","08-recap.png")}
+# Require the complete mobile comparison matrix, independently of interaction checks.
+# A complete matrix is evidence availability only, never visual approval.
+mobile_widths=(360,393,412,430)
+comparison_rows=[]
+for screen,(part,name) in pairs.items():
+    source=ref_root/f"hsk2-v1-part-{part}"/name
+    for width in mobile_widths:
+        shot=OUT/f"{width}-{screen}.png"
+        exists=source.is_file() and source.stat().st_size>0
+        captured=shot.is_file() and shot.stat().st_size>0
+        comparison_rows.append({
+            "screen":screen,"width":width,"reference":name,
+            "reference_available":exists,"capture_available":captured,
+            "reference_kind":"proxy" if screen in ("06-builder","01-words-page2") else "direct",
+            "visual_verdict":"pending" if exists and captured else "missing_evidence"
+        })
+        if not (exists and captured):
+            FAIL.append(f"{width} {screen}: incomplete visual comparison evidence")
+from os import environ
+(OUT/"visual-coverage.json").write_text(json.dumps({
+    "commit":environ.get("GITHUB_SHA","local"),
+    "expected_pairs":len(pairs)*len(mobile_widths),
+    "available_pairs":sum(r["reference_available"] and r["capture_available"] for r in comparison_rows),
+    "visual_approval":False,"pairs":comparison_rows
+},ensure_ascii=False,indent=2),encoding="utf-8")
 sections=[]
 for screen,(part,name) in pairs.items():
     source=ref_root/f"hsk2-v1-part-{part}"/name
@@ -509,4 +534,10 @@ unmatched=[p for p in sorted(OUT.glob("*.png")) if p.name.split("-",1)[-1] not i
 sections.append('<section><h2>Other captured states — no direct reference mapped</h2><div class="row">'+''.join(f'<figure><img src="{escape(p.name)}"><figcaption>{escape(p.name)}</figcaption></figure>' for p in unmatched)+'</div></section>')
 (OUT/"visual-review.html").write_text('<!doctype html><meta charset="utf-8"><title>HSK2 visual review — pending</title><style>body{font:16px system-ui;background:#f5eee4;color:#35271a;margin:24px}.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}figure{margin:0;width:230px}img{display:block;width:100%;height:auto;border:1px solid #977b57}section{border-bottom:1px solid #c8b49a;padding:20px 0}figcaption{overflow-wrap:anywhere}</style><h1>Reference / actual browser screenshots</h1><p>Manual visual approval still required. Builder reuses the stage 2 reference; second vocabulary page uses the first-page reference for style only. Missing images must not be interpreted as passing.</p>'+''.join(sections),encoding="utf-8")
 
+# Include evidence failures in the final machine-readable report as well.
+report_path=OUT/"report.json"
+final_report=json.loads(report_path.read_text(encoding="utf-8"))
+final_report["errors"]=FAIL
+final_report["visual_coverage"]="visual-coverage.json"
+report_path.write_text(json.dumps(final_report,ensure_ascii=False,indent=2),encoding="utf-8")
 if FAIL: raise SystemExit("\n".join(FAIL))
