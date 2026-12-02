@@ -373,25 +373,7 @@ function callPortrait(){
   const portrait=el('div','','call-portrait');
   portrait.setAttribute('role','img');portrait.setAttribute('aria-label','Panda Street в золотых очках и кожаной куртке');
   const svg=approvedCrop('02','06-original-user-call.webp',[57,160,1033,583],[1152,1536]);
-  // Experimental, feathered local motion using the unchanged original image.
-  // Coordinates are in the original 1152×1536 screenshot, not the viewport.
-  const ns='http://www.w3.org/2000/svg';
-  const node=(name,attrs={})=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
-  const defs=node('defs');svg.prepend(defs);
-  function patch(name,cx,cy,rx,ry,shift){
-    const id='street-face-'+(++cropSequence);
-    const gradient=node('radialGradient',{id:id+'-fade'});
-    for(const [offset,color] of [['0%','white'],['65%','white'],['100%','black']])gradient.append(node('stop',{offset,'stop-color':color}));
-    const mask=node('mask',{id,maskUnits:'userSpaceOnUse',x:cx-rx,y:cy-ry,width:rx*2,height:ry*2});
-    mask.append(node('ellipse',{cx,cy,rx,ry,fill:'url(#'+id+'-fade)'}));defs.append(gradient,mask);
-    const layer=node('g',{class:'street-face-patch street-face-'+name,mask:'url(#'+id+')'});
-    const pixels=node('image',{href:designRoot+'02/06-original-user-call.webp',width:1152,height:1536,transform:'translate(0 '+shift+')',class:'street-face-pixels'});
-    layer.append(pixels);svg.append(layer);
-  }
-  // Keep the nose, glasses, head outline, jacket and attribution fixed.
-  patch('mouth',576,583,111,43,0);
-  // Only the visible eye inside the left lens; do not animate the glasses/reflection.
-  patch('blink',497,410,24,17,14);
+  // Preserve the approved portrait; do not simulate speech by deforming a still image.
   portrait.append(svg);return portrait;
 }
 function phoneButton(label, symbol, fn, cls=''){
@@ -458,7 +440,14 @@ function dialog(host, state, isMission) {
     } else if (reply.kind === 'end') {
       if (isMission) go(7);
       else {callLastLine=reply.panda;callActive=false;callEnded=true;render();const live=document.querySelector('.call [role=status]');if(live&&reply.panda){if(!playClips([[reply.panda.zh,reply.panda.py,reply.panda.ru]],live))live.textContent='Прощание доступно по тексту.';}}
-    } else {render();if(step===4&&callScreen&&callActive){const live=document.querySelector('.call [role=status]');if(live)playCallReply(reply,state,live)}}
+    } else if(step===4&&callScreen&&callActive){
+      // Keep the portrait, timer and call shell mounted across conversation turns.
+      screenVersion++;stopSpeech();stopAudio();
+      const wave=host.querySelector('.call-wave');
+      while(wave.nextSibling)wave.nextSibling.remove();
+      dialog(host,state,false);
+      const live=host.querySelector('[role=status]');if(live)playCallReply(reply,state,live);
+    } else {render();}
   }, 'primary');
   const speak = speech(field, status);
   const audio = button('♪',()=>playClips([current],status),'call-repeat');

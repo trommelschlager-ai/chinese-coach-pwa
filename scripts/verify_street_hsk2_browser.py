@@ -232,24 +232,19 @@ with sync_playwright() as p:
         assert page.evaluate("window.__ringNotes")==ring_notes, "ringtone continued after answering"
         page.wait_for_function("window.__callAudioStarts.length>0",timeout=5000)
         assert page.evaluate("window.__callAudioStarts.length")>0, "automatic question did not start"
-        mouth=page.locator(".street-face-mouth .street-face-pixels")
-        blink=page.locator(".street-face-blink")
-        assert mouth.count()==1 and blink.count()==1, "original portrait motion patches missing"
-        assert mouth.evaluate("(n)=>getComputedStyle(n).animationName")=="streetJawMotion", "mouth not animated during playback"
-        assert blink.evaluate("(n)=>getComputedStyle(n).animationName")=="streetEyeBlink"
+        assert page.locator(".street-face-patch").count()==0, "rejected artificial face deformation returned"
+        assert page.locator("body").get_attribute("data-audio-playing")=="yes"
         page.evaluate("window.__lastAudio.onwaiting?.()")
-        assert mouth.evaluate("(n)=>getComputedStyle(n).animationName")=="none", "mouth moved during buffering"
+        assert page.locator("body").get_attribute("data-audio-playing")=="no"
         page.evaluate("window.__lastAudio.onplaying?.()")
-        assert mouth.evaluate("(n)=>getComputedStyle(n).animationName")=="streetJawMotion", "mouth did not resume"
+        assert page.locator("body").get_attribute("data-audio-playing")=="yes"
         page.emulate_media(reduced_motion="reduce")
-        assert page.locator(".street-face-mouth").evaluate("(n)=>getComputedStyle(n).display")=="none"
-        assert blink.evaluate("(n)=>getComputedStyle(n).display")=="none"
+        assert page.locator(".street-face-patch").count()==0
         page.emulate_media(reduced_motion="no-preference")
         page.evaluate("window.__lastAudio.onended?.()")
-        # A greeting may be followed by the question. Finish the current clip too.
         if page.locator("body").get_attribute("data-audio-playing")=="yes":
             page.evaluate("window.__lastAudio.onended?.()")
-        assert mouth.evaluate("(n)=>getComputedStyle(n).animationName")=="none", "mouth still animated after playback"
+        assert page.locator("body").get_attribute("data-audio-playing")=="no"
         page.locator("#home").click()
         page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).openLessonCall()")
         page.get_by_role("button",name="Ответить",exact=True).click()
@@ -265,7 +260,8 @@ with sync_playwright() as p:
         page.clock.run_for(1500)
         assert page.evaluate("window.__callMicStarts")==1, "simulated microphone did not start"
         assert page.evaluate("window.__callAudioStarts.length")==0, "delayed audio interrupted microphone"
-        assert page.locator(".street-face-mouth .street-face-pixels").evaluate("(n)=>getComputedStyle(n).animationName")=="none", "mouth moved while microphone was active"
+        assert page.locator(".street-face-patch").count()==0
+        assert page.locator("body").get_attribute("data-audio-playing")=="no"
         page.get_by_role("button",name="Послушать Панду",exact=True).click()
         assert page.evaluate("window.__callMicAborts")==1, "replay did not abort microphone"
         assert page.locator("body").get_attribute("data-listening")=="no"
@@ -273,7 +269,9 @@ with sync_playwright() as p:
         assert page.locator(".call textarea").input_value()!="迟到的结果", "late recognition replaced learner input"
         page.get_by_role("button",name="Написать",exact=True).click()
         page.locator(".call textarea").fill("你呢？")
+        page.evaluate("window.__stablePortrait=document.querySelector('.call-portrait');window.__stableTimer=document.querySelector('.call-timer')")
         page.get_by_role("button",name="Отправить",exact=True).click()
+        assert page.evaluate("window.__stablePortrait===document.querySelector('.call-portrait') && window.__stableTimer===document.querySelector('.call-timer')"), "call shell recreated after reply"
         assert page.locator(".call-response").get_by_text("我挺好的，谢谢！",exact=True).is_visible()
         assert page.locator(".call-response").get_by_text("Ответ пока доступен только по тексту.",exact=True).is_visible() or page.get_by_role("button",name="Послушать ответ Панды",exact=True).is_visible()
         assert page.locator(".call-phrase").get_by_text("最近怎么样？",exact=True).is_visible()
