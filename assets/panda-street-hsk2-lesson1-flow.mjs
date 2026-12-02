@@ -815,8 +815,30 @@ body[data-stage="6"] .nav button{background:linear-gradient(#c17a27,#773901);bor
     else{const unavailable=button('🎙 Говорить',()=>{},'challenge-mic');unavailable.disabled=true;unavailable.setAttribute('aria-label','Говорить');unavailable.title='Голосовой ввод недоступен в этом браузере';controls.append(unavailable)}
     const write=button('Написать',()=>{stopSpeech();reveal();field.focus()});const hint=button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'});
     controls.append(write,hint);
-    entry.append(field,button('Проверить',()=>{stopSpeech();const v=assessChallenge(field.value);challengeResult=v;challengeWasAssisted=challengeHint;challengeRecap=recapChallenge(field.value);result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary'));
+    entry.append(field,button('Проверить',()=>{
+      stopSpeech();
+      if(!field.value.trim()){
+        status.textContent='Скажи или напиши ответ.';
+        return;
+      }
+      const attempt=assessChallenge(field.value);
+      if(attempt.complete||!challengeResult?.complete){
+        challengeResult=attempt;
+        challengeWasAssisted=challengeHint;
+        challengeRecap=recapChallenge(field.value);
+      }
+      if(attempt.complete){
+        result.mission=true;
+        persist(lessonKey,result);
+      }
+      status.textContent=(attempt.mood?'✓':'○')+' Ответил, как дела · '+(attempt.reciprocal?'✓':'○')+' Встречный вопрос'+
+        (attempt.unknown.length?' · Не все части ответа понятны.':attempt.complete?
+          (challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.');
+    },'primary'));
     view.append(style,scene,questionCard,goal,controls,entry,status);
+    const stageIndicator=el('span','7/8','challenge-progress');
+    stageIndicator.setAttribute('aria-label','Этап 7 из 8');
+    nav.append(stageIndicator);
     next('К итогам');
   }
   if (step === 7) {
@@ -892,6 +914,9 @@ body[data-stage="7"] .recap-story details[open]>summary::after{content:'⌄'}
   body[data-stage="7"] .recap-scene{height:clamp(130px,17dvh,160px)}
 }
 `;
+    const recapBadge=el('span','8/8','recap-stage');
+    recapBadge.setAttribute('aria-label','Этап 8 из 8');
+    title.append(recapBadge);
     const scene=el('div','','recap-scene');
     // Illustration from the exact stored reference, excluding the example story and fake buttons.
     scene.append(approvedCrop('02','08-recap.png',[0,350,941,298]));
