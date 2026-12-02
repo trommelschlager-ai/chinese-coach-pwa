@@ -102,7 +102,7 @@ with sync_playwright() as p:
     context=browser.new_context(viewport={"width":393,"height":740},is_mobile=True,has_touch=True)
     page=context.new_page()
     try:
-        page.add_init_script("""() => {
+        page.add_init_script("""(() => {
           window.__callAudioStarts=[];
           window.__callMicStarts=0;
           window.__callMicAborts=0;
@@ -124,7 +124,7 @@ with sync_playwright() as p:
             start(){window.__callMicStarts++;window.__lastRecognizer=this;}
             abort(){window.__callMicAborts++;this.onend?.();}
           };
-        }""")
+        })();""")
         # Explicit missing-file scenario; production must still ask the next question.
         page.route("**/panda-street-hsk2-audio/L01-037.mp3",lambda route: route.fulfill(status=404,body=""))
         page.clock.install()
@@ -214,7 +214,7 @@ with sync_playwright() as p:
     page=context.new_page()
     page.on("pageerror",lambda e: FAIL.append(str(e)))
     try:
-        page.add_init_script("""() => {
+        page.add_init_script("""(() => {
           const OriginalAudio=window.Audio;
           window.__realCallAudio=[];
           window.Audio=class extends OriginalAudio {
@@ -227,11 +227,11 @@ with sync_playwright() as p:
               this.addEventListener('error',()=>{info.error=true;});
             }
           };
-        }""")
+        })();""")
         page.goto(URL)
         page.get_by_role("button",name="6. Звонок панды",exact=True).click()
         page.get_by_role("button",name="Ответить",exact=True).click()
-        page.wait_for_function("window.__realCallAudio.length>=2 && window.__realCallAudio[1].started",timeout=20000)
+        page.wait_for_function("window.__realCallAudio?.length>=2 && window.__realCallAudio[1].started",timeout=20000)
         audio=page.evaluate("window.__realCallAudio")
         assert audio[0]["src"].startswith("blob:"), "first clip must be the hash-verified greeting"
         assert audio[0]["started"] and audio[0]["ended"] and not audio[0]["error"], "greeting did not decode and finish"
