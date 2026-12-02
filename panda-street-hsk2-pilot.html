@@ -7,9 +7,19 @@
 
 body{background:#faf1e5;color:#281a15}main{max-width:440px;gap:8px}header{min-height:44px}.brand{color:#773c24}#view{display:grid;gap:8px}h1{font-size:clamp(23px,6.6vw,29px);line-height:1.16}.panel,.hero{background:#fffaf1;border-color:#ddbfa7;padding:10px}.panel{gap:7px}.cardline{text-align:left;min-height:0;place-content:initial;gap:1px;font-size:14px;line-height:1.25}.zh{font-size:25px}.primary{background:#773c24;border-color:#773c24}.progress i{background:#773c24}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.tiles button{font-size:20px}.answer{background:#e4ecdd}textarea{min-height:58px}.result:empty{display:none}.nav button:only-child{grid-column:1/-1}audio{width:100%;height:44px}.recording{color:#8e3029}
 @media(max-height:680px){main{gap:6px;padding-top:8px}#view{gap:6px}.cardline{padding-block:7px}}
-</style><link rel="stylesheet" href="./assets/panda-street-hsk2-design-lock-v1.css"><script src="./assets/vendor/hanzi-writer.min.js"></script></head>
+</style><link rel="stylesheet" href="./assets/panda-street-hsk2-design-lock-v1.css"><style>
+/* Cover-only refinement: use the approved course name and distribute the
+   existing eight tiles into the available height; preserve small-screen sizing. */
+.street-course-name{display:none}
+body[data-stage="-1"] .street-course-name{display:block;color:#f5dcad;font-size:13px;font-weight:650;line-height:1.15;letter-spacing:.08em}
+@media(min-height:701px){
+  body[data-stage="-1"] #view{grid-template-rows:auto auto 1fr}
+  body[data-stage="-1"] .cover-grid{grid-auto-rows:minmax(60px,1fr);align-content:stretch}
+  body[data-stage="-1"] .cover-grid .tile{height:100%}
+}
+</style><script src="./assets/vendor/hanzi-writer.min.js"></script></head>
 <body><main>
-<header><button id="home" aria-label="К началу урока">←</button><div class="brand">PANDA STREET · HSK 2</div><span id="counter" class="sub"></span></header>
+<header><button id="home" aria-label="К началу урока">←</button><div class="brand">PANDA STREET · HSK 2<span class="street-course-name" lang="zh-Hans">真正的中文</span></div><span id="counter" class="sub"></span></header>
 <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-label="Этап урока"><i></i></div>
 <section id="view">Загрузка урока…</section>
 <nav class="nav" id="nav" aria-label="Навигация урока"></nav>
