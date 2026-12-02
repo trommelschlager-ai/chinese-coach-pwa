@@ -374,8 +374,8 @@ function dialog(host, state, isMission) {
     } else {render();if(step===5&&callActive){const live=document.querySelector('.call [role=status]');const nextPrompt=state.engine.getState().prompt;if(live)playClips([[nextPrompt.zh,nextPrompt.py,nextPrompt.ru]],live)}}
   }, 'primary');
   const speak = speech(field, status);
-  const audio = playControl([current], 'Послушать Панду', status);
-  if (audio) {audio.className='call-repeat';audio.textContent='♪';audio.setAttribute('aria-label','Послушать Панду');currentCard.append(audio);}
+  const audio = button('♪',()=>playClips([current],status),'call-repeat');
+  audio.disabled=!audioAvailable([current]);audio.setAttribute('aria-label','Послушать Панду');currentCard.append(audio);
   const help = prompt === OPEN ? '还行吧 · 有点儿忙 · 有点儿累'
     : {'你在忙什么呢？':'工作很忙 · 在上班', '为什么有点累？':'工作很忙 · 在工作',
       '最近有什么好事吗？':'还不错 · 最近很好', '最近工作怎么样？':'工作很忙 · 还行',
@@ -385,8 +385,7 @@ function dialog(host, state, isMission) {
   if(speak){speak.className='green call-mic';const action=speak.onclick;speak.onclick=()=>{field.hidden=false;send.hidden=false;action()};host.append(speak)}else{const unavailable=button('Говорить',()=>{},'call-mic');unavailable.disabled=true;unavailable.setAttribute('aria-label','Голосовой ввод недоступен в этом браузере');host.append(unavailable)}
   const hint=el('p',help,'panel');hint.hidden=true;
   const controls=el('div','','call-controls');
-  const repeat=phoneButton('Повтор','♪',()=>playClips([current],status));repeat.disabled=!audioAvailable([current]);
-  controls.append(showText,phoneButton('Подсказка','💡',()=>{hint.hidden=!hint.hidden}),repeat,phoneButton('Завершить','☎',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
+  controls.append(showText,phoneButton('Подсказка','💡',()=>{hint.hidden=!hint.hidden}),phoneButton('Завершить','☎',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
   host.append(controls,field,send,status,hint);
 }
 
