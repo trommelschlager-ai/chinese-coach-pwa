@@ -823,8 +823,7 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
   }
   if(step===5){view.replaceChildren();nav.replaceChildren();mountDraftBuilder(view,{back:()=>go(4),next:()=>go(6),complete:stats=>{result.builder=stats;persist(lessonKey,result)},available:item=>audioAvailable([item]),play:(item,status)=>{stopSpeech();playClips([item],status)},speech,stop:()=>{stopSpeech();stopAudio()}});return;}
   if(step===6){
-    // Stage 7 draft: reconstruct the approved visual hierarchy using live controls.
-    // Only the illustration is cropped from the reference; no screenshot buttons.
+    // Original reference illustration and decorative icon crops; all controls stay live.
     const style=el('style');
     style.textContent=`
 body[data-stage="6"] main{background:linear-gradient(145deg,#fff1ce,#e4ad65,#fff3d4);gap:3px;padding:3px;border:2px solid #ffe4a0;border-radius:20px}
@@ -862,24 +861,57 @@ body[data-stage="6"] .nav{background:linear-gradient(#ffedc5,#eec17b);padding:6p
 body[data-stage="6"] .nav button{background:linear-gradient(#c17a27,#773901);border:2px solid #ffdc8d;color:white}
 @media(min-height:741px){body[data-stage="6"] #view{gap:8px;align-content:space-between}.challenge-question{padding:10px;gap:5px}.challenge-goal{padding:10px}.challenge-controls .challenge-mic{min-height:62px}}
 @media(max-height:700px){.challenge-scene .approved-crop{max-height:16dvh}.challenge-question{padding:5px;gap:2px}.challenge-goal{font-size:13px;padding:6px}.challenge-controls .challenge-mic{min-height:44px}.challenge-lesson{padding:2px 4px}.challenge-lesson strong{font-size:16px}.challenge-lesson small{font-size:9px}}
+/* Original 07-challenge.png decorative crops, without baked-in button text. */
+.challenge-icon{display:inline-block;flex:none;width:30px;height:30px;border-radius:6px;background-image:url('./assets/panda-street-hsk2-ref/challenge-icons.webp');background-repeat:no-repeat;background-size:400% 100%}
+.challenge-icon.chat{background-position:0 0;width:44px;height:44px;border-radius:50%}
+.challenge-icon.target{background-position:33.333333% 0;width:34px;height:34px}
+.challenge-icon.keyboard{background-position:66.666667% 0}
+.challenge-icon.lock{background-position:100% 0}
+body[data-stage="6"] #view>h1{padding:3px 6px 3px 3px;box-shadow:0 2px 4px #86420888,inset 0 1px 3px #ffe4a0}
+.challenge-title-label{font-size:clamp(16px,5vw,25px);line-height:1.12}
+.challenge-scene .approved-crop{filter:none;object-fit:contain}
+.challenge-question{border-color:#ffdc91;box-shadow:inset 0 0 0 1px #cf953f,inset 0 0 0 4px #fff3d4,0 3px 5px #9a5c2755}
+.challenge-question .zh{font-size:clamp(32px,10.3vw,49px);line-height:1.12;font-weight:850}
+.challenge-question .py{font-weight:850}
+.challenge-goal{display:flex;align-items:center;gap:8px;line-height:1.2;background:linear-gradient(#fff9e6,#ffdfa5);border:1px solid #fff4d8;box-shadow:0 2px 4px #a16c4055}
+.challenge-goal-text{min-width:0;border-left:1px solid #ab783e;padding-left:7px}
+.challenge-controls button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;border-radius:999px;line-height:1.12;box-shadow:inset 0 1px 3px #fff8df,0 2px 3px #80500f55}
+.challenge-controls .challenge-mic{width:84%;justify-self:center;gap:9px;border-color:#ffe7a4;box-shadow:0 2px 4px #80500f77,inset 0 0 0 1px #55c500,inset 0 2px 5px #ddff88}
+.challenge-mic svg{width:32px;height:32px;flex:none}
+body[data-stage="6"] .nav{gap:4px;padding:4px 5px;border:1px solid #fff5d5;border-radius:24px;box-shadow:0 2px 4px #ad743955}
+body[data-stage="6"] .nav .challenge-progress{display:grid;justify-items:center;gap:4px;background:none;color:#54210e;box-shadow:none;padding:0 2px;line-height:1;font-size:17px}
+.challenge-progress-dots{display:flex;gap:3px}
+.challenge-progress-dots i{width:9px;height:9px;border-radius:50%;background:#c9a477;border:1px solid #aa783f}
+.challenge-progress-dots i[data-state="prior"]{background:linear-gradient(#b1ed54,#39a700);border-color:#338800}
+.challenge-progress-dots i[data-state="current"]{background:linear-gradient(#fff3a1,#ffca19);border-color:#d39700;box-shadow:0 0 0 1px #fff5b4}
+@media(min-height:720px) and (max-width:899px){body[data-stage="6"] #view{align-content:space-between}.challenge-controls .challenge-mic{min-height:56px}}
+@media(max-height:700px){.challenge-icon.chat{width:32px;height:32px}.challenge-icon.target{width:26px;height:26px}.challenge-icon.keyboard,.challenge-icon.lock{width:24px;height:24px}.challenge-question .zh{font-size:clamp(30px,8.8vw,40px)}.challenge-controls button{padding:4px;font-size:14px}.challenge-controls .challenge-mic{font-size:23px}.challenge-mic svg{width:26px;height:26px}.challenge-goal{gap:5px}.challenge-progress-dots{gap:2px}.challenge-progress-dots i{width:7px;height:7px}}
 `;
     const lesson=el('div','','challenge-lesson');
     const lessonTopic=el('span');lessonTopic.append(el('strong','最近怎么样？'),el('small','Zuìjìn zěnmeyàng?'));
     lesson.append(el('span','Урок 1'),lessonTopic,el('span','Как жизнь?'));
     view.insertBefore(lesson,title);
-    title.replaceChildren(el('span','Street Challenge','challenge-title-label'));
+    function challengeIcon(kind){
+      const icon=el('span','','challenge-icon '+kind);icon.setAttribute('aria-hidden','true');return icon;
+    }
+    title.replaceChildren(challengeIcon('chat'),el('span','Street Challenge','challenge-title-label'));
     const badge=el('span','','challenge-stage');badge.append(el('span','Этап'),el('strong','7/8'));title.append(badge);
     const scene=el('div','','challenge-scene');
     scene.append(streetReferenceArt('challenge-scene','approved-crop'));
     const questionCard=phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']);questionCard.classList.add('challenge-question');
-    const goal=el('p','Ответь, как у тебя дела, и задай встречный вопрос. Причина — по желанию.','challenge-goal');
+    const goal=el('p','','challenge-goal');
+    goal.append(challengeIcon('target'),el('span','Ответь, как у тебя дела, и задай встречный вопрос. Причина — по желанию.','challenge-goal-text'));
     const entry=el('section','','challenge-entry'),field=el('textarea');field.placeholder='Скажи или напиши ответ';field.lang='zh-Hans';field.rows=2;field.setAttribute('aria-label','Ответ для Street Challenge');entry.hidden=true;
     const status=statusLine(),controls=el('div','','challenge-controls');
     const reveal=()=>{entry.hidden=false;};
     const mic=speech(field,status);
-    if(mic){const action=mic.onclick;mic.className='challenge-mic';mic.textContent='🎙 Говорить';mic.setAttribute('aria-label','Говорить');mic.onclick=()=>{reveal();action()};controls.append(mic)}
-    else{const unavailable=button('🎙 Говорить',()=>{},'challenge-mic');unavailable.disabled=true;unavailable.setAttribute('aria-label','Говорить');unavailable.title='Голосовой ввод недоступен в этом браузере';controls.append(unavailable)}
+    const micControl=mic||button('Говорить',()=>{},'challenge-mic');
+    micControl.className='challenge-mic';micControl.replaceChildren(phoneIcon('mic'),el('span','Говорить'));micControl.setAttribute('aria-label','Говорить');
+    if(mic){const action=mic.onclick;mic.onclick=()=>{reveal();action()}}
+    else{micControl.disabled=true;micControl.title='Голосовой ввод недоступен в этом браузере'}
+    controls.append(micControl);
     const write=button('Написать',()=>{stopSpeech();reveal();field.focus()});const hint=button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'});
+    write.prepend(challengeIcon('keyboard'));hint.prepend(challengeIcon('lock'));
     controls.append(write,hint);
     entry.append(field,button('Проверить',()=>{
       stopSpeech();
@@ -902,8 +934,11 @@ body[data-stage="6"] .nav button{background:linear-gradient(#c17a27,#773901);bor
           (challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.');
     },'primary'));
     view.append(style,scene,questionCard,goal,controls,entry,status);
-    const stageIndicator=el('span','7/8','challenge-progress');
+    const stageIndicator=el('span','','challenge-progress');
     stageIndicator.setAttribute('aria-label','Этап 7 из 8');
+    const stageDots=el('span','','challenge-progress-dots');stageDots.setAttribute('aria-hidden','true');
+    for(let i=0;i<8;i++){const dot=el('i');dot.dataset.state=i<6?'prior':i===6?'current':'next';stageDots.append(dot)}
+    stageIndicator.append(el('span','7/8'),stageDots);
     nav.append(stageIndicator);
     next('К итогам');
   }

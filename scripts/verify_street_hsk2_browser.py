@@ -203,6 +203,11 @@ with sync_playwright() as p:
                 click("К Street Challenge" if words[0]=="你" else "Далее →")
             capture("07-challenge")
             assert page.locator(".challenge-scene img").get_attribute("src").endswith("/challenge-scene.webp")
+            assert page.locator(".challenge-icon").count()==4
+            assert page.locator(".challenge-icon").first.evaluate("""async el => {const src=getComputedStyle(el).backgroundImage.slice(5,-2);const image=new Image();image.src=src;try{await image.decode();return image.naturalWidth===192&&image.naturalHeight===48}catch{return false}}""")
+            assert page.locator(".challenge-progress-dots i").count()==8
+            assert page.locator(".challenge-progress-dots i[data-state=current]").count()==1
+            assert page.locator(".challenge-mic svg").count()==1
             assert page.get_by_role("button",name="Говорить",exact=True).is_visible()
             assert page.get_by_role("button",name="Написать",exact=True).is_visible()
             assert page.get_by_role("button",name="Подсказка",exact=True).is_visible()
