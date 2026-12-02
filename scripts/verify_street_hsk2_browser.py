@@ -117,7 +117,7 @@ with sync_playwright() as p:
           };
           window.Audio=class {
             constructor(src){this.src=src;}
-            play(){window.__callAudioStarts.push(this.src);this.onplaying?.();return Promise.resolve();}
+            play(){window.__callAudioStarts.push(this.src);window.__lastAudio=this;this.onplaying?.();return Promise.resolve();}
             pause(){this.onpause?.();}
           };
           window.SpeechRecognition=class {
@@ -136,6 +136,24 @@ with sync_playwright() as p:
         assert page.evaluate("window.__ringCloses")==1, "answer did not stop ringtone"
         assert page.evaluate("window.__ringNotes")==ring_notes, "ringtone continued after answering"
         assert page.evaluate("window.__callAudioStarts.length")>0, "automatic question did not start"
+        mouth=page.locator(".street-face-mouth .street-face-pixels")
+        blink=page.locator(".street-face-blink")
+        assert mouth.count()==1 and blink.count()==1, "original portrait motion patches missing"
+        assert mouth.evaluate("(n)=>getComputedStyle(n).animationName")=="streetJawMotion", "mouth not animated during playback"
+        assert blink.evaluate("(n)=>getComputedStyle(n).animationName")=="streetEyeBlink"
+        page.evaluate("window.__lastAudio.onwaiting?.()")
+        assert mouth.evaluate("(n)=>getComputedStyle(n).animationName")=="none", "mouth moved during buffering"
+        page.evaluate("window.__lastAudio.onplaying?.()")
+        assert mouth.evaluate("(n)=>getComputedStyle(n).animationName")=="streetJawMotion", "mouth did not resume"
+        page.emulate_media(reduced_motion="reduce")
+        assert page.locator(".street-face-mouth").evaluate("(n)=>getComputedStyle(n).display")=="none"
+        assert blink.evaluate("(n)=>getComputedStyle(n).display")=="none"
+        page.emulate_media(reduced_motion="no-preference")
+        page.evaluate("window.__lastAudio.onended?.()")
+        # A greeting may be followed by the question. Finish the current clip too.
+        if page.locator("body").get_attribute("data-audio-playing")=="yes":
+            page.evaluate("window.__lastAudio.onended?.()")
+        assert mouth.evaluate("(n)=>getComputedStyle(n).animationName")=="none", "mouth still animated after playback"
         page.locator("#home").click()
         page.get_by_role("button",name="6. Звонок панды",exact=True).click()
         page.get_by_role("button",name="Ответить",exact=True).click()
@@ -151,6 +169,7 @@ with sync_playwright() as p:
         page.clock.run_for(1500)
         assert page.evaluate("window.__callMicStarts")==1, "simulated microphone did not start"
         assert page.evaluate("window.__callAudioStarts.length")==0, "delayed audio interrupted microphone"
+        assert page.locator(".street-face-mouth .street-face-pixels").evaluate("(n)=>getComputedStyle(n).animationName")=="none", "mouth moved while microphone was active"
         page.get_by_role("button",name="Послушать Панду",exact=True).click()
         assert page.evaluate("window.__callMicAborts")==1, "replay did not abort microphone"
         assert page.locator("body").get_attribute("data-listening")=="no"
