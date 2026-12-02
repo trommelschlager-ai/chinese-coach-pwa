@@ -10,7 +10,7 @@ const GRID_CSS = `
 .brand{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#543019,#2d1508);border:1px solid #f4ba4b;border-radius:12px;padding:4px 8px;color:#fff4d9;font-weight:900}
 .brand em{font-family:Georgia,serif;font-size:19px;line-height:1;font-style:italic}.brand strong{background:linear-gradient(#fff4a8,#ed9b27);border-radius:5px;color:#3c1905;padding:3px 8px}
 .hero{display:grid;grid-template-columns:32% minmax(0,1fr);align-items:center;gap:3px;background:linear-gradient(110deg,#3b2113,#6e3c18);border:1px solid #ffdc8c;border-radius:12px;overflow:hidden}
-.hero-art{height:clamp(89px,14dvh,134px);background-image:url('../docs/design-lock/references/hsk2-v1-part-01/01-words.png');background-size:275% auto;background-position:left 8.5%;background-repeat:no-repeat;display:block}
+.hero-art{height:clamp(89px,14dvh,134px);background-image:url('${new URL('../docs/design-lock/references/hsk2-v1-part-01/01-words.png', import.meta.url).href}');background-size:275% auto;background-position:left 8.5%;background-repeat:no-repeat;display:block}
 .hero-copy{background:linear-gradient(#fff4d8,#ffdf9a);margin:3px 3px 3px 0;padding:4px;border:1px solid #fff3bd;border-radius:12px;text-align:center;color:#551b11;box-shadow:0 1px 3px #371504}
 .hero-copy .badge{min-width:0;font-size:12px;padding:2px 6px;display:inline-block}
 .hero-copy h1{font-size:clamp(16px,5vw,24px);line-height:1.04;margin:4px 0;font-weight:900}.hero-copy p{font-size:12px;font-weight:700;margin:3px 0}
