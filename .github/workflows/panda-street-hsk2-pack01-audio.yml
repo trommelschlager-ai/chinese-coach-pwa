@@ -9,7 +9,7 @@ jobs:
   pack01:
     if: github.event.pull_request.head.ref == 'feature/panda-street-hsk2-pack01-audio-20261202' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,3 +38,14 @@ jobs:
               assert any(pcm) and abs(len(pcm)/24000-clip['seconds']) <= .05, clip['file']
               print('Verified', clip['file'])
           PY
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Test real playback and call reactions on mobile viewports
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/street-pack01-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/panda-street-hsk2-course.html > /dev/null && break; sleep 1; done
+          node tests/panda-street-hsk2-pack01-browser.mjs
