@@ -574,7 +574,46 @@ function render() {
     nav.replaceChildren();host.append(callWave());dialog(host,practice,false);
   }
   if(step===5){view.replaceChildren();nav.replaceChildren();mountDraftBuilder(view,{back:()=>go(4),next:()=>go(6),complete:stats=>{result.builder=stats;persist(lessonKey,result)},available:item=>audioAvailable([item]),play:(item,status)=>{stopSpeech();playClips([item],status)},speech,stop:()=>{stopSpeech();stopAudio()}});return;}
-  if(step===6){view.append(artwork('challenge'),phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']),el('p','Ответь, как дела, и задай встречный вопрос. Причина — по желанию.'));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const status=statusLine();const mic=speech(field,status);view.append(field,group(...(mic?[mic]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);challengeResult=v;result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary')),status,button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'}));next('К итогам');}
+  if(step===6){
+    // Stage 7 draft: reconstruct the approved visual hierarchy using live controls.
+    // Only the illustration is cropped from the reference; no screenshot buttons.
+    const style=el('style');
+    style.textContent=`
+body[data-stage="6"] main{background:linear-gradient(145deg,#fff1ce,#e4ad65,#fff3d4);gap:5px}
+body[data-stage="6"] #view{gap:6px;padding:5px 8px;align-content:start}
+body[data-stage="6"] #view>h1{color:#fff7df;text-align:center;border:2px solid #f6cf73;border-radius:22px;padding:7px;background:linear-gradient(#b97528,#713500);font-size:clamp(20px,6vw,29px);box-shadow:0 2px 3px #8c4a24}
+.challenge-scene{overflow:hidden;border-radius:15px;min-width:0;background:#c08c50}
+.challenge-scene svg{width:100%;height:auto;max-height:24dvh;display:block}
+.challenge-question{border:2px solid #dca35b;background:linear-gradient(#fff9e9,#ffe5b1);border-radius:20px;text-align:center;justify-items:center;gap:4px;padding:8px;box-shadow:0 3px 4px #a16c4038}
+.challenge-question .zh{font-size:clamp(30px,9vw,45px);color:#441b10}
+.challenge-question .py{background:#dce99a;color:#421e12;border-radius:12px;padding:2px 10px;font-size:clamp(16px,5vw,22px)}
+.challenge-question>div:last-child{font-size:20px;font-weight:800;color:#6b2614}
+.challenge-goal{border:1px solid #e1b06d;border-radius:16px;background:#fff0cd;padding:8px;font-size:14px;font-weight:750;line-height:1.28;color:#542b18}
+.challenge-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.challenge-controls button{min-height:44px;padding:6px;font-size:16px;border:1px solid #d6a356;background:linear-gradient(#fff9e8,#ffd994);color:#572910}
+.challenge-controls .challenge-mic{grid-column:1/-1;background:linear-gradient(#6bbd12,#195903);border:2px solid #e8c35a;color:#fff;font-size:22px;min-height:52px}
+.challenge-entry{display:grid;gap:5px}
+.challenge-entry textarea{min-height:54px}
+body[data-stage="6"] .nav{background:linear-gradient(#ffedc5,#eec17b);padding:6px 8px}
+body[data-stage="6"] .nav button{background:linear-gradient(#c17a27,#773901);border:2px solid #ffdc8d;color:white}
+@media(max-height:700px){.challenge-scene svg{max-height:18dvh}.challenge-question{padding:5px;gap:2px}.challenge-goal{font-size:13px;padding:6px}.challenge-controls .challenge-mic{min-height:44px}}
+`;
+    const scene=el('div','','challenge-scene');
+    scene.append(approvedCrop('02','07-challenge.png',[0,350,941,338]));
+    const questionCard=phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']);questionCard.classList.add('challenge-question');
+    const goal=el('p','Ответь, как у тебя дела, и задай встречный вопрос. Причина — по желанию.','challenge-goal');
+    const entry=el('section','','challenge-entry'),field=el('textarea');field.placeholder='Скажи или напиши ответ';field.lang='zh-Hans';field.rows=2;field.setAttribute('aria-label','Ответ для Street Challenge');entry.hidden=true;
+    const status=statusLine(),controls=el('div','','challenge-controls');
+    const reveal=()=>{entry.hidden=false;};
+    const mic=speech(field,status);
+    if(mic){const action=mic.onclick;mic.className='challenge-mic';mic.textContent='🎙 Говорить';mic.setAttribute('aria-label','Говорить');mic.onclick=()=>{reveal();action()};controls.append(mic)}
+    else{const unavailable=button('🎙 Говорить',()=>{},'challenge-mic');unavailable.disabled=true;unavailable.setAttribute('aria-label','Говорить');unavailable.title='Голосовой ввод недоступен в этом браузере';controls.append(unavailable)}
+    const write=button('Написать',()=>{stopSpeech();reveal();field.focus()});const hint=button('Подсказка',()=>{challengeHint=true;status.textContent='Ответь о себе и добавь 你呢？'});
+    controls.append(write,hint);
+    entry.append(field,button('Проверить',()=>{stopSpeech();const v=assessChallenge(field.value);challengeResult=v;result.mission=v.complete;persist(lessonKey,result);status.textContent=(v.mood?'✓':'○')+' Ответил, как дела · '+(v.reciprocal?'✓':'○')+' Встречный вопрос'+(v.unknown.length?' · Не все части ответа понятны.':v.complete?(challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.')},'primary'));
+    view.append(style,scene,questionCard,goal,controls,entry,status);
+    next('К итогам');
+  }
   if (step === 7) {
     const recap=callRecap;if(recap.length){const summary=el('section','','recap-story');summary.append(phrase([recap[0].zh,recap[0].py,recap[0].ru],'Моя история'));if(recap.length>1)summary.append(details('Продолжение истории',...recap.slice(1).map(x=>phrase([x.zh,x.py,x.ru]))));view.append(summary);}else view.append(el('p','Пока нет подтверждённых ответов для рассказа.','sub'));
     view.append(el('p', result.said || result.mission ? 'Ты уже рассказал, как у тебя дела.' : 'Попробуй ответить Панде в диалоге.','sub'));
