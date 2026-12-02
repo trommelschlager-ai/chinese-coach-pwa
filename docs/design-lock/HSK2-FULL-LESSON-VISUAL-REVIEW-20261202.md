@@ -47,3 +47,9 @@ Downloaded artifact 15576397706 from run 46823313789 (HEAD d98cacff9b7767b16f90b
 - Challenge and recap: original illustrations retained in part, but branded header, proportions, progress and recap action stacking differ.
 - Cover map restored in code (02610a188d89868effca17c876ea0df672e3453e), selectors aligned with existing acceptance checks (d3b9a29580a5e9af16c2ae2cbd617dc4584f376d). Current live lesson sequence used for labels; existing portrait and start callback retained. New cover not yet visually verified. Emoji tile icons are provisional implementation choices, not original artwork.
 - No production promotion, no new lesson. Four other workflows failed on the audited SHA; isolated success is not a release gate. All remaining screens require direct reference comparison after fixes; real Android microphone and articulation remain open.
+
+## Визуальный аудит архива №235 и общий фирменный блок — 02.12.2026
+
+- Архив [CI №235](https://github.com/trommelschlager-ai/chinese-coach-pwa/actions/runs/46926645272), SHA bcbcd3f9b3a94695575f72f61e0f02c08bde7639, скачан и открыт. Сопоставлены 14 пар реальных снимков 393 CSS px и 13 оригиналов. Это исторический срез, не текущий HEAD. Различия особенно заметны на шапках, экранах фраз, контролах звонка, итогах. Отдельная визуальная приёмка текущего HEAD отсутствует.
+- В общей шапке этапов 2, 5 (сообщения), 7 и 8 используется растровый логотип из левого верхнего фрагмента оригинального 02a-phrases.png (941×1672; видимый участок примерно 445×100). Остальная часть макета не используется как кнопки; реальный счётчик и кнопка назад сохранены. Навигация получила золотые контуры и форму оригинала. На четырёх подэкранах этапа 2 добавлен реальный индикатор 01/04–04/04. Учебная логика, аудио и основные экраны без изменений.
+- Добавлены проверки оригинальной графики и индикатора. Синтаксис тела flow проверен без импортов. Свежий браузерный снимок и CI не подтверждены. Визуальный gate: blocked. Main не изменён.

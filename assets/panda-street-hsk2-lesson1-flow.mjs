@@ -730,7 +730,12 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       },'primary'));
       view.append(teaching,examples,group(...(control?[control]:[]),write),entry,status);
     }
-    nav.replaceChildren(button('Назад',()=>{if(substep>=0){substep--;render()}else go(0)}),button('Далее',()=>{if(substep<3){substep++;render()}else go(2)},'primary'));return;
+    const progressMark=el('span','','phrase-step-progress');
+    progressMark.setAttribute('aria-label','Экран '+(substep+1)+' из 4');
+    const dots=el('span');dots.setAttribute('aria-hidden','true');
+    for(let i=0;i<4;i++){const dot=el('i');dot.dataset.done=i<substep?'yes':'no';dot.dataset.current=i===substep?'yes':'no';dots.append(dot)}
+    progressMark.append(el('span',String(substep+1).padStart(2,'0')+'/04'),dots);
+    nav.replaceChildren(button('Назад',()=>{if(substep>=0){substep--;render()}else go(0)}),progressMark,button('Далее',()=>{if(substep<3){substep++;render()}else go(2)},'primary'));return;
   }
   if (step === 2) {
     // Match the exact approved dialogue rather than a similar but different reply.

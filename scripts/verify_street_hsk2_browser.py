@@ -97,6 +97,11 @@ with sync_playwright() as p:
             for n in range(4):
                 if n>0: click("Далее")
                 capture(f"02-{n+1}")
+                assert page.locator(".phrase-step-progress").get_attribute("aria-label")==f"Экран {n+1} из 4"
+                assert page.locator(".phrase-step-progress i[data-current=yes]").count()==1
+                assert page.locator("header .brand").evaluate("(el) => getComputedStyle(el).backgroundImage.includes('02a-phrases.png')")
+                assert page.locator("header .brand").evaluate("""async el => {const src=getComputedStyle(el).backgroundImage.slice(5,-2);const image=new Image();image.src=src;try{await image.decode();return image.naturalWidth===941}catch{return false}}""")
+
                 if n==1:
                     assert page.get_by_text("Умирать, смерть",exact=True).is_visible()
                     assert page.get_by_text("В разговоре",exact=True).is_visible()

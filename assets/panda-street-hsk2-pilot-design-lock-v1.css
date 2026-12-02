@@ -589,3 +589,68 @@ body[data-stage="1"][data-substep="3"] #view:has(.practice-scene) {
 .practice-entry:not([hidden]) {display:grid;gap:5px}
 
 img.approved-crop {object-fit:contain}
+
+/* Reuse the original raster brand mark, without the mockup's fictional
+   streak/profile buttons. The back button and real counter stay live. */
+body[data-screen="lesson"]:is([data-stage="1"],[data-stage="4"],[data-stage="6"],[data-stage="7"]) header:not([hidden]){
+  background:linear-gradient(180deg,#7c401d,#3d1c0c 54%,#6b3412);
+  border:1px solid #fbd48b;
+  border-radius:17px;
+  padding:2px 6px;
+  gap:5px;
+  box-shadow:inset 0 1px 2px #ffd78b88,0 2px 4px #87440e55;
+}
+body[data-screen="lesson"]:is([data-stage="1"],[data-stage="4"],[data-stage="6"],[data-stage="7"]) header .brand{
+  flex:0 1 184px;
+  width:184px;
+  min-width:110px;
+  max-width:52%;
+  aspect-ratio:445/100;
+  height:auto;
+  font-size:0;
+  background:url("../docs/design-lock/references/hsk2-v1-part-01/02a-phrases.png") no-repeat left top;
+  background-size:211.46% auto;
+  border-radius:9px;
+}
+body[data-screen="lesson"]:is([data-stage="1"],[data-stage="4"],[data-stage="6"],[data-stage="7"]) header #counter{
+  color:#fff1b7;
+  font-weight:800;
+  white-space:nowrap;
+}
+body[data-screen="lesson"]:is([data-stage="1"],[data-stage="4"],[data-stage="6"],[data-stage="7"]) header #home{
+  background:linear-gradient(#fff5d5,#e8ba70);
+  border:1px solid #ffdc8a;
+  border-radius:14px;
+  color:#683311;
+  padding:5px 10px;
+}
+body[data-screen="lesson"]:is([data-stage="1"],[data-stage="4"],[data-stage="6"],[data-stage="7"]) .nav button:not(.green){
+  background:linear-gradient(#dc9945,#9c4a0b 48%,#623007);
+  border:2px solid #ffe4a0;
+  border-radius:999px;
+  color:#fff9e6;
+  box-shadow:inset 0 1px 2px #fff1b9,0 2px 4px #80420c66;
+  font-weight:850;
+}
+body[data-screen="lesson"][data-stage="1"] .nav:has(.phrase-step-progress){
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  gap:5px;
+}
+.phrase-step-progress{
+  color:#6b3614;
+  font-size:12px;
+  line-height:1;
+  font-weight:850;
+  display:grid;
+  justify-items:center;
+  gap:4px;
+  padding-inline:4px;
+}
+.phrase-step-progress span:last-child{display:flex;gap:4px}
+.phrase-step-progress i{width:7px;height:7px;border-radius:50%;background:#c78d43;border:1px solid #a36932}
+.phrase-step-progress i[data-done="yes"]{background:#75a72f;border-color:#48751a}
+.phrase-step-progress i[data-current="yes"]{background:#ffce60;border-color:#ac6b16}
+@media(max-height:700px){
+  body[data-screen="lesson"]:is([data-stage="1"],[data-stage="4"],[data-stage="6"],[data-stage="7"]) header:not([hidden]){padding-block:0}
+}
