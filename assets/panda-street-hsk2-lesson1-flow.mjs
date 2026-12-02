@@ -243,10 +243,11 @@ function acceptReply(state, raw) {
 }
 // Display only the verified illustration regions; all controls and text remain live HTML.
 const designRoot='./docs/design-lock/references/hsk2-v1-part-';
+let cropSequence=0;
 function approvedCrop(part,name,rect,source=[941,1672]){
   const ns='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',rect.join(' '));svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','approved-crop');
-  const img=document.createElementNS(ns,'image');img.setAttribute('href',designRoot+part+'/'+name);img.setAttribute('width',source[0]);img.setAttribute('height',source[1]);svg.append(img);return svg;
+  const img=document.createElementNS(ns,'image');img.setAttribute('href',designRoot+part+'/'+name);img.setAttribute('width',source[0]);img.setAttribute('height',source[1]);const clip=document.createElementNS(ns,'clipPath');const id='street-art-clip-'+(++cropSequence);clip.setAttribute('id',id);clip.setAttribute('clipPathUnits','userSpaceOnUse');const bounds=document.createElementNS(ns,'rect');['x','y','width','height'].forEach((key,i)=>bounds.setAttribute(key,rect[i]));clip.append(bounds);img.setAttribute('clip-path','url(#'+id+')');svg.append(clip,img);return svg;
 }
 function artwork(kind){
   const files={
