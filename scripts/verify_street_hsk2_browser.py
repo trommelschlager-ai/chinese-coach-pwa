@@ -18,8 +18,8 @@ with sync_playwright() as p:
         def click(name):
             page.get_by_role("button",name=name,exact=True).first.click(timeout=5000)
         def capture(name):
-            page.locator("#view h1, .approved-cover-host").first.wait_for()
-            page.evaluate("""() => Promise.all([...document.images,...[...document.querySelectorAll(".approved-cover-host,.approved-words-host")].flatMap(h=>[...h.shadowRoot.querySelectorAll("img")])].map(i=>i.decode().catch(()=>null)))""")
+            page.locator("#view h1, .approved-cover-host, .approved-words-host, .approved-constructions-host").first.wait_for()
+            page.evaluate("""() => Promise.all([...document.images,...[...document.querySelectorAll(".approved-cover-host,.approved-words-host,.approved-constructions-host")].flatMap(h=>[...h.shadowRoot.querySelectorAll("img")])].map(i=>i.decode().catch(()=>null)))""")
             sizes=page.evaluate("""() => ({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,images:Array.from(document.images).filter(i=>!i.closest('[hidden]')).map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),smallButtons:Array.from(document.querySelectorAll('button')).filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<44).map(b=>b.textContent)})""")
             crops=page.evaluate("""async () => await Promise.all(Array.from(document.querySelectorAll('svg.approved-crop image'), async node => {const src=node.getAttribute('href');const image=new Image();image.src=src;try{await image.decode();return {src,ok:image.naturalWidth>0}}catch{return {src,ok:false}}}))""")
             sizes["approvedCrops"]=crops
@@ -57,9 +57,15 @@ with sync_playwright() as p:
             assert page.locator(".approved-words-host .pic img").count()==2
             assert page.locator(".approved-words-host .pic img").evaluate_all("(nodes) => nodes.every(n => n.complete && n.naturalWidth > 0)")
             click("Письмо: 忙 · 累 · 近");capture("01-writing")
+            open_stage(1);capture("02-overview")
+            assert page.locator(".approved-constructions-host .phrase").count()==3
+            assert page.locator(".approved-constructions-host .note").count()==2
+            assert page.locator(".approved-constructions-host .hanzi").all_text_contents()==["你最近怎么样？","我还行吧。","忙死了！","死","一会儿"]
+            click("Далее")
+            click("Назад");assert page.locator(".approved-constructions-host").count()==1
+            click("Далее")
             for n in range(4):
-                if n==0: open_stage(1)
-                else: click("Далее")
+                if n>0: click("Далее")
                 capture(f"02-{n+1}")
                 if n==2:
                     for word in ["我","有点","累"]: click(word)
