@@ -18,8 +18,8 @@ with sync_playwright() as p:
         def click(name):
             page.get_by_role("button",name=name,exact=True).first.click(timeout=5000)
         def capture(name):
-            page.locator("#view h1").wait_for()
-            page.evaluate("Promise.all(Array.from(document.images, i => i.decode().catch(() => null)))")
+            page.locator("#view h1, .approved-cover-host").first.wait_for()
+            page.evaluate("""() => Promise.all([...document.images,...[...document.querySelectorAll(".approved-cover-host,.approved-words-host")].flatMap(h=>[...h.shadowRoot.querySelectorAll("img")])].map(i=>i.decode().catch(()=>null)))""")
             sizes=page.evaluate("""() => ({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,images:Array.from(document.images).filter(i=>!i.closest('[hidden]')).map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),smallButtons:Array.from(document.querySelectorAll('button')).filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<44).map(b=>b.textContent)})""")
             crops=page.evaluate("""async () => await Promise.all(Array.from(document.querySelectorAll('svg.approved-crop image'), async node => {const src=node.getAttribute('href');const image=new Image();image.src=src;try{await image.decode();return {src,ok:image.naturalWidth>0}}catch{return {src,ok:false}}}))""")
             sizes["approvedCrops"]=crops
@@ -44,16 +44,18 @@ with sync_playwright() as p:
             assert page.locator(".cover-grid").count()==0
             assert page.locator(".approved-cover-host img").evaluate_all("(nodes) => nodes.every(n => n.complete && n.naturalWidth > 0)")
             click("Начать урок");capture("01-words")
-            home();assert page.get_by_role("button",name="Начать урок").is_visible()
+            assert page.locator(".approved-words-host .word").count()==5
+            click("Назад");assert page.get_by_role("button",name="Начать урок").is_visible()
             click("Начать урок")
-            assert page.locator(".word-row .approved-crop").count()==4
-            first_art=page.locator(".word-row .word-icon").evaluate_all("(nodes) => nodes.map(n => n.dataset.artKey)")
-            click("Слова →");capture("01-words-page2")
-            second_art=page.locator(".word-row .word-icon").evaluate_all("(nodes) => nodes.map(n => n.dataset.artKey)")
+            first_art=page.locator(".approved-words-host .pic").evaluate_all("(nodes) => nodes.map(n => n.dataset.artKey)")
+            assert page.locator(".approved-words-host .hanzi").all_text_contents()==["最近","怎么样","还行","忙","累"]
+            click("Страница 2");capture("01-words-page2")
+            second_art=page.locator(".approved-words-host .pic").evaluate_all("(nodes) => nodes.map(n => n.dataset.artKey)")
+            assert page.locator(".approved-words-host .hanzi").all_text_contents()==["有点","不错","工作"]
             art_keys=first_art+second_art
-            assert len(art_keys)==8 and all(art_keys) and len(set(art_keys))==8, "vocabulary illustrations must be unique"
-            assert page.locator(".word-row .word-icon img").count()==2
-            assert page.locator(".word-row .word-icon img").evaluate_all("(nodes) => nodes.every(n => n.complete && n.naturalWidth > 0)"), "new vocabulary illustration did not load"
+            assert len(art_keys)==8 and all(art_keys) and len(set(art_keys))==8
+            assert page.locator(".approved-words-host .pic img").count()==2
+            assert page.locator(".approved-words-host .pic img").evaluate_all("(nodes) => nodes.every(n => n.complete && n.naturalWidth > 0)")
             click("Письмо: 忙 · 累 · 近");capture("01-writing")
             for n in range(4):
                 if n==0: open_stage(1)
