@@ -66,7 +66,9 @@ with sync_playwright() as p:
             assert page.locator(".approved-words-host .pic img").count()==2
             assert page.locator(".approved-words-host .pic img").evaluate_all("(nodes) => nodes.every(n => n.complete && n.naturalWidth > 0)")
             click("Письмо: 忙 · 累 · 近");capture("01-writing")
-            open_stage(1);capture("02-overview")
+            click("Вернуться к словам")
+            click("Далее");capture("02-overview")
+            assert page.locator("body").get_attribute("data-stage")=="1"
             assert page.locator(".approved-constructions-host .phrase").count()==3
             assert page.locator(".approved-constructions-host .note").count()==2
             assert page.locator(".approved-constructions-host .hanzi").all_text_contents()==["你最近怎么样？","我还行吧。","忙死了！","死","一会儿"]
@@ -79,7 +81,8 @@ with sync_playwright() as p:
                 if n==2:
                     for word in ["我","有点","累"]: click(word)
                     assert page.get_by_text("我有点累。",exact=True).is_visible()
-            open_stage(2);capture("03-listening")
+            click("Далее");capture("03-listening")
+            assert page.locator("body").get_attribute("data-stage")=="2"
             assert page.locator(".approved-listening-host .choice").count()==3
             assert not page.locator(".approved-listening-host .transcript").is_visible()
             assert page.locator(".approved-listening-host .choice[data-answer=B]").is_disabled()
@@ -92,7 +95,7 @@ with sync_playwright() as p:
             assert page.evaluate("!JSON.parse(localStorage.getItem('panda-street-hsk2-lesson1-flow')||'{}').listening")
             click("Далее")
             assert page.locator("body").get_attribute("data-stage")=="3"
-            open_stage(3);capture("04-tones")
+            capture("04-tones")
             assert page.locator(".approved-tones-host .tone").count()==4
             assert page.locator(".approved-tones-host .hanzi").inner_text()=="最近怎么样？"
             assert page.locator(".approved-tones-host .score strong").inner_text()=="—"
@@ -104,7 +107,7 @@ with sync_playwright() as p:
             assert page.locator(".approved-tones-host .hanzi").inner_text()=="最近怎么样？"
             click("Далее")
             assert page.locator("body").get_attribute("data-stage")=="4"
-            open_stage(4);capture("05-messages")
+            capture("05-messages")
             click("К звонку");capture("05-incoming")
             assert page.get_by_role("button",name="☎ Позвонить самому").is_visible()
             click("Ответить");capture("06-active")
@@ -169,8 +172,19 @@ with sync_playwright() as p:
             assert "Street Challenge: выполнен самостоятельно" in page.locator(".recap-actions details[open]").inner_text()
             assert page.locator(".recap-actions details[open]").count()==1
             page.get_by_text("Мой прогресс",exact=True).click()
+            before=page.evaluate("JSON.parse(localStorage.getItem('panda-street-hsk2-lesson1-flow'))")
+            assert before["mission"] and before["said"] and before["builder"]["total"]==3
+            assert not before["listening"], "text-assisted listening must not be credited as audio"
             click("Завершить урок")
             assert page.get_by_role("button",name="Начать урок").is_visible()
+            page.reload()
+            assert page.get_by_role("button",name="Начать урок").is_visible()
+            assert page.evaluate("JSON.parse(localStorage.getItem('panda-street-hsk2-lesson1-flow'))")==before
+            open_stage(7)
+            page.get_by_text("Мой прогресс",exact=True).click()
+            assert "Street Challenge: ранее выполнен" in page.locator(".recap-actions details[open]").inner_text()
+            assert "Конструктор: 3" in page.locator(".recap-actions details[open]").inner_text()
+            assert "Пока нет подтверждённых ответов для рассказа" in page.locator(".recap-story").inner_text()
         except Exception as e:
             FAIL.append(f"{width}: {e}")
             page.screenshot(path=str(OUT/f"{width}-failure.png"),full_page=True)
