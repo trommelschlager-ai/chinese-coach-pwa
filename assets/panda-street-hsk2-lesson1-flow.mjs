@@ -1,3 +1,4 @@
+import {mountApprovedConstructions} from './panda-street-hsk2-approved-constructions-v1.mjs';
 import {mountApprovedWords} from './panda-street-hsk2-approved-words-v1.mjs';
 import {mountApprovedCover} from './panda-street-hsk2-approved-cover-v1.mjs';
 import {LESSON1} from './panda-street-hsk2-lesson1-content.mjs';
@@ -455,7 +456,7 @@ function dialog(host, state, isMission) {
 
 export function go(next) {
   if(!Number.isInteger(next)||next < -1||next > 7)return;
-  if(next!==step){substep=0;selected=[];callActive=false;callEnded=false;challengeHint=false;if(next===0)wordPage=0;}
+  if(next!==step){substep=next===1?-1:0;selected=[];callActive=false;callEnded=false;challengeHint=false;if(next===0)wordPage=0;}
   step = next;
   writing = false;
   if (step === -1) {
@@ -479,7 +480,7 @@ function render() {
   view.replaceChildren();
   document.body.dataset.screen=step===5?'call':'lesson';
   document.body.dataset.stage=String(step);
-  const fullScreen=step<0||(step===0&&!writing);
+  const fullScreen=step<0||(step===0&&!writing)||(step===1&&substep===-1);
   document.getElementById('home').closest('header').hidden=fullScreen;
   document.getElementById('progress').hidden=fullScreen;
   document.body.dataset.callState=callActive?'active':callEnded?'ended':'incoming';
@@ -507,6 +508,11 @@ function render() {
     return;
   }
   if(step===1){
+    if(substep===-1){
+      view.replaceChildren();nav.replaceChildren();
+      mountApprovedConstructions(view,{available:item=>audioAvailable([item]),play:(item,status)=>playClips([item],status),back:()=>go(0),next:()=>{substep=0;render()}});
+      return;
+    }
     const labels=['Разговорные выражения','Секреты китайской речи','Конструктор предложений','Разговорная мини-практика'];
     view.append(el('p','Этап 2 · экран '+(substep+1)+'/4','sub'));
     const status=statusLine();
@@ -514,7 +520,7 @@ function render() {
     if(substep===1){const key=phrase(['死','sǐ','Буквально: умирать, смерть']);key.append(el('p','В разговоре: усиливает эмоцию (до предела).','notice'));view.append(key,phrase(['忙死了！','Máng sǐ le!','Просто завал дел!']),details('Примеры и справка',phrase(['累死我了！','Lèi sǐ wǒ le!','Устал до смерти!']),phrase(['笑死我了！','Xiào sǐ wǒ le!','Умираю со смеху!']),el('p','吧 ba — нейтральный тон, смягчает ответ или передаёт неуверенность.'),el('p','儿化: 一会儿 yíhuìr — скоро. 儿 сливается с предыдущим слогом, особенно на севере Китая.')));}
     if(substep===2){const target=['我','有点','累'];const tiles=el('div','','tiles');view.append(el('p','Собери: «Я немного устал».'),el('p',selected.join(' ')||'Нажимай на слова','panel'));for(const w of ['累','我','有点']){const t=button(w,()=>{if(target[selected.length]!==w){status.textContent='Попробуй другое слово.';return}selected.push(w);render()});t.disabled=selected.includes(w);tiles.append(t)}view.append(tiles,status,button('Сбросить',()=>{selected=[];render()}));if(selected.length===3)view.append(phrase(['我有点累。','Wǒ yǒudiǎn lèi.','Я немного устал.']));}
     if(substep===3){view.append(phrase(['最近咋样？','Zuìjìn zǎyàng?','Ну как жизнь?']));const field=el('textarea');field.placeholder='Скажи или напиши ответ';const control=speech(field,status);view.append(field,group(...(control?[control]:[]),button('Проверить',()=>{const v=assessChallenge(field.value);status.textContent=v.mood?'Состояние понято.':'Пока не удалось подтвердить смысл. Попробуй проще.'},'primary')),status,details('Подсказка',el('p','还行吧。 / 有点累。 / 我有点忙。')));}
-    nav.replaceChildren(button('Назад',()=>{if(substep>0){substep--;render()}else go(0)}),button('Далее',()=>{if(substep<3){substep++;render()}else go(2)},'primary'));return;
+    nav.replaceChildren(button('Назад',()=>{if(substep>=0){substep--;render()}else go(0)}),button('Далее',()=>{if(substep<3){substep++;render()}else go(2)},'primary'));return;
   }
   if (step === 2) {
     const status = statusLine();
