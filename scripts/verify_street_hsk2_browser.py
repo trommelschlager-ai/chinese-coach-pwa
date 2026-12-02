@@ -23,7 +23,7 @@ with sync_playwright() as p:
             sizes=page.evaluate("""() => ({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,images:Array.from(document.images).filter(i=>!i.closest('[hidden]')).map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),smallButtons:Array.from(document.querySelectorAll('button')).filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<44).map(b=>b.textContent)})""")
             crops=page.evaluate("""async () => {
                 const roots=[document,...Array.from(document.querySelectorAll('#view > div'),host=>host.shadowRoot).filter(Boolean)];
-                const images=roots.flatMap(root=>Array.from(root.querySelectorAll('svg.approved-crop image')));
+                const images=roots.flatMap(root=>Array.from(root.querySelectorAll('svg.approved-crop image,svg.reference-hero-crop image,svg.words-reference-crop image')));
                 return Promise.all(images.map(async image=>{
                     const src=image.getAttribute('href')||image.getAttributeNS('http://www.w3.org/1999/xlink','href');
                     try { const response=await fetch(src,{cache:'no-store'}); return {src,ok:response.ok}; }
@@ -65,11 +65,15 @@ with sync_playwright() as p:
             assert page.locator(".approved-cover-host .lesson-map li").evaluate_all("(els) => els.every(el => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0)")
             assert page.locator(".approved-cover-host .hero .lesson-map").count()==0, "cover map must be outside the clipped hero"
             assert page.locator(".approved-cover-host h1").count()==1
+            assert page.locator(".approved-cover-host .reference-hero-crop").get_attribute("viewBox")=="0 104 941 505"
+            assert page.locator(".approved-cover-host .reference-hero-crop image").get_attribute("href").endswith("/00-cover.png")
             start=page.get_by_role("button",name="Начать урок")
             assert start.evaluate("(button) => {const r=button.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight+1}")
             assert page.get_by_role("button",name="Начать урок").is_visible()
             assert page.locator(".approved-cover-host img").evaluate_all("(nodes) => nodes.every(n => n.complete && n.naturalWidth > 0)")
             click("Начать урок");capture("01-words")
+            assert page.locator(".approved-words-host .words-reference-crop").get_attribute("viewBox")=="0 104 941 386"
+            assert page.locator(".approved-words-host .words-reference-crop image").get_attribute("href").endswith("/01-words.png")
             assert page.locator(".approved-words-host .word").count()==6
             assert page.get_by_role("button",name="Письмо: 忙 · 累 · 近").is_visible()
             assert page.locator(".approved-words-host .words").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length === 2"), "word grid must have two columns"
@@ -93,7 +97,8 @@ with sync_playwright() as p:
             assert page.locator("body").get_attribute("data-stage")=="1"
             assert page.locator(".approved-constructions-host .phrase").count()==3
             assert page.locator(".approved-constructions-host .note").count()==2
-            assert page.locator(".approved-constructions-host .hanzi").all_text_contents()==["你最近怎么样？","我还行吧。","忙死了！","死","一会儿"]
+            assert page.locator(".approved-constructions-host .hanzi").all_text_contents()==["你最近怎么样？","还行吧。","忙死了！","死","一会儿"]
+            assert not page.locator(".approved-constructions-host .phrase").nth(1).locator(".audio").is_disabled(), "approved reply audio must be playable"
             click("Далее")
             click("Назад");assert page.locator(".approved-constructions-host").count()==1
             click("Далее")
@@ -145,7 +150,7 @@ with sync_playwright() as p:
             assert page.locator(".approved-tones-host .tone span").all_text_contents()==["wǒ","yǒu","diǎn","máng"]
             assert page.locator(".approved-tones-host .tone").evaluate_all("(nodes)=>nodes.map(n=>n.dataset.lexicalTone)")==["3","3","3","2"]
             assert "не измерение" in page.locator(".approved-tones-host .tone-guide").inner_text()
-            assert page.locator(".approved-tones-host .brand-art").get_attribute("src").endswith("/listening-banner.webp")
+            assert page.locator(".approved-tones-host .brand-art").get_attribute("src").endswith("/tones-banner.webp")
             assert page.locator(".approved-tones-host .hanzi").inner_text()=="我有点忙。"
             assert page.locator(".approved-tones-host .score strong").inner_text()=="—"
             click("Скорость эталона")

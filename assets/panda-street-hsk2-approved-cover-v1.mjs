@@ -43,7 +43,10 @@ const COVER_FINISH_CSS=`
 .cover .brand::before{content:'';display:block;width:min(49%,218px);height:100%;background:url("${reference}") left top / 204% auto no-repeat}
 .hero{aspect-ratio:941/502}
 .hero .art{position:absolute;inset:0;background:radial-gradient(ellipse at 68% 47%,#ffd487,#ab5318 60%,#421903)}
-.hero .art img{position:absolute;inset:0;width:100%;height:auto;max-width:none;transform:translateY(-6.58%);clip-path:polygon(0 6.58%,100% 6.58%,100% 36.3%,97% 36.3%,97% 12.3%,54% 12.3%,43% 18.1%,41% 24%,47% 36.2%,0 36.6%);visibility:visible}
+.hero{aspect-ratio:941/505}
+.hero .art img{display:none}
+.hero .art>.reference-hero-crop{display:block;width:100%;height:100%;object-fit:fill}
+.hero .heading{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .hero .heading{bottom:4%;right:2%;width:57%;background:radial-gradient(ellipse at 40% 15%,#fffdf5,#ffdf98 78%,#edb251)}
 .hero .heading h1{font-family:Georgia,"Noto Serif CJK SC",serif;font-size:clamp(22px,6.7vw,32px);font-weight:900}
 .cover{position:relative}
@@ -61,6 +64,7 @@ const COVER_FINISH_CSS=`
 export function mountApprovedCover(host,onStart){
   const shell=document.createElement('div');shell.className='approved-cover-host';host.append(shell);
   const root=shell.attachShadow({mode:'open'});const style=document.createElement('style');style.textContent=CSS+ILLUSTRATED_COVER+COVER_FINISH_CSS;const frame=document.createElement('div');frame.className='cover-shell';frame.innerHTML=MARKUP;root.append(style,frame);
-  root.querySelector('.art img').src=reference;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 104 941 505');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','reference-hero-crop');svg.setAttribute('role','img');svg.setAttribute('aria-label','Панда Street в очках и кожаной куртке; 最近怎么样？ — Как жизнь?');
+  const crop=document.createElementNS('http://www.w3.org/2000/svg','image');crop.setAttribute('href',reference);crop.setAttribute('width','941');crop.setAttribute('height','1672');svg.append(crop);root.querySelector('.hero .art').replaceChildren(svg);
   root.getElementById('start').addEventListener('click',onStart);return root;
 }
