@@ -124,7 +124,9 @@ with sync_playwright() as p:
                     click("Сбросить")
                     assert page.get_by_text("Нажимай на слова",exact=True).is_visible()
                 if n==3:
-                    assert page.locator(".practice-panda").evaluate("(image) => image.complete && image.naturalWidth > 0")
+                    panda=page.locator(".practice-panda")
+                    assert panda.count()==1 and panda.get_attribute("viewBox")=="0 425 285 365"
+                    assert panda.locator("image").get_attribute("href").endswith("/02d-practice.png")
                     assert page.get_by_text("Варианты ответа",exact=True).is_visible()
                     click("Написать")
                     field=page.get_by_role("textbox",name="Ответ на китайском")

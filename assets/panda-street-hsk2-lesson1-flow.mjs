@@ -1,1351 +1,34 @@
-import {findApprovedLessonOneClip} from './panda-street-hsk2-approved-l01-audio.mjs';
-import {streetReferenceArt} from './panda-street-hsk2-ref-art.mjs';
-import {mountDraftBuilder} from './panda-street-hsk2-draft-builder-v1.mjs';
-import {mountApprovedTones} from './panda-street-hsk2-approved-tones-v1.mjs';
-import {mountApprovedListening} from './panda-street-hsk2-approved-listening-v1.mjs';
-import {mountApprovedConstructions} from './panda-street-hsk2-approved-constructions-v1.mjs';
-import {mountApprovedWords} from './panda-street-hsk2-approved-words-v1.mjs';
-import {mountApprovedCover} from './panda-street-hsk2-approved-cover-v1.mjs';
-import {LESSON1} from './panda-street-hsk2-lesson1-content.mjs';
-import {createLessonConversation, OPEN, assessChallenge} from './panda-street-hsk2-dialogue-v1.mjs';
-import {mountWriting} from './panda-street-hsk2-writing-v1.mjs';
-import {lookupApprovedStreetMaleMp3, APPROVED_STREET_MALE_MP3, STREET_APPROVED_MALE_VOICE_ID} from './panda-street-approved-male-mp3-v1.mjs';
-
-// These two tracks were approved for this lesson after listening to the exact MP3s.
-const lessonAudio = [
-  ...APPROVED_STREET_MALE_MP3,
-  ...[['æœ€è¿‘æ€Žä¹ˆæ ·ï¼Ÿ', '05'], ['è¿˜è¡Œå§ã€‚', '06']].map(([hanzi, number]) => ({
-    hanzi, src: 'assets/panda-street-male-voice-v1/' + number + '.mp3',
-    voiceId: STREET_APPROVED_MALE_VOICE_ID, status: 'approved', userChecked: true,
-    reviewRef: 'reviewed:street-luvvoice-20261201-' + number
-  }))
-];
-// Only exact male entries from the owner-approved legacy clip table, never provisional batches.
-const reusedLessonAudio = Object.freeze([
-  {
-    "hanzi": "è€æ ·å­ã€‚",
-    "src": "./assets/panda-street-voice-v20261125/57.mp3",
-    "voiceId": "panda-street-luvvoice-male-approved-v1"
-  },
-  {
-    "hanzi": "ä½ å‘¢ï¼Ÿ",
-    "src": "./assets/panda-street-voice-v20261125/08.mp3",
-    "voiceId": "panda-street-luvvoice-male-approved-v1"
-  }
-]);
-// One approved exception: the exact native-reviewed greeting at -30%.
-// The clip is enabled only after verifying the actual bytes in this pilot.
-const greetingPath='./assets/panda-street-hsk2-audio/L01-037.mp3';
-const greetingHash='dcfc36f8c64808eb8b688d997258d6a3a5f657069d9074fa28c9722598b5f32e';
-let verifiedGreeting=null;
-async function loadVerifiedGreeting(signal){
-  if(verifiedGreeting)return verifiedGreeting;
-  if(!globalThis.crypto?.subtle)return null;
-  try{
-    const response=await fetch(greetingPath,{signal,cache:'no-cache'});
-    if(!response.ok)return null;
-    const bytes=await response.arrayBuffer();
-    if(bytes.byteLength!==12096)return null;
-    const digest=await crypto.subtle.digest('SHA-256',bytes);
-    const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
-    if(hash!==greetingHash||signal.aborted)return null;
-    verifiedGreeting=Object.freeze({hanzi:'å–‚ï¼Ÿ',src:URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'})),voiceId:STREET_APPROVED_MALE_VOICE_ID});
-    return verifiedGreeting;
-  }catch{return null;}
-}
-// Exact male recording from the native-reviewed, owner-approved pack in PR #342.
-const openingHint = ['ä½ å¯ä»¥è¯´ï¼šè¿˜è¡Œã€‚','NÇ kÄ›yÇ shuÅ: hÃ¡i xÃ­ng.','ÐœÐ¾Ð¶Ð½Ð¾ ÑÐºÐ°Ð·Ð°Ñ‚ÑŒ: Â«ÐÐ¾Ñ€Ð¼Ð°Ð»ÑŒÐ½Ð¾Â».'];
-const openingHintAudio = Object.freeze({
-  hanzi: openingHint[0],
-  src: './assets/panda-street-audio/hsk2-pack01-20261202/12_you_can_say_okay.mp3',
-  voiceId: STREET_APPROVED_MALE_VOICE_ID
-});
-const tiredHint = ['ä½ å¯ä»¥è¯´ï¼šæˆ‘æœ‰ç‚¹ç´¯ã€‚','NÇ kÄ›yÇ shuÅ: wÇ’ yÇ’udiÇŽn lÃ¨i.','ÐœÐ¾Ð¶Ð½Ð¾ ÑÐºÐ°Ð·Ð°Ñ‚ÑŒ: Â«Ð¯ Ð½ÐµÐ¼Ð½Ð¾Ð³Ð¾ ÑƒÑÑ‚Ð°Ð»Â».'];
-const tiredHintAudio = Object.freeze({
-  hanzi: tiredHint[0],
-  src: './assets/panda-street-audio/hsk2-pack01-20261202/13_you_can_say_tired.mp3',
-  voiceId: STREET_APPROVED_MALE_VOICE_ID
-});
-const lookupLessonAudio = text => text===tiredHint[0] ? tiredHintAudio : text===openingHint[0] ? openingHintAudio : (String(text??'').replace(/[\s\p{P}]/gu,'')==='å–‚'?verifiedGreeting:null) || lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true}) || reusedLessonAudio.find(clip=>clip.hanzi.replace(/[\s\p{P}]/gu,'')===String(text??'').replace(/[\s\p{P}]/gu,'')) || findApprovedLessonOneClip(text);
-const stages = ['ÐÐ¾Ð²Ñ‹Ðµ ÑÐ»Ð¾Ð²Ð° Ð¸ Ð¸ÐµÑ€Ð¾Ð³Ð»Ð¸Ñ„Ñ‹','ÐšÐ»ÑŽÑ‡ÐµÐ²Ñ‹Ðµ Ñ„Ñ€Ð°Ð·Ñ‹ Ð¸ Ð²Ñ‹Ñ€Ð°Ð¶ÐµÐ½Ð¸Ñ','ÐÑƒÐ´Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ðµ','ÐŸÑ€Ð¾Ð¸Ð·Ð½Ð¾ÑˆÐµÐ½Ð¸Ðµ Ð¸ Ñ‚Ð¾Ð½Ñ‹','Ð”Ð¸Ð°Ð»Ð¾Ð³','ÐšÐ¾Ð½ÑÑ‚Ñ€ÑƒÐºÑ‚Ð¾Ñ€ Ð¿Ñ€ÐµÐ´Ð»Ð¾Ð¶ÐµÐ½Ð¸Ð¹','Street Challenge','ÐœÐ¾Ñ Ð¸ÑÑ‚Ð¾Ñ€Ð¸Ñ Ð¸ Ð¸Ñ‚Ð¾Ð³Ð¸'];
-const words=LESSON1.words;
-const streetPhrases=LESSON1.phrases;
-const normal = ['è¿˜è¡Œå§ã€‚', 'HÃ¡i xÃ­ng ba.', 'Ð”Ð° Ð½Ð¾Ñ€Ð¼Ð°Ð»ÑŒÐ½Ð¾.'];
-const busy = ['æœ‰ç‚¹å„¿å¿™ã€‚', 'YÇ’udiÇŽnr mÃ¡ng.', 'ÐÐµÐ¼Ð½Ð¾Ð³Ð¾ Ð·Ð°Ð½ÑÑ‚.'];
-const tired = ['æœ‰ç‚¹å„¿ç´¯ã€‚', 'YÇ’udiÇŽnr lÃ¨i.', 'ÐÐµÐ¼Ð½Ð¾Ð³Ð¾ ÑƒÑÑ‚Ð°Ð».'];
-const fullReply = ['è¿˜è¡Œå§ï¼Œæœ‰ç‚¹å„¿å¿™ã€‚', 'HÃ¡i xÃ­ng ba, yÇ’udiÇŽnr mÃ¡ng.', 'Ð”Ð° Ð½Ð¾Ñ€Ð¼Ð°Ð»ÑŒÐ½Ð¾, Ð½ÐµÐ¼Ð½Ð¾Ð³Ð¾ Ð·Ð°Ð½ÑÑ‚.'];
-const assembly = ['æˆ‘æœ‰ç‚¹å„¿å¿™ã€‚', 'WÇ’ yÇ’udiÇŽnr mÃ¡ng.', 'Ð¯ Ð½ÐµÐ¼Ð½Ð¾Ð³Ð¾ Ð·Ð°Ð½ÑÑ‚.'];
-const clipLine = ['æˆ‘æœ‰ç‚¹å¿™ã€‚', 'WÇ’ yÇ’udiÇŽn mÃ¡ng.', 'Ð¯ Ð½ÐµÐ¼Ð½Ð¾Ð³Ð¾ Ð·Ð°Ð½ÑÑ‚.'];
-const question = [OPEN.zh, OPEN.py, OPEN.ru];
-// Prefer the full scene. The shorter reply is used only when both of its clips are approved.
-const sceneReply = audioAvailable([question, fullReply]) ? fullReply
-  : audioAvailable([question, normal]) ? normal : fullReply;
-const lessonKey = 'panda-street-hsk2-lesson1-flow';
-const recordingKey = lessonKey + ':story';
-
-function load(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
-}
-function persist(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
-}
-const saved = load(lessonKey, {}) || {};
-let step = -1;
-let screenVersion = 0;
-let dispose = [];
-let writing = false;
-let selected = [];
-let callScreen=false;
-let substep=0,phraseIndex=0,wordPage=0,callActive=false,callEnded=false,challengeHint=false,challengeResult=null;
-let story = load(recordingKey, null);
-let result = {builder:saved.builder??null,listening: Boolean(saved.listening), said: Boolean(saved.said), mission: Boolean(saved.mission), written:Array.isArray(saved.written)?saved.written.filter(x=>['å¿™','ç´¯','è¿‘'].includes(x)):[]};
-let callRecap=[],callLastLine=null;
-let challengeRecap=[],challengeWasAssisted=false;
-// In-memory only; the learner explicitly submits the transcript before it is used.
-function recapChallenge(raw){
-  const checked=assessChallenge(raw);
-  if(!checked.mood||checked.unknown.length)return [];
-  const engine=createLessonConversation();
-  // Preserve the taught compound answer as one fact, including a reciprocal.
-  if(!checked.reason){
-    const whole=engine.reply(raw);
-    if(whole.accepted&&engine.summary().length)return engine.summary();
-    engine.reset();
-  }
-  const parts=String(raw).split(/[ï¼Œã€‚ï¼ï¼Ÿã€,.?!]+/).map(x=>x.trim()).filter(Boolean);
-  for(const part of parts){
-    const withoutQuestion=part.replace(/(ä½ å‘¢|ä½ æœ€è¿‘æ€Žä¹ˆæ ·|ä½ æ€Žä¹ˆæ ·|ä½ å’‹æ ·|ä½ æœ€è¿‘å’‹æ ·)$/,'').trim();
-    if(!withoutQuestion)continue;
-    // Handle a recognized reason in a separate turn; never synthesize unsupported facts.
-    const combined=withoutQuestion.match(/^(.+?)å› ä¸º(.+)$/);
-    if(combined){engine.reply(combined[1]);engine.reply('å› ä¸º'+combined[2]);}
-    else engine.reply(withoutQuestion);
-  }
-  return engine.summary();
-}
-let callPinyinVisible=true;
-let practice = newPractice();
-let mission = newPractice();
-
-function el(tag, text = '', cls = '') {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  node.className = cls;
-  return node;
-}
-function button(label, fn, cls = '') {
-  const node = el('button', label, cls);
-  node.type = 'button';
-  node.onclick = fn;
-  return node;
-}
-function group(...nodes) {
-  const section = el('div', '', 'actions');
-  section.append(...nodes);
-  return section;
-}
-function statusLine() {
-  const node = el('p', '', 'result');
-  node.setAttribute('role', 'status');
-  return node;
-}
-function phrase([zh, py, ru], speaker = '') {
-  const card = el('section', '', 'panel cardline');
-  const hanzi = el('div', zh, 'zh');
-  hanzi.lang = 'zh-Hans';
-  if (speaker) card.append(el('strong', speaker, 'sub'));
-  card.append(hanzi, el('div', py, 'py'), el('div', ru));
-  return card;
-}
-function details(label, ...nodes) {
-  const item = el('details', '', 'panel');
-  item.append(el('summary', label), ...nodes);
-  return item;
-}
-
-let playing;
-let pendingCallGreeting=null;
-let greetingRequest=null;
-let cancelSpeech=null;
-let callStartedAt=0;
-function stopSpeech(){const cancel=cancelSpeech;cancelSpeech=null;cancel?.();}
-
-// Local, non-voice ringtone: short double chime with bounded duration.
-// Started from the learner's navigation gesture; never on initial page load.
-function startIncomingRingtone(){
-  const AudioContext=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContext||document.hidden)return;
-  let ctx;
-  try{ctx=new AudioContext()}catch{return;}
-  let stopped=false,interval=null,timeout=null;
-  const stop=()=>{
-    if(stopped)return;stopped=true;clearInterval(interval);clearTimeout(timeout);
-    document.removeEventListener('visibilitychange',onVisibility);
-    window.removeEventListener('pagehide',stop);
-    try{ctx.close().catch(()=>{})}catch{}
-  };
-  const onVisibility=()=>{if(document.hidden)stop()};
-  const chime=()=>{
-    if(stopped||ctx.state!=='running')return;
-    try{
-      for(const [offset,hz] of [[0,660],[.22,880]]){
-        const t=ctx.currentTime+offset;const osc=ctx.createOscillator(),gain=ctx.createGain();
-        osc.type='sine';osc.frequency.value=hz;
-        gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.065,t+.025);
-        gain.gain.exponentialRampToValueAtTime(.001,t+.18);
-        osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+.2);
-        osc.onended=()=>{osc.disconnect();gain.disconnect()};
-      }
-    }catch{stop()}
-  };
-  dispose.push(stop);document.addEventListener('visibilitychange',onVisibility);
-  window.addEventListener('pagehide',stop,{once:true});
-  timeout=setTimeout(stop,18000);
-  try{ctx.resume().then(()=>{if(!stopped){chime();if(!stopped)interval=setInterval(chime,2400)}}).catch(stop)}catch{stop()}
-}
-function stopAudio() {
-  // Manual input, replay and navigation must cancel the delayed auto-greeting.
-  if(pendingCallGreeting!==null){clearTimeout(pendingCallGreeting);pendingCallGreeting=null;}
-  if(greetingRequest){greetingRequest.abort();greetingRequest=null;}
-  document.body.dataset.audioPlaying='no';
-  const audio=playing;
-  playing=null;
-  if(audio){audio.onplaying=null;audio.onpause=null;audio.onwaiting=null;audio.onended=null;audio.onerror=null;audio.pause();}
-}
-function playClips(lines, status, done = () => {}, rate = 1, onError = () => {}, onProgress = null) {
-  const clips = lines.map(x => lookupLessonAudio(x[0]));
-  if (clips.some(x => !x)) return false;
-  stopSpeech();
-  stopAudio();
-  const version = screenVersion;
-  function play(index) {
-    if (version !== screenVersion) return;
-    if (index === clips.length) {
-      document.body.dataset.audioPlaying='no';
-      playing=null;
-      status.textContent = 'ÐŸÑ€Ð¾ÑÐ»ÑƒÑˆÐ°Ð½Ð¾.';
-      done();
-      return;
-    }
-    const audio = new Audio(clips[index].src);
-    audio.playbackRate = rate;
-    audio.preservesPitch = true;
-    playing = audio;
-    const active = () => playing === audio && version === screenVersion;
-    status.textContent = 'Ð’Ð¾ÑÐ¿Ñ€Ð¾Ð¸Ð·Ð²Ð¾Ð´Ð¸Ñ‚ÑÑ Ð·Ð°Ð¿Ð¸ÑÑŒâ€¦';
-    if(onProgress){const report=()=>{if(active())onProgress(index,audio.currentTime,audio.duration)};audio.addEventListener('loadedmetadata',report);audio.addEventListener('timeupdate',report);audio.addEventListener('ended',report);}
-    audio.onplaying=()=>{if(active())document.body.dataset.audioPlaying='yes'};
-    audio.onpause=audio.onwaiting=()=>{if(active())document.body.dataset.audioPlaying='no'};
-    const fail = () => { if (active()) { stopAudio(); status.textContent = 'Ð—Ð°Ð¿Ð¸ÑÑŒ Ð½Ðµ Ð²Ð¾ÑÐ¿Ñ€Ð¾Ð¸Ð·Ð²ÐµÐ»Ð°ÑÑŒ. ÐœÐ¾Ð¶Ð½Ð¾ Ð¿Ñ€Ð¾Ð´Ð¾Ð»Ð¶Ð¸Ñ‚ÑŒ Ð¿Ð¾ Ñ‚ÐµÐºÑÑ‚Ñƒ.'; onError(); } };
-    audio.onended = () => { if (active()) play(index + 1); };
-    audio.onerror = fail;
-    audio.play().catch(fail);
-  }
-  play(0);
-  return true;
-}
-function audioAvailable(lines) { return lines.every(x => lookupLessonAudio(x[0])); }
-// Play the actual reply first; if it has no approved audio, leave it visibly
-// as text instead of substituting an unrelated recording.
-function playCallReply(reply,state,status){
-  const toLine=v=>[v.zh,v.py,v.ru];
-  const response=reply.kind==='question'?reply.panda:reply.reciprocal;
-  const lines=response?[toLine(response),toLine(state.engine.getState().prompt)]:[toLine(state.engine.getState().prompt)];
-  const ready=lines.filter(line=>audioAvailable([line]));
-  const missing=ready.length!==lines.length;
-  const notice='Ð§Ð°ÑÑ‚ÑŒ Ñ€ÐµÐ¿Ð»Ð¸Ðº Ð´Ð¾ÑÑ‚ÑƒÐ¿Ð½Ð° Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð¿Ð¾ Ñ‚ÐµÐºÑÑ‚Ñƒ.';
-  if(!ready.length){status.textContent=notice;return;}
-  if(!playClips(ready,status,()=>{if(missing)status.textContent=notice})&&missing)status.textContent=notice;
-}
-function playControl(lines, label, status, done, rate = 1) {
-  return audioAvailable(lines) ? button(label, () => playClips(lines, status, done, rate), rate === 1 ? 'primary' : '') : null;
-}
-
-function speech(field, status) {
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!Recognition) return null;
-  const control = button('Ð“Ð¾Ð²Ð¾Ñ€Ð¸Ñ‚ÑŒ', () => {
-    stopSpeech();
-    stopAudio();
-    let recognizer;
-    try{recognizer=new Recognition()}catch{status.textContent='ÐœÐ¸ÐºÑ€Ð¾Ñ„Ð¾Ð½ Ð½ÐµÐ´Ð¾ÑÑ‚ÑƒÐ¿ÐµÐ½. ÐÐ°Ð¿Ð¸ÑˆÐ¸ Ð¾Ñ‚Ð²ÐµÑ‚.';return;}
-    const version = screenVersion;
-    let cancelled=false;
-    const active=()=>!cancelled&&version===screenVersion&&cancelSpeech===cancel;
-    const finish=()=>{if(cancelSpeech===cancel)cancelSpeech=null;control.disabled=false;document.body.dataset.listening='no';};
-    const cancel=()=>{cancelled=true;if(status.textContent==='Ð¡Ð»ÑƒÑˆÐ°ÑŽâ€¦')status.textContent='';finish();try{recognizer.abort()}catch{}};
-    cancelSpeech=cancel;
-    recognizer.lang = 'zh-CN';
-    recognizer.onresult = event => {
-      if (!active()) return;
-      field.value = event.results[0][0].transcript;
-      status.textContent = 'ÐŸÑ€Ð¾Ð²ÐµÑ€ÑŒ Ñ‚ÐµÐºÑÑ‚ Ð¸ Ð¾Ñ‚Ð¿Ñ€Ð°Ð²ÑŒ Ð¾Ñ‚Ð²ÐµÑ‚.';
-    };
-    recognizer.onerror = () => { if(active()){status.textContent='Ð ÐµÑ‡ÑŒ Ð½Ðµ ÑƒÐ´Ð°Ð»Ð¾ÑÑŒ Ñ€Ð°ÑÐ¿Ð¾Ð·Ð½Ð°Ñ‚ÑŒ. ÐŸÐ¾Ð²Ñ‚Ð¾Ñ€Ð¸ Ð¸Ð»Ð¸ Ð½Ð°Ð¿Ð¸ÑˆÐ¸ Ð¾Ñ‚Ð²ÐµÑ‚.';finish();} };
-    recognizer.onend = () => { if(active()){if(status.textContent==='Ð¡Ð»ÑƒÑˆÐ°ÑŽâ€¦')status.textContent='ÐÐµ ÑƒÑÐ»Ñ‹ÑˆÐ°Ð» Ð¾Ñ‚Ð²ÐµÑ‚. ÐŸÐ¾Ð²Ñ‚Ð¾Ñ€Ð¸ Ð¸Ð»Ð¸ Ð½Ð°Ð¿Ð¸ÑˆÐ¸.';finish();} };
-    try {
-      control.disabled=true;document.body.dataset.listening='yes';status.textContent='Ð¡Ð»ÑƒÑˆÐ°ÑŽâ€¦';recognizer.start();
-    } catch { cancel();status.textContent='ÐœÐ¸ÐºÑ€Ð¾Ñ„Ð¾Ð½ Ð½ÐµÐ´Ð¾ÑÑ‚ÑƒÐ¿ÐµÐ½. ÐÐ°Ð¿Ð¸ÑˆÐ¸ Ð¾Ñ‚Ð²ÐµÑ‚.'; }
-  });
-  return control;
-}
-
-function recorder(host, onRecord) {
-  const status = statusLine();
-  const player = el('audio');
-  player.controls = true;
-  player.hidden = true;
-  let media;
-  let stream;
-  let timeout;
-  let preview;
-  const version = screenVersion;
-  function release() {
-    clearTimeout(timeout);
-    stream?.getTracks().forEach(track => track.stop());
-    stream = null;
-  }
-  const start = button('Ð—Ð°Ð¿Ð¸ÑÐ°Ñ‚ÑŒ', async () => {
-    start.disabled = true;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({audio: true});
-      if (version !== screenVersion) { release(); return; }
-      const chunks = [];
-      media = new MediaRecorder(stream);
-      media.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
-      media.onerror = () => {
-        release();
-        if (version !== screenVersion) return;
-        stop.hidden = true;
-        start.disabled = false;
-        status.textContent = 'Ð—Ð°Ð¿Ð¸ÑÑŒ Ð¿Ñ€ÐµÑ€Ð²Ð°Ð»Ð°ÑÑŒ. ÐœÐ¾Ð¶Ð½Ð¾ Ð¿Ð¾Ð¿Ñ€Ð¾Ð±Ð¾Ð²Ð°Ñ‚ÑŒ ÐµÑ‰Ñ‘ Ñ€Ð°Ð·.';
-      };
-      media.onstop = () => {
-        release();
-        if (version !== screenVersion) return;
-        start.disabled = false;
-        stop.hidden = true;
-        if (!chunks.length) { status.textContent = 'Ð—Ð°Ð¿Ð¸ÑÑŒ Ð¿ÑƒÑÑ‚Ð°. ÐŸÐ¾Ð¿Ñ€Ð¾Ð±ÑƒÐ¹ ÐµÑ‰Ñ‘ Ñ€Ð°Ð·.'; return; }
-        const blob = new Blob(chunks, {type: media.mimeType});
-        if (preview) URL.revokeObjectURL(preview);
-        preview = URL.createObjectURL(blob);
-        player.src = preview;
-        player.hidden = false;
-        status.textContent = 'ÐŸÐ¾ÑÐ»ÑƒÑˆÐ°Ð¹ ÑÐ²Ð¾ÑŽ Ð·Ð°Ð¿Ð¸ÑÑŒ Ð¸Ð»Ð¸ Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€Ð¸ Ð¿Ð¾Ð¿Ñ‹Ñ‚ÐºÑƒ.';
-        onRecord?.(blob);
-      };
-      media.start();
-      stop.hidden = false;
-      status.textContent = 'Ð˜Ð´Ñ‘Ñ‚ Ð·Ð°Ð¿Ð¸ÑÑŒ.';
-      timeout = setTimeout(() => { if (media.state === 'recording') media.stop(); }, 30000);
-    } catch {
-      release();
-      if (version !== screenVersion) return;
-      start.disabled = false;
-      status.textContent = 'ÐœÐ¸ÐºÑ€Ð¾Ñ„Ð¾Ð½ Ð½ÐµÐ´Ð¾ÑÑ‚ÑƒÐ¿ÐµÐ½. ÐœÐ¾Ð¶Ð½Ð¾ Ð¿Ñ€Ð¾Ð´Ð¾Ð»Ð¶Ð¸Ñ‚ÑŒ.';
-    }
-  });
-  const stop = button('ÐžÑÑ‚Ð°Ð½Ð¾Ð²Ð¸Ñ‚ÑŒ', () => { if (media?.state === 'recording') media.stop(); });
-  stop.hidden = true;
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    start.disabled = true;
-    status.textContent = 'Ð—Ð°Ð¿Ð¸ÑÑŒ Ð² ÑÑ‚Ð¾Ð¼ Ð±Ñ€Ð°ÑƒÐ·ÐµÑ€Ðµ Ð½ÐµÐ´Ð¾ÑÑ‚ÑƒÐ¿Ð½Ð°.';
-  }
-  dispose.push(() => {
-    if (media?.state === 'recording') media.stop();
-    release();
-    if (preview) URL.revokeObjectURL(preview);
-  });
-  host.append(group(start, stop), status, player);
-}
-
-function newPractice() {
-  return {engine: createLessonConversation(), answers: 0, last: null};
-}
-const normalize = raw => raw.trim();
-function acceptReply(state, raw) {
-  const reply = state.engine.reply(normalize(raw));
-  if (reply.accepted && (reply.kind === 'answer' || reply.kind === 'end' && reply.message)) state.answers++;
-  state.last = reply;
-  return reply;
-}
-// Display only the verified illustration regions; all controls and text remain live HTML.
-const designRoot='./docs/design-lock/references/hsk2-v1-part-';
-let cropSequence=0;
-function approvedCrop(part,name,rect,source=[941,1672]){
-  const ns='http://www.w3.org/2000/svg';
-  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',rect.join(' '));svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','approved-crop');
-  const img=document.createElementNS(ns,'image');img.setAttribute('href',designRoot+part+'/'+name);img.setAttribute('width',source[0]);img.setAttribute('height',source[1]);const clip=document.createElementNS(ns,'clipPath');const id='street-art-clip-'+(++cropSequence);clip.setAttribute('id',id);clip.setAttribute('clipPathUnits','userSpaceOnUse');const bounds=document.createElementNS(ns,'rect');['x','y','width','height'].forEach((key,i)=>bounds.setAttribute(key,rect[i]));clip.append(bounds);img.setAttribute('clip-path','url(#'+id+')');svg.append(clip,img);return svg;
-}
-function artwork(kind){
-  const files={
-    cover:['01','00-cover.png'],
-    words:['01','01-words.png'],
-    challenge:['02','07-challenge.png']
-  };
-  const [part,name]=files[kind];
-  const art=el('div','','locked-art art-'+kind);
-  if(kind==='cover'){art.append(approvedCrop(part,name,[0,110,390,500]));art.setAttribute('aria-hidden','true');return art;}
-  const img=el('img');img.src='./docs/design-lock/references/hsk2-v1-part-'+part+'/'+name;
-  img.alt='';img.decoding='async';img.onerror=()=>{art.hidden=true};
-  art.setAttribute('aria-hidden','true');art.append(img);return art;
-}
-function callPortrait(){
-  const portrait=el('div','','call-portrait');
-  portrait.setAttribute('role','img');portrait.setAttribute('aria-label','Panda Street Ð² Ð·Ð¾Ð»Ð¾Ñ‚Ñ‹Ñ… Ð¾Ñ‡ÐºÐ°Ñ… Ð¸ ÐºÐ¾Ð¶Ð°Ð½Ð¾Ð¹ ÐºÑƒÑ€Ñ‚ÐºÐµ');
-  const image=callActive?approvedCrop('02','06b-active.png',[0,145,941,657]):approvedCrop('02','06a-incoming.png',[0,145,941,748]);
-  // Match the native artwork ratio, including the original gold arc and camera medallion.
-  portrait.style.aspectRatio=callActive?'941 / 657':'941 / 748';
-  // Preserve the approved portrait; do not simulate speech by deforming a still image.
-  portrait.append(image);return portrait;
-}
-function phoneIcon(kind){
-  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
-  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','24');svg.setAttribute('height','24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
-  const shapes={mic:['M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z','M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8'],phone:['M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 2l-1.3 1.3a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2-.6l3 .5a2 2 0 0 1 2 2Z'],message:['M21 11a8 8 0 0 1-8 8H8l-5 3 1.4-5.3A8 8 0 1 1 21 11Z','M8 11h.01M12 11h.01M16 11h.01'],hint:['M9 18h6M10 22h4M8 15a6 6 0 1 1 8 0c-.7.6-1 1.2-1 3H9c0-1.8-.3-2.4-1-3Z']};
-  for(const d of shapes[kind]||shapes.phone){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);svg.append(path)}
-  return svg;
-}
-function phoneButton(label, symbol, fn, cls=''){
-  const node=button('',fn,cls),icon=el('span','','phone-symbol');
-  icon.append(phoneIcon(symbol==='âœŽ'?'message':symbol==='ðŸ’¡'?'hint':'phone'));
-  node.append(icon,el('span',label));node.setAttribute('aria-label',label);return node;
-}
-function callWave(){
-  const wave=el('div','','call-wave');wave.setAttribute('aria-hidden','true');
-  [2,4,1,6,9,4,7,3,6,2,4,1].forEach(n=>{const bar=el('i');bar.style.setProperty('--bar',n);wave.append(bar)});return wave;
-}
-function callTimer(){
-  const node=el('span','','call-timer');const tick=()=>{const seconds=Math.max(0,Math.floor((Date.now()-callStartedAt)/1000));node.textContent='â— '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')};tick();
-  const id=setInterval(tick,1000);dispose.push(()=>clearInterval(id));return node;
-}
-function wordRow(item,status){
-  const [zh,py,ru]=item;const card=el('section','','panel word-row');
-  const crops={
-    'æœ€è¿‘':['01','01-words.png',[34,534,168,137]],
-    'æ€Žä¹ˆæ ·':['01','01-words.png',[489,534,168,137]],
-    'è¿˜è¡Œ':['01','01-words.png',[34,706,168,136]],
-    'æœ‰ç‚¹':['01','01-words.png',[489,706,168,136]],
-    'ç´¯':['01','01-words.png',[34,877,168,137]],
-    'å¿™':['01','01-words.png',[489,877,168,137]],
-    // Reuse only source art that is already present in the approved lesson designs.
-    'ä¸é”™':['01','01-words.png',[34,706,168,136]],
-    'å·¥ä½œ':['01','02b-secrets.png',[490,1180,420,150]]
-  };
-  const pic=el('span','','word-icon');pic.setAttribute('aria-hidden','true');
-  if(crops[zh]){const [part,file,rect]=crops[zh];pic.dataset.artKey='approved:'+zh;pic.append(approvedCrop(part,file,rect));}
-  const content=el('div','','word-text');const hz=el('div',zh,'zh');hz.lang='zh-Hans';content.append(hz,el('div',py,'py'),el('div',ru,'word-ru'));
-  const audio=button('â™ª',()=>playClips([item],status),'primary word-audio');audio.disabled=!audioAvailable([item]);audio.setAttribute('aria-label',audio.disabled?'ÐžÐ·Ð²ÑƒÑ‡ÐºÐ° Ð¿Ð¾ÐºÐ° Ð½ÐµÐ´Ð¾ÑÑ‚ÑƒÐ¿Ð½Ð°: '+zh:'ÐŸÑ€Ð¾ÑÐ»ÑƒÑˆÐ°Ñ‚ÑŒ: '+zh);
-  card.append(pic,content,audio);return card;
-}
-function dialog(host, state, isMission) {
-  const prompt = state.engine.getState().prompt;
-  const current = [prompt.zh, prompt.py, prompt.ru];
-  const status = statusLine();
-  const currentCard=phrase(current);currentCard.classList.add('call-phrase');
-  const pinyin=currentCard.querySelector('.py');pinyin.hidden=!callPinyinVisible;
-  const pinyinToggle=button('æ±‰',()=>{callPinyinVisible=!callPinyinVisible;pinyin.hidden=!callPinyinVisible;pinyinToggle.setAttribute('aria-pressed',String(callPinyinVisible))},'call-pinyin');
-  pinyinToggle.setAttribute('aria-label','ÐŸÐ¾ÐºÐ°Ð·Ð°Ñ‚ÑŒ Ð¸Ð»Ð¸ ÑÐºÑ€Ñ‹Ñ‚ÑŒ Ð¿Ð¸Ð½ÑŒÐ¸Ð½ÑŒ');pinyinToggle.setAttribute('aria-pressed',String(callPinyinVisible));currentCard.append(pinyinToggle);host.append(currentCard);
-  if(state.last?.message&&state.last.kind!=='answer')host.append(el('p',state.last.message,'sub'));
-  if (state.last?.reciprocal || state.last?.kind === 'question') {
-    const reply = state.last.reciprocal || state.last.panda;
-    const responseLine=[reply.zh,reply.py,reply.ru];
-    const responseCard=phrase(responseLine,'ÐžÑ‚Ð²ÐµÑ‚ ÐŸÐ°Ð½Ð´Ñ‹');responseCard.classList.add('call-response');
-    if(audioAvailable([responseLine])){
-      const replay=button('â™ª',()=>playClips([responseLine],status),'call-response-repeat');
-      replay.setAttribute('aria-label','ÐŸÐ¾ÑÐ»ÑƒÑˆÐ°Ñ‚ÑŒ Ð¾Ñ‚Ð²ÐµÑ‚ ÐŸÐ°Ð½Ð´Ñ‹');responseCard.append(replay);
-    }else responseCard.append(el('div','ÐžÑ‚Ð²ÐµÑ‚ Ð¿Ð¾ÐºÐ° Ð´Ð¾ÑÑ‚ÑƒÐ¿ÐµÐ½ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð¿Ð¾ Ñ‚ÐµÐºÑÑ‚Ñƒ.','sub'));
-    host.append(responseCard);
-  }
-  if (isMission) host.append(el('p', 'ÐžÑ‚Ð²ÐµÑ‚Ñ‹: ' + Math.min(state.answers, 2) + ' / 2', 'sub'));
-  const field = el('textarea');
-  field.lang = 'zh-Hans';
-  field.rows = 2;
-  field.placeholder = 'ÐÐ°Ð¿Ð¸ÑˆÐ¸ Ð¿Ð¾-ÐºÐ¸Ñ‚Ð°Ð¹ÑÐºÐ¸';
-  field.setAttribute('aria-label', 'ÐžÑ‚Ð²ÐµÑ‚ ÐŸÐ°Ð½Ð´Ðµ');
-  const send = button('ÐžÑ‚Ð¿Ñ€Ð°Ð²Ð¸Ñ‚ÑŒ', () => {
-    const answer = field.value.trim();
-    if (!answer) { status.textContent = 'Ð¡ÐºÐ°Ð¶Ð¸ Ð¸Ð»Ð¸ Ð½Ð°Ð¿Ð¸ÑˆÐ¸ Ð¾Ñ‚Ð²ÐµÑ‚.'; return; }
-    const reply = acceptReply(state, answer);
-    if(reply.accepted)callRecap=state.engine.summary();
-    if (!reply.accepted) { status.textContent = reply.message; return; }
-    if (!isMission && state.answers > 0) {
-      result.said = true;
-      persist(lessonKey, result);
-    }
-    if (isMission && state.answers >= 2) {
-      result.mission = true;
-      persist(lessonKey, result);
-      go(7);
-    } else if (reply.kind === 'end') {
-      if (isMission) go(7);
-      else {callLastLine=reply.panda;callActive=false;callEnded=true;render();const live=document.querySelector('.call [role=status]');if(live&&reply.panda){if(!playClips([[reply.panda.zh,reply.panda.py,reply.panda.ru]],live))live.textContent='ÐŸÑ€Ð¾Ñ‰Ð°Ð½Ð¸Ðµ Ð´Ð¾ÑÑ‚ÑƒÐ¿Ð½Ð¾ Ð¿Ð¾ Ñ‚ÐµÐºÑÑ‚Ñƒ.';}}
-    } else if(step===4&&callScreen&&callActive){
-      // Keep the portrait, timer and call shell mounted across conversation turns.
-      screenVersion++;stopSpeech();stopAudio();
-      const wave=host.querySelector('.call-wave');
-      while(wave.nextSibling)wave.nextSibling.remove();
-      dialog(host,state,false);
-      const live=host.querySelector('[role=status]');if(live)playCallReply(reply,state,live);
-    } else {render();}
-  }, 'primary');
-  const speak = speech(field, status);
-  const audio = button('â™ª',()=>playClips([current],status),'call-repeat');
-  audio.disabled=!audioAvailable([current]);audio.setAttribute('aria-label','ÐŸÐ¾ÑÐ»ÑƒÑˆÐ°Ñ‚ÑŒ ÐŸÐ°Ð½Ð´Ñƒ');currentCard.append(audio);
-  const help = prompt === OPEN ? 'è¿˜è¡Œå§ Â· æœ‰ç‚¹å„¿å¿™ Â· æœ‰ç‚¹å„¿ç´¯'
-    : {'ä½ åœ¨å¿™ä»€ä¹ˆå‘¢ï¼Ÿ':'å·¥ä½œå¾ˆå¿™ Â· åœ¨ä¸Šç­', 'ä¸ºä»€ä¹ˆæœ‰ç‚¹ç´¯ï¼Ÿ':'æ²¡ç¡å¥½ Â· å·¥ä½œå¾ˆå¿™',
-      'æœ€è¿‘æœ‰ä»€ä¹ˆå¥½äº‹å—ï¼Ÿ':'æ²¡ä»€ä¹ˆå¥½äº‹ Â· æ²¡å•¥äº‹å„¿', 'æœ€è¿‘å·¥ä½œæ€Žä¹ˆæ ·ï¼Ÿ':'å·¥ä½œå¾ˆå¿™ Â· è¿˜è¡Œ',
-      'ä½ æƒ³ä¼‘æ¯ä¸€ä¸‹å—ï¼Ÿ':'æˆ‘æƒ³ä¼‘æ¯ä¸€ä¸‹ Â· ä¸æƒ³ä¼‘æ¯'}[prompt.zh] || 'ÐœÐ¾Ð¶Ð½Ð¾ Ð¾Ñ‚Ð²ÐµÑ‚Ð¸Ñ‚ÑŒ ÐºÐ¾Ñ€Ð¾Ñ‚ÐºÐ¾.';
-  field.hidden=true;send.hidden=true;
-  const showText=phoneButton('ÐÐ°Ð¿Ð¸ÑÐ°Ñ‚ÑŒ','âœŽ',()=>{stopSpeech();stopAudio();field.hidden=false;send.hidden=false;field.focus()});
-  if(speak){speak.className='green call-mic';speak.prepend(phoneIcon('mic'));const action=speak.onclick;speak.onclick=()=>{field.hidden=false;send.hidden=false;action()};host.append(speak)}else{const unavailable=button('Ð“Ð¾Ð²Ð¾Ñ€Ð¸Ñ‚ÑŒ',()=>{},'call-mic');unavailable.disabled=true;unavailable.setAttribute('aria-label','Ð“Ð¾Ð»Ð¾ÑÐ¾Ð²Ð¾Ð¹ Ð²Ð²Ð¾Ð´ Ð½ÐµÐ´Ð¾ÑÑ‚ÑƒÐ¿ÐµÐ½ Ð² ÑÑ‚Ð¾Ð¼ Ð±Ñ€Ð°ÑƒÐ·ÐµÑ€Ðµ');host.append(unavailable)}
-  const hint=el('section','','panel call-help');
-  hint.hidden=true;
-  const helpText=el('p',help);helpText.lang='zh-Hans';hint.append(helpText);
-  if(prompt===OPEN){
-    let activeHint=openingHint;
-    const hintExample=el('div','','call-hint-example');
-    hintExample.append(phrase(activeHint));
-    const otherHint=button('Ð”Ñ€ÑƒÐ³Ð¾Ð¹ Ð¿Ñ€Ð¸Ð¼ÐµÑ€',()=>{
-      stopAudio();
-      activeHint=activeHint===openingHint?tiredHint:openingHint;
-      hintExample.replaceChildren(phrase(activeHint));
-    });
-    hint.append(hintExample,group(button('ÐŸÐ¾ÑÐ»ÑƒÑˆÐ°Ñ‚ÑŒ Ð¿Ð¾Ð´ÑÐºÐ°Ð·ÐºÑƒ',()=>{
-      stopSpeech();
-      playClips([activeHint],status);
-    }),otherHint));
-  }
-  const controls=el('div','','call-controls');
-  const hintButton=phoneButton('ÐŸÐ¾Ð´ÑÐºÐ°Ð·ÐºÐ°','ðŸ’¡',()=>{
-    hint.hidden=!hint.hidden;
-    hintButton.setAttribute('aria-expanded',String(!hint.hidden));
-  });
-  hintButton.setAttribute('aria-expanded','false');
-  controls.append(showText,hintButton,phoneButton('Ð—Ð°Ð²ÐµÑ€ÑˆÐ¸Ñ‚ÑŒ','â˜Ž',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
-  host.append(controls,field,send,status,hint);
-}
-
-export function openLessonCall(){go(4,true)}
-export function go(next, showCall=false) {
-  if(!Number.isInteger(next)||next < -1||next > 7)return;
-  if(next!==step||callScreen!==Boolean(next===4&&showCall)){substep=next===1?-1:0;selected=[];callActive=false;callEnded=false;challengeHint=false;if(next===0)wordPage=0;}
-  callScreen=Boolean(next===4&&showCall);
-  step = next;
-  writing = false;
-  if (step === -1) {
-    selected = [];wordPage=0;phraseIndex=0;callPinyinVisible=true;
-    practice = newPractice();
-    mission = newPractice();
-    callRecap=[];callLastLine=null;challengeRecap=[];challengeResult=null;challengeWasAssisted=false;
-  }
-  render();
-  window.scrollTo?.(0,0);
-  document.querySelector('#view h1')?.focus({preventScroll: true});
-}
-function render() {
-  screenVersion++;
-  stopSpeech();
-  stopAudio();
-  for (const stop of dispose.splice(0)) stop();
-  const view = document.getElementById('view');
-  const nav = document.getElementById('nav');
-  nav.replaceChildren();
-  view.replaceChildren();
-  document.body.dataset.screen=step===4&&callScreen?'call':'lesson';
-  document.body.dataset.stage=String(step);
-  const fullScreen=step<0||(step===0&&!writing)||(step===1&&substep===-1)||step===2||step===3||step===5;
-  document.getElementById('home').closest('header').hidden=fullScreen;
-  document.getElementById('progress').hidden=fullScreen;
-  document.body.dataset.callState=callActive?'active':callEnded?'ended':'incoming';
-  document.body.dataset.writing=writing?'yes':'no';
-  document.body.dataset.substep=String(substep);
-  document.getElementById('counter').textContent = step < 0 ? 'Ð£Ð ÐžÐš 1' : (step + 1) + ' / 8';
-  const progress = document.getElementById('progress');
-  progress.setAttribute('aria-valuenow', String(step + 1));
-  progress.firstChild.style.width = ((step + 1) / 8 * 100) + '%';
-  const title = el('h1', step < 0 ? 'ÐšÐ°Ðº Ð¶Ð¸Ð·Ð½ÑŒ?' : step===0&&writing?'ÐŸÐ¸ÑÑŒÐ¼Ð¾ Ð¸ÐµÑ€Ð¾Ð³Ð»Ð¸Ñ„Ð¾Ð²':step===1?['Ð Ð°Ð·Ð³Ð¾Ð²Ð¾Ñ€Ð½Ñ‹Ðµ Ð²Ñ‹Ñ€Ð°Ð¶ÐµÐ½Ð¸Ñ','Ð¡ÐµÐºÑ€ÐµÑ‚Ñ‹ ÐºÐ¸Ñ‚Ð°Ð¹ÑÐºÐ¾Ð¹ Ñ€ÐµÑ‡Ð¸','ÐšÐ¾Ð½ÑÑ‚Ñ€ÑƒÐºÑ‚Ð¾Ñ€ Ð¿Ñ€ÐµÐ´Ð»Ð¾Ð¶ÐµÐ½Ð¸Ð¹','Ð Ð°Ð·Ð³Ð¾Ð²Ð¾Ñ€Ð½Ð°Ñ Ð¼Ð¸Ð½Ð¸-Ð¿Ñ€Ð°ÐºÑ‚Ð¸ÐºÐ°'][substep]:stages[step]);
-  title.tabIndex = -1;
-  view.append(title);
-  if (step < 0) {
-    view.replaceChildren();
-    mountApprovedCover(view,()=>go(0));
-    return;
-  }
-  nav.append(button('ÐÐ°Ð·Ð°Ð´', () => go(step - 1)));
-  function next(label = 'Ð”Ð°Ð»ÐµÐµ') { nav.append(button(label, () => go(step === 7 ? -1 : step + 1), 'primary')); }
-
-  if(step===0){
-    if(writing){nav.replaceChildren();const host=el('section','','writing');view.append(host);dispose.push(mountWriting(host,{entries:[['å¿™','mÃ¡ng',6],['ç´¯','lÃ¨i',11],['è¿‘','jÃ¬n',7]],onComplete:hz=>{result.written=[...new Set([...(result.written||[]),hz])];persist(lessonKey,result)},onBack:()=>{writing=false;render()}}));return;}
-    view.replaceChildren();nav.replaceChildren();
-    mountApprovedWords(view,{words,page:wordPage,available:item=>audioAvailable([item]),play:(item,status)=>playClips([item],status),art:item=>wordRow(item,statusLine()).querySelector('.word-icon'),setPage:p=>{wordPage=p;render()},write:()=>{writing=true;render();window.scrollTo?.(0,0)},back:()=>go(-1),next:()=>go(1)});
-    return;
-  }
-  if(step===1){
-    if(substep===-1){
-      view.replaceChildren();nav.replaceChildren();
-      mountApprovedConstructions(view,{available:item=>audioAvailable([item]),play:(item,status)=>playClips([item],status),back:()=>go(0),next:()=>{substep=0;render()}});
-      return;
-    }
-    const labels=['Ð Ð°Ð·Ð³Ð¾Ð²Ð¾Ñ€Ð½Ñ‹Ðµ Ð²Ñ‹Ñ€Ð°Ð¶ÐµÐ½Ð¸Ñ','Ð¡ÐµÐºÑ€ÐµÑ‚Ñ‹ ÐºÐ¸Ñ‚Ð°Ð¹ÑÐºÐ¾Ð¹ Ñ€ÐµÑ‡Ð¸','ÐšÐ¾Ð½ÑÑ‚Ñ€ÑƒÐºÑ‚Ð¾Ñ€ Ð¿Ñ€ÐµÐ´Ð»Ð¾Ð¶ÐµÐ½Ð¸Ð¹','Ð Ð°Ð·Ð³Ð¾Ð²Ð¾Ñ€Ð½Ð°Ñ Ð¼Ð¸Ð½Ð¸-Ð¿Ñ€Ð°ÐºÑ‚Ð¸ÐºÐ°'];
-    const screenLabel=el('span','Ð­ÐºÑ€Ð°Ð½ '+String(substep+1).padStart(2,'0')+'/04','sub');
-    const status=statusLine();
-    if(substep===0){
-      const item=streetPhrases[phraseIndex];
-      const design=el('style');design.textContent=`
-body[data-screen="lesson"][data-stage="1"][data-substep="0"] main{background:linear-gradient(145deg,#fff1ce,#e7b46d,#fff3d4);gap:4px;padding:4px}
-body[data-screen="lesson"][data-stage="1"][data-substep="0"] header{background:linear-gradient(#653919,#361708);border:1px solid #f1b85d;border-radius:12px;padding:4px 8px}
-body[data-screen="lesson"][data-stage="1"][data-substep="0"] header .brand,body[data-screen="lesson"][data-stage="1"][data-substep="0"] header #counter{color:#fff3d3;font-weight:850}
-body[data-screen="lesson"][data-stage="1"][data-substep="0"] #view{gap:5px;align-content:start;padding:4px;min-width:0}
-body[data-screen="lesson"][data-stage="1"][data-substep="0"] #view>h1{font-size:clamp(18px,5.2vw,24px);color:#4b190e;margin:0;text-align:left}
-body[data-screen="lesson"][data-stage="1"][data-substep="0"] #view>.sub:first-of-type{background:linear-gradient(#65b62c,#266700);color:white;justify-self:end;padding:4px 9px}
-.phrase-lesson-banner{background:linear-gradient(#fff4d8,#e6b16b);border:1px solid #dca35b;border-radius:13px;text-align:center;padding:5px;font-weight:850;color:#4b170c}
-.phrase-lesson-banner span{display:block;font-size:13px;line-height:1.2}
-.phrase-lesson-banner strong{font-size:clamp(18px,5.2vw,26px);display:block}
-.phrase-hero-card{background:linear-gradient(#fff9e9,#ffe4b2);border:2px solid #d7a460;box-shadow:inset 0 0 0 2px #fff3d3,0 2px 4px #a46b2d55;text-align:center;justify-items:center;border-radius:17px}
-body[data-stage="1"][data-substep="0"] .phrase-hero-card .zh{font-size:clamp(37px,11vw,56px);color:#46170e;font-weight:900}
-body[data-stage="1"][data-substep="0"] .phrase-hero-card .py{background:#dce89a;border-radius:10px;font-size:clamp(19px,5.2vw,24px);color:#45200c;padding:1px 9px}
-.phrase-hero-card>div:last-child{font-size:clamp(16px,4.7vw,21px);font-weight:850;color:#542212}
-.phrase-dialogue-scene{display:grid;grid-template-columns:29% minmax(0,1fr);gap:4px;align-items:stretch}
-.phrase-panda-art{min-height:110px;border-radius:12px;overflow:hidden;object-fit:cover;width:100%;height:100%;max-height:112px}
-.phrase-dialogue-card{display:grid;gap:3px;padding:5px;background:#fff2cf;border:1px solid #d6a75d;border-radius:12px;min-width:0}
-.phrase-dialogue-card h2{margin:0;background:linear-gradient(#61a82b,#316804);border-radius:8px;color:#fff4d8;text-align:center;font-size:14px;padding:3px}
-.phrase-dialogue-row{display:grid;grid-template-columns:20px minmax(0,1fr) 44px;align-items:center;gap:3px}
-.phrase-dialogue-row strong{font-size:15px;color:#672b12}.phrase-dialogue-row .zh{font-size:clamp(17px,5vw,23px);line-height:1.15;font-weight:800}.phrase-dialogue-row .py{font-size:12px;line-height:1.15}
-.phrase-dialogue-row button{min-width:44px;min-height:44px;padding:0;border-radius:50%;background:linear-gradient(#72c32b,#286500);color:white;border:1px solid #e4d18c}
-.phrase-tip{border:1px solid #d6a75d;border-radius:12px;background:#fff2d6;padding:7px;color:#542212;font-size:14px;line-height:1.25;font-weight:650}
-.phrase-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.phrase-controls button{min-height:44px;padding:4px;background:linear-gradient(#fff9e6,#edc17d);border:1px solid #d5a25c;color:#542212;font-weight:750}
-.phrase-controls button.primary{background:linear-gradient(#88ca36,#357c09);color:white}
-.phrase-pagination{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px}
-.phrase-pagination button{min-height:44px;padding:4px}.phrase-pagination output{font-size:12px;white-space:nowrap}
-@media(max-height:760px){
-  body[data-screen="lesson"][data-stage="1"][data-substep="0"] #view{gap:3px}
-  .phrase-lesson-banner,.phrase-tip,.phrase-dialogue-card{padding:3px}
-  .phrase-panda-art{min-height:90px}
-  body[data-stage="1"][data-substep="0"] .phrase-hero-card .zh{font-size:clamp(31px,9vw,42px)}
-  body[data-stage="1"][data-substep="0"] .phrase-hero-card .py{font-size:17px}
-  body[data-stage="1"][data-substep="0"] .nav{padding-block:4px}
-  .phrase-tip{font-size:13px}
-}
-body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#cb8b38,#773600);border:1px solid #ffd78b;color:white;font-weight:850}
-`;view.append(design);
-      const lessonBanner=el('div','','phrase-lesson-banner');lessonBanner.append(el('strong','æœ€è¿‘æ€Žä¹ˆæ ·ï¼Ÿ'),el('span','Ð£Ñ€Ð¾Ðº 1 Â· ZuÃ¬jÃ¬n zÄ›nmeyÃ ng? Â· ÐšÐ°Ðº Ð¶Ð¸Ð·Ð½ÑŒ?'));view.insertBefore(lessonBanner,title);
-      screenLabel.classList.add('phrase-screen-count');
-      title.append(screenLabel);
-      const card=phrase(item);
-      card.classList.add('phrase-hero-card');
-      const blossom=approvedCrop('01','02a-phrases.png',[36,376,144,236]);
-      const pavilion=approvedCrop('01','02a-phrases.png',[810,444,93,207]);
-      blossom.classList.add('phrase-blossom');
-      pavilion.classList.add('phrase-pavilion');
-      card.prepend(blossom,pavilion);
-      const hearPhrase=playControl([item],'â™ª',status);
-      if(hearPhrase){
-        hearPhrase.classList.add('phrase-hero-play');
-        hearPhrase.setAttribute('aria-label','ÐŸÑ€Ð¾ÑÐ»ÑƒÑˆÐ°Ñ‚ÑŒ Ð¾ÑÐ½Ð¾Ð²Ð½ÑƒÑŽ Ñ„Ñ€Ð°Ð·Ñƒ');
-        card.append(hearPhrase);
-      }
-      view.append(card);
-      if(phraseIndex===0){
-        const scene=el('div','','phrase-dialogue-scene'),art=streetReferenceArt('phrases-panda','phrase-panda-art');
-        const dialogueCard=el('section','','phrase-dialogue-card');dialogueCard.append(el('h2','ÐŸÑ€Ð¸Ð¼ÐµÑ€ Ð´Ð¸Ð°Ð»Ð¾Ð³Ð°'));
-        for(const [label,line] of [['A',['æœ€è¿‘æ€Žä¹ˆæ ·ï¼Ÿ','ZuÃ¬jÃ¬n zÄ›nmeyÃ ng?','ÐšÐ°Ðº Ð¶Ð¸Ð·Ð½ÑŒ?']],['B',item]]){
-          const row=el('div','','phrase-dialogue-row'),copy=el('div');copy.append(el('div',line[0],'zh'),el('div',line[1],'py'));
-          const listen=playControl([line],'ðŸ”Š',status)||button('ðŸ”Š',()=>{});listen.disabled=!audioAvailable([line]);listen.setAttribute('aria-label',(listen.disabled?'ÐžÐ·Ð²ÑƒÑ‡ÐºÐ° Ð¿Ð¾ÐºÐ° Ð½ÐµÐ´Ð¾ÑÑ‚ÑƒÐ¿Ð½Ð°: ':'ÐŸÑ€Ð¾ÑÐ»ÑƒÑˆÐ°Ñ‚ÑŒ: ')+line[0]);row.append(el('strong',label),copy,listen);dialogueCard.append(row);
-        }
-        scene.append(art,dialogueCard);view.append(scene);
-      }
-      view.append(el('div','ÐŸÐ¾Ð´ÑÐºÐ°Ð·ÐºÐ°: '+(LESSON1.register[item[0]]||(item[0].includes('å§')?'å§ ÑÐ¼ÑÐ³Ñ‡Ð°ÐµÑ‚ Ð¾Ñ‚Ð²ÐµÑ‚ Ð¸ Ð¼Ð¾Ð¶ÐµÑ‚ Ð²Ñ‹Ñ€Ð°Ð¶Ð°Ñ‚ÑŒ Ð½ÐµÑƒÐ²ÐµÑ€ÐµÐ½Ð½Ð¾ÑÑ‚ÑŒ.':item[0].includes('å‘€')?'å‘€ Ð´Ð¾Ð±Ð°Ð²Ð»ÑÐµÑ‚ ÑÐ¼Ð¾Ñ†Ð¸Ð¾Ð½Ð°Ð»ÑŒÐ½Ñ‹Ð¹ Ð¾Ñ‚Ñ‚ÐµÐ½Ð¾Ðº.':item[2])),'phrase-tip'));
-      const actions=el('div','','phrase-controls');
-      for(const label of ['Ð¡Ð»ÑƒÑˆÐ°Ñ‚ÑŒ','ÐŸÐ¾Ð²Ñ‚Ð¾Ñ€Ð¸Ñ‚ÑŒ']){
-        const control=playControl([item],label,status)||button(label,()=>{});
-        control.disabled=!audioAvailable([item]);
-        actions.append(control);
-      }
-      const response=el('div','','phrase-response');
-      response.hidden=true;
-      const field=el('input');field.type='text';field.lang='zh-Hans';
-      field.placeholder='Ð¤Ñ€Ð°Ð·Ð° Ð¿Ð¾-ÐºÐ¸Ñ‚Ð°Ð¹ÑÐºÐ¸';field.setAttribute('aria-label','Ð¤Ñ€Ð°Ð·Ð° Ð´Ð»Ñ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¸');
-      const recognition=speech(field,status);
-      const say=button(recognition?'Ð¡ÐºÐ°Ð·Ð°Ñ‚ÑŒ':'ÐÐ°Ð¿Ð¸ÑÐ°Ñ‚ÑŒ',()=>{
-        response.hidden=false;
-        if(recognition)recognition.onclick();
-        else field.focus();
-      },'phrase-say');
-      response.append(field,button('ÐŸÑ€Ð¾Ð²ÐµÑ€Ð¸Ñ‚ÑŒ',()=>{
-        stopSpeech();
-        const normalize=value=>value.replace(/[\p{P}\s]/gu,'');
-        status.textContent=normalize(field.value)===normalize(item[0])
-          ?'Ð¢ÐµÐºÑÑ‚ ÑÐ¾Ð²Ð¿Ð°Ð´Ð°ÐµÑ‚. Ð¢Ð¾Ð½Ñ‹ Ð½Ðµ Ð¾Ñ†ÐµÐ½Ð¸Ð²Ð°Ð»Ð¸ÑÑŒ.'
-          :'Ð¡Ñ€Ð°Ð²Ð½Ð¸ Ñ‚ÐµÐºÑÑ‚ Ñ Ð¾Ð±Ñ€Ð°Ð·Ñ†Ð¾Ð¼ Ð¸ Ð¿Ð¾Ð¿Ñ€Ð¾Ð±ÑƒÐ¹ ÐµÑ‰Ñ‘ Ñ€Ð°Ð·.';
-      }));
-      actions.append(say);
-      view.append(actions,response,status);
-      if(!audioAvailable([item]))view.append(el('p','ÐžÐ·Ð²ÑƒÑ‡ÐºÐ° ÑÑ‚Ð¾Ð¹ Ñ„Ñ€Ð°Ð·Ñ‹ Ð¿Ð¾ÐºÐ° Ð½ÐµÐ´Ð¾ÑÑ‚ÑƒÐ¿Ð½Ð°.','sub'));
-      const pager=el('div','','phrase-pagination');
-      pager.append(button('â† Ð¤Ñ€Ð°Ð·Ð°',()=>{phraseIndex=(phraseIndex+streetPhrases.length-1)%streetPhrases.length;render()}),el('output',(phraseIndex+1)+' / '+streetPhrases.length),button('Ð¤Ñ€Ð°Ð·Ð° â†’',()=>{phraseIndex=(phraseIndex+1)%streetPhrases.length;render()}));
-      view.append(pager);
-    }
-    if(substep>0){
-      const topic=el('div','','phrase-topic');
-      const titleText=el('div');
-      const chineseTitle=el('strong','æœ€è¿‘æ€Žä¹ˆæ ·ï¼Ÿ');
-      chineseTitle.lang='zh-Hans';
-      titleText.append(chineseTitle,el('span','ZuÃ¬jÃ¬n zÄ›nmeyÃ ng? Â· ÐšÐ°Ðº Ð¶Ð¸Ð·Ð½ÑŒ?'));
-      screenLabel.classList.add('phrase-screen-count');
-      topic.append(titleText,screenLabel);
-      view.insertBefore(topic,title);
-    }
-    if(substep===1){
-      const key=phrase(['æ­»','sÇ','Ð£Ð¼Ð¸Ñ€Ð°Ñ‚ÑŒ, ÑÐ¼ÐµÑ€Ñ‚ÑŒ']);
-      key.classList.add('phrase-focus');
-      const teaching=el('section','','phrase-teaching');
-      const panda=approvedCrop('01','02b-secrets.png',[0,535,335,620]);
-      panda.classList.add('secret-panda-art');
-      teaching.append(panda,key);
-      title.prepend(el('span','ðŸ’¡','secret-title-icon'));
-      title.firstChild.setAttribute('aria-hidden','true');
-      const meaning=el('dl','','phrase-note secret-meaning');
-      meaning.append(el('dt','Ð‘ÑƒÐºÐ²Ð°Ð»ÑŒÐ½Ð¾'),el('dd','Ð¡Ð¼ÐµÑ€Ñ‚ÑŒ, ÑƒÐ¼ÐµÑ€ÐµÑ‚ÑŒ'),
-        el('dt','Ð’ Ñ€Ð°Ð·Ð³Ð¾Ð²Ð¾Ñ€Ðµ'),el('dd','Ð£ÑÐ¸Ð»ÐµÐ½Ð¸Ðµ Ð¿Ð¾ÑÐ»Ðµ Ð³Ð»Ð°Ð³Ð¾Ð»Ð° Ð¸Ð»Ð¸ Ð¿Ñ€Ð¸Ð»Ð°Ð³Ð°Ñ‚ÐµÐ»ÑŒÐ½Ð¾Ð³Ð¾: Â«ÑƒÐ¶Ð°ÑÐ½Ð¾Â», Â«Ð´Ð¾ ÑÐ¼ÐµÑ€Ñ‚Ð¸Â».'));
-      const exampleLine=['å¿™æ­»äº†ï¼','MÃ¡ng sÇ le!','Ð£Ð¶Ð°ÑÐ½Ð¾ Ð·Ð°Ð½ÑÑ‚!'];
-      const example=phrase(exampleLine,'ÐŸÑ€Ð¸Ð¼ÐµÑ€');
-      example.classList.add('phrase-focus','secret-example');
-      const illustration=approvedCrop('01','02b-secrets.png',[590,1182,317,147]);
-      illustration.classList.add('secret-desk');
-      example.prepend(illustration);
-      const play=playControl([exampleLine],'â™ª',status);
-      if(play){
-        play.classList.add('secret-play');
-        play.setAttribute('aria-label','ÐŸÑ€Ð¾ÑÐ»ÑƒÑˆÐ°Ñ‚ÑŒ Ð¿Ñ€Ð¸Ð¼ÐµÑ€: '+exampleLine[0]);
-        example.append(play);
-      }
-      view.append(teaching,meaning,example,details('ÐŸÑ€Ð¸Ð¼ÐµÑ€Ñ‹ Ð¸ ÑÐ¿Ñ€Ð°Ð²ÐºÐ°',
-        phrase(['ç´¯æ­»æˆ‘äº†ï¼','LÃ¨i sÇ wÇ’ le!','Ð£ÑÑ‚Ð°Ð» Ð´Ð¾ ÑÐ¼ÐµÑ€Ñ‚Ð¸!']),
-        phrase(['ç¬‘æ­»æˆ‘äº†ï¼','XiÃ o sÇ wÇ’ le!','Ð£Ð¼Ð¸Ñ€Ð°ÑŽ ÑÐ¾ ÑÐ¼ÐµÑ…Ñƒ!']),
-        el('p','å§ ba â€” Ð½ÐµÐ¹Ñ‚Ñ€Ð°Ð»ÑŒÐ½Ñ‹Ð¹ Ñ‚Ð¾Ð½. ä¸€ä¼šå„¿ yÃ­huÃ¬r â€” ÑÐºÐ¾Ñ€Ð¾.')),status);
-    }
-    if(substep===2){
-      const target=[['æˆ‘','wÇ’'],['æœ‰ç‚¹','yÇ’udiÇŽn'],['ç´¯','lÃ¨i']];
-      const model=el('div','','phrase-model');
-      model.setAttribute('aria-label','Ð Ð°Ð·Ð±Ð¾Ñ€ Ñ„Ñ€Ð°Ð·Ñ‹');
-      for(const [hanzi,pinyin] of target){
-        const token=el('div','','phrase-token');
-        const text=el('strong',hanzi);text.lang='zh-Hans';
-        token.append(text,el('span',pinyin));model.append(token);
-      }
-      const note=el('section','','phrase-note phrase-builder-note');
-      const guide=el('div');
-      guide.append(el('strong','ÐŸÐ¾Ð´ÑÐºÐ°Ð·ÐºÐ°'),el('p','æœ‰ç‚¹ yÇ’udiÇŽn â€” Ð½ÐµÐ¼Ð½Ð¾Ð³Ð¾. ç´¯ lÃ¨i â€” ÑƒÑÑ‚Ð°Ð».'));
-      note.append(guide,streetReferenceArt('builder-hint','approved-crop'));
-      const tiles=el('div','','tiles');
-      for(const [word,pinyin] of [target[2],target[0],target[1]]){
-        const tile=button(word,()=>{
-          if(target[selected.length]?.[0]!==word){status.textContent='ÐŸÐ¾Ð¿Ñ€Ð¾Ð±ÑƒÐ¹ Ð´Ñ€ÑƒÐ³Ð¾Ðµ ÑÐ»Ð¾Ð²Ð¾.';return;}
-          selected.push(word);render();
-        });
-        tile.lang='zh-Hans';
-        tile.setAttribute('aria-label',word);
-        tile.append(el('span',pinyin,'phrase-tile-pinyin'));
-        tile.disabled=selected.includes(word);
-        tiles.append(tile);
-      }
-      const assembled=el('p',selected.length===3?'æˆ‘æœ‰ç‚¹ç´¯ã€‚':selected.join(' ')||'ÐÐ°Ð¶Ð¸Ð¼Ð°Ð¹ Ð½Ð° ÑÐ»Ð¾Ð²Ð°','phrase-assembled');
-      assembled.setAttribute('aria-live','polite');
-      if(selected.length)assembled.lang='zh-Hans';
-      view.append(model,el('p','Ð¯ Ð½ÐµÐ¼Ð½Ð¾Ð³Ð¾ ÑƒÑÑ‚Ð°Ð».','phrase-translation'),note,el('h2','Ð¡Ð¾Ð±ÐµÑ€Ð¸ Ð¿Ñ€ÐµÐ´Ð»Ð¾Ð¶ÐµÐ½Ð¸Ðµ','phrase-section-title'),assembled,tiles,status,
-        button('Ð¡Ð±Ñ€Ð¾ÑÐ¸Ñ‚ÑŒ',()=>{selected=[];render()}));
-    }
-    if(substep===3){
-      const questionCard=phrase(['æœ€è¿‘å’‹æ ·ï¼Ÿ','ZuÃ¬jÃ¬n zÇŽyÃ ng?','ÐšÐ°Ðº Ð¶Ð¸Ð·Ð½ÑŒ?']);
-      questionCard.classList.add('phrase-focus');
-      const teaching=el('section','','phrase-teaching');
-      teaching.classList.add('practice-scene');
-      const portrait=el('img','','practice-panda');
-      portrait.src=new URL('./panda-street-hsk2-practice-panda.webp',import.meta.url).href;
-      portrait.alt='ÐŸÐ°Ð½Ð´Ð° Ð½Ð° Ð²ÐµÑ‡ÐµÑ€Ð½ÐµÐ¹ ÑƒÐ»Ð¸Ñ†Ðµ';
-      teaching.append(portrait,questionCard);
-      const field=el('textarea');
-      field.placeholder='Ð¡ÐºÐ°Ð¶Ð¸ Ð¸Ð»Ð¸ Ð½Ð°Ð¿Ð¸ÑˆÐ¸ Ð¾Ñ‚Ð²ÐµÑ‚';
-      field.setAttribute('aria-label','ÐžÑ‚Ð²ÐµÑ‚ Ð½Ð° ÐºÐ¸Ñ‚Ð°Ð¹ÑÐºÐ¾Ð¼');
-      field.lang='zh-Hans';
-      const control=speech(field,status);
-      const examples=el('section','','practice-answers');
-      examples.append(el('h2','Ð’Ð°Ñ€Ð¸Ð°Ð½Ñ‚Ñ‹ Ð¾Ñ‚Ð²ÐµÑ‚Ð°'));
-      for(const [hanzi,,translation] of [
-        ['æˆ‘å¾ˆå¥½ã€‚','WÇ’ hÄ›n hÇŽo.','Ð£ Ð¼ÐµÐ½Ñ Ð²ÑÑ‘ Ñ…Ð¾Ñ€Ð¾ÑˆÐ¾.'],
-        ['è¿˜è¡Œå§ã€‚','HÃ¡i xÃ­ng ba.','Ð’ Ñ†ÐµÐ»Ð¾Ð¼ Ð½Ð¾Ñ€Ð¼Ð°Ð»ÑŒÐ½Ð¾.'],
-        ['æœ‰ç‚¹ç´¯ã€‚','YÇ’udiÇŽn lÃ¨i.','ÐÐµÐ¼Ð½Ð¾Ð³Ð¾ ÑƒÑÑ‚Ð°Ð».']
-      ]){
-        const row=el('div','','practice-answer');
-        const text=el('strong',hanzi);text.lang='zh-Hans';
-        row.append(text,el('span',translation));examples.append(row);
-      }
-      const entry=el('div','','practice-entry');
-      entry.hidden=true;
-      const write=button('ÐÐ°Ð¿Ð¸ÑÐ°Ñ‚ÑŒ',()=>{entry.hidden=false;field.focus();});
-      if(control){
-        const action=control.onclick;
-        control.classList.add('practice-mic');
-        control.prepend(phoneIcon('mic'));
-        control.onclick=()=>{entry.hidden=false;action();};
-      }
-      entry.append(field,button('ÐŸÑ€Ð¾Ð²ÐµÑ€Ð¸Ñ‚ÑŒ',()=>{
-        const value=assessChallenge(field.value);
-        status.textContent=value.mood?'Ð¡Ð¾ÑÑ‚Ð¾ÑÐ½Ð¸Ðµ Ð¿Ð¾Ð½ÑÑ‚Ð¾.':'ÐŸÐ¾ÐºÐ° Ð½Ðµ ÑƒÐ´Ð°Ð»Ð¾ÑÑŒ Ð¿Ð¾Ð´Ñ‚Ð²ÐµÑ€Ð´Ð¸Ñ‚ÑŒ ÑÐ¼Ñ‹ÑÐ». ÐŸÐ¾Ð¿Ñ€Ð¾Ð±ÑƒÐ¹ Ð¿Ñ€Ð¾Ñ‰Ðµ.';
-      },'primary'));
-      const practiceActions=group(...(control?[control]:[]),write);
-      practiceActions.classList.add('practice-actions');
-      view.append(teaching,examples,practiceActions,entry,status);
-    }
-    const progressMark=el('span','','phrase-step-progress');
-    progressMark.setAttribute('aria-label','Ð­ÐºÑ€Ð°Ð½ '+(substep+1)+' Ð¸Ð· 4');
-    const dots=el('span');dots.setAttribute('aria-hidden','true');
-    for(let i=0;i<4;i++){const dot=el('i');dot.dataset.done=i<substep?'yes':'no';dot.dataset.current=i===substep?'yes':'no';dots.append(dot)}
-    progressMark.append(el('span',String(substep+1).padStart(2,'0')+'/04'),dots);
-    nav.replaceChildren(button('ÐÐ°Ð·Ð°Ð´',()=>{if(substep>=0){substep--;render()}else go(0)}),progressMark,button('Ð”Ð°Ð»ÐµÐµ',()=>{if(substep<3){substep++;render()}else go(2)},'primary'));return;
-  }
-  if (step === 2) {
-    // Match the exact approved dialogue rather than a similar but different reply.
-    const dialogue=[question,normal];
-    const dialog=audioAvailable(dialogue);
-    const answer=dialog?normal:clipLine;
-    const lines=dialog?dialogue:[answer];
-    view.replaceChildren();nav.replaceChildren();
-    mountApprovedListening(view,{dialog,answer,lines,available:audioAvailable(lines),play:(status,done,rate,fail,progress)=>playClips(lines,status,done,rate,fail,progress),stop:stopAudio,success:()=>{result.listening=true;persist(lessonKey,result)},back:()=>go(1),next:()=>go(3)});
-    return;
-  }
-  if (step === 3) {
-    view.replaceChildren();nav.replaceChildren();
-    mountApprovedTones(view,{items:[clipLine,question],available:item=>audioAvailable([item]),play:(item,status,rate)=>playClips([item],status,undefined,rate),stopAudio,registerCleanup:fn=>dispose.push(fn),back:()=>go(2),next:()=>go(4)});
-    return;
-  }
-  if(step===4){const design=el('style');design.textContent="\nbody[data-screen=\"lesson\"][data-stage=\"4\"] #view{gap:6px;min-width:0;align-content:space-between;padding:4px 6px}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] #view>h1{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 5px;background:linear-gradient(#b97528,#713500);border:2px solid #ffe4a0;border-radius:26px;box-shadow:inset 0 1px 3px #ffe2a0,0 2px 4px #86420888;text-align:center}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] #view>h1 .approved-crop{width:clamp(34px,11vw,49px);height:auto;flex:none}\n.message-title-text{font-size:clamp(16px,5vw,25px);line-height:1.12;flex:1}\n.message-stage{display:grid;flex:none;justify-items:center;line-height:1;background:linear-gradient(#4b9d1c,#174a04);border:1px solid #d5ef88;border-radius:12px;padding:4px 6px;color:#fff4bb}\n.message-stage strong{font-size:20px;color:#ffe64c}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .phrase-topic{display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:center;padding:4px;background:linear-gradient(#fff9e6,#f3c27b);border:1px solid #e1aa54;border-radius:14px}\n.message-lesson{font-weight:850;font-size:12px;color:#fff7dc;background:linear-gradient(#af7029,#773901);border:1px solid #ffdc8d;padding:5px;border-radius:20px;white-space:nowrap}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .message-scene{grid-template-columns:30% minmax(0,1fr);gap:3px;min-height:0;align-items:center;background:radial-gradient(ellipse at 60% 10%,#fff5d5,#eec18a);border-radius:16px}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .message-scene>.approved-crop{width:100%;height:auto;max-height:clamp(140px,29dvh,230px);object-fit:contain;filter:none;border-radius:12px}\n.message-scene .cardline{position:relative;min-width:0;padding:7px;gap:5px;border:2px solid #ffdc91;box-shadow:inset 0 0 0 1px #cf953f,inset 0 0 0 4px #fff3d4,0 3px 5px #9a5c2755}\n.message-scene .cardline:before{content:'';position:absolute;left:-7px;top:38%;width:12px;height:12px;transform:rotate(45deg);background:#fff1cf;border-left:1px solid #e4ad55;border-bottom:1px solid #e4ad55}\n.message-scene .zh{font-size:clamp(28px,8.6vw,43px);font-weight:850;line-height:1.13;color:#42190c}\n.message-scene .py{font-size:clamp(14px,4.4vw,20px);font-weight:800;background:#dce99a;color:#421e12}\n.message-scene .cardline>div:last-of-type{font-size:clamp(14px,4.3vw,19px);font-weight:800;color:#672b12}\n.message-scene button{min-height:44px;background:linear-gradient(#b97528,#713500);color:white;border:2px solid #ffdc8d;border-radius:28px;box-shadow:inset 0 1px 3px #ffecad,0 2px 4px #88480e66;font-size:14px}\n.message-learner{display:grid;grid-template-columns:minmax(0,1fr) 49px;gap:5px;align-items:center;padding:3px 0 3px 12px}\n.message-learner>.approved-crop{width:49px;height:auto}\n.message-learner-text{position:relative;display:grid;place-items:center;min-height:54px;padding:8px;overflow-wrap:anywhere;border:2px solid #c9dc71;border-radius:20px;background:linear-gradient(#f6f9d8,#d9e7aa);color:#54210e;font-size:16px;font-weight:800;text-align:center;box-shadow:0 2px 4px #80500f55}\n.message-learner-text:after{content:'';position:absolute;right:-7px;top:38%;width:12px;height:12px;background:#e8efb9;border-right:1px solid #9db84c;border-top:1px solid #9db84c;transform:rotate(45deg)}\n.message-learner[data-sent=\"yes\"] .message-learner-text{font-size:clamp(24px,7vw,34px)}\n.message-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-items:start}\n.message-controls>button,.message-controls>details>summary{min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:clamp(14px,4.4vw,20px);border:1px solid #fff3ca;border-radius:24px;padding:5px;background:linear-gradient(#fff9e8,#ffd994);color:#572910;box-shadow:inset 0 1px 3px #fff8df,0 2px 4px #80500f55}\n.message-controls>button:first-child{background:linear-gradient(#f5ffe2,#b1d84c);color:#315800;border-color:#e4faad}\n.message-controls svg{width:24px;height:24px;flex:none}\n.message-controls>details{display:block;background:none;padding:0;border:0;box-shadow:none;min-width:0}\n.message-controls>details>summary{background:linear-gradient(#777e83,#33393e);color:white;cursor:pointer;list-style:none}\n.message-controls>details>summary::-webkit-details-marker{display:none}\n.message-controls>details[open]{grid-column:1/-1}\n.message-controls>details[open] .message-example{margin-top:5px}\n.message-controls>details:not([open])>:not(summary){display:none}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] #view>[role=\"status\"]:empty{display:none}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .nav{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;padding:4px 5px;background:linear-gradient(#ffedc5,#eec17b);border:1px solid #fff5d5;border-radius:24px}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .nav button{background:linear-gradient(#c17a27,#773901);border:2px solid #ffdc8d;color:white}\n.message-progress{display:grid;justify-items:center;gap:4px;color:#54210e;font-size:17px}\n.message-dots{display:flex;gap:2px}\n.message-dots i{width:8px;height:8px;border-radius:50%;background:#c9a477;border:1px solid #aa783f}\n.message-dots i[data-state=\"prior\"]{background:linear-gradient(#b1ed54,#39a700);border-color:#338800}\n.message-dots i[data-state=\"current\"]{background:linear-gradient(#fff3a1,#ffca19);border-color:#d39700;box-shadow:0 0 0 1px #fff5b4}\nbody[data-screen=\"call\"] .call{position:relative;align-content:start;padding:0 10px 6px;gap:clamp(5px,1.2dvh,11px)}\nbody[data-screen=\"call\"] .call-portrait,body[data-screen=\"call\"][data-call-state=\"active\"] .call-portrait,body[data-screen=\"call\"][data-call-state=\"incoming\"] .call-portrait{width:calc(100% + 20px);max-width:none;margin-inline:-10px;height:auto;max-height:none;aspect-ratio:941/520}\nbody[data-screen=\"call\"][data-call-state=\"incoming\"] .call-portrait{aspect-ratio:941/609}\nbody[data-screen=\"call\"] .call-portrait .approved-crop{width:100%;height:100%;display:block}\nbody[data-screen=\"call\"] .call .call-phrase{border-top:2px solid #f4bc54;border-radius:45% 45% 0 0;box-shadow:0 -4px 12px #d49b2920}\nbody[data-screen=\"call\"] .call-phrase .zh{font-size:clamp(29px,9vw,44px);font-weight:850}\nbody[data-screen=\"call\"] .call-incoming-actions{margin-top:5px}\nbody[data-screen=\"call\"] .call-incoming-actions .phone-symbol{box-shadow:inset 0 2px 6px #ffffff42,0 0 18px #19e52d38}\nbody[data-screen=\"call\"] .call-incoming-actions .hang .phone-symbol{box-shadow:inset 0 2px 6px #ffffff42,0 0 18px #ff252840}\n@media(min-height:740px) and (max-width:899px){body[data-screen=\"call\"] .call{align-content:space-between}}\n@media(max-height:700px){body[data-screen=\"lesson\"][data-stage=\"4\"] #view{gap:3px;padding:2px 4px}.message-learner-text{min-height:40px;padding:5px}.message-learner>.approved-crop{width:38px}.message-learner{grid-template-columns:minmax(0,1fr) 38px}.message-controls{gap:4px}.message-scene .cardline{padding:5px;gap:3px}body[data-screen=\"call\"] .call-portrait,body[data-screen=\"call\"][data-call-state=\"active\"] .call-portrait,body[data-screen=\"call\"][data-call-state=\"incoming\"] .call-portrait{max-height:31dvh}body[data-screen=\"call\"] .call{gap:4px}}\n";view.append(design);}
-  if(step===4&&!callScreen){
-    title.replaceChildren(approvedCrop('02','05-messages.png',[26,237,148,146]),el('span','Ð¡Ð¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ñ Ð¾Ñ‚ Ð¿Ð°Ð½Ð´Ñ‹','message-title-text'));
-    const badge=el('span','','message-stage');badge.append(el('small','Ð­Ñ‚Ð°Ð¿'),el('strong','5/8'));title.append(badge);
-    const topic=el('div','','phrase-topic');
-    const topicText=el('div');
-    const hanzi=el('strong',question[0]);
-    hanzi.lang='zh-Hans';
-    topicText.append(hanzi,el('span',question[1]));
-    topic.append(el('span','Ð£Ñ€Ð¾Ðº 1','message-lesson'),topicText,el('span','ÐšÐ°Ðº Ð¶Ð¸Ð·Ð½ÑŒ?','phrase-screen-count'));
-    view.insertBefore(topic,title);
-    const status=statusLine();
-    const scene=el('div','','message-scene');
-    const message=phrase(clipLine);
-    const replay=playControl([clipLine],'ÐŸÑ€Ð¾ÑÐ»ÑƒÑˆÐ°Ñ‚ÑŒ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ðµ',status);
-    if(replay){
-      // Original play artwork, with the actual audio callback and accessible name intact.
-      replay.classList.add('message-audio-player');
-      replay.setAttribute('aria-label','ÐŸÑ€Ð¾ÑÐ»ÑƒÑˆÐ°Ñ‚ÑŒ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ðµ');
-      const playArt=approvedCrop('02','05-messages.png',[342,742,135,130]);
-      playArt.classList.add('message-play-art');
-      const audioLabel=el('span','ÐŸÑ€Ð¾ÑÐ»ÑƒÑˆÐ°Ñ‚ÑŒ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ðµ','message-audio-label');
-      const ornament=approvedCrop('02','05-messages.png',[496,760,354,89]);
-      ornament.classList.add('message-audio-ornament');
-      // Decorative original audio artwork; not a measured waveform.
-      const audioBody=el('span','','message-audio-body');audioBody.append(ornament,audioLabel);
-      replay.replaceChildren(playArt,audioBody);
-      const playerStyle=el('style');playerStyle.textContent=`
-        body[data-screen="lesson"][data-stage="4"] .message-audio-player{
-          width:100%;display:grid;grid-template-columns:clamp(34px,11vw,49px) minmax(0,1fr);
-          align-items:center;gap:4px;padding:2px 6px 2px 3px;min-height:48px;
-          border:2px solid #ffdb83;border-radius:999px;
-          background:linear-gradient(#c47924,#884307 50%,#542700);
-          box-shadow:inset 0 0 0 1px #fff3bb,inset 0 2px 3px #ffd67b,0 3px 4px #71380855;
-        }
-        .message-audio-player .message-play-art{width:100%;height:auto;max-height:49px;display:block}
-        .message-audio-body{display:grid;min-width:0;justify-items:center;gap:1px}
-        .message-audio-player .message-audio-ornament{display:block;width:100%;max-height:23px}
-        .message-audio-label{font-size:clamp(10px,2.7vw,12px);line-height:1.15;color:#fff4d7;font-weight:750}
-        .message-audio-player:active{transform:translateY(1px);box-shadow:inset 0 2px 4px #49200088}
-        @media(max-height:700px){.message-audio-player .message-play-art{max-height:40px}.message-audio-player .message-audio-ornament{max-height:18px}}
-      `;
-      view.append(playerStyle);
-      message.append(replay);
-    }
-    scene.append(streetReferenceArt('messages-panda','approved-crop'),message);
-    const replyBubble=el('section','','message-learner');const replyText=el('div','Ð¢Ð²Ð¾Ð¹ Ð¾Ñ‚Ð²ÐµÑ‚ ÐŸÐ°Ð½Ð´Ðµ','message-learner-text');replyText.lang='ru';replyBubble.append(replyText,approvedCrop('02','05-messages.png',[779,957,141,145]));
-
-    const example=phrase(['ä½ å…ˆå¿™å§ï¼','NÇ xiÄn mÃ¡ng ba!','Ð¢Ð¾Ð³Ð´Ð° Ð·Ð°Ð½Ð¸Ð¼Ð°Ð¹ÑÑ ÑÐ²Ð¾Ð¸Ð¼Ð¸ Ð´ÐµÐ»Ð°Ð¼Ð¸!'],'ÐŸÑ€Ð¸Ð¼ÐµÑ€ Ð¾Ñ‚Ð²ÐµÑ‚Ð°');
-    example.classList.add('message-example');
-    const reply=el('div','','message-reply');
-    reply.hidden=true;
-    const field=el('textarea');
-    field.placeholder='ÐžÑ‚Ð²ÐµÑ‚ ÐŸÐ°Ð½Ð´Ðµ';
-    field.setAttribute('aria-label','ÐžÑ‚Ð²ÐµÑ‚ ÐŸÐ°Ð½Ð´Ðµ');
-    field.lang='zh-Hans';
-    const send=button('ÐžÑ‚Ð¿Ñ€Ð°Ð²Ð¸Ñ‚ÑŒ',()=>{
-      const text=field.value.trim().replace(/[ã€‚ï¼ï¼Ÿï¼Œ,.!?\s]/g,'');
-      const understood=/^(?:æˆ‘)?(?:ä¹Ÿ)?(?:æœ‰ç‚¹|å¾ˆ)?å¿™$|^(?:å¥½|å¥½çš„|æˆ‘çŸ¥é“äº†|æ²¡äº‹|ä½ å¿™å§|ä½ å…ˆå¿™å§|åŠ æ²¹|è¾›è‹¦äº†)$/.test(text);
-      if(!text){status.textContent='Ð¡ÐºÐ°Ð¶Ð¸ Ð¸Ð»Ð¸ Ð½Ð°Ð¿Ð¸ÑˆÐ¸ Ð¾Ñ‚Ð²ÐµÑ‚.';return;}
-      replyText.textContent=field.value.trim();replyText.lang='zh-Hans';replyBubble.dataset.sent='yes';
-      status.textContent=understood?'ÐžÑ‚Ð²ÐµÑ‚ Ð¿Ð¾Ð´Ñ…Ð¾Ð´Ð¸Ñ‚.':'ÐŸÐ¾ÐºÐ° ÑÐ¼Ñ‹ÑÐ» Ð½Ðµ Ð¿Ð¾Ð´Ñ‚Ð²ÐµÑ€Ð¶Ð´Ñ‘Ð½. ÐœÐ¾Ð¶Ð½Ð¾ ÑÐºÐ°Ð·Ð°Ñ‚ÑŒ Ð¿Ñ€Ð¾Ñ‰Ðµ.';
-      if(understood){
-        reply.hidden=true;
-        write.focus({preventScroll:true});
-      }
-    },'primary');
-    reply.append(field,send);
-    const mic=speech(field,status);
-    if(mic){
-      const start=mic.onclick;
-      mic.classList.add('green');
-      mic.onclick=()=>{reply.hidden=false;start();};
-    }
-    const write=button('ÐÐ°Ð¿Ð¸ÑÐ°Ñ‚ÑŒ',()=>{hint.open=false;reply.hidden=false;field.focus();});
-    const hint=details('ÐŸÐ¾Ð´ÑÐºÐ°Ð·ÐºÐ°',example,el('p','å…ˆ xiÄn â€” ÑÐ½Ð°Ñ‡Ð°Ð»Ð°. å§ ba ÑÐ¼ÑÐ³Ñ‡Ð°ÐµÑ‚ Ð¿Ñ€ÐµÐ´Ð»Ð¾Ð¶ÐµÐ½Ð¸Ðµ.'));
-    const micControl=mic||button('Ð“Ð¾Ð²Ð¾Ñ€Ð¸Ñ‚ÑŒ',()=>{});if(!mic){micControl.disabled=true;micControl.title='Ð“Ð¾Ð»Ð¾ÑÐ¾Ð²Ð¾Ð¹ Ð²Ð²Ð¾Ð´ Ð½ÐµÐ´Ð¾ÑÑ‚ÑƒÐ¿ÐµÐ½ Ð² ÑÑ‚Ð¾Ð¼ Ð±Ñ€Ð°ÑƒÐ·ÐµÑ€Ðµ'}
-    micControl.prepend(phoneIcon('mic'));write.prepend(phoneIcon('message'));
-    const controls=el('div','','message-controls');controls.append(micControl,write,hint,button('ÐŸÑ€Ð¾Ð¿ÑƒÑÑ‚Ð¸Ñ‚ÑŒ',openLessonCall,'message-skip'));
-    const stageIndicator=el('span','','message-progress');stageIndicator.setAttribute('aria-label','Ð­Ñ‚Ð°Ð¿ 5 Ð¸Ð· 8');
-    const dots=el('span','','message-dots');dots.setAttribute('aria-hidden','true');for(let i=0;i<8;i++){const dot=el('i');dot.dataset.state=i<4?'prior':i===4?'current':'next';dots.append(dot)}stageIndicator.append(el('strong','5/8'),dots);
-    view.append(scene,replyBubble,controls,reply,status);
-    nav.append(stageIndicator,button('Ðš Ð·Ð²Ð¾Ð½ÐºÑƒ',openLessonCall,'primary'));
-  }
-  if(step===4&&callScreen){
-    const host=el('section','','call');view.append(host);host.append(callPortrait());
-    if(callActive)host.append(callTimer());
-    if(!callActive){
-      host.append(el('div',callEnded?'Ð Ð°Ð·Ð³Ð¾Ð²Ð¾Ñ€ Ð·Ð°Ð²ÐµÑ€ÑˆÑ‘Ð½':'ç†ŠçŒ«æ¥ç”µ','zh'),el('h2',callEnded?'Panda Street':'Panda Street Ð·Ð²Ð¾Ð½Ð¸Ñ‚â€¦'),el('p',callEnded?'Ð£Ñ‡ÐµÐ±Ð½Ñ‹Ð¹ Ð·Ð²Ð¾Ð½Ð¾Ðº':'Ð’Ñ…Ð¾Ð´ÑÑ‰Ð¸Ð¹ ÑƒÑ‡ÐµÐ±Ð½Ñ‹Ð¹ Ð·Ð²Ð¾Ð½Ð¾Ðº','call-caption'));
-      if(callEnded&&callLastLine){
-        const farewell=[callLastLine.zh,callLastLine.py,callLastLine.ru],status=statusLine();
-        host.append(phrase(farewell));
-        const replay=playControl([farewell],'ÐŸÑ€Ð¾ÑÐ»ÑƒÑˆÐ°Ñ‚ÑŒ Ð¿Ñ€Ð¾Ñ‰Ð°Ð½Ð¸Ðµ',status);if(replay)host.append(replay);host.append(status);
-      }
-      const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['å–‚ï¼Ÿ','WÃ©i?','ÐÐ»Ð»Ð¾?'];live.textContent='å–‚ï¼Ÿ Â· WÃ©i? Â· ÐÐ»Ð»Ð¾?';const ask=()=>{if(version!==screenVersion)return;if(!playClips([question],live))live.textContent='Ð’Ð¾Ð¿Ñ€Ð¾Ñ Ð´Ð¾ÑÑ‚ÑƒÐ¿ÐµÐ½ Ð¿Ð¾ Ñ‚ÐµÐºÑÑ‚Ñƒ.'};pendingCallGreeting=setTimeout(async()=>{
-        pendingCallGreeting=null;
-        if(version!==screenVersion)return;
-        const request=new AbortController();greetingRequest=request;
-        const timeout=setTimeout(()=>request.abort(),2500);
-        const clip=await loadVerifiedGreeting(request.signal);
-        clearTimeout(timeout);
-        if(greetingRequest!==request||version!==screenVersion)return;
-        greetingRequest=null;
-        if(!clip||!playClips([greeting],live,ask,1,ask))ask();
-      },1000);};
-      const incoming=group(phoneButton(callEnded?'Ð”Ð°Ð»ÐµÐµ':'ÐžÑ‚ÐºÐ»Ð¾Ð½Ð¸Ñ‚ÑŒ','â˜Ž',()=>go(5),'hang'),phoneButton(callEnded?'ÐŸÐ¾Ð·Ð²Ð¾Ð½Ð¸Ñ‚ÑŒ ÑÐ½Ð¾Ð²Ð°':'ÐžÑ‚Ð²ÐµÑ‚Ð¸Ñ‚ÑŒ','â˜Ž',startCall,'accept'));incoming.classList.add('call-incoming-actions');
-      host.append(callWave(),incoming);
-      nav.replaceChildren(button('ÐÐ°Ð·Ð°Ð´ Ðº Ð´Ð¸Ð°Ð»Ð¾Ð³Ñƒ',()=>go(4)));
-      if(callEnded)next('Ðš ÐºÐ¾Ð½ÑÑ‚Ñ€ÑƒÐºÑ‚Ð¾Ñ€Ñƒ');
-      else{
-        const word=el('div','','call-word');
-        word.append(el('strong','å–‚ Â· wÃ©i'),el('p','ÐÐ»Ð»Ð¾? â€” Ñ‚Ð°Ðº Ð¾Ñ‚Ð²ÐµÑ‡Ð°ÑŽÑ‚ Ð½Ð° Ñ‚ÐµÐ»ÐµÑ„Ð¾Ð½Ð½Ñ‹Ð¹ Ð·Ð²Ð¾Ð½Ð¾Ðº.'));
-        host.append(word);
-        nav.append(button('â˜Ž ÐŸÐ¾Ð·Ð²Ð¾Ð½Ð¸Ñ‚ÑŒ ÑÐ°Ð¼Ð¾Ð¼Ñƒ',startCall));
-        startIncomingRingtone();
-      }
-      return;
-    }
-    nav.replaceChildren();host.append(callWave());dialog(host,practice,false);
-  }
-  if(step===5){view.replaceChildren();nav.replaceChildren();mountDraftBuilder(view,{back:()=>go(4),next:()=>go(6),complete:stats=>{result.builder=stats;persist(lessonKey,result)},available:item=>audioAvailable([item]),play:(item,status)=>{stopSpeech();playClips([item],status)},speech,stop:()=>{stopSpeech();stopAudio()}});return;}
-  if(step===6){
-    // Original reference illustration and decorative icon crops; all controls stay live.
-    const style=el('style');
-    style.textContent=`
-body[data-stage="6"] main{background:linear-gradient(145deg,#fff1ce,#e4ad65,#fff3d4);gap:3px;padding:3px;border:2px solid #ffe4a0;border-radius:20px}
-body[data-stage="6"] header{min-height:44px;background:linear-gradient(145deg,#73360d,#b87628,#542408);border:1px solid #f5ca72;border-radius:14px;padding:3px 6px}
-body[data-stage="6"] header .brand{color:#fff2cb;font-size:clamp(13px,3.8vw,18px);font-weight:900;letter-spacing:.025em}
-body[data-stage="6"] header #counter{color:#ffe6a3;font-weight:850}
-body[data-stage="6"] #progress{background:#ffedc8}
-body[data-stage="6"] #progress i{background:linear-gradient(90deg,#398a09,#9ddd28)}
-body[data-stage="6"] #view{gap:5px;padding:3px 5px;align-content:start;flex:1;min-width:0}
-.challenge-lesson{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 6px;background:linear-gradient(#fff9e6,#f3c27b);border:1px solid #e1aa54;border-radius:12px;font-size:12px;font-weight:850;color:#672b12;text-align:center}
-.challenge-lesson strong{font-size:clamp(17px,5vw,22px);line-height:1.15}
-.challenge-lesson small{display:block;font-size:10px;line-height:1.1}
-.challenge-title-label{flex:1;min-width:0}
-.challenge-stage{flex:none;padding:3px 7px;border-radius:10px;background:linear-gradient(#63b711,#174a04);border:1px solid #d3eb86;color:#fff4bb;font-size:14px;line-height:1.05}
-.challenge-stage strong{display:block;font-size:20px;color:#ffe64c}
-body[data-stage="6"] #view>h1{color:#fff7df;text-align:center;border:2px solid #f6cf73;border-radius:22px;padding:7px;background:linear-gradient(#b97528,#713500);font-size:clamp(19px,5.7vw,27px);box-shadow:0 2px 3px #8c4a24;display:flex;align-items:center;gap:5px;justify-content:center}
-.challenge-scene{overflow:hidden;border-radius:15px;min-width:0;background:#c08c50}
-.challenge-scene .approved-crop{width:100%;height:auto;display:block}
-.challenge-scene{border:1px solid #edc27a;border-radius:8px;box-shadow:0 2px 4px #85490d44}
-.challenge-question{border:2px solid #dca35b;background:linear-gradient(#fff9e9,#ffe5b1);border-radius:20px;text-align:center;justify-items:center;gap:4px;padding:8px;box-shadow:0 3px 4px #a16c4038}
-.challenge-question .zh{font-size:clamp(30px,9vw,45px);color:#441b10}
-.challenge-question .py{background:#dce99a;color:#421e12;border-radius:12px;padding:2px 10px;font-size:clamp(16px,5vw,22px)}
-.challenge-question>div:last-child{font-size:clamp(17px,5.3vw,23px);font-weight:850;color:#6b2614;background:linear-gradient(#fff8dc,#ffd98b);border:1px solid #e1b06b;border-radius:20px;padding:2px 16px;box-shadow:0 2px 2px #b17a3740}
-.challenge-goal{border:1px solid #e1b06d;border-radius:16px;background:#fff0cd;padding:8px;font-size:14px;font-weight:750;line-height:1.28;color:#542b18}
-.challenge-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.challenge-controls button{min-height:44px;padding:6px;font-size:16px;border:1px solid #d6a356;background:linear-gradient(#fff9e8,#ffd994);color:#572910}
-.challenge-controls .challenge-mic{grid-column:1/-1;background:linear-gradient(#91df1d,#328a00 30%,#195903);border:2px solid #ffdc79;color:#fff;font-size:clamp(21px,6.6vw,29px);min-height:52px;border-radius:40px;box-shadow:0 3px 4px #80500f55,inset 0 1px 2px #e6ffa0;text-shadow:0 1px 2px #174700}
-.challenge-entry{display:grid;gap:5px}
-.challenge-entry[hidden]{display:none}
-body[data-stage="6"] #view>[role="status"]:empty{display:none}
-@media(max-height:700px){body[data-stage="6"] #view{gap:3px;padding-block:2px}.challenge-scene .approved-crop{max-height:17dvh}body[data-stage="6"] #view>h1{padding:4px}.challenge-goal{margin:0}}
-.challenge-entry textarea{min-height:54px}
-@media(min-width:900px){.challenge-scene .approved-crop{max-height:14dvh}}
-body[data-stage="6"] .nav{background:linear-gradient(#ffedc5,#eec17b);padding:6px 8px}
-body[data-stage="6"] .nav button{background:linear-gradient(#c17a27,#773901);border:2px solid #ffdc8d;color:white}
-@media(min-height:741px){body[data-stage="6"] #view{gap:8px;align-content:space-between}.challenge-question{padding:10px;gap:5px}.challenge-goal{padding:10px}.challenge-controls .challenge-mic{min-height:62px}}
-@media(max-height:700px){.challenge-scene .approved-crop{max-height:16dvh}.challenge-question{padding:5px;gap:2px}.challenge-goal{font-size:13px;padding:6px}.challenge-controls .challenge-mic{min-height:44px}.challenge-lesson{padding:2px 4px}.challenge-lesson strong{font-size:16px}.challenge-lesson small{font-size:9px}}
-/* Original 07-challenge.png decorative crops, without baked-in button text. */
-.challenge-icon{display:inline-block;flex:none;width:30px;height:30px;border-radius:6px;background-image:url('./assets/panda-street-hsk2-ref/challenge-icons.webp');background-repeat:no-repeat;background-size:400% 100%}
-.challenge-icon.chat{background-position:0 0;width:44px;height:44px;border-radius:50%}
-.challenge-icon.target{background-position:33.333333% 0;width:34px;height:34px}
-.challenge-icon.keyboard{background-position:66.666667% 0}
-.challenge-icon.lock{background-position:100% 0}
-body[data-stage="6"] #view>h1{padding:3px 6px 3px 3px;box-shadow:0 2px 4px #86420888,inset 0 1px 3px #ffe4a0}
-.challenge-title-label{font-size:clamp(16px,5vw,25px);line-height:1.12}
-.challenge-scene .approved-crop{filter:none;object-fit:contain}
-.challenge-question{border-color:#ffdc91;box-shadow:inset 0 0 0 1px #cf953f,inset 0 0 0 4px #fff3d4,0 3px 5px #9a5c2755}
-.challenge-question .zh{font-size:clamp(32px,10.3vw,49px);line-height:1.12;font-weight:850}
-.challenge-question .py{font-weight:850}
-.challenge-goal{display:flex;align-items:center;gap:8px;line-height:1.2;background:linear-gradient(#fff9e6,#ffdfa5);border:1px solid #fff4d8;box-shadow:0 2px 4px #a16c4055}
-.challenge-goal-text{min-width:0;border-left:1px solid #ab783e;padding-left:7px}
-.challenge-controls button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;border-radius:999px;line-height:1.12;box-shadow:inset 0 1px 3px #fff8df,0 2px 3px #80500f55}
-.challenge-controls .challenge-mic{width:84%;justify-self:center;gap:9px;border-color:#ffe7a4;box-shadow:0 2px 4px #80500f77,inset 0 0 0 1px #55c500,inset 0 2px 5px #ddff88}
-.challenge-mic svg{width:32px;height:32px;flex:none}
-body[data-stage="6"] .nav{gap:4px;padding:4px 5px;border:1px solid #fff5d5;border-radius:24px;box-shadow:0 2px 4px #ad743955}
-body[data-stage="6"] .nav .challenge-progress{display:grid;justify-items:center;gap:4px;background:none;color:#54210e;box-shadow:none;padding:0 2px;line-height:1;font-size:17px}
-.challenge-progress-dots{display:flex;gap:3px}
-.challenge-progress-dots i{width:9px;height:9px;border-radius:50%;background:#c9a477;border:1px solid #aa783f}
-.challenge-progress-dots i[data-state="prior"]{background:linear-gradient(#b1ed54,#39a700);border-color:#338800}
-.challenge-progress-dots i[data-state="current"]{background:linear-gradient(#fff3a1,#ffca19);border-color:#d39700;box-shadow:0 0 0 1px #fff5b4}
-@media(min-height:720px) and (max-width:899px){body[data-stage="6"] #view{align-content:space-between}.challenge-controls .challenge-mic{min-height:56px}}
-@media(max-height:700px){.challenge-icon.chat{width:32px;height:32px}.challenge-icon.target{width:26px;height:26px}.challenge-icon.keyboard,.challenge-icon.lock{width:24px;height:24px}.challenge-question .zh{font-size:clamp(30px,8.8vw,40px)}.challenge-controls button{padding:4px;font-size:14px}.challenge-controls .challenge-mic{font-size:23px}.challenge-mic svg{width:26px;height:26px}.challenge-goal{gap:5px}.challenge-progress-dots{gap:2px}.challenge-progress-dots i{width:7px;height:7px}}
-`;
-    const lesson=el('div','','challenge-lesson');
-    const lessonTopic=el('span');lessonTopic.append(el('strong','æœ€è¿‘æ€Žä¹ˆæ ·ï¼Ÿ'),el('small','ZuÃ¬jÃ¬n zÄ›nmeyÃ ng?'));
-    lesson.append(el('span','Ð£Ñ€Ð¾Ðº 1'),lessonTopic,el('span','ÐšÐ°Ðº Ð¶Ð¸Ð·Ð½ÑŒ?'));
-    view.insertBefore(lesson,title);
-    function challengeIcon(kind){
-      const icon=el('span','','challenge-icon '+kind);icon.setAttribute('aria-hidden','true');return icon;
-    }
-    title.replaceChildren(challengeIcon('chat'),el('span','Street Challenge','challenge-title-label'));
-    const badge=el('span','','challenge-stage');badge.append(el('span','Ð­Ñ‚Ð°Ð¿'),el('strong','7/8'));title.append(badge);
-    const scene=el('div','','challenge-scene');
-    scene.append(streetReferenceArt('challenge-scene','approved-crop'));
-    const questionCard=phrase(['æœ€è¿‘å’‹æ ·ï¼Ÿ','ZuÃ¬jÃ¬n zÇŽyÃ ng?','ÐšÐ°Ðº Ð¶Ð¸Ð·Ð½ÑŒ?']);questionCard.classList.add('challenge-question');
-    const goal=el('p','','challenge-goal');
-    goal.append(challengeIcon('target'),el('span','ÐžÑ‚Ð²ÐµÑ‚ÑŒ, ÐºÐ°Ðº Ñƒ Ñ‚ÐµÐ±Ñ Ð´ÐµÐ»Ð°, Ð¸ Ð·Ð°Ð´Ð°Ð¹ Ð²ÑÑ‚Ñ€ÐµÑ‡Ð½Ñ‹Ð¹ Ð²Ð¾Ð¿Ñ€Ð¾Ñ. ÐŸÑ€Ð¸Ñ‡Ð¸Ð½Ð° â€” Ð¿Ð¾ Ð¶ÐµÐ»Ð°Ð½Ð¸ÑŽ.','challenge-goal-text'));
-    const entry=el('section','','challenge-entry'),field=el('textarea');field.placeholder='Ð¡ÐºÐ°Ð¶Ð¸ Ð¸Ð»Ð¸ Ð½Ð°Ð¿Ð¸ÑˆÐ¸ Ð¾Ñ‚Ð²ÐµÑ‚';field.lang='zh-Hans';field.rows=2;field.setAttribute('aria-label','ÐžÑ‚Ð²ÐµÑ‚ Ð´Ð»Ñ Street Challenge');entry.hidden=true;
-    const status=statusLine(),controls=el('div','','challenge-controls');
-    const reveal=()=>{entry.hidden=false;};
-    const mic=speech(field,status);
-    const micControl=mic||button('Ð“Ð¾Ð²Ð¾Ñ€Ð¸Ñ‚ÑŒ',()=>{},'challenge-mic');
-    micControl.className='challenge-mic';micControl.replaceChildren(phoneIcon('mic'),el('span','Ð“Ð¾Ð²Ð¾Ñ€Ð¸Ñ‚ÑŒ'));micControl.setAttribute('aria-label','Ð“Ð¾Ð²Ð¾Ñ€Ð¸Ñ‚ÑŒ');
-    if(mic){const action=mic.onclick;mic.onclick=()=>{reveal();action()}}
-    else{micControl.disabled=true;micControl.title='Ð“Ð¾Ð»Ð¾ÑÐ¾Ð²Ð¾Ð¹ Ð²Ð²Ð¾Ð´ Ð½ÐµÐ´Ð¾ÑÑ‚ÑƒÐ¿ÐµÐ½ Ð² ÑÑ‚Ð¾Ð¼ Ð±Ñ€Ð°ÑƒÐ·ÐµÑ€Ðµ'}
-    controls.append(micControl);
-    const write=button('ÐÐ°Ð¿Ð¸ÑÐ°Ñ‚ÑŒ',()=>{stopSpeech();reveal();field.focus()});const hint=button('ÐŸÐ¾Ð´ÑÐºÐ°Ð·ÐºÐ°',()=>{challengeHint=true;status.textContent='ÐžÑ‚Ð²ÐµÑ‚ÑŒ Ð¾ ÑÐµÐ±Ðµ Ð¸ Ð´Ð¾Ð±Ð°Ð²ÑŒ ä½ å‘¢ï¼Ÿ'});
-    write.prepend(challengeIcon('keyboard'));hint.prepend(challengeIcon('lock'));
-    controls.append(write,hint);
-    entry.append(field,button('ÐŸÑ€Ð¾Ð²ÐµÑ€Ð¸Ñ‚ÑŒ',()=>{
-      stopSpeech();
-      if(!field.value.trim()){
-        status.textContent='Ð¡ÐºÐ°Ð¶Ð¸ Ð¸Ð»Ð¸ Ð½Ð°Ð¿Ð¸ÑˆÐ¸ Ð¾Ñ‚Ð²ÐµÑ‚.';
-        return;
-      }
-      const attempt=assessChallenge(field.value);
-      if(attempt.complete||!challengeResult?.complete){
-        challengeResult=attempt;
-        challengeWasAssisted=challengeHint;
-        challengeRecap=recapChallenge(field.value);
-      }
-      if(attempt.complete){
-        result.mission=true;
-        persist(lessonKey,result);
-      }
-      status.textContent=(attempt.mood?'âœ“':'â—‹')+' ÐžÑ‚Ð²ÐµÑ‚Ð¸Ð», ÐºÐ°Ðº Ð´ÐµÐ»Ð° Â· '+(attempt.reciprocal?'âœ“':'â—‹')+' Ð’ÑÑ‚Ñ€ÐµÑ‡Ð½Ñ‹Ð¹ Ð²Ð¾Ð¿Ñ€Ð¾Ñ'+
-        (attempt.unknown.length?' Â· ÐÐµ Ð²ÑÐµ Ñ‡Ð°ÑÑ‚Ð¸ Ð¾Ñ‚Ð²ÐµÑ‚Ð° Ð¿Ð¾Ð½ÑÑ‚Ð½Ñ‹.':attempt.complete?
-          (challengeHint?' Â· Ð’Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¾ Ñ Ð¿Ð¾Ð´ÑÐºÐ°Ð·ÐºÐ¾Ð¹.':' Â· Ð’Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¾ ÑÐ°Ð¼Ð¾ÑÑ‚Ð¾ÑÑ‚ÐµÐ»ÑŒÐ½Ð¾.'):' Â· ÐŸÐ¾Ð¿Ñ€Ð¾Ð±ÑƒÐ¹ Ð´Ð¾Ð¿Ð¾Ð»Ð½Ð¸Ñ‚ÑŒ.');
-    },'primary'));
-    const promptScene=el('div','','challenge-prompt-scene');
-    promptScene.append(scene,questionCard);
-    view.append(style,promptScene,goal,controls,entry,status);
-    const stageIndicator=el('span','','challenge-progress');
-    stageIndicator.setAttribute('aria-label','Ð­Ñ‚Ð°Ð¿ 7 Ð¸Ð· 8');
-    const stageDots=el('span','','challenge-progress-dots');stageDots.setAttribute('aria-hidden','true');
-    for(let i=0;i<8;i++){const dot=el('i');dot.dataset.state=i<6?'prior':i===6?'current':'next';stageDots.append(dot)}
-    stageIndicator.append(el('span','7/8'),stageDots);
-    nav.append(stageIndicator);
-    next('Ðš Ð¸Ñ‚Ð¾Ð³Ð°Ð¼');
-  }
-  if (step === 7) {
-    const style=el('style');style.textContent=`
-body[data-stage="7"] main{background:linear-gradient(145deg,#fff1ce,#e4ad65,#fff3d4);gap:5px;padding:8px}
-body[data-stage="7"] #view{gap:6px;min-width:0}
-body[data-stage="7"] #view>h1{color:#fff7df;text-align:center;border:2px solid #f6cf73;border-radius:20px;padding:7px;background:linear-gradient(#b97528,#713500);font-size:clamp(20px,5.6vw,27px);box-shadow:0 2px 3px #8c4a24}
-.recap-scene{overflow:hidden;border-radius:14px;background:#e6b778}
-.recap-scene .approved-crop{width:100%;height:auto;max-height:20dvh;display:block}
-.recap-story{display:grid;gap:4px;padding:7px;border:2px solid #dda752;border-radius:19px;background:linear-gradient(#fff9e9,#ffe4b2);box-shadow:0 3px 4px #a16c4038;min-width:0}
-.recap-story h2{background:linear-gradient(#69ac13,#245703);border:1px solid #e8c35a;color:#fff;text-align:center;border-radius:14px;padding:4px;font-size:17px}
-.recap-story .cardline{background:transparent;border:0;box-shadow:none;padding:4px;text-align:center;overflow-wrap:anywhere}
-.recap-story .zh{font-size:clamp(23px,6.4vw,32px);color:#441b10}
-.recap-story .py{color:#542b18;background:#e5ecaf;border-radius:8px;padding:2px}
-.recap-story .sub{font-size:12px}
-.recap-actions{display:grid;gap:5px;min-width:0}
-.recap-actions>details{padding:0;border:1px solid #d6a356;border-radius:20px;background:linear-gradient(#fffaf0,#ffdfa5);min-width:0}
-.recap-actions>details>summary{min-height:44px;display:flex;align-items:center;padding:6px 12px;font-size:17px;font-weight:800;color:#672b12;cursor:pointer;list-style:none}
-.recap-actions>details>summary::after{content:'â€º';margin-left:auto;font-size:24px}
-.recap-actions>details[open]>summary::after{content:'âŒ„'}
-.recap-actions>details>summary::-webkit-details-marker{display:none}
-.recap-actions>details>:not(summary){margin:0 10px 8px;overflow-wrap:anywhere}
-body[data-stage="7"] .nav{gap:5px}
-body[data-stage="7"] .nav button:first-child{background:linear-gradient(#c17a27,#773901);color:white;border:2px solid #ffdc8d}
-body[data-stage="7"] .nav button.green{grid-column:1/-1;background:linear-gradient(#6bbd12,#195903);border:2px solid #e8c35a;color:white;font-size:20px;min-height:48px}
-/* Keep the baseline recap compact without concealing any opened panel.
-   Closed details explicitly exclude their content from the grid layout. */
-body[data-screen="lesson"][data-stage="7"] main{padding:0;gap:0}
-body[data-screen="lesson"][data-stage="7"] #view{padding:6px 8px;gap:5px;align-content:start}
-body[data-stage="7"] .recap-scene{height:clamp(64px,12dvh,104px)}
-body[data-stage="7"] .recap-scene .approved-crop{height:100%;max-height:none;width:100%}
-body[data-stage="7"] .recap-story{gap:3px;padding:5px}
-body[data-stage="7"] .recap-story .cardline{min-height:0;padding:2px;gap:2px;line-height:1.2}
-body[data-stage="7"] .recap-story .zh{line-height:1.15}
-body[data-stage="7"] .recap-story .py{font-size:15px;line-height:1.2}
-body[data-stage="7"] .recap-story details,body[data-stage="7"] .recap-actions>details{display:block;padding:0;box-shadow:none}
-body[data-stage="7"] details:not([open])>:not(summary){display:none}
-body[data-stage="7"] .recap-story details>summary,body[data-stage="7"] .recap-actions>details>summary{min-height:44px;padding:6px 9px;font-size:15px;line-height:1.2}
-body[data-stage="7"] .recap-story details>summary{display:flex;align-items:center}
-body[data-stage="7"] .recap-story details[open]>.cardline{margin:4px}
-body[data-stage="7"] .recap-actions{gap:4px}
-body[data-screen="lesson"][data-stage="7"] .nav{padding:5px 8px max(5px,env(safe-area-inset-bottom))}
-@media(max-height:820px){
-  body[data-stage="7"] #view>h1{padding:5px;font-size:clamp(20px,5.6vw,25px)}
-  body[data-stage="7"] .recap-story .zh{font-size:clamp(23px,6.4vw,27px)}
-  body[data-stage="7"] .recap-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
-  body[data-stage="7"] .recap-actions>details:last-child,
-  body[data-stage="7"] .recap-actions>details[open]{grid-column:1/-1}
-}
-@media(max-height:700px){
-  body[data-stage="7"] .recap-scene{height:64px}
-  body[data-stage="7"] .recap-story .zh{font-size:23px}
-  body[data-stage="7"] .recap-story h2{padding:2px;font-size:16px}
-}
-/* Reference-aligned recap: use extra height on tall phones, preserve 44px targets. */
-.recap-progress{display:grid;justify-items:center;align-content:center;gap:3px;color:#672b12;font-weight:850;font-size:15px;min-width:0}
-.recap-progress-dots{display:flex;gap:4px;justify-content:center;align-items:center}
-.recap-progress-dots i{width:9px;height:9px;border-radius:50%;border:1px solid #347121;background:linear-gradient(#b8f16b,#398923);box-shadow:0 1px 2px #5c371d45}
-.recap-progress-dots i:last-child{background:linear-gradient(#ffe69a,#e5a331);border-color:#b77b13}
-body[data-stage="7"] .recap-actions>details>summary::before{content:attr(data-symbol);flex:none;font-size:20px;line-height:1;margin-right:8px;color:#783909}
-body[data-stage="7"] .recap-story details>summary::after{content:'â€º';margin-left:auto;font-size:20px}
-body[data-stage="7"] .recap-story details[open]>summary::after{content:'âŒ„'}
-/* Use the original stacked action layout at the 393x740 reference viewport.
-   Keep the compact short-screen fallback for 360x640. */
-.recap-topic{display:none}
-@media(min-height:720px){
-  body[data-stage="7"] #view{align-content:space-between;flex:1}
-  body[data-stage="7"] .recap-actions{grid-template-columns:1fr;gap:5px}
-  body[data-stage="7"] .recap-scene{height:clamp(100px,16dvh,140px)}
-  body[data-stage="7"] .recap-actions>details>summary{font-size:17px}
-  body[data-stage="7"] .recap-topic{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 7px;border-radius:12px;border:1px solid #e6b45e;background:linear-gradient(#fff9e6,#f3c27b);color:#672b12;text-align:center;font-size:12px;font-weight:800;line-height:1.15}
-  .recap-topic strong{display:block;font-size:clamp(17px,5vw,22px)}
-  .recap-topic small{display:block;font-size:11px}
-}
-body[data-stage="7"] .recap-actions>details>summary{border-radius:999px}
-body[data-stage="7"] .recap-actions>details{border-radius:24px;border:2px solid #ffdc8d}
-body[data-stage="7"] .nav button.green{border-radius:999px;border:2px solid #ffdc79;box-shadow:inset 0 1px 3px #d8ff9c,0 3px 4px #80500f55}
-body[data-stage="7"] .recap-scene .approved-crop{filter:none;object-fit:contain}
-/* Stage 8: original recap artwork and decorative icons, real DOM controls. */
-body[data-screen="lesson"][data-stage="7"] header .brand{
-  background-image:url('./docs/design-lock/references/hsk2-v1-part-02/08-recap.png');
-  background-size:168.04% auto;aspect-ratio:560/105;
-}
-body[data-screen="lesson"][data-stage="7"] #view>h1{
-  justify-content:space-between;text-align:left;gap:5px;
-  background:linear-gradient(#c17a27,#864307 48%,#603006);
-  border-color:#ffdc79;box-shadow:inset 0 1px 2px #fff4c2,0 2px 4px #88450e88;
-}
-body[data-stage="7"] .recap-stage{
-  flex:none;white-space:nowrap;color:#fff4a8;font-size:clamp(15px,4vw,20px);
-  border:1px solid #b7d85a;background:linear-gradient(#629f17,#225400);
-}
-body[data-stage="7"] .recap-story{
-  border-color:#e1a34b;
-  box-shadow:inset 0 0 0 2px #fff6d8,inset 0 0 0 3px #e6b761,0 3px 4px #a16c4055;
-}
-body[data-stage="7"] .recap-story h2{
-  border-radius:999px;border:2px solid #ffdc79;
-  box-shadow:inset 0 1px 2px #d6ff9a,0 2px 3px #78410955;
-}
-body[data-stage="7"] .recap-actions>details{
-  background:linear-gradient(#fffdf3,#ffe5b5 58%,#ffd592);
-  box-shadow:0 2px 4px #8e4a1266;
-}
-body[data-stage="7"] .recap-actions>details>summary::before{
-  content:'';width:30px;height:30px;border-radius:4px;
-  background-image:url('./docs/design-lock/references/hsk2-v1-part-02/08-recap.png');
-  background-repeat:no-repeat;background-size:871.296% 1548.148%;
-  background-position:14.4% 67.3%;
-}
-body[data-stage="7"] .recap-actions>details:nth-child(2)>summary::before{background-position:14.4% 75.1%}
-body[data-stage="7"] .recap-actions>details:nth-child(3)>summary::before{background-position:14.4% 83%}
-body[data-stage="7"] .recap-actions>details>summary:focus-visible{outline:3px solid #704314;outline-offset:2px}
-body[data-screen="lesson"][data-stage="7"] .nav{
-  grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);align-items:center;
-  border-top:1px solid #ffdc8d;border-radius:20px 20px 0 0;
-  background:linear-gradient(#fff8e4,#ffd28d);
-}
-body[data-stage="7"] .nav button.green{
-  background:linear-gradient(#7ed313,#338400 45%,#165104);
-  box-shadow:inset 0 1px 3px #e1ffa4,0 3px 4px #80500f77;
-}
-@media(min-height:720px){
-  body[data-stage="7"] .recap-actions>details>summary{font-size:clamp(18px,4.8vw,22px)}
-  body[data-stage="7"] .recap-scene{height:auto;aspect-ratio:720/228}
-  body[data-stage="7"] .recap-scene .approved-crop{width:100%;height:100%;object-fit:contain}
-  body[data-stage="7"] .recap-progress-dots i{width:10px;height:10px}
-}
-@media(max-height:719px){
-  body[data-stage="7"] .recap-actions>details>summary::before{width:23px;height:23px;margin-right:5px}
-}
-
-
-@media(min-height:850px){
-  body[data-screen="lesson"][data-stage="7"] #view{gap:9px;padding:10px 12px}
-  body[data-stage="7"] .recap-story{padding:10px;gap:7px}
-  body[data-stage="7"] .recap-actions{gap:8px}
-  body[data-stage="7"] .recap-actions>details>summary{min-height:52px;font-size:19px}
-  body[data-stage="7"] .recap-scene{height:auto;aspect-ratio:720/228}
-}
-
-/* Recap: approved 08-recap.png composition. Keep original artwork and actual controls. */
-body[data-screen="lesson"][data-stage="7"] #view>h1{
-  display:flex;align-items:center;justify-content:space-between;
-  font-size:clamp(18px,5.1vw,25px);line-height:1.12;text-shadow:0 2px 2px #4e210b;
-}
-body[data-screen="lesson"][data-stage="7"] #view>h1::before{
-  content:'';flex:none;width:clamp(26px,8vw,36px);aspect-ratio:1;border-radius:50%;
-  background:url('./docs/design-lock/references/hsk2-v1-part-02/08-recap.png') no-repeat 3.5% 13.9%;
-  background-size:672.14% 1194.29%;
-}
-body[data-stage="7"] .recap-topic>span:first-child,
-body[data-stage="7"] .recap-topic>span:last-child{
-  padding:4px 8px;border:1px solid #ffc96a;border-radius:999px;
-  box-shadow:inset 0 1px #fff3cc,0 1px 3px #8f4b1544;white-space:nowrap;
-}
-body[data-stage="7"] .recap-topic>span:first-child{
-  background:linear-gradient(#c17a27,#713500);color:#fff8df;
-}
-body[data-stage="7"] .recap-topic>span:last-child{
-  background:linear-gradient(#fffdf1,#ffdfa4);color:#672b12;
-}
-body[data-stage="7"] .recap-story>.cardline>.zh{font-weight:850}
-body[data-stage="7"] .recap-story>.cardline>.py{
-  background:linear-gradient(90deg,#f6f7ce,#dbe79a,#f6f7ce);font-weight:750;
-}
-body[data-stage="7"] .recap-story>.cardline>div:last-child:not(.zh):not(.py){
-  border:1px solid #e6b45e;border-radius:999px;background:linear-gradient(#fffaf0,#ffdeb0);
-  padding:4px 7px;font-size:clamp(14px,4vw,18px);font-weight:750;color:#672b12;line-height:1.18;
-}
-body[data-stage="7"] .recap-actions>details>summary::before{box-shadow:1px 0 0 #b77632}
-body[data-screen="lesson"][data-stage="7"] .nav{
-  grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);grid-template-areas:"back progress" "finish finish";
-}
-body[data-screen="lesson"][data-stage="7"] .nav>button:first-child{grid-area:back}
-body[data-screen="lesson"][data-stage="7"] .nav>.recap-progress{grid-area:progress}
-body[data-screen="lesson"][data-stage="7"] .nav>button.green{
-  grid-area:finish;display:flex;align-items:center;justify-content:center;gap:8px;
-  color:#fff9e6;font-weight:900;text-shadow:0 2px 2px #235508;
-}
-body[data-screen="lesson"][data-stage="7"] .nav>button.green::before{
-  content:'';width:30px;aspect-ratio:1;flex:none;border-radius:5px;
-  background:url('./docs/design-lock/references/hsk2-v1-part-02/08-recap.png') no-repeat 19.2% 98.2%;
-  background-size:871.3% 1548.1%;
-}
-@media(min-height:720px){
-  body[data-stage="7"] .recap-scene{border-radius:8px}
-  body[data-stage="7"] .recap-actions>details>summary::before{margin-right:12px}
-}
-@media(max-height:719px){
-  body[data-stage="7"] .recap-story>.cardline>div:last-child:not(.zh):not(.py){padding:2px 5px}
-  body[data-screen="lesson"][data-stage="7"] .nav>button.green::before{width:24px}
-}
-`;
-    const topic=el('div','','recap-topic');
-    const topicText=el('span');
-    const topicChinese=el('strong',question[0]);topicChinese.lang='zh-Hans';
-    topicText.append(topicChinese,el('small',question[1]));
-    topic.append(el('span','Ð£Ñ€Ð¾Ðº 1'),topicText,el('span','ÐšÐ°Ðº Ð¶Ð¸Ð·Ð½ÑŒ?'));
-    view.insertBefore(topic,title);
-    const recapBadge=el('span','8/8','recap-stage');
-    recapBadge.setAttribute('aria-label','Ð­Ñ‚Ð°Ð¿ 8 Ð¸Ð· 8');
-    title.append(recapBadge);
-    const scene=el('div','','recap-scene');
-    // Illustration from the exact stored reference, excluding the example story and fake buttons.
-    scene.append(streetReferenceArt('recap-scene','approved-crop'));
-    const summary=el('section','','recap-story');
-    const storyHeading=el('h2','ÐœÐ¾Ñ Ð¸ÑÑ‚Ð¾Ñ€Ð¸Ñ');
-    summary.append(storyHeading);
-    const recap=challengeRecap.length?challengeRecap:callRecap;
-    if(recap.length){
-      const lines=recap.map(x=>[x.zh,x.py,x.ru]);
-      summary.append(el('p',challengeRecap.length?'ÐŸÐ¾ Ð¾Ñ‚Ð²ÐµÑ‚Ñƒ Ð² Street Challenge':'ÐŸÐ¾ Ð¾Ñ‚Ð²ÐµÑ‚Ð°Ð¼ Ð² Ð·Ð²Ð¾Ð½ÐºÐµ','sub'));
-      summary.append(phrase([lines.map(x=>x[0]).join(' '),lines.map(x=>x[1]).join(' '),lines.map(x=>x[2]).join(' ')]));
-      const status=statusLine(),play=playControl(lines,'ÐŸÑ€Ð¾ÑÐ»ÑƒÑˆÐ°Ñ‚ÑŒ Ð¸ÑÑ‚Ð¾Ñ€Ð¸ÑŽ',status);
-      if(play){
-        const storyHeader=el('div','','recap-story-header');
-        storyHeading.replaceWith(storyHeader);
-        play.textContent='â™ª';
-        play.setAttribute('aria-label','ÐŸÑ€Ð¾ÑÐ»ÑƒÑˆÐ°Ñ‚ÑŒ Ð¸ÑÑ‚Ð¾Ñ€Ð¸ÑŽ');
-        storyHeader.append(storyHeading,play);
-        summary.append(status);
-      }else summary.append(el('p','ÐžÐ·Ð²ÑƒÑ‡ÐºÐ° Ð¸ÑÑ‚Ð¾Ñ€Ð¸Ð¸ Ð¿Ð¾ÐºÐ° Ð½ÐµÐ´Ð¾ÑÑ‚ÑƒÐ¿Ð½Ð°.','sub'));
-      // Do not mix possibly contradictory statements from different exercises.
-      if(challengeRecap.length&&callRecap.length)summary.append(details('Ð˜ÑÑ‚Ð¾Ñ€Ð¸Ñ Ð¸Ð· Ð·Ð²Ð¾Ð½ÐºÐ°',...callRecap.map(x=>phrase([x.zh,x.py,x.ru]))));
-    }else summary.append(el('p','ÐŸÐ¾ÐºÐ° Ð½ÐµÑ‚ Ð¿Ð¾Ð´Ñ‚Ð²ÐµÑ€Ð¶Ð´Ñ‘Ð½Ð½Ñ‹Ñ… Ð¾Ñ‚Ð²ÐµÑ‚Ð¾Ð² Ð´Ð»Ñ Ñ€Ð°ÑÑÐºÐ°Ð·Ð°. ÐžÑ‚Ð²ÐµÑ‚ÑŒ ÐŸÐ°Ð½Ð´Ðµ Ð¸Ð»Ð¸ Ð¿Ñ€Ð¾Ð¹Ð´Ð¸ Street Challenge.','sub'));
-    view.append(style,scene,summary);
-    const storyBox = details('Ð—Ð°Ð¿Ð¸ÑÐ°Ñ‚ÑŒ ÑÐ²Ð¾ÑŽ Ð¸ÑÑ‚Ð¾Ñ€Ð¸ÑŽ');
-    if (story) {
-      const player = el('audio');
-      player.controls = true;
-      player.src = story;
-      storyBox.append(player, button('Ð£Ð´Ð°Ð»Ð¸Ñ‚ÑŒ Ð·Ð°Ð¿Ð¸ÑÑŒ', () => {
-        if (persist(recordingKey, null)) { story = null; render(); }
-      }));
-    } else {
-      storyBox.append(el('p', 'Ð Ð°ÑÑÐºÐ°Ð¶Ð¸, ÐºÐ°Ðº Ð´ÐµÐ»Ð°. Ð—Ð°Ð¿Ð¸ÑÑŒ ÑÐ¾Ñ…Ñ€Ð°Ð½Ð¸Ñ‚ÑÑ Ð½Ð° ÑÑ‚Ð¾Ð¼ ÑƒÑÑ‚Ñ€Ð¾Ð¹ÑÑ‚Ð²Ðµ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð¿Ð¾ÑÐ»Ðµ Ð½Ð°Ð¶Ð°Ñ‚Ð¸Ñ Â«Ð¡Ð¾Ñ…Ñ€Ð°Ð½Ð¸Ñ‚ÑŒÂ».'));
-      let pending;
-      const status = statusLine();
-      const save = button('Ð¡Ð¾Ñ…Ñ€Ð°Ð½Ð¸Ñ‚ÑŒ Ð² Ð¸ÑÑ‚Ð¾Ñ€Ð¸Ð¸', () => {
-        if (!pending) return;
-        const version = screenVersion;
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (version !== screenVersion) return;
-          if (!persist(recordingKey, reader.result)) { status.textContent = 'Ð—Ð°Ð¿Ð¸ÑÑŒ Ð½Ðµ ÑƒÐ´Ð°Ð»Ð¾ÑÑŒ ÑÐ¾Ñ…Ñ€Ð°Ð½Ð¸Ñ‚ÑŒ.'; return; }
-          story = reader.result;
-          render();
-        };
-        reader.onerror = () => { status.textContent = 'Ð—Ð°Ð¿Ð¸ÑÑŒ Ð½Ðµ ÑƒÐ´Ð°Ð»Ð¾ÑÑŒ Ð¿Ñ€Ð¾Ñ‡Ð¸Ñ‚Ð°Ñ‚ÑŒ.'; };
-        reader.readAsDataURL(pending);
-      });
-      save.hidden = true;
-      recorder(storyBox, blob => { pending = blob; save.hidden = false; });
-      storyBox.append(save, status);
-    }
-    const errorPanel=details('Ð Ð°Ð·Ð±Ð¾Ñ€ Ð¾ÑˆÐ¸Ð±Ð¾Ðº',el('p','ÐŸÐ¾Ð´Ñ‚Ð²ÐµÑ€Ð¶Ð´Ñ‘Ð½Ð½Ñ‹Ðµ ÑÐ·Ñ‹ÐºÐ¾Ð²Ñ‹Ðµ Ð¾ÑˆÐ¸Ð±ÐºÐ¸ Ð½Ðµ Ð¾Ñ†ÐµÐ½Ð¸Ð²Ð°Ð»Ð¸ÑÑŒ. ÐžÑ†ÐµÐ½ÐºÐ° Ñ‚Ð¾Ð½Ð¾Ð² Ð¿Ð¾ÐºÐ° Ð½ÐµÐ´Ð¾ÑÑ‚ÑƒÐ¿Ð½Ð°.'));
-    if(challengeResult?.unknown.length)errorPanel.append(el('p','Ð§Ð°ÑÑ‚ÑŒ Ð¾Ñ‚Ð²ÐµÑ‚Ð° Ð½Ðµ ÑƒÐ´Ð°Ð»Ð¾ÑÑŒ ÑƒÐ²ÐµÑ€ÐµÐ½Ð½Ð¾ Ð¿Ð¾Ð½ÑÑ‚ÑŒ. Ð­Ñ‚Ð¾ Ð½Ðµ Ð´Ð¾ÐºÐ°Ð·Ð°Ð½Ð½Ð°Ñ ÑÐ·Ñ‹ÐºÐ¾Ð²Ð°Ñ Ð¾ÑˆÐ¸Ð±ÐºÐ°.'));
-    const reviewPanel=details('Ð§Ñ‚Ð¾ Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€Ð¸Ñ‚ÑŒ');
-    const review=[];
-    if(!result.listening)review.push(question);
-    if(!challengeResult?.mood)review.push(clipLine);
-    if(!challengeResult?.reciprocal)review.push(['ä½ å‘¢ï¼Ÿ','NÇ ne?','Ð Ñ‚Ñ‹?']);
-    if(!review.length)review.push(question);
-    reviewPanel.append(...review.map(x=>phrase(x)));
-    const progressPanel=details('ÐœÐ¾Ð¹ Ð¿Ñ€Ð¾Ð³Ñ€ÐµÑÑ',
-      el('p',result.listening?'ÐÑƒÐ´Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ðµ: Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¾':'ÐÑƒÐ´Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ðµ: Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€Ð¸Ñ‚ÑŒ'),
-      el('p',callRecap.length?'Ð—Ð²Ð¾Ð½Ð¾Ðº: ÐµÑÑ‚ÑŒ Ð¿Ð¾Ð´Ñ‚Ð²ÐµÑ€Ð¶Ð´Ñ‘Ð½Ð½Ñ‹Ðµ Ð¾Ñ‚Ð²ÐµÑ‚Ñ‹':'Ð—Ð²Ð¾Ð½Ð¾Ðº: Ð½ÐµÑ‚ Ð¿Ð¾Ð´Ñ‚Ð²ÐµÑ€Ð¶Ð´Ñ‘Ð½Ð½Ñ‹Ñ… Ð¾Ñ‚Ð²ÐµÑ‚Ð¾Ð² Ð² Ñ‚ÐµÐºÑƒÑ‰ÐµÐ¼ Ð¿Ñ€Ð¾Ñ…Ð¾Ð´Ðµ'),
-      el('p',challengeResult?(challengeResult.complete?(challengeWasAssisted?'Street Challenge: Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½ Ñ Ð¿Ð¾Ð´ÑÐºÐ°Ð·ÐºÐ¾Ð¹':'Street Challenge: Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½ ÑÐ°Ð¼Ð¾ÑÑ‚Ð¾ÑÑ‚ÐµÐ»ÑŒÐ½Ð¾'):'Street Challenge: Ð½Ðµ Ð·Ð°Ð²ÐµÑ€ÑˆÑ‘Ð½'):(result.mission?'Street Challenge: Ñ€Ð°Ð½ÐµÐµ Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½':'Street Challenge: Ð½ÐµÑ‚ Ð¿Ð¾Ð¿Ñ‹Ñ‚ÐºÐ¸')),
-      el('p',result.builder?'ÐšÐ¾Ð½ÑÑ‚Ñ€ÑƒÐºÑ‚Ð¾Ñ€: '+result.builder.total+'; ÑÐ°Ð¼Ð¾ÑÑ‚Ð¾ÑÑ‚ÐµÐ»ÑŒÐ½Ð¾: '+result.builder.independent:'ÐšÐ¾Ð½ÑÑ‚Ñ€ÑƒÐºÑ‚Ð¾Ñ€: Ð½ÐµÑ‚ ÑÐ¾Ñ…Ñ€Ð°Ð½Ñ‘Ð½Ð½Ð¾Ð³Ð¾ Ñ€ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚Ð°'),
-      el('p','Ð˜ÐµÑ€Ð¾Ð³Ð»Ð¸Ñ„Ñ‹: '+result.written.length+'/3'),
-      storyBox);
-    const panels=el('div','','recap-actions');
-    for(const [panel,symbol] of [[errorPanel,'âŒ•'],[reviewPanel,'â†»'],[progressPanel,'â–¥']]){
-      panel.querySelector('summary').dataset.symbol=symbol;
-      panel.setAttribute('name','street-recap-details');
-      panel.addEventListener('toggle',()=>{if(panel.open)for(const other of panels.children)if(other!==panel)other.open=false});
-      panels.append(panel);
-    }
-    view.append(panels);
-    const recapProgress=el('div','','recap-progress');recapProgress.setAttribute('aria-label','Ð­Ñ‚Ð°Ð¿ 8 Ð¸Ð· 8');
-    const dots=el('span','','recap-progress-dots');dots.setAttribute('aria-hidden','true');for(let i=0;i<8;i++)dots.append(el('i'));
-    recapProgress.append(el('span','8/8'),dots);nav.append(recapProgress,button('Ð—Ð°Ð²ÐµÑ€ÑˆÐ¸Ñ‚ÑŒ ÑƒÑ€Ð¾Ðº',()=>{persist(lessonKey,result);go(-1)},'green'));
-  }
-}
-
-document.getElementById('home').onclick = () => go(-1);
-render();
+YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíß_wå:-jZ.¶›­–)Þ³V–×÷'B¶f–æD&÷fVDÆW76öäöæT6Æ—Òg&öÒrâ÷æF×7G&VWBÖ‡6³"Ö&÷fVBÖÃÖVF–òæÖ§2s°¦–×÷'B·7G&VWE&VfW&Væ6T'GÒg&öÒrâ÷æF×7G&VWBÖ‡6³"×&VbÖ'BæÖ§2s°¦–×÷'B¶Ö÷VçDG&gD'V–ÆFW'Òg&öÒrâ÷æF×7G&VWBÖ‡6³"ÖG&gBÖ'V–ÆFW"×cæÖ§2s°¦–×÷'B¶Ö÷VçD&÷fVEFöæW7Òg&öÒrâ÷æF×7G&VWBÖ‡6³"Ö&÷fVB×FöæW2×cæÖ§2s°¦–×÷'B¶Ö÷VçD&÷fVDÆ—7FVæ–æwÒg&öÒrâ÷æF×7G&VWBÖ‡6³"Ö&÷fVBÖÆ—7FVæ–ær×cæÖ§2s°¦–×÷'B¶Ö÷VçD&÷fVD6öç7G'V7F–öç7Òg&öÒrâ÷æF×7G&VWBÖ‡6³"Ö&÷fVBÖ6öç7G'V7F–öç2×cæÖ§2s°¦–×÷'B¶Ö÷VçD&÷fVEv÷&G7Òg&öÒrâ÷æF×7G&VWBÖ‡6³"Ö&÷fVB×v÷&G2×cæÖ§2s°¦–×÷'B¶Ö÷VçD&÷fVD6÷fW'Òg&öÒrâ÷æF×7G&VWBÖ‡6³"Ö&÷fVBÖ6÷fW"×cæÖ§2s°¦–×÷'B´ÄU54ôãÒg&öÒrâ÷æF×7G&VWBÖ‡6³"ÖÆW76öãÖ6öçFVçBæÖ§2s°¦–×÷'B¶7&VFTÆW76öä6öçfW'6F–öâÂõTâÂ76W746†ÆÆVævWÒg&öÒrâ÷æF×7G&VWBÖ‡6³"ÖF–ÆöwVR×cæÖ§2s°¦–×÷'B¶Ö÷VçEw&—F–æwÒg&öÒrâ÷æF×7G&VWBÖ‡6³"×w&—F–ær×cæÖ§2s°¦–×÷'B¶Æöö·W&÷fVE7G&VWDÖÆT×2Â$õdTEõ5E$TUEôÔÄUôÕ2Â5E$TUEô$õdTEôÔÄUõdô”4Uô”GÒg&öÒrâ÷æF×7G&VWBÖ&÷fVBÖÖÆRÖ×2×cæÖ§2s° ¢òòF†W6RGvòG&6·2vW&R&÷fVBf÷"F†—2ÆW76öâgFW"Æ—7FVæ–ærFòF†RW†7BÕ72à¦6öç7BÆW76öäVF–òÒ°¢ââä$õdTEõ5E$TUEôÔÄUôÕ2À¢ââåµ²~iÈ‹ùhîK˜Žj~ûÉòrÂsRuÒÂ²~‹ùŽŠÎY
+~8"rÂsbuÕÒæÖ‚…¶†ç¦’ÂçVÖ&W%Ò’Óâ‡°¢†ç¦’Â7&3¢v76WG2÷æF×7G&VWBÖÖÆR×fö–6R×còr²çVÖ&W"²ræ×2rÀ¢fö–6T–C¢5E$TUEô$õdTEôÔÄUõdô”4Uô”BÂ7FGW3¢v&÷fVBrÂW6W$6†V6¶VC¢G'VRÀ¢&Wf–Wu&Vc¢w&Wf–WvVC§7G&VWBÖÇWgfö–6RÓ##c#Òr²çVÖ&W ¢Ò’¥Ó°¢òòöæÇ’W†7BÖÆRVçG&–W2g&öÒF†R÷væW"Ö&÷fVBÆVv7’6Æ—F&ÆRÂæWfW"&÷f—6–öæÂ&F6†W2à¦6öç7B&WW6VDÆW76öäVF–òÒö&¦V7Bæg&VW¦R…°¢°¢&†ç¦’#¢.ˆj~ZÙ8""À¢'7&2#¢"âö76WG2÷æF×7G&VWB×fö–6R×c##c#RóSræ×2"À¢'fö–6T–B#¢'æF×7G&VWBÖÇWgfö–6RÖÖÆRÖ&÷fVB×c ¢ÒÀ¢°¢&†ç¦’#¢.KÚY.ûÉò"À¢'7&2#¢"âö76WG2÷æF×7G&VWB×fö–6R×c##c#Ró‚æ×2"À¢'fö–6T–B#¢'æF×7G&VWBÖÇWgfö–6RÖÖÆRÖ&÷fVB×c ¢Ð¥Ò“°¢òòöæR&÷fVBW†6WF–öã¢F†RW†7BæF—fR×&Wf–WvVBw&VWF–ærBÓ3Rà¢òòF†R6Æ——2Væ&ÆVBöæÇ’gFW"fW&–g––ærF†R7GVÂ'—FW2–âF†—2–Æ÷Bà¦6öç7Bw&VWF–æuFƒÒrâö76WG2÷æF×7G&VWBÖ‡6³"ÖVF–òôÃÓ3ræ×2s°¦6öç7Bw&VWF–æt†6ƒÒvF6f33fc†3cCƒ†V#†#cƒ†C““s#S†Cf6VccSsc–C“sFf#†3“s##S“†#Vc3&Rs°¦ÆWBfW&–f–VDw&VWF–æsÖçVÆÃ°¦7–æ2gVæ7F–öâÆöEfW&–f–VDw&VWF–ær‡6–væÂ—°¢–b‡fW&–f–VDw&VWF–ær—&WGW&âfW&–f–VDw&VWF–æs°¢–b‚vÆö&ÅF†—2æ7'—Fóòç7V'FÆR—&WGW&âçVÆÃ°¢G'—°¢6öç7B&W7öç6SÖv—BfWF6‚†w&VWF–æuF‚Ç·6–væÂÆ66†S¢væòÖ66†RwÒ“°¢–b‚&W7öç6Ræö²—&WGW&âçVÆÃ°¢6öç7B'—FW3Öv—B&W7öç6Ræ'&”'VffW"‚“°¢–b†'—FW2æ'—FTÆVæwF‚ÓÓ#“b—&WGW&âçVÆÃ°¢6öç7BF–vW7CÖv—B7'—Fòç7V'FÆRæF–vW7B‚u4„Ó#SbrÆ'—FW2“°¢6öç7B†6ƒÔ'&’æg&öÒ†æWrV–çC„'&’†F–vW7B’ÆãÓæâçFõ7G&–ærƒb’çE7F'Bƒ"Âsr’’æ¦ö–â‚rr“°¢–b††6‚ÓÖw&VWF–æt†6‡ÇÇ6–væÂæ&÷'FVB—&WGW&âçVÆÃ°¢fW&–f–VDw&VWF–æsÔö&¦V7Bæg&VW¦R‡¶†ç¦“¢~Yh.ûÉòrÇ7&3¥U$Âæ7&VFTö&¦V7EU$Â†æWr&Æö"…¶'—FW5ÒÇ·G—S¢vVF–òö×VrwÒ’’Çfö–6T–C¥5E$TUEô$õdTEôÔÄUõdô”4Uô”GÒ“°¢&WGW&âfW&–f–VDw&VWF–æs°¢Ö6F6‡·&WGW&âçVÆÃ·Ð§Ð¢òòW†7BÖÆR&V6÷&F–ærg&öÒF†RæF—fR×&Wf–WvVBÂ÷væW"Ö&÷fVB6²–â"33C"à¦6öç7B÷Væ–æt†–çBÒ²~KÚXúþKº^ŠûNûÉ®‹ùŽŠÎ8"rÂtìy¼I·œy6‡\XÓ¢Œ:’Œ:ÖærârÂ}	ÍímÝâ­}-Ã¢*½	ÝíÍ½ÍÝì+²âuÓ°¦6öç7B÷Væ–æt†–çDVF–òÒö&¦V7Bæg&VW¦R‡°¢†ç¦“¢÷Væ–æt†–çE³ÒÀ¢7&3¢râö76WG2÷æF×7G&VWBÖVF–òö‡6³"×6³Ó##c#"ó%÷–÷Uö6å÷6•öö¶’æ×2rÀ¢fö–6T–C¢5E$TUEô$õdTEôÔÄUõdô”4Uô”@§Ò“°¦6öç7BF—&VD†–çBÒ²~KÚXúþKº^ŠûNûÉ®h‰iÈžx+ž{Jþ8"rÂtìy¼I·œy6‡\XÓ¢|y"œy'VFœxæâÌ:†’ârÂ}	ÍímÝâ­}-Ã¢*½
+òÝ]ÍÝí=â=-¼+²âuÓ°¦6öç7BF—&VD†–çDVF–òÒö&¦V7Bæg&VW¦R‡°¢†ç¦“¢F—&VD†–çE³ÒÀ¢7&3¢râö76WG2÷æF×7G&VWBÖVF–òö‡6³"×6³Ó##c#"ó5÷–÷Uö6å÷6•÷F—&VBæ×2rÀ¢fö–6T–C¢5E$TUEô$õdTEôÔÄUõdô”4Uô”@§Ò“°¦6öç7BÆöö·WÆW76öäVF–òÒFW‡BÓâFW‡CÓÓ×F—&VD†–çE³ÒòF—&VD†–çDVF–ò¢FW‡CÓÓÖ÷Væ–æt†–çE³Òò÷Væ–æt†–çDVF–ò¢…7G&–ær‡FW‡Cóòrr’ç&WÆ6R‚õµÇ5ÇµÕÒöwRÂrr“ÓÓÒ~Yh"s÷fW&–f–VDw&VWF–æs¦çVÆÂ’ÇÂÆöö·W&÷fVE7G&VWDÖÆT×2‡FW‡BÂÆW76öäVF–òÂ¶ÆÆ÷uW6W%&Wf–WvVC¢G'VWÒ’ÇÂ&WW6VDÆW76öäVF–òæf–æB†6Æ—Óæ6Æ—æ†ç¦’ç&WÆ6R‚õµÇ5ÇµÕÒöwRÂrr“ÓÓÕ7G&–ær‡FW‡Cóòrr’ç&WÆ6R‚õµÇ5ÇµÕÒöwRÂrr’’ÇÂf–æD&÷fVDÆW76öäöæT6Æ—‡FW‡B“°¦6öç7B7FvW2Ò²}	Ýí-½R½í-‚]í=½M²rÂ}	­½í}]-½RM}²‚-½m]ÝòrÂ}	=Mí-ÝRrÂ}	ýí}Ýí]ÝR‚-íÝ²rÂ}	M½í2rÂ}	­íÝ-=­-íý]M½ím]Ý’rÂu7G&VWB6†ÆÆVævRrÂ}	Ííò-íò‚-í=‚uÓ°¦6öç7Bv÷&G3ÔÄU54ôãçv÷&G3°¦6öç7B7G&VWE‡&6W3ÔÄU54ôãç‡&6W3°¦6öç7Bæ÷&ÖÂÒ²~‹ùŽŠÎY
+~8"rÂtŒ:’Œ:Öær&ârÂ}	MÝíÍ½ÍÝââuÓ°¦6öç7B'W7’Ò²~iÈžx+žXKþ[ùž8"rÂuœy'VFœxæç"Ü:ærârÂ}	Ý]ÍÝí=â}Ýý"âuÓ°¦6öç7BF—&VBÒ²~iÈžx+žXKþ{Jþ8"rÂuœy'VFœxæç"Ì:†’ârÂ}	Ý]ÍÝí=â=-²âuÓ°¦6öç7BgVÆÅ&WÇ’Ò²~‹ùŽŠÎY
+~ûÈÎiÈžx+žXKþ[ùž8"rÂtŒ:’Œ:Öær&Âœy'VFœxæç"Ü:ærârÂ}	MÝíÍ½ÍÝâÂÝ]ÍÝí=â}Ýý"âuÓ°¦6öç7B76VÖ&Ç’Ò²~h‰iÈžx+žXKþ[ùž8"rÂu|y"œy'VFœxæç"Ü:ærârÂ}
+òÝ]ÍÝí=â}Ýý"âuÓ°¦6öç7B6Æ—Æ–æRÒ²~h‰iÈžx+ž[ùž8"rÂu|y"œy'VFœxæâÜ:ærârÂ}
+òÝ]ÍÝí=â}Ýý"âuÓ°¦6öç7BVW7F–öâÒ´õTâç¦‚ÂõTâç’ÂõTâç'UÓ°¢òò&VfW"F†RgVÆÂ66VæRâF†R6†÷'FW"&WÇ’—2W6VBöæÇ’v†Vâ&÷F‚öb—G26Æ—2&R&÷fVBà¦6öç7B66VæU&WÇ’ÒVF–ôf–Æ&ÆR…·VW7F–öâÂgVÆÅ&WÇ•Ò’ògVÆÅ&WÇ¢¢VF–ôf–Æ&ÆR…·VW7F–öâÂæ÷&ÖÅÒ’òæ÷&ÖÂ¢gVÆÅ&WÇ“°¦6öç7BÆW76öä¶W’ÒwæF×7G&VWBÖ‡6³"ÖÆW76öãÖfÆ÷rs°¦6öç7B&V6÷&F–æt¶W’ÒÆW76öä¶W’²s§7F÷'’s° ¦gVæ7F–öâÆöB†¶W’ÂfÆÆ&6²’°¢G'’²&WGW&â¥4ôâç'6R†Æö6Å7F÷&vRævWD—FVÒ†¶W’’’óòfÆÆ&6³²Ò6F6‚²&WGW&âfÆÆ&6³²Ð§Ð¦gVæ7F–öâW'6—7B†¶W’ÂfÇVR’°¢G'’²Æö6Å7F÷&vRç6WD—FVÒ†¶W’Â¥4ôâç7G&–æv–g’‡fÇVR’“²&WGW&âG'VS²Ò6F6‚²&WGW&âfÇ6S²Ð§Ð¦6öç7B6fVBÒÆöB†ÆW76öä¶W’Â·Ò’ÇÂ·Ó°¦ÆWB7FWÒÓ°¦ÆWB67&VVåfW'6–öâÒ°¦ÆWBF—7÷6RÒµÓ°¦ÆWBw&—F–ærÒfÇ6S°¦ÆWB6VÆV7FVBÒµÓ°¦ÆWB6ÆÅ67&VVãÖfÇ6S°¦ÆWB7V'7FWÓÇ‡&6T–æFWƒÓÇv÷&EvSÓÆ6ÆÄ7F—fSÖfÇ6RÆ6ÆÄVæFVCÖfÇ6RÆ6†ÆÆVævT†–çCÖfÇ6RÆ6†ÆÆVævU&W7VÇCÖçVÆÃ°¦ÆWB7F÷'’ÒÆöB‡&V6÷&F–æt¶W’ÂçVÆÂ“°¦ÆWB&W7VÇBÒ¶'V–ÆFW#§6fVBæ'V–ÆFW#óöçVÆÂÆÆ—7FVæ–æs¢&ööÆVâ‡6fVBæÆ—7FVæ–ær’Â6–C¢&ööÆVâ‡6fVBç6–B’ÂÖ—76–öã¢&ööÆVâ‡6fVBæÖ—76–öâ’Âw&—GFVã¤'&’æ—4'&’‡6fVBçw&—GFVâ“÷6fVBçw&—GFVâæf–ÇFW"‡ƒÓå²~[ù’rÂ~{JòrÂ~‹ùuÒæ–æ6ÇVFW2‡‚’“¥µ×Ó°¦ÆWB6ÆÅ&V6ÕµÒÆ6ÆÄÆ7DÆ–æSÖçVÆÃ°¦ÆWB6†ÆÆVævU&V6ÕµÒÆ6†ÆÆVævUv476—7FVCÖfÇ6S°¢òò–âÖÖVÖ÷'’öæÇ“²F†RÆV&æW"W‡Æ–6—FÇ’7V&Ö—G2F†RG&ç67&—B&Vf÷&R—B—2W6VBà¦gVæ7F–öâ&V66†ÆÆVævR‡&r—°¢6öç7B6†V6¶VCÖ76W746†ÆÆVævR‡&r“°¢–b‚6†V6¶VBæÖööGÇÆ6†V6¶VBçVæ¶æ÷vâæÆVæwF‚—&WGW&âµÓ°¢6öç7BVæv–æSÖ7&VFTÆW76öä6öçfW'6F–öâ‚“°¢òò&W6W'fRF†RFVv‡B6ö×÷VæBç7vW"2öæRf7BÂ–æ6ÇVF–ær&V6—&ö6Âà¢–b‚6†V6¶VBç&V6öâ—°¢6öç7Bv†öÆSÖVæv–æRç&WÇ’‡&r“°¢–b‡v†öÆRæ66WFVBbfVæv–æRç7VÖÖ'’‚’æÆVæwF‚—&WGW&âVæv–æRç7VÖÖ'’‚“°¢Væv–æRç&W6WB‚“°¢Ð¢6öç7B'G3Õ7G&–ær‡&r’ç7Æ—B‚õ¾ûÈÎ8.ûÈûÉþ8ÂãòÒ²ò’æÖ‡ƒÓç‚çG&–Ò‚’’æf–ÇFW"„&ööÆVâ“°¢f÷"†6öç7B'Böb'G2—°¢6öç7Bv—F†÷WEVW7F–öã×'Bç&WÆ6R‚òŽKÚY'ÎKÚiÈ‹ùhîK˜ŽjwÎKÚhîK˜ŽjwÎKÚY(¾jwÎKÚiÈ‹ùY(¾jr’BòÂrr’çG&–Ò‚“°¢–b‚v—F†÷WEVW7F–öâ–6öçF–çVS°¢òò†æFÆR&V6övæ—¦VB&V6öâ–â6W&FRGW&ã²æWfW"7–çF†W6—¦RVç7W÷'FVBf7G2à¢6öç7B6öÖ&–æVC×v—F†÷WEVW7F–öâæÖF6‚‚õâ‚â³òžYºK‹¢‚â²’Bò“°¢–b†6öÖ&–æVB—¶Væv–æRç&WÇ’†6öÖ&–æVE³Ò“¶Væv–æRç&WÇ’‚~YºK‹¢r¶6öÖ&–æVE³%Ò“·Ð¢VÇ6RVæv–æRç&WÇ’‡v—F†÷WEVW7F–öâ“°¢Ð¢&WGW&âVæv–æRç7VÖÖ'’‚“°§Ð¦ÆWB6ÆÅ–ç––åf—6–&ÆS×G'VS°¦ÆWB&7F–6RÒæWu&7F–6R‚“°¦ÆWBÖ—76–öâÒæWu&7F–6R‚“° ¦gVæ7F–öâVÂ‡FrÂFW‡BÒrrÂ6Ç2Òrr’°¢6öç7BæöFRÒFö7VÖVçBæ7&VFTVÆVÖVçB‡Fr“°¢æöFRçFW‡D6öçFVçBÒFW‡C°¢æöFRæ6Æ74æÖRÒ6Ç3°¢&WGW&âæöFS°§Ð¦gVæ7F–öâ'WGFöâ†Æ&VÂÂfâÂ6Ç2Òrr’°¢6öç7BæöFRÒVÂ‚v'WGFöârÂÆ&VÂÂ6Ç2“°¢æöFRçG—RÒv'WGFöâs°¢æöFRæöæ6Æ–6²Òfã°¢&WGW&âæöFS°§Ð¦gVæ7F–öâw&÷W‚ââææöFW2’°¢6öç7B6V7F–öâÒVÂ‚vF—brÂrrÂv7F–öç2r“°¢6V7F–öâæVæB‚ââææöFW2“°¢&WGW&â6V7F–öã°§Ð¦gVæ7F–öâ7FGW4Æ–æR‚’°¢6öç7BæöFRÒVÂ‚wrÂrrÂw&W7VÇBr“°¢æöFRç6WDGG&–'WFR‚w&öÆRrÂw7FGW2r“°¢&WGW&âæöFS°§Ð¦gVæ7F–öâ‡&6R…·¦‚Â’Â'UÒÂ7V¶W"Òrr’°¢6öç7B6&BÒVÂ‚w6V7F–öârÂrrÂwæVÂ6&FÆ–æRr“°¢6öç7B†ç¦’ÒVÂ‚vF—brÂ¦‚Âw¦‚r“°¢†ç¦’æÆærÒw¦‚Ô†ç2s°¢–b‡7V¶W"’6&BæVæB†VÂ‚w7G&öærrÂ7V¶W"Âw7V"r’“°¢6&BæVæB††ç¦’ÂVÂ‚vF—brÂ’Âw’r’ÂVÂ‚vF—brÂ'R’“°¢&WGW&â6&C°§Ð¦gVæ7F–öâFWF–Ç2†Æ&VÂÂââææöFW2’°¢6öç7B—FVÒÒVÂ‚vFWF–Ç2rÂrrÂwæVÂr“°¢—FVÒæVæB†VÂ‚w7VÖÖ'’rÂÆ&VÂ’ÂââææöFW2“°¢&WGW&â—FVÓ°§Ð ¦ÆWBÆ––æs°¦ÆWBVæF–æt6ÆÄw&VWF–æsÖçVÆÃ°¦ÆWBw&VWF–æu&WVW7CÖçVÆÃ°¦ÆWB6æ6VÅ7VV6ƒÖçVÆÃ°¦ÆWB6ÆÅ7F'FVDCÓ°¦gVæ7F–öâ7F÷7VV6‚‚—¶6öç7B6æ6VÃÖ6æ6VÅ7VV6ƒ¶6æ6VÅ7VV6ƒÖçVÆÃ¶6æ6VÃòâ‚“·Ð ¢òòÆö6ÂÂæöâ×fö–6R&–æwFöæS¢6†÷'BF÷V&ÆR6†–ÖRv—F‚&÷VæFVBGW&F–öâà¢òò7F'FVBg&öÒF†RÆV&æW"w2æf–vF–öâvW7GW&S²æWfW"öâ–æ—F–ÂvRÆöBà¦gVæ7F–öâ7F'D–æ6öÖ–æu&–æwFöæR‚—°¢6öç7BVF–ô6öçFW‡C×v–æF÷räVF–ô6öçFW‡GÇÇv–æF÷rçvV&¶—DVF–ô6öçFW‡C°¢–b‚VF–ô6öçFW‡GÇÆFö7VÖVçBæ†–FFVâ—&WGW&ã°¢ÆWB7Gƒ°¢G'—¶7GƒÖæWrVF–ô6öçFW‡B‚—Ö6F6‡·&WGW&ã·Ð¢ÆWB7F÷VCÖfÇ6RÆ–çFW'fÃÖçVÆÂÇF–ÖV÷WCÖçVÆÃ°¢6öç7B7F÷Ò‚“Óç°¢–b‡7F÷VB—&WGW&ã·7F÷VC×G'VS¶6ÆV$–çFW'fÂ†–çFW'fÂ“¶6ÆV%F–ÖV÷WB‡F–ÖV÷WB“°¢Fö7VÖVçBç&VÖ÷fTWfVçDÆ—7FVæW"‚wf—6–&–Æ—G–6†ævRrÆöåf—6–&–Æ—G’“°¢v–æF÷rç&VÖ÷fTWfVçDÆ—7FVæW"‚wvV†–FRrÇ7F÷“°¢G'—¶7G‚æ6Æ÷6R‚’æ6F6‚‚‚“Óç·Ò—Ö6F6‡·Ð¢Ó°¢6öç7Böåf—6–&–Æ—G“Ò‚“Óç¶–b†Fö7VÖVçBæ†–FFVâ—7F÷‚—Ó°¢6öç7B6†–ÖSÒ‚“Óç°¢–b‡7F÷VGÇÆ7G‚ç7FFRÓÒw'Vææ–ærr—&WGW&ã°¢G'—°¢f÷"†6öç7B¶öfg6WBÆ‡¥Òöbµ³ÃccÒÅ²ã#"ÃƒƒÕÒ—°¢6öç7BCÖ7G‚æ7W'&VçEF–ÖR¶öfg6WC¶6öç7B÷63Ö7G‚æ7&VFT÷66–ÆÆF÷"‚’Æv–ãÖ7G‚æ7&VFTv–â‚“°¢÷62çG—SÒw6–æRs¶÷62æg&WVVæ7’çfÇVSÖ‡£°¢v–âæv–âç6WEfÇVTEF–ÖRƒÇB“¶v–âæv–âæÆ–æV%&×FõfÇVTEF–ÖR‚ãcRÇB²ã#R“°¢v–âæv–âæW‡öæVçF–Å&×FõfÇVTEF–ÖR‚ãÇB²ã‚“°¢÷62æ6öææV7B†v–â“¶v–âæ6öææV7B†7G‚æFW7F–æF–öâ“¶÷62ç7F'B‡B“¶÷62ç7F÷‡B²ã"“°¢÷62æöæVæFVCÒ‚“Óç¶÷62æF—66öææV7B‚“¶v–âæF—66öææV7B‚—Ó°¢Ð¢Ö6F6‡·7F÷‚—Ð¢Ó°¢F—7÷6RçW6‚‡7F÷“¶Fö7VÖVçBæFDWfVçDÆ—7FVæW"‚wf—6–&–Æ—G–6†ævRrÆöåf—6–&–Æ—G’“°¢v–æF÷ræFDWfVçDÆ—7FVæW"‚wvV†–FRrÇ7F÷Ç¶öæ6S§G'VWÒ“°¢F–ÖV÷WC×6WEF–ÖV÷WB‡7F÷Ãƒ“°¢G'—¶7G‚ç&W7VÖR‚’çF†Vâ‚‚“Óç¶–b‚7F÷VB—¶6†–ÖR‚“¶–b‚7F÷VB––çFW'fÃ×6WD–çFW'fÂ†6†–ÖRÃ#C—×Ò’æ6F6‚‡7F÷—Ö6F6‡·7F÷‚—Ð§Ð¦gVæ7F–öâ7F÷VF–ò‚’°¢òòÖçVÂ–çWBÂ&WÆ’æBæf–vF–öâ×W7B6æ6VÂF†RFVÆ–VBWFòÖw&VWF–ærà¢–b‡VæF–æt6ÆÄw&VWF–ærÓÖçVÆÂ—¶6ÆV%F–ÖV÷WB‡VæF–æt6ÆÄw&VWF–ær“·VæF–æt6ÆÄw&VWF–æsÖçVÆÃ·Ð¢–b†w&VWF–æu&WVW7B—¶w&VWF–æu&WVW7Bæ&÷'B‚“¶w&VWF–æu&WVW7CÖçVÆÃ·Ð¢Fö7VÖVçBæ&öG’æFF6WBæVF–õÆ––æsÒvæòs°¢6öç7BVF–ó×Æ––æs°¢Æ––æsÖçVÆÃ°¢–b†VF–ò—¶VF–òæöçÆ––æsÖçVÆÃ¶VF–òæöçW6SÖçVÆÃ¶VF–òæöçv—F–æsÖçVÆÃ¶VF–òæöæVæFVCÖçVÆÃ¶VF–òæöæW'&÷#ÖçVÆÃ¶VF–òçW6R‚“·Ð§Ð¦gVæ7F–öâÆ”6Æ—2†Æ–æW2Â7FGW2ÂFöæRÒ‚’Óâ·ÒÂ&FRÒÂöäW'&÷"Ò‚’Óâ·ÒÂöå&öw&W72ÒçVÆÂ’°¢6öç7B6Æ—2ÒÆ–æW2æÖ‡‚ÓâÆöö·WÆW76öäVF–ò‡…³Ò’“°¢–b†6Æ—2ç6öÖR‡‚Óâ‚’’&WGW&âfÇ6S°¢7F÷7VV6‚‚“°¢7F÷VF–ò‚“°¢6öç7BfW'6–öâÒ67&VVåfW'6–öã°¢gVæ7F–öâÆ’†–æFW‚’°¢–b‡fW'6–öâÓÒ67&VVåfW'6–öâ’&WGW&ã°¢–b†–æFW‚ÓÓÒ6Æ—2æÆVæwF‚’°¢Fö7VÖVçBæ&öG’æFF6WBæVF–õÆ––æsÒvæòs°¢Æ––æsÖçVÆÃ°¢7FGW2çFW‡D6öçFVçBÒ}	ýí½=Ýââs°¢FöæR‚“°¢&WGW&ã°¢Ð¢6öç7BVF–òÒæWrVF–ò†6Æ—5¶–æFW…Òç7&2“°¢VF–òçÆ–&6µ&FRÒ&FS°¢VF–òç&W6W'fW5—F6‚ÒG'VS°¢Æ––ærÒVF–ó°¢6öç7B7F—fRÒ‚’ÓâÆ––ærÓÓÒVF–òbbfW'6–öâÓÓÒ67&VVåfW'6–öã°¢7FGW2çFW‡D6öçFVçBÒ}	-íýí}-íM-ò}ýÎ(
+bs°¢–b†öå&öw&W72—¶6öç7B&W÷'CÒ‚“Óç¶–b†7F—fR‚’–öå&öw&W72†–æFW‚ÆVF–òæ7W'&VçEF–ÖRÆVF–òæGW&F–öâ—Ó¶VF–òæFDWfVçDÆ—7FVæW"‚vÆöFVFÖWFFFrÇ&W÷'B“¶VF–òæFDWfVçDÆ—7FVæW"‚wF–ÖWWFFRrÇ&W÷'B“¶VF–òæFDWfVçDÆ—7FVæW"‚vVæFVBrÇ&W÷'B“·Ð¢VF–òæöçÆ––æsÒ‚“Óç¶–b†7F—fR‚’–Fö7VÖVçBæ&öG’æFF6WBæVF–õÆ––æsÒw–W2wÓ°¢VF–òæöçW6SÖVF–òæöçv—F–æsÒ‚“Óç¶–b†7F—fR‚’–Fö7VÖVçBæ&öG’æFF6WBæVF–õÆ––æsÒvæòwÓ°¢6öç7Bf–ÂÒ‚’Óâ²–b†7F—fR‚’’²7F÷VF–ò‚“²7FGW2çFW‡D6öçFVçBÒ}	}ýÂÝR-íýí}-]½Ââ	ÍímÝâýíMí½m-Âýâ-]­-2âs²öäW'&÷"‚“²ÒÓ°¢VF–òæöæVæFVBÒ‚’Óâ²–b†7F—fR‚’’Æ’†–æFW‚²“²Ó°¢VF–òæöæW'&÷"Òf–Ã°¢VF–òçÆ’‚’æ6F6‚†f–Â“°¢Ð¢Æ’ƒ“°¢&WGW&âG'VS°§Ð¦gVæ7F–öâVF–ôf–Æ&ÆR†Æ–æW2’²&WGW&âÆ–æW2æWfW'’‡‚ÓâÆöö·WÆW76öäVF–ò‡…³Ò’“²Ð¢òòÆ’F†R7GVÂ&WÇ’f—'7C²–b—B†2æò&÷fVBVF–òÂÆVfR—Bf—6–&Ç¢òò2FW‡B–ç7FVBöb7V'7F—GWF–ærâVç&VÆFVB&V6÷&F–ærà¦gVæ7F–öâÆ”6ÆÅ&WÇ’‡&WÇ’Ç7FFRÇ7FGW2—°¢6öç7BFôÆ–æS×cÓå·bç¦‚Çbç’Çbç'UÓ°¢6öç7B&W7öç6S×&WÇ’æ¶–æCÓÓÒwVW7F–öâs÷&WÇ’çæF§&WÇ’ç&V6—&ö6Ã°¢6öç7BÆ–æW3×&W7öç6Sõ·FôÆ–æR‡&W7öç6R’ÇFôÆ–æR‡7FFRæVæv–æRævWE7FFR‚’ç&ö×B•Ó¥·FôÆ–æR‡7FFRæVæv–æRævWE7FFR‚’ç&ö×B•Ó°¢6öç7B&VG“ÖÆ–æW2æf–ÇFW"†Æ–æSÓæVF–ôf–Æ&ÆR…¶Æ–æUÒ’“°¢6öç7BÖ—76–æs×&VG’æÆVæwF‚ÓÖÆ–æW2æÆVæwFƒ°¢6öç7Bæ÷F–6SÒ}
+}-Â]ý½¢Mí-=ýÝ-í½Í­âýâ-]­-2âs°¢–b‚&VG’æÆVæwF‚—·7FGW2çFW‡D6öçFVçCÖæ÷F–6S·&WGW&ã·Ð¢–b‚Æ”6Æ—2‡&VG’Ç7FGW2Â‚“Óç¶–b†Ö—76–ær—7FGW2çFW‡D6öçFVçCÖæ÷F–6WÒ’bfÖ—76–ær—7FGW2çFW‡D6öçFVçCÖæ÷F–6S°§Ð¦gVæ7F–öâÆ”6öçG&öÂ†Æ–æW2ÂÆ&VÂÂ7FGW2ÂFöæRÂ&FRÒ’°¢&WGW&âVF–ôf–Æ&ÆR†Æ–æW2’ò'WGFöâ†Æ&VÂÂ‚’ÓâÆ”6Æ—2†Æ–æW2Â7FGW2ÂFöæRÂ&FR’Â&FRÓÓÒòw&–Ö'’r¢rr’¢çVÆÃ°§Ð ¦gVæ7F–öâ7VV6‚†f–VÆBÂ7FGW2’°¢6öç7B&V6övæ—F–öâÒv–æF÷rå7VV6…&V6övæ—F–öâÇÂv–æF÷rçvV&¶—E7VV6…&V6övæ—F–öã°¢–b‚&V6övæ—F–öâ’&WGW&âçVÆÃ°¢6öç7B6öçG&öÂÒ'WGFöâ‚}	=í-í-ÂrÂ‚’Óâ°¢7F÷7VV6‚‚“°¢7F÷VF–ò‚“°¢ÆWB&V6övæ—¦W#°¢G'—·&V6övæ—¦W#ÖæWr&V6övæ—F–öâ‚—Ö6F6‡·7FGW2çFW‡D6öçFVçCÒ}	Í­íMíÒÝ]Mí-=ý]Òâ	Ýý‚í--]"âs·&WGW&ã·Ð¢6öç7BfW'6–öâÒ67&VVåfW'6–öã°¢ÆWB6æ6VÆÆVCÖfÇ6S°¢6öç7B7F—fSÒ‚“Óâ6æ6VÆÆVBbgfW'6–öãÓÓ×67&VVåfW'6–öâbf6æ6VÅ7VV6ƒÓÓÖ6æ6VÃ°¢6öç7Bf–æ—6ƒÒ‚“Óç¶–b†6æ6VÅ7VV6ƒÓÓÖ6æ6VÂ–6æ6VÅ7VV6ƒÖçVÆÃ¶6öçG&öÂæF—6&ÆVCÖfÇ6S¶Fö7VÖVçBæ&öG’æFF6WBæÆ—7FVæ–æsÒvæòs·Ó°¢6öç7B6æ6VÃÒ‚“Óç¶6æ6VÆÆVC×G'VS¶–b‡7FGW2çFW‡D6öçFVçCÓÓÒ}
+½=î(
+br—7FGW2çFW‡D6öçFVçCÒrs¶f–æ—6‚‚“·G'—·&V6övæ—¦W"æ&÷'B‚—Ö6F6‡·×Ó°¢6æ6VÅ7VV6ƒÖ6æ6VÃ°¢&V6övæ—¦W"æÆærÒw¦‚Ô4âs°¢&V6övæ—¦W"æöç&W7VÇBÒWfVçBÓâ°¢–b‚7F—fR‚’’&WGW&ã°¢f–VÆBçfÇVRÒWfVçBç&W7VÇG5³Õ³ÒçG&ç67&—C°¢7FGW2çFW‡D6öçFVçBÒ}	ýí-]Â-]­"‚í-ý-Âí--]"âs°¢Ó°¢&V6övæ—¦W"æöæW'&÷"Ò‚’Óâ²–b†7F—fR‚’—·7FGW2çFW‡D6öçFVçCÒ}
+]}ÂÝR=M½íÂýí}Ý-Ââ	ýí--í‚½‚Ýý‚í--]"âs¶f–æ—6‚‚“·ÒÓ°¢&V6övæ—¦W"æöæVæBÒ‚’Óâ²–b†7F—fR‚’—¶–b‡7FGW2çFW‡D6öçFVçCÓÓÒ}
+½=î(
+br—7FGW2çFW‡D6öçFVçCÒ}	ÝR=½½²í--]"â	ýí--í‚½‚Ýý‚âs¶f–æ—6‚‚“·ÒÓ°¢G'’°¢6öçG&öÂæF—6&ÆVC×G'VS¶Fö7VÖVçBæ&öG’æFF6WBæÆ—7FVæ–æsÒw–W2s·7FGW2çFW‡D6öçFVçCÒ}
+½=î(
+bs·&V6övæ—¦W"ç7F'B‚“°¢Ò6F6‚²6æ6VÂ‚“·7FGW2çFW‡D6öçFVçCÒ}	Í­íMíÒÝ]Mí-=ý]Òâ	Ýý‚í--]"âs²Ð¢Ò“°¢&WGW&â6öçG&öÃ°§Ð ¦gVæ7F–öâ&V6÷&FW"††÷7BÂöå&V6÷&B’°¢6öç7B7FGW2Ò7FGW4Æ–æR‚“°¢6öç7BÆ–W"ÒVÂ‚vVF–òr“°¢Æ–W"æ6öçG&öÇ2ÒG'VS°¢Æ–W"æ†–FFVâÒG'VS°¢ÆWBÖVF–°¢ÆWB7G&VÓ°¢ÆWBF–ÖV÷WC°¢ÆWB&Wf–Ws°¢6öç7BfW'6–öâÒ67&VVåfW'6–öã°¢gVæ7F–öâ&VÆV6R‚’°¢6ÆV%F–ÖV÷WB‡F–ÖV÷WB“°¢7G&VÓòævWEG&6·2‚’æf÷$V6‚‡G&6²ÓâG&6²ç7F÷‚’“°¢7G&VÒÒçVÆÃ°¢Ð¢6öç7B7F'BÒ'WGFöâ‚}	}ý-ÂrÂ7–æ2‚’Óâ°¢7F'BæF—6&ÆVBÒG'VS°¢G'’°¢7G&VÒÒv—Bæf–vF÷"æÖVF–FWf–6W2ævWEW6W$ÖVF–‡¶VF–ó¢G'VWÒ“°¢–b‡fW'6–öâÓÒ67&VVåfW'6–öâ’²&VÆV6R‚“²&WGW&ã²Ð¢6öç7B6‡Væ·2ÒµÓ°¢ÖVF–ÒæWrÖVF–&V6÷&FW"‡7G&VÒ“°¢ÖVF–æöæFFf–Æ&ÆRÒWfVçBÓâ²–b†WfVçBæFFç6—¦R’6‡Væ·2çW6‚†WfVçBæFF“²Ó°¢ÖVF–æöæW'&÷"Ò‚’Óâ°¢&VÆV6R‚“°¢–b‡fW'6–öâÓÒ67&VVåfW'6–öâ’&WGW&ã°¢7F÷æ†–FFVâÒG'VS°¢7F'BæF—6&ÆVBÒfÇ6S°¢7FGW2çFW‡D6öçFVçBÒ}	}ýÂý]-½Ââ	ÍímÝâýíýíí--Â]râs°¢Ó°¢ÖVF–æöç7F÷Ò‚’Óâ°¢&VÆV6R‚“°¢–b‡fW'6–öâÓÒ67&VVåfW'6–öâ’&WGW&ã°¢7F'BæF—6&ÆVBÒfÇ6S°¢7F÷æ†–FFVâÒG'VS°¢–b‚6‡Væ·2æÆVæwF‚’²7FGW2çFW‡D6öçFVçBÒ}	}ýÂý=-â	ýíýí=’]râs²&WGW&ã²Ð¢6öç7B&Æö"ÒæWr&Æö"†6‡Væ·2Â·G—S¢ÖVF–æÖ–ÖUG—WÒ“°¢–b‡&Wf–Wr’U$Âç&Wfö¶Tö&¦V7EU$Â‡&Wf–Wr“°¢&Wf–WrÒU$Âæ7&VFTö&¦V7EU$Â†&Æö"“°¢Æ–W"ç7&2Ò&Wf–Ws°¢Æ–W"æ†–FFVâÒfÇ6S°¢7FGW2çFW‡D6öçFVçBÒ}	ýí½=’-íâ}ýÂ½‚ýí--í‚ýíý½-­2âs°¢öå&V6÷&Còâ†&Æö"“°¢Ó°¢ÖVF–ç7F'B‚“°¢7F÷æ†–FFVâÒfÇ6S°¢7FGW2çFW‡D6öçFVçBÒ}	M"}ýÂâs°¢F–ÖV÷WBÒ6WEF–ÖV÷WB‚‚’Óâ²–b†ÖVF–ç7FFRÓÓÒw&V6÷&F–ærr’ÖVF–ç7F÷‚“²ÒÂ3“°¢Ò6F6‚°¢&VÆV6R‚“°¢–b‡fW'6–öâÓÒ67&VVåfW'6–öâ’&WGW&ã°¢7F'BæF—6&ÆVBÒfÇ6S°¢7FGW2çFW‡D6öçFVçBÒ}	Í­íMíÒÝ]Mí-=ý]Òâ	ÍímÝâýíMí½m-Ââs°¢Ð¢Ò“°¢6öç7B7F÷Ò'WGFöâ‚}	í-Ýí--ÂrÂ‚’Óâ²–b†ÖVF–òç7FFRÓÓÒw&V6÷&F–ærr’ÖVF–ç7F÷‚“²Ò“°¢7F÷æ†–FFVâÒG'VS°¢–b‚æf–vF÷"æÖVF–FWf–6W3òævWEW6W$ÖVF–ÇÂv–æF÷räÖVF–&V6÷&FW"’°¢7F'BæF—6&ÆVBÒG'VS°¢7FGW2çFW‡D6öçFVçBÒ}	}ýÂ"Ý-íÂ=}]RÝ]Mí-=ýÝâs°¢Ð¢F—7÷6RçW6‚‚‚’Óâ°¢–b†ÖVF–òç7FFRÓÓÒw&V6÷&F–ærr’ÖVF–ç7F÷‚“°¢&VÆV6R‚“°¢–b‡&Wf–Wr’U$Âç&Wfö¶Tö&¦V7EU$Â‡&Wf–Wr“°¢Ò“°¢†÷7BæVæB†w&÷W‡7F'BÂ7F÷’Â7FGW2ÂÆ–W"“°§Ð ¦gVæ7F–öâæWu&7F–6R‚’°¢&WGW&â¶Væv–æS¢7&VFTÆW76öä6öçfW'6F–öâ‚’Âç7vW'3¢ÂÆ7C¢çVÆÇÓ°§Ð¦6öç7Bæ÷&ÖÆ—¦RÒ&rÓâ&rçG&–Ò‚“°¦gVæ7F–öâ66WE&WÇ’‡7FFRÂ&r’°¢6öç7B&WÇ’Ò7FFRæVæv–æRç&WÇ’†æ÷&ÖÆ—¦R‡&r’“°¢–b‡&WÇ’æ66WFVBbb‡&WÇ’æ¶–æBÓÓÒvç7vW"rÇÂ&WÇ’æ¶–æBÓÓÒvVæBrbb&WÇ’æÖW76vR’’7FFRæç7vW'2²³°¢7FFRæÆ7BÒ&WÇ“°¢&WGW&â&WÇ“°§Ð¢òòF—7Æ’öæÇ’F†RfW&–f–VB–ÆÇW7G&F–öâ&Vv–öç3²ÆÂ6öçG&öÇ2æBFW‡B&VÖ–âÆ—fR…DÔÂà¦6öç7BFW6–vå&ö÷CÒrâöFö72öFW6–vâÖÆö6²÷&VfW&Væ6W2ö‡6³"×c×'BÒs°¦ÆWB7&÷6WVVæ6SÓ°¦gVæ7F–öâ&÷fVD7&÷‡'BÆæÖRÇ&V7BÇ6÷W&6SÕ³“CÃcs%Ò—°¢6öç7Bç3Òv‡GG¢ò÷wwrçs2æ÷&ró#÷7frs°¢6öç7B7fsÖFö7VÖVçBæ7&VFTVÆVÖVçDå2†ç2Âw7frr“·7frç6WDGG&–'WFR‚wf–Wt&÷‚rÇ&V7Bæ¦ö–â‚rr’“·7frç6WDGG&–'WFR‚w&W6W'fT7V7E&F–òrÂw„Ö–E”Ö–BÖVWBr“·7frç6WDGG&–'WFR‚v&–Ö†–FFVârÂwG'VRr“·7frç6WDGG&–'WFR‚v6Æ72rÂv&÷fVBÖ7&÷r“°¢6öç7B–ÖsÖFö7VÖVçBæ7&VFTVÆVÖVçDå2†ç2Âv–ÖvRr“¶–Örç6WDGG&–'WFR‚v‡&VbrÆFW6–vå&ö÷B·'B²ròr¶æÖR“¶–Örç6WDGG&–'WFR‚wv–GF‚rÇ6÷W&6U³Ò“¶–Örç6WDGG&–'WFR‚v†V–v‡BrÇ6÷W&6U³Ò“¶6öç7B6Æ—ÖFö7VÖVçBæ7&VFTVÆVÖVçDå2†ç2Âv6Æ—F‚r“¶6öç7B–CÒw7G&VWBÖ'BÖ6Æ—Òr²‚²¶7&÷6WVVæ6R“¶6Æ—ç6WDGG&–'WFR‚v–BrÆ–B“¶6Æ—ç6WDGG&–'WFR‚v6Æ—F…Væ—G2rÂwW6W%76TöåW6Rr“¶6öç7B&÷VæG3ÖFö7VÖVçBæ7&VFTVÆVÖVçDå2†ç2Âw&V7Br“µ²w‚rÂw’rÂwv–GF‚rÂv†V–v‡BuÒæf÷$V6‚‚†¶W’Æ’“Óæ&÷VæG2ç6WDGG&–'WFR†¶W’Ç&V7E¶•Ò’“¶6Æ—æVæB†&÷VæG2“¶–Örç6WDGG&–'WFR‚v6Æ—×F‚rÂwW&Â‚2r¶–B²r’r“·7fræVæB†6Æ—Æ–Ör“·&WGW&â7fs°§Ð¦gVæ7F–öâ'Gv÷&²†¶–æB—°¢6öç7Bf–ÆW3×°¢6÷fW#¥²srÂsÖ6÷fW"çæruÒÀ¢v÷&G3¥²srÂs×v÷&G2çæruÒÀ¢6†ÆÆVævS¥²s"rÂsrÖ6†ÆÆVævRçæruÐ¢Ó°¢6öç7B·'BÆæÖUÓÖf–ÆW5¶¶–æEÓ°¢6öç7B'CÖVÂ‚vF—brÂrrÂvÆö6¶VBÖ'B'BÒr¶¶–æB“°¢–b†¶–æCÓÓÒv6÷fW"r—¶'BæVæB†&÷fVD7&÷‡'BÆæÖRÅ³ÃÃ3“ÃSÒ’“¶'Bç6WDGG&–'WFR‚v&–Ö†–FFVârÂwG'VRr“·&WGW&â'C·Ð¢6öç7B–ÖsÖVÂ‚v–Örr“¶–Örç7&3ÒrâöFö72öFW6–vâÖÆö6²÷&VfW&Væ6W2ö‡6³"×c×'BÒr·'B²ròr¶æÖS°¢–ÖræÇCÒrs¶–ÖræFV6öF–æsÒv7–æ2s¶–ÖræöæW'&÷#Ò‚“Óç¶'Bæ†–FFVã×G'VWÓ°¢'Bç6WDGG&–'WFR‚v&–Ö†–FFVârÂwG'VRr“¶'BæVæB†–Ör“·&WGW&â'C°§Ð¦gVæ7F–öâ6ÆÅ÷'G&—B‚—°¢6öç7B÷'G&—CÖVÂ‚vF—brÂrrÂv6ÆÂ×÷'G&—Br“°¢÷'G&—Bç6WDGG&–'WFR‚w&öÆRrÂv–Örr“·÷'G&—Bç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂuæF7G&VWB"}í½í-½Rí}­R‚­ímÝí’­=-­Rr“°¢6öç7B–ÖvSÖ6ÆÄ7F—fSö&÷fVD7&÷‚s"rÂsf"Ö7F—fRçærrÅ³ÃCRÃ“CÃcSuÒ“¦&÷fVD7&÷‚s"rÂsfÖ–æ6öÖ–ærçærrÅ³ÃCRÃ“CÃsC…Ò“°¢òòÖF6‚F†RæF—fR'Gv÷&²&F–òÂ–æ6ÇVF–ærF†R÷&–v–æÂvöÆB&2æB6ÖW&ÖVFÆÆ–öâà¢÷'G&—Bç7G–ÆRæ7V7E&F–óÖ6ÆÄ7F—fSòs“CòcSrs¢s“CòsC‚s°¢òò&W6W'fRF†R&÷fVB÷'G&—C²Fòæ÷B6–×VÆFR7VV6‚'’FVf÷&Ö–ær7F–ÆÂ–ÖvRà¢÷'G&—BæVæB†–ÖvR“·&WGW&â÷'G&—C°§Ð¦gVæ7F–öâ†öæT–6öâ†¶–æB—°¢6öç7Bç3Òv‡GG¢ò÷wwrçs2æ÷&ró#÷7frrÇ7fsÖFö7VÖVçBæ7&VFTVÆVÖVçDå2†ç2Âw7frr“°¢7frç6WDGG&–'WFR‚wf–Wt&÷‚rÂs#B#Br“·7frç6WDGG&–'WFR‚wv–GF‚rÂs#Br“·7frç6WDGG&–'WFR‚v†V–v‡BrÂs#Br“·7frç6WDGG&–'WFR‚vf–ÆÂrÂvæöæRr“·7frç6WDGG&–'WFR‚w7G&ö¶RrÂv7W'&VçD6öÆ÷"r“·7frç6WDGG&–'WFR‚w7G&ö¶R×v–GF‚rÂs"r“·7frç6WDGG&–'WFR‚w7G&ö¶RÖÆ–æV6rÂw&÷VæBr“·7frç6WDGG&–'WFR‚w7G&ö¶RÖÆ–æV¦ö–ârÂw&÷VæBr“·7frç6WDGG&–'WFR‚v&–Ö†–FFVârÂwG'VRr“°¢6öç7B6†W3×¶Ö–3¥²tÓ"&22Ó27cv22bcV22Ó2Ó5¢rÂtÓRc&rrBbÓ$Ó"—c4Ó‚#&ƒ‚uÒÇ†öæS¥²tÓ#"bã—c6""Ó"ã""’ã‚’ã‚Ó‚ãbÓ2ã’ãR’ãRÓbÓd’ã‚’ã‚"ãBã"""Bã&ƒ6"""ãvÂãR6""Òãb&ÂÓã2ã6bbbfÃã2Óã6"""ÒãfÃ2ãV"""%¢uÒÆÖW76vS¥²tÓ#‚‚Ó‚„ƒ†ÂÓR2ãBÓRã4‚‚#¢rÂtÓ‚‚ãÓ"‚ãÓb‚ãuÒÆ†–çC¥²tÓ’†ƒdÓ#&ƒDÓ‚Vbb‚2ÒãrãbÓã"Ó4ƒ–3Óã‚Òã2Ó"ãBÓÓ5¢u×Ó°¢f÷"†6öç7BBöb6†W5¶¶–æE×ÇÇ6†W2ç†öæR—¶6öç7BFƒÖFö7VÖVçBæ7&VFTVÆVÖVçDå2†ç2ÂwF‚r“·F‚ç6WDGG&–'WFR‚vBrÆB“·7fræVæB‡F‚—Ð¢&WGW&â7fs°§Ð¦gVæ7F–öâ†öæT'WGFöâ†Æ&VÂÂ7–Ö&öÂÂfâÂ6Ç3Òrr—°¢6öç7BæöFSÖ'WGFöâ‚rrÆfâÆ6Ç2’Æ–6öãÖVÂ‚w7ârÂrrÂw†öæR×7–Ö&öÂr“°¢–6öâæVæB‡†öæT–6öâ‡7–Ö&öÃÓÓÒ~)ÈâsòvÖW76vRs§7–Ö&öÃÓÓÒ	ù*sòv†–çBs¢w†öæRr’“°¢æöFRæVæB†–6öâÆVÂ‚w7ârÆÆ&VÂ’“¶æöFRç6WDGG&–'WFR‚v&–ÖÆ&VÂrÆÆ&VÂ“·&WGW&âæöFS°§Ð¦gVæ7F–öâ6ÆÅvfR‚—°¢6öç7BvfSÖVÂ‚vF—brÂrrÂv6ÆÂ×vfRr“·vfRç6WDGG&–'WFR‚v&–Ö†–FFVârÂwG'VRr“°¢³"ÃBÃÃbÃ’ÃBÃrÃ2ÃbÃ"ÃBÃÒæf÷$V6‚†ãÓç¶6öç7B&#ÖVÂ‚v’r“¶&"ç7G–ÆRç6WE&÷W'G’‚rÒÖ&"rÆâ“·vfRæVæB†&"—Ò“·&WGW&âvfS°§Ð¦gVæ7F–öâ6ÆÅF–ÖW"‚—°¢6öç7BæöFSÖVÂ‚w7ârÂrrÂv6ÆÂ×F–ÖW"r“¶6öç7BF–6³Ò‚“Óç¶6öç7B6V6öæG3ÔÖF‚æÖ‚ƒÄÖF‚æfÆö÷"‚„FFRææ÷r‚’Ö6ÆÅ7F'FVDB’ó’“¶æöFRçFW‡D6öçFVçCÒ~)xòrµ7G&–ær„ÖF‚æfÆö÷"‡6V6öæG2óc’’çE7F'Bƒ"Âsr’²s¢rµ7G&–ær‡6V6öæG2Sc’çE7F'Bƒ"Âsr—Ó·F–6²‚“°¢6öç7B–C×6WD–çFW'fÂ‡F–6²Ã“¶F—7÷6RçW6‚‚‚“Óæ6ÆV$–çFW'fÂ†–B’“·&WGW&âæöFS°§Ð¦gVæ7F–öâv÷&E&÷r†—FVÒÇ7FGW2—°¢6öç7B·¦‚Ç’Ç'UÓÖ—FVÓ¶6öç7B6&CÖVÂ‚w6V7F–öârÂrrÂwæVÂv÷&B×&÷rr“°¢6öç7B7&÷3×°¢~iÈ‹ùs¥²srÂs×v÷&G2çærrÅ³3BÃS3BÃc‚Ã3uÕÒÀ¢~hîK˜Žjrs¥²srÂs×v÷&G2çærrÅ³Cƒ’ÃS3BÃc‚Ã3uÕÒÀ¢~‹ùŽŠÂs¥²srÂs×v÷&G2çærrÅ³3BÃsbÃc‚Ã3eÕÒÀ¢~iÈžx+’s¥²srÂs×v÷&G2çærrÅ³Cƒ’ÃsbÃc‚Ã3eÕÒÀ¢~{Jòs¥²srÂs×v÷&G2çærrÅ³3BÃƒsrÃc‚Ã3uÕÒÀ¢~[ù’s¥²srÂs×v÷&G2çærrÅ³Cƒ’ÃƒsrÃc‚Ã3uÕÒÀ¢òò&WW6RöæÇ’6÷W&6R'BF†B—2Ç&VG’&W6VçB–âF†R&÷fVBÆW76öâFW6–vç2à¢~KˆÞ™I’s¥²srÂs×v÷&G2çærrÅ³3BÃsbÃc‚Ã3eÕÒÀ¢~[z^KÙÂs¥²srÂs&"×6V7&WG2çærrÅ³C“ÃƒÃC#ÃSÕÐ¢Ó°¢6öç7B–3ÖVÂ‚w7ârÂrrÂwv÷&BÖ–6öâr“·–2ç6WDGG&–'WFR‚v&–Ö†–FFVârÂwG'VRr“°¢–b†7&÷5·¦…Ò—¶6öç7B·'BÆf–ÆRÇ&V7EÓÖ7&÷5·¦…Ó·–2æFF6WBæ'D¶W“Òv&÷fVC¢r·¦ƒ·–2æVæB†&÷fVD7&÷‡'BÆf–ÆRÇ&V7B’“·Ð¢6öç7B6öçFVçCÖVÂ‚vF—brÂrrÂwv÷&B×FW‡Br“¶6öç7B‡£ÖVÂ‚vF—brÇ¦‚Âw¦‚r“¶‡¢æÆæsÒw¦‚Ô†ç2s¶6öçFVçBæVæB†‡¢ÆVÂ‚vF—brÇ’Âw’r’ÆVÂ‚vF—brÇ'RÂwv÷&B×'Rr’“°¢6öç7BVF–óÖ'WGFöâ‚~)š¢rÂ‚“ÓçÆ”6Æ—2…¶—FVÕÒÇ7FGW2’Âw&–Ö'’v÷&BÖVF–òr“¶VF–òæF—6&ÆVCÒVF–ôf–Æ&ÆR…¶—FVÕÒ“¶VF–òç6WDGG&–'WFR‚v&–ÖÆ&VÂrÆVF–òæF—6&ÆVCò}	í}-=}­ýí­Ý]Mí-=ýÝ¢r·¦ƒ¢}	ýí½=-Ã¢r·¦‚“°¢6&BæVæB‡–2Æ6öçFVçBÆVF–ò“·&WGW&â6&C°§Ð¦gVæ7F–öâF–Æör††÷7BÂ7FFRÂ—4Ö—76–öâ’°¢6öç7B&ö×BÒ7FFRæVæv–æRævWE7FFR‚’ç&ö×C°¢6öç7B7W'&VçBÒ·&ö×Bç¦‚Â&ö×Bç’Â&ö×Bç'UÓ°¢6öç7B7FGW2Ò7FGW4Æ–æR‚“°¢6öç7B7W'&VçD6&C×‡&6R†7W'&VçB“¶7W'&VçD6&Bæ6Æ74Æ—7BæFB‚v6ÆÂ×‡&6Rr“°¢6öç7B–ç––ãÖ7W'&VçD6&BçVW'•6VÆV7F÷"‚rç’r“·–ç––âæ†–FFVãÒ6ÆÅ–ç––åf—6–&ÆS°¢6öç7B–ç––åFövvÆSÖ'WGFöâ‚~k’rÂ‚“Óç¶6ÆÅ–ç––åf—6–&ÆSÒ6ÆÅ–ç––åf—6–&ÆS·–ç––âæ†–FFVãÒ6ÆÅ–ç––åf—6–&ÆS·–ç––åFövvÆRç6WDGG&–'WFR‚v&–×&W76VBrÅ7G&–ær†6ÆÅ–ç––åf—6–&ÆR’—ÒÂv6ÆÂ×–ç––âr“°¢–ç––åFövvÆRç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂ}	ýí­}-Â½‚­½-ÂýÝÍÝÂr“·–ç––åFövvÆRç6WDGG&–'WFR‚v&–×&W76VBrÅ7G&–ær†6ÆÅ–ç––åf—6–&ÆR’“¶7W'&VçD6&BæVæB‡–ç––åFövvÆR“¶†÷7BæVæB†7W'&VçD6&B“°¢–b‡7FFRæÆ7CòæÖW76vRbg7FFRæÆ7Bæ¶–æBÓÒvç7vW"r–†÷7BæVæB†VÂ‚wrÇ7FFRæÆ7BæÖW76vRÂw7V"r’“°¢–b‡7FFRæÆ7Còç&V6—&ö6ÂÇÂ7FFRæÆ7Còæ¶–æBÓÓÒwVW7F–öâr’°¢6öç7B&WÇ’Ò7FFRæÆ7Bç&V6—&ö6ÂÇÂ7FFRæÆ7BçæF°¢6öç7B&W7öç6TÆ–æSÕ·&WÇ’ç¦‚Ç&WÇ’ç’Ç&WÇ’ç'UÓ°¢6öç7B&W7öç6T6&C×‡&6R‡&W7öç6TÆ–æRÂ}	í--]"	ýÝM²r“·&W7öç6T6&Bæ6Æ74Æ—7BæFB‚v6ÆÂ×&W7öç6Rr“°¢–b†VF–ôf–Æ&ÆR…·&W7öç6TÆ–æUÒ’—°¢6öç7B&WÆ“Ö'WGFöâ‚~)š¢rÂ‚“ÓçÆ”6Æ—2…·&W7öç6TÆ–æUÒÇ7FGW2’Âv6ÆÂ×&W7öç6R×&WVBr“°¢&WÆ’ç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂ}	ýí½=-Âí--]"	ýÝM²r“·&W7öç6T6&BæVæB‡&WÆ’“°¢ÖVÇ6R&W7öç6T6&BæVæB†VÂ‚vF—brÂ}	í--]"ýí­Mí-=ý]Ò-í½Í­âýâ-]­-2ârÂw7V"r’“°¢†÷7BæVæB‡&W7öç6T6&B“°¢Ð¢–b†—4Ö—76–öâ’†÷7BæVæB†VÂ‚wrÂ}	í--]-³¢r²ÖF‚æÖ–â‡7FFRæç7vW'2Â"’²rò"rÂw7V"r’“°¢6öç7Bf–VÆBÒVÂ‚wFW‡F&Vr“°¢f–VÆBæÆærÒw¦‚Ô†ç2s°¢f–VÆBç&÷w2Ò#°¢f–VÆBçÆ6V†öÆFW"Ò}	Ýý‚ýâÝ­-­‚s°¢f–VÆBç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂ}	í--]"	ýÝMRr“°¢6öç7B6VæBÒ'WGFöâ‚}	í-ý--ÂrÂ‚’Óâ°¢6öç7Bç7vW"Òf–VÆBçfÇVRçG&–Ò‚“°¢–b‚ç7vW"’²7FGW2çFW‡D6öçFVçBÒ}
+­m‚½‚Ýý‚í--]"âs²&WGW&ã²Ð¢6öç7B&WÇ’Ò66WE&WÇ’‡7FFRÂç7vW"“°¢–b‡&WÇ’æ66WFVB–6ÆÅ&V6×7FFRæVæv–æRç7VÖÖ'’‚“°¢–b‚&WÇ’æ66WFVB’²7FGW2çFW‡D6öçFVçBÒ&WÇ’æÖW76vS²&WGW&ã²Ð¢–b‚—4Ö—76–öâbb7FFRæç7vW'2â’°¢&W7VÇBç6–BÒG'VS°¢W'6—7B†ÆW76öä¶W’Â&W7VÇB“°¢Ð¢–b†—4Ö—76–öâbb7FFRæç7vW'2ãÒ"’°¢&W7VÇBæÖ—76–öâÒG'VS°¢W'6—7B†ÆW76öä¶W’Â&W7VÇB“°¢vòƒr“°¢ÒVÇ6R–b‡&WÇ’æ¶–æBÓÓÒvVæBr’°¢–b†—4Ö—76–öâ’vòƒr“°¢VÇ6R¶6ÆÄÆ7DÆ–æS×&WÇ’çæF¶6ÆÄ7F—fSÖfÇ6S¶6ÆÄVæFVC×G'VS·&VæFW"‚“¶6öç7BÆ—fSÖFö7VÖVçBçVW'•6VÆV7F÷"‚ræ6ÆÂ·&öÆS×7FGW5Òr“¶–b†Æ—fRbg&WÇ’çæF—¶–b‚Æ”6Æ—2…µ·&WÇ’çæFç¦‚Ç&WÇ’çæFç’Ç&WÇ’çæFç'UÕÒÆÆ—fR’–Æ—fRçFW‡D6öçFVçCÒ}	ýíÝRMí-=ýÝâýâ-]­-2âs·×Ð¢ÒVÇ6R–b‡7FWÓÓÓBbf6ÆÅ67&VVâbf6ÆÄ7F—fR—°¢òò¶VWF†R÷'G&—BÂF–ÖW"æB6ÆÂ6†VÆÂÖ÷VçFVB7&÷726öçfW'6F–öâGW&ç2à¢67&VVåfW'6–öâ²³·7F÷7VV6‚‚“·7F÷VF–ò‚“°¢6öç7BvfSÖ†÷7BçVW'•6VÆV7F÷"‚ræ6ÆÂ×vfRr“°¢v†–ÆR‡vfRææW‡E6–&Æ–ær—vfRææW‡E6–&Æ–ærç&VÖ÷fR‚“°¢F–Æör††÷7BÇ7FFRÆfÇ6R“°¢6öç7BÆ—fSÖ†÷7BçVW'•6VÆV7F÷"‚u·&öÆS×7FGW5Òr“¶–b†Æ—fR—Æ”6ÆÅ&WÇ’‡&WÇ’Ç7FFRÆÆ—fR“°¢ÒVÇ6R·&VæFW"‚“·Ð¢ÒÂw&–Ö'’r“°¢6öç7B7V²Ò7VV6‚†f–VÆBÂ7FGW2“°¢6öç7BVF–òÒ'WGFöâ‚~)š¢rÂ‚“ÓçÆ”6Æ—2…¶7W'&VçEÒÇ7FGW2’Âv6ÆÂ×&WVBr“°¢VF–òæF—6&ÆVCÒVF–ôf–Æ&ÆR…¶7W'&VçEÒ“¶VF–òç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂ}	ýí½=-Â	ýÝM2r“¶7W'&VçD6&BæVæB†VF–ò“°¢6öç7B†VÇÒ&ö×BÓÓÒõTâò~‹ùŽŠÎY
+r+riÈžx+žXKþ[ù’+riÈžx+žXKþ{Jòp¢¢²~KÚYÊŽ[ùžK¸K˜ŽY.ûÉòs¢~[z^KÙÎ[èŽ[ù’+rYÊŽKˆ®xúÒrÂ~K‹®K¸K˜ŽiÈžx+ž{JþûÉòs¢~k*yÚZ[Ò+r[z^KÙÎ[èŽ[ù’rÀ¢~iÈ‹ùiÈžK¸K˜ŽZ[ÞK¨¾Y	~ûÉòs¢~k*K¸K˜ŽZ[ÞK¨²+rk*YZ^K¨¾XKòrÂ~iÈ‹ù[z^KÙÎhîK˜Žj~ûÉòs¢~[z^KÙÎ[èŽ[ù’+r‹ùŽŠÂrÀ¢~KÚh;>KÉhþKˆKˆ¾Y	~ûÉòs¢~h‰h;>KÉhþKˆKˆ²+rKˆÞh;>KÉhòwÕ·&ö×Bç¦…ÒÇÂ}	ÍímÝâí--]--Â­íí-­ââs°¢f–VÆBæ†–FFVã×G'VS·6VæBæ†–FFVã×G'VS°¢6öç7B6†÷uFW‡C×†öæT'WGFöâ‚}	Ýý-ÂrÂ~)ÈârÂ‚“Óç·7F÷7VV6‚‚“·7F÷VF–ò‚“¶f–VÆBæ†–FFVãÖfÇ6S·6VæBæ†–FFVãÖfÇ6S¶f–VÆBæfö7W2‚—Ò“°¢–b‡7V²—·7V²æ6Æ74æÖSÒvw&VVâ6ÆÂÖÖ–2s·7V²ç&WVæB‡†öæT–6öâ‚vÖ–2r’“¶6öç7B7F–öã×7V²æöæ6Æ–6³·7V²æöæ6Æ–6³Ò‚“Óç¶f–VÆBæ†–FFVãÖfÇ6S·6VæBæ†–FFVãÖfÇ6S¶7F–öâ‚—Ó¶†÷7BæVæB‡7V²—ÖVÇ6W¶6öç7BVæf–Æ&ÆSÖ'WGFöâ‚}	=í-í-ÂrÂ‚“Óç·ÒÂv6ÆÂÖÖ–2r“·Væf–Æ&ÆRæF—6&ÆVC×G'VS·Væf–Æ&ÆRç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂ}	=í½íí-í’--íBÝ]Mí-=ý]Ò"Ý-íÂ=}]Rr“¶†÷7BæVæB‡Væf–Æ&ÆR—Ð¢6öç7B†–çCÖVÂ‚w6V7F–öârÂrrÂwæVÂ6ÆÂÖ†VÇr“°¢†–çBæ†–FFVã×G'VS°¢6öç7B†VÇFW‡CÖVÂ‚wrÆ†VÇ“¶†VÇFW‡BæÆæsÒw¦‚Ô†ç2s¶†–çBæVæB††VÇFW‡B“°¢–b‡&ö×CÓÓÔõTâ—°¢ÆWB7F—fT†–çCÖ÷Væ–æt†–çC°¢6öç7B†–çDW†×ÆSÖVÂ‚vF—brÂrrÂv6ÆÂÖ†–çBÖW†×ÆRr“°¢†–çDW†×ÆRæVæB‡‡&6R†7F—fT†–çB’“°¢6öç7B÷F†W$†–çCÖ'WGFöâ‚}	M==í’ýÍ]rÂ‚“Óç°¢7F÷VF–ò‚“°¢7F—fT†–çCÖ7F—fT†–çCÓÓÖ÷Væ–æt†–çC÷F—&VD†–çC¦÷Væ–æt†–çC°¢†–çDW†×ÆRç&WÆ6T6†–ÆG&Vâ‡‡&6R†7F—fT†–çB’“°¢Ò“°¢†–çBæVæB††–çDW†×ÆRÆw&÷W†'WGFöâ‚}	ýí½=-ÂýíM­}­2rÂ‚“Óç°¢7F÷7VV6‚‚“°¢Æ”6Æ—2…¶7F—fT†–çEÒÇ7FGW2“°¢Ò’Æ÷F†W$†–çB’“°¢Ð¢6öç7B6öçG&öÇ3ÖVÂ‚vF—brÂrrÂv6ÆÂÖ6öçG&öÇ2r“°¢6öç7B†–çD'WGFöã×†öæT'WGFöâ‚}	ýíM­}­rÂ	ù*rÂ‚“Óç°¢†–çBæ†–FFVãÒ†–çBæ†–FFVã°¢†–çD'WGFöâç6WDGG&–'WFR‚v&–ÖW‡æFVBrÅ7G&–ær‚†–çBæ†–FFVâ’“°¢Ò“°¢†–çD'WGFöâç6WDGG&–'WFR‚v&–ÖW‡æFVBrÂvfÇ6Rr“°¢6öçG&öÇ2æVæB‡6†÷uFW‡BÆ†–çD'WGFöâÇ†öæT'WGFöâ‚}	}-]-ÂrÂ~)ˆârÂ‚“Óç¶6ÆÅ&V6×&7F–6RæVæv–æRç7VÖÖ'’‚“¶6ÆÄÆ7DÆ–æSÖçVÆÃ¶6ÆÄ7F—fSÖfÇ6S¶6ÆÄVæFVC×G'VS·&VæFW"‚—ÒÂv†ærr’“°¢†÷7BæVæB†6öçG&öÇ2Æf–VÆBÇ6VæBÇ7FGW2Æ†–çB“°§Ð ¦W‡÷'BgVæ7F–öâ÷VäÆW76öä6ÆÂ‚—¶vòƒBÇG'VR—Ð¦W‡÷'BgVæ7F–öâvò†æW‡BÂ6†÷t6ÆÃÖfÇ6R’°¢–b‚çVÖ&W"æ—4–çFVvW"†æW‡B—ÇÆæW‡BÂÓÇÆæW‡Bâr—&WGW&ã°¢–b†æW‡BÓ×7FWÇÆ6ÆÅ67&VVâÓÔ&ööÆVâ†æW‡CÓÓÓBbg6†÷t6ÆÂ’—·7V'7FWÖæW‡CÓÓÓòÓ£·6VÆV7FVCÕµÓ¶6ÆÄ7F—fSÖfÇ6S¶6ÆÄVæFVCÖfÇ6S¶6†ÆÆVævT†–çCÖfÇ6S¶–b†æW‡CÓÓÓ—v÷&EvSÓ·Ð¢6ÆÅ67&VVãÔ&ööÆVâ†æW‡CÓÓÓBbg6†÷t6ÆÂ“°¢7FWÒæW‡C°¢w&—F–ærÒfÇ6S°¢–b‡7FWÓÓÒÓ’°¢6VÆV7FVBÒµÓ·v÷&EvSÓ·‡&6T–æFWƒÓ¶6ÆÅ–ç––åf—6–&ÆS×G'VS°¢&7F–6RÒæWu&7F–6R‚“°¢Ö—76–öâÒæWu&7F–6R‚“°¢6ÆÅ&V6ÕµÓ¶6ÆÄÆ7DÆ–æSÖçVÆÃ¶6†ÆÆVævU&V6ÕµÓ¶6†ÆÆVævU&W7VÇCÝu÷~m¢G§²ÚîÆ­yÒÖ†V–v‡C£CGƒ¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçBƒCVFVrÂ3s33cBÂ6#ƒsc#‚Â3SC#C‚“¶&÷&FW#£‚6öÆ–B6cV6s#¶&÷&FW"×&F—W3£Gƒ·FF–æs£7‚g‡Ð¦&öG•¶FF×7FvSÒ#b%Ò†VFW"æ'&æG¶6öÆ÷#¢6ffc&6#¶föçB×6—¦S¦6Æ×ƒ7‚Ã2ã‡grÃ‡‚“¶föçB×vV–v‡C£“¶ÆWGFW"×76–æs¢ã#VV×Ð¦&öG•¶FF×7FvSÒ#b%Ò†VFW"66÷VçFW'¶6öÆ÷#¢6ffSf3¶föçB×vV–v‡C£ƒSÐ¦&öG•¶FF×7FvSÒ#b%Ò7&öw&W77¶&6¶w&÷VæC¢6ffVF3‡Ð¦&öG•¶FF×7FvSÒ#b%Ò7&öw&W72—¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçBƒ“FVrÂ33“†’Â3–FFC#‚—Ð¦&öG•¶FF×7FvSÒ#b%Ò7f–Ww¶v£Wƒ·FF–æs£7‚Wƒ¶Æ–vâÖ6öçFVçC§7F'C¶fÆWƒ£¶Ö–â×v–GFƒ£Ð¢æ6†ÆÆVævRÖÆW76öç¶F—7Æ“¦fÆWƒ¶Æ–vâÖ—FV×3¦6VçFW#¶§W7F–g’Ö6öçFVçC§76RÖ&WGvVVã¶v£Gƒ·FF–æs£7‚gƒ¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6ffc–SbÂ6c63#v"“¶&÷&FW#£‚6öÆ–B6SSC¶&÷&FW"×&F—W3£'ƒ¶föçB×6—¦S£'ƒ¶föçB×vV–v‡C£ƒS¶6öÆ÷#¢3cs&##·FW‡BÖÆ–vã¦6VçFW'Ð¢æ6†ÆÆVævRÖÆW76öâ7G&öæw¶föçB×6—¦S¦6Æ×ƒw‚ÃWgrÃ#'‚“¶Æ–æRÖ†V–v‡C£ãWÐ¢æ6†ÆÆVævRÖÆW76öâ6ÖÆÇ¶F—7Æ“¦&Æö6³¶föçB×6—¦S£ƒ¶Æ–æRÖ†V–v‡C£ãÐ¢æ6†ÆÆVævR×F—FÆRÖÆ&VÇ¶fÆWƒ£¶Ö–â×v–GFƒ£Ð¢æ6†ÆÆVævR×7FvW¶fÆWƒ¦æöæS·FF–æs£7‚wƒ¶&÷&FW"×&F—W3£ƒ¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚3c6#sÂ3sFB“¶&÷&FW#£‚6öÆ–B6C6V#ƒc¶6öÆ÷#¢6ffcF&#¶föçB×6—¦S£Gƒ¶Æ–æRÖ†V–v‡C£ãWÐ¢æ6†ÆÆVævR×7FvR7G&öæw¶F—7Æ“¦&Æö6³¶föçB×6—¦S£#ƒ¶6öÆ÷#¢6ffScF7Ð¦&öG•¶FF×7FvSÒ#b%Ò7f–Wsæƒ¶6öÆ÷#¢6ffcvFc·FW‡BÖÆ–vã¦6VçFW#¶&÷&FW#£'‚6öÆ–B6cf6cs3¶&÷&FW"×&F—W3£#'ƒ·FF–æs£wƒ¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6#“sS#‚Â3s3S“¶föçB×6—¦S¦6Æ×ƒ—‚ÃRãwgrÃ#w‚“¶&÷‚×6†F÷s£'‚7‚3†3F#C¶F—7Æ“¦fÆWƒ¶Æ–vâÖ—FV×3¦6VçFW#¶v£Wƒ¶§W7F–g’Ö6öçFVçC¦6VçFW'Ð¢æ6†ÆÆVævR×66VæW¶÷fW&fÆ÷s¦†–FFVã¶&÷&FW"×&F—W3£Wƒ¶Ö–â×v–GFƒ£¶&6¶w&÷VæC¢63†3SÐ¢æ6†ÆÆVævR×66VæRæ&÷fVBÖ7&÷·v–GFƒ£S¶†V–v‡C¦WFó¶F—7Æ“¦&Æö6·Ð¢æ6†ÆÆVævR×66VæW¶&÷&FW#£‚6öÆ–B6VF3#v¶&÷&FW"×&F—W3£‡ƒ¶&÷‚×6†F÷s£'‚G‚3ƒSC“CCGÐ¢æ6†ÆÆVævR×VW7F–öç¶&÷&FW#£'‚6öÆ–B6F63V#¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6ffc–S’Â6ffSV#“¶&÷&FW"×&F—W3£#ƒ·FW‡BÖÆ–vã¦6VçFW#¶§W7F–g’Ö—FV×3¦6VçFW#¶v£Gƒ·FF–æs£‡ƒ¶&÷‚×6†F÷s£7‚G‚6f3C3‡Ð¢æ6†ÆÆVævR×VW7F–öâç¦‡¶föçB×6—¦S¦6Æ×ƒ3‚Ã—grÃCW‚“¶6öÆ÷#¢3CC#Ð¢æ6†ÆÆVævR×VW7F–öâç—¶&6¶w&÷VæC¢6F6S“–¶6öÆ÷#¢3C#S#¶&÷&FW"×&F—W3£'ƒ·FF–æs£'‚ƒ¶föçB×6—¦S¦6Æ×ƒg‚ÃWgrÃ#'‚—Ð¢æ6†ÆÆVævR×VW7F–öãæF—c¦Æ7BÖ6†–ÆG¶föçB×6—¦S¦6Æ×ƒw‚ÃRã7grÃ#7‚“¶föçB×vV–v‡C£ƒS¶6öÆ÷#¢3f##cC¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6ffc†F2Â6ffC“†"“¶&÷&FW#£‚6öÆ–B6S#f#¶&÷&FW"×&F—W3£#ƒ·FF–æs£'‚gƒ¶&÷‚×6†F÷s£'‚'‚6#v3sCÐ¢æ6†ÆÆVævRÖvöÇ¶&÷&FW#£‚6öÆ–B6S#fC¶&÷&FW"×&F—W3£gƒ¶&6¶w&÷VæC¢6ffc6C·FF–æs£‡ƒ¶föçB×6—¦S£Gƒ¶föçB×vV–v‡C£sS¶Æ–æRÖ†V–v‡C£ã#ƒ¶6öÆ÷#¢3SC&#‡Ð¢æ6†ÆÆVævRÖ6öçG&öÇ7¶F—7Æ“¦w&–C¶w&–B×FV×ÆFRÖ6öÇVÖç3£g"g#¶v£g‡Ð¢æ6†ÆÆVævRÖ6öçG&öÇ2'WGFöç¶Ö–âÖ†V–v‡C£CGƒ·FF–æs£gƒ¶föçB×6—¦S£gƒ¶&÷&FW#£‚6öÆ–B6Cf3Sc¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6ffc–S‚Â6ffC““B“¶6öÆ÷#¢3Ss#“Ð¢æ6†ÆÆVævRÖ6öçG&öÇ2æ6†ÆÆVævRÖÖ–7¶w&–BÖ6öÇVÖã£òÓ¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚3“FcBÂ33#†3RÂ3“S“2“¶&÷&FW#£'‚6öÆ–B6ffF3s“¶6öÆ÷#¢6ffc¶föçB×6—¦S¦6Æ×ƒ#‚ÃbãggrÃ#—‚“¶Ö–âÖ†V–v‡C£S'ƒ¶&÷&FW"×&F—W3£Cƒ¶&÷‚×6†F÷s£7‚G‚3ƒScSRÆ–ç6WB‚'‚6Sfff·FW‡B×6†F÷s£‚'‚3sCsÐ¢æ6†ÆÆVævRÖVçG'—¶F—7Æ“¦w&–C¶v£W‡Ð¢æ6†ÆÆVævRÖVçG'•¶†–FFVå×¶F—7Æ“¦æöæWÐ¦&öG•¶FF×7FvSÒ#b%Ò7f–Wså·&öÆSÒ'7FGW2%Ó¦V×G—¶F—7Æ“¦æöæWÐ¤ÖVF–†Ö‚Ö†V–v‡C£s‚—¶&öG•¶FF×7FvSÒ#b%Ò7f–Ww¶v£7ƒ·FF–ærÖ&Æö6³£'‡Òæ6†ÆÆVævR×66VæRæ&÷fVBÖ7&÷¶Ö‚Ö†V–v‡C£vGf‡Ö&öG•¶FF×7FvSÒ#b%Ò7f–Wsæƒ·FF–æs£G‡Òæ6†ÆÆVævRÖvöÇ¶Ö&v–ã£×Ð¢æ6†ÆÆVævRÖVçG'’FW‡F&V¶Ö–âÖ†V–v‡C£SG‡Ð¤ÖVF–†Ö–â×v–GFƒ£“‚—²æ6†ÆÆVævR×66VæRæ&÷fVBÖ7&÷¶Ö‚Ö†V–v‡C£FGf‡×Ð¦&öG•¶FF×7FvSÒ#b%Òææg¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6ffVF3RÂ6VV3v"“·FF–æs£g‚‡‡Ð¦&öG•¶FF×7FvSÒ#b%Òææb'WGFöç¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚63v#rÂ3ss3““¶&÷&FW#£'‚6öÆ–B6ffF3†C¶6öÆ÷#§v†—FWÐ¤ÖVF–†Ö–âÖ†V–v‡C£sC‚—¶&öG•¶FF×7FvSÒ#b%Ò7f–Ww¶v£‡ƒ¶Æ–vâÖ6öçFVçC§76RÖ&WGvVVçÒæ6†ÆÆVævR×VW7F–öç·FF–æs£ƒ¶v£W‡Òæ6†ÆÆVævRÖvöÇ·FF–æs£‡Òæ6†ÆÆVævRÖ6öçG&öÇ2æ6†ÆÆVævRÖÖ–7¶Ö–âÖ†V–v‡C£c'‡×Ð¤ÖVF–†Ö‚Ö†V–v‡C£s‚—²æ6†ÆÆVævR×66VæRæ&÷fVBÖ7&÷¶Ö‚Ö†V–v‡C£fGf‡Òæ6†ÆÆVævR×VW7F–öç·FF–æs£Wƒ¶v£'‡Òæ6†ÆÆVævRÖvöÇ¶föçB×6—¦S£7ƒ·FF–æs£g‡Òæ6†ÆÆVævRÖ6öçG&öÇ2æ6†ÆÆVævRÖÖ–7¶Ö–âÖ†V–v‡C£CG‡Òæ6†ÆÆVævRÖÆW76öç·FF–æs£'‚G‡Òæ6†ÆÆVævRÖÆW76öâ7G&öæw¶föçB×6—¦S£g‡Òæ6†ÆÆVævRÖÆW76öâ6ÖÆÇ¶föçB×6—¦S£—‡×Ð¢ò¢÷&–v–æÂrÖ6†ÆÆVævRçærFV6÷&F—fR7&÷2Âv—F†÷WB&¶VBÖ–â'WGFöâFW‡Bâ¢ð¢æ6†ÆÆVævRÖ–6öç¶F—7Æ“¦–æÆ–æRÖ&Æö6³¶fÆWƒ¦æöæS·v–GFƒ£3ƒ¶†V–v‡C£3ƒ¶&÷&FW"×&F—W3£gƒ¶&6¶w&÷VæBÖ–ÖvS§W&Â‚râö76WG2÷æF×7G&VWBÖ‡6³"×&Vbö6†ÆÆVævRÖ–6öç2çvV'r“¶&6¶w&÷VæB×&WVC¦æò×&WVC¶&6¶w&÷VæB×6—¦S£CRWÐ¢æ6†ÆÆVævRÖ–6öâæ6†G¶&6¶w&÷VæB×÷6—F–öã£·v–GFƒ£CGƒ¶†V–v‡C£CGƒ¶&÷&FW"×&F—W3£SWÐ¢æ6†ÆÆVævRÖ–6öâçF&vWG¶&6¶w&÷VæB×÷6—F–öã£32ã333332R·v–GFƒ£3Gƒ¶†V–v‡C£3G‡Ð¢æ6†ÆÆVævRÖ–6öâæ¶W–&ö&G¶&6¶w&÷VæB×÷6—F–öã£cbãcccccrRÐ¢æ6†ÆÆVævRÖ–6öâæÆö6·¶&6¶w&÷VæB×÷6—F–öã£RÐ¦&öG•¶FF×7FvSÒ#b%Ò7f–Wsæƒ·FF–æs£7‚g‚7‚7ƒ¶&÷‚×6†F÷s£'‚G‚3ƒcC#ƒƒ‚Æ–ç6WB‚7‚6ffSFÐ¢æ6†ÆÆVævR×F—FÆRÖÆ&VÇ¶föçB×6—¦S¦6Æ×ƒg‚ÃWgrÃ#W‚“¶Æ–æRÖ†V–v‡C£ã'Ð¢æ6†ÆÆVævR×66VæRæ&÷fVBÖ7&÷¶f–ÇFW#¦æöæS¶ö&¦V7BÖf—C¦6öçF–çÐ¢æ6†ÆÆVævR×VW7F–öç¶&÷&FW"Ö6öÆ÷#¢6ffF3“¶&÷‚×6†F÷s¦–ç6WB‚66c“S6bÆ–ç6WBG‚6ffc6CBÃ7‚W‚3–V3#sSWÐ¢æ6†ÆÆVævR×VW7F–öâç¦‡¶föçB×6—¦S¦6Æ×ƒ3'‚Ãã7grÃC—‚“¶Æ–æRÖ†V–v‡C£ã#¶föçB×vV–v‡C£ƒSÐ¢æ6†ÆÆVævR×VW7F–öâç—¶föçB×vV–v‡C£ƒSÐ¢æ6†ÆÆVævRÖvöÇ¶F—7Æ“¦fÆWƒ¶Æ–vâÖ—FV×3¦6VçFW#¶v£‡ƒ¶Æ–æRÖ†V–v‡C£ã#¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6ffc–SbÂ6ffFfR“¶&÷&FW#£‚6öÆ–B6ffcFCƒ¶&÷‚×6†F÷s£'‚G‚6f3CSWÐ¢æ6†ÆÆVævRÖvöÂ×FW‡G¶Ö–â×v–GFƒ£¶&÷&FW"ÖÆVgC£‚6öÆ–B6#sƒ6S·FF–ærÖÆVgC£w‡Ð¢æ6†ÆÆVævRÖ6öçG&öÇ2'WGFöç¶F—7Æ“¦fÆWƒ¶Æ–vâÖ—FV×3¦6VçFW#¶§W7F–g’Ö6öçFVçC¦6VçFW#¶v£Wƒ¶Ö–â×v–GFƒ£¶&÷&FW"×&F—W3£““—ƒ¶Æ–æRÖ†V–v‡C£ã#¶&÷‚×6†F÷s¦–ç6WB‚7‚6ffc†FbÃ'‚7‚3ƒScSWÐ¢æ6†ÆÆVævRÖ6öçG&öÇ2æ6†ÆÆVævRÖÖ–7·v–GFƒ£ƒBS¶§W7F–g’×6VÆc¦6VçFW#¶v£—ƒ¶&÷&FW"Ö6öÆ÷#¢6ffSvC¶&÷‚×6†F÷s£'‚G‚3ƒScsrÆ–ç6WB‚3SV3SÆ–ç6WB'‚W‚6FFfcƒ‡Ð¢æ6†ÆÆVævRÖÖ–27fw·v–GFƒ£3'ƒ¶†V–v‡C£3'ƒ¶fÆWƒ¦æöæWÐ¦&öG•¶FF×7FvSÒ#b%Òææg¶v£Gƒ·FF–æs£G‚Wƒ¶&÷&FW#£‚6öÆ–B6ffcVCS¶&÷&FW"×&F—W3£#Gƒ¶&÷‚×6†F÷s£'‚G‚6CsC3“SWÐ¦&öG•¶FF×7FvSÒ#b%Òææbæ6†ÆÆVævR×&öw&W77¶F—7Æ“¦w&–C¶§W7F–g’Ö—FV×3¦6VçFW#¶v£Gƒ¶&6¶w&÷VæC¦æöæS¶6öÆ÷#¢3SC#S¶&÷‚×6†F÷s¦æöæS·FF–æs£'ƒ¶Æ–æRÖ†V–v‡C£¶föçB×6—¦S£w‡Ð¢æ6†ÆÆVævR×&öw&W72ÖF÷G7¶F—7Æ“¦fÆWƒ¶v£7‡Ð¢æ6†ÆÆVævR×&öw&W72ÖF÷G2—·v–GFƒ£—ƒ¶†V–v‡C£—ƒ¶&÷&FW"×&F—W3£SS¶&6¶w&÷VæC¢63–Css¶&÷&FW#£‚6öÆ–B6sƒ6gÐ¢æ6†ÆÆVævR×&öw&W72ÖF÷G2•¶FF×7FFSÒ'&–÷"%×¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6#VCSBÂ33–s“¶&÷&FW"Ö6öÆ÷#¢333ƒƒÐ¢æ6†ÆÆVævR×&öw&W72ÖF÷G2•¶FF×7FFSÒ&7W'&VçB%×¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6ffc6Â6ff6’“¶&÷&FW"Ö6öÆ÷#¢6C3“s¶&÷‚×6†F÷s£‚6ffcV#GÐ¤ÖVF–†Ö–âÖ†V–v‡C£s#‚’æB†Ö‚×v–GFƒ£ƒ“—‚—¶&öG•¶FF×7FvSÒ#b%Ò7f–Ww¶Æ–vâÖ6öçFVçC§76RÖ&WGvVVçÒæ6†ÆÆVævRÖ6öçG&öÇ2æ6†ÆÆVævRÖÖ–7¶Ö–âÖ†V–v‡C£Sg‡×Ð¤ÖVF–†Ö‚Ö†V–v‡C£s‚—²æ6†ÆÆVævRÖ–6öâæ6†G·v–GFƒ£3'ƒ¶†V–v‡C£3'‡Òæ6†ÆÆVævRÖ–6öâçF&vWG·v–GFƒ£#gƒ¶†V–v‡C£#g‡Òæ6†ÆÆVævRÖ–6öâæ¶W–&ö&BÂæ6†ÆÆVævRÖ–6öâæÆö6··v–GFƒ£#Gƒ¶†V–v‡C£#G‡Òæ6†ÆÆVævR×VW7F–öâç¦‡¶föçB×6—¦S¦6Æ×ƒ3‚Ã‚ã‡grÃC‚—Òæ6†ÆÆVævRÖ6öçG&öÇ2'WGFöç·FF–æs£Gƒ¶föçB×6—¦S£G‡Òæ6†ÆÆVævRÖ6öçG&öÇ2æ6†ÆÆVævRÖÖ–7¶föçB×6—¦S£#7‡Òæ6†ÆÆVævRÖÖ–27fw·v–GFƒ£#gƒ¶†V–v‡C£#g‡Òæ6†ÆÆVævRÖvöÇ¶v£W‡Òæ6†ÆÆVævR×&öw&W72ÖF÷G7¶v£'‡Òæ6†ÆÆVævR×&öw&W72ÖF÷G2—·v–GFƒ£wƒ¶†V–v‡C£w‡×Ð¦°¢6öç7BÆW76öãÖVÂ‚vF—brÂrrÂv6†ÆÆVævRÖÆW76öâr“°¢6öç7BÆW76öåF÷–3ÖVÂ‚w7âr“¶ÆW76öåF÷–2æVæB†VÂ‚w7G&öærrÂ~iÈ‹ùhîK˜Žj~ûÉòr’ÆVÂ‚w6ÖÆÂrÂu§\:Æ¬:Æâ¬I¶æÖWœ:æsòr’“°¢ÆW76öâæVæB†VÂ‚w7ârÂ}
+=í¢r’ÆÆW76öåF÷–2ÆVÂ‚w7ârÂ}	­¢m}ÝÃòr’“°¢f–Wræ–ç6W'D&Vf÷&R†ÆW76öâÇF—FÆR“°¢gVæ7F–öâ6†ÆÆVævT–6öâ†¶–æB—°¢6öç7B–6öãÖVÂ‚w7ârÂrrÂv6†ÆÆVævRÖ–6öâr¶¶–æB“¶–6öâç6WDGG&–'WFR‚v&–Ö†–FFVârÂwG'VRr“·&WGW&â–6öã°¢Ð¢F—FÆRç&WÆ6T6†–ÆG&Vâ†6†ÆÆVævT–6öâ‚v6†Br’ÆVÂ‚w7ârÂu7G&VWB6†ÆÆVævRrÂv6†ÆÆVævR×F—FÆRÖÆ&VÂr’“°¢6öç7B&FvSÖVÂ‚w7ârÂrrÂv6†ÆÆVævR×7FvRr“¶&FvRæVæB†VÂ‚w7ârÂ}
+Ý-òr’ÆVÂ‚w7G&öærrÂsró‚r’“·F—FÆRæVæB†&FvR“°¢6öç7B66VæSÖVÂ‚vF—brÂrrÂv6†ÆÆVævR×66VæRr“°¢66VæRæVæB‡7G&VWE&VfW&Væ6T'B‚v6†ÆÆVævR×66VæRrÂv&÷fVBÖ7&÷r’“°¢6öç7BVW7F–öä6&C×‡&6R…²~iÈ‹ùY(¾j~ûÉòrÂu§\:Æ¬:Æâ¬xçœ:æsòrÂ}	­¢m}ÝÃòuÒ“·VW7F–öä6&Bæ6Æ74Æ—7BæFB‚v6†ÆÆVævR×VW7F–öâr“°¢6öç7BvöÃÖVÂ‚wrÂrrÂv6†ÆÆVævRÖvöÂr“°¢vöÂæVæB†6†ÆÆVævT–6öâ‚wF&vWBr’ÆVÂ‚w7ârÂ}	í--]-ÂÂ­¢2-]òM]½Â‚}M’--]}Ý½’-íýíâ	ý}Ý(	Býâm]½ÝâârÂv6†ÆÆVævRÖvöÂ×FW‡Br’“°¢6öç7BVçG'“ÖVÂ‚w6V7F–öârÂrrÂv6†ÆÆVævRÖVçG'’r’Æf–VÆCÖVÂ‚wFW‡F&Vr“¶f–VÆBçÆ6V†öÆFW#Ò}
+­m‚½‚Ýý‚í--]"s¶f–VÆBæÆæsÒw¦‚Ô†ç2s¶f–VÆBç&÷w3Ó#¶f–VÆBç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂ}	í--]"M½ò7G&VWB6†ÆÆVævRr“¶VçG'’æ†–FFVã×G'VS°¢6öç7B7FGW3×7FGW4Æ–æR‚’Æ6öçG&öÇ3ÖVÂ‚vF—brÂrrÂv6†ÆÆVævRÖ6öçG&öÇ2r“°¢6öç7B&WfVÃÒ‚“Óç¶VçG'’æ†–FFVãÖfÇ6S·Ó°¢6öç7BÖ–3×7VV6‚†f–VÆBÇ7FGW2“°¢6öç7BÖ–46öçG&öÃÖÖ–7ÇÆ'WGFöâ‚}	=í-í-ÂrÂ‚“Óç·ÒÂv6†ÆÆVævRÖÖ–2r“°¢Ö–46öçG&öÂæ6Æ74æÖSÒv6†ÆÆVævRÖÖ–2s¶Ö–46öçG&öÂç&WÆ6T6†–ÆG&Vâ‡†öæT–6öâ‚vÖ–2r’ÆVÂ‚w7ârÂ}	=í-í-Âr’“¶Ö–46öçG&öÂç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂ}	=í-í-Âr“°¢–b†Ö–2—¶6öç7B7F–öãÖÖ–2æöæ6Æ–6³¶Ö–2æöæ6Æ–6³Ò‚“Óç·&WfVÂ‚“¶7F–öâ‚—×Ð¢VÇ6W¶Ö–46öçG&öÂæF—6&ÆVC×G'VS¶Ö–46öçG&öÂçF—FÆSÒ}	=í½íí-í’--íBÝ]Mí-=ý]Ò"Ý-íÂ=}]RwÐ¢6öçG&öÇ2æVæB†Ö–46öçG&öÂ“°¢6öç7Bw&—FSÖ'WGFöâ‚}	Ýý-ÂrÂ‚“Óç·7F÷7VV6‚‚“·&WfVÂ‚“¶f–VÆBæfö7W2‚—Ò“¶6öç7B†–çCÖ'WGFöâ‚}	ýíM­}­rÂ‚“Óç¶6†ÆÆVævT†–çC×G'VS·7FGW2çFW‡D6öçFVçCÒ}	í--]-Ââ]R‚Mí-ÂKÚY.ûÉòwÒ“°¢w&—FRç&WVæB†6†ÆÆVævT–6öâ‚v¶W–&ö&Br’“¶†–çBç&WVæB†6†ÆÆVævT–6öâ‚vÆö6²r’“°¢6öçG&öÇ2æVæB‡w&—FRÆ†–çB“°¢VçG'’æVæB†f–VÆBÆ'WGFöâ‚}	ýí-]-ÂrÂ‚“Óç°¢7F÷7VV6‚‚“°¢–b‚f–VÆBçfÇVRçG&–Ò‚’—°¢7FGW2çFW‡D6öçFVçCÒ}
+­m‚½‚Ýý‚í--]"âs°¢&WGW&ã°¢Ð¢6öç7BGFV×CÖ76W746†ÆÆVævR†f–VÆBçfÇVR“°¢–b†GFV×Bæ6ö×ÆWFWÇÂ6†ÆÆVævU&W7VÇCòæ6ö×ÆWFR—°¢6†ÆÆVævU&W7VÇCÖGFV×C°¢6†ÆÆVævUv476—7FVCÖ6†ÆÆVævT†–çC°¢6†ÆÆVævU&V6×&V66†ÆÆVævR†f–VÆBçfÇVR“°¢Ð¢–b†GFV×Bæ6ö×ÆWFR—°¢&W7VÇBæÖ—76–öã×G'VS°¢W'6—7B†ÆW76öä¶W’Ç&W7VÇB“°¢Ð¢7FGW2çFW‡D6öçFVçCÒ†GFV×BæÖööCò~)É2s¢~)x²r’²r	í--]-²Â­¢M]½+rr²†GFV×Bç&V6—&ö6Ãò~)É2s¢~)x²r’²r	--]}Ý½’-íýír°¢†GFV×BçVæ¶æ÷vâæÆVæwFƒòr+r	ÝR-R}-‚í--]-ýíÝý-Ý²âs¦GFV×Bæ6ö×ÆWFSð¢†6†ÆÆVævT†–çCòr+r	-½ýí½Ý]ÝâýíM­}­í’âs¢r+r	-½ýí½Ý]ÝâÍí-íý-]½ÍÝââr“¢r+r	ýíýí=’Míýí½Ý-Ââr“°¢ÒÂw&–Ö'’r’“°¢6öç7B&ö×E66VæSÖVÂ‚vF—brÂrrÂv6†ÆÆVævR×&ö×B×66VæRr“°¢&ö×E66VæRæVæB‡66VæRÇVW7F–öä6&B“°¢f–WræVæB‡7G–ÆRÇ&ö×E66VæRÆvöÂÆ6öçG&öÇ2ÆVçG'’Ç7FGW2“°¢6öç7B7FvT–æF–6F÷#ÖVÂ‚w7ârÂrrÂv6†ÆÆVævR×&öw&W72r“°¢7FvT–æF–6F÷"ç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂ}
+Ý-òrr‚r“°¢6öç7B7FvTF÷G3ÖVÂ‚w7ârÂrrÂv6†ÆÆVævR×&öw&W72ÖF÷G2r“·7FvTF÷G2ç6WDGG&–'WFR‚v&–Ö†–FFVârÂwG'VRr“°¢f÷"†ÆWB“Ó¶“Ãƒ¶’²²—¶6öç7BF÷CÖVÂ‚v’r“¶F÷BæFF6WBç7FFSÖ“Ãcòw&–÷"s¦“ÓÓÓcòv7W'&VçBs¢væW‡Bs·7FvTF÷G2æVæB†F÷B—Ð¢7FvT–æF–6F÷"æVæB†VÂ‚w7ârÂsró‚r’Ç7FvTF÷G2“°¢æbæVæB‡7FvT–æF–6F÷"“°¢æW‡B‚}	¢-í=Âr“°¢Ð¢–b‡7FWÓÓÒr’°¢6öç7B7G–ÆSÖVÂ‚w7G–ÆRr“·7G–ÆRçFW‡D6öçFVçCÖ ¦&öG•¶FF×7FvSÒ#r%ÒÖ–ç¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçBƒCVFVrÂ6ffc6RÂ6SFCcRÂ6ffc6CB“¶v£Wƒ·FF–æs£‡‡Ð¦&öG•¶FF×7FvSÒ#r%Ò7f–Ww¶v£gƒ¶Ö–â×v–GFƒ£Ð¦&öG•¶FF×7FvSÒ#r%Ò7f–Wsæƒ¶6öÆ÷#¢6ffcvFc·FW‡BÖÆ–vã¦6VçFW#¶&÷&FW#£'‚6öÆ–B6cf6cs3¶&÷&FW"×&F—W3£#ƒ·FF–æs£wƒ¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6#“sS#‚Â3s3S“¶föçB×6—¦S¦6Æ×ƒ#‚ÃRãggrÃ#w‚“¶&÷‚×6†F÷s£'‚7‚3†3F#GÐ¢ç&V6×66VæW¶÷fW&fÆ÷s¦†–FFVã¶&÷&FW"×&F—W3£Gƒ¶&6¶w&÷VæC¢6Sf#ss‡Ð¢ç&V6×66VæRæ&÷fVBÖ7&÷·v–GFƒ£S¶†V–v‡C¦WFó¶Ö‚Ö†V–v‡C£#Gfƒ¶F—7Æ“¦&Æö6·Ð¢ç&V6×7F÷'—¶F—7Æ“¦w&–C¶v£Gƒ·FF–æs£wƒ¶&÷&FW#£'‚6öÆ–B6FFsS#¶&÷&FW"×&F—W3£—ƒ¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6ffc–S’Â6ffSF#"“¶&÷‚×6†F÷s£7‚G‚6f3C3ƒ¶Ö–â×v–GFƒ£Ð¢ç&V6×7F÷'’ƒ'¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚3c–32Â3#CSs2“¶&÷&FW#£‚6öÆ–B6S†33V¶6öÆ÷#¢6ffc·FW‡BÖÆ–vã¦6VçFW#¶&÷&FW"×&F—W3£Gƒ·FF–æs£Gƒ¶föçB×6—¦S£w‡Ð¢ç&V6×7F÷'’æ6&FÆ–æW¶&6¶w&÷VæC§G&ç7&VçC¶&÷&FW#£¶&÷‚×6†F÷s¦æöæS·FF–æs£Gƒ·FW‡BÖÆ–vã¦6VçFW#¶÷fW&fÆ÷r×w&¦ç—v†W&WÐ¢ç&V6×7F÷'’ç¦‡¶föçB×6—¦S¦6Æ×ƒ#7‚ÃbãGgrÃ3'‚“¶6öÆ÷#¢3CC#Ð¢ç&V6×7F÷'’ç—¶6öÆ÷#¢3SC&#ƒ¶&6¶w&÷VæC¢6SVV6c¶&÷&FW"×&F—W3£‡ƒ·FF–æs£'‡Ð¢ç&V6×7F÷'’ç7V'¶föçB×6—¦S£'‡Ð¢ç&V6Ö7F–öç7¶F—7Æ“¦w&–C¶v£Wƒ¶Ö–â×v–GFƒ£Ð¢ç&V6Ö7F–öç3æFWF–Ç7·FF–æs£¶&÷&FW#£‚6öÆ–B6Cf3Sc¶&÷&FW"×&F—W3£#ƒ¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6fffcÂ6ffFfR“¶Ö–â×v–GFƒ£Ð¢ç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'—¶Ö–âÖ†V–v‡C£CGƒ¶F—7Æ“¦fÆWƒ¶Æ–vâÖ—FV×3¦6VçFW#·FF–æs£g‚'ƒ¶föçB×6—¦S£wƒ¶föçB×vV–v‡C£ƒ¶6öÆ÷#¢3cs&##¶7W'6÷#§ö–çFW#¶Æ—7B×7G–ÆS¦æöæWÐ¢ç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'“£¦gFW'¶6öçFVçC¢~(¢s¶Ö&v–âÖÆVgC¦WFó¶föçB×6—¦S£#G‡Ð¢ç&V6Ö7F–öç3æFWF–Ç5¶÷VåÓç7VÖÖ'“£¦gFW'¶6öçFVçC¢~(ÈBwÐ¢ç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'“£¢×vV&¶—BÖFWF–Ç2ÖÖ&¶W'¶F—7Æ“¦æöæWÐ¢ç&V6Ö7F–öç3æFWF–Ç3ã¦æ÷B‡7VÖÖ'’—¶Ö&v–ã£‚‡ƒ¶÷fW&fÆ÷r×w&¦ç—v†W&WÐ¦&öG•¶FF×7FvSÒ#r%Òææg¶v£W‡Ð¦&öG•¶FF×7FvSÒ#r%Òææb'WGFöã¦f—'7BÖ6†–ÆG¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚63v#rÂ3ss3““¶6öÆ÷#§v†—FS¶&÷&FW#£'‚6öÆ–B6ffF3†GÐ¦&öG•¶FF×7FvSÒ#r%Òææb'WGFöâæw&VVç¶w&–BÖ6öÇVÖã£òÓ¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚3f&&C"Â3“S“2“¶&÷&FW#£'‚6öÆ–B6S†33V¶6öÆ÷#§v†—FS¶föçB×6—¦S£#ƒ¶Ö–âÖ†V–v‡C£C‡‡Ð¢ò¢¶VWF†R&6VÆ–æR&V66ö×7Bv—F†÷WB6öæ6VÆ–ærç’÷VæVBæVÂà¢6Æ÷6VBFWF–Ç2W‡Æ–6—FÇ’W†6ÇVFRF†V—"6öçFVçBg&öÒF†Rw&–BÆ–÷WBâ¢ð¦&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%ÒÖ–ç·FF–æs£¶v£Ð¦&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Ò7f–Ww·FF–æs£g‚‡ƒ¶v£Wƒ¶Æ–vâÖ6öçFVçC§7F'GÐ¦&öG•¶FF×7FvSÒ#r%Òç&V6×66VæW¶†V–v‡C¦6Æ×ƒcG‚Ã&Gf‚ÃG‚—Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×66VæRæ&÷fVBÖ7&÷¶†V–v‡C£S¶Ö‚Ö†V–v‡C¦æöæS·v–GFƒ£WÐ¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'—¶v£7ƒ·FF–æs£W‡Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'’æ6&FÆ–æW¶Ö–âÖ†V–v‡C£·FF–æs£'ƒ¶v£'ƒ¶Æ–æRÖ†V–v‡C£ã'Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'’ç¦‡¶Æ–æRÖ†V–v‡C£ãWÐ¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'’ç—¶föçB×6—¦S£Wƒ¶Æ–æRÖ†V–v‡C£ã'Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'’FWF–Ç2Æ&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç7¶F—7Æ“¦&Æö6³·FF–æs£¶&÷‚×6†F÷s¦æöæWÐ¦&öG•¶FF×7FvSÒ#r%ÒFWF–Ç3¦æ÷B…¶÷VåÒ“ã¦æ÷B‡7VÖÖ'’—¶F—7Æ“¦æöæWÐ¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'’FWF–Ç3ç7VÖÖ'’Æ&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'—¶Ö–âÖ†V–v‡C£CGƒ·FF–æs£g‚—ƒ¶föçB×6—¦S£Wƒ¶Æ–æRÖ†V–v‡C£ã'Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'’FWF–Ç3ç7VÖÖ'—¶F—7Æ“¦fÆWƒ¶Æ–vâÖ—FV×3¦6VçFW'Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'’FWF–Ç5¶÷VåÓâæ6&FÆ–æW¶Ö&v–ã£G‡Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç7¶v£G‡Ð¦&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Òææg·FF–æs£W‚‡‚Ö‚ƒW‚ÆVçb‡6fRÖ&VÖ–ç6WBÖ&÷GFöÒ’—Ð¤ÖVF–†Ö‚Ö†V–v‡C£ƒ#‚—°¢&öG•¶FF×7FvSÒ#r%Ò7f–Wsæƒ·FF–æs£Wƒ¶föçB×6—¦S¦6Æ×ƒ#‚ÃRãggrÃ#W‚—Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'’ç¦‡¶föçB×6—¦S¦6Æ×ƒ#7‚ÃbãGgrÃ#w‚—Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç7¶w&–B×FV×ÆFRÖ6öÇVÖç3§&WVBƒ"ÆÖ–æÖ‚ƒÃg"’—Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3¦Æ7BÖ6†–ÆBÀ¢&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç5¶÷Vå×¶w&–BÖ6öÇVÖã£òÓÐ§Ð¤ÖVF–†Ö‚Ö†V–v‡C£s‚—°¢&öG•¶FF×7FvSÒ#r%Òç&V6×66VæW¶†V–v‡C£cG‡Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'’ç¦‡¶föçB×6—¦S£#7‡Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'’ƒ'·FF–æs£'ƒ¶föçB×6—¦S£g‡Ð§Ð¢ò¢&VfW&Væ6RÖÆ–væVB&V6¢W6RW‡G&†V–v‡BöâFÆÂ†öæW2Â&W6W'fRCG‚F&vWG2â¢ð¢ç&V6×&öw&W77¶F—7Æ“¦w&–C¶§W7F–g’Ö—FV×3¦6VçFW#¶Æ–vâÖ6öçFVçC¦6VçFW#¶v£7ƒ¶6öÆ÷#¢3cs&##¶föçB×vV–v‡C£ƒS¶föçB×6—¦S£Wƒ¶Ö–â×v–GFƒ£Ð¢ç&V6×&öw&W72ÖF÷G7¶F—7Æ“¦fÆWƒ¶v£Gƒ¶§W7F–g’Ö6öçFVçC¦6VçFW#¶Æ–vâÖ—FV×3¦6VçFW'Ð¢ç&V6×&öw&W72ÖF÷G2—·v–GFƒ£—ƒ¶†V–v‡C£—ƒ¶&÷&FW"×&F—W3£SS¶&÷&FW#£‚6öÆ–B33Cs#¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6#†cf"Â33“ƒ“#2“¶&÷‚×6†F÷s£‚'‚3V33sCCWÐ¢ç&V6×&öw&W72ÖF÷G2“¦Æ7BÖ6†–ÆG¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6ffSc–Â6SV33“¶&÷&FW"Ö6öÆ÷#¢6#sv#7Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'“£¦&Vf÷&W¶6öçFVçC¦GG"†FF×7–Ö&öÂ“¶fÆWƒ¦æöæS¶föçB×6—¦S£#ƒ¶Æ–æRÖ†V–v‡C£¶Ö&v–â×&–v‡C£‡ƒ¶6öÆ÷#¢3sƒ3“—Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'’FWF–Ç3ç7VÖÖ'“£¦gFW'¶6öçFVçC¢~(¢s¶Ö&v–âÖÆVgC¦WFó¶föçB×6—¦S£#‡Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'’FWF–Ç5¶÷VåÓç7VÖÖ'“£¦gFW'¶6öçFVçC¢~(ÈBwÐ¢ò¢W6RF†R÷&–v–æÂ7F6¶VB7F–öâÆ–÷WBBF†R3“7ƒsC&VfW&Væ6Rf–Ww÷'Bà¢¶VWF†R6ö×7B6†÷'B×67&VVâfÆÆ&6²f÷"3cƒcCâ¢ð¢ç&V6×F÷–7¶F—7Æ“¦æöæWÐ¤ÖVF–†Ö–âÖ†V–v‡C£s#‚—°¢&öG•¶FF×7FvSÒ#r%Ò7f–Ww¶Æ–vâÖ6öçFVçC§76RÖ&WGvVVã¶fÆWƒ£Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç7¶w&–B×FV×ÆFRÖ6öÇVÖç3£g#¶v£W‡Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6×66VæW¶†V–v‡C¦6Æ×ƒ‚ÃfGf‚ÃC‚—Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'—¶föçB×6—¦S£w‡Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6×F÷–7¶F—7Æ“¦fÆWƒ¶Æ–vâÖ—FV×3¦6VçFW#¶§W7F–g’Ö6öçFVçC§76RÖ&WGvVVã¶v£Gƒ·FF–æs£7‚wƒ¶&÷&FW"×&F—W3£'ƒ¶&÷&FW#£‚6öÆ–B6Sf#CVS¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6ffc–SbÂ6c63#v"“¶6öÆ÷#¢3cs&##·FW‡BÖÆ–vã¦6VçFW#¶föçB×6—¦S£'ƒ¶föçB×vV–v‡C£ƒ¶Æ–æRÖ†V–v‡C£ãWÐ¢ç&V6×F÷–27G&öæw¶F—7Æ“¦&Æö6³¶föçB×6—¦S¦6Æ×ƒw‚ÃWgrÃ#'‚—Ð¢ç&V6×F÷–26ÖÆÇ¶F—7Æ“¦&Æö6³¶föçB×6—¦S£‡Ð§Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'—¶&÷&FW"×&F—W3£““—‡Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç7¶&÷&FW"×&F—W3£#Gƒ¶&÷&FW#£'‚6öÆ–B6ffF3†GÐ¦&öG•¶FF×7FvSÒ#r%Òææb'WGFöâæw&VVç¶&÷&FW"×&F—W3£““—ƒ¶&÷&FW#£'‚6öÆ–B6ffF3s“¶&÷‚×6†F÷s¦–ç6WB‚7‚6C†fc–2Ã7‚G‚3ƒScSWÐ¦&öG•¶FF×7FvSÒ#r%Òç&V6×66VæRæ&÷fVBÖ7&÷¶f–ÇFW#¦æöæS¶ö&¦V7BÖf—C¦6öçF–çÐ¢ò¢7FvRƒ¢÷&–v–æÂ&V6'Gv÷&²æBFV6÷&F—fR–6öç2Â&VÂDôÒ6öçG&öÇ2â¢ð¦&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Ò†VFW"æ'&æG°¢&6¶w&÷VæBÖ–ÖvS§W&Â‚râöFö72öFW6–vâÖÆö6²÷&VfW&Væ6W2ö‡6³"×c×'BÓ"ó‚×&V6çærr“°¢&6¶w&÷VæB×6—¦S£c‚ãBRWFó¶7V7B×&F–ó£ScóS°§Ð¦&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Ò7f–Wsæƒ°¢§W7F–g’Ö6öçFVçC§76RÖ&WGvVVã·FW‡BÖÆ–vã¦ÆVgC¶v£Wƒ°¢&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚63v#rÂ3ƒcC3rC‚RÂ3c3b“°¢&÷&FW"Ö6öÆ÷#¢6ffF3s“¶&÷‚×6†F÷s¦–ç6WB‚'‚6ffcF3"Ã'‚G‚3ƒƒCSSƒƒ°§Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×7FvW°¢fÆWƒ¦æöæS·v†—FR×76S¦æ÷w&¶6öÆ÷#¢6ffcFƒ¶föçB×6—¦S¦6Æ×ƒW‚ÃGgrÃ#‚“°¢&÷&FW#£‚6öÆ–B6#vCƒV¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚3c#–crÂ3##SC“°§Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'—°¢&÷&FW"Ö6öÆ÷#¢6S3F#°¢&÷‚×6†F÷s¦–ç6WB'‚6ffcfC‚Æ–ç6WB7‚6Sf#scÃ7‚G‚6f3CSS°§Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'’ƒ'°¢&÷&FW"×&F—W3£““—ƒ¶&÷&FW#£'‚6öÆ–B6ffF3s“°¢&÷‚×6†F÷s¦–ç6WB‚'‚6Cffc–Ã'‚7‚3sƒC“SS°§Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç7°¢&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6fffFc2Â6ffSV#RS‚RÂ6ffCS“"“°¢&÷‚×6†F÷s£'‚G‚3†SF#cc°§Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'“£¦&Vf÷&W°¢6öçFVçC¢rs·v–GFƒ£3ƒ¶†V–v‡C£3ƒ¶&÷&FW"×&F—W3£Gƒ°¢&6¶w&÷VæBÖ–ÖvS§W&Â‚râöFö72öFW6–vâÖÆö6²÷&VfW&Væ6W2ö‡6³"×c×'BÓ"ó‚×&V6çærr“°¢&6¶w&÷VæB×&WVC¦æò×&WVC¶&6¶w&÷VæB×6—¦S£ƒsã#“bRSC‚ãC‚S°¢&6¶w&÷VæB×÷6—F–öã£BãBRcrã2S°§Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3¦çF‚Ö6†–ÆBƒ"“ç7VÖÖ'“£¦&Vf÷&W¶&6¶w&÷VæB×÷6—F–öã£BãBRsRãWÐ¦&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3¦çF‚Ö6†–ÆBƒ2“ç7VÖÖ'“£¦&Vf÷&W¶&6¶w&÷VæB×÷6—F–öã£BãBRƒ2WÐ¦&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'“¦fö7W2×f—6–&ÆW¶÷WFÆ–æS£7‚6öÆ–B3sC3C¶÷WFÆ–æRÖöfg6WC£'‡Ð¦&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Òææg°¢w&–B×FV×ÆFRÖ6öÇVÖç3¦Ö–æÖ‚ƒÃg"’Ö–æÖ‚ƒÃã†g"“¶Æ–vâÖ—FV×3¦6VçFW#°¢&÷&FW"×F÷£‚6öÆ–B6ffF3†C¶&÷&FW"×&F—W3£#‚#‚°¢&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6ffc†SBÂ6ffC#†B“°§Ð¦&öG•¶FF×7FvSÒ#r%Òææb'WGFöâæw&VVç°¢&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚3vVC32Â333ƒCCRRÂ3cSB“°¢&÷‚×6†F÷s¦–ç6WB‚7‚6SffBÃ7‚G‚3ƒScss°§Ð¤ÖVF–†Ö–âÖ†V–v‡C£s#‚—°¢&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'—¶föçB×6—¦S¦6Æ×ƒ‡‚ÃBã‡grÃ#'‚—Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6×66VæW¶†V–v‡C¦WFó¶7V7B×&F–ó£s#ó##‡Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6×66VæRæ&÷fVBÖ7&÷·v–GFƒ£S¶†V–v‡C£S¶ö&¦V7BÖf—C¦6öçF–çÐ¢&öG•¶FF×7FvSÒ#r%Òç&V6×&öw&W72ÖF÷G2—·v–GFƒ£ƒ¶†V–v‡C£‡Ð§Ð¤ÖVF–†Ö‚Ö†V–v‡C£s—‚—°¢&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'“£¦&Vf÷&W·v–GFƒ£#7ƒ¶†V–v‡C£#7ƒ¶Ö&v–â×&–v‡C£W‡Ð§Ð  ¤ÖVF–†Ö–âÖ†V–v‡C£ƒS‚—°¢&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Ò7f–Ww¶v£—ƒ·FF–æs£‚'‡Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'—·FF–æs£ƒ¶v£w‡Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç7¶v£‡‡Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'—¶Ö–âÖ†V–v‡C£S'ƒ¶föçB×6—¦S£—‡Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6×66VæW¶†V–v‡C¦WFó¶7V7B×&F–ó£s#ó##‡Ð§Ð ¢ò¢&V6¢&÷fVB‚×&V6çær6ö×÷6—F–öââ¶VW÷&–v–æÂ'Gv÷&²æB7GVÂ6öçG&öÇ2â¢ð¦&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Ò7f–Wsæƒ°¢F—7Æ“¦fÆWƒ¶Æ–vâÖ—FV×3¦6VçFW#¶§W7F–g’Ö6öçFVçC§76RÖ&WGvVVã°¢föçB×6—¦S¦6Æ×ƒ‡‚ÃRãgrÃ#W‚“¶Æ–æRÖ†V–v‡C£ã#·FW‡B×6†F÷s£'‚'‚3FS##°§Ð¦&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Ò7f–Wsæƒ£¦&Vf÷&W°¢6öçFVçC¢rs¶fÆWƒ¦æöæS·v–GFƒ¦6Æ×ƒ#g‚Ã‡grÃ3g‚“¶7V7B×&F–ó£¶&÷&FW"×&F—W3£SS°¢&6¶w&÷VæC§W&Â‚râöFö72öFW6–vâÖÆö6²÷&VfW&Væ6W2ö‡6³"×c×'BÓ"ó‚×&V6çærr’æò×&WVB2ãRR2ã’S°¢&6¶w&÷VæB×6—¦S£cs"ãBR“Bã#’S°§Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×F÷–3ç7ã¦f—'7BÖ6†–ÆBÀ¦&öG•¶FF×7FvSÒ#r%Òç&V6×F÷–3ç7ã¦Æ7BÖ6†–ÆG°¢FF–æs£G‚‡ƒ¶&÷&FW#£‚6öÆ–B6ff3“f¶&÷&FW"×&F—W3£““—ƒ°¢&÷‚×6†F÷s¦–ç6WB‚6ffc662Ã‚7‚3†cF#SCC·v†—FR×76S¦æ÷w&°§Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×F÷–3ç7ã¦f—'7BÖ6†–ÆG°¢&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚63v#rÂ3s3S“¶6öÆ÷#¢6ffc†Fc°§Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×F÷–3ç7ã¦Æ7BÖ6†–ÆG°¢&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6fffFcÂ6ffFfB“¶6öÆ÷#¢3cs&##°§Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'“âæ6&FÆ–æSâç¦‡¶föçB×vV–v‡C£ƒSÐ¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'“âæ6&FÆ–æSâç—°¢&6¶w&÷VæC¦Æ–æV"Öw&F–VçBƒ“FVrÂ6cfcv6RÂ6F&Ss–Â6cfcv6R“¶föçB×vV–v‡C£sS°§Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'“âæ6&FÆ–æSæF—c¦Æ7BÖ6†–ÆC¦æ÷B‚ç¦‚“¦æ÷B‚ç’—°¢&÷&FW#£‚6öÆ–B6Sf#CVS¶&÷&FW"×&F—W3£““—ƒ¶&6¶w&÷VæC¦Æ–æV"Öw&F–VçB‚6fffcÂ6ffFV#“°¢FF–æs£G‚wƒ¶föçB×6—¦S¦6Æ×ƒG‚ÃGgrÃ‡‚“¶föçB×vV–v‡C£sS¶6öÆ÷#¢3cs&##¶Æ–æRÖ†V–v‡C£ãƒ°§Ð¦&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'“£¦&Vf÷&W¶&÷‚×6†F÷s£‚6#ssc3'Ð¦&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Òææg°¢w&–B×FV×ÆFRÖ6öÇVÖç3¦Ö–æÖ‚ƒÃg"’Ö–æÖ‚ƒÃã†g"“¶w&–B×FV×ÆFRÖ&V3¢&&6²&öw&W72"&f–æ—6‚f–æ—6‚#°§Ð¦&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Òææcæ'WGFöã¦f—'7BÖ6†–ÆG¶w&–BÖ&V¦&6·Ð¦&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Òææcâç&V6×&öw&W77¶w&–BÖ&V§&öw&W77Ð¦&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Òææcæ'WGFöâæw&VVç°¢w&–BÖ&V¦f–æ—6ƒ¶F—7Æ“¦fÆWƒ¶Æ–vâÖ—FV×3¦6VçFW#¶§W7F–g’Ö6öçFVçC¦6VçFW#¶v£‡ƒ°¢6öÆ÷#¢6ffc–Sc¶föçB×vV–v‡C£“·FW‡B×6†F÷s£'‚'‚3#3SSƒ°§Ð¦&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Òææcæ'WGFöâæw&VVã£¦&Vf÷&W°¢6öçFVçC¢rs·v–GFƒ£3ƒ¶7V7B×&F–ó£¶fÆWƒ¦æöæS¶&÷&FW"×&F—W3£Wƒ°¢&6¶w&÷VæC§W&Â‚râöFö72öFW6–vâÖÆö6²÷&VfW&Væ6W2ö‡6³"×c×'BÓ"ó‚×&V6çærr’æò×&WVB’ã"R“‚ã"S°¢&6¶w&÷VæB×6—¦S£ƒsã2RSC‚ãS°§Ð¤ÖVF–†Ö–âÖ†V–v‡C£s#‚—°¢&öG•¶FF×7FvSÒ#r%Òç&V6×66VæW¶&÷&FW"×&F—W3£‡‡Ð¢&öG•¶FF×7FvSÒ#r%Òç&V6Ö7F–öç3æFWF–Ç3ç7VÖÖ'“£¦&Vf÷&W¶Ö&v–â×&–v‡C£'‡Ð§Ð¤ÖVF–†Ö‚Ö†V–v‡C£s—‚—°¢&öG•¶FF×7FvSÒ#r%Òç&V6×7F÷'“âæ6&FÆ–æSæF—c¦Æ7BÖ6†–ÆC¦æ÷B‚ç¦‚“¦æ÷B‚ç’—·FF–æs£'‚W‡Ð¢&öG•¶FF×67&VVãÒ&ÆW76öâ%Õ¶FF×7FvSÒ#r%Òææcæ'WGFöâæw&VVã£¦&Vf÷&W·v–GFƒ£#G‡Ð§Ð¦°¢6öç7BF÷–3ÖVÂ‚vF—brÂrrÂw&V6×F÷–2r“°¢6öç7BF÷–5FW‡CÖVÂ‚w7âr“°¢6öç7BF÷–46†–æW6SÖVÂ‚w7G&öærrÇVW7F–öå³Ò“·F÷–46†–æW6RæÆæsÒw¦‚Ô†ç2s°¢F÷–5FW‡BæVæB‡F÷–46†–æW6RÆVÂ‚w6ÖÆÂrÇVW7F–öå³Ò’“°¢F÷–2æVæB†VÂ‚w7ârÂ}
+=í¢r’ÇF÷–5FW‡BÆVÂ‚w7ârÂ}	­¢m}ÝÃòr’“°¢f–Wræ–ç6W'D&Vf÷&R‡F÷–2ÇF—FÆR“°¢6öç7B&V6&FvSÖVÂ‚w7ârÂs‚ó‚rÂw&V6×7FvRr“°¢&V6&FvRç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂ}
+Ý-ò‚r‚r“°¢F—FÆRæVæB‡&V6&FvR“°¢6öç7B66VæSÖVÂ‚vF—brÂrrÂw&V6×66VæRr“°¢òò–ÆÇW7G&F–öâg&öÒF†RW†7B7F÷&VB&VfW&Væ6RÂW†6ÇVF–ærF†RW†×ÆR7F÷'’æBf¶R'WGFöç2à¢66VæRæVæB‡7G&VWE&VfW&Væ6T'B‚w&V6×66VæRrÂv&÷fVBÖ7&÷r’“°¢6öç7B7VÖÖ'“ÖVÂ‚w6V7F–öârÂrrÂw&V6×7F÷'’r“°¢6öç7B7F÷'”†VF–æsÖVÂ‚vƒ"rÂ}	Ííò-íòr“°¢7VÖÖ'’æVæB‡7F÷'”†VF–ær“°¢6öç7B&V6Ö6†ÆÆVævU&V6æÆVæwFƒö6†ÆÆVævU&V6¦6ÆÅ&V6°¢–b‡&V6æÆVæwF‚—°¢6öç7BÆ–æW3×&V6æÖ‡ƒÓå·‚ç¦‚Ç‚ç’Ç‚ç'UÒ“°¢7VÖÖ'’æVæB†VÂ‚wrÆ6†ÆÆVævU&V6æÆVæwFƒò}	ýâí--]-2"7G&VWB6†ÆÆVævRs¢}	ýâí--]-Â"}-íÝ­RrÂw7V"r’“°¢7VÖÖ'’æVæB‡‡&6R…¶Æ–æW2æÖ‡ƒÓç…³Ò’æ¦ö–â‚rr’ÆÆ–æW2æÖ‡ƒÓç…³Ò’æ¦ö–â‚rr’ÆÆ–æW2æÖ‡ƒÓç…³%Ò’æ¦ö–â‚rr•Ò’“°¢6öç7B7FGW3×7FGW4Æ–æR‚’ÇÆ“×Æ”6öçG&öÂ†Æ–æW2Â}	ýí½=-Â-íârÇ7FGW2“°¢–b‡Æ’—°¢6öç7B7F÷'”†VFW#ÖVÂ‚vF—brÂrrÂw&V6×7F÷'’Ö†VFW"r“°¢7F÷'”†VF–ærç&WÆ6Uv—F‚‡7F÷'”†VFW"“°¢Æ’çFW‡D6öçFVçCÒ~)š¢s°¢Æ’ç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂ}	ýí½=-Â-íâr“°¢7F÷'”†VFW"æVæB‡7F÷'”†VF–ærÇÆ’“°¢7VÖÖ'’æVæB‡7FGW2“°¢ÖVÇ6R7VÖÖ'’æVæB†VÂ‚wrÂ}	í}-=}­-í‚ýí­Ý]Mí-=ýÝârÂw7V"r’“°¢òòFòæ÷BÖ—‚÷76–&Ç’6öçG&F–7F÷'’7FFVÖVçG2g&öÒF–ffW&VçBW†W&6—6W2à¢–b†6†ÆÆVævU&V6æÆVæwF‚bf6ÆÅ&V6æÆVæwF‚—7VÖÖ'’æVæB†FWF–Ç2‚}	-íòr}-íÝ­rÂââæ6ÆÅ&V6æÖ‡ƒÓç‡&6R…·‚ç¦‚Ç‚ç’Ç‚ç'UÒ’’’“°¢ÖVÇ6R7VÖÖ'’æVæB†VÂ‚wrÂ}	ýí­Ý]"ýíM--]mMÝÝ½Rí--]-í"M½ò­}â	í--]-Â	ýÝMR½‚ýíM‚7G&VWB6†ÆÆVævRârÂw7V"r’“°¢f–WræVæB‡7G–ÆRÇ66VæRÇ7VÖÖ'’“°¢6öç7B7F÷'”&÷‚ÒFWF–Ç2‚}	}ý-Â-íâ-íâr“°¢–b‡7F÷'’’°¢6öç7BÆ–W"ÒVÂ‚vVF–òr“°¢Æ–W"æ6öçG&öÇ2ÒG'VS°¢Æ–W"ç7&2Ò7F÷'“°¢7F÷'”&÷‚æVæB‡Æ–W"Â'WGFöâ‚}
+=M½-Â}ýÂrÂ‚’Óâ°¢–b‡W'6—7B‡&V6÷&F–æt¶W’ÂçVÆÂ’’²7F÷'’ÒçVÆÃ²&VæFW"‚“²Ð¢Ò’“°¢ÒVÇ6R°¢7F÷'”&÷‚æVæB†VÂ‚wrÂ}
+­m‚Â­¢M]½â	}ýÂí]Ý-òÝÝ-íÂ=-í--R-í½Í­âýí½RÝm-ò*½
+í]Ý-Ì+²âr’“°¢ÆWBVæF–æs°¢6öç7B7FGW2Ò7FGW4Æ–æR‚“°¢6öç7B6fRÒ'WGFöâ‚}
+í]Ý-Â"-í‚rÂ‚’Óâ°¢–b‚VæF–ær’&WGW&ã°¢6öç7BfW'6–öâÒ67&VVåfW'6–öã°¢6öç7B&VFW"ÒæWrf–ÆU&VFW"‚“°¢&VFW"æöæÆöBÒ‚’Óâ°¢–b‡fW'6–öâÓÒ67&VVåfW'6–öâ’&WGW&ã°¢–b‚W'6—7B‡&V6÷&F–æt¶W’Â&VFW"ç&W7VÇB’’²7FGW2çFW‡D6öçFVçBÒ}	}ýÂÝR=M½íÂí]Ý-Ââs²&WGW&ã²Ð¢7F÷'’Ò&VFW"ç&W7VÇC°¢&VæFW"‚“°¢Ó°¢&VFW"æöæW'&÷"Ò‚’Óâ²7FGW2çFW‡D6öçFVçBÒ}	}ýÂÝR=M½íÂýí}--Ââs²Ó°¢&VFW"ç&VD4FFU$Â‡VæF–ær“°¢Ò“°¢6fRæ†–FFVâÒG'VS°¢&V6÷&FW"‡7F÷'”&÷‚Â&Æö"Óâ²VæF–ærÒ&Æö#²6fRæ†–FFVâÒfÇ6S²Ò“°¢7F÷'”&÷‚æVæB‡6fRÂ7FGW2“°¢Ð¢6öç7BW'&÷%æVÃÖFWF–Ç2‚}
+}ííí¢rÆVÂ‚wrÂ}	ýíM--]mMÝÝ½Rý}½­í-½Rí­‚ÝRím]Ý-½Ââ	ím]Ý­-íÝí"ýí­Ý]Mí-=ýÝâr’“°¢–b†6†ÆÆVævU&W7VÇCòçVæ¶æ÷vâæÆVæwF‚–W'&÷%æVÂæVæB†VÂ‚wrÂ}
+}-Âí--]-ÝR=M½íÂ=-]]ÝÝâýíÝý-Ââ
+Ý-âÝRMí­}ÝÝòý}½­í-òí­âr’“°¢6öç7B&Wf–WuæVÃÖFWF–Ç2‚}
+}-âýí--í-Âr“°¢6öç7B&Wf–WsÕµÓ°¢–b‚&W7VÇBæÆ—7FVæ–ær—&Wf–WrçW6‚‡VW7F–öâ“°¢–b‚6†ÆÆVævU&W7VÇCòæÖööB—&Wf–WrçW6‚†6Æ—Æ–æR“°¢–b‚6†ÆÆVævU&W7VÇCòç&V6—&ö6Â—&Wf–WrçW6‚…²~KÚY.ûÉòrÂtìyæSòrÂ}	-³òuÒ“°¢–b‚&Wf–WræÆVæwF‚—&Wf–WrçW6‚‡VW7F–öâ“°¢&Wf–WuæVÂæVæB‚ââç&Wf–WræÖ‡ƒÓç‡&6R‡‚’’“°¢6öç7B&öw&W75æVÃÖFWF–Ç2‚}	Íí’ýí=]rÀ¢VÂ‚wrÇ&W7VÇBæÆ—7FVæ–æsò}	=Mí-ÝS¢-½ýí½Ý]Ýâs¢}	=Mí-ÝS¢ýí--í-Âr’À¢VÂ‚wrÆ6ÆÅ&V6æÆVæwFƒò}	}-íÝí£¢]-ÂýíM--]mMÝÝ½Rí--]-²s¢}	}-íÝí£¢Ý]"ýíM--]mMÝÝ½Rí--]-í""-]­=]Âýí]íMRr’À¢VÂ‚wrÆ6†ÆÆVævU&W7VÇCò†6†ÆÆVævU&W7VÇBæ6ö×ÆWFSò†6†ÆÆVævUv476—7FVCòu7G&VWB6†ÆÆVævS¢-½ýí½Ý]ÒýíM­}­í’s¢u7G&VWB6†ÆÆVævS¢-½ýí½Ý]ÒÍí-íý-]½ÍÝâr“¢u7G&VWB6†ÆÆVævS¢ÝR}-]Òr“¢‡&W7VÇBæÖ—76–öãòu7G&VWB6†ÆÆVævS¢Ý]R-½ýí½Ý]Òs¢u7G&VWB6†ÆÆVævS¢Ý]"ýíý½-­‚r’’À¢VÂ‚wrÇ&W7VÇBæ'V–ÆFW#ò}	­íÝ-=­-í¢r·&W7VÇBæ'V–ÆFW"çF÷FÂ²s²Íí-íý-]½ÍÝã¢r·&W7VÇBæ'V–ÆFW"æ–æFWVæFVçC¢}	­íÝ-=­-í¢Ý]"í]ÝÝÝí=â]}=½Í--r’À¢VÂ‚wrÂ}	]í=½M³¢r·&W7VÇBçw&—GFVâæÆVæwF‚²ró2r’À¢7F÷'”&÷‚“°¢6öç7BæVÇ3ÖVÂ‚vF—brÂrrÂw&V6Ö7F–öç2r“°¢f÷"†6öç7B·æVÂÇ7–Ö&öÅÒöbµ¶W'&÷%æVÂÂ~(ÉRuÒÅ·&Wf–WuæVÂÂ~(k²uÒÅ·&öw&W75æVÂÂ~)jRuÕÒ—°¢æVÂçVW'•6VÆV7F÷"‚w7VÖÖ'’r’æFF6WBç7–Ö&öÃ×7–Ö&öÃ°¢æVÂç6WDGG&–'WFR‚væÖRrÂw7G&VWB×&V6ÖFWF–Ç2r“°¢æVÂæFDWfVçDÆ—7FVæW"‚wFövvÆRrÂ‚“Óç¶–b‡æVÂæ÷Vâ–f÷"†6öç7B÷F†W"öbæVÇ2æ6†–ÆG&Vâ––b†÷F†W"Ó×æVÂ–÷F†W"æ÷VãÖfÇ6WÒ“°¢æVÇ2æVæB‡æVÂ“°¢Ð¢f–WræVæB‡æVÇ2“°¢6öç7B&V6&öw&W73ÖVÂ‚vF—brÂrrÂw&V6×&öw&W72r“·&V6&öw&W72ç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂ}
+Ý-ò‚r‚r“°¢6öç7BF÷G3ÖVÂ‚w7ârÂrrÂw&V6×&öw&W72ÖF÷G2r“¶F÷G2ç6WDGG&–'WFR‚v&–Ö†–FFVârÂwG'VRr“¶f÷"†ÆWB“Ó¶“Ãƒ¶’²²–F÷G2æVæB†VÂ‚v’r’“°¢&V6&öw&W72æVæB†VÂ‚w7ârÂs‚ó‚r’ÆF÷G2“¶æbæVæB‡&V6&öw&W72Æ'WGFöâ‚}	}-]-Â=í¢rÂ‚“Óç·W'6—7B†ÆW76öä¶W’Ç&W7VÇB“¶vò‚Ó—ÒÂvw&VVâr’“°¢Ð§Ð ¦Fö7VÖVçBævWDVÆVÖVçD'”–B‚v†öÖRr’æöæ6Æ–6²Ò‚’Óâvò‚Ó“°§&VæFW"‚“°
