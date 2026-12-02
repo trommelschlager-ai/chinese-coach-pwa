@@ -96,7 +96,7 @@ with sync_playwright() as p:
             click("Далее")
             assert page.locator("body").get_attribute("data-stage")=="4"
             open_stage(4);capture("05-messages")
-            open_stage(5);capture("06-incoming")
+            click("К звонку");capture("05-incoming")
             assert page.get_by_role("button",name="☎ Позвонить самому").is_visible()
             click("Ответить");capture("06-active")
             assert page.locator(".call-timer").is_visible()
@@ -115,7 +115,14 @@ with sync_playwright() as p:
             assert page.locator(".call-phrase .py").is_visible()
             capture("06-followup")
             click("Завершить")
-            click("К Street Challenge")
+            click("К конструктору")
+            capture("06-builder")
+            for words in [("我","有点","累"),("我","有点","忙"),("你","最近","怎么样")]:
+                for word in words:
+                    page.locator(".draft-builder-host").get_by_role("button",name=word,exact=True).click()
+                click("Проверить")
+                assert "Правильно" in page.locator(".draft-builder-host #status").inner_text()
+                click("К Street Challenge" if words[0]=="你" else "Далее →")
             capture("07-challenge")
             page.locator("#view textarea").fill("马马虎虎。你呢？");click("Проверить")
             assert "Выполнено самостоятельно." in page.get_by_role("status").inner_text()
@@ -160,7 +167,7 @@ with sync_playwright() as p:
         page.route("**/panda-street-hsk2-audio/L01-037.mp3",lambda route: route.fulfill(status=404,body=""))
         page.clock.install()
         page.goto(URL)
-        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).go(5)")
+        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).openLessonCall()")
         page.clock.run_for(2500)
         assert page.evaluate("window.__ringNotes")>=4, "incoming ringtone did not repeat"
         page.get_by_role("button",name="Ответить",exact=True).click()
@@ -189,14 +196,14 @@ with sync_playwright() as p:
             page.evaluate("window.__lastAudio.onended?.()")
         assert mouth.evaluate("(n)=>getComputedStyle(n).animationName")=="none", "mouth still animated after playback"
         page.locator("#home").click()
-        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).go(5)")
+        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).openLessonCall()")
         page.get_by_role("button",name="Ответить",exact=True).click()
         page.get_by_role("button",name="Написать",exact=True).click()
         page.evaluate("window.__callAudioStarts.length=0")
         page.clock.run_for(1500)
         assert page.evaluate("window.__callAudioStarts.length")==0, "delayed audio interrupted typing"
         page.locator("#home").click()
-        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).go(5)")
+        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).openLessonCall()")
         page.get_by_role("button",name="Ответить",exact=True).click()
         page.get_by_role("button",name="Говорить",exact=True).click()
         page.evaluate("window.__callAudioStarts.length=0")
@@ -221,14 +228,14 @@ with sync_playwright() as p:
         assert page.get_by_text("好，我们下次再聊吧！",exact=True).is_visible()
         assert page.locator("body").get_attribute("data-call-state")=="ended"
         page.locator("#home").click()
-        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).go(5)")
+        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).openLessonCall()")
         page.clock.run_for(100)
         page.get_by_role("button",name="Отклонить",exact=True).click()
         ring_notes=page.evaluate("window.__ringNotes")
         page.clock.run_for(3000)
         assert page.evaluate("window.__ringNotes")==ring_notes, "ringtone continued after decline"
         page.locator("#home").click()
-        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).go(5)")
+        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).openLessonCall()")
         page.clock.run_for(19000)
         ring_notes=page.evaluate("window.__ringNotes")
         page.clock.run_for(5000)
@@ -260,7 +267,7 @@ with sync_playwright() as p:
           };
         })();""")
         page.goto(URL)
-        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).go(5)")
+        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).openLessonCall()")
         page.get_by_role("button",name="Ответить",exact=True).click()
         page.wait_for_function("window.__realCallAudio?.length>=2 && window.__realCallAudio[1].started",timeout=20000)
         audio=page.evaluate("window.__realCallAudio")
