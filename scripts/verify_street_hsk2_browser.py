@@ -90,9 +90,24 @@ with sync_playwright() as p:
             for n in range(4):
                 if n>0: click("Далее")
                 capture(f"02-{n+1}")
+                if n==1:
+                    assert page.get_by_text("Умирать, смерть",exact=True).is_visible()
+                    assert page.get_by_text("В разговоре",exact=True).is_visible()
                 if n==2:
+                    click("累")
+                    assert page.get_by_role("status").get_by_text("Попробуй другое слово.").is_visible()
                     for word in ["我","有点","累"]: click(word)
                     assert page.get_by_text("我有点累。",exact=True).is_visible()
+                    click("Сбросить")
+                    assert page.get_by_text("Нажимай на слова",exact=True).is_visible()
+                if n==3:
+                    field=page.get_by_role("textbox",name="Ответ на китайском")
+                    field.fill("我有点累。")
+                    click("Проверить")
+                    assert page.get_by_role("status").get_by_text("Состояние понято.").is_visible()
+                    field.fill("北京")
+                    click("Проверить")
+                    assert page.get_by_role("status").get_by_text("Пока не удалось подтвердить смысл.",exact=False).is_visible()
             click("Далее");capture("03-listening")
             assert page.locator("body").get_attribute("data-stage")=="2"
             assert page.locator(".approved-listening-host .choice").count()==3
@@ -120,6 +135,17 @@ with sync_playwright() as p:
             click("Далее")
             assert page.locator("body").get_attribute("data-stage")=="4"
             capture("05-messages")
+            assert page.get_by_role("button",name="Прослушать сообщение").is_enabled()
+            reply=page.get_by_role("textbox",name="Ответ Панде")
+            assert not reply.is_visible()
+            example=page.get_by_text("你先忙吧！",exact=True)
+            assert not example.is_visible()
+            page.locator("summary").get_by_text("Подсказка",exact=True).click()
+            assert example.is_visible()
+            click("Написать")
+            reply.fill("你先忙吧！")
+            click("Отправить")
+            assert page.get_by_role("status").get_by_text("Ответ подходит.").is_visible()
             click("К звонку");capture("05-incoming")
             assert page.get_by_role("button",name="☎ Позвонить самому").is_visible()
             click("Ответить");capture("06-active")
