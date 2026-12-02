@@ -579,8 +579,7 @@ function render() {
       return;
     }
     const labels=['Разговорные выражения','Секреты китайской речи','Конструктор предложений','Разговорная мини-практика'];
-    const screenLabel=el('p','Этап 2 · экран '+(substep+1)+'/4','sub');
-    if(substep===0)view.append(screenLabel);
+    const screenLabel=el('span','Экран '+String(substep+1).padStart(2,'0')+'/04','sub');
     const status=statusLine();
     if(substep===0){
       const item=streetPhrases[phraseIndex];
@@ -621,7 +620,9 @@ body[data-stage="1"][data-substep="0"] .phrase-hero-card .py{background:#dce89a;
 }
 body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#cb8b38,#773600);border:1px solid #ffd78b;color:white;font-weight:850}
 `;view.append(design);
-      const lessonBanner=el('div','','phrase-lesson-banner');lessonBanner.append(el('strong','最近怎么样？'),el('span','Урок 1 · Zuìjìn zěnmeyàng? · Как жизнь?'));view.append(lessonBanner);
+      const lessonBanner=el('div','','phrase-lesson-banner');lessonBanner.append(el('strong','最近怎么样？'),el('span','Урок 1 · Zuìjìn zěnmeyàng? · Как жизнь?'));view.insertBefore(lessonBanner,title);
+      screenLabel.classList.add('phrase-screen-count');
+      title.append(screenLabel);
       const card=phrase(item);card.classList.add('phrase-hero-card');view.append(card);
       if(phraseIndex===0){
         const scene=el('div','','phrase-dialogue-scene'),art=streetReferenceArt('phrases-panda','phrase-panda-art');
@@ -730,7 +731,9 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
         const value=assessChallenge(field.value);
         status.textContent=value.mood?'Состояние понято.':'Пока не удалось подтвердить смысл. Попробуй проще.';
       },'primary'));
-      view.append(teaching,examples,group(...(control?[control]:[]),write),entry,status);
+      const practiceActions=group(...(control?[control]:[]),write);
+      practiceActions.classList.add('practice-actions');
+      view.append(teaching,examples,practiceActions,entry,status);
     }
     const progressMark=el('span','','phrase-step-progress');
     progressMark.setAttribute('aria-label','Экран '+(substep+1)+' из 4');
