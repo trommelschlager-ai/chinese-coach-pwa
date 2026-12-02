@@ -538,3 +538,7 @@ body[data-stage="7"] #view > h1:has(.recap-stage) {
   border-radius:inherit;
   box-shadow:inset 0 1px #fff9db,0 2px 3px #88480e44;
 }
+
+.call-help[hidden] {display:none}
+.call-help .cardline {padding:4px;text-align:left}
+.call-help > button {min-height:44px}

@@ -51,7 +51,14 @@ async function loadVerifiedGreeting(signal){
     return verifiedGreeting;
   }catch{return null;}
 }
-const lookupLessonAudio = text => (String(text??'').replace(/[\s\p{P}]/gu,'')==='喂'?verifiedGreeting:null) || lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true}) || reusedLessonAudio.find(clip=>clip.hanzi.replace(/[\s\p{P}]/gu,'')===String(text??'').replace(/[\s\p{P}]/gu,'')) || null;
+// Exact male recording from the native-reviewed, owner-approved pack in PR #342.
+const openingHint = ['你可以说：还行。','Nǐ kěyǐ shuō: hái xíng.','Можно сказать: «Нормально».'];
+const openingHintAudio = Object.freeze({
+  hanzi: openingHint[0],
+  src: './assets/panda-street-audio/hsk2-pack01-20261202/12_you_can_say_okay.mp3',
+  voiceId: STREET_APPROVED_MALE_VOICE_ID
+});
+const lookupLessonAudio = text => text===openingHint[0] ? openingHintAudio : (String(text??'').replace(/[\s\p{P}]/gu,'')==='喂'?verifiedGreeting:null) || lookupApprovedStreetMaleMp3(text, lessonAudio, {allowUserReviewed: true}) || reusedLessonAudio.find(clip=>clip.hanzi.replace(/[\s\p{P}]/gu,'')===String(text??'').replace(/[\s\p{P}]/gu,'')) || null;
 const stages = ['Новые слова и иероглифы','Ключевые фразы и выражения','Аудирование','Произношение и тоны','Диалог','Конструктор предложений','Street Challenge','Моя история и итоги'];
 const words=LESSON1.words;
 const streetPhrases=LESSON1.phrases;
@@ -468,9 +475,22 @@ function dialog(host, state, isMission) {
   field.hidden=true;send.hidden=true;
   const showText=phoneButton('Написать','✎',()=>{stopSpeech();stopAudio();field.hidden=false;send.hidden=false;field.focus()});
   if(speak){speak.className='green call-mic';speak.prepend(phoneIcon('mic'));const action=speak.onclick;speak.onclick=()=>{field.hidden=false;send.hidden=false;action()};host.append(speak)}else{const unavailable=button('Говорить',()=>{},'call-mic');unavailable.disabled=true;unavailable.setAttribute('aria-label','Голосовой ввод недоступен в этом браузере');host.append(unavailable)}
-  const hint=el('p',help,'panel');hint.hidden=true;
+  const hint=el('section','','panel call-help');
+  hint.hidden=true;
+  const helpText=el('p',help);helpText.lang='zh-Hans';hint.append(helpText);
+  if(prompt===OPEN){
+    hint.append(phrase(openingHint),button('Послушать подсказку',()=>{
+      stopSpeech();
+      playClips([openingHint],status);
+    }));
+  }
   const controls=el('div','','call-controls');
-  controls.append(showText,phoneButton('Подсказка','💡',()=>{hint.hidden=!hint.hidden}),phoneButton('Завершить','☎',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
+  const hintButton=phoneButton('Подсказка','💡',()=>{
+    hint.hidden=!hint.hidden;
+    hintButton.setAttribute('aria-expanded',String(!hint.hidden));
+  });
+  hintButton.setAttribute('aria-expanded','false');
+  controls.append(showText,hintButton,phoneButton('Завершить','☎',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
   host.append(controls,field,send,status,hint);
 }
 

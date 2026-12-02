@@ -387,22 +387,31 @@ with sync_playwright() as p:
         assert audio[0]["rate"]==1, "approved greeting must not be slowed down again"
         assert audio[1]["src"].endswith("/05.mp3"), "the approved opening question must follow the greeting"
         assert audio[1]["rate"]==1 and not audio[1]["error"]
+        page.wait_for_function("window.__realCallAudio[1]?.ended",timeout=10000)
+        hint_play=page.get_by_role("button",name="Послушать подсказку",exact=True)
+        assert not hint_play.is_visible()
+        page.get_by_role("button",name="Подсказка",exact=True).click()
+        assert page.get_by_text("你可以说：还行。",exact=True).is_visible()
+        hint_play.click()
+        page.wait_for_function("window.__realCallAudio[2]?.ended",timeout=10000)
+        hint_audio=page.evaluate("window.__realCallAudio[2]")
+        assert hint_audio["src"].endswith("/12_you_can_say_okay.mp3") and hint_audio["started"] and not hint_audio["error"]
         page.get_by_role("button",name="Завершить",exact=True).click()
         assert page.locator("body").get_attribute("data-audio-playing")=="no"
         page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).go(2)")
         page.get_by_role("button",name="Воспроизвести диалог",exact=True).click()
-        page.wait_for_function("window.__realCallAudio[3]?.ended",timeout=12000)
-        listening=page.evaluate("window.__realCallAudio.slice(2)")
+        page.wait_for_function("window.__realCallAudio[4]?.ended",timeout=12000)
+        listening=page.evaluate("window.__realCallAudio.slice(3)")
         assert [x["src"].split("/")[-1] for x in listening]==["05.mp3","06.mp3"]
         assert all(x["started"] and x["ended"] and not x["error"] for x in listening)
         page.locator(".approved-listening-host .choice[data-answer=B]").click()
         assert page.evaluate("JSON.parse(localStorage.getItem('panda-street-hsk2-lesson1-flow')).listening")
         page.get_by_role("button",name="Далее",exact=True).click()
         page.get_by_role("button",name="Слушать эталон",exact=False).click()
-        page.wait_for_function("window.__realCallAudio[4]?.ended",timeout=10000)
-        example=page.evaluate("window.__realCallAudio[4]")
+        page.wait_for_function("window.__realCallAudio[5]?.ended",timeout=10000)
+        example=page.evaluate("window.__realCallAudio[5]")
         assert example["src"].endswith("/01.mp3") and example["started"] and not example["error"]
-        print("Real browser media: verified call opening, listening dialogue and pronunciation example")
+        print("Real browser media: verified call opening, spoken hint, listening dialogue and pronunciation example")
     except Exception as e:
         FAIL.append(f"real lesson media playback: {e}")
         page.screenshot(path=str(OUT/"real-lesson-media-failure.png"),full_page=True)
