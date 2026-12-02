@@ -683,6 +683,26 @@ body[data-screen="lesson"][data-stage="7"] .nav{padding:5px 8px max(5px,env(safe
   body[data-stage="7"] .recap-story .zh{font-size:23px}
   body[data-stage="7"] .recap-story h2{padding:2px;font-size:16px}
 }
+/* Reference-aligned recap: use extra height on tall phones, preserve 44px targets. */
+.recap-progress{display:grid;justify-items:center;align-content:center;gap:3px;color:#672b12;font-weight:850;font-size:15px;min-width:0}
+.recap-progress-dots{display:flex;gap:4px;justify-content:center;align-items:center}
+.recap-progress-dots i{width:9px;height:9px;border-radius:50%;border:1px solid #347121;background:linear-gradient(#b8f16b,#398923);box-shadow:0 1px 2px #5c371d45}
+.recap-progress-dots i:last-child{background:linear-gradient(#ffe69a,#e5a331);border-color:#b77b13}
+body[data-stage="7"] .recap-actions>details>summary::before{content:attr(data-symbol);flex:none;font-size:20px;line-height:1;margin-right:8px;color:#783909}
+body[data-stage="7"] .recap-story details>summary::after{content:'›';margin-left:auto;font-size:20px}
+body[data-stage="7"] .recap-story details[open]>summary::after{content:'⌄'}
+@media(min-height:741px){
+  body[data-stage="7"] .recap-actions{grid-template-columns:1fr}
+  body[data-stage="7"] .recap-scene{height:clamp(90px,15dvh,140px)}
+  body[data-stage="7"] .recap-actions>details>summary{font-size:17px}
+}
+@media(min-height:850px){
+  body[data-screen="lesson"][data-stage="7"] #view{gap:9px;padding:10px 12px}
+  body[data-stage="7"] .recap-story{padding:10px;gap:7px}
+  body[data-stage="7"] .recap-actions{gap:8px}
+  body[data-stage="7"] .recap-actions>details>summary{min-height:52px;font-size:19px}
+  body[data-stage="7"] .recap-scene{height:clamp(130px,17dvh,160px)}
+}
 `;
     const scene=el('div','','recap-scene');
     // Illustration from the exact stored reference, excluding the example story and fake buttons.
@@ -746,13 +766,16 @@ body[data-screen="lesson"][data-stage="7"] .nav{padding:5px 8px max(5px,env(safe
       el('p','Иероглифы: '+result.written.length+'/3'),
       storyBox);
     const panels=el('div','','recap-actions');
-    for(const panel of [errorPanel,reviewPanel,progressPanel]){
+    for(const [panel,symbol] of [[errorPanel,'⌕'],[reviewPanel,'↻'],[progressPanel,'▥']]){
+      panel.querySelector('summary').dataset.symbol=symbol;
       panel.setAttribute('name','street-recap-details');
       panel.addEventListener('toggle',()=>{if(panel.open)for(const other of panels.children)if(other!==panel)other.open=false});
       panels.append(panel);
     }
     view.append(panels);
-    nav.append(button('Завершить урок',()=>{persist(lessonKey,result);go(-1)},'green'));
+    const recapProgress=el('div','','recap-progress');recapProgress.setAttribute('aria-label','Этап 8 из 8');
+    const dots=el('span','','recap-progress-dots');dots.setAttribute('aria-hidden','true');for(let i=0;i<8;i++)dots.append(el('i'));
+    recapProgress.append(el('span','8/8'),dots);nav.append(recapProgress,button('Завершить урок',()=>{persist(lessonKey,result);go(-1)},'green'));
   }
 }
 
