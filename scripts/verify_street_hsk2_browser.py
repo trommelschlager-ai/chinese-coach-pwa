@@ -236,6 +236,12 @@ with sync_playwright() as p:
                 assert page.locator(".recap-actions").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length === 1"), "recap action cards must be stacked as in the reference"
                 assert page.locator(".recap-scene").evaluate("(el) => el.getBoundingClientRect().height >= 100"), "recap illustration too small"
             assert page.locator(".recap-actions > details").count()==3
+            assert page.locator(".recap-progress-dots i").count()==8
+            assert page.locator(".recap-stage").inner_text()=="8/8"
+            assert page.locator(".recap-actions > details > summary").evaluate_all(
+                """els => els.length === 3 && els.every(el => getComputedStyle(el, '::before').backgroundImage.includes('08-recap.png')) && new Set(els.map(el => getComputedStyle(el, '::before').backgroundPosition)).size === 3"""
+            ), "recap actions must use three distinct original reference icon crops"
+
 
             assert "马马虎虎。" in page.locator(".recap-story .zh").first.inner_text()
             assert "По ответу в Street Challenge" in page.locator(".recap-story").inner_text()
