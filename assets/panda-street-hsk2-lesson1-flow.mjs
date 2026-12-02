@@ -99,8 +99,11 @@ function details(label, ...nodes) {
 }
 
 let playing;
+let pendingCallGreeting=null;
 let callStartedAt=0;
 function stopAudio() {
+  // Manual input, replay and navigation must cancel the delayed auto-greeting.
+  if(pendingCallGreeting!==null){clearTimeout(pendingCallGreeting);pendingCallGreeting=null;}
   document.body.dataset.audioPlaying='no';
   if (playing) playing.pause();
   playing = null;
@@ -334,7 +337,7 @@ function dialog(host, state, isMission) {
       '最近有什么好事吗？':'还不错 · 最近很好', '最近工作怎么样？':'工作很忙 · 还行',
       '你想休息一下吗？':'想休息 · 不想休息'}[prompt.zh] || 'Можно ответить коротко.';
   field.hidden=true;send.hidden=true;
-  const showText=phoneButton('Написать','✎',()=>{field.hidden=false;send.hidden=false;field.focus()});
+  const showText=phoneButton('Написать','✎',()=>{stopAudio();field.hidden=false;send.hidden=false;field.focus()});
   if(speak){speak.className='green call-mic';const action=speak.onclick;speak.onclick=()=>{field.hidden=false;send.hidden=false;action()};host.append(speak)}else{const unavailable=button('Говорить',()=>{},'call-mic');unavailable.disabled=true;unavailable.setAttribute('aria-label','Голосовой ввод недоступен в этом браузере');host.append(unavailable)}
   const hint=el('p',help,'panel');hint.hidden=true;
   const controls=el('div','','call-controls');
@@ -463,7 +466,7 @@ function render() {
     if(!callActive){
       host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p','Учебный звонок'));
       if(callEnded&&callLastLine)host.append(phrase([callLastLine.zh,callLastLine.py,callLastLine.ru]));
-      const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];live.textContent='喂？ · Wéi? · Алло?';const ask=()=>{if(version!==screenVersion)return;if(!playClips([question],live))live.textContent='Вопрос доступен по тексту.'};const delay=setTimeout(()=>{if(version!==screenVersion)return;if(!playClips([greeting],live,ask))ask()},1000);dispose.push(()=>clearTimeout(delay));};
+      const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];live.textContent='喂？ · Wéi? · Алло?';const ask=()=>{if(version!==screenVersion)return;if(!playClips([question],live))live.textContent='Вопрос доступен по тексту.'};pendingCallGreeting=setTimeout(()=>{pendingCallGreeting=null;if(version!==screenVersion)return;if(!playClips([greeting],live,ask))ask()},1000);};
       const incoming=group(phoneButton(callEnded?'Далее':'Отклонить','☎',()=>go(6),'hang'),phoneButton(callEnded?'Позвонить снова':'Ответить','☎',startCall,'accept'));incoming.classList.add('call-incoming-actions');
       host.append(callWave(),incoming);
       if(!callEnded){host.append(button('☎ Позвонить самому',startCall));const word=el('div','','call-word');word.append(el('strong','喂 · wéi'),el('p','Алло? — так отвечают на телефонный звонок.'));host.append(word);}
