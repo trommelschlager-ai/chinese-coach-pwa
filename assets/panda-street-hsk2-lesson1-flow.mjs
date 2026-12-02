@@ -769,7 +769,36 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
     const scene=el('div','','message-scene');
     const message=phrase(clipLine);
     const replay=playControl([clipLine],'Прослушать сообщение',status);
-    if(replay)message.append(replay);
+    if(replay){
+      // Original play artwork, with the actual audio callback and accessible name intact.
+      replay.classList.add('message-audio-player');
+      replay.setAttribute('aria-label','Прослушать сообщение');
+      const playArt=approvedCrop('02','05-messages.png',[342,742,135,130]);
+      playArt.classList.add('message-play-art');
+      const audioLabel=el('span','Прослушать сообщение','message-audio-label');
+      const ornament=approvedCrop('02','05-messages.png',[496,760,354,89]);
+      ornament.classList.add('message-audio-ornament');
+      // Decorative original audio artwork; not a measured waveform.
+      const audioBody=el('span','','message-audio-body');audioBody.append(ornament,audioLabel);
+      replay.replaceChildren(playArt,audioBody);
+      const playerStyle=el('style');playerStyle.textContent=`
+        body[data-screen="lesson"][data-stage="4"] .message-audio-player{
+          width:100%;display:grid;grid-template-columns:clamp(34px,11vw,49px) minmax(0,1fr);
+          align-items:center;gap:4px;padding:2px 6px 2px 3px;min-height:48px;
+          border:2px solid #ffdb83;border-radius:999px;
+          background:linear-gradient(#c47924,#884307 50%,#542700);
+          box-shadow:inset 0 0 0 1px #fff3bb,inset 0 2px 3px #ffd67b,0 3px 4px #71380855;
+        }
+        .message-audio-player .message-play-art{width:100%;height:auto;max-height:49px;display:block}
+        .message-audio-body{display:grid;min-width:0;justify-items:center;gap:1px}
+        .message-audio-player .message-audio-ornament{display:block;width:100%;max-height:23px}
+        .message-audio-label{font-size:clamp(10px,2.7vw,12px);line-height:1.15;color:#fff4d7;font-weight:750}
+        .message-audio-player:active{transform:translateY(1px);box-shadow:inset 0 2px 4px #49200088}
+        @media(max-height:700px){.message-audio-player .message-play-art{max-height:40px}.message-audio-player .message-audio-ornament{max-height:18px}}
+      `;
+      view.append(playerStyle);
+      message.append(replay);
+    }
     scene.append(streetReferenceArt('messages-panda','approved-crop'),message);
     const replyBubble=el('section','','message-learner');const replyText=el('div','Твой ответ Панде','message-learner-text');replyText.lang='ru';replyBubble.append(replyText,approvedCrop('02','05-messages.png',[779,957,141,145]));
 
