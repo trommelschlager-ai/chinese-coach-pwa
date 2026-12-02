@@ -23,9 +23,10 @@ with sync_playwright() as p:
             sizes=page.evaluate("""() => ({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,images:Array.from(document.images).filter(i=>!i.closest('[hidden]')).map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),smallButtons:Array.from(document.querySelectorAll('button')).filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<44).map(b=>b.textContent)})""")
             crops=page.evaluate("""async () => {
                 const roots=[document,...Array.from(document.querySelectorAll('#view > div'),host=>host.shadowRoot).filter(Boolean)];
-                const images=roots.flatMap(root=>Array.from(root.querySelectorAll('img[src*="/panda-street-hsk2-ref/"]')));
+                const images=roots.flatMap(root=>Array.from(root.querySelectorAll('svg.approved-crop image')));
                 return Promise.all(images.map(async image=>{
-                    try { await image.decode(); return {src:image.src,ok:image.naturalWidth>0}; }
+                    const src=image.getAttribute('href')||image.getAttributeNS('http://www.w3.org/1999/xlink','href');
+                    try { const response=await fetch(src,{cache:'no-store'}); return {src,ok:response.ok}; }
                     catch { return {src:image.src,ok:false}; }
                 }));
             }""")
@@ -82,8 +83,10 @@ with sync_playwright() as p:
             assert page.locator(".approved-words-host .hanzi").all_text_contents()==["不错","工作"]
             art_keys=first_art+second_art
             assert len(art_keys)==8 and all(art_keys) and len(set(art_keys))==8
-            assert page.locator(".approved-words-host .pic img").count()==2
-            assert page.locator(".approved-words-host .pic img").evaluate_all("(nodes) => nodes.every(n => n.complete && n.naturalWidth > 0)")
+            assert page.locator(".approved-words-host .pic svg.approved-crop image").count()==2
+            image_sources=page.locator(".approved-words-host .pic svg.approved-crop image").evaluate_all("(nodes) => nodes.map(n => n.getAttribute('href'))")
+            assert image_sources[0].endswith("/01-words.png")
+            assert image_sources[1].endswith("/02b-secrets.png")
             click("Письмо: 忙 · 累 · 近");capture("01-writing")
             click("Вернуться к словам")
             click("Далее");capture("02-overview")
