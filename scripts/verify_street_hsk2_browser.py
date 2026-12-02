@@ -238,6 +238,14 @@ with sync_playwright() as p:
             assert page.locator(".recap-actions > details").count()==3
             assert page.locator(".recap-progress-dots i").count()==8
             assert page.locator(".recap-stage").inner_text()=="8/8"
+            assert page.locator("#view > h1").evaluate("(el) => getComputedStyle(el, '::before').backgroundImage.includes('08-recap.png')"), "recap title must use original book artwork"
+            assert page.locator("#nav button.green").evaluate("(el) => getComputedStyle(el, '::before').backgroundImage.includes('08-recap.png')"), "finish button must use original flag artwork"
+            assert page.locator("#nav").evaluate("""el => {
+                const back=el.querySelector('button:first-child').getBoundingClientRect();
+                const progress=el.querySelector('.recap-progress').getBoundingClientRect();
+                const finish=el.querySelector('button.green').getBoundingClientRect();
+                return Math.abs(back.top-progress.top)<20 && finish.top>=Math.max(back.bottom,progress.bottom)-1 && finish.width>=back.width+progress.width;
+            }"""), "recap navigation must place back and progress above the full-width finish button"
             assert page.locator(".recap-actions > details > summary").evaluate_all(
                 """els => els.length === 3 && els.every(el => getComputedStyle(el, '::before').backgroundImage.includes('08-recap.png')) && new Set(els.map(el => getComputedStyle(el, '::before').backgroundPosition)).size === 3"""
             ), "recap actions must use three distinct original reference icon crops"
