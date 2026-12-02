@@ -97,21 +97,36 @@ with sync_playwright() as p:
         page.add_init_script("""() => {
           window.__callAudioStarts=[];
           window.__callMicStarts=0;
+          window.__callMicAborts=0;
+          window.__ringNotes=0;
+          window.__ringCloses=0;
+          window.AudioContext=class {
+            constructor(){this.state='suspended';this.currentTime=0;this.destination={};}
+            resume(){this.state='running';return Promise.resolve();}
+            close(){this.state='closed';window.__ringCloses++;return Promise.resolve();}
+            createOscillator(){return {frequency:{},connect(){},disconnect(){},start(){window.__ringNotes++;},stop(){}};}
+            createGain(){return {gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){}};}
+          };
           window.Audio=class {
             constructor(src){this.src=src;}
             play(){window.__callAudioStarts.push(this.src);this.onplaying?.();return Promise.resolve();}
             pause(){this.onpause?.();}
           };
           window.SpeechRecognition=class {
-            start(){window.__callMicStarts++;}
-            abort(){this.onend?.();}
+            start(){window.__callMicStarts++;window.__lastRecognizer=this;}
+            abort(){window.__callMicAborts++;this.onend?.();}
           };
         }""")
         page.clock.install()
         page.goto(URL)
         page.get_by_role("button",name="6. Звонок панды",exact=True).click()
+        page.clock.run_for(2500)
+        assert page.evaluate("window.__ringNotes")>=4, "incoming ringtone did not repeat"
         page.get_by_role("button",name="Ответить",exact=True).click()
+        ring_notes=page.evaluate("window.__ringNotes")
         page.clock.run_for(1500)
+        assert page.evaluate("window.__ringCloses")==1, "answer did not stop ringtone"
+        assert page.evaluate("window.__ringNotes")==ring_notes, "ringtone continued after answering"
         assert page.evaluate("window.__callAudioStarts.length")>0, "automatic question did not start"
         page.locator("#home").click()
         page.get_by_role("button",name="6. Звонок панды",exact=True).click()
@@ -128,7 +143,25 @@ with sync_playwright() as p:
         page.clock.run_for(1500)
         assert page.evaluate("window.__callMicStarts")==1, "simulated microphone did not start"
         assert page.evaluate("window.__callAudioStarts.length")==0, "delayed audio interrupted microphone"
-        print("Call audio cancellation: simulated typing and microphone checks passed")
+        page.get_by_role("button",name="Повтор",exact=True).click()
+        assert page.evaluate("window.__callMicAborts")==1, "replay did not abort microphone"
+        assert page.locator("body").get_attribute("data-listening")=="no"
+        page.evaluate("window.__lastRecognizer.onresult({results:[[{transcript:'迟到的结果'}]]})")
+        assert page.locator(".call textarea").input_value()!="迟到的结果", "late recognition replaced learner input"
+        page.locator("#home").click()
+        page.get_by_role("button",name="6. Звонок панды",exact=True).click()
+        page.clock.run_for(100)
+        page.get_by_role("button",name="Отклонить",exact=True).click()
+        ring_notes=page.evaluate("window.__ringNotes")
+        page.clock.run_for(3000)
+        assert page.evaluate("window.__ringNotes")==ring_notes, "ringtone continued after decline"
+        page.locator("#home").click()
+        page.get_by_role("button",name="6. Звонок панды",exact=True).click()
+        page.clock.run_for(19000)
+        ring_notes=page.evaluate("window.__ringNotes")
+        page.clock.run_for(5000)
+        assert page.evaluate("window.__ringNotes")==ring_notes, "ringtone exceeded duration limit"
+        print("Call lifecycle: simulated ringtone, typing, microphone and replay checks passed")
     except Exception as e:
         FAIL.append(f"call audio cancellation: {e}")
         page.screenshot(path=str(OUT/"call-audio-cancellation-failure.png"),full_page=True)
