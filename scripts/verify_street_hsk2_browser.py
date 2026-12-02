@@ -175,6 +175,17 @@ with sync_playwright() as p:
         assert page.locator("body").get_attribute("data-listening")=="no"
         page.evaluate("window.__lastRecognizer.onresult({results:[[{transcript:'迟到的结果'}]]})")
         assert page.locator(".call textarea").input_value()!="迟到的结果", "late recognition replaced learner input"
+        page.get_by_role("button",name="Написать",exact=True).click()
+        page.locator(".call textarea").fill("你呢？")
+        page.get_by_role("button",name="Отправить",exact=True).click()
+        assert page.locator(".call-response").get_by_text("我挺好的，谢谢！",exact=True).is_visible()
+        assert page.locator(".call-response").get_by_text("Ответ пока доступен только по тексту.",exact=True).is_visible() or page.get_by_role("button",name="Послушать ответ Панды",exact=True).is_visible()
+        assert page.locator(".call-phrase").get_by_text("最近怎么样？",exact=True).is_visible()
+        page.get_by_role("button",name="Написать",exact=True).click()
+        page.locator(".call textarea").fill("再见")
+        page.get_by_role("button",name="Отправить",exact=True).click()
+        assert page.get_by_text("好，我们下次再聊吧！",exact=True).is_visible()
+        assert page.locator("body").get_attribute("data-call-state")=="ended"
         page.locator("#home").click()
         page.get_by_role("button",name="6. Звонок панды",exact=True).click()
         page.clock.run_for(100)
