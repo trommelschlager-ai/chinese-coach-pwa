@@ -69,7 +69,9 @@ with sync_playwright() as p:
             assert page.get_by_role("button",name="☎ Позвонить самому").is_visible()
             click("Ответить");capture("06-active")
             assert page.locator(".call-timer").is_visible()
-            assert page.locator(".call-controls button").count()==4
+            assert page.locator(".call-controls button").count()==3
+            assert page.locator(".call-repeat").count()==1
+            assert page.locator(".call-controls .hang").evaluate("(el) => Math.abs(el.getBoundingClientRect().width - el.parentElement.getBoundingClientRect().width) <= 1"), "hang-up button should span both columns"
             pinyin=page.locator(".call-phrase .py")
             assert pinyin.is_visible()
             click("Показать или скрыть пиньинь")
@@ -149,7 +151,7 @@ with sync_playwright() as p:
         page.clock.run_for(1500)
         assert page.evaluate("window.__callMicStarts")==1, "simulated microphone did not start"
         assert page.evaluate("window.__callAudioStarts.length")==0, "delayed audio interrupted microphone"
-        page.get_by_role("button",name="Повтор",exact=True).click()
+        page.get_by_role("button",name="Послушать Панду",exact=True).click()
         assert page.evaluate("window.__callMicAborts")==1, "replay did not abort microphone"
         assert page.locator("body").get_attribute("data-listening")=="no"
         page.evaluate("window.__lastRecognizer.onresult({results:[[{transcript:'迟到的结果'}]]})")
