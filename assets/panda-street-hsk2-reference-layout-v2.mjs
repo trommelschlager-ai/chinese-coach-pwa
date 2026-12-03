@@ -49,7 +49,7 @@ function composeListeningSpeed(root){
  const stack=document.createElement('div');stack.className='ref-listen-stack';player.before(stack);stack.append(player);
  const row=document.createElement('div');row.className='ref-speed-row';
  const normal=document.createElement('button');normal.type='button';normal.className='gold ref-speed-normal';normal.textContent='×1.0';
- normal.setAttribute('aria-label','Обычная скорость 1×');old.setAttribute('aria-label','Замедленная скорость 0,9×');
+ normal.setAttribute('aria-label','Обычная скорость 1×');old.setAttribute('aria-label','Скорость воспроизведения');
  const toggle=old.onclick;let slow=false;
  function refresh(){normal.setAttribute('aria-pressed',String(!slow));old.setAttribute('aria-pressed',String(slow));old.textContent='×0.9';normal.disabled=old.disabled}
  function choose(value){if(old.disabled)return;if(slow!==value){toggle.call(old);slow=value}refresh()}
@@ -57,9 +57,10 @@ function composeListeningSpeed(root){
  row.append(normal,old);stack.append(row);refresh();
  new MutationObserver(()=>{normal.disabled=old.disabled}).observe(old,{attributes:true,attributeFilter:['disabled']});
 }
+const CI388="\n/* CI388: compact explicit rate selection without inheriting the old\n   full-width speed-toggle rule. Use the original logo at its native ratio. */\n.ref-native-root[data-ref-kind=listening] .ref-speed-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:100%}\n.ref-native-root[data-ref-kind=listening] .ref-speed-row button{grid-column:auto!important;grid-row:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:2px!important;align-self:stretch}\n.ref-native-root[data-ref-kind=listening] .ref-speed-row #speed{grid-column:2!important}\n.ref-native-root[data-ref-kind=listening] .ref-listen-stack{align-self:center;gap:3px}\n@media(max-height:700px){.ref-native-root[data-ref-kind=listening] .hero{min-height:0!important;padding:0!important}.ref-native-root[data-ref-kind=listening] .hero .panda-art{height:clamp(72px,16dvh,108px)!important;max-height:16dvh!important}.ref-native-root[data-ref-kind=listening] .instruction{font-size:clamp(14px,4.4vw,18px);padding-block:2px}.ref-native-root[data-ref-kind=listening] .ref-listen-stack{gap:1px}}\nbody[data-screen=\"lesson\"] main.ref-native-root header .brand:has(.ref-live-logo){width:auto!important;max-width:none!important;flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;background:none!important;font-size:0!important;line-height:0!important}\nbody[data-screen=\"lesson\"] main.ref-native-root header .brand:has(.ref-live-logo)::before,body[data-screen=\"lesson\"] main.ref-native-root header .brand:has(.ref-live-logo)::after{display:none!important}\nbody[data-screen=\"lesson\"] main.ref-native-root header .brand:has(.ref-live-logo) .street-course-name{display:none!important}\nbody[data-screen=\"lesson\"] main.ref-native-root header .ref-live-logo{display:block;width:clamp(112px,40vw,175px);height:auto;max-width:100%;max-height:40px;flex:none}\n";
 function mountStyle(root,plain=false){
  const style=document.createElement('style');style.dataset.referenceLayout='v2';
- style.textContent=CSS+(plain?DOCUMENT:'');root.append(style);
+ style.textContent=CSS+(plain?DOCUMENT:'')+CI388;root.append(style);
 }
 const shadowKinds=[
  ['.approved-cover-host','cover'],['.approved-words-host','words'],
@@ -81,6 +82,7 @@ export function clearReferenceLayout(){
  const main=document.querySelector('main');
  main?.classList.remove('ref-native-root');if(main)delete main.dataset.refKind;
  document.querySelectorAll('style[data-reference-layout=v2]').forEach(n=>n.remove());
+ document.querySelectorAll('header .ref-live-logo').forEach(n=>n.remove());
 }
 export function applyReferenceLayout(){
  // No new styling, DOM or behavior is permitted on call states.
@@ -90,6 +92,9 @@ export function applyReferenceLayout(){
  const stage=document.body.dataset.stage,sub=document.body.dataset.substep;
  const kind=stage==='0'?'writing':stage==='1'?['phrases','secrets','construction','practice'][Number(sub)]:stage==='4'?'messages':stage==='6'?'challenge':stage==='7'?'recap':null;
  if(!kind)return;main.classList.add('ref-native-root');main.dataset.refKind=kind;mountStyle(view,true);
+ const brand=main.querySelector('header .brand');
+ if(brand&&!brand.querySelector('.ref-live-logo')){const logo=source('00-cover',[0,0,444,104]);logo.classList.add('ref-live-logo');brand.append(logo)}
+
  skinAll(main,'.nav button:not(.green)','gold');
  if(kind==='phrases'){
   frame(view.querySelector('.phrase-hero-card'),'02a-phrases',[[30,363,62,69],[844,363,66,69],[30,801,62,67],[844,801,66,67]]);
