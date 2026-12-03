@@ -40,7 +40,8 @@ const dayParams=new URLSearchParams(location.search);
 const dayLaunch=dayParams.get('practice')==='day';
 const callPilot=dayParams.get('call')==='1'&&!dayParams.has('scenario')&&((dayLaunch&&dayParams.get('from')==='hsk2-lesson1')||(dayParams.get('lesson')==='1'&&dayParams.get('from')==='hsk1-first'));
 let callConnected=false,callSeq=0,callRate=dayLaunch?1:.8;
-let callVoice=null;
+let callVoice=null,callHints=null;
+if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=2')}catch{}}
 if(callPilot){try{const {createClassicCallVoice}=await import('./panda-ai-call-voice-v1.mjs?v=1');callVoice=createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onState:kind=>{document.documentElement.dataset.callVoice=kind}})}catch{document.documentElement.dataset.callVoice='unavailable'}}
 function playCallLine(line,kind){
  if(!callPilot||!callConnected||!kind||!callVoice){if(line)play(line);return;}
@@ -458,6 +459,25 @@ function submit(raw){
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
  const pending=state.fullAnswer;
+ // Exact, reviewed extra variants belong only to the classic call pilot.
+ // Accept the examples we show without teaching the global engine arbitrary answers.
+ if(callPilot&&callConnected&&!state.dayMode&&!hsk2&&state.mode==='short'&&!state.done&&!pending&&callHints){
+  const question=conversation.lines[state.step];
+  const visible=current();
+  const hint=normalize(question?.panda)===normalize(visible?.hanzi||visible?.panda)?callHints.matchClassicHint(question?.panda,input):null;
+  if(hint){
+   learner(input,{known:true,hanzi:hint.zh,pinyin:hint.py,translation:hint.ru});
+   if(state.reviewStep===state.step){clearReviewedMistake(storage,conversation.id,state.step);state.reviewStep=null}
+   state.step++;happy();
+   if(state.step>=conversation.lines.length){
+    state.done=true;
+    state.shortReply=conversation.replies[normalize(input).endsWith('你呢')?'asked-back':'short']||Object.values(conversation.replies)[0];
+    try{storage?.setItem('pg-panda-voice-pilot-v1-last',new Date().toISOString())}catch{}
+    say(state.shortReply,true,null,'correct');note('Краткий диалог завершён. Тоны не оценивались.');
+   }else{say(conversation.lines[state.step],true,null,'correct');note('Ответ по смыслу подходит. '+conversation.lines[state.step].instruction)}
+   return;
+  }
+ }
  if(pending){
   const key=normalizeAnswer(input);
   const skip=/^(пропустить|跳过)$/iu.test(key);
@@ -1139,7 +1159,7 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({accept:()=>{if(!callConnected){callConnected=true;play()}},hangup:()=>{callConnected=false;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy(),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1})}):null,
+ callPilot:callPilot?Object.freeze({accept:()=>{if(!callConnected){callConnected=true;play()}},hangup:()=>{callConnected=false;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!lookupPandaVoiceClip(zh),playHint:zh=>{if(!callConnected||!lookupPandaVoiceClip(zh))return false;cancelFollowup();play({hanzi:zh});return true},snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1})}):null,
  retryPlayback:()=>play(blockedPlayback),play:()=>play(),playEntry:entry=>{const sameBlocked=!!state.pendingAudioReply&&normalize(entry?.hanzi||entry?.panda||'')===state.pendingAudioReply;if(!sameBlocked)cancelFollowup();play(entry)},stopPlayback:()=>stopAudio(),
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
