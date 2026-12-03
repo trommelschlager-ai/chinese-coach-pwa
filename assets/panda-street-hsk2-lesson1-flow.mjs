@@ -1,4 +1,5 @@
 import './panda-street-voice-v20261125.js';
+import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
 import {referenceCrop} from './panda-street-hsk2-reference-art-v1.mjs';
 import {LESSON1} from './panda-street-hsk2-lesson1-content.mjs';
 import {createLessonConversation, OPEN, assessChallenge} from './panda-street-hsk2-dialogue-v1.mjs';
@@ -84,6 +85,7 @@ let story = load(recordingKey, null);
 let result = {listening: Boolean(saved.listening), said: Boolean(saved.said), mission: Boolean(saved.mission), written:Array.isArray(saved.written)?saved.written.filter(x=>['忙','累','近'].includes(x)):[]};
 let callRecap=[],callLastLine=null;
 let callDialing=false,callConnecting=false,callAutoListen=false;
+let callPinyin=true,callTranslation=true,callMuted=false,callRate=1;
 const CALL_GREETING=['喂？','Wéi?','Алло?'];
 const DIAL_DELAY=2600;
 let practice = newPractice();
@@ -116,7 +118,7 @@ function phrase([zh, py, ru], speaker = '') {
   const hanzi = el('div', zh, 'zh');
   hanzi.lang = 'zh-Hans';
   if (speaker) card.append(el('strong', speaker, 'sub'));
-  card.append(hanzi, el('div', py, 'py'), el('div', ru));
+  card.append(hanzi, el('div', py, 'py'), el('div', ru, 'ru'));
   return card;
 }
 function details(label, ...nodes) {
@@ -130,7 +132,7 @@ function stopAudio() {
   if (playing) playing.pause();
   playing = null;
 }
-function playClips(lines, status, done = () => {}, rate = 1) {
+function playClips(lines, status, done = () => {}, rate = 1, onLine = () => {}) {
   const clips = lines.map(x => lookupLessonAudio(x[0]));
   if (clips.some(x => !x)) return false;
   stopAudio();
@@ -144,6 +146,8 @@ function playClips(lines, status, done = () => {}, rate = 1) {
     }
     const audio = new Audio(clips[index].src);
     audio.playbackRate = rate;
+    if(step===5&&callActive)audio.muted=callMuted;
+    onLine(lines[index]);
     audio.preservesPitch = true;
     playing = audio;
     const active = () => playing === audio && version === screenVersion;
@@ -164,16 +168,18 @@ function playControl(lines, label, status, done, rate = 1) {
 function speech(field, status, onRecognized) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Recognition) return null;
-  let cancelActive = null;
+  let cancelActive = null, stopActive = null;
+  const isCall=typeof onRecognized==='function'&&step===5;
   const control = button('Говорить', () => {
-    if (cancelActive) return;
+    if (cancelActive) { if(isCall)stopActive?.();return; }
     const version = screenVersion;
     let recognizer, timer, settled = false;
     const finish = (message, abort = false) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      cancelActive = null;
+      cancelActive = null;stopActive=null;
+      if(isCall){control.classList.remove('recording');const label=control.querySelector('.call-round-label');if(label)label.textContent='Говорить';control.setAttribute('aria-label','Говорить');}
       if (version === screenVersion) {
         control.disabled = false;
         if (message) status.textContent = message;
@@ -197,12 +203,15 @@ function speech(field, status, onRecognized) {
       recognizer.onerror = () => finish('Речь не удалось распознать. Повтори или напиши ответ.', true);
       recognizer.onend = () => finish('Речь не удалось распознать. Повтори или напиши ответ.');
       cancelActive = () => finish('', true);
-      control.disabled = true;
+      stopActive=()=>{try{recognizer.stop()}catch{finish('Запись остановлена.',true)}};
+      control.disabled = !isCall;
+      if(isCall){control.classList.add('recording');const label=control.querySelector('.call-round-label');if(label)label.textContent='Стоп';control.setAttribute('aria-label','Стоп');}
       status.textContent = 'Слушаю…';
       timer = setTimeout(() => finish('Распознавание не ответило. Повтори или напиши ответ.', true), 12000);
       recognizer.start();
     } catch { finish('Микрофон недоступен. Напиши ответ.', true); }
   });
+  control.cancelRecognition=()=>cancelActive?.();
   dispose.push(() => cancelActive?.());
   return control;
 }
@@ -307,6 +316,10 @@ function callPortrait(){
   portrait.append(img);return portrait;
 }
 const CALL_ICONS={
+  pinyin:'<path d="M5 5h14M8 19l4-11 4 11M9 15h6"/>',
+  translation:'<path d="M2 5h12M8 2v3M4 5c1 5 4 8 8 10M12 5c-1 5-4 8-8 10M14 21l4-10 4 10M15.5 17h5"/>',
+  repeat:'<path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M19 16a8 8 0 0 1-13 3l-2-3"/>',
+  speed:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4-2"/>',
   write:'<path d="m4 20 4-1 12-12-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/>',
   hint:'<path d="M9 18h6M10 22h4M8 15a7 7 0 1 1 8 0l-1 2H9Z"/>',
   sound:'<path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
@@ -330,6 +343,7 @@ function dialog(host, state, isMission) {
   const current = [prompt.zh, prompt.py, prompt.ru];
   const status = statusLine();
   const currentCard=phrase(current);currentCard.classList.add('call-phrase');host.append(currentCard);
+  function syncLanguage(){host.classList.toggle('call-no-py',!callPinyin);host.classList.toggle('call-no-ru',!callTranslation)}syncLanguage();
   if(state.last?.message&&state.last.kind!=='answer')host.append(el('p',state.last.message,'sub'));
   if (state.last?.reciprocal || state.last?.kind === 'question') {
     const reply = state.last.reciprocal || state.last.panda;
@@ -363,27 +377,69 @@ function dialog(host, state, isMission) {
   const speak = speech(field, status,(_text,confident)=>{if(step!==5||!callActive||callConnecting)return;if(callAutoListen&&confident){send.click()}else openEditor(false)});
   const audio = playControl([current], 'Послушать Панду', status);
   const replay=()=>{if(audioAvailable([current]))speakCall([current]);else status.textContent='Для этой реплики пока нет утверждённой записи.'};
-  const help = prompt === OPEN ? '还行吧 · 有点儿忙 · 有点儿累'
-    : {'你在忙什么呢？':'工作很忙 · 在上班', '为什么有点累？':'工作很忙 · 在工作',
-      '最近有什么好事吗？':'还不错 · 最近很好', '最近工作怎么样？':'工作很忙 · 还行',
-      '你想休息一下吗？':'想休息 · 不想休息','最近忙啥呢？':'工作很忙 · 在上班','你晚上有什么计划？':'想休息 · 吃饭 · 睡觉','你晚上做什么？':'看电视 · 休息 · 学中文','你今天怎么样？':'很好 · 有点累','你吃饭了吗？':'吃了 · 还没吃','你做什么工作？':'我工作 · 我是老师'}[prompt.zh] || 'Можно ответить коротко.';
+  const hintRows={
+    '最近怎么样？':[
+      ['还行吧。','Hái xíng ba.','Да нормально.'],['挺好的！','Tǐng hǎo de!','Всё хорошо!'],
+      ['我有点忙。','Wǒ yǒudiǎn máng.','Я немного занят.'],['我最近有点累。','Wǒ zuìjìn yǒudiǎn lèi.','В последнее время немного устал.'],
+      ['还行吧，你呢？','Hái xíng ba, nǐ ne?','Нормально, а ты?'],['我最近很忙，你呢？','Wǒ zuìjìn hěn máng, nǐ ne?','В последнее время очень занят, а ты?']],
+    '最近忙啥呢？':[
+      ['在上班。','Zài shàngbān.','На работе.'],['工作很忙。','Gōngzuò hěn máng.','Много работы.'],['我今天加班。','Wǒ jīntiān jiābān.','Сегодня работаю сверхурочно.']],
+    '你在忙什么呢？':[
+      ['在工作。','Zài gōngzuò.','Работаю.'],['我在上班。','Wǒ zài shàngbān.','Я на работе.'],['我最近工作很忙。','Wǒ zuìjìn gōngzuò hěn máng.','В последнее время много работы.']],
+    '你晚上有什么计划？':[
+      ['休息。','Xiūxi.','Отдохнуть.'],['我想睡觉。','Wǒ xiǎng shuìjiào.','Хочу спать.'],['我晚上打算学中文。','Wǒ wǎnshang dǎsuàn xué Zhōngwén.','Вечером планирую учить китайский.']],
+    '你晚上做什么？':[
+      ['看电视。','Kàn diànshì.','Смотрю телевизор.'],['我想休息。','Wǒ xiǎng xiūxi.','Хочу отдохнуть.'],['我晚上打算学中文。','Wǒ wǎnshang dǎsuàn xué Zhōngwén.','Вечером планирую учить китайский.']],
+    '你吃饭了吗？':[
+      ['吃了。','Chī le.','Поел.'],['还没吃。','Hái méi chī.','Ещё не ел.'],['我吃过了。','Wǒ chīguo le.','Я уже поел.']],
+    '你今天怎么样？':[
+      ['很好。','Hěn hǎo.','Очень хорошо.'],['有点累。','Yǒudiǎn lèi.','Немного устал.'],['我今天工作很忙。','Wǒ jīntiān gōngzuò hěn máng.','Сегодня много работы.']],
+    '你做什么工作？':[
+      ['老师。','Lǎoshī.','Учитель.'],['我是工程师。','Wǒ shì gōngchéngshī.','Я инженер.'],['我是服务员。','Wǒ shì fúwùyuán.','Я официант.']]
+  };
   const editor=el('section','','call-sheet');editor.hidden=true;
-  const hint=el('p',help,'call-sheet-hint');hint.hidden=true;
-  const close=button('Закрыть',()=>{editor.hidden=true;hint.hidden=true},'call-sheet-close');
-  function openEditor(focus=true){hint.hidden=true;field.hidden=false;send.hidden=false;editor.hidden=false;if(focus)field.focus()}
-  function openHint(){field.hidden=true;send.hidden=true;hint.hidden=false;editor.hidden=false;
-    if(prompt===OPEN){
-      const model=['你可以说：还行。','Nǐ kěyǐ shuō: hái xíng.','Можешь сказать: нормально.'];
-      hint.textContent=model[0]+' · '+help;
-      playClips([model],status);
+  const hint=el('section','','call-sheet-hint');hint.hidden=true;
+  const close=button('Закрыть',()=>{stopAudio();editor.hidden=true;hint.hidden=true},'call-sheet-close');
+  function pauseForHelp(){speak?.cancelRecognition?.();stopAudio();}
+  function openEditor(focus=true){pauseForHelp();hint.hidden=true;field.hidden=false;send.hidden=false;editor.hidden=false;if(focus)field.focus()}
+  function openHint(){
+    pauseForHelp();field.hidden=true;send.hidden=true;hint.hidden=false;editor.hidden=false;hint.replaceChildren();
+    hint.append(el('h3','Подсказки и примеры'),el('p','Выбери вариант ответа. Озвучка доступна только для утверждённых MP3.','sub'));
+    const filters=el('div','','call-hint-filters'),items=el('div','','call-hint-list');
+    const rows=hintRows[prompt.zh]||[];
+    function filter(mode){
+      for(const b of filters.children)b.setAttribute('aria-pressed',String(b.dataset.filter===mode));
+      for(const card of items.children)card.hidden=mode!=='all'&&card.dataset.level!==mode;
     }
+    for(const [key,label] of [['all','Все'],['easy','Простые'],['more','Сложнее']]){
+      const b=button(label,()=>filter(key));b.dataset.filter=key;filters.append(b);
+    }
+    const switchRow=el('div','','call-hint-filters');
+    const localPy=button('Пиньинь',()=>{const show=localPy.getAttribute('aria-pressed')!=='true';localPy.setAttribute('aria-pressed',String(show));items.classList.toggle('hint-no-py',!show)});
+    const localRu=button('Перевод',()=>{const show=localRu.getAttribute('aria-pressed')!=='true';localRu.setAttribute('aria-pressed',String(show));items.classList.toggle('hint-no-ru',!show)});
+    localPy.setAttribute('aria-pressed','true');localRu.setAttribute('aria-pressed','true');switchRow.append(localPy,localRu);
+    rows.forEach((row,i)=>{
+      const card=phrase(row);card.classList.add('call-hint-card');card.dataset.level=i<2?'easy':'more';
+      const play=button('▶',()=>{pauseForHelp();playClips([row],status,undefined,callRate)},'call-hint-play');
+      play.disabled=!audioAvailable([row]);play.setAttribute('aria-label',(play.disabled?'Нет утверждённой записи: ':'Слушать ')+row[0]);card.append(play);items.append(card);
+    });
+    if(!rows.length)items.append(el('p','Для этой реплики пока нет подготовленных примеров. Можно ответить коротко.','sub'));
+    hint.append(switchRow,filters,items);filter('all');
   }
   editor.append(close,field,send,hint);
   const controls=el('div','','call-round-row');
-  controls.append(callRound('Написать','write',()=>openEditor()),callRound('Подсказка','hint',openHint),callRound('Повтор','sound',replay),callRound('Завершить','hang',callHangup,'round-red'));
-  if(speak){speak.className='green call-mic';speak.prepend(callIcon('mic'));const action=speak.onclick;speak.onclick=()=>{stopAudio();editor.hidden=true;action()};host.append(speak)}
-  else{host.append(button('Микрофон недоступен',()=>openEditor(),'call-mic'))}
-  host.append(controls,status,editor);
+  const pyToggle=callRound('Пиньинь','pinyin',()=>{callPinyin=!callPinyin;pyToggle.setAttribute('aria-pressed',String(callPinyin));syncLanguage()});
+  const ruToggle=callRound('Перевод','translation',()=>{callTranslation=!callTranslation;ruToggle.setAttribute('aria-pressed',String(callTranslation));syncLanguage()});
+  pyToggle.setAttribute('aria-pressed',String(callPinyin));ruToggle.setAttribute('aria-pressed',String(callTranslation));
+  const speedButton=callRound('Скорость '+callRate+'×','speed',()=>{const speeds=[.8,.9,1,1.2];callRate=speeds[(speeds.indexOf(callRate)+1)%speeds.length];const label='Скорость '+callRate+'×';speedButton.setAttribute('aria-label',label);speedButton.querySelector('.call-round-label').textContent=label;if(playing)playing.playbackRate=callRate});
+  controls.append(pyToggle,ruToggle,callRound('Повтор','repeat',()=>{pauseForHelp();editor.hidden=true;replay()}),callRound('Подсказка','hint',openHint,'round-hint'),speedButton);
+  const primary=el('div','','call-primary-row');
+  if(speak){speak.className='call-round round-green call-mic';speak.replaceChildren(callIcon('mic'),el('span','Говорить','call-round-label'));speak.setAttribute('aria-label','Говорить');const action=speak.onclick;speak.onclick=()=>{stopAudio();editor.hidden=true;action()};primary.append(speak)}
+  else{primary.append(button('Микрофон недоступен',()=>openEditor(),'call-mic'))}
+  const speaker=callRound('Динамик','sound',()=>{callMuted=!callMuted;speaker.setAttribute('aria-pressed',String(!callMuted));speaker.querySelector('.call-round-label').textContent=callMuted?'Без звука':'Динамик';if(playing)playing.muted=callMuted},'round-gold');
+  speaker.setAttribute('aria-pressed',String(!callMuted));
+  primary.append(speaker,callRound('Завершить','hang',()=>{pauseForHelp();callHangup()},'round-red'));
+  host.append(controls,primary,button('Написать / помощь',()=>openEditor(),'call-text-link'),status,editor);
   const mode=button(callAutoListen?'Non-Stop ✓':'Non-Stop',()=>{callAutoListen=!callAutoListen;mode.textContent=callAutoListen?'Non-Stop ✓':'Non-Stop';mode.setAttribute('aria-pressed',String(callAutoListen))},'call-mode');
   mode.setAttribute('aria-label','Non-Stop');mode.setAttribute('aria-pressed',String(callAutoListen));
   host.querySelector('.call-portrait')?.append(mode);
@@ -393,6 +449,12 @@ function dialog(host, state, isMission) {
 // Original synthesized telephone signals, independent of the approved speech recordings.
 // Audio and vibration are best-effort: mobile browsers may disable either.
 function callSignal(kind){
+  if(kind==='incoming'){
+    const ringer=createCallRinger();ringer.start();
+    const stop=()=>{ringer.stop();document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',stop)};
+    const hidden=()=>{if(document.hidden)stop()};
+    document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',stop,{once:true});return stop;
+  }
   let context=null, interval=null, limit=null, closed=false;
   const nodes=new Set();
   const vibrate=pattern=>{try{navigator.vibrate?.(pattern)}catch{}};
@@ -436,10 +498,10 @@ function speakCall(lines){
   const version=screenVersion;
   if(!playClips(lines,live,()=>{
     if(callAutoListen&&step===5&&callActive&&version===screenVersion){
-      const timer=setTimeout(()=>{if(callAutoListen&&step===5&&callActive&&version===screenVersion)document.querySelector('.call-mic')?.click()},350);
+      const timer=setTimeout(()=>{if(callAutoListen&&step===5&&callActive&&version===screenVersion)(document.querySelector('.call-sheet')?.hidden?document.querySelector('.call-mic'):null)?.click()},350);
       dispose.push(()=>clearTimeout(timer));
     }
-  })){callAutoListen=false;live.textContent='Для этой реплики пока нет утверждённой записи.'}
+  },callRate,line=>{const card=document.querySelector('.call-phrase');if(card){card.querySelector('.zh').textContent=line[0];card.querySelector('.py').textContent=line[1];card.querySelector('.ru').textContent=line[2];}})){callAutoListen=false;live.textContent='Для этой реплики пока нет утверждённой записи.'}
 }
 function connectCall(){
   if(step!==5)return;
@@ -614,7 +676,7 @@ function render() {
     if(callConnecting){
       const greeting=el('section','','panel cardline');greeting.append(el('p','Соединение установлено…','sub'));host.append(greeting);
       const hello=setTimeout(()=>{if(step!==5||!callConnecting)return;greeting.replaceChildren(phrase(CALL_GREETING));},1000);
-      const start=setTimeout(()=>{if(step!==5||!callConnecting)return;callConnecting=false;render();speakCall(audioAvailable([CALL_GREETING])?[CALL_GREETING,question]:[question]);},1650);
+      const start=setTimeout(()=>{if(step!==5||!callConnecting)return;callConnecting=false;render();speakCall(audioAvailable([CALL_GREETING])?[CALL_GREETING,question]:[question]);},1000);
       dispose.push(()=>{clearTimeout(hello);clearTimeout(start)});
       host.append(callRound('Завершить','hang',callHangup,'round-red'));return;
     }
