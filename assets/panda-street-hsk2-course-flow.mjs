@@ -437,7 +437,72 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     const hint=el('section','','panel call-help');
     hint.hidden=true;
     const helpText=el('p',help);helpText.lang='zh-Hans';hint.append(helpText);
-    if(prompt===OPEN){
+    if(lessonOneCallLanguageControls){
+      helpText.hidden=true;
+      const examples={
+        '最近怎么样？':[
+          ['还行吧。','Hái xíng ba.','В целом нормально.'],
+          ['我很好。','Wǒ hěn hǎo.','У меня всё хорошо.'],
+          ['我有点忙。','Wǒ yǒudiǎn máng.','Я немного занят.'],
+          ['我有点累。','Wǒ yǒudiǎn lèi.','Я немного устал.'],
+          ['老样子。','Lǎo yàngzi.','Всё по-старому.'],
+          ['还行吧，有点累。','Hái xíng ba, yǒudiǎn lèi.','Нормально, немного устал.'],
+          ['还行吧，你呢？','Hái xíng ba, nǐ ne?','Нормально, а ты?'],
+          openingHint,tiredHint
+        ],
+        '你在忙什么呢？':[
+          ['工作很忙。','Gōngzuò hěn máng.','Много работы.'],
+          ['我在上班。','Wǒ zài shàngbān.','Я на работе.'],
+          ['我在加班。','Wǒ zài jiābān.','Я работаю сверхурочно.']
+        ],
+        '为什么有点累？':[
+          ['没睡好。','Méi shuì hǎo.','Плохо спал.'],
+          ['工作很忙。','Gōngzuò hěn máng.','Много работы.'],
+          ['因为我昨晚没睡好。','Yīnwèi wǒ zuówǎn méi shuì hǎo.','Потому что я плохо спал прошлой ночью.']
+        ],
+        '最近有什么好事吗？':[
+          ['没有。','Méiyǒu.','Нет.'],
+          ['没啥事儿。','Méi shá shìr.','Ничего особенного.'],
+          ['最近没什么好事。','Zuìjìn méi shénme hǎoshì.','В последнее время ничего особенно хорошего не произошло.']
+        ],
+        '最近工作怎么样？':[
+          ['还行。','Hái xíng.','Нормально.'],
+          ['工作很忙。','Gōngzuò hěn máng.','Много работы.'],
+          ['最近工作有点忙。','Zuìjìn gōngzuò yǒudiǎn máng.','В последнее время немного занят работой.']
+        ],
+        '你想休息一下吗？':[
+          ['想。','Xiǎng.','Хочу.'],
+          ['我想休息一下。','Wǒ xiǎng xiūxi yíxià.','Хочу немного отдохнуть.'],
+          ['我不想休息。','Wǒ bù xiǎng xiūxi.','Я не хочу отдыхать.']
+        ]
+      }[prompt.zh]||[];
+      const title=el('strong','Варианты ответа','call-hints-title');
+      const list=el('div','','call-hints-list');
+      list.setAttribute('aria-label','Варианты ответа с пиньинем и переводом');
+      for(const item of examples){
+        const row=el('div','','call-hint-row');
+        const text=phrase(item);
+        row.append(text);
+        if(audioAvailable([item])){
+          const listen=button('♪',()=>{stopSpeech();playClips([item],status)},'call-hint-listen');
+          listen.setAttribute('aria-label','Прослушать '+item[0]);row.append(listen);
+        }
+        list.append(row);
+      }
+      hint.append(title,list);
+      const hintStyle=el('style');
+      hintStyle.textContent=`
+        body[data-screen="call"][data-call-state="active"] .call:has(.call-hints-list) .call-help:not([hidden]){position:fixed;z-index:30;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 16px),460px);max-height:55dvh;overflow-y:auto;overscroll-behavior:contain;background:rgba(22,20,20,.96);color:#fff4e0;border:1px solid #d5a74d;border-radius:20px;box-shadow:0 12px 40px #0009;padding:12px;display:grid;gap:8px}
+        .call .call-hints-list{display:grid;gap:6px}
+        .call .call-hint-row{display:flex;align-items:center;gap:6px;border:1px solid #80613d;border-radius:12px;padding:4px;background:#30251f}
+        .call .call-hint-row .cardline{flex:1;min-width:0;background:transparent;border:0;box-shadow:none;padding:4px;color:#fff4e0;text-align:left}
+        .call .call-hint-row .zh{font-size:clamp(20px,5.6vw,27px);color:#fff}
+        .call .call-hint-row .py{font-size:14px;color:#f5d18a}
+        .call .call-hint-row .ru{font-size:13px;color:#f3e8d8}
+        .call .call-hint-listen{flex:none;width:44px;height:44px;padding:0;border-radius:50%;font-size:22px}
+      `;
+      host.append(hintStyle);
+    }else if(prompt===OPEN){
       let activeHint=openingHint;
       const hintExample=el('div','','call-hint-example');
       hintExample.append(phrase(activeHint));
@@ -468,6 +533,10 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     }
     updateSoundControls();
     hint.append(group(rateButton,muteButton));
+    if(lessonOneCallLanguageControls){
+      const closeHint=button('Закрыть подсказки',()=>{hint.hidden=true;hintButton.setAttribute('aria-expanded','false');hintButton.focus()},'call-hint-close');
+      hint.prepend(closeHint);
+    }
     const controls=el('div','','call-controls');
     const hintButton=phoneButton('Подсказка','hint',()=>{
       hint.hidden=!hint.hidden;
