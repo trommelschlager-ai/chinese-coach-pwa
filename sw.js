@@ -248,6 +248,7 @@ CORE.push("./assets/panda-ai-approved-layout-v547.css?v=547&rev=565","./assets/p
 // Cache the active teacher-question conversation core.
 CORE.push('./assets/panda-hsk2-preview-core-v1.mjs?v=563');
 CORE.push("./assets/panda-ai-call-pilot-v1.mjs?v=2");
+CORE.push("./assets/panda-hsk2-preview-core-v1.mjs?v=564");
 CORE.push(...["./assets/panda-ai-voice-batch01-v563/PA-V563-01.mp3","./assets/panda-ai-voice-batch01-v563/PA-V563-02.mp3","./assets/panda-ai-voice-batch01-v563/PA-V563-03.mp3","./assets/panda-ai-voice-batch01-v563/PA-V563-04.mp3","./assets/panda-ai-voice-batch01-v563/PA-V563-05.mp3","./assets/panda-ai-voice-batch01-v563/PA-V563-06.mp3","./assets/panda-ai-voice-batch01-v563/PA-V563-07.mp3","./assets/panda-ai-voice-batch01-v563/PA-V563-08.mp3","./assets/panda-ai-voice-batch01-v563/PA-V563-09.mp3","./assets/panda-ai-voice-batch01-v563/PA-V563-10.mp3","./assets/panda-ai-voice-batch01-v563/PA-V563-11.mp3","./assets/panda-ai-voice-batch01-v563/PA-V563-12.mp3"]);
 // Install only the home, HSK1 entry, writing and current Panda AI shell.
 // These exact query variants point to the same static GitHub Pages file.
