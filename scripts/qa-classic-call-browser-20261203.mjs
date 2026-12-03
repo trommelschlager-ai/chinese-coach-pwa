@@ -1,6 +1,10 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+const art='assets/panda-ai-call-art-20261203/';
+const geo=JSON.parse(fs.readFileSync(art+'reference-geometry.json','utf8'));
+for(const [phase,name] of [['incoming','locked-incoming.webp'],['active','locked-active.jpg']])assert.equal(createHash('sha256').update(fs.readFileSync(art+name)).digest('hex'),geo.sources[phase].sha256,'Original artwork byte mismatch: '+phase);
 const dir='qa/classic-call-20261203';
 fs.mkdirSync(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
@@ -37,7 +41,10 @@ try{
     const root=page.locator('#pg-classic-call');
     await page.waitForFunction(()=>[...document.querySelectorAll('#pg-classic-call img')].every(im=>im.complete&&im.naturalWidth>0));
     assert.equal(await root.getAttribute('data-phase'),'incoming');
-    assert.ok(await page.locator('.pgc-screen').evaluate(el=>getComputedStyle(el,'::before').backgroundImage.startsWith('url("data:image/webp;base64,')));
+    await page.waitForFunction(()=>document.querySelector('#pg-classic-call').dataset.referenceArt==='ready');
+    assert.equal(await page.locator('.pgc-incoming > p:first-of-type').textContent(),'Входящий звонок');
+    assert.ok(await page.locator('.pgc-incoming .pgc-hero').evaluate(el=>getComputedStyle(el).backgroundImage.includes('locked-incoming.webp')));
+    assert.equal(await page.locator('.pgc-screen').evaluate(el=>getComputedStyle(el,'::before').content),'none','no previous approximate backdrop');
     assert.equal(await page.locator('.pgc-screen').evaluate(el=>getComputedStyle(el).backgroundImage),'none','no central rectangle background');
     assert.equal(await page.evaluate(()=>window.callAudioEvents.length),0,'no early voice before acceptance');
     await page.screenshot({path:dir+'/'+tag+'-incoming.png'});
@@ -55,6 +62,8 @@ try{
     const firstVoice=await page.evaluate(()=>window.callAudioEvents.find(x=>x.event==='playing'));
     assert.ok(firstVoice.time-answerAt>=950,'panda waits about one second after answer');
     await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='ended'),{},{timeout:20000});
+    assert.ok(await page.locator('.pgc-active .pgc-hero').evaluate(el=>getComputedStyle(el).backgroundImage.includes('locked-active.jpg')));
+    const portrait=await page.locator('.pgc-active .pgc-hero').boundingBox();assert.ok(Math.abs(portrait.width/portrait.height-694/317)<.02,'Original hero proportions');
     await page.screenshot({path:dir+'/'+tag+'-active.png'});
     for(const sel of ['.pgc-question','.pgc-repeat','.pgc-hint','.pgc-speed','.pgc-speak','.pgc-speaker','.pgc-hangup'])await bounds(sel);
     await page.locator('.pgc-speaker').click();assert.equal(await page.locator('.pgc-speaker').getAttribute('aria-pressed'),'false');assert.equal(await page.locator('.pgc-speaker-disk').textContent(),'🔇');

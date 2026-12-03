@@ -1,6 +1,7 @@
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=2';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
+import {applyApprovedCallLayout} from './panda-ai-call-reference-v1.mjs?v=1';
 const params=new URLSearchParams(location.search);
 const hsk2=params.get('practice')==='day'&&params.get('from')==='hsk2-lesson1';
 const hsk1=params.get('lesson')==='1'&&params.get('from')==='hsk1-first';
@@ -55,6 +56,7 @@ async function mount(){
  const ret=()=>{clearTimeout(acceptTimer);acceptTimer=0;ringer.stop();bridge()?.callPilot?.hangup();location.assign(back)};
  root.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;q('.pgc-art-warning').hidden=false;}));
  document.body.append(root);document.documentElement.dataset.classicCall='true';
+ applyApprovedCallLayout(root);
  q('.pgc-back').onclick=ret;q('.pgc-decline').onclick=ret;q('.pgc-hangup').onclick=ret;
  const options=q('.pgc-options'),hints=q('.pgc-hints');
  const bindTextToggle=(selector,line)=>{const button=q(selector),target=q(line);button.onclick=()=>{const show=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(show));target.classList.toggle('pgc-text-concealed',!show);target.setAttribute('aria-hidden',String(!show));};};
@@ -126,7 +128,7 @@ async function mount(){
    target.append(card);
   }
   q('.pgc-hint-status').textContent=unavailableAudio?`Точная озвучка Xiaoxiao есть для ${examples.length-unavailableAudio} из ${examples.length} фраз.`:'Для всех примеров есть точная озвучка Xiaoxiao.';
-  updateHints();filterHints('all');hints.showModal();target.scrollTop=0;
+  updateHints();filterHints('all');hints.showModal();target.scrollTop=0;requestAnimationFrame(()=>{target.scrollTop=0});
  };
  hints.addEventListener('close',()=>{if(previewing)bridge()?.callPilot?.pause();previewing=false;q('.pgc-speak').focus({preventScroll:true})});
  q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';bridge().send(value);refresh()}};

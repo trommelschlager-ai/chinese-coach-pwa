@@ -16,6 +16,7 @@ jobs:
       - name: Syntax
         run: |
           node --check assets/panda-ai-call-pilot-v1.mjs
+          node --check assets/panda-ai-call-reference-v1.mjs
           node --check assets/panda-ai-classic-hints-v2.mjs
           node --check assets/panda-ai-call-ringer-v1.mjs
           node --check assets/panda-ai-call-voice-v1.mjs

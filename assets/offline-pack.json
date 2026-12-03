@@ -2,7 +2,12 @@
   "version": 582,
   "bytes": 131131322,
   "files": [
-    "./assets/panda-ai-call-pilot-v1.mjs?v=6",
+    "./assets/panda-ai-call-reference-v1.mjs?v=1",
+    "./assets/panda-ai-call-reference-v1.css",
+    "./assets/panda-ai-call-art-20261203/locked-incoming.webp",
+    "./assets/panda-ai-call-art-20261203/locked-active.jpg",
+    "./assets/panda-ai-call-art-20261203/dynamic-sprites.webp",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=7",
     "./assets/panda-ai-call-pilot-v1.css?v=7",
     "./assets/panda-ai-call-ringer-v1.mjs?v=2",
     "./assets/panda-street-hsk2-lesson1-flow.mjs?v=20261203-call-ux",
