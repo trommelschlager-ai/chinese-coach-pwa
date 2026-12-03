@@ -1,0 +1,65 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const dir='qa/classic-call-20261203';
+fs.mkdirSync(dir,{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+const results=[];
+const base='http://127.0.0.1:4173/';
+try{
+ for(const [width,height] of [[360,640],[393,852],[430,932],[1280,800]]){
+  for(const [level,path] of [[1,'panda-voice-pilot.html?call=1&lesson=1&from=hsk1-first'],[2,'panda-voice-pilot.html?call=1&practice=day&from=hsk2-lesson1']]){
+   const page=await browser.newPage({viewport:{width,height},isMobile:width<500,hasTouch:width<500});
+   const errors=[],failed=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   page.on('response',r=>{if(r.status()>=400&&r.url().includes('panda-ai-call-'))failed.push(r.url())});
+   await page.addInitScript(()=>{
+    window.callAudioEvents=[];
+    for(const event of ['playing','ended','error'])document.addEventListener(event,e=>{if(e.target instanceof HTMLMediaElement)window.callAudioEvents.push({event,src:e.target.currentSrc});},true);
+    const NativeAudio=window.Audio;
+    window.Audio=function(...args){const a=new NativeAudio(...args);for(const event of ['playing','ended','error'])a.addEventListener(event,()=>window.callAudioEvents.push({event,src:a.currentSrc}));return a};
+    window.Audio.prototype=NativeAudio.prototype;
+   });
+   const tag='hsk'+level+'-'+width+'x'+height;
+   try{
+    await page.goto(base+path,{waitUntil:'domcontentloaded'});
+    await page.locator('#pg-classic-call .pgc-answer:enabled').waitFor({timeout:30000});
+    const root=page.locator('#pg-classic-call');
+    await page.waitForFunction(()=>[...document.querySelectorAll('#pg-classic-call img')].every(im=>im.complete&&im.naturalWidth>0));
+    assert.equal(await root.getAttribute('data-phase'),'incoming');
+    assert.equal(await page.evaluate(()=>window.callAudioEvents.length),0,'no early voice before acceptance');
+    await page.screenshot({path:dir+'/'+tag+'-incoming.png'});
+    async function bounds(selector){const b=await page.locator(selector).boundingBox();assert.ok(b,selector+' missing');assert.ok(b.x>=-1&&b.x+b.width<=width+1&&b.y>=-1&&b.y+b.height<=height+1,selector+' outside viewport: '+JSON.stringify(b));return b}
+    await bounds('.pgc-answer');await bounds('.pgc-decline');
+    await page.locator('.pgc-answer').click();
+    await page.waitForFunction(()=>document.querySelector('.pgc-zh')?.textContent.trim().length>0);
+    await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='playing'),{},{timeout:20000});
+    await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='ended'),{},{timeout:20000});
+    await page.screenshot({path:dir+'/'+tag+'-active.png'});
+    for(const sel of ['.pgc-question','.pgc-repeat','.pgc-hint','.pgc-speed','.pgc-speak','.pgc-hangup'])await bounds(sel);
+    assert.ok(await root.evaluate(el=>el.scrollHeight<=el.clientHeight+3),'collapsed call should fit without vertical scroll');
+    await page.locator('.pgc-speed').click();
+    assert.equal(await page.evaluate(()=>window.PandaApprovedBridge337.callPilot.snapshot().rate),level===1?1:1.2);
+    await page.locator('.pgc-hint').click();
+    assert.ok(await page.locator('.pgc-hints').evaluate(el=>el.open));
+    assert.ok((await page.locator('.pgc-hint-body').textContent()).trim());
+    await page.locator('.pgc-hints .pgc-close').click();
+    if(level===2){
+     const first=await page.locator('.pgc-zh').textContent();
+     await page.locator('.pgc-text summary').click();
+     await page.locator('.pgc-text input').fill('我每天七点起床。');
+     await page.locator('.pgc-text form button').click();
+     await page.waitForFunction(first=>document.querySelector('.pgc-zh').textContent!==first,first,{timeout:15000});
+     await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='playing'&&x.src.endsWith('/praise.mp3')),{},{timeout:15000});
+    }
+    await page.locator('.pgc-hangup').click();
+    await page.waitForURL(level===1?'**/hsk1-first-v189.html':'**/hsk2-lesson1.html?step=8');
+    assert.equal(failed.length,0,failed.join(';'));
+    assert.equal(errors.length,0,errors.join(';'));
+    results.push({tag,status:'pass'});
+   }catch(e){results.push({tag,status:'fail',error:String(e),errors,failed});await page.screenshot({path:dir+'/'+tag+'-failure.png'}).catch(()=>{})}
+   finally{await page.close()}
+  }
+ }
+}finally{await browser.close();fs.writeFileSync(dir+'/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2))}
+assert.ok(results.every(x=>x.status==='pass'),'one or more browser checks failed');
