@@ -11,7 +11,7 @@ async function mount(){
  const root=document.createElement('section');root.id='pg-classic-call';root.dataset.phase='incoming';
  root.setAttribute('aria-label','Разговорный звонок Panda AI');
  root.innerHTML=`
- <div class="pgc-screen">
+ <div class="pgc-screen"><div class="pgc-ground" aria-hidden="true"></div>
  <header class="pgc-header"><button type="button" class="pgc-back" aria-label="Вернуться в урок">←</button><div><strong>PANDA AI</strong><small>Разговорный тренажёр китайского</small></div><button type="button" class="pgc-settings" aria-label="Настройки">⚙</button></header>
  <div class="pgc-incoming"><img class="pgc-hero" src="${art}incoming-hero.webp" alt="Розовая панда в наушниках"><div class="pgc-incoming-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-3-2 2a13 13 0 0 1-6-6l2-2-3-5Z"/></svg></div><h1>Panda AI звонит…</h1><p>Входящий AI-звонок</p><p class="pgc-ready" role="status">Подключаю тренажёр…</p><button class="pgc-enable-ring" type="button" hidden>🔔 Начать звонок с мелодией</button><p class="pgc-ring-status" role="status"></p>
  <div class="pgc-calls"><button type="button" class="pgc-round pgc-decline"><img src="${art}decline.webp" alt=""><span>Отклонить</span></button><button type="button" class="pgc-round pgc-answer" disabled><img src="${art}answer.webp" alt=""><span>Ответить</span></button></div></div>
@@ -29,7 +29,7 @@ async function mount(){
  </div>
  <dialog class="pgc-options"><h2>Настройки разговора</h2><label><input type="checkbox" class="pgc-ring-enabled" checked> Мелодия звонка</label><label><input type="checkbox" class="pgc-vibrate-enabled" checked> Вибрация</label><button type="button" class="pgc-output-select" hidden>Выбрать аудиовыход устройства</button><p>Пиньинь и перевод включаются отдельно кнопками под репликой.</p><p>В пилоте проверяется смысл ответа. Оценка тонов не подтверждена.</p><button type="button" class="pgc-close">Готово</button></dialog>
  <dialog class="pgc-hints" aria-label="Подсказка и примеры"><div class="pgc-sheet-grip" aria-hidden="true"></div><h2>💡 Подсказки и примеры</h2><p class="pgc-hint-body"></p><div class="pgc-hint-switches"><label><input type="checkbox" class="pgc-hint-py" checked> Пиньинь</label><label><input type="checkbox" class="pgc-hint-ru" checked> Перевод</label></div><div class="pgc-hint-levels" role="group" aria-label="Сложность примеров"><button type="button" data-level="all" aria-pressed="true">Все</button><button type="button" data-level="Простой" aria-pressed="false">Простые</button><button type="button" data-level="more" aria-pressed="false">Сложнее</button></div><div class="pgc-examples" tabindex="0" aria-label="Примеры от простого к сложному"></div><p class="pgc-hint-status" role="status"></p><button type="button" class="pgc-close">Готов говорить</button></dialog>`;
- const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=6';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=7';document.head.append(css);
  const q=s=>root.querySelector(s),bridge=()=>window.PandaApprovedBridge337;
  let ringStarted=false,ringSound='pending',ringVibration='pending',acceptTimer=0,accepted=false;
  const showRingStatus=()=>{
