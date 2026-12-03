@@ -162,39 +162,19 @@ export function mountApprovedWords(host,opts){
  const heroImage=document.createElementNS('http://www.w3.org/2000/svg','image');heroImage.setAttribute('href',new URL('../docs/design-lock/references/hsk2-v1-part-01/01-words.png',import.meta.url).href);heroImage.setAttribute('width','941');heroImage.setAttribute('height','1672');heroSvg.append(heroImage);heroArt.replaceChildren(heroSvg);
  style.textContent+=`.hero{aspect-ratio:941/386!important}.hero-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;background:none!important}.hero-art::before{display:none!important}.words-reference-crop{display:block;width:100%;height:100%;object-fit:fill}.hero-copy{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}`;
  const list=root.getElementById('words'),status=root.getElementById('notice'),dots=root.getElementById('dots');const page=opts.page;list.dataset.page=String(page);
+ // Restore the last passing geometry. Only paint-level refinements here.
  style.textContent+=`
-/* Native 01-words composition: balanced cards and a readable handwriting section. */
-.words[data-page="0"] .word .hanzi{font-size:clamp(23px,6.6vw,32px);line-height:1.04}
 .word>.pic{filter:none;object-fit:contain}
-.write{position:relative;grid-template-rows:auto minmax(0,1fr);gap:4px;box-shadow:inset 0 0 0 1px #bc7b32,inset 0 2px 3px #fff3cc,0 3px 4px #88501a77}
-.write-cell{flex-wrap:wrap;justify-content:center;align-content:center;gap:4px;background:linear-gradient(145deg,#fffdf0,#ffdfa5);border:2px solid #fff4d5;box-shadow:inset 0 0 0 1px #d19b54,0 2px 3px #8f4b1544}
-.write-cell b{border:1px solid #bc8955;box-shadow:0 1px 2px #b07a4d55}
-.write-cell .writing-caption{width:100%;text-align:center;font-size:clamp(9px,2.7vw,12px);font-weight:750;color:#683715;white-space:normal}
-.word-facts{display:flex;align-items:center;justify-content:space-around;gap:3px;padding:3px 6px;border:2px solid #fff1c8;border-radius:999px;background:linear-gradient(#fffdf0,#ffdf9e);box-shadow:inset 0 0 0 1px #b77c33;color:#58270a;font-size:clamp(10px,3vw,13px);font-weight:800}
-.word-facts span+span{border-left:1px solid #c39759;padding-left:6px}
-.nav #next{background:linear-gradient(#ffce65 0%,#ed972a 14%,#ac4f05 50%,#6a2b04 91%,#8d4a0c);border:3px solid #ffdf83;box-shadow:inset 0 0 0 1px #b76a14,inset 0 2px 5px #fff2aab0,0 3px 4px #77400d99}
-@media(min-height:720px) and (max-width:899px){
-.words[data-page="0"]{flex:0 0 auto;grid-auto-rows:minmax(0,1fr)}
-.words[data-page="0"] .word{min-height:clamp(56px,8.4dvh,75px);padding:3px}
-.words[data-page="0"] .word>.pic{max-height:clamp(48px,8dvh,68px)}
-.write{flex:1;align-content:center}
-.write-cell{min-height:clamp(60px,10dvh,86px)}
-.write-cell b{font-size:clamp(28px,8.5vw,39px)}
-}
-@media(max-height:719px){.word-facts{display:none}.write-cell .writing-caption{display:none}.write-cell{flex-wrap:nowrap}}
+.write{box-shadow:inset 0 0 0 1px #bc7b32,inset 0 2px 3px #fff3cc,0 3px 4px #88501a77}
+.write-cell{background:linear-gradient(145deg,#fffdf0,#ffdfa5);box-shadow:inset 0 0 0 1px #d19b54,0 2px 3px #8f4b1544}
+.write-cell b{box-shadow:0 1px 2px #b07a4d55}
+.nav #next{background:linear-gradient(#ffce65 0%,#ed972a 14%,#ac4f05 50%,#6a2b04 91%,#8d4a0c);border-color:#ffdf83;box-shadow:inset 0 0 0 1px #b76a14,inset 0 2px 5px #fff2aab0,0 3px 4px #77400d99}
 `;
 
  const order=['最近','怎么样','还行','有点','累','忙','不错','工作'];const ordered=ITEMS.slice().sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])).map(([zh,py,ru,src])=>({item:opts.words.find(x=>x[0]===zh),zh,py,ru,src}));if(ordered.some(x=>!x.item)||ordered.length!==opts.words.length)throw Error('Approved vocabulary no longer matches lesson data');
  for(const {item,zh,py,ru,src} of ordered.slice(page===0?0:6,page===0?6:8)){const row=document.createElement('article');row.className='word word-row';const pic=src?document.createElement('img'):opts.art(item);pic.classList.add('pic');if(src){pic.src=new URL(src,import.meta.url).href;pic.alt='';pic.dataset.artKey='approved-stage1:'+zh;}const txt=document.createElement('div');const a=document.createElement('div');a.className='hanzi';a.lang='zh-Hans';a.textContent=zh;const b=document.createElement('div');b.className='py';b.textContent=py;txt.append(a,b);const t=document.createElement('div');t.className='ru';t.textContent=ru;const btn=document.createElement('button');btn.className='gold audio';btn.type='button';btn.innerHTML=SPEAKER+'<span>Слушать</span>';btn.disabled=!opts.available(item);btn.setAttribute('aria-label',(btn.disabled?'Озвучка пока недоступна: ':'Прослушать: ')+zh);btn.onclick=()=>opts.play(item,status);row.append(pic,txt,t,btn);list.append(row);}
  for(let i=0;i<2;i++){const b=document.createElement('button');b.type='button';b.className='dot';b.setAttribute('aria-label','Страница '+(i+1));b.setAttribute('aria-current',String(i===page));b.onclick=()=>opts.setPage(i);dots.append(b)}
  const write=document.createElement('button');write.type='button';write.className='write';write.setAttribute('aria-label','Письмо: 忙 · 累 · 近');write.innerHTML='<span class="write-title">Письмо иероглифов</span><span class="write-cell"><b>忙</b><span>máng<br>6 черт</span></span><span class="write-cell"><b>累</b><span>lèi<br>11 черт</span></span><span class="write-cell"><b>近</b><span>jìn<br>7 черт</span></span>';write.onclick=opts.write;dots.before(write);
- if(page===0){
-   const captions=['Порядок черт','Пиши по образцу','Порядок черт'];
-   [...write.querySelectorAll('.write-cell')].forEach((cell,i)=>{const label=document.createElement('small');label.className='writing-caption';label.textContent=captions[i];cell.append(label)});
-   const facts=document.createElement('div');facts.className='word-facts';facts.setAttribute('aria-label','На этой странице 6 слов и 3 иероглифа');
-   for(const label of ['6 слов','3 иероглифа','≈ 3–4 мин']){const span=document.createElement('span');span.textContent=label;facts.append(span)}
-   write.after(facts);
- }
  root.querySelector('.nav').insertBefore(dots,root.getElementById('next'));
  root.getElementById('prev').onclick=()=>page?opts.setPage(0):opts.back();root.getElementById('next').onclick=()=>page?opts.next():opts.setPage(1);return root;
 }
