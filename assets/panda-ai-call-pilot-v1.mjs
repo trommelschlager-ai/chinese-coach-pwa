@@ -13,7 +13,7 @@ async function mount(){
  root.innerHTML=`
  <div class="pgc-screen">
  <header class="pgc-header"><button type="button" class="pgc-back" aria-label="Вернуться в урок">←</button><div><strong>PANDA AI</strong><small>Разговорный тренажёр китайского</small></div><button type="button" class="pgc-settings" aria-label="Настройки">⚙</button></header>
- <div class="pgc-incoming"><img class="pgc-hero" src="${art}incoming-hero.webp" alt="Розовая панда в наушниках"><h1>Panda AI звонит…</h1><p>Входящий AI-звонок</p><p class="pgc-ready" role="status">Подключаю тренажёр…</p><button class="pgc-enable-ring" type="button" hidden>🔔 Начать звонок с мелодией</button><p class="pgc-ring-status" role="status"></p>
+ <div class="pgc-incoming"><img class="pgc-hero" src="${art}incoming-hero.webp" alt="Розовая панда в наушниках"><div class="pgc-incoming-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-3-2 2a13 13 0 0 1-6-6l2-2-3-5Z"/></svg></div><h1>Panda AI звонит…</h1><p>Входящий AI-звонок</p><p class="pgc-ready" role="status">Подключаю тренажёр…</p><button class="pgc-enable-ring" type="button" hidden>🔔 Начать звонок с мелодией</button><p class="pgc-ring-status" role="status"></p>
  <div class="pgc-calls"><button type="button" class="pgc-round pgc-decline"><img src="${art}decline.webp" alt=""><span>Отклонить</span></button><button type="button" class="pgc-round pgc-answer" disabled><img src="${art}answer.webp" alt=""><span>Ответить</span></button></div></div>
  <div class="pgc-active" hidden>
  <div class="pgc-badges"><b>HSK${hsk2?2:1}</b><span>Урок 1</span></div>
@@ -35,6 +35,7 @@ async function mount(){
  const showRingStatus=()=>{
   root.dataset.ringSound=ringSound;root.dataset.ringVibration=ringVibration;
   if(root.dataset.phase!=='incoming'){q('.pgc-ring-status').textContent='';return}
+  q('.pgc-ring-status').classList.toggle('pgc-ring-ok',ringStarted&&ringSound==='running'&&ringVibration!=='blocked');
   q('.pgc-ring-status').textContent=ringStarted?[
    ringSound==='running'?'Мелодия включена':ringSound==='blocked'?'Браузер блокирует звук':ringSound==='off'?'Мелодия выключена':'',
    ringVibration==='accepted'?'Вибрация запрошена':ringVibration==='blocked'?'Вибрация недоступна на этом устройстве':ringVibration==='off'?'Вибрация выключена':''
@@ -127,7 +128,7 @@ async function mount(){
   q('.pgc-hint-status').textContent=unavailableAudio?`Точная озвучка Xiaoxiao есть для ${examples.length-unavailableAudio} из ${examples.length} фраз.`:'Для всех примеров есть точная озвучка Xiaoxiao.';
   updateHints();filterHints('all');hints.showModal();target.scrollTop=0;
  };
- hints.addEventListener('close',()=>{if(previewing)bridge()?.callPilot?.pause();previewing=false;q('.pgc-hint').focus({preventScroll:true})});
+ hints.addEventListener('close',()=>{if(previewing)bridge()?.callPilot?.pause();previewing=false;q('.pgc-speak').focus({preventScroll:true})});
  q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';bridge().send(value);refresh()}};
  timer=setInterval(refresh,200);refresh();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ringer.stop()});
