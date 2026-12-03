@@ -1646,3 +1646,28 @@ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .practic
 }
 body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .practice-actions .practice-mic span{white-space:nowrap;overflow-wrap:normal;word-break:normal}
 body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .practice-actions button:not(.practice-mic){min-width:0;white-space:nowrap}
+
+/* CI 377 reference finish: native gold enamel across lesson navigation. */
+body[data-screen="lesson"]:is([data-stage="1"],[data-stage="4"],[data-stage="6"],[data-stage="7"]) main .nav button:not(.green){
+ background:linear-gradient(180deg,#ffc94d 0%,#e49328 8%,#a65008 28%,#713006 61%,#542003 85%,#a8590a 100%);
+ border-color:#ffe8a0;
+ box-shadow:inset 0 0 0 1px #b66a12,inset 0 0 0 2px #ffc34e,inset 0 3px 4px #fff3c199,inset 0 -2px 3px #f49a20,0 3px 4px #71360477;
+ color:#fff9e6;font-weight:900;text-shadow:0 1px 2px #512003;
+}
+body[data-screen="lesson"]:is([data-stage="1"],[data-stage="4"],[data-stage="6"],[data-stage="7"]) main .nav button:not(.green):active{
+ transform:translateY(1px);filter:brightness(.93)
+}
+body[data-screen="lesson"]:is([data-stage="4"],[data-stage="6"],[data-stage="7"]) main #view>h1{
+ background:linear-gradient(#ecaa41,#9e4c08 34%,#653006 80%,#a96012);
+ border-color:#ffe49a;
+ box-shadow:inset 0 0 0 1px #a95b15,inset 0 0 0 2px #ffd06a,inset 0 3px 3px #fff3c188,0 3px 4px #71360466;
+}
+body[data-screen="lesson"][data-stage="6"] main #view .challenge-question .zh{
+ font-family:"Noto Serif CJK SC",Georgia,serif;font-weight:900;
+}
+body[data-screen="lesson"][data-stage="1"] main #view .phrase-hero-card .zh{
+ font-family:"Noto Serif CJK SC",Georgia,serif;font-weight:900;
+}
+body[data-screen="lesson"] main :is(.message-dots,.challenge-progress-dots) i[data-state=current]{
+ box-shadow:0 0 0 1px #ffefb0,0 0 4px #ffad00
+}
