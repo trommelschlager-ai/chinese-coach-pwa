@@ -145,3 +145,10 @@ html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!i
 #pg-classic-call .pgc-speaker[aria-pressed=true] .pgc-speaker-disk{background:radial-gradient(circle at 35% 22%,#ffe8a0 0,#ad832e 43%,#53411d 100%);filter:saturate(.6)}
 #pg-classic-call .pgc-speaker span:last-child{font-size:12px;font-weight:800;text-shadow:0 1px 3px #000}
 #pg-classic-call .pgc-output-select{min-height:44px;width:100%;margin:12px 0;padding:8px 12px}
+
+/* Fill the center behind the existing hero with the same night-street artwork.
+   The two approved lantern slices meet at the viewport midpoint, removing the
+   dark blue phone-width strip without changing the panda foreground asset. */
+#pg-classic-call .pgc-screen::before,#pg-classic-call .pgc-screen::after{width:50vw;height:100dvh;top:0;transform:none;background-size:100% 100%;opacity:.74}
+#pg-classic-call .pgc-screen::before{left:calc(50% - 50vw);right:auto;background-position:left center}
+#pg-classic-call .pgc-screen::after{left:50%;right:auto;background-position:right center}
