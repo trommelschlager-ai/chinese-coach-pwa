@@ -95,3 +95,25 @@ html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!i
  #pg-classic-call .pgc-incoming .pgc-hero{max-height:min(48dvh,350px)}
  #pg-classic-call .pgc-incoming .pgc-calls{margin-top:16px}
 }
+
+/* Hint overlay does not participate in the call screen layout. */
+#pg-classic-call dialog.pgc-hints[open]{position:fixed;inset:auto 0 0;margin:0 auto max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;width:min(calc(100vw - 20px),440px);max-height:76dvh;padding:14px;overflow:hidden;border:2px solid #ffc44b;box-shadow:0 0 12px #c98525;background:#071923;overscroll-behavior:contain}
+#pg-classic-call .pgc-hints::backdrop{background:#0007}
+#pg-classic-call .pgc-hints h2,#pg-classic-call .pgc-options h2{margin:0;font-size:20px;line-height:1.2}
+#pg-classic-call .pgc-hint-body,#pg-classic-call .pgc-hint-status{margin:0;font-size:13px;color:#d9e3eb}
+#pg-classic-call .pgc-hint-status:empty{display:none}
+#pg-classic-call .pgc-hint-switches{display:flex;flex-wrap:wrap;gap:8px 18px}
+#pg-classic-call dialog label{display:flex;align-items:center;gap:9px;min-height:44px;margin:0;font-size:15px;cursor:pointer}
+#pg-classic-call dialog input[type=checkbox]{appearance:auto;width:20px;height:20px;min-width:20px;margin:0;accent-color:#e4b54a;position:static;opacity:1}
+#pg-classic-call .pgc-examples{display:grid;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;gap:8px;margin:0;padding:2px 3px 4px;scrollbar-color:#d6a53f #0b1c28;scrollbar-width:thin}
+#pg-classic-call .pgc-example{position:relative;display:grid;grid-template-columns:1fr;gap:4px;padding:10px 12px;border:1px solid #c99435;border-radius:15px;background:#10212c;text-align:left;overflow-wrap:anywhere}
+#pg-classic-call .pgc-example:has(.pgc-example-play){padding-right:60px}
+#pg-classic-call .pgc-example-level{font-size:12px;color:#82dea2;font-weight:650}
+#pg-classic-call .pgc-example:nth-child(n+3) .pgc-example-level{color:#8adcf7}
+#pg-classic-call .pgc-example:nth-child(n+5) .pgc-example-level{color:#d8b0fb}
+#pg-classic-call .pgc-example-zh{font-size:21px;line-height:1.3}
+#pg-classic-call .pgc-example-py{font-size:16px;line-height:1.4;color:#a6e4f2}
+#pg-classic-call .pgc-example-ru{font-size:15px;line-height:1.35;color:#fff0b0}
+#pg-classic-call .pgc-hints.no-pinyin .pgc-example-py,#pg-classic-call .pgc-hints.no-translation .pgc-example-ru{display:none}
+#pg-classic-call .pgc-example-play{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:17px}
+#pg-classic-call .pgc-hints .pgc-close{flex:none;min-height:44px;background:linear-gradient(#7e1d9a,#360b4a);font-weight:750}
