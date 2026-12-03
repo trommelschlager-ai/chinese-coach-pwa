@@ -190,3 +190,24 @@ html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!i
 #pg-classic-call .pgc-hint-levels button[aria-pressed=true]{background:#14542d;border-color:#9ae69c}
 #pg-classic-call .pgc-example-play:not(:disabled),#pg-classic-call .pgc-hints .pgc-close{background:radial-gradient(circle at 25% 15%,#37ad61,#075629 80%)}
 @media(max-height:700px){#pg-classic-call .pgc-question{min-height:88px;padding:7px}#pg-classic-call .pgc-active .pgc-round{width:clamp(64px,21vw,84px)}#pg-classic-call .pgc-active .pgc-hero{max-height:24dvh}#pg-classic-call .pgc-wave{max-height:18px}}
+
+/* Final visual polish from actual 393 x 852 browser captures.
+   No replacement artwork or rescaling of the approved panda. */
+#pg-classic-call[data-phase=incoming]{background:#0b141a}
+#pg-classic-call[data-phase=incoming] .pgc-screen::before,#pg-classic-call[data-phase=incoming] .pgc-screen::after{opacity:0}
+#pg-classic-call[data-phase=incoming] .pgc-header strong{display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap}
+#pg-classic-call[data-phase=incoming] .pgc-header strong::before,#pg-classic-call[data-phase=incoming] .pgc-header strong::after{content:"";height:2px;flex:0 1 36px;background:linear-gradient(90deg,transparent,#ffda88,transparent);filter:drop-shadow(0 0 4px #f4ad30)}
+#pg-classic-call[data-phase=incoming] .pgc-incoming .pgc-hero{margin-bottom:0}
+#pg-classic-call .pgc-incoming-symbol{display:grid;place-items:center;position:relative;margin-top:clamp(-25px,-2.8dvh,-12px);z-index:1;width:52px;height:52px;border:2px solid #ffc649;border-radius:50%;background:#101b22;box-shadow:0 0 8px #dca343;flex-shrink:0}
+#pg-classic-call .pgc-incoming-symbol svg{width:24px;height:24px}
+#pg-classic-call[data-phase=incoming] .pgc-ring-ok{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#pg-classic-call[data-phase=incoming] .pgc-incoming h1{font-size:clamp(23px,6.6vw,32px);margin-top:clamp(6px,1.3dvh,12px)}
+#pg-classic-call[data-phase=incoming] .pgc-incoming .pgc-calls{margin-top:clamp(15px,3.8dvh,35px)}
+#pg-classic-call[data-phase=incoming] .pgc-wave{mask-image:linear-gradient(180deg,transparent,#000 38%,#000 85%,transparent);-webkit-mask-image:linear-gradient(180deg,transparent,#000 38%,#000 85%,transparent)}
+#pg-classic-call[data-phase=active] .pgc-wave{display:none}
+#pg-classic-call[data-phase=active] .pgc-screen{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#pg-classic-call[data-phase=active] .pgc-calls{padding-top:clamp(6px,1.8dvh,18px)}
+#pg-classic-call dialog.pgc-hints[open]{max-height:68dvh}
+#pg-classic-call .pgc-hints .pgc-example{padding-block:8px}
+#pg-classic-call .pgc-hints .pgc-close{font-size:15px;flex-shrink:0}
+@media(max-height:700px){#pg-classic-call .pgc-incoming-symbol{width:40px;height:40px;margin-top:-14px}#pg-classic-call[data-phase=incoming] .pgc-incoming .pgc-calls{margin-top:10px}#pg-classic-call[data-phase=active] .pgc-calls{padding-top:4px}#pg-classic-call dialog.pgc-hints[open]{max-height:78dvh}}
