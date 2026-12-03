@@ -1,0 +1,73 @@
+// Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
+const params=new URLSearchParams(location.search);
+const hsk2=params.get('practice')==='day'&&params.get('from')==='hsk2-lesson1';
+const hsk1=params.get('lesson')==='1'&&params.get('from')==='hsk1-first';
+if(params.get('call')==='1'&&!params.has('scenario')&&(hsk1||hsk2))mount();
+async function mount(){
+ const art='./assets/panda-ai-call-art-20261203/';
+ const back=hsk2?'./hsk2-lesson1.html?step=8':'./hsk1-first-v189.html';
+ const root=document.createElement('section');root.id='pg-classic-call';root.dataset.phase='incoming';
+ root.setAttribute('aria-label','Разговорный звонок Panda AI');
+ root.innerHTML=`
+ <div class="pgc-screen">
+ <header class="pgc-header"><button type="button" class="pgc-back" aria-label="Вернуться в урок">←</button><div><strong>PANDA AI</strong><small>Разговорный тренажёр китайского</small></div><button type="button" class="pgc-settings" aria-label="Настройки">⚙</button></header>
+ <div class="pgc-incoming"><img class="pgc-hero" src="${art}incoming-hero.webp" alt="Розовая панда в наушниках"><h1>Panda AI звонит…</h1><p>Входящий AI-звонок</p><p class="pgc-ready" role="status">Подключаю тренажёр…</p>
+ <div class="pgc-calls"><button type="button" class="pgc-round pgc-decline"><img src="${art}decline.webp" alt=""><span>Отклонить</span></button><button type="button" class="pgc-round pgc-answer" disabled><img src="${art}answer.webp" alt=""><span>Ответить</span></button></div></div>
+ <div class="pgc-active" hidden>
+ <div class="pgc-badges"><b>HSK${hsk2?2:1}</b><span>Урок 1</span></div>
+ <div class="pgc-timer"><span aria-hidden="true">🎙</span><time>00:00</time></div><div class="pgc-phase" role="status">Панда готова</div>
+ <img class="pgc-hero" src="${art}conversation-hero.webp" alt="Панда приветствует ученика">
+ <div class="pgc-question"><strong lang="zh-CN" class="pgc-zh"></strong><span class="pgc-py"></span><span class="pgc-ru"></span><small class="pgc-missing" hidden>Для этой фразы пока нет MP3</small></div>
+ <div class="pgc-actions"><button type="button" class="pgc-repeat">↻<span>Повторить</span></button><button type="button" class="pgc-hint">💡<span>Подсказка и примеры</span></button><button type="button" class="pgc-speed">◴<span>Скорость 0.8×</span></button></div>
+ <div class="pgc-calls"><button type="button" class="pgc-round pgc-speak"><img src="${art}speak.webp" alt=""><span>Говорить</span></button><button type="button" class="pgc-round pgc-hangup"><img src="${art}hangup.webp" alt=""><span>Завершить</span></button></div>
+ <details class="pgc-text"><summary>Ответить текстом / помощь</summary><form><input maxlength="160" lang="zh-CN" aria-label="Ответ по-китайски" placeholder="Напиши по-китайски…"><button type="submit">Отправить</button></form><p class="pgc-status" role="status"></p><p class="pgc-feedback"></p></details>
+ </div>
+ <p class="pgc-art-warning" hidden>Тестовый экран: графика ещё не импортирована.</p>
+ <img class="pgc-wave" src="${art}wave.webp" alt="">
+ </div>
+ <dialog class="pgc-options"><h2>Настройки разговора</h2><label><input type="checkbox" class="pgc-show-py" checked> Пиньинь</label><label><input type="checkbox" class="pgc-show-ru" checked> Перевод</label><p>В пилоте проверяется смысл ответа. Оценка тонов не подтверждена.</p><button type="button" class="pgc-close">Готово</button></dialog>
+ <dialog class="pgc-hints"><h2>Подсказка и примеры</h2><p class="pgc-hint-body"></p><div class="pgc-examples"></div><button type="button" class="pgc-close">Готово</button></dialog>`;
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=1';document.head.append(css);
+ const q=s=>root.querySelector(s),bridge=()=>window.PandaApprovedBridge337;
+ const ret=()=>{bridge()?.callPilot?.hangup();location.assign(back)};
+ root.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;q('.pgc-art-warning').hidden=false;}));
+ document.body.append(root);document.documentElement.dataset.classicCall='true';
+ q('.pgc-back').onclick=ret;q('.pgc-decline').onclick=ret;q('.pgc-hangup').onclick=ret;
+ const options=q('.pgc-options'),hints=q('.pgc-hints');
+ q('.pgc-settings').onclick=()=>options.showModal();
+ for(const d of [options,hints])d.querySelector('.pgc-close').onclick=()=>d.close();
+ q('.pgc-show-py').onchange=e=>q('.pgc-py').hidden=!e.target.checked;
+ q('.pgc-show-ru').onchange=e=>q('.pgc-ru').hidden=!e.target.checked;
+ let started=0,rate=hsk2?1:.8,last='',readySince=Date.now(),timer=0;
+ function refresh(){
+  const b=bridge(),pilot=b?.callPilot;
+  if(!pilot){
+   if(Date.now()-readySince>15000)q('.pgc-ready').textContent='Тренажёр не загрузился. Вернись в урок и попробуй снова.';
+   return;
+  }
+  q('.pgc-ready').textContent='';q('.pgc-answer').disabled=false;
+  if(!started)return;
+  const snap=b.snapshot(),cs=pilot.snapshot(),line=snap.current||{};
+  q('.pgc-zh').textContent=line.hanzi||line.panda||'';q('.pgc-py').textContent=line.pinyin||'';q('.pgc-ru').textContent=line.ru||'';
+  q('.pgc-missing').hidden=!!snap.audioAvailable;
+  const elapsed=Math.max(0,Math.floor((Date.now()-started)/1000));
+  q('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');
+  const speaking=cs.voiceBusy||snap.pose==='talking';
+  q('.pgc-phase').textContent=speaking?'Панда говорит…':snap.active?'Панда слушает…':cs.done?'Диалог завершён':'Твой ответ';
+  q('.pgc-speak').disabled=speaking||cs.done;q('.pgc-speak').classList.toggle('recording',snap.active);
+  q('.pgc-speak span').textContent=snap.active?'Стоп':'Говорить';
+  q('.pgc-repeat').disabled=!snap.audioAvailable||cs.voiceBusy;
+  q('.pgc-speed span').textContent='Скорость '+rate+'×';
+  q('.pgc-status').textContent=snap.status||'';q('.pgc-feedback').textContent=snap.feedback||'';
+  if(snap.status&&snap.status!==last&&(/неуверенно|не удалось|не расслыш|недоступ|запрещ|не подходит|попробуй полной|ошибка распознавания/i.test(snap.status)))q('.pgc-text').open=true;
+  last=snap.status;
+  const source=document.getElementById('message');if(source?.value&&/неуверенно/i.test(snap.status||''))q('.pgc-text input').value=source.value;
+ }
+ q('.pgc-answer').onclick=()=>{const p=bridge()?.callPilot;if(!p)return;started=Date.now();root.dataset.phase='active';q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;p.rate(rate);p.accept();refresh()};
+ q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>bridge()?.mic();
+ q('.pgc-speed').onclick=()=>{const speeds=[.6,.8,1,1.2];rate=speeds[(speeds.indexOf(rate)+1)%speeds.length];bridge()?.callPilot?.rate(rate);refresh()};
+ q('.pgc-hint').onclick=()=>{const source=document.getElementById('hint');if(source?.getAttribute('aria-expanded')!=='true')source?.click();q('.pgc-hint-body').textContent=document.getElementById('hint-text')?.textContent||'Ответь по теме урока.';q('.pgc-examples').replaceChildren();for(const el of document.querySelectorAll('#quick-phrases button')){const b=document.createElement('button');b.type='button';b.textContent=el.textContent;b.onclick=()=>{q('.pgc-text').open=true;q('.pgc-text input').value=b.textContent;hints.close();q('.pgc-text input').focus()};q('.pgc-examples').append(b)}hints.showModal()};
+ q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';bridge().send(value);refresh()}};
+ timer=setInterval(refresh,200);refresh();
+ window.addEventListener('pagehide',()=>{clearInterval(timer);bridge()?.callPilot?.hangup()},{once:true});
+}
