@@ -349,4 +349,6 @@ body[data-screen="call"] .call-hint-card .zh{font-size:21px}
 body[data-screen="call"] .call-hint-card .py{color:#a6e4f2;font-size:14px}
 body[data-screen="call"] .call-hint-card .ru{color:#fff0b0;font-size:14px}
 body[data-screen="call"] .call-hint-play{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#126232;color:white}
-@media(max-height:700px){body[data-screen="call"] .call-primary-row .call-round{width:clamp(58px,19vw,78px)}body[data-screen="call"] .call .call-phrase{min-height:75px}body[data-screen="call"] .call .call-text-link{min-height:32px}}
+@media(max-height:700px){body[data-screen="call"] .call-primary-row .call-round{width:clamp(58px,19vw,78px)}body[data-screen="call"] .call .call-phrase{min-height:75px}body[data-screen="call"] .call .call-text-link{min-height:44px}}
+
+body[data-screen="call"] .call-hint-intro{min-height:44px;background:linear-gradient(#247f44,#0b4b28);color:white;border-color:#e4ba53}
