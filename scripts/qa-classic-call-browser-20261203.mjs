@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const dir='qa/classic-call-20261203';
 fs.mkdirSync(dir,{recursive:true});
-const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
 const results=[];
-const base='http://127.0.0.1:4173/';
+const base=process.env.BASE_URL||'http://127.0.0.1:4173/';
 try{
  for(const [width,height] of [[360,640],[393,852],[430,932],[1280,800]]){
   for(const [level,path] of [[1,'panda-voice-pilot.html?call=1&lesson=1&from=hsk1-first'],[2,'panda-voice-pilot.html?call=1&practice=day&from=hsk2-lesson1']]){
@@ -49,7 +49,9 @@ try{
     await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='playing'),{},{timeout:20000});
     await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='ended'),{},{timeout:20000});
     await page.screenshot({path:dir+'/'+tag+'-active.png'});
-    for(const sel of ['.pgc-question','.pgc-repeat','.pgc-hint','.pgc-speed','.pgc-speak','.pgc-hangup'])await bounds(sel);
+    for(const sel of ['.pgc-question','.pgc-repeat','.pgc-hint','.pgc-speed','.pgc-speak','.pgc-speaker','.pgc-hangup'])await bounds(sel);
+    await page.locator('.pgc-speaker').click();assert.equal(await page.locator('.pgc-speaker').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.pgc-speaker-disk').textContent(),'🔇');
+    await page.locator('.pgc-speaker').click();assert.equal(await page.locator('.pgc-speaker').getAttribute('aria-pressed'),'false');assert.equal(await page.locator('.pgc-speaker-disk').textContent(),'🔊');
     assert.ok(await root.evaluate(el=>el.scrollHeight<=el.clientHeight+3),'collapsed call should fit without vertical scroll');
     await page.locator('.pgc-speed').click();
     assert.equal(await page.evaluate(()=>window.PandaApprovedBridge337.callPilot.snapshot().rate),level===1?1:1.2);
@@ -94,6 +96,9 @@ try{
      await page.locator('.pgc-text form button').click();
      await page.waitForFunction(first=>document.querySelector('.pgc-zh').textContent!==first,first,{timeout:15000});
      await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='playing'&&x.src.endsWith('/praise.mp3')),{},{timeout:15000});
+     await page.waitForFunction(()=>document.querySelector('.pgc-zh').textContent==='太棒了！',{},{timeout:15000});
+     assert.equal(await page.locator('.pgc-py').textContent(),'Tài bàng le!');assert.equal(await page.locator('.pgc-ru').textContent(),'Отлично!');
+     await page.waitForFunction(()=>document.querySelector('.pgc-zh').textContent!== '太棒了！',{},{timeout:15000});
     }
     await page.locator('.pgc-hangup').click();
     await page.waitForURL(level===1?'**/hsk1-first-v189.html':'**/hsk2-lesson1.html?step=8');
@@ -103,6 +108,16 @@ try{
    }catch(e){results.push({tag,status:'fail',error:String(e),errors,failed});await page.screenshot({path:dir+'/'+tag+'-failure.png'}).catch(()=>{})}
    finally{await page.close()}
   }
+ }
+ for(const [level,path] of [[1,'panda-voice-pilot.html?call=1&lesson=1&from=hsk1-first'],[2,'panda-voice-pilot.html?call=1&practice=day&from=hsk2-lesson1']]){
+  const page=await browser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true});
+  try{
+   await page.goto(base+path,{waitUntil:'domcontentloaded'});await page.locator('.pgc-enable-ring').waitFor({state:'visible',timeout:30000});
+   await page.locator('.pgc-enable-ring').click();await page.locator('.pgc-decline').click();
+   await page.waitForURL(level===1?'**/hsk1-first-v189.html':'**/hsk2-lesson1.html?step=8');
+   results.push({tag:'decline-hsk'+level,status:'pass'});
+  }catch(e){results.push({tag:'decline-hsk'+level,status:'fail',error:String(e)});await page.screenshot({path:dir+'/decline-hsk'+level+'-failure.png'}).catch(()=>{})}
+  finally{await page.close()}
  }
 }finally{await browser.close();fs.writeFileSync(dir+'/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2))}
 assert.ok(results.every(x=>x.status==='pass'),'one or more browser checks failed');

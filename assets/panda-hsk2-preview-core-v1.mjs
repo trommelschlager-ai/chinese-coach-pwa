@@ -39,17 +39,17 @@ const curriculum=window.PANDA_HSK1_FOUNDATIONS||[];
 const dayParams=new URLSearchParams(location.search);
 const dayLaunch=dayParams.get('practice')==='day';
 const callPilot=dayParams.get('call')==='1'&&!dayParams.has('scenario')&&((dayLaunch&&dayParams.get('from')==='hsk2-lesson1')||(dayParams.get('lesson')==='1'&&dayParams.get('from')==='hsk1-first'));
-let callConnected=false,callSeq=0,callRate=dayLaunch?1:.8;
-let callVoice=null,callHints=null;
+let callConnected=false,callSeq=0,callRate=dayLaunch?1:.8,callSinkId='';
+let callVoice=null,callHints=null,callUtterance=null;
 if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=2')}catch{}}
-if(callPilot){try{const {createClassicCallVoice}=await import('./panda-ai-call-voice-v1.mjs?v=1');callVoice=createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onState:kind=>{document.documentElement.dataset.callVoice=kind}})}catch{document.documentElement.dataset.callVoice='unavailable'}}
+if(callPilot){try{const {createClassicCallVoice}=await import('./panda-ai-call-voice-v1.mjs?v=2');callVoice=createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onUtterance:line=>{callUtterance=line},onState:kind=>{document.documentElement.dataset.callVoice=kind}})}catch{document.documentElement.dataset.callVoice='unavailable'}}
 function playCallLine(line,kind){
  if(!callPilot||!callConnected||!kind||!callVoice){if(line)play(line);return;}
  stopRecognition();stopAudio();const token=callSeq;
  const spoken=line?.hanzi||line?.panda||'';
- callVoice.playTurn({event:{mode:'classic',level:dayLaunch?2:1,kind,confirmed:kind==='correct'},rate:callRate}).then(()=>{
-  if(token===callSeq&&callConnected&&spoken&&(lookupPandaVoiceClip(spoken)||lookupPandaVoiceClip(line.audioKey)))play(line);
- }).catch(()=>{if(token===callSeq&&callConnected&&spoken)play(line)});
+ callVoice.playTurn({event:{mode:'classic',level:dayLaunch?2:1,kind,confirmed:kind==='correct'},line,rate:callRate}).then(result=>{
+  if(token===callSeq&&callConnected&&spoken&&['missing-line','failed'].includes(result.status)&&(lookupPandaVoiceClip(spoken)||lookupPandaVoiceClip(line.audioKey)))play(line);
+ }).catch(()=>{if(token===callSeq&&callConnected&&spoken&&(lookupPandaVoiceClip(spoken)||lookupPandaVoiceClip(line.audioKey)))play(line)});
 }
 // Online-only experiment. The default route never loads the new modules.
 // No personal profile or microphone data is stored by the semantic pilot.
@@ -97,7 +97,7 @@ function play(entry=null,retry=0){
  if(!part){stopAudio();note('Для этой точной фразы пока нет загруженной MP3-записи.');return}
  stopRecognition();stopAudio();
  const src=part.src,begin=Number(part.start)||0,end=Number.isFinite(part.end)?Number(part.end):null;
- const a=new Audio(new URL(src,document.baseURI).href);audio=a;a.playbackRate=callPilot?callRate:state.slow?.8:1;a.preload='auto';
+ const a=new Audio(new URL(src,document.baseURI).href);audio=a;a.playbackRate=callPilot?callRate:state.slow?.8:1;a.preload='auto';if(callPilot){a.muted=!!callVoice?.isMuted();if(callSinkId&&typeof a.setSinkId==='function')Promise.resolve(a.setSinkId(callSinkId)).catch(()=>{})}
  if('preservesPitch' in a)a.preservesPitch=true;
  const envelope=end===null?ENVELOPES[src]:null,valid=()=>audio===a;
  // Every indexed phrase is now its own MP3; playback starts at zero.
@@ -1159,7 +1159,7 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({accept:()=>{if(!callConnected){callConnected=true;play()}},hangup:()=>{callConnected=false;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!lookupPandaVoiceClip(zh),playHint:zh=>{if(!callConnected||!lookupPandaVoiceClip(zh))return false;cancelFollowup();play({hanzi:zh});return true},snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1})}):null,
+ callPilot:callPilot?Object.freeze({accept:()=>{if(!callConnected){callConnected=true;play()}},hangup:()=>{callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!lookupPandaVoiceClip(zh),playHint:zh=>{if(!callConnected||!lookupPandaVoiceClip(zh))return false;cancelFollowup();play({hanzi:zh});return true},snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1})}):null,
  retryPlayback:()=>play(blockedPlayback),play:()=>play(),playEntry:entry=>{const sameBlocked=!!state.pendingAudioReply&&normalize(entry?.hanzi||entry?.panda||'')===state.pendingAudioReply;if(!sameBlocked)cancelFollowup();play(entry)},stopPlayback:()=>stopAudio(),
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),

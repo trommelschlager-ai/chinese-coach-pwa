@@ -4,6 +4,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "next",
     "zh": "然后呢？",
+    "pinyin": "Ránhòu ne?",
+    "ru": "Что дальше?",
     "src": "./assets/panda-ai-voice-batch01-v563/PA-V563-01.mp3",
     "approved": true,
     "source": "existing-approved-registry"
@@ -11,6 +13,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "good",
     "zh": "做得好！",
+    "pinyin": "Zuò de hǎo!",
+    "ru": "Хорошо получается!",
     "src": "./assets/panda-hsk2-my-day-voice-20261120/day13.mp3",
     "approved": true,
     "source": "existing-approved-registry"
@@ -18,6 +22,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "retry",
     "zh": "我们再试一次。",
+    "pinyin": "Wǒmen zài shì yí cì.",
+    "ru": "Давай попробуем ещё раз.",
     "src": "./assets/panda-hsk2-my-day-voice-20261120/day14.mp3",
     "approved": true,
     "source": "existing-approved-registry"
@@ -25,6 +31,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "not-heard",
     "zh": "我没听清楚，请再说一遍。",
+    "pinyin": "Wǒ méi tīng qīngchu, qǐng zài shuō yí biàn.",
+    "ru": "Я не расслышала. Пожалуйста, скажи ещё раз.",
     "src": "./assets/panda-hsk2-my-day-voice-20261120/day11.mp3",
     "approved": true,
     "source": "existing-approved-registry"
@@ -32,6 +40,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "very-good",
     "zh": "非常好。",
+    "pinyin": "Fēicháng hǎo.",
+    "ru": "Очень хорошо.",
     "src": "./assets/panda-ai-voice-20261129/PA-20261129-001.mp3",
     "approved": true,
     "source": "existing-approved-registry"
@@ -39,6 +49,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "not-bad",
     "zh": "不错。",
+    "pinyin": "Búcuò.",
+    "ru": "Неплохо.",
     "src": "./assets/panda-ai-voice-20261129/PA-20261129-007.mp3",
     "approved": true,
     "source": "existing-approved-registry"
@@ -46,6 +58,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "bye",
     "zh": "再见",
+    "pinyin": "Zàijiàn.",
+    "ru": "До свидания.",
     "src": "./assets/panda-voice-clips-v365/p060.mp3",
     "approved": true,
     "source": "existing-approved-registry"
@@ -53,6 +67,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "ah-surprise",
     "zh": "啊！",
+    "pinyin": "Ā!",
+    "ru": "А! (удивление)",
     "src": "./assets/panda-ai-call-reactions-20261203/ah-surprise.mp3",
     "bytes": 4556,
     "sha256": "caaf830a3d0722067bf6d2936cf06c81b9294d2c1ff534d7f0fc8fed2eb2f4f5",
@@ -63,6 +79,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "ah-question",
     "zh": "啊？",
+    "pinyin": "Á?",
+    "ru": "А? (переспрос)",
     "src": "./assets/panda-ai-call-reactions-20261203/ah-question.mp3",
     "bytes": 4268,
     "sha256": "52e63677bc22d307c7a469ecdac307bebe653c01316fe046e4252f8563d65d05",
@@ -73,6 +91,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "ya-surprise",
     "zh": "呀！",
+    "pinyin": "Yā!",
+    "ru": "Ой! (удивление)",
     "src": "./assets/panda-ai-call-reactions-20261203/ya-surprise.mp3",
     "bytes": 4268,
     "sha256": "6b51f39b2aa342d2925027205107286ed6b3854a8f2bb2311ec44290541c241e",
@@ -83,6 +103,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "oh-understood",
     "zh": "哦！",
+    "pinyin": "Ò!",
+    "ru": "А, понятно!",
     "src": "./assets/panda-ai-call-reactions-20261203/oh-understood.mp3",
     "bytes": 3836,
     "sha256": "4da8400c7ea4337d8b7b71eed90bb3d2faac5e40afb9ae12ac63ec5e8b949adf",
@@ -93,6 +115,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "oh-question",
     "zh": "哦？",
+    "pinyin": "Ó?",
+    "ru": "О? (удивление)",
     "src": "./assets/panda-ai-call-reactions-20261203/oh-question.mp3",
     "bytes": 4124,
     "sha256": "2ed18938214ebc9cf94754142378478c599deb83e32bef16f114f352a98dc25b",
@@ -103,6 +127,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "en-agree",
     "zh": "嗯。",
+    "pinyin": "Ńg.",
+    "ru": "Угу.",
     "src": "./assets/panda-ai-call-reactions-20261203/en-agree.mp3",
     "bytes": 3980,
     "sha256": "bfc665b1ec2cc5d3620f8ef7f14ac952c0a96d80c7c113f3d88e83d378fd4a8f",
@@ -113,6 +139,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "en-question",
     "zh": "嗯？",
+    "pinyin": "Ńg?",
+    "ru": "М? (переспрос)",
     "src": "./assets/panda-ai-call-reactions-20261203/en-question.mp3",
     "bytes": 3980,
     "sha256": "d528adc02d5346490abf7991c4d7adc570238ca0fb4ae7c1a71608f1b0961c8f",
@@ -123,6 +151,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "wow",
     "zh": "哇！",
+    "pinyin": "Wā!",
+    "ru": "Ух ты!",
     "src": "./assets/panda-ai-call-reactions-20261203/wow.mp3",
     "bytes": 4556,
     "sha256": "8346f398f9748741a0e3ceb0c05c9874ac5cb958449ea947ad6b1203d0724a59",
@@ -133,6 +163,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "laugh",
     "zh": "哈哈！",
+    "pinyin": "Hāhā!",
+    "ru": "Ха-ха!",
     "src": "./assets/panda-ai-call-reactions-20261203/laugh.mp3",
     "bytes": 5420,
     "sha256": "b161fbeeb26fc12d28a720debce82e84a5ea5f59b9571e182702cdbc37ac259e",
@@ -143,6 +175,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "aiya",
     "zh": "哎呀！",
+    "pinyin": "Āiyā!",
+    "ru": "Ой!",
     "src": "./assets/panda-ai-call-reactions-20261203/aiya.mp3",
     "bytes": 5276,
     "sha256": "ffb81ac56ed75388cb20d11fa338f1bc4bb4f5856203d4f19707c6705e5bd2be",
@@ -153,6 +187,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "hao-ya",
     "zh": "好呀！",
+    "pinyin": "Hǎo ya!",
+    "ru": "Хорошо!",
     "src": "./assets/panda-ai-call-reactions-20261203/hao-ya.mp3",
     "bytes": 4844,
     "sha256": "e451d40967341ac223bb4e692895ba6109bee8f33ca2f5484656ec18b4b4a291",
@@ -163,6 +199,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "really",
     "zh": "真的呀？",
+    "pinyin": "Zhēn de ya?",
+    "ru": "Правда?",
     "src": "./assets/panda-ai-call-reactions-20261203/really.mp3",
     "bytes": 5996,
     "sha256": "3aad26516269a43ae6f4a5fe19666f531a7014d477983116e9bbc2790f160289",
@@ -173,6 +211,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "understood",
     "zh": "我明白了！",
+    "pinyin": "Wǒ míngbai le!",
+    "ru": "Я поняла!",
     "src": "./assets/panda-ai-call-reactions-20261203/understood.mp3",
     "bytes": 7436,
     "sha256": "91123801a75a3d9e47bd0ca603b13d018999bd9bd56e747db3807279db44d1e0",
@@ -183,6 +223,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "reassure",
     "zh": "没关系。",
+    "pinyin": "Méi guānxi.",
+    "ru": "Ничего страшного.",
     "src": "./assets/panda-ai-call-reactions-20261203/reassure.mp3",
     "bytes": 7292,
     "sha256": "60540c9b68a24edd475f4131265838957b94662f3ff9a2aedacfb728539177bf",
@@ -193,6 +235,8 @@ export const REACTIONS=Object.freeze([
   {
     "id": "praise",
     "zh": "太棒了！",
+    "pinyin": "Tài bàng le!",
+    "ru": "Отлично!",
     "src": "./assets/panda-ai-call-reactions-20261203/praise.mp3",
     "bytes": 6716,
     "sha256": "00b20321b52298ef7d7720350936ba08e4cb69e77784e92d48028b366c4ef2b1",

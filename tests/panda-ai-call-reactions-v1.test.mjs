@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {REACTIONS,selectCallReaction} from '../assets/panda-ai-call-reactions-v1.mjs';
+import {CLASSIC_HINTS} from '../assets/panda-ai-classic-hints-v2.mjs';
 const cases=[
   [
     null,
@@ -116,3 +117,10 @@ const cases=[
 ];
 for(const [event,last,id] of cases) test(JSON.stringify([event,last,id]),()=>assert.equal(selectCallReaction(event,last)?.id??null,id));
 test('new recording variants remain inactive pending actual import and listening review',()=>{const p=REACTIONS.filter(r=>r.sha256);assert.equal(p.length,15);assert.equal(new Set(p.map(x=>x.id)).size,15);assert.ok(p.every(x=>!x.approved));assert.notEqual(p.find(x=>x.id==='ah-question').sha256,p.find(x=>x.id==='ah-surprise').sha256);assert.equal(p.find(x=>x.id==='en-question').status,'intonation-review')});
+test('classic HSK1/HSK2 hint bank retains all 66 trilingual answer choices',()=>{
+ const all=Object.values(CLASSIC_HINTS).flat();assert.equal(all.length,66);
+ assert.ok(all.every(x=>x.zh&&x.py&&x.ru&&x.level));
+});
+test('every configured spoken reaction has a complete Chinese, tone-marked pinyin, and Russian caption',()=>{
+ assert.ok(REACTIONS.every(r=>r.zh&&r.pinyin&&r.ru));
+});
