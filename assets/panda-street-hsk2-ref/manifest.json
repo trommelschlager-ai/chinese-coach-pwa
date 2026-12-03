@@ -1,0 +1,433 @@
+{
+  "version": 1,
+  "originals": {
+    "00-cover.png": {
+      "path": "docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "sha256": "8fd98d1b3892a8b905c216cb5a64f2a46587b7615c00ac0fa6854ab37dc60082",
+      "zip_dimensions": [
+        176,
+        313
+      ],
+      "zip_sha256": "fe1ba8ced17b70a703a37f76a80ae5230e91a1fd2b13699596431893e39916a1",
+      "downsampled_mean_absolute_rgb_error": 2.699
+    },
+    "01-words.png": {
+      "path": "docs/design-lock/references/hsk2-v1-part-01/01-words.png",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "sha256": "e6f2bbd594ded5af286eed19fa8bfec8f70833ca5ab349e7cdf133899162ccb2",
+      "zip_dimensions": [
+        176,
+        313
+      ],
+      "zip_sha256": "cdf49b759cf859a20fb59f6ebab316e77c2664652dccbad7e6271d31beb4b880",
+      "downsampled_mean_absolute_rgb_error": 2.615
+    },
+    "02a-phrases.png": {
+      "path": "docs/design-lock/references/hsk2-v1-part-01/02a-phrases.png",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "sha256": "13c4058c6064856d843fe6ba106a81593c1f91019ba375b180d9c18ac0129219",
+      "zip_dimensions": [
+        176,
+        313
+      ],
+      "zip_sha256": "f7d9289b917fa59645876e8b005c9290694da483695fb23d1f88431249fb7133",
+      "downsampled_mean_absolute_rgb_error": 2.456
+    },
+    "02b-secrets.png": {
+      "path": "docs/design-lock/references/hsk2-v1-part-01/02b-secrets.png",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "sha256": "2bb7530a9316611b95cc248b2f1c915e69b3710b2cfd063ef628136847f65324",
+      "zip_dimensions": [
+        176,
+        313
+      ],
+      "zip_sha256": "93f5deb597b6df54dbb1422efb4a57d32aea803230c4b4866b934b39e30297b1",
+      "downsampled_mean_absolute_rgb_error": 2.427
+    },
+    "02c-builder.png": {
+      "path": "docs/design-lock/references/hsk2-v1-part-01/02c-builder.png",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "sha256": "cc429f2d546aca9036195c3908d1dcbb6794cf9105538c74ebbab0d4f970a21f",
+      "zip_dimensions": [
+        176,
+        313
+      ],
+      "zip_sha256": "e7c0c4a5203f0b9237d4aed5bb5b86b07a1f5f43ad7a04d7c9f0622f60bcdc0c",
+      "downsampled_mean_absolute_rgb_error": 2.565
+    },
+    "02d-practice.png": {
+      "path": "docs/design-lock/references/hsk2-v1-part-01/02d-practice.png",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "sha256": "fc40dcee23e2191444d396ea8324dc380b43b59c7bc8ac73aad5f9eb9c6ae96d",
+      "zip_dimensions": [
+        176,
+        313
+      ],
+      "zip_sha256": "312267100c3f4ea7066227a5b4b00da550ea31f3f17505ad30faa3f166de14a3",
+      "downsampled_mean_absolute_rgb_error": 2.557
+    },
+    "03-listening.png": {
+      "path": "docs/design-lock/references/hsk2-v1-part-01/03-listening.png",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "sha256": "503fe7bdc4914de6fbf5ddd30e85169be797c509aee4ee4e966a018cbaa49c78",
+      "zip_dimensions": [
+        176,
+        313
+      ],
+      "zip_sha256": "dbf047eabcf323001a70515f494dc57f38a7e14c14e40ddc0ef5cb138ea039a1",
+      "downsampled_mean_absolute_rgb_error": 2.502
+    },
+    "04-tones.png": {
+      "path": "docs/design-lock/references/hsk2-v1-part-01/04-tones.png",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "sha256": "f36cbcd86e75de33934e0425366a69f397a4d307be92cecde641966e48c75f54",
+      "zip_dimensions": [
+        176,
+        313
+      ],
+      "zip_sha256": "dbb6e8a42c2d496d79180eff2e2403689c63b1bd8d772efbdf89c4badb91b3dd",
+      "downsampled_mean_absolute_rgb_error": 2.614
+    },
+    "05-messages.png": {
+      "path": "docs/design-lock/references/hsk2-v1-part-02/05-messages.png",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "sha256": "2623aee03b0c4edea33ec36bc500b8690edf78d29ddbddc516fd8707620bc6c7",
+      "zip_dimensions": [
+        176,
+        313
+      ],
+      "zip_sha256": "6b385a65e2e863ac0d361c04ef9cef3f4b624fbadb9afdeec9b4994b124497f3",
+      "downsampled_mean_absolute_rgb_error": 2.485
+    },
+    "06a-incoming.png": {
+      "path": "docs/design-lock/references/hsk2-v1-part-02/06a-incoming.png",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "sha256": "4c89301e6b46ec85e978dcd2259f0579ac25fa33bbc16a0639123152478d4c71",
+      "zip_dimensions": [
+        176,
+        313
+      ],
+      "zip_sha256": "d6cb6fba0b44e556cfbe7495b5dd1829fa690f5250447041890703f079731c4a",
+      "downsampled_mean_absolute_rgb_error": 1.199
+    },
+    "06b-active.png": {
+      "path": "docs/design-lock/references/hsk2-v1-part-02/06b-active.png",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "sha256": "87dbc03053b3c1a75f152b31f72b4f298bcdb75dac7f3bd2d96b6abf25fdce93",
+      "zip_dimensions": [
+        176,
+        313
+      ],
+      "zip_sha256": "61ef382963ba5f9240ff4a4599a3337d58ecd3165ac8ca5811bed413202fa8cc",
+      "downsampled_mean_absolute_rgb_error": 1.538
+    },
+    "07-challenge.png": {
+      "path": "docs/design-lock/references/hsk2-v1-part-02/07-challenge.png",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "sha256": "2183d373388781377696c0c7dcdf55478d77053cbb82d2eadc892a356c99979b",
+      "zip_dimensions": [
+        176,
+        313
+      ],
+      "zip_sha256": "4bff702dc561c06bae6fc8354ed3dd2e4d00378d983a472962412454d08784d7",
+      "downsampled_mean_absolute_rgb_error": 2.63
+    },
+    "08-recap.png": {
+      "path": "docs/design-lock/references/hsk2-v1-part-02/08-recap.png",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "sha256": "2a183601d5336dd840cdc1cbb1b398693d9ead85aea3470ed82b98e7f8eead72",
+      "zip_dimensions": [
+        176,
+        313
+      ],
+      "zip_sha256": "c876e1423cd9bb7fb0eaf71d6fb5aaa83b821c72850d2ea6d52040ce86f320a1",
+      "downsampled_mean_absolute_rgb_error": 2.753
+    }
+  },
+  "assets": {
+    "cover-stage-1": {
+      "source": "docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+      "crop_xyxy": [
+        25,
+        818,
+        161,
+        959
+      ],
+      "dimensions": [
+        136,
+        141
+      ],
+      "purpose": "Original cover icon at grid position 1",
+      "path": "assets/panda-street-hsk2-ref/cover-stage-1.webp",
+      "sha256": "c1d763e0a6f1e48d883474087ea96bea760e9e1a74c403a25ca9f91883a896da"
+    },
+    "cover-stage-2": {
+      "source": "docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+      "crop_xyxy": [
+        473,
+        818,
+        610,
+        959
+      ],
+      "dimensions": [
+        137,
+        141
+      ],
+      "purpose": "Original cover icon at grid position 2",
+      "path": "assets/panda-street-hsk2-ref/cover-stage-2.webp",
+      "sha256": "03bb49575f85b460eaf11dd8c2b0b829db96f2c4404a20a97e0fcdb4f9936304"
+    },
+    "cover-stage-3": {
+      "source": "docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+      "crop_xyxy": [
+        25,
+        985,
+        161,
+        1119
+      ],
+      "dimensions": [
+        136,
+        134
+      ],
+      "purpose": "Original cover icon at grid position 3",
+      "path": "assets/panda-street-hsk2-ref/cover-stage-3.webp",
+      "sha256": "4fceb7171cd5e531355c2260a7d44dd65c25c69342a4bedb943ce954e2fcd273"
+    },
+    "cover-stage-4": {
+      "source": "docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+      "crop_xyxy": [
+        473,
+        985,
+        610,
+        1119
+      ],
+      "dimensions": [
+        137,
+        134
+      ],
+      "purpose": "Original cover icon at grid position 4",
+      "path": "assets/panda-street-hsk2-ref/cover-stage-4.webp",
+      "sha256": "d2649fced210d7915bbc6886e931504fbbd168c2b3bb0421295f6524d1e25360"
+    },
+    "cover-stage-5": {
+      "source": "docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+      "crop_xyxy": [
+        25,
+        1147,
+        161,
+        1282
+      ],
+      "dimensions": [
+        136,
+        135
+      ],
+      "purpose": "Original cover icon at grid position 5",
+      "path": "assets/panda-street-hsk2-ref/cover-stage-5.webp",
+      "sha256": "3db7283950d5219aa2c095d7b9e0cc99058bba8215389c7712428a024fe54e55"
+    },
+    "cover-stage-6": {
+      "source": "docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+      "crop_xyxy": [
+        473,
+        1147,
+        610,
+        1282
+      ],
+      "dimensions": [
+        137,
+        135
+      ],
+      "purpose": "Original cover icon at grid position 6",
+      "path": "assets/panda-street-hsk2-ref/cover-stage-6.webp",
+      "sha256": "53c1360d21767b0bb497dc6b86214a257777c7fb1ff0c1ee666453da5f62cdc0"
+    },
+    "cover-stage-7": {
+      "source": "docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+      "crop_xyxy": [
+        25,
+        1313,
+        161,
+        1443
+      ],
+      "dimensions": [
+        136,
+        130
+      ],
+      "purpose": "Original cover icon at grid position 7",
+      "path": "assets/panda-street-hsk2-ref/cover-stage-7.webp",
+      "sha256": "8b98899ff0d109b31322068637a1ff015f9169388f6b0f671b37122a85efcf2f"
+    },
+    "cover-stage-8": {
+      "source": "docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+      "crop_xyxy": [
+        473,
+        1313,
+        610,
+        1443
+      ],
+      "dimensions": [
+        137,
+        130
+      ],
+      "purpose": "Original cover icon at grid position 8",
+      "path": "assets/panda-street-hsk2-ref/cover-stage-8.webp",
+      "sha256": "303b69bafe42b11520c1859511d202e3461f8320b1b0288668bfd000e80e684b"
+    },
+    "cover-start-arrow": {
+      "source": "docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+      "crop_xyxy": [
+        188,
+        1516,
+        282,
+        1606
+      ],
+      "dimensions": [
+        94,
+        90
+      ],
+      "purpose": "Original play glyph for the live lesson start button",
+      "path": "assets/panda-street-hsk2-ref/cover-start-arrow.webp",
+      "sha256": "a1d278f955b266820f4e94fc945505f09983216d4a8c8e108954496e15c37155"
+    },
+    "cover-footer-left": {
+      "source": "docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+      "crop_xyxy": [
+        0,
+        1510,
+        73,
+        1672
+      ],
+      "dimensions": [
+        73,
+        162
+      ],
+      "purpose": "Original lower-left floral ornament",
+      "path": "assets/panda-street-hsk2-ref/cover-footer-left.webp",
+      "sha256": "136e714bc8fde8947c5def0b730651200a870ac2427f0414ecd784c42241687d"
+    },
+    "cover-footer-right": {
+      "source": "docs/design-lock/references/hsk2-v1-part-01/00-cover.png",
+      "crop_xyxy": [
+        872,
+        1510,
+        941,
+        1672
+      ],
+      "dimensions": [
+        69,
+        162
+      ],
+      "purpose": "Original lower-right floral ornament",
+      "path": "assets/panda-street-hsk2-ref/cover-footer-right.webp",
+      "sha256": "7ec31c7d90b29a794072a401c1d57c10c20354e0d36329180b3b217c207d98f0"
+    },
+    "call-heading-left": {
+      "source": "docs/design-lock/references/hsk2-v1-part-02/06a-incoming.png",
+      "crop_xyxy": [
+        72,
+        90,
+        150,
+        129
+      ],
+      "dimensions": [
+        78,
+        39
+      ],
+      "purpose": "Gold strip before the live call title",
+      "path": "assets/panda-street-hsk2-ref/call-heading-left.webp",
+      "sha256": "4cff2ea2411a22412161834f587162e6c9fbe4ca4da8f2dc65d26160851fb0a5"
+    },
+    "call-heading-right": {
+      "source": "docs/design-lock/references/hsk2-v1-part-02/06a-incoming.png",
+      "crop_xyxy": [
+        785,
+        90,
+        872,
+        129
+      ],
+      "dimensions": [
+        87,
+        39
+      ],
+      "purpose": "Gold strip after the live call title",
+      "path": "assets/panda-street-hsk2-ref/call-heading-right.webp",
+      "sha256": "3f9fcceb4429a845c1eef009528a70da89647648299ea8f903af484195022855"
+    },
+    "call-incoming-panda": {
+      "source": "docs/design-lock/references/hsk2-v1-part-02/06a-incoming.png",
+      "dimensions": [
+        941,
+        748
+      ],
+      "purpose": "Existing original call portrait, preserved at its native proportions",
+      "path": "assets/panda-street-hsk2-ref/call-incoming-panda.webp",
+      "sha256": "346eb19d5ae439d0a804c0370ca093420373954062a2a9c3c0802b856d9e4962"
+    },
+    "call-active-panda": {
+      "source": "docs/design-lock/references/hsk2-v1-part-02/06b-active.png",
+      "dimensions": [
+        941,
+        657
+      ],
+      "purpose": "Existing original call portrait, preserved at its native proportions",
+      "path": "assets/panda-street-hsk2-ref/call-active-panda.webp",
+      "sha256": "53f1793aee302b8a6fc4786eb95ee4e768db66904d710e3d3fbb9bb83d5eec7d"
+    },
+    "phrases-dialogue-original": {
+      "source": "docs/design-lock/references/hsk2-v1-part-01/02a-phrases.png",
+      "crop_xyxy": [
+        0,
+        701,
+        299,
+        1171
+      ],
+      "dimensions": [
+        299,
+        470
+      ],
+      "purpose": "Original panda beside the live model dialogue, cropped below the heading",
+      "path": "assets/panda-street-hsk2-ref/phrases-dialogue-original.webp",
+      "sha256": "e0671e804af660752c2885b179ef4c158416b7f49af7d4d663ef5fd40b8b435f"
+    }
+  }
+}

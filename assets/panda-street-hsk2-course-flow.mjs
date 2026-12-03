@@ -89,6 +89,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   let greetingRequest=null;
   let cancelSpeech=null;
   let callStartedAt=0;
+  let callRate=1, callMuted=false;
   function stopSpeech(){const cancel=cancelSpeech;cancelSpeech=null;cancel?.();}
 
   // Local, non-voice ringtone: short double chime with bounded duration.
@@ -103,11 +104,13 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       if(stopped)return;stopped=true;clearInterval(interval);clearTimeout(timeout);
       document.removeEventListener('visibilitychange',onVisibility);
       window.removeEventListener('pagehide',stop);
+      navigator.vibrate?.(0);
       try{ctx.close().catch(()=>{})}catch{}
     };
     const onVisibility=()=>{if(document.hidden)stop()};
     const chime=()=>{
       if(stopped||ctx.state!=='running')return;
+      navigator.vibrate?.([120, 100, 120]);
       try{
         for(const [offset,hz] of [[0,660],[.22,880]]){
           const t=ctx.currentTime+offset;const osc=ctx.createOscillator(),gain=ctx.createGain();
@@ -129,6 +132,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     if(pendingCallGreeting!==null){clearTimeout(pendingCallGreeting);pendingCallGreeting=null;}
     if(greetingRequest){greetingRequest.abort();greetingRequest=null;}
     document.body.dataset.audioPlaying='no';
+    document.querySelector('.call-greeting-subtitle')?.remove();
     const audio=playing;
     playing=null;
     if(audio){audio.onplaying=null;audio.onpause=null;audio.onwaiting=null;audio.onended=null;audio.onerror=null;audio.pause();}
@@ -149,7 +153,9 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         return;
       }
       const audio = new Audio(clips[index].src);
-      audio.playbackRate = rate;
+      const inCall = document.body.dataset.screen === 'call';
+      audio.playbackRate = inCall ? callRate : rate;
+      audio.muted = inCall && callMuted;
       audio.preservesPitch = true;
       playing = audio;
       const active = () => playing === audio && version === screenVersion;
@@ -182,10 +188,15 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     return audioAvailable(lines) ? button(label, () => playClips(lines, status, done, rate), rate === 1 ? 'primary' : '') : null;
   }
 
-  function speech(field, status) {
+  function speech(field, status, allowStop = false) {
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Recognition) return null;
+    let stopRecording;
     const control = button('Говорить', () => {
+      if (allowStop && control.dataset.recording === 'true') {
+        stopRecording?.();
+        return;
+      }
       stopSpeech();
       stopAudio();
       let recognizer;
@@ -193,7 +204,15 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       const version = screenVersion;
       let cancelled=false;
       const active=()=>!cancelled&&version===screenVersion&&cancelSpeech===cancel;
-      const finish=()=>{if(cancelSpeech===cancel)cancelSpeech=null;control.disabled=false;document.body.dataset.listening='no';};
+      const finish=()=>{
+        if(cancelSpeech===cancel)cancelSpeech=null;
+        control.disabled=false;document.body.dataset.listening='no';
+        if (allowStop) {
+          control.dataset.recording='false';
+          control.lastChild.textContent='Говорить';
+          stopRecording=undefined;
+        }
+      };
       const cancel=()=>{cancelled=true;if(status.textContent==='Слушаю…')status.textContent='';finish();try{recognizer.abort()}catch{}};
       cancelSpeech=cancel;
       recognizer.lang = 'zh-CN';
@@ -205,7 +224,14 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       recognizer.onerror = () => { if(active()){status.textContent='Речь не удалось распознать. Повтори или напиши ответ.';finish();} };
       recognizer.onend = () => { if(active()){if(status.textContent==='Слушаю…')status.textContent='Не услышал ответ. Повтори или напиши.';finish();} };
       try {
-        control.disabled=true;document.body.dataset.listening='yes';status.textContent='Слушаю…';recognizer.start();
+        if (allowStop) {
+          control.dataset.recording='true';
+          control.lastChild.textContent='Стоп';
+          stopRecording=()=>{
+            try { recognizer.stop(); } catch { cancel(); }
+          };
+        } else control.disabled=true;
+        document.body.dataset.listening='yes';status.textContent='Слушаю…';recognizer.start();
       } catch { cancel();status.textContent='Микрофон недоступен. Напиши ответ.'; }
     });
     return control;
@@ -375,7 +401,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         const live=host.querySelector('[role=status]');if(live)playCallReply(reply,state,live);
       } else {render();}
     }, 'primary');
-    const speak = speech(field, status);
+    const speak = speech(field, status, true);
     const audio = button('♪',()=>playClips([current],status),'call-repeat');
     audio.disabled=!audioAvailable([current]);audio.setAttribute('aria-label','Послушать Панду');currentCard.append(audio);
     const help = lesson.callHints[prompt.zh] || 'Можно ответить коротко.';
@@ -399,6 +425,23 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         playClips([activeHint],status);
       }),otherHint));
     }
+    const rateButton=button('',()=>{
+      callRate=callRate===1?.9:1;
+      if(playing)playing.playbackRate=callRate;
+      updateSoundControls();
+    });
+    const muteButton=button('',()=>{
+      callMuted=!callMuted;
+      if(playing)playing.muted=callMuted;
+      updateSoundControls();
+    });
+    function updateSoundControls(){
+      rateButton.textContent='Скорость ×'+callRate.toFixed(1);
+      muteButton.textContent=callMuted?'Включить звук':'Выключить звук';
+      muteButton.setAttribute('aria-pressed',String(callMuted));
+    }
+    updateSoundControls();
+    hint.append(group(rateButton,muteButton));
     const controls=el('div','','call-controls');
     const hintButton=phoneButton('Подсказка','hint',()=>{
       hint.hidden=!hint.hidden;
@@ -549,7 +592,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         }
         view.append(card);
         if(phraseIndex===0){
-          const scene=el('div','','phrase-dialogue-scene'),art=streetReferenceArt('phrases-panda','phrase-panda-art');
+          const scene=el('div','','phrase-dialogue-scene'),art=streetReferenceArt('phrases-dialogue-original','phrase-panda-art');
           const dialogueCard=el('section','','phrase-dialogue-card');dialogueCard.append(el('h2','Пример диалога'));
           for(const [label,line] of [['A',lesson.title],['B',item]]){
             const row=el('div','','phrase-dialogue-row'),copy=el('div');copy.append(el('div',line[0],'zh'),el('div',line[1],'py'));
@@ -967,7 +1010,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           host.append(phrase(farewell));
           const replay=playControl([farewell],'Прослушать прощание',status);if(replay)host.append(replay);host.append(status);
         }
-        const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];live.textContent='喂？ · Wéi? · Алло?';const ask=()=>{if(version!==screenVersion)return;if(!playClips([question],live))live.textContent='Вопрос доступен по тексту.'};pendingCallGreeting=setTimeout(async()=>{
+        const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];const ask=()=>{if(version!==screenVersion)return;if(!playClips([question],live))live.textContent='Вопрос доступен по тексту.'};pendingCallGreeting=setTimeout(async()=>{
           pendingCallGreeting=null;
           if(version!==screenVersion)return;
           const request=new AbortController();greetingRequest=request;
@@ -976,7 +1019,15 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           clearTimeout(timeout);
           if(greetingRequest!==request||version!==screenVersion)return;
           greetingRequest=null;
-          if(!clip||!playClips([greeting],live,ask,1,ask))ask();
+          if(clip){
+            const subtitle=el('p',greeting.join(' · '),'call-greeting-subtitle');
+            const continueCall=()=>{subtitle.remove();ask();};
+            if(playClips([greeting],live,continueCall,1,continueCall)){
+              live.before(subtitle);
+              return;
+            }
+          }
+          ask();
         },1000);};
         const incoming=group(phoneButton(callEnded?'Далее':'Отклонить','decline',()=>go(5),'hang'),phoneButton(callEnded?'Позвонить снова':'Ответить','accept',startCall,'accept'));incoming.classList.add('call-incoming-actions');
         host.append(callWave(),incoming);

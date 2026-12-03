@@ -55,8 +55,8 @@ const COVER_FINISH_CSS=`
 .cover .stage-icon{border:2px solid #fff0b4;box-shadow:0 2px 4px #7f3b0880}
 .cover .start{width:calc(100% - 24px);justify-self:center;z-index:1}
 .cover::before,.cover::after{content:'';position:absolute;bottom:2px;width:clamp(22px,8%,36px);height:57px;background-repeat:no-repeat;background-size:100% auto;background-position:bottom;pointer-events:none}
-.cover::before{left:2px;background-image:url("${new URL('./panda-street-hsk2-words-ornament-left.webp',import.meta.url).href}")}
-.cover::after{right:2px;background-image:url("${new URL('./panda-street-hsk2-words-ornament-right.webp',import.meta.url).href}")}
+.cover::before{left:2px;background-image:url("${new URL('./panda-street-hsk2-ref/cover-footer-left.webp',import.meta.url).href}")}
+.cover::after{right:2px;background-image:url("${new URL('./panda-street-hsk2-ref/cover-footer-right.webp',import.meta.url).href}")}
 
 @media(min-height:701px){.cover{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}}
 @media(max-height:700px){.cover{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}}
@@ -77,7 +77,7 @@ const COVER_NATIVE_TRIM=`
 .cover .stage-icon{flex:0 0 clamp(44px,13.3vw,60px);width:clamp(44px,13.3vw,60px);box-shadow:0 2px 4px #71370088}
 .cover .map-num{min-width:20px;height:20px;margin-right:3px;font-size:13px;border:1px solid #ffe6a1;box-shadow:inset 0 1px 2px #fff0ba,0 2px 2px #82450e77}
 .cover .start{position:relative;isolation:isolate;width:91%;height:clamp(50px,9.3dvh,78px);min-height:0;padding:0 8px;overflow:visible;font-size:clamp(22px,6.5vw,31px);text-shadow:0 2px 2px #451c06;letter-spacing:-.025em}
-.cover .start .tri{border-top-width:12px;border-bottom-width:12px;border-left-width:19px;filter:drop-shadow(0 1px 1px #4e2507)}
+.cover .start .tri{width:1.04em;height:1em;border:0;background:url("${new URL('./panda-street-hsk2-ref/cover-start-arrow.webp',import.meta.url).href}") center/contain no-repeat;mix-blend-mode:lighten}
 .cover .start:active{transform:translateY(2px);filter:brightness(.93)}
 .cover .start:focus-visible{outline:3px solid #2354ad;outline-offset:2px}
 .hero .art>.reference-hero-crop{object-fit:contain}
@@ -108,6 +108,13 @@ export function mountApprovedCover(host,{lesson,start}){
   for(const [index,selector] of ['h1','.pinyin','.translation'].entries()){
     root.querySelector(selector).textContent=lesson.title[index];
   }
+  root.querySelectorAll('.stage-icon').forEach((icon, index) => {
+    const artwork = new URL('./panda-street-hsk2-ref/cover-stage-' + (index + 1) + '.webp', import.meta.url);
+    icon.style.backgroundImage = 'url("' + artwork.href + '")';
+    icon.style.backgroundSize = 'contain';
+    icon.style.backgroundRepeat = 'no-repeat';
+    icon.style.backgroundPosition = 'center';
+  });
   root.querySelectorAll('.map-copy small').forEach((node,index)=>{node.textContent=lesson.cover.stageDescriptions[index]});
   const svg=approvedArt(...lesson.cover.hero);
   svg.classList.add('reference-hero-crop');

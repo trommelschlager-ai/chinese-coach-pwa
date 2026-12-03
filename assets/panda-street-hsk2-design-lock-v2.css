@@ -392,3 +392,93 @@ body[data-screen=lesson] main[data-ref-kind=construction] #view .street-builder-
     min-height: 98px;
   }
 }
+
+/* Lesson 1 uses the same gilt depth on the live cards and navigation controls. */
+body[data-screen=lesson] main.ref-native-root #view :is(.phrase-dialogue-card,.secret-example,.phrase-token,.practice-answer,.message-learner-text,.recap-actions > details) {
+  box-shadow: inset 0 0 0 1px #bd8137, inset 0 2px 3px #fff9db, 0 2px 4px #80430952;
+}
+body[data-screen=lesson] main.ref-native-root #view :is(.phrase-hero-card,.practice-scene,.message-scene,.challenge-question) .py {
+  color: #45290b;
+  background: linear-gradient(90deg, #f8f6cd, #dcea9a 26%, #d7e78f 75%, #f8f6cd);
+  border-radius: 999px;
+}
+body[data-screen=lesson] main.ref-native-root #view :is(.phrase-tip,.secret-example,.phrase-builder-note,.native-practice-actions,.challenge-question,.recap-story) {
+  border: 3px double #cc964a;
+}
+body[data-screen=lesson] main[data-ref-kind=challenge] #view .challenge-controls .challenge-mic,
+body[data-screen=lesson] main[data-ref-kind=recap] > .nav > button.green {
+  background: linear-gradient(#75cc22, #358c06 36%, #1b5604 77%, #367f08);
+  border-color: #f7dd82;
+  box-shadow: inset 0 1px 4px #e5ffa5, 0 2px 4px #71460075;
+}
+body[data-screen=call] main #view .call-portrait .call-panda-image {
+  object-fit: cover;
+  object-position: center bottom;
+}
+body[data-screen=call] main #view .call {
+  background: linear-gradient(#101921 52%, #0c151d 75%, #14191d);
+}
+body[data-screen=call] main #view .call-native-trim { z-index: 0; }
+body[data-screen=call] main #view .call > :not(.call-native-trim,.call-timer) { position: relative; }
+body[data-screen=call] main #view .call-phrase .py { color: #fff4e0; }
+body[data-screen=call] main #view .call .call-mic[data-recording=true] {
+  border-color: #ff887b;
+  background: linear-gradient(#ff5144, #c9151d 43%, #74060c 84%, #ae1018);
+  box-shadow: inset 0 2px 6px #ffad9a9c, 0 0 16px #f21b365c;
+}
+body[data-screen=call] main #view .call > .call-wave { position: absolute; }
+body[data-screen=call][data-audio-playing=yes] main #view .call > .call-wave { position: relative; }
+body[data-screen=call] main > header .brand::before,
+body[data-screen=call] main > header .brand::after {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: clamp(10px, 3.5vw, 23px);
+  height: 8px;
+  margin-inline: 3px;
+  background: url('./panda-street-hsk2-ref/call-heading-left.webp') center / contain no-repeat;
+}
+body[data-screen=call] main > header .brand::after {
+  background-image: url('./panda-street-hsk2-ref/call-heading-right.webp');
+}
+body[data-screen=call] main #view .call-portrait .call-panda-image { object-position: center 35%; }
+body[data-screen=call] main #view .call-greeting-subtitle {
+  margin: 0;
+  color: #ffe4a3;
+  font-size: .85rem;
+  text-align: center;
+}
+body[data-screen=call][data-call-state=incoming] main #view .call-portrait {
+  width: calc(100% + 20px);
+  max-width: calc(100% + 20px);
+  margin-inline: -10px;
+}
+body[data-screen=call][data-call-state=active] main #view .call {
+  align-content: start;
+  gap: clamp(5px, 1.4dvh, 12px);
+}
+body[data-screen=call][data-call-state=active] main #view .call .hang {
+  width: 90%;
+  justify-self: center;
+}
+body[data-screen=call] main #view .call-portrait .call-panda-image {
+  mask-image: linear-gradient(#000 96%, transparent);
+}
+body[data-screen=lesson][data-stage="1"][data-substep="0"] main[data-ref-kind=phrases] #view .phrase-panda-art {
+  justify-self: start;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  max-height: clamp(88px, 20dvh, 168px);
+  align-self: end;
+  border-radius: 0;
+}
+@media (min-height: 720px) and (max-width: 899px) {
+  body[data-screen=lesson][data-stage="1"][data-substep="2"] main[data-ref-kind=construction] #view .street-original-topic {
+    max-height: 112px;
+  }
+  body[data-screen=lesson][data-stage="1"][data-substep="2"] main[data-ref-kind=construction] #view .street-original-topic > svg {
+    height: auto;
+    max-height: none;
+  }
+}

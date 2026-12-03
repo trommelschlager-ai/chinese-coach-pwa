@@ -228,7 +228,12 @@ with sync_playwright() as p:
             assert page.locator(".call-timer").is_visible()
             assert page.locator(".call-controls button").count()==3
             assert page.locator(".call-repeat").count()==1
-            assert page.locator(".call-controls .hang").evaluate("(el) => Math.abs(el.getBoundingClientRect().width - el.parentElement.getBoundingClientRect().width) <= 1"), "hang-up button should span both columns"
+            assert page.locator(".call-controls .hang").evaluate("""el => {
+                const style=getComputedStyle(el), button=el.getBoundingClientRect();
+                const row=el.parentElement.getBoundingClientRect();
+                return style.gridColumnStart==="1" && style.gridColumnEnd==="-1" &&
+                    Math.abs((button.left+button.right)-(row.left+row.right))<=2;
+            }"""), "hang-up button should occupy its own centered row"
             pinyin=page.locator(".call-phrase .py")
             assert pinyin.is_visible()
             click("Показать или скрыть пиньинь")
@@ -358,6 +363,7 @@ with sync_playwright() as p:
           window.__callAudioStarts=[];
           window.__callMicStarts=0;
           window.__callMicAborts=0;
+          window.__callMicStops=0;
           window.__ringNotes=0;
           window.__ringCloses=0;
           window.AudioContext=class {
@@ -375,6 +381,7 @@ with sync_playwright() as p:
           window.SpeechRecognition=class {
             start(){window.__callMicStarts++;window.__lastRecognizer=this;}
             abort(){window.__callMicAborts++;this.onend?.();}
+            stop(){window.__callMicStops++;this.onend?.();}
           };
         })();""")
         # Explicit missing-file scenario; production must still ask the next question.
@@ -426,6 +433,20 @@ with sync_playwright() as p:
         assert page.locator("body").get_attribute("data-listening")=="no"
         page.evaluate("window.__lastRecognizer.onresult({results:[[{transcript:'迟到的结果'}]]})")
         assert page.locator(".call textarea").input_value()!="迟到的结果", "late recognition replaced learner input"
+        page.get_by_role("button",name="Говорить",exact=True).click()
+        stop=page.get_by_role("button",name="Стоп",exact=True)
+        assert stop.get_attribute("data-recording")=="true"
+        stop.click()
+        assert page.evaluate("window.__callMicStops")==1, "stop did not finish recognition"
+        assert page.get_by_role("button",name="Говорить",exact=True).is_enabled()
+        page.get_by_role("button",name="Подсказка",exact=True).click()
+        page.get_by_role("button",name="Скорость ×1.0",exact=True).click()
+        page.get_by_role("button",name="Выключить звук",exact=True).click()
+        page.get_by_role("button",name="Послушать Панду",exact=True).click()
+        assert page.evaluate("window.__lastAudio.playbackRate===0.9 && window.__lastAudio.muted")
+        page.get_by_role("button",name="Включить звук",exact=True).click()
+        page.get_by_role("button",name="Скорость ×0.9",exact=True).click()
+        page.get_by_role("button",name="Подсказка",exact=True).click()
         page.get_by_role("button",name="Написать",exact=True).click()
         page.locator(".call textarea").fill("你呢？")
         page.evaluate("window.__stablePortrait=document.querySelector('.call-portrait');window.__stableTimer=document.querySelector('.call-timer')")
@@ -619,20 +640,41 @@ for screen,(part,name) in pairs.items():
     "available_direct_pairs":sum(r["reference_kind"]=="direct" and r["reference_available"] and r["capture_available"] for r in comparison_rows),
     "visual_approval":False,"pairs":comparison_rows
 },ensure_ascii=False,indent=2),encoding="utf-8")
+# Use the same displayed width and preserve native aspect ratios. The
+# bottom of a taller viewport remains visible in the difference layer.
 sections=[]
 for screen,(part,name) in pairs.items():
     source=ref_root/f"hsk2-v1-part-{part}"/name
     captures=sorted(OUT.glob(f"*-{screen}.png"))
     if source.is_file():
         copyfile(source,ref_out/name)
-        left=f'<figure><img src="references/{escape(name)}"><figcaption>Original: {escape(name)}</figcaption></figure>'
-    else:
-        left=f'<p>Missing reference: {escape(name)}</p>'
-    right="".join(f'<figure><img src="{escape(p.name)}"><figcaption>{escape(p.name)}</figcaption></figure>' for p in captures) or "<p>Capture missing</p>"
-    sections.append(f'<section><h2>{escape(screen)}</h2><div class="row">{left}{right}</div></section>')
+    reference=f"references/{escape(name)}"
+    comparison=""
+    mobile=OUT/f"393-{screen}.png"
+    if source.is_file() and mobile.is_file():
+        actual=escape(mobile.name)
+        comparison=f'''<div class="row">
+<figure><img src="{reference}" alt="Утверждённый эталон"><figcaption>Эталон</figcaption></figure>
+<figure><img src="{actual}" alt="Скриншот приложения 393 × 740"><figcaption>Приложение · 393 × 740</figcaption></figure>
+<figure><div class="difference"><img src="{actual}" alt=""><img src="{reference}" alt="Карта различий"></div>
+<figcaption>Карта различий · одинаковая ширина, выравнивание сверху</figcaption></figure></div>'''
+    other=" · ".join(f'<a href="{escape(p.name)}">{escape(p.name.split("-",1)[0])} px</a>' for p in captures)
+    sections.append(f'<section><h2>{escape(name)} / {escape(screen)}</h2>{comparison}<p>{other}</p></section>')
 unmatched=[p for p in sorted(OUT.glob("*.png")) if p.name.split("-",1)[-1] not in {k+".png" for k in pairs}]
-sections.append('<section><h2>Other captured states — no direct reference mapped</h2><div class="row">'+''.join(f'<figure><img src="{escape(p.name)}"><figcaption>{escape(p.name)}</figcaption></figure>' for p in unmatched)+'</div></section>')
-(OUT/"visual-review.html").write_text('<!doctype html><meta charset="utf-8"><title>HSK2 visual review — pending</title><style>body{font:16px system-ui;background:#f5eee4;color:#35271a;margin:24px}.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}figure{margin:0;width:230px}img{display:block;width:100%;height:auto;border:1px solid #977b57}section{border-bottom:1px solid #c8b49a;padding:20px 0}figcaption{overflow-wrap:anywhere}</style><h1>Reference / actual browser screenshots</h1><p>Manual visual approval still required. Builder reuses the stage 2 reference; second vocabulary page uses the first-page reference for style only. Missing images must not be interpreted as passing.</p>'+''.join(sections),encoding="utf-8")
+sections.append('<section><h2>Дополнительные состояния урока</h2><div class="row">'+''.join(f'<figure><img src="{escape(p.name)}"><figcaption>{escape(p.name)}</figcaption></figure>' for p in unmatched)+'</div></section>')
+(OUT/"visual-review.html").write_text('''<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Panda Street HSK2 · визуальная проверка</title>
+<style>
+body{font:16px system-ui;background:#f5eee4;color:#35271a;margin:24px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,393px));gap:10px}
+figure{margin:0;min-width:0}img{display:block;width:100%;height:auto}
+section{border-bottom:1px solid #c8b49a;padding:20px 0}
+figcaption{overflow-wrap:anywhere}.difference{position:relative;isolation:isolate;background:#000}
+.difference img+img{position:absolute;inset:0 auto auto 0;mix-blend-mode:difference}
+@media(max-width:600px){body{margin:8px}figcaption{font-size:12px}}
+</style><h1>Panda Street HSK2 · эталоны и скриншоты</h1>
+<p>Карта показывает все различия, включая динамические данные и неодинаковую высоту экранов. Дополнительный экран слов и отдельный конструктор используют ближайшие эталоны. Визуальная приёмка остаётся открытой.</p>
+'''+''.join(sections),encoding="utf-8")
 
 # Include evidence failures in the final machine-readable report as well.
 report_path=OUT/"report.json"
