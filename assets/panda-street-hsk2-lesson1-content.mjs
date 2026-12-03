@@ -81,8 +81,8 @@ export const LESSON1 = {
     '有点': 'panda-street-hsk2-word-youdian.webp',
     '累': 'panda-street-hsk2-word-lei.webp',
     '忙': 'panda-street-hsk2-word-mang.webp',
-    '不错': ['01','01-words.png',[34,706,168,136]],
-    '工作': ['01','02b-secrets.png',[490,1180,420,150]]
+    '不错': './panda-street-hsk2-ref/word-approved-bucuo.webp',
+    '工作': './panda-street-hsk2-ref/word-approved-gongzuo.webp'
   },
   writing: [
     ['忙','máng',6,'Порядок черт'],['累','lèi',11,'Пиши по образцу'],['近','jìn',7,'Порядок черт']

@@ -63,9 +63,7 @@ const COVER_FINISH_CSS=`
 `;
 
 
-/* Original raster trim is isolated from live text and controls.
-   The blank center of the approved gold button is the only stretched texture;
-   portrait, icons and end caps retain their native proportions. */
+/* Reference artwork surrounds the live cover text and controls. */
 const COVER_NATIVE_TRIM=`
 .cover .cover-facts{display:grid;grid-template-columns:1.28fr 1fr 1fr;gap:0;align-items:stretch;padding:3px 4px;text-align:left;background:linear-gradient(#fffdf0,#ffe8b5);border:2px solid #fff3c9;box-shadow:inset 0 0 0 1px #b87827,0 3px 4px #71360477}
 .cover .cover-facts>span{display:grid;grid-template-columns:clamp(19px,6.1vw,28px) minmax(0,1fr);align-items:center;gap:3px;line-height:1.1;font-size:clamp(9px,2.52vw,11px);font-weight:750;padding:1px 3px}
@@ -73,39 +71,27 @@ const COVER_NATIVE_TRIM=`
 .cover .cover-facts .fact-copy{display:grid;gap:1px;min-width:0}
 .cover .cover-facts .fact-copy small{font:inherit}
 .cover .cover-facts svg{display:block;width:100%;height:auto;overflow:hidden}
-.cover .map-title{position:relative;width:100%;padding:0;background:none;box-shadow:none;border:0;display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);align-items:center;gap:4px}
+.cover .map-title{position:relative;width:100%;padding:0;background:none;box-shadow:none;border:0;display:grid;grid-template-columns:max-content;justify-content:center;align-items:center;}
 .cover .map-title>span{padding:3px 10px;border:2px solid #ffdc7f;border-radius:999px;background:linear-gradient(#df9b39,#995007 48%,#602605);box-shadow:inset 0 1px 3px #fff2aa,0 2px 3px #71360477}
-.cover .map-title>svg{width:100%;height:14px;display:block}
 .cover .map-tile{padding:4px 5px;gap:5px;border:2px solid #fff3d0;box-shadow:inset 0 0 0 1px #bd7931,inset 0 2px 4px #fffbe4,0 2px 3px #64340666}
 .cover .stage-icon{flex:0 0 clamp(44px,13.3vw,60px);width:clamp(44px,13.3vw,60px);box-shadow:0 2px 4px #71370088}
 .cover .map-num{min-width:20px;height:20px;margin-right:3px;font-size:13px;border:1px solid #ffe6a1;box-shadow:inset 0 1px 2px #fff0ba,0 2px 2px #82450e77}
-.cover .start{position:relative;isolation:isolate;width:91%;height:clamp(50px,9.3dvh,78px);min-height:0;padding:0 8px;border:0;box-shadow:none;background:none;overflow:visible;font-size:clamp(22px,6.5vw,31px);text-shadow:0 2px 2px #451c06;letter-spacing:-.025em}
-.cover .start .native-button-skin{position:absolute;inset:0;z-index:-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;pointer-events:none}
-.cover .start .native-button-skin svg{display:block;height:100%;width:100%;min-width:0}
-.cover .start .native-button-skin .cap-left{width:auto;aspect-ratio:130/165}
-.cover .start .native-button-skin .cap-right{width:auto;aspect-ratio:96/165}
+.cover .start{position:relative;isolation:isolate;width:91%;height:clamp(50px,9.3dvh,78px);min-height:0;padding:0 8px;overflow:visible;font-size:clamp(22px,6.5vw,31px);text-shadow:0 2px 2px #451c06;letter-spacing:-.025em}
 .cover .start .tri{border-top-width:12px;border-bottom-width:12px;border-left-width:19px;filter:drop-shadow(0 1px 1px #4e2507)}
 .cover .start:active{transform:translateY(2px);filter:brightness(.93)}
 .cover .start:focus-visible{outline:3px solid #2354ad;outline-offset:2px}
 .hero .art>.reference-hero-crop{object-fit:contain}
 @media(max-height:700px){.cover .stage-icon{flex-basis:clamp(33px,11vw,43px);width:clamp(33px,11vw,43px)}.cover .cover-facts>span{font-size:9px;grid-template-columns:20px minmax(0,1fr)}.cover .map-num{min-width:17px;height:17px;font-size:11px}.cover .start{height:clamp(46px,8.5dvh,59px)}.cover .map-title>span{padding:2px 7px}}
 `;
-function nativeCoverCrop(rect, className='', stretch=false){
-  const crop=approvedArt('01','00-cover.png',rect,{stretch});
-  if(className)crop.classList.add(className);
-  return crop;
-}
 function applyNativeCoverTrim(root,lesson){
   const facts=root.querySelector('.cover-facts');
   const data=[[[48,620,74,68],'Разговорная тема',lesson.cover.topic],[[395,620,72,68],'Словарь: '+lesson.words.length+' слов',lesson.phrases.length+' выражений'],[[670,620,70,68],'Время:',lesson.cover.duration]];
   facts.replaceChildren(...data.map(([rect,top,bottom])=>{
     const item=document.createElement('span'),copy=document.createElement('span'),strong=document.createElement('strong'),small=document.createElement('small');
-    copy.className='fact-copy';strong.textContent=top;small.textContent=bottom;copy.append(strong,small);item.append(nativeCoverCrop(rect),copy);return item;
+    copy.className='fact-copy';strong.textContent=top;small.textContent=bottom;copy.append(strong,small);item.append(approvedArt('01','00-cover.png',rect),copy);return item;
   }));
   const title=root.querySelector('.map-title'),label=document.createElement('span');label.textContent=title.textContent;
-  title.replaceChildren(nativeCoverCrop([92,742,156,30]),label,nativeCoverCrop([696,742,156,30]));
-  const start=root.getElementById('start'),skin=document.createElement('span');skin.className='native-button-skin';skin.setAttribute('aria-hidden','true');
-  skin.append(nativeCoverCrop([64,1478,130,165],'cap-left'),nativeCoverCrop([290,1478,25,165],'cap-center',true),nativeCoverCrop([776,1478,96,165],'cap-right'));start.prepend(skin);
+  title.replaceChildren(label);
 }
 
 export function mountApprovedCover(host,{lesson,start}){

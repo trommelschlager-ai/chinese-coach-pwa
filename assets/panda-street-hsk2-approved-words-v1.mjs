@@ -119,6 +119,23 @@ export function mountApprovedWords(host,opts){
  // Restore the last passing geometry. Only paint-level refinements here.
  style.textContent+=`
 .word>.pic{filter:none;object-fit:contain}
+.words[data-page="1"]{flex:0 0 auto;grid-template-columns:1fr;grid-template-rows:auto;gap:6px;min-height:0}
+.words[data-page="1"] .word{
+  display:grid;grid-template-columns:clamp(72px,23vw,100px) minmax(0,1fr) 44px;
+  grid-template-rows:auto auto;align-content:center;align-items:center;gap:3px 8px;padding:8px;
+}
+.words[data-page="1"] .word>.pic{
+  grid-column:1;grid-row:1/3;display:block;justify-self:center;width:auto;max-width:100%;height:auto;max-height:68px;
+  aspect-ratio:auto;object-fit:contain;filter:none;background:none;box-shadow:none;border:0;
+}
+.words[data-page="1"] .word>div{grid-column:2;grid-row:1;text-align:left}
+.words[data-page="1"] .word .ru{grid-column:2;grid-row:2;text-align:left}
+.words[data-page="1"] .word .audio{
+  grid-column:3;grid-row:1/3;position:static;width:44px;height:44px;min-height:44px;
+}
+.words[data-page="1"] .word .hanzi{font-size:clamp(25px,7vw,34px)}
+.nav .dot{background:#ffefd0;border:1px solid #af782f;box-shadow:none}
+
 .write{box-shadow:inset 0 0 0 1px #bc7b32,inset 0 2px 3px #fff3cc,0 3px 4px #88501a77}
 .write-cell{background:linear-gradient(145deg,#fffdf0,#ffdfa5);box-shadow:inset 0 0 0 1px #d19b54,0 2px 3px #8f4b1544}
 .write-cell b{box-shadow:0 1px 2px #b07a4d55}

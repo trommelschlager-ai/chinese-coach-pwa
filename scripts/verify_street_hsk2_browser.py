@@ -91,10 +91,9 @@ with sync_playwright() as p:
             assert page.locator(".approved-words-host .hanzi").all_text_contents()==["不错","工作"]
             art_keys=first_art+second_art
             assert len(art_keys)==8 and all(art_keys) and len(set(art_keys))==8
-            assert page.locator(".approved-words-host .pic svg.approved-crop image").count()==2
-            image_sources=page.locator(".approved-words-host .pic svg.approved-crop image").evaluate_all("(nodes) => nodes.map(n => n.getAttribute('href'))")
-            assert image_sources[0].endswith("/01-words.png")
-            assert image_sources[1].endswith("/02b-secrets.png")
+            assert page.locator(".approved-words-host img.pic").evaluate_all(
+                "(images) => images.length===2 && images.every(img => img.naturalWidth>0 && getComputedStyle(img).objectFit==='contain')"
+            ), "word art must paint at its native aspect ratio"
             click("Письмо: 忙 · 累 · 近");capture("01-writing")
             click("Вернуться к словам")
             click("Далее");capture("02-overview")
@@ -201,10 +200,12 @@ with sync_playwright() as p:
             click("Написать")
             assert reply.input_value()=="你先忙吧！", "reopening the editor should preserve the reply"
             click("К звонку");capture("05-incoming")
-            assert page.locator(".call-portrait svg image").get_attribute("href").endswith("/06a-incoming.png")
+            assert page.locator(".call-portrait .call-panda-image").evaluate("(img) => img.naturalWidth===941 && img.naturalHeight===748")
+            assert page.locator(".call-incoming-actions .street-call-glyph").evaluate_all("(images) => images.length===2 && images.every(img => img.naturalWidth>0)")
             assert page.get_by_role("button",name="Позвонить самому").is_visible()
             click("Ответить");capture("06-active")
-            assert page.locator(".call-portrait svg image").get_attribute("href").endswith("/06b-active.png")
+            assert page.locator(".call-portrait .call-panda-image").evaluate("(img) => img.naturalWidth===941 && img.naturalHeight===657")
+            assert page.locator(".call-controls .street-call-glyph").evaluate_all("(images) => images.length===3 && images.every(img => img.naturalWidth>0)")
             assert page.locator(".call-timer").is_visible()
             assert page.locator(".call-controls button").count()==3
             assert page.locator(".call-repeat").count()==1

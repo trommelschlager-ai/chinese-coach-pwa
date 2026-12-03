@@ -705,7 +705,6 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         panda.classList.add('secret-panda-art');
         teaching.append(panda,key);
         const lamp=approvedCrop('01','02b-secrets.png',[61,408,129,161]);lamp.classList.add('secret-title-icon');title.prepend(lamp);
-        const bamboo=approvedCrop('01','02b-secrets.png',[786,339,148,174]);bamboo.classList.add('secret-bamboo');key.prepend(bamboo);
         const meaning=el('dl','','phrase-note secret-meaning');
         meaning.append(el('dt','Буквально'),el('dd',speechSecret.literal),el('dt','В разговоре'),el('dd',speechSecret.idiomatic));
         const exampleLine=speechSecret.example;
