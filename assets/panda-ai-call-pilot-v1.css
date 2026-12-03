@@ -134,8 +134,8 @@ html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!i
 
 /* The supplied call art remains the panda foreground; its existing lantern crops
    now carry the night street behind every call control, without moving the panda. */
-#pg-classic-call{background:radial-gradient(ellipse at 50% 22%,#213b5b 0,transparent 46%),linear-gradient(180deg,#071827 0%,#091827 40%,#06131e 78%,#08151d 100%)}
-#pg-classic-call .pgc-screen{background:transparent!important}
+#pg-classic-call{background:linear-gradient(180deg,#071827 0%,#091827 40%,#06131e 78%,#08151d 100%)}
+#pg-classic-call .pgc-screen{background:transparent!important;isolation:isolate}
 #pg-classic-call .pgc-screen::before,#pg-classic-call .pgc-screen::after{top:0;height:100dvh;width:clamp(62px,19%,92px);aspect-ratio:auto;background-size:auto 100%;opacity:.74;mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%)}
 #pg-classic-call .pgc-screen::before{background-position:left top}
 #pg-classic-call .pgc-screen::after{background-position:right top}
