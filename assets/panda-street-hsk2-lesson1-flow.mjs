@@ -657,6 +657,7 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       view.insertBefore(makeOriginalLessonBanner(),title);
       screenLabel.classList.add('phrase-screen-count');
       title.append(screenLabel);
+      const titleArt=approvedCrop('01','02a-phrases.png',[30,252,116,112]);titleArt.classList.add('phrase-title-art');title.prepend(titleArt);
       const card=phrase(item);
       card.classList.add('phrase-hero-card');
       const blossom=approvedCrop('01','02a-phrases.png',[36,376,144,236]);
@@ -668,7 +669,8 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       if(hearPhrase){
         hearPhrase.classList.add('phrase-hero-play');
         hearPhrase.setAttribute('aria-label','Прослушать основную фразу');
-        card.append(hearPhrase);
+        const nativeSpeaker=approvedCrop('01','02a-phrases.png',[398,744,146,146]);nativeSpeaker.classList.add('native-speaker');
+        hearPhrase.replaceChildren(nativeSpeaker);card.append(hearPhrase);
       }
       view.append(card);
       if(phraseIndex===0){
@@ -705,12 +707,32 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
           :'Сравни текст с образцом и попробуй ещё раз.';
       }));
       actions.append(say);
+      const controlCrops=[[123,1346,100,78],[423,1346,99,78],[727,1343,96,79]];
+      [...actions.children].forEach((control,i)=>{const art=approvedCrop('01','02a-phrases.png',controlCrops[i]);art.classList.add('phrase-action-art');control.prepend(art)});
       view.append(actions,response,status);
       if(!audioAvailable([item]))view.append(el('p','Озвучка этой фразы пока недоступна.','sub'));
       const pager=el('div','','phrase-pagination');
       pager.append(button('← Фраза',()=>{phraseIndex=(phraseIndex+streetPhrases.length-1)%streetPhrases.length;render()}),el('output',(phraseIndex+1)+' / '+streetPhrases.length),button('Фраза →',()=>{phraseIndex=(phraseIndex+1)%streetPhrases.length;render()}));
       view.append(pager);
     }
+    const nativePhraseStyle=el('style');nativePhraseStyle.textContent=`
+body[data-stage="1"] #view .phrase-title-art{width:clamp(28px,8.5vw,39px);height:auto;flex:none}
+body[data-stage="1"][data-substep="0"] main #view .phrase-hero-card .phrase-hero-play:has(.native-speaker){padding:0;border:0;box-shadow:none;background:transparent;overflow:hidden;border-radius:50%}
+body[data-stage="1"] #view .native-speaker{display:block;width:100%;height:100%;object-fit:contain}
+body[data-stage="1"] #view .phrase-controls .phrase-action-art{display:block;width:clamp(18px,5.4vw,25px);height:auto;max-height:24px;flex:none;margin-right:3px}
+body[data-stage="1"] #view .phrase-controls button{display:flex;align-items:center;justify-content:center;gap:2px;font-weight:850;font-size:clamp(12px,3.8vw,16px)}
+body[data-stage="1"][data-substep="1"] main #view .secret-title-icon{width:clamp(28px,8.5vw,41px);height:auto;flex:none}
+body[data-stage="1"][data-substep="1"] main #view .phrase-teaching .phrase-focus{position:relative;isolation:isolate;overflow:hidden}
+body[data-stage="1"][data-substep="1"] main #view .secret-bamboo{position:absolute;right:0;top:0;width:25%;height:auto;z-index:-1;pointer-events:none;opacity:.85}
+body[data-stage="1"][data-substep="1"] main #view .phrase-teaching .phrase-focus .zh{color:#82150b;font-family:"Noto Serif CJK SC",Georgia,serif;font-size:clamp(40px,12vw,62px)}
+body[data-stage="1"] #view .secret-red{color:#bd180b}
+@media(min-height:720px) and (max-width:899px){
+ body[data-stage="1"][data-substep="0"] main #view .phrase-hero-card:has(.phrase-hero-play){padding-inline:7px;gap:3px}
+ body[data-stage="1"][data-substep="0"] main #view .phrase-hero-card .phrase-hero-play{position:static;justify-self:center;width:46px;height:46px;min-height:44px}
+ body[data-stage="1"][data-substep="0"] main #view .phrase-hero-card .zh{font-size:clamp(42px,12vw,54px)}
+}
+@media(max-height:700px){body[data-stage="1"][data-substep="1"] main #view .phrase-teaching .phrase-focus .zh{font-size:clamp(32px,10vw,44px)}}
+`;view.append(nativePhraseStyle);
     if(substep>0){
       screenLabel.classList.add('phrase-screen-count');
       title.append(screenLabel);
@@ -723,14 +745,15 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       const panda=approvedCrop('01','02b-secrets.png',[0,570,335,360]);
       panda.classList.add('secret-panda-art');
       teaching.append(panda,key);
-      title.prepend(el('span','💡','secret-title-icon'));
-      title.firstChild.setAttribute('aria-hidden','true');
+      const lamp=approvedCrop('01','02b-secrets.png',[61,408,129,161]);lamp.classList.add('secret-title-icon');title.prepend(lamp);
+      const bamboo=approvedCrop('01','02b-secrets.png',[786,339,148,174]);bamboo.classList.add('secret-bamboo');key.prepend(bamboo);
       const meaning=el('dl','','phrase-note secret-meaning');
       meaning.append(el('dt','Буквально'),el('dd','Смерть, умереть'),
         el('dt','В разговоре'),el('dd','Усиление после глагола или прилагательного: «ужасно», «до смерти».'));
       const exampleLine=['忙死了！','Máng sǐ le!','Ужасно занят!'];
       const example=phrase(exampleLine,'Пример');
       example.classList.add('phrase-focus','secret-example');
+      const highlighted=example.querySelector('.zh');if(highlighted){highlighted.replaceChildren(document.createTextNode('忙'),el('span','死','secret-red'),document.createTextNode('了！'));}
       const illustration=approvedCrop('01','02b-secrets.png',[590,1182,317,147]);
       illustration.classList.add('secret-desk');
       example.prepend(illustration);
