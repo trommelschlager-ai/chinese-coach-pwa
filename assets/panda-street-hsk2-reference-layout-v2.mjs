@@ -58,9 +58,10 @@ function composeListeningSpeed(root){
  new MutationObserver(()=>{normal.disabled=old.disabled}).observe(old,{attributes:true,attributeFilter:['disabled']});
 }
 const CI388="\n/* CI388: compact explicit rate selection without inheriting the old\n   full-width speed-toggle rule. Use the original logo at its native ratio. */\n.ref-native-root[data-ref-kind=listening] .ref-speed-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:100%}\n.ref-native-root[data-ref-kind=listening] .ref-speed-row button{grid-column:auto!important;grid-row:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:2px!important;align-self:stretch}\n.ref-native-root[data-ref-kind=listening] .ref-speed-row #speed{grid-column:2!important}\n.ref-native-root[data-ref-kind=listening] .ref-listen-stack{align-self:center;gap:3px}\n@media(max-height:700px){.ref-native-root[data-ref-kind=listening] .hero{min-height:0!important;padding:0!important}.ref-native-root[data-ref-kind=listening] .hero .panda-art{height:clamp(72px,16dvh,108px)!important;max-height:16dvh!important}.ref-native-root[data-ref-kind=listening] .instruction{font-size:clamp(14px,4.4vw,18px);padding-block:2px}.ref-native-root[data-ref-kind=listening] .ref-listen-stack{gap:1px}}\nbody[data-screen=\"lesson\"] main.ref-native-root header .brand:has(.ref-live-logo){width:auto!important;max-width:none!important;flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;background:none!important;font-size:0!important;line-height:0!important}\nbody[data-screen=\"lesson\"] main.ref-native-root header .brand:has(.ref-live-logo)::before,body[data-screen=\"lesson\"] main.ref-native-root header .brand:has(.ref-live-logo)::after{display:none!important}\nbody[data-screen=\"lesson\"] main.ref-native-root header .brand:has(.ref-live-logo) .street-course-name{display:none!important}\nbody[data-screen=\"lesson\"] main.ref-native-root header .ref-live-logo{display:block;width:clamp(112px,40vw,175px);height:auto;max-width:100%;max-height:40px;flex:none}\n";
+const CI390="\n/* Keep the original stage-1 reference logo and its accessible live header.\n   Brand first, progress second, home third: match actual grid placement. */\nbody[data-screen=\"lesson\"] main.ref-native-root > header:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) auto 44px!important;align-items:center;gap:4px}\nbody[data-screen=\"lesson\"][data-stage=\"1\"] main.ref-native-root > header .brand{width:100%!important;max-width:198px!important;min-width:0;justify-self:start}\nbody[data-screen=\"lesson\"] main.ref-native-root > header .brand:has(.ref-live-logo){width:100%!important;min-width:0;max-width:100%!important}\nbody[data-screen=\"lesson\"] main.ref-native-root > header .ref-live-logo{max-width:100%;width:clamp(112px,45vw,190px)}\n";
 function mountStyle(root,plain=false){
  const style=document.createElement('style');style.dataset.referenceLayout='v2';
- style.textContent=CSS+(plain?DOCUMENT:'')+CI388;root.append(style);
+ style.textContent=CSS+(plain?DOCUMENT:'')+CI388+CI390;root.append(style);
 }
 const shadowKinds=[
  ['.approved-cover-host','cover'],['.approved-words-host','words'],
@@ -93,7 +94,7 @@ export function applyReferenceLayout(){
  const kind=stage==='0'?'writing':stage==='1'?['phrases','secrets','construction','practice'][Number(sub)]:stage==='4'?'messages':stage==='6'?'challenge':stage==='7'?'recap':null;
  if(!kind)return;main.classList.add('ref-native-root');main.dataset.refKind=kind;mountStyle(view,true);
  const brand=main.querySelector('header .brand');
- if(brand&&!brand.querySelector('.ref-live-logo')){const logo=source('00-cover',[0,0,444,104]);logo.classList.add('ref-live-logo');brand.append(logo)}
+ if(stage!=='1'&&brand&&!brand.querySelector('.ref-live-logo')){const logo=source('00-cover',[0,0,444,104]);logo.classList.add('ref-live-logo');brand.append(logo)}
 
  skinAll(main,'.nav button:not(.green)','gold');
  if(kind==='phrases'){
