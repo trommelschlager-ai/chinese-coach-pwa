@@ -20,6 +20,8 @@ try{
     window.Audio=function(...args){const a=new NativeAudio(...args);for(const event of ['playing','ended','error'])a.addEventListener(event,()=>window.callAudioEvents.push({event,src:a.currentSrc}));return a};
     window.Audio.prototype=NativeAudio.prototype;
    });
+   const greetingIndex=[360,393,430,1280].indexOf(width);
+   if(level===1)await page.addInitScript(index=>{try{localStorage.setItem('pg-panda-live-practice-greeting-v1',String(index))}catch{}},greetingIndex);
    const tag='hsk'+level+'-'+width+'x'+height;
    try{
     await page.goto(base+path,{waitUntil:'domcontentloaded'});
@@ -63,6 +65,17 @@ try{
     assert.ok((await page.locator('.pgc-hint-body').textContent()).trim());
     await page.locator('.pgc-hints .pgc-close').click();
     const after=await hero.boundingBox();for(const k of ['x','y','width','height'])assert.ok(Math.abs(before[k]-after[k])<1,'Panda moved when closing hints: '+k);
+    if(level===1){
+     const first=await page.locator('.pgc-zh').textContent();
+     assert.equal(first.replace(/[！!]/g,''),['早上好','中午好','下午好','晚上好'][greetingIndex]);
+     await page.locator('.pgc-text summary').click();
+     await page.locator('.pgc-text input').fill(first.replace(/[！!]/g,'')+'呀！');
+     await page.locator('.pgc-text form button').click();
+     await page.waitForFunction(()=>document.querySelector('.pgc-zh').textContent.includes('你好吗'),{},{timeout:15000});
+     await page.locator('.pgc-hint').click();
+     assert.equal(await page.locator('.pgc-example').count(),6);
+     await page.locator('.pgc-hints .pgc-close').click();
+    }
     if(level===2){
      const first=await page.locator('.pgc-zh').textContent();
      await page.locator('.pgc-text summary').click();
