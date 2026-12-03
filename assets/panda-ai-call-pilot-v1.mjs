@@ -1,7 +1,7 @@
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=2';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout} from './panda-ai-call-reference-v1.mjs?v=1';
+import {applyApprovedCallLayout} from './panda-ai-call-reference-v1.mjs?v=2';
 const params=new URLSearchParams(location.search);
 const hsk2=params.get('practice')==='day'&&params.get('from')==='hsk2-lesson1';
 const hsk1=params.get('lesson')==='1'&&params.get('from')==='hsk1-first';
@@ -91,7 +91,7 @@ async function mount(){
   q('.pgc-speak').disabled=speaking||cs.done;q('.pgc-speak').classList.toggle('recording',snap.active);
   q('.pgc-speak span').textContent=snap.active?'Стоп':'Говорить';q('.pgc-speak').setAttribute('aria-label',snap.active?'Остановить запись':'Говорить');
   q('.pgc-repeat').disabled=!snap.audioAvailable||cs.voiceBusy;
-  q('.pgc-speed span').textContent='Скорость '+rate+'×';q('.pgc-speed').setAttribute('aria-label','Скорость '+rate+'×');
+  q('.pgc-speed span').textContent=String(rate)+'×';q('.pgc-speed').setAttribute('aria-label','Скорость '+rate+'×');
   q('.pgc-status').textContent=snap.status||'';q('.pgc-feedback').textContent=snap.feedback||'';
   if(!hints.open&&!options.open&&snap.status&&snap.status!==last&&(/неуверенно|не удалось|не расслыш|недоступ|запрещ|не подходит|попробуй полной|ошибка распознавания/i.test(snap.status)))q('.pgc-text').open=true;
   last=snap.status;

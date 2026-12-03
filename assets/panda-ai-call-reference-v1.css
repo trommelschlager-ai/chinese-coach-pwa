@@ -31,13 +31,13 @@
 #pg-classic-call.pgc-reference-locked .pgc-timer>span{display:none}
 #pg-classic-call.pgc-reference-locked .pgc-phase{display:grid;place-items:center;font-size:calc(var(--ref-u)*19);font-weight:400;font-style:italic;white-space:nowrap;text-shadow:none}
 #pg-classic-call.pgc-reference-locked .pgc-question{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:calc(var(--ref-u)*8);padding:calc(var(--ref-u)*24) calc(var(--ref-u)*36);text-align:center;overflow:hidden}
-#pg-classic-call.pgc-reference-locked .pgc-zh{font-family:system-ui,'Noto Sans SC',sans-serif;font-size:calc(var(--ref-u)*var(--zh-ref-size,60));font-weight:700;line-height:1.14;overflow-wrap:anywhere}
+#pg-classic-call.pgc-reference-locked .pgc-zh{font-family:'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;font-size:calc(var(--ref-u)*var(--zh-ref-size,60));font-weight:700;line-height:1.14;overflow-wrap:anywhere}
 #pg-classic-call.pgc-reference-locked .pgc-py{font-size:calc(var(--ref-u)*var(--py-ref-size,34));font-weight:400;line-height:1.14;overflow-wrap:anywhere}
 #pg-classic-call.pgc-reference-locked .pgc-ru{font-size:calc(var(--ref-u)*var(--ru-ref-size,40));font-weight:650;line-height:1.12;color:#fff0b7;overflow-wrap:anywhere}
 #pg-classic-call.pgc-reference-locked .pgc-missing{font-size:calc(var(--ref-u)*16)}
 #pg-classic-call.pgc-reference-locked .pgc-speed{display:block;color:white;text-shadow:0 1px 3px #160e04}
 #pg-classic-call.pgc-reference-locked .pgc-speed i{display:none!important}
-#pg-classic-call.pgc-reference-locked .pgc-speed span{position:absolute;left:8%;top:53%;width:84%;font-size:calc(var(--ref-u)*19);font-weight:400;line-height:1.03;white-space:normal}
+#pg-classic-call.pgc-reference-locked .pgc-speed span{position:absolute;left:8%;top:66%;width:74%;font-size:calc(var(--ref-u)*19);font-weight:400;line-height:1.03;white-space:nowrap}
 #pg-classic-call.pgc-reference-locked .pgc-speak{display:block}
 #pg-classic-call.pgc-reference-locked .pgc-speak>img{display:none!important}
 #pg-classic-call.pgc-reference-locked .pgc-speak .pgc-ref-mic-glyph{display:block;position:absolute;top:27%;left:40%;width:20%;height:28%;padding:0;visibility:visible}

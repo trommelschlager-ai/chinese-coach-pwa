@@ -56,7 +56,13 @@ export function applyApprovedCallLayout(root){
   screen.style.width=`${w}px`;screen.style.height=`${h}px`;screen.style.setProperty('--ref-u',`${s}px`);screen.style.setProperty('--ref-w',`${w}px`);
   const position=(el,rect)=>{const[x,y,rw,rh]=rect;const top=mapY(y),height=mapY(y+rh)-top;Object.assign(el.style,{left:`${x*s}px`,top:`${top}px`,width:`${rw*s}px`,height:`${height}px`});return{w:rw*s,h:height};};
   const slice=(el,rect,patchName)=>{const sz=position(el,rect);const patch=G.patches[patchName];if(patch){texture(el,URLS.patch,patch,G.patchWidth,G.patchHeight,sz.w,sz.h)}else{const [x,y,rw,rh]=rect;texture(el,URLS[phase],[x,y+def.offsetY,rw,rh],G.width,G.sourceHeight,sz.w,sz.h)}};
-  for(const{el,rect}of layouts[phase].tiles)slice(el,rect);
+  for(const{el,rect}of layouts[phase].tiles){
+   // Subpixel overlaps keep adjacent source crops seamless on fractional DPRs.
+   const[x,y,rw,rh]=rect,top=mapY(y),height=mapY(y+rh)-top;
+   const sx=s,sy=height/rh,pad=.85;
+   const l=x>0?pad:0,t=y>0?pad:0,r=x+rw<G.width?pad:0,b=y+rh<def.height?pad:0;
+   Object.assign(el.style,{left:`${x*s-l}px`,top:`${top-t}px`,width:`${rw*s+l+r}px`,height:`${height+t+b}px`,backgroundImage:`url("${URLS[phase]}")`,backgroundSize:`${G.width*sx}px ${G.sourceHeight*sy}px`,backgroundPosition:`${-x*sx+l}px ${-(y+def.offsetY)*sy+t}px`});
+  }
   for(const{el,name,rect}of layouts[phase].pieces){slice(el,rect,phase+'-'+name);if(name==='speak'){const[x,y,rw,rh]=rect;el.style.setProperty('--ref-record-image',`url("${URLS.active}")`);el.style.setProperty('--ref-record-size',`${G.width*s}px ${G.sourceHeight*s}px`);el.style.setProperty('--ref-record-position',`${-x*s}px ${-(y+def.offsetY)*s}px`)}}
   if(phase==='incoming'){
    for(const [selector,rect] of [['.pgc-enable-ring',[115,997,464,48]],['.pgc-ready',[60,995,574,45]],['.pgc-ring-status',[60,1000,574,48]]])position(q(selector),rect);
