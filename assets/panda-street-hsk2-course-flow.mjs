@@ -7,6 +7,7 @@ import {mountApprovedTones} from './panda-street-hsk2-approved-tones-v1.mjs';
 import {mountApprovedListening} from './panda-street-hsk2-approved-listening-v1.mjs';
 import {mountApprovedConstructions} from './panda-street-hsk2-approved-constructions-v1.mjs';
 import {mountApprovedWords} from './panda-street-hsk2-approved-words-v1.mjs';
+import {mountPurpleWords} from './panda-street-hsk2-purple-words.mjs';
 import {mountApprovedCover} from './panda-street-hsk2-approved-cover-v1.mjs';
 import {mountWriting} from './panda-street-hsk2-writing-v1.mjs';
 
@@ -643,7 +644,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     if(step===0){
       if(writing){nav.replaceChildren();const host=el('section','','writing');view.append(host);dispose.push(mountWriting(host,{entries:lesson.writing,onComplete:hz=>{result.written=[...new Set([...(result.written||[]),hz])];persist(lessonKey,result)},onBack:()=>{writing=false;render()}}));return;}
       view.replaceChildren();nav.replaceChildren();
-      mountApprovedWords(view,{words,hero:lesson.wordsHero,topic:lesson.title,number:lesson.number,page:wordPage,available:item=>audioAvailable([item]),play:(item,status)=>playClips([item],status),art:wordArtwork,writing:lesson.writing,setPage:p=>{wordPage=p;render()},write:()=>{writing=true;render();window.scrollTo?.(0,0)},back:()=>go(-1),next:()=>go(1)});
+      (lessonOneCallLanguageControls?mountPurpleWords:mountApprovedWords)(view,{words,hero:lesson.wordsHero,topic:lesson.title,number:lesson.number,page:wordPage,available:item=>audioAvailable([item]),play:(item,status)=>playClips([item],status),art:wordArtwork,writing:lesson.writing,setPage:p=>{wordPage=p;render()},write:()=>{writing=true;render();window.scrollTo?.(0,0)},back:()=>go(-1),next:()=>go(1)});
       return;
     }
     if(step===1){
