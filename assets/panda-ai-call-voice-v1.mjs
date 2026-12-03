@@ -9,13 +9,14 @@ export function createCallVoicePlayer({resolveLine,chooseReaction,audioFactory=s
  function cancel(){generation++;clear();busy=false;onUtterance(null);onState("idle");}
  function playClip(src,rate,token,caption){return new Promise(resolve=>{
   if(token!==generation){resolve("cancelled");return}
-  let a;try{a=audioFactory(src);a.playbackRate=rate;a.muted=muted;if("preservesPitch" in a)a.preservesPitch=true;if(sinkId&&typeof a.setSinkId==='function')Promise.resolve(a.setSinkId(sinkId)).catch(()=>{});}catch{resolve("failed");return}
+  let a;try{a=audioFactory(src);a.playbackRate=rate;a.muted=muted;a.volume=1;if("preservesPitch" in a)a.preservesPitch=true;if(sinkId&&typeof a.setSinkId==='function')Promise.resolve(a.setSinkId(sinkId)).catch(()=>{});}catch{resolve("failed");return}
   let timer,finished=false;
   const finish=status=>{if(finished)return;finished=true;clearTimeout(timer);a.onplaying=a.onended=a.onerror=null;try{a.pause()}catch{}if(active?.audio===a)active=null;resolve(status);};
   active={audio:a,finish};
   a.onplaying=()=>onUtterance(caption||null);a.onended=()=>finish("played");a.onerror=()=>finish("failed");
   timer=setTimeout(()=>finish("failed"),timeoutMs);
-  try{Promise.resolve(a.play()).catch(()=>finish("failed"))}catch{finish("failed")}
+  const start=()=>{if(token!==generation){finish("cancelled");return}try{Promise.resolve(a.play()).catch(()=>finish("failed"))}catch{finish("failed")}};
+  try{if(sinkId&&typeof a.setSinkId==='function')Promise.resolve(a.setSinkId(sinkId)).then(start,start);else start()}catch{start()}
  });}
  async function playTurn({event,line,rate}={}){
   if(event?.mode!=="classic"||![1,2].includes(event.level))return {status:"unsupported"};

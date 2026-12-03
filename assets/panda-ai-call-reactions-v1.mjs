@@ -248,5 +248,8 @@ export const REACTIONS=Object.freeze([
 export function selectCallReaction(event,lastId=null,{pilot=false}={}){
  if(!event||event.mode!=="classic"||![1,2].includes(event.level))return null;
  const candidates=event.kind==="finished"?["bye"]:event.kind==="unheard"?["not-heard"]:event.kind==="incorrect"?["reassure","retry"]:event.kind==="correct"&&event.confirmed===true?["praise","good","very-good","not-bad"]:event.kind==="understood"&&event.confirmed===true?["oh-understood","understood","en-agree"]:event.kind==="continue"&&event.confirmed===true?["next"]:event.kind==="clarify"?["ah-question","not-heard"]:event.kind==="curiosity"&&event.confirmed===true?["oh-question","really"]:event.kind==="surprise"&&event.confirmed===true?["ah-surprise","ya-surprise","aiya"]:event.kind==="delight"&&event.confirmed===true?["wow"]:event.kind==="amusement"&&event.confirmed===true?["laugh"]:event.kind==="agree"&&event.confirmed===true?["hao-ya","en-agree"]:[];
- return candidates.map(id=>REACTIONS.find(r=>r.id===id&&(r.approved===true||(pilot===true&&r.pilotEligible===true)))).find(r=>r&&r.id!==lastId)||null;
+ const available=candidates.map(id=>REACTIONS.find(r=>r.id===id&&(r.approved===true||(pilot===true&&r.pilotEligible===true)))).filter(Boolean);
+ if(!available.length)return null;
+ const previous=available.findIndex(r=>r.id===lastId);
+ return available[previous<0?0:(previous+1)%available.length];
 }

@@ -16,9 +16,9 @@ try{
    await page.addInitScript(()=>{
     window.callAudioEvents=[];window.ringVibrations=[];
     Object.defineProperty(navigator,'vibrate',{configurable:true,value:pattern=>{window.ringVibrations.push(pattern);return navigator.userActivation.hasBeenActive||pattern===0}});
-    for(const event of ['playing','ended','error'])document.addEventListener(event,e=>{if(e.target instanceof HTMLMediaElement)window.callAudioEvents.push({event,src:e.target.currentSrc});},true);
+    for(const event of ['playing','ended','error'])document.addEventListener(event,e=>{if(e.target instanceof HTMLMediaElement)window.callAudioEvents.push({event,src:e.target.currentSrc,time:performance.now()});},true);
     const NativeAudio=window.Audio;
-    window.Audio=function(...args){const a=new NativeAudio(...args);for(const event of ['playing','ended','error'])a.addEventListener(event,()=>window.callAudioEvents.push({event,src:a.currentSrc}));return a};
+    window.Audio=function(...args){const a=new NativeAudio(...args);for(const event of ['playing','ended','error'])a.addEventListener(event,()=>window.callAudioEvents.push({event,src:a.currentSrc,time:performance.now()}));return a};
     window.Audio.prototype=NativeAudio.prototype;
    });
    const greetingIndex=[360,393,430,1280].indexOf(width);
@@ -38,20 +38,27 @@ try{
     await page.waitForFunction(()=>[...document.querySelectorAll('#pg-classic-call img')].every(im=>im.complete&&im.naturalWidth>0));
     assert.equal(await root.getAttribute('data-phase'),'incoming');
     assert.ok(await page.locator('.pgc-screen').evaluate(el=>getComputedStyle(el,'::before').backgroundImage.startsWith('url("data:image/webp;base64,')));
+    assert.equal(await page.locator('.pgc-screen').evaluate(el=>getComputedStyle(el).backgroundImage),'none','no central rectangle background');
     assert.equal(await page.evaluate(()=>window.callAudioEvents.length),0,'no early voice before acceptance');
     await page.screenshot({path:dir+'/'+tag+'-incoming.png'});
     async function bounds(selector){const b=await page.locator(selector).boundingBox();assert.ok(b,selector+' missing');assert.ok(b.x>=-1&&b.x+b.width<=width+1&&b.y>=-1&&b.y+b.height<=height+1,selector+' outside viewport: '+JSON.stringify(b));return b}
     await bounds('.pgc-answer');await bounds('.pgc-decline');
+    const answerAt=await page.evaluate(()=>performance.now());
     await page.locator('.pgc-answer').click();
     assert.equal(await root.getAttribute('data-ringing'),'false');
+    assert.equal(await page.locator('.pgc-phase').textContent(),'Подключаемся…');
+    await page.waitForTimeout(850);
+    assert.equal(await page.evaluate(()=>window.callAudioEvents.some(x=>x.event==='playing')),false,'voice waits before the one second answer delay');
     assert.equal(await page.evaluate(()=>window.ringVibrations.at(-1)),0);
     await page.waitForFunction(()=>document.querySelector('.pgc-zh')?.textContent.trim().length>0);
     await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='playing'),{},{timeout:20000});
+    const firstVoice=await page.evaluate(()=>window.callAudioEvents.find(x=>x.event==='playing'));
+    assert.ok(firstVoice.time-answerAt>=950,'panda waits about one second after answer');
     await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='ended'),{},{timeout:20000});
     await page.screenshot({path:dir+'/'+tag+'-active.png'});
     for(const sel of ['.pgc-question','.pgc-repeat','.pgc-hint','.pgc-speed','.pgc-speak','.pgc-speaker','.pgc-hangup'])await bounds(sel);
-    await page.locator('.pgc-speaker').click();assert.equal(await page.locator('.pgc-speaker').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.pgc-speaker-disk').textContent(),'🔇');
-    await page.locator('.pgc-speaker').click();assert.equal(await page.locator('.pgc-speaker').getAttribute('aria-pressed'),'false');assert.equal(await page.locator('.pgc-speaker-disk').textContent(),'🔊');
+    await page.locator('.pgc-speaker').click();assert.equal(await page.locator('.pgc-speaker').getAttribute('aria-pressed'),'false');assert.equal(await page.locator('.pgc-speaker-disk').textContent(),'🔇');
+    await page.locator('.pgc-speaker').click();assert.equal(await page.locator('.pgc-speaker').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.pgc-speaker-disk').textContent(),'🔊');
     assert.ok(await root.evaluate(el=>el.scrollHeight<=el.clientHeight+3),'collapsed call should fit without vertical scroll');
     await page.locator('.pgc-speed').click();
     assert.equal(await page.evaluate(()=>window.PandaApprovedBridge337.callPilot.snapshot().rate),level===1?1:1.2);
@@ -61,6 +68,8 @@ try{
     assert.equal(await page.locator('.pgc-example').count(),6);
     assert.equal(await page.locator('.pgc-example-py:visible').count(),6);
     assert.equal(await page.locator('.pgc-example-ru:visible').count(),6);
+    assert.equal(await page.locator('.pgc-example-play').count(),6,'every answer has a visible audio control');
+    assert.equal(await page.locator('.pgc-example-play:not([disabled])').count()>0,level===2,'HSK2 hints expose exact uploaded voice clips');
     const during=await hero.boundingBox();
     for(const k of ['x','y','width','height'])assert.ok(Math.abs(before[k]-during[k])<1,'Panda moved when opening hints: '+k);
     await page.locator('.pgc-hint-py').uncheck();
