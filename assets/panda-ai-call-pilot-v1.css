@@ -78,3 +78,20 @@ html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!i
  #pg-classic-call .pgc-wave{max-height:25px}
  #pg-classic-call .pgc-incoming .pgc-calls{margin-top:12px}
 }
+
+/* Desktop retains a centered phone-proportioned card. Constrain the hero by
+   available height AND card width so the lower controls never force scrolling. */
+@media(min-width:700px){
+ #pg-classic-call .pgc-screen{width:min(100%,440px);max-width:440px;gap:4px;padding-block:6px}
+ #pg-classic-call .pgc-header strong{font-size:30px}
+ #pg-classic-call .pgc-header small{font-size:12px}
+ #pg-classic-call .pgc-active{gap:4px}
+ #pg-classic-call .pgc-active .pgc-hero{max-height:min(28dvh,220px)}
+ #pg-classic-call .pgc-question{min-height:88px;padding:8px}
+ #pg-classic-call .pgc-zh{font-size:28px}
+ #pg-classic-call .pgc-round{width:90px}
+ #pg-classic-call .pgc-actions button{min-height:48px}
+ #pg-classic-call .pgc-wave{max-height:30px}
+ #pg-classic-call .pgc-incoming .pgc-hero{max-height:min(48dvh,350px)}
+ #pg-classic-call .pgc-incoming .pgc-calls{margin-top:16px}
+}
