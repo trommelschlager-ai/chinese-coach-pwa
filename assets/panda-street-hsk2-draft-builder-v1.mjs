@@ -102,19 +102,43 @@ style.textContent+=`
 `;
 const {tasks,tones}=opts;const check=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 const q=id=>root.getElementById(id);q('back').onclick=opts.back;
-if(opts.purple)style.textContent+=`
-.purple-builder-brand{height:clamp(32px,6dvh,52px);width:100%;flex:none}
-.word{background:linear-gradient(#fff0fb,#e3acfa);border-color:#a85fbc;color:#460355}
-.nav #next{background:#8005bc;color:white}
-`;
-const purpleBrand=document.createElement('div');purpleBrand.className='purple-builder-brand';
-if(opts.purple){hero.replaceWith(purpleBrand);purpleBrand.style.display='grid'}
+const purpleBrand=document.createElement('div');
+const taskNumber=document.createElement('p');
+const taskArtwork=document.createElement('div');
+if(opts.purple){
+  purpleBrand.className='purple-builder-brand';
+  taskNumber.className='purple-task-number';
+  taskArtwork.className='purple-task-art';
+  screen.classList.add('purple-builder');
+  hero.replaceWith(purpleBrand);
+  titleRow.after(taskNumber);
+  nav.before(taskArtwork);
+  practiceLabel.hidden=true;
+  const tokens=root.getElementById('words');
+  tokens.before(promptPanel);
+  tokens.after(slotsPanel);
+  style.textContent+=`
+    .purple-builder-brand{height:clamp(35px,8dvh,60px);width:100%;flex:none;display:grid}
+    .purple-builder .builder-title{background:#ffde8d;color:#39190a;box-shadow:none}
+    .purple-builder .builder-title h1{color:#39190a;text-shadow:none}
+    .purple-builder .word{background:linear-gradient(#fff0fb,#e3acfa);border-color:#a85fbc;color:#460355;box-shadow:0 2px 3px #8f4b1544}
+    .purple-builder .nav #next{background:#8005bc;color:white}
+    .purple-task-number{align-self:center;background:#efc6fa;font-size:16px;font-weight:850;padding:4px 18px;border:1px solid #ca8738;border-radius:20px;margin:0}
+    .purple-task-art{height:clamp(35px,7dvh,62px);display:flex;align-items:end;justify-content:start}
+    .purple-task-art svg{width:62px;height:100%}
+    .purple-builder .nav{margin-top:auto}
+    .purple-builder .voice-row button,.purple-builder #check{background:#7611aa;color:white}
+    .purple-builder .help-toggle[aria-expanded=false]{background:#fff1c8}
+  `;
+}
 let index=0,chosen=[],solved=false,assisted=false;const completed=new Map();
 function render(){const t=tasks[index];
 if(opts.purple&&purpleBrand.dataset.index!==String(index)){
   const [file,width]=[['14-builder-a.png',170],['15-builder-b.png',163],['16-builder-c.png',164]][index];
-  const art=purpleArt(file,[width,309],[0,0,width,23]);art.style.cssText='width:100%;height:100%';
+  const art=purpleArt(file,[width,309],[0,0,width,19]);art.style.cssText='width:100%;height:100%';
   purpleBrand.replaceChildren(art);purpleBrand.dataset.index=String(index);
+  taskNumber.textContent='Задание '+(index+1)+'/'+tasks.length;
+  taskArtwork.replaceChildren(purpleArt(file,[width,309],[6,235,57,38]));
 }q('count').textContent=(index+1)+' / '+tasks.length;counter.textContent=(index+1)+' / '+tasks.length;q('prompt').textContent=t.line[2];q('hint-note').textContent=t.hint;tired.hidden=index!==0;hintPreview.hidden=index!==0;sound.disabled=!opts.available?.(t.line);sound.title=sound.disabled?'Утверждённая озвучка пока недоступна':'Прослушать';q('slots').replaceChildren();q('words').replaceChildren();for(let i=0;i<t.target.length;i++){const slot=document.createElement('span');slot.className='slot';slot.lang='zh-Hans';slot.textContent=chosen[i]===undefined?'':t.tokens[chosen[i]];if(chosen[i]!==undefined){const py=document.createElement('span');py.className='token-py';py.textContent=tones[t.tokens[chosen[i]]]||'';slot.append(py)}q('slots').append(slot)}t.tokens.forEach((word,i)=>{const b=document.createElement('button');b.className='word';b.lang='zh-Hans';b.textContent=word;b.setAttribute('aria-label',word);const py=document.createElement('span');py.className='token-py';py.textContent=tones[word]||'';b.append(py);b.disabled=solved||chosen.includes(i);b.onclick=()=>{
   const moveFocus=b.matches(':focus-visible');
   chosen.push(i);

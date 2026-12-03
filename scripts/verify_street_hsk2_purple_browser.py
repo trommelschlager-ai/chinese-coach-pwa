@@ -62,9 +62,10 @@ with sync_playwright() as pw:
         assert page.get_by_text('你在忙什么呢？',exact=True).is_visible()
         click('Завершить');click('К конструктору')
         for n,tokens in enumerate([['我','有点','累'],['我','有点','忙'],['你','最近','怎么样']]):
-            snap(14+n)
             for token in tokens: click(token)
-            page.locator('.draft-builder-host #check').click();page.locator('.draft-builder-host #next').click()
+            page.locator('.draft-builder-host #check').click()
+            snap(14+n)
+            page.locator('.draft-builder-host #next').click()
         snap(17)
         click('Написать');page.get_by_role('textbox',name='Ответ для Street Challenge').fill('我有点忙，你呢？')
         click('Проверить')
