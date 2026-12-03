@@ -452,8 +452,8 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     field.hidden=true;send.hidden=true;
     const showText=phoneButton('Написать','message',()=>{stopSpeech();stopAudio();field.hidden=false;send.hidden=false;field.focus()});
     if(speak){speak.className='green call-mic';speak.prepend(callControlArt('mic'));const action=speak.onclick;speak.onclick=()=>{field.hidden=false;send.hidden=false;action()};host.append(speak)}else{const unavailable=button('Говорить',()=>{},'call-mic');unavailable.disabled=true;unavailable.setAttribute('aria-label','Голосовой ввод недоступен в этом браузере');host.append(unavailable)}
-    const hint=el('section','','panel call-help');
-    hint.hidden=true;
+    const hint=el(lessonOneCallLanguageControls?'dialog':'section','','panel call-help');
+    hint.hidden=!lessonOneCallLanguageControls;
     const helpText=el('p',help);helpText.lang='zh-Hans';hint.append(helpText);
     if(lessonOneCallLanguageControls){
       helpText.hidden=true;
@@ -494,6 +494,8 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           ['我不想休息。','Wǒ bù xiǎng xiūxi.','Я не хочу отдыхать.']
         ]
       }[prompt.zh]||[];
+      const hintStatus=statusLine();
+      hintStatus.classList.add('call-hint-status');
       const title=el('strong','Варианты ответа','call-hints-title');
       const list=el('div','','call-hints-list');
       list.setAttribute('aria-label','Варианты ответа с пиньинем и переводом');
@@ -502,12 +504,12 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         const text=phrase(item);
         row.append(text);
         if(audioAvailable([item])){
-          const listen=button('♪',()=>{stopSpeech();playClips([item],status)},'call-hint-listen');
+          const listen=button('♪',()=>{stopSpeech();playClips([item],hintStatus)},'call-hint-listen');
           listen.setAttribute('aria-label','Прослушать '+item[0]);row.append(listen);
         }
         list.append(row);
       }
-      hint.append(title,list);
+      hint.append(title,list,hintStatus);
     }else if(prompt===OPEN){
       let activeHint=openingHint;
       const hintExample=el('div','','call-hint-example');
@@ -548,14 +550,15 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     }
     updateSoundControls();
     hint.append(group(rateButton,muteButton));
-    if(lessonOneCallLanguageControls){
-      const closeHint=button('Закрыть подсказки',()=>{hint.hidden=true;hintButton.setAttribute('aria-expanded','false');hintButton.focus()},'call-hint-close');
-      hint.prepend(closeHint);
-    }
     const controls=el('div','','call-controls');
     const hintButton=phoneButton('Подсказка','hint',()=>{
-      hint.hidden=!hint.hidden;
-      hintButton.setAttribute('aria-expanded',String(!hint.hidden));
+      if(lessonOneCallLanguageControls){
+        hint.showModal();
+        hintButton.setAttribute('aria-expanded','true');
+      }else{
+        hint.hidden=!hint.hidden;
+        hintButton.setAttribute('aria-expanded',String(!hint.hidden));
+      }
     });
     hintButton.setAttribute('aria-expanded','false');
     controls.append(showText,hintButton,phoneButton('Завершить','hang',()=>{callRecap=result.callHistory??callRecap;callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
@@ -574,9 +577,27 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       }
       currentCard.querySelector('.call-language-controls').append(hintButton,rateButton);
       controls.insertBefore(muteButton,showText);
-      const referenceHeader=purpleArt('13-hints.png',[214,383],[48,0,165,23]);
+      const hintArt=rectangle=>purpleArt('13-hints.png',[214,383],rectangle);
+      const referenceHeader=hintArt([43,0,168,24]);
       referenceHeader.classList.add('purple-hints-brand');
-      hint.prepend(referenceHeader,el('h2','Подсказки','purple-hints-heading'));
+      const closeHint=paintButton(button('Закрыть подсказки',()=>hint.close(),'call-hint-close'),hintArt([4,3,36,29]));
+      const heading=el('h2','Подсказки','purple-hints-heading');
+      heading.append(hintArt([3,45,208,34]));
+      const header=el('div','','purple-hints-header');
+      header.append(closeHint,referenceHeader);
+      hint.prepend(header,heading);
+      hint.setAttribute('aria-label','Подсказки к разговору');
+      hint.addEventListener('close',()=>{
+        stopAudio();
+        hintButton.setAttribute('aria-expanded','false');
+        if(hintButton.isConnected)hintButton.focus();
+      });
+      const hintList=hint.querySelector('.call-hints-list');
+      const footer=el('div','','purple-hints-navigation');
+      const previous=paintButton(button('Предыдущие подсказки',()=>hintList.scrollBy({top:-hintList.clientHeight})),hintArt([4,346,45,35]));
+      const next=paintButton(button('Следующие подсказки',()=>hintList.scrollBy({top:hintList.clientHeight})),hintArt([166,346,45,35]));
+      footer.append(previous,next);
+      hint.append(footer);
       for(const listen of hint.querySelectorAll('.call-hint-listen')){
         paintButton(listen,purpleArt('13-hints.png',[214,383],[171,127,33,32]));
       }

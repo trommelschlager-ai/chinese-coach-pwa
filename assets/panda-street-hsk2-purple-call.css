@@ -479,3 +479,39 @@ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main .nav.purple-pr
   font-size:0;
 }
 .purple-practice-navigation .purple-art-button svg {display:block;width:100%;height:44px}
+body[data-screen=call] main #view #purple-call dialog.call-help:not([open]) {display:none!important}
+body[data-screen=call] main #view #purple-call dialog.call-help[open] {
+  display:grid;
+  grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
+  gap:5px;
+  margin:0 auto;
+  border:1px solid #d5a74d;
+  border-radius:0;
+  overflow:hidden;
+}
+#purple-call dialog.call-help::backdrop {background:#080f16}
+#purple-call .purple-hints-header {display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center}
+#purple-call .purple-hints-heading {
+  position:relative;
+  min-height:44px;
+  padding:0;
+  font-size:0;
+  border:0;
+  background:none;
+}
+#purple-call .purple-hints-heading svg {display:block;width:100%;height:44px}
+#purple-call .call-help .call-hints-list {
+  grid-auto-rows:max-content;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#purple-call .call-hint-status {margin:0;color:#ffe9b7;font-size:12px}
+#purple-call .call-hint-status:empty {display:none}
+#purple-call .purple-hints-navigation {display:flex;justify-content:space-between}
+body[data-screen=call] main #view #purple-call .purple-hints-navigation button,
+body[data-screen=call] main #view #purple-call .purple-hints-header .call-hint-close {
+  width:58px;
+  height:44px;
+}
+body[data-screen=call] main #view #purple-call .purple-hints-header .call-hint-close {width:44px}

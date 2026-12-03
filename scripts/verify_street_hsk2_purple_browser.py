@@ -61,8 +61,23 @@ with sync_playwright() as pw:
         page.locator('.call-greeting-subtitle').wait_for(timeout=9000)
         assert '喂' in page.locator('.call-greeting-subtitle').inner_text()
         page.locator('.call-greeting-subtitle').wait_for(state='detached',timeout=9000)
-        click('Подсказка');snap(13);click('Закрыть подсказки')
+        click('Подсказка');snap(13)
+        hints=page.get_by_role('dialog',name='Подсказки к разговору')
+        assert hints.is_visible()
+        hint_list=hints.locator('.call-hints-list')
+        if hint_list.evaluate('(list) => list.scrollHeight > list.clientHeight'):
+            click('Следующие подсказки')
+            assert hint_list.evaluate('(list) => list.scrollTop')>0
+            click('Предыдущие подсказки')
+            assert hint_list.evaluate('(list) => list.scrollTop')==0
+        page.keyboard.press('Escape')
+        assert not hints.is_visible()
+        assert page.get_by_role('button',name='Подсказка',exact=True).evaluate('(button) => button === document.activeElement')
+        click('Подсказка');click('Закрыть подсказки')
         click('Показать или скрыть пиньинь');click('Показать или скрыть перевод')
+        page.get_by_role('textbox',name='Ответ Панде').fill('xyz')
+        click('Отправить')
+        assert page.locator('#purple-call .call-phrase .zh').inner_text()=='最近怎么样？'
         page.get_by_role('textbox',name='Ответ Панде').fill('我有点忙。');click('Отправить')
         assert page.get_by_text('你在忙什么呢？',exact=True).is_visible()
         click('Завершить');click('К конструктору')
@@ -74,7 +89,9 @@ with sync_playwright() as pw:
         snap(17)
         click('Написать');page.get_by_role('textbox',name='Ответ для Street Challenge').fill('我有点忙，你呢？')
         click('Проверить')
-        click('К итогам');click('Завершить урок');snap(18);click('Далее');snap(19)
+        click('К итогам');click('Завершить урок');snap(18)
+        assert page.locator('.results-errors .results-list').get_by_text('xyz',exact=False).is_visible()
+        click('Далее');snap(19)
         assert page.locator('.results-progress .result-indicator[aria-label="Выполнено"]').count()==4
         click('Далее');snap(20);click('Далее');snap(21)
         click('На обложку')
