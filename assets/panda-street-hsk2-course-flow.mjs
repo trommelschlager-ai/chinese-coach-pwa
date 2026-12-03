@@ -174,7 +174,15 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       audio.preservesPitch = true;
       playing = audio;
       const active = () => playing === audio && version === screenVersion;
-      status.textContent = 'Воспроизводится запись…';
+      // Keep the text of the actual recording visible, including intermediate
+      // responses, not just the next prompt. Other lessons retain their status.
+      if(inCall && lessonOneCallLanguageControls){
+        const [zh,py,ru]=lines[index];
+        const isHint=status.classList.contains('call-hint-status');
+        status.textContent=[zh,(isHint||callPinyinVisible)&&py,(isHint||callTranslationVisible)&&ru].filter(Boolean).join(' · ');
+      }else{
+        status.textContent = 'Воспроизводится запись…';
+      }
       if(onProgress){const report=()=>{if(active())onProgress(index,audio.currentTime,audio.duration)};audio.addEventListener('loadedmetadata',report);audio.addEventListener('timeupdate',report);audio.addEventListener('ended',report);}
       audio.onplaying=()=>{if(active())document.body.dataset.audioPlaying='yes'};
       audio.onpause=audio.onwaiting=()=>{if(active())document.body.dataset.audioPlaying='no'};
