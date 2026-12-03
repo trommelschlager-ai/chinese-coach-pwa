@@ -1054,6 +1054,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         const model=el('strong',lesson.messageExample[0],'message-model-line');
         model.lang='zh-Hans';
         replyText.append(el('small','Пример ответа','message-model-label'),model);
+        if(lessonOneCallLanguageControls)replyText.append(el('span',lesson.messageExample[1],'message-model-py'),el('span',lesson.messageExample[2],'message-model-ru'));
       }if(messageReply)replyBubble.dataset.sent='yes';replyBubble.append(replyText,approvedCrop('02','05-messages.png',[779,957,141,145]));
 
       const example=phrase(lesson.messageExample,'Пример ответа');
@@ -1223,11 +1224,11 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   @media(min-height:720px) and (max-width:899px){body[data-stage="6"] #view{align-content:space-between}.challenge-controls .challenge-mic{min-height:56px}}
   @media(max-height:700px){.challenge-icon.chat{width:32px;height:32px}.challenge-icon.target{width:26px;height:26px}.challenge-icon.keyboard,.challenge-icon.lock{width:24px;height:24px}.challenge-question .zh{font-size:clamp(30px,8.8vw,40px)}.challenge-controls button{padding:4px;font-size:14px}.challenge-controls .challenge-mic{font-size:23px}.challenge-mic svg{width:26px;height:26px}.challenge-goal{gap:5px}.challenge-progress-dots{gap:2px}.challenge-progress-dots i{width:7px;height:7px}}
   `;
-      const lesson=el('div','','challenge-lesson');
+      const lessonBanner=el('div','','challenge-lesson');
       const lessonTopic=el('span');lessonTopic.append(el('strong',lesson.title[0]),el('small',lesson.title[1]));
-      lesson.append(el('span','Урок '+lesson.number),lessonTopic,el('span',lesson.title[2]));
-      originalLessonTopic(lesson,'02','07-challenge.png',[0,106,941,124]);
-      view.insertBefore(lesson,title);
+      lessonBanner.append(el('span','Урок '+lesson.number),lessonTopic,el('span',lesson.title[2]));
+      originalLessonTopic(lessonBanner,'02','07-challenge.png',[0,106,941,124]);
+      view.insertBefore(lessonBanner,title);
       function challengeIcon(kind){
         const icon=el('span','','challenge-icon '+kind);icon.setAttribute('aria-hidden','true');return icon;
       }
