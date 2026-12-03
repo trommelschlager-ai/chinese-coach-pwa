@@ -793,6 +793,25 @@ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-
  body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions{padding-block:2px;gap:2px}
  body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-mic{min-height:44px}
 }
+/* CI 375 visual comparison: enlarge the real microphone by moving the
+   required writing fallback alongside it rather than adding another row. */
+@media(min-height:701px){
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) 44px;align-items:center;gap:2px;
+ }
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-mic{
+  grid-column:2;grid-row:1/3;min-height:0;
+ }
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-mic .practice-native-mic{
+  width:clamp(72px,10.6dvh,92px);height:clamp(72px,10.6dvh,92px);
+ }
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .wave-left{grid-row:1/3}
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .wave-right{grid-row:1;align-self:end;max-height:30px}
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions button:not(.practice-mic){
+  grid-column:3;grid-row:2;align-self:start;font-size:clamp(10px,2.9vw,13px);padding-inline:1px;
+ }
+}
 `;view.append(nativePhraseStyle);
     if(substep>0){
       screenLabel.classList.add('phrase-screen-count');
@@ -1537,6 +1556,17 @@ body[data-stage="7"] #view .recap-story-header{position:relative}
 body[data-stage="7"] #view .recap-story-header h2{color:#fff9dd;text-shadow:0 1px 2px #315800}
 body[data-stage="7"] #view .recap-story{background:radial-gradient(ellipse at 50% 30%,#fffdf1,#ffdfa5)}
 @media(max-height:700px){body[data-stage="7"] #view .recap-actions>details>summary{font-size:16px}}
+`;
+    style.textContent+=`
+/* CI 375 visual audit: typography follows the reference, not the
+   previous compact desktop labels. Preserve live accordion content. */
+@media(min-height:701px) and (max-width:899px){
+ body[data-screen="lesson"][data-stage="7"] main #view .recap-actions>details>summary{font-size:clamp(17px,5.3vw,23px);line-height:1.12;padding-block:4px}
+ body[data-screen="lesson"][data-stage="7"] main #view .recap-native-icon{width:clamp(31px,9vw,39px);height:30px}
+ body[data-screen="lesson"][data-stage="7"] main #view .recap-story .zh{font-size:clamp(27px,7.7vw,35px);line-height:1.15}
+ body[data-screen="lesson"][data-stage="7"] main #view .recap-story-header h2{font-size:clamp(16px,4.7vw,21px)}
+ body[data-screen="lesson"][data-stage="7"] main .nav>button.green{font-size:clamp(20px,5.9vw,26px)}
+}
 `;
     view.append(panels);
     const recapProgress=el('div','','recap-progress');recapProgress.setAttribute('aria-label','Этап 8 из 8');
