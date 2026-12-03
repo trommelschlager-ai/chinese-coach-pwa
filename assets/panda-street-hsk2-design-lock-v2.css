@@ -482,3 +482,8 @@ body[data-screen=lesson][data-stage="1"][data-substep="0"] main[data-ref-kind=ph
     max-height: none;
   }
 }
+@media (min-height: 720px) and (max-height: 760px) and (max-width: 899px) {
+  body[data-screen=lesson][data-stage="1"][data-substep="2"] main[data-ref-kind=construction] #view .street-original-topic {
+    max-height: 94px;
+  }
+}
