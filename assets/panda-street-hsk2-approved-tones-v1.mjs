@@ -83,12 +83,40 @@ export function mountApprovedTones(host,opts){
  let rec=null,stream=null,preview=null,timer=null,starting=false,disposed=false,rate=1,selected=0;
  const row=document.createElement('div');row.className='listen-row';listen.before(row);row.append(listen);
  const speed=document.createElement('button');speed.type='button';speed.className='gold rate';speed.textContent='×1.0';speed.setAttribute('aria-label','Скорость эталона');row.append(mic,speed);const micLabel=document.createElement('span');micLabel.textContent='Говорить';mic.append(micLabel);const analysis=document.createElement('button');analysis.type='button';analysis.className='gold analysis';analysis.textContent='Подробный разбор';analysis.setAttribute('aria-expanded','false');const tip=root.querySelector('.tip');tip.hidden=true;analysis.onclick=()=>{tip.hidden=!tip.hidden;analysis.setAttribute('aria-expanded',String(!tip.hidden))};row.append(analysis);const toggle=document.createElement('button');toggle.type='button';toggle.className='gold';toggle.style.minWidth='35px';toggle.textContent='汉';toggle.setAttribute('aria-label','Показать или скрыть пиньинь');toggle.setAttribute('aria-pressed','true');heading.append(toggle);toggle.onclick=()=>{const py=root.querySelector('.py');py.hidden=!py.hidden;toggle.setAttribute('aria-pressed',String(!py.hidden))};const previewButton=document.createElement('button');previewButton.type='button';previewButton.className='record-preview';previewButton.hidden=true;previewButton.textContent='▶ Моя запись';player.after(previewButton);previewButton.onclick=()=>{if(player.paused){opts.stopAudio();player.play().catch(()=>{status.textContent='Не удалось воспроизвести запись.'})}else player.pause()};player.onplay=()=>{previewButton.textContent='■ Остановить запись'};player.onpause=player.onended=()=>{previewButton.textContent='▶ Моя запись'};
+
+ const nativeToneArt=(rect)=>{
+   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),im=document.createElementNS(ns,'image');
+   svg.setAttribute('viewBox',rect.join(' '));svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('class','native-tone-art');svg.setAttribute('aria-hidden','true');
+   im.setAttribute('href',new URL('../docs/design-lock/references/hsk2-v1-part-01/04-tones.png',import.meta.url).href);im.setAttribute('width','941');im.setAttribute('height','1672');svg.append(im);return svg;
+ };
+ heading.querySelector('.book').replaceChildren(nativeToneArt([41,224,139,125]));
+ listen.replaceChildren(nativeToneArt([54,1224,118,92]),document.createTextNode('Слушать эталон'));
+ mic.querySelector('svg')?.remove();mic.prepend(nativeToneArt([529,1215,79,105]));
+ analysis.prepend(nativeToneArt([510,1376,115,95]));
+ // The speed label is kept unchanged for the existing functional test.
+ speed.prepend(nativeToneArt([50,1376,125,94]));
+ speed.onclick=()=>{}; // actual handler is assigned below
+ const speedArt=()=>{speed.replaceChildren(nativeToneArt([50,1376,125,94]),document.createTextNode('×'+rate.toFixed(1)))};
+ style.textContent+=`
+.brand-art,.panda-art{filter:none;object-fit:contain}
+.heading .book{background:none;border:0;box-shadow:none;padding:0}
+.heading .book .native-tone-art{width:100%;height:100%}
+.tones{background:linear-gradient(180deg,#fff8dc,#ecedb4 80%,#fff5cd);border:2px solid #e8ba6e;box-shadow:inset 0 0 0 1px #fff3cc,0 2px 3px #8f4b1544}
+.tone{background:linear-gradient(#fffdf1,#fff5d5 52%,#e0eab5)}
+.tone[data-lexical-tone="3"] svg path{stroke:#33831b}
+.tone[data-lexical-tone="2"] svg path{stroke:#dc7b15}
+.listen-row button{display:flex;align-items:center;justify-content:center;gap:4px;padding-inline:5px;font-weight:850;font-size:clamp(13px,3.8vw,16px)}
+.listen-row .native-tone-art,.listen-row .mic .native-tone-art{display:block;width:clamp(21px,7vw,31px);height:clamp(21px,7vw,31px);flex:none}
+.listen-row :is(.listen,.mic){color:#36570d;text-shadow:none;background:linear-gradient(#fbffe4,#dceca4 52%,#b4d35c);border:2px solid #fff9d6;box-shadow:inset 0 0 0 1px #a0bb51,inset 0 2px 4px #fffbe4,0 3px 4px #7f44195a}
+.listen-row :is(.rate,.analysis){border:2px solid #fff3cc;box-shadow:inset 0 0 0 1px #c38b43,inset 0 2px 3px #fffbee,0 3px 4px #7f44195a}
+@media(max-height:700px){.listen-row .native-tone-art,.listen-row .mic .native-tone-art{width:22px;height:22px}}
+`;
  const extra=document.createElement('button');extra.type='button';extra.className='extra';extra.textContent='Другой пример';status.after(extra);
  const release=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;mic.dataset.recording='false';wave.dataset.recording='false';mic.setAttribute('aria-label','Записать произношение');mic.disabled=disposed||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder;};
  const stop=()=>{if(rec?.state==='recording')rec.stop()};
  const clearPreview=()=>{player.pause();player.hidden=true;previewButton.hidden=true;player.removeAttribute('src');if(preview){URL.revokeObjectURL(preview);preview=null}};
  function update(){const item=opts.items[selected];root.querySelector('.hanzi').textContent=item[0];root.querySelector('.py').textContent=item[1];translation.textContent=item[2];renderLexicalGuide(item);listen.disabled=!opts.available(item);extra.textContent=selected?'Вернуться к основной фразе':'Другой пример';root.querySelector('.tip span').textContent=!selected?'Совет: 我、有、点 — словарные третьи тоны. В сочетании 有点 первый слог произносится со вторым тоном (yóu diǎn); произношение 我 зависит от группировки. Перед máng третий тон 点 обычно низкий, без полного подъёма. Слушай эталон.':'Совет: zěn (3-й тон) — держи голос низко, me — нейтральный тон, yàng (4-й тон) — чёткое падение.';status.textContent=listen.disabled?'Эталонная запись пока недоступна.':'';}
- speed.onclick=()=>{rate=rate===1?.9:1;speed.textContent='×'+rate.toFixed(1)};
+ speed.onclick=()=>{rate=rate===1?.9:1;speedArt()};
  extra.onclick=()=>{if(starting||rec?.state==='recording')return;opts.stopAudio();clearPreview();selected=1-selected;update()};
  listen.onclick=()=>{if(starting||rec?.state==='recording')return;player.pause();opts.play(opts.items[selected],status,rate)};
  player.addEventListener('play',()=>opts.stopAudio());
