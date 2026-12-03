@@ -786,6 +786,13 @@ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-
  body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-mic span{padding:0;border:0;background:none;font-size:11px}
  body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions button:not(.practice-mic){grid-column:2;grid-row:1}
 }
+/* CI 373: fit the approved centered microphone on mid-height viewports.
+   Keep the interactive microphone and writing fallback at least 44px. */
+@media(min-height:701px) and (max-height:790px){
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-mic .practice-native-mic{width:50px;height:50px}
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions{padding-block:2px;gap:2px}
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-mic{min-height:44px}
+}
 `;view.append(nativePhraseStyle);
     if(substep>0){
       screenLabel.classList.add('phrase-screen-count');
