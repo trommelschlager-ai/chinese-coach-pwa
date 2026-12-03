@@ -425,6 +425,13 @@ function dialog(host, state, isMission) {
     });
     if(!rows.length)items.append(el('p','Для этой реплики пока нет подготовленных примеров. Можно ответить коротко.','sub'));
     hint.append(switchRow,filters,items);filter('all');
+    if(prompt===OPEN){
+      const model=['你可以说：还行。','Nǐ kěyǐ shuō: hái xíng.','Можешь сказать: нормально.'];
+      if(audioAvailable([model])){
+        const intro=button('▶ Подсказка от Панды',()=>{pauseForHelp();playClips([model],status,undefined,callRate)},'call-hint-intro');
+        hint.insertBefore(intro,items);
+      }
+    }
   }
   editor.append(close,field,send,hint);
   const controls=el('div','','call-round-row');
