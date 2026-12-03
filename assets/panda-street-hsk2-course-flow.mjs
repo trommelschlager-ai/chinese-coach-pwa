@@ -612,7 +612,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   function render() {
     clearReferenceLayout();
     renderLesson();
-    if (!document.querySelector('.purple-page-host, #purple-call, .purple-challenge-brand')) applyReferenceLayout();
+    if (!document.querySelector('.purple-page-host, #purple-call, .purple-challenge-brand, .approved-listening-host[data-purple-approved=yes]')) applyReferenceLayout();
     document.body.dataset.purplePage=document.querySelector('.purple-page-host')?'yes':'no';
   }
 

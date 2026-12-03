@@ -88,12 +88,14 @@ export function mountPurpleCover(host, {lesson, start}) {
   screen.append(portrait,factsPanel,startButton);
 }
 
-function navigation(screen, back, next, text, marker) {
+function navigation(screen, back, next, text, marker, arrows) {
   const nav = element('nav');
   const previous = control('Назад',back,'image-control nav-arrow');
   const advance = control(text || 'Далее',next,text==='На обложку'?'primary':'image-control nav-arrow');
-  const left = purpleArt('08-listening-a.png',[205,334],[5,294,63,34]);
-  const right = purpleArt('08-listening-a.png',[205,334],[141,294,63,34]);
+  const [left,right] = arrows ?? [
+    purpleArt('08-listening-a.png',[205,334],[5,294,63,34]),
+    purpleArt('08-listening-a.png',[205,334],[141,294,63,34])
+  ];
   previous.append(left);
   if(text!=='На обложку')advance.append(right);
   nav.append(previous,element('span',marker),advance);
@@ -122,7 +124,8 @@ export function mountPurplePhrases(host, {items, index, available, play, open, b
     list.append(row);
   }
   screen.append(list,status);
-  navigation(screen,back,next,'Далее',(index+1)+'/2');
+  navigation(screen,back,next,'Далее',(index+1)+'/2',
+    [art([5,437,68,39]),art([174,437,70,39])]);
 }
 
 const resultPages = {
@@ -167,19 +170,25 @@ const teachingPages = {
 export function mountPurpleTeaching(host, {kind, rows, back, next, practice, examples, note}) {
   const {screen,art} = page(host,...teachingPages[kind]);
   const list = element('div','','teaching');
+  if(kind==='writing')list.classList.add('writing-cards');
   for (const row of rows) {
     const card = element('article','','teaching-row');
     const text = element('div','','teaching-copy');
     const hanzi = element('strong',row.title);
     hanzi.lang = 'zh-Hans';
     text.append(hanzi,element('span',row.pinyin),element('span',row.text));
+    if(kind==='writing')card.append(text);
     if (row.art) {
       const icon = art(row.art);
       icon.classList.add('teaching-icon');
       card.append(icon);
     }
-    card.append(text);
-    if (row.action) card.append(control(row.actionLabel,row.action,'primary'));
+    if(kind!=='writing')card.append(text);
+    if(row.action){
+      const action=control(row.actionLabel,row.action,'image-control writing-play');
+      action.append(art([203,100,45,43]));
+      card.append(action);
+    }
     list.append(card);
   }
   screen.append(list);
@@ -196,5 +205,6 @@ export function mountPurpleTeaching(host, {kind, rows, back, next, practice, exa
     actions.append(control('К упражнению',practice,'primary'));
     screen.append(actions);
   }
-  navigation(screen,back,next,'Далее');
+  navigation(screen,back,next,'Далее',undefined,kind==='writing'
+    ? [art([9,353,68,33]),art([184,353,67,33])] : undefined);
 }
