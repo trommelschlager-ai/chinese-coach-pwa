@@ -70,11 +70,35 @@ export function mountApprovedListening(host,opts){
 .text-mode{color:#fff7e6;background:linear-gradient(#716352,#44392d);border-color:#e2c697;box-shadow:inset 0 1px 2px #ffecbb5e,0 2px 3px #88480e55}
 `;const frame=document.createElement('div');frame.className='stage-shell';frame.innerHTML=MARKUP;root.append(style,frame);
  const screen=frame.querySelector('.screen'),heading=frame.querySelector('.heading');screen.prepend(streetReferenceArt('listening-banner','brand-art','Panda Street HSK 2 — Урок 1 最近怎么样？'));heading.append(screen.querySelector('.badge'));const hero=frame.querySelector('.hero');hero.querySelector('img').replaceWith(streetReferenceArt('listening-panda','panda-art','Панда в наушниках'));const nav=frame.querySelector('.nav'),counter=document.createElement('span');counter.className='nav-progress';counter.textContent='3/8';const navDots=document.createElement('span');navDots.className='nav-dots';navDots.setAttribute('aria-hidden','true');for(let i=1;i<=8;i++){const dot=document.createElement('i');dot.dataset.state=i<3?'prior':i===3?'current':'next';navDots.append(dot)}counter.append(navDots);style.textContent+="\n.nav-progress{display:grid;justify-items:center;gap:3px;line-height:1;font-size:17px}\n.nav-dots{display:flex;gap:2px}.nav-dots i{width:7px;height:7px;border-radius:50%;border:1px solid #aa783f;background:#cda16d}.nav-dots i[data-state=prior]{background:linear-gradient(#b1ed54,#39a700);border-color:#338800}.nav-dots i[data-state=current]{background:#ffd331;border-color:#d39700}\n.nav .gold{background:linear-gradient(#ffc45a,#b4610b 40%,#713006);border:2px solid #ffe18d;box-shadow:inset 0 0 0 1px #b96c13,inset 0 2px 3px #fff0ae,0 2px 3px #744010aa}\n.player .play{box-shadow:inset 0 2px 5px #efffc0,0 3px 4px #4e6d2a88}\n.player .speed{color:#59290c}\n.choice{box-shadow:inset 0 0 0 1px #c28a43,inset 0 2px 3px #fffbee,0 3px 4px #7f44195a}\n";nav.insertBefore(counter,nav.lastElementChild);nav.firstElementChild.textContent='‹ Назад';nav.lastElementChild.textContent='Далее ›';
- const status=root.getElementById('notice'),play=root.getElementById('play'),speedBtn=root.getElementById('speed'),time=root.getElementById('time'),wave=root.querySelector('.wave'),choices=[...root.querySelectorAll('.choice')];let heard=false,revealed=false,running=false,rate=1,token=0;const durations=[];
+ const status=root.getElementById('notice'),play=root.getElementById('play'),speedBtn=root.getElementById('speed'),time=root.getElementById('time'),wave=root.querySelector('.wave'),choices=[...root.querySelectorAll('.choice')];
+ const nativeListeningArt=(rect)=>{
+   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),im=document.createElementNS(ns,'image');
+   svg.setAttribute('viewBox',rect.join(' '));svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('class','native-listening-art');svg.setAttribute('aria-hidden','true');
+   im.setAttribute('href',new URL('../docs/design-lock/references/hsk2-v1-part-01/03-listening.png',import.meta.url).href);im.setAttribute('width','941');im.setAttribute('height','1672');svg.append(im);return svg;
+ };
+ heading.querySelector('.book').replaceChildren(nativeListeningArt([70,235,144,132]));
+ const instruction=root.querySelector('.instruction');instruction.prepend(nativeListeningArt([83,778,132,107]));
+ const nativePlay=()=>play.replaceChildren(nativeListeningArt([366,472,146,146]));
+ nativePlay();
+ style.textContent+=`
+.brand-art,.panda-art{filter:none;object-fit:contain}
+.heading .book{background:none;border:0;box-shadow:none;padding:0}
+.heading .book .native-listening-art{width:100%;height:100%}
+.player{background:linear-gradient(180deg,#f6bd51,#b87115 12%,#8d4709 52%,#652706 90%,#bb7115);box-shadow:inset 0 0 0 1px #a95b15,inset 0 2px 3px #fff3a7,0 3px 4px #76400b88}
+.player .play:has(.native-listening-art){padding:0;border:0;box-shadow:none;background:none;overflow:hidden}
+.player .play .native-listening-art{display:block;width:100%;height:100%}
+.instruction{display:flex;align-items:center;justify-content:center;gap:6px;border:3px double #c58f4a;background:linear-gradient(#fffdf1,#ffdfa5);line-height:1.13}
+.instruction .native-listening-art{width:clamp(25px,9vw,38px);height:auto;flex:none}
+.choice .radio{box-shadow:inset 0 1px 3px #a4773344}
+.choice .ru{font-weight:850;font-size:clamp(17px,5.2vw,23px)}
+.text-mode{border-color:#ffedc5;box-shadow:inset 0 0 0 1px #a49378,inset 0 2px 3px #fff9db99,0 3px 3px #88480e66;font-weight:850}
+@media(max-height:700px){.instruction{border-width:2px;gap:4px}.instruction .native-listening-art{width:25px}}
+`;
+let heard=false,revealed=false,running=false,rate=1,token=0;const durations=[];
  const textMode=document.createElement('button');textMode.type='button';textMode.className='text-mode';textMode.textContent='Не воспроизводится? Открыть текст';
  const transcript=document.createElement('div');transcript.hidden=true;transcript.className='transcript';transcript.textContent=opts.lines.map(x=>x[0]+' · '+x[1]+' · '+x[2]).join(' / ');status.before(textMode,transcript);
  choices.forEach(c=>{const ru=c.querySelector('.ru');ru.textContent=ru.textContent.replace(/^\(|\)$/g,'')});
- const enable=()=>choices.forEach(b=>b.disabled=false);const resetPlay=()=>{running=false;play.textContent='▶';play.setAttribute('aria-label','Воспроизвести диалог');wave.dataset.playing='false';speedBtn.disabled=false;};
+ const enable=()=>choices.forEach(b=>b.disabled=false);const resetPlay=()=>{running=false;nativePlay();play.setAttribute('aria-label','Воспроизвести диалог');wave.dataset.playing='false';speedBtn.disabled=false;};
  const showText=()=>{heard=false;revealed=true;transcript.hidden=false;enable();status.textContent='Режим чтения: результат не засчитывается как аудирование.';};textMode.onclick=showText;
  if(!opts.dialog){root.querySelector('.instruction').textContent='Прослушай запись и выбери правильный ответ.';root.querySelector('.quiz h2').textContent='1. Что означает фраза?';choices[1].querySelector('.cn').textContent='B. '+opts.answer[0];choices[1].querySelector('.ru').textContent=opts.answer[2];}
  status.textContent=opts.available?'':'Озвучка пока недоступна. Можно открыть текст.';play.disabled=!opts.available;choices.forEach(b=>b.disabled=opts.available);if(!opts.available)showText();
