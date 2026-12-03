@@ -1,0 +1,96 @@
+{
+  "source": "updated reference images in conversation; crop only, no redraw or stretching",
+  "assets": [
+    {
+      "file": "conversation-hero.webp",
+      "source": "neon_panda_ai_conversation_interface.png",
+      "crop": [
+        30,
+        458,
+        823,
+        958
+      ],
+      "width": 793,
+      "height": 500,
+      "sha256": "b5cd449728dbf77a73a51795275ce0dff2034e3564cf2090f908fa76053588fc"
+    },
+    {
+      "file": "incoming-hero.webp",
+      "source": "panda_ai_neon_incoming_call.png",
+      "crop": [
+        32,
+        298,
+        824,
+        952
+      ],
+      "width": 792,
+      "height": 654,
+      "sha256": "fbb76a5b0c62e02f722754cf0b8cf452554d4ad54f94d6b77aab3aff3cfb8ab2"
+    },
+    {
+      "file": "wave.webp",
+      "source": "neon_panda_ai_conversation_interface.png",
+      "crop": [
+        35,
+        1633,
+        821,
+        1737
+      ],
+      "width": 786,
+      "height": 104,
+      "sha256": "618dfd276aaa40025f09b316f1ab3d96d45dcfd205b1b9c7cb464224ecee4e79"
+    },
+    {
+      "file": "answer.webp",
+      "source": "panda_ai_neon_incoming_call.png",
+      "crop": [
+        466,
+        1200,
+        727,
+        1464
+      ],
+      "width": 261,
+      "height": 264,
+      "sha256": "e36cc7a3fafad7e371c22afb84144abda08fa9ff3f91c281d677784a34930d52"
+    },
+    {
+      "file": "decline.webp",
+      "source": "panda_ai_neon_incoming_call.png",
+      "crop": [
+        124,
+        1200,
+        388,
+        1464
+      ],
+      "width": 264,
+      "height": 264,
+      "sha256": "431440460026c75e90914654745b9a6c82aaa6dbde756defa430e1434ba2b064"
+    },
+    {
+      "file": "speak.webp",
+      "source": "neon_panda_ai_conversation_interface.png",
+      "crop": [
+        154,
+        1385,
+        417,
+        1643
+      ],
+      "width": 263,
+      "height": 258,
+      "sha256": "f3c5ad5ff0940474c5f0540fd82fbf0e0c9c1d43a3ae735501be3794e984739e"
+    },
+    {
+      "file": "hangup.webp",
+      "source": "neon_panda_ai_conversation_interface.png",
+      "crop": [
+        429,
+        1385,
+        692,
+        1643
+      ],
+      "width": 263,
+      "height": 258,
+      "sha256": "035d66eb833cc0afb92974bdf925382a660918b6ed0acd7bdcf5f16a9ce976da"
+    }
+  ]
+}
