@@ -97,6 +97,35 @@ export function mountApprovedListening(host,opts){
 let heard=false,revealed=false,running=false,rate=1,token=0;const durations=[];
  const textMode=document.createElement('button');textMode.type='button';textMode.className='text-mode';textMode.textContent='Не воспроизводится? Открыть текст';
  const transcript=document.createElement('div');transcript.hidden=true;transcript.className='transcript';transcript.textContent=opts.lines.map(x=>x[0]+' · '+x[1]+' · '+x[2]).join(' / ');status.before(textMode,transcript);
+ const lockArt=nativeListeningArt([218,1392,76,88]);lockArt.classList.add('listen-lock-art');textMode.prepend(lockArt);
+ const landscape=nativeListeningArt([700,366,240,92]);landscape.classList.add('listen-landscape');hero.append(landscape);
+ const bamboo=nativeListeningArt([0,1331,99,167]);bamboo.classList.add('listen-bamboo');screen.append(bamboo);
+ style.textContent+=`
+.screen{position:relative;isolation:isolate}
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero .listen-landscape{position:absolute;right:0;top:0;width:27%;height:auto;z-index:-1;pointer-events:none}
+.screen .listen-bamboo{position:absolute;left:1px;bottom:55px;width:clamp(20px,7vw,32px);height:auto;z-index:-1;pointer-events:none}
+.heading{background:linear-gradient(#ecaa41,#9e4c08 34%,#653006 80%,#a96012);border-color:#ffe49a;box-shadow:inset 0 0 0 1px #a95b15,inset 0 0 0 2px #ffd06a,inset 0 3px 3px #fff3c188,0 3px 4px #71360466}
+.heading h1{font-size:clamp(19px,6.1vw,27px);line-height:1.04;font-weight:900}
+.choice{background:linear-gradient(180deg,#fffef7,#fff1ce 42%,#ffdfa5 88%,#ffedc5);border-color:#fff8df;box-shadow:inset 0 0 0 1px #c38949,inset 0 2px 4px #fffef1,0 3px 4px #8f4b1544}
+.choice[data-state=correct]{background:linear-gradient(#f5ffe2,#b8e595);border-color:#85b858}
+.choice[data-state=retry]{background:#fff0df;border-color:#be765e}
+.choice .ru{color:#4b160b;font-size:clamp(18px,5.7vw,25px);line-height:1.12}
+.text-mode{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;background:linear-gradient(#a7a29a,#77736e 42%,#484540 80%,#625b50);box-shadow:inset 0 0 0 1px #9b8366,inset 0 2px 4px #fff8df88,0 3px 4px #88480e66}
+.text-mode .listen-lock-art{width:24px;height:24px;flex:none}
+
+/* Reference gold enamel: layered bright rim and specular highlight, with real labels. */
+.nav .gold{
+ background:linear-gradient(180deg,#ffc94d 0%,#e49328 8%,#a65008 28%,#713006 61%,#542003 85%,#a8590a 100%);
+ border-color:#ffe8a0;
+ box-shadow:inset 0 0 0 1px #b66a12,inset 0 0 0 2px #ffc34e,inset 0 3px 4px #fff3c199,inset 0 -2px 3px #f49a20,0 3px 4px #71360477;
+ color:#fff9e6;font-weight:900;text-shadow:0 1px 2px #512003;
+}
+.nav .gold:active{transform:translateY(1px);filter:brightness(.93)}
+.nav-progress{font-weight:900;color:#4b190e}
+.nav-dots i[data-state=current]{box-shadow:0 0 0 1px #ffefb0,0 0 4px #ffad00}
+
+`;
  choices.forEach(c=>{const ru=c.querySelector('.ru');ru.textContent=ru.textContent.replace(/^\(|\)$/g,'')});
  const enable=()=>choices.forEach(b=>b.disabled=false);const resetPlay=()=>{running=false;nativePlay();play.setAttribute('aria-label','Воспроизвести диалог');wave.dataset.playing='false';speedBtn.disabled=false;};
  const showText=()=>{heard=false;revealed=true;transcript.hidden=false;enable();status.textContent='Режим чтения: результат не засчитывается как аудирование.';};textMode.onclick=showText;
