@@ -1,0 +1,214 @@
+{
+  "width": 694,
+  "sourceHeight": 1536,
+  "patchWidth": 640,
+  "patchHeight": 836,
+  "patches": {
+    "incoming-subtitle": [
+      0,
+      0,
+      574,
+      63
+    ],
+    "active-badge-level": [
+      0,
+      63,
+      150,
+      56
+    ],
+    "active-badge-lesson": [
+      0,
+      119,
+      158,
+      56
+    ],
+    "active-timer": [
+      0,
+      175,
+      234,
+      54
+    ],
+    "active-phase": [
+      0,
+      229,
+      210,
+      29
+    ],
+    "active-question": [
+      0,
+      258,
+      640,
+      244
+    ],
+    "active-speed": [
+      0,
+      502,
+      133,
+      144
+    ],
+    "active-speak": [
+      0,
+      646,
+      202,
+      190
+    ]
+  },
+  "phases": {
+    "incoming": {
+      "height": 1486,
+      "offsetY": 25,
+      "file": "locked-incoming.webp",
+      "rects": {
+        "hero": [
+          0,
+          145,
+          694,
+          660
+        ],
+        "title": [
+          55,
+          837,
+          584,
+          87
+        ],
+        "subtitle": [
+          60,
+          930,
+          574,
+          63
+        ],
+        "decline": [
+          53,
+          1050,
+          255,
+          300
+        ],
+        "answer": [
+          387,
+          1050,
+          255,
+          300
+        ]
+      }
+    },
+    "active": {
+      "height": 1234,
+      "offsetY": 151,
+      "file": "locked-active.jpg",
+      "rects": {
+        "back": [
+          17,
+          10,
+          78,
+          78
+        ],
+        "settings": [
+          594,
+          10,
+          82,
+          78
+        ],
+        "badge-level": [
+          190,
+          88,
+          150,
+          56
+        ],
+        "badge-lesson": [
+          348,
+          88,
+          158,
+          56
+        ],
+        "timer": [
+          230,
+          144,
+          234,
+          54
+        ],
+        "phase": [
+          242,
+          199,
+          210,
+          29
+        ],
+        "hero": [
+          0,
+          229,
+          694,
+          317
+        ],
+        "question": [
+          27,
+          546,
+          640,
+          244
+        ],
+        "pinyin": [
+          25,
+          794,
+          133,
+          144
+        ],
+        "translation": [
+          158,
+          794,
+          128,
+          144
+        ],
+        "repeat": [
+          286,
+          794,
+          128,
+          144
+        ],
+        "hint": [
+          414,
+          794,
+          128,
+          144
+        ],
+        "speed": [
+          542,
+          794,
+          133,
+          144
+        ],
+        "speak": [
+          45,
+          973,
+          202,
+          190
+        ],
+        "speaker": [
+          247,
+          973,
+          199,
+          190
+        ],
+        "hangup": [
+          446,
+          973,
+          207,
+          190
+        ],
+        "text": [
+          177,
+          1170,
+          340,
+          36
+        ]
+      }
+    }
+  },
+  "sources": {
+    "incoming": {
+      "name": "41674.webp",
+      "sha256": "72a147108f833261ff1125c68fa8f459ca208891411ff4346b77406596aa7940"
+    },
+    "active": {
+      "name": "41675.jpg",
+      "sha256": "db56db1989bbfd307f8d992f521f24ec545ea96596ba1f825b06d76b1bd67c99"
+    }
+  }
+}
