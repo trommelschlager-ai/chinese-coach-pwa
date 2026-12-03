@@ -79,7 +79,8 @@ with sync_playwright() as pw:
         click('Отправить')
         assert page.locator('#purple-call .call-phrase .zh').inner_text()=='最近怎么样？'
         page.get_by_role('textbox',name='Ответ Панде').fill('我有点忙。');click('Отправить')
-        assert page.get_by_text('你在忙什么呢？',exact=True).is_visible()
+        assert page.locator('#purple-call .call-phrase .zh').inner_text()=='你在忙什么呢？'
+        assert page.locator('#purple-call > [role=status]').inner_text().startswith('你在忙什么呢？')
         click('Завершить');click('К конструктору')
         for n,tokens in enumerate([['我','有点','累'],['我','有点','忙'],['你','最近','怎么样']]):
             for token in tokens: click(token)
@@ -132,7 +133,7 @@ with sync_playwright() as pw:
     page.get_by_role("button", name="Стоп", exact=True).click()
     assert page.get_by_role("textbox", name="Ответ Панде").input_value() == "我有点累。"
     page.get_by_role("button", name="Отправить", exact=True).click()
-    assert page.get_by_text("为什么有点累？", exact=True).is_visible()
+    assert page.locator("#purple-call .call-phrase .zh").inner_text() == "为什么有点累？"
     assert portrait.evaluate("(image) => image === document.querySelector('.call-panda-image')")
     page.get_by_role("button", name="Скорость ×1.0", exact=True).click()
     assert page.get_by_role("button", name="Скорость ×0.9", exact=True).is_visible()
