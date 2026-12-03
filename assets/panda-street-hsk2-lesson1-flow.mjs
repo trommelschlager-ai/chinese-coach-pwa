@@ -963,11 +963,28 @@ body[data-stage="1"][data-substep="3"] #view .practice-mic .practice-native-mic{
     const write=button('Написать',()=>{hint.open=false;reply.hidden=false;field.focus();});
     const hint=details('Подсказка',example,el('p','先 xiān — сначала. 吧 ba смягчает предложение.'));
     const micControl=mic||button('Говорить',()=>{});if(!mic){micControl.disabled=true;micControl.title='Голосовой ввод недоступен в этом браузере'}
-    micControl.prepend(phoneIcon('mic'));write.prepend(phoneIcon('message'));
-    const controls=el('div','','message-controls');controls.append(micControl,write,hint,button('Пропустить',openLessonCall,'message-skip'));
+    const micArtwork=approvedCrop('02','05-messages.png',[65,1259,79,115]);micArtwork.classList.add('message-native-icon');
+    const pencilArtwork=approvedCrop('02','05-messages.png',[520,1258,92,106]);pencilArtwork.classList.add('message-native-icon');
+    micControl.prepend(micArtwork);write.prepend(pencilArtwork);
+    const skip=button('Пропустить',openLessonCall,'message-skip');
+    const skipIcon=approvedCrop('02','05-messages.png',[536,1432,65,41]);skipIcon.classList.add('message-native-icon');skip.prepend(skipIcon);
+    const bulb=approvedCrop('02','05-messages.png',[150,1419,49,66]);bulb.classList.add('message-native-icon');hint.querySelector('summary').prepend(bulb);
+    const controls=el('div','','message-controls');controls.append(micControl,write,hint,skip);
     const stageIndicator=el('span','','message-progress');stageIndicator.setAttribute('aria-label','Этап 5 из 8');
     const dots=el('span','','message-dots');dots.setAttribute('aria-hidden','true');for(let i=0;i<8;i++){const dot=el('i');dot.dataset.state=i<4?'prior':i===4?'current':'next';dots.append(dot)}stageIndicator.append(el('strong','5/8'),dots);
-    view.append(scene,replyBubble,controls,reply,status);
+    const messageTrim=el('style');messageTrim.textContent=`
+body[data-screen="lesson"][data-stage="4"] main #view .message-controls .message-native-icon{width:clamp(22px,7vw,32px);height:clamp(22px,7vw,32px);flex:none}
+body[data-screen="lesson"][data-stage="4"] main #view .message-controls>button,body[data-screen="lesson"][data-stage="4"] main #view .message-controls>details>summary{border:2px solid #fff3cc;box-shadow:inset 0 0 0 1px #cf9855,inset 0 2px 3px #fffbee,0 3px 4px #a35b2055}
+body[data-screen="lesson"][data-stage="4"] main #view .message-controls>button:first-child{box-shadow:inset 0 0 0 1px #98b94a,inset 0 2px 4px #f7ffe2,0 3px 4px #a35b2055}
+body[data-screen="lesson"][data-stage="4"] main #view .message-scene .cardline{border:3px double #c98e43;box-shadow:inset 0 0 0 2px #fff6db,0 3px 5px #8f4b1544}
+body[data-screen="lesson"][data-stage="4"] main #view .message-learner{position:relative;isolation:isolate}
+body[data-screen="lesson"][data-stage="4"] main #view .message-bamboo{position:absolute;bottom:-6px;width:25px;height:40px;pointer-events:none;z-index:-1}
+body[data-screen="lesson"][data-stage="4"] main #view .message-bamboo.left{left:0}
+body[data-screen="lesson"][data-stage="4"] main #view .message-bamboo.right{right:0}
+@media(min-height:720px) and (max-width:899px){body[data-screen="lesson"][data-stage="4"] main #view .message-scene{grid-template-columns:37% minmax(0,1fr)}}
+`;
+    const bambooL=approvedCrop('02','05-messages.png',[0,1120,82,103]),bambooR=approvedCrop('02','05-messages.png',[856,1135,85,94]);bambooL.classList.add('message-bamboo','left');bambooR.classList.add('message-bamboo','right');replyBubble.prepend(bambooL,bambooR);
+    view.append(messageTrim,scene,replyBubble,controls,reply,status);
     nav.append(stageIndicator,button('К звонку',openLessonCall,'primary'));
   }
   if(step===4&&callScreen){
@@ -1116,7 +1133,7 @@ body[data-stage="6"] .nav .challenge-progress{display:grid;justify-items:center;
     const reveal=()=>{entry.hidden=false;};
     const mic=speech(field,status);
     const micControl=mic||button('Говорить',()=>{},'challenge-mic');
-    micControl.className='challenge-mic';micControl.replaceChildren(phoneIcon('mic'),el('span','Говорить'));micControl.setAttribute('aria-label','Говорить');
+    micControl.className='challenge-mic';const micArt=approvedCrop('02','07-challenge.png',[205,1218,104,121]);micArt.classList.add('challenge-native-mic');micControl.replaceChildren(micArt,el('span','Говорить'));micControl.setAttribute('aria-label','Говорить');
     if(mic){const action=mic.onclick;mic.onclick=()=>{reveal();action()}}
     else{micControl.disabled=true;micControl.title='Голосовой ввод недоступен в этом браузере'}
     controls.append(micControl);
@@ -1144,6 +1161,16 @@ body[data-stage="6"] .nav .challenge-progress{display:grid;justify-items:center;
           (challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.');
     },'primary'));
     const promptScene=el('div','','challenge-prompt-scene');
+    const corners=[[35,696,77,76],[829,696,77,76],[35,927,77,76],[829,927,77,76]];
+    corners.forEach((rect,i)=>{const art=approvedCrop('02','07-challenge.png',rect);art.classList.add('challenge-corner','corner-'+i);questionCard.prepend(art)});
+    style.textContent+=`
+body[data-stage="6"] #view .challenge-question{position:relative;isolation:isolate;border:3px double #e4b46c;box-shadow:inset 0 0 0 2px #fff3d4,0 3px 5px #8f4b1544}
+body[data-stage="6"] #view .challenge-corner{position:absolute;width:26px;height:26px;pointer-events:none;z-index:-1}
+body[data-stage="6"] #view .corner-0{left:0;top:0}body[data-stage="6"] #view .corner-1{right:0;top:0}body[data-stage="6"] #view .corner-2{left:0;bottom:0}body[data-stage="6"] #view .corner-3{right:0;bottom:0}
+body[data-stage="6"] #view .challenge-question .zh{position:relative;font-weight:900}
+body[data-screen="lesson"][data-stage="6"] main #view .challenge-controls .challenge-mic{width:92%;background:linear-gradient(#a7ec29 0%,#57b411 13%,#247606 49%,#104403 88%,#41930c);border-color:#f5dc8a;box-shadow:inset 0 0 0 1px #83d421,inset 0 2px 5px #f0ffb3,0 3px 4px #71400b88}
+body[data-stage="6"] #view .challenge-mic .challenge-native-mic{width:32px;height:32px;flex:none}
+`;
     promptScene.append(scene,questionCard);
     view.append(style,promptScene,goal,controls,entry,status);
     const stageIndicator=el('span','','challenge-progress');
@@ -1371,7 +1398,7 @@ body[data-screen="lesson"][data-stage="7"] .nav>button.green::before{
       if(play){
         const storyHeader=el('div','','recap-story-header');
         storyHeading.replaceWith(storyHeader);
-        play.textContent='♪';
+        const playArt=approvedCrop('02','08-recap.png',[39,763,125,124]);playArt.classList.add('recap-native-speaker');play.replaceChildren(playArt);
         play.setAttribute('aria-label','Прослушать историю');
         storyHeader.append(storyHeading,play);
         summary.append(status);
@@ -1426,12 +1453,22 @@ body[data-screen="lesson"][data-stage="7"] .nav>button.green::before{
       el('p','Иероглифы: '+result.written.length+'/3'),
       storyBox);
     const panels=el('div','','recap-actions');
-    for(const [panel,symbol] of [[errorPanel,'⌕'],[reviewPanel,'↻'],[progressPanel,'▥']]){
-      panel.querySelector('summary').dataset.symbol=symbol;
+    for(const [panel,rect] of [[errorPanel,[119,1056,105,98]],[reviewPanel,[113,1182,105,95]],[progressPanel,[118,1303,101,88]]]){
+      const summary=panel.querySelector('summary');summary.removeAttribute('data-symbol');const icon=approvedCrop('02','08-recap.png',rect);icon.classList.add('recap-native-icon');summary.prepend(icon);
       panel.setAttribute('name','street-recap-details');
       panel.addEventListener('toggle',()=>{if(panel.open)for(const other of panels.children)if(other!==panel)other.open=false});
       panels.append(panel);
     }
+    style.textContent+=`
+body[data-stage="7"] #view .recap-story{position:relative;isolation:isolate;border:3px double #e4b46c;box-shadow:inset 0 0 0 2px #fff7df,0 3px 4px #8f4b1544}
+body[data-stage="7"] #view .recap-story-header button:has(.recap-native-speaker){padding:0;background:none;box-shadow:none;border:0;border-radius:50%;overflow:hidden}
+body[data-stage="7"] #view .recap-native-speaker{display:block;width:100%;height:100%;max-height:44px}
+body[data-stage="7"] #view .recap-actions>details>summary::before{display:none!important}
+body[data-stage="7"] #view .recap-native-icon{width:clamp(26px,8vw,33px);height:30px;flex:none;margin-right:8px;padding-right:4px;border-right:1px solid #b77632}
+body[data-stage="7"] #view .recap-actions>details{border:2px solid #fff0c4;box-shadow:inset 0 0 0 1px #c38949,inset 0 2px 3px #fffbee,0 3px 4px #8f4b1544}
+body[data-screen="lesson"][data-stage="7"] main .nav>button.green{background:linear-gradient(#a7ec29 0%,#57b411 13%,#247606 49%,#104403 88%,#41930c);border-color:#f5dc8a;box-shadow:inset 0 0 0 1px #83d421,inset 0 2px 5px #f0ffb3,0 3px 4px #71400b88}
+@media(max-height:700px){body[data-stage="7"] #view .recap-native-icon{width:26px;height:26px;margin-right:5px}}
+`;
     view.append(panels);
     const recapProgress=el('div','','recap-progress');recapProgress.setAttribute('aria-label','Этап 8 из 8');
     const dots=el('span','','recap-progress-dots');dots.setAttribute('aria-hidden','true');for(let i=0;i<8;i++)dots.append(el('i'));
