@@ -104,6 +104,15 @@ const LESSON1_SHADOW = `
  .ref-native-root[data-ref-kind=listening] .hero .panda-art{max-height:19dvh}
  .ref-native-root[data-ref-kind=builder] .hero{max-height:80px}
 }
+/* Preserve the reference's cream cards and dimensional gold outline. */
+.ref-native-root[data-ref-kind=cover] .cover-grid .map-tile{background:linear-gradient(165deg,#fffdf0,#ffedc5 54%,#ffdfa5)}
+.ref-native-root[data-ref-kind=words] .write-cell b{font-size:clamp(23px,6.6vw,32px);font-weight:900}
+.ref-native-root[data-ref-kind=words] .word .hanzi{line-height:1.12}
+.ref-native-root[data-ref-kind=overview] .phrase .hanzi{font-weight:900}
+.ref-native-root[data-ref-kind=listening] .choice .ru{line-height:1.13}
+.ref-native-root[data-ref-kind=tones] .tone-chart .score{border-radius:999px}
+.ref-native-root[data-ref-kind=builder] .word{border-color:#a1bb53}
+
 `;
 const LESSON1_DOCUMENT = `
 body[data-screen=lesson] main.ref-native-root[data-ref-kind] #view .street-original-topic{box-shadow:0 2px 3px #8f4b1544}
@@ -137,6 +146,32 @@ body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .mes
  body[data-screen=lesson][data-stage="1"][data-substep="0"] main.ref-native-root[data-ref-kind=phrases] #view .phrase-hero-card{padding-block:3px}
  body[data-screen=lesson][data-stage="1"][data-substep="0"] main.ref-native-root[data-ref-kind=phrases] .nav{padding-block:2px}
 }
+/* Reference comparison, run 47176200755, 393x740 and 1366x768.
+   Keep the original art, real lesson content and 44px touch targets. */
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=phrases] #view .phrase-dialogue-scene{grid-template-columns:34% minmax(0,1fr)}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=phrases] #view .phrase-dialogue-row{grid-template-columns:20px minmax(0,1fr) 44px;gap:2px}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=phrases] #view .phrase-dialogue-row .zh{font-size:clamp(16px,4.7vw,21px);line-height:1.13;word-break:normal;overflow-wrap:normal}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=phrases] #view .phrase-dialogue-row .py{font-size:clamp(11px,3.3vw,14px)}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=phrases] #view .phrase-dialogue-card h2{border:1px solid #cfe58b;box-shadow:inset 0 1px 2px #e0ffba;line-height:1.08}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=practice] #view .practice-answer{border:2px solid #fff3cc;min-height:44px}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-learner-text{background:linear-gradient(150deg,#fffde6,#dceca4 80%);border:1px solid #d5e799}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-model-line{color:#42180b}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=challenge] #view .challenge-question{box-shadow:inset 0 0 0 1px #be8c42,inset 0 0 0 3px #fff3d4,0 3px 4px #a16c4055}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] #view .recap-actions>details>summary{font-weight:850}
+@media(min-height:800px) and (max-width:899px){
+ body[data-screen=lesson] main.ref-native-root[data-ref-kind=phrases] #view .phrase-hero-card .zh{font-size:clamp(46px,13vw,60px)}
+ body[data-screen=lesson] main.ref-native-root[data-ref-kind=practice] #view .practice-answer{min-height:50px}
+ body[data-screen=lesson] main.ref-native-root[data-ref-kind=challenge] #view .challenge-scene .approved-crop{max-height:24dvh;object-fit:contain}
+ body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] #view .recap-actions>details>summary{min-height:50px}
+}
+@media(min-width:900px) and (max-height:800px){
+ body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view{gap:3px;padding-block:2px}
+ body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-learner-text:has(.message-model-line){gap:1px;padding-block:2px}
+ body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-model-line{font-size:28px}
+ body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-model-py,
+ body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-model-ru{font-size:13px}
+}
+
 `;
 function mountStyle(root,plain=false){
  const style=document.createElement('style');style.dataset.referenceLayout='v2';
