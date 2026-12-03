@@ -113,6 +113,19 @@ const LESSON1_SHADOW = `
 .ref-native-root[data-ref-kind=tones] .tone-chart .score{border-radius:999px}
 .ref-native-root[data-ref-kind=builder] .word{border-color:#a1bb53}
 
+/* Exact original handwriting art, with live labels and the existing write action. */
+.ref-native-root[data-ref-kind=words] .write-cell:has(.ref-writing-grid){grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:2px;align-items:center}
+.ref-native-root[data-ref-kind=words] .write-cell b.ref-writing-glyph{display:block;position:relative;width:100%;min-width:0;max-width:70px;aspect-ratio:1;border:0;border-radius:4px;background:none;color:transparent;box-shadow:none;line-height:1;justify-self:center}
+.ref-native-root[data-ref-kind=words] .ref-writing-grid{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.ref-native-root[data-ref-kind=words] .ref-writing-copy{display:grid;gap:3px;min-width:0}
+.ref-native-root[data-ref-kind=words] .ref-writing-copy .ref-writing-pinyin{font-weight:850;font-size:clamp(10px,3.3vw,15px);line-height:1.04}
+.ref-native-root[data-ref-kind=words] .ref-writing-copy .ref-writing-strokes{white-space:nowrap;justify-self:start;padding:2px 3px;border-radius:999px;color:#fff4d8;background:linear-gradient(#dd9a30,#8a3c06);border:1px solid #ffdc7f;font-size:clamp(8px,2.4vw,12px);font-weight:850;box-shadow:0 1px 2px #73370b55}
+.ref-native-root[data-ref-kind=words] .ref-writing-caption{display:flex;align-items:center;justify-content:center;gap:2px;border-radius:999px;background:linear-gradient(#fff4d0,#f6d79d);padding:2px 1px}
+.ref-native-root[data-ref-kind=words] .ref-writing-pencil{width:12px;height:12px;flex:none;pointer-events:none}
+.ref-native-root[data-ref-kind=words] .nav .dots{align-items:center;justify-content:center;gap:0;min-height:44px;background:transparent}
+.ref-native-root[data-ref-kind=words] .nav .dot{background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:none!important;border-radius:999px!important}
+@media(max-height:700px){.ref-native-root[data-ref-kind=words] .ref-writing-caption{display:none}.ref-native-root[data-ref-kind=words] .write-cell b.ref-writing-glyph{max-width:43px}.ref-native-root[data-ref-kind=words] .ref-writing-copy{gap:1px}}
+
 `;
 const LESSON1_DOCUMENT = `
 body[data-screen=lesson] main.ref-native-root[data-ref-kind] #view .street-original-topic{box-shadow:0 2px 3px #8f4b1544}
@@ -186,7 +199,27 @@ function composeShadow(host,kind){
  const root=host.shadowRoot,screen=root?.querySelector('.screen,.cover');if(!screen)return;
  screen.classList.add('ref-native-root');screen.dataset.refKind=kind;mountStyle(root);
  skinAll(root,kind==='words'?'.nav > button':'.nav button','gold');
- if(kind==='words'){nativeBrand(root.querySelector('.brand'),'1/8');frame(root.querySelector('.write'))}
+ if(kind==='words'){
+  nativeBrand(root.querySelector('.brand'),'1/8');frame(root.querySelector('.write'));
+  if(document.body.dataset.streetLessonOne==='yes'){
+   const grids={'忙':[37,1148,150,151],'累':[340,1148,150,151],'近':[644,1148,150,151]};
+   all(root,'.write-cell',cell=>{
+    const glyph=cell.querySelector('b'),copy=cell.querySelector('span'),caption=cell.querySelector('small');
+    const rect=grids[glyph?.textContent?.trim()];if(!rect||!copy||!caption||glyph.querySelector('svg'))return;
+    const art=source('01-words',rect);art.classList.add('ref-writing-grid');
+    glyph.classList.add('ref-writing-glyph');glyph.append(art);
+    const pieces=Array.from(copy.childNodes).filter(node=>node.nodeType===3).map(node=>node.textContent.trim()).filter(Boolean);
+    if(pieces.length===2){
+     const py=document.createElement('span'),count=document.createElement('span');
+     py.className='ref-writing-pinyin';py.textContent=pieces[0];
+     count.className='ref-writing-strokes';count.textContent=pieces[1];
+     copy.classList.add('ref-writing-copy');copy.replaceChildren(py,count);
+    }
+    caption.classList.add('ref-writing-caption');
+    const pencil=source('01-words',[62,1306,38,34]);pencil.classList.add('ref-writing-pencil');caption.prepend(pencil);
+   });
+  }
+ }
  else if(kind==='overview'){all(root,'.note',n=>frame(n))}
  else if(kind==='listening'){composeListeningSpeed(root);frame(root.querySelector('.instruction'))}
  else if(kind==='tones'){frame(root.querySelector('.tones'));skinAll(root,'.listen-row .listen,.listen-row .mic','lime');skinAll(root,'.listen-row .rate,.listen-row .analysis','pale')}
