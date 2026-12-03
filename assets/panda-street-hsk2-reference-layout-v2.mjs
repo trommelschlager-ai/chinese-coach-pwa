@@ -200,6 +200,62 @@ body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] #view .recap-
  body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-model-ru{font-size:13px}
 }
 
+
+/* Lesson 1, 02b-secrets. Match the approved scene hierarchy:
+   one connected heading/character scene, separate meaning and example.
+   Restrict the expanded composition to portrait phones with sufficient height. */
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secret-heading {
+  border-radius:20px 20px 0 0;
+  border-bottom:0;
+  background:radial-gradient(ellipse at 42% 25%,#fffdf0,#ffe7b0 75%,#f6cc89);
+  box-shadow:inset 0 2px 3px #fffbee;
+}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secret-scene {
+  border:2px solid #fff4d8;
+  border-top:0;
+  border-radius:0 0 19px 19px;
+  margin-top:-6px;
+  box-shadow:0 2px 3px #a16c4055;
+  background:linear-gradient(#ffe7b0,#ffefc9 55%,#f6cc89);
+}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secret-meaning dt{
+  border:1px solid #ecdc89;
+  border-radius:999px;
+  color:#fffbe8;
+  box-shadow:inset 0 1px 3px #d8f296,0 1px 2px #8f4b1544;
+  padding:3px 6px;
+}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secret-meaning dd{
+  align-self:center;
+  font-weight:800;
+  color:#42180b;
+}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secret-example .secret-red{color:#c5160d}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secret-example>strong{
+  box-shadow:inset 0 1px 2px #d4ef9c,0 1px 2px #8f4b1533;
+}
+@media(min-height:720px) and (max-width:899px){
+  body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secret-heading{
+    grid-template-columns:20% minmax(0,1fr);
+    min-height:clamp(87px,14dvh,118px);
+  }
+  body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secret-heading h1{
+    font-size:clamp(23px,7vw,34px);line-height:1;
+  }
+  body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secret-scene{
+    grid-template-columns:37% minmax(0,1fr);
+    min-height:clamp(142px,21dvh,195px);
+  }
+  body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secret-scene>.secret-panda-art{
+    width:100%;height:auto;max-height:100%;align-self:end;
+  }
+  body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .street-secret-term .zh{
+    font-size:clamp(49px,16vw,77px);
+  }
+  body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secret-example .zh{
+    font-size:clamp(37px,11vw,57px);
+  }
+}
 `;
 function mountStyle(root,plain=false){
  const style=document.createElement('style');style.dataset.referenceLayout='v2';
