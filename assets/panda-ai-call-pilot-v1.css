@@ -156,3 +156,37 @@ html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!i
 /* Let the existing night-scene layers overlap across the whole viewport so
    their transition never forms a hard seam or a panel-width gap. */
 #pg-classic-call .pgc-screen::before,#pg-classic-call .pgc-screen::after{width:100vw;height:100dvh;top:0;left:50%;right:auto;transform:translateX(-50%);background-size:100% 100%;background-position:center center;opacity:.5}
+
+/* UX revision 2026-12-03: five accessible round actions and stable call geometry.
+   Keep the approved hero WebPs byte-for-byte; never stretch the foreground. */
+#pg-classic-call{background:#07141e}
+#pg-classic-call .pgc-screen{background:transparent!important;max-width:min(100%,480px)}
+#pg-classic-call .pgc-screen::before,#pg-classic-call .pgc-screen::after{width:100%;height:100%;left:0;top:0;transform:none;background-size:cover;opacity:.38;filter:blur(12px);mask-image:none;-webkit-mask-image:none}
+#pg-classic-call .pgc-screen::before{background-position:left center;mask-image:linear-gradient(90deg,#000 0%,#000 34%,transparent 84%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 34%,transparent 84%)}
+#pg-classic-call .pgc-screen::after{background-position:right center;mask-image:linear-gradient(270deg,#000 0%,#000 34%,transparent 84%);-webkit-mask-image:linear-gradient(270deg,#000 0%,#000 34%,transparent 84%)}
+#pg-classic-call[data-phase=incoming] .pgc-screen::before,#pg-classic-call[data-phase=incoming] .pgc-screen::after{opacity:.12}
+#pg-classic-call[data-phase=incoming] .pgc-header strong{color:#fff;text-shadow:none}
+#pg-classic-call[data-phase=incoming] .pgc-header small{display:none}
+#pg-classic-call .pgc-question{min-height:clamp(100px,15dvh,140px);padding:10px 8px;flex-shrink:0}
+#pg-classic-call .pgc-text-concealed{visibility:hidden}
+#pg-classic-call .pgc-actions{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,1vw,7px);align-items:center}
+#pg-classic-call .pgc-actions button{border:2px solid #ffc649;border-radius:50%;width:100%;min-width:0;aspect-ratio:1;min-height:44px;height:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:3px 1px;background:radial-gradient(circle at 30% 15%,#476078,#112c42 38%,#07111b 78%);box-shadow:inset 0 2px 6px #ffffff38,inset 0 -3px 5px #5a3109,0 0 6px #c78424;line-height:1.04}
+#pg-classic-call .pgc-actions button i{font-style:normal;font-size:clamp(16px,5vw,25px);line-height:1;color:#ffdf8a}
+#pg-classic-call .pgc-actions button span{font-size:clamp(9px,2.65vw,12px);font-weight:650;max-width:100%;overflow-wrap:anywhere}
+#pg-classic-call .pgc-actions .pgc-translation-toggle{background:radial-gradient(circle at 30% 15%,#416950,#102c29 42%,#081617 80%)}
+#pg-classic-call .pgc-actions .pgc-hint{background:radial-gradient(circle at 30% 15%,#9f4dbe,#422065 42%,#1b0e2d 82%)}
+#pg-classic-call .pgc-actions .pgc-speed{background:radial-gradient(circle at 30% 15%,#946b2e,#503416 42%,#24170d 82%)}
+#pg-classic-call .pgc-actions button[aria-pressed=false]{border-color:#78828a;box-shadow:none;filter:saturate(.25)}
+#pg-classic-call button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#pg-classic-call .pgc-active .pgc-calls{margin-top:auto;flex-shrink:0}
+#pg-classic-call .pgc-speak.recording span{background:radial-gradient(circle at 32% 18%,#94ff83,#12ae34 35%,#00601e 68%,#063310 100%);border:3px solid #ffd36a;box-shadow:inset 0 2px 8px #fff9,inset 0 -4px 9px #0c4319,0 0 12px #f7bd4c;display:flex;flex-direction:column;justify-content:center;gap:5px;color:#fff!important;font-size:clamp(12px,3.8vw,16px)!important;animation:none}
+#pg-classic-call .pgc-speak.recording span::before{width:17px;height:17px;border-radius:3px;box-shadow:none}
+#pg-classic-call .pgc-speaker[aria-pressed=true] .pgc-speaker-disk{background:radial-gradient(circle at 35% 22%,#fff5b0,#efb42c 40%,#9d5b08 100%);filter:none}
+#pg-classic-call .pgc-speaker[aria-pressed=false] .pgc-speaker-disk{background:radial-gradient(circle at 35% 22%,#a2a5a9,#454c55 45%,#20262d 100%);box-shadow:inset 0 2px 6px #fff5;border-color:#aaa}
+#pg-classic-call dialog.pgc-hints[open]{background:rgba(7,25,35,.96);max-height:76dvh}
+#pg-classic-call .pgc-sheet-grip{width:36px;height:4px;background:#b4a07a;border-radius:4px;margin:0 auto}
+#pg-classic-call .pgc-hint-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex-shrink:0}
+#pg-classic-call .pgc-hint-levels button{min-height:44px;font-size:13px;border-radius:12px}
+#pg-classic-call .pgc-hint-levels button[aria-pressed=true]{background:#14542d;border-color:#9ae69c}
+#pg-classic-call .pgc-example-play:not(:disabled),#pg-classic-call .pgc-hints .pgc-close{background:radial-gradient(circle at 25% 15%,#37ad61,#075629 80%)}
+@media(max-height:700px){#pg-classic-call .pgc-question{min-height:88px;padding:7px}#pg-classic-call .pgc-active .pgc-round{width:clamp(64px,21vw,84px)}#pg-classic-call .pgc-active .pgc-hero{max-height:24dvh}#pg-classic-call .pgc-wave{max-height:18px}}
