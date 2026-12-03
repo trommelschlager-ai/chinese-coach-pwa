@@ -1,4 +1,4 @@
-import {purpleArt} from './panda-street-hsk2-purple-art.mjs';
+import {paintButton, purpleArt} from './panda-street-hsk2-purple-art.mjs';
 import {approvedArt} from './panda-street-hsk2-design-components.mjs';
 import {streetReferenceArt} from './panda-street-hsk2-ref-art.mjs';
  // Stage 6: live controls with original reference artwork; visual approval pending.
@@ -105,11 +105,15 @@ const q=id=>root.getElementById(id);q('back').onclick=opts.back;
 const purpleBrand=document.createElement('div');
 const taskNumber=document.createElement('p');
 const taskArtwork=document.createElement('div');
+const titleArtwork=document.createElement('div');
 if(opts.purple){
   purpleBrand.className='purple-builder-brand';
   taskNumber.className='purple-task-number';
   taskArtwork.className='purple-task-art';
   screen.classList.add('purple-builder');
+  shell.dataset.purpleApproved='yes';
+  titleArtwork.className='purple-builder-title-art';
+  titleRow.prepend(titleArtwork);
   hero.replaceWith(purpleBrand);
   titleRow.after(taskNumber);
   const feedback=document.createElement('div');
@@ -123,10 +127,13 @@ if(opts.purple){
   tokens.after(slotsPanel);
   style.textContent+=`
     .purple-builder-brand{height:clamp(35px,8dvh,60px);width:100%;flex:none;display:grid}
-    .purple-builder .builder-title{background:#ffde8d;color:#39190a;box-shadow:none}
-    .purple-builder .builder-title h1{color:#39190a;text-shadow:none}
+    .purple-builder .builder-title{position:relative;min-height:44px;background:none;border:0;padding:0}
+    .purple-builder .builder-title > :not(.purple-builder-title-art){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .purple-builder-title-art{width:100%;height:42px}
+    .purple-builder-title-art svg{display:block;width:100%;height:100%}
     .purple-builder .word{background:linear-gradient(#fff0fb,#e3acfa);border-color:#a85fbc;color:#460355;box-shadow:0 2px 3px #8f4b1544}
-    .purple-builder .nav #next{background:#8005bc;color:white}
+    .purple-builder .nav .purple-art-button{background:none;border:0;box-shadow:none;font-size:0;padding:0}
+    .purple-builder .nav .purple-art-button svg{display:block;width:100%;height:44px}
     .purple-task-number{align-self:center;background:#efc6fa;font-size:16px;font-weight:850;padding:4px 18px;border:1px solid #ca8738;border-radius:20px;margin:0}
     .purple-task-art{height:clamp(35px,7dvh,62px);display:flex;align-items:end;justify-content:start}
     .purple-task-art svg{width:62px;height:100%}
@@ -145,8 +152,15 @@ let index=0,chosen=[],solved=false,assisted=false;const completed=new Map();
 function render(){const t=tasks[index];
 if(opts.purple&&purpleBrand.dataset.index!==String(index)){
   const [file,width]=[['14-builder-a.png',170],['15-builder-b.png',163],['16-builder-c.png',164]][index];
-  const art=purpleArt(file,[width,309],[0,0,width,19]);art.style.cssText='width:100%;height:100%';
-  purpleBrand.replaceChildren(art);purpleBrand.dataset.index=String(index);
+  const art=rectangle=>purpleArt(file,[width,309],rectangle);
+  purpleBrand.replaceChildren(art([0,0,width,19]));purpleBrand.dataset.index=String(index);
+  titleArtwork.replaceChildren(art([1,35,width-2,27]));
+  for(const [id,rect] of [['back',[2,276,54,30]],['next',[width-55,276,54,30]]]){
+    const control=q(id);
+    if(id==='back')control.setAttribute('aria-label','Назад');
+    control.replaceChildren();
+    paintButton(control,art(rect));
+  }
   taskNumber.textContent='Задание '+(index+1)+'/'+tasks.length;
   taskArtwork.replaceChildren(purpleArt(file,[width,309],[6,235,57,38]));
 }q('count').textContent=(index+1)+' / '+tasks.length;counter.textContent=(index+1)+' / '+tasks.length;q('prompt').textContent=t.line[2];q('hint-note').textContent=t.hint;tired.hidden=index!==0;hintPreview.hidden=index!==0;sound.disabled=!opts.available?.(t.line);sound.title=sound.disabled?'Утверждённая озвучка пока недоступна':'Прослушать';q('slots').replaceChildren();q('words').replaceChildren();for(let i=0;i<t.target.length;i++){const slot=document.createElement('span');slot.className='slot';slot.lang='zh-Hans';slot.textContent=chosen[i]===undefined?'':t.tokens[chosen[i]];if(chosen[i]!==undefined){const py=document.createElement('span');py.className='token-py';py.textContent=tones[t.tokens[chosen[i]]]||'';slot.append(py)}q('slots').append(slot)}t.tokens.forEach((word,i)=>{const b=document.createElement('button');b.className='word';b.lang='zh-Hans';b.textContent=word;b.setAttribute('aria-label',word);const py=document.createElement('span');py.className='token-py';py.textContent=tones[word]||'';b.append(py);b.disabled=solved||chosen.includes(i);b.onclick=()=>{
@@ -158,7 +172,7 @@ if(opts.purple&&purpleBrand.dataset.index!==String(index)){
     const target=q('words').querySelector('.word:enabled')||q('check');
     target.focus({preventScroll:true});
   }
-};q('words').append(b)});q('undo').disabled=solved||!chosen.length;q('reset').disabled=!chosen.length;q('check').disabled=solved||chosen.length!==t.target.length;q('next').disabled=!solved;q('next').textContent=index===tasks.length-1?'К Street Challenge':'Далее →';q('solution').textContent=t.target.join('');q('py').textContent=t.line[1];}
+};q('words').append(b)});q('undo').disabled=solved||!chosen.length;q('reset').disabled=!chosen.length;q('check').disabled=solved||chosen.length!==t.target.length;q('next').disabled=!solved;const nextLabel=index===tasks.length-1?'К Street Challenge':'Далее →';if(opts.purple)q('next').setAttribute('aria-label',nextLabel);else q('next').textContent=nextLabel;q('solution').textContent=t.target.join('');q('py').textContent=t.line[1];}
 sound.onclick=()=>{const t=tasks[index];opts.play?.(t.line,voiceStatus)};confirm.onclick=()=>{const raw=transcript.value.replace(/[\s。！？,.!?，]/g,'');const expected=tasks[index].target.join('');voiceStatus.textContent=raw===expected?'Текст совпадает. Тоны не оценивались.':'Текст не совпал. Проверь распознавание и повтори.'};function reset(){opts.stop?.();transcript.value='';transcript.hidden=true;confirm.hidden=true;voiceStatus.textContent=mic?'':'Голосовой ввод недоступен в этом браузере.';chosen=[];solved=false;q('status').textContent='';q('hint').hidden=true;q('help').setAttribute('aria-expanded','false');render()}
 q('undo').onclick=()=>{chosen.pop();q('status').textContent='';render()};q('reset').onclick=reset;q('help').onclick=()=>{q('hint').hidden=!q('hint').hidden;q('help').setAttribute('aria-expanded',String(!q('hint').hidden));if(!q('hint').hidden)assisted=true};
 q('check').onclick=()=>{const t=tasks[index];solved=check(chosen.map(i=>t.tokens[i]),t.target);q('status').className='status '+(solved?'ok':'bad');q('status').textContent=solved?'✓ Правильно! '+t.line[1]:'Проверь порядок слов и попробуй снова.';if(solved)completed.set(index,!assisted);render()};
