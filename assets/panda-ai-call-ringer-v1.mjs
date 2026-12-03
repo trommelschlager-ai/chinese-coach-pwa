@@ -31,8 +31,11 @@ export function createCallRinger({soundEnabled=()=>true,vibrationEnabled=()=>tru
   if(soundEnabled()&&AudioContextClass){
    try{
     const c=new AudioContextClass();context=c;
-    if(c.state!=='running')onBlocked(true);
-    Promise.resolve(c.resume()).then(()=>{if(active&&context===c){onBlocked(c.state!=='running');if(c.state==='running'){clearInterval(interval);tick();interval=setInterval(tick,2800)}}}).catch(()=>{if(active&&context===c)onBlocked(true)});
+    if(c.state==='running')onBlocked(false);
+    else{
+     onBlocked(true);
+     Promise.resolve(c.resume()).then(()=>{if(active&&context===c){onBlocked(c.state!=='running');if(c.state==='running'){clearInterval(interval);clearNotes();tick();interval=setInterval(tick,2800)}}}).catch(()=>{if(active&&context===c)onBlocked(true)});
+    }
    }catch{onBlocked(true)}
   }else if(soundEnabled())onBlocked(true);else onBlocked(false);
   tick();interval=setInterval(tick,2800);expiry=setTimeout(stop,30000);
