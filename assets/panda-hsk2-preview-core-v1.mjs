@@ -33,11 +33,23 @@ import {enrichConversation430} from './panda-conversation-memory-v430.mjs?v=430'
 import {enrichTopics431} from './panda-topic-memory-v431.mjs?v=431';
 import {mergePandaFacts435,refineFollowup435} from './panda-natural-memory-v435.mjs?v=435';
 import {readSharedPandaProfile,saveSharedPandaProfile} from './panda-cross-character-memory-v1.mjs';
+import {createClassicCallVoice} from './panda-ai-call-voice-v1.mjs?v=1';
 const $=id=>document.getElementById(id);
 const storage=(()=>{try{return localStorage}catch{return null}})();
 const curriculum=window.PANDA_HSK1_FOUNDATIONS||[];
 const dayParams=new URLSearchParams(location.search);
 const dayLaunch=dayParams.get('practice')==='day';
+const callPilot=dayParams.get('call')==='1'&&!dayParams.has('scenario')&&((dayLaunch&&dayParams.get('from')==='hsk2-lesson1')||(dayParams.get('lesson')==='1'&&dayParams.get('from')==='hsk1-first'));
+let callConnected=false,callSeq=0,callRate=dayLaunch?1:.8;
+const callVoice=callPilot?createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onState:kind=>{document.documentElement.dataset.callVoice=kind}}):null;
+function playCallLine(line,kind){
+ if(!callPilot||!callConnected||!kind){play(line);return;}
+ stopRecognition();stopAudio();const token=callSeq;
+ const spoken=line?.hanzi||line?.panda||'';
+ callVoice.playTurn({event:{mode:'classic',level:dayLaunch?2:1,kind,confirmed:kind==='correct'},rate:callRate}).then(()=>{
+  if(token===callSeq&&callConnected&&spoken&&(lookupPandaVoiceClip(spoken)||lookupPandaVoiceClip(line.audioKey)))play(line);
+ }).catch(()=>{if(token===callSeq&&callConnected&&spoken)play(line)});
+}
 // Online-only experiment. The default route never loads the new modules.
 // No personal profile or microphone data is stored by the semantic pilot.
 // Standard home entry uses reviewed free chat; semantic=0 is an explicit rollback route.
@@ -70,11 +82,12 @@ const lesson=()=>state.mode==='nonstop'?(state.topic||state.prompt?.line.lesson|
 function note(text){$('status').textContent=text||''}
 function pose(value){clearTimeout(poseTimer);rig.setState(value)}
 function happy(){pose('happy');poseTimer=setTimeout(()=>pose('idle'),1300)}
-function stopAudio(){const a=audio;audio=null;clearTimeout(audioBufferTimer);cancelAnimationFrame(audioFrame);if(a){a.onplaying=a.onended=a.onerror=a.onpause=a.onwaiting=a.onstalled=a.onloadedmetadata=a.ontimeupdate=a.onseeked=a.oncanplay=null;a.pause()}$('hear').classList.remove('playing');rig.setLevel(0);pandaVisualAudioLevel=0;if($('character').dataset.state==='talking')pose('idle')}
+function stopAudio(){if(callVoice){callSeq++;callVoice.cancel()}const a=audio;audio=null;clearTimeout(audioBufferTimer);cancelAnimationFrame(audioFrame);if(a){a.onplaying=a.onended=a.onerror=a.onpause=a.onwaiting=a.onstalled=a.onloadedmetadata=a.ontimeupdate=a.onseeked=a.oncanplay=null;a.pause()}$('hear').classList.remove('playing');rig.setLevel(0);pandaVisualAudioLevel=0;if($('character').dataset.state==='talking')pose('idle')}
 function stopRecognition(){clearTimeout(watchdog);clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);epoch++;const r=recognition;recognition=null;state.active=false;micActivatedAt=0;if(r){r.onstart=r.onaudiostart=r.onspeechstart=r.onspeechend=r.onresult=r.onerror=r.onend=r.onnomatch=null;try{r.abort()}catch{}}if($('character').dataset.state==='listening')pose('idle');updateMic()}
 function updateMic(){$('mic').setAttribute('aria-pressed',String(state.active));$('mic').textContent=state.active?'■':'🎙';$('mic').setAttribute('aria-label',state.active?'Остановить распознавание':'Ответить Панде голосом')}
 let blockedPlayback=null;
 function play(entry=null,retry=0){
+ if(callPilot&&!callConnected)return;
  blockedPlayback=null;
  const currentLine=entry||current();
  const replyKey=normalize(currentLine?.hanzi||currentLine?.panda||'');
@@ -83,7 +96,7 @@ function play(entry=null,retry=0){
  if(!part){stopAudio();note('Для этой точной фразы пока нет загруженной MP3-записи.');return}
  stopRecognition();stopAudio();
  const src=part.src,begin=Number(part.start)||0,end=Number.isFinite(part.end)?Number(part.end):null;
- const a=new Audio(new URL(src,document.baseURI).href);audio=a;a.playbackRate=state.slow?.8:1;a.preload='auto';
+ const a=new Audio(new URL(src,document.baseURI).href);audio=a;a.playbackRate=callPilot?callRate:state.slow?.8:1;a.preload='auto';
  if('preservesPitch' in a)a.preservesPitch=true;
  const envelope=end===null?ENVELOPES[src]:null,valid=()=>audio===a;
  // Every indexed phrase is now its own MP3; playback starts at zero.
@@ -154,11 +167,12 @@ function refreshHistory(){
  $('history-count').textContent=String(state.history.length);
 }
 function record(who,hanzi,pinyin,ru,analysis=null){state.history.push({who,hanzi,pinyin,ru,analysis,confidence:who==='you'?state.confidence:null});if(state.history.length>100)state.history.shift();refreshHistory()}
-function say(line,autoplay=true,analysis=null){
+function say(line,autoplay=true,analysis=null,callKind=null){
  state.display=line;render();record('panda',line.hanzi||line.panda,line.pinyin,line.ru,analysis);observeSemanticPanda(line,analysis?.semanticPilot===true);
  // Text-only is a valid learning response, not an audio failure. Show the
  // existing 🔇 caption, but never attempt playback without an exact MP3.
- if(autoplay&&(lookupPandaVoiceClip(line.hanzi||line.panda)||lookupPandaVoiceClip(line.audioKey)))play();
+ if(autoplay&&callPilot&&callConnected&&callKind)playCallLine(line,callKind);
+ else if(autoplay&&(lookupPandaVoiceClip(line.hanzi||line.panda)||lookupPandaVoiceClip(line.audioKey)))play();
 }
 function learner(input,spoken){record('you',input,spoken?.known?spoken.pinyin:null,spoken?.known?spoken.translation:null,spoken);showLearnerFeedback(spoken);state.answers.push(input);if(state.answers.length>16)state.answers.shift()}
 // Personal correction review: same browser deck as HSK2 My Day, no raw learner speech.
@@ -295,14 +309,14 @@ function initLesson(id){
  $('knowledge-answer').textContent='';$('message').value='';note('');
  if(state.dayMode){state.mode='nonstop';state.dayStep=0;state.dayDone=false;$('back-link').href=dayReturnHref();$('allowed-topics').textContent='Практика Мой день: вопросы ограничены словами, которые ученик уже прошёл в курсе 2.';askNext();}else if(state.mode==='nonstop')askNext();else say(conversation.lines[0],false);
 }
-function askNext(){
+function askNext(callKind=null){
  state.fullAnswer=null;
  cancelFollowup();stopRecognition();stopAudio();state.awaitQuestion=false;state.dayResumeStep=null;
  if(state.dayMode){
   const prompt=dailyQuestions(state.dayMini)[state.dayStep];
-  if(!prompt){state.dayDone=true;state.prompt=null;say(dailyFinal,false);note('Все вопросы по теме Мой день пройдены. Это проверка смысла, а не тонов. Нажми «Назад», чтобы вернуться в курс.');return;}
+  if(!prompt){state.dayDone=true;state.prompt=null;say(dailyFinal,callPilot&&callConnected,null,callKind);note('Все вопросы по теме Мой день пройдены. Это проверка смысла, а не тонов. Нажми «Назад», чтобы вернуться в курс.');return;}
   state.prompt={line:prompt};state.topic=1;state.questions.push(prompt.hanzi);
-  say(prompt,document.documentElement.dataset.pandaLiveReady==='true');note('Мой день · вопрос '+(state.dayStep+1)+' из '+dailyQuestions(state.dayMini).length+'. Ответь голосом или текстом.');return;
+  say(prompt,document.documentElement.dataset.pandaLiveReady==='true',null,callKind);note('Мой день · вопрос '+(state.dayStep+1)+' из '+dailyQuestions(state.dayMini).length+'. Ответь голосом или текстом.');return;
  }
  const topics=state.lockedTopic&&state.allowed.includes(state.lockedTopic)?[state.lockedTopic]:(state.allowed.length?state.allowed:[conversation.id]);
  if(!state.lockedTopic&&state.askedInTopic>=3&&topics.length>1){state.cursor=(state.cursor+1)%topics.length;state.askedInTopic=0;}
@@ -703,8 +717,8 @@ function submit(raw){
   }
   const checked=checkDayAnswer(input,state.dayStep,state.dayMini);
   learner(input,checked.spoken);
-  if(checked.ok){state.dayStep++;happy();if(state.dayStep>=dailyQuestions(state.dayMini).length){askNext()}else{askNext();note('Ответ по теме принят. Следующий вопрос. Тоны не оценивались.')}}
-  else{pose('retry');note(checked.message);render();}
+  if(checked.ok){state.dayStep++;happy();if(state.dayStep>=dailyQuestions(state.dayMini).length){askNext('correct')}else{askNext('correct');note('Ответ по теме принят. Следующий вопрос. Тоны не оценивались.')}}
+  else{pose('retry');note(checked.message);render();if(callPilot&&callConnected)playCallLine(null,'incorrect');}
   return;
  }
  if(state.mode==='nonstop'){
@@ -825,8 +839,8 @@ function submit(raw){
  if(!state.done&&(result.ok||(state.step===0&&greeting))){
   if(state.reviewStep===state.step){clearReviewedMistake(storage,conversation.id,state.step);state.reviewStep=null}
   state.step++;happy();
-  if(state.step>=conversation.lines.length){state.done=true;state.shortReply=conversation.replies[result.branch||'short']||conversation.replies.short||Object.values(conversation.replies)[0];try{storage?.setItem(conversation.id===1?'pg-panda-voice-pilot-v1-last':`pg-panda-voice-lesson${conversation.id}-last`,new Date().toISOString())}catch{}say(state.shortReply);note('Краткий диалог завершён. Можешь продолжить в Non-Stop.');}
-  else{say(conversation.lines[state.step]);note('Ответ по смыслу подходит. '+conversation.lines[state.step].instruction)}return;
+  if(state.step>=conversation.lines.length){state.done=true;state.shortReply=conversation.replies[result.branch||'short']||conversation.replies.short||Object.values(conversation.replies)[0];try{storage?.setItem(conversation.id===1?'pg-panda-voice-pilot-v1-last':`pg-panda-voice-lesson${conversation.id}-last`,new Date().toISOString())}catch{}say(state.shortReply,true,null,'correct');note('Краткий диалог завершён. Можешь продолжить в Non-Stop.');}
+  else{say(conversation.lines[state.step],true,null,'correct');note('Ответ по смыслу подходит. '+conversation.lines[state.step].instruction)}return;
  }
  // An independent calendar phrase may be discussed without counting it as
  // the required short-dialog answer or advancing the lesson.
@@ -840,7 +854,7 @@ function submit(raw){
  if(social.answer&&(['你好吗','你呢','谢谢'].includes(normalize(input))||greeting||state.done)){
   say(social.answer);note(state.done?'Продолжай или выбери Non-Stop.':'Теперь ответь на учебный вопрос. '+conversation.lines[state.step].instruction);return;
  }
- if(!state.done){noteMistake(storage,conversation.id,state.step);pose('retry');state.display=conversation.lines[state.step];render();note('Пока не подходит. '+conversation.lines[state.step].instruction)}else note(social.help||'Попробуй фразу из этого урока.');
+ if(!state.done){noteMistake(storage,conversation.id,state.step);pose('retry');state.display=conversation.lines[state.step];render();note('Пока не подходит. '+conversation.lines[state.step].instruction);if(callPilot&&callConnected)playCallLine(null,'incorrect')}else note(social.help||'Попробуй фразу из этого урока.');
 }
 // Browser speech recognition is not the same as permission to use the microphone.
 // Some in-app browsers expose SpeechRecognition but never call onstart/onerror.
@@ -910,6 +924,7 @@ function selectPandaSpeech563(result, allowProfessionRecovery) {
  return {...first,text:key(first.text).endsWith('吗')?'你是医生吗？':'你是医生？',original:first.text,recovered:true};
 }
 function startRecognition(){
+ if(callPilot&&!callConnected)return;
  if(state.active){
    // A second tap immediately after Android permission or microphone activation is usually accidental.
    if(Date.now()-micActivatedAt<2800){note('🎙 Микрофон уже включён. Говори по-китайски…');return}
@@ -1124,6 +1139,7 @@ window.PandaApprovedBridge337={
   return true;
  },
 
+ callPilot:callPilot?Object.freeze({accept:()=>{if(!callConnected){callConnected=true;play()}},hangup:()=>{callConnected=false;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy(),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1})}):null,
  retryPlayback:()=>play(blockedPlayback),play:()=>play(),playEntry:entry=>{const sameBlocked=!!state.pendingAudioReply&&normalize(entry?.hanzi||entry?.panda||'')===state.pendingAudioReply;if(!sameBlocked)cancelFollowup();play(entry)},stopPlayback:()=>stopAudio(),
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
