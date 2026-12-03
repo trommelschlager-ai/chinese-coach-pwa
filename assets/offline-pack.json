@@ -2,6 +2,11 @@
   "version": 582,
   "bytes": 131131322,
   "files": [
+    "./assets/panda-ai-call-pilot-v1.mjs?v=3",
+    "./assets/panda-ai-call-pilot-v1.css?v=5",
+    "./assets/panda-ai-call-ringer-v1.mjs?v=2",
+    "./assets/panda-street-hsk2-lesson1-flow.mjs?v=20261203-call-ux",
+    "./assets/panda-street-hsk2-design-lock-v1.css?v=20261203-call-ux",
     "./assets/panda-v130.js?v=approved-covers-edges-4",
     "./hsk-course-cover.html",
     "./hsk-course-cover.html?level=2",
