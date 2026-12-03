@@ -175,6 +175,41 @@ export function mountApprovedWords(host,opts){
  for(const {item,zh,py,ru,src} of ordered.slice(page===0?0:6,page===0?6:8)){const row=document.createElement('article');row.className='word word-row';const pic=src?document.createElement('img'):opts.art(item);pic.classList.add('pic');if(src){pic.src=new URL(src,import.meta.url).href;pic.alt='';pic.dataset.artKey='approved-stage1:'+zh;}const txt=document.createElement('div');const a=document.createElement('div');a.className='hanzi';a.lang='zh-Hans';a.textContent=zh;const b=document.createElement('div');b.className='py';b.textContent=py;txt.append(a,b);const t=document.createElement('div');t.className='ru';t.textContent=ru;const btn=document.createElement('button');btn.className='gold audio';btn.type='button';btn.innerHTML=SPEAKER+'<span>Слушать</span>';btn.disabled=!opts.available(item);btn.setAttribute('aria-label',(btn.disabled?'Озвучка пока недоступна: ':'Прослушать: ')+zh);btn.onclick=()=>opts.play(item,status);row.append(pic,txt,t,btn);list.append(row);}
  for(let i=0;i<2;i++){const b=document.createElement('button');b.type='button';b.className='dot';b.setAttribute('aria-label','Страница '+(i+1));b.setAttribute('aria-current',String(i===page));b.onclick=()=>opts.setPage(i);dots.append(b)}
  const write=document.createElement('button');write.type='button';write.className='write';write.setAttribute('aria-label','Письмо: 忙 · 累 · 近');write.innerHTML='<span class="write-title">Письмо иероглифов</span><span class="write-cell"><b>忙</b><span>máng<br>6 черт</span></span><span class="write-cell"><b>累</b><span>lèi<br>11 черт</span></span><span class="write-cell"><b>近</b><span>jìn<br>7 черт</span></span>';write.onclick=opts.write;dots.before(write);
+ if(page===0){
+   const screen=root.querySelector('.screen');screen.classList.add('native-words-layout');
+   const facts=document.createElement('div');facts.className='word-facts';facts.textContent='6 слов  ·  3 иероглифа  ·  ≈ 3–4 мин';write.after(facts);
+   const captions=['Порядок черт','Пиши по образцу','Порядок черт'];
+   [...write.querySelectorAll('.write-cell')].forEach((cell,i)=>{const label=document.createElement('small');label.textContent=captions[i];cell.append(label)});
+   style.textContent+=`
+/* Allocate the available viewport to the original composition instead of
+   adding an unbounded handwriting section to the vocabulary flex column. */
+.native-words-layout{height:100dvh;min-height:0;gap:3px;padding:4px;display:grid;grid-template-rows:clamp(29px,5.6dvh,44px) auto minmax(0,1.52fr) minmax(0,.84fr) auto auto;align-content:stretch}
+.native-words-layout .brand{min-height:0;max-height:44px}
+.native-words-layout .hero{min-height:0}
+.native-words-layout .words[data-page="0"]{min-height:0;grid-template-rows:repeat(3,minmax(0,1fr));grid-auto-rows:unset;gap:3px;padding:3px}
+.native-words-layout .word{min-height:0;padding:3px;grid-template-columns:37% minmax(0,1fr);grid-template-rows:auto auto;gap:1px 3px}
+.native-words-layout .word>.pic{min-height:0;max-height:100%;height:auto;aspect-ratio:1;align-self:center}
+.native-words-layout .word .hanzi{font-size:clamp(18px,5.5vw,27px);line-height:1}
+.native-words-layout .word .py{font-size:clamp(11px,3.2vw,14px)}
+.native-words-layout .word .ru{font-size:clamp(10px,2.9vw,13px);line-height:1.04}
+.native-words-layout .write{min-height:0;padding:3px;grid-template-rows:auto minmax(0,1fr);align-content:stretch;gap:3px}
+.native-words-layout .write-title{padding:2px 3px;font-size:clamp(13px,3.9vw,17px)}
+.native-words-layout .write-cell{min-height:0;padding:2px;gap:2px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.native-words-layout .write-cell b{min-width:0;width:clamp(31px,10vw,43px);font-size:clamp(22px,6.8vw,32px);align-self:center}
+.native-words-layout .write-cell span{font-size:clamp(10px,2.8vw,12px);align-self:center}
+.native-words-layout .write-cell small{grid-column:1/-1;font-size:clamp(8px,2.5vw,11px);font-weight:750;text-align:center;line-height:1}
+.native-words-layout .word-facts{padding:3px 4px;border:2px solid #fff0c7;border-radius:999px;background:linear-gradient(#fffdf0,#ffdf9e);box-shadow:inset 0 0 0 1px #b77c33;text-align:center;font-size:clamp(10px,3vw,13px);font-weight:800}
+.native-words-layout .notice:empty{display:none}
+.native-words-layout .notice:not(:empty){position:absolute;bottom:65px;left:8px;right:8px;z-index:3;background:#fff3d4;padding:4px;border-radius:8px}
+.native-words-layout{position:relative}
+.native-words-layout .nav{margin:0;padding:2px 4px;gap:3px}
+.native-words-layout .nav #next{min-height:50px}
+.native-words-layout .nav #prev{font-size:14px;padding:4px 8px}
+.native-words-layout .dots{min-height:44px}.native-words-layout .dot{width:26px}
+@media(max-height:700px){.native-words-layout .write-cell small{display:none}.native-words-layout .write-cell{grid-template-rows:minmax(0,1fr)}.native-words-layout .word-facts{font-size:10px;padding:2px}.native-words-layout .nav #next{min-height:44px}.native-words-layout .word>.audio:not(:disabled){min-height:44px}}
+@media(min-width:900px){.native-words-layout .hero{max-height:150px}.native-words-layout .word .hanzi{font-size:25px}.native-words-layout .word .ru{font-size:12px}}
+`;
+ }
  root.querySelector('.nav').insertBefore(dots,root.getElementById('next'));
  root.getElementById('prev').onclick=()=>page?opts.setPage(0):opts.back();root.getElementById('next').onclick=()=>page?opts.next():opts.setPage(1);return root;
 }
