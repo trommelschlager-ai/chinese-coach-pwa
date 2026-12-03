@@ -259,7 +259,12 @@ body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secr
 `;
 
 const LESSON1_ORIGINAL_ART_CSS = "\n/* Lesson 1 uses the actual approved raster control artwork, rather than a\n   visually weaker reconstruction. The original HTML buttons remain the\n   focusable, accessible and clickable controls; only their paint changes. */\n.ref-native-root .ref-original-control {\n  position:relative!important;\n  isolation:isolate;\n  overflow:hidden;\n  color:transparent!important;\n  text-shadow:none!important;\n  background:transparent!important;\n  border-color:transparent!important;\n  box-shadow:none!important;\n}\n.ref-native-root .ref-original-control > :not(.ref-original-art) {opacity:0!important}\n.ref-native-root .ref-original-art{\n  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;\n  max-width:none!important;max-height:none!important;margin:0!important;display:block!important;\n  pointer-events:none!important;z-index:1;filter:none!important;transform:none!important;\n}\n.ref-native-root .ref-original-heading{\n  position:relative!important;isolation:isolate;overflow:hidden;\n  min-height:clamp(38px,12.5vw,54px)!important;\n  height:clamp(38px,12.5vw,54px)!important;\n  padding:0!important;border:0!important;box-shadow:none!important;\n  background:transparent!important;color:transparent!important;text-shadow:none!important;\n}\n.ref-native-root .ref-original-heading > :not(.ref-original-art){position:absolute!important;opacity:0!important;pointer-events:none}\n.ref-native-root .ref-original-heading > .ref-original-art{opacity:1!important}\n@media(min-height:720px) and (max-width:899px){\n  .ref-native-root[data-ref-kind=listening] .quiz .choice .ru{font-size:clamp(20px,5.7vw,25px);font-weight:900;line-height:1.04}\n  .ref-native-root[data-ref-kind=listening] .instruction{font-size:clamp(17px,5.2vw,24px)}\n  .ref-native-root[data-ref-kind=tones] .phrase .hanzi{font-size:clamp(31px,9.5vw,44px)}\n  body[data-screen=lesson] main.ref-native-root[data-ref-kind=challenge] #view .challenge-question .zh{font-size:clamp(36px,11vw,49px)}\n  body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-scene .zh{font-size:clamp(32px,9.2vw,44px)}\n  body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] #view .recap-actions>details>summary{font-size:clamp(17px,5.1vw,22px)}\n}\n@media(max-height:700px){.ref-native-root .ref-original-heading{min-height:40px!important;height:40px!important}}\n";
+const LESSON1_STAGE2_SOURCE_CSS = "\n/* Lesson-one phrase substeps: fixed source headings and larger live learning text.\n   Original raster is used only for static ornaments/labels, not learner input. */\nbody[data-screen=lesson] main.ref-native-root:is([data-ref-kind=phrases],[data-ref-kind=secrets],[data-ref-kind=construction],[data-ref-kind=practice]) #view .ref-original-heading {\n display:block!important;width:100%;margin:0;align-self:stretch;\n}\nbody[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secret-heading.ref-original-heading{\n height:clamp(77px,12.7dvh,108px)!important;\n min-height:clamp(77px,12.7dvh,108px)!important;\n}\nbody[data-screen=lesson] main.ref-native-root[data-ref-kind=construction] #view >h1.ref-original-heading{\n height:clamp(44px,7.3dvh,65px)!important;min-height:44px!important;\n}\nbody[data-screen=lesson] main.ref-native-root[data-ref-kind=practice] #view >h1.ref-original-heading{\n height:clamp(48px,8.5dvh,77px)!important;min-height:48px!important;\n}\n@media(min-height:720px) and (max-width:899px){\n body[data-screen=lesson] main.ref-native-root[data-ref-kind=phrases] #view .phrase-hero-card .zh{\n   font-size:clamp(43px,13.2vw,58px);font-weight:900;\n }\n body[data-screen=lesson] main.ref-native-root[data-ref-kind=practice] #view .phrase-focus .zh{\n   font-size:clamp(32px,9vw,42px);line-height:1.04;font-weight:900;\n }\n body[data-screen=lesson] main.ref-native-root[data-ref-kind=construction] #view .phrase-token strong{\n   font-size:clamp(30px,9vw,42px);line-height:1;\n }\n body[data-screen=lesson] main.ref-native-root[data-ref-kind=construction] #view .street-builder-translation{\n   font-size:clamp(18px,5.3vw,24px);font-weight:900;\n }\n}\n@media(max-height:700px){\n body[data-screen=lesson] main.ref-native-root[data-ref-kind=practice] #view >h1.ref-original-heading{height:48px!important;}\n}\n";
 const ORIGINAL_HEADINGS = {
+ phrases:['02a-phrases',[26,240,900,124]],
+ secrets:['02b-secrets',[22,339,899,230]],
+ construction:['02c-builder',[26,382,900,161]],
+ practice:['02d-practice',[23,211,895,204]],
  listening:['03-listening',[8,233,925,135]],
  tones:['04-tones',[8,219,925,135]],
  messages:['05-messages',[9,236,925,139]],
@@ -285,14 +290,14 @@ function exactLessonOnePaint(root,kind){
  });
  const config=ORIGINAL_HEADINGS[kind];
  if(config){
-  const node=root.querySelector(kind==='listening'||kind==='tones'?'.heading':'#view > h1');
+  const node=root.querySelector(kind==='listening'||kind==='tones'?'.heading':kind==='secrets'?'#view .secret-heading':'#view > h1');
   if(node&&!node.querySelector('button,a,input,select,textarea'))putOriginalArt(node,config[0],config[1],true);
  }
 }
 
 function mountStyle(root,plain=false){
  const style=document.createElement('style');style.dataset.referenceLayout='v2';
- style.textContent=CSS+(plain?DOCUMENT:'')+CI388+CI390+referenceTheme+CONTROL_SURFACES+(document.body.dataset.streetLessonOne==='yes'?(plain?LESSON1_DOCUMENT:LESSON1_SHADOW)+LESSON1_ORIGINAL_ART_CSS:'');root.append(style);
+ style.textContent=CSS+(plain?DOCUMENT:'')+CI388+CI390+referenceTheme+CONTROL_SURFACES+(document.body.dataset.streetLessonOne==='yes'?(plain?LESSON1_DOCUMENT:LESSON1_SHADOW)+LESSON1_ORIGINAL_ART_CSS+LESSON1_STAGE2_SOURCE_CSS:'');root.append(style);
 }
 const shadowKinds=[
  ['.approved-cover-host','cover'],['.approved-words-host','words'],
