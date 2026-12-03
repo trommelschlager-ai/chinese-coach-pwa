@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {REACTIONS,selectCallReaction} from '../assets/panda-ai-call-reactions-v1.mjs';
+const cases=[
+  [
+    null,
+    null,
+    null
+  ],
+  [
+    {
+      "mode": "street",
+      "level": 1,
+      "kind": "correct",
+      "confirmed": true
+    },
+    null,
+    null
+  ],
+  [
+    {
+      "mode": "classic",
+      "level": 3,
+      "kind": "correct",
+      "confirmed": true
+    },
+    null,
+    null
+  ],
+  [
+    {
+      "mode": "classic",
+      "level": 1,
+      "kind": "correct"
+    },
+    null,
+    null
+  ],
+  [
+    {
+      "mode": "classic",
+      "level": 1,
+      "kind": "correct",
+      "confirmed": true
+    },
+    null,
+    "good"
+  ],
+  [
+    {
+      "mode": "classic",
+      "level": 2,
+      "kind": "correct",
+      "confirmed": true
+    },
+    "good",
+    "very-good"
+  ],
+  [
+    {
+      "mode": "classic",
+      "level": 2,
+      "kind": "incorrect"
+    },
+    null,
+    "retry"
+  ],
+  [
+    {
+      "mode": "classic",
+      "level": 1,
+      "kind": "unheard"
+    },
+    null,
+    "not-heard"
+  ],
+  [
+    {
+      "mode": "classic",
+      "level": 1,
+      "kind": "understood",
+      "confirmed": true
+    },
+    null,
+    null
+  ],
+  [
+    {
+      "mode": "classic",
+      "level": 2,
+      "kind": "continue",
+      "confirmed": true
+    },
+    null,
+    "next"
+  ],
+  [
+    {
+      "mode": "classic",
+      "level": 2,
+      "kind": "finished"
+    },
+    null,
+    "bye"
+  ],
+  [
+    {
+      "mode": "classic",
+      "level": 1,
+      "kind": "continue",
+      "confirmed": true
+    },
+    "next",
+    null
+  ]
+];
+for(const [event,last,id] of cases) test(JSON.stringify([event,last,id]),()=>assert.equal(selectCallReaction(event,last)?.id??null,id));
+test('new recording variants remain inactive pending actual import and listening review',()=>{const p=REACTIONS.filter(r=>r.sha256);assert.equal(p.length,15);assert.equal(new Set(p.map(x=>x.id)).size,15);assert.ok(p.every(x=>!x.approved));assert.notEqual(p.find(x=>x.id==='ah-question').sha256,p.find(x=>x.id==='ah-surprise').sha256);assert.equal(p.find(x=>x.id==='en-question').status,'intonation-review')});
