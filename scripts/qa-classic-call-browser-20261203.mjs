@@ -14,7 +14,8 @@ try{
    page.on('pageerror',e=>errors.push(e.message));
    page.on('response',r=>{if(r.status()>=400&&r.url().includes('panda-ai-call-'))failed.push(r.url())});
    await page.addInitScript(()=>{
-    window.callAudioEvents=[];
+    window.callAudioEvents=[];window.ringVibrations=[];
+    Object.defineProperty(navigator,'vibrate',{configurable:true,value:pattern=>{window.ringVibrations.push(pattern);return navigator.userActivation.hasBeenActive||pattern===0}});
     for(const event of ['playing','ended','error'])document.addEventListener(event,e=>{if(e.target instanceof HTMLMediaElement)window.callAudioEvents.push({event,src:e.target.currentSrc});},true);
     const NativeAudio=window.Audio;
     window.Audio=function(...args){const a=new NativeAudio(...args);for(const event of ['playing','ended','error'])a.addEventListener(event,()=>window.callAudioEvents.push({event,src:a.currentSrc}));return a};
@@ -25,15 +26,25 @@ try{
    const tag='hsk'+level+'-'+width+'x'+height;
    try{
     await page.goto(base+path,{waitUntil:'domcontentloaded'});
+    const ring=page.locator('.pgc-enable-ring');
+    await ring.waitFor({state:'visible',timeout:30000});
+    assert.ok(await page.locator('.pgc-answer').isDisabled());
+    await ring.click();
     await page.locator('#pg-classic-call .pgc-answer:enabled').waitFor({timeout:30000});
+    await page.waitForFunction(()=>document.querySelector('#pg-classic-call').dataset.ringSound==='running');
+    assert.equal(await page.locator('#pg-classic-call').getAttribute('data-ring-vibration'),'accepted');
+    assert.ok(await page.evaluate(()=>window.ringVibrations.some(Array.isArray)));
     const root=page.locator('#pg-classic-call');
     await page.waitForFunction(()=>[...document.querySelectorAll('#pg-classic-call img')].every(im=>im.complete&&im.naturalWidth>0));
     assert.equal(await root.getAttribute('data-phase'),'incoming');
+    assert.ok(await page.locator('.pgc-screen').evaluate(el=>getComputedStyle(el,'::before').backgroundImage.startsWith('url("data:image/webp;base64,')));
     assert.equal(await page.evaluate(()=>window.callAudioEvents.length),0,'no early voice before acceptance');
     await page.screenshot({path:dir+'/'+tag+'-incoming.png'});
     async function bounds(selector){const b=await page.locator(selector).boundingBox();assert.ok(b,selector+' missing');assert.ok(b.x>=-1&&b.x+b.width<=width+1&&b.y>=-1&&b.y+b.height<=height+1,selector+' outside viewport: '+JSON.stringify(b));return b}
     await bounds('.pgc-answer');await bounds('.pgc-decline');
     await page.locator('.pgc-answer').click();
+    assert.equal(await root.getAttribute('data-ringing'),'false');
+    assert.equal(await page.evaluate(()=>window.ringVibrations.at(-1)),0);
     await page.waitForFunction(()=>document.querySelector('.pgc-zh')?.textContent.trim().length>0);
     await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='playing'),{},{timeout:20000});
     await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='ended'),{},{timeout:20000});
