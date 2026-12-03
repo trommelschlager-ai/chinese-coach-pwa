@@ -624,6 +624,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     const view = document.getElementById('view');
     const nav = document.getElementById('nav');
     nav.replaceChildren();
+    nav.classList.remove('purple-challenge-navigation');
     view.replaceChildren();
     document.body.dataset.screen=step===4&&callScreen?'call':'lesson';
     document.body.dataset.stage=String(step);
@@ -1328,11 +1329,12 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         const brand=purpleArt('17-challenge.png',[364,473],[6,0,352,32]);
         brand.classList.add('purple-challenge-brand');
         lessonBanner.replaceWith(brand);
-        title.replaceChildren(purpleArt('17-challenge.png',[364,473],[34,49,56,46]),challengeTitle);
+        title.classList.add('purple-challenge-title');
+        title.replaceChildren(purpleArt('17-challenge.png',[364,473],[25,51,321,47]),challengeTitle);
       }
       const badge=el('span','','challenge-stage');badge.append(el('span','Этап'),el('strong','7/8'));title.append(badge);
       const scene=el('div','','challenge-scene');
-      scene.append(lessonOneCallLanguageControls?purpleArt('17-challenge.png',[364,473],[5,97,353,228]):streetReferenceArt('challenge-scene','approved-crop'));
+      scene.append(lessonOneCallLanguageControls?purpleArt('17-challenge.png',[364,473],[5,97,353,314]):streetReferenceArt('challenge-scene','approved-crop'));
       if(lessonOneCallLanguageControls)scene.classList.add('purple-challenge-scene');
       const questionCard=phrase(miniPractice.prompt);questionCard.classList.add('challenge-question');
       const goal=el('p','','challenge-goal');
@@ -1349,7 +1351,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       const mic=speech(field,status);
       const micControl=mic||button('Говорить',()=>{},'challenge-mic');
       micControl.className='challenge-mic';const micArt=approvedCrop('02','07-challenge.png',[205,1218,104,121]);micArt.classList.add('challenge-native-mic');micControl.replaceChildren(micArt,el('span','Говорить'));micControl.setAttribute('aria-label','Говорить');
-      if(lessonOneCallLanguageControls)micControl.replaceChildren(purpleArt('17-challenge.png',[364,473],[127,324,113,99]),el('span','Говорить'));
+      if(lessonOneCallLanguageControls)micControl.classList.add('purple-challenge-voice');
       if(mic){const action=mic.onclick;mic.onclick=()=>{reveal();action()}}
       else{micControl.disabled=true;micControl.title='Голосовой ввод недоступен в этом браузере'}
       controls.append(micControl);
@@ -1379,7 +1381,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       },'primary'));
       const promptScene=el('div','','challenge-prompt-scene');
       const corners=[[35,696,77,76],[829,696,77,76],[35,927,77,76],[829,927,77,76]];
-      corners.forEach((rect,i)=>{const art=approvedCrop('02','07-challenge.png',rect);art.classList.add('challenge-corner','corner-'+i);questionCard.prepend(art)});
+      if(!lessonOneCallLanguageControls)corners.forEach((rect,i)=>{const art=approvedCrop('02','07-challenge.png',rect);art.classList.add('challenge-corner','corner-'+i);questionCard.prepend(art)});
       style.textContent+=`
   body[data-stage="6"] #view .challenge-question{position:relative;isolation:isolate;border:3px double #e4b46c;box-shadow:inset 0 0 0 2px #fff3d4,0 3px 5px #8f4b1544}
   body[data-stage="6"] #view .challenge-corner{position:absolute;width:26px;height:26px;pointer-events:none;z-index:-1}
@@ -1389,10 +1391,16 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   body[data-stage="6"] #view .challenge-mic .challenge-native-mic{width:32px;height:32px;flex:none}
   `;
       promptScene.append(scene,questionCard);
+      if(lessonOneCallLanguageControls)promptScene.append(micControl);
       view.append(style,promptScene,goal,controls,entry,status);
       const stageIndicator=progressMarker({current:7,total:8,className:'challenge-progress',dotsClass:'challenge-progress-dots'});
       nav.append(stageIndicator);
       next('К итогам');
+      if(lessonOneCallLanguageControls){
+        paintButton(nav.firstElementChild,purpleArt('17-challenge.png',[364,473],[24,409,64,43]));
+        paintButton(nav.lastElementChild,purpleArt('17-challenge.png',[364,473],[281,409,62,43]));
+        nav.classList.add('purple-challenge-navigation');
+      }
     }
     if (step === 7) {
       const style=el('style');style.textContent=`

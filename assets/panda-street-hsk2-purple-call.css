@@ -331,7 +331,7 @@ body[data-screen="lesson"][data-stage="6"] main #view .challenge-prompt-scene:ha
   position:relative;
   display:block;
   min-height:0;
-  aspect-ratio:353 / 228;
+  aspect-ratio:353 / 314;
   background:#754620;
   border-radius:14px;
 }
@@ -346,15 +346,15 @@ body[data-stage="6"] #view .purple-challenge-scene svg {
   height:auto;
   width:100%;
   max-height:100%;
-  clip-path:polygon(0 0,100% 0,100% 31%,43% 31%,43% 78%,100% 78%,100% 100%,0 100%);
+
 }
 body[data-screen="lesson"][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene) .challenge-question {
   position:absolute;
   right:1%;
-  top:29%;
-  width:56%;
+  top:24%;
+  width:53%;
   padding:4px;
-  min-height:48%;
+  min-height:27%;
   align-content:center;
   gap:2px;
   background:#fff3dc;
@@ -369,3 +369,57 @@ body[data-screen="lesson"][data-stage="6"] main #view .challenge-question .purpl
 }
 
 body[data-stage="6"] #view .purple-challenge-replay svg {display:block;width:100%;height:100%}
+body[data-stage="6"] main #view > .purple-challenge-title {
+  display:block;
+  position:relative;
+  background:none;
+  border:0;
+  box-shadow:none;
+  padding:0;
+}
+body[data-stage="6"] main #view > .purple-challenge-title > .purple-art {
+  display:block;
+  width:100%;
+  height:clamp(35px,8dvh,60px);
+}
+.purple-challenge-title :is(.challenge-title-label,.challenge-stage) {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+}
+body[data-stage="6"] main #view .challenge-prompt-scene > .purple-challenge-voice {
+  position:absolute;
+  left:34%;
+  bottom:0;
+  width:32%;
+  height:28%;
+  font-size:0;
+  background:transparent;
+  box-shadow:none;
+  border:0;
+}
+.purple-challenge-voice svg {display:none}
+body[data-stage="6"] main .purple-challenge-navigation .purple-art-button {
+  background:none;
+  border:0;
+  box-shadow:none;
+  font-size:0;
+  padding:0;
+}
+.purple-challenge-navigation .purple-art-button svg {
+  display:block;
+  width:100%;
+  height:44px;
+}
+body[data-screen="lesson"][data-stage="6"] main .nav.purple-challenge-navigation .purple-art-button {
+  background:transparent!important;
+  box-shadow:none!important;
+  border:0!important;
+}
+body[data-screen="lesson"][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene) .challenge-question {
+  border-radius:17px;
+  min-height:0;
+  gap:1px;
+}
