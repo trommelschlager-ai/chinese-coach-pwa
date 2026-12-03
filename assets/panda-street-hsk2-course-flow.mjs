@@ -870,7 +870,14 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         message.append(replay);
       }
       scene.append(streetReferenceArt('messages-panda','approved-crop'),message);
-      const replyBubble=el('section','','message-learner');const replyText=el('div',messageReply||'Твой ответ Панде','message-learner-text');replyText.lang=messageReply?'zh-Hans':'ru';if(messageReply)replyBubble.dataset.sent='yes';replyBubble.append(replyText,approvedCrop('02','05-messages.png',[779,957,141,145]));
+      const replyBubble=el('section','','message-learner');
+      const replyText=el('div',messageReply,'message-learner-text');
+      if(messageReply)replyText.lang='zh-Hans';
+      else{
+        const model=el('strong',lesson.messageExample[0],'message-model-line');
+        model.lang='zh-Hans';
+        replyText.append(el('small','Пример ответа','message-model-label'),model);
+      }if(messageReply)replyBubble.dataset.sent='yes';replyBubble.append(replyText,approvedCrop('02','05-messages.png',[779,957,141,145]));
 
       const example=phrase(lesson.messageExample,'Пример ответа');
       example.classList.add('message-example');
