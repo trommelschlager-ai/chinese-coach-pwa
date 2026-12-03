@@ -101,3 +101,26 @@ export function createLessonConversation({brain=null}={}){
 }
 
 export function assessChallenge(raw){const text=String(raw??'').trim();const parts=text.split(/[，。！？、,.?!]+/).map(x=>x.trim()).filter(Boolean);let mood=false,reciprocal=false,reason=false;const unknown=[];for(let part of parts){let s=clean(part);const tail=s.match(/^(.*?)(你呢|你最近怎么样|你怎么样|你咋样|你最近咋样)$/);if(tail){reciprocal=true;s=tail[1];if(!s)continue}if(combinedMood(s)||streetMood(s)||moods.some(x=>x[0].test(s.replace(/有点儿/g,'有点')))){mood=true;continue}if(/^(?:因为)?(?:我)?(?:最近|今天)?(?:工作(?:很|太|有点)?忙|加班|没睡好|睡得不好)$/.test(s)){reason=true;continue}const combo=s.match(/^(.+?)因为(.+)$/);if(combo&&(streetMood(combo[1])||moods.some(x=>x[0].test(combo[1].replace(/有点儿/g,'有点'))))&&/^(?:我)?(?:最近|今天)?(?:工作(?:很|太|有点)?忙|加班|没睡好)$/.test(combo[2])){mood=true;reason=true;continue}unknown.push(part)}return {mood,reciprocal,reason,unknown,complete:mood&&reciprocal&&unknown.length===0};}
+
+// In-memory only; the learner explicitly submits the transcript before it is used.
+export function recapChallenge(raw){
+  const checked=assessChallenge(raw);
+  if(!checked.mood||checked.unknown.length)return [];
+  const engine=createLessonConversation();
+  // Preserve the taught compound answer as one fact, including a reciprocal.
+  if(!checked.reason){
+    const whole=engine.reply(raw);
+    if(whole.accepted&&engine.summary().length)return engine.summary();
+    engine.reset();
+  }
+  const parts=String(raw).split(/[，。！？、,.?!]+/).map(x=>x.trim()).filter(Boolean);
+  for(const part of parts){
+    const withoutQuestion=part.replace(/(你呢|你最近怎么样|你怎么样|你咋样|你最近咋样)$/,'').trim();
+    if(!withoutQuestion)continue;
+    // Handle a recognized reason in a separate turn; never synthesize unsupported facts.
+    const combined=withoutQuestion.match(/^(.+?)因为(.+)$/);
+    if(combined){engine.reply(combined[1]);engine.reply('因为'+combined[2]);}
+    else engine.reply(withoutQuestion);
+  }
+  return engine.summary();
+}
