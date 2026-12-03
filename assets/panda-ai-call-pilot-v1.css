@@ -1,0 +1,52 @@
+/* Classic call pilot only. Art is sliced from the latest reference; never stretch. */
+html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!important}
+#pg-classic-call{position:fixed;inset:0;z-index:2147482000;background:#04121c;color:#fff;overflow:auto;display:flex;justify-content:center;font:14px/1.3 system-ui,sans-serif}
+#pg-classic-call *{box-sizing:border-box}
+#pg-classic-call [hidden]{display:none!important}
+#pg-classic-call .pgc-screen{width:min(100%,480px);min-height:100%;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:stretch;gap:6px;max-width:480px}
+#pg-classic-call button{font:inherit;color:#fff;cursor:pointer;border:1.5px solid #ffc13d;border-radius:20px;background:linear-gradient(#25252b,#060f15);box-shadow:inset 0 0 7px #c78424,0 0 5px #9f6b24;min-height:38px;touch-action:manipulation}
+#pg-classic-call button:disabled{opacity:.55;cursor:default}
+#pg-classic-call .pgc-header{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;text-align:center;gap:5px}
+#pg-classic-call .pgc-header strong{font-weight:950;color:#ffd65a;text-shadow:0 2px #8f4c00,0 0 8px #f7a532;font-size:clamp(22px,6.6vw,32px);letter-spacing:.02em;display:block}
+#pg-classic-call .pgc-header small{font-size:clamp(10px,3vw,13px)}
+#pg-classic-call .pgc-header button{font-size:20px;border-radius:50%;height:38px;padding:0}
+#pg-classic-call .pgc-incoming,#pg-classic-call .pgc-active{display:flex;flex-direction:column;align-items:center;gap:7px;flex:1}
+#pg-classic-call .pgc-incoming{justify-content:space-evenly;text-align:center}
+#pg-classic-call .pgc-incoming h1{font-size:clamp(21px,6vw,30px);margin:0;color:#fff}
+#pg-classic-call .pgc-incoming p{margin:0;color:#c0c6ce}
+#pg-classic-call .pgc-ready{min-height:1em;font-size:12px}
+#pg-classic-call .pgc-hero{display:block;width:100%;max-height:34dvh;object-fit:contain;object-position:center;flex-shrink:1;min-height:0;border:0}
+#pg-classic-call .pgc-incoming .pgc-hero{max-height:48dvh}
+#pg-classic-call .pgc-wave{display:block;width:100%;height:auto;max-height:36px;object-fit:contain;margin-top:auto;flex-shrink:0}
+#pg-classic-call .pgc-badges{display:flex;gap:10px;justify-content:center}
+#pg-classic-call .pgc-badges b,#pg-classic-call .pgc-badges span{font-size:15px;border-radius:20px;padding:2px 15px;border:1.5px solid #ffc23d;box-shadow:0 0 6px #a96a19}
+#pg-classic-call .pgc-badges b{background:#087915;border-color:#60ff54;box-shadow:0 0 7px #24d73c}
+#pg-classic-call .pgc-timer{display:flex;gap:12px;align-items:center;border:1.5px solid #ffbd38;border-radius:18px;padding:3px 25px;box-shadow:0 0 7px #b47719}
+#pg-classic-call .pgc-phase{font-size:12px;font-style:italic;min-height:16px}
+#pg-classic-call .pgc-question{width:100%;min-height:88px;padding:10px;display:grid;gap:3px;align-content:center;text-align:center;background:#11171e;border:2px solid #ffd36a;border-radius:24px;box-shadow:inset 0 0 12px #a35b15,0 0 7px #d9922d}
+#pg-classic-call .pgc-zh{font-size:clamp(22px,6vw,32px);overflow-wrap:anywhere;line-height:1.15}
+#pg-classic-call .pgc-py{font-size:14px;overflow-wrap:anywhere}
+#pg-classic-call .pgc-ru{font-size:15px;font-weight:650;color:#fff0b7;overflow-wrap:anywhere}
+#pg-classic-call .pgc-missing,#pg-classic-call .pgc-art-warning{font-size:11px;color:#f2ca89;text-align:center;margin:0}
+#pg-classic-call .pgc-actions{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:6px;width:100%}
+#pg-classic-call .pgc-actions button{display:grid;place-items:center;padding:5px 3px;min-height:50px;border-radius:14px;font-size:18px;line-height:1.1}
+#pg-classic-call .pgc-actions span{font-size:11px;font-weight:700}
+#pg-classic-call .pgc-hint{background:radial-gradient(ellipse at top,#82309e,#1b0e2d 65%);}
+#pg-classic-call .pgc-calls{display:flex;justify-content:center;align-items:start;gap:18px;width:100%}
+#pg-classic-call .pgc-round{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;width:clamp(70px,22vw,105px);padding:0;border:0;border-radius:50%;background:none;box-shadow:none;font-weight:700;font-size:12px}
+#pg-classic-call .pgc-round img{width:100%;height:auto;object-fit:contain;border-radius:50%}
+#pg-classic-call .pgc-round img[hidden]+span{display:grid;place-items:center;aspect-ratio:1;width:100%;border-radius:50%;border:2px solid #fff;background:#16883a;box-shadow:0 0 9px #26cc59}
+#pg-classic-call .pgc-decline img[hidden]+span,#pg-classic-call .pgc-hangup img[hidden]+span{background:#b92936;box-shadow:0 0 9px #e9323f}
+#pg-classic-call .pgc-active .pgc-round img:not([hidden])+span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#pg-classic-call .pgc-speak.recording img{visibility:hidden}
+#pg-classic-call .pgc-speak.recording span{clip-path:none!important;width:100%!important;height:100%!important;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:#16743d;position:absolute;inset:0}
+#pg-classic-call .pgc-text{width:100%;font-size:12px;color:#c9d4df;text-align:center}
+#pg-classic-call .pgc-text form{display:flex;gap:5px;margin:6px 0}
+#pg-classic-call input:not([type=checkbox]){min-width:0;flex:1;font-size:16px;background:#10212c;color:#fff;border:1px solid #bd944d;border-radius:9px;padding:8px}
+#pg-classic-call .pgc-text p{margin:4px 0;overflow-wrap:anywhere}
+#pg-classic-call dialog{width:min(92vw,400px);max-height:80dvh;overflow:auto;color:white;background:#101b23;border:2px solid #dbac50;border-radius:18px;padding:18px}
+#pg-classic-call dialog::backdrop{background:#000b}
+#pg-classic-call dialog label{display:block;margin:10px 0}
+#pg-classic-call .pgc-examples{display:grid;gap:6px;margin:8px 0}
+#pg-classic-call .pgc-close{width:100%}
+@media(max-height:700px){#pg-classic-call .pgc-screen{gap:4px;padding-top:5px}#pg-classic-call .pgc-active{gap:4px}#pg-classic-call .pgc-hero{max-height:27dvh}#pg-classic-call .pgc-question{min-height:70px;padding:7px}#pg-classic-call .pgc-round{width:clamp(60px,19vw,84px)}#pg-classic-call .pgc-wave{max-height:24px}}
