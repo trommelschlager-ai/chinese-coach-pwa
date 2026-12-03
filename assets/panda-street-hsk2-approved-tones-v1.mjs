@@ -116,7 +116,9 @@ export function mountApprovedTones(host,opts){
  style.textContent+=`
 .screen{position:relative;isolation:isolate}
 .phrase{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 68% 32%,#fffdf2,#ffe3a8);border:2px solid #ffedc1;box-shadow:inset 0 0 0 1px #c89352,inset 0 2px 3px #fff9e0,0 3px 4px #8f4b1544}
-.phrase .tone-landscape{position:absolute;right:0;bottom:0;width:24%;height:auto;z-index:-1;pointer-events:none}
+.phrase .tone-landscape{position:absolute;right:0;bottom:0;width:24%;height:auto;z-index:-1;pointer-events:none;opacity:.38;mask-image:linear-gradient(90deg,transparent 0%,#000 85%)}
+.phrase .translation{position:relative;z-index:1;align-self:center;max-width:100%;padding:1px 5px;border-radius:7px;background:#fff2ce;box-shadow:0 0 0 1px #ffedc1;overflow-wrap:normal}
+.phrase .hanzi,.phrase .py{position:relative;z-index:1}
 .screen .tone-bamboo{position:absolute;left:1px;bottom:26%;width:clamp(17px,5vw,25px);height:auto;z-index:-1;pointer-events:none}
 .heading{background:linear-gradient(#ecaa41,#9e4c08 34%,#653006 80%,#a96012);border-color:#ffe49a;box-shadow:inset 0 0 0 1px #a95b15,inset 0 0 0 2px #ffd06a,inset 0 3px 3px #fff3c188,0 3px 4px #71360466}
 .heading h1{font-size:clamp(15px,4.35vw,22px);font-weight:900;line-height:1.04}
