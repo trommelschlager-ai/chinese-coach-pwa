@@ -1,6 +1,6 @@
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=2';
-import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=1';
+import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
 const params=new URLSearchParams(location.search);
 const hsk2=params.get('practice')==='day'&&params.get('from')==='hsk2-lesson1';
 const hsk1=params.get('lesson')==='1'&&params.get('from')==='hsk1-first';
@@ -13,7 +13,7 @@ async function mount(){
  root.innerHTML=`
  <div class="pgc-screen">
  <header class="pgc-header"><button type="button" class="pgc-back" aria-label="Вернуться в урок">←</button><div><strong>PANDA AI</strong><small>Разговорный тренажёр китайского</small></div><button type="button" class="pgc-settings" aria-label="Настройки">⚙</button></header>
- <div class="pgc-incoming"><img class="pgc-hero" src="${art}incoming-hero.webp" alt="Розовая панда в наушниках"><h1>Panda AI звонит…</h1><p>Входящий AI-звонок</p><p class="pgc-ready" role="status">Подключаю тренажёр…</p><button class="pgc-enable-ring" type="button" hidden>🔔 Включить звук звонка</button>
+ <div class="pgc-incoming"><img class="pgc-hero" src="${art}incoming-hero.webp" alt="Розовая панда в наушниках"><h1>Panda AI звонит…</h1><p>Входящий AI-звонок</p><p class="pgc-ready" role="status">Подключаю тренажёр…</p><button class="pgc-enable-ring" type="button" hidden>🔔 Начать звонок с мелодией</button><p class="pgc-ring-status" role="status"></p>
  <div class="pgc-calls"><button type="button" class="pgc-round pgc-decline"><img src="${art}decline.webp" alt=""><span>Отклонить</span></button><button type="button" class="pgc-round pgc-answer" disabled><img src="${art}answer.webp" alt=""><span>Ответить</span></button></div></div>
  <div class="pgc-active" hidden>
  <div class="pgc-badges"><b>HSK${hsk2?2:1}</b><span>Урок 1</span></div>
@@ -29,18 +29,39 @@ async function mount(){
  </div>
  <dialog class="pgc-options"><h2>Настройки разговора</h2><label><input type="checkbox" class="pgc-show-py" checked> Пиньинь на экране</label><label><input type="checkbox" class="pgc-show-ru" checked> Перевод на экране</label><label><input type="checkbox" class="pgc-ring-enabled" checked> Мелодия звонка</label><label><input type="checkbox" class="pgc-vibrate-enabled" checked> Вибрация</label><p>В пилоте проверяется смысл ответа. Оценка тонов не подтверждена.</p><button type="button" class="pgc-close">Готово</button></dialog>
  <dialog class="pgc-hints" aria-label="Подсказка и примеры"><h2>💡 Подсказка и примеры</h2><p class="pgc-hint-body"></p><div class="pgc-hint-switches"><label><input type="checkbox" class="pgc-hint-py" checked> Пиньинь</label><label><input type="checkbox" class="pgc-hint-ru" checked> Перевод</label></div><div class="pgc-examples" tabindex="0" aria-label="Примеры от простого к сложному"></div><p class="pgc-hint-status" role="status"></p><button type="button" class="pgc-close">Готово</button></dialog>`;
- const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=2';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=3';document.head.append(css);
  const q=s=>root.querySelector(s),bridge=()=>window.PandaApprovedBridge337;
- const ringer=createCallRinger({soundEnabled:()=>q('.pgc-ring-enabled').checked,vibrationEnabled:()=>q('.pgc-vibrate-enabled').checked,onBlocked:blocked=>{q('.pgc-enable-ring').hidden=!blocked}});
+ let ringStarted=false,ringSound='pending',ringVibration='pending';
+ const showRingStatus=()=>{
+  root.dataset.ringSound=ringSound;root.dataset.ringVibration=ringVibration;
+  if(root.dataset.phase!=='incoming'){q('.pgc-ring-status').textContent='';return}
+  q('.pgc-ring-status').textContent=ringStarted?[
+   ringSound==='running'?'Мелодия включена':ringSound==='blocked'?'Браузер блокирует звук':ringSound==='off'?'Мелодия выключена':'',
+   ringVibration==='accepted'?'Вибрация запрошена':ringVibration==='blocked'?'Вибрация недоступна на этом устройстве':ringVibration==='off'?'Вибрация выключена':''
+  ].filter(Boolean).join(' · '):'Коснись кнопки, чтобы браузер разрешил звук и вибрацию.';
+ };
+ const ringer=createCallRinger({
+  soundEnabled:()=>q('.pgc-ring-enabled').checked,
+  vibrationEnabled:()=>q('.pgc-vibrate-enabled').checked,
+  onBlocked:blocked=>{ringSound=!q('.pgc-ring-enabled').checked?'off':blocked?'blocked':'running';q('.pgc-enable-ring').hidden=!blocked;showRingStatus()},
+  onVibration:ok=>{ringVibration=ok===null?'off':ok?'accepted':'blocked';showRingStatus()},
+  onStop:()=>{root.dataset.ringing='false'}
+ });
+ function beginRinging(){
+  ringStarted=true;root.dataset.ringing='true';ringSound='pending';ringVibration='pending';
+  q('.pgc-enable-ring').hidden=true;ringer.start();root.dataset.ringing='true';showRingStatus();refresh();
+ }
  const ret=()=>{ringer.stop();bridge()?.callPilot?.hangup();location.assign(back)};
  root.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;q('.pgc-art-warning').hidden=false;}));
  document.body.append(root);document.documentElement.dataset.classicCall='true';
  q('.pgc-back').onclick=ret;q('.pgc-decline').onclick=ret;q('.pgc-hangup').onclick=ret;
  const options=q('.pgc-options'),hints=q('.pgc-hints');
  q('.pgc-settings').onclick=()=>options.showModal();
- q('.pgc-enable-ring').onclick=()=>ringer.start();
- for(const selector of ['.pgc-ring-enabled','.pgc-vibrate-enabled'])q(selector).onchange=()=>{if(root.dataset.phase==='incoming')ringer.start()};
- ringer.start();
+ q('.pgc-enable-ring').onclick=beginRinging;
+ for(const selector of ['.pgc-ring-enabled','.pgc-vibrate-enabled'])q(selector).onchange=()=>{if(root.dataset.phase==='incoming'&&ringStarted)beginRinging()};
+ if(navigator.userActivation?.hasBeenActive){queueMicrotask(beginRinging)}else{
+  q('.pgc-enable-ring').hidden=false;showRingStatus();
+ }
  for(const d of [options,hints])d.querySelector('.pgc-close').onclick=()=>d.close();
  q('.pgc-show-py').onchange=e=>q('.pgc-py').hidden=!e.target.checked;
  q('.pgc-show-ru').onchange=e=>q('.pgc-ru').hidden=!e.target.checked;
@@ -51,7 +72,7 @@ async function mount(){
    if(Date.now()-readySince>15000)q('.pgc-ready').textContent='Тренажёр не загрузился. Вернись в урок и попробуй снова.';
    return;
   }
-  q('.pgc-ready').textContent='';q('.pgc-answer').disabled=false;
+  q('.pgc-ready').textContent='';q('.pgc-answer').disabled=!ringStarted;
   if(!started)return;
   const snap=b.snapshot(),cs=pilot.snapshot(),line=snap.current||{};
   q('.pgc-zh').textContent=line.hanzi||line.panda||'';q('.pgc-py').textContent=line.pinyin||'';q('.pgc-ru').textContent=line.ru||'';
@@ -69,7 +90,7 @@ async function mount(){
   last=snap.status;
   const source=document.getElementById('message');if(source?.value&&/неуверенно/i.test(snap.status||''))q('.pgc-text input').value=source.value;
  }
- q('.pgc-answer').onclick=()=>{const p=bridge()?.callPilot;if(!p)return;ringer.stop();started=Date.now();root.dataset.phase='active';q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;p.rate(rate);p.accept();refresh()};
+ q('.pgc-answer').onclick=()=>{const p=bridge()?.callPilot;if(!p||!ringStarted)return;ringer.stop();started=Date.now();root.dataset.phase='active';showRingStatus();q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;p.rate(rate);p.accept();refresh()};
  q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>bridge()?.mic();
  q('.pgc-speed').onclick=()=>{const speeds=[.6,.8,1,1.2];rate=speeds[(speeds.indexOf(rate)+1)%speeds.length];bridge()?.callPilot?.rate(rate);refresh()};
  let previewing=false;
