@@ -747,6 +747,12 @@ body[data-stage="1"][data-substep="3"] #view .practice-answer>span{font-size:cla
 body[data-stage="1"][data-substep="3"] #view .practice-mic{display:flex;align-items:center;justify-content:center;gap:3px}
 body[data-stage="1"][data-substep="3"] #view .practice-mic .practice-native-mic{width:38px;height:38px;flex:none}
 @media(min-height:800px) and (max-width:899px){body[data-stage="1"][data-substep="3"] #view .practice-mic .practice-native-mic{width:48px;height:48px}}
+/* CI 361: reclaim desktop-only decorative height without changing touch targets. */
+@media(min-width:900px) and (max-height:850px){
+ body[data-screen="lesson"][data-stage="1"][data-substep="2"] main #view .street-original-topic{max-height:76px}
+ body[data-screen="lesson"][data-stage="1"][data-substep="2"] main #view .builder-title-art{width:26px}
+ body[data-screen="lesson"][data-stage="1"][data-substep="2"] main #view{gap:3px}
+}
 `;view.append(nativePhraseStyle);
     if(substep>0){
       screenLabel.classList.add('phrase-screen-count');
