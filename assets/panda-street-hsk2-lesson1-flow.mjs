@@ -732,6 +732,21 @@ body[data-stage="1"] #view .secret-red{color:#bd180b}
  body[data-stage="1"][data-substep="0"] main #view .phrase-hero-card .zh{font-size:clamp(42px,12vw,54px)}
 }
 @media(max-height:700px){body[data-stage="1"][data-substep="1"] main #view .phrase-teaching .phrase-focus .zh{font-size:clamp(32px,10vw,44px)}}
+
+body[data-stage="1"][data-substep="2"] #view .builder-title-art,body[data-stage="1"][data-substep="3"] #view .practice-title-art{width:clamp(28px,8vw,36px);height:auto;flex:none}
+body[data-stage="1"][data-substep="2"] #view .phrase-model{position:relative;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,4vw,18px)}
+body[data-stage="1"][data-substep="2"] #view .phrase-token{position:relative}
+body[data-stage="1"][data-substep="2"] #view .phrase-token:not(:nth-child(3))::after{content:"+";position:absolute;left:100%;top:50%;width:clamp(12px,4vw,18px);transform:translateY(-50%);font-weight:900;color:#713507;text-align:center}
+body[data-stage="1"][data-substep="2"] #view .builder-leaf{position:absolute;right:0;top:-18px;width:40px;height:auto;pointer-events:none}
+body[data-stage="1"][data-substep="3"] main #view .practice-answer{grid-template-columns:44px minmax(0,1fr) minmax(0,1.05fr);gap:3px;padding:1px 5px}
+body[data-stage="1"][data-substep="3"] #view .practice-audio{width:44px;min-height:44px;height:44px;padding:5px;border:0;background:transparent;box-shadow:none}
+body[data-stage="1"][data-substep="3"] #view .practice-audio svg{display:block;width:100%;height:100%}
+body[data-stage="1"][data-substep="3"] #view .practice-audio:disabled{opacity:.42}
+body[data-stage="1"][data-substep="3"] #view .practice-answer strong{font-size:clamp(18px,5.6vw,26px)}
+body[data-stage="1"][data-substep="3"] #view .practice-answer>span{font-size:clamp(11px,3.3vw,15px)}
+body[data-stage="1"][data-substep="3"] #view .practice-mic{display:flex;align-items:center;justify-content:center;gap:3px}
+body[data-stage="1"][data-substep="3"] #view .practice-mic .practice-native-mic{width:38px;height:38px;flex:none}
+@media(min-height:800px) and (max-width:899px){body[data-stage="1"][data-substep="3"] #view .practice-mic .practice-native-mic{width:48px;height:48px}}
 `;view.append(nativePhraseStyle);
     if(substep>0){
       screenLabel.classList.add('phrase-screen-count');
@@ -769,6 +784,7 @@ body[data-stage="1"] #view .secret-red{color:#bd180b}
         el('p','吧 ba — нейтральный тон. 一会儿 yíhuìr — скоро.')),status);
     }
     if(substep===2){
+      const art=approvedCrop('01','02c-builder.png',[34,406,151,134]);art.classList.add('builder-title-art');title.prepend(art);
       const target=[['我','wǒ'],['有点','yǒudiǎn'],['累','lèi']];
       const model=el('div','','phrase-model');
       model.setAttribute('aria-label','Разбор фразы');
@@ -778,6 +794,7 @@ body[data-stage="1"] #view .secret-red{color:#bd180b}
         token.append(text,el('span',pinyin));model.append(token);
       }
       const note=el('section','','phrase-note phrase-builder-note');
+      const leaf=approvedCrop('01','02c-builder.png',[820,546,121,99]);leaf.classList.add('builder-leaf');model.append(leaf);
       const guide=el('div');
       guide.append(el('strong','Подсказка'),el('p','有点 yǒudiǎn — немного. 累 lèi — устал.'));
       note.append(guide,streetReferenceArt('builder-hint','approved-crop'));
@@ -800,6 +817,7 @@ body[data-stage="1"] #view .secret-red{color:#bd180b}
         button('Сбросить',()=>{selected=[];render()}));
     }
     if(substep===3){
+      const practiceTitleArt=approvedCrop('01','02d-practice.png',[56,316,110,80]);practiceTitleArt.classList.add('practice-title-art');title.prepend(practiceTitleArt);
       const questionCard=phrase(['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?']);
       questionCard.classList.add('phrase-focus');
       const teaching=el('section','','phrase-teaching');
@@ -814,14 +832,18 @@ body[data-stage="1"] #view .secret-red{color:#bd180b}
       const control=speech(field,status);
       const examples=el('section','','practice-answers');
       examples.append(el('h2','Варианты ответа'));
-      for(const [hanzi,,translation] of [
+      for(const [hanzi,pinyin,translation] of [
         ['我很好。','Wǒ hěn hǎo.','У меня всё хорошо.'],
         ['还行吧。','Hái xíng ba.','В целом нормально.'],
         ['有点累。','Yǒudiǎn lèi.','Немного устал.']
       ]){
         const row=el('div','','practice-answer');
         const text=el('strong',hanzi);text.lang='zh-Hans';
-        row.append(text,el('span',translation));examples.append(row);
+        const item=[hanzi,pinyin,translation];
+        const hear=playControl([item],'Слушать',status)||button('Слушать',()=>{});
+        hear.disabled=!audioAvailable([item]);hear.setAttribute('aria-label',(hear.disabled?'Озвучка пока недоступна: ':'Прослушать: ')+hanzi);hear.classList.add('practice-audio');
+        const icon=approvedCrop('01','02d-practice.png',[60,901,91,82]);hear.replaceChildren(icon);
+        row.append(hear,text,el('span',translation));examples.append(row);
       }
       const entry=el('div','','practice-entry');
       entry.hidden=true;
@@ -829,7 +851,8 @@ body[data-stage="1"] #view .secret-red{color:#bd180b}
       if(control){
         const action=control.onclick;
         control.classList.add('practice-mic');
-        control.prepend(phoneIcon('mic'));
+        const micArt=approvedCrop('01','02d-practice.png',[347,1192,247,219]);micArt.classList.add('practice-native-mic');
+        control.replaceChildren(micArt,el('span','Говорить'));
         control.onclick=()=>{entry.hidden=false;action();};
       }
       entry.append(field,button('Проверить',()=>{
