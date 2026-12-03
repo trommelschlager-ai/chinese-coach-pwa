@@ -1,4 +1,5 @@
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
+import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=2';
 const params=new URLSearchParams(location.search);
 const hsk2=params.get('practice')==='day'&&params.get('from')==='hsk2-lesson1';
 const hsk1=params.get('lesson')==='1'&&params.get('from')==='hsk1-first';
@@ -25,8 +26,8 @@ async function mount(){
  <p class="pgc-art-warning" hidden>Тестовый экран: графика ещё не импортирована.</p>
  <img class="pgc-wave" src="${art}wave.webp" alt="">
  </div>
- <dialog class="pgc-options"><h2>Настройки разговора</h2><label><input type="checkbox" class="pgc-show-py" checked> Пиньинь</label><label><input type="checkbox" class="pgc-show-ru" checked> Перевод</label><p>В пилоте проверяется смысл ответа. Оценка тонов не подтверждена.</p><button type="button" class="pgc-close">Готово</button></dialog>
- <dialog class="pgc-hints"><h2>Подсказка и примеры</h2><p class="pgc-hint-body"></p><div class="pgc-examples"></div><button type="button" class="pgc-close">Готово</button></dialog>`;
+ <dialog class="pgc-options"><h2>Настройки разговора</h2><label><input type="checkbox" class="pgc-show-py" checked> Пиньинь на экране</label><label><input type="checkbox" class="pgc-show-ru" checked> Перевод на экране</label><label><input type="checkbox" class="pgc-ring-enabled" checked> Мелодия звонка</label><label><input type="checkbox" class="pgc-vibrate-enabled" checked> Вибрация</label><p>В пилоте проверяется смысл ответа. Оценка тонов не подтверждена.</p><button type="button" class="pgc-close">Готово</button></dialog>
+ <dialog class="pgc-hints" aria-label="Подсказка и примеры"><h2>💡 Подсказка и примеры</h2><p class="pgc-hint-body"></p><div class="pgc-hint-switches"><label><input type="checkbox" class="pgc-hint-py" checked> Пиньинь</label><label><input type="checkbox" class="pgc-hint-ru" checked> Перевод</label></div><div class="pgc-examples" tabindex="0" aria-label="Примеры от простого к сложному"></div><p class="pgc-hint-status" role="status"></p><button type="button" class="pgc-close">Готово</button></dialog>`;
  const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=1';document.head.append(css);
  const q=s=>root.querySelector(s),bridge=()=>window.PandaApprovedBridge337;
  const ret=()=>{bridge()?.callPilot?.hangup();location.assign(back)};
@@ -59,14 +60,41 @@ async function mount(){
   q('.pgc-repeat').disabled=!snap.audioAvailable||cs.voiceBusy;
   q('.pgc-speed span').textContent='Скорость '+rate+'×';
   q('.pgc-status').textContent=snap.status||'';q('.pgc-feedback').textContent=snap.feedback||'';
-  if(snap.status&&snap.status!==last&&(/неуверенно|не удалось|не расслыш|недоступ|запрещ|не подходит|попробуй полной|ошибка распознавания/i.test(snap.status)))q('.pgc-text').open=true;
+  if(!hints.open&&!options.open&&snap.status&&snap.status!==last&&(/неуверенно|не удалось|не расслыш|недоступ|запрещ|не подходит|попробуй полной|ошибка распознавания/i.test(snap.status)))q('.pgc-text').open=true;
   last=snap.status;
   const source=document.getElementById('message');if(source?.value&&/неуверенно/i.test(snap.status||''))q('.pgc-text input').value=source.value;
  }
  q('.pgc-answer').onclick=()=>{const p=bridge()?.callPilot;if(!p)return;started=Date.now();root.dataset.phase='active';q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;p.rate(rate);p.accept();refresh()};
  q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>bridge()?.mic();
  q('.pgc-speed').onclick=()=>{const speeds=[.6,.8,1,1.2];rate=speeds[(speeds.indexOf(rate)+1)%speeds.length];bridge()?.callPilot?.rate(rate);refresh()};
- q('.pgc-hint').onclick=()=>{const source=document.getElementById('hint');if(source?.getAttribute('aria-expanded')!=='true')source?.click();q('.pgc-hint-body').textContent=document.getElementById('hint-text')?.textContent||'Ответь по теме урока.';q('.pgc-examples').replaceChildren();for(const el of document.querySelectorAll('#quick-phrases button')){const b=document.createElement('button');b.type='button';b.textContent=el.textContent;b.onclick=()=>{q('.pgc-text').open=true;q('.pgc-text input').value=b.textContent;hints.close();q('.pgc-text input').focus()};q('.pgc-examples').append(b)}hints.showModal()};
+ let previewing=false;
+ const updateHints=()=>{
+  hints.classList.toggle('no-pinyin',!q('.pgc-hint-py').checked);
+  hints.classList.toggle('no-translation',!q('.pgc-hint-ru').checked);
+ };
+ q('.pgc-hint-py').onchange=updateHints;q('.pgc-hint-ru').onchange=updateHints;
+ q('.pgc-hint').onclick=()=>{
+  const b=bridge();if(!b||hints.open)return;
+  b.callPilot?.pause();
+  const line=b.snapshot().current||{},examples=classicHintsFor(line.hanzi||line.panda);
+  const target=q('.pgc-examples');target.replaceChildren();q('.pgc-hint-status').textContent='';
+  q('.pgc-hint-body').textContent=examples.length?'Прочитай пример и произнеси свой ответ.':'Для этой реплики пока нет подготовленных примеров.';
+  for(const item of examples){
+   const card=document.createElement('article');card.className='pgc-example';
+   const level=document.createElement('span');level.className='pgc-example-level';level.textContent=item.level;
+   const zh=document.createElement('strong');zh.className='pgc-example-zh';zh.lang='zh-CN';zh.textContent=item.zh;
+   const py=document.createElement('span');py.className='pgc-example-py';py.textContent=item.py;
+   const ru=document.createElement('span');ru.className='pgc-example-ru';ru.textContent=item.ru;
+   card.append(level,zh,py,ru);
+   if(b.callPilot?.hintAudio(item.zh)){
+    const play=document.createElement('button');play.type='button';play.className='pgc-example-play';play.textContent='▶';play.setAttribute('aria-label','Прослушать '+item.zh);
+    play.onclick=()=>{previewing=!!b.callPilot?.playHint(item.zh);q('.pgc-hint-status').textContent=previewing?'Прослушай и повтори самостоятельно.':''};card.append(play);
+   }
+   target.append(card);
+  }
+  updateHints();hints.showModal();target.scrollTop=0;
+ };
+ hints.addEventListener('close',()=>{if(previewing)bridge()?.callPilot?.pause();previewing=false;q('.pgc-hint').focus({preventScroll:true})});
  q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';bridge().send(value);refresh()}};
  timer=setInterval(refresh,200);refresh();
  window.addEventListener('pagehide',()=>{clearInterval(timer);bridge()?.callPilot?.hangup()},{once:true});
