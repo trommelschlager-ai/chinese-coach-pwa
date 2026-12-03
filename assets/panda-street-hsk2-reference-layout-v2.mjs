@@ -72,9 +72,63 @@ const CONTROL_SURFACES = `
   }
 }
 `;
+/* Lesson 1 final reference pass: same original art and live controls.
+   Based on the 393px capture set of run 47172896661, not a new theme. */
+const LESSON1_SHADOW = `
+.ref-native-root[data-ref-kind=cover] .cover-grid .stage-icon{max-width:60px!important}
+.ref-native-root[data-ref-kind=cover] .cover-grid .map-tile{grid-template-columns:clamp(35px,12.4vw,55px) minmax(0,1fr)!important;gap:4px}
+.ref-native-root[data-ref-kind=cover] .map-copy strong{color:#45180a;font-weight:900}
+.ref-native-root[data-ref-kind=cover] .start{border-radius:999px;max-width:94%;justify-self:center}
+.ref-native-root[data-ref-kind=words] .words[data-page="1"]{flex:1;align-content:stretch;grid-template-rows:repeat(2,minmax(0,1fr))}
+.ref-native-root[data-ref-kind=words] .words[data-page="1"] .word{min-height:66px;align-content:center}
+.ref-native-root[data-ref-kind=words] .words[data-page="1"] .word>.pic{max-height:clamp(52px,11dvh,88px)}
+.ref-native-root[data-ref-kind=words]:has(.words[data-page="1"]) .write{flex:0 0 auto;align-content:start}
+.ref-native-root[data-ref-kind=words] .nav .dot{flex:none}
+.ref-native-root[data-ref-kind=overview] .examples,.ref-native-root[data-ref-kind=overview] .notes{align-content:stretch}
+.ref-native-root[data-ref-kind=overview] .phrase,.ref-native-root[data-ref-kind=overview] .note{border-radius:14px}
+.ref-native-root[data-ref-kind=overview] .hanzi{line-height:1.13}
+.ref-native-root[data-ref-kind=listening] .hero{grid-template-columns:42% minmax(0,1fr)!important;gap:3px}
+.ref-native-root[data-ref-kind=listening] .hero .panda-art{object-fit:contain;object-position:left bottom;max-height:24dvh}
+.ref-native-root[data-ref-kind=listening] .ref-listen-stack{align-self:center}
+.ref-native-root[data-ref-kind=listening] .choice{padding-inline:10px;justify-content:start}
+.ref-native-root[data-ref-kind=tones] .tone-chart{border-radius:18px;border:2px solid #e6b15a;box-shadow:inset 0 0 0 1px #fff3cc}
+.ref-native-root[data-ref-kind=tones] .tone-chart .tone span{font-weight:850}
+.ref-native-root[data-ref-kind=tones] .listen-row .native-tone-art{flex-shrink:0}
+.ref-native-root[data-ref-kind=builder] .hero{max-height:none;aspect-ratio:941/295;object-fit:contain}
+.ref-native-root[data-ref-kind=builder] .help-preview{object-fit:contain}
+.ref-native-root[data-ref-kind=builder] .slot,.ref-native-root[data-ref-kind=builder] .word{border-radius:12px}
+.ref-native-root[data-ref-kind=builder] .nav-count{font-size:clamp(14px,4.2vw,18px)}
+@media(max-height:700px){
+ .ref-native-root[data-ref-kind=cover] .cover-grid .map-tile{grid-template-columns:clamp(30px,10.5vw,41px) minmax(0,1fr)!important}
+ .ref-native-root[data-ref-kind=words] .words[data-page="1"] .word{padding:4px;min-height:54px}
+ .ref-native-root[data-ref-kind=listening] .hero .panda-art{max-height:19dvh}
+ .ref-native-root[data-ref-kind=builder] .hero{max-height:80px}
+}
+`;
+const LESSON1_DOCUMENT = `
+body[data-screen=lesson] main.ref-native-root[data-ref-kind] #view .street-original-topic{box-shadow:0 2px 3px #8f4b1544}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=phrases] #view .phrase-dialogue-scene{grid-template-columns:39% minmax(0,1fr);align-items:end}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=phrases] #view .phrase-dialogue-card{align-self:stretch}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secret-scene>.secret-panda-art{object-fit:contain;object-position:left bottom}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=construction] #view .phrase-token{border-radius:14px}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=practice] #view .practice-scene{grid-template-columns:37% minmax(0,1fr);align-items:end}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=practice] #view .practice-answer{padding-inline:5px}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-scene{grid-template-columns:40% minmax(0,1fr);align-items:end}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-scene>.approved-crop{align-self:end}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-scene .cardline{align-self:stretch;align-content:center}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-controls>button{border-radius:999px}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=challenge] #view .challenge-scene{border-radius:12px 12px 0 0;overflow:hidden}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=challenge] #view .challenge-question{margin:-5px 3px 0;border-radius:20px}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=challenge] #view .challenge-question .zh{line-height:1.07}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] #view .recap-story{border-radius:18px}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] #view .recap-actions>details{border-radius:999px}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] #view .recap-actions>details[open]{border-radius:16px}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] #view .recap-actions>details>summary{min-height:44px;align-items:center}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] > .nav > button.green{border-radius:999px}
+`;
 function mountStyle(root,plain=false){
  const style=document.createElement('style');style.dataset.referenceLayout='v2';
- style.textContent=CSS+(plain?DOCUMENT:'')+CI388+CI390+referenceTheme+CONTROL_SURFACES;root.append(style);
+ style.textContent=CSS+(plain?DOCUMENT:'')+CI388+CI390+referenceTheme+CONTROL_SURFACES+(document.body.dataset.streetLessonOne==='yes'?(plain?LESSON1_DOCUMENT:LESSON1_SHADOW):'');root.append(style);
 }
 const shadowKinds=[
  ['.approved-cover-host','cover'],['.approved-words-host','words'],
