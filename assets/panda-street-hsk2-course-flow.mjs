@@ -432,6 +432,13 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-mic{min-height:48px}
         body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-controls button{min-height:44px;padding-block:3px}
         body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call > [role=status]{font-size:12px;line-height:1.15;margin:0}
+        /* Use available vertical space to place controls lower as in the
+           approved call reference. The portrait itself is unchanged. */
+        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call{align-content:space-between}
+        @media(min-height:800px){
+          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-mic{min-height:56px}
+          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-controls .hang{min-height:54px}
+        }
         @media(max-height:780px){
           body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-phrase .zh{font-size:clamp(28px,9vw,40px)}
           body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-phrase .py{font-size:clamp(14px,4.2vw,19px)}
