@@ -127,13 +127,25 @@ if(opts.purple){
   tokens.after(slotsPanel);
   style.textContent+=`
     .purple-builder-brand{height:clamp(35px,8dvh,60px);width:100%;flex:none;display:grid}
-    .purple-builder .builder-title{position:relative;min-height:44px;background:none;border:0;padding:0}
+    .purple-builder .builder-title{position:relative;display:block;min-height:44px;background:none;border:0;padding:0;box-shadow:none}
+    .purple-builder .builder-title > .purple-builder-title-art{display:block;width:100%;height:clamp(38px,6dvh,52px)}
+    .purple-builder .builder-title-art svg{display:block;width:100%;height:100%}
+    .purple-builder .nav #back.purple-art-button,.purple-builder .nav #next.purple-art-button{background:transparent;border:0;box-shadow:none;padding:0}
+    .purple-builder .nav #back.purple-art-button{justify-self:start;width:min(100%,104px)}
+    .purple-builder .nav #next.purple-art-button{justify-self:end;width:min(100%,104px)}
+    .purple-builder .nav{grid-template-columns:1fr auto 1fr}
+    .purple-builder .slot:not(:empty){border:1px solid #d5aa62;background:linear-gradient(#fffdf1,#ffedc9);color:#47220c}
+    .purple-builder .purple-builder-feedback{min-height:clamp(44px,9dvh,78px);border:1px solid #e3b46e;border-radius:16px;background:#fff2d6;padding:4px 6px}
+    .purple-builder .purple-builder-feedback .status{font-size:clamp(14px,4.2vw,18px);font-weight:750}
+    .purple-builder .purple-builder-feedback:has(.status:empty){visibility:hidden}
+    .purple-builder .task-prompt .prompt{font-size:clamp(18px,5.6vw,23px)}
+    .purple-builder .word{font-size:clamp(22px,6.6vw,29px)}
     .purple-builder .builder-title > :not(.purple-builder-title-art){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
     .purple-builder-title-art{width:100%;height:42px}
     .purple-builder-title-art svg{display:block;width:100%;height:100%}
     .purple-builder .word{background:linear-gradient(#fff0fb,#e3acfa);border-color:#a85fbc;color:#460355;box-shadow:0 2px 3px #8f4b1544}
     .purple-builder .nav .purple-art-button{background:none;border:0;box-shadow:none;font-size:0;padding:0}
-    .purple-builder .nav .purple-art-button svg{display:block;width:100%;height:44px}
+    .purple-builder .nav .purple-art-button svg{display:block;width:100%;height:44px;pointer-events:none}
     .purple-task-number{align-self:center;background:#efc6fa;font-size:16px;font-weight:850;padding:4px 18px;border:1px solid #ca8738;border-radius:20px;margin:0}
     .purple-task-art{height:clamp(35px,7dvh,62px);display:flex;align-items:end;justify-content:start}
     .purple-task-art svg{width:62px;height:100%}
