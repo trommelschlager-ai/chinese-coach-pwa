@@ -426,6 +426,23 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         body[data-screen="call"][data-call-state="active"] main #view .call .call-language-controls button{position:static;transform:none;width:100%;height:auto;min-height:44px;padding:3px;border:1px solid #d5a74d;border-radius:22px;background:linear-gradient(#514232,#151419);color:#ffe4a3;font-size:12px;line-height:1.15;display:grid;place-items:center}
         body[data-screen="call"][data-call-state="active"] main #view .call .call-language-controls button[aria-pressed="true"]{background:linear-gradient(#38a747,#17672b);border-color:#bce39a;color:white}
         body[data-screen="call"][data-call-state="active"] main #view .call .call-language-controls .call-repeat{font-size:22px}
+        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call{gap:4px;padding-bottom:4px}
+        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-phrase{gap:2px;padding-block:2px}
+        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-controls{gap:4px}
+        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-mic{min-height:48px}
+        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-controls button{min-height:44px;padding-block:3px}
+        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call > [role=status]{font-size:12px;line-height:1.15;margin:0}
+        @media(max-height:780px){
+          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-phrase .zh{font-size:clamp(28px,9vw,40px)}
+          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-phrase .py{font-size:clamp(14px,4.2vw,19px)}
+          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-phrase .ru{font-size:clamp(13px,3.8vw,17px)}
+          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-controls .hang{min-height:44px;font-size:clamp(18px,5.5vw,25px)}
+        }
+        @media(max-height:700px){
+          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call{gap:2px}
+          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-mic{min-height:44px;padding-block:2px}
+          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-phrase .zh{font-size:clamp(27px,8.5vw,34px)}
+        }
       `;
       host.append(languageStyle);
       syncCallLanguage();
@@ -581,6 +598,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     view.replaceChildren();
     document.body.dataset.screen=step===4&&callScreen?'call':'lesson';
     document.body.dataset.stage=String(step);
+    document.body.dataset.streetLessonOne=lessonOneCallLanguageControls?'yes':'no';
     const fullScreen=step<0||(step===0&&!writing)||(step===1&&substep===-1)||step===2||step===3||step===5;
     document.getElementById('home').closest('header').hidden=fullScreen;
     document.getElementById('progress').hidden=fullScreen;
