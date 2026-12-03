@@ -1,3 +1,4 @@
+import {purpleArt} from './panda-street-hsk2-purple-art.mjs';
 import {approvedArt} from './panda-street-hsk2-design-components.mjs';
 import {streetReferenceArt} from './panda-street-hsk2-ref-art.mjs';
  // Stage 6: live controls with original reference artwork; visual approval pending.
@@ -101,8 +102,20 @@ style.textContent+=`
 `;
 const {tasks,tones}=opts;const check=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 const q=id=>root.getElementById(id);q('back').onclick=opts.back;
+if(opts.purple)style.textContent+=`
+.purple-builder-brand{height:clamp(32px,6dvh,52px);width:100%;flex:none}
+.word{background:linear-gradient(#fff0fb,#e3acfa);border-color:#a85fbc;color:#460355}
+.nav #next{background:#8005bc;color:white}
+`;
+const purpleBrand=document.createElement('div');purpleBrand.className='purple-builder-brand';
+if(opts.purple){hero.replaceWith(purpleBrand);purpleBrand.style.display='grid'}
 let index=0,chosen=[],solved=false,assisted=false;const completed=new Map();
-function render(){const t=tasks[index];q('count').textContent=(index+1)+' / '+tasks.length;counter.textContent=(index+1)+' / '+tasks.length;q('prompt').textContent=t.line[2];q('hint-note').textContent=t.hint;tired.hidden=index!==0;hintPreview.hidden=index!==0;sound.disabled=!opts.available?.(t.line);sound.title=sound.disabled?'Утверждённая озвучка пока недоступна':'Прослушать';q('slots').replaceChildren();q('words').replaceChildren();for(let i=0;i<t.target.length;i++){const slot=document.createElement('span');slot.className='slot';slot.lang='zh-Hans';slot.textContent=chosen[i]===undefined?'':t.tokens[chosen[i]];if(chosen[i]!==undefined){const py=document.createElement('span');py.className='token-py';py.textContent=tones[t.tokens[chosen[i]]]||'';slot.append(py)}q('slots').append(slot)}t.tokens.forEach((word,i)=>{const b=document.createElement('button');b.className='word';b.lang='zh-Hans';b.textContent=word;b.setAttribute('aria-label',word);const py=document.createElement('span');py.className='token-py';py.textContent=tones[word]||'';b.append(py);b.disabled=solved||chosen.includes(i);b.onclick=()=>{
+function render(){const t=tasks[index];
+if(opts.purple&&purpleBrand.dataset.index!==String(index)){
+  const [file,width]=[['14-builder-a.png',170],['15-builder-b.png',163],['16-builder-c.png',164]][index];
+  const art=purpleArt(file,[width,309],[0,0,width,23]);art.style.cssText='width:100%;height:100%';
+  purpleBrand.replaceChildren(art);purpleBrand.dataset.index=String(index);
+}q('count').textContent=(index+1)+' / '+tasks.length;counter.textContent=(index+1)+' / '+tasks.length;q('prompt').textContent=t.line[2];q('hint-note').textContent=t.hint;tired.hidden=index!==0;hintPreview.hidden=index!==0;sound.disabled=!opts.available?.(t.line);sound.title=sound.disabled?'Утверждённая озвучка пока недоступна':'Прослушать';q('slots').replaceChildren();q('words').replaceChildren();for(let i=0;i<t.target.length;i++){const slot=document.createElement('span');slot.className='slot';slot.lang='zh-Hans';slot.textContent=chosen[i]===undefined?'':t.tokens[chosen[i]];if(chosen[i]!==undefined){const py=document.createElement('span');py.className='token-py';py.textContent=tones[t.tokens[chosen[i]]]||'';slot.append(py)}q('slots').append(slot)}t.tokens.forEach((word,i)=>{const b=document.createElement('button');b.className='word';b.lang='zh-Hans';b.textContent=word;b.setAttribute('aria-label',word);const py=document.createElement('span');py.className='token-py';py.textContent=tones[word]||'';b.append(py);b.disabled=solved||chosen.includes(i);b.onclick=()=>{
   const moveFocus=b.matches(':focus-visible');
   chosen.push(i);
   q('status').textContent='';

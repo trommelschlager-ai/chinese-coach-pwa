@@ -1,3 +1,5 @@
+import {mountPurpleCover, mountPurplePhrases, mountPurpleResults, mountPurpleTeaching} from './panda-street-hsk2-purple-pages.mjs';
+import {paintButton, purpleArt, purpleCallArt} from './panda-street-hsk2-purple-art.mjs';
 import {callControlArt, callPortrait, callTrim} from './panda-street-hsk2-call-view.mjs';
 import {approvedArt, audioButtonArt, progressMarker} from './panda-street-hsk2-design-components.mjs';
 import {applyReferenceLayout,clearReferenceLayout} from './panda-street-hsk2-reference-layout-v2.mjs';
@@ -36,19 +38,30 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   let step = -1;
   let screenVersion = 0;
   let dispose = [];
-  let writing = false;
+  let writing = false, writingIndex = null, teachingDetail = false;
   let selected = [];
   let callScreen=false;
   let listeningExercise=0;
+  let phraseListPage=0, phraseDetail=false, recapPage='';
   let substep=0,phraseIndex=0,wordPage=0,callActive=false,callEnded=false,challengeHint=false,challengeResult=null;
   let story = load(recordingKey, null);
   let result = {builder:saved.builder??null,listening: Boolean(saved.listening), said: Boolean(saved.said), mission: Boolean(saved.mission), messageReply:typeof saved.messageReply==='string'?saved.messageReply:'',written:Array.isArray(saved.written)?saved.written.filter(x=>lesson.writing.some(([hanzi])=>hanzi===x)):[]};
-  let callRecap=[],callLastLine=null;
+  const listeningCompleted=Array.isArray(saved.listeningCompleted)?saved.listeningCompleted.filter(i=>Number.isInteger(i)&&i>=0&&i<listeningExercises.length):[];
+  const answerHistory=Array.isArray(saved.answerHistory)?saved.answerHistory.filter(entry=>typeof entry?.text==='string'):[];
+  let callRecap=Array.isArray(saved.callHistory)?saved.callHistory:[],callLastLine=null;
   let messageReply=typeof saved.messageReply==='string'?saved.messageReply:'';
   let challengeRecap=[],challengeWasAssisted=false;
   let callPinyinVisible=true,callTranslationVisible=true;
   const lessonOneCallLanguageControls=lessonKey==='panda-street-hsk2-lesson1-flow';
   let practice = newPractice();
+
+  function rememberAnswer(text, accepted, feedback) {
+    if(!lessonOneCallLanguageControls)return;
+    answerHistory.push({text,accepted,feedback});
+    if(answerHistory.length>100)answerHistory.shift();
+    result.answerHistory=answerHistory;
+    persist(lessonKey,result);
+  }
 
   function el(tag, text = '', cls = '') {
     const node = document.createElement(tag);
@@ -212,6 +225,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         if (allowStop) {
           control.dataset.recording='false';
           control.lastChild.textContent='Говорить';
+          control.setAttribute('aria-label','Говорить');
           stopRecording=undefined;
         }
       };
@@ -229,6 +243,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         if (allowStop) {
           control.dataset.recording='true';
           control.lastChild.textContent='Стоп';
+          control.setAttribute('aria-label','Стоп');
           stopRecording=()=>{
             try { recognizer.stop(); } catch { cancel(); }
           };
@@ -329,6 +344,9 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   }
   function phoneButton(label, kind, fn, cls=''){
     const node=button('',fn,cls),icon=el('span','','phone-symbol');
+    if(lessonOneCallLanguageControls && !callEnded && ['accept','decline','hang','message','hint'].includes(kind)){
+      node.textContent=label;return paintButton(node,purpleCallArt(kind));
+    }
     icon.append(callControlArt(kind));
     node.append(icon,el('span',label));node.setAttribute('aria-label',label);return node;
   }
@@ -387,7 +405,15 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       const answer = field.value.trim();
       if (!answer) { status.textContent = 'Скажи или напиши ответ.'; return; }
       const reply = acceptReply(state, answer);
-      if(reply.accepted)callRecap=state.engine.summary();
+      rememberAnswer(answer,reply.accepted===true,reply.message??'');
+      if(reply.accepted){
+        const recap=state.engine.summary();
+        if(recap.length){
+          callRecap=recap;
+          result.callHistory=recap;
+          persist(lessonKey,result);
+        }
+      }
       if (!reply.accepted) { status.textContent = reply.message; return; }
       if (!isMission && state.answers > 0) {
         result.said = true;
@@ -406,7 +432,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         const wave=host.querySelector('.call-wave');
         while(wave.nextSibling)wave.nextSibling.remove();
         dialog(host,state,false);
-        applyReferenceLayout();
+        if(!lessonOneCallLanguageControls)applyReferenceLayout();
         const live=host.querySelector('[role=status]');if(live)playCallReply(reply,state,live);
       } else {render();}
     }, 'primary');
@@ -420,44 +446,6 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       const languageControls=el('div','','call-language-controls');
       languageControls.append(pinyinToggle,translate,audio);
       currentCard.append(languageControls);
-      const languageStyle=el('style');
-      languageStyle.textContent=`
-        body[data-screen="call"][data-call-state="active"] main #view .call .call-phrase:has(.call-language-controls){padding:6px;min-height:0;border-top:0;place-content:stretch;gap:3px}
-        .call .call-language-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
-        body[data-screen="call"][data-call-state="active"] main #view .call .call-language-controls button{position:static;transform:none;width:100%;height:auto;min-height:44px;padding:3px;border:1px solid #d5a74d;border-radius:22px;background:linear-gradient(#514232,#151419);color:#ffe4a3;font-size:12px;line-height:1.15;display:grid;place-items:center}
-        body[data-screen="call"][data-call-state="active"] main #view .call .call-language-controls button[aria-pressed="true"]{background:linear-gradient(#38a747,#17672b);border-color:#bce39a;color:white}
-        body[data-screen="call"][data-call-state="active"] main #view .call .call-language-controls .call-repeat{font-size:22px}
-        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call{gap:4px;padding-bottom:4px}
-        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-phrase{gap:2px;padding-block:2px}
-        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-controls{gap:4px}
-        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-mic{min-height:48px}
-        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-controls button{min-height:44px;padding-block:3px}
-        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call > [role=status]{font-size:12px;line-height:1.15;margin:0}
-        /* Use available vertical space to place controls lower as in the
-           approved call reference. The portrait itself is unchanged. */
-        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call{align-content:space-between}
-        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call-action-group{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;gap:6px;min-width:0;width:100%}
-        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call-action-group .call-mic{margin:0;width:94%;justify-self:center}
-        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call-action-group .call-controls{margin:0;width:94%;justify-self:center}
-        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call > [role=status]:empty{display:none}
-        @media(max-height:700px){body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call-action-group{gap:3px}}
-        @media(min-height:800px){
-          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-mic{min-height:56px}
-          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-controls .hang{min-height:54px}
-        }
-        @media(max-height:780px){
-          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-phrase .zh{font-size:clamp(28px,9vw,40px)}
-          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-phrase .py{font-size:clamp(14px,4.2vw,19px)}
-          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-phrase .ru{font-size:clamp(13px,3.8vw,17px)}
-          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-controls .hang{min-height:44px;font-size:clamp(18px,5.5vw,25px)}
-        }
-        @media(max-height:700px){
-          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call{gap:2px}
-          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-mic{min-height:44px;padding-block:2px}
-          body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-phrase .zh{font-size:clamp(27px,8.5vw,34px)}
-        }
-      `;
-      host.append(languageStyle);
       syncCallLanguage();
     }
     const help = lesson.callHints[prompt.zh] || 'Можно ответить коротко.';
@@ -520,18 +508,6 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         list.append(row);
       }
       hint.append(title,list);
-      const hintStyle=el('style');
-      hintStyle.textContent=`
-        body[data-screen="call"][data-call-state="active"] .call:has(.call-hints-list) .call-help:not([hidden]){position:fixed;z-index:30;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 16px),460px);max-height:55dvh;overflow-y:auto;overscroll-behavior:contain;background:rgba(22,20,20,.96);color:#fff4e0;border:1px solid #d5a74d;border-radius:20px;box-shadow:0 12px 40px #0009;padding:12px;display:grid;gap:8px}
-        .call .call-hints-list{display:grid;gap:6px}
-        .call .call-hint-row{display:flex;align-items:center;gap:6px;border:1px solid #80613d;border-radius:12px;padding:4px;background:#30251f}
-        .call .call-hint-row .cardline{flex:1;min-width:0;background:transparent;border:0;box-shadow:none;padding:4px;color:#fff4e0;text-align:left}
-        .call .call-hint-row .zh{font-size:clamp(20px,5.6vw,27px);color:#fff}
-        .call .call-hint-row .py{font-size:14px;color:#f5d18a}
-        .call .call-hint-row .ru{font-size:13px;color:#f3e8d8}
-        .call .call-hint-listen{flex:none;width:44px;height:44px;padding:0;border-radius:50%;font-size:22px}
-      `;
-      host.append(hintStyle);
     }else if(prompt===OPEN){
       let activeHint=openingHint;
       const hintExample=el('div','','call-hint-example');
@@ -557,8 +533,17 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       updateSoundControls();
     });
     function updateSoundControls(){
-      rateButton.textContent='Скорость ×'+callRate.toFixed(1);
-      muteButton.textContent=callMuted?'Включить звук':'Выключить звук';
+      const rateLabel='Скорость ×'+callRate.toFixed(1);
+      const muteLabel=callMuted?'Включить звук':'Выключить звук';
+      if(lessonOneCallLanguageControls){
+        rateButton.setAttribute('aria-label',rateLabel);
+        rateButton.title=rateLabel;
+        muteButton.setAttribute('aria-label',muteLabel);
+        muteButton.title=muteLabel;
+      }else{
+        rateButton.textContent=rateLabel;
+        muteButton.textContent=muteLabel;
+      }
       muteButton.setAttribute('aria-pressed',String(callMuted));
     }
     updateSoundControls();
@@ -573,13 +558,32 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       hintButton.setAttribute('aria-expanded',String(!hint.hidden));
     });
     hintButton.setAttribute('aria-expanded','false');
-    controls.append(showText,hintButton,phoneButton('Завершить','hang',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
+    controls.append(showText,hintButton,phoneButton('Завершить','hang',()=>{callRecap=result.callHistory??callRecap;callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
     if(lessonOneCallLanguageControls){
       const actionGroup=el('div','','call-action-group');
       const mic=host.querySelector('.call-mic');
+      if(mic)mic.querySelector('.street-call-glyph')?.remove();
       if(mic)actionGroup.append(mic);
       actionGroup.append(controls);
-      host.append(actionGroup,field,send,status,hint);
+      for(const [control,kind] of [[pinyinToggle,'pinyin'],[currentCard.querySelector('.call-translation'),'translation'],[audio,'repeat'],[rateButton,'rate'],[muteButton,'sound']]){
+        paintButton(control,purpleCallArt(kind));
+      }
+      if(mic){
+        paintButton(mic,purpleCallArt('mic'));
+        mic.classList.add('purple-voice-button');
+      }
+      currentCard.querySelector('.call-language-controls').append(hintButton,rateButton);
+      controls.insertBefore(muteButton,showText);
+      const referenceHeader=purpleArt('13-hints.png',[214,383],[48,0,165,23]);
+      referenceHeader.classList.add('purple-hints-brand');
+      hint.prepend(referenceHeader,el('h2','Подсказки','purple-hints-heading'));
+      for(const listen of hint.querySelectorAll('.call-hint-listen')){
+        paintButton(listen,purpleArt('13-hints.png',[214,383],[171,127,33,32]));
+      }
+      const entry=el('div','','purple-call-entry');
+      field.hidden=false;send.hidden=false;
+      entry.append(field,send);
+      host.append(entry,actionGroup,status,hint);
     }else{
       host.append(controls,field,send,status,hint);
     }
@@ -590,13 +594,16 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     if(!Number.isInteger(next)||next < -1||next > 7)return;
     if(next!==step||callScreen!==Boolean(next===4&&showCall)){substep=next===1?-1:0;selected=[];callActive=false;callEnded=false;challengeHint=false;if(next===0)wordPage=0;}
     callScreen=Boolean(next===4&&showCall);
-    if(next!==step)listeningExercise=0;
+    if(next!==step){listeningExercise=0;phraseListPage=0;phraseDetail=false;recapPage='';}
+    if(next===1 && lessonOneCallLanguageControls && step!==1)substep=0;
     step = next;
     writing = false;
+    writingIndex = null;
+    teachingDetail = false;
     if (step === -1) {
       selected = [];wordPage=0;phraseIndex=0;callPinyinVisible=true;callTranslationVisible=true;
       practice = newPractice();
-      callRecap=[];callLastLine=null;challengeRecap=[];challengeResult=null;challengeWasAssisted=false;
+      callRecap=result.callHistory??callRecap;callLastLine=null;challengeRecap=[];challengeResult=null;challengeWasAssisted=false;
     }
     render();
     window.scrollTo?.(0,0);
@@ -605,7 +612,8 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   function render() {
     clearReferenceLayout();
     renderLesson();
-    applyReferenceLayout();
+    if (!document.querySelector('.purple-page-host, #purple-call')) applyReferenceLayout();
+    document.body.dataset.purplePage=document.querySelector('.purple-page-host')?'yes':'no';
   }
 
   function renderLesson() {
@@ -635,22 +643,68 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     view.append(title);
     if (step < 0) {
       view.replaceChildren();
-      mountApprovedCover(view,{lesson,start:()=>go(0)});
+      (lessonOneCallLanguageControls?mountPurpleCover:mountApprovedCover)(view,{lesson,start:()=>go(0)});
       return;
     }
     nav.append(button('Назад', () => go(step - 1)));
     function next(label = 'Далее') { nav.append(button(label, () => go(step === 7 ? -1 : step + 1), 'primary')); }
 
     if(step===0){
-      if(writing){nav.replaceChildren();const host=el('section','','writing');view.append(host);dispose.push(mountWriting(host,{entries:lesson.writing,onComplete:hz=>{result.written=[...new Set([...(result.written||[]),hz])];persist(lessonKey,result)},onBack:()=>{writing=false;render()}}));return;}
+      if(writing){
+        nav.replaceChildren();
+        const toWords=()=>{writing=false;writingIndex=null;render()};
+        if(lessonOneCallLanguageControls && writingIndex===null){
+          const meanings=['занят','устал','близкий'];
+          mountPurpleTeaching(view,{kind:'writing',note:'Пиши по порядку следования черт.',
+            rows:lesson.writing.map(([hanzi,pinyin,strokes],index)=>({
+              title:hanzi, pinyin, text:meanings[index]+' · '+strokes+' черт',
+              art:[151,95+69*index,49,49],actionLabel:'Писать',
+              action:()=>{writingIndex=index;render()}
+            })),back:toWords,next:()=>go(1)});
+          return;
+        }
+        const host=el('section','','writing');
+        view.append(host);
+        dispose.push(mountWriting(host,{entries:lesson.writing,initialIndex:writingIndex??0,
+          onComplete:hz=>{result.written=[...new Set([...result.written,hz])];persist(lessonKey,result)},
+          onBack:lessonOneCallLanguageControls?()=>{writingIndex=null;render()}:toWords}));
+        return;
+      }
       view.replaceChildren();nav.replaceChildren();
       (lessonOneCallLanguageControls?mountPurpleWords:mountApprovedWords)(view,{words,hero:lesson.wordsHero,topic:lesson.title,number:lesson.number,page:wordPage,available:item=>audioAvailable([item]),play:(item,status)=>playClips([item],status),art:wordArtwork,writing:lesson.writing,setPage:p=>{wordPage=p;render()},write:()=>{writing=true;render();window.scrollTo?.(0,0)},back:()=>go(-1),next:()=>go(1)});
       return;
     }
     if(step===1){
+      if (lessonOneCallLanguageControls && substep===0 && !phraseDetail) {
+        nav.replaceChildren();
+        mountPurplePhrases(view,{
+          items:streetPhrases,index:phraseListPage,available:item=>audioAvailable([item]),
+          play:(item,status)=>playClips([item],status),
+          open:index=>{phraseIndex=index;phraseDetail=true;render()},
+          back:()=>{if(phraseListPage){phraseListPage--;render()}else go(0)},
+          next:()=>{if(!phraseListPage)phraseListPage++;else substep=1;render()}
+        });
+        return;
+      }
+      if(lessonOneCallLanguageControls && [1,2].includes(substep) && !teachingDetail){
+        const back=()=>{substep--;phraseDetail=false;render()};
+        const next=()=>{substep++;render()};
+        const practice=()=>{teachingDetail=true;render()};
+        const kind=substep===1?'secrets':'constructions';
+        const rows=substep===1?[
+          {title:speechSecret.term[0],pinyin:speechSecret.term[1],text:speechSecret.idiomatic,art:[9,90,54,51]},
+          {title:'吧',pinyin:'ba',text:lesson.messageNote,art:[9,156,54,51]},
+          {title:'儿化',pinyin:'érhuà',text:lesson.constructions.notes[1].paragraphs.join(' '),art:[9,229,54,55]}
+        ]:lesson.constructions.examples.map(({rule,line},index)=>({
+          title:line[0],pinyin:line[1],text:rule+' '+line[2],art:[22,98+60*index,38,38]
+        }));
+        const examples=substep===2?()=>{substep=-1;render()}:null;
+        mountPurpleTeaching(view,{kind,rows,back,next,practice,examples,note:substep===2?'Используй конструкции в разговоре.':''});
+        return;
+      }
       if(substep===-1){
         view.replaceChildren();nav.replaceChildren();
-        mountApprovedConstructions(view,{constructions:lesson.constructions,available:item=>audioAvailable([item]),play:(item,status)=>playClips([item],status),back:()=>go(0),next:()=>{substep=0;render()}});
+        mountApprovedConstructions(view,{constructions:lesson.constructions,available:item=>audioAvailable([item]),play:(item,status)=>playClips([item],status),back:()=>{if(lessonOneCallLanguageControls){substep=2;render()}else go(0)},next:()=>{substep=lessonOneCallLanguageControls?2:0;render()}});
         return;
       }
       const labels=['Разговорные выражения','Секреты китайской речи','Конструктор предложений','Разговорная мини-практика'];
@@ -975,7 +1029,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         questionCard.lastElementChild.title=miniPractice.prompt[2];
         const teaching=el('section','','phrase-teaching');
         teaching.classList.add('practice-scene');
-        const portrait=approvedCrop('01','02d-practice.png',[0,425,285,365]);
+        const portrait=lessonOneCallLanguageControls?purpleArt('07-practice.png',[251,391],[7,124,80,224]):approvedCrop('01','02d-practice.png',[0,425,285,365]);
         portrait.classList.add('practice-panda');
         teaching.append(portrait,questionCard);
         const field=el('textarea');
@@ -1021,25 +1075,30 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         view.append(teaching,examples,practiceActions,entry,status);
       }
       const progressMark=progressMarker({current:substep+1,total:4,className:'phrase-step-progress',dotsClass:'street-progress-dots',screen:true});
-      nav.replaceChildren(button('Назад',()=>{if(substep>=0){substep--;render()}else go(0)}),progressMark,button('Далее',()=>{if(substep<3){substep++;render()}else go(2)},'primary'));return;
+      nav.replaceChildren(button('Назад',()=>{if(lessonOneCallLanguageControls && substep===0){phraseDetail=false;render()}else if(teachingDetail){teachingDetail=false;render()}else if(substep>=0){substep--;phraseDetail=false;render()}else go(0)}),progressMark,button('Далее',()=>{if(substep<3){substep++;teachingDetail=false;render()}else go(2)},'primary'));return;
     }
     if (step === 2) {
       const exercise=listeningExercises[listeningExercise];
       const lines=exercise.lines;
       view.replaceChildren();nav.replaceChildren();
       mountApprovedListening(view,{
-        ...exercise,topic:lesson.title,artwork:lesson.artwork,available:audioAvailable(lines),
+        purple:lessonOneCallLanguageControls,listeningExercise, ...exercise,topic:lesson.title,artwork:lesson.artwork,available:audioAvailable(lines),
         play:(status,done,rate,fail,progress)=>playClips(lines,status,done,rate,fail,progress),
-        stop:stopAudio,success:()=>{result.listening=true;persist(lessonKey,result)},
+        stop:stopAudio,success:()=>{
+          result.listening=true;
+          if(!listeningCompleted.includes(listeningExercise))listeningCompleted.push(listeningExercise);
+          result.listeningCompleted=listeningCompleted;
+          persist(lessonKey,result);
+        },
         alternate:listeningExercises.length>1?()=>{listeningExercise=(listeningExercise+1)%listeningExercises.length;render();}:null,
         alternateLabel:listeningExercises[(listeningExercise+1)%listeningExercises.length].label,
-        back:()=>go(1),next:()=>go(3)
+        back:()=>{if(lessonOneCallLanguageControls&&listeningExercise){listeningExercise--;render()}else go(1)},next:()=>{if(lessonOneCallLanguageControls&&listeningExercise+1<listeningExercises.length){listeningExercise++;render()}else go(3)}
       });
       return;
     }
     if (step === 3) {
       view.replaceChildren();nav.replaceChildren();
-      mountApprovedTones(view,{topic:lesson.title,artwork:lesson.artwork,items:[clipLine,question],lexicalGuides:lesson.lexicalGuides,available:item=>audioAvailable([item]),play:(item,status,rate)=>playClips([item],status,undefined,rate),stopAudio,registerCleanup:fn=>dispose.push(fn),back:()=>go(2),next:()=>go(4)});
+      mountApprovedTones(view,{purple:lessonOneCallLanguageControls,topic:lesson.title,artwork:lesson.artwork,items:[clipLine,question],lexicalGuides:lesson.lexicalGuides,available:item=>audioAvailable([item]),play:(item,status,rate)=>playClips([item],status,undefined,rate),stopAudio,registerCleanup:fn=>dispose.push(fn),back:()=>go(2),next:()=>go(4)});
       return;
     }
     if(step===4){const design=el('style');design.textContent="\nbody[data-screen=\"lesson\"][data-stage=\"4\"] #view{gap:6px;min-width:0;align-content:space-between;padding:4px 6px}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] #view>h1{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 5px;background:linear-gradient(#b97528,#713500);border:2px solid #ffe4a0;border-radius:26px;box-shadow:inset 0 1px 3px #ffe2a0,0 2px 4px #86420888;text-align:center}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] #view>h1 .approved-crop{width:clamp(34px,11vw,49px);height:auto;flex:none}\n.message-title-text{font-size:clamp(16px,5vw,25px);line-height:1.12;flex:1}\n.message-stage{display:grid;flex:none;justify-items:center;line-height:1;background:linear-gradient(#4b9d1c,#174a04);border:1px solid #d5ef88;border-radius:12px;padding:4px 6px;color:#fff4bb}\n.message-stage strong{font-size:20px;color:#ffe64c}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .phrase-topic{display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:center;padding:4px;background:linear-gradient(#fff9e6,#f3c27b);border:1px solid #e1aa54;border-radius:14px}\n.message-lesson{font-weight:850;font-size:12px;color:#fff7dc;background:linear-gradient(#af7029,#773901);border:1px solid #ffdc8d;padding:5px;border-radius:20px;white-space:nowrap}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .message-scene{grid-template-columns:30% minmax(0,1fr);gap:3px;min-height:0;align-items:center;background:radial-gradient(ellipse at 60% 10%,#fff5d5,#eec18a);border-radius:16px}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .message-scene>.approved-crop{width:100%;height:auto;max-height:clamp(140px,29dvh,230px);object-fit:contain;filter:none;border-radius:12px}\n.message-scene .cardline{position:relative;min-width:0;padding:7px;gap:5px;border:2px solid #ffdc91;box-shadow:inset 0 0 0 1px #cf953f,inset 0 0 0 4px #fff3d4,0 3px 5px #9a5c2755}\n.message-scene .cardline:before{content:'';position:absolute;left:-7px;top:38%;width:12px;height:12px;transform:rotate(45deg);background:#fff1cf;border-left:1px solid #e4ad55;border-bottom:1px solid #e4ad55}\n.message-scene .zh{font-size:clamp(28px,8.6vw,43px);font-weight:850;line-height:1.13;color:#42190c}\n.message-scene .py{font-size:clamp(14px,4.4vw,20px);font-weight:800;background:#dce99a;color:#421e12}\n.message-scene .cardline>div:last-of-type{font-size:clamp(14px,4.3vw,19px);font-weight:800;color:#672b12}\n.message-scene button{min-height:44px;background:linear-gradient(#b97528,#713500);color:white;border:2px solid #ffdc8d;border-radius:28px;box-shadow:inset 0 1px 3px #ffecad,0 2px 4px #88480e66;font-size:14px}\n.message-learner{display:grid;grid-template-columns:minmax(0,1fr) 49px;gap:5px;align-items:center;padding:3px 0 3px 12px}\n.message-learner>.approved-crop{width:49px;height:auto}\n.message-learner-text{position:relative;display:grid;place-items:center;min-height:54px;padding:8px;overflow-wrap:anywhere;border:2px solid #c9dc71;border-radius:20px;background:linear-gradient(#f6f9d8,#d9e7aa);color:#54210e;font-size:16px;font-weight:800;text-align:center;box-shadow:0 2px 4px #80500f55}\n.message-learner-text:after{content:'';position:absolute;right:-7px;top:38%;width:12px;height:12px;background:#e8efb9;border-right:1px solid #9db84c;border-top:1px solid #9db84c;transform:rotate(45deg)}\n.message-learner[data-sent=\"yes\"] .message-learner-text{font-size:clamp(24px,7vw,34px)}\n.message-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-items:start}\n.message-controls>button,.message-controls>details>summary{min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:clamp(14px,4.4vw,20px);border:1px solid #fff3ca;border-radius:24px;padding:5px;background:linear-gradient(#fff9e8,#ffd994);color:#572910;box-shadow:inset 0 1px 3px #fff8df,0 2px 4px #80500f55}\n.message-controls>button:first-child{background:linear-gradient(#f5ffe2,#b1d84c);color:#315800;border-color:#e4faad}\n.message-controls svg{width:24px;height:24px;flex:none}\n.message-controls>details{display:block;background:none;padding:0;border:0;box-shadow:none;min-width:0}\n.message-controls>details>summary{background:linear-gradient(#777e83,#33393e);color:white;cursor:pointer;list-style:none}\n.message-controls>details>summary::-webkit-details-marker{display:none}\n.message-controls>details[open]{grid-column:1/-1}\n.message-controls>details[open] .message-example{margin-top:5px}\n.message-controls>details:not([open])>:not(summary){display:none}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] #view>[role=\"status\"]:empty{display:none}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .nav{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;padding:4px 5px;background:linear-gradient(#ffedc5,#eec17b);border:1px solid #fff5d5;border-radius:24px}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .nav button{background:linear-gradient(#c17a27,#773901);border:2px solid #ffdc8d;color:white}\n.message-progress{display:grid;justify-items:center;gap:4px;color:#54210e;font-size:17px}\n.message-dots{display:flex;gap:2px}\n.message-dots i{width:8px;height:8px;border-radius:50%;background:#c9a477;border:1px solid #aa783f}\n.message-dots i[data-state=\"prior\"]{background:linear-gradient(#b1ed54,#39a700);border-color:#338800}\n.message-dots i[data-state=\"current\"]{background:linear-gradient(#fff3a1,#ffca19);border-color:#d39700;box-shadow:0 0 0 1px #fff5b4}\nbody[data-screen=\"call\"] .call{position:relative;align-content:start;padding:0 10px 6px;gap:clamp(5px,1.2dvh,11px)}\nbody[data-screen=\"call\"] .call-portrait,body[data-screen=\"call\"][data-call-state=\"active\"] .call-portrait,body[data-screen=\"call\"][data-call-state=\"incoming\"] .call-portrait{width:calc(100% + 20px);max-width:none;margin-inline:-10px;height:auto;max-height:none;aspect-ratio:941/520}\nbody[data-screen=\"call\"][data-call-state=\"incoming\"] .call-portrait{aspect-ratio:941/609}\nbody[data-screen=\"call\"] .call-portrait .approved-crop{width:100%;height:100%;display:block}\nbody[data-screen=\"call\"] .call .call-phrase{border-top:2px solid #f4bc54;border-radius:45% 45% 0 0;box-shadow:0 -4px 12px #d49b2920}\nbody[data-screen=\"call\"] .call-phrase .zh{font-size:clamp(29px,9vw,44px);font-weight:850}\nbody[data-screen=\"call\"] .call-incoming-actions{margin-top:5px}\nbody[data-screen=\"call\"] .call-incoming-actions .phone-symbol{box-shadow:inset 0 2px 6px #ffffff42,0 0 18px #19e52d38}\nbody[data-screen=\"call\"] .call-incoming-actions .hang .phone-symbol{box-shadow:inset 0 2px 6px #ffffff42,0 0 18px #ff252840}\n@media(min-height:740px) and (max-width:899px){body[data-screen=\"call\"] .call{align-content:space-between}}\n@media(max-height:700px){body[data-screen=\"lesson\"][data-stage=\"4\"] #view{gap:3px;padding:2px 4px}.message-learner-text{min-height:40px;padding:5px}.message-learner>.approved-crop{width:38px}.message-learner{grid-template-columns:minmax(0,1fr) 38px}.message-controls{gap:4px}.message-scene .cardline{padding:5px;gap:3px}body[data-screen=\"call\"] .call-portrait,body[data-screen=\"call\"][data-call-state=\"active\"] .call-portrait,body[data-screen=\"call\"][data-call-state=\"incoming\"] .call-portrait{max-height:31dvh}body[data-screen=\"call\"] .call{gap:4px}}\n";view.append(design);}
@@ -1136,7 +1195,17 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     }
     if(step===4&&callScreen){
       const host=el('section','','call');view.append(host);host.append(callPortrait(callActive, lessonOneCallLanguageControls));
-      if(!callEnded)host.append(callTrim(callActive));
+      if (lessonOneCallLanguageControls && !callEnded) {
+        host.id='purple-call';
+        const brand=purpleCallArt(callActive?'brand':'incoming-brand');
+        brand.classList.add('purple-call-brand');
+        host.prepend(brand);
+        if(callActive){
+          const trim=purpleCallArt('trim');
+          trim.classList.add('purple-call-trim');
+          host.append(trim);
+        }
+      } else if(!callEnded)host.append(callTrim(callActive));
       if(callActive)host.append(callTimer());
       if(!callActive){
         host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p',callEnded?'Учебный звонок':'Входящий учебный звонок','call-caption'));
@@ -1179,7 +1248,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       }
       nav.replaceChildren();host.append(callWave());dialog(host,practice,false);
     }
-    if(step===5){view.replaceChildren();nav.replaceChildren();mountDraftBuilder(view,{artwork:lesson.artwork,...lesson.builder,back:()=>go(4),next:()=>go(6),complete:stats=>{result.builder=stats;persist(lessonKey,result)},available:item=>audioAvailable([item]),play:(item,status)=>{stopSpeech();playClips([item],status)},speech,stop:()=>{stopSpeech();stopAudio()}});return;}
+    if(step===5){view.replaceChildren();nav.replaceChildren();mountDraftBuilder(view,{purple:lessonOneCallLanguageControls,artwork:lesson.artwork,...lesson.builder,back:()=>go(4),next:()=>go(6),complete:stats=>{result.builder=stats;persist(lessonKey,result)},available:item=>audioAvailable([item]),play:(item,status)=>{stopSpeech();playClips([item],status)},speech,stop:()=>{stopSpeech();stopAudio()}});return;}
     if(step===6){
       // Original reference illustration and decorative icon crops; all controls stay live.
       const style=el('style');
@@ -1253,19 +1322,33 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       function challengeIcon(kind){
         const icon=el('span','','challenge-icon '+kind);icon.setAttribute('aria-hidden','true');return icon;
       }
-      title.replaceChildren(challengeIcon('chat'),el('span','Street Challenge','challenge-title-label'));
+      const challengeTitle=el('span','Street Challenge','challenge-title-label');
+      title.replaceChildren(challengeIcon('chat'),challengeTitle);
+      if(lessonOneCallLanguageControls){
+        const brand=purpleArt('17-challenge.png',[364,473],[6,0,352,32]);
+        brand.classList.add('purple-challenge-brand');
+        lessonBanner.replaceWith(brand);
+        title.replaceChildren(purpleArt('17-challenge.png',[364,473],[34,49,56,46]),challengeTitle);
+      }
       const badge=el('span','','challenge-stage');badge.append(el('span','Этап'),el('strong','7/8'));title.append(badge);
       const scene=el('div','','challenge-scene');
-      scene.append(streetReferenceArt('challenge-scene','approved-crop'));
+      scene.append(lessonOneCallLanguageControls?purpleArt('17-challenge.png',[364,473],[5,97,154,230]):streetReferenceArt('challenge-scene','approved-crop'));
+      if(lessonOneCallLanguageControls)scene.classList.add('purple-challenge-scene');
       const questionCard=phrase(miniPractice.prompt);questionCard.classList.add('challenge-question');
       const goal=el('p','','challenge-goal');
       goal.append(challengeIcon('target'),el('span','Ответь, как у тебя дела, и задай встречный вопрос. Причина — по желанию.','challenge-goal-text'));
       const entry=el('section','','challenge-entry'),field=el('textarea');field.placeholder='Скажи или напиши ответ';field.lang='zh-Hans';field.rows=2;field.setAttribute('aria-label','Ответ для Street Challenge');entry.hidden=true;
       const status=statusLine(),controls=el('div','','challenge-controls');
+      if(lessonOneCallLanguageControls && audioAvailable([miniPractice.prompt])){
+        const replay=button('♪',()=>playClips([miniPractice.prompt],status),'purple-challenge-replay');
+        replay.setAttribute('aria-label','Прослушать вопрос');
+        questionCard.append(replay);
+      }
       const reveal=()=>{entry.hidden=false;};
       const mic=speech(field,status);
       const micControl=mic||button('Говорить',()=>{},'challenge-mic');
       micControl.className='challenge-mic';const micArt=approvedCrop('02','07-challenge.png',[205,1218,104,121]);micArt.classList.add('challenge-native-mic');micControl.replaceChildren(micArt,el('span','Говорить'));micControl.setAttribute('aria-label','Говорить');
+      if(lessonOneCallLanguageControls)micControl.replaceChildren(purpleArt('17-challenge.png',[364,473],[127,324,113,99]),el('span','Говорить'));
       if(mic){const action=mic.onclick;mic.onclick=()=>{reveal();action()}}
       else{micControl.disabled=true;micControl.title='Голосовой ввод недоступен в этом браузере'}
       controls.append(micControl);
@@ -1279,6 +1362,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           return;
         }
         const attempt=assessChallenge(field.value);
+        rememberAnswer(field.value.trim(),attempt.complete,attempt.complete?'Задание выполнено.':'Проверь, есть ли ответ о себе и встречный вопрос.');
         if(attempt.complete||!challengeResult?.complete){
           challengeResult=attempt;
           challengeWasAssisted=challengeHint;
@@ -1578,9 +1662,38 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         recorder(storyBox, blob => { pending = blob; save.hidden = false; });
         storyBox.append(save, status);
       }
+      if(lessonOneCallLanguageControls && recapPage){
+        const errors=answerHistory.filter(entry=>!entry.accepted).slice(-3).reverse().map(entry=>entry.text+' — '+entry.feedback);
+        if(!errors.length)errors.push('Нет ответов, которые нужно пересмотреть.');
+        const progressRows=[
+          'Письмо иероглифов — '+result.written.length+'/'+lesson.writing.length,
+          'Аудирование — '+(listeningCompleted.length?listeningCompleted.length+'/'+listeningExercises.length:result.listening?'есть сохранённый результат':'ожидает выполнения'),
+          'Диалог — '+(result.said?'есть подтверждённый ответ':'ожидает выполнения'),
+          'Конструктор — '+(result.builder?.total??0)+'/'+lesson.builder.tasks.length,
+          'Street Challenge — '+(result.mission?'выполнен':'ожидает выполнения')
+        ];
+        const pages=['errors','progress','summary','results'];
+        const current=pages.indexOf(recapPage);
+        const checks=progressRows.length;
+        const completed=[result.written.length===lesson.writing.length,listeningCompleted.length===listeningExercises.length,result.said,result.builder?.total===lesson.builder.tasks.length,result.mission].filter(Boolean).length;
+        const change=page=>{recapPage=page;render()};
+        nav.replaceChildren();
+        mountPurpleResults(view,{kind:recapPage,rows:recapPage==='errors'?errors:progressRows,
+          completed,checks,
+          back:()=>change(pages[current-1]??''),next:()=>current===3?go(-1):change(pages[current+1])});
+        return;
+      }
       const errorPanel=details('Разбор ошибок',el('p','Подтверждённые языковые ошибки не оценивались. Оценка тонов пока недоступна.'));
       if(challengeResult?.unknown.length)errorPanel.append(el('p','Часть ответа не удалось уверенно понять. Это не доказанная языковая ошибка.'));
       const reviewPanel=details('Что повторить');
+      if(lessonOneCallLanguageControls && answerHistory.length){
+        const answers=details('Последние ответы');
+        for(const entry of answerHistory.slice(-5).reverse()){
+          const item=el('p',entry.text+' — '+entry.feedback);
+          answers.append(item);
+        }
+        reviewPanel.append(answers);
+      }
       const review=[];
       if(!result.listening)review.push(question);
       if(!challengeResult?.mood)review.push(clipLine);
@@ -1639,7 +1752,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   `;
       view.append(panels);
       const recapProgress=progressMarker({current:8,total:8,className:'recap-progress',dotsClass:'recap-progress-dots'});
-      nav.append(recapProgress,button('Завершить урок',()=>{persist(lessonKey,result);go(-1)},'green'));
+      nav.append(recapProgress,button('Завершить урок',()=>{persist(lessonKey,result);if(lessonOneCallLanguageControls){recapPage='errors';render()}else go(-1)},'green'));
     }
   }
 
