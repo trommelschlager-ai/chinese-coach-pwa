@@ -20,7 +20,7 @@ with sync_playwright() as p:
             window.Audio.prototype=NativeAudio.prototype;
             window.__recognizers=[];window.SpeechRecognition=class {
             constructor(){window.__recognizers.push(this)}
-            start(){} abort(){this.aborted=true}
+            start(){} stop(){this.onend?.()} abort(){this.aborted=true}
         };""")
         page.on("pageerror",lambda e: FAIL.append(str(e)))
         def click(name):
@@ -43,7 +43,7 @@ with sync_playwright() as p:
                     assert page.locator(".call-round-row button").count()==5
                     assert page.locator(".call-primary-row button").count()==3
                     assert not page.locator(".call textarea").is_visible()
-                    circles=page.locator(".call-round-row .call-glyph").evaluate_all("(nodes)=>nodes.map(n=>({w:n.clientWidth,h:n.clientHeight}))")
+                    circles=page.locator(".call-round-row button").evaluate_all("(nodes)=>nodes.map(n=>({w:n.clientWidth,h:n.clientHeight}))")
                     assert all(abs(c["w"]-c["h"])<=1 and c["w"]>=44 for c in circles)
                 assert page.locator("#counter").get_attribute("data-build")=="H"
             expected_art={"00-cover":"cover","01-words":"word-recent","01-words-page2":"word-tired","02-1":"phrases","02-2":"secrets","02-3":"builder","02-4":"practice","03-listening":"listening","04-tones":"tones","05-messages":"messages","07-challenge":"challenge","08-recap":"recap"}.get(name)
@@ -92,9 +92,24 @@ with sync_playwright() as p:
             page.evaluate("window.__playedPack01=[]")
             click("Ответить");page.wait_for_function("document.body.dataset.callState === 'active'", timeout=5000);capture("06-active")
             page.wait_for_function("window.__playedPack01.some(s=>s.endsWith('/01_hello_phone.mp3'))", timeout=7000)
+            portrait_before=page.locator(".call-portrait").bounding_box()
+            click("Пиньинь")
+            assert page.locator(".call-phrase .py").evaluate("(e)=>getComputedStyle(e).visibility")=="hidden"
+            assert page.locator(".call-phrase .ru").evaluate("(e)=>getComputedStyle(e).visibility")=="visible"
+            click("Перевод")
+            assert page.locator(".call-phrase .ru").evaluate("(e)=>getComputedStyle(e).visibility")=="hidden"
+            click("Пиньинь");click("Перевод")
+            portrait_after=page.locator(".call-portrait").bounding_box()
+            assert all(abs(portrait_before[k]-portrait_after[k])<1 for k in ("x","y","width","height"))
             click("Подсказка")
+            assert page.locator(".call-hint-card").count()==6
+            click("Простые")
+            assert page.locator(".call-hint-card:visible").count()==2
+            click("Сложнее")
+            assert page.locator(".call-hint-card:visible").count()==4
+            click("Все")
+            click("▶ Подсказка от Панды")
             page.wait_for_function("window.__playedPack01.some(s=>s.endsWith('/12_you_can_say_okay.mp3'))", timeout=7000)
-            click("Закрыть")
             click("Закрыть");click("Написать / помощь")
             assert page.locator(".call textarea").is_visible()
             click("Закрыть")
