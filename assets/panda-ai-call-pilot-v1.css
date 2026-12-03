@@ -136,9 +136,10 @@ html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!i
    now carry the night street behind every call control, without moving the panda. */
 #pg-classic-call{background:linear-gradient(180deg,#071827 0%,#091827 40%,#06131e 78%,#08151d 100%)}
 #pg-classic-call .pgc-screen{background:transparent!important;isolation:isolate}
-#pg-classic-call .pgc-screen::before,#pg-classic-call .pgc-screen::after{top:0;height:100dvh;width:clamp(62px,19%,92px);aspect-ratio:auto;background-size:auto 100%;opacity:.74;mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%)}
+#pg-classic-call .pgc-screen::before,#pg-classic-call .pgc-screen::after{top:0;left:50%;right:auto;transform:translateX(-50%);height:100dvh;width:100vw;aspect-ratio:auto;background-size:auto 100%;opacity:.74;mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%)}
 #pg-classic-call .pgc-screen::before{background-position:left top}
 #pg-classic-call .pgc-screen::after{background-position:right top}
+#pg-classic-call .pgc-hero{mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 96%,transparent 100%),linear-gradient(to right,transparent 0%,#000 3%,#000 97%,transparent 100%);mask-composite:intersect;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 96%,transparent 100%),linear-gradient(to right,transparent 0%,#000 3%,#000 97%,transparent 100%);-webkit-mask-composite:source-in}
 #pg-classic-call .pgc-active .pgc-calls{gap:clamp(10px,4vw,20px)}
 #pg-classic-call .pgc-speaker-disk{display:grid;place-items:center;aspect-ratio:1;width:100%;border:2px solid #fff3bd;border-radius:50%;background:radial-gradient(circle at 35% 22%,#fff0a8 0,#e8ae20 40%,#8d4a08 100%);box-shadow:inset 0 2px 6px #fff8,0 0 13px #e1a31e;font-size:clamp(30px,10vw,46px);line-height:1}
 #pg-classic-call .pgc-speaker[aria-pressed=true] .pgc-speaker-disk{background:radial-gradient(circle at 35% 22%,#ffe8a0 0,#ad832e 43%,#53411d 100%);filter:saturate(.6)}
