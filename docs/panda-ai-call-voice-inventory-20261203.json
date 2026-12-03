@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "status": "recording-pending-not-runtime",
+  "baseCommit": "d8dc9b2d49d9ba0f440c876d013b1ee615375d55",
+  "scope": "classic HSK1/HSK2 Panda AI calls only",
+  "provider": "Luvvoice",
+  "voiceId": "voice-093",
+  "voiceName": "Xiaoxiao",
+  "voiceSettings": {
+    "rate": null,
+    "pitch": 0,
+    "volume": 0,
+    "note": "Match actual approved conversational sample; documented historic rate approximately -15, do not use trainer-only -20 without comparison."
+  },
+  "inventory": {
+    "method": "static zh/src and text-to-MP3 mappings across eight registry modules; punctuation normalized",
+    "uniquePaths": 811,
+    "uniqueNormalizedPhrases": 798,
+    "limit": "Not full tree, runtime coverage, speaker identity or acoustic proof"
+  },
+  "reuse": [
+    {
+      "zh": "然后呢？",
+      "path": "assets/panda-ai-voice-batch01-v563/PA-V563-01.mp3",
+      "blobExists": true,
+      "listeningQA": "pending"
+    },
+    {
+      "zh": "做得好！",
+      "path": "assets/panda-hsk2-my-day-voice-20261120/day13.mp3",
+      "blobExists": true,
+      "listeningQA": "pending"
+    },
+    {
+      "zh": "我们再试一次。",
+      "path": "assets/panda-hsk2-my-day-voice-20261120/day14.mp3",
+      "blobExists": true,
+      "listeningQA": "pending"
+    },
+    {
+      "zh": "我没听清楚，请再说一遍。",
+      "path": "assets/panda-hsk2-my-day-voice-20261120/day11.mp3",
+      "blobExists": true,
+      "listeningQA": "pending"
+    },
+    {
+      "zh": "非常好。",
+      "path": "assets/panda-ai-voice-20261129/PA-20261129-001.mp3",
+      "blobExists": true,
+      "listeningQA": "pending"
+    },
+    {
+      "zh": "不错。",
+      "path": "assets/panda-ai-voice-20261129/PA-20261129-007.mp3",
+      "blobExists": true,
+      "listeningQA": "pending"
+    },
+    {
+      "zh": "再见！",
+      "path": "assets/panda-voice-clips-v365/p060.mp3",
+      "blobExists": true,
+      "listeningQA": "pending"
+    }
+  ],
+  "pending": [
+    {
+      "id": "ah-surprise",
+      "zh": "啊！",
+      "intent": "surprise",
+      "direction": "brief genuine surprise",
+      "file": "ah-surprise.mp3",
+      "approved": false
+    },
+    {
+      "id": "ah-question",
+      "zh": "啊？",
+      "intent": "clarify",
+      "direction": "rising, gentle request for clarification",
+      "file": "ah-question.mp3",
+      "approved": false
+    },
+    {
+      "id": "ya-surprise",
+      "zh": "呀！",
+      "intent": "surprise",
+      "direction": "light friendly surprise",
+      "file": "ya-surprise.mp3",
+      "approved": false
+    },
+    {
+      "id": "oh-understood",
+      "zh": "哦！",
+      "intent": "understood",
+      "direction": "recognition, not praise",
+      "file": "oh-understood.mp3",
+      "approved": false
+    },
+    {
+      "id": "oh-question",
+      "zh": "哦？",
+      "intent": "curiosity",
+      "direction": "rising curious intonation",
+      "file": "oh-question.mp3",
+      "approved": false
+    },
+    {
+      "id": "en-agree",
+      "zh": "嗯。",
+      "intent": "acknowledge",
+      "direction": "gentle acknowledgment",
+      "file": "en-agree.mp3",
+      "approved": false
+    },
+    {
+      "id": "en-question",
+      "zh": "嗯？",
+      "intent": "clarify",
+      "direction": "rising, puzzled but friendly",
+      "file": "en-question.mp3",
+      "approved": false
+    },
+    {
+      "id": "wow",
+      "zh": "哇！",
+      "intent": "delight",
+      "direction": "genuine delight, only contextually warranted",
+      "file": "wow.mp3",
+      "approved": false
+    },
+    {
+      "id": "laugh",
+      "zh": "哈哈！",
+      "intent": "amusement",
+      "direction": "brief light laugh, never at learner errors",
+      "file": "laugh.mp3",
+      "approved": false
+    },
+    {
+      "id": "aiya",
+      "zh": "哎呀！",
+      "intent": "surprise",
+      "direction": "soft surprise, not annoyance",
+      "file": "aiya.mp3",
+      "approved": false
+    },
+    {
+      "id": "hao-ya",
+      "zh": "好呀！",
+      "intent": "agree",
+      "direction": "warm acceptance",
+      "file": "hao-ya.mp3",
+      "approved": false
+    },
+    {
+      "id": "really",
+      "zh": "真的呀？",
+      "intent": "curiosity",
+      "direction": "interested follow-up",
+      "file": "really.mp3",
+      "approved": false
+    },
+    {
+      "id": "understood",
+      "zh": "我明白了！",
+      "intent": "understood",
+      "direction": "warm understanding",
+      "file": "understood.mp3",
+      "approved": false
+    },
+    {
+      "id": "reassure",
+      "zh": "没关系。",
+      "intent": "support",
+      "direction": "calm reassurance",
+      "file": "reassure.mp3",
+      "approved": false
+    },
+    {
+      "id": "praise",
+      "zh": "太棒了！",
+      "intent": "praise",
+      "direction": "earned praise",
+      "file": "praise.mp3",
+      "approved": false
+    }
+  ],
+  "pilotQuestions": [
+    {
+      "level": "HSK1",
+      "zh": "你叫什么名字？",
+      "existing": "assets/panda-voice-clips-v365/p047.mp3"
+    },
+    {
+      "level": "HSK2",
+      "zh": "你几点去上班？",
+      "existing": "assets/panda-hsk2-my-day-voice-20261120/day04.mp3"
+    },
+    {
+      "level": "HSK2",
+      "zh": "你通常几点去上班？",
+      "status": "no exact registered match in scan; do not substitute a different spoken sentence"
+    }
+  ],
+  "integrationRules": [
+    "Reaction IDs distinguish rising question from falling or exclamatory intonation; existing voiceNorm strips punctuation, so never use it for these variants.",
+    "Only explicit approved exact assets after listening and integrity QA; no browser TTS, human or Street fallback.",
+    "Reuse current lookupApprovedPandaVoice for full dialogue lines; queue reaction and question sequentially, interrupt on hangup, no overlapping playback or active microphone during Panda playback.",
+    "No automatic praise of wrong or unrecognized answers; skip missing reaction without blocking next verified question.",
+    "No release until pilot lesson runtime, real Android, tone/ASR distinction and approved audio playback checks pass."
+  ]
+}
