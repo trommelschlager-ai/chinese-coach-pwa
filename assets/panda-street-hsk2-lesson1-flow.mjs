@@ -590,6 +590,13 @@ function render() {
     const labels=['Разговорные выражения','Секреты китайской речи','Конструктор предложений','Разговорная мини-практика'];
     const screenLabel=el('span','Экран '+String(substep+1).padStart(2,'0')+'/04','sub');
     const status=statusLine();
+    const originalTopicStyle=el('style');originalTopicStyle.textContent="\n/* Approved static lesson-title crop; keep stage counts, controls and answers live. */\nbody[data-screen=\"lesson\"][data-stage=\"1\"] main #view .street-original-topic{width:100%;aspect-ratio:941/141;min-width:0;overflow:hidden;border-radius:10px;box-shadow:0 2px 3px #8f4b1544}\nbody[data-screen=\"lesson\"][data-stage=\"1\"] main #view .street-original-topic svg{display:block;width:100%;height:100%;max-height:none;filter:none}\nbody[data-screen=\"lesson\"][data-stage=\"1\"] main #view>h1{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 7px;line-height:1.12}\nbody[data-screen=\"lesson\"][data-stage=\"1\"] main #view>h1 .phrase-screen-count{flex:0 0 auto;margin-left:auto;max-width:90px;padding:4px 7px;border-radius:10px;color:#fff9e6;background:linear-gradient(#6fb22e,#276309);box-shadow:inset 0 1px 2px #c9ef81,0 1px 2px #6b581e66;font-size:clamp(10px,2.9vw,13px);line-height:1.12;text-align:center}\n@media(max-height:700px){body[data-screen=\"lesson\"][data-stage=\"1\"] main #view .street-original-topic{aspect-ratio:auto;height:clamp(38px,6.6dvh,52px)}body[data-screen=\"lesson\"][data-stage=\"1\"] main #view>h1{padding:2px 4px;font-size:clamp(15px,4.6vw,19px)}}\n";view.append(originalTopicStyle);
+    const makeOriginalLessonBanner=()=>{
+      const banner=el('div','','street-original-topic');
+      banner.setAttribute('role','img');banner.setAttribute('aria-label','Урок 1. 最近怎么样？ Zuìjìn zěnmeyàng? — Как жизнь?');
+      banner.append(approvedCrop('01','02a-phrases.png',[0,104,941,141]));
+      return banner;
+    };
     if(substep===0){
       const item=streetPhrases[phraseIndex];
       const design=el('style');design.textContent=`
@@ -629,7 +636,7 @@ body[data-stage="1"][data-substep="0"] .phrase-hero-card .py{background:#dce89a;
 }
 body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#cb8b38,#773600);border:1px solid #ffd78b;color:white;font-weight:850}
 `;view.append(design);
-      const lessonBanner=el('div','','phrase-lesson-banner');lessonBanner.append(el('strong','最近怎么样？'),el('span','Урок 1 · Zuìjìn zěnmeyàng? · Как жизнь?'));view.insertBefore(lessonBanner,title);
+      view.insertBefore(makeOriginalLessonBanner(),title);
       screenLabel.classList.add('phrase-screen-count');
       title.append(screenLabel);
       const card=phrase(item);
@@ -687,14 +694,9 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
       view.append(pager);
     }
     if(substep>0){
-      const topic=el('div','','phrase-topic');
-      const titleText=el('div');
-      const chineseTitle=el('strong','最近怎么样？');
-      chineseTitle.lang='zh-Hans';
-      titleText.append(chineseTitle,el('span','Zuìjìn zěnmeyàng? · Как жизнь?'));
       screenLabel.classList.add('phrase-screen-count');
-      topic.append(titleText,screenLabel);
-      view.insertBefore(topic,title);
+      title.append(screenLabel);
+      view.insertBefore(makeOriginalLessonBanner(),title);
     }
     if(substep===1){
       const key=phrase(['死','sǐ','Умирать, смерть']);
