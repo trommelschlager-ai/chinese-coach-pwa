@@ -45,7 +45,8 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   let callRecap=[],callLastLine=null;
   let messageReply=typeof saved.messageReply==='string'?saved.messageReply:'';
   let challengeRecap=[],challengeWasAssisted=false;
-  let callPinyinVisible=true;
+  let callPinyinVisible=true,callTranslationVisible=true;
+  const lessonOneCallLanguageControls=lessonKey==='panda-street-hsk2-lesson1-flow';
   let practice = newPractice();
 
   function el(tag, text = '', cls = '') {
@@ -75,7 +76,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     const hanzi = el('div', zh, 'zh');
     hanzi.lang = 'zh-Hans';
     if (speaker) card.append(el('strong', speaker, 'sub'));
-    card.append(hanzi, el('div', py, 'py'), el('div', ru));
+    card.append(hanzi, el('div', py, 'py'), el('div', ru, 'ru'));
     return card;
   }
   function details(label, ...nodes) {
@@ -355,7 +356,14 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     const status = statusLine();
     const currentCard=phrase(current);currentCard.classList.add('call-phrase');
     const pinyin=currentCard.querySelector('.py');pinyin.hidden=!callPinyinVisible;
-    const pinyinToggle=button('汉',()=>{callPinyinVisible=!callPinyinVisible;pinyin.hidden=!callPinyinVisible;pinyinToggle.setAttribute('aria-pressed',String(callPinyinVisible))},'call-pinyin');
+    const syncCallLanguage=()=>{
+      for(const card of host.querySelectorAll('.call-phrase,.call-response')){
+        const py=card.querySelector('.py'),ru=card.querySelector('.ru');
+        if(py)py.hidden=!callPinyinVisible;
+        if(ru)ru.hidden=!callTranslationVisible;
+      }
+    };
+    const pinyinToggle=button(lessonOneCallLanguageControls?'Pīnyīn':'汉',()=>{callPinyinVisible=!callPinyinVisible;if(lessonOneCallLanguageControls)syncCallLanguage();else pinyin.hidden=!callPinyinVisible;pinyinToggle.setAttribute('aria-pressed',String(callPinyinVisible))},'call-pinyin');
     pinyinToggle.setAttribute('aria-label','Показать или скрыть пиньинь');pinyinToggle.setAttribute('aria-pressed',String(callPinyinVisible));currentCard.append(pinyinToggle);host.append(currentCard);
     if(state.last?.message&&state.last.kind!=='answer')host.append(el('p',state.last.message,'sub'));
     if (state.last?.reciprocal || state.last?.kind === 'question') {
@@ -404,6 +412,24 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     const speak = speech(field, status, true);
     const audio = button('♪',()=>playClips([current],status),'call-repeat');
     audio.disabled=!audioAvailable([current]);audio.setAttribute('aria-label','Послушать Панду');currentCard.append(audio);
+    if(lessonOneCallLanguageControls){
+      const translate=button('Перевод',()=>{callTranslationVisible=!callTranslationVisible;syncCallLanguage();translate.setAttribute('aria-pressed',String(callTranslationVisible))},'call-translation');
+      translate.setAttribute('aria-label','Показать или скрыть перевод');
+      translate.setAttribute('aria-pressed',String(callTranslationVisible));
+      const languageControls=el('div','','call-language-controls');
+      languageControls.append(pinyinToggle,translate,audio);
+      currentCard.append(languageControls);
+      const languageStyle=el('style');
+      languageStyle.textContent=`
+        body[data-screen="call"][data-call-state="active"] main #view .call .call-phrase:has(.call-language-controls){padding:6px;min-height:0;border-top:0;place-content:stretch;gap:3px}
+        .call .call-language-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+        body[data-screen="call"][data-call-state="active"] main #view .call .call-language-controls button{position:static;transform:none;width:100%;height:auto;min-height:44px;padding:3px;border:1px solid #d5a74d;border-radius:22px;background:linear-gradient(#514232,#151419);color:#ffe4a3;font-size:12px;line-height:1.15;display:grid;place-items:center}
+        body[data-screen="call"][data-call-state="active"] main #view .call .call-language-controls button[aria-pressed="true"]{background:linear-gradient(#38a747,#17672b);border-color:#bce39a;color:white}
+        body[data-screen="call"][data-call-state="active"] main #view .call .call-language-controls .call-repeat{font-size:22px}
+      `;
+      host.append(languageStyle);
+      syncCallLanguage();
+    }
     const help = lesson.callHints[prompt.zh] || 'Можно ответить коротко.';
     field.hidden=true;send.hidden=true;
     const showText=phoneButton('Написать','message',()=>{stopSpeech();stopAudio();field.hidden=false;send.hidden=false;field.focus()});
@@ -461,7 +487,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     step = next;
     writing = false;
     if (step === -1) {
-      selected = [];wordPage=0;phraseIndex=0;callPinyinVisible=true;
+      selected = [];wordPage=0;phraseIndex=0;callPinyinVisible=true;callTranslationVisible=true;
       practice = newPractice();
       callRecap=[];callLastLine=null;challengeRecap=[];challengeResult=null;challengeWasAssisted=false;
     }
@@ -1010,7 +1036,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           host.append(phrase(farewell));
           const replay=playControl([farewell],'Прослушать прощание',status);if(replay)host.append(replay);host.append(status);
         }
-        const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];const ask=()=>{if(version!==screenVersion)return;if(!playClips([question],live))live.textContent='Вопрос доступен по тексту.'};pendingCallGreeting=setTimeout(async()=>{
+        const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callTranslationVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];const ask=()=>{if(version!==screenVersion)return;if(!playClips([question],live))live.textContent='Вопрос доступен по тексту.'};pendingCallGreeting=setTimeout(async()=>{
           pendingCallGreeting=null;
           if(version!==screenVersion)return;
           const request=new AbortController();greetingRequest=request;
