@@ -50,3 +50,31 @@ html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!i
 #pg-classic-call .pgc-examples{display:grid;gap:6px;margin:8px 0}
 #pg-classic-call .pgc-close{width:100%}
 @media(max-height:700px){#pg-classic-call .pgc-screen{gap:4px;padding-top:5px}#pg-classic-call .pgc-active{gap:4px}#pg-classic-call .pgc-hero{max-height:27dvh}#pg-classic-call .pgc-question{min-height:70px;padding:7px}#pg-classic-call .pgc-round{width:clamp(60px,19vw,84px)}#pg-classic-call .pgc-wave{max-height:24px}}
+
+/* Reference comparison: use the available height without distorting source artwork. */
+#pg-classic-call .pgc-screen{min-height:100dvh;padding-inline:10px}
+#pg-classic-call .pgc-hero{mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 100%)}
+#pg-classic-call .pgc-incoming{justify-content:center;gap:8px}
+#pg-classic-call .pgc-incoming .pgc-hero{max-height:48dvh;margin-bottom:clamp(8px,2.4dvh,22px)}
+#pg-classic-call .pgc-incoming h1{font-size:clamp(22px,6.6vw,32px);line-height:1.15}
+#pg-classic-call .pgc-incoming p:not(.pgc-ready){font-size:clamp(14px,4.2vw,19px)}
+#pg-classic-call .pgc-ready:empty{display:none}
+#pg-classic-call .pgc-incoming .pgc-calls{margin-top:clamp(14px,3.8dvh,35px);gap:clamp(28px,10vw,50px)}
+#pg-classic-call .pgc-active{justify-content:space-between}
+#pg-classic-call .pgc-wave{max-height:52px;width:100%;margin-top:0;object-fit:contain}
+#pg-classic-call .pgc-round{width:clamp(82px,26vw,118px)}
+#pg-classic-call .pgc-active .pgc-calls{gap:clamp(18px,7vw,32px)}
+#pg-classic-call .pgc-round img{aspect-ratio:1;object-fit:contain}
+#pg-classic-call .pgc-question{min-height:clamp(88px,13dvh,118px)}
+#pg-classic-call .pgc-actions button{min-height:clamp(48px,7.1dvh,64px)}
+#pg-classic-call .pgc-actions span{font-size:clamp(11px,3.25vw,13px)}
+@media(max-height:700px){
+ #pg-classic-call .pgc-screen{gap:4px;padding-top:5px}
+ #pg-classic-call .pgc-active{gap:4px;justify-content:space-between}
+ #pg-classic-call .pgc-hero{max-height:27dvh}
+ #pg-classic-call .pgc-question{min-height:70px;padding:7px}
+ #pg-classic-call .pgc-round{width:clamp(70px,22vw,90px)}
+ #pg-classic-call .pgc-actions button{min-height:44px}
+ #pg-classic-call .pgc-wave{max-height:25px}
+ #pg-classic-call .pgc-incoming .pgc-calls{margin-top:12px}
+}
