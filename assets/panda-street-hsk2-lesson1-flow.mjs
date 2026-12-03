@@ -1503,7 +1503,7 @@ body[data-screen="lesson"][data-stage="7"] .nav>button.green::before{
     for(const [panel,rect] of [[errorPanel,[119,1056,105,98]],[reviewPanel,[113,1182,105,95]],[progressPanel,[118,1303,101,88]]]){
       const summary=panel.querySelector('summary');summary.removeAttribute('data-symbol');const icon=approvedCrop('02','08-recap.png',rect);icon.classList.add('recap-native-icon');summary.prepend(icon);
       panel.setAttribute('name','street-recap-details');
-      panel.addEventListener('toggle',()=>{if(panel.open)for(const other of panels.children)if(other!==panel)other.open=false});
+      panel.addEventListener('toggle',()=>{if(panel.open)for(const other of panels.querySelectorAll('details'))if(other!==panel)other.open=false});
       panels.append(panel);
     }
     style.textContent+=`
@@ -1515,6 +1515,21 @@ body[data-stage="7"] #view .recap-native-icon{width:clamp(26px,8vw,33px);height:
 body[data-stage="7"] #view .recap-actions>details{border:2px solid #fff0c4;box-shadow:inset 0 0 0 1px #c38949,inset 0 2px 3px #fffbee,0 3px 4px #8f4b1544}
 body[data-screen="lesson"][data-stage="7"] main .nav>button.green{background:linear-gradient(#a7ec29 0%,#57b411 13%,#247606 49%,#104403 88%,#41930c);border-color:#f5dc8a;box-shadow:inset 0 0 0 1px #83d421,inset 0 2px 5px #f0ffb3,0 3px 4px #71400b88}
 @media(max-height:700px){body[data-stage="7"] #view .recap-native-icon{width:26px;height:26px;margin-right:5px}}
+`;
+    const recapSides=el('div','','recap-native-sides');recapSides.setAttribute('aria-hidden','true');
+    const left=approvedCrop('02','08-recap.png',[0,1047,59,352]),right=approvedCrop('02','08-recap.png',[880,1047,61,352]);left.classList.add('recap-side-left');right.classList.add('recap-side-right');recapSides.append(left,right);panels.prepend(recapSides);
+    style.textContent+=`
+body[data-stage="7"] #view .recap-actions{position:relative;isolation:isolate;padding-inline:clamp(7px,3vw,12px)}
+body[data-stage="7"] #view .recap-native-sides{position:absolute;inset:0;pointer-events:none;z-index:-1}
+body[data-stage="7"] #view .recap-native-sides svg{position:absolute;height:100%;width:clamp(12px,4vw,18px)}
+body[data-stage="7"] #view .recap-side-left{left:0;top:0}
+body[data-stage="7"] #view .recap-side-right{right:0;top:0}
+body[data-stage="7"] #view .recap-actions>details>summary{font-size:clamp(16px,4.7vw,21px);font-weight:850}
+body[data-stage="7"] #view .recap-actions>details>summary::after{font-weight:900;color:#713507}
+body[data-stage="7"] #view .recap-story-header{position:relative}
+body[data-stage="7"] #view .recap-story-header h2{color:#fff9dd;text-shadow:0 1px 2px #315800}
+body[data-stage="7"] #view .recap-story{background:radial-gradient(ellipse at 50% 30%,#fffdf1,#ffdfa5)}
+@media(max-height:700px){body[data-stage="7"] #view .recap-actions>details>summary{font-size:16px}}
 `;
     view.append(panels);
     const recapProgress=el('div','','recap-progress');recapProgress.setAttribute('aria-label','Этап 8 из 8');
