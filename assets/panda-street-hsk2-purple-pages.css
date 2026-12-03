@@ -59,5 +59,8 @@ nav span {font-weight:850;font-variant-numeric:tabular-nums}
 .teaching-actions button {flex:1}
 .facts {min-height:clamp(118px,24dvh,218px);display:grid;align-content:space-evenly}
 .cover-art {flex:none;height:auto;aspect-ratio:265 / 292}
-.facts {flex:1;min-height:0}
-.start {height:clamp(54px,11dvh,92px)}
+.cover-facts-panel {position:relative;display:flex;flex:1;width:100%;min-height:0;padding:0 1.5% 0 11.7%}
+.cover-street-edge {position:absolute;inset:0 auto 0 0;width:11.4%;height:100%}
+.facts {flex:1;min-height:0;margin:0;padding:4px 8px;line-height:1.13}
+.facts strong {font-weight:850}
+.start {height:auto;aspect-ratio:265 / 65}

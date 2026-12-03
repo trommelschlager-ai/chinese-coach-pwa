@@ -62,7 +62,12 @@ export function mountPurpleCover(host, {lesson, start}) {
   portrait.removeAttribute('aria-hidden');
   portrait.setAttribute('role','img');
   portrait.setAttribute('aria-label','Panda Street HSK2. Урок 1. ' + lesson.title.join(' · '));
+  const factsPanel = element('div', '', 'cover-facts-panel');
+  const streetEdge = art([0, 292, 30, 125]);
+  streetEdge.classList.add('cover-street-edge');
+  streetEdge.setAttribute('preserveAspectRatio','xMinYMin meet');
   const facts = element('ul', '', 'facts');
+  factsPanel.append(streetEdge,facts);
   const labels = [
     lesson.words.length + ' новых слов',
     lesson.phrases.length + ' разговорных фраз',
@@ -70,16 +75,17 @@ export function mountPurpleCover(host, {lesson, start}) {
     'Аудирование и произношение',
     'Диалог и звонок с Пандой'
   ];
+  const icons = [[53,297,25,24],[53,321,25,22],[52,342,26,22],[52,363,26,22],[52,384,26,23]];
   labels.forEach((label,index) => {
     const row=element('li');
-    row.append(art([47,298+index*23,33,23]),document.createTextNode(label));
+    row.append(art(icons[index]),document.createTextNode(label));
     facts.append(row);
   });
   const startButton = control('Начать урок',start,'start');
-  const buttonArt = art([10,418,248,58]);
+  const buttonArt = art([0,417,265,65]);
   startButton.append(buttonArt);
   startButton.classList.add('image-control');
-  screen.append(portrait,facts,startButton);
+  screen.append(portrait,factsPanel,startButton);
 }
 
 function navigation(screen, back, next, text, marker) {

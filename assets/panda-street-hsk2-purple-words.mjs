@@ -1,6 +1,7 @@
 // Approved 03 Dec 2026 purple/gold lesson 1 vocabulary layout.
 // Keep curriculum, audio callbacks and handwriting from the original lesson.
 import {purpleArt} from './panda-street-hsk2-purple-art.mjs';
+const wordsFrame=new URL('../docs/design-lock/lesson1-purple/screens/01-words.png',import.meta.url).href;
 const art = rect => purpleArt('01-words.png', [244, 482], rect);
 const wordArt = {
   最近: [20, 91, 39, 36],
@@ -12,7 +13,7 @@ const wordArt = {
 const CSS=`
 *{box-sizing:border-box}
 :host{display:block;width:100%;color:#302015;font:16px/1.12 system-ui,sans-serif}
-.screen{position:relative;width:100%;height:100dvh;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:4px;padding:max(4px,env(safe-area-inset-top)) 7px max(5px,env(safe-area-inset-bottom));background:linear-gradient(145deg,#fff1ce,#ffe7b0 52%,#e0aa53);border:3px double #c9882d;border-radius:20px;box-shadow:inset 0 0 0 2px #fff2cc;overflow:hidden}
+.screen{position:relative;width:100%;height:100dvh;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:4px;padding:max(4px,env(safe-area-inset-top)) 7px max(5px,env(safe-area-inset-bottom));background:linear-gradient(145deg,#fff1ce,#ffe7b0 52%,#e0aa53);border:3px double #c9882d;border-radius:20px;box-shadow:inset 0 0 0 2px #fff2cc;overflow:hidden;border-image:url("${wordsFrame}") 5 / 5px stretch}
 .brand{height:clamp(34px,6.4dvh,52px);position:relative;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff4d9;background:#3c2117;border-radius:13px 13px 7px 7px;overflow:hidden;font:italic 900 clamp(20px,6vw,28px) Georgia,serif}
 .brand strong{font:800 14px system-ui;background:#845316;color:#fff4dc;border:1px solid #ffdc7f;border-radius:99px;padding:4px 8px}
 .brand .purple-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -34,7 +35,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .audio svg{width:24px;height:24px}.audio .purple-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .write{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:44px;border:2px solid #fff4d8;border-radius:13px;background:linear-gradient(#fffaf0,#ffdfa4);color:#4b2514;padding:4px 8px;box-shadow:inset 0 0 0 1px #c99553}
 .write span{font-size:clamp(12px,3.6vw,16px)}.write strong{font-size:clamp(16px,5vw,23px)}
-.nav{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:4px;align-items:center}
+.nav{display:grid;grid-template-columns:clamp(56px,22vw,85px) minmax(0,1fr) clamp(56px,22vw,85px);gap:4px;align-items:center}
 .nav>button{position:relative;color:transparent;background:linear-gradient(#fff6bd,#ffd46c);border:2px solid #c88b22;border-radius:99px;box-shadow:inset 0 2px 3px #fffbee,0 2px 3px #8f4b1544;font-size:28px;padding:0}
 .nav>button.svg-arrow{background:none;border:0;box-shadow:none}
 .svg-arrow svg{position:absolute;inset:0;width:100%;height:100%}
