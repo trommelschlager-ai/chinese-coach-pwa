@@ -139,6 +139,7 @@ with sync_playwright() as pw:
     page.get_by_role("button", name="Выключить звук", exact=True).click()
     assert page.get_by_role("button", name="Включить звук", exact=True).is_visible()
     page.get_by_role("button", name="Послушать Панду", exact=True).click()
+    assert page.locator("#purple-call > [role=status]").inner_text().startswith("为什么有点累？")
     page.get_by_role("button", name="Включить звук", exact=True).click()
     page.get_by_role("button", name="Завершить", exact=True).click()
     assert page.locator("body").get_attribute("data-audio-playing") == "no"
