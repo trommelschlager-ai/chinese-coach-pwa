@@ -1135,7 +1135,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       nav.append(stageIndicator,button('К звонку',openLessonCall,'primary'));
     }
     if(step===4&&callScreen){
-      const host=el('section','','call');view.append(host);host.append(callPortrait(callActive));
+      const host=el('section','','call');view.append(host);host.append(callPortrait(callActive, lessonOneCallLanguageControls));
       if(!callEnded)host.append(callTrim(callActive));
       if(callActive)host.append(callTimer());
       if(!callActive){
