@@ -16,11 +16,13 @@ jobs:
       - name: Syntax
         run: |
           node --check assets/panda-ai-call-pilot-v1.mjs
+          node --check assets/panda-ai-classic-hints-v2.mjs
+          node --check assets/panda-ai-call-ringer-v1.mjs
           node --check assets/panda-ai-call-voice-v1.mjs
           node --check assets/panda-hsk2-preview-core-v1.mjs
           node --check assets/hsk1-first-v189.js
       - name: Voice and isolation regression
-        run: node --test tests/panda-ai-call-voice-v1.test.mjs tests/panda-ai-call-reactions-v1.test.mjs tests/panda-ai-xiaoxiao-voice-boundary-v1.test.mjs
+        run: node --test tests/panda-ai-call-voice-v1.test.mjs tests/panda-ai-call-reactions-v1.test.mjs tests/panda-ai-xiaoxiao-voice-boundary-v1.test.mjs tests/panda-ai-classic-hints-v2.test.mjs
   import-art:
     if: github.ref == 'refs/heads/feature/panda-ai-call-voice-20261203'
     permissions:
