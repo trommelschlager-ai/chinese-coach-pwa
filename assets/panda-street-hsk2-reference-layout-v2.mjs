@@ -126,6 +126,21 @@ const LESSON1_SHADOW = `
 .ref-native-root[data-ref-kind=words] .nav .dot{background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:none!important;border-radius:999px!important}
 @media(max-height:700px){.ref-native-root[data-ref-kind=words] .ref-writing-caption{display:none}.ref-native-root[data-ref-kind=words] .write-cell b.ref-writing-glyph{max-width:43px}.ref-native-root[data-ref-kind=words] .ref-writing-copy{gap:1px}}
 
+
+/* Lesson 1 / 01-words: restore the reference footer and handwriting composition.
+   The page selectors, handwriting action and existing audio stay interactive. */
+.ref-native-root[data-ref-kind=words].native-words-layout .nav{display:grid;grid-template-columns:minmax(76px,.85fr) auto minmax(0,2.1fr);align-items:center;gap:4px;padding:2px 3px}
+.ref-native-root[data-ref-kind=words].native-words-layout .nav > #prev{width:100%;min-width:0;min-height:44px;font-size:clamp(14px,4.2vw,18px);padding:3px}
+.ref-native-root[data-ref-kind=words].native-words-layout .nav > #next{width:100%;min-width:0;padding:3px;font-size:clamp(19px,5.6vw,25px)}
+.ref-native-root[data-ref-kind=words] .nav .dots{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:0;padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important}
+.ref-native-root[data-ref-kind=words] .nav .dot{display:grid;place-items:center;position:relative;width:28px;height:44px;min-height:44px;padding:0;outline-offset:-2px}
+.ref-native-root[data-ref-kind=words] .nav .dot::before{width:10px;height:10px;border-radius:50%;border:1px solid #aa7735;background:linear-gradient(#f9e3b2,#c8995c);box-shadow:inset 0 1px 2px #fff3cc}
+.ref-native-root[data-ref-kind=words] .nav .dot[aria-current=true]::before{border-color:#478715;background:radial-gradient(circle at 36% 25%,#dcff9e,#64ac20 60%,#317407);box-shadow:0 0 0 1px #e6ed97}
+.ref-native-root[data-ref-kind=words].native-words-layout .write-cell:has(.ref-writing-grid){grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center}
+.ref-native-root[data-ref-kind=words].native-words-layout .write-cell b.ref-writing-glyph{width:100%;max-width:clamp(38px,16vw,64px);max-height:100%;align-self:center}
+.ref-native-root[data-ref-kind=words].native-words-layout .ref-writing-copy{align-content:center;justify-items:start}
+.ref-native-root[data-ref-kind=words].native-words-layout .ref-writing-caption{grid-column:1/-1;align-self:end;font-weight:850}
+@media(max-height:700px){.ref-native-root[data-ref-kind=words].native-words-layout .write-cell:has(.ref-writing-grid){grid-template-rows:minmax(0,1fr)}.ref-native-root[data-ref-kind=words].native-words-layout .write-cell b.ref-writing-glyph{max-width:43px}.ref-native-root[data-ref-kind=words].native-words-layout .ref-writing-caption{display:none}}
 `;
 const LESSON1_DOCUMENT = `
 body[data-screen=lesson] main.ref-native-root[data-ref-kind] #view .street-original-topic{box-shadow:0 2px 3px #8f4b1544}
