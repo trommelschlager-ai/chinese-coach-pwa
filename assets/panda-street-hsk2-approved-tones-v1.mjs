@@ -111,6 +111,37 @@ export function mountApprovedTones(host,opts){
 .listen-row :is(.rate,.analysis){border:2px solid #fff3cc;box-shadow:inset 0 0 0 1px #c38b43,inset 0 2px 3px #fffbee,0 3px 4px #7f44195a}
 @media(max-height:700px){.listen-row .native-tone-art,.listen-row .mic .native-tone-art{width:22px;height:22px}}
 `;
+ const pagoda=nativeToneArt([778,639,159,108]);pagoda.classList.add('tone-landscape');phrase.append(pagoda);
+ const leaves=nativeToneArt([0,1085,76,102]);leaves.classList.add('tone-bamboo');screen.append(leaves);
+ style.textContent+=`
+.screen{position:relative;isolation:isolate}
+.phrase{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 68% 32%,#fffdf2,#ffe3a8);border:2px solid #ffedc1;box-shadow:inset 0 0 0 1px #c89352,inset 0 2px 3px #fff9e0,0 3px 4px #8f4b1544}
+.phrase .tone-landscape{position:absolute;right:0;bottom:0;width:24%;height:auto;z-index:-1;pointer-events:none}
+.screen .tone-bamboo{position:absolute;left:1px;bottom:26%;width:clamp(17px,5vw,25px);height:auto;z-index:-1;pointer-events:none}
+.heading{background:linear-gradient(#ecaa41,#9e4c08 34%,#653006 80%,#a96012);border-color:#ffe49a;box-shadow:inset 0 0 0 1px #a95b15,inset 0 0 0 2px #ffd06a,inset 0 3px 3px #fff3c188,0 3px 4px #71360466}
+.heading h1{font-size:clamp(15px,4.35vw,22px);font-weight:900;line-height:1.04}
+.phrase .hanzi{font-size:clamp(27px,9vw,39px);line-height:1.04;font-weight:900;color:#41130b}
+.phrase .translation{font-weight:850;font-size:clamp(15px,4.5vw,20px)}
+.tone-guide{font-weight:900;background:linear-gradient(#93cf32,#438b0c 46%,#275906);border-color:#e4eea2;box-shadow:inset 0 1px 2px #ebffb1,0 2px 3px #8f4b1544}
+.tones{position:relative;padding-left:17px}
+.tones::before{content:"5\\A 4\\A 3\\A 2\\A 1";white-space:pre;position:absolute;left:3px;bottom:5px;font:800 9px/9px system-ui;color:#5a210d}
+.tone svg{border-bottom:1px solid #bd975d88}
+.listen-row button{font-weight:900}
+.listen-row :is(.listen,.mic){background:linear-gradient(#fffde6,#ecf5ac 45%,#c7e46a 85%,#ddf289);color:#4d210d;border-color:#fff9d6;box-shadow:inset 0 0 0 1px #9fbd48,inset 0 2px 3px #fffef1,0 3px 4px #8f4b1544}
+@media(max-height:700px){.tones::before{font-size:7px;line-height:6px;bottom:5px}.phrase .hanzi{font-size:clamp(25px,8.5vw,32px)}.phrase .translation{font-size:15px}}
+
+/* Reference gold enamel: layered bright rim and specular highlight, with real labels. */
+.nav .gold{
+ background:linear-gradient(180deg,#ffc94d 0%,#e49328 8%,#a65008 28%,#713006 61%,#542003 85%,#a8590a 100%);
+ border-color:#ffe8a0;
+ box-shadow:inset 0 0 0 1px #b66a12,inset 0 0 0 2px #ffc34e,inset 0 3px 4px #fff3c199,inset 0 -2px 3px #f49a20,0 3px 4px #71360477;
+ color:#fff9e6;font-weight:900;text-shadow:0 1px 2px #512003;
+}
+.nav .gold:active{transform:translateY(1px);filter:brightness(.93)}
+.nav-progress{font-weight:900;color:#4b190e}
+.nav-dots i[data-state=current]{box-shadow:0 0 0 1px #ffefb0,0 0 4px #ffad00}
+
+`;
  const extra=document.createElement('button');extra.type='button';extra.className='extra';extra.textContent='Другой пример';status.after(extra);
  const release=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;mic.dataset.recording='false';wave.dataset.recording='false';mic.setAttribute('aria-label','Записать произношение');mic.disabled=disposed||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder;};
  const stop=()=>{if(rec?.state==='recording')rec.stop()};
