@@ -110,7 +110,14 @@ function applyNativeCoverTrim(root){
 
 export function mountApprovedCover(host,onStart){
   const shell=document.createElement('div');shell.className='approved-cover-host';host.append(shell);
-  const root=shell.attachShadow({mode:'open'});const style=document.createElement('style');style.textContent=CSS+ILLUSTRATED_COVER+COVER_FINISH_CSS+"\n/* CI 325: use the space in the original 2x4 tile layout for its artwork and labels. */\n@media(min-height:720px){\n.cover .map-tile{gap:7px;padding:4px 5px}\n.cover .stage-icon{flex:0 0 clamp(39px,11.7vw,49px);width:clamp(39px,11.7vw,49px)}\n.map-copy strong{font-size:clamp(12px,3.55vw,16px)}\n.map-copy small{font-size:clamp(10px,2.95vw,13px)}\n}\n.cover .start{background:linear-gradient(#ffc54a,#ae5709 38%,#5f2704);border:3px solid #ffe18d;box-shadow:inset 0 0 0 1px #c46d11,inset 0 3px 4px #ffedac99,0 3px 5px #653206aa}\n";const frame=document.createElement('div');frame.className='cover-shell';frame.innerHTML=MARKUP;style.textContent+=COVER_NATIVE_TRIM;root.append(style,frame);applyNativeCoverTrim(root);
+  const root=shell.attachShadow({mode:'open'});const style=document.createElement('style');style.textContent=CSS+ILLUSTRATED_COVER+COVER_FINISH_CSS+"\n/* CI 325: use the space in the original 2x4 tile layout for its artwork and labels. */\n@media(min-height:720px){\n.cover .map-tile{gap:7px;padding:4px 5px}\n.cover .stage-icon{flex:0 0 clamp(39px,11.7vw,49px);width:clamp(39px,11.7vw,49px)}\n.map-copy strong{font-size:clamp(12px,3.55vw,16px)}\n.map-copy small{font-size:clamp(10px,2.95vw,13px)}\n}\n.cover .start{background:linear-gradient(#ffc54a,#ae5709 38%,#5f2704);border:3px solid #ffe18d;box-shadow:inset 0 0 0 1px #c46d11,inset 0 3px 4px #ffedac99,0 3px 5px #653206aa}\n";const frame=document.createElement('div');frame.className='cover-shell';frame.innerHTML=MARKUP;style.textContent+=COVER_NATIVE_TRIM;style.textContent+=`
+/* Match the icon column to the actual sprite width; no text can overlap the artwork. */
+.cover .lesson-map .map-tile{grid-template-columns:clamp(32px,11.4vw,49px) minmax(0,1fr);gap:5px}
+.cover .lesson-map .stage-icon{width:100%;max-width:49px;min-width:0;justify-self:center}
+.cover .map-copy{min-width:0;overflow-wrap:normal}
+.cover .map-copy strong{overflow-wrap:break-word}
+@media(max-height:700px){.cover .lesson-map .map-tile{grid-template-columns:clamp(30px,10.4vw,43px) minmax(0,1fr);gap:4px}}
+`;root.append(style,frame);applyNativeCoverTrim(root);
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 104 941 505');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('class','reference-hero-crop');svg.setAttribute('role','img');svg.setAttribute('aria-label','Панда Street в очках и кожаной куртке; 最近怎么样？ — Как жизнь?');
   const crop=document.createElementNS('http://www.w3.org/2000/svg','image');crop.setAttribute('href',reference);crop.setAttribute('width','941');crop.setAttribute('height','1672');svg.append(crop);root.querySelector('.hero .art').replaceChildren(svg);
   root.getElementById('start').addEventListener('click',onStart);return root;
