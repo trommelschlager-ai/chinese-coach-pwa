@@ -1,7 +1,7 @@
 name: Panda Street HSK2 visual pilot
 on:
   push:
-    branches: ['integration/panda-go-release-20261201']
+    branches: ['integration/panda-go-release-20261201', 'feature/panda-ai-call-voice-20261203']
     paths:
       - 'panda-street-hsk2-pilot.html'
       - 'assets/panda-street-hsk2-*'
@@ -24,7 +24,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    if: startsWith(github.head_ref, 'feature/street-hsk2-') || (github.head_ref == 'integration/panda-go-release-20261201' || github.ref_name == 'integration/panda-go-release-20261201')
+    if: github.ref_name == 'feature/panda-ai-call-voice-20261203' || startsWith(github.head_ref, 'feature/street-hsk2-') || (github.head_ref == 'integration/panda-go-release-20261201' || github.ref_name == 'integration/panda-go-release-20261201')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
