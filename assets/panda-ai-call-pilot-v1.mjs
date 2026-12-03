@@ -20,16 +20,16 @@ async function mount(){
  <div class="pgc-timer"><span aria-hidden="true">🎙</span><time>00:00</time></div><div class="pgc-phase" role="status">Панда готова</div>
  <img class="pgc-hero" src="${art}conversation-hero.webp" alt="Панда приветствует ученика">
  <div class="pgc-question" aria-live="polite" aria-atomic="true"><strong lang="zh-CN" class="pgc-zh"></strong><span class="pgc-py"></span><span class="pgc-ru"></span><small class="pgc-missing" hidden>Для этой фразы пока нет MP3</small></div>
- <div class="pgc-actions"><button type="button" class="pgc-repeat">↻<span>Повторить</span></button><button type="button" class="pgc-hint">💡<span>Подсказка и примеры</span></button><button type="button" class="pgc-speed">◴<span>Скорость 0.8×</span></button></div>
+ <div class="pgc-actions" role="group" aria-label="Помощь в разговоре"><button type="button" class="pgc-pinyin-toggle" aria-pressed="true" aria-label="Пиньинь"><i aria-hidden="true">ā</i><span>Пиньинь</span></button><button type="button" class="pgc-translation-toggle" aria-pressed="true" aria-label="Перевод"><i aria-hidden="true">文/A</i><span>Перевод</span></button><button type="button" class="pgc-repeat" aria-label="Повторить"><i aria-hidden="true">↻</i><span>Повторить</span></button><button type="button" class="pgc-hint" aria-label="Подсказка и примеры" aria-haspopup="dialog"><i aria-hidden="true">💡</i><span>Подсказка</span></button><button type="button" class="pgc-speed" aria-label="Скорость 0.8×"><i aria-hidden="true">◴</i><span>Скорость 0.8×</span></button></div>
  <div class="pgc-calls"><button type="button" class="pgc-round pgc-speak"><img src="${art}speak.webp" alt=""><span>Говорить</span></button><button type="button" class="pgc-round pgc-speaker" aria-label="Выключить громкую связь" aria-pressed="true"><span class="pgc-speaker-disk" aria-hidden="true">🔊</span><span>Динамик</span></button><button type="button" class="pgc-round pgc-hangup"><img src="${art}hangup.webp" alt=""><span>Завершить</span></button></div>
  <details class="pgc-text"><summary>Ответить текстом / помощь</summary><form><input maxlength="160" lang="zh-CN" aria-label="Ответ по-китайски" placeholder="Напиши по-китайски…"><button type="submit">Отправить</button></form><p class="pgc-status" role="status"></p><p class="pgc-feedback"></p></details>
  </div>
  <p class="pgc-art-warning" hidden>Тестовый экран: графика ещё не импортирована.</p>
  <img class="pgc-wave" src="${art}wave.webp" alt="">
  </div>
- <dialog class="pgc-options"><h2>Настройки разговора</h2><label><input type="checkbox" class="pgc-ring-enabled" checked> Мелодия звонка</label><label><input type="checkbox" class="pgc-vibrate-enabled" checked> Вибрация</label><button type="button" class="pgc-output-select" hidden>Выбрать аудиовыход устройства</button><p>Пиньинь и перевод остаются видны для каждой реплики Панды.</p><p>В пилоте проверяется смысл ответа. Оценка тонов не подтверждена.</p><button type="button" class="pgc-close">Готово</button></dialog>
- <dialog class="pgc-hints" aria-label="Подсказка и примеры"><h2>💡 Подсказка и примеры</h2><p class="pgc-hint-body"></p><div class="pgc-hint-switches"><label><input type="checkbox" class="pgc-hint-py" checked> Пиньинь</label><label><input type="checkbox" class="pgc-hint-ru" checked> Перевод</label></div><div class="pgc-examples" tabindex="0" aria-label="Примеры от простого к сложному"></div><p class="pgc-hint-status" role="status"></p><button type="button" class="pgc-close">Готово</button></dialog>`;
- const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=4';document.head.append(css);
+ <dialog class="pgc-options"><h2>Настройки разговора</h2><label><input type="checkbox" class="pgc-ring-enabled" checked> Мелодия звонка</label><label><input type="checkbox" class="pgc-vibrate-enabled" checked> Вибрация</label><button type="button" class="pgc-output-select" hidden>Выбрать аудиовыход устройства</button><p>Пиньинь и перевод включаются отдельно кнопками под репликой.</p><p>В пилоте проверяется смысл ответа. Оценка тонов не подтверждена.</p><button type="button" class="pgc-close">Готово</button></dialog>
+ <dialog class="pgc-hints" aria-label="Подсказка и примеры"><div class="pgc-sheet-grip" aria-hidden="true"></div><h2>💡 Подсказки и примеры</h2><p class="pgc-hint-body"></p><div class="pgc-hint-switches"><label><input type="checkbox" class="pgc-hint-py" checked> Пиньинь</label><label><input type="checkbox" class="pgc-hint-ru" checked> Перевод</label></div><div class="pgc-hint-levels" role="group" aria-label="Сложность примеров"><button type="button" data-level="all" aria-pressed="true">Все</button><button type="button" data-level="Простой" aria-pressed="false">Простые</button><button type="button" data-level="more" aria-pressed="false">Сложнее</button></div><div class="pgc-examples" tabindex="0" aria-label="Примеры от простого к сложному"></div><p class="pgc-hint-status" role="status"></p><button type="button" class="pgc-close">Готов говорить</button></dialog>`;
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=5';document.head.append(css);
  const q=s=>root.querySelector(s),bridge=()=>window.PandaApprovedBridge337;
  let ringStarted=false,ringSound='pending',ringVibration='pending',acceptTimer=0,accepted=false;
  const showRingStatus=()=>{
@@ -56,6 +56,8 @@ async function mount(){
  document.body.append(root);document.documentElement.dataset.classicCall='true';
  q('.pgc-back').onclick=ret;q('.pgc-decline').onclick=ret;q('.pgc-hangup').onclick=ret;
  const options=q('.pgc-options'),hints=q('.pgc-hints');
+ const bindTextToggle=(selector,line)=>{const button=q(selector),target=q(line);button.onclick=()=>{const show=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(show));target.classList.toggle('pgc-text-concealed',!show);target.setAttribute('aria-hidden',String(!show));};};
+ bindTextToggle('.pgc-pinyin-toggle','.pgc-py');bindTextToggle('.pgc-translation-toggle','.pgc-ru');
  q('.pgc-settings').onclick=()=>options.showModal();
  q('.pgc-enable-ring').onclick=beginRinging;
  for(const selector of ['.pgc-ring-enabled','.pgc-vibrate-enabled'])q(selector).onchange=()=>{if(root.dataset.phase==='incoming'&&ringStarted)beginRinging()};
@@ -86,7 +88,7 @@ async function mount(){
   q('.pgc-speak').disabled=speaking||cs.done;q('.pgc-speak').classList.toggle('recording',snap.active);
   q('.pgc-speak span').textContent=snap.active?'Стоп':'Говорить';q('.pgc-speak').setAttribute('aria-label',snap.active?'Остановить запись':'Говорить');
   q('.pgc-repeat').disabled=!snap.audioAvailable||cs.voiceBusy;
-  q('.pgc-speed span').textContent='Скорость '+rate+'×';
+  q('.pgc-speed span').textContent='Скорость '+rate+'×';q('.pgc-speed').setAttribute('aria-label','Скорость '+rate+'×');
   q('.pgc-status').textContent=snap.status||'';q('.pgc-feedback').textContent=snap.feedback||'';
   if(!hints.open&&!options.open&&snap.status&&snap.status!==last&&(/неуверенно|не удалось|не расслыш|недоступ|запрещ|не подходит|попробуй полной|ошибка распознавания/i.test(snap.status)))q('.pgc-text').open=true;
   last=snap.status;
@@ -102,6 +104,8 @@ async function mount(){
   hints.classList.toggle('no-translation',!q('.pgc-hint-ru').checked);
  };
  q('.pgc-hint-py').onchange=updateHints;q('.pgc-hint-ru').onchange=updateHints;
+ function filterHints(level){for(const btn of hints.querySelectorAll('[data-level]'))btn.setAttribute('aria-pressed',String(btn.dataset.level===level));for(const card of hints.querySelectorAll('.pgc-example'))card.hidden=!(level==='all'||(level==='more'?card.dataset.difficulty!=='Простой':card.dataset.difficulty===level));q('.pgc-examples').scrollTop=0;}
+ for(const btn of hints.querySelectorAll('[data-level]'))btn.onclick=()=>filterHints(btn.dataset.level);
  q('.pgc-hint').onclick=()=>{
   const b=bridge();if(!b||hints.open)return;
   b.callPilot?.pause();
@@ -109,7 +113,7 @@ async function mount(){
   const target=q('.pgc-examples');target.replaceChildren();q('.pgc-hint-status').textContent='';let unavailableAudio=0;
   q('.pgc-hint-body').textContent=examples.length?'Прочитай пример и произнеси свой ответ.':'Для этой реплики пока нет подготовленных примеров.';
   for(const item of examples){
-   const card=document.createElement('article');card.className='pgc-example';
+   const card=document.createElement('article');card.className='pgc-example';card.dataset.difficulty=item.level;
    const level=document.createElement('span');level.className='pgc-example-level';level.textContent=item.level;
    const zh=document.createElement('strong');zh.className='pgc-example-zh';zh.lang='zh-CN';zh.textContent=item.zh;
    const py=document.createElement('span');py.className='pgc-example-py';py.textContent=item.py;
@@ -117,11 +121,11 @@ async function mount(){
    card.append(level,zh,py,ru);
    const hasAudio=!!b.callPilot?.hintAudio(item.zh);if(!hasAudio)unavailableAudio++;
    const play=document.createElement('button');play.type='button';play.className='pgc-example-play'+(hasAudio?'':' unavailable');play.textContent=hasAudio?'▶':'🔊';play.disabled=!hasAudio;play.setAttribute('aria-label',hasAudio?'Прослушать '+item.zh:'Нет точной записи Xiaoxiao: '+item.zh);if(!hasAudio)play.title='Для этой фразы пока нет точной MP3-записи утверждённого голоса Xiaoxiao';
-   play.onclick=()=>{previewing=!!b.callPilot?.playHint(item.zh);q('.pgc-hint-status').textContent=previewing?'Прослушай и повтори самостоятельно.':''};card.append(play);
+   play.onclick=()=>{b.callPilot?.pause();previewing=!!b.callPilot?.playHint(item.zh);q('.pgc-hint-status').textContent=previewing?'Прослушай и повтори самостоятельно.':''};card.append(play);
    target.append(card);
   }
   q('.pgc-hint-status').textContent=unavailableAudio?`Точная озвучка Xiaoxiao есть для ${examples.length-unavailableAudio} из ${examples.length} фраз.`:'Для всех примеров есть точная озвучка Xiaoxiao.';
-  updateHints();hints.showModal();target.scrollTop=0;
+  updateHints();filterHints('all');hints.showModal();target.scrollTop=0;
  };
  hints.addEventListener('close',()=>{if(previewing)bridge()?.callPilot?.pause();previewing=false;q('.pgc-hint').focus({preventScroll:true})});
  q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';bridge().send(value);refresh()}};
