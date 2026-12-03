@@ -40,7 +40,8 @@ with sync_playwright() as p:
                 assert portrait["height"] >= 72, "Portrait must remain visible"
                 assert sizes["scrollHeight"] <= height+1, "Call must fit one viewport"
                 if name in ("06-active","06-followup"):
-                    assert page.locator(".call-round-row button").count()==4
+                    assert page.locator(".call-round-row button").count()==5
+                    assert page.locator(".call-primary-row button").count()==3
                     assert not page.locator(".call textarea").is_visible()
                     circles=page.locator(".call-round-row .call-glyph").evaluate_all("(nodes)=>nodes.map(n=>({w:n.clientWidth,h:n.clientHeight}))")
                     assert all(abs(c["w"]-c["h"])<=1 and c["w"]>=44 for c in circles)
@@ -94,7 +95,7 @@ with sync_playwright() as p:
             click("Подсказка")
             page.wait_for_function("window.__playedPack01.some(s=>s.endsWith('/12_you_can_say_okay.mp3'))", timeout=7000)
             click("Закрыть")
-            click("Написать")
+            click("Закрыть");click("Написать / помощь")
             assert page.locator(".call textarea").is_visible()
             click("Закрыть")
             assert not page.locator(".call textarea").is_visible()
