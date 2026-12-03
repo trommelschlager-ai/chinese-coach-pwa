@@ -1597,3 +1597,23 @@ body[data-screen="lesson"][data-stage="1"][data-substep="2"] main #view .street-
   }
   body[data-screen="lesson"][data-stage="1"][data-substep="2"] main #view .street-original-topic{height:clamp(49px,8.5dvh,62px)}
 }
+
+
+/* CI #332: compact desktop secrets view (1366×768), without changing mobile art. */
+@media(min-width:900px){
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view {
+    gap:4px;padding-block:3px;align-content:start;
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .street-original-topic{
+    max-height:48px;
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .phrase-teaching .secret-panda-art{
+    max-height:118px;width:100%;object-fit:contain;
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .phrase-focus{
+    padding-block:4px;gap:2px;
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .secret-example{
+    padding-block:4px;
+  }
+}
