@@ -238,6 +238,8 @@ with sync_playwright() as p:
             assert pinyin.is_visible()
             click("Показать или скрыть пиньинь")
             assert not pinyin.is_visible()
+            click("Показать или скрыть перевод")
+            assert not page.locator(".call-phrase .ru").is_visible()
             portrait = page.locator(".call-portrait")
             before_reply = portrait.bounding_box()
             assert before_reply, "active portrait must have a visible frame"
@@ -249,6 +251,9 @@ with sync_playwright() as p:
             for frame in (writing_reply, after_reply):
                 assert frame and all(abs(frame[key] - before_reply[key]) <= 1 for key in ("x", "width", "height")), "portrait resized during the call"
             assert not page.locator(".call-phrase .py").is_visible()
+            assert not page.locator(".call-phrase .ru").is_visible()
+            click("Показать или скрыть перевод")
+            assert page.locator(".call-phrase .ru").is_visible()
             click("Показать или скрыть пиньинь")
             assert page.locator(".call-phrase .py").is_visible()
             capture("06-followup")
@@ -442,11 +447,13 @@ with sync_playwright() as p:
         page.get_by_role("button",name="Подсказка",exact=True).click()
         page.get_by_role("button",name="Скорость ×1.0",exact=True).click()
         page.get_by_role("button",name="Выключить звук",exact=True).click()
+        page.get_by_role("button",name="Закрыть подсказки",exact=True).click()
         page.get_by_role("button",name="Послушать Панду",exact=True).click()
         assert page.evaluate("window.__lastAudio.playbackRate===0.9 && window.__lastAudio.muted")
+        page.get_by_role("button",name="Подсказка",exact=True).click()
         page.get_by_role("button",name="Включить звук",exact=True).click()
         page.get_by_role("button",name="Скорость ×0.9",exact=True).click()
-        page.get_by_role("button",name="Подсказка",exact=True).click()
+        page.get_by_role("button",name="Закрыть подсказки",exact=True).click()
         page.get_by_role("button",name="Написать",exact=True).click()
         page.locator(".call textarea").fill("你呢？")
         page.evaluate("window.__stablePortrait=document.querySelector('.call-portrait');window.__stableTimer=document.querySelector('.call-timer')")
@@ -526,7 +533,7 @@ with sync_playwright() as p:
         assert audio[1]["src"].endswith("/05.mp3"), "the approved opening question must follow the greeting"
         assert audio[1]["rate"]==1 and not audio[1]["error"]
         page.wait_for_function("window.__realCallAudio[1]?.ended",timeout=10000)
-        hint_play=page.get_by_role("button",name="Послушать подсказку",exact=True)
+        hint_play=page.get_by_role("button",name="Прослушать 你可以说：还行。",exact=True)
         assert not hint_play.is_visible()
         page.get_by_role("button",name="Подсказка",exact=True).click()
         assert page.get_by_text("你可以说：还行。",exact=True).is_visible()
@@ -534,15 +541,14 @@ with sync_playwright() as p:
         page.wait_for_function("window.__realCallAudio[2]?.ended",timeout=10000)
         hint_audio=page.evaluate("window.__realCallAudio[2]")
         assert hint_audio["src"].endswith("/12_you_can_say_okay.mp3") and hint_audio["started"] and not hint_audio["error"]
-        page.get_by_role("button",name="Другой пример",exact=True).click()
         assert page.get_by_text("你可以说：我有点累。",exact=True).is_visible()
-        assert not page.get_by_text("你可以说：还行。",exact=True).is_visible()
-        hint_play.click()
+        assert page.locator(".call-hints-list .call-hint-row").count()>=7
+        page.get_by_role("button",name="Прослушать 你可以说：我有点累。",exact=True).click()
         page.wait_for_function("window.__realCallAudio[3]?.ended",timeout=10000)
         tired_audio=page.evaluate("window.__realCallAudio[3]")
         assert tired_audio["src"].endswith("/13_you_can_say_tired.mp3") and tired_audio["started"] and not tired_audio["error"]
-        page.get_by_role("button",name="Другой пример",exact=True).click()
-        assert page.get_by_text("你可以说：还行。",exact=True).is_visible()
+        page.get_by_role("button",name="Закрыть подсказки",exact=True).click()
+        assert not page.locator(".call-help").is_visible()
         page.get_by_role("button",name="Написать",exact=True).click()
         page.get_by_role("textbox",name="Ответ Панде").fill("我有点累。")
         page.get_by_role("button",name="Отправить",exact=True).click()
