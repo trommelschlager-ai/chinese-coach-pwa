@@ -377,6 +377,14 @@ function approvedCrop(part,name,rect,source=[941,1672]){
   const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',rect.join(' '));svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','approved-crop');
   const img=document.createElementNS(ns,'image');img.setAttribute('href',designRoot+part+'/'+name);img.setAttribute('width',source[0]);img.setAttribute('height',source[1]);const clip=document.createElementNS(ns,'clipPath');const id='street-art-clip-'+(++cropSequence);clip.setAttribute('id',id);clip.setAttribute('clipPathUnits','userSpaceOnUse');const bounds=document.createElementNS(ns,'rect');['x','y','width','height'].forEach((key,i)=>bounds.setAttribute(key,rect[i]));clip.append(bounds);img.setAttribute('clip-path','url(#'+id+')');svg.append(clip,img);return svg;
 }
+function originalLessonTopic(node,part,name,rect){
+  node.classList.add('street-original-topic');
+  node.style.setProperty('--topic-ratio',rect[2]+'/'+rect[3]);
+  node.setAttribute('role','img');
+  node.setAttribute('aria-label','Урок 1. 最近怎么样？ Zuìjìn zěnmeyàng? — Как жизнь?');
+  node.replaceChildren(approvedCrop(part,name,rect));
+  return node;
+}
 function artwork(kind){
   const files={
     cover:['01','00-cover.png'],
@@ -593,9 +601,13 @@ function render() {
     const originalTopicStyle=el('style');originalTopicStyle.textContent="\n/* Approved static lesson-title crop; keep stage counts, controls and answers live. */\nbody[data-screen=\"lesson\"][data-stage=\"1\"] main #view .street-original-topic{width:100%;aspect-ratio:941/141;min-width:0;overflow:hidden;border-radius:10px;box-shadow:0 2px 3px #8f4b1544}\nbody[data-screen=\"lesson\"][data-stage=\"1\"] main #view .street-original-topic svg{display:block;width:100%;height:100%;max-height:none;filter:none}\nbody[data-screen=\"lesson\"][data-stage=\"1\"] main #view>h1{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 7px;line-height:1.12}\nbody[data-screen=\"lesson\"][data-stage=\"1\"] main #view>h1 .phrase-screen-count{flex:0 0 auto;margin-left:auto;max-width:90px;padding:4px 7px;border-radius:10px;color:#fff9e6;background:linear-gradient(#6fb22e,#276309);box-shadow:inset 0 1px 2px #c9ef81,0 1px 2px #6b581e66;font-size:clamp(10px,2.9vw,13px);line-height:1.12;text-align:center}\n@media(max-height:700px){body[data-screen=\"lesson\"][data-stage=\"1\"] main #view .street-original-topic{aspect-ratio:auto;height:clamp(38px,6.6dvh,52px)}body[data-screen=\"lesson\"][data-stage=\"1\"] main #view>h1{padding:2px 4px;font-size:clamp(15px,4.6vw,19px)}}\n";view.append(originalTopicStyle);
     const makeOriginalLessonBanner=()=>{
       const banner=el('div','','street-original-topic');
-      banner.setAttribute('role','img');banner.setAttribute('aria-label','Урок 1. 最近怎么样？ Zuìjìn zěnmeyàng? — Как жизнь?');
-      banner.append(approvedCrop('01','02a-phrases.png',[0,104,941,141]));
-      return banner;
+      const sources=[
+        ['02a-phrases.png',[0,104,941,141]],
+        ['02b-secrets.png',[0,108,941,119]],
+        ['02c-builder.png',[0,105,941,298]],
+        ['02d-practice.png',[0,104,941,111]]
+      ];
+      return originalLessonTopic(banner,'01',...sources[substep]);
     };
     if(substep===0){
       const item=streetPhrases[phraseIndex];
@@ -831,6 +843,7 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
     hanzi.lang='zh-Hans';
     topicText.append(hanzi,el('span',question[1]));
     topic.append(el('span','Урок 1','message-lesson'),topicText,el('span','Как жизнь?','phrase-screen-count'));
+    originalLessonTopic(topic,'02','05-messages.png',[0,109,941,125]);
     view.insertBefore(topic,title);
     const status=statusLine();
     const scene=el('div','','message-scene');
@@ -1010,6 +1023,7 @@ body[data-stage="6"] .nav .challenge-progress{display:grid;justify-items:center;
     const lesson=el('div','','challenge-lesson');
     const lessonTopic=el('span');lessonTopic.append(el('strong','最近怎么样？'),el('small','Zuìjìn zěnmeyàng?'));
     lesson.append(el('span','Урок 1'),lessonTopic,el('span','Как жизнь?'));
+    originalLessonTopic(lesson,'02','07-challenge.png',[0,106,941,124]);
     view.insertBefore(lesson,title);
     function challengeIcon(kind){
       const icon=el('span','','challenge-icon '+kind);icon.setAttribute('aria-hidden','true');return icon;
@@ -1261,6 +1275,7 @@ body[data-screen="lesson"][data-stage="7"] .nav>button.green::before{
     const topicChinese=el('strong',question[0]);topicChinese.lang='zh-Hans';
     topicText.append(topicChinese,el('small',question[1]));
     topic.append(el('span','Урок 1'),topicText,el('span','Как жизнь?'));
+    originalLessonTopic(topic,'02','08-recap.png',[0,104,941,116]);
     view.insertBefore(topic,title);
     const recapBadge=el('span','8/8','recap-stage');
     recapBadge.setAttribute('aria-label','Этап 8 из 8');
