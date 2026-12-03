@@ -402,9 +402,15 @@ function callPortrait(){
   const portrait=el('div','','call-portrait');
   portrait.setAttribute('role','img');portrait.setAttribute('aria-label','Panda Street в золотых очках и кожаной куртке');
   const image=callActive?approvedCrop('02','06b-active.png',[0,145,941,657]):approvedCrop('02','06a-incoming.png',[0,145,941,748]);
-  // Match the native artwork ratio, including the original gold arc and camera medallion.
+  // Keep the original gold medallion and portrait geometry; replace the misleading
+  // video pictogram with a real phone symbol. No camera or video is used.
   portrait.style.aspectRatio=callActive?'941 / 657':'941 / 748';
-  // Preserve the approved portrait; do not simulate speech by deforming a still image.
+  const ns='http://www.w3.org/2000/svg',cy=callActive?732:825;
+  const disk=document.createElementNS(ns,'circle');
+  disk.setAttribute('cx','471');disk.setAttribute('cy',String(cy));disk.setAttribute('r','36');disk.setAttribute('fill','#15161b');
+  const handset=phoneIcon('phone');handset.setAttribute('x','449');handset.setAttribute('y',String(cy-22));handset.setAttribute('width','44');handset.setAttribute('height','44');handset.setAttribute('stroke','#fff');
+  image.append(disk,handset);
+  // No deformation or simulated lip synchronization.
   portrait.append(image);return portrait;
 }
 function phoneIcon(kind){
@@ -920,6 +926,30 @@ body[data-stage="1"][data-substep="0"] .nav button{background:linear-gradient(#c
   }
   if(step===4&&callScreen){
     const host=el('section','','call');view.append(host);host.append(callPortrait());
+    if(!callEnded){
+      const trim=approvedCrop('02',callActive?'06b-active.png':'06a-incoming.png',callActive?[0,1606,941,66]:[0,1548,941,124]);
+      trim.classList.add('call-native-trim');host.append(trim);
+      const nativeCallStyle=el('style');
+      nativeCallStyle.textContent=`
+body[data-screen="call"] main #view .call{isolation:isolate;position:relative}
+body[data-screen="call"] main #view .call-native-trim{position:absolute;inset:auto 0 0;width:100%;height:auto;max-height:none;z-index:-1;pointer-events:none;display:block;opacity:1}
+body[data-screen="call"] main #view .call-portrait .approved-crop{display:block;width:100%;height:100%}
+body[data-screen="call"] main #view .call-incoming-actions .hang .phone-symbol{box-shadow:inset 0 3px 6px #ffc4a5aa,inset 0 -3px 7px #9f020d88,0 0 12px #ff171d44}
+body[data-screen="call"] main #view .call-incoming-actions .accept .phone-symbol{box-shadow:inset 0 3px 6px #c3ffa9aa,inset 0 -3px 7px #047a1688,0 0 12px #0ae63c44}
+body[data-screen="call"][data-call-state="active"] main #view .call .call-mic{box-shadow:inset 0 2px 6px #ddffb7bb,inset 0 -3px 8px #07590d88,0 0 14px #2aff4b55}
+body[data-screen="call"][data-call-state="active"] main #view .call-controls .hang{box-shadow:inset 0 2px 5px #ffb09caa,inset 0 -3px 6px #9d000e88,0 0 12px #ff343455}
+@media(min-height:720px) and (max-width:899px){
+ body[data-screen="call"][data-call-state="incoming"] main #view .call{padding-inline:7px;gap:6px;align-content:space-between}
+ body[data-screen="call"][data-call-state="incoming"] main #view .call-portrait{height:auto;max-height:41dvh;width:100%;aspect-ratio:941/748}
+ body[data-screen="call"][data-call-state="incoming"] main #view .call-incoming-actions .phone-symbol{width:clamp(72px,21.5vw,90px);height:clamp(72px,21.5vw,90px)}
+ body[data-screen="call"][data-call-state="incoming"] main #view .call-incoming-actions button{min-height:104px;gap:5px}
+ body[data-screen="call"][data-call-state="active"] main #view .call :is(.call-mic,.call-controls){width:94%}
+ body[data-screen="call"][data-call-state="active"] main #view .call .call-mic{min-height:clamp(58px,9dvh,74px)}
+}
+@media(max-height:700px){body[data-screen="call"] main #view .call-native-trim{max-height:38px}}
+`;
+      host.append(nativeCallStyle);
+    }
     if(callActive)host.append(callTimer());
     if(!callActive){
       host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p',callEnded?'Учебный звонок':'Входящий учебный звонок','call-caption'));
