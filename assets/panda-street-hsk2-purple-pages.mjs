@@ -137,7 +137,7 @@ const resultPages = {
 
 export function mountPurpleResults(host, {kind, rows, back, next, completed, checks}) {
   const {screen,art} = page(host,...resultPages[kind],8);
-  const body = element('section','','results');
+  const body = element('section','','results results-'+kind);
   if (kind === 'results') {
     const trophy = art([19,58,139,61]);
     trophy.classList.add('trophy');
@@ -151,12 +151,25 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
     meter.append(label);
     body.append(meter);
   }
-  const list = element('ul');
-  rows.forEach(row=>{
-    const item=element('li',row);
+  const list = element('ul','','results-list');
+  for(const row of rows){
+    const item=element('li');
+    if(kind==='errors'){
+      item.textContent=row;
+    }else{
+      const indicator=element('span','','result-indicator');
+      indicator.setAttribute('aria-label',row.done?'Выполнено':'В процессе');
+      if(row.done)indicator.append(purpleArt('19-progress.png',[162,309],[5,165,18,14]));
+      item.append(indicator,element('strong',row.label),element('span',row.value,'result-value'));
+    }
     list.append(item);
-  });
+  }
   body.append(list);
+  if(kind==='errors'){
+    const coach=art([4,243,50,33]);
+    coach.classList.add('review-coach');
+    body.append(coach);
+  }
   screen.append(body);
   navigation(screen,back,next,kind==='results'?'На обложку':'Далее');
 }

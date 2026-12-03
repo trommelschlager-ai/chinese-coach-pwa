@@ -612,7 +612,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   function render() {
     clearReferenceLayout();
     renderLesson();
-    if (!document.querySelector('.purple-page-host, #purple-call, .purple-challenge-brand, [data-purple-approved=yes]')) applyReferenceLayout();
+    if (!document.querySelector('.purple-page-host, #purple-call, .purple-challenge-brand, .purple-practice-brand, [data-purple-approved=yes]')) applyReferenceLayout();
     document.body.dataset.purplePage=document.querySelector('.purple-page-host')?'yes':'no';
   }
 
@@ -624,7 +624,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     const view = document.getElementById('view');
     const nav = document.getElementById('nav');
     nav.replaceChildren();
-    nav.classList.remove('purple-challenge-navigation');
+    nav.classList.remove('purple-challenge-navigation','purple-practice-navigation');
     view.replaceChildren();
     document.body.dataset.screen=step===4&&callScreen?'call':'lesson';
     document.body.dataset.stage=String(step);
@@ -1023,6 +1023,16 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           button('Сбросить',()=>{selected=[];render()}));
       }
       if(substep===3){
+        const art=rect=>purpleArt('07-practice.png',[251,391],rect);
+        if(lessonOneCallLanguageControls){
+          const brand=art([0,0,251,29]);
+          brand.classList.add('purple-practice-brand');
+          view.prepend(brand);
+          title.classList.add('purple-practice-title');
+          title.append(art([5,49,240,36]));
+          document.getElementById('home').closest('header').hidden=true;
+          document.getElementById('progress').hidden=true;
+        }
         const practiceTitleArt=approvedCrop('01','02d-practice.png',[56,316,110,80]);practiceTitleArt.classList.add('practice-title-art');title.prepend(practiceTitleArt);
         const questionCard=phrase(miniPractice.prompt);
         questionCard.classList.add('phrase-focus');
@@ -1046,7 +1056,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           const item=[hanzi,pinyin,translation];
           const hear=playControl([item],'Слушать',status)||button('Слушать',()=>{});
           hear.disabled=!audioAvailable([item]);hear.setAttribute('aria-label',(hear.disabled?'Озвучка пока недоступна: ':'Прослушать: ')+hanzi);hear.classList.add('practice-audio');
-          const icon=approvedCrop('01','02d-practice.png',[60,901,91,82]);hear.replaceChildren(icon);
+          const icon=lessonOneCallLanguageControls?art([202,125,43,39]):approvedCrop('01','02d-practice.png',[60,901,91,82]);hear.replaceChildren(icon);
           row.append(hear,text,el('span',translation));examples.append(row);
         }
         const entry=el('div','','practice-entry');
@@ -1073,10 +1083,21 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           control.querySelector('span').textContent='Нажми и говори';
           control.setAttribute('aria-label','Говорить');
         }
-        view.append(teaching,examples,practiceActions,entry,status);
+        if(lessonOneCallLanguageControls){
+          const practiceContent=el('div','','purple-practice-content');
+          practiceContent.append(questionCard,examples);
+          teaching.append(practiceContent);
+          view.append(teaching,practiceActions,entry,status);
+        }else view.append(teaching,examples,practiceActions,entry,status);
       }
       const progressMark=progressMarker({current:substep+1,total:4,className:'phrase-step-progress',dotsClass:'street-progress-dots',screen:true});
-      nav.replaceChildren(button('Назад',()=>{if(lessonOneCallLanguageControls && substep===0){phraseDetail=false;render()}else if(teachingDetail){teachingDetail=false;render()}else if(substep>=0){substep--;phraseDetail=false;render()}else go(0)}),progressMark,button('Далее',()=>{if(substep<3){substep++;teachingDetail=false;render()}else go(2)},'primary'));return;
+      nav.replaceChildren(button('Назад',()=>{if(lessonOneCallLanguageControls && substep===0){phraseDetail=false;render()}else if(teachingDetail){teachingDetail=false;render()}else if(substep>=0){substep--;phraseDetail=false;render()}else go(0)}),progressMark,button('Далее',()=>{if(substep<3){substep++;teachingDetail=false;render()}else go(2)},'primary'));
+      if(lessonOneCallLanguageControls&&substep===3){
+        nav.classList.add('purple-practice-navigation');
+        paintButton(nav.firstElementChild,purpleArt('07-practice.png',[251,391],[4,352,69,34]));
+        paintButton(nav.lastElementChild,purpleArt('07-practice.png',[251,391],[177,352,70,34]));
+      }
+      return;
     }
     if (step === 2) {
       const exercise=listeningExercises[listeningExercise];
@@ -1675,16 +1696,16 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         const errors=answerHistory.filter(entry=>!entry.accepted).slice(-3).reverse().map(entry=>entry.text+' — '+entry.feedback);
         if(!errors.length)errors.push('Нет ответов, которые нужно пересмотреть.');
         const progressRows=[
-          'Письмо иероглифов — '+result.written.length+'/'+lesson.writing.length,
-          'Аудирование — '+(listeningCompleted.length?listeningCompleted.length+'/'+listeningExercises.length:result.listening?'есть сохранённый результат':'ожидает выполнения'),
-          'Диалог — '+(result.said?'есть подтверждённый ответ':'ожидает выполнения'),
-          'Конструктор — '+(result.builder?.total??0)+'/'+lesson.builder.tasks.length,
-          'Street Challenge — '+(result.mission?'выполнен':'ожидает выполнения')
+          {label:'Письмо иероглифов',value:result.written.length+'/'+lesson.writing.length,done:result.written.length===lesson.writing.length},
+          {label:'Аудирование',value:listeningCompleted.length||!result.listening?listeningCompleted.length+'/'+listeningExercises.length:'Есть сохранённый результат',done:listeningCompleted.length===listeningExercises.length},
+          {label:'Диалог',value:result.said?'Ответ подтверждён':'Ожидает выполнения',done:result.said},
+          {label:'Конструктор',value:(result.builder?.total??0)+'/'+lesson.builder.tasks.length,done:result.builder?.total===lesson.builder.tasks.length},
+          {label:'Street Challenge',value:result.mission?'Выполнен':'Ожидает выполнения',done:result.mission}
         ];
         const pages=['errors','progress','summary','results'];
         const current=pages.indexOf(recapPage);
         const checks=progressRows.length;
-        const completed=[result.written.length===lesson.writing.length,listeningCompleted.length===listeningExercises.length,result.said,result.builder?.total===lesson.builder.tasks.length,result.mission].filter(Boolean).length;
+        const completed=progressRows.filter(row=>row.done).length;
         const change=page=>{recapPage=page;render()};
         nav.replaceChildren();
         mountPurpleResults(view,{kind:recapPage,rows:recapPage==='errors'?errors:progressRows,

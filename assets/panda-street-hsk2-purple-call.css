@@ -423,3 +423,59 @@ body[data-screen="lesson"][data-stage="6"] main #view .challenge-prompt-scene:ha
   min-height:0;
   gap:1px;
 }
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) > .phrase-topic,
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .practice-title-art,
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-title .sub {
+  display:none;
+}
+body[data-stage="1"][data-substep="3"] main #view > .purple-practice-brand {display:block;width:100%;height:40px}
+body[data-stage="1"][data-substep="3"] main #view > .purple-practice-title {
+  display:block;
+  position:relative;
+  border:0;
+  background:none;
+  box-shadow:none;
+  padding:0;
+  font-size:0;
+}
+.purple-practice-title > .purple-art {display:block;width:100%;height:44px}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .practice-scene {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);
+  align-items:end;
+}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content {display:grid;min-width:0;gap:5px;padding:4px}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answers h2 {display:none}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer {
+  grid-template-columns:34px minmax(0,1fr);
+  gap:1px 3px;
+}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer button {grid-row:span 2}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer span {grid-column:2}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) > .street-original-topic {
+  display:none;
+}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .practice-scene {
+  background:#fff0cd;
+  min-height:0;
+}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .practice-scene > .practice-panda {
+  display:block;
+  width:100%;
+  height:clamp(210px,45dvh,365px);
+  max-height:none;
+}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-audio:has(svg) {
+  background:transparent;
+  box-shadow:none;
+  padding:0;
+}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-audio svg {width:100%;height:auto}
+body[data-screen="lesson"][data-stage="1"][data-substep="3"] main .nav.purple-practice-navigation .purple-art-button {
+  background:transparent!important;
+  box-shadow:none!important;
+  border:0!important;
+  padding:0;
+  font-size:0;
+}
+.purple-practice-navigation .purple-art-button svg {display:block;width:100%;height:44px}
