@@ -112,3 +112,26 @@ nav span {font-weight:850;font-variant-numeric:tabular-nums}
 }
 .review-coach {width:clamp(65px,24vw,105px);height:auto;margin-top:auto;align-self:start}
 .results-results + nav .primary {flex:1}
+
+/* Visual audit: 393x852. Preserve the reference artwork; use legible live
+   text and meaningful spacing rather than stretching bitmap text. */
+.cover .facts {font-size:clamp(14px,4.2vw,19px);font-weight:800;gap:4px;padding:5px 8px;align-content:space-evenly}
+.cover .facts svg {width:clamp(23px,6.6vw,32px);height:clamp(23px,6.6vw,32px)}
+.phrases .line strong {font-size:clamp(17px,5.1vw,22px)}
+.phrases .line span {font-size:clamp(11px,3.3vw,14px)}
+.phrases .order {font-size:clamp(14px,4.2vw,18px)}
+.results-progress .results-list,.results-summary .results-list,.results-results .results-list {flex:1;display:grid;grid-auto-rows:minmax(0,1fr);align-content:stretch;min-height:0}
+.results-list li {border-radius:8px;font-size:clamp(13px,4vw,17px)}
+.results-progress .results-list li,.results-summary .results-list li,.results-results .results-list li {border:1px solid #d5a25255;background:#fff7e2}
+.results-errors .results-list {overflow-y:auto;min-height:0}
+.results-results h2 {margin:3px 0;font-size:clamp(19px,6vw,25px)}
+.results-results .trophy {height:clamp(95px,25dvh,210px);flex:none}
+.results-results + nav .primary {min-height:48px;border:2px solid #ffd78b;border-radius:28px;background:linear-gradient(#c64cff,#7900cf 48%,#520096);box-shadow:inset 0 1px 3px #f4caff,0 2px 3px #8f4b1544}
+@media(max-height:700px){
+ .cover .facts {font-size:clamp(12px,3.8vw,15px);gap:1px;padding-block:2px}
+ .cover .facts svg {height:19px;width:19px}
+ .phrases .line strong {font-size:16px}
+ .phrases .line span {font-size:11px}
+ .results-list li {font-size:12px;padding:3px}
+ .results-results .trophy {height:clamp(80px,21dvh,140px)}
+}
