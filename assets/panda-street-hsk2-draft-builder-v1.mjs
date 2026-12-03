@@ -112,7 +112,11 @@ if(opts.purple){
   screen.classList.add('purple-builder');
   hero.replaceWith(purpleBrand);
   titleRow.after(taskNumber);
-  nav.before(taskArtwork);
+  const feedback=document.createElement('div');
+  feedback.className='purple-builder-feedback';
+  const status=root.getElementById('status');
+  status.before(feedback);
+  feedback.append(taskArtwork,status);
   practiceLabel.hidden=true;
   const tokens=root.getElementById('words');
   tokens.before(promptPanel);
@@ -126,6 +130,12 @@ if(opts.purple){
     .purple-task-number{align-self:center;background:#efc6fa;font-size:16px;font-weight:850;padding:4px 18px;border:1px solid #ca8738;border-radius:20px;margin:0}
     .purple-task-art{height:clamp(35px,7dvh,62px);display:flex;align-items:end;justify-content:start}
     .purple-task-art svg{width:62px;height:100%}
+    .purple-builder-feedback{display:flex;align-items:center;gap:4px}
+    .purple-builder-feedback .status{width:auto;flex:1}
+    @media(max-height:700px){
+      .purple-builder .purple-builder-brand{height:37px}
+      .purple-builder .purple-task-art{height:35px}
+    }
     .purple-builder .nav{margin-top:auto}
     .purple-builder .voice-row button,.purple-builder #check{background:#7611aa;color:white}
     .purple-builder .help-toggle[aria-expanded=false]{background:#fff1c8}

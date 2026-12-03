@@ -390,6 +390,19 @@ export function mountApprovedTones(host,opts){
    .purple-tone-mic span{position:absolute;bottom:0;background:#7d08b0;border-radius:9px;color:white;padding:2px 5px}
    .purple-tone-panda{position:absolute;top:-7px;left:2px;width:44px;height:40px}
    .purple-tones .tone-landscape,.purple-tones .tone-bamboo{display:none}
+   @media(max-height:700px){
+     .screen.ref-native-root[data-ref-kind=tones].purple-tones .phrase{
+       min-height:0;gap:3px;padding:5px 8px;align-content:center;
+     }
+     .screen.ref-native-root[data-ref-kind=tones].purple-tones .phrase .hanzi{
+       font-size:clamp(25px,8vw,32px);line-height:1.04;
+     }
+     .screen.ref-native-root[data-ref-kind=tones].purple-tones .phrase .py,
+     .screen.ref-native-root[data-ref-kind=tones].purple-tones .phrase .translation{
+       font-size:clamp(13px,4vw,16px);line-height:1.13;
+     }
+     .purple-tones .purple-tone-mic{height:clamp(55px,10dvh,68px)}
+   }
    .purple-tones .tone-chart .tone span.hanzi-syllable{font-size:clamp(15px,4.7vw,22px);font-weight:850}
    .purple-tones .tone .observed-tone{font-size:10px;overflow-wrap:anywhere}
    .purple-tones .tone svg path.observed-pitch{stroke:#8326b4;stroke-width:2px;fill:none}
