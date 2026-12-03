@@ -1,3 +1,4 @@
+import {applyReferenceLayout,clearReferenceLayout} from './panda-street-hsk2-reference-layout-v2.mjs';
 import {findApprovedLessonOneClip} from './panda-street-hsk2-approved-l01-audio.mjs';
 import {streetReferenceArt} from './panda-street-hsk2-ref-art.mjs';
 import {mountDraftBuilder} from './panda-street-hsk2-draft-builder-v1.mjs';
@@ -558,6 +559,14 @@ export function go(next, showCall=false) {
   document.querySelector('#view h1')?.focus({preventScroll: true});
 }
 function render() {
+  clearReferenceLayout();
+  renderLesson();
+  // Presentation is composed after the existing lesson renders. The call
+  // has an explicit early return inside applyReferenceLayout.
+  applyReferenceLayout();
+}
+
+function renderLesson() {
   screenVersion++;
   stopSpeech();
   stopAudio();
