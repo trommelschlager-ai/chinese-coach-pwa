@@ -60,6 +60,16 @@ try{
     await page.locator('.pgc-speaker').click();assert.equal(await page.locator('.pgc-speaker').getAttribute('aria-pressed'),'false');assert.equal(await page.locator('.pgc-speaker-disk').textContent(),'🔇');
     await page.locator('.pgc-speaker').click();assert.equal(await page.locator('.pgc-speaker').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.pgc-speaker-disk').textContent(),'🔊');
     assert.ok(await root.evaluate(el=>el.scrollHeight<=el.clientHeight+3),'collapsed call should fit without vertical scroll');
+    await bounds('.pgc-pinyin-toggle');await bounds('.pgc-translation-toggle');
+    const yBefore=await page.locator('.pgc-active .pgc-hero').boundingBox();
+    await page.locator('.pgc-pinyin-toggle').click();
+    assert.equal(await page.locator('.pgc-py').evaluate(el=>getComputedStyle(el).visibility),'hidden');
+    assert.equal(await page.locator('.pgc-ru').evaluate(el=>getComputedStyle(el).visibility),'visible');
+    await page.locator('.pgc-translation-toggle').click();
+    assert.equal(await page.locator('.pgc-ru').evaluate(el=>getComputedStyle(el).visibility),'hidden');
+    await page.locator('.pgc-pinyin-toggle').click();await page.locator('.pgc-translation-toggle').click();
+    const yAfter=await page.locator('.pgc-active .pgc-hero').boundingBox();
+    for(const k of ['x','y','width','height'])assert.ok(Math.abs(yBefore[k]-yAfter[k])<1,'Panda moved on text toggle');
     await page.locator('.pgc-speed').click();
     assert.equal(await page.evaluate(()=>window.PandaApprovedBridge337.callPilot.snapshot().rate),level===1?1:1.2);
     const hero=page.locator('.pgc-active .pgc-hero');
