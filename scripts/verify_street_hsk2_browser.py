@@ -123,6 +123,20 @@ with sync_playwright() as p:
                     panda=page.locator(".secret-panda-art")
                     assert panda.count()==1 and panda.get_attribute("viewBox")=="0 570 335 360"
                     assert panda.locator("image").get_attribute("href").endswith("/02b-secrets.png")
+                    assert player.evaluate("""button => {
+                        const audio = button.getBoundingClientRect();
+                        const notes = button.parentElement.querySelector('summary').getBoundingClientRect();
+                        const footer = document.querySelector('main > .nav').getBoundingClientRect();
+                        return notes.bottom <= audio.top && audio.bottom <= footer.top;
+                    }"""), "example controls must fit above the navigation"
+                    assert page.locator(".secret-tabs [aria-current=step]").inner_text()=="Секреты речи"
+                    page.locator(".secret-tabs").get_by_role("button",name="Фразы",exact=True).click()
+                    assert page.locator("body").get_attribute("data-substep")=="0"
+                    click("Далее")
+                    assert page.locator("body").get_attribute("data-substep")=="1"
+                    page.locator(".secret-notes summary").click()
+                    assert page.locator(".secret-notes").get_attribute("open") is not None
+                    page.locator(".secret-notes summary").click()
                 if n==2:
                     click("累")
                     assert page.get_by_role("status").get_by_text("Попробуй другое слово.").is_visible()
@@ -162,12 +176,14 @@ with sync_playwright() as p:
             assert page.locator(".approved-tones-host .tone").count()==4
             assert page.locator(".approved-tones-host .tone span").all_text_contents()==["wǒ","yǒu","diǎn","máng"]
             assert page.locator(".approved-tones-host .tone").evaluate_all("(nodes)=>nodes.map(n=>n.dataset.lexicalTone)")==["3","3","3","2"]
-            assert "не измерение" in page.locator(".approved-tones-host .tone-guide").inner_text()
+            assert page.locator(".approved-tones-host .tone-guide").inner_text()=="График тонов"
             assert page.locator(".approved-tones-host .brand-art").get_attribute("src").endswith("/tones-banner.webp")
             assert page.locator(".approved-tones-host .hanzi").inner_text()=="我有点忙。"
-            assert page.locator(".approved-tones-host .score strong").inner_text()=="—"
+            assert page.locator(".approved-tones-host .score").inner_text()=="Здесь появится твоя запись."
             click("Скорость эталона")
-            assert page.locator(".approved-tones-host .rate").inner_text()=="×0.9"
+            assert page.locator(".approved-tones-host .rate").get_attribute("aria-pressed")=="true"
+            click("Подробный разбор")
+            assert "Акустическая оценка не подключена" in page.locator(".approved-tones-host .tone-chart-note").inner_text()
             click("Другой пример")
             assert page.locator(".approved-tones-host .hanzi").inner_text()=="最近怎么样？"
             assert page.locator(".approved-tones-host .tone span").all_text_contents()==["zuì","jìn","zěn","me","yàng"]
@@ -530,7 +546,7 @@ with sync_playwright() as p:
         page.locator(".approved-listening-host .choice[data-answer=B]").click()
         assert page.evaluate("JSON.parse(localStorage.getItem('panda-street-hsk2-lesson1-flow')).listening")
         page.get_by_role("button",name="Далее",exact=True).click()
-        page.get_by_role("button",name="Слушать эталон",exact=False).click()
+        page.get_by_role("button",name="Слушать образец",exact=False).click()
         page.wait_for_function("window.__realCallAudio[8]?.ended",timeout=10000)
         example=page.evaluate("window.__realCallAudio[8]")
         assert example["src"].endswith("/01.mp3") and example["started"] and not example["error"]
@@ -541,6 +557,17 @@ with sync_playwright() as p:
         page.wait_for_function("""() => document.querySelector('.approved-tones-host').shadowRoot.querySelector('#recorded').src.startsWith('blob:')""")
         page.locator(".approved-tones-host .record-preview").click()
         page.wait_for_function("""() => {const audio=document.querySelector('.approved-tones-host').shadowRoot.querySelector('#recorded');return audio.currentTime>0 && !audio.error}""")
+        page.get_by_role("button",name="Скорость эталона",exact=True).click()
+        page.get_by_role("button",name="Слушать образец",exact=True).click()
+        page.wait_for_function("window.__realCallAudio[9]?.started",timeout=10000)
+        assert page.evaluate("window.__realCallAudio[9].rate")==.9
+        page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).go(1)")
+        for _ in range(2):
+            page.get_by_role("button",name="Далее",exact=True).click()
+        page.get_by_role("button",name="Прослушать пример: 忙死了！",exact=True).click()
+        page.wait_for_function("window.__realCallAudio[10]?.ended",timeout=10000)
+        secret_audio=page.evaluate("window.__realCallAudio[10]")
+        assert secret_audio["src"].endswith("/L01-014.mp3") and secret_audio["started"] and not secret_audio["error"]
         print("Real browser media: verified MP3 playback and MediaRecorder with a simulated input device")
     except Exception as e:
         FAIL.append(f"real lesson media playback: {e}")

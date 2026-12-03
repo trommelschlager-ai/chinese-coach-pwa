@@ -600,17 +600,12 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   body[data-stage="1"] #view .native-speaker{display:block;width:100%;height:100%;object-fit:contain}
   body[data-stage="1"] #view .phrase-controls .phrase-action-art{display:block;width:clamp(18px,5.4vw,25px);height:auto;max-height:24px;flex:none;margin-right:3px}
   body[data-stage="1"] #view .phrase-controls button{display:flex;align-items:center;justify-content:center;gap:2px;font-weight:850;font-size:clamp(12px,3.8vw,16px)}
-  body[data-stage="1"][data-substep="1"] main #view .secret-title-icon{width:clamp(28px,8.5vw,41px);height:auto;flex:none}
-  body[data-stage="1"][data-substep="1"] main #view .phrase-teaching .phrase-focus{position:relative;isolation:isolate;overflow:hidden}
-  body[data-stage="1"][data-substep="1"] main #view .secret-bamboo{position:absolute;right:0;top:0;width:25%;height:auto;z-index:-1;pointer-events:none;opacity:.85}
-  body[data-stage="1"][data-substep="1"] main #view .phrase-teaching .phrase-focus .zh{color:#82150b;font-family:"Noto Serif CJK SC",Georgia,serif;font-size:clamp(40px,12vw,62px)}
   body[data-stage="1"] #view .secret-red{color:#bd180b}
   @media(min-height:720px) and (max-width:899px){
    body[data-stage="1"][data-substep="0"] main #view .phrase-hero-card:has(.phrase-hero-play){padding-inline:7px;gap:3px}
    body[data-stage="1"][data-substep="0"] main #view .phrase-hero-card .phrase-hero-play{position:static;justify-self:center;width:46px;height:46px;min-height:44px}
    body[data-stage="1"][data-substep="0"] main #view .phrase-hero-card .zh{font-size:clamp(42px,12vw,54px)}
   }
-  @media(max-height:700px){body[data-stage="1"][data-substep="1"] main #view .phrase-teaching .phrase-focus .zh{font-size:clamp(32px,10vw,44px)}}
 
   body[data-stage="1"][data-substep="2"] #view .builder-title-art,body[data-stage="1"][data-substep="3"] #view .practice-title-art{width:clamp(28px,8vw,36px);height:auto;flex:none}
   body[data-stage="1"][data-substep="2"] #view .phrase-model{position:relative;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,4vw,18px)}
@@ -698,21 +693,42 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         view.insertBefore(makeOriginalLessonBanner(),title);
       }
       if(substep===1){
-        const key=phrase(speechSecret.term);
-        key.classList.add('phrase-focus','street-secret-term');
-        const teaching=el('section','','phrase-teaching');
+        const tabs=el('nav','','secret-tabs');
+        tabs.setAttribute('aria-label','Разделы этапа «Ключевые фразы»');
+        const tabLabels=['Фразы','Секреты речи','Конструктор','Практика'];
+        const tabIcons=[[35,248,62,47],[242,246,45,48],[515,249,50,45],[750,246,49,49]];
+        tabLabels.forEach((label,index)=>{
+          const tab=button(label,()=>{substep=index;render()});
+          if(index===substep)tab.setAttribute('aria-current','step');
+          tab.prepend(approvedCrop('01','02b-secrets.png',tabIcons[index]));
+          tabs.append(tab);
+        });
+        title.before(tabs);
+        const heading=el('section','','secret-heading');
+        title.before(heading);
+        const lamp=approvedCrop('01','02b-secrets.png',[62,409,122,157]);
+        lamp.classList.add('secret-title-icon');
+        const bamboo=approvedCrop('01','02b-secrets.png',[744,351,175,125]);
+        bamboo.classList.add('secret-landscape');
+        heading.append(bamboo,screenLabel,lamp,title);
+
+        const [hanzi,pinyin,translation]=speechSecret.term;
+        const teaching=el('section','','secret-scene');
         const panda=approvedCrop('01','02b-secrets.png',[0,570,335,360]);
         panda.classList.add('secret-panda-art');
-        teaching.append(panda,key);
-        const lamp=approvedCrop('01','02b-secrets.png',[61,408,129,161]);lamp.classList.add('secret-title-icon');title.prepend(lamp);
-        const meaning=el('dl','','phrase-note secret-meaning');
+        const term=el('div','','street-secret-term');
+        const character=el('strong',hanzi,'zh');
+        character.lang='zh-Hans';
+        term.append(character,el('span',pinyin,'py'));
+        teaching.append(panda,term,el('p',translation,'secret-gloss'));
+
+        const meaning=el('dl','','secret-meaning');
         meaning.append(el('dt','Буквально'),el('dd',speechSecret.literal),el('dt','В разговоре'),el('dd',speechSecret.idiomatic));
         const exampleLine=speechSecret.example;
-        const example=phrase(exampleLine,'Пример');
-        example.classList.add('phrase-focus','secret-example');
-        const highlighted=example.querySelector('.zh');
-        const [before,after]=exampleLine[0].split(speechSecret.term[0]);
-        if(after!==undefined)highlighted.replaceChildren(document.createTextNode(before),el('span',speechSecret.term[0],'secret-red'),document.createTextNode(after));
+        const example=phrase(exampleLine,'Пример:');
+        example.classList.add('secret-example');
+        const [before,after]=exampleLine[0].split(hanzi);
+        if(after!==undefined)example.querySelector('.zh').replaceChildren(document.createTextNode(before),el('span',hanzi,'secret-red'),document.createTextNode(after));
         const illustration=approvedCrop('01','02b-secrets.png',[590,1182,317,147]);
         illustration.classList.add('secret-desk');
         example.prepend(illustration);
@@ -723,8 +739,13 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           play.replaceChildren(approvedCrop('01','02b-secrets.png',[747,1321,138,139]));
           example.append(play);
         }
-        view.append(teaching,meaning,example,details('Примеры и справка',
-          ...speechSecret.examples.map(line=>phrase(line)),el('p',speechSecret.notes)),status);
+        const notes=details('Примеры и справка',example.querySelector('.py'),
+          ...speechSecret.examples.map(line=>phrase(line)),el('p',speechSecret.notes));
+        notes.classList.add('secret-notes');
+        notes.querySelector('summary').replaceChildren(el('span','Справка'));
+        notes.querySelector('summary').setAttribute('aria-label','Примеры и справка');
+        example.append(notes);
+        view.append(teaching,meaning,example,status);
       }
       if(substep===2){
         const art=approvedCrop('01','02c-builder.png',[34,406,151,134]);art.classList.add('builder-title-art');title.prepend(art);

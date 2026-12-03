@@ -181,4 +181,231 @@ body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .stre
     font-size: clamp(31px, 8.6vw, 41px);
   }
 }
+
+/* The Secrets mockup is a single teaching scene above a separate example. */
+body[data-screen=lesson][data-stage="1"][data-substep="1"] main[data-ref-kind=secrets] #view {
+  align-content: start;
+  gap: clamp(3px,.65dvh,6px);
+  padding: 3px 4px;
+}
+[data-ref-kind=secrets] .secret-tabs {
+  display: grid;
+  grid-template-columns: .8fr 1.13fr 1.1fr .95fr;
+  gap: 3px;
+}
+[data-ref-kind=secrets] .secret-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px;
+  gap: 2px;
+  color: var(--street-ink);
+  background: var(--street-paper);
+  box-shadow: var(--street-paper-shadow);
+  border: 1px solid var(--street-rim);
+  border-radius: 999px;
+  font-size: clamp(9px,2.7vw,13px);
+  font-weight: 850;
+  white-space: nowrap;
+}
+[data-ref-kind=secrets] .secret-tabs button[aria-current] {
+  background: var(--street-green-paint);
+  color: #fffdeb;
+}
+[data-ref-kind=secrets] .secret-tabs svg {
+  width: clamp(13px,4vw,18px);
+  height: clamp(13px,4vw,18px);
+  flex: none;
+  border-radius: 30%;
+}
+[data-ref-kind=secrets] .secret-heading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 19% minmax(0,1fr);
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  column-gap: 3px;
+  padding: 1px 5px 5px;
+  min-height: clamp(78px,13.7dvh,116px);
+  border: 2px solid var(--street-rim);
+  border-radius: 20px 20px 6px 6px;
+  background: var(--street-paper);
+  box-shadow: var(--street-paper-shadow);
+}
+[data-ref-kind=secrets] .secret-heading h1 {
+  margin: 0;
+  padding: 1px 0 2px;
+  max-width: 97%;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: #4a160b;
+  text-align: left;
+  font-size: clamp(22px,min(7.2vw,3.8dvh),33px);
+  font-weight: 900;
+  line-height: .99;
+}
+[data-ref-kind=secrets] .secret-heading .phrase-screen-count {
+  grid-column: 1/-1;
+  justify-self: center;
+  padding: 2px 15px 3px;
+  border: 1px solid #f4ed92;
+  border-radius: 999px;
+  background: var(--street-green-paint);
+  color: #fffdf0;
+  font-weight: 900;
+  font-size: clamp(14px,4.5vw,23px);
+  line-height: 1.05;
+}
+[data-ref-kind=secrets] .secret-heading .secret-title-icon {
+  width: 100%;
+  max-height: 66px;
+  mask-image: radial-gradient(ellipse at center,#000 56%,transparent 85%);
+}
+[data-ref-kind=secrets] .secret-heading .secret-landscape {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 76%;
+  width: 25%;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, #000 29%);
+}
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .secret-scene {
+  display: grid;
+  grid-template-columns: 34% minmax(0,1fr);
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: 3px;
+  min-height: clamp(111px,22.9dvh,208px);
+  margin-top: -5px;
+  border-radius: 0 0 16px 16px;
+  background: linear-gradient(#ffe8b1,#f8cf8d);
+}
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .secret-scene > .secret-panda-art {
+  grid-row: 1/3;
+  align-self: end;
+  width: min(112%, 19dvh);
+  height: auto;
+  max-height: none;
+}
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .street-secret-term {
+  position: relative;
+  align-self: stretch;
+  align-content: center;
+  gap: 6px;
+  margin: 6px 3px 3px 0;
+  padding: 2px;
+  background: var(--street-paper);
+  box-shadow: var(--street-paper-shadow);
+  border: 2px solid #fff4d8;
+  border-radius: 24px;
+}
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .street-secret-term .zh {
+  font-size: clamp(48px,min(18vw,10dvh),84px);
+}
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .street-secret-term .py {
+  font-size: clamp(24px,8.5vw,40px);
+  font-weight: 900;
+}
+[data-ref-kind=secrets] .secret-gloss {
+  margin: 0 3px 0 0;
+  padding: 3px 2px;
+  background: var(--street-paper);
+  box-shadow: var(--street-paper-shadow);
+  border-radius: 999px;
+  border: 1px solid #fff4d8;
+  font-size: clamp(16px,5.25vw,25px);
+  font-weight: 900;
+  text-align: center;
+}
+body[data-screen=lesson][data-stage="1"][data-substep="1"] main[data-ref-kind=secrets] #view .secret-meaning {
+  background: var(--street-paper);
+  border: 2px solid #fff3d4;
+  border-radius: 16px;
+  box-shadow: var(--street-paper-shadow);
+  margin: 0;
+  padding: 4px;
+  gap: 3px 5px;
+  line-height: 1.08;
+  font-size: clamp(12px,3.8vw,18px);
+}
+[data-ref-kind=secrets] .secret-meaning dt { background: var(--street-green-paint); }
+body[data-screen=lesson][data-stage="1"][data-substep="1"] main[data-ref-kind=secrets] #view .secret-example {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: minmax(0,1fr);
+  justify-items: start;
+  padding: 5px 51px 4px 10px;
+  gap: 0;
+  min-height: clamp(106px,17.4dvh,161px);
+  color: #4a160b;
+}
+[data-ref-kind=secrets] .secret-example > strong {
+  background: var(--street-green-paint);
+  color: #fffdeb;
+  font-size: clamp(17px,5.4vw,27px);
+  padding: 1px 10px 3px;
+  border-radius: 12px;
+}
+body[data-screen=lesson][data-stage="1"][data-substep="1"] main[data-ref-kind=secrets] #view .secret-example .zh {
+  font-size: clamp(35px,min(12vw,6.6dvh),58px);
+  font-weight: 900;
+  line-height: 1.02;
+}
+[data-ref-kind=secrets] .secret-example > div:last-of-type {
+  position: relative;
+  grid-row: 3;
+  font-size: clamp(19px,6.4vw,31px);
+  font-weight: 900;
+  line-height: 1.05;
+}
+[data-ref-kind=secrets] .secret-example .secret-desk {
+  inset: 3px 4px auto auto;
+  width: 41%;
+  z-index: -1;
+}
+[data-ref-kind=secrets] .secret-example .secret-play { right: 8px; bottom: 8px; }
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .secret-notes {
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  font-size: 13px;
+}
+[data-ref-kind=secrets] .secret-notes[open] { grid-column: 1/-1; }
+[data-ref-kind=secrets] .secret-notes summary {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 3px;
+  top: 4px;
+  min-height: 44px;
+  padding: 0 5px;
+  font-size: 11px;
+  cursor: pointer;
+}
+[data-ref-kind=secrets] .secret-notes summary span {
+  border-radius: 999px;
+  padding: 2px 5px;
+  background: #fff3d4;
+  border: 1px solid #c99750;
+}
+@media (max-height:700px) {
+  body[data-screen=lesson] main[data-ref-kind=secrets] #view .secret-scene { min-height: 112px; }
+  body[data-screen=lesson] main[data-ref-kind=secrets] #view .secret-scene > .secret-panda-art { width: 100%; }
+  body[data-screen=lesson][data-stage="1"][data-substep="1"] main[data-ref-kind=secrets] #view .secret-meaning { font-size: 12px; }
+  [data-ref-kind=secrets] .secret-heading { min-height: 77px; }
+  [data-ref-kind=secrets] .secret-heading .secret-title-icon { max-height: 48px; }
+}
+@media (min-width:900px) and (max-height:850px) {
+  body[data-screen=lesson] main[data-ref-kind=secrets] #view .secret-scene { min-height: 136px; }
+  body[data-screen=lesson] main[data-ref-kind=secrets] #view .secret-scene > .secret-panda-art { width: min(112%, 135px); }
+}
+
 `;

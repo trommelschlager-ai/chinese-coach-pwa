@@ -60,12 +60,16 @@ export function mountApprovedTones(host,opts){
 .tone svg{background:linear-gradient(transparent 24%,#d1aa6636 25% 27%,transparent 28% 49%,#d1aa6636 50% 52%,transparent 53% 74%,#d1aa6636 75% 77%,transparent 78%)}
 `;const frame=document.createElement('div');frame.className='stage-shell';frame.innerHTML=MARKUP;root.append(style,frame);
  const mic=root.getElementById('mic'),status=root.getElementById('status'),wave=root.getElementById('wave'),player=root.getElementById('recorded'),listen=root.getElementById('listen');
- const screen=frame.querySelector('.screen'),heading=frame.querySelector('.heading'),phrase=frame.querySelector('.phrase');screen.prepend(streetReferenceArt('tones-banner','brand-art','Panda Street HSK 2 · '+opts.topic.join(' · '),opts.artwork?.['tones-banner']));heading.append(screen.querySelector('.badge'));phrase.prepend(streetReferenceArt('tones-panda','panda-art','',opts.artwork?.['tones-panda']));const translation=document.createElement('div');translation.className='translation';phrase.append(translation);const tones=frame.querySelector('.tones');const guide=document.createElement('p');guide.className='tone-guide';guide.textContent='Словарные тоны · схемы, не измерение';
+ const screen=frame.querySelector('.screen'),heading=frame.querySelector('.heading'),phrase=frame.querySelector('.phrase');screen.prepend(streetReferenceArt('tones-banner','brand-art','Panda Street HSK 2 · '+opts.topic.join(' · '),opts.artwork?.['tones-banner']));heading.append(screen.querySelector('.badge'));phrase.prepend(streetReferenceArt('tones-panda','panda-art','',opts.artwork?.['tones-panda']));const translation=document.createElement('div');translation.className='translation';phrase.append(translation);const tones=frame.querySelector('.tones');const guide=document.createElement('h2');guide.className='tone-guide';guide.textContent='График тонов';
+ const graph=document.createElement('section');graph.className='tone-chart';
+ const record=frame.querySelector('.record'),score=record.querySelector('.score');
+ score.textContent='Здесь появится твоя запись.';
+ score.removeAttribute('aria-label');
+ phrase.after(graph);graph.append(guide,tones,record);
  const toneTemplates=[...tones.querySelectorAll('.tone')].map(node=>node.cloneNode(true));
  function renderLexicalGuide(item){
    const syllables=opts.lexicalGuides[item[0]];
-   if(!syllables){tones.replaceChildren(...toneTemplates.map(node=>node.cloneNode(true)));tones.style.setProperty('--syllables','4');tones.setAttribute('aria-label','Четыре словарных тона');guide.textContent='Схемы четырёх тонов · не измерение';return;}
-   guide.textContent='Словарные тоны · схемы, не измерение';
+   if(!syllables){tones.replaceChildren(...toneTemplates.map(node=>node.cloneNode(true)));tones.style.setProperty('--syllables','4');tones.setAttribute('aria-label','Четыре словарных тона');return;}
    tones.style.setProperty('--syllables',String(syllables.length));tones.setAttribute('aria-label','Словарные тоны слогов, не измеренная интонация');
    tones.replaceChildren(...syllables.map(([syllable,tone])=>{
      const node=toneTemplates[tone? tone-1:0].cloneNode(true);node.dataset.lexicalTone=String(tone);
@@ -75,10 +79,16 @@ export function mountApprovedTones(host,opts){
      if(tone===0){const svg=node.querySelector('svg');svg.setAttribute('aria-label','Нейтральный тон: высота зависит от контекста');svg.replaceChildren();const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx','35');dot.setAttribute('cy','30');dot.setAttribute('r','4');dot.setAttribute('fill','#967144');svg.append(dot);}
      return node;
    }));
- }phrase.after(guide,tones);const nav=frame.querySelector('.nav'),counter=document.createElement('span');counter.className='nav-progress';counter.textContent='4/8';const navDots=document.createElement('span');navDots.className='nav-dots';navDots.setAttribute('aria-hidden','true');for(let i=1;i<=8;i++){const dot=document.createElement('i');dot.dataset.state=i<4?'prior':i===4?'current':'next';navDots.append(dot)}counter.append(navDots);style.textContent+="\n.nav-progress{display:grid;justify-items:center;gap:3px;line-height:1;font-size:17px}\n.nav-dots{display:flex;gap:2px}.nav-dots i{width:7px;height:7px;border-radius:50%;border:1px solid #aa783f;background:#cda16d}.nav-dots i[data-state=prior]{background:linear-gradient(#b1ed54,#39a700);border-color:#338800}.nav-dots i[data-state=current]{background:#ffd331;border-color:#d39700}\n.nav .gold{background:linear-gradient(#ffc45a,#b4610b 40%,#713006);border:2px solid #ffe18d;box-shadow:inset 0 0 0 1px #b96c13,inset 0 2px 3px #fff0ae,0 2px 3px #744010aa}\n.tone{background:linear-gradient(#fffdf1,#ffedc5);border-radius:8px;box-shadow:inset 0 1px #fff9e6}\n.listen-row :is(.listen,.mic){box-shadow:inset 0 1px 4px #eaffaa,0 3px 4px #4e6d2a66}\n.listen-row :is(.rate,.analysis){border-radius:18px;background:linear-gradient(#fffdf0,#ffdfaa);box-shadow:inset 0 0 0 1px #cf9855,0 2px 3px #a35b2055}\n";nav.insertBefore(counter,nav.lastElementChild);nav.firstElementChild.textContent='‹ Назад';nav.lastElementChild.textContent='Далее ›';
+ }const nav=frame.querySelector('.nav'),counter=document.createElement('span');counter.className='nav-progress';counter.textContent='4/8';const navDots=document.createElement('span');navDots.className='nav-dots';navDots.setAttribute('aria-hidden','true');for(let i=1;i<=8;i++){const dot=document.createElement('i');dot.dataset.state=i<4?'prior':i===4?'current':'next';navDots.append(dot)}counter.append(navDots);style.textContent+="\n.nav-progress{display:grid;justify-items:center;gap:3px;line-height:1;font-size:17px}\n.nav-dots{display:flex;gap:2px}.nav-dots i{width:7px;height:7px;border-radius:50%;border:1px solid #aa783f;background:#cda16d}.nav-dots i[data-state=prior]{background:linear-gradient(#b1ed54,#39a700);border-color:#338800}.nav-dots i[data-state=current]{background:#ffd331;border-color:#d39700}\n.nav .gold{background:linear-gradient(#ffc45a,#b4610b 40%,#713006);border:2px solid #ffe18d;box-shadow:inset 0 0 0 1px #b96c13,inset 0 2px 3px #fff0ae,0 2px 3px #744010aa}\n.tone{background:linear-gradient(#fffdf1,#ffedc5);border-radius:8px;box-shadow:inset 0 1px #fff9e6}\n.listen-row :is(.listen,.mic){box-shadow:inset 0 1px 4px #eaffaa,0 3px 4px #4e6d2a66}\n.listen-row :is(.rate,.analysis){border-radius:18px;background:linear-gradient(#fffdf0,#ffdfaa);box-shadow:inset 0 0 0 1px #cf9855,0 2px 3px #a35b2055}\n";nav.insertBefore(counter,nav.lastElementChild);nav.firstElementChild.textContent='‹ Назад';nav.lastElementChild.textContent='Далее ›';
  let rec=null,stream=null,preview=null,timer=null,starting=false,disposed=false,rate=1,selected=0;
  const row=document.createElement('div');row.className='listen-row';listen.before(row);row.append(listen);
- const speed=document.createElement('button');speed.type='button';speed.className='gold rate';speed.textContent='×1.0';speed.setAttribute('aria-label','Скорость эталона');row.append(mic,speed);const micLabel=document.createElement('span');micLabel.textContent='Говорить';mic.append(micLabel);const analysis=document.createElement('button');analysis.type='button';analysis.className='gold analysis';analysis.textContent='Подробный разбор';analysis.setAttribute('aria-expanded','false');const tip=root.querySelector('.tip');tip.hidden=true;analysis.onclick=()=>{tip.hidden=!tip.hidden;analysis.setAttribute('aria-expanded',String(!tip.hidden))};row.append(analysis);const toggle=document.createElement('button');toggle.type='button';toggle.className='gold';toggle.style.minWidth='35px';toggle.textContent='汉';toggle.setAttribute('aria-label','Показать или скрыть пиньинь');toggle.setAttribute('aria-pressed','true');heading.append(toggle);toggle.onclick=()=>{const py=root.querySelector('.py');py.hidden=!py.hidden;toggle.setAttribute('aria-pressed',String(!py.hidden))};const previewButton=document.createElement('button');previewButton.type='button';previewButton.className='record-preview';previewButton.hidden=true;previewButton.textContent='▶ Моя запись';player.after(previewButton);previewButton.onclick=()=>{if(player.paused){opts.stopAudio();player.play().catch(()=>{status.textContent='Не удалось воспроизвести запись.'})}else player.pause()};player.onplay=()=>{previewButton.textContent='■ Остановить запись'};player.onpause=player.onended=()=>{previewButton.textContent='▶ Моя запись'};
+ const speed=document.createElement('button');speed.type='button';speed.className='gold rate';speed.textContent='×1.0';speed.setAttribute('aria-label','Скорость эталона');row.append(mic,speed);const micLabel=document.createElement('span');micLabel.textContent='Говорить';mic.append(micLabel);const analysis=document.createElement('button');analysis.type='button';analysis.className='gold analysis';analysis.textContent='Подробный разбор';analysis.setAttribute('aria-expanded','false');const tip=root.querySelector('.tip');
+ const explanation=document.createElement('div');explanation.className='tone-explanation';
+ explanation.id='tone-explanation';explanation.hidden=true;
+ analysis.setAttribute('aria-controls',explanation.id);
+ tip.before(explanation);explanation.append(tip);
+ tip.querySelector('b').remove();
+ analysis.onclick=()=>{explanation.hidden=!explanation.hidden;analysis.setAttribute('aria-expanded',String(!explanation.hidden))};row.append(analysis);const toggle=document.createElement('button');toggle.type='button';toggle.className='gold';toggle.style.minWidth='35px';toggle.textContent='汉';toggle.setAttribute('aria-label','Показать или скрыть пиньинь');toggle.setAttribute('aria-pressed','true');toggle.classList.add('tone-pinyin-toggle');graph.append(toggle);toggle.onclick=()=>{const py=root.querySelector('.py');py.hidden=!py.hidden;toggle.setAttribute('aria-pressed',String(!py.hidden))};const previewButton=document.createElement('button');previewButton.type='button';previewButton.className='record-preview';previewButton.hidden=true;previewButton.textContent='▶ Моя запись';player.after(previewButton);previewButton.onclick=()=>{if(player.paused){opts.stopAudio();player.play().catch(()=>{status.textContent='Не удалось воспроизвести запись.'})}else player.pause()};player.onplay=()=>{previewButton.textContent='■ Остановить запись'};player.onpause=player.onended=()=>{previewButton.textContent='▶ Моя запись'};
 
  const nativeToneArt=(rect)=>{
    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),im=document.createElementNS(ns,'image');
@@ -86,17 +96,20 @@ export function mountApprovedTones(host,opts){
    im.setAttribute('href',new URL('../docs/design-lock/references/hsk2-v1-part-01/04-tones.png',import.meta.url).href);im.setAttribute('width','941');im.setAttribute('height','1672');svg.append(im);return svg;
  };
  heading.querySelector('.book').replaceChildren(nativeToneArt([41,224,139,125]));
+ const badge=heading.querySelector('.badge');badge.replaceChildren(document.createTextNode('Этап'),document.createElement('strong'));
+ badge.lastElementChild.textContent='4/8';
  const sample=document.createElement('button');
  sample.type='button';sample.className='tone-sample';sample.setAttribute('aria-label','Воспроизвести образец');
  sample.append(nativeToneArt([522,632,138,129]));phrase.append(sample);
 
- listen.replaceChildren(nativeToneArt([54,1224,118,92]),document.createTextNode('Слушать эталон'));
+ listen.replaceChildren(nativeToneArt([54,1224,118,92]),document.createTextNode('Слушать образец'));
  mic.querySelector('svg')?.remove();mic.prepend(nativeToneArt([529,1215,79,105]));
  analysis.prepend(nativeToneArt([510,1376,115,95]));
- // The speed label is kept unchanged for the existing functional test.
- speed.prepend(nativeToneArt([50,1376,125,94]));
- speed.onclick=()=>{}; // actual handler is assigned below
- const speedArt=()=>{speed.replaceChildren(nativeToneArt([50,1376,125,94]),document.createTextNode('×'+rate.toFixed(1)))};
+ const updateSpeed=()=>{
+   speed.setAttribute('aria-pressed',String(rate!==1));
+   speed.replaceChildren(nativeToneArt([50,1376,125,94]),document.createTextNode(rate===1?'Медленнее':'Обычная скорость'));
+ };
+ updateSpeed();
  style.textContent+=`
 .brand-art,.panda-art{filter:none;object-fit:contain}
 .heading .book{background:none;border:0;box-shadow:none;padding:0}
@@ -146,17 +159,195 @@ export function mountApprovedTones(host,opts){
 .nav-progress{font-weight:900;color:#4b190e}
 .nav-dots i[data-state=current]{box-shadow:0 0 0 1px #ffefb0,0 0 4px #ffad00}
 
+
+/* Match the reference hierarchy: portrait and phrase, chart, then four actions. */
+.screen.ref-native-root[data-ref-kind=tones] {
+  gap: clamp(4px,.75dvh,7px);
+  padding: 3px 4px 5px;
+}
+.screen[data-ref-kind=tones] .heading {
+  position: relative;
+  min-height: 48px;
+  margin-right: 17%;
+  padding: 1px 5px 1px 2px;
+  gap: 5px;
+}
+.screen[data-ref-kind=tones] .heading .book {
+  width: clamp(40px,11vw,56px);
+  height: clamp(40px,11vw,56px);
+}
+.screen[data-ref-kind=tones] .heading h1 {
+  font-size: clamp(15px,4.4vw,23px);
+  letter-spacing: -.025em;
+}
+.screen[data-ref-kind=tones] .heading .badge {
+  position: absolute;
+  left: calc(100% + 4px);
+  display: grid;
+  align-content: center;
+  min-width: 17%;
+  min-height: 42px;
+  padding: 3px 7px;
+  line-height: 1;
+  background: linear-gradient(160deg,#79af29,#245908 68%,#194608);
+}
+.screen[data-ref-kind=tones] .badge strong {
+  font-size: clamp(19px,5.5vw,27px);
+  color: #ffea5d;
+}
+.screen.ref-native-root[data-ref-kind=tones] .phrase {
+  flex: 1 0 auto;
+  grid-template-columns: 37% minmax(0,1fr);
+  min-height: clamp(147px,26dvh,245px);
+  padding: 3px 1px 6px 0;
+  gap: 3px;
+  overflow: hidden;
+  border-radius: 12px 16px 3px 3px;
+}
+.screen.ref-native-root[data-ref-kind=tones] .phrase .panda-art {
+  position: absolute;
+  grid-area: auto;
+  left: 0;
+  bottom: 0;
+  width: 42%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center bottom;
+  mask-image: linear-gradient(90deg, #000 89%, transparent);
+}
+.screen.ref-native-root[data-ref-kind=tones] .phrase .hanzi {
+  font-size: clamp(30px,min(11.9vw,6.8dvh),55px);
+  line-height: 1.06;
+}
+.screen[data-ref-kind=tones] .phrase .py {
+  font-size: clamp(14px,4.7vw,23px);
+  font-weight: 850;
+  line-height: 1.1;
+}
+.screen[data-ref-kind=tones] .phrase .translation {
+  font-size: clamp(14px,4.5vw,22px);
+  font-weight: 900;
+}
+.screen[data-ref-kind=tones] .phrase .tone-landscape { width: 32%; opacity: .8; }
+.screen[data-ref-kind=tones] .tone-sample {
+  width: clamp(44px,12vw,57px);
+  height: clamp(44px,12vw,57px);
+}
+.tone-chart {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  padding: 22px 4px 5px;
+  margin-top: -6px;
+  border: 2px solid #fff0c8;
+  border-radius: 16px;
+  background: linear-gradient(#fff9e4,#ffe5b1);
+  box-shadow: inset 0 0 0 1px #c0853e,0 2px 3px #8f4b1544;
+}
+.screen[data-ref-kind=tones] .tone-guide {
+  position: absolute;
+  z-index: 1;
+  top: -5px;
+  padding: 2px 15px;
+  font-size: clamp(15px,5.15vw,24px);
+}
+.tone-chart .tone-pinyin-toggle {
+  position: absolute;
+  top: -8px;
+  right: 3px;
+  z-index: 1;
+  min-height: 44px;
+  min-width: 44px !important;
+  color: #fffbea;
+  border: 2px solid #f7e6a3;
+  background: linear-gradient(#78b91e,#255906);
+}
+.screen[data-ref-kind=tones] .tone-chart .tones {
+  width: 100%;
+  padding-top: 6px;
+  border: 0;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.screen[data-ref-kind=tones] .tone-chart .tone {
+  padding: 2px 2px 0;
+  border-radius: 0;
+}
+.screen[data-ref-kind=tones] .tone-chart .tone span {
+  font-size: clamp(16px,5.2vw,24px);
+}
+.screen[data-ref-kind=tones] .tone-chart .tone svg {
+  height: clamp(36px,8.2dvh,75px);
+}
+.tone-chart .tones::before {
+  bottom: 0;
+  font: 850 10px/clamp(7px,1.52dvh,14px) system-ui;
+}
+.tone-chart .record { width: 100%; margin-top: 4px; }
+.tone-chart .record .wave { display: none; }
+.tone-chart .record .wave[data-recording=true] { display: flex; }
+.tone-chart .score {
+  gap: 6px;
+  justify-content: center;
+  padding: 1px 11px;
+  border: 1px solid #fff5d5;
+  background: #ffe4ad;
+  color: #4a190b;
+  font-size: clamp(11px,3.55vw,16px);
+  font-weight: 850;
+  text-align: center;
+}
+.tone-chart .score svg { width: 21px; height: 23px; flex: none; }
+.screen[data-ref-kind=tones] .listen-row button {
+  min-height: clamp(44px,8.35dvh,77px);
+  font-size: clamp(14px,4.8vw,23px);
+  line-height: 1;
+}
+.screen[data-ref-kind=tones] .listen-row .native-tone-art {
+  width: clamp(24px,8.5vw,41px);
+  height: clamp(24px,8.5vw,41px);
+}
+.tone-explanation[hidden] { display: none; }
+.tone-explanation {
+  padding: 6px;
+  background: #ffe7b9;
+  border: 1px solid #c89759;
+  border-radius: 12px;
+}
+.tone-chart-note { margin: 0 0 5px; font-size: 13px; font-weight: 750; }
+.tone-explanation .extra { width: 100%; }
+ .screen[data-ref-kind=tones] .nav .gold { min-width: 32%; font-size: clamp(15px,4.6vw,23px); }
+.screen[data-ref-kind=tones] .nav {
+  background: linear-gradient(#fff7df,#ffdba3);
+  border: 1px solid #fff3cb;
+  border-radius: 999px;
+  padding: 3px;
+}
+.screen[data-ref-kind=tones] .nav-progress { font-size: clamp(18px,5.8vw,25px); }
+@media(max-height:700px) {
+  .screen[data-ref-kind=tones] .heading .book { width: 36px; height: 36px; }
+  .screen[data-ref-kind=tones] .heading { min-height: 42px; }
+  .screen[data-ref-kind=tones] .tone-chart { padding-top: 17px; }
+  .screen[data-ref-kind=tones] .tone-chart .tone span { font-size: 17px; }
+}
+
 `;
- const extra=document.createElement('button');extra.type='button';extra.className='extra';extra.textContent='Другой пример';status.after(extra);
+ const extra=document.createElement('button');extra.type='button';extra.className='extra';extra.textContent='Другой пример';explanation.append(extra);
+ const chartNote=document.createElement('p');chartNote.className='tone-chart-note';
+ chartNote.textContent='График показывает схемы словарных тонов. Акустическая оценка не подключена.';
+ explanation.prepend(chartNote);
+ score.prepend(nativeToneArt([529,1215,79,105]));
  const release=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;mic.dataset.recording='false';wave.dataset.recording='false';mic.setAttribute('aria-label','Записать произношение');mic.disabled=disposed||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder;};
  const stop=()=>{if(rec?.state==='recording')rec.stop()};
  const clearPreview=()=>{player.pause();player.hidden=true;previewButton.hidden=true;player.removeAttribute('src');if(preview){URL.revokeObjectURL(preview);preview=null}};
- function update(){const item=opts.items[selected];root.querySelector('.hanzi').textContent=item[0];root.querySelector('.py').textContent=item[1];translation.textContent=item[2];renderLexicalGuide(item);listen.disabled=sample.disabled=!opts.available(item);extra.textContent=selected?'Вернуться к основной фразе':'Другой пример';root.querySelector('.tip span').textContent=!selected?'Совет: 我、有、点 — словарные третьи тоны. В сочетании 有点 первый слог произносится со вторым тоном (yóu diǎn); произношение 我 зависит от группировки. Перед máng третий тон 点 обычно низкий, без полного подъёма. Слушай эталон.':'Совет: zěn (3-й тон) — держи голос низко, me — нейтральный тон, yàng (4-й тон) — чёткое падение.';status.textContent=listen.disabled?'Эталонная запись пока недоступна.':'';}
- speed.onclick=()=>{rate=rate===1?.9:1;speedArt()};
+ function update(){score.lastChild.textContent='Здесь появится твоя запись.';const item=opts.items[selected];root.querySelector('.hanzi').textContent=item[0];root.querySelector('.py').textContent=item[1];translation.textContent=item[2];renderLexicalGuide(item);listen.disabled=sample.disabled=!opts.available(item);extra.textContent=selected?'Вернуться к основной фразе':'Другой пример';root.querySelector('.tip span').textContent=!selected?'Совет: 我、有、点 — словарные третьи тоны. В сочетании 有点 первый слог произносится со вторым тоном (yóu diǎn); произношение 我 зависит от группировки. Перед máng третий тон 点 обычно низкий, без полного подъёма. Слушай эталон.':'Совет: zěn (3-й тон) — держи голос низко, me — нейтральный тон, yàng (4-й тон) — чёткое падение.';status.textContent=listen.disabled?'Эталонная запись пока недоступна.':'';}
+ speed.onclick=()=>{rate=rate===1?.9:1;updateSpeed()};
  extra.onclick=()=>{if(starting||rec?.state==='recording')return;opts.stopAudio();clearPreview();selected=(selected+1)%opts.items.length;update()};
  sample.onclick=listen.onclick=()=>{if(starting||rec?.state==='recording')return;player.pause();opts.play(opts.items[selected],status,rate)};
  player.addEventListener('play',()=>opts.stopAudio());
- mic.onclick=async()=>{if(disposed||starting)return;if(rec?.state==='recording'){stop();return}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent='Микрофон недоступен в этом браузере.';return}starting=true;mic.disabled=true;opts.stopAudio();clearPreview();try{const acquired=await navigator.mediaDevices.getUserMedia({audio:true});if(disposed){acquired.getTracks().forEach(t=>t.stop());return}stream=acquired;const current=new MediaRecorder(stream);rec=current;const chunks=[];current.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};current.onerror=()=>{if(rec!==current)return;rec=null;release();if(!disposed)status.textContent='Ошибка записи. Попробуй ещё раз.'};current.onstop=()=>{if(rec!==current)return;rec=null;release();if(disposed)return;if(!chunks.length){status.textContent='Запись пуста. Попробуй ещё раз.';return}preview=URL.createObjectURL(new Blob(chunks,{type:current.mimeType}));player.src=preview;player.hidden=false;previewButton.hidden=false;status.textContent='Запись готова. Акустическая оценка не подключена.'};current.start();mic.disabled=false;mic.dataset.recording='true';wave.dataset.recording='true';mic.setAttribute('aria-label','Остановить запись');status.textContent='Идёт запись…';timer=setTimeout(stop,30000)}catch{rec=null;release();if(!disposed)status.textContent='Нет доступа к микрофону.'}finally{starting=false}};
+ mic.onclick=async()=>{if(disposed||starting)return;if(rec?.state==='recording'){stop();return}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent='Микрофон недоступен в этом браузере.';return}starting=true;mic.disabled=true;opts.stopAudio();clearPreview();try{const acquired=await navigator.mediaDevices.getUserMedia({audio:true});if(disposed){acquired.getTracks().forEach(t=>t.stop());return}stream=acquired;const current=new MediaRecorder(stream);rec=current;const chunks=[];current.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};current.onerror=()=>{if(rec!==current)return;rec=null;release();if(!disposed)status.textContent='Ошибка записи. Попробуй ещё раз.'};current.onstop=()=>{if(rec!==current)return;rec=null;release();if(disposed)return;if(!chunks.length){status.textContent='Запись пуста. Попробуй ещё раз.';return}preview=URL.createObjectURL(new Blob(chunks,{type:current.mimeType}));player.src=preview;player.hidden=false;previewButton.hidden=false;score.lastChild.textContent='Сравни запись с образцом.';status.textContent='Запись готова. Акустическая оценка не подключена.'};current.start();mic.disabled=false;mic.dataset.recording='true';wave.dataset.recording='true';mic.setAttribute('aria-label','Остановить запись');status.textContent='Идёт запись…';timer=setTimeout(stop,30000)}catch{rec=null;release();if(!disposed)status.textContent='Нет доступа к микрофону.'}finally{starting=false}};
  const cleanup=()=>{disposed=true;const active=rec;rec=null;if(active?.state==='recording'){try{active.stop()}catch{}}release();clearPreview()};opts.registerCleanup(cleanup);
  root.getElementById('prev').onclick=opts.back;root.getElementById('next').onclick=opts.next;update();mic.disabled=!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder;return root;
 }
