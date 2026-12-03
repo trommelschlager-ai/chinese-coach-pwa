@@ -391,6 +391,14 @@ export function mountApprovedTones(host,opts){
    .purple-tone-panda{position:absolute;top:-7px;left:2px;width:44px;height:40px}
    .purple-tones .tone-landscape,.purple-tones .tone-bamboo{display:none}
    @media(max-height:700px){
+     .screen.ref-native-root[data-ref-kind=tones].purple-tones .listen-row{
+       grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;
+     }
+     .screen.ref-native-root[data-ref-kind=tones].purple-tones .listen-row button{
+       min-width:0;font-size:12px;padding-inline:3px;
+     }
+   }
+   @media(max-height:800px){
      .screen.ref-native-root[data-ref-kind=tones].purple-tones .phrase{
        min-height:0;gap:3px;padding:5px 8px;align-content:center;
      }
