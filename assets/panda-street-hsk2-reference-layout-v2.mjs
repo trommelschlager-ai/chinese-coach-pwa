@@ -125,6 +125,18 @@ body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] #view .recap-
 body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] #view .recap-actions>details[open]{border-radius:16px}
 body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] #view .recap-actions>details>summary{min-height:44px;align-items:center}
 body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] > .nav > button.green{border-radius:999px}
+/* Actual run 47175244990: reference dialogue shows all three lines;
+   preserve actual learner answers, and compact the phrase screen without clipping. */
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-learner-text:has(.message-model-line){display:grid;align-content:center;justify-items:center;gap:2px;line-height:1.13;padding:4px 6px}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-model-line{font-family:"Noto Serif CJK SC",Georgia,serif;font-size:clamp(23px,7vw,34px);line-height:1.1;font-weight:900}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-model-py{font-size:clamp(12px,3.8vw,16px);font-weight:750;color:#512511}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-model-ru{font-size:clamp(12px,3.8vw,16px);font-weight:650;color:#42180b}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-model-label{font-size:10px;line-height:1}
+@media(min-height:701px) and (max-height:760px) and (max-width:899px){
+ body[data-screen=lesson][data-stage="1"][data-substep="0"] main.ref-native-root[data-ref-kind=phrases] #view{gap:2px;padding-block:2px}
+ body[data-screen=lesson][data-stage="1"][data-substep="0"] main.ref-native-root[data-ref-kind=phrases] #view .phrase-hero-card{padding-block:3px}
+ body[data-screen=lesson][data-stage="1"][data-substep="0"] main.ref-native-root[data-ref-kind=phrases] .nav{padding-block:2px}
+}
 `;
 function mountStyle(root,plain=false){
  const style=document.createElement('style');style.dataset.referenceLayout='v2';
