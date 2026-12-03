@@ -435,6 +435,11 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         /* Use available vertical space to place controls lower as in the
            approved call reference. The portrait itself is unchanged. */
         body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call{align-content:space-between}
+        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call-action-group{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;gap:6px;min-width:0;width:100%}
+        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call-action-group .call-mic{margin:0;width:94%;justify-self:center}
+        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call-action-group .call-controls{margin:0;width:94%;justify-self:center}
+        body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call > [role=status]:empty{display:none}
+        @media(max-height:700px){body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call-action-group{gap:3px}}
         @media(min-height:800px){
           body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-mic{min-height:56px}
           body[data-screen="call"][data-call-state="active"][data-street-lesson-one="yes"] main #view .call .call-controls .hang{min-height:54px}
@@ -568,7 +573,15 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     });
     hintButton.setAttribute('aria-expanded','false');
     controls.append(showText,hintButton,phoneButton('Завершить','hang',()=>{callRecap=practice.engine.summary();callLastLine=null;callActive=false;callEnded=true;render()},'hang'));
-    host.append(controls,field,send,status,hint);
+    if(lessonOneCallLanguageControls){
+      const actionGroup=el('div','','call-action-group');
+      const mic=host.querySelector('.call-mic');
+      if(mic)actionGroup.append(mic);
+      actionGroup.append(controls);
+      host.append(actionGroup,field,send,status,hint);
+    }else{
+      host.append(controls,field,send,status,hint);
+    }
   }
 
   function openLessonCall(){go(4,true)}
