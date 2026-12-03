@@ -69,7 +69,7 @@ try{
     assert.equal(await page.locator('.pgc-example-py:visible').count(),6);
     assert.equal(await page.locator('.pgc-example-ru:visible').count(),6);
     assert.equal(await page.locator('.pgc-example-play').count(),6,'every answer has a visible audio control');
-    assert.equal(await page.locator('.pgc-example-play:not([disabled])').count()>0,level===2,'HSK2 hints expose exact uploaded voice clips');
+    assert.ok(await page.locator('.pgc-example-play:not([disabled])').count()>0,'call hints expose uploaded exact voice clips');
     const during=await hero.boundingBox();
     for(const k of ['x','y','width','height'])assert.ok(Math.abs(before[k]-during[k])<1,'Panda moved when opening hints: '+k);
     await page.locator('.pgc-hint-py').uncheck();

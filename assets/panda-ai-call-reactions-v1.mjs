@@ -251,5 +251,6 @@ export function selectCallReaction(event,lastId=null,{pilot=false}={}){
  const available=candidates.map(id=>REACTIONS.find(r=>r.id===id&&(r.approved===true||(pilot===true&&r.pilotEligible===true)))).filter(Boolean);
  if(!available.length)return null;
  const previous=available.findIndex(r=>r.id===lastId);
+ if(available.length===1&&previous===0)return null;
  return available[previous<0?0:(previous+1)%available.length];
 }
