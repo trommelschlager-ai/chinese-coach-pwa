@@ -753,6 +753,39 @@ body[data-stage="1"][data-substep="3"] #view .practice-mic .practice-native-mic{
  body[data-screen="lesson"][data-stage="1"][data-substep="2"] main #view .builder-title-art{width:26px}
  body[data-screen="lesson"][data-stage="1"][data-substep="2"] main #view{gap:3px}
 }
+
+/* Native centered microphone composition; preserve text fallback and recording handler. */
+body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr);grid-template-rows:auto auto;
+ gap:3px;align-items:center;justify-items:center;position:relative;
+ border:1px solid #e8ba6e;border-radius:20px;background:radial-gradient(ellipse at 50% 30%,#fff5d5,#ffdf9f);
+ padding:3px 4px;box-shadow:inset 0 0 0 1px #fff3cc;
+}
+body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-mic{
+ grid-column:2;grid-row:1;display:grid;justify-items:center;gap:2px;max-width:none;width:100%;height:auto;
+ background:none;border:0;box-shadow:none;padding:0;color:#315800;text-shadow:none;font-size:clamp(11px,3.3vw,15px);
+}
+body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-mic .practice-native-mic{
+ width:clamp(45px,9dvh,75px);height:clamp(45px,9dvh,75px);max-width:100%;
+}
+body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-mic span{
+ border:1px solid #a9bd55;border-radius:999px;background:linear-gradient(#fbffe4,#dceca4);padding:2px 6px;
+ white-space:nowrap;line-height:1.12;
+}
+body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-wave{
+ width:100%;max-width:78px;height:auto;pointer-events:none;
+}
+body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .wave-left{grid-column:1;grid-row:1}
+body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .wave-right{grid-column:3;grid-row:1}
+body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions button:not(.practice-mic){grid-column:1/-1;grid-row:2;min-height:44px;width:100%;padding:2px}
+@media(max-height:700px){
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;padding:2px}
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-wave{display:none}
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-mic{grid-column:1;grid-row:1;display:flex;justify-content:center;gap:2px;min-height:44px}
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-mic .practice-native-mic{width:32px;height:32px}
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions .practice-mic span{padding:0;border:0;background:none;font-size:11px}
+ body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .native-practice-actions button:not(.practice-mic){grid-column:2;grid-row:1}
+}
 `;view.append(nativePhraseStyle);
     if(substep>0){
       screenLabel.classList.add('phrase-screen-count');
@@ -867,6 +900,14 @@ body[data-stage="1"][data-substep="3"] #view .practice-mic .practice-native-mic{
       },'primary'));
       const practiceActions=group(...(control?[control]:[]),write);
       practiceActions.classList.add('practice-actions');
+      if(control){
+        practiceActions.classList.add('native-practice-actions');
+        const left=approvedCrop('01','02d-practice.png',[150,1240,188,104]),right=approvedCrop('01','02d-practice.png',[608,1240,188,104]);
+        left.classList.add('practice-wave','wave-left');right.classList.add('practice-wave','wave-right');
+        practiceActions.prepend(left,right);
+        control.querySelector('span').textContent='Нажми и говори';
+        control.setAttribute('aria-label','Говорить');
+      }
       view.append(teaching,examples,practiceActions,entry,status);
     }
     const progressMark=el('span','','phrase-step-progress');
