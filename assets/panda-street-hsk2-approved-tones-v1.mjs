@@ -94,7 +94,7 @@ export function mountApprovedTones(host,opts){
    const syllables=opts.lexicalGuides[item[0]];
    if(!syllables){tones.replaceChildren(...toneTemplates.map(node=>node.cloneNode(true)));tones.style.setProperty('--syllables','4');tones.setAttribute('aria-label','Четыре словарных тона');return;}
    tones.style.setProperty('--syllables',String(syllables.length));tones.setAttribute('aria-label','Словарные тоны слогов, не измеренная интонация');
-   tones.replaceChildren(...syllables.map(([syllable,tone])=>{
+   tones.replaceChildren(...syllables.map(([syllable,tone],i)=>{
      const node=toneTemplates[tone? tone-1:0].cloneNode(true);node.dataset.lexicalTone=String(tone);
      node.querySelector('span').textContent=syllable;
      if(opts.purple){
