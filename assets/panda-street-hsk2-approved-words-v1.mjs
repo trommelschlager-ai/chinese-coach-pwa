@@ -1,56 +1,7 @@
+import {approvedArt} from './panda-street-hsk2-design-components.mjs';
 // User-approved stage 1 layout. Only exact approved MP3s are playable.
 const CSS="\n*{box-sizing:border-box}:host{display:block;background:#63401e;margin:0;font:16px/1.2 system-ui,sans-serif;color:#301a0f}.stage-shell{max-width:480px;min-height:100dvh;margin:auto;padding:5px;background:linear-gradient(145deg,#fff1ce,#b67b3f 45%,#fff0c8 80%,#a56b31);display:flex}.screen{min-width:0;flex:1;display:flex;flex-direction:column;min-height:calc(100dvh - 10px);padding:10px 11px 8px;border:2px solid #fff3da;border-radius:26px;background:radial-gradient(ellipse at 30% 0%,#fffaf0 0%,#fff1dc 55%,#f1d4ae 100%);box-shadow:inset 0 0 0 2px #a67c50,0 1px 5px #442109;gap:8px}button{font:inherit;cursor:pointer}.badge{align-self:center;min-width:145px;text-align:center;padding:4px 12px;color:#fff4df;background:linear-gradient(#aa6b3e,#6f3519);box-shadow:inset 0 1px 1px #e6b47f;border-radius:25px;font-weight:800;font-size:17px}.heading{display:flex;align-items:center;gap:8px;min-width:0}.heading h1{font-size:clamp(17px,5vw,23px);line-height:1.15;margin:0;font-weight:850;letter-spacing:-.035em}.gold{background:linear-gradient(#e9b46b,#a8651f 48%,#60300e);color:#fff7e2;border:1.5px solid #ffdfa3;box-shadow:inset 0 1px 2px #fff3be,0 2px 3px #8e592e77;border-radius:24px;min-height:44px;display:grid;place-items:center;flex:none;text-shadow:0 1px 2px #6c3815}.gold:active{transform:translateY(2px);box-shadow:inset 0 0 2px #714318}.gold:focus-visible,.dot:focus-visible{outline:3px solid #1e63b9;outline-offset:2px}.book{width:47px;height:47px;display:grid;place-items:center}.book svg{width:28px;height:28px}.words{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:7px;flex:1;min-height:0}.word{display:grid;grid-template-columns:clamp(54px,19vw,84px) minmax(0,1fr) minmax(0,.92fr) 44px;align-items:center;gap:7px;min-width:0;min-height:68px;padding:5px;border:1px solid #dfbf92;border-radius:12px;background:linear-gradient(#fff9ee,#ffefd1);box-shadow:0 2px 3px #9b653831,inset 0 1px 1px #fff}.pic{width:100%;aspect-ratio:74/54;object-fit:cover;border-radius:9px;background:#edd4ae;display:grid;place-items:center;font-size:27px;color:#80531d}.hanzi{font:900 clamp(21px,6.8vw,32px)/1.1 \"Noto Serif CJK SC\",\"Noto Sans CJK SC\",serif;white-space:nowrap;letter-spacing:-.06em}.py{font-size:clamp(12px,3.8vw,16px);font-weight:550;margin-top:3px;overflow-wrap:anywhere}.ru{font-size:clamp(12px,3.6vw,16px);font-weight:550;overflow-wrap:normal}.audio{width:44px;height:44px;padding:0;border-radius:50%}.audio svg{width:23px;height:23px}.dots{display:flex;justify-content:center;align-items:center;gap:3px;min-height:44px}.dot{background:none;border:0;width:44px;height:44px;padding:0;display:grid;place-items:center}.dot:before{content:\"\";width:10px;height:10px;border-radius:50%;background:#dfbf83;border:1px solid #c39759;box-shadow:inset 0 1px 2px #fff5d8}.dot[aria-current=true]:before{background:#a82a18;border-color:#7e2917}.nav{display:flex;justify-content:space-between;margin-top:auto}.nav button{width:56px;height:44px;font-size:30px;font-weight:800;line-height:1}.notice{font-size:12px;text-align:center;color:#87512c;min-height:14px}.notice:empty{display:none}.words[data-page=\"1\"]{grid-template-rows:repeat(3,minmax(68px,1fr));flex:0 0 auto}.word .ru{hyphens:auto}@media(max-height:700px){.screen{gap:5px;padding:7px 8px 6px}.words{gap:5px}.word{min-height:65px}.book{width:43px;height:43px}.dots{min-height:44px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}\n\n.write{align-self:stretch;font-size:13px;font-weight:650;min-height:44px;padding:4px 8px;color:#65361a;border:1px solid #d5af79;background:#fff2dc;border-radius:12px}.audio:disabled{opacity:.55;cursor:not-allowed}.dots{min-height:44px}.word-icon{display:block;width:100%;aspect-ratio:74/54;overflow:hidden;border-radius:9px}.word-icon svg,.word-icon img{width:100%;height:100%;object-fit:cover}.words[data-page=\"1\"]{grid-template-rows:repeat(3,minmax(68px,1fr))}";
 const MARKUP="<section class=\"screen\"><div class=\"brand\"><em>Panda Street</em><strong>HSK 2</strong></div><div class=\"hero\"><span class=\"hero-art\" aria-hidden=\"true\"></span><div class=\"hero-copy\"><div class=\"badge\">Этап 1 из 8</div><h1>Новые слова<br>и иероглифы</h1><p>最近怎么样？ — Как жизнь?</p></div></div><div class=\"words\" id=\"words\"></div><div class=\"notice\" id=\"notice\" role=\"status\"></div><div class=\"dots\" id=\"dots\" aria-label=\"Страницы слов\"></div><div class=\"nav\"><button class=\"gold\" id=\"prev\" aria-label=\"Назад\">‹ Назад</button><button class=\"gold\" id=\"next\" aria-label=\"Далее\">Далее ›</button></div></section>";
-const ITEMS=[
-  [
-    "最近",
-    "zuìjìn",
-    "недавно, в последнее время",
-    "./panda-street-hsk2-word-zuijin.webp"
-  ],
-  [
-    "怎么样",
-    "zěnmeyàng",
-    "как? как дела?",
-    "./panda-street-hsk2-word-zenmeyang.webp"
-  ],
-  [
-    "还行",
-    "hái xíng",
-    "нормально, вроде ничего",
-    "./panda-street-hsk2-word-haixing.webp"
-  ],
-  [
-    "忙",
-    "máng",
-    "занятой, в делах",
-    "./panda-street-hsk2-word-mang.webp"
-  ],
-  [
-    "累",
-    "lèi",
-    "уставший",
-    "./panda-street-hsk2-word-lei.webp"
-  ],
-  [
-    "有点",
-    "yǒudiǎn",
-    "немного",
-    "./panda-street-hsk2-word-youdian.webp"
-  ],
-  [
-    "不错",
-    "búcuò",
-    "неплохо",
-    ""
-  ],
-  [
-    "工作",
-    "gōngzuò",
-    "работа",
-    ""
-  ]
-];
 const SPEAKER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM16 9q4 3 0 6M18 5q7 7 0 14"/></svg>';
 const GRID_CSS = `
 /* Direct visual reference: 01-words.png, 941 × 1672. Keep the actual controls live. */
@@ -158,8 +109,11 @@ const STREET_HEADER_CSS=`
 export function mountApprovedWords(host,opts){
  const shell=document.createElement('div');shell.className='approved-words-host';host.append(shell);const root=shell.attachShadow({mode:'open'});const style=document.createElement('style');style.textContent=CSS+GRID_CSS+STREET_HEADER_CSS+"\n/* CI 325: expand the six vocabulary cards instead of the empty writing area. */\n@media(min-height:720px){\n.words[data-page=\"0\"]{flex:1;grid-auto-rows:minmax(0,1fr);align-content:stretch}\n.words[data-page=\"0\"] .word{min-height:0;padding:4px;align-content:center}\n.words[data-page=\"0\"] .word>.pic{max-height:clamp(64px,11dvh,88px);object-fit:contain}\n.write{flex:0 0 auto;align-content:start;padding:4px}\n.write-cell{min-height:clamp(48px,7dvh,62px)}\n}\n.word{border:2px solid #fff3cc;box-shadow:inset 0 0 0 1px #bd7933,inset 0 2px 3px #fffbee,0 3px 4px #81450b66}\n.write-title{border:2px solid #ffdc81;border-radius:999px}\n.nav #next{background:linear-gradient(#ffce65,#b8650a 40%,#713006);border:3px solid #ffdb7b}\n";const frame=document.createElement('div');frame.className='stage-shell';frame.innerHTML=MARKUP;root.append(style,frame);
  const heroArt=root.querySelector('.hero-art');
- const heroSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');heroSvg.setAttribute('viewBox','0 104 941 386');heroSvg.setAttribute('preserveAspectRatio','xMidYMid meet');heroSvg.setAttribute('class','words-reference-crop');heroSvg.setAttribute('role','img');heroSvg.setAttribute('aria-label','Урок 1. Новые слова и иероглифы. 最近怎么样？ — Как жизнь?');
- const heroImage=document.createElementNS('http://www.w3.org/2000/svg','image');heroImage.setAttribute('href',new URL('../docs/design-lock/references/hsk2-v1-part-01/01-words.png',import.meta.url).href);heroImage.setAttribute('width','941');heroImage.setAttribute('height','1672');heroSvg.append(heroImage);heroArt.replaceChildren(heroSvg);
+ const heroSvg=approvedArt(...opts.hero);
+ heroSvg.classList.add('words-reference-crop');
+ heroSvg.removeAttribute('aria-hidden');heroSvg.setAttribute('role','img');
+ heroSvg.setAttribute('aria-label','Урок '+opts.number+'. Новые слова и иероглифы. '+opts.topic.join(' · '));
+ heroArt.replaceChildren(heroSvg);
  style.textContent+=`.hero{aspect-ratio:941/386!important}.hero-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;background:none!important}.hero-art::before{display:none!important}.words-reference-crop{display:block;width:100%;height:100%;object-fit:fill}.hero-copy{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}`;
  const list=root.getElementById('words'),status=root.getElementById('notice'),dots=root.getElementById('dots');const page=opts.page;list.dataset.page=String(page);
  // Restore the last passing geometry. Only paint-level refinements here.
@@ -171,15 +125,45 @@ export function mountApprovedWords(host,opts){
 .nav #next{background:linear-gradient(#ffce65 0%,#ed972a 14%,#ac4f05 50%,#6a2b04 91%,#8d4a0c);border-color:#ffdf83;box-shadow:inset 0 0 0 1px #b76a14,inset 0 2px 5px #fff2aab0,0 3px 4px #77400d99}
 `;
 
- const order=['最近','怎么样','还行','有点','累','忙','不错','工作'];const ordered=ITEMS.slice().sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])).map(([zh,py,ru,src])=>({item:opts.words.find(x=>x[0]===zh),zh,py,ru,src}));if(ordered.some(x=>!x.item)||ordered.length!==opts.words.length)throw Error('Approved vocabulary no longer matches lesson data');
- for(const {item,zh,py,ru,src} of ordered.slice(page===0?0:6,page===0?6:8)){const row=document.createElement('article');row.className='word word-row';const pic=src?document.createElement('img'):opts.art(item);pic.classList.add('pic');if(src){pic.src=new URL(src,import.meta.url).href;pic.alt='';pic.dataset.artKey='approved-stage1:'+zh;}const txt=document.createElement('div');const a=document.createElement('div');a.className='hanzi';a.lang='zh-Hans';a.textContent=zh;const b=document.createElement('div');b.className='py';b.textContent=py;txt.append(a,b);const t=document.createElement('div');t.className='ru';t.textContent=ru;const btn=document.createElement('button');btn.className='gold audio';btn.type='button';btn.innerHTML=SPEAKER+'<span>Слушать</span>';btn.disabled=!opts.available(item);btn.setAttribute('aria-label',(btn.disabled?'Озвучка пока недоступна: ':'Прослушать: ')+zh);btn.onclick=()=>opts.play(item,status);row.append(pic,txt,t,btn);list.append(row);}
- for(let i=0;i<2;i++){const b=document.createElement('button');b.type='button';b.className='dot';b.setAttribute('aria-label','Страница '+(i+1));b.setAttribute('aria-current',String(i===page));b.onclick=()=>opts.setPage(i);dots.append(b)}
- const write=document.createElement('button');write.type='button';write.className='write';write.setAttribute('aria-label','Письмо: 忙 · 累 · 近');write.innerHTML='<span class="write-title">Письмо иероглифов</span><span class="write-cell"><b>忙</b><span>máng<br>6 черт</span></span><span class="write-cell"><b>累</b><span>lèi<br>11 черт</span></span><span class="write-cell"><b>近</b><span>jìn<br>7 черт</span></span>';write.onclick=opts.write;dots.before(write);
+ const pageSize=opts.pageSize??6;
+ const pageCount=Math.ceil(opts.words.length/pageSize);
+ for(const item of opts.words.slice(page*pageSize,(page+1)*pageSize)){
+   const [zh,py,ru]=item;
+   const row=document.createElement('article');
+   row.className='word word-row';
+   const pic=opts.art(item);
+   if(pic){pic.classList.add('pic');row.append(pic)}
+   const txt=document.createElement('div');
+   const hanzi=document.createElement('div');hanzi.className='hanzi';hanzi.lang='zh-Hans';hanzi.textContent=zh;
+   const pinyin=document.createElement('div');pinyin.className='py';pinyin.textContent=py;
+   txt.append(hanzi,pinyin);
+   const meaning=document.createElement('div');meaning.className='ru';meaning.textContent=ru;
+   const audio=document.createElement('button');audio.className='gold audio';audio.type='button';
+   audio.innerHTML=SPEAKER+'<span>Слушать</span>';audio.disabled=!opts.available(item);
+   audio.setAttribute('aria-label',(audio.disabled?'Озвучка пока недоступна: ':'Прослушать: ')+zh);
+   audio.onclick=()=>opts.play(item,status);
+   row.append(txt,meaning,audio);list.append(row);
+ }
+ for(let index=0;index<pageCount;index++){
+   const dot=document.createElement('button');dot.type='button';dot.className='dot';
+   dot.setAttribute('aria-label','Страница '+(index+1));dot.setAttribute('aria-current',String(index===page));
+   dot.onclick=()=>opts.setPage(index);dots.append(dot);
+ }
+ const write=document.createElement('button');write.type='button';write.className='write';
+ write.setAttribute('aria-label','Письмо: '+opts.writing.map(([hanzi])=>hanzi).join(' · '));
+ const writeTitle=document.createElement('span');writeTitle.className='write-title';writeTitle.textContent='Письмо иероглифов';
+ write.append(writeTitle);
+ for(const [hanzi,pinyin,strokes,caption] of opts.writing){
+   const cell=document.createElement('span');cell.className='write-cell';
+   const glyph=document.createElement('b');glyph.lang='zh-Hans';glyph.textContent=hanzi;
+   const copy=document.createElement('span');copy.append(pinyin,document.createElement('br'),strokes+' черт');
+   const label=document.createElement('small');label.textContent=caption;
+   cell.append(glyph,copy,label);write.append(cell);
+ }
+ write.onclick=opts.write;dots.before(write);
  if(page===0){
    const screen=root.querySelector('.screen');screen.classList.add('native-words-layout');
    const facts=document.createElement('div');facts.className='word-facts';facts.textContent='6 слов  ·  3 иероглифа  ·  ≈ 3–4 мин';write.after(facts);
-   const captions=['Порядок черт','Пиши по образцу','Порядок черт'];
-   [...write.querySelectorAll('.write-cell')].forEach((cell,i)=>{const label=document.createElement('small');label.textContent=captions[i];cell.append(label)});
    style.textContent+=`
 /* Allocate the available viewport to the original composition instead of
    adding an unbounded handwriting section to the vocabulary flex column. */
@@ -211,5 +195,5 @@ export function mountApprovedWords(host,opts){
 `;
  }
  root.querySelector('.nav').insertBefore(dots,root.getElementById('next'));
- root.getElementById('prev').onclick=()=>page?opts.setPage(0):opts.back();root.getElementById('next').onclick=()=>page?opts.next():opts.setPage(1);return root;
+ root.getElementById('prev').onclick=()=>page?opts.setPage(page-1):opts.back();root.getElementById('next').onclick=()=>page+1===pageCount?opts.next():opts.setPage(page+1);return root;
 }

@@ -62,12 +62,8 @@ export function mountApprovedTones(host,opts){
  const mic=root.getElementById('mic'),status=root.getElementById('status'),wave=root.getElementById('wave'),player=root.getElementById('recorded'),listen=root.getElementById('listen');
  const screen=frame.querySelector('.screen'),heading=frame.querySelector('.heading'),phrase=frame.querySelector('.phrase');screen.prepend(streetReferenceArt('tones-banner','brand-art','Panda Street HSK 2 — Урок 1 最近怎么样？'));heading.append(screen.querySelector('.badge'));phrase.prepend(streetReferenceArt('tones-panda','panda-art','Панда в наушниках'));const translation=document.createElement('div');translation.className='translation';phrase.append(translation);const tones=frame.querySelector('.tones');const guide=document.createElement('p');guide.className='tone-guide';guide.textContent='Словарные тоны · схемы, не измерение';
  const toneTemplates=[...tones.querySelectorAll('.tone')].map(node=>node.cloneNode(true));
- const lexicalGuides={
-   '我有点忙。':[['wǒ',3],['yǒu',3],['diǎn',3],['máng',2]],
-   '最近怎么样？':[['zuì',4],['jìn',4],['zěn',3],['me',0],['yàng',4]]
- };
  function renderLexicalGuide(item){
-   const syllables=lexicalGuides[item[0]];
+   const syllables=opts.lexicalGuides[item[0]];
    if(!syllables){tones.replaceChildren(...toneTemplates.map(node=>node.cloneNode(true)));tones.style.setProperty('--syllables','4');tones.setAttribute('aria-label','Четыре словарных тона');guide.textContent='Схемы четырёх тонов · не измерение';return;}
    guide.textContent='Словарные тоны · схемы, не измерение';
    tones.style.setProperty('--syllables',String(syllables.length));tones.setAttribute('aria-label','Словарные тоны слогов, не измеренная интонация');
@@ -90,6 +86,10 @@ export function mountApprovedTones(host,opts){
    im.setAttribute('href',new URL('../docs/design-lock/references/hsk2-v1-part-01/04-tones.png',import.meta.url).href);im.setAttribute('width','941');im.setAttribute('height','1672');svg.append(im);return svg;
  };
  heading.querySelector('.book').replaceChildren(nativeToneArt([41,224,139,125]));
+ const sample=document.createElement('button');
+ sample.type='button';sample.className='tone-sample';sample.setAttribute('aria-label','Воспроизвести образец');
+ sample.append(nativeToneArt([522,632,138,129]));phrase.append(sample);
+
  listen.replaceChildren(nativeToneArt([54,1224,118,92]),document.createTextNode('Слушать эталон'));
  mic.querySelector('svg')?.remove();mic.prepend(nativeToneArt([529,1215,79,105]));
  analysis.prepend(nativeToneArt([510,1376,115,95]));
@@ -124,13 +124,16 @@ export function mountApprovedTones(host,opts){
 .heading h1{font-size:clamp(15px,4.35vw,22px);font-weight:900;line-height:1.04}
 .phrase .hanzi{font-size:clamp(27px,9vw,39px);line-height:1.04;font-weight:900;color:#41130b}
 .phrase .translation{font-weight:850;font-size:clamp(15px,4.5vw,20px)}
+.tone-sample{grid-column:2;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;overflow:hidden;background:none;box-shadow:none}
+.tone-sample svg{display:block;width:100%;height:100%}
+.phrase .panda-art{grid-row:1/5}
 .tone-guide{font-weight:900;background:linear-gradient(#93cf32,#438b0c 46%,#275906);border-color:#e4eea2;box-shadow:inset 0 1px 2px #ebffb1,0 2px 3px #8f4b1544}
 .tones{position:relative;padding-left:17px}
 .tones::before{content:"5\\A 4\\A 3\\A 2\\A 1";white-space:pre;position:absolute;left:3px;bottom:5px;font:800 9px/9px system-ui;color:#5a210d}
 .tone svg{border-bottom:1px solid #bd975d88}
 .listen-row button{font-weight:900}
 .listen-row :is(.listen,.mic){background:linear-gradient(#fffde6,#ecf5ac 45%,#c7e46a 85%,#ddf289);color:#4d210d;border-color:#fff9d6;box-shadow:inset 0 0 0 1px #9fbd48,inset 0 2px 3px #fffef1,0 3px 4px #8f4b1544}
-@media(max-height:700px){.tones::before{font-size:7px;line-height:6px;bottom:5px}.phrase .hanzi{font-size:clamp(25px,8.5vw,32px)}.phrase .translation{font-size:15px}}
+@media(max-height:700px){.screen{gap:3px}.phrase{gap:2px}.record .wave{height:20px}.tones::before{font-size:7px;line-height:6px;bottom:5px}.phrase .hanzi{font-size:clamp(25px,8.5vw,32px)}.phrase .translation{font-size:15px}}
 
 /* Reference gold enamel: layered bright rim and specular highlight, with real labels. */
 .nav .gold{
@@ -148,10 +151,10 @@ export function mountApprovedTones(host,opts){
  const release=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;mic.dataset.recording='false';wave.dataset.recording='false';mic.setAttribute('aria-label','Записать произношение');mic.disabled=disposed||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder;};
  const stop=()=>{if(rec?.state==='recording')rec.stop()};
  const clearPreview=()=>{player.pause();player.hidden=true;previewButton.hidden=true;player.removeAttribute('src');if(preview){URL.revokeObjectURL(preview);preview=null}};
- function update(){const item=opts.items[selected];root.querySelector('.hanzi').textContent=item[0];root.querySelector('.py').textContent=item[1];translation.textContent=item[2];renderLexicalGuide(item);listen.disabled=!opts.available(item);extra.textContent=selected?'Вернуться к основной фразе':'Другой пример';root.querySelector('.tip span').textContent=!selected?'Совет: 我、有、点 — словарные третьи тоны. В сочетании 有点 первый слог произносится со вторым тоном (yóu diǎn); произношение 我 зависит от группировки. Перед máng третий тон 点 обычно низкий, без полного подъёма. Слушай эталон.':'Совет: zěn (3-й тон) — держи голос низко, me — нейтральный тон, yàng (4-й тон) — чёткое падение.';status.textContent=listen.disabled?'Эталонная запись пока недоступна.':'';}
+ function update(){const item=opts.items[selected];root.querySelector('.hanzi').textContent=item[0];root.querySelector('.py').textContent=item[1];translation.textContent=item[2];renderLexicalGuide(item);listen.disabled=sample.disabled=!opts.available(item);extra.textContent=selected?'Вернуться к основной фразе':'Другой пример';root.querySelector('.tip span').textContent=!selected?'Совет: 我、有、点 — словарные третьи тоны. В сочетании 有点 первый слог произносится со вторым тоном (yóu diǎn); произношение 我 зависит от группировки. Перед máng третий тон 点 обычно низкий, без полного подъёма. Слушай эталон.':'Совет: zěn (3-й тон) — держи голос низко, me — нейтральный тон, yàng (4-й тон) — чёткое падение.';status.textContent=listen.disabled?'Эталонная запись пока недоступна.':'';}
  speed.onclick=()=>{rate=rate===1?.9:1;speedArt()};
- extra.onclick=()=>{if(starting||rec?.state==='recording')return;opts.stopAudio();clearPreview();selected=1-selected;update()};
- listen.onclick=()=>{if(starting||rec?.state==='recording')return;player.pause();opts.play(opts.items[selected],status,rate)};
+ extra.onclick=()=>{if(starting||rec?.state==='recording')return;opts.stopAudio();clearPreview();selected=(selected+1)%opts.items.length;update()};
+ sample.onclick=listen.onclick=()=>{if(starting||rec?.state==='recording')return;player.pause();opts.play(opts.items[selected],status,rate)};
  player.addEventListener('play',()=>opts.stopAudio());
  mic.onclick=async()=>{if(disposed||starting)return;if(rec?.state==='recording'){stop();return}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent='Микрофон недоступен в этом браузере.';return}starting=true;mic.disabled=true;opts.stopAudio();clearPreview();try{const acquired=await navigator.mediaDevices.getUserMedia({audio:true});if(disposed){acquired.getTracks().forEach(t=>t.stop());return}stream=acquired;const current=new MediaRecorder(stream);rec=current;const chunks=[];current.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};current.onerror=()=>{if(rec!==current)return;rec=null;release();if(!disposed)status.textContent='Ошибка записи. Попробуй ещё раз.'};current.onstop=()=>{if(rec!==current)return;rec=null;release();if(disposed)return;if(!chunks.length){status.textContent='Запись пуста. Попробуй ещё раз.';return}preview=URL.createObjectURL(new Blob(chunks,{type:current.mimeType}));player.src=preview;player.hidden=false;previewButton.hidden=false;status.textContent='Запись готова. Акустическая оценка не подключена.'};current.start();mic.disabled=false;mic.dataset.recording='true';wave.dataset.recording='true';mic.setAttribute('aria-label','Остановить запись');status.textContent='Идёт запись…';timer=setTimeout(stop,30000)}catch{rec=null;release();if(!disposed)status.textContent='Нет доступа к микрофону.'}finally{starting=false}};
  const cleanup=()=>{disposed=true;const active=rec;rec=null;if(active?.state==='recording'){try{active.stop()}catch{}}release();clearPreview()};opts.registerCleanup(cleanup);

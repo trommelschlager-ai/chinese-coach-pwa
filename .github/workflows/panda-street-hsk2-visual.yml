@@ -27,8 +27,9 @@ jobs:
           node-version: '22'
       - name: Check isolated lesson JavaScript
         run: |
+          node --check assets/panda-street-hsk2-course-flow.mjs
           node --check assets/panda-street-hsk2-lesson1-flow.mjs
-          node --test tests/panda-street-hsk2-dialogue.test.mjs
+          node tests/panda-street-hsk2-dialogue.test.mjs
       - name: Verify native-approved telephone greeting bytes
         run: |
           echo 'dcfc36f8c64808eb8b688d997258d6a3a5f657069d9074fa28c9722598b5f32e  assets/panda-street-hsk2-audio/L01-037.mp3' | sha256sum --check

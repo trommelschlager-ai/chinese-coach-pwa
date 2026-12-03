@@ -1,4 +1,93 @@
+const question = ['最近怎么样？', 'Zuìjìn zěnmeyàng?', 'Как дела в последнее время?'];
+const messagePrompt = ['我有点忙。', 'Wǒ yǒudiǎn máng.', 'Я немного занят.'];
+const normalReply = ['还行吧。', 'Hái xíng ba.', 'Нормально.'];
+
 export const LESSON1 = {
+  title: ['最近怎么样？', 'Zuìjìn zěnmeyàng?', 'Как жизнь?'],
+  number: 1,
+  storageKey: 'panda-street-hsk2-lesson1-flow',
+  question,
+  messagePrompt,
+  cover: {
+    hero: ['01','00-cover.png',[0,104,941,505]],
+    topic: 'Общение и состояние',
+    duration: '≈ 15–20 мин',
+    stageDescriptions: ['Слова и письмо','Живые выражения','Понимание речи','Звуки и тоны','Ответь панде','Собери фразу','Говори сам','История и прогресс']
+  },
+  wordsHero: ['01','01-words.png',[0,104,941,386]],
+  practice: {
+    prompt: ['最近咋样？','Zuìjìn zǎyàng?','Как жизнь?'],
+    examples: [
+      ['我很好。','Wǒ hěn hǎo.','У меня всё хорошо.'],
+      ['还行吧。','Hái xíng ba.','В целом нормально.'],
+      ['有点累。','Yǒudiǎn lèi.','Немного устал.']
+    ]
+  },
+  speechSecret: {
+    term: ['死','sǐ','Умирать, смерть'],
+    literal: 'Смерть, умереть',
+    idiomatic: 'Усиление после глагола или прилагательного: «ужасно», «до смерти».',
+    example: ['忙死了！','Máng sǐ le!','Ужасно занят!'],
+    examples: [
+      ['累死我了！','Lèi sǐ wǒ le!','Устал до смерти!'],
+      ['笑死我了！','Xiào sǐ wǒ le!','Умираю со смеху!']
+    ],
+    notes: '吧 ba — нейтральный тон. 一会儿 yíhuìr — скоро.'
+  },
+  messageAccepts: text=>/^(?:我)?(?:也)?(?:有点|很)?忙$|^(?:好|好的|我知道了|没事|你忙吧|你先忙吧|加油|辛苦了)$/.test(text),
+  messageNote: '先 xiān — сначала. 吧 ba смягчает предложение.',
+  challengeHint: 'Ответь о себе и добавь 你呢？',
+  reciprocalPrompt: ['你呢？','Nǐ ne?','А ты?'],
+  callHints: {
+    '最近怎么样？':'还行吧 · 有点儿忙 · 有点儿累',
+    '你在忙什么呢？':'工作很忙 · 在上班',
+    '为什么有点累？':'没睡好 · 工作很忙',
+    '最近有什么好事吗？':'没什么好事 · 没啥事儿',
+    '最近工作怎么样？':'工作很忙 · 还行',
+    '你想休息一下吗？':'我想休息一下 · 不想休息'
+  },
+  messageExample: ['你先忙吧！','Nǐ xiān máng ba!','Тогда занимайся своими делами!'],
+  listeningExercises: [
+    {
+      label: 'К фразе', lines: [messagePrompt], answer: messagePrompt,
+      instruction: 'Прослушай фразу. Выбери её смысл.',
+      choices: ['Я немного устал.', 'Я немного занят.', 'У меня всё хорошо.']
+    },
+    {
+      label: 'К диалогу', dialog: true, lines: [question, normalReply], answer: normalReply,
+      instruction: 'Прослушай диалог. Как у него дела?',
+      choices: ['Очень хорошо.', 'Нормально.', 'Очень устал.']
+    }
+  ],
+  storyExample: [
+    ['我最近有点累。', 'Wǒ zuìjìn yǒudiǎn lèi.', 'В последнее время я немного устал.'],
+    ['工作很忙。', 'Gōngzuò hěn máng.', 'Много работы.']
+  ],
+  wordArt: {
+    '最近': 'panda-street-hsk2-word-zuijin.webp',
+    '怎么样': 'panda-street-hsk2-word-zenmeyang.webp',
+    '还行': 'panda-street-hsk2-word-haixing.webp',
+    '有点': 'panda-street-hsk2-word-youdian.webp',
+    '累': 'panda-street-hsk2-word-lei.webp',
+    '忙': 'panda-street-hsk2-word-mang.webp',
+    '不错': ['01','01-words.png',[34,706,168,136]],
+    '工作': ['01','02b-secrets.png',[490,1180,420,150]]
+  },
+  writing: [
+    ['忙','máng',6,'Порядок черт'],['累','lèi',11,'Пиши по образцу'],['近','jìn',7,'Порядок черт']
+  ],
+  lexicalGuides: {
+    '我有点忙。': [['wǒ',3],['yǒu',3],['diǎn',3],['máng',2]],
+    '最近怎么样？': [['zuì',4],['jìn',4],['zěn',3],['me',0],['yàng',4]]
+  },
+  builder: {
+    tasks: [
+      {line:['我有点累。','Wǒ yǒudiǎn lèi.','Я немного устал.'],tokens:['累','我','有点'],target:['我','有点','累'],hint:'有点 — немного; 累 — усталый'},
+      {line:['我有点忙。','Wǒ yǒudiǎn máng.','Я немного занят.'],tokens:['忙','有点','我'],target:['我','有点','忙'],hint:'有点 — немного; 忙 — занят'},
+      {line:['你最近怎么样？','Nǐ zuìjìn zěnmeyàng?','Как ты в последнее время?'],tokens:['怎么样','最近','你'],target:['你','最近','怎么样'],hint:'最近 — в последнее время; 怎么样 — как'}
+    ],
+    tones: {'我':'wǒ','有点':'yǒudiǎn','累':'lèi','忙':'máng','你':'nǐ','最近':'zuìjìn','怎么样':'zěnmeyàng'}
+  },
   "words": [
     [
       "最近",

@@ -1,0 +1,403 @@
+/* Shared palette and control surfaces for the Street HSK2 lessons. */
+:root {
+  --street-ink: #48170d;
+  --street-cream: #fff3d4;
+  --street-coffee: linear-gradient(165deg, #fffdf0, #ffedc5 54%, #ffdfa5);
+  --street-gold-rim: #ffe6a4;
+  --street-panel-depth: inset 0 0 0 1px #c38949, inset 0 2px 3px #fffbee, 0 3px 4px #71360455;
+  --street-serif: "Noto Serif CJK SC", Georgia, serif;
+}
+
+.street-audio-button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: clamp(40px, 12vw, 55px) minmax(0, 1fr);
+  place-items: center;
+  gap: 5px;
+  min-height: 48px;
+  padding: 2px 8px 2px 3px;
+  border: 2px solid var(--street-gold-rim);
+  border-radius: 999px;
+  background: linear-gradient(#c47924, #884307 50%, #542700);
+  box-shadow: inset 0 0 0 1px #fff3bb, inset 0 2px 3px #ffd67b, 0 3px 4px #71380855;
+}
+.street-audio-body { display: grid; width: 100%; justify-items: center; }
+.street-audio-button .street-audio-play { display: block; width: 100%; height: auto; }
+.street-audio-button .street-audio-ornament { display: block; width: 100%; height: auto; max-height: 30px; }
+.street-audio-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.street-progress-dots,
+main .nav :is(.message-dots, .challenge-progress-dots, .recap-progress-dots) {
+  display: flex;
+  justify-content: center;
+  gap: clamp(2px, .7vw, 4px);
+}
+main .nav :is(.street-progress-dots, .message-dots, .challenge-progress-dots, .recap-progress-dots) i {
+  width: clamp(7px, 2.45vw, 11px);
+  height: clamp(7px, 2.45vw, 11px);
+  border-radius: 50%;
+  border: 1px solid #a36932;
+  background: #c99a69;
+}
+main .nav :is(.street-progress-dots, .message-dots, .challenge-progress-dots, .recap-progress-dots) i[data-state=prior] {
+  border-color: #347121;
+  background: linear-gradient(#b8f16b, #398923);
+}
+main .nav :is(.street-progress-dots, .message-dots, .challenge-progress-dots, .recap-progress-dots) i[data-state=current] {
+  border-color: #b77b13;
+  background: linear-gradient(#fff0a5, #ffbd17);
+  box-shadow: 0 0 0 1px #fff5b4;
+}
+
+body[data-screen=lesson] main.ref-native-root[data-ref-kind] > .nav > button {
+  font-size: clamp(15px, 4.65vw, 22px);
+  padding-inline: 5px;
+}
+body[data-screen=lesson] main.ref-native-root[data-ref-kind] > #progress {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+body[data-screen=lesson] main[data-ref-kind=phrases] #view .phrase-hero-card .zh {
+  font-family: var(--street-serif);
+  font-size: clamp(41px, 12.5vw, 57px);
+  line-height: 1.04;
+}
+body[data-screen=lesson] main[data-ref-kind=phrases] #view .phrase-controls button {
+  font-size: clamp(13px, 3.8vw, 17px);
+}
+body[data-screen=lesson] main[data-ref-kind=construction] #view .street-original-topic {
+  height: auto !important;
+  max-height: none;
+  aspect-ratio: 941 / 298 !important;
+}
+body[data-screen=lesson] main[data-ref-kind=construction] #view .phrase-builder-model .zh {
+  font-family: var(--street-serif);
+}
+body[data-screen=lesson] main[data-ref-kind=messages] #view .message-scene .zh {
+  font-family: var(--street-serif);
+  font-size: clamp(32px, 10.1vw, 45px);
+  line-height: 1.1;
+}
+body[data-screen=lesson] main[data-ref-kind=messages] #view .message-scene .cardline {
+  gap: 5px;
+  background: var(--street-coffee);
+}
+body[data-screen=lesson] main[data-ref-kind=messages] #view .message-learner-text {
+  min-height: clamp(52px, 9.5dvh, 85px);
+}
+body[data-screen=lesson] main[data-ref-kind=messages] #view .message-controls > button {
+  font-size: clamp(15px, 4.55vw, 20px);
+}
+body[data-screen=lesson] main[data-ref-kind=challenge] #view .challenge-question {
+  background: var(--street-coffee);
+}
+body[data-screen=lesson] main[data-ref-kind=recap] #view .recap-story-example .zh {
+  font-size: clamp(19px, 5.5vw, 26px);
+  line-height: 1.12;
+}
+body[data-screen=lesson] main[data-ref-kind=recap] #view .recap-story-example .sub {
+  margin: 0;
+  text-align: center;
+  font-size: 11px;
+}
+body[data-screen=lesson] main[data-ref-kind=recap] #view .recap-story-example .cardline {
+  padding: 3px;
+  gap: 2px;
+}
+@media (min-height: 720px) {
+  body[data-screen=lesson] main[data-ref-kind=recap] #view {
+    grid-template-rows: auto auto auto auto auto;
+    align-content: start;
+  }
+  body[data-screen=lesson] main[data-ref-kind=challenge] #view .challenge-prompt-scene { gap: 0; }
+}
+@media (max-height: 700px) {
+  body[data-screen=lesson] main[data-ref-kind=construction] #view .street-original-topic {
+    max-height: 77px;
+  }
+}
+
+/* The call view uses the original portrait/trim with the lesson's live controls. */
+body[data-screen=call] main #view .call { isolation: isolate; position: relative; }
+body[data-screen=call] main #view .call-native-trim {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  z-index: -1;
+  pointer-events: none;
+}
+body[data-screen=call] main #view .call-portrait .approved-crop {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+body[data-screen=call] main #view .call-incoming-actions .phone-symbol {
+  overflow: hidden;
+  border: 0;
+  background: none;
+}
+body[data-screen=call] main #view .call-incoming-actions .phone-symbol svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+body[data-screen=call] main #view .call-wave { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+body[data-screen=call][data-audio-playing=yes] main #view .call-wave {
+  position: static;
+  width: auto;
+  height: 12px;
+  clip-path: none;
+}
+body[data-screen=call][data-call-state=incoming] main #view .call > .zh {
+  font-size: clamp(35px, 11.6vw, 56px);
+  line-height: 1.05;
+}
+body[data-screen=call][data-call-state=active] main #view .call .call-phrase .zh {
+  font-family: var(--street-serif);
+  font-size: clamp(33px, 10.4vw, 50px);
+}
+body[data-screen=call][data-call-state=active] main #view .call .call-phrase {
+  min-height: 94px;
+  padding-block: 4px;
+}
+body[data-screen=call][data-call-state=active] main #view .call-controls button {
+  font-size: clamp(14px, 4.45vw, 20px);
+}
+body[data-screen=call][data-call-state=active] main #view .call-controls .hang {
+  font-size: clamp(21px, 6vw, 28px);
+}
+body[data-screen=call][data-call-state=active] main #view .call-mic {
+  font-size: clamp(23px, 7vw, 32px);
+  background: linear-gradient(#18f941, #009927 44%, #005711 83%, #008521);
+  box-shadow: inset 0 2px 6px #b1ffb488, 0 0 16px #00e73955;
+}
+body[data-screen=call] main #view :is(.call-mic > svg, .call-controls .phone-symbol svg) {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+body[data-screen=call] main #view .call-controls .hang .phone-symbol svg { width: 1.65em; }
+@media (min-height: 720px) {
+  body[data-screen=call][data-call-state=incoming] main #view .call-portrait {
+    height: auto;
+    max-height: 42dvh;
+  }
+  body[data-screen=call][data-call-state=incoming] main #view .call-incoming-actions .phone-symbol {
+    width: clamp(69px, 20.5vw, 88px);
+    height: clamp(69px, 20.5vw, 88px);
+  }
+  body[data-screen=call][data-call-state=incoming] main #view .call-incoming-actions button { min-height: 100px; }
+  body[data-screen=call][data-call-state=active] main #view .call .call-mic { min-height: 59px; }
+}
+
+body[data-screen=lesson] main[data-ref-kind=recap] #view .recap-story-example .cardline:has(.recap-example-play) {
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+}
+body[data-screen=lesson] main[data-ref-kind=recap] #view .recap-example-play {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+body[data-screen=lesson] main[data-ref-kind=recap] #view .recap-example-play ~ div {
+  grid-column: 2;
+  min-width: 0;
+}
+
+body[data-screen=lesson][data-stage="1"][data-substep="0"] main[data-ref-kind=phrases] #view .phrase-hero-play {
+  position: static;
+  justify-self: center;
+  width: 46px;
+  height: 46px;
+}
+body[data-screen=lesson][data-stage="1"][data-substep="0"] main[data-ref-kind=phrases] #view .phrase-hero-card:has(.phrase-hero-play) {
+  padding-inline: 8px;
+}
+body[data-screen=lesson] main[data-ref-kind=construction] #view .street-original-topic > svg {
+  object-fit: cover;
+}
+body[data-screen=call][data-call-state=incoming] main #view .call-incoming-actions .hang .phone-symbol svg,
+body[data-screen=call][data-call-state=active] main #view .call-controls .hang svg {
+  transform: none;
+}
+body[data-screen=call][data-call-state=active] main #view .call-controls .hang .phone-symbol {
+  width: auto;
+}
+body[data-screen=call] main #view .call-portrait {
+  border-radius: 0;
+  border-bottom: 0;
+  box-shadow: none;
+}
+body[data-screen=lesson][data-stage="7"] main[data-ref-kind=recap] #view .recap-story-example .zh {
+  font-size: clamp(17px, 5.2vw, 23px);
+  word-break: keep-all;
+}
+@media (max-height: 700px) {
+  body[data-screen=lesson][data-stage="7"] main[data-ref-kind=recap] #view .recap-scene {
+    height: auto;
+    max-height: 106px;
+    aspect-ratio: 720 / 228;
+  }
+  body[data-screen=lesson][data-stage="7"] main[data-ref-kind=recap] #view .recap-scene img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+body[data-screen=call] main #view .call .ref-native-skin > .ref-native-slice {
+  transform: none;
+}
+body[data-screen=call] main #view .call .ref-ui-button {
+  --ink: #fff;
+  color: #fff;
+  border-radius: 999px;
+  text-shadow: 0 2px 3px #162315;
+}
+body[data-screen=call][data-call-state=active] main #view .call-mic > svg.street-call-glyph,
+body[data-screen=call][data-call-state=active] main #view .call-controls .phone-symbol > svg {
+  mix-blend-mode: screen;
+}
+body[data-screen=lesson][data-stage="6"] main[data-ref-kind=challenge] #view {
+  gap: clamp(4px, .75dvh, 7px);
+}
+@media (min-width: 900px) and (max-height: 800px) {
+  body[data-screen=lesson][data-stage="6"] main[data-ref-kind=challenge] #view .challenge-scene {
+    max-height: 151px;
+    overflow: hidden;
+  }
+}
+
+body[data-screen=call][data-call-state=active] main #view .call .street-call-glyph {
+  filter: grayscale(1) brightness(.84) contrast(5);
+  mix-blend-mode: screen;
+}
+body[data-screen=call] main #view .call [role=status] {
+  color: #fff0d6;
+  text-shadow: 0 1px 3px #0e1319;
+}
+body[data-screen=lesson][data-stage="1"][data-substep="0"] main[data-ref-kind=phrases] #view .phrase-dialogue-row .approved-crop {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-height: 700px) {
+  body[data-screen=lesson][data-stage="1"][data-substep="0"] main[data-ref-kind=phrases] #view {
+    gap: 2px;
+  }
+  body[data-screen=lesson][data-stage="1"][data-substep="0"] main[data-ref-kind=phrases] #view .phrase-hero-card .zh {
+    font-size: clamp(32px, 10.1vw, 42px);
+  }
+  body[data-screen=lesson][data-stage="1"][data-substep="0"] main[data-ref-kind=phrases] #view .phrase-panda-art {
+    max-height: 88px;
+  }
+  body[data-screen=lesson][data-stage="7"] main[data-ref-kind=recap] #view .recap-scene {
+    max-height: 80px;
+  }
+  body[data-screen=lesson][data-stage="7"] main[data-ref-kind=recap] #view .recap-story {
+    gap: 2px;
+    padding: 3px;
+  }
+  body[data-screen=lesson][data-stage="7"] main[data-ref-kind=recap] #view .recap-story .cardline {
+    gap: 1px;
+    padding: 2px;
+  }
+  body[data-screen=lesson][data-stage="7"] main[data-ref-kind=recap] #view .recap-story .py {
+    font-size: 13px;
+    line-height: 1.06;
+  }
+  body[data-screen=lesson][data-stage="7"] main[data-ref-kind=recap] #view .recap-story .zh {
+    line-height: 1.03;
+  }
+  body[data-screen=lesson][data-stage="7"] main[data-ref-kind=recap] #view .recap-story .sub {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+  body[data-screen=lesson][data-stage="7"] main[data-ref-kind=recap] #view .recap-actions {
+    gap: 2px;
+  }
+}
+
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .street-secret-term {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  justify-content: center;
+  align-content: center;
+  align-items: baseline;
+  column-gap: 6px;
+}
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .street-secret-term .zh {
+  font: 900 clamp(42px, 13vw, 58px)/1 var(--street-serif);
+  color: #7a1a0d;
+}
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .street-secret-term .py {
+  font-size: clamp(24px, 7vw, 36px);
+  color: #7a1a0d;
+  background: none;
+}
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .street-secret-term .py::before {
+  content: "— ";
+}
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .street-secret-term > div:last-of-type {
+  grid-column: 1 / -1;
+}
+body[data-screen=lesson][data-stage="1"][data-substep="1"] main[data-ref-kind=secrets] #view .secret-example .secret-play {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .secret-play svg,
+body[data-screen=lesson] main[data-ref-kind=construction] #view .street-builder-translation button svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+body[data-screen=lesson] main[data-ref-kind=construction] #view .street-builder-translation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  padding-block: 0;
+}
+body[data-screen=lesson] main[data-ref-kind=construction] #view .street-builder-translation button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+@media (max-height: 700px) {
+  body[data-screen=lesson][data-stage="1"][data-substep="0"] main[data-ref-kind=phrases] #view .phrase-tip,
+  body[data-screen=lesson][data-stage="7"] main[data-ref-kind=recap] #view .recap-story-header {
+    padding-block: 0;
+  }
+  body[data-screen=lesson][data-stage="7"] main[data-ref-kind=recap] #view .recap-scene {
+    max-height: 74px;
+  }
+}
+
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .street-secret-term {
+  isolation: isolate;
+}
+body[data-screen=lesson] main[data-ref-kind=secrets] #view .street-secret-term .secret-bamboo {
+  z-index: -1;
+}

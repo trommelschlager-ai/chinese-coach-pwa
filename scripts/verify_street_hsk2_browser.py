@@ -1,20 +1,24 @@
 """Browser regression and screenshots for the isolated Street HSK2 pilot."""
+from os import environ
 from pathlib import Path
+from traceback import format_exc
 import json
 from playwright.sync_api import sync_playwright
 
-OUT=Path("street-hsk2-browser-report")
-OUT.mkdir(exist_ok=True)
-URL="http://127.0.0.1:4173/panda-street-hsk2-pilot.html"
+OUT=Path(environ.get("HSK2_REPORT_DIR", "street-hsk2-browser-report"))
+OUT.mkdir(parents=True,exist_ok=True)
+URL=environ.get("HSK2_TEST_URL", "http://127.0.0.1:4173/panda-street-hsk2-pilot.html")
 LABELS=["Новые слова и иероглифы","Ключевые фразы и выражения","Аудирование","Произношение и тоны","Сообщения от панды","Звонок панды","Street Challenge","Моя история и итоги"]
 REPORT=[]
 FAIL=[]
 with sync_playwright() as p:
-    browser=p.chromium.launch(headless=True)
+    browser=p.chromium.launch(headless=True, executable_path=environ.get("HSK2_CHROMIUM"),
+                              args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
     for width,height in [(360,640),(393,740),(412,800),(430,932),(1366,768)]:
         context=browser.new_context(viewport={"width":width,"height":height},is_mobile=width<1000,has_touch=width<1000,device_scale_factor=1)
         page=context.new_page()
         page.on("pageerror",lambda e: FAIL.append(str(e)))
+        page.set_default_timeout(7000)
         def click(name):
             page.get_by_role("button",name=name,exact=True).first.click(timeout=5000)
         def capture(name):
@@ -23,11 +27,11 @@ with sync_playwright() as p:
             sizes=page.evaluate("""() => ({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,images:Array.from(document.images).filter(i=>!i.closest('[hidden]')).map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),smallButtons:Array.from(document.querySelectorAll('button')).filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<44).map(b=>b.textContent)})""")
             crops=page.evaluate("""async () => {
                 const roots=[document,...Array.from(document.querySelectorAll('#view > div'),host=>host.shadowRoot).filter(Boolean)];
-                const images=roots.flatMap(root=>Array.from(root.querySelectorAll('svg.approved-crop image,svg.reference-hero-crop image,svg.words-reference-crop image')));
+                const images=roots.flatMap(root=>Array.from(root.querySelectorAll('svg image')));
                 return Promise.all(images.map(async image=>{
                     const src=image.getAttribute('href')||image.getAttributeNS('http://www.w3.org/1999/xlink','href');
-                    try { const response=await fetch(src,{cache:'no-store'}); return {src,ok:response.ok}; }
-                    catch { return {src:image.src,ok:false}; }
+                    try { const img=new Image(); img.src=src; await img.decode(); return {src,ok:img.naturalWidth>0}; }
+                    catch { return {src,ok:false}; }
                 }));
             }""")
             if name=="06-builder":
@@ -113,6 +117,10 @@ with sync_playwright() as p:
                 if n==1:
                     assert page.get_by_text("Умирать, смерть",exact=True).is_visible()
                     assert page.get_by_text("В разговоре",exact=True).is_visible()
+                    player=page.locator(".secret-example .secret-play")
+                    assert player.is_visible()
+                    assert player.evaluate("(button) => {const {width,height}=button.getBoundingClientRect();return width<=52&&height<=52}"), "speaker crop must stay inside its button"
+
                     panda=page.locator(".secret-panda-art")
                     assert panda.count()==1 and panda.get_attribute("viewBox")=="0 570 335 360"
                     assert panda.locator("image").get_attribute("href").endswith("/02b-secrets.png")
@@ -139,6 +147,7 @@ with sync_playwright() as p:
             click("Далее");capture("03-listening")
             assert page.locator("body").get_attribute("data-stage")=="2"
             assert page.locator(".approved-listening-host .choice").count()==3
+            assert page.locator(".approved-listening-host .choice .ru").all_text_contents()==["Я немного устал.","Я немного занят.","У меня всё хорошо."]
             assert not page.locator(".approved-listening-host .transcript").is_visible()
             assert page.locator(".approved-listening-host .choice[data-answer=B]").is_disabled()
             click("Скорость воспроизведения")
@@ -193,7 +202,7 @@ with sync_playwright() as p:
             assert reply.input_value()=="你先忙吧！", "reopening the editor should preserve the reply"
             click("К звонку");capture("05-incoming")
             assert page.locator(".call-portrait svg image").get_attribute("href").endswith("/06a-incoming.png")
-            assert page.get_by_role("button",name="☎ Позвонить самому").is_visible()
+            assert page.get_by_role("button",name="Позвонить самому").is_visible()
             click("Ответить");capture("06-active")
             assert page.locator(".call-portrait svg image").get_attribute("href").endswith("/06b-active.png")
             assert page.locator(".call-timer").is_visible()
@@ -252,7 +261,7 @@ with sync_playwright() as p:
             assert page.locator(".challenge-icon").first.evaluate("""async el => {const src=getComputedStyle(el).backgroundImage.slice(5,-2);const image=new Image();image.src=src;try{await image.decode();return image.naturalWidth===192&&image.naturalHeight===48}catch{return false}}""")
             assert page.locator(".challenge-progress-dots i").count()==8
             assert page.locator(".challenge-progress-dots i[data-state=current]").count()==1
-            assert page.locator(".challenge-mic svg").count()==1
+            assert page.locator(".challenge-mic svg.challenge-native-mic").count()==1
             assert page.get_by_role("button",name="Говорить",exact=True).is_visible()
             assert page.get_by_role("button",name="Написать",exact=True).is_visible()
             assert page.get_by_role("button",name="Подсказка",exact=True).is_visible()
@@ -307,13 +316,16 @@ with sync_playwright() as p:
             page.reload()
             assert page.get_by_role("button",name="Начать урок").is_visible()
             assert page.evaluate("JSON.parse(localStorage.getItem('panda-street-hsk2-lesson1-flow'))")==before
+            open_stage(4)
+            assert page.locator(".message-learner-text").inner_text()=="你先忙吧！"
             open_stage(7)
+            capture("08-recap-empty")
             page.get_by_text("Мой прогресс",exact=True).click()
             assert "Street Challenge: ранее выполнен" in page.locator(".recap-actions details[open]").inner_text()
             assert "Конструктор: 3" in page.locator(".recap-actions details[open]").inner_text()
             assert "Пока нет подтверждённых ответов для рассказа" in page.locator(".recap-story").inner_text()
         except Exception as e:
-            FAIL.append(f"{width}: {e}")
+            FAIL.append(f"{width}: {format_exc()}")
             page.screenshot(path=str(OUT/f"{width}-failure.png"),full_page=True)
         finally:
             context.close()
@@ -416,13 +428,13 @@ with sync_playwright() as p:
         assert page.evaluate("window.__ringNotes")==ring_notes, "ringtone continued after decline"
         assert page.locator("body").get_attribute("data-stage")=="5", "declined call did not open constructor"
         builder=page.locator(".draft-builder-host")
-        builder.get_by_role("button",name="🎙 Говорить",exact=True).click()
+        builder.get_by_role("button",name="Говорить",exact=True).click()
         page.evaluate("window.__lastRecognizer.onresult({results:[[{transcript:'我有点累'}]]});window.__lastRecognizer.onend()")
         assert builder.get_by_role("textbox",name="Распознанный текст").input_value()=="我有点累"
         builder.get_by_role("button",name="Сверить текст").click()
         assert "Тоны не оценивались" in builder.locator(".voice-status").inner_text()
         assert builder.locator("#next").is_disabled(), "ASR must not bypass sentence assembly"
-        builder.get_by_role("button",name="🎙 Говорить",exact=True).click()
+        builder.get_by_role("button",name="Говорить",exact=True).click()
         page.evaluate("window.__oldBuilderRecognizer=window.__lastRecognizer")
         builder.get_by_role("button",name="Назад",exact=True).click()
         assert page.locator("body").get_attribute("data-stage")=="4", "constructor back did not return to dialogue"
@@ -500,19 +512,32 @@ with sync_playwright() as p:
         page.get_by_role("button",name="Завершить",exact=True).click()
         assert page.locator("body").get_attribute("data-audio-playing")=="no"
         page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).go(2)")
+        page.get_by_role("button",name="Воспроизвести фразу",exact=True).click()
+        page.wait_for_function("window.__realCallAudio[5]?.ended",timeout=10000)
+        assert page.evaluate("window.__realCallAudio[5].src.endsWith('/01.mp3') && !window.__realCallAudio[5].error")
+        page.locator(".approved-listening-host .choice[data-answer=B]").click()
+        assert page.evaluate("JSON.parse(localStorage.getItem('panda-street-hsk2-lesson1-flow')).listening")
+        page.get_by_role("button",name="К диалогу",exact=True).click()
         page.get_by_role("button",name="Воспроизвести диалог",exact=True).click()
-        page.wait_for_function("window.__realCallAudio[6]?.ended",timeout=12000)
-        listening=page.evaluate("window.__realCallAudio.slice(5)")
+        page.wait_for_function("window.__realCallAudio[7]?.ended",timeout=12000)
+        listening=page.evaluate("window.__realCallAudio.slice(6)")
         assert [x["src"].split("/")[-1] for x in listening]==["05.mp3","06.mp3"]
         assert all(x["started"] and x["ended"] and not x["error"] for x in listening)
         page.locator(".approved-listening-host .choice[data-answer=B]").click()
         assert page.evaluate("JSON.parse(localStorage.getItem('panda-street-hsk2-lesson1-flow')).listening")
         page.get_by_role("button",name="Далее",exact=True).click()
         page.get_by_role("button",name="Слушать эталон",exact=False).click()
-        page.wait_for_function("window.__realCallAudio[7]?.ended",timeout=10000)
-        example=page.evaluate("window.__realCallAudio[7]")
+        page.wait_for_function("window.__realCallAudio[8]?.ended",timeout=10000)
+        example=page.evaluate("window.__realCallAudio[8]")
         assert example["src"].endswith("/01.mp3") and example["started"] and not example["error"]
-        print("Real browser media: verified call opening, spoken hint, listening dialogue and pronunciation example")
+        page.locator(".approved-tones-host #mic").click()
+        page.wait_for_function("document.querySelector('.approved-tones-host').shadowRoot.querySelector('#mic').dataset.recording === 'true'")
+        page.wait_for_timeout(350)
+        page.locator(".approved-tones-host #mic").click()
+        page.wait_for_function("""() => document.querySelector('.approved-tones-host').shadowRoot.querySelector('#recorded').src.startsWith('blob:')""")
+        page.locator(".approved-tones-host .record-preview").click()
+        page.wait_for_function("""() => {const audio=document.querySelector('.approved-tones-host').shadowRoot.querySelector('#recorded');return audio.currentTime>0 && !audio.error}""")
+        print("Real browser media: verified MP3 playback and MediaRecorder with a simulated input device")
     except Exception as e:
         FAIL.append(f"real lesson media playback: {e}")
         page.screenshot(path=str(OUT/"real-lesson-media-failure.png"),full_page=True)
@@ -536,14 +561,14 @@ pairs={
  "02-1":("01","02a-phrases.png"),"02-2":("01","02b-secrets.png"),"02-3":("01","02c-builder.png"),"02-4":("01","02d-practice.png"),
  "03-listening":("01","03-listening.png"),"04-tones":("01","04-tones.png"),"05-messages":("02","05-messages.png"),
  "05-incoming":("02","06a-incoming.png"),"06-active":("02","06b-active.png"),"06-builder":("01","02c-builder.png"),
- "07-challenge":("02","07-challenge.png"),"08-recap":("02","08-recap.png")}
+ "07-challenge":("02","07-challenge.png"),"08-recap-empty":("02","08-recap.png")}
 # Require the complete mobile comparison matrix, independently of interaction checks.
 # A complete matrix is evidence availability only, never visual approval.
-mobile_widths=(360,393,412,430)
+visual_widths=(360,393,412,430,1366)
 comparison_rows=[]
 for screen,(part,name) in pairs.items():
     source=ref_root/f"hsk2-v1-part-{part}"/name
-    for width in mobile_widths:
+    for width in visual_widths:
         shot=OUT/f"{width}-{screen}.png"
         exists=source.is_file() and source.stat().st_size>0
         captured=shot.is_file() and shot.stat().st_size>0
@@ -555,11 +580,12 @@ for screen,(part,name) in pairs.items():
         })
         if not (exists and captured):
             FAIL.append(f"{width} {screen}: incomplete visual comparison evidence")
-from os import environ
 (OUT/"visual-coverage.json").write_text(json.dumps({
     "commit":environ.get("GITHUB_SHA","local"),
-    "expected_pairs":len(pairs)*len(mobile_widths),
+    "expected_pairs":len(pairs)*len(visual_widths),
     "available_pairs":sum(r["reference_available"] and r["capture_available"] for r in comparison_rows),
+    "direct_pairs":sum(r["reference_kind"]=="direct" for r in comparison_rows),
+    "available_direct_pairs":sum(r["reference_kind"]=="direct" and r["reference_available"] and r["capture_available"] for r in comparison_rows),
     "visual_approval":False,"pairs":comparison_rows
 },ensure_ascii=False,indent=2),encoding="utf-8")
 sections=[]
