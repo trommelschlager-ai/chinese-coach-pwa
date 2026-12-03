@@ -257,9 +257,42 @@ body[data-screen=lesson] main.ref-native-root[data-ref-kind=secrets] #view .secr
   }
 }
 `;
+
+const LESSON1_ORIGINAL_ART_CSS = "\n/* Lesson 1 uses the actual approved raster control artwork, rather than a\n   visually weaker reconstruction. The original HTML buttons remain the\n   focusable, accessible and clickable controls; only their paint changes. */\n.ref-native-root .ref-original-control {\n  position:relative!important;\n  isolation:isolate;\n  overflow:hidden;\n  color:transparent!important;\n  text-shadow:none!important;\n  background:transparent!important;\n  border-color:transparent!important;\n  box-shadow:none!important;\n}\n.ref-native-root .ref-original-control > :not(.ref-original-art) {opacity:0!important}\n.ref-native-root .ref-original-art{\n  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;\n  max-width:none!important;max-height:none!important;margin:0!important;display:block!important;\n  pointer-events:none!important;z-index:1;filter:none!important;transform:none!important;\n}\n.ref-native-root .ref-original-heading{\n  position:relative!important;isolation:isolate;overflow:hidden;\n  min-height:clamp(38px,12.5vw,54px)!important;\n  height:clamp(38px,12.5vw,54px)!important;\n  padding:0!important;border:0!important;box-shadow:none!important;\n  background:transparent!important;color:transparent!important;text-shadow:none!important;\n}\n.ref-native-root .ref-original-heading > :not(.ref-original-art){position:absolute!important;opacity:0!important;pointer-events:none}\n.ref-native-root .ref-original-heading > .ref-original-art{opacity:1!important}\n@media(min-height:720px) and (max-width:899px){\n  .ref-native-root[data-ref-kind=listening] .quiz .choice .ru{font-size:clamp(20px,5.7vw,25px);font-weight:900;line-height:1.04}\n  .ref-native-root[data-ref-kind=listening] .instruction{font-size:clamp(17px,5.2vw,24px)}\n  .ref-native-root[data-ref-kind=tones] .phrase .hanzi{font-size:clamp(31px,9.5vw,44px)}\n  body[data-screen=lesson] main.ref-native-root[data-ref-kind=challenge] #view .challenge-question .zh{font-size:clamp(36px,11vw,49px)}\n  body[data-screen=lesson] main.ref-native-root[data-ref-kind=messages] #view .message-scene .zh{font-size:clamp(32px,9.2vw,44px)}\n  body[data-screen=lesson] main.ref-native-root[data-ref-kind=recap] #view .recap-actions>details>summary{font-size:clamp(17px,5.1vw,22px)}\n}\n@media(max-height:700px){.ref-native-root .ref-original-heading{min-height:40px!important;height:40px!important}}\n";
+const ORIGINAL_HEADINGS = {
+ listening:['03-listening',[8,233,925,135]],
+ tones:['04-tones',[8,219,925,135]],
+ messages:['05-messages',[9,236,925,139]],
+ challenge:['07-challenge',[9,222,925,140]],
+ recap:['08-recap',[9,219,925,139]]
+};
+function putOriginalArt(node,name,rect,heading=false){
+ if(!node||node.querySelector('.ref-original-art'))return;
+ const art=approvedArt(PART2.has(name)?'02':'01',name+'.png',rect,{stretch:!heading});
+ art.classList.add('ref-original-art');
+ node.classList.add(heading?'ref-original-heading':'ref-original-control');
+ node.append(art);
+}
+function exactLessonOnePaint(root,kind){
+ if(document.body.dataset.streetLessonOne!=='yes')return;
+ all(root,'.nav > button',b=>{
+  const label=(b.getAttribute('aria-label')||b.textContent).replace(/[\s‹›«»←→❮❯▶]/g,'');
+  if(label==='Назад')putOriginalArt(b,'03-listening',[7,1516,310,139]);
+  else if(label==='Далее'){
+   if(kind==='words')putOriginalArt(b,'01-words',[72,1480,796,163]);
+   else putOriginalArt(b,'03-listening',[620,1516,314,139]);
+  }else if(label==='Завершитьурок')putOriginalArt(b,'08-recap',[45,1536,851,128]);
+ });
+ const config=ORIGINAL_HEADINGS[kind];
+ if(config){
+  const node=root.querySelector(kind==='listening'||kind==='tones'?'.heading':'#view > h1');
+  if(node&&!node.querySelector('button,a,input,select,textarea'))putOriginalArt(node,config[0],config[1],true);
+ }
+}
+
 function mountStyle(root,plain=false){
  const style=document.createElement('style');style.dataset.referenceLayout='v2';
- style.textContent=CSS+(plain?DOCUMENT:'')+CI388+CI390+referenceTheme+CONTROL_SURFACES+(document.body.dataset.streetLessonOne==='yes'?(plain?LESSON1_DOCUMENT:LESSON1_SHADOW):'');root.append(style);
+ style.textContent=CSS+(plain?DOCUMENT:'')+CI388+CI390+referenceTheme+CONTROL_SURFACES+(document.body.dataset.streetLessonOne==='yes'?(plain?LESSON1_DOCUMENT:LESSON1_SHADOW)+LESSON1_ORIGINAL_ART_CSS:'');root.append(style);
 }
 const shadowKinds=[
  ['.approved-cover-host','cover'],['.approved-words-host','words'],
@@ -295,6 +328,7 @@ function composeShadow(host,kind){
  else if(kind==='listening'){composeListeningSpeed(root);frame(root.querySelector('.instruction'))}
  else if(kind==='tones'){frame(root.querySelector('.tones'));skinAll(root,'.listen-row .listen,.listen-row .mic','lime');skinAll(root,'.listen-row .rate,.listen-row .analysis','pale')}
  else if(kind==='builder'){skinAll(root,'.row button','pale');skin(root.querySelector('#check'),'green')}
+ exactLessonOnePaint(root,kind);
 }
 export function clearReferenceLayout(){
  const main=document.querySelector('main');
@@ -322,4 +356,5 @@ export function applyReferenceLayout(){
  else if(kind==='messages'){frame(view.querySelector('.message-scene .cardline'));skinAll(view,'.message-controls>button:not(:first-child)','pale');skin(view.querySelector('.message-controls>button:first-child'),'lime')}
  else if(kind==='challenge'){all(view,'.challenge-corner',n=>n.remove());frame(view.querySelector('.challenge-question'));skin(view.querySelector('.challenge-mic'),'green');skinAll(view,'.challenge-controls button:not(.challenge-mic)','pale')}
  else if(kind==='recap'){frame(view.querySelector('.recap-story'));skin(main.querySelector('.nav button.green'),'green')}
+ exactLessonOnePaint(main,kind);
 }
