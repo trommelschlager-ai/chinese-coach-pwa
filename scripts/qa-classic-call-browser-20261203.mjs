@@ -76,6 +76,12 @@ try{
     const before=await hero.boundingBox();
     await page.locator('.pgc-hint').click();
     assert.equal(await page.locator('.pgc-example').count(),6);
+    await page.locator('.pgc-hint-levels [data-level="Простой"]').click();
+    assert.equal(await page.locator('.pgc-example:visible').count(),2);
+    await page.locator('.pgc-hint-levels [data-level="more"]').click();
+    assert.equal(await page.locator('.pgc-example:visible').count(),4);
+    await page.locator('.pgc-hint-levels [data-level="all"]').click();
+    assert.equal(await page.locator('.pgc-example:visible').count(),6);
     assert.equal(await page.locator('.pgc-example-py:visible').count(),6);
     assert.equal(await page.locator('.pgc-example-ru:visible').count(),6);
     assert.equal(await page.locator('.pgc-example-play').count(),6,'every answer has a visible audio control');
