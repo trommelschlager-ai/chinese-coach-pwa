@@ -33,7 +33,6 @@ import {enrichConversation430} from './panda-conversation-memory-v430.mjs?v=430'
 import {enrichTopics431} from './panda-topic-memory-v431.mjs?v=431';
 import {mergePandaFacts435,refineFollowup435} from './panda-natural-memory-v435.mjs?v=435';
 import {readSharedPandaProfile,saveSharedPandaProfile} from './panda-cross-character-memory-v1.mjs';
-import {createClassicCallVoice} from './panda-ai-call-voice-v1.mjs?v=1';
 const $=id=>document.getElementById(id);
 const storage=(()=>{try{return localStorage}catch{return null}})();
 const curriculum=window.PANDA_HSK1_FOUNDATIONS||[];
@@ -41,9 +40,10 @@ const dayParams=new URLSearchParams(location.search);
 const dayLaunch=dayParams.get('practice')==='day';
 const callPilot=dayParams.get('call')==='1'&&!dayParams.has('scenario')&&((dayLaunch&&dayParams.get('from')==='hsk2-lesson1')||(dayParams.get('lesson')==='1'&&dayParams.get('from')==='hsk1-first'));
 let callConnected=false,callSeq=0,callRate=dayLaunch?1:.8;
-const callVoice=callPilot?createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onState:kind=>{document.documentElement.dataset.callVoice=kind}}):null;
+let callVoice=null;
+if(callPilot){try{const {createClassicCallVoice}=await import('./panda-ai-call-voice-v1.mjs?v=1');callVoice=createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onState:kind=>{document.documentElement.dataset.callVoice=kind}})}catch{document.documentElement.dataset.callVoice='unavailable'}}
 function playCallLine(line,kind){
- if(!callPilot||!callConnected||!kind){play(line);return;}
+ if(!callPilot||!callConnected||!kind||!callVoice){if(line)play(line);return;}
  stopRecognition();stopAudio();const token=callSeq;
  const spoken=line?.hanzi||line?.panda||'';
  callVoice.playTurn({event:{mode:'classic',level:dayLaunch?2:1,kind,confirmed:kind==='correct'},rate:callRate}).then(()=>{
