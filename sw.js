@@ -371,7 +371,7 @@ const INSTALL_SHELL=[
  "./assets/panda-hsk2-my-day-scenario-v1.mjs?v=539",
  "./assets/panda-hsk2-photo2-polish-v13.css?v=1",
  "./assets/panda-hsk2-preview-audio-v1.mjs?v=546",
- "./assets/panda-hsk2-preview-core-v1.mjs?v=564&rev=577",
+ "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=576",
  "./assets/panda-hsk2-preview-ui-v1.mjs?v=547",
  "./assets/panda-hsk2-preview-v506.css?v=546",
  "./assets/panda-hsk2-smalltalk-v16.mjs?v=517",
