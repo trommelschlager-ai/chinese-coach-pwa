@@ -58,3 +58,6 @@ nav span {font-weight:850;font-variant-numeric:tabular-nums}
 .teaching-actions {display:flex;gap:4px}
 .teaching-actions button {flex:1}
 .facts {min-height:clamp(118px,24dvh,218px);display:grid;align-content:space-evenly}
+.cover-art {flex:none;height:auto;aspect-ratio:265 / 292}
+.facts {flex:1;min-height:0}
+.start {height:clamp(54px,11dvh,92px)}

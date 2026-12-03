@@ -612,7 +612,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   function render() {
     clearReferenceLayout();
     renderLesson();
-    if (!document.querySelector('.purple-page-host, #purple-call')) applyReferenceLayout();
+    if (!document.querySelector('.purple-page-host, #purple-call, .purple-challenge-brand')) applyReferenceLayout();
     document.body.dataset.purplePage=document.querySelector('.purple-page-host')?'yes':'no';
   }
 
@@ -628,7 +628,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     document.body.dataset.screen=step===4&&callScreen?'call':'lesson';
     document.body.dataset.stage=String(step);
     document.body.dataset.streetLessonOne=lessonOneCallLanguageControls?'yes':'no';
-    const fullScreen=step<0||(step===0&&!writing)||(step===1&&substep===-1)||step===2||step===3||step===5;
+    const fullScreen=(lessonOneCallLanguageControls&&step===6)||step<0||(step===0&&!writing)||(step===1&&substep===-1)||step===2||step===3||step===5;
     document.getElementById('home').closest('header').hidden=fullScreen;
     document.getElementById('progress').hidden=fullScreen;
     document.body.dataset.callState=callActive?'active':callEnded?'ended':'incoming';
@@ -1332,7 +1332,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       }
       const badge=el('span','','challenge-stage');badge.append(el('span','Этап'),el('strong','7/8'));title.append(badge);
       const scene=el('div','','challenge-scene');
-      scene.append(lessonOneCallLanguageControls?purpleArt('17-challenge.png',[364,473],[5,97,154,230]):streetReferenceArt('challenge-scene','approved-crop'));
+      scene.append(lessonOneCallLanguageControls?purpleArt('17-challenge.png',[364,473],[5,97,353,228]):streetReferenceArt('challenge-scene','approved-crop'));
       if(lessonOneCallLanguageControls)scene.classList.add('purple-challenge-scene');
       const questionCard=phrase(miniPractice.prompt);questionCard.classList.add('challenge-question');
       const goal=el('p','','challenge-goal');
@@ -1342,6 +1342,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       if(lessonOneCallLanguageControls && audioAvailable([miniPractice.prompt])){
         const replay=button('♪',()=>playClips([miniPractice.prompt],status),'purple-challenge-replay');
         replay.setAttribute('aria-label','Прослушать вопрос');
+        replay.replaceChildren(purpleArt('17-challenge.png',[364,473],[310,202,40,44]));
         questionCard.append(replay);
       }
       const reveal=()=>{entry.hidden=false;};
