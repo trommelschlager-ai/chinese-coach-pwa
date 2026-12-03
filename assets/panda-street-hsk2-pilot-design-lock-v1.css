@@ -1444,3 +1444,131 @@ body[data-stage="1"][data-substep="0"] #view .phrase-hero-card {
   body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .secret-example .zh {font-size:clamp(25px,7vw,34px);line-height:1.05}
   body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view > details {padding-block:2px}
 }
+
+
+/* 2026-12-03: visual comparison with CI #325, 393px capture.
+   Keep the approved pictures at native proportions and all real controls.
+   Do not add mock account statistics, example learner replies or tone scores. */
+body[data-screen="lesson"][data-stage="1"] main:has(.street-original-topic){
+  background:radial-gradient(ellipse at 42% 16%,#fff5d5,#ffdf9f 65%,#e0a45f);
+  border:2px solid #ffdf83;border-radius:20px;
+}
+body[data-screen="lesson"][data-stage="1"] main #view>.street-original-topic{
+  margin:0;padding:0;border:1px solid #ffdb87;
+}
+body[data-screen="lesson"][data-stage="1"] main #view>h1,
+body[data-screen="lesson"][data-stage="4"] main #view>h1,
+body[data-screen="lesson"][data-stage="6"] main #view>h1,
+body[data-screen="lesson"][data-stage="7"] main #view>h1{
+  box-shadow:inset 0 0 0 1px #b97530,inset 0 2px 3px #fff5d1,0 3px 4px #98502066;
+}
+body[data-screen="lesson"][data-stage="1"] main #view .phrase-hero-card{
+  border:3px double #c98e43;
+  border-radius:20px;
+  background:radial-gradient(ellipse at 50% 35%,#fffaf0,#ffefcb 72%,#f8d898);
+  box-shadow:inset 0 0 0 2px #fff7df,0 3px 5px #8f4b1544;
+}
+body[data-screen="lesson"][data-stage="1"] main #view .phrase-hero-card .py{
+  background:linear-gradient(90deg,#eef3b2,#c7dc73,#eef3b2);
+  border-radius:999px;color:#42190c;font-weight:850;
+}
+body[data-screen="lesson"][data-stage="1"] main #view .phrase-hero-card>div:not(.zh):not(.py){
+  border-radius:999px;padding:2px 8px;background:linear-gradient(#fffaf0,#ffe1a7);
+  box-shadow:inset 0 1px 2px #fff9e6,0 2px 3px #a46b2d42;
+  font-weight:850;
+}
+body[data-screen="lesson"][data-stage="1"] main #view .phrase-dialogue-card h2,
+body[data-screen="lesson"][data-stage="1"] main #view .practice-answers h2{
+  background:linear-gradient(#8cce35,#387b0b 55%,#164b04);color:#fff9e4;
+  border:1px solid #d6ed87;border-radius:999px;box-shadow:inset 0 1px 2px #edffb2,0 2px 3px #72551c55;
+}
+body[data-screen="lesson"][data-stage="1"] main #view .phrase-tip,
+body[data-screen="lesson"][data-stage="1"] main #view .phrase-note{
+  box-shadow:inset 0 0 0 1px #c38b43,inset 0 2px 3px #fff9e6,0 2px 3px #98502044;
+}
+body[data-screen="lesson"][data-stage="1"] main #view .phrase-controls button:not(.phrase-say),
+body[data-screen="lesson"][data-stage="1"] main #view .practice-actions button:not(.practice-mic){
+  background:linear-gradient(#fffdf0,#ffdfaa);color:#56220b;
+  border:2px solid #fff3cc;box-shadow:inset 0 0 0 1px #cf9855,0 3px 4px #a35b2077;
+}
+body[data-screen="lesson"][data-stage="1"] main #view .phrase-controls .phrase-say{
+  border:2px solid #f1ffc7;box-shadow:inset 0 0 0 1px #97bb38,inset 0 2px 3px #fff9da,0 3px 4px #8b5a2655;
+}
+body[data-screen="lesson"][data-stage="1"] main #view .phrase-pagination button{
+  background:linear-gradient(#fff7df,#f0c482);color:#65300d;
+  border:1px solid #d8a65f;box-shadow:inset 0 1px 2px #fff6dd,0 2px 3px #a46b2d44;
+}
+body[data-screen="lesson"][data-stage="1"] main #view .practice-answer{
+  border:2px solid #fff3d4;border-radius:18px;background:linear-gradient(#fffdf0,#ffe4b2);
+  box-shadow:inset 0 0 0 1px #cf9855,0 2px 3px #98502044;
+}
+body[data-screen="lesson"][data-stage="1"] main #view .practice-answer strong{
+  color:#4b190e;font-family:"Noto Serif CJK SC",Georgia,serif;
+}
+body[data-screen="lesson"][data-stage="1"] main #view .phrase-token{
+  background:linear-gradient(#fffef4,#ffdfaa);box-shadow:inset 0 0 0 1px #c38b43,0 3px 4px #a35b2055;
+}
+body[data-screen="lesson"][data-stage="1"] main #view .phrase-token:nth-child(2){
+  background:linear-gradient(#f7ffdc,#d6e99a);box-shadow:inset 0 0 0 1px #a5b84f,0 3px 4px #a35b2055;
+}
+body[data-screen="lesson"] main > .nav:not(:empty) button:not(.green):not(.hang){
+  text-shadow:0 1px 2px #4e2104;
+  border-radius:999px;
+}
+body[data-screen="lesson"] main > .nav:not(:empty) button:focus-visible,
+body[data-screen="lesson"] #view button:focus-visible{outline:2px solid #2354ad;outline-offset:2px}
+body[data-screen="lesson"][data-stage="4"] main #view .message-learner-text{
+  background:linear-gradient(#fbffe4,#dbe99e);
+  box-shadow:inset 0 0 0 1px #a3bc5b,inset 0 2px 3px #fcffe7,0 3px 4px #8e440c44;
+}
+body[data-screen="lesson"][data-stage="6"] main #view .challenge-controls .challenge-mic,
+body[data-screen="lesson"][data-stage="7"] main .nav button.green{
+  background:linear-gradient(#7ed922,#398e07 46%,#205804);
+  border:2px solid #e8f6ac;box-shadow:inset 0 1px 4px #eaffaa,0 3px 4px #8b5a2666;
+}
+@media(min-height:720px) and (max-width:899px){
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view{
+    align-content:space-between;gap:6px;
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .phrase-teaching{
+    grid-template-columns:37% minmax(0,1fr);
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .secret-panda-art{
+    max-height:clamp(125px,21dvh,175px);
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="1"] main #view .secret-example{
+    padding-block:8px;
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="2"] main #view .phrase-token strong{
+    font-size:clamp(34px,10vw,43px);
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .practice-scene{
+    grid-template-columns:35% minmax(0,1fr);
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .practice-panda{
+    height:auto;max-height:clamp(115px,20dvh,165px);
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="3"] main #view .practice-answer{
+    min-height:46px;
+  }
+  body[data-screen="lesson"][data-stage="4"] main #view .message-scene{
+    grid-template-columns:38% minmax(0,1fr);
+  }
+  body[data-screen="lesson"][data-stage="4"] main #view .message-learner-text{
+    min-height:72px;
+  }
+  body[data-screen="lesson"][data-stage="6"] main #view .challenge-question .zh{
+    font-size:clamp(34px,10vw,46px);
+  }
+}
+@media(min-height:800px) and (max-width:899px){
+  body[data-screen="lesson"][data-stage="1"][data-substep="0"] main #view .phrase-hero-card .zh{
+    font-size:clamp(47px,12vw,58px);
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="0"] main #view .phrase-hero-card:has(.phrase-hero-play){
+    padding:6px 12px;
+  }
+  body[data-screen="lesson"][data-stage="1"][data-substep="0"] main #view .phrase-hero-card .phrase-hero-play{
+    position:static;justify-self:center;width:50px;height:50px;
+  }
+}
