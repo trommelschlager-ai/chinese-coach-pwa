@@ -52,7 +52,7 @@ if(typeof window==='undefined')return;
 function load(){try{return normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{return normalize(null)}}
 function save(state){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{return false}}
 function completed(){try{return Math.max(0,Math.min(7,Number(localStorage.getItem('pg-hsk1-path-v371'))||0))}catch{return 0}}
-function getBank(){return window.PandaHSK1Recall?.BANK||{}}
+function getBank(){const base=window.PandaHSK1Recall?.BANK||{};return window.PandaHSK1ReviewVocabulary?.expand(base)||base}
 function read(now=Date.now()){
  const entries=catalog(getBank(),completed()),state=seed(load(),entries,now);
  return {entries,state,due:dueEntries(state,entries,now)};
