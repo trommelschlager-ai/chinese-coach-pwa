@@ -136,6 +136,77 @@ const resultPages = {
 };
 
 export function mountPurpleResults(host, {kind, rows, back, next, completed, checks}) {
+  if(kind==='results'){
+    const source='../panda-lesson1-08-results.png';
+    const {screen,art}=page(host,source,[386,473]);
+    screen.classList.add('final-results');
+    const brand=art([5,0,376,54]);brand.classList.add('final-brand');
+    const title=element('h1','Итоги урока 总结','final-title');
+    title.prepend(art([55,54,42,37]));
+    const body=element('section','','final-body');
+    const finished=rows.filter(row=>['Аудирование','Диалог','Конструктор','Street Challenge'].includes(row.label)).every(row=>row.done);
+    const award=element('div','','final-award');
+    award.append(art([29,97,86,62]));
+    const message=element('div');
+    message.append(element('h2',finished?'Урок 1 пройден!':'Итоги урока 1'),element('p',finished?'Отличная работа!':'Продолжай практику!'));
+    award.append(message);
+    const metrics=element('div','','final-metrics');
+    const listening=rows.find(row=>row.label==='Аудирование');
+    for(const [label,value,rect] of [
+      ['Фразы','—',[55,159,38,34]],
+      ['Аудирование',listening?.value??'—',[175,159,34,34]],
+      ['Произношение','Не оценено',[296,159,34,34]]
+    ]){
+      const metric=element('div','','final-metric');
+      metric.append(art(rect),element('strong',label),element('span',value));
+      metrics.append(metric);
+    }
+    const progress=element('div','','final-progress');
+    progress.append(element('h2','Твой результат'),element('span',completed+' / '+checks+' выполнено'));
+    const list=element('ul','','results-list final-checks');
+    for(const row of rows){
+      const item=element('li'),indicator=element('span',row.done?'✓':'○',row.done?'final-check done':'final-check');
+      indicator.setAttribute('aria-label',row.done?'Выполнено':'В процессе');
+      item.append(indicator,element('strong',row.label),element('span',row.value,'result-value'));
+      list.append(item);
+    }
+    const panda=art([231,272,151,121]);panda.classList.add('final-panda');
+    const lower=element('div','','final-lower');lower.append(list,panda);
+    body.append(award,metrics,progress,lower);
+    const nav=element('nav','','final-nav');
+    nav.append(control('Назад',back),control('На обложку',next,'primary'));
+    const style=element('style');
+    style.textContent=`
+      .final-results{gap:4px;background:linear-gradient(#ffedc5,#ffdfa5);min-height:0}
+      .final-brand{display:block;width:100%;height:clamp(38px,9dvh,72px);flex:none}
+      .final-title{display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#fff9e6,#ffd77e);border:2px solid #db9f3c;box-shadow:inset 0 1px 3px #fff;margin:0;padding:3px;font-size:clamp(18px,5.5vw,25px)}
+      .final-title svg{width:37px;height:34px;flex:none}
+      .final-body{display:flex;flex-direction:column;flex:1;min-height:0;gap:5px;border:2px solid #e4b46e;border-radius:20px;background:linear-gradient(#fff6dc,#ffdda0);padding:5px}
+      .final-award{display:flex;align-items:center;justify-content:center;gap:6px}
+      .final-award>svg{width:clamp(60px,23vw,100px);height:clamp(54px,11dvh,90px);flex:none}
+      .final-award h2,.final-award p,.final-progress h2{margin:0}
+      .final-award h2{font-size:clamp(19px,6vw,28px)}
+      .final-award p{font-size:clamp(15px,4.6vw,21px);font-weight:750}
+      .final-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+      .final-metric{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:4px 2px;border:1px solid #e3b46e;border-radius:15px;background:#fff0d1;box-shadow:0 2px 3px #9b653831;min-width:0}
+      .final-metric svg{width:32px;height:31px}
+      .final-metric strong{font-size:clamp(11px,3.4vw,16px);overflow-wrap:anywhere}
+      .final-metric span{font-size:clamp(11px,3.5vw,17px);font-weight:850;overflow-wrap:anywhere}
+      .final-progress{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:2px}
+      .final-progress h2{font-size:clamp(16px,5vw,21px)}
+      .final-progress span{font-size:12px;font-weight:750}
+      .final-lower{display:flex;flex:1;min-height:0;flex-direction:column;justify-content:space-between}
+      .final-checks li{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,.8fr);gap:4px;font-size:clamp(12px,3.6vw,16px);padding:5px 2px}
+      .final-check{display:grid;place-items:center;color:#8b6a3b;font-weight:850;border-radius:50%;width:19px;height:19px}
+      .final-check.done{background:#239e18;color:white}
+      .final-panda{display:block;min-height:0;max-height:24dvh;height:100%;width:46%;align-self:flex-end;flex:1}
+      .final-nav{flex:none;gap:6px;margin-top:0}
+      .final-nav .primary{flex:1;border:2px solid #f4c8ff;border-radius:28px;background:linear-gradient(#c64cff,#7900cf 48%,#520096);font-size:clamp(17px,5.3vw,24px);min-height:48px;box-shadow:0 2px 4px #8f4b1544}
+      @media(max-height:700px){.final-body{gap:3px;padding:3px}.final-metric svg{width:25px;height:25px}.final-checks li{padding:3px 1px}.final-panda{max-height:13dvh}}
+    `;
+    screen.append(style,brand,title,body,nav);
+    return;
+  }
   const {screen,art} = page(host,...resultPages[kind],8);
   const body = element('section','','results results-'+kind);
   if (kind === 'results') {
