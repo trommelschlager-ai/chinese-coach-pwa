@@ -286,15 +286,19 @@ async function recordStart(){
   if(recorder&&recorder.state==='recording')return;
   const request=++micRequest; stopAudio(); await new Promise(resolve=>setTimeout(resolve,180)); if(state.step!==12||request!==micRequest)return;
   if(micUrl){URL.revokeObjectURL(micUrl);micUrl=null}
-  const acquired=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}}); if(state.step!==12||request!==micRequest){acquired.getTracks().forEach(t=>t.stop());return;} stream=acquired;recordParts=[];
-  recorder=new MediaRecorder(stream);
-  recorder.ondataavailable=e=>{if(e.data?.size)recordParts.push(e.data)};
-  recorder.onstop=()=>{
-   if(recordParts.length){const raw=new Blob(recordParts,{type:recorder.mimeType||'audio/webm'});micUrl=URL.createObjectURL(raw);window.PANDA_MIC_V236?.enhance?.(raw,micUrl,()=>micUrl,url=>{micUrl=url})}
-   stream?.getTracks().forEach(t=>t.stop());stream=null;setButtons();
-   say(micUrl?'Запись готова. Нажми «Мой голос».':'Запись не получилась.',micUrl?'good':'bad');
+  const acquired=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}}); if(state.step!==12||request!==micRequest){acquired.getTracks().forEach(t=>t.stop());return;} stream=acquired;
+  const parts=[],active=new MediaRecorder(acquired);recorder=active;
+  active.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)};
+  active.onstop=()=>{
+   acquired.getTracks().forEach(t=>t.stop());
+   if(stream===acquired)stream=null;
+   if(request!==micRequest||state.step!==12)return;
+   if(micUrl)URL.revokeObjectURL(micUrl);
+   micUrl=null;
+   if(parts.length){const raw=new Blob(parts,{type:active.mimeType||'audio/webm'});micUrl=URL.createObjectURL(raw);window.PANDA_MIC_V236?.enhance?.(raw,micUrl,()=>micUrl,url=>{if(request===micRequest)micUrl=url})}
+   setButtons();say(micUrl?'Запись готова. Послушай свой голос.':'Пустая запись.',micUrl?'good':'bad');
   };
-  recorder.start();setButtons();say('Записываю голос…');
+  active.start();setButtons();say('Запись идёт…');
  }catch{say('Нет доступа к микрофону. Разреши его в браузере.','bad')}
 }
 function recordStop(){if(recorder?.state==='recording')recorder.stop()}
