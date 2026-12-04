@@ -115,6 +115,7 @@ if(opts.purple){
   screen.classList.add('purple-builder');
   shell.dataset.purpleApproved='yes';
   titleArtwork.className='purple-builder-title-art';
+  puzzle.remove();
   titleRow.prepend(titleArtwork);
   const puzzleSkin=builderOriginal([51,53,48,41]);puzzleSkin.dataset.builderSkin='puzzle';
   titleArtwork.append(puzzleSkin);
@@ -257,6 +258,8 @@ if(opts.purple)style.textContent+=`
   .purple-builder .builder-title{grid-template-columns:clamp(32px,12vw,47px) minmax(0,1fr) auto;min-height:36px;border-radius:999px;background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a)}
   .purple-builder .builder-title .badge[hidden]{display:none!important}
   .builder-cn-title{font-size:clamp(14px,4.3vw,20px);font-weight:850}
+  .purple-builder .builder-title h1{white-space:nowrap;min-width:0;font-size:clamp(15px,4.8vw,23px)}
+  .purple-builder .builder-cn-title{white-space:nowrap}
   .purple-builder .builder-title .purple-builder-title-art{width:100%;height:auto}
   .purple-builder .purple-builder-title-art svg{height:auto}
   .purple-builder .purple-task-number{background:linear-gradient(#fff1ff,#e7b6f7);box-shadow:inset 0 1px 2px #fff,0 2px 3px #8f4b1544}
