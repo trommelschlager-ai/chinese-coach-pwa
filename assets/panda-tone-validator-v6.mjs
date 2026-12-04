@@ -90,6 +90,22 @@ function measuredContour(points, start, end) {
   return {levels, shape: levels.map(value => value === null ? null : value - center)};
 }
 
+// Research only: preserve a measured fragment when full contour coverage
+// fails. Never promote it to a contour, tone verdict, or verified alignment.
+export function partialVoicedEvidence(analysis){
+ if(analysis?.status!=='candidate'||!Array.isArray(analysis.syllables)||!Array.isArray(analysis.points))return [];
+ return analysis.syllables.map(s=>{
+  if(s.contour)return null;
+  const voiced=analysis.points.filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.hz)&&p.hz>0&&p.t>=s.start&&p.t<s.end);
+  if(voiced.length<8||!Number.isFinite(s.start)||!Number.isFinite(s.end)||s.end<=s.start)return null;
+  const span=voiced.at(-1).t-voiced[0].t,coverage=span/(s.end-s.start);
+  if(span<.05||coverage>=.35||voiced.some((p,i)=>i>0&&(p.t<=voiced[i-1].t||p.t-voiced[i-1].t>.025||p.break)))return null;
+  const bins=new Set(voiced.map(p=>Math.min(4,Math.floor(5*(p.t-voiced[0].t)/span))));
+  if(bins.size<4)return null;
+  return {token:s.token,status:'partial-voiced-fragment',start:s.start,end:s.end,coverage,points:voiced.map(p=>({t:p.t,hz:p.hz})),grade:null,boundaries:'estimated',canAffectProgress:false};
+ });
+}
+
 function readAudio(buffer, tokens) {
   const rate = buffer?.sampleRate;
   if (!Number.isFinite(rate) || rate < 8000 || rate > 192000 ||
