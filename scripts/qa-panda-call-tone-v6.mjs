@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {performance} from 'node:perf_hooks';
-import {analyzePrompt,partialVoicedEvidence} from '../assets/panda-tone-validator-v6.mjs';
+import {analyzePrompt,partialVoicedEvidence,analyzePitchSupportedPrompt} from '../assets/panda-tone-validator-v6.mjs';
 import {callToneTarget,callToneResult,prepareCallToneAudio} from '../assets/panda-ai-call-tone-targets-v1.mjs';
 import {lookupClassicHintAudio} from '../assets/panda-ai-call-hint-audio-v1.mjs';
 import {lookupApprovedPandaVoice} from '../assets/panda-approved-voice-registry-v516.mjs';
 const phrases=['你好','我很好','我是学生','早上好','中午好','下午好','晚上好'];
-const report=[],quietReport=[],boundaryReport=[];
+const report=[],quietReport=[],boundaryReport=[],v24=[];
 // Research only: expose existing V6 boundary evidence without changing gates.
 function boundaryEvidence(analysis){return (analysis.syllables||[]).map(s=>{const points=(analysis.points||[]).filter(p=>p.t>=s.start&&p.t<s.end);const span=points.length>1?points.at(-1).t-points[0].t:0;const duration=s.end-s.start;const bins=new Set(points.map(p=>span>0?Math.min(4,Math.floor(5*(p.t-points[0].t)/span)):0));return {token:s.token,startMs:Math.round(s.start*1000),endMs:Math.round(s.end*1000),voicedFrames:points.length,voicedSpanMs:Math.round(span*1000),voicedCoverage:duration>0?+(span/duration).toFixed(3):0,occupiedBins:bins.size,measured:!!s.contour,missingReason:s.contour?null:points.length<8?'fewer-than-eight-voiced-frames':span<.05?'voiced-span-under-50ms':span<duration*.35?'voiced-coverage-under-35-percent':'insufficient-contour-bins'};});}
 for(const phrase of phrases){
@@ -21,6 +21,16 @@ for(const phrase of phrases){
  const target=callToneTarget(phrase),start=performance.now();
  const analysis=analyzePrompt({sampleRate:16000,getChannelData:()=>samples},target.syllables.map(s=>s.han));
  const result=callToneResult(target,analysis);
+ const candidateStart=performance.now();
+ const alternative=analyzePitchSupportedPrompt({sampleRate:16000,getChannelData:()=>samples},target.syllables.map(s=>s.han),{precomputedPitch:analysis.points});
+ const candidateMs=Math.round(performance.now()-candidateStart);
+ assert.equal(alternative.grade,null);
+ assert.equal(alternative.canAffectProgress,false);
+ assert.strictEqual(alternative.points,analysis.points,'same measured pitch evidence for both boundary algorithms');
+ const old=boundaryEvidence(analysis),next=boundaryEvidence(alternative);
+ const count=rows=>rows.filter(x=>x.measured).length;
+ v24.push({phrase,baseline:old,candidate:next,baselineMeasured:count(old),candidateMeasured:count(next),candidateMs,boundariesVerified:false,grade:null});
+
  const peak=Math.max(...samples.map(Math.abs));
  const quiet=Float32Array.from(samples,v=>v*.015/peak);
  const prepared=prepareCallToneAudio(quiet);
@@ -36,6 +46,14 @@ for(const phrase of phrases){
 }
 fs.mkdirSync('qa',{recursive:true});fs.writeFileSync('qa/panda-call-tone-v6.json',JSON.stringify({kind:'reference-recordings-only',warning:'No human tone correctness validation; boundaries approximate',report},null,2));
 fs.writeFileSync('qa/panda-call-tone-boundary-audit.json',JSON.stringify({kind:'diagnostic-only',warning:'Energy-based approximate boundaries, no verified phone alignment or tone grade',boundaryReport},null,2));
+const sum=(key)=>v24.reduce((total,item)=>total+item[key],0);
+const v24Report={kind:'unverified-boundary-research',baselineMeasured:sum('baselineMeasured'),candidateMeasured:sum('candidateMeasured'),totalSyllables:phrases.reduce((n,p)=>n+Array.from(p).length,0),warning:'Coverage does not prove boundary or tone accuracy. Never deploy automatically based on increased coverage.',cases:v24};
+fs.writeFileSync('qa/panda-call-tone-v24.json',JSON.stringify(v24Report,null,2));
+console.log('V24 pitch-supported comparison:',JSON.stringify(v24Report));
+const silence=analyzePitchSupportedPrompt({sampleRate:16000,getChannelData:()=>new Float32Array(16000)},['你','好']);
+assert.equal(silence.status,'insufficient-signal');
+assert.equal(silence.grade,null);
+assert.equal(silence.canAffectProgress,false);
 console.log('V20 boundary audit:',JSON.stringify(boundaryReport));
 console.log(JSON.stringify(report,null,2));
 console.log('Quiet audio at -36.5 dBFS peak:',JSON.stringify(quietReport));
