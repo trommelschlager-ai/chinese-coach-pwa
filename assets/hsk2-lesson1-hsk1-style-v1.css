@@ -1,29 +1,28 @@
 /* Panda Go HSK2 lesson 1 — light HSK1 visual language.
-   Scoped to the active five-step lesson; cover, content and progression logic are untouched. */
-#app.app:has(#pg433 .pg433-tabs){background:#f8eafd!important;color:#542379!important}
-#app.app:has(#pg433 .pg433-tabs)>#screen{background:linear-gradient(180deg,#fff8ff 0%,#f8eafd 100%)!important}
-#pg433.pg433-root:has(.pg433-tabs){border:1px solid #e5c8ef!important;border-radius:22px!important;background:linear-gradient(180deg,#fffaff 0%,#fdf4ff 100%)!important;color:#542379!important}
-#pg433 .pg433-header{background:#fbf0ff!important;border-bottom:1px solid #e5c4ed!important;color:#542379!important;box-shadow:0 2px 6px #b883d526!important}
-#pg433 .pg433-title strong{color:#542379!important;text-shadow:none!important}
-#pg433 .pg433-title small{color:#9255a8!important}
-#pg433 .pg433-back{background:linear-gradient(#fff8ff,#edddfb)!important;color:#62417e!important;border:1px solid #ceb4e6!important;box-shadow:0 3px 0 #c2a5d8,0 5px 9px #9b77b333!important}
-#pg433 .pg433-pill{color:#542379!important;background:#fbeaff!important;border-color:#e4c1ee!important;box-shadow:0 2px 4px #c89bda42!important}
-#pg433 .pg433-tabs{gap:4px!important}
-#pg433 .pg433-tabs:before{background:#d8b8e7!important;box-shadow:none!important}
-#pg433 .pg433-tabs button{background:linear-gradient(#fff8ff,#edddfb)!important;border:1px solid #ceb4e6!important;border-bottom:3px solid #c2a5d8!important;border-radius:13px!important;color:#62417e!important;box-shadow:0 3px 0 #c2a5d8,0 5px 8px #9b77b326!important;min-height:44px!important}
-#pg433 .pg433-tabs button.active{background:linear-gradient(#ff86d2,#f550b0 65%,#ec40a5)!important;border-color:#ffafe0!important;border-bottom-color:#cf328b!important;color:#fff!important;box-shadow:0 3px 4px #de79c174,inset 0 1px 2px #ffebff!important}
-#pg433 .pg433-tabs button:disabled{background:linear-gradient(#fbf7ff,#eee7f5)!important;color:#8d7b99!important;border-color:#ded2e7!important;border-bottom-color:#cfc1d9!important;box-shadow:0 2px 3px #9b77b31a!important;opacity:.72!important}
-#pg433 .pg433-content{background:transparent!important;color:#4e2c62!important}
-#pg433 .pg433-content>h1,#pg433 .pg433-content>h2{color:#542379!important}
-#pg433 :is(.pg433-wordrow,.pg433-panel,.pg433-note,.pg433-card,.pg433-results,.pg433-question){background:linear-gradient(145deg,#fffaff,#f8efff)!important;border-color:#e5c8ef!important;color:#4e2c62!important;box-shadow:0 3px 7px #b883d52b,inset 0 1px 0 #fff!important}
-#pg433 .pg433-hanzi{color:#542379!important}
-#pg433 .pg433-py{color:#9255a8!important}
-#pg433 .pg433-sound button,#pg433 button.pg433-sound,#pg433 .pg433-audio{background:linear-gradient(#f3fcff,#cfeeff)!important;color:#225778!important;border:1px solid #a4d4ed!important;box-shadow:0 3px 0 #9fcce3,0 5px 8px #739eb733,inset 0 1px 2px #fff!important;text-shadow:none!important}
-#pg433 .pg433-sound button:active,#pg433 button.pg433-sound:active,#pg433 .pg433-audio:active{transform:translateY(2px)!important}
-#pg433 .pg433-content a:not(.pg433-ai-link){color:#673e81!important}
-#pg433 .pg433-footer{background:#fbf0ff!important;border-top:1px solid #e5c4ed!important;box-shadow:0 -3px 10px #b883d51c!important}
-#pg433 .pg433-footer #back{background:linear-gradient(#fff8ff,#edddfb)!important;color:#62417e!important;border:1px solid #ceb4e6!important;border-radius:25px!important;box-shadow:0 3px 0 #c2a5d8,0 5px 9px #9b77b333!important;text-shadow:none!important}
-#pg433 .pg433-footer #next{background:linear-gradient(#ff86d2,#f550b0 65%,#ec40a5)!important;color:#fff!important;border:1px solid #ffafe0!important;border-radius:25px!important;box-shadow:0 3px 4px #de79c174,inset 0 1px 2px #ffebff!important;text-shadow:0 1px 1px #b93d91!important}
-#pg433 .pg433-footer #next:disabled{opacity:.42!important;box-shadow:0 1px 2px #b78ccc38!important}
-#pg433 button:focus-visible,#pg433 a:focus-visible{outline:3px solid #9256bf!important;outline-offset:3px!important}
-@media(prefers-reduced-motion:reduce){#pg433 *{scroll-behavior:auto!important;transition:none!important}}
+   Scoped to active lesson screens using #steps; cover, content and progression logic stay intact. */
+#app.app:has(#steps){background:#f8eafd!important;color:#542379!important;box-shadow:none!important;border-color:#e5c8ef!important}
+#app.app:has(#steps)>#screen{background:linear-gradient(180deg,#fff8ff 0%,#f8eafd 100%)!important;color:#542379!important}
+#app.app:has(#steps) .head{background:#fbf0ff!important}
+#app.app:has(#steps) .lesson-bar{background:linear-gradient(#fbf0ff,#f7e9fd)!important;color:#542379!important;text-shadow:none!important;box-shadow:0 2px 6px #b883d526!important}
+#app.app:has(#steps) .lesson-bar #detail-back{background:linear-gradient(#fff8ff,#edddfb)!important;color:#62417e!important;border:1px solid #ceb4e6!important;box-shadow:0 3px 0 #c2a5d8,0 5px 9px #9b77b333!important}
+#app.app:has(#steps) #head-label{color:#542379!important;text-shadow:none!important}
+#app.app:has(#steps) #steps{border:1px solid #e4c1ee!important;border-radius:999px!important;background:linear-gradient(#fffaff,#f6eafd)!important;box-shadow:0 3px 7px #b883d526!important}
+#app.app:has(#steps) #steps:before{background:linear-gradient(90deg,#ce57cf,#fb67ba)!important;box-shadow:none!important}
+#app.app:has(#steps) .nav-step span{background:linear-gradient(#fff8ff,#edddfb)!important;border:1px solid #ceb4e6!important;color:#62417e!important;box-shadow:0 2px 4px #9b77b333!important}
+#app.app:has(#steps) .nav-step[aria-current=step] span{background:linear-gradient(#ff86d2,#f550b0 65%,#ec40a5)!important;border-color:#ffafe0!important;color:#fff!important;box-shadow:0 0 0 2px #f7d8f3,0 3px 6px #de79c174!important}
+#app.app:has(#steps) .nav-step:disabled span{background:linear-gradient(#fbf7ff,#eee7f5)!important;border-color:#ded2e7!important;color:#8d7b99!important;box-shadow:0 2px 3px #9b77b31a!important;opacity:.72!important}
+#app.app:has(#steps) main{background:transparent!important;color:#4e2c62!important}
+#app.app:has(#steps) :is(h1,h2,h3,.hint,.grammar-explain,.audio-note){color:#542379!important}
+#app.app:has(#steps) :is(.panel,.word-row,.day-card,.test-card,.tone-list,.tone-guide,.example,.tone-row,.choice,.token){background:linear-gradient(145deg,#fffaff,#f8efff)!important;border-color:#e5c8ef!important;color:#4e2c62!important;box-shadow:0 3px 7px #b883d52b,inset 0 1px 0 #fff!important}
+#app.app:has(#steps) .word-row .cn{color:#542379!important}
+#app.app:has(#steps) :is(.word-row .py,.example .py,.tone-row .py){color:#9255a8!important}
+#app.app:has(#steps) :is(.word-row .ru,.example .ru,.tone-row .ru){color:#62417e!important}
+#app.app:has(#steps) .word-row .about-learn{background:linear-gradient(#f3fcff,#cfeeff)!important;color:#225778!important;border:1px solid #a4d4ed!important;box-shadow:0 3px 0 #9fcce3,0 5px 8px #739eb733,inset 0 1px 2px #fff!important;text-shadow:none!important}
+#app.app:has(#steps) .word-row .about-learn:active{transform:translateY(2px)!important}
+#app.app:has(#steps) :is(.soft,.token,.choice){background:linear-gradient(#fff8ff,#edddfb)!important;border-color:#ceb4e6!important;color:#62417e!important;box-shadow:0 3px 0 #c2a5d8,0 5px 8px #9b77b326!important}
+#app.app:has(#steps) :is(button.primary,footer .primary,#next){background:linear-gradient(#ff86d2,#f550b0 65%,#ec40a5)!important;color:#fff!important;border:1px solid #ffafe0!important;border-radius:25px!important;box-shadow:0 3px 4px #de79c174,inset 0 1px 2px #ffebff!important;text-shadow:0 1px 1px #b93d91!important}
+#app.app:has(#steps) footer{background:#fbf0ff!important;border-top:1px solid #e5c4ed!important;box-shadow:0 -3px 10px #b883d51c!important}
+#app.app:has(#steps) footer #back{background:linear-gradient(#fff8ff,#edddfb)!important;color:#62417e!important;border:1px solid #ceb4e6!important;border-radius:25px!important;box-shadow:0 3px 0 #c2a5d8,0 5px 9px #9b77b333!important;text-shadow:none!important}
+#app.app:has(#steps) footer #next:disabled{opacity:.42!important;box-shadow:0 1px 2px #b78ccc38!important}
+#app.app:has(#steps) :is(button,a):focus-visible{outline:3px solid #9256bf!important;outline-offset:3px!important}
+@media(prefers-reduced-motion:reduce){#app.app:has(#steps) *{scroll-behavior:auto!important;transition:none!important}}
