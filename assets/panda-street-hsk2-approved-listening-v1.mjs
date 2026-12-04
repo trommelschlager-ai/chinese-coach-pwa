@@ -92,7 +92,7 @@ export function mountApprovedListening(host,opts){
    hero.querySelector('.panda-art').hidden=true;
    shell.dataset.purpleApproved='yes';
    screen.classList.add('purple-listening');
-   wave.replaceChildren(streetIcon('waves'));
+   // Retain the full live waveform instead of replacing it with a tiny static icon.
    for(const choice of choices)choice.querySelector('.radio').dataset.letter=choice.dataset.answer;
    paintButton(nav.firstElementChild,streetIcon('back','gold'));
    paintButton(nav.lastElementChild,streetIcon('next','gold'));
@@ -155,7 +155,7 @@ export function mountApprovedListening(host,opts){
    heading.querySelector('.book').replaceChildren(titleIcon);
    const zh=document.createElement('span');zh.className='listening-cn-title';zh.lang='zh-Hans';zh.textContent='听力';heading.append(zh);
    const portrait=screen.querySelector('.listening-approved-portrait');
-   portrait.setAttribute('preserveAspectRatio','xMidYMid meet');
+   portrait.setAttribute('preserveAspectRatio','xMidYMid slice');
    portrait.dataset.listeningSkin='portrait';
    for(const [button,rect,kind] of [[nav.firstElementChild,[23,395,64,43],'back'],[nav.lastElementChild,[269,395,64,43],'next']]){
      const art=listeningArt(rect);art.dataset.listeningSkin=kind;art.style.clipPath='inset(5% 4% 5% 4% round 99px)';button.replaceChildren(art);
@@ -258,6 +258,46 @@ let heard=false,revealed=false,running=false,rate=1,token=0;const durations=[];
      .listening-stage-band .badge{font-size:14px;padding-block:1px}
      .purple-listening .listening-approved-portrait{height:clamp(50px,10.5dvh,82px)}
      .purple-listening .choice .ru{font-size:clamp(16px,4.8vw,20px)}
+   }
+ `;
+ if(opts.purple)style.textContent+=`
+   /* CI592 visual audit: full-width approved portrait and readable playback. */
+   .screen.purple-listening .listening-approved-portrait{
+     display:block;width:100%;height:auto;aspect-ratio:325/117;
+     max-height:clamp(72px,18dvh,150px);overflow:hidden;
+     border:2px solid #fff0c8;border-radius:17px;
+   }
+   .screen.purple-listening .player{
+     grid-template-columns:clamp(47px,15vw,61px) minmax(0,1fr) max-content 61px;
+     gap:3px;
+   }
+   .screen.purple-listening .player .wave{
+     display:flex;align-items:center;justify-content:center;gap:2px;
+     height:34px;color:#9718d1;min-width:0;
+   }
+   .screen.purple-listening .player .wave i{
+     flex:1 1 3px;max-width:4px;min-width:1px;
+     background:currentColor;border-radius:3px;
+   }
+   .screen.purple-listening .quiz{
+     align-content:center;gap:clamp(8px,2.1dvh,18px);
+   }
+   .screen.purple-listening .choice{
+     min-height:clamp(44px,6.6dvh,59px);
+     grid-template-columns:27px minmax(0,1fr);
+   }
+   .screen.purple-listening .choice .ru{
+     font-size:clamp(16px,5vw,22px);line-height:1.13;
+   }
+   .screen.purple-listening .instruction{
+     font-size:clamp(15px,4.6vw,19px);padding:5px 6px;
+   }
+   @media(max-height:700px){
+     .screen.purple-listening .listening-approved-portrait{height:clamp(55px,10.5dvh,82px);max-height:none}
+     .screen.purple-listening .quiz{gap:5px}
+     .screen.purple-listening .choice{min-height:44px}
+     .screen.purple-listening .player{grid-template-columns:44px minmax(0,1fr) max-content 56px}
+     .screen.purple-listening .player .wave{height:29px;gap:1px}
    }
  `;
  const playLabel=opts.dialog?'Воспроизвести диалог':'Воспроизвести фразу';
