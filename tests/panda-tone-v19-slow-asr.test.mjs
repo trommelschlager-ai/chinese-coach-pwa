@@ -75,3 +75,20 @@ test('V21 research: exact text, confidence and non-overlapping word boundaries a
  const silence=analyzeWordConstrainedPrompt({sampleRate:rate,getChannelData:()=>new Float32Array(rate)},tokens,words,{precomputedPitch:[]});
  assert.equal(silence.status,'insufficient-signal');
 });
+
+test('V22 partial evidence never becomes a grade or fabricates a contour',async()=>{
+ const {partialVoicedEvidence}=await import('../assets/panda-tone-validator-v6.mjs');
+ const points=Array.from({length:8},(_,i)=>({t:.1+i*.01,hz:180-i*5}));
+ const sample={status:'candidate',points,syllables:[{token:'是',start:0,end:.23,contour:null}]};
+ const [fragment]=partialVoicedEvidence(sample);
+ assert.equal(fragment.status,'partial-voiced-fragment');
+ assert.equal(fragment.grade,null);
+ assert.equal(fragment.canAffectProgress,false);
+ assert.equal(fragment.points.length,8);
+ assert.deepEqual(fragment.points,points);
+ assert.equal(sample.syllables[0].contour,null);
+ assert.deepEqual(partialVoicedEvidence({...sample,points:[]}),[null]);
+ assert.deepEqual(partialVoicedEvidence({...sample,points:points.slice(0,7)}),[null]);
+ assert.deepEqual(partialVoicedEvidence({...sample,points:points.map((p,i)=>({...p,break:i===4}))}),[null]);
+ assert.deepEqual(partialVoicedEvidence({...sample,syllables:[{...sample.syllables[0],contour:{shape:[0,1,2]}}]}),[null]);
+});
