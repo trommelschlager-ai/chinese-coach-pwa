@@ -174,6 +174,15 @@ let heard=false,revealed=false,running=false,rate=1,token=0;const durations=[];
 .nav-dots i[data-state=current]{box-shadow:0 0 0 1px #ffefb0,0 0 4px #ffad00}
 
 `;
+ if(opts.purple)style.textContent+=`
+   .screen.purple-listening .hero{border:2px solid #d5a252;border-radius:20px;padding:4px;background:linear-gradient(#fff9e7,#ffdfa5)}
+   .screen.purple-listening .hero .player{border:2px solid #e6bc76;background:linear-gradient(#fff7df,#ffd99a);box-shadow:inset 0 1px 3px #fff,0 2px 3px #8f4b1544}
+   .purple-listening .player .speed{background:linear-gradient(#fff4ff,#e2b0fa);color:#4d0093;border:2px solid #c66be4;box-shadow:inset 0 1px 2px #fff,0 2px 2px #8f4b1544}
+   .purple-listening .choice .radio{color:#763394}
+   .purple-listening .choice[data-state=correct] .radio{color:#236c23}
+   .purple-listening .choice[data-state=retry] .radio{color:#8e3029}
+   .purple-listening .text-mode{background:linear-gradient(#fff8e6,#ffdfa5);color:#54230c;border:2px solid #d5a252;text-shadow:none}
+ `;
  const playLabel=opts.dialog?'Воспроизвести диалог':'Воспроизвести фразу';
  play.setAttribute('aria-label',playLabel);
  root.querySelector('.quiz h2').remove();
