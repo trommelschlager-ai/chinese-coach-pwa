@@ -2303,12 +2303,14 @@ if (courseMode) {
   top.parentElement.className = 'pg433-header';
   headBack.className = 'pg433-back';
   headBack.textContent = '‹';
+  for (const [property,value] of Object.entries({background:'#fff6ff',color:'#57277c',border:'1px solid #e9c7f4',boxShadow:'0 2px 4px #b883d54a',textShadow:'none'})) headBack.style.setProperty(property.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important');
   headLabel.className = 'pg433-title';
   headLabel.removeAttribute('id');
   headLabel.innerHTML = '<span class="pg2-light-brand"><strong>Здоровье и самочувствие</strong><small>HSK 2 · Урок 9</small></span>';
   chapter = document.createElement('span');
   chapter.className = 'pg433-pill';
   chapter.textContent = 'Урок 9 · Здоровье и самочувствие';
+  for (const [property,value] of Object.entries({background:'#fff6ff',color:'#57277c',border:'1px solid #e9c7f4',boxShadow:'0 2px 4px #b883d54a',textShadow:'none'})) chapter.style.setProperty(property.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important');
   top.append(chapter);
   progress = document.createElement('div');
   progress.className = 'pg2-light-progress';
