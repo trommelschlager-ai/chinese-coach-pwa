@@ -204,8 +204,10 @@ if(opts.purple){
     .purple-builder .purple-task-art{height:clamp(35px,10dvh,100px);flex:none}
     .purple-builder .purple-task-art svg{width:auto;height:100%;aspect-ratio:140/109}
     .purple-builder .purple-builder-feedback .status{font-size:clamp(15px,4.7vw,20px)}
-    .purple-builder .purple-builder-feedback:has(.status:empty){visibility:visible}
-    .purple-builder .purple-builder-feedback:has(.status:empty) .purple-task-art{visibility:hidden}
+    .purple-builder .purple-builder-feedback:has(.status:empty){display:none}
+    .purple-builder .purple-builder-feedback:has(.status.bad) .purple-task-art{display:none}
+    .purple-builder .purple-builder-feedback .status.ok{color:#168020}
+    .purple-builder .purple-task-art{height:clamp(58px,13dvh,109px)}
     .purple-builder .voice-row button,.purple-builder #check{
       border:2px solid #e6aaff;border-radius:24px;
       background:linear-gradient(#c54bff,#8104ce 50%,#590099);
@@ -214,7 +216,7 @@ if(opts.purple){
     .purple-builder .help-toggle[aria-expanded=false]{background:linear-gradient(#fff9e7,#ffdf9c);border-color:#d5a252;box-shadow:none;padding:4px 12px;color:#54230c}
     .purple-builder .nav #back.purple-art-button,.purple-builder .nav #next.purple-art-button{width:clamp(70px,24vw,105px)}
     @media(max-height:700px){
-      .purple-builder .purple-task-art{height:30px}
+      .purple-builder .purple-task-art{height:clamp(46px,9dvh,64px)}
       .purple-builder .purple-builder-feedback .status{font-size:14px}
       .purple-builder .purple-solved-answer{padding:2px;gap:1px}
       .purple-builder .purple-solved-answer strong{font-size:22px}
@@ -226,8 +228,6 @@ if(opts.purple){
 let index=0,chosen=[],solved=false,assisted=false;const completed=new Map();
 function render(){const t=tasks[index];
 if(opts.purple&&purpleBrand.dataset.index!==String(index)){
-  const [file,width]=[['14-builder-a.png',170],['15-builder-b.png',163],['16-builder-c.png',164]][index];
-  const art=rectangle=>purpleArt(file,[width,309],rectangle);
   purpleBrand.dataset.index=String(index);
   for(const [id,rect] of [['back',[23,412,62,40]],['next',[280,412,64,40]]]){
     const control=q(id);
@@ -237,7 +237,8 @@ if(opts.purple&&purpleBrand.dataset.index!==String(index)){
   }
   taskNumber.textContent='Задание '+(index+1)+'/'+tasks.length;
   // One stable approved panda illustration for all three tasks.
-}q('count').textContent=(index+1)+' / '+tasks.length;counter.textContent=(index+1)+' / '+tasks.length;q('prompt').textContent=t.line[2];q('hint-note').textContent=t.hint;tired.hidden=index!==0;hintPreview.hidden=index!==0;sound.disabled=!opts.available?.(t.line);sound.title=sound.disabled?'Утверждённая озвучка пока недоступна':'Прослушать';q('slots').replaceChildren();q('words').replaceChildren();for(let i=0;i<t.target.length;i++){const slot=document.createElement('span');slot.className='slot';slot.lang='zh-Hans';slot.textContent=chosen[i]===undefined?'':t.tokens[chosen[i]];if(chosen[i]!==undefined){const py=document.createElement('span');py.className='token-py';py.textContent=tones[t.tokens[chosen[i]]]||'';slot.append(py)}q('slots').append(slot)}t.tokens.forEach((word,i)=>{const b=document.createElement('button');b.className='word';b.lang='zh-Hans';b.textContent=word;b.setAttribute('aria-label',word);const py=document.createElement('span');py.className='token-py';py.textContent=tones[word]||'';b.append(py);b.disabled=solved||chosen.includes(i);b.onclick=()=>{
+}q('count').textContent=(index+1)+' / '+tasks.length;counter.textContent=(index+1)+' / '+tasks.length;q('prompt').textContent=t.line[2];q('hint-note').textContent=t.hint;tired.hidden=index!==0;hintPreview.hidden=index!==0;sound.disabled=!opts.available?.(t.line);sound.title=sound.disabled?'Утверждённая озвучка пока недоступна':'Прослушать';q('slots').replaceChildren();q('words').replaceChildren();for(let i=0;i<t.target.length;i++){const slot=document.createElement('span');slot.className='slot';slot.lang='zh-Hans';slot.textContent=chosen[i]===undefined?'':t.tokens[chosen[i]];if(chosen[i]!==undefined){const py=document.createElement('span');py.className='token-py';py.textContent=tones[t.tokens[chosen[i]]]||'';slot.append(py)}q('slots').append(slot)}t.tokens.forEach((word,i)=>{const b=document.createElement('button');b.className='word';b.lang='zh-Hans';b.textContent=word;b.setAttribute('aria-label',word);const py=document.createElement('span');py.className='token-py';py.textContent=tones[word]||'';b.append(py);b.disabled=solved||chosen.length>=t.target.length||chosen.includes(i);b.onclick=()=>{
+  if(solved||chosen.length>=t.target.length||chosen.includes(i))return;
   const moveFocus=b.matches(':focus-visible');
   chosen.push(i);
   q('status').textContent='';
@@ -251,6 +252,7 @@ if(opts.purple){
   solvedAnswer.hidden=!solved;
   q('slots').hidden=solved;
   instruction.hidden=solved;
+  if(solved){q('hint').hidden=true;q('help').setAttribute('aria-expanded','false')}
   if(solved){
     const hanzi=document.createElement('strong');hanzi.lang='zh-Hans';hanzi.textContent=t.line[0];
     const py=document.createElement('span');py.textContent=t.line[1];
@@ -261,7 +263,7 @@ if(opts.purple){
 }
 sound.onclick=()=>{const t=tasks[index];opts.play?.(t.line,voiceStatus)};confirm.onclick=()=>{const raw=transcript.value.replace(/[\s。！？,.!?，]/g,'');const expected=tasks[index].target.join('');voiceStatus.textContent=raw===expected?'Текст совпадает. Тоны не оценивались.':'Текст не совпал. Проверь распознавание и повтори.'};function reset(){opts.stop?.();transcript.value='';transcript.hidden=true;confirm.hidden=true;voiceStatus.textContent=mic?'':'Голосовой ввод недоступен в этом браузере.';chosen=[];solved=false;q('status').textContent='';q('hint').hidden=true;q('help').setAttribute('aria-expanded','false');render()}
 q('undo').onclick=()=>{chosen.pop();q('status').textContent='';render()};q('reset').onclick=reset;q('help').onclick=()=>{q('hint').hidden=!q('hint').hidden;q('help').setAttribute('aria-expanded',String(!q('hint').hidden));if(!q('hint').hidden)assisted=true};
-q('check').onclick=()=>{const t=tasks[index];solved=check(chosen.map(i=>t.tokens[i]),t.target);q('status').className='status '+(solved?'ok':'bad');q('status').textContent=solved?'✓ Правильно! '+t.line[1]:'Проверь порядок слов и попробуй снова.';if(solved)completed.set(index,!assisted);render()};
+q('check').onclick=()=>{const t=tasks[index];solved=check(chosen.map(i=>t.tokens[i]),t.target);q('status').className='status '+(solved?'ok':'bad');q('status').textContent=solved?(opts.purple?'✓ Правильно!':'✓ Правильно! '+t.line[1]):'Проверь порядок слов и попробуй снова.';if(solved)completed.set(index,!assisted);render()};
 q('next').onclick=()=>{if(!solved)return;opts.stop?.();if(index<tasks.length-1){index++;assisted=false;reset()}else{q('status').className='status ok';q('status').textContent='Готово: '+completed.size+'/'+tasks.length+'. Самостоятельно: '+[...completed.values()].filter(Boolean).length;opts.complete({total:completed.size,independent:[...completed.values()].filter(Boolean).length});opts.next()}};render();
 
 }
