@@ -225,7 +225,15 @@ try{
   await capturePage.waitForFunction(()=>window.PandaApprovedBridge337.callPilot.snapshot().connected&&!window.PandaApprovedBridge337.callPilot.snapshot().voiceBusy,{},{timeout:20000});
   await capturePage.locator('.pgc-tone-summary').getByText('Отдельный тест: 你好').click();
   await capturePage.waitForFunction(()=>document.querySelector('#pg-classic-call').dataset.toneStatus==='measured',{},{timeout:20000});
-  assert.equal(await capturePage.locator('.pgc-tone-cell').count(),2);
+  assert.equal(await capturePage.locator('.pgc-tone-summary .pgc-tone-cell').count(),2);
+  assert.equal(await capturePage.locator('.pgc-tone-summary svg path[stroke-dasharray]').count(),2);
+  assert.ok(await capturePage.locator('.pgc-tone-summary svg path:not([stroke-dasharray])').count()>0);
+  assert.ok(await capturePage.locator('.pgc-tone-detail').isVisible());
+  assert.match(await capturePage.locator('.pgc-tone-detail').innerText(),/Правильность тона пока не оценена/);
+  assert.match(await capturePage.locator('.pgc-tone-detail').innerText(),/голосовых кадров/);
+  await capturePage.screenshot({path:dir+'/tone-expanded-real-recording.png'});
+  await capturePage.locator('.pgc-tone-detail header button').click();
+  assert.ok(!(await capturePage.locator('.pgc-tone-detail').isVisible()));
   assert.match(await capturePage.locator('.pgc-tone-summary').innerText(),/текст не проверен/);
   await capturePage.screenshot({path:dir+'/tone-real-recording-fixture.png'});
   results.push({tag:'tone-browser-recording-fixture',status:'pass'});

@@ -5,8 +5,17 @@ export function callToneTarget(text){
  const row=rows.find(x=>x[0]===zh);if(!row)return null;
  return {zh,syllables:Array.from(zh,(han,i)=>({han,py:row[1][i],lexical:row[2][i],expected:row[3][i]}))};
 }
+// Pedagogical shapes, not measured native speaker pitch or a classifier.
+// A non-final third tone is usually low/falling; final third tone can dip and rise.
+export function callToneGuide(s,index,count){
+ if(s.expected===1)return [3,3,3,3,3];
+ if(s.expected===2)return [-3,-2,0,2,3];
+ if(s.expected===3)return index===count-1?[1,-2,-3,-1,2]:[0,-1,-2,-3,-3];
+ if(s.expected===4)return [3,2,0,-2,-3];
+ return null;
+}
 export function callToneResult(target,analysis){
  const measured=analysis?.status==='candidate'&&analysis.syllables?.length===target.syllables.length&&analysis.syllables.every((x,i)=>x.token===target.syllables[i].han);
- const syllables=target.syllables.map((s,i)=>({...s,shape:measured&&Array.isArray(analysis.syllables[i].contour?.shape)?analysis.syllables[i].contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null}));
- return {status:syllables.some(s=>s.shape)?'measured':'unavailable',phrase:target.zh,syllables,grade:null,boundaries:'estimated',canAffectProgress:false};
+ const syllables=target.syllables.map((s,i)=>({...s,guide:callToneGuide(s,i,target.syllables.length),grade:null,shape:measured&&Array.isArray(analysis.syllables[i].contour?.shape)?analysis.syllables[i].contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null}));
+ return {status:syllables.some(s=>s.shape?.some(Number.isFinite))?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:'estimated',canAffectProgress:false};
 }

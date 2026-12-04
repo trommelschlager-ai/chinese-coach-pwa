@@ -33,7 +33,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    publish('recording');return true;
   }catch{clearTimeout(timeout);if(active===s){cancelCapture();publish('unavailable',{reason:'capture-unavailable'})}return false}
  }
- async function analyze(blob,id,target,referenceOnly=false){
+ async function analyze(blob,id,target,referenceOnly=false,manual=false){
   let context=null;
   try{
    if(!blob.size)throw Error('empty-recording');
@@ -43,11 +43,14 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    if(id!==seq||!enabled)return;
    if(decoded.duration>18||decoded.duration<.12)throw Error('unsupported-duration');
    const samples=Float32Array.from(decoded.getChannelData(0));
+   // Record actual signal characteristics for diagnosis only. No grade from volume.
+   let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
+   const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
    worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs',import.meta.url),{type:'module'});
    const job=worker;
-   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],reason:data?.status==='measured'?null:'insufficient-signal',boundaries:'estimated',referenceOnly})};
-   job.onmessage=e=>complete(e.data);job.onerror=()=>complete(null);
-   workerTimer=setTimeout(()=>complete(null),10000);
+   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal,boundaries:'estimated',referenceOnly,manual})};
+   job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
+   workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),20000);
    job.postMessage({text:target.zh,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
   }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target.zh,reason:'decode-or-worker'})}
   finally{if(context)try{await context.close()}catch{}}
@@ -56,12 +59,15 @@ export function createCallToneCapture({onChange=()=>{}}={}){
   const s=active;active=null;
   if(!s){if(enabled&&result.status!=='unavailable')publish('unavailable',{reason:'empty-recording'});return;}
   const target=callToneTarget(text);
-  if(!target||(!referenceOnly&&(!Number.isFinite(confidence)||confidence<.85))){s.discard=true;release(s);publish('unavailable',{reason:target?'uncertain-text':'unsupported-phrase'});return}
-  clearTimeout(s.timer);publish('processing',{phrase:target.zh});
+  // Preserve the measured audio even when ASR is uncertain; do not claim its text is verified.
+  const manual=referenceOnly;
+  referenceOnly=referenceOnly||!Number.isFinite(confidence)||confidence<.85;
+  if(!target){s.discard=true;release(s);publish('unavailable',{reason:'unsupported-phrase'});return}
+  clearTimeout(s.timer);publish('processing',{phrase:target.zh,referenceOnly});
   const rec=s.recorder;
   if(!rec||rec.state==='inactive'){s.discard=true;release(s);publish('unavailable',{reason:'empty-recording'});return}
   let stopTimer=setTimeout(()=>{s.discard=true;s.chunks=[];if(seq===s.id&&enabled)publish('unavailable',{reason:'capture-timeout'})},3000);
-  rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target,referenceOnly)};
+  rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target,referenceOnly,manual)};
   release(s);
  }
  function unavailable(reason){if(!enabled)return;cancelCapture();terminateWorker();seq++;publish('unavailable',{reason});}

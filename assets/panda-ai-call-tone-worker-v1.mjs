@@ -6,5 +6,5 @@ self.onmessage=({data})=>{
   if(!target||!Number.isFinite(data.sampleRate)||!(data.samples instanceof Float32Array))throw Error('unsupported-input');
   const analysis=analyzePrompt({sampleRate:data.sampleRate,getChannelData:()=>data.samples},target.syllables.map(s=>s.han));
   self.postMessage(callToneResult(target,analysis));
- }catch{self.postMessage({status:'unavailable',grade:null,canAffectProgress:false});}
+ }catch{self.postMessage({status:'unavailable',reason:'worker-error',grade:null,canAffectProgress:false});}
 };

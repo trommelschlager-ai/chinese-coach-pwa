@@ -61,7 +61,7 @@ test('lesson one call appends the student role-play and uses the exact existing 
  const bytes=readFileSync(new URL('../'+clip.src.slice(2),import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),'7514ec17a051415644b73b65d12011905ebfcb1fa3ce7f5c66af12196203c1ee');
 });
 
-import {callToneTarget,callToneResult} from '../assets/panda-ai-call-tone-targets-v1.mjs';
+import {callToneTarget,callToneResult,callToneGuide} from '../assets/panda-ai-call-tone-targets-v1.mjs';
 import {analyzePrompt} from '../assets/panda-tone-validator-v6.mjs';
 import {createCallToneCapture} from '../assets/panda-ai-call-tone-capture-v1.mjs';
 test('HSK1 tone pilot has the original reviewed phrases and four greetings, including sandhi and neutral tone',()=>{
@@ -81,4 +81,12 @@ test('V6 call diagnostics never award a grade, including silence and approximate
 });
 test('disabled tone capture cannot request the microphone or grade an answer',async()=>{
  const c=createCallToneCapture();assert.equal(c.setEnabled(false),false);assert.equal(await c.begin(),false);assert.equal(c.snapshot().grade,null);assert.equal(c.hasCapture(),false);
+});
+
+test('tone guides represent sandhi and context without inventing measured pitch or grades',()=>{
+ const target=callToneTarget('你好'),r=callToneResult(target,{status:'candidate',points:[{},{}],syllables:[{token:'你',contour:{shape:[-2,-1,0,1,2]}},{token:'好',contour:null}]});
+ assert.deepEqual(r.syllables[0].guide,[-3,-2,0,2,3]);assert.equal(r.syllables[0].lexical,3);assert.equal(r.syllables[0].expected,2);assert.equal(r.syllables[1].shape,null);assert.equal(r.syllables[0].grade,null);assert.equal(r.voicedFrames,2);
+ assert.equal(callToneGuide(callToneTarget('我很好').syllables[0],0,3),null);
+ assert.equal(callToneGuide(callToneTarget('我是学生').syllables[3],3,4),null);
+ const silent=callToneResult(target,{status:'insufficient-signal',points:[],syllables:[]});assert.equal(silent.reason,'insufficient-signal');assert.ok(silent.syllables.every(s=>s.shape===null));
 });

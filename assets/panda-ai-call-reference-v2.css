@@ -36,3 +36,20 @@
 #pg-classic-call[data-tone-pilot=true] .pgc-ref-response{padding-top:2px}
 
 #pg-classic-call[data-tone-pilot=true] .pgc-tone-summary .pgc-tone-sample{font-size:10px;min-height:23px}
+
+#pg-classic-call[data-tone-pilot=true] .pgc-tone-row{gap:4px;cursor:pointer}
+#pg-classic-call[data-tone-pilot=true] .pgc-tone-cell{grid-template-rows:auto auto 22px;max-width:92px}
+#pg-classic-call[data-tone-pilot=true] .pgc-tone-number{font-size:9px;color:#e4d7b5;line-height:1}
+#pg-classic-call[data-tone-pilot=true] .pgc-tone-cell svg{height:22px}
+#pg-classic-call .pgc-tone-detail{width:min(92vw,460px);max-width:92vw;max-height:85dvh;overflow:auto;box-sizing:border-box;border:1px solid #d5af59;border-radius:18px;background:#10212c;color:#eaf1f7;padding:15px;box-shadow:0 12px 40px #000b}
+#pg-classic-call .pgc-tone-detail::backdrop{background:#041019b8}
+#pg-classic-call .pgc-tone-detail header{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e8c776}
+#pg-classic-call .pgc-tone-detail button{background:#142c3b;border:1px solid #d5af59;border-radius:9px;color:#fff;padding:7px 10px;min-height:34px}
+#pg-classic-call .pgc-tone-detail-body{display:grid;gap:10px;text-align:center;padding-top:8px}
+#pg-classic-call .pgc-tone-detail .pgc-tone-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:7px;cursor:default}
+#pg-classic-call .pgc-tone-detail .pgc-tone-cell{max-width:none;grid-template-rows:auto auto 60px auto;padding:8px;border:1px solid #617482;border-radius:11px;background:#091923}
+#pg-classic-call .pgc-tone-detail .pgc-tone-cell b{font-size:19px}
+#pg-classic-call .pgc-tone-detail .pgc-tone-cell svg{height:60px}
+#pg-classic-call .pgc-tone-detail .pgc-tone-number,#pg-classic-call .pgc-tone-detail .pgc-tone-verdict{font-size:11px;color:#b8c5ce}
+#pg-classic-call .pgc-tone-detail .pgc-tone-phrase{font-size:24px;color:#fff;margin:0}
+#pg-classic-call .pgc-tone-detail .pgc-tone-info,#pg-classic-call .pgc-tone-detail .pgc-tone-legend{font-size:12px;color:#c0d0dc;margin:0}
