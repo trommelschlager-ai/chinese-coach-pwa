@@ -142,3 +142,10 @@ test('all classic HSK1 call suggestions have complete tone guides and contextual
  for(let t=1200;t<2000;t+=50)assert.equal(slow(.001,t),false);
  assert.equal(slow(.001,2000),true);
  });
+
+import {wordPitch} from '../assets/panda-pitch-v5-fusion.mjs';
+test('parallel pitch precomputation preserves the exact V6 contour and boundaries',()=>{
+ const sampleRate=16000,samples=Float32Array.from({length:16000},(_,i)=>i<500||i>15500?0:.1*Math.sin(2*Math.PI*180*i/sampleRate));
+ const buffer={sampleRate,getChannelData:()=>samples};const tokens=['你','好'];
+ assert.deepEqual(analyzePrompt(buffer,tokens,{precomputedPitch:wordPitch(buffer)}),analyzePrompt(buffer,tokens));
+});
