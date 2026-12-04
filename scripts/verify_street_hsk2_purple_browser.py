@@ -46,7 +46,8 @@ with sync_playwright() as pw:
             errors.clear()
             real=folder/(refs[n].stem+'.png')
             page.screenshot(path=real, animations='disabled')
-            approved=Image.open(refs[n]).convert('RGB')
+            source = Path('docs/design-lock/lesson1-purple/panda-lesson1-08-results.png') if n == 21 else refs[n]
+            approved=Image.open(source).convert('RGB')
             reference,geometry=full_viewport_reference(approved,(w,h))
             report[-1]['referenceGeometry']=geometry
             comparison=Image.new('RGB',(reference.width+w+2,h),'#101010')
@@ -104,6 +105,11 @@ with sync_playwright() as pw:
         for n,tokens in enumerate([['我','有点','累'],['我','有点','忙'],['你','最近','怎么样']]):
             for token in tokens: click(token)
             page.locator('.draft-builder-host #check').click()
+            answer=page.locator('.draft-builder-host .purple-solved-answer')
+            assert answer.is_visible()
+            assert answer.locator('strong').inner_text().rstrip('。？！?') == ''.join(tokens)
+            assert answer.locator('span').count() == 2
+            assert page.locator('.draft-builder-host #status').inner_text() == '✓ Правильно!'
             snap(14+n)
             page.locator('.draft-builder-host #next').click()
         snap(17)
@@ -114,6 +120,9 @@ with sync_playwright() as pw:
         click('Далее');snap(19)
         assert page.locator('.results-progress .result-indicator[aria-label="Выполнено"]').count()==4
         click('Далее');snap(20);click('Далее');snap(21)
+        assert page.locator('.final-results .final-metric').count() == 3
+        assert page.locator('.final-results .final-metrics').get_by_text('Не оценено',exact=True).is_visible()
+        assert page.locator('.final-results .final-check.done').count() == 4
         click('На обложку')
         page.reload()
         saved=page.evaluate("JSON.parse(localStorage.getItem('panda-street-hsk2-lesson1-flow'))")
@@ -176,6 +185,10 @@ with sync_playwright() as pw:
       const status = document.querySelector('.approved-tones-host').shadowRoot.querySelector('#status').textContent;
       return status.startsWith('yǒu · ') || status.includes('График высоты голоса недоступен');
     }""")
+    page.evaluate("async () => (await import('./assets/panda-street-hsk2-lesson1-flow.mjs')).go(6)")
+    page.get_by_role('button',name='Говорить',exact=True).click()
+    page.get_by_role('button',name='Стоп',exact=True).click()
+    assert page.get_by_role('textbox',name='Ответ для Street Challenge').input_value() == '我有点累。'
     context.close()
     print("Ringing and cancellation, simulated ASR and controls, Chromium MediaRecorder passed.")
 
