@@ -158,3 +158,21 @@ test('recognized known phrase receives tone graph without redundant contextual d
  assert.equal(needsContextRetry({text:'未知',confidence:.9},allowed,isKnownTonePhrase),true);
  assert.equal(needsContextRetry({text:'下午好',confidence:.3},allowed,isKnownTonePhrase),false);
 });
+
+test('tone vocabulary covers every curated curriculum word, lesson example and all 67 call hints',()=>{
+ const source=readFileSync(new URL('../assets/hsk1-foundations-data-v152.js',import.meta.url),'utf8');
+ const ctx={window:{}};vm.runInNewContext(source,ctx);
+ const entries=ctx.window.PANDA_HSK1_FOUNDATIONS.flatMap(t=>[
+  ...t.words.map(w=>w[0]),...t.rules.map(r=>r[2]),...t.dialogue.map(r=>r[1]),...t.builds.map(b=>b.target.join('')),t.speech.hz,...t.listen.items.map(i=>i[0])
+ ]);
+ for(const zh of [...entries,...Object.values(CLASSIC_HINTS).flatMap(rows=>rows.map(r=>r.zh))]){
+  const target=callToneTarget(zh);assert.ok(target,zh);
+  assert.equal(target.syllables.length,Array.from(target.zh).length,zh);
+  assert.ok(target.syllables.every(s=>Number.isInteger(s.lexical)&&s.lexical>=0&&s.lexical<=4),zh);
+ }
+ assert.deepEqual(callToneTarget('学生').syllables.map(s=>s.expected),[2,0]);
+ assert.deepEqual(callToneTarget('不是').syllables.map(s=>s.expected),[2,4]);
+ assert.deepEqual(callToneTarget('我叫小明').syllables.map(s=>s.expected),[3,4,3,2]);
+ assert.deepEqual(callToneTarget('十一月').syllables.map(s=>s.expected),[2,1,4]);
+ assert.equal(callToneTarget('未知词汇'),null);
+});
