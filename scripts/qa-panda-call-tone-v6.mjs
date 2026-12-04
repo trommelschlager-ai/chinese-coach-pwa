@@ -7,7 +7,9 @@ import {callToneTarget,callToneResult,prepareCallToneAudio} from '../assets/pand
 import {lookupClassicHintAudio} from '../assets/panda-ai-call-hint-audio-v1.mjs';
 import {lookupApprovedPandaVoice} from '../assets/panda-approved-voice-registry-v516.mjs';
 const phrases=['你好','我很好','我是学生','早上好','中午好','下午好','晚上好'];
-const report=[],quietReport=[];
+const report=[],quietReport=[],boundaryReport=[];
+// Research only: expose existing V6 boundary evidence without changing gates.
+function boundaryEvidence(analysis){return (analysis.syllables||[]).map(s=>{const points=(analysis.points||[]).filter(p=>p.t>=s.start&&p.t<s.end);const span=points.length>1?points.at(-1).t-points[0].t:0;const duration=s.end-s.start;const bins=new Set(points.map(p=>span>0?Math.min(4,Math.floor(5*(p.t-points[0].t)/span)):0));return {token:s.token,startMs:Math.round(s.start*1000),endMs:Math.round(s.end*1000),voicedFrames:points.length,voicedSpanMs:Math.round(span*1000),voicedCoverage:duration>0?+(span/duration).toFixed(3):0,occupiedBins:bins.size,measured:!!s.contour,missingReason:s.contour?null:points.length<8?'fewer-than-eight-voiced-frames':span<.05?'voiced-span-under-50ms':span<duration*.35?'voiced-coverage-under-35-percent':'insufficient-contour-bins'};});}
 for(const phrase of phrases){
  const clip=lookupClassicHintAudio(phrase)||lookupApprovedPandaVoice(phrase);
  assert.ok(clip?.src,'Missing exact audio: '+phrase);
@@ -22,7 +24,9 @@ for(const phrase of phrases){
  const peak=Math.max(...samples.map(Math.abs));
  const quiet=Float32Array.from(samples,v=>v*.015/peak);
  const prepared=prepareCallToneAudio(quiet);
- const quietResult=callToneResult(target,analyzePrompt({sampleRate:16000,getChannelData:()=>prepared.samples},target.syllables.map(s=>s.han)));
+ const quietAnalysis=analyzePrompt({sampleRate:16000,getChannelData:()=>prepared.samples},target.syllables.map(s=>s.han));
+ const quietResult=callToneResult(target,quietAnalysis);
+ boundaryReport.push({phrase,normal:boundaryEvidence(analysis),quiet:boundaryEvidence(quietAnalysis)});
  quietReport.push({phrase,gain:prepared.gain,measured:quietResult.syllables.filter(s=>s.shape?.some(Number.isFinite)).length});
  assert.ok(quietResult.syllables.some(s=>s.shape?.some(Number.isFinite)), 'quiet reference must retain measured pitch: '+phrase);
  assert.equal(result.grade,null);
@@ -31,6 +35,8 @@ for(const phrase of phrases){
  report.push({phrase,src,duration:samples.length/16000,analysisMs:Math.round(performance.now()-start),...result,measuredSyllables:result.syllables.filter(x=>x.shape?.some(Number.isFinite)).length});
 }
 fs.mkdirSync('qa',{recursive:true});fs.writeFileSync('qa/panda-call-tone-v6.json',JSON.stringify({kind:'reference-recordings-only',warning:'No human tone correctness validation; boundaries approximate',report},null,2));
+fs.writeFileSync('qa/panda-call-tone-boundary-audit.json',JSON.stringify({kind:'diagnostic-only',warning:'Energy-based approximate boundaries, no verified phone alignment or tone grade',boundaryReport},null,2));
+console.log('V20 boundary audit:',JSON.stringify(boundaryReport));
 console.log(JSON.stringify(report,null,2));
 console.log('Quiet audio at -36.5 dBFS peak:',JSON.stringify(quietReport));
 assert.equal(prepareCallToneAudio(new Float32Array(16000)).gain,1);
