@@ -69,7 +69,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    job.onmessage=e=>{if(!handlePreview(e.data))complete(e.data)};job.onerror=()=>complete({reason:'worker-error'});
    workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),20000);
    job.postMessage({phase:'align',text:local?(candidate||recognizedText||target.zh):target.zh});
-  }catch{await previewDone;if(id===seq&&enabled){terminateWorker();publish('unavailable',{phrase:target?.zh||'',reason:local?'local-asr-failed':'decode-or-worker',rawContour,manual,referenceOnly:true})}}
+  }catch(error){await previewDone;if(id===seq&&enabled){terminateWorker();const code=String(error?.message||'');const asrError=/^asr-[a-z-]+$/.test(code)?code:'unknown';publish('unavailable',{phrase:target?.zh||'',reason:local?'local-asr-failed':'decode-or-worker',asrError:local?asrError:null,rawContour,manual,referenceOnly:true,...timing,analysisMs:elapsed()})}}
   finally{if(local&&local.valid())local.onDone();if(context)try{await context.close()}catch{}}
  }
  function finish(text,confidence,referenceOnly=false,local=null,endReason='manual'){
