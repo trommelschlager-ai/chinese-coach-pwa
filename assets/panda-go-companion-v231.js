@@ -158,7 +158,7 @@ try{
  }
 }catch{}
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let audio=null,serial=0,writer=null,media=null,stream=null,micUrl=null,chunks=[],listenReady=false;
+let audio=null,serial=0,writer=null,media=null,stream=null,micUrl=null,chunks=[],listenReady=false,micRequest=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function done(){
  state.done=true;state.quizPassed=true;save();
@@ -343,8 +343,7 @@ function speaking(){
 function summary(){
  const c=topic.quiz;
  return '<div class="intro"><div class="intro-copy"><span class="pg5-kicker">HSK 1 · УРОК '+lesson+'</span><strong>Отлично! 🌸</strong><p>'+(isFamily?'Ты научился говорить о своей семье.':'Ты научился говорить о погоде.')+'</p></div><div class="intro-art" role="img" aria-label="Панда поздравляет"></div></div>'+
- finalQuizCard()+
- personalPracticeMarkup()+
+ finalQuizCard()+ (Object.keys(state.audioReadFallbacks||{}).length?card('<p class="small">Часть заданий выполнена в режиме чтения. Аудирование не проверено полностью.</p>'):'')+ personalPracticeMarkup()+
  card('<h2>Повторение</h2><div class="grid two">'+(isFamily?words.slice(0,4):[words[0],words[1],words[5],words[6]]).map(word).join('')+
  '</div>'+(isFamily?'<h2 class="pg6-grandparents-heading">Бабушки и дедушки</h2>'+
  '<div class="pg6-grandparent-review">'+grandparents.map(([zh,py,ru,slug])=>
@@ -380,8 +379,7 @@ function prepareWriter(){
   writer.animateCharacter();
  }catch{el.textContent=ch;el.style.fontSize='87px'}
 }
-function refresh(){
- if(media?.state==='recording')media.stop();
+function refresh(){ micRequest++; if(media?.state==='recording')media.stop();
  stopAudio();stopWriter();listenReady=false;const n=state.step;
  shell.dataset.step=String(n);state.maxStep=Math.max(state.maxStep,n);
  const [k,h,d]=titles[n];label.textContent=k;title.textContent=h;sub.textContent=d;
@@ -411,10 +409,8 @@ async function record(){
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say('Микрофон не поддерживается этим браузером.','bad');return}
  try{
   if(media?.state==='recording')return;
-  stopAudio();
-  await new Promise(resolve=>setTimeout(resolve,180));
-  if(state.step!==12)return;
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}});
+  const request=++micRequest; stopAudio(); await new Promise(resolve=>setTimeout(resolve,180)); if(state.step!==12||request!==micRequest)return;
+  const acquired=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}}); if(state.step!==12||request!==micRequest){acquired.getTracks().forEach(t=>t.stop());return;} stream=acquired;
   chunks=[];media=new MediaRecorder(stream);
   media.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   media.onstop=()=>{
@@ -526,7 +522,7 @@ stage.addEventListener('change',event=>{
 });
 prev.addEventListener('click',()=>advance(-1));
 next.addEventListener('click',()=>advance(1));
-window.addEventListener('pagehide',()=>{
+window.addEventListener('pagehide',()=>{micRequest++;
  stopAudio();stopWriter();if(media?.state==='recording')media.stop();
  stream?.getTracks().forEach(t=>t.stop());if(micUrl)URL.revokeObjectURL(micUrl);
 });
