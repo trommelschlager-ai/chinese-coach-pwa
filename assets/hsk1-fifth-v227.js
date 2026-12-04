@@ -122,7 +122,7 @@ try{
  }
 }catch{}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let audio=null,playId=0,writer=null,writerId=0,stream=null,recorder=null,micUrl=null,recordParts=[],listenReady=false;
+let audio=null,playId=0,writer=null,writerId=0,stream=null,recorder=null,micUrl=null,recordParts=[],listenReady=false,micRequest=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function markDone(){
  state.done=true;
@@ -229,8 +229,7 @@ function speaking(){
 function summary(){
  const q=topic.quiz;
  return '<div class="intro"><div class="intro-copy"><span class="pg5-kicker">УРОК 5 · HSK 1</span><strong>Отлично! 🌸</strong><p>Ты разобрал месяцы, слова 年、月、日、号 и китайский порядок даты.</p></div><div class="intro-art" role="img" aria-label="Панда в фиолетовых наушниках"></div></div>'+
- finalQuizCard()+
- personalDateMarkup()+
+ finalQuizCard()+ (Object.keys(state.audioReadFallbacks||{}).length?card('<p class="small">Часть заданий выполнена в режиме чтения. Аудирование не проверено полностью.</p>'):'')+ personalDateMarkup()+
  card('<h2>Повтори четыре важных слова</h2><div class="grid two">'+keywords.map(word).join('')+'</div>')+
  (state.done?'<div class="pg-lesson-complete-actions"><button type="button" class="pg-end-repeat" data-restart-lesson>↻ Повторить урок</button><a class="pg-end-next" href="./hsk1-family-v231.html">Следующий урок →</a><a class="pg-end-back" href="./hsk1-map.html">Назад к Урокам</a></div>':'');
 }
@@ -251,8 +250,7 @@ function prepareWriter(){
   });
  }catch{area.innerHTML='<span style="font-size:85px;color:#6c5192">月</span>'}
 }
-function refresh(){
- if(recorder?.state==='recording')recorder.stop();
+function refresh(){ micRequest++; if(recorder?.state==='recording')recorder.stop();
  stopAudio();stopWriter();listenReady=false;const step=state.step;
  document.querySelector('.app')?.setAttribute('data-step',String(step));
  state.maxStep=Math.max(state.maxStep,step);
@@ -286,11 +284,9 @@ async function recordStart(){
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say('Запись не поддерживается этим браузером.','bad');return}
  try{
   if(recorder&&recorder.state==='recording')return;
-  stopAudio();
-  await new Promise(resolve=>setTimeout(resolve,180));
-  if(state.step!==12)return;
+  const request=++micRequest; stopAudio(); await new Promise(resolve=>setTimeout(resolve,180)); if(state.step!==12||request!==micRequest)return;
   if(micUrl){URL.revokeObjectURL(micUrl);micUrl=null}
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}});recordParts=[];
+  const acquired=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}}); if(state.step!==12||request!==micRequest){acquired.getTracks().forEach(t=>t.stop());return;} stream=acquired;recordParts=[];
   recorder=new MediaRecorder(stream);
   recorder.ondataavailable=e=>{if(e.data?.size)recordParts.push(e.data)};
   recorder.onstop=()=>{
@@ -396,6 +392,6 @@ app.addEventListener('change',event=>{
   if(result)result.innerHTML=personalDateResult();
 });
 back.addEventListener('click',()=>go(-1));forward.addEventListener('click',()=>go(1));
-window.addEventListener('pagehide',()=>{stopAudio();stopWriter();if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(micUrl)URL.revokeObjectURL(micUrl)});
+window.addEventListener('pagehide',()=>{micRequest++;stopAudio();stopWriter();if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(micUrl)URL.revokeObjectURL(micUrl)});
 refresh();
 })();
