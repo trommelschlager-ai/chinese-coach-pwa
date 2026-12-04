@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - 'feature/street-hsk2-coffee-pilot-20261130'
+      - 'feature/street-hsk2-lesson1-purple-approved-*'
+  workflow_dispatch:
   pull_request:
     paths:
       - 'panda-street-hsk2-pilot.html'
@@ -16,7 +18,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    if: startsWith(github.head_ref, 'feature/street-hsk2-') || github.ref == 'refs/heads/feature/street-hsk2-coffee-pilot-20261130'
+    if: startsWith(github.head_ref, 'feature/street-hsk2-') || github.ref == 'refs/heads/feature/street-hsk2-coffee-pilot-20261130' || startsWith(github.ref, 'refs/heads/feature/street-hsk2-lesson1-purple-approved-')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
