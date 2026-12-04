@@ -456,6 +456,39 @@ const teachingPages = {
 
 export function mountPurpleTeaching(host, {kind, rows, back, next, practice, examples, note}) {
   const {screen,art} = page(host,...teachingPages[kind]);
+  screen.classList.add('original-teaching');
+  const original=rect=>purpleArt('01-words.png',[244,482],rect);
+  const oldBrand=screen.querySelector('.brand');
+  const brand=original([0,0,244,30]);brand.classList.add('teaching-original-brand');
+  brand.setAttribute('role','img');brand.setAttribute('aria-label','Panda Street HSK2');brand.removeAttribute('aria-hidden');
+  oldBrand.replaceWith(brand);
+  const stage=screen.querySelector('.stage'),band=element('div','','teaching-stage-band');
+  stage.replaceWith(band);band.append(original([0,30,61,23]),stage,original([183,30,61,23]));
+  const title=screen.querySelector('h1');
+  const titleIcon=streetIcon(kind==='writing'?'pen':kind==='secrets'?'bulb':'book','gold');
+  const label=element('span',teachingPages[kind][2]);
+  const cn=element('small',({writing:'写字',secrets:'语言技巧',constructions:'句型'})[kind]);cn.lang='zh-Hans';
+  title.replaceChildren(titleIcon,label,cn);
+  screen.style.setProperty('--teaching-frame','url("'+new URL('../docs/design-lock/lesson1-purple/screens/01-words.png',import.meta.url).href+'")');
+  const style=element('style');
+  style.textContent=`
+    .screen.original-teaching{border:6px solid #d38c29;border-image:var(--teaching-frame) 8 7 8 7 stretch;border-radius:20px;padding:0 3px 3px;gap:3px;background:linear-gradient(90deg,#ffdfa4,#ffefcc 9%,#fff0cf 91%,#efb45e)}
+    .teaching-original-brand{width:100%;height:auto;aspect-ratio:244/30;display:block;flex:none}
+    .teaching-stage-band{position:relative;isolation:isolate;width:100%;height:clamp(23px,3.8dvh,33px);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;border-radius:0 0 11px 11px;background:linear-gradient(#563024,#a55b29 58%,#e0a14c)}
+    .teaching-stage-band>svg{position:absolute;z-index:-1;top:0;width:25%;height:100%;pointer-events:none}
+    .teaching-stage-band>svg:first-child{left:0}.teaching-stage-band>svg:last-child{right:0}
+    .teaching-stage-band .stage{white-space:nowrap;min-width:43%;text-align:center;font-size:clamp(14px,4.2vw,19px);background:linear-gradient(#fffdf0,#ffe5a7 70%,#ffd17f);box-shadow:inset 0 1px 2px #fff,0 1px 3px #64341b}
+    .original-teaching h1{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:2px 5px;border-radius:999px;background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a);box-shadow:inset 0 1px 2px white,0 2px 2px #9f571e99;font-size:clamp(15px,4.5vw,22px);font-weight:900}
+    .original-teaching h1 svg{width:clamp(26px,9vw,38px);height:32px;flex:none}
+    .original-teaching h1 small{font-size:.72em;white-space:nowrap}
+    .original-teaching .teaching-row{border-radius:18px;background:linear-gradient(155deg,#fffaf0,#fff0d6 64%,#ffe4b6);box-shadow:inset 0 1px 2px #fff,0 2px 3px #9f571e44}
+    .original-teaching .teaching-copy strong{font-weight:900}
+    .original-teaching .teaching-copy span{font-size:clamp(12px,3.6vw,16px);font-weight:600;line-height:1.16}
+    .original-teaching nav .nav-arrow{width:clamp(72px,27vw,105px);height:44px}
+    .original-teaching nav .nav-arrow svg{width:100%;height:100%;display:block}
+    @media(max-height:700px){.screen.original-teaching{border-width:5px;gap:2px}.teaching-stage-band{height:22px}.teaching-stage-band .stage{font-size:14px;padding-block:1px}.original-teaching h1 svg{height:25px}}
+  `;
+  screen.getRootNode().append(style);
   const list = element('div','','teaching');
   if(kind==='writing')list.classList.add('writing-cards');
   for (const row of rows) {
@@ -492,8 +525,11 @@ export function mountPurpleTeaching(host, {kind, rows, back, next, practice, exa
     actions.append(control('К упражнению',practice,'primary'));
     screen.append(actions);
   }
-  navigation(screen,back,next,'Далее',undefined,kind==='writing'
-    ? [art([9,353,68,33]),art([184,353,67,33])] : undefined);
+  navigation(screen,back,next,'Далее',String(teachingPages[kind][3])+'/8');
+  const nav=screen.querySelector('nav');
+  for(const [button,rect] of [[nav.firstElementChild,[6,437,68,39]],[nav.lastElementChild,[173,437,68,39]]]){
+    const skin=original(rect);skin.style.clipPath='inset(5% 3% 5% 3% round 99px)';button.replaceChildren(skin);
+  }
 }
 
 // Edge extensions are sampled at the artwork's native horizontal scale, not
