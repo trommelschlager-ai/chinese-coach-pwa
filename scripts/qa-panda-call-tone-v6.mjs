@@ -6,7 +6,7 @@ import {analyzePrompt} from '../assets/panda-tone-validator-v6.mjs';
 import {callToneTarget,callToneResult} from '../assets/panda-ai-call-tone-targets-v1.mjs';
 import {lookupClassicHintAudio} from '../assets/panda-ai-call-hint-audio-v1.mjs';
 import {lookupApprovedPandaVoice} from '../assets/panda-approved-voice-registry-v516.mjs';
-const phrases=['你好','我很好','我是学生'];
+const phrases=['你好','我很好','我是学生','早上好','中午好','下午好','晚上好'];
 const report=[];
 for(const phrase of phrases){
  const clip=lookupClassicHintAudio(phrase)||lookupApprovedPandaVoice(phrase);

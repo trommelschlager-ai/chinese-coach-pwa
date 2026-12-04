@@ -1,7 +1,7 @@
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=3';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout} from './panda-ai-call-reference-v2.mjs?v=5';
+import {applyApprovedCallLayout} from './panda-ai-call-reference-v2.mjs?v=6';
 const params=new URLSearchParams(location.search);
 const hsk2=params.get('practice')==='day'&&params.get('from')==='hsk2-lesson1';
 const hsk1=params.get('lesson')==='1'&&params.get('from')==='hsk1-first';
@@ -68,7 +68,8 @@ async function mount(){
   root.dataset.toneStatus=result.status;
   const key=JSON.stringify(result);if(key===toneKey)return;toneKey=key;tonePanel.replaceChildren();tonePanel.hidden=false;
   const label=document.createElement('span');label.className='pgc-tone-label';label.textContent='Panda Tone AI · '+({idle:'ожидаю голосовой ответ',recording:'запись голоса…',processing:'анализ…',measured:'приблизительные контуры',off:'выключено'}[result.status]||({ 'unsupported-phrase':'фраза вне пилота','uncertain-text':'текст распознан неуверенно','unsupported-device':'устройство не поддерживает запись','capture-unavailable':'нет доступа к записи','microphone-conflict':'микрофон занят распознаванием','capture-error':'ошибка записи','empty-recording':'нет записи','capture-timeout':'запись не завершилась','decode-or-worker':'ошибка анализа','bridge-unavailable':'модуль не подключён','text-only':'введён текст, не голос','cancelled':'запись отменена'}[result.reason]||'нет надёжного сигнала'));tonePanel.append(label);
-  if(result.status!=='measured'){if(result.status==='idle'||result.status==='unavailable'){const hint=document.createElement('span');hint.className='pgc-tone-help';hint.textContent='你好 · 我很好 · 我是学生';tonePanel.append(hint)}return;}
+  if(result.referenceOnly&&result.status==='measured')label.textContent='Panda Tone AI · 你好 (текст не проверен)';
+  if(result.status!=='measured'){if(result.status==='idle'||result.status==='unavailable'){const hint=document.createElement('span');hint.className='pgc-tone-help';hint.textContent='Приветствия · 我很好 · 我是学生';tonePanel.append(hint);const test=document.createElement('button');test.type='button';test.className='pgc-tone-sample';test.textContent='Отдельный тест: 你好';test.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active)return;closeComposer();p.recordTone?.('你好');};tonePanel.append(test)}return;}
   const row=document.createElement('div');row.className='pgc-tone-row';
   for(const s of result.syllables){const cell=document.createElement('span');cell.className='pgc-tone-cell';const han=document.createElement('b');han.textContent=s.han+' '+s.py;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 56 24');svg.setAttribute('aria-label','Измеренный контур слога '+s.han+'; границы приблизительны');let d='',pen=false;for(const [i,v] of (s.shape||[]).entries()){if(v==null){pen=false;continue}d+=(pen?' L':' M')+(4+i*12)+' '+(12-Math.max(-10,Math.min(10,v)));pen=true}if(d){const line=document.createElementNS(svg.namespaceURI,'path');line.setAttribute('d',d);line.setAttribute('fill','none');line.setAttribute('stroke','#9cd9f1');line.setAttribute('stroke-width','2');svg.append(line)}else{const t=document.createElementNS(svg.namespaceURI,'text');t.setAttribute('x','28');t.setAttribute('y','15');t.setAttribute('text-anchor','middle');t.setAttribute('fill','#b3c2ca');t.setAttribute('font-size','12');t.textContent='—';svg.append(t)}cell.append(han,svg);row.append(cell)}tonePanel.append(row);
   if(bridge()?.callPilot?.hintAudio(result.phrase)){const sample=document.createElement('button');sample.type='button';sample.className='pgc-tone-sample';sample.textContent='▶ Образец фразы';sample.onclick=()=>{const p=bridge()?.callPilot;if(p&&!p.snapshot().voiceBusy&&!bridge()?.snapshot().active)p.playHint(result.phrase)};tonePanel.append(sample)}
@@ -102,14 +103,14 @@ async function mount(){
   q('.pgc-ready').textContent='';q('.pgc-answer').disabled=false;
   if(!started)return;
   if(!accepted){q('.pgc-phase').textContent='Подключаемся…';renderTone(pilot.tone?.());return;}
-  const snap=b.snapshot(),cs=pilot.snapshot(),line=cs.voiceLine||snap.current||{};renderTone(pilot.tone?.(),cs.voiceBusy);
+  const snap=b.snapshot(),cs=pilot.snapshot(),line=cs.voiceLine||snap.current||{};if(snap.active&&q('.pgc-text').open)closeComposer();renderTone(pilot.tone?.(),cs.voiceBusy);
   q('.pgc-zh').textContent=line.hanzi||line.panda||'';q('.pgc-py').textContent=line.pinyin||'';q('.pgc-ru').textContent=line.ru||'';
   q('.pgc-missing').hidden=!!snap.audioAvailable;
   const elapsed=Math.max(0,Math.floor((Date.now()-started)/1000));
   q('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');
   const speaking=cs.voiceBusy||snap.pose==='talking';
   q('.pgc-phase').textContent=speaking?'Панда говорит…':snap.active?'Панда слушает…':cs.done?'Диалог завершён':'Твой ответ';
-  q('.pgc-speak').disabled=speaking||cs.done;q('.pgc-speak').classList.toggle('recording',snap.active);
+  q('.pgc-speak').disabled=speaking||cs.done||(!snap.active&&pilot.tone?.()?.status==='recording');q('.pgc-speak').classList.toggle('recording',snap.active);
   q('.pgc-speak span').textContent=snap.active?'Стоп':'Говорить';q('.pgc-speak').setAttribute('aria-label',snap.active?'Остановить запись':'Говорить');
   q('.pgc-repeat').disabled=!snap.audioAvailable||cs.voiceBusy;
   q('.pgc-speed span').textContent=String(rate)+'×';q('.pgc-speed').setAttribute('aria-label','Скорость '+rate+'×');
@@ -118,7 +119,9 @@ async function mount(){
   last=snap.status;
  }
  q('.pgc-answer').onclick=()=>{const p=bridge()?.callPilot;if(!p)return;ringer.stop();clearTimeout(acceptTimer);accepted=false;started=Date.now();root.dataset.phase='active';showRingStatus();q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;q('.pgc-zh').textContent='';q('.pgc-py').textContent='';q('.pgc-ru').textContent='';q('.pgc-phase').textContent='Подключаемся…';p.rate(rate);refresh();acceptTimer=setTimeout(()=>{if(root.dataset.phase!=='active')return;accepted=true;p.accept();refresh()},1000)};
- q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>bridge()?.mic();
+ function closeComposer(){const details=q('.pgc-text');details.querySelector('input').blur();details.open=false;}
+ q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>{closeComposer();bridge()?.mic();};
+ q('.pgc-text summary').addEventListener('click',e=>{if(bridge()?.snapshot().active||bridge()?.callPilot?.tone?.()?.status==='recording'){e.preventDefault();}});
  q('.pgc-speaker').onclick=async()=>{const p=bridge()?.callPilot;if(!p)return;const enabling=p.isMuted();const muted=p.mute(!enabling);q('.pgc-speaker').setAttribute('aria-pressed',String(!muted));q('.pgc-speaker').setAttribute('aria-label',muted?'Включить громкую связь':'Выключить громкую связь');q('.pgc-speaker-disk').textContent=muted?'🔇':'🔊';if(enabling&&p.canSelectAudioOutput?.()){try{const selected=await p.selectAudioOutput();if(selected)q('.pgc-ring-status').textContent='Аудиовыход изменён.'}catch{q('.pgc-ring-status').textContent='Выбор аудиовыхода отменён; используется системный звук.'}}};
  q('.pgc-speed').onclick=()=>{const speeds=[.6,.8,1,1.2];rate=speeds[(speeds.indexOf(rate)+1)%speeds.length];bridge()?.callPilot?.rate(rate);refresh()};
  let previewing=false;

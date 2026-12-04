@@ -34,3 +34,5 @@
 #pg-classic-call[data-tone-pilot=true] .pgc-tone-summary[hidden]{display:none!important}
 #pg-classic-call .pgc-tone-help{display:block;color:#a8c6d6;font-size:10px;margin-top:2px}
 #pg-classic-call[data-tone-pilot=true] .pgc-ref-response{padding-top:2px}
+
+#pg-classic-call[data-tone-pilot=true] .pgc-tone-summary .pgc-tone-sample{font-size:10px;min-height:23px}

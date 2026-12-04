@@ -64,11 +64,14 @@ test('lesson one call appends the student role-play and uses the exact existing 
 import {callToneTarget,callToneResult} from '../assets/panda-ai-call-tone-targets-v1.mjs';
 import {analyzePrompt} from '../assets/panda-tone-validator-v6.mjs';
 import {createCallToneCapture} from '../assets/panda-ai-call-tone-capture-v1.mjs';
-test('HSK1 tone pilot has exactly the three reviewed phrases, including sandhi and neutral tone',()=>{
+test('HSK1 tone pilot has the original reviewed phrases and four greetings, including sandhi and neutral tone',()=>{
  assert.deepEqual(callToneTarget('你好！').syllables.map(x=>x.expected),[2,3]);
  assert.deepEqual(callToneTarget('我很好。').syllables.map(x=>x.expected),[null,2,3]);
  assert.deepEqual(callToneTarget('我是学生。').syllables.map(x=>x.expected),[3,4,2,0]);
- assert.equal(callToneTarget('早上好'),null);
+ assert.deepEqual(callToneTarget('中午好').syllables.map(x=>x.expected),[1,2,3]);
+ assert.deepEqual(callToneTarget('下午好').syllables.map(x=>x.expected),[4,2,3]);
+ assert.ok(callToneTarget('早上好')&&callToneTarget('晚上好'));
+ assert.equal(callToneTarget('我爱你'),null);
 });
 test('V6 call diagnostics never award a grade, including silence and approximate boundaries',()=>{
  const t=callToneTarget('你好');const a=analyzePrompt({sampleRate:16000,getChannelData:()=>new Float32Array(16000)},['你','好']);

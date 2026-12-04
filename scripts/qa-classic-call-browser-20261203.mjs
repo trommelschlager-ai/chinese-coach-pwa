@@ -2,6 +2,8 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import path from 'node:path';
 const art='assets/panda-ai-call-art-20261204/';
 const manifest=JSON.parse(fs.readFileSync(art+'manifest.json','utf8'));
 for(const [name,meta] of Object.entries(manifest.sources))assert.equal(createHash('sha256').update(fs.readFileSync(art+name)).digest('hex'),meta.sha256,'Artwork byte mismatch: '+name);
@@ -199,6 +201,7 @@ try{
   const panel=page.locator('.pgc-tone-summary');
   await panel.waitFor({state:'visible',timeout:30000});
   assert.match(await panel.textContent(),/Panda Tone AI.*ожидаю/);
+  assert.ok(await panel.getByText('Отдельный тест: 你好').isVisible());
   const pb=await panel.boundingBox(),cb=await page.locator('.pgc-hangup').boundingBox();
   assert.ok(pb.y>=cb.y+cb.height-1&&pb.y+pb.height<=852+1,'Tone panel must be visible below controls');
   await page.waitForFunction(()=>!window.PandaApprovedBridge337.callPilot.snapshot().voiceBusy&&document.querySelector('.pgc-zh').textContent.trim(),{},{timeout:20000});
@@ -209,5 +212,24 @@ try{
   results.push({tag:'tone-pilot-visible-and-text-only',status:'pass'});
  }catch(e){results.push({tag:'tone-pilot-visible-and-text-only',status:'fail',error:String(e)});await page.screenshot({path:dir+'/tone-pilot-failure.png'}).catch(()=>{})}
  finally{await page.close()}
+ // Actual browser audio capture using an approved reference file in place of
+ // hardware. This validates recording/decoding/worker plumbing, not Android ASR.
+ let captureBrowser=null,capturePage=null;
+ try{
+  const wav=path.resolve(dir,'tone-fixture.wav');
+  execFileSync('ffmpeg',['-y','-v','error','-i','assets/panda-live-voice-v2/hello.mp3','-af','apad','-t','5','-ac','1','-ar','16000',wav]);
+  captureBrowser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+wav+'%noloop']});
+  capturePage=await captureBrowser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true,permissions:['microphone']});
+  await capturePage.goto(base+'panda-voice-pilot.html?call=1&lesson=1&from=hsk1-first&tone=1',{waitUntil:'domcontentloaded'});
+  await capturePage.locator('.pgc-answer:enabled').click({timeout:30000});
+  await capturePage.waitForFunction(()=>window.PandaApprovedBridge337.callPilot.snapshot().connected&&!window.PandaApprovedBridge337.callPilot.snapshot().voiceBusy,{},{timeout:20000});
+  await capturePage.locator('.pgc-tone-summary').getByText('Отдельный тест: 你好').click();
+  await capturePage.waitForFunction(()=>document.querySelector('#pg-classic-call').dataset.toneStatus==='measured',{},{timeout:20000});
+  assert.equal(await capturePage.locator('.pgc-tone-cell').count(),2);
+  assert.match(await capturePage.locator('.pgc-tone-summary').innerText(),/текст не проверен/);
+  await capturePage.screenshot({path:dir+'/tone-real-recording-fixture.png'});
+  results.push({tag:'tone-browser-recording-fixture',status:'pass'});
+ }catch(e){results.push({tag:'tone-browser-recording-fixture',status:'fail',error:String(e)});await capturePage?.screenshot({path:dir+'/tone-recording-fixture-failure.png'}).catch(()=>{})}
+ finally{await captureBrowser?.close()}
 }finally{await browser.close();fs.writeFileSync(dir+'/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2))}
 assert.ok(results.every(x=>x.status==='pass'),'one or more browser checks failed');

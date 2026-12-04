@@ -33,7 +33,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    publish('recording');return true;
   }catch{clearTimeout(timeout);if(active===s){cancelCapture();publish('unavailable',{reason:'capture-unavailable'})}return false}
  }
- async function analyze(blob,id,target){
+ async function analyze(blob,id,target,referenceOnly=false){
   let context=null;
   try{
    if(!blob.size)throw Error('empty-recording');
@@ -45,23 +45,23 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    const samples=Float32Array.from(decoded.getChannelData(0));
    worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs',import.meta.url),{type:'module'});
    const job=worker;
-   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],reason:data?.status==='measured'?null:'insufficient-signal',boundaries:'estimated'})};
+   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],reason:data?.status==='measured'?null:'insufficient-signal',boundaries:'estimated',referenceOnly})};
    job.onmessage=e=>complete(e.data);job.onerror=()=>complete(null);
    workerTimer=setTimeout(()=>complete(null),10000);
    job.postMessage({text:target.zh,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
   }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target.zh,reason:'decode-or-worker'})}
   finally{if(context)try{await context.close()}catch{}}
  }
- function finish(text,confidence){
+ function finish(text,confidence,referenceOnly=false){
   const s=active;active=null;
   if(!s){if(enabled&&result.status!=='unavailable')publish('unavailable',{reason:'empty-recording'});return;}
   const target=callToneTarget(text);
-  if(!target||!Number.isFinite(confidence)||confidence<.85){s.discard=true;release(s);publish('unavailable',{reason:target?'uncertain-text':'unsupported-phrase'});return}
+  if(!target||(!referenceOnly&&(!Number.isFinite(confidence)||confidence<.85))){s.discard=true;release(s);publish('unavailable',{reason:target?'uncertain-text':'unsupported-phrase'});return}
   clearTimeout(s.timer);publish('processing',{phrase:target.zh});
   const rec=s.recorder;
   if(!rec||rec.state==='inactive'){s.discard=true;release(s);publish('unavailable',{reason:'empty-recording'});return}
   let stopTimer=setTimeout(()=>{s.discard=true;s.chunks=[];if(seq===s.id&&enabled)publish('unavailable',{reason:'capture-timeout'})},3000);
-  rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target)};
+  rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target,referenceOnly)};
   release(s);
  }
  function unavailable(reason){if(!enabled)return;cancelCapture();terminateWorker();seq++;publish('unavailable',{reason});}
