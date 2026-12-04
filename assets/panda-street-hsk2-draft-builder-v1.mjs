@@ -225,6 +225,15 @@ if(opts.purple){
       .purple-builder .purple-solved-answer span{font-size:12px}
       .purple-builder .builder-title{padding:2px 4px;min-height:40px}
     }
+    /* Preserve 44px touch targets on short Android displays. */
+    @media(max-height:680px){
+      .screen.purple-builder{gap:2px;padding-block:4px}
+      .purple-builder .purple-builder-brand{height:34px}
+      .purple-builder .word,.purple-builder .slot{min-height:44px}
+      .purple-builder .tokens{gap:4px}
+      .purple-builder .instruction{margin-bottom:1px}
+      .purple-builder .panel{padding-block:4px}
+    }
   `;
 }
 let index=0,chosen=[],solved=false,assisted=false;const completed=new Map();
