@@ -1,5 +1,5 @@
 // Energy-based endpoint for the one-microphone HSK1 experiment.
-export function createToneEndpoint({silenceMs=650,minSpeechMs=180,initialThreshold=.004}={}){
+export function createToneEndpoint({silenceMs=850,minSpeechMs=180,initialThreshold=.004}={}){
  let noise=.001,voiceMs=0,lastVoice=null,firstVoice=null,finished=false;
  return (rms,now,dt=50)=>{
   if(finished||!Number.isFinite(rms)||!Number.isFinite(now))return false;
@@ -17,5 +17,5 @@ export function trimToneMargins(samples,rate){
  for(let i=0;i<samples.length;i+=n){let e=0;const end=Math.min(samples.length,i+n);for(let j=i;j<end;j++)e+=samples[j]*samples[j];const rms=Math.sqrt(e/(end-i));frames.push(rms);peak=Math.max(peak,rms)}
  const gate=Math.max(.0015,peak*.055);let start=frames.findIndex(x=>x>=gate),end=frames.findLastIndex(x=>x>=gate);
  if(start<0||end-start<3)return samples;
- const pad=Math.round(.18*rate);return samples.slice(Math.max(0,start*n-pad),Math.min(samples.length,(end+1)*n+pad));
+ const pad=Math.round(.35*rate);return samples.slice(Math.max(0,start*n-pad),Math.min(samples.length,(end+1)*n+pad));
 }

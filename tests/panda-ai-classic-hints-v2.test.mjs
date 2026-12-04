@@ -100,11 +100,21 @@ import {createToneEndpoint,trimToneMargins} from '../assets/panda-tone-endpoint-
 test('one-mic endpoint waits for real speech, then ends after a pause',()=>{
  const endpoint=createToneEndpoint();for(let t=0;t<1000;t+=50)assert.equal(endpoint(.0001,t),false);
  for(let t=1000;t<=1500;t+=50)assert.equal(endpoint(.02,t),false);
- for(let t=1550;t<2150;t+=50)assert.equal(endpoint(.0001,t),false);
- assert.equal(endpoint(.0001,2150),true);assert.equal(endpoint(.0001,2200),false);
+ for(let t=1550;t<2350;t+=50)assert.equal(endpoint(.0001,t),false);
+ assert.equal(endpoint(.0001,2350),true);assert.equal(endpoint(.0001,2400),false);
  const quiet=createToneEndpoint();for(let t=0;t<10000;t+=50)assert.equal(quiet(.0001,t),false);
 });
 test('local ASR trims only external silent margins',()=>{
  const input=new Float32Array(16000*6);for(let i=16000;i<32000;i++)input[i]=Math.sin(i*.05)*.1;const output=trimToneMargins(input,16000);
- assert.ok(output.length>=16000&&output.length<24000);assert.equal(trimToneMargins(new Float32Array(1600),16000).length,1600);
+ assert.ok(output.length>=16000&&output.length<29000);assert.equal(trimToneMargins(new Float32Array(1600),16000).length,1600);
+});
+
+import {toneGrammar,chooseContextCandidate,prepareLocalASR} from '../assets/panda-tone-local-asr-v1.mjs';
+test('contextual ASR disagreement stays a candidate, not an accepted answer',()=>{
+ assert.ok(toneGrammar(['我很好']).includes('[unk]'));assert.ok(toneGrammar(['我很好']).includes('我 很 好'));
+ assert.equal(chooseContextCandidate({text:'我着'},{text:'我很好',confidence:.5},['我很好']),null);
+ assert.equal(chooseContextCandidate({text:'我着'},{text:'不对',confidence:.9},['我很好']),null);
+ assert.deepEqual(chooseContextCandidate({text:'我着'},{text:'我 很 好',confidence:.9},['我很好']),{text:'我很好',confidence:.9});
+ assert.equal(chooseContextCandidate({text:'你好'},{text:'你 好',confidence:.9},['你好']),null);
+ assert.equal(prepareLocalASR(new Float32Array(16000),16000).length,24000);
 });

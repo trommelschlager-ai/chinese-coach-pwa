@@ -270,7 +270,11 @@ try{
   assert.equal(result.contentAccepted,true,JSON.stringify(result));
   assert.ok(result.signal.duration<6.5,'Voice endpoint should stop before the old fixed deadline: '+JSON.stringify(result.signal));
   await localPage.waitForFunction(()=>document.querySelector('.pgc-zh').textContent.includes('你好吗'),{},{timeout:20000});
-  await localPage.screenshot({path:dir+'/tone-v9-local-asr.png'});
+  await localPage.screenshot({path:dir+'/tone-v11-local-asr.png'});
+  const corpus=await localPage.evaluate(async()=>{const {transcribeLocalChinese}=await import('./assets/panda-tone-local-asr-v1.mjs?v=3');const {lookupClassicHintAudio}=await import('./assets/panda-ai-call-hint-audio-v1.mjs');const {lookupApprovedPandaVoice}=await import('./assets/panda-approved-voice-registry-v516.mjs');const ctx=new AudioContext({sampleRate:16000});const rows=[];try{for(const phrase of ['你好','我很好','我是学生','早上好','中午好','下午好','晚上好']){const clip=lookupClassicHintAudio(phrase)||lookupApprovedPandaVoice(phrase);const audio=await ctx.decodeAudioData(await (await fetch(clip.src)).arrayBuffer());const t=performance.now();const result=await transcribeLocalChinese(audio.getChannelData(0),audio.sampleRate,{allowed:[phrase,'你好','我很好','我是学生']});rows.push({phrase,...result,ms:Math.round(performance.now()-t)});}}finally{await ctx.close()}return rows});
+  console.log('V11 seven real reference ASR samples',JSON.stringify(corpus));
+  fs.writeFileSync(dir+'/tone-v11-asr-corpus.json',JSON.stringify(corpus,null,2));
+  assert.ok(corpus.filter(r=>['你好','我很好','我是学生'].includes(r.phrase)).every(r=>r.text===r.phrase||r.candidate?.text===r.phrase),'Each main reply must be decoded or offered as a confirmation: '+JSON.stringify(corpus));
   results.push({tag:'tone-v10-single-recording-auto-endpoint',status:'pass',phrase:result.phrase,recordingSeconds:result.signal.duration,asrMs:result.asrMs,elapsedMs:Date.now()-recordedAt,contentAccepted:result.contentAccepted});
  }catch(e){results.push({tag:'tone-v9-single-recording-local-asr',status:'fail',error:String(e)});await localPage?.screenshot({path:dir+'/tone-v9-local-asr-failure.png'}).catch(()=>{})}
  finally{await localBrowser?.close()}
