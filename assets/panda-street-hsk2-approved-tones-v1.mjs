@@ -431,6 +431,14 @@ export function mountApprovedTones(host,opts){
    .purple-tones .tone-chart .tone span.hanzi-syllable{font-size:clamp(15px,4.7vw,22px);font-weight:850}
    .purple-tones .tone .observed-tone{font-size:10px;overflow-wrap:anywhere}
    .purple-tones .tone svg path.observed-pitch{stroke:#8326b4;stroke-width:2px;fill:none}
+   .screen.purple-tones .heading{margin-right:0;min-height:44px}
+   .screen.purple-tones .phrase{background:linear-gradient(#fff9e6,#ffe7b6);border:2px solid #d5a252;border-radius:17px;box-shadow:inset 0 1px 2px #fff}
+   .screen.purple-tones .tone-chart{border-color:#e4b46e;border-radius:17px;background:linear-gradient(#fff9e7,#ffe5b5)}
+   .screen.purple-tones .tone-chart .tone-pinyin-toggle,
+   .screen.purple-tones .listen-row button{background:linear-gradient(#d277fa,#8a15c9 52%,#5f0796);color:#fff;border:2px solid #e8c5ff;box-shadow:inset 0 1px 2px #f4cfff,0 2px 3px #8f4b1544}
+   .screen.purple-tones .tone-chart .tone span.hanzi-syllable{color:#4b230e}
+   .screen.purple-tones .tone-pinyin-toggle[aria-pressed=false]{background:linear-gradient(#fff7df,#ffd99a);color:#54230c;border-color:#d5a252}
+
    `;
  }
  const extra=document.createElement('button');extra.type='button';extra.className='extra';extra.textContent='Другой пример';explanation.append(extra);
