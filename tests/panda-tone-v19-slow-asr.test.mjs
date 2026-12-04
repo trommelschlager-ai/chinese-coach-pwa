@@ -39,3 +39,39 @@ test('Research timestamps preserve word boundaries and remove batch padding',()=
  assert.equal(rows.length,3,'Word timings cannot silently become four syllable timings');
  for(const words of [[{word:'是',start:.5,end:.4}],[{word:'是',start:NaN,end:1}],[{word:'是',start:.5,end:1},{word:'学',start:.75,end:1.25}],[{word:'是',start:2,end:3}]])assert.deepEqual(readASRWordTimes(words,{offset:.25,duration:1}),[]);
 });
+
+test('V21 research: exact text, confidence and non-overlapping word boundaries are required',async()=>{
+ const {analyzeWordConstrainedPrompt}=await import('../assets/panda-tone-validator-v6.mjs');
+ const rate=16000;
+ const signal=Float32Array.from({length:rate},(_,i)=>.08*Math.sin(2*Math.PI*180*i/rate));
+ const buffer={sampleRate:rate,getChannelData:()=>signal};
+ const points=Array.from({length:98},(_,i)=>({t:(i+1)/100,hz:180,y:0}));
+ const tokens=Array.from('我是学生');
+ const words=[{word:'我',start:0,end:.25,confidence:.95},{word:'是',start:.25,end:.5,confidence:.95},{word:'学生',start:.5,end:1,confidence:.95}];
+ const result=analyzeWordConstrainedPrompt(buffer,tokens,words,{precomputedPitch:points});
+ assert.equal(result.status,'candidate');
+ assert.equal(result.grade,null);
+ assert.equal(result.syllables.length,4);
+ assert.equal(result.syllables[0].end,.25);
+ assert.equal(result.syllables[1].start,.25);
+ assert.equal(result.syllables[1].end,.5);
+ assert.equal(result.syllables[2].start,.5);
+ assert.equal(result.syllables[2].end,result.syllables[3].start);
+ assert.ok(result.syllables.every(s=>s.contour));
+ for(const invalid of [
+  [{...words[0],confidence:.84},...words.slice(1)],
+  [{...words[0],word:'你'},...words.slice(1)],
+  [words[0],{...words[1],start:.2},words[2]],
+  [...words.slice(0,2),{...words[2],end:1.2}],
+  [words[0],{...words[1],end:.28},words[2]]
+ ]){
+  const rejected=analyzeWordConstrainedPrompt(buffer,tokens,invalid,{precomputedPitch:points});
+  assert.notEqual(rejected.status,'candidate');
+  assert.equal(rejected.grade,null);
+  assert.deepEqual(rejected.syllables,[]);
+ }
+ const noPitch=analyzeWordConstrainedPrompt(buffer,tokens,words,{precomputedPitch:[]});
+ assert.ok(noPitch.syllables.every(s=>s.contour===null),'No pitch evidence must never create a contour');
+ const silence=analyzeWordConstrainedPrompt({sampleRate:rate,getChannelData:()=>new Float32Array(rate)},tokens,words,{precomputedPitch:[]});
+ assert.equal(silence.status,'insufficient-signal');
+});
