@@ -158,13 +158,13 @@ const fileFor=(word,role='female')=>role==='male'
  ? (window.PANDA_HSK1_VOICES?.male?.[word]||null)
  : (window.PandaLesson4XiaoxiaoV265?.lookup(word)||window.PandaCleanAudioV250?.lookup(word)||window.PandaCleanAudioV249?.lookup(word)||window.PandaOwnerAudio?.lookup(word)||fileMap()[word]||ownerMap[word]||nativeMap()[word]||null);
 const AUDIO_LEVELS={"./assets/lesson4-owner-review-v217/owner-15.mp3":0.88,"./assets/lesson4-owner-review-v217/owner-21.mp3":0.88,"./assets/lesson4-owner-review-v217/owner-22.mp3":0.88,"./assets/hsk1-weekdays-clean-v214/001.mp3": 0.7834, "./assets/hsk1-weekdays-clean-v214/002.mp3": 0.9661, "./assets/hsk1-weekdays-clean-v214/003.mp3": 0.9716, "./assets/hsk1-weekdays-clean-v214/004.mp3": 0.8861, "./assets/hsk1-weekdays-clean-v214/005.mp3": 0.8008, "./assets/hsk1-weekdays-clean-v214/006.mp3": 1, "./assets/hsk1-weekdays-clean-v214/007.mp3": 0.9258, "./assets/hsk1-weekdays-clean-v214/008.mp3": 0.673, "./assets/hsk1-weekdays-clean-v214/009.mp3": 0.6331, "./assets/hsk1-weekdays-clean-v214/010.mp3": 0.9761, "./assets/hsk1-weekdays-clean-v214/011.mp3": 0.858, "./assets/hsk1-weekdays-clean-v214/012.mp3": 0.8366, "./assets/hsk1-weekdays-clean-v214/013.mp3": 0.7943, "./assets/hsk1-weekdays-clean-v214/014.mp3": 0.8511, "./assets/hsk1-weekdays-clean-v214/015.mp3": 0.9863, "./assets/hsk1-weekdays-clean-v214/016.mp3": 0.874, "./assets/hsk1-weekdays-clean-v214/017.mp3": 0.7825, "./assets/yue-tan-human-v166/094_92611b3bbea1298a77d4.mp3": 0.6434, "./assets/yue-tan-human-v166/050_e2e4b1164ea07e93d0a4.mp3": 0.9539, "./assets/hsk1-voice-corrections-v157/ri-native-yue-tan.mp3": 0.6124};
-let audio=null,epoch=0,dialoguePlayback='idle',writer=null,writerEpoch=0,recorder=null,recStream=null,micBlobURL=null;
+let audio=null,epoch=0,dialoguePlayback='idle',writer=null,writerEpoch=0,recorder=null,recStream=null,micBlobURL=null,micRequest=0;
 function soundStop(){
  epoch++;
  dialoguePlayback='idle';
  if(audio){audio.onended=null;audio.onerror=null;try{audio.pause()}catch{}audio=null}
 }
-function micStop(preserve=false){
+function micStop(preserve=false){micRequest++;
  if(recorder&&recorder.state!=='inactive')try{recorder.stop()}catch{}
  recorder=null;
  if(recStream){for(const track of recStream.getTracks())track.stop();recStream=null}
@@ -549,19 +549,17 @@ function playQuestion(word){
 function makeMicRecording(){
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){setMic('Запись микрофона не поддерживается здесь. Повтори фразу вслух.');return}
  if(recorder&&recorder.state==='recording')return;
- micStop();
- navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})
+ micStop(); const request=micRequest; soundStop(); navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})
  .then(stream=>{
-  if(state.step!==9){stream.getTracks().forEach(t=>t.stop());return}
+  if(state.step!==9||request!==micRequest){stream.getTracks().forEach(t=>t.stop());return}
   recStream=stream;
   const chunks=[];
-  recorder=new MediaRecorder(stream);
+  const activeRecorder=new MediaRecorder(stream);recorder=activeRecorder;
   recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
   recorder.onstop=()=>{
-   stream.getTracks().forEach(t=>t.stop());recStream=null;
-   if(chunks.length){
+   stream.getTracks().forEach(t=>t.stop());if(recStream===stream)recStream=null; if(request!==micRequest)return; if(chunks.length){
     if(micBlobURL)URL.revokeObjectURL(micBlobURL);
-    const raw=new Blob(chunks,{type:recorder?.mimeType||'audio/webm'});micBlobURL=URL.createObjectURL(raw);window.PANDA_MIC_V236?.enhance?.(raw,micBlobURL,()=>micBlobURL,url=>{micBlobURL=url});
+    const raw=new Blob(chunks,{type:activeRecorder.mimeType||'audio/webm'});micBlobURL=URL.createObjectURL(raw);window.PANDA_MIC_V236?.enhance?.(raw,micBlobURL,()=>micBlobURL,url=>{micBlobURL=url});
     setMic('Запись готова. Можно прослушать себя и сравнить с образцом.');
    }else setMic('Звук не записался.');
   };
