@@ -1,5 +1,5 @@
 {
-  "status": "recording-required",
+  "status": "recordings-imported",
   "scope": "Panda Go HSK1/HSK2 classic call hints only",
   "provider": "Luvvoice",
   "voice": "Xiaoxiao",
@@ -9,7 +9,7 @@
   "volume": 0,
   "unique_hint_phrases": 56,
   "static_registered": 19,
-  "missing": 37,
+  "missing": 0,
   "clips": [
     {
       "id": "CH-001",
@@ -24,7 +24,9 @@
         "下午好",
         "晚上好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "71fa73fc1b84ca62af31c7431c18bd5c794c398a",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-001.mp3"
     },
     {
       "id": "CH-002",
@@ -35,7 +37,9 @@
       "questions": [
         "你好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "07b544bdb99f8ff73f1a6bfdf2a67912bcc98e9a",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-002.mp3"
     },
     {
       "id": "CH-003",
@@ -46,7 +50,9 @@
       "questions": [
         "你好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "c3260dce3143b107ce10a4bfc4fc0d3880c6dd5c",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-003.mp3"
     },
     {
       "id": "CH-004",
@@ -57,7 +63,9 @@
       "questions": [
         "你好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "1e92506e41b00e4a95abe9233291bf89fc273b2d",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-004.mp3"
     },
     {
       "id": "CH-005",
@@ -68,7 +76,9 @@
       "questions": [
         "你好吗"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "da55c9e9419959d09423e0c28ba6d08447968d77",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-005.mp3"
     },
     {
       "id": "CH-006",
@@ -79,7 +89,9 @@
       "questions": [
         "你好吗"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "d3172ec6a0117ac13778bce92757dbc242df936c",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-006.mp3"
     },
     {
       "id": "CH-007",
@@ -90,7 +102,9 @@
       "questions": [
         "你早上做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "9250c70cf526df6e46e6fc8be873b827db10e4f5",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-007.mp3"
     },
     {
       "id": "CH-008",
@@ -101,7 +115,9 @@
       "questions": [
         "你早上做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "fc58eacde6148ebded842f93a220376ed18d2609",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-008.mp3"
     },
     {
       "id": "CH-009",
@@ -112,7 +128,9 @@
       "questions": [
         "你起床以后做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "101fbcd3f275233f0f1a5d48ab29e081df0da091",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-009.mp3"
     },
     {
       "id": "CH-010",
@@ -123,7 +141,9 @@
       "questions": [
         "你起床以后做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "ca83ca0da9361935b816d893524bb3ca8b9d8cbd",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-010.mp3"
     },
     {
       "id": "CH-011",
@@ -134,7 +154,9 @@
       "questions": [
         "你起床以后做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "9a1416b17b479b62776f1984c1bd72abd55db503",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-011.mp3"
     },
     {
       "id": "CH-012",
@@ -145,7 +167,9 @@
       "questions": [
         "你起床以后做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "62c2d1fbc04ebc109306a078aaf6436d3f2e6440",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-012.mp3"
     },
     {
       "id": "CH-013",
@@ -157,7 +181,9 @@
         "你上午做什么",
         "你晚上做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "7193bafcbdab0d186d45258e65c8283df684124d",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-013.mp3"
     },
     {
       "id": "CH-014",
@@ -168,7 +194,9 @@
       "questions": [
         "你上午做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "0a8adc6785b400c0c651423d8eac7f4afd293b46",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-014.mp3"
     },
     {
       "id": "CH-015",
@@ -179,7 +207,9 @@
       "questions": [
         "你上午做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "dff69e7c559b831dbe32ec1870077ab056fcecf6",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-015.mp3"
     },
     {
       "id": "CH-016",
@@ -190,7 +220,9 @@
       "questions": [
         "你上午做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "c335d750c078f81dcd75b9bb385da14d901db495",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-016.mp3"
     },
     {
       "id": "CH-017",
@@ -201,7 +233,9 @@
       "questions": [
         "你上午做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "f70790748653116c5db50327b3310d593b6139ed",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-017.mp3"
     },
     {
       "id": "CH-018",
@@ -212,7 +246,9 @@
       "questions": [
         "你今天做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "07718964b21b06ccc543c1766db2242d1f226552",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-018.mp3"
     },
     {
       "id": "CH-019",
@@ -223,7 +259,9 @@
       "questions": [
         "你今天做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "71c54d71098360a8cf8f8df3858de82e60675849",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-019.mp3"
     },
     {
       "id": "CH-020",
@@ -234,7 +272,9 @@
       "questions": [
         "你今天做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "ec90c8869932b8a1ffbf73d9ab1a569e33f561d9",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-020.mp3"
     },
     {
       "id": "CH-021",
@@ -245,7 +285,9 @@
       "questions": [
         "你今天做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "f41da84a4e8bd1b146c4e6128dfe480cc4f64d49",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-021.mp3"
     },
     {
       "id": "CH-022",
@@ -256,7 +298,9 @@
       "questions": [
         "你今天做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "92d28d177bb044fce13b8b049abe904dc69f9a0f",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-022.mp3"
     },
     {
       "id": "CH-023",
@@ -267,7 +311,9 @@
       "questions": [
         "你晚上做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "4a9dc5eca9ed02cf09db60dd2165d538cfde9ef8",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-023.mp3"
     },
     {
       "id": "CH-024",
@@ -278,7 +324,9 @@
       "questions": [
         "你晚上做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "158c6137b296185cea42607ab24f48be098ca8ae",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-024.mp3"
     },
     {
       "id": "CH-025",
@@ -289,7 +337,9 @@
       "questions": [
         "你晚上做什么"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "a74e80d3860f44ac908a7f0acd272053bb38466a",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-025.mp3"
     },
     {
       "id": "CH-026",
@@ -300,7 +350,9 @@
       "questions": [
         "早上好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "e78f9719c479b1e85916371e7c70ba5424eebc8a",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-026.mp3"
     },
     {
       "id": "CH-027",
@@ -311,7 +363,9 @@
       "questions": [
         "早上好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "ba0d39a7a52a530110cf21bdd956a3d6cb579620",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-027.mp3"
     },
     {
       "id": "CH-028",
@@ -322,7 +376,9 @@
       "questions": [
         "早上好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "36a4170cbe95f3a889bbd29df61d90a1eeb4491c",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-028.mp3"
     },
     {
       "id": "CH-029",
@@ -333,7 +389,9 @@
       "questions": [
         "中午好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "6a2c02110458cf0aff434fb10475ed4f7f7a2483",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-029.mp3"
     },
     {
       "id": "CH-030",
@@ -344,7 +402,9 @@
       "questions": [
         "中午好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "1ec92069da85eb8bb492db4ccceef25fb7f3347c",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-030.mp3"
     },
     {
       "id": "CH-031",
@@ -355,7 +415,9 @@
       "questions": [
         "中午好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "0df0cefb73ab10a6a35138cb66dbee3562ddbc25",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-031.mp3"
     },
     {
       "id": "CH-032",
@@ -366,7 +428,9 @@
       "questions": [
         "下午好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "5157fa2d7d7e32281383c71fe4394909c9ef3701",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-032.mp3"
     },
     {
       "id": "CH-033",
@@ -377,7 +441,9 @@
       "questions": [
         "下午好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "0f55e9d0e7e2cd5fc160494e85cfff42babbbf5d",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-033.mp3"
     },
     {
       "id": "CH-034",
@@ -388,7 +454,9 @@
       "questions": [
         "下午好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "8a88fdb6b9bb365619463a46f8c827f48ad4bd5f",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-034.mp3"
     },
     {
       "id": "CH-035",
@@ -399,7 +467,9 @@
       "questions": [
         "晚上好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "75ef20513be7d46a475f68954fdcb4b82d2e0f6b",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-035.mp3"
     },
     {
       "id": "CH-036",
@@ -410,7 +480,9 @@
       "questions": [
         "晚上好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "a04005e54516ef95d4ffbd3031aeebba87834dd1",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-036.mp3"
     },
     {
       "id": "CH-037",
@@ -421,7 +493,10 @@
       "questions": [
         "晚上好"
       ],
-      "approved": false
+      "approved": true,
+      "git_blob_sha": "3e52e73227c2d1fb0816f098a2572404a096139b",
+      "src": "./assets/panda-ai-call-hint-voice-20261204/CH-037.mp3"
     }
-  ]
+  ],
+  "source": "luvvoice.com-20261204-JHcRkz.mp3"
 }

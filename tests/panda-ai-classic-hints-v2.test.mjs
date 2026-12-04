@@ -32,3 +32,19 @@ test('ringer stops vibration and does not create sound context if disabled',()=>
  finally{r.stop()}
  assert.equal(r.isActive(),false);assert.equal(patterns.at(-1),0);
 });
+
+import {CLASSIC_HINT_AUDIO,lookupClassicHintAudio} from '../assets/panda-ai-call-hint-audio-v1.mjs';
+import {lookupApprovedPandaVoice} from '../assets/panda-approved-voice-registry-v516.mjs';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import vm from 'node:vm';
+test('37 exact imported Xiaoxiao clips, matching Git blob checksums and non-empty audio',()=>{
+ const plan=JSON.parse(readFileSync(new URL('../assets/panda-ai-call-hint-voice-20261204/recording-plan.json',import.meta.url),'utf8'));
+ assert.equal(CLASSIC_HINT_AUDIO.length,37);
+ for(const c of plan.clips){const clip=lookupClassicHintAudio(c.zh);assert.equal(clip?.src,c.src);const bytes=readFileSync(new URL('../'+clip.src.slice(2),import.meta.url));assert.ok(bytes.length>1000);assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),c.git_blob_sha);}
+});
+test('every example in all eleven classic call prompt groups has exact audio',()=>{
+ const ctx={window:{}};vm.runInNewContext(readFileSync(new URL('../assets/hsk2-lesson1-voice-v459.js',import.meta.url),'utf8'),ctx);
+ const previous=globalThis.PandaGoHSK2Lesson1NativeAudioV459;globalThis.PandaGoHSK2Lesson1NativeAudioV459=ctx.window.PandaGoHSK2Lesson1NativeAudioV459;
+ try{let count=0;for(const [q,rows] of Object.entries(CLASSIC_HINTS)){for(const r of rows){const clip=lookupClassicHintAudio(r.zh)||lookupApprovedPandaVoice(r.zh);assert.ok(clip?.src,q+': '+r.zh);count++;}}assert.equal(count,66);}finally{if(previous===undefined)delete globalThis.PandaGoHSK2Lesson1NativeAudioV459;else globalThis.PandaGoHSK2Lesson1NativeAudioV459=previous;}
+});
