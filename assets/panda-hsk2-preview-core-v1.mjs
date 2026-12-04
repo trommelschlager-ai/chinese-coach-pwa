@@ -977,7 +977,7 @@ async function startLocalToneAnswer(){
     const exact=!!(!state.dayMode&&!hsk2&&state.mode==='short'&&!state.done&&!state.fullAnswer&&normalize(question?.panda)===normalize(visible?.hanzi||visible?.panda)&&callHints?.matchClassicHint(question?.panda,text));
     if(!exact&&(!Number.isFinite(confidence)||confidence<.65)){stopRecognition();$('message').value=text;note('Распознано неуверенно: '+text+'. Проверь текст и отправь.');return false;}
     state.confidence=Number.isFinite(confidence)?confidence:null;submit(text);state.confidence=null;return exact;
-   },onDone:()=>{if(valid()){stopRecognition();showMicRecovery('Локальный анализ не завершён. Повтори или ответь текстом.')}},endReason);
+   },onDone:()=>{if(valid()){stopRecognition();showMicRecovery('Локальный анализ не завершён. Повтори или ответь текстом.')}}},endReason);
   };
   finalizeSpeech=finish;standaloneToneTimer=setTimeout(()=>finish('limit'),8000);
  }catch{if(valid()){callTone.unavailable('local-asr-failed');stopRecognition();showMicRecovery('Не удалось загрузить локальную модель. Можно отключить эксперимент и отвечать обычным голосом.');}}
