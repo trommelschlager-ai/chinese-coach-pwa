@@ -144,11 +144,12 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
     const title=element('h1','Итоги урока 总结','final-title');
     title.prepend(art([55,54,42,37]));
     const body=element('section','','final-body');
-    const finished=rows.filter(row=>['Аудирование','Диалог','Конструктор','Street Challenge'].includes(row.label)).every(row=>row.done);
+    const finished=checks>0 && completed===checks;
+    const coreFinished=['Аудирование','Диалог','Конструктор','Street Challenge'].every(label=>rows.some(row=>row.label===label&&row.done));
     const award=element('div','','final-award');
     award.append(art([29,97,86,62]));
     const message=element('div');
-    message.append(element('h2',finished?'Урок 1 пройден!':'Итоги урока 1'),element('p',finished?'Отличная работа!':'Продолжай практику!'));
+    message.append(element('h2',finished?'Урок 1 пройден!':'Итоги урока 1'),element('p',finished?'Отличная работа!':coreFinished?'Основные задания выполнены':'Продолжай практику!'));
     award.append(message);
     const metrics=element('div','','final-metrics');
     const listening=rows.find(row=>row.label==='Аудирование');
@@ -177,7 +178,7 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
     nav.append(control('Назад',back),control('На обложку',next,'primary'));
     const style=element('style');
     style.textContent=`
-      .final-results{gap:4px;background:linear-gradient(#ffedc5,#ffdfa5);min-height:0}
+      .final-results{gap:4px;background:linear-gradient(#ffedc5,#ffdfa5);min-height:0;border-image:none;border:4px double #c98b2a;box-shadow:inset 0 0 0 2px #fff3cc}
       .final-brand{display:block;width:100%;height:clamp(38px,9dvh,72px);flex:none}
       .final-title{display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#fff9e6,#ffd77e);border:2px solid #db9f3c;box-shadow:inset 0 1px 3px #fff;margin:0;padding:3px;font-size:clamp(18px,5.5vw,25px)}
       .final-title svg{width:37px;height:34px;flex:none}
@@ -190,7 +191,7 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
       .final-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
       .final-metric{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:4px 2px;border:1px solid #e3b46e;border-radius:15px;background:#fff0d1;box-shadow:0 2px 3px #9b653831;min-width:0}
       .final-metric svg{width:32px;height:31px}
-      .final-metric strong{font-size:clamp(11px,3.4vw,16px);overflow-wrap:anywhere}
+      .final-metric strong{font-size:clamp(10px,3.15vw,14px);overflow-wrap:normal;line-height:1.13}
       .final-metric span{font-size:clamp(11px,3.5vw,17px);font-weight:850;overflow-wrap:anywhere}
       .final-progress{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:2px}
       .final-progress h2{font-size:clamp(16px,5vw,21px)}
@@ -199,7 +200,7 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
       .final-checks li{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,.8fr);gap:4px;font-size:clamp(12px,3.6vw,16px);padding:5px 2px}
       .final-check{display:grid;place-items:center;color:#8b6a3b;font-weight:850;border-radius:50%;width:19px;height:19px}
       .final-check.done{background:#239e18;color:white}
-      .final-panda{display:block;min-height:0;max-height:24dvh;height:100%;width:46%;align-self:flex-end;flex:1}
+      .final-panda{display:block;min-height:0;max-height:26dvh;height:100%;width:56%;align-self:flex-end;flex:1;clip-path:polygon(43% 0,100% 0,100% 100%,0 100%,0 57%,26% 47%,37% 30%,43% 12%)}
       .final-nav{flex:none;gap:6px;margin-top:0}
       .final-nav .primary{flex:1;border:2px solid #f4c8ff;border-radius:28px;background:linear-gradient(#c64cff,#7900cf 48%,#520096);font-size:clamp(17px,5.3vw,24px);min-height:48px;box-shadow:0 2px 4px #8f4b1544}
       @media(max-height:700px){.final-body{gap:3px;padding:3px}.final-metric svg{width:25px;height:25px}.final-checks li{padding:3px 1px}.final-panda{max-height:13dvh}}
@@ -242,7 +243,7 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
     body.append(coach);
   }
   screen.append(body);
-  navigation(screen,back,next,kind==='results'?'На обложку':'Далее');
+  navigation(screen,back,next,kind==='results'?'На обложку':'Далее',({errors:'1/4',progress:'2/4',summary:'3/4',results:'4/4'})[kind]);
 }
 
 const teachingPages = {
