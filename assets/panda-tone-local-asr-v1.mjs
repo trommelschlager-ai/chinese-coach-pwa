@@ -50,11 +50,29 @@ export function prepareLocalASR(samples,rate){
  for(let i=0;i<samples.length;i++)out[pad+i]=samples[i]*gain;
  return out;
 }
-export async function transcribeLocalChinese(samples,sampleRate,{allowed=[]}={}){
+// A clearly recognized known phrase needs its own tone graph even if it is
+// the wrong answer to this question. Do not spend a second full ASR pass
+// trying to reinterpret that phrase as the expected answer.
+export function needsContextRetry(primary,allowed,knownPhrase=()=>false){
+ if(!allowed.length||allowed.some(s=>key(s)===key(primary?.text)))return false;
+ if(key(primary?.text)&&Number.isFinite(primary?.confidence)&&primary.confidence>=.65&&knownPhrase(primary.text))return false;
+ return toneGrammar(allowed).length>1;
+}
+export async function transcribeLocalChinese(samples,sampleRate,{allowed=[],knownPhrase=()=>false}={}){
  const pcm=prepareLocalASR(samples,sampleRate);
+ const started=performance.now();await loadLocalChinese();
+ const modelWaitMs=Math.round(performance.now()-started);
+ const primaryStart=performance.now();
  const primary=await decodeChinese(pcm,sampleRate);
- if(!allowed.length||allowed.some(s=>key(s)===key(primary.text)))return primary;
- const grammar=toneGrammar(allowed);if(grammar.length<=1)return primary;
- try{const secondary=await decodeChinese(pcm,sampleRate,grammar);const candidate=chooseContextCandidate(primary,secondary,allowed);return candidate?{...primary,candidate}:primary}catch{return primary}
+ const primaryMs=Math.round(performance.now()-primaryStart);
+ const timing={modelWaitMs,primaryMs,retryMs:0,passes:1};
+ if(!needsContextRetry(primary,allowed,knownPhrase))return {...primary,timing};
+ const grammar=toneGrammar(allowed);
+ const retryStart=performance.now();
+ try{
+  const secondary=await decodeChinese(pcm,sampleRate,grammar);
+  const candidate=chooseContextCandidate(primary,secondary,allowed);
+  return {...primary,...(candidate?{candidate}:{}),timing:{...timing,retryMs:Math.round(performance.now()-retryStart),passes:2}};
+ }catch{return {...primary,timing:{...timing,retryMs:Math.round(performance.now()-retryStart),passes:2}}}
 }
 export function disposeLocalChinese(){try{model?.terminate()}catch{}model=null;modelPromise=null}
