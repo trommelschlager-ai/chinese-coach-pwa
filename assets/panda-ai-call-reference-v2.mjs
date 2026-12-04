@@ -35,7 +35,7 @@ function applyNew(root){
  const speaker=q('.pgc-speaker');speaker.classList.remove('pgc-round');q('.pgc-options .pgc-close').before(speaker);
  q('.pgc-text summary').setAttribute('aria-label','Написать');
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=4',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=5',import.meta.url).href;document.head.append(style);
  // Replace only the hero container with an accessible image crop. The source
  // rectangle includes the whole approved panda and adjacent street pixels.
  for(const phase of ['incoming','active']){
@@ -50,7 +50,7 @@ function applyNew(root){
  }
  const mic=q('.pgc-speak');const micGlyph=document.createElement('i');micGlyph.className='pgc-ref-mic-glyph';micGlyph.setAttribute('aria-hidden','true');micGlyph.innerHTML='<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="2" width="10" height="19" rx="5" fill="white"/><path d="M7 14v2a9 9 0 0 0 18 0v-2M16 25v5M10 30h12" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>';mic.prepend(micGlyph);
  const details=q('.pgc-text'),form=q('.pgc-text form'),feedback=q('.pgc-feedback'),status=q('.pgc-status');const textPanel=document.createElement('div');textPanel.className='pgc-ref-text-panel';textPanel.append(form);details.append(textPanel);
- const responsePanel=document.createElement('div');responsePanel.className='pgc-ref-response';responsePanel.append(q('.pgc-tone-summary'),status,feedback);q('.pgc-active').append(responsePanel);
+ const responsePanel=document.createElement('div');responsePanel.className='pgc-ref-response';const toneSummary=q('.pgc-tone-summary');responsePanel.append(toneSummary,status,feedback);q('.pgc-active').append(responsePanel);
  const input=form.querySelector('input');let lockedHeight=0,lockedWidth=0,footerTop=0;
  function pinScene(){if(lockedHeight)return;lockedHeight=root.clientHeight;lockedWidth=root.clientWidth;if(!lockedHeight)return;root.style.height=lockedHeight+'px';root.style.bottom='auto';}
  function placeComposer(){if(!footerTop)return;const vv=window.visualViewport;const visibleBottom=Math.min(root.clientHeight,(vv?vv.offsetTop+vv.height:window.innerHeight)-screen.getBoundingClientRect().top);const keyboard=lockedHeight>0&&visibleBottom<lockedHeight-90;root.dataset.keyboardOpen=String(keyboard);const panelH=details.open?Math.max(46,textPanel.offsetHeight):46;const y=keyboard?Math.max(6,Math.min(footerTop,visibleBottom-panelH-8)):footerTop;textPanel.style.top=y+'px';responsePanel.style.top=footerTop+'px';responsePanel.style.maxHeight=Math.max(0,root.clientHeight-footerTop-5)+'px';}

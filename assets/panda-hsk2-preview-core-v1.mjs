@@ -1027,7 +1027,7 @@ async function startRecognition(skipTone=false){
   if(!valid()||heard)return;
   // Some Android implementations cannot share mic capture with browser ASR.
   // Retry recognition once without the optional diagnostic in that case.
-  if(e?.error==='audio-capture'&&toneCaptureStarted){stopRecognition();startRecognition(true);return;}
+  if(e?.error==='audio-capture'&&toneCaptureStarted){stopRecognition();callTone?.unavailable('microphone-conflict');startRecognition(true);return;}
   const reasons={
    'not-allowed':'Доступ к микрофону запрещён. Разреши микрофон для сайта в Chrome и в настройках Android.',
    'service-not-allowed':'Браузер запретил службу распознавания. Открой страницу напрямую в Chrome.',
@@ -1085,7 +1085,7 @@ function openAskPandaGuide(){
 }
 $('ask-panda-open').addEventListener('click',openAskPandaGuide);
 
-$('message-form').addEventListener('submit',e=>{e.preventDefault();state.confidence=null;submit($('message').value)});
+$('message-form').addEventListener('submit',e=>{e.preventDefault();callTone?.unavailable('text-only');state.confidence=null;submit($('message').value)});
 $('mic').addEventListener('click',startRecognition);$('speech-allow').addEventListener('click',()=>{state.speechConsent=true;$('speech-dialog').close();startRecognition()});
 $('hear').addEventListener('click',()=>play());$('speed-toggle').addEventListener('click',()=>{state.slow=!state.slow;$('speed-toggle').textContent=state.slow?'🐢 0,8×':'▶ 1×';$('speed-toggle').setAttribute('aria-pressed',String(state.slow));if(audio)audio.playbackRate=state.slow?.8:1});
 $('mode-short').addEventListener('click',()=>setMode('short'));$('mode-nonstop').addEventListener('click',()=>setMode('nonstop'));
@@ -1173,7 +1173,7 @@ window.PandaApprovedBridge337={
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
  setMode:mode=>{if(mode==='short'||mode==='nonstop')setMode(mode)},
- send:value=>submit(value),mic:()=>startRecognition(),note:text=>note(text)
+ send:value=>{callTone?.unavailable('text-only');return submit(value)},mic:()=>startRecognition(),note:text=>note(text)
 };
 
 const opening={hanzi:'你好！',pinyin:'Nǐ hǎo!',ru:'Привет!',audioKey:'你好'};

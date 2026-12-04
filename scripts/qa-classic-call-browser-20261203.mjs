@@ -192,5 +192,22 @@ try{
   }catch(e){results.push({tag:'decline-hsk'+level,status:'fail',error:String(e)});await page.screenshot({path:dir+'/decline-hsk'+level+'-failure.png'}).catch(()=>{})}
   finally{await page.close()}
  }
+ const page=await browser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true});
+ try{
+  await page.goto(base+'panda-voice-pilot.html?call=1&lesson=1&from=hsk1-first&tone=1',{waitUntil:'domcontentloaded'});
+  await page.locator('.pgc-answer:enabled').click({timeout:30000});
+  const panel=page.locator('.pgc-tone-summary');
+  await panel.waitFor({state:'visible',timeout:30000});
+  assert.match(await panel.textContent(),/Panda Tone AI.*ожидаю/);
+  const pb=await panel.boundingBox(),cb=await page.locator('.pgc-hangup').boundingBox();
+  assert.ok(pb.y>=cb.y+cb.height-1&&pb.y+pb.height<=852+1,'Tone panel must be visible below controls');
+  await page.waitForFunction(()=>!window.PandaApprovedBridge337.callPilot.snapshot().voiceBusy&&document.querySelector('.pgc-zh').textContent.trim(),{},{timeout:20000});
+  await page.locator('.pgc-text summary').click();
+  await page.locator('.pgc-text input').fill('你好');await page.locator('.pgc-text form button').click();
+  await page.waitForFunction(()=>document.querySelector('.pgc-tone-summary')?.textContent.includes('введён текст, не голос'));
+  await page.screenshot({path:dir+'/tone-pilot-visible.png'});
+  results.push({tag:'tone-pilot-visible-and-text-only',status:'pass'});
+ }catch(e){results.push({tag:'tone-pilot-visible-and-text-only',status:'fail',error:String(e)});await page.screenshot({path:dir+'/tone-pilot-failure.png'}).catch(()=>{})}
+ finally{await page.close()}
 }finally{await browser.close();fs.writeFileSync(dir+'/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2))}
 assert.ok(results.every(x=>x.status==='pass'),'one or more browser checks failed');

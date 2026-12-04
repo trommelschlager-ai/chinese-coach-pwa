@@ -29,3 +29,8 @@
 #pg-classic-call .pgc-tone-cell b{font-size:11px;font-weight:600;white-space:nowrap}
 #pg-classic-call .pgc-tone-cell svg{height:21px;width:100%}
 #pg-classic-call .pgc-tone-summary .pgc-tone-sample{min-height:20px;padding:2px 6px;border-radius:7px;box-shadow:none;font-size:10px;margin-top:1px}
+
+#pg-classic-call[data-tone-pilot=true] .pgc-tone-summary{display:block;min-height:26px;margin:0 0 3px;padding:4px 5px}
+#pg-classic-call[data-tone-pilot=true] .pgc-tone-summary[hidden]{display:none!important}
+#pg-classic-call .pgc-tone-help{display:block;color:#a8c6d6;font-size:10px;margin-top:2px}
+#pg-classic-call[data-tone-pilot=true] .pgc-ref-response{padding-top:2px}

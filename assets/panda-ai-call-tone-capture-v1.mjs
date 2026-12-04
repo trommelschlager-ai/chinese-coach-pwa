@@ -10,7 +10,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
   try{if(session.recorder?.state!=='inactive')session.recorder?.stop()}catch{}
   session.stream?.getTracks().forEach(t=>t.stop());
  }
- function cancelCapture(){if(active){const s=active;active=null;s.discard=true;s.chunks=[];release(s);if(result.status==='recording')publish('idle')}}
+ function cancelCapture(){if(active){const s=active;active=null;s.discard=true;s.chunks=[];release(s);if(result.status==='recording')publish('unavailable',{reason:'cancelled'})}}
  function terminateWorker(){clearTimeout(workerTimer);worker?.terminate();worker=null}
  function reset(){cancelCapture();terminateWorker();seq++;publish('idle')}
  function setEnabled(value){enabled=!!value;reset();return enabled}
@@ -54,7 +54,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
  }
  function finish(text,confidence){
   const s=active;active=null;
-  if(!s)return;
+  if(!s){if(enabled&&result.status!=='unavailable')publish('unavailable',{reason:'empty-recording'});return;}
   const target=callToneTarget(text);
   if(!target||!Number.isFinite(confidence)||confidence<.85){s.discard=true;release(s);publish('unavailable',{reason:target?'uncertain-text':'unsupported-phrase'});return}
   clearTimeout(s.timer);publish('processing',{phrase:target.zh});
@@ -64,5 +64,6 @@ export function createCallToneCapture({onChange=()=>{}}={}){
   rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target)};
   release(s);
  }
- return Object.freeze({begin,finish,cancelCapture,reset,setEnabled,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
+ function unavailable(reason){if(!enabled)return;cancelCapture();terminateWorker();seq++;publish('unavailable',{reason});}
+ return Object.freeze({begin,finish,cancelCapture,reset,setEnabled,unavailable,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
 }
