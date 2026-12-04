@@ -1,5 +1,5 @@
 import {mountPurpleCover, mountPurplePhrases, mountPurpleResults, mountPurpleTeaching} from './panda-street-hsk2-purple-pages.mjs';
-import {paintButton, purpleArt, purpleCallArt, streetBrand, streetIcon} from './panda-street-hsk2-purple-art.mjs';
+import {paintButton, purpleArt, purpleCallArt, streetBrand, streetIcon, lockedArt, applyStreetVisualSystem} from './panda-street-hsk2-purple-art.mjs';
 import {callControlArt, callPortrait, callTrim} from './panda-street-hsk2-call-view.mjs';
 import {approvedArt, audioButtonArt, progressMarker} from './panda-street-hsk2-design-components.mjs';
 import {applyReferenceLayout,clearReferenceLayout} from './panda-street-hsk2-reference-layout-v2.mjs';
@@ -642,9 +642,101 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   }
   function render() {
     clearReferenceLayout();
+    delete document.body.dataset.liveRebuild;
     renderLesson();
-    if (!document.querySelector('.purple-page-host, #purple-call, .purple-challenge-brand, .purple-practice-brand, .street-messages-brand, [data-purple-approved=yes]')) applyReferenceLayout();
+    const clean=lessonOneCallLanguageControls && ((step===1&&substep===0&&phraseDetail)||(step===4&&!callScreen)||(step===7&&!recapPage)||step===6);
+    if(clean)mountCleanLessonChrome();
+    else if (!document.querySelector('.purple-page-host, #purple-call, .purple-challenge-brand, .purple-practice-brand, .street-messages-brand, [data-purple-approved=yes]')) applyReferenceLayout();
+    if(lessonOneCallLanguageControls&&step>=0){
+      const view=document.getElementById('view');
+      for(const host of view.querySelectorAll('.purple-page-host,.approved-listening-host,.approved-tones-host,.draft-builder-host,.approved-words-host')){
+        const screen=host.shadowRoot?.querySelector('.screen');
+        if(screen)applyStreetVisualSystem(screen);
+      }
+    }
     document.body.dataset.purplePage=document.querySelector('.purple-page-host')?'yes':'no';
+  }
+
+  // Unified, resolution-independent UI for the four legacy views rejected on Android.
+  // Never apply the old reference-layout overlay to these screens.
+  function mountCleanLessonChrome(){
+    const view=document.getElementById('view'),nav=document.getElementById('nav');
+    document.body.dataset.liveRebuild=step===1?'phrase':step===4?'message':step===6?'challenge':'recap';
+    document.getElementById('home').closest('header').hidden=true;
+    document.getElementById('progress').hidden=true;
+    const brand=streetBrand('live-street-brand');
+    const stageBand=el('div','','live-stage-band');
+    stageBand.append(el('strong','Урок 1 · '+(step+1)+'/8'));
+    for(const node of view.querySelectorAll('.street-original-topic,.phrase-topic,.recap-topic,.street-messages-brand,.purple-challenge-brand,.challenge-stage-band'))node.remove();
+    // Keep the Challenge marker used by its layout, but not the raster header.
+    if(step===6)brand.classList.add('purple-challenge-brand');
+    view.prepend(brand,stageBand);
+    const heading=view.querySelector(':scope > h1');
+    const names={1:'Разговорные фразы',4:'Сообщения от панды',6:'Street Challenge',7:'Моя история и итоги'};
+    heading.replaceChildren(el('span',names[step]),el('small',({1:'短语',4:'对话',6:'实战挑战',7:'总结'})[step]));
+    heading.classList.add('live-street-title');
+    if(step===7){
+      // The old banner already has a large baked-in title; remove the duplicate
+      // banner, keep the learner's story, actions and real completion button.
+      view.querySelector('.recap-scene')?.remove();
+      for(const summary of view.querySelectorAll('.recap-actions summary')){
+        summary.querySelector('.recap-native-icon')?.remove();
+        summary.prepend(streetIcon('book','gold'));
+      }
+      view.querySelector('.recap-native-sides')?.remove();
+    }
+    if(step===1){
+      for(const button of view.querySelectorAll('.phrase-controls button'))button.querySelector('.phrase-action-art')?.remove();
+      const speaker=view.querySelector('.phrase-hero-play');
+      if(speaker)speaker.replaceChildren(streetIcon('audio','purple'));
+    }
+    if(step===6){
+      // Retain original-layer markers and event callbacks, but mask the
+      // rectangular background of the gold navigation skins.
+      for(const svg of nav.querySelectorAll('button > svg')){
+        const kind=svg.dataset.originalLayer==='challenge-back'?'back':svg.dataset.originalLayer==='challenge-next'?'next':null;
+        if(!kind)continue;
+        const icon=streetIcon(kind,'gold');icon.dataset.originalLayer=svg.dataset.originalLayer;
+        svg.replaceWith(icon);
+      }
+    }
+    const skin=el('style');skin.textContent=`
+      body[data-live-rebuild] main{max-width:480px;min-height:100dvh;height:100dvh;padding:5px;gap:4px;border:3px solid #b87522;border-radius:20px;background:radial-gradient(ellipse at 50% 20%,#fff5df,#ffe9bf 78%,#f4c77c);box-shadow:inset 0 0 0 1px #fff3c8,inset 0 0 0 3px #ebae51}
+      body[data-live-rebuild] main #view{display:flex;flex-direction:column;justify-content:flex-start;align-content:normal;flex:1 1 0;min-height:0;gap:clamp(4px,.75dvh,7px);padding:0;border:0;border-image:none;background:transparent;overflow:auto;scrollbar-width:none}
+      body[data-live-rebuild] main #view>.live-street-brand{display:flex;align-items:center;justify-content:center;gap:7px;flex:none;width:100%;height:auto;aspect-ratio:244/30;border:1px solid #d69a45;border-radius:12px 12px 5px 5px;background:radial-gradient(ellipse at 98% 56%,#f29a32 0,transparent 24%),linear-gradient(115deg,#803733,#301d36 32%,#26172c 65%,#8c491f);color:#fff9e9}
+      .live-street-brand strong{font:italic 800 clamp(20px,6.1vw,32px)/1 Georgia,serif;text-shadow:0 2px 3px #1c1323}
+      .live-street-brand b{font:800 clamp(13px,3.8vw,20px)/1 system-ui;padding:4px 8px;border:1px solid #ffdc80;border-radius:99px;background:linear-gradient(#b76e1d,#6e3511)}
+      .live-paw{display:grid;place-items:center;width:25px;height:25px;border:2px solid #ffd47c;border-radius:50%;color:#e4a344;background:#44230e;font-size:16px}
+      .live-stage-band{display:flex;justify-content:center;align-items:center;flex:none;min-height:24px;border-radius:8px;background:radial-gradient(ellipse at 8% 52%,#fff5ab 0 2%,#ef9b34 5%,transparent 17%),radial-gradient(ellipse at 92% 52%,#fff5ab 0 2%,#ef9b34 5%,transparent 17%),linear-gradient(90deg,#a3531e,#56301f 35%,#56301f 65%,#a3531e)}
+      .live-stage-band strong{font-size:clamp(13px,4vw,18px);padding:2px 18px;border:1px solid #c18b43;border-radius:99px;background:linear-gradient(#fffdf0,#ffdfa4);color:#35190d;line-height:1.2}
+      body[data-live-rebuild] main #view>h1.live-street-title{display:flex;justify-content:space-between;align-items:center;gap:5px;flex:none;min-height:36px;margin:0;padding:4px 10px;border:1px solid #ce8b31;border-radius:999px;background:linear-gradient(#fffdf0,#ffe9b0 55%,#ffd486);color:#35190d;font-size:clamp(16px,5vw,23px);line-height:1.1;text-shadow:none;box-shadow:inset 0 1px 2px #fff,0 2px 2px #a25b2240}
+      body[data-live-rebuild] main #view>h1.live-street-title::before,body[data-live-rebuild] main #view>h1.live-street-title::after{display:none!important}
+      .live-street-title small{font-size:.72em;white-space:nowrap}
+      body[data-live-rebuild] main #nav{display:flex;flex:none;align-items:center;justify-content:space-between;gap:5px;margin:0;padding:3px;background:transparent;border:0;box-shadow:none}
+      body[data-live-rebuild] main #nav>button{min-height:44px;min-width:65px;flex:1;max-width:44%;border-radius:999px;padding:4px 8px;font-size:clamp(12px,3.7vw,16px);line-height:1.15;background:linear-gradient(#fff8d3,#ffe27c 51%,#ffc64b);color:#66340c;border:1px solid #bd7b24;box-shadow:inset 0 1px 2px #fff,0 2px 3px #9c54194d;text-shadow:none}
+      body[data-live-rebuild] main #nav>button.green,body[data-live-rebuild] main #nav>button.primary{background:linear-gradient(#c54bff,#8104ce 50%,#590099);color:white;border-color:#e6aaff}
+      body[data-live-rebuild] main #nav>button::before{display:none!important}
+      body[data-live-rebuild=phrase] main #view .phrase-hero-card{flex:1 1 auto;min-height:125px;max-height:42dvh;align-content:center;justify-content:center;margin:0}
+      body[data-live-rebuild=phrase] main #view .phrase-tip{padding:7px 10px;font-size:14px;line-height:1.22}
+      body[data-live-rebuild=phrase] main #view .phrase-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+      body[data-live-rebuild=phrase] main #view .phrase-controls button{border:1px solid #ac54cf;border-radius:999px;background:linear-gradient(#fff1ff,#e6aefb);color:#4d0093;min-height:44px}
+      body[data-live-rebuild=phrase] main #view .phrase-pagination{margin-top:auto}
+      body[data-live-rebuild=message] main #view .message-scene{flex:1 1 auto;max-height:42dvh;min-height:140px;padding:5px}
+      body[data-live-rebuild=message] main #view .message-scene>.approved-crop{max-height:100%;mask-image:radial-gradient(ellipse,#000 64%,transparent 100%)}
+      body[data-live-rebuild=message] main #view .message-learner{margin:0}
+      body[data-live-rebuild=message] main #view .message-controls{margin-top:auto}
+      body[data-live-rebuild=challenge] main #view .challenge-prompt-scene{flex:1 1 0;min-height:0}
+      body[data-live-rebuild=challenge] main #view .challenge-controls button svg,body[data-live-rebuild=challenge] main #view .challenge-icon{border-radius:8px}
+      body[data-live-rebuild=recap] main #view .recap-story{flex:1 1 auto;min-height:120px;max-height:none;align-content:center;padding:8px}
+      body[data-live-rebuild=recap] main #view .recap-story h2{background:linear-gradient(#c54bff,#8104ce 50%,#590099)}
+      body[data-live-rebuild=recap] main #view .recap-story>.cardline{min-height:0}
+      body[data-live-rebuild=recap] main #view .recap-actions{padding:0;gap:5px;margin-top:auto}
+      body[data-live-rebuild=recap] main #view .recap-actions summary{min-height:44px;padding:5px 10px;display:flex;gap:8px}
+      body[data-live-rebuild=recap] main #view .recap-actions summary svg{width:26px;height:26px;flex:none}
+      body[data-live-rebuild=recap] main #nav>button.green{display:flex!important;align-items:center;justify-content:center;font-size:clamp(12px,3.8vw,17px)}
+      @media(max-height:700px){body[data-live-rebuild] main{padding:3px;gap:2px}body[data-live-rebuild] main #view{gap:3px}body[data-live-rebuild] main #view>h1.live-street-title{min-height:30px;font-size:16px}body[data-live-rebuild=phrase] main #view .phrase-hero-card{min-height:110px}}
+    `;
+    view.append(skin);
   }
 
   function renderLesson() {
@@ -1159,7 +1251,13 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       if (lessonOneCallLanguageControls) {
         document.getElementById('home').closest('header').hidden=true;
         document.getElementById('progress').hidden=true;
-        view.prepend(streetBrand('street-messages-brand'));
+        const brand=purpleArt('01-words.png',[244,482],[0,0,244,30]);
+        brand.classList.add('street-messages-brand');
+        brand.removeAttribute('aria-hidden');
+        brand.setAttribute('role','img');
+        brand.setAttribute('aria-label','Panda Street HSK2');
+        brand.style.cssText='display:block;width:100%;height:auto;aspect-ratio:244/30';
+        view.prepend(brand);
       }
       const messageIcon=(name,rect)=>lessonOneCallLanguageControls?streetIcon(name):approvedCrop('02','05-messages.png',rect);
       title.replaceChildren(messageIcon('speech',[26,237,148,146]),el('span','Сообщения от панды','message-title-text'));
@@ -1267,7 +1365,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       } else if(!callEnded)host.append(callTrim(callActive));
       if(callActive)host.append(callTimer());
       if(!callActive){
-        host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p',callEnded?'Учебный звонок':'Входящий учебный звонок','call-caption'));
+        host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p',callEnded?'Учебный звонок':lessonOneCallLanguageControls?'Входящий AI-звонок':'Входящий учебный звонок','call-caption'));
         if(callEnded&&callLastLine){
           const farewell=[callLastLine.zh,callLastLine.py,callLastLine.ru],status=statusLine();
           host.append(phrase(farewell));
@@ -1384,10 +1482,16 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       const challengeTitle=el('span','Street Challenge','challenge-title-label');
       title.replaceChildren(challengeIcon('chat'),challengeTitle);
       if(lessonOneCallLanguageControls){
-        const brand=streetBrand('purple-challenge-brand');
-        lessonBanner.replaceWith(brand);
+        const challengeArt=rect=>purpleArt('../panda-lesson1-07-challenge.png',[364,473],rect);
+        const brand=challengeArt([0,0,364,31]);brand.classList.add('purple-challenge-brand');brand.dataset.challengeSkin='brand';
+        brand.setAttribute('role','img');brand.setAttribute('aria-label','Panda Street HSK2');brand.removeAttribute('aria-hidden');
+        const band=el('div','','challenge-stage-band');
+        band.append(challengeArt([0,31,104,23]),el('strong','Урок 1 · 7/8'),challengeArt([260,31,104,23]));
+        lessonBanner.replaceWith(brand,band);
         title.classList.add('purple-challenge-title');
-        title.replaceChildren(streetIcon('trophy','gold'),challengeTitle);
+        const chinese=el('small','实战挑战','challenge-cn-title');chinese.lang='zh-Hans';
+        title.replaceChildren(lockedArt('challenge-trophy'),challengeTitle,chinese);
+        document.getElementById('view').style.setProperty('--challenge-frame','url("'+new URL('../docs/design-lock/lesson1-purple/panda-lesson1-07-challenge.png',import.meta.url).href+'")');
       }
       const badge=el('span','','challenge-stage');badge.append(el('span','Этап'),el('strong','7/8'));title.append(badge);
       const scene=el('div','','challenge-scene');
@@ -1406,7 +1510,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       if(lessonOneCallLanguageControls && audioAvailable([miniPractice.prompt])){
         const replay=button('♪',()=>playClips([miniPractice.prompt],status),'purple-challenge-replay');
         replay.setAttribute('aria-label','Прослушать вопрос');
-        replay.replaceChildren(streetIcon('audio','purple'));
+        replay.replaceChildren(lockedArt('challenge-audio'));
         questionCard.append(replay);
       }
       const reveal=()=>{entry.hidden=false;};
@@ -1415,7 +1519,12 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       micControl.className='challenge-mic';const micArt=approvedCrop('02','07-challenge.png',[205,1218,104,121]);micArt.classList.add('challenge-native-mic');micControl.replaceChildren(micArt,el('span','Говорить'));micControl.setAttribute('aria-label','Говорить');
       if(lessonOneCallLanguageControls){
         micControl.classList.add('purple-challenge-voice');
-        micControl.replaceChildren(streetIcon('mic','purple'),el('span','Говорить'));
+        // Use the approved raster crop as an explicit button skin instead of
+        // relying on nested SVG sizing in the legacy challenge styles.
+        const originalMic=lockedArt('challenge-mic');
+        originalMic.style.display='none';
+        micControl.replaceChildren(originalMic,el('span','Говорить'));
+        micControl.style.backgroundImage='url("'+new URL('../docs/design-lock/lesson1-purple/panda-lesson1-07-challenge.png',import.meta.url).href+'")';
       }
       if(mic){const action=mic.onclick;mic.onclick=()=>{reveal();action()}}
       else{micControl.disabled=true;micControl.title='Голосовой ввод недоступен в этом браузере'}
@@ -1475,7 +1584,35 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           body[data-screen=lesson][data-stage="6"] main #view .challenge-goal{padding:4px 6px;font-size:12px}
           body[data-screen=lesson][data-stage="6"] main .purple-challenge-navigation .challenge-progress-dots i[data-state=current]{background:#8c12d1;border-color:#60049e}
           body[data-screen=lesson][data-stage="6"] main .purple-challenge-navigation .challenge-progress-dots i[data-state=prior]{background:#c9a477;border-color:#aa783f}
-          @media(max-height:700px){body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene){max-width:100%;height:clamp(210px,45dvh,325px)}}
+          body[data-screen=lesson][data-stage="6"] main #view {align-content:start;gap:clamp(3px,.75dvh,7px)}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-title svg[data-original-layer]{width:40px;height:34px;flex:none;mix-blend-mode:multiply}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-voice>svg[data-original-layer]{max-width:116px;max-height:116px;filter:drop-shadow(0 0 7px #c34aff)}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-replay>svg[data-original-layer]{width:100%;height:100%}
+          body[data-screen=lesson][data-stage="6"] main .purple-challenge-navigation button:has(svg[data-original-layer]){background:transparent;border:0;box-shadow:none;padding:0}
+          /* Keep the original scene and live microphone in one positioned layer stack. */
+          body[data-screen=lesson][data-stage="6"] main:has(.purple-challenge-brand){height:100dvh;min-height:100dvh;max-width:480px}
+          body[data-screen=lesson][data-stage="6"] main #view:has(.purple-challenge-brand){display:flex;flex-direction:column;min-height:0;flex:1}
+          body[data-screen=lesson][data-stage="6"] main #view:has(.purple-challenge-brand)>:not(.challenge-prompt-scene){flex-shrink:0}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene){position:relative;display:block;flex:1 1 0;min-height:0;height:auto;max-height:none;align-self:stretch}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice{position:absolute;z-index:3;left:50%;bottom:3%;transform:translateX(-50%);width:clamp(82px,26vw,116px);height:auto;aspect-ratio:1;overflow:visible}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice{background-color:#8e10ce;background-size:343.396% 473%;background-position:50.388% 87.399%;background-repeat:no-repeat;border-radius:50%;border:2px solid #e8abff;box-shadow:0 0 14px #c34aff;opacity:1;visibility:visible}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice>svg[data-original-layer]{display:none}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice:active{transform:translateX(-50%) scale(.96)}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.challenge-question{z-index:2}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-brand{height:clamp(38px,7dvh,56px)}
+          body[data-screen=lesson][data-stage="6"] main #view:has(.purple-challenge-brand){border:5px solid #d38c29;border-image:var(--challenge-frame) 11 11 11 11 stretch;background:linear-gradient(90deg,#ffdfa4,#ffefcc 9%,#fff0cf 91%,#efb45e);padding:0 3px 3px;gap:2px}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-brand{height:auto;aspect-ratio:364/31;width:100%;max-height:none;display:block;flex:none}
+          .challenge-stage-band{position:relative;isolation:isolate;width:100%;height:clamp(22px,3.8dvh,33px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:0 0 11px 11px;background:linear-gradient(#563024,#a55b29 58%,#e0a14c)}
+          .challenge-stage-band>svg{position:absolute;z-index:-1;top:0;width:28%;height:100%;pointer-events:none}
+          .challenge-stage-band>svg:first-child{left:0}.challenge-stage-band>svg:last-child{right:0}
+          .challenge-stage-band strong{min-width:43%;white-space:nowrap;color:#39190a;text-align:center;font-size:clamp(14px,4.2vw,19px);padding:2px 12px;border:1px solid #b67328;border-radius:999px;background:linear-gradient(#fffdf0,#ffe5a7 70%,#ffd17f);box-shadow:inset 0 1px 2px #fff,0 1px 3px #64341b}
+          body[data-screen=lesson][data-stage="6"] main #view > h1.purple-challenge-title{border:2px solid #d79835;border-radius:999px;min-height:36px;background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a);box-shadow:inset 0 1px 2px #fff,0 2px 2px #9f571e99;padding:1px 4px;gap:3px}
+          .purple-challenge-title .challenge-cn-title{font-size:clamp(12px,3.6vw,16px);color:#421b0e;font-weight:850;white-space:nowrap}
+          @media(max-height:700px){.challenge-stage-band{height:22px}.challenge-stage-band strong{font-size:14px;padding-block:1px}}
+
+          body[data-screen=lesson][data-stage="6"] main:has(.purple-challenge-brand) .nav{flex:none;margin-top:0}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-entry:not([hidden]) textarea{min-height:44px;height:48px;resize:vertical}
+          @media(max-height:700px){body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice{width:clamp(68px,23vw,92px)}}
         `;
       }
       promptScene.append(scene,questionCard);
@@ -1485,8 +1622,8 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       nav.append(stageIndicator);
       next('К итогам');
       if(lessonOneCallLanguageControls){
-        paintButton(nav.firstElementChild,streetIcon('back','gold'));
-        paintButton(nav.lastElementChild,streetIcon('next','gold'));
+        paintButton(nav.firstElementChild,lockedArt('challenge-back'));
+        paintButton(nav.lastElementChild,lockedArt('challenge-next'));
         nav.classList.add('purple-challenge-navigation');
       }
     }

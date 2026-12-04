@@ -115,20 +115,29 @@ if(opts.purple){
   screen.classList.add('purple-builder');
   shell.dataset.purpleApproved='yes';
   titleArtwork.className='purple-builder-title-art';
+  puzzle.remove();
   titleRow.prepend(titleArtwork);
-  titleArtwork.append(streetIcon('book','gold'));
-  heading.textContent='Конструктор 造句';
-  badge.textContent='6/8';
-  purpleBrand.append(streetBrand('builder-live-brand'));
-  taskArtwork.append(builderOriginal([29,305,140,109]));
-  sound.replaceChildren(streetIcon('audio','purple'));
+  const puzzleSkin=builderOriginal([51,53,48,41]);puzzleSkin.dataset.builderSkin='puzzle';
+  titleArtwork.append(puzzleSkin);
+  heading.textContent='Конструктор';const cnTitle=document.createElement('span');cnTitle.className='builder-cn-title';cnTitle.lang='zh-Hans';cnTitle.textContent='造句';titleRow.append(cnTitle);
+  badge.textContent='6/8';badge.hidden=true;
+  const brandArt=builderOriginal([0,0,357,31]);brandArt.dataset.builderSkin='brand';
+  brandArt.setAttribute('role','img');brandArt.setAttribute('aria-label','Panda Street HSK2');brandArt.removeAttribute('aria-hidden');
+  purpleBrand.append(brandArt);
+  const band=document.createElement('div');band.className='builder-stage-band';
+  const stage=document.createElement('strong');stage.textContent='Урок 1 · 6/8';
+  band.append(builderOriginal([0,31,104,25]),stage,builderOriginal([253,31,104,25]));
+  screen.style.setProperty('--builder-frame','url("'+new URL('../docs/design-lock/lesson1-purple/panda-lesson1-06-builder.png',import.meta.url).href+'")');
+  const panda=builderOriginal([24,303,145,111]);panda.dataset.builderSkin='panda';
+  taskArtwork.append(panda);
+  const audioSkin=builderOriginal([283,239,51,43]);audioSkin.dataset.builderSkin='audio';audioSkin.style.clipPath='ellipse(47% 47%)';sound.replaceChildren(audioSkin);
   if(mic)mic.querySelector('svg')?.remove();
   help.querySelector('.help-preview')?.remove();
   solvedAnswer.className='purple-solved-answer';
   solvedAnswer.hidden=true;
   solvedAnswer.setAttribute('aria-label','Правильное предложение');
   slotsPanel.append(solvedAnswer);
-  hero.replaceWith(purpleBrand);
+  hero.replaceWith(purpleBrand,band);
   titleRow.after(taskNumber);
   const feedback=document.createElement('div');
   feedback.className='purple-builder-feedback';
@@ -237,6 +246,31 @@ if(opts.purple){
     }
   `;
 }
+if(opts.purple)style.textContent+=`
+  .builder-main:has(.purple-builder){padding:0;background:#ffe4ad}
+  .screen.purple-builder{border:6px solid #d38c29;border-image:var(--builder-frame) 11 11 11 11 stretch;border-radius:20px;padding:0 4px 4px;gap:4px;background:linear-gradient(90deg,#ffdfa4,#ffefcc 9%,#fff0cf 91%,#efb45e);box-shadow:none}
+  .purple-builder .purple-builder-brand{height:auto;aspect-ratio:357/31;width:calc(100% + 8px);margin:-4px -4px 0}
+  .purple-builder .purple-builder-brand svg{width:100%;height:auto}
+  .builder-stage-band{position:relative;isolation:isolate;width:100%;height:clamp(23px,3.8dvh,33px);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;border-radius:0 0 11px 11px;background:linear-gradient(#563024,#a55b29 58%,#e0a14c)}
+  .builder-stage-band>svg{position:absolute;z-index:-1;top:0;width:29%;height:100%;pointer-events:none}
+  .builder-stage-band>svg:first-child{left:0}.builder-stage-band>svg:last-child{right:0}
+  .builder-stage-band strong{min-width:43%;white-space:nowrap;color:#39190a;text-align:center;font-size:clamp(14px,4.2vw,19px);padding:2px 12px;border:1px solid #b67328;border-radius:999px;background:linear-gradient(#fffdf0,#ffe5a7 70%,#ffd17f);box-shadow:inset 0 1px 2px #fff,0 1px 3px #64341b}
+  .purple-builder .builder-title{grid-template-columns:clamp(32px,12vw,47px) minmax(0,1fr) auto;min-height:36px;border-radius:999px;background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a)}
+  .purple-builder .builder-title .badge[hidden]{display:none!important}
+  .builder-cn-title{font-size:clamp(14px,4.3vw,20px);font-weight:850}
+  .purple-builder .builder-title h1{white-space:nowrap;min-width:0;font-size:clamp(15px,4.8vw,23px)}
+  .purple-builder .builder-cn-title{white-space:nowrap}
+  .purple-builder .builder-title .purple-builder-title-art{width:100%;height:auto}
+  .purple-builder .purple-builder-title-art svg{height:auto}
+  .purple-builder .purple-task-number{background:linear-gradient(#fff1ff,#e7b6f7);box-shadow:inset 0 1px 2px #fff,0 2px 3px #8f4b1544}
+  .purple-builder .word{border-radius:clamp(13px,5vw,20px);background:linear-gradient(#fff1ff,#e9b3fa);box-shadow:inset 0 1px 2px #fff,0 2px 0 #b16ace,0 3px 4px #8f4b1544}
+  .purple-builder .purple-solved-answer strong{font-weight:900}
+  .purple-builder .purple-task-art svg{aspect-ratio:145/111}
+  .purple-builder .purple-builder-feedback .status.ok{font-weight:900;color:#078719}
+  .purple-builder #listen svg{width:100%;height:100%}
+  @media(max-height:780px){.screen.purple-builder{border-width:5px;padding:0 3px 3px;gap:2px}.purple-builder .purple-builder-brand{margin-top:-3px}.builder-stage-band{height:22px}.builder-stage-band strong{font-size:14px;padding-block:1px}.purple-builder .builder-title{min-height:32px}.purple-builder .purple-task-number{padding-block:1px}.purple-builder .purple-task-art{height:clamp(38px,8dvh,60px)}}
+`;
+
 let index=0,chosen=[],solved=false,assisted=false;const completed=new Map();
 function render(){const t=tasks[index];
 if(opts.purple&&purpleBrand.dataset.index!==String(index)){
@@ -245,7 +279,9 @@ if(opts.purple&&purpleBrand.dataset.index!==String(index)){
     const control=q(id);
     if(id==='back')control.setAttribute('aria-label','Назад');
     control.replaceChildren();
-    paintButton(control,streetIcon(id,'gold'));
+    const skin=builderOriginal(id==='back'?[22,410,64,43]:[280,410,65,43]);
+    skin.dataset.builderSkin=id;skin.style.clipPath='inset(5% 4% 5% 4% round 99px)';
+    paintButton(control,skin);
   }
   taskNumber.textContent='Задание '+(index+1)+'/'+tasks.length;
   // One stable approved panda illustration for all three tasks.

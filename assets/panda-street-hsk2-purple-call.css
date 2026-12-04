@@ -620,3 +620,150 @@ body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .p
   object-fit:contain;
   mask-image:radial-gradient(ellipse at 42% 52%,black 58%,transparent 100%);
 }
+
+
+/* Approved call: original portrait remains fixed and unscaled in proportion.
+   A continuous dark surface joins the image and the live phrase area. */
+body[data-screen=call] main #view #purple-call {
+  background:#080f16;
+  gap:clamp(3px,.65dvh,7px);
+}
+body[data-screen=call] main #view #purple-call .purple-locked-portrait {
+  flex:0 1 auto;
+  overflow:hidden;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+body[data-screen=call] main #view #purple-call .purple-locked-portrait .call-panda-image {
+  object-fit:contain;
+  object-position:center bottom;
+}
+body[data-screen=call][data-call-state=active] main #view #purple-call .call-phrase {
+  border:0;
+  box-shadow:none;
+  background:transparent;
+}
+body[data-screen=call][data-call-state=active] main #view #purple-call .call-phrase > .zh {
+  font-size:clamp(25px,8vw,40px);
+  line-height:1.13;
+  font-weight:850;
+}
+body[data-screen=call] main #view #purple-call .call-language-controls {
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:2px;
+}
+body[data-screen=call] main #view #purple-call .call-language-controls button.purple-art-button {
+  height:auto;
+  aspect-ratio:1;
+  max-height:clamp(49px,10dvh,88px);
+}
+body[data-screen=call] main #view #purple-call .call-action-group {
+  grid-template-columns:minmax(0,1fr) minmax(0,3fr);
+  gap:3px;
+  margin-top:auto;
+}
+body[data-screen=call] main #view #purple-call .call-action-group button.purple-art-button {
+  height:auto;
+  aspect-ratio:1;
+  max-height:clamp(65px,14dvh,110px);
+}
+body[data-screen=call] main #view #purple-call .call-action-group button.purple-art-button > svg {
+  clip-path:none;
+  height:100%;
+}
+body[data-screen=call] main #view #purple-call .purple-voice-button:not([data-recording=true]) {
+  isolation:isolate;
+}
+body[data-screen=call] main #view #purple-call .purple-voice-button:not([data-recording=true])::before {
+  content:"";
+  position:absolute;
+  z-index:1;
+  left:31%;right:31%;top:23%;height:35%;
+  background: center / 78% 78% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Crect x='9' y='2' width='6' height='13' rx='3'/%3E%3Cpath d='M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8 22h8'/%3E%3C/svg%3E"), radial-gradient(ellipse,#0bbd10,#069300);
+  border-radius:50%;
+  pointer-events:none;
+}
+body[data-screen=call] main #view #purple-call .purple-voice-button:not([data-recording=true])::after {
+  content:"Говорить";
+  z-index:2;
+  bottom:15%;
+  background:#079b06;
+  border-radius:4px;
+  font-size:clamp(9px,2.7vw,12px);
+}
+body[data-screen=call] main #view #purple-call .purple-call-trim {
+  display:block;
+  height:auto;
+  max-height:clamp(19px,6dvh,50px);
+  aspect-ratio:864/120;
+  flex:none;
+}
+body[data-screen=call][data-call-state=incoming] main #view #purple-call {
+  background:#000;
+  justify-content:space-evenly;
+}
+body[data-screen=call][data-call-state=incoming] main #view #purple-call .purple-locked-portrait {
+  max-height:47dvh;
+  width:100%;
+}
+body[data-screen=call][data-call-state=incoming] main #view #purple-call > .zh {
+  font-size:clamp(31px,10vw,50px);
+  font-weight:850;
+  line-height:1.06;
+}
+body[data-screen=call][data-call-state=incoming] main #view #purple-call > h2 {
+  margin:0;
+  font-size:clamp(20px,6vw,32px);
+  line-height:1.1;
+}
+body[data-screen=call][data-call-state=incoming] main #view #purple-call .call-caption {
+  margin:0;
+  color:#c8c8c8;
+}
+
+
+/* CI592 screenshot correction: do not leave a large empty area above actions.
+   Use even vertical distribution and a clean, state-specific microphone face. */
+body[data-screen=call][data-call-state=active] main #view #purple-call {
+  justify-content:space-evenly;
+  gap:clamp(4px,1.1dvh,10px);
+}
+body[data-screen=call][data-call-state=active] main #view #purple-call .call-action-group {
+  margin-top:0;
+  flex:none;
+}
+body[data-screen=call][data-call-state=active] main #view #purple-call .call-phrase {
+  gap:clamp(3px,.7dvh,7px);
+}
+body[data-screen=call][data-call-state=active] main #view #purple-call .purple-call-entry {
+  border:2px solid #ffc45d;
+  border-radius:20px;
+  padding:clamp(3px,.7dvh,7px);
+}
+body[data-screen=call] main #view #purple-call .purple-voice-button:not([data-recording=true])::before {
+  left:26%;right:26%;top:20%;height:39%;
+  background: center / 69% 69% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Crect x='9' y='2' width='6' height='13' rx='3'/%3E%3Cpath d='M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8 22h8'/%3E%3C/svg%3E"), radial-gradient(ellipse,#0bbd10,#069300);
+}
+body[data-screen=call] main #view #purple-call .call-action-group .purple-voice-button:not([data-recording=true])::after {
+  content:"Говорить";
+  display:grid;
+  place-items:center;
+  bottom:18%;
+  left:50%;
+  width:67%;
+  max-width:none;
+  height:24%;
+  padding:0;
+  border-radius:0 0 48% 48%;
+  background:linear-gradient(#079c08,#058003);
+  color:#fff;
+  font-size:clamp(10px,2.9vw,13px);
+  line-height:1;
+  white-space:nowrap;
+}
+@media(max-height:700px){
+  body[data-screen=call][data-call-state=active] main #view #purple-call{gap:3px}
+  body[data-screen=call][data-call-state=active] main #view #purple-call .purple-call-entry{padding:3px}
+}

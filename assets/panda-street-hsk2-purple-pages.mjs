@@ -1,4 +1,4 @@
-import {purpleArt, streetBrand, streetIcon} from './panda-street-hsk2-purple-art.mjs';
+import {purpleArt, streetBrand, streetIcon, lockedArt} from './panda-street-hsk2-purple-art.mjs';
 
 const commonCSS = new URL('./panda-street-hsk2-purple-pages.css', import.meta.url);
 
@@ -50,21 +50,131 @@ export function mountPurpleCover(host, {lesson, start}) {
 
   const facts=element('ul','','facts street-cover-facts');
   for(const [label,icon] of [
-    ['Спросить, как дела','clock'],
-    ['Ответить и рассказать','speech'],
-    ['Использовать ключевые фразы','book'],
-    ['Простая беседа','briefcase'],
+    ['Спросить, как дела','cover-clock'],
+    ['Ответить и рассказать','cover-heart'],
+    ['Использовать ключевые фразы','cover-pin'],
+    ['Простая беседа','cover-briefcase'],
   ]){
     const row=element('li');
-    const picture=element('img');
-    picture.src=new URL('./panda-street-hsk2-purple-refined/'+icon+'.webp',import.meta.url);
-    picture.alt='';
-    row.append(picture,document.createTextNode(label));
+    row.append(lockedArt(icon),document.createTextNode(label));
     facts.append(row);
   }
   const startButton=control('Начать урок',start,'start primary');
-  startButton.append(streetIcon('next'));
+  startButton.setAttribute('aria-label','Начать урок');
+  startButton.classList.add('original-cover-start');
+  startButton.replaceChildren(lockedArt('cover-start'));
   screen.append(portrait,brand,heading,facts,startButton);
+  // Keep the last working cover until the exact, user-approved PNG is imported.
+  screen.dataset.coverAsset='loading';
+  const original=new Image();
+  original.onload=()=>{
+    if(!screen.isConnected)return;
+    if(original.naturalWidth!==941||original.naturalHeight!==1672){
+      screen.dataset.coverAsset='invalid';return;
+    }
+    mountDecemberCover(screen,original,start);
+  };
+  original.onerror=()=>{screen.dataset.coverAsset='pending';};
+  const neon=new Image();
+  neon.onload=()=>{
+    if(!screen.isConnected)return;
+    if(neon.naturalWidth===941&&neon.naturalHeight===2112){
+      mountNeonCover(screen,neon,start);
+    }else loadPrevious();
+  };
+  const loadPrevious=()=>{
+    original.src=new URL('../docs/design-lock/lesson1-purple/panda-street-l01-cover-approved-20261204.png',import.meta.url);
+  };
+  neon.onerror=loadPrevious;
+  neon.src=new URL('../docs/design-lock/lesson1-purple/panda-street-l01-cover-neon-final.png',import.meta.url);
+}
+
+// Final user-approved neon cover. The approved artwork is a continuous,
+// native-pixel region [0,150,941,1612] in the extended decorative atlas.
+// Crop only the added decoration, not the characters or lesson cards.
+function mountNeonCover(screen,original,start){
+  const ns='http://www.w3.org/2000/svg';
+  screen.className='screen cover neon-approved-cover';
+  screen.dataset.coverAsset='approved';
+  screen.dataset.coverVersion='neon-final';
+  const heading=element('h1','Panda Street HSK2. Урок 1. 最近怎么样？ Как дела в последнее время?','cover-accessible');
+  const list=element('ul','','cover-accessible');
+  for(const label of ['Новые слова','Разговорные фразы','Грамматика и конструкции','Аудирование','Произношение и тоны','AI-звонок с Пандой'])list.append(element('li',label));
+  const svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('viewBox','0 150 941 1612');
+  svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  svg.dataset.coverLayer='neon-artwork';
+  const art=document.createElementNS(ns,'image');
+  art.setAttribute('href',original.src);art.setAttribute('width','941');art.setAttribute('height','2112');
+  svg.append(art);
+  const begin=control('',start,'neon-cover-start');
+  begin.setAttribute('aria-label','Начать урок');
+  screen.replaceChildren(heading,svg,list,begin);
+  const refresh=()=>{
+    if(!screen.isConnected){observer.disconnect();return;}
+    const {width,height}=screen.getBoundingClientRect();
+    if(!width||!height)return;
+    const scale=Math.min(width/941,height/1612);
+    const visible=Math.min(2112,height/scale);
+    const extra=Math.max(0,visible-1612);
+    const top=Math.min(150,Math.max(extra-350,extra*.28));
+    const y=150-top;
+    const offsetX=(width-941*scale)/2;
+    const offsetY=(height-visible*scale)/2;
+    svg.setAttribute('viewBox','0 '+y+' 941 '+visible);
+    svg.style.left=offsetX+'px';svg.style.top=offsetY+'px';
+    svg.style.width=941*scale+'px';svg.style.height=visible*scale+'px';
+    // Native bounds of the approved start artwork, including its gold rim.
+    begin.style.left=(offsetX+112*scale)+'px';
+    begin.style.top=(offsetY+(1420-y)*scale)+'px';
+    begin.style.width=716*scale+'px';begin.style.height=146*scale+'px';
+    screen.dataset.coverReady='yes';
+    screen.dataset.artScale=String(scale);
+  };
+  const observer=new ResizeObserver(refresh);
+  observer.observe(screen);refresh();
+  begin.onclick=()=>{observer.disconnect();start();};
+}
+
+// Sample the original without recompression. Each band is independently fitted,
+// and extra decorative bands fill the remaining height without cropping the scene.
+function mountDecemberCover(screen,original,start){
+  const source=original.src;
+  const ns='http://www.w3.org/2000/svg';
+  function band(name,y,height,mode='meet'){
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 '+y+' 941 '+height);
+    svg.setAttribute('preserveAspectRatio','xMidYMid '+mode);
+    svg.setAttribute('aria-hidden','true');
+    svg.dataset.coverLayer=name;
+    const img=document.createElementNS(ns,'image');
+    img.setAttribute('href',source);
+    img.setAttribute('width','941');
+    img.setAttribute('height','1672');
+    svg.append(img);
+    return svg;
+  }
+  screen.className='screen cover december-approved-cover';
+  screen.dataset.coverAsset='approved';
+  const heading=element('h1','Panda Street HSK2. Урок 1. 最近怎么样？ Как дела в последнее время?','cover-accessible');
+  const top=band('heading',50,397);
+  const scene=band('characters',447,444);
+  const menu=band('lesson-cards',891,500);
+  const list=element('ul','','cover-accessible');
+  for(const label of ['Новые слова','Разговорные фразы','Грамматика и конструкции','Аудирование, произношение','Диалог и звонок с Пандой','Спросить, как дела','Ответить и рассказать','Использовать ключевые фразы','Свободный разговор'])list.append(element('li',label));
+  const footer=element('div','','december-cover-footer');
+  footer.append(band('start-art',1391,281));
+  const begin=control('',start,'december-cover-start');
+  begin.setAttribute('aria-label','Начать урок');
+  footer.append(begin);
+  const upper=element('canvas','','december-fill december-fill-top');
+  const lower=element('canvas','','december-fill december-fill-bottom');
+  upper.setAttribute('aria-hidden','true');
+  lower.setAttribute('aria-hidden','true');
+  screen.replaceChildren(heading,upper,top,scene,menu,list,footer,lower);
+  const cleanup=mountCoverEdgeFill(screen,original,upper,lower);
+  begin.onclick=()=>{cleanup();start();};
 }
 
 function navigation(screen, back, next, text, marker) {
@@ -82,7 +192,73 @@ function navigation(screen, back, next, text, marker) {
 export function mountPurplePhrases(host, {items, index, available, play, open, back, next}) {
   const isSecond = index > 0;
   const offset = isSecond ? 8 : 0;
-  const {screen} = page(host,isSecond?'03-phrases-b.png':'02-phrases-a.png',isSecond?[251,482]:[250,482],'Разговорные фразы',2);
+  const {screen,art} = page(host,isSecond?'03-phrases-b.png':'02-phrases-a.png',isSecond?[251,482]:[250,482],'Разговорные фразы',2);
+  screen.classList.add('original-phrases');
+  // Original decorative artwork only: keep curriculum text and navigation live.
+  const source = isSecond ? '03-phrases-b.png' : '02-phrases-a.png';
+  const width = isSecond ? 251 : 250;
+  screen.style.setProperty('--original-frame', 'url("' + new URL('../docs/design-lock/lesson1-purple/screens/' + source, import.meta.url).href + '")');
+  const brand = screen.querySelector('.brand');
+  const stage = screen.querySelector('.stage');
+  const title = screen.querySelector('h1');
+  const originalBrand = art([0,0,width,30]);
+  originalBrand.dataset.phraseSkin = 'brand';
+  brand.removeAttribute('style');
+  brand.replaceChildren(originalBrand);
+  brand.setAttribute('role','img');
+  brand.setAttribute('aria-label','Panda Street HSK2');
+  const band = element('div','','phrase-stage-band');
+  const left = art([0,30,61,23]);
+  const right = art([width-61,30,61,23]);
+  left.dataset.phraseSkin = 'lantern-left';
+  right.dataset.phraseSkin = 'lantern-right';
+  stage.replaceWith(band);
+  band.append(left,stage,right);
+  const titleIcon = art([25,53,43,29]);
+  titleIcon.dataset.phraseSkin = 'title-icon';
+  title.replaceChildren(titleIcon,element('span','Разговорные фразы'),element('small',items.length+'句'));
+  title.lastElementChild.lang = 'zh-Hans';
+  const style = element('style');
+  style.textContent = `
+    .screen.original-phrases{isolation:isolate;overflow:hidden;border:7px solid #d38c29;border-image:var(--original-frame) 8 7 8 7 stretch;padding:0 3px 3px;gap:2px;background:linear-gradient(90deg,#ffdfa4,#ffefcc 9%,#fff0cf 91%,#efb45e)}
+    .original-phrases .brand{height:auto;min-height:0;flex:none;display:block;margin:-6px -3px 0;width:calc(100% + 6px)}
+    .original-phrases .brand svg{display:block;width:100%;height:auto}
+    .phrase-stage-band{position:relative;isolation:isolate;width:100%;height:clamp(23px,3.8dvh,34px);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;margin-top:-1px;border-radius:0 0 11px 11px;background:linear-gradient(#563024,#a55b29 58%,#e0a14c)}
+    .phrase-stage-band>svg{position:absolute;z-index:-1;top:0;width:25%;height:100%;display:block;pointer-events:none}
+    .phrase-stage-band>svg:first-child{left:0}
+    .phrase-stage-band>svg:last-child{right:0}
+    .phrase-stage-band .stage{white-space:nowrap;min-width:43%;text-align:center;padding:2px 12px;font-size:clamp(14px,4.2vw,19px);background:linear-gradient(#fffdf0,#ffe5a7 70%,#ffd17f);box-shadow:inset 0 1px 2px #fff,0 1px 3px #64341b}
+    .original-phrases h1{flex:none;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:1px 5px;border:2px solid #d79835;border-radius:99px;background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a);box-shadow:inset 0 1px 2px white,0 2px 2px #9f571e99;font-size:clamp(15px,4.8vw,22px);font-weight:900}
+    .original-phrases h1 svg{width:clamp(30px,12vw,48px);height:auto;flex:none;display:block}
+    .original-phrases h1 small{font-size:.77em;white-space:nowrap}
+    .original-phrases .phrases{gap:1px}
+    .original-phrases .phrases li{min-height:0;grid-template-columns:clamp(27px,9vw,38px) minmax(0,1fr) clamp(58px,22vw,88px);gap:4px;padding:0 4px;border-radius:clamp(11px,3.8vw,16px);border-color:#d4a36a;background:linear-gradient(155deg,#fffaf0,#fff0d6 64%,#ffe4b6);box-shadow:inset 0 1px 2px #fffdf6,inset 0 -2px 3px #dca35b55,0 1px 2px #95521b44}
+    .original-phrases .order{width:100%;aspect-ratio:1;border:1px solid #d1a260;background:radial-gradient(circle at 34% 25%,#fffef1,#ffdf94 75%,#e7ae54);box-shadow:inset 0 1px 2px white,0 2px 2px #b07a3544;font-weight:900}
+    .original-phrases .line{min-width:0;min-height:0;gap:0;line-height:1.04;overflow-wrap:anywhere}
+    .original-phrases .line strong{font-size:clamp(15px,2.5dvh,23px);font-weight:900}
+    .original-phrases .line span{font-size:clamp(10px,1.58dvh,14px);font-weight:620}
+    .original-phrases .hear{min-height:44px;height:44px;min-width:0;width:100%;display:flex;align-items:center;justify-content:center}
+    .original-phrases .hear svg[data-phrase-skin]{flex:none;width:100%;height:100%;max-height:44px;display:block}
+    .original-phrases .hear:disabled{opacity:.45}
+    .original-phrases nav .nav-arrow{width:clamp(72px,27vw,105px)}
+    .original-phrases nav svg[data-phrase-skin]{height:44px;width:100%}
+    .original-phrases nav{flex:none;min-height:44px;margin-top:1px}
+    .original-phrases nav .nav-arrow{width:clamp(65px,27vw,105px)}
+    .original-phrases nav button>svg{max-height:44px}
+    .original-phrases .status:not(:empty){position:absolute;z-index:5;bottom:55px;inset-inline:8px;padding:5px;background:#fff2db;border:1px solid #c99553;border-radius:8px}
+    .original-phrases{position:relative}
+    @media(max-height:700px){
+      .screen.original-phrases{border-width:5px;padding-inline:2px;gap:1px}
+      .original-phrases .brand{margin:-4px -2px 0;width:calc(100% + 4px)}
+      .phrase-stage-band{height:23px}
+      .phrase-stage-band .stage{font-size:14px;padding-block:1px}
+      .original-phrases h1 svg{width:32px}
+      .original-phrases .phrases li{grid-template-columns:26px minmax(0,1fr) clamp(54px,19vw,72px);gap:3px}
+      .original-phrases .line strong{font-size:15px}
+      .original-phrases .line span{font-size:10px}
+    }
+  `;
+  screen.getRootNode().append(style);
   const status = element('output','','status');
   status.setAttribute('role','status');
   const list = element('ol','','phrases');
@@ -96,12 +272,22 @@ export function mountPurplePhrases(host, {items, index, available, play, open, b
     line.append(hanzi,element('span',item[1]),element('span',item[2]));
     const hear = control('Прослушать '+item[0],()=>play(item,status),'image-control hear');
     hear.disabled = !available(item);
-    hear.append(streetIcon('audio','purple'));
+    const skin=art(isSecond?[187,90,54,30]:[182,90,58,32]);
+    skin.dataset.phraseSkin='audio';
+    skin.style.clipPath='inset(5% 3% 6% 3% round 99px)';
+    hear.setAttribute('aria-label','Прослушать '+item[0]);
+    hear.replaceChildren(skin);
     row.append(order,line,hear);
     list.append(row);
   }
   screen.append(list,status);
   navigation(screen,back,next,'Далее',(index+1)+'/2');
+  const nav=screen.querySelector('nav');
+  for(const [button,kind,rect] of [[nav.firstElementChild,'back',[6,437,68,39]],[nav.lastElementChild,'next',[175,437,69,39]]]){
+    const skin=art(isSecond && kind==='next' ? [177,437,68,39] : rect);skin.dataset.phraseSkin=kind;
+    skin.style.clipPath='inset(4% 3% 4% 3% round 99px)';
+    button.replaceChildren(skin);
+  }
 }
 
 const resultPages = {
@@ -116,14 +302,17 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
     const source='../panda-lesson1-08-results.png';
     const {screen,art}=page(host,source,[386,473]);
     screen.classList.add('final-results');
-    const brand=streetBrand('final-brand');
+    const brand=art([0,0,386,31]);brand.classList.add('final-brand');brand.dataset.resultSkin='brand';
+    brand.setAttribute('role','img');brand.setAttribute('aria-label','Panda Street HSK2');brand.removeAttribute('aria-hidden');
+    const band=element('div','','final-stage-band');band.append(art([0,31,110,24]),element('strong','Урок 1 · 8/8'),art([276,31,110,24]));
+    screen.style.setProperty('--result-frame','url("'+new URL('../docs/design-lock/lesson1-purple/panda-lesson1-08-results.png',import.meta.url).href+'")');
     const title=element('h1','Итоги урока 总结','final-title');
-    title.prepend(streetIcon('trophy','gold'));
+    const titleArt=art([54,53,45,38]);titleArt.dataset.resultSkin='chart';title.prepend(titleArt);
     const body=element('section','','final-body');
     const finished=checks>0 && completed===checks;
     const coreFinished=['Аудирование','Диалог','Конструктор','Street Challenge'].every(label=>rows.some(row=>row.label===label&&row.done));
     const award=element('div','','final-award');
-    award.append(streetIcon('trophy','gold'));
+    const medal=art([37,96,72,62]);medal.dataset.resultSkin='medal';award.append(medal);
     const message=element('div');
     message.append(element('h2',finished?'Урок 1 пройден!':'Итоги урока 1'),element('p',finished?'Отличная работа!':coreFinished?'Основные задания выполнены':'Продолжай практику!'));
     award.append(message);
@@ -135,7 +324,9 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
       ['Произношение','Не оценено','mic']
     ]){
       const metric=element('div','','final-metric');
-      metric.append(streetIcon(icon,'purple'),element('strong',label),element('span',value));
+      const rect=({speech:[59,161,31,29],headphones:[174,161,34,29],mic:[299,159,29,33]})[icon];
+      const skin=art(rect);skin.dataset.resultSkin=icon;
+      metric.append(skin,element('strong',label),element('span',value));
       metrics.append(metric);
     }
     const progress=element('div','','final-progress');
@@ -181,10 +372,76 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
       .final-nav .primary{flex:1;border:2px solid #f4c8ff;border-radius:28px;background:linear-gradient(#c64cff,#7900cf 48%,#520096);font-size:clamp(17px,5.3vw,24px);min-height:48px;box-shadow:0 2px 4px #8f4b1544}
       @media(max-height:700px){.final-body{gap:3px;padding:3px}.final-metric svg{width:25px;height:25px}.final-checks li{padding:3px 1px}.final-panda{max-height:13dvh}}
     `;
-    screen.append(style,brand,title,body,nav);
+    style.textContent+=`
+      .screen.final-results{border:6px solid #d38c29;border-image:var(--result-frame) 11 11 11 11 stretch;border-radius:20px;padding:0 4px 4px;gap:3px;background:linear-gradient(90deg,#ffdfa4,#ffefcc 9%,#fff0cf 91%,#efb45e);box-shadow:none}
+      .final-brand{height:auto;aspect-ratio:386/31;width:100%;display:block}
+      .final-stage-band{position:relative;isolation:isolate;width:100%;height:clamp(22px,3.8dvh,33px);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;border-radius:0 0 11px 11px;background:linear-gradient(#563024,#a55b29 58%,#e0a14c)}
+      .final-stage-band>svg{position:absolute;z-index:-1;top:0;width:28%;height:100%;pointer-events:none}
+      .final-stage-band>svg:first-child{left:0}.final-stage-band>svg:last-child{right:0}
+      .final-stage-band strong{min-width:43%;white-space:nowrap;color:#39190a;text-align:center;font-size:clamp(14px,4.2vw,19px);padding:2px 12px;border:1px solid #b67328;border-radius:999px;background:linear-gradient(#fffdf0,#ffe5a7 70%,#ffd17f);box-shadow:inset 0 1px 2px #fff,0 1px 3px #64341b}
+      .final-title{border-radius:999px;background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a)}
+      .final-metric{background:linear-gradient(#fff9e8,#ffe3a7);border-color:#d5a252;box-shadow:inset 0 1px 2px #fff,0 2px 3px #9f571e44}
+      .final-award>svg,.final-metric>svg{mix-blend-mode:multiply}
+      /* CI592: keep result rows intact, soften bitmap boundaries and use
+         the available vertical space for the approved panda illustration. */
+      .final-body{gap:clamp(5px,1.1dvh,10px);background:linear-gradient(#fff6dc,#ffdda0)}
+      .final-award{gap:8px;justify-content:flex-start}
+      .final-award>svg{width:clamp(58px,22vw,88px);height:auto;max-height:82px;mask-image:radial-gradient(ellipse at center,#000 58%,transparent 77%)}
+      .final-title>svg,.final-metric>svg{mask-image:radial-gradient(ellipse at center,#000 55%,transparent 78%)}
+      .final-award h2{line-height:1.12}
+      .final-award p{line-height:1.17}
+      .final-metric{min-height:clamp(68px,10.5dvh,92px);justify-content:center}
+      .final-checks li{min-height:clamp(30px,4.6dvh,41px);padding:4px 2px}
+      .final-lower{position:relative;justify-content:flex-start;gap:3px}
+      .final-checks{flex:none}
+      .final-panda{flex:1 1 0;align-self:flex-end;width:62%;height:auto;max-height:32dvh;min-height:0;
+        clip-path:polygon(43% 0,100% 0,100% 100%,0 100%,0 57%,26% 47%,37% 30%,43% 12%);
+        mask-image:radial-gradient(ellipse at 68% 63%,#000 46%,#000 58%,transparent 88%)}
+      .final-nav .primary{min-height:48px;line-height:1.12;box-shadow:inset 0 1px 3px #f4caff,0 2px 3px #8f4b1544}
+      @media(max-height:700px){
+        .final-body{gap:3px}
+        .final-award>svg{max-height:45px}
+        .final-metric{min-height:54px}
+        .final-checks li{min-height:26px;padding:2px 1px}
+        .final-panda{max-height:15dvh;width:54%}
+      }
+
+      @media(max-height:700px){.screen.final-results{border-width:5px;padding:0 3px 3px;gap:2px}.final-stage-band{height:22px}.final-stage-band strong{font-size:14px;padding-block:1px}.final-award>svg{height:45px}}
+    `;
+    screen.append(style,brand,band,title,body,nav);
     return;
   }
   const {screen,art} = page(host,...resultPages[kind],8);
+  screen.classList.add('original-recap');
+  const original=rect=>purpleArt('01-words.png',[244,482],rect);
+  const brand=original([0,0,244,30]);brand.classList.add('recap-original-brand');
+  brand.setAttribute('role','img');brand.setAttribute('aria-label','Panda Street HSK2');brand.removeAttribute('aria-hidden');
+  screen.querySelector('.brand').replaceWith(brand);
+  const stage=screen.querySelector('.stage'),band=element('div','','recap-stage-band');
+  stage.replaceWith(band);band.append(original([0,30,61,23]),stage,original([183,30,61,23]));
+  const title=screen.querySelector('h1'),label=element('span',resultPages[kind][2]);
+  const cn=element('small',({errors:'错误分析',progress:'个人进度',summary:'总结'})[kind]||'总结');cn.lang='zh-Hans';
+  title.replaceChildren(streetIcon(kind==='errors'?'book':kind==='progress'?'chart':'trophy','gold'),label,cn);
+  screen.style.setProperty('--recap-frame','url("'+new URL('../docs/design-lock/lesson1-purple/screens/01-words.png',import.meta.url).href+'")');
+  const recapStyle=element('style');
+  recapStyle.textContent=`
+    .screen.original-recap{border:6px solid #d38c29;border-image:var(--recap-frame) 8 7 8 7 stretch;border-radius:20px;padding:0 3px 3px;gap:3px;background:linear-gradient(90deg,#ffdfa4,#ffefcc 9%,#fff0cf 91%,#efb45e)}
+    .recap-original-brand{width:100%;height:auto;aspect-ratio:244/30;display:block;flex:none}
+    .recap-stage-band{position:relative;isolation:isolate;width:100%;height:clamp(23px,3.8dvh,33px);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;border-radius:0 0 11px 11px;background:linear-gradient(#563024,#a55b29 58%,#e0a14c)}
+    .recap-stage-band>svg{position:absolute;z-index:-1;top:0;width:25%;height:100%;pointer-events:none}
+    .recap-stage-band>svg:first-child{left:0}.recap-stage-band>svg:last-child{right:0}
+    .recap-stage-band .stage{white-space:nowrap;min-width:43%;text-align:center;font-size:clamp(14px,4.2vw,19px);background:linear-gradient(#fffdf0,#ffe5a7 70%,#ffd17f);box-shadow:inset 0 1px 2px #fff,0 1px 3px #64341b}
+    .original-recap h1{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:2px 5px;border-radius:999px;background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a);box-shadow:inset 0 1px 2px white,0 2px 2px #9f571e99;font-size:clamp(16px,4.8vw,22px);font-weight:900}
+    .original-recap h1 svg{width:clamp(26px,9vw,38px);height:32px;flex:none}
+    .original-recap h1 small{font-size:.72em;white-space:nowrap}
+    .original-recap .results-list li{border-radius:13px;background:linear-gradient(#fffaf0,#ffe6b4);box-shadow:inset 0 1px 2px #fff}
+    .original-recap .completion{width:min(59%,210px)}
+    .original-recap .results-errors .results-list li{font-size:clamp(15px,4.4vw,20px);line-height:1.3}
+    .original-recap nav .nav-arrow{width:clamp(72px,27vw,105px);height:44px}
+    .original-recap nav .nav-arrow svg{width:100%;height:100%;display:block}
+    @media(max-height:700px){.screen.original-recap{border-width:5px;gap:2px}.recap-stage-band{height:22px}.recap-stage-band .stage{font-size:14px;padding-block:1px}.original-recap h1 svg{height:25px}.original-recap .completion{width:min(48%,170px)}}
+  `;
+  screen.getRootNode().append(recapStyle);
   const body = element('section','','results results-'+kind);
   if (kind === 'results') {
     const trophy = art([19,58,139,61]);
@@ -219,6 +476,11 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
   }
   screen.append(body);
   navigation(screen,back,next,kind==='results'?'На обложку':'Далее',({errors:'1/4',progress:'2/4',summary:'3/4',results:'4/4'})[kind]);
+  const nav=screen.querySelector('nav');
+  for(const [button,rect] of [[nav.firstElementChild,[6,437,68,39]],[nav.lastElementChild,[173,437,68,39]]]){
+    if(!button.classList.contains('nav-arrow'))continue;
+    const skin=original(rect);skin.style.clipPath='inset(5% 3% 5% 3% round 99px)';button.replaceChildren(skin);
+  }
 }
 
 const teachingPages = {
@@ -229,6 +491,39 @@ const teachingPages = {
 
 export function mountPurpleTeaching(host, {kind, rows, back, next, practice, examples, note}) {
   const {screen,art} = page(host,...teachingPages[kind]);
+  screen.classList.add('original-teaching');
+  const original=rect=>purpleArt('01-words.png',[244,482],rect);
+  const oldBrand=screen.querySelector('.brand');
+  const brand=original([0,0,244,30]);brand.classList.add('teaching-original-brand');
+  brand.setAttribute('role','img');brand.setAttribute('aria-label','Panda Street HSK2');brand.removeAttribute('aria-hidden');
+  oldBrand.replaceWith(brand);
+  const stage=screen.querySelector('.stage'),band=element('div','','teaching-stage-band');
+  stage.replaceWith(band);band.append(original([0,30,61,23]),stage,original([183,30,61,23]));
+  const title=screen.querySelector('h1');
+  const titleIcon=streetIcon(kind==='writing'?'pen':kind==='secrets'?'bulb':'book','gold');
+  const label=element('span',teachingPages[kind][2]);
+  const cn=element('small',({writing:'写字',secrets:'语言技巧',constructions:'句型'})[kind]);cn.lang='zh-Hans';
+  title.replaceChildren(titleIcon,label,cn);
+  screen.style.setProperty('--teaching-frame','url("'+new URL('../docs/design-lock/lesson1-purple/screens/01-words.png',import.meta.url).href+'")');
+  const style=element('style');
+  style.textContent=`
+    .screen.original-teaching{border:6px solid #d38c29;border-image:var(--teaching-frame) 8 7 8 7 stretch;border-radius:20px;padding:0 3px 3px;gap:3px;background:linear-gradient(90deg,#ffdfa4,#ffefcc 9%,#fff0cf 91%,#efb45e)}
+    .teaching-original-brand{width:100%;height:auto;aspect-ratio:244/30;display:block;flex:none}
+    .teaching-stage-band{position:relative;isolation:isolate;width:100%;height:clamp(23px,3.8dvh,33px);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;border-radius:0 0 11px 11px;background:linear-gradient(#563024,#a55b29 58%,#e0a14c)}
+    .teaching-stage-band>svg{position:absolute;z-index:-1;top:0;width:25%;height:100%;pointer-events:none}
+    .teaching-stage-band>svg:first-child{left:0}.teaching-stage-band>svg:last-child{right:0}
+    .teaching-stage-band .stage{white-space:nowrap;min-width:43%;text-align:center;font-size:clamp(14px,4.2vw,19px);background:linear-gradient(#fffdf0,#ffe5a7 70%,#ffd17f);box-shadow:inset 0 1px 2px #fff,0 1px 3px #64341b}
+    .original-teaching h1{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:2px 5px;border-radius:999px;background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a);box-shadow:inset 0 1px 2px white,0 2px 2px #9f571e99;font-size:clamp(15px,4.5vw,22px);font-weight:900}
+    .original-teaching h1 svg{width:clamp(26px,9vw,38px);height:32px;flex:none}
+    .original-teaching h1 small{font-size:.72em;white-space:nowrap}
+    .original-teaching .teaching-row{border-radius:18px;background:linear-gradient(155deg,#fffaf0,#fff0d6 64%,#ffe4b6);box-shadow:inset 0 1px 2px #fff,0 2px 3px #9f571e44}
+    .original-teaching .teaching-copy strong{font-weight:900}
+    .original-teaching .teaching-copy span{font-size:clamp(12px,3.6vw,16px);font-weight:600;line-height:1.16}
+    .original-teaching nav .nav-arrow{width:clamp(72px,27vw,105px);height:44px}
+    .original-teaching nav .nav-arrow svg{width:100%;height:100%;display:block}
+    @media(max-height:700px){.screen.original-teaching{border-width:5px;gap:2px}.teaching-stage-band{height:22px}.teaching-stage-band .stage{font-size:14px;padding-block:1px}.original-teaching h1 svg{height:25px}}
+  `;
+  screen.getRootNode().append(style);
   const list = element('div','','teaching');
   if(kind==='writing')list.classList.add('writing-cards');
   for (const row of rows) {
@@ -265,6 +560,46 @@ export function mountPurpleTeaching(host, {kind, rows, back, next, practice, exa
     actions.append(control('К упражнению',practice,'primary'));
     screen.append(actions);
   }
-  navigation(screen,back,next,'Далее',undefined,kind==='writing'
-    ? [art([9,353,68,33]),art([184,353,67,33])] : undefined);
+  navigation(screen,back,next,'Далее',String(teachingPages[kind][3])+'/8');
+  const nav=screen.querySelector('nav');
+  for(const [button,rect] of [[nav.firstElementChild,[6,437,68,39]],[nav.lastElementChild,[173,437,68,39]]]){
+    const skin=original(rect);skin.style.clipPath='inset(5% 3% 5% 3% round 99px)';button.replaceChildren(skin);
+  }
+}
+
+// Edge extensions are sampled at the artwork's native horizontal scale, not
+// enlarged using SVG slice. Adjacent rows match the original exactly.
+function mountCoverEdgeFill(screen,original,upper,lower){
+  const paint=(canvas,top)=>{
+    const {width,height}=canvas.getBoundingClientRect();
+    if(!width||height<.5)return;
+    const h=Math.max(1,Math.round(height*941/width));
+    if(canvas.width===941&&canvas.height===h&&canvas.dataset.painted==='yes')return;
+    canvas.width=941;canvas.height=h;
+    const ctx=canvas.getContext('2d');
+    const n=top?49:100;
+    for(let y=0;y<h;y++){
+      const d=top?h-1-y:y;
+      // Reflect once, with progressively shorter steps. Never tile flowers or paving.
+      const offset=Math.min(n-1,Math.floor(n*(1-Math.exp(-d/n))));
+      const sy=top?50+offset:1671-offset;
+      ctx.drawImage(original,0,sy,941,1,0,y,941,1);
+    }
+    // Fade distant extensions slightly, never the main art or its joining edge.
+    const edge=top?0:h, seam=top?h:0;
+    const gradient=ctx.createLinearGradient(0,edge,0,seam);
+    gradient.addColorStop(0,top?'rgba(5,16,63,.97)':'rgba(19,12,32,.9)');
+    gradient.addColorStop(.48,top?'rgba(5,16,63,.58)':'rgba(19,12,32,.48)');
+    gradient.addColorStop(.86,'rgba(0,0,0,0)');
+    gradient.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,941,h);
+    canvas.dataset.painted='yes';
+  };
+  const refresh=()=>{
+    if(!screen.isConnected){observer.disconnect();return;}
+    paint(upper,true);paint(lower,false);
+  };
+  const observer=new ResizeObserver(refresh);
+  observer.observe(upper);observer.observe(lower);refresh();
+  return ()=>observer.disconnect();
 }

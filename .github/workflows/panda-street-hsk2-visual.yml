@@ -4,6 +4,7 @@ on:
     branches:
       - 'feature/street-hsk2-coffee-pilot-20261130'
       - 'feature/street-hsk2-lesson1-purple-approved-*'
+      - 'feature/street-hsk2-original-layer-pilot-*'
   workflow_dispatch:
   pull_request:
     paths:
@@ -18,7 +19,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    if: startsWith(github.head_ref, 'feature/street-hsk2-') || github.ref == 'refs/heads/feature/street-hsk2-coffee-pilot-20261130' || startsWith(github.ref, 'refs/heads/feature/street-hsk2-lesson1-purple-approved-')
+    if: startsWith(github.head_ref, 'feature/street-hsk2-') || github.ref == 'refs/heads/feature/street-hsk2-coffee-pilot-20261130' || startsWith(github.ref, 'refs/heads/feature/street-hsk2-lesson1-purple-approved-') || startsWith(github.ref, 'refs/heads/feature/street-hsk2-original-layer-pilot-')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -49,7 +50,7 @@ jobs:
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" || true' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:4173/panda-street-hsk2-pilot.html >/dev/null && break; sleep 1; done
-          if [[ "$HEAD_BRANCH" == feature/street-hsk2-lesson1-purple-approved-* ]]; then
+          if [[ "$HEAD_BRANCH" == feature/street-hsk2-lesson1-purple-approved-* || "$HEAD_BRANCH" == feature/street-hsk2-original-layer-pilot-* ]]; then
             python scripts/import_street_hsk2_purple_assets.py --verify
             python scripts/verify_street_hsk2_purple_browser.py
           else
