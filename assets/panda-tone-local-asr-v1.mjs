@@ -14,12 +14,12 @@ export function loadLocalChinese(){
  })().catch(e=>{try{model?.terminate()}catch{}model=null;modelPromise=null;throw e});
  return modelPromise;
 }
-async function decodeChinese(samples,sampleRate,grammar=null){
+async function decodeChinese(samples,sampleRate,grammar=null,timeoutMs=1800){
  const m=await loadLocalChinese();
  return new Promise((resolve,reject)=>{
   const rec=new m.KaldiRecognizer(sampleRate,grammar?JSON.stringify(grammar):undefined);let done=false,finalizing=false;
   const finish=(error,result)=>{if(done)return;done=true;clearTimeout(timer);try{rec.remove()}catch{};error?reject(error):resolve(result)};
-  const timer=setTimeout(()=>finish(Error('asr-timeout')),10000);
+  const timer=setTimeout(()=>finish(Error('asr-timeout')),timeoutMs);
   rec.on('error',()=>finish(Error('asr-recognition-error')));
   rec.on('result',msg=>{const r=msg.result||{};const words=Array.isArray(r.result)?r.result:[];const confidence=words.length&&words.every(w=>Number.isFinite(w.conf))?Math.min(...words.map(w=>w.conf)):null;finish(null,{text:String(r.text||'').replace(/\s+/gu,''),confidence})});
   rec.on('partialresult',()=>{if(!done&&!finalizing){finalizing=true;try{rec.retrieveFinalResult()}catch(e){finish(e)}}});
@@ -63,19 +63,21 @@ export function needsContextRetry(primary,allowed,knownPhrase=()=>false){
 export async function transcribeLocalChinese(samples,sampleRate,{allowed=[],knownPhrase=()=>false,streamedPrimary=null}={}){
  const pcm=prepareLocalASR(samples,sampleRate);
  const started=performance.now();await loadLocalChinese();
+ const deadline=performance.now()+2200;
+ const remaining=()=>Math.max(0,deadline-performance.now());
  const modelWaitMs=Math.round(performance.now()-started);
  const primaryStart=performance.now();
  const attempt=streamedPrimary?await streamedPrimary:null;
  // A broken/quiet PCM tap falls back to the original normalized recording.
  const streamed=attempt&&attempt.audioSeconds>=samples.length/sampleRate*.70&&attempt.peak>=.012?attempt:null;
- const primary=streamed||await decodeChinese(pcm,sampleRate);
+ const primary=streamed||await decodeChinese(pcm,sampleRate,null,Math.max(1,remaining()));
  const primaryMs=Math.round(performance.now()-primaryStart);
  const timing=streamed?.timing||{modelWaitMs,primaryMs,retryMs:0,passes:1,streaming:false};
- if(!needsContextRetry(primary,allowed,knownPhrase))return {...primary,timing};
+ if(!needsContextRetry(primary,allowed,knownPhrase)||remaining()<400)return {...primary,timing};
  const grammar=toneGrammar(allowed);
  const retryStart=performance.now();
  try{
-  const secondary=await decodeChinese(pcm,sampleRate,grammar);
+  const secondary=await decodeChinese(pcm,sampleRate,grammar,Math.max(1,remaining()));
   const candidate=chooseContextCandidate(primary,secondary,allowed);
   return {...primary,...(candidate?{candidate}:{}),timing:{...timing,retryMs:Math.round(performance.now()-retryStart),passes:2}};
  }catch{return {...primary,timing:{...timing,retryMs:Math.round(performance.now()-retryStart),passes:2}}}
@@ -100,7 +102,7 @@ export function createLocalChineseStream(){
   if(rec){send(copy);return}queue.push(copy);
   if(!loading){loading=true;const waitAt=performance.now();loadLocalChinese().then(m=>{if(done)return;modelWaitMs=Math.round(performance.now()-waitAt);try{rec=new m.KaldiRecognizer(rate);rec.on('error',()=>settle(null));rec.on('result',msg=>ack(msg.result,true));rec.on('partialresult',msg=>ack(msg.result,false));rec.setWords(true);for(const q of queue)send(q);queue=[];finalize()}catch{settle(null)}}).catch(()=>settle(null));}
  }
- return {push,finish(){if(!ended){ended=true;stopAt=performance.now();if(frames<rate*.12||!loading){settle(null)}else if(!done){timer=setTimeout(()=>settle(null),10000);finalize()}}return result},cancel:()=>settle(null)};
+ return {push,finish(){if(!ended){ended=true;stopAt=performance.now();if(frames<rate*.12||!loading){settle(null)}else if(!done){timer=setTimeout(()=>settle(null),1200);finalize()}}return result},cancel:()=>settle(null)};
 }
 
 export function disposeLocalChinese(){try{model?.terminate()}catch{}model=null;modelPromise=null}
