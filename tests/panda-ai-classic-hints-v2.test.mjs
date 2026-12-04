@@ -149,3 +149,12 @@ test('parallel pitch precomputation preserves the exact V6 contour and boundarie
  const buffer={sampleRate,getChannelData:()=>samples};const tokens=['你','好'];
  assert.deepEqual(analyzePrompt(buffer,tokens,{precomputedPitch:wordPitch(buffer)}),analyzePrompt(buffer,tokens));
 });
+
+import {needsContextRetry,isKnownTonePhrase} from '../assets/panda-tone-local-asr-v1.mjs';
+test('recognized known phrase receives tone graph without redundant contextual decoding',()=>{
+ const allowed=['下午好'];
+ assert.equal(needsContextRetry({text:'我很好',confidence:.9},allowed,isKnownTonePhrase),false);
+ assert.equal(needsContextRetry({text:'我很好',confidence:.5},allowed,isKnownTonePhrase),true);
+ assert.equal(needsContextRetry({text:'未知',confidence:.9},allowed,isKnownTonePhrase),true);
+ assert.equal(needsContextRetry({text:'下午好',confidence:.3},allowed,isKnownTonePhrase),false);
+});
