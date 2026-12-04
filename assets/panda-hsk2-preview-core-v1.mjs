@@ -41,9 +41,9 @@ const curriculum=window.PANDA_HSK1_FOUNDATIONS||[];
 const dayParams=new URLSearchParams(location.search);
 const dayLaunch=dayParams.get('practice')==='day';
 const callPilot=dayParams.get('call')==='1'&&!dayParams.has('scenario')&&((dayLaunch&&dayParams.get('from')==='hsk2-lesson1')||(dayParams.get('lesson')==='1'&&dayParams.get('from')==='hsk1-first'));
-let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0;
+let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0,localAsrPending=false;
 const callTone=callPilot&&!dayLaunch&&dayParams.get('tone')==='1'?createCallToneCapture():null;
-if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent='Распознавание выполняет браузер и может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
+if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent=dayParams.get('localasr')==='1'?'При включённой проверке тонов китайская модель (около 42 МБ) загружается на устройство. Голос обрабатывается локально и не сохраняется. Если отключить проверку тонов, браузер может отправлять звук своей внешней службе распознавания.':'Распознавание выполняет браузер и может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
 let callConnected=false,callSeq=0,callRate=dayLaunch?1:.8,callSinkId='';
 let callVoice=null,callHints=null,callUtterance=null;
 if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=3')}catch{}}
@@ -89,7 +89,7 @@ function note(text){$('status').textContent=text||''}
 function pose(value){clearTimeout(poseTimer);rig.setState(value)}
 function happy(){pose('happy');poseTimer=setTimeout(()=>pose('idle'),1300)}
 function stopAudio(){if(callVoice){callSeq++;callVoice.cancel()}const a=audio;audio=null;clearTimeout(audioBufferTimer);cancelAnimationFrame(audioFrame);if(a){a.onplaying=a.onended=a.onerror=a.onpause=a.onwaiting=a.onstalled=a.onloadedmetadata=a.ontimeupdate=a.onseeked=a.oncanplay=null;a.pause()}$('hear').classList.remove('playing');rig.setLevel(0);pandaVisualAudioLevel=0;if($('character').dataset.state==='talking')pose('idle')}
-function stopRecognition(){finalizeSpeech=null;cancelStandaloneTone();callTone?.cancelCapture();clearTimeout(watchdog);clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);epoch++;const r=recognition;recognition=null;state.active=false;micActivatedAt=0;if(r){r.onstart=r.onaudiostart=r.onspeechstart=r.onspeechend=r.onresult=r.onerror=r.onend=r.onnomatch=null;try{r.abort()}catch{}}if($('character').dataset.state==='listening')pose('idle');updateMic()}
+function stopRecognition(){localAsrPending=false;finalizeSpeech=null;cancelStandaloneTone();callTone?.cancelCapture();clearTimeout(watchdog);clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);epoch++;const r=recognition;recognition=null;state.active=false;micActivatedAt=0;if(r){r.onstart=r.onaudiostart=r.onspeechstart=r.onspeechend=r.onresult=r.onerror=r.onend=r.onnomatch=null;try{r.abort()}catch{}}if($('character').dataset.state==='listening')pose('idle');updateMic()}
 function updateMic(){$('mic').setAttribute('aria-pressed',String(state.active));$('mic').textContent=state.active?'■':'🎙';$('mic').setAttribute('aria-label',state.active?'Остановить распознавание':'Ответить Панде голосом')}
 let blockedPlayback=null;
 function play(entry=null,retry=0){
@@ -949,7 +949,32 @@ function selectPandaSpeech563(result, allowProfessionRecovery) {
  return {...first,text:key(first.text).endsWith('吗')?'你是医生吗？':'你是医生？',original:first.text,recovered:true};
 }
 function cancelStandaloneTone(){clearTimeout(standaloneToneTimer);standaloneToneTimer=0;}
+// V9 is opt-in. Unlike Web Speech, this route decodes a single recorded blob
+// and uses exactly the same PCM samples for ASR and pitch analysis.
+async function startLocalToneAnswer(){
+ if(!callConnected)return;
+ if(state.active){if(finalizeSpeech&&Date.now()-micActivatedAt>350)finalizeSpeech();return;}
+ if(!state.speechConsent){$('speech-dialog').showModal();return}
+ cancelFollowup();stopAudio();stopRecognition();const token=++epoch;state.active=true;localAsrPending=true;micActivatedAt=Date.now();updateMic();callTone.loading();note('Загружаю локальное распознавание китайского…');
+ const valid=()=>epoch===token&&callConnected&&localAsrPending;
+ try{
+  const asr=await import('./panda-tone-local-asr-v1.mjs?v=1');await asr.loadLocalChinese();if(!valid())return;
+  const ok=await callTone.begin();if(!valid())return;
+  if(!ok){stopRecognition();showMicRecovery('Не удалось записать голос. Проверь разрешение микрофона.');return}
+  micActivatedAt=Date.now();pose('listening');note('Говори по-китайски. Нажми Стоп после ответа.');
+  const finish=()=>{if(!valid()||!finalizeSpeech)return;finalizeSpeech=null;clearTimeout(standaloneToneTimer);standaloneToneTimer=0;note('Анализирую запись…');
+   callTone.finishLocal({recognize:asr.transcribeLocalChinese,valid,onTranscript:({text,confidence})=>{
+    if(!valid())return;
+    if(!text){stopRecognition();showMicRecovery('Не распознаны слова. Повтори или ответь текстом.');return;}
+    if(!Number.isFinite(confidence)||confidence<.65){stopRecognition();$('message').value=text;note('Распознано неуверенно: '+text+'. Проверь текст и отправь.');return;}
+    state.confidence=confidence;submit(text);state.confidence=null;
+   },onDone:()=>{if(valid()){stopRecognition();showMicRecovery('Локальный анализ не завершён. Повтори или ответь текстом.')}}});
+  };
+  finalizeSpeech=finish;standaloneToneTimer=setTimeout(finish,6500);
+ }catch{if(valid()){callTone.unavailable('local-asr-failed');stopRecognition();showMicRecovery('Не удалось загрузить локальную модель. Можно отключить эксперимент и отвечать обычным голосом.');}}
+}
 async function startRecognition(skipTone=false){
+ if(callTone?.isEnabled()&&dayParams.get('localasr')==='1')return startLocalToneAnswer();
  cancelStandaloneTone();
  if(callPilot&&!callConnected)return;
  if(state.active){

@@ -25,6 +25,7 @@ jobs:
           node --check assets/hsk1-first-v189.js
           node --check assets/panda-ai-call-tone-worker-v1.mjs
           node --check assets/panda-ai-call-tone-capture-v1.mjs
+          node --check assets/panda-tone-local-asr-v1.mjs
       - name: Voice and isolation regression
         run: node --test tests/panda-ai-call-voice-v1.test.mjs tests/panda-ai-call-reactions-v1.test.mjs tests/panda-ai-xiaoxiao-voice-boundary-v1.test.mjs tests/panda-ai-classic-hints-v2.test.mjs
       - name: V6 diagnostic on existing Xiaoxiao recordings
@@ -78,6 +79,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Install audio fixture decoder
         run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Prepare pinned local Chinese model for V9 test
+        run: bash scripts/prepare-panda-tone-local-asr.sh
       - name: Check both call flows with real browser and MP3 playback
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/panda-call.log 2>&1 &

@@ -67,7 +67,7 @@ async function mount(){
  const toneDetailBody=document.createElement('div');toneDetailBody.className='pgc-tone-detail-body';toneDialog.append(toneHeading,toneDetailBody);
  const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!=null)a.textContent=txt;return a;};
  const openTone=()=>{if(!toneDialog.open)toneDialog.showModal()};
- const reasons={'unsupported-phrase':'фраза вне пилота','uncertain-text':'текст распознан неуверенно','unsupported-device':'устройство не поддерживает запись','capture-unavailable':'нет доступа к записи','microphone-conflict':'возможен конфликт микрофона; используй отдельный тест','capture-error':'ошибка записи','empty-recording':'нет записи','capture-timeout':'запись не завершилась','capture-too-long':'запись слишком длинная','decode-or-worker':'не удалось декодировать запись','worker-error':'ошибка модуля анализа','worker-timeout':'анализ не завершился','bridge-unavailable':'модуль не подключён','text-only':'введён текст, не голос','cancelled':'запись отменена','insufficient-signal':'не обнаружена речь','insufficient-pitch':'не удалось выделить высоту голоса','insufficient-boundary-evidence':'не удалось разделить слоги','unsupported-input':'неподдерживаемая запись'};
+ const reasons={'local-asr-failed':'локальное распознавание недоступно','asr-no-text':'слова не распознаны','unsupported-phrase':'фраза вне пилота','uncertain-text':'текст распознан неуверенно','unsupported-device':'устройство не поддерживает запись','capture-unavailable':'нет доступа к записи','microphone-conflict':'возможен конфликт микрофона; используй отдельный тест','capture-error':'ошибка записи','empty-recording':'нет записи','capture-timeout':'запись не завершилась','capture-too-long':'запись слишком длинная','decode-or-worker':'не удалось декодировать запись','worker-error':'ошибка модуля анализа','worker-timeout':'анализ не завершился','bridge-unavailable':'модуль не подключён','text-only':'введён текст, не голос','cancelled':'запись отменена','insufficient-signal':'не обнаружена речь','insufficient-pitch':'не удалось выделить высоту голоса','insufficient-boundary-evidence':'не удалось разделить слоги','unsupported-input':'неподдерживаемая запись'};
  q('.pgc-tone-enabled').onchange=e=>{bridge()?.callPilot?.setToneEnabled(e.target.checked);toneKey='';renderTone(bridge()?.callPilot?.tone?.());};
  function makeCurve(s,large=false){
   const cell=el('span','pgc-tone-cell');cell.append(el('b','',s.han+' '+s.py),el('small','pgc-tone-number',s.expected===null?'контекст':s.expected===0?'нейтр.':s.lexical!==s.expected?s.lexical+' → '+s.expected:String(s.expected)));
@@ -83,7 +83,7 @@ async function mount(){
   result=!q('.pgc-tone-enabled').checked?{status:'off'}:result??{status:'unavailable',reason:'bridge-unavailable'};
   root.dataset.toneStatus=result.status;
   const key=JSON.stringify(result);if(key===toneKey)return;toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.hidden=false;const footer=tonePanel.closest('.pgc-ref-response');if(footer)footer.scrollTop=0;
-  const stateText=({idle:'ожидаю голосовой ответ',recording:'говори сейчас…',processing:'анализ…',measured:'контуры готовы',off:'выключено'}[result.status]||reasons[result.reason]||'нет надёжного сигнала');
+  const stateText=({idle:'ожидаю голосовой ответ',loading:'загрузка модели китайского…',recording:'говори сейчас…',processing:'анализ…',measured:'контуры готовы',off:'выключено'}[result.status]||reasons[result.reason]||'нет надёжного сигнала');
   const label=el('span','pgc-tone-label','🐼 Panda Tone AI · '+(result.status==='measured'?'Контуры тонов':stateText));tonePanel.append(label);
   if(result.referenceOnly&&result.status==='measured')label.textContent='Panda Tone AI · '+result.phrase+' (текст не проверен)';
   const addTest=parent=>{const test=el('button','pgc-tone-sample','Отдельный тест: 你好');test.type='button';test.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active){label.textContent='Panda Tone AI · дождись окончания реплики';return;}if(toneDialog.open)toneDialog.close();closeComposer();p.recordTone?.('你好');};parent.append(test)};
@@ -139,7 +139,7 @@ async function mount(){
   q('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');
   const speaking=cs.voiceBusy||snap.pose==='talking';
   q('.pgc-phase').textContent=speaking?'Панда говорит…':snap.active?'Панда слушает…':cs.done?'Диалог завершён':'Твой ответ';
-  q('.pgc-speak').disabled=speaking||cs.done||(!snap.active&&pilot.tone?.()?.status==='recording');q('.pgc-speak').classList.toggle('recording',snap.active);
+  q('.pgc-speak').disabled=speaking||cs.done||['loading','processing'].includes(pilot.tone?.()?.status)||(!snap.active&&pilot.tone?.()?.status==='recording');q('.pgc-speak').classList.toggle('recording',snap.active);
   q('.pgc-speak span').textContent=snap.active?'Стоп':'Говорить';q('.pgc-speak').setAttribute('aria-label',snap.active?'Остановить запись':'Говорить');
   q('.pgc-repeat').disabled=!snap.audioAvailable||cs.voiceBusy;
   q('.pgc-speed span').textContent=String(rate)+'×';q('.pgc-speed').setAttribute('aria-label','Скорость '+rate+'×');

@@ -248,5 +248,27 @@ try{
   results.push({tag:'tone-browser-recording-fixture',status:'pass'});
  }catch(e){results.push({tag:'tone-browser-recording-fixture',status:'fail',error:String(e)});await capturePage?.screenshot({path:dir+'/tone-recording-fixture-failure.png'}).catch(()=>{})}
  finally{await captureBrowser?.close()}
+ // V9: no mocked ASR result. The same browser microphone fixture is decoded
+ // by Vosk and pitch worker; test actual recognized text and dialogue advance.
+ let localBrowser=null,localPage=null;
+ try{
+  const wav=path.resolve(dir,'tone-fixture.wav');
+  localBrowser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+wav+'%noloop']});
+  localPage=await localBrowser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true,permissions:['microphone']});
+  await localPage.addInitScript(()=>{window.pandaMicRequests=0;const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=(...args)=>{window.pandaMicRequests++;return original(...args)};class ForbiddenSpeech{constructor(){throw Error('V9 must not open browser SpeechRecognition')}};window.SpeechRecognition=ForbiddenSpeech;window.webkitSpeechRecognition=ForbiddenSpeech;});
+  await localPage.goto(base+'panda-voice-pilot.html?call=1&lesson=1&from=hsk1-first&tone=1&localasr=1',{waitUntil:'domcontentloaded'});
+  await localPage.locator('.pgc-answer:enabled').click({timeout:30000});
+  await localPage.waitForFunction(()=>window.PandaApprovedBridge337.callPilot.snapshot().connected&&!window.PandaApprovedBridge337.callPilot.snapshot().voiceBusy,{},{timeout:20000});
+  await localPage.locator('.pgc-speak:enabled').click();
+  const consent=localPage.locator('#speech-allow');if(await consent.isVisible())await consent.click();
+  await localPage.waitForFunction(()=>document.querySelector('#pg-classic-call').dataset.toneStatus==='recording',{},{timeout:150000});
+  await localPage.waitForFunction(()=>['measured','unavailable'].includes(document.querySelector('#pg-classic-call').dataset.toneStatus),{},{timeout:45000});
+  const result=await localPage.evaluate(()=>window.PandaApprovedBridge337.callPilot.tone());
+  assert.equal(result.phrase,'你好',JSON.stringify(result));assert.equal(result.status,'measured',JSON.stringify(result));assert.equal(await localPage.evaluate(()=>window.pandaMicRequests),1,'Exactly one microphone request');
+  assert.equal(await localPage.locator('.pgc-tone-summary .pgc-tone-cell').count(),2);
+  await localPage.screenshot({path:dir+'/tone-v9-local-asr.png'});
+  results.push({tag:'tone-v9-single-recording-local-asr',status:'pass',phrase:result.phrase});
+ }catch(e){results.push({tag:'tone-v9-single-recording-local-asr',status:'fail',error:String(e)});await localPage?.screenshot({path:dir+'/tone-v9-local-asr-failure.png'}).catch(()=>{})}
+ finally{await localBrowser?.close()}
 }finally{await browser.close();fs.writeFileSync(dir+'/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2))}
 assert.ok(results.every(x=>x.status==='pass'),'one or more browser checks failed');

@@ -33,7 +33,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    publish('recording');return true;
   }catch{clearTimeout(timeout);if(active===s){cancelCapture();publish('unavailable',{reason:'capture-unavailable'})}return false}
  }
- async function analyze(blob,id,target,referenceOnly=false,manual=false){
+ async function analyze(blob,id,target,referenceOnly=false,manual=false,local=null){
   let context=null;
   try{
    if(!blob.size)throw Error('empty-recording');
@@ -43,6 +43,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    if(id!==seq||!enabled)return;
    if(decoded.duration>18||decoded.duration<.12)throw Error('unsupported-duration');
    const samples=Float32Array.from(decoded.getChannelData(0));
+   if(local){const transcript=await local.recognize(samples,decoded.sampleRate);if(id!==seq||!enabled||!local.valid())return;target=callToneTarget(transcript.text);referenceOnly=!Number.isFinite(transcript.confidence)||transcript.confidence<.85;local.onTranscript(transcript);if(!target){publish('unavailable',{phrase:transcript.text,reason:transcript.text?'unsupported-phrase':'asr-no-text'});return;}}
    // Record actual signal characteristics for diagnosis only. No grade from volume.
    let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
    const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
@@ -52,24 +53,24 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
    workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),20000);
    job.postMessage({text:target.zh,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
-  }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target.zh,reason:'decode-or-worker',manual,referenceOnly})}
-  finally{if(context)try{await context.close()}catch{}}
+  }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target?.zh||'',reason:local?'local-asr-failed':'decode-or-worker',manual,referenceOnly})}
+  finally{if(local&&local.valid())local.onDone();if(context)try{await context.close()}catch{}}
  }
- function finish(text,confidence,referenceOnly=false){
+ function finish(text,confidence,referenceOnly=false,local=null){
   const s=active;active=null;
-  if(!s){if(enabled&&result.status!=='unavailable')publish('unavailable',{reason:'empty-recording'});return;}
+  if(!s){if(enabled&&result.status!=='unavailable')publish('unavailable',{reason:'empty-recording'});if(local&&local.valid())local.onDone();return;}
   const target=callToneTarget(text);
   // Preserve the measured audio even when ASR is uncertain; do not claim its text is verified.
   const manual=referenceOnly;
   referenceOnly=referenceOnly||!Number.isFinite(confidence)||confidence<.85;
-  if(!target){s.discard=true;release(s);publish('unavailable',{reason:'unsupported-phrase'});return}
-  clearTimeout(s.timer);publish('processing',{phrase:target.zh,referenceOnly,manual});
+  if(!target&&!local){s.discard=true;release(s);publish('unavailable',{reason:'unsupported-phrase'});return}
+  clearTimeout(s.timer);publish('processing',{phrase:target?.zh||'',referenceOnly,manual});
   const rec=s.recorder;
-  if(!rec||rec.state==='inactive'){s.discard=true;release(s);publish('unavailable',{reason:'empty-recording',manual,referenceOnly,phrase:target.zh});return}
-  let stopTimer=setTimeout(()=>{s.discard=true;s.chunks=[];if(seq===s.id&&enabled)publish('unavailable',{reason:'capture-timeout',manual,referenceOnly,phrase:target.zh})},3000);
-  rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target,referenceOnly,manual)};
+  if(!rec||rec.state==='inactive'){s.discard=true;release(s);publish('unavailable',{reason:'empty-recording',manual,referenceOnly,phrase:target?.zh||''});if(local&&local.valid())local.onDone();return}
+  let stopTimer=setTimeout(()=>{s.discard=true;s.chunks=[];if(seq===s.id&&enabled)publish('unavailable',{reason:'capture-timeout',manual,referenceOnly,phrase:target?.zh||''});if(local&&local.valid())local.onDone()},3000);
+  rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target,referenceOnly,manual,local)};
   release(s);
  }
  function unavailable(reason){if(!enabled)return;cancelCapture();terminateWorker();seq++;publish('unavailable',{reason});}
- return Object.freeze({begin,finish,cancelCapture,reset,setEnabled,unavailable,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
+ return Object.freeze({begin,finish,finishLocal:local=>finish('',null,false,local),loading:()=>{reset();publish('loading')},cancelCapture,reset,setEnabled,unavailable,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
 }
