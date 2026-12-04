@@ -95,7 +95,19 @@ export async function transcribeLocalChinese(samples,sampleRate,{allowed=[],know
 
 // Stream the free recognizer during microphone capture. Vosk emits one
 // result/partialresult per waveform message; finalize only after all acks.
+// V27: normalize streaming ASR only. Preserve raw PCM for pitch and diagnostics.
+// Running peak prevents loudness pumping during pauses. Silence stays silent.
+export function createStreamingASRGain(){
+ let peak=0;
+ return samples=>{
+  let blockPeak=0;for(const x of samples){if(!Number.isFinite(x))return Float32Array.from(samples);blockPeak=Math.max(blockPeak,Math.abs(x));}
+  if(blockPeak>=.003)peak=Math.max(peak,blockPeak);
+  const gain=peak>=.003&&peak<.12?Math.min(12,.12/peak):1;
+  return Float32Array.from(samples,v=>v*gain);
+ };
+}
 export function createLocalChineseStream(){
+ const normalize=createStreamingASRGain();
  const started=performance.now();let rec=null,rate=null,queue=[],pending=0,ended=false,done=false,finalizing=false,frames=0,firstSentAt=null,stopAt=null,modelWaitMs=0,timer=0,peak=0;
  const parts=[];let resolve;
  const result=new Promise(r=>{resolve=r});
@@ -108,7 +120,7 @@ export function createLocalChineseStream(){
  function push(samples,sampleRate){
   if(done||ended||!(samples instanceof Float32Array)||!samples.length)return;
   if(!Number.isFinite(sampleRate)||sampleRate<8000||sampleRate>48000||(rate!==null&&rate!==sampleRate)){settle(null);return;}
-  rate=sampleRate;frames+=samples.length;for(const x of samples)peak=Math.max(peak,Math.abs(x));const copy=Float32Array.from(samples);
+  rate=sampleRate;frames+=samples.length;for(const x of samples)peak=Math.max(peak,Math.abs(x));const copy=normalize(samples);
   if(rec){send(copy);return}queue.push(copy);
   if(!loading){loading=true;const waitAt=performance.now();loadLocalChinese().then(m=>{if(done)return;modelWaitMs=Math.round(performance.now()-waitAt);try{rec=new m.KaldiRecognizer(rate);rec.on('error',()=>settle(null));rec.on('result',msg=>ack(msg.result,true));rec.on('partialresult',msg=>ack(msg.result,false));rec.setWords(true);for(const q of queue)send(q);queue=[];finalize()}catch{settle(null)}}).catch(()=>settle(null));}
  }
