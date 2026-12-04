@@ -1,5 +1,5 @@
 {
-  "version": 587,
+  "version": 588,
   "bytes": 132031436,
   "files": [
     "./assets/panda-ai-call-reference-v1.mjs?v=2",
@@ -4254,6 +4254,8 @@
     "./assets/panda-pitch-v5-fusion.mjs",
     "./assets/panda-pitch-v5-hann.mjs",
     "./assets/panda-pitch-v4-harmonic.mjs",
-    "./assets/panda-pitch-v5-strict.mjs"
+    "./assets/panda-pitch-v5-strict.mjs",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone2",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=14"
   ]
 }

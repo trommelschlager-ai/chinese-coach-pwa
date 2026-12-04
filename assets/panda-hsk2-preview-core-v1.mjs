@@ -41,7 +41,7 @@ const curriculum=window.PANDA_HSK1_FOUNDATIONS||[];
 const dayParams=new URLSearchParams(location.search);
 const dayLaunch=dayParams.get('practice')==='day';
 const callPilot=dayParams.get('call')==='1'&&!dayParams.has('scenario')&&((dayLaunch&&dayParams.get('from')==='hsk2-lesson1')||(dayParams.get('lesson')==='1'&&dayParams.get('from')==='hsk1-first'));
-const callTone=callPilot&&!dayLaunch?createCallToneCapture():null;
+const callTone=callPilot&&!dayLaunch&&dayParams.get('tone')==='1'?createCallToneCapture():null;
 if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent='Распознавание выполняет браузер и может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
 let callConnected=false,callSeq=0,callRate=dayLaunch?1:.8,callSinkId='';
 let callVoice=null,callHints=null,callUtterance=null;
@@ -1044,7 +1044,7 @@ async function startRecognition(skipTone=false){
   // Some mobile implementations deliver the final transcript after the end event.
   recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard&&!failed)fail(started?'Распознавание завершилось без результата. Попробуй Chrome или текст.':'Браузер не подключил службу распознавания. Открой ссылку напрямую в Chrome.')},1200);
  };
- if(callTone?.isEnabled()&&skipTone!==true){toneCaptureStarted=await callTone.begin();if(!valid()){callTone.cancelCapture();return;}}
+ if(callTone?.isEnabled()&&skipTone!==true){toneCaptureStarted=await callTone.begin();if(!valid())return;}
  // Start watchdog BEFORE r.start(): some implementations fire onstart synchronously.
  watchdog=setTimeout(()=>fail('Браузер не подключил распознавание за 7 секунд. Если ссылка открыта внутри мессенджера, выбери ⋮ → Открыть в браузере → Chrome.'),7000);
  try{r.start()}catch{

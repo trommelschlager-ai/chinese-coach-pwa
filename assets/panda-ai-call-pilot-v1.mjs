@@ -5,6 +5,7 @@ import {applyApprovedCallLayout} from './panda-ai-call-reference-v2.mjs?v=4';
 const params=new URLSearchParams(location.search);
 const hsk2=params.get('practice')==='day'&&params.get('from')==='hsk2-lesson1';
 const hsk1=params.get('lesson')==='1'&&params.get('from')==='hsk1-first';
+const tonePilot=hsk1&&params.get('tone')==='1';
 if(params.get('call')==='1'&&!params.has('scenario')&&(hsk1||hsk2))mount();
 async function mount(){
  const art='./assets/panda-ai-call-art-20261203/';
@@ -28,7 +29,7 @@ async function mount(){
  <p class="pgc-art-warning" hidden>Тестовый экран: графика ещё не импортирована.</p>
  <img class="pgc-wave" src="${art}wave.webp" alt="">
  </div>
- <dialog class="pgc-options"><h2>Настройки разговора</h2><label><input type="checkbox" class="pgc-ring-enabled" checked> Мелодия звонка</label><label><input type="checkbox" class="pgc-vibrate-enabled" checked> Вибрация</label><button type="button" class="pgc-output-select" hidden>Выбрать аудиовыход устройства</button><p>Пиньинь и перевод включаются отдельно кнопками под репликой.</p><label class="pgc-tone-setting" ${hsk2?'hidden':''}><input type="checkbox" class="pgc-tone-enabled" checked> Диагностика тонов (эксперимент)</label><p>Контуры голоса измеряются локально. Оценка правильности тонов пока не подтверждена.</p><button type="button" class="pgc-close">Готово</button></dialog>
+ <dialog class="pgc-options"><h2>Настройки разговора</h2><label><input type="checkbox" class="pgc-ring-enabled" checked> Мелодия звонка</label><label><input type="checkbox" class="pgc-vibrate-enabled" checked> Вибрация</label><button type="button" class="pgc-output-select" hidden>Выбрать аудиовыход устройства</button><p>Пиньинь и перевод включаются отдельно кнопками под репликой.</p><label class="pgc-tone-setting" ${tonePilot?'':'hidden'}><input type="checkbox" class="pgc-tone-enabled" checked> Диагностика тонов (эксперимент)</label><p>Контуры голоса измеряются локально. Оценка правильности тонов пока не подтверждена.</p><button type="button" class="pgc-close">Готово</button></dialog>
  <dialog class="pgc-hints" aria-label="Подсказка и примеры"><div class="pgc-sheet-grip" aria-hidden="true"></div><h2>💡 Подсказки и примеры</h2><p class="pgc-hint-body"></p><div class="pgc-hint-switches"><label><input type="checkbox" class="pgc-hint-py" checked> Пиньинь</label><label><input type="checkbox" class="pgc-hint-ru" checked> Перевод</label></div><div class="pgc-hint-levels" role="group" aria-label="Сложность примеров"><button type="button" data-level="all" aria-pressed="true">Все</button><button type="button" data-level="Простой" aria-pressed="false">Простые</button><button type="button" data-level="more" aria-pressed="false">Сложнее</button></div><div class="pgc-examples" tabindex="0" aria-label="Примеры от простого к сложному"></div><p class="pgc-hint-status" role="status"></p><button type="button" class="pgc-close">Готов говорить</button></dialog>`;
  const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=7';document.head.append(css);
  const q=s=>root.querySelector(s),bridge=()=>window.PandaApprovedBridge337;
@@ -62,7 +63,7 @@ async function mount(){
  const tonePanel=q('.pgc-tone-summary');let toneKey='';
  q('.pgc-tone-enabled').onchange=e=>{bridge()?.callPilot?.setToneEnabled(e.target.checked);if(!e.target.checked){tonePanel.hidden=true;tonePanel.replaceChildren();toneKey='';}};
  function renderTone(result,busy){
-  if(hsk2||!q('.pgc-tone-enabled').checked||!result||result.status==='idle'||result.status==='recording'){tonePanel.hidden=true;toneKey='';return;}
+  if(!tonePilot||!q('.pgc-tone-enabled').checked||!result||result.status==='idle'||result.status==='recording'){tonePanel.hidden=true;toneKey='';return;}
   const key=JSON.stringify(result);if(key===toneKey)return;toneKey=key;tonePanel.replaceChildren();tonePanel.hidden=false;
   const label=document.createElement('span');label.className='pgc-tone-label';label.textContent=result.status==='processing'?'Тоны · анализ…':result.status==='measured'?'Тоны · приблизительные контуры':'Тоны · '+(result.reason==='unsupported-phrase'?'фраза вне пилота':result.reason==='uncertain-text'?'текст не подтверждён':'нет надёжного сигнала');tonePanel.append(label);
   if(result.status!=='measured')return;

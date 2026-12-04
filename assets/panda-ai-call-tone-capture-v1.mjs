@@ -10,7 +10,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
   try{if(session.recorder?.state!=='inactive')session.recorder?.stop()}catch{}
   session.stream?.getTracks().forEach(t=>t.stop());
  }
- function cancelCapture(){if(active){const s=active;active=null;s.discard=true;release(s)}}
+ function cancelCapture(){if(active){const s=active;active=null;s.discard=true;s.chunks=[];release(s);if(result.status==='recording')publish('idle')}}
  function terminateWorker(){clearTimeout(workerTimer);worker?.terminate();worker=null}
  function reset(){cancelCapture();terminateWorker();seq++;publish('idle')}
  function setEnabled(value){enabled=!!value;reset();return enabled}

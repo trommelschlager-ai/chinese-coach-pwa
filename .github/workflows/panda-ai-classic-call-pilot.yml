@@ -23,8 +23,21 @@ jobs:
           node --check assets/panda-ai-call-voice-v1.mjs
           node --check assets/panda-hsk2-preview-core-v1.mjs
           node --check assets/hsk1-first-v189.js
+          node --check assets/panda-ai-call-tone-worker-v1.mjs
+          node --check assets/panda-ai-call-tone-capture-v1.mjs
       - name: Voice and isolation regression
         run: node --test tests/panda-ai-call-voice-v1.test.mjs tests/panda-ai-call-reactions-v1.test.mjs tests/panda-ai-xiaoxiao-voice-boundary-v1.test.mjs tests/panda-ai-classic-hints-v2.test.mjs
+      - name: V6 diagnostic on existing Xiaoxiao recordings
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          node scripts/qa-panda-call-tone-v6.mjs
+      - name: Save diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: panda-call-tone-diagnostic
+          path: qa/panda-call-tone-v6.json
+          if-no-files-found: warn
   import-art:
     if: github.ref == 'refs/heads/feature/panda-ai-call-voice-20261203'
     permissions:
