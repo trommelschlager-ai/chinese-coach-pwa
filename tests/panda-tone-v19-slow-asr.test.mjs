@@ -121,3 +121,28 @@ test('V27 quiet streamed PCM is amplified before it reaches the recognizer',asyn
  globalThis.Vosk={Model:class{constructor(){this.KaldiRecognizer=Recorder}on(n,cb){if(n==='load')queueMicrotask(()=>cb({result:true}))}terminate(){}}};
  try{const stream=createLocalChineseStream();stream.push(Float32Array.from({length:4096},(_,i)=>.04*Math.sin(i*.08)),16000);const result=await stream.finish();assert.equal(result.text,'早上好');assert.ok(observed>.119&&observed<=.121);assert.ok(result.peak<.041,'raw diagnostics must not report amplified peak');}finally{disposeLocalChinese();delete globalThis.Vosk}
 });
+
+test('V28 slow worker: coalesce backlog, retain all PCM, finalize only after all acknowledgements',async()=>{
+ const {createLocalChineseStream,disposeLocalChinese}=await import('../assets/panda-tone-local-asr-v1.mjs');
+ let messages=0,frames=0,inFlight=0,maxInFlight=0,finalized=false;
+ let first;const started=new Promise(resolve=>{first=resolve});
+ class Recorder{
+  constructor(){this.handlers={}}
+  on(n,cb){this.handlers[n]=cb}
+  setWords(){}
+  acceptWaveformFloat(s){
+   messages++;frames+=s.length;inFlight++;maxInFlight=Math.max(maxInFlight,inFlight);first();
+   setTimeout(()=>{inFlight--;this.handlers.partialresult?.({result:{partial:'早上'}})},40);
+  }
+  retrieveFinalResult(){assert.equal(inFlight,0);assert.equal(frames,4096*6);finalized=true;queueMicrotask(()=>this.handlers.result?.({result:{text:'早上 好',result:[{conf:.95}]}}))}
+  remove(){}
+ }
+ globalThis.Vosk={Model:class{constructor(){this.KaldiRecognizer=Recorder}on(n,cb){if(n==='load')queueMicrotask(()=>cb({result:true}))}terminate(){}}};
+ try{
+  const stream=createLocalChineseStream();const pcm=Float32Array.from({length:4096},(_,i)=>.04*Math.sin(i*.08));
+  stream.push(pcm,16000);await started;
+  for(let i=0;i<5;i++)stream.push(pcm,16000);
+  const result=await stream.finish();
+  assert.equal(result.text,'早上好');assert.equal(messages,2);assert.equal(maxInFlight,1);assert.equal(finalized,true);
+ }finally{disposeLocalChinese();delete globalThis.Vosk}
+});
