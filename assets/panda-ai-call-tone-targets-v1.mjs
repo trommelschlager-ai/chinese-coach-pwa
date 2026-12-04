@@ -19,3 +19,11 @@ export function callToneResult(target,analysis){
  const syllables=target.syllables.map((s,i)=>({...s,guide:callToneGuide(s,i,target.syllables.length),grade:null,shape:measured&&Array.isArray(analysis.syllables[i].contour?.shape)?analysis.syllables[i].contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null}));
  return {status:syllables.some(s=>s.shape?.some(Number.isFinite))?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:'estimated',canAffectProgress:false};
 }
+
+// Compensate for quiet device gain, not pitch. Keep raw diagnostic level separate.
+// Never amplify digital silence; low-quality audio still goes through V6 voicing checks.
+export function prepareCallToneAudio(samples){
+ let peak=0;for(const value of samples){if(!Number.isFinite(value))return {samples,gain:1};peak=Math.max(peak,Math.abs(value))}
+ const gain=peak>=.001&&peak<.12?Math.min(16,.12/peak):1;
+ return {samples:gain===1?samples:Float32Array.from(samples,v=>v*gain),gain};
+}

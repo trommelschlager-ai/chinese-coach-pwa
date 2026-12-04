@@ -61,7 +61,7 @@ test('lesson one call appends the student role-play and uses the exact existing 
  const bytes=readFileSync(new URL('../'+clip.src.slice(2),import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),'7514ec17a051415644b73b65d12011905ebfcb1fa3ce7f5c66af12196203c1ee');
 });
 
-import {callToneTarget,callToneResult,callToneGuide} from '../assets/panda-ai-call-tone-targets-v1.mjs';
+import {callToneTarget,callToneResult,callToneGuide,prepareCallToneAudio} from '../assets/panda-ai-call-tone-targets-v1.mjs';
 import {analyzePrompt} from '../assets/panda-tone-validator-v6.mjs';
 import {createCallToneCapture} from '../assets/panda-ai-call-tone-capture-v1.mjs';
 test('HSK1 tone pilot has the original reviewed phrases and four greetings, including sandhi and neutral tone',()=>{
@@ -89,4 +89,9 @@ test('tone guides represent sandhi and context without inventing measured pitch 
  assert.equal(callToneGuide(callToneTarget('我很好').syllables[0],0,3),null);
  assert.equal(callToneGuide(callToneTarget('我是学生').syllables[3],3,4),null);
  const silent=callToneResult(target,{status:'insufficient-signal',points:[],syllables:[]});assert.equal(silent.reason,'insufficient-signal');assert.ok(silent.syllables.every(s=>s.shape===null));
+});
+
+test('quiet call recording gain is bounded and does not invent a signal',()=>{
+ const silent=new Float32Array(16000);assert.equal(prepareCallToneAudio(silent).gain,1);
+ const quiet=Float32Array.from([0,.015,-.015,0]);const adjusted=prepareCallToneAudio(quiet);assert.ok(adjusted.gain>7&&adjusted.gain<9);assert.ok(Math.abs(adjusted.samples[1]-.12)<1e-6);assert.ok(Math.abs(adjusted.samples[2]+.12)<1e-6);assert.ok(Math.abs(quiet[1]-.015)<1e-6);assert.equal(prepareCallToneAudio(Float32Array.from([0,.0001])).gain,1);
 });

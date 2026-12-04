@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {performance} from 'node:perf_hooks';
 import {analyzePrompt} from '../assets/panda-tone-validator-v6.mjs';
-import {callToneTarget,callToneResult} from '../assets/panda-ai-call-tone-targets-v1.mjs';
+import {callToneTarget,callToneResult,prepareCallToneAudio} from '../assets/panda-ai-call-tone-targets-v1.mjs';
 import {lookupClassicHintAudio} from '../assets/panda-ai-call-hint-audio-v1.mjs';
 import {lookupApprovedPandaVoice} from '../assets/panda-approved-voice-registry-v516.mjs';
 const phrases=['你好','我很好','我是学生','早上好','中午好','下午好','晚上好'];
-const report=[];
+const report=[],quietReport=[];
 for(const phrase of phrases){
  const clip=lookupClassicHintAudio(phrase)||lookupApprovedPandaVoice(phrase);
  assert.ok(clip?.src,'Missing exact audio: '+phrase);
@@ -19,6 +19,12 @@ for(const phrase of phrases){
  const target=callToneTarget(phrase),start=performance.now();
  const analysis=analyzePrompt({sampleRate:16000,getChannelData:()=>samples},target.syllables.map(s=>s.han));
  const result=callToneResult(target,analysis);
+ const peak=Math.max(...samples.map(Math.abs));
+ const quiet=Float32Array.from(samples,v=>v*.015/peak);
+ const prepared=prepareCallToneAudio(quiet);
+ const quietResult=callToneResult(target,analyzePrompt({sampleRate:16000,getChannelData:()=>prepared.samples},target.syllables.map(s=>s.han)));
+ quietReport.push({phrase,gain:prepared.gain,measured:quietResult.syllables.filter(s=>s.shape?.some(Number.isFinite)).length});
+ assert.ok(quietResult.syllables.some(s=>s.shape?.some(Number.isFinite)), 'quiet reference must retain measured pitch: '+phrase);
  assert.equal(result.grade,null);
  assert.equal(result.canAffectProgress,false);
  assert.equal(result.syllables.length,target.syllables.length);
@@ -26,4 +32,6 @@ for(const phrase of phrases){
 }
 fs.mkdirSync('qa',{recursive:true});fs.writeFileSync('qa/panda-call-tone-v6.json',JSON.stringify({kind:'reference-recordings-only',warning:'No human tone correctness validation; boundaries approximate',report},null,2));
 console.log(JSON.stringify(report,null,2));
+console.log('Quiet audio at -36.5 dBFS peak:',JSON.stringify(quietReport));
+assert.equal(prepareCallToneAudio(new Float32Array(16000)).gain,1);
 assert.ok(report.every(x=>x.measuredSyllables>0),'V6 must return at least one measured contour for each reference phrase');
