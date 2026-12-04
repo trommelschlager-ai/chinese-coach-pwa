@@ -248,6 +248,38 @@ try{
   results.push({tag:'tone-browser-recording-fixture',status:'pass'});
  }catch(e){results.push({tag:'tone-browser-recording-fixture',status:'fail',error:String(e)});await capturePage?.screenshot({path:dir+'/tone-recording-fixture-failure.png'}).catch(()=>{})}
  finally{await captureBrowser?.close()}
+ // V18: real browser microphone fixture and real pitch worker; only ASR
+ // completion is deliberately held back to verify independence and no grading.
+ let previewBrowser=null,previewPage=null;
+ try{
+  const wav=path.resolve(dir,'tone-fixture.wav');
+  previewBrowser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+wav+'%noloop']});
+  previewPage=await previewBrowser.newPage({permissions:['microphone']});
+  await previewPage.goto(base+'panda-voice-pilot.html',{waitUntil:'domcontentloaded'});
+  const evidence=await previewPage.evaluate(async()=>{
+   const {createCallToneCapture}=await import('./assets/panda-ai-call-tone-capture-v1.mjs?v=18');
+   let resolveASR;const asr=new Promise(r=>{resolveASR=r});let asrReleased=false,transcriptCalls=0,early=null,final=null;
+   const capture=createCallToneCapture({onChange:r=>{
+    if(r.status==='processing'&&r.rawContour?.length>1&&!asrReleased)early=r;
+    if(r.status==='unavailable')final=r;
+   }});
+   const waitFor=async(predicate,ms)=>{const end=performance.now()+ms;while(!predicate()&&performance.now()<end)await new Promise(r=>setTimeout(r,25));if(!predicate())throw Error('Timed out waiting for expected tone state');};
+   try{
+    if(!await capture.begin())throw Error('Fixture microphone unavailable');
+    await new Promise(r=>setTimeout(r,3000));
+    capture.finishLocal({recognize:()=>asr,valid:()=>true,onTranscript:()=>{transcriptCalls++;return false},onDone:()=>{}});
+    await waitFor(()=>early,8000);
+    const beforeTranscript=transcriptCalls===0;asrReleased=true;resolveASR({text:'',confidence:null});
+    await waitFor(()=>final,5000);
+    return {beforeTranscript,earlyPoints:early.rawContour.length,finalPoints:final.rawContour?.length??0,previewMs:early.previewMs,reason:final.reason,grade:final.grade,canAffectProgress:final.canAffectProgress};
+   }finally{resolveASR({text:'',confidence:null});capture.reset()}
+  });
+  assert.equal(evidence.beforeTranscript,true);
+  assert.ok(evidence.earlyPoints>1);assert.equal(evidence.finalPoints,evidence.earlyPoints);
+  assert.equal(evidence.reason,'asr-no-text');assert.equal(evidence.grade,null);assert.equal(evidence.canAffectProgress,false);
+  results.push({tag:'tone-v18-independent-pitch-asr-empty',status:'pass',...evidence});
+ }catch(e){results.push({tag:'tone-v18-independent-pitch-asr-empty',status:'fail',error:String(e)})}
+ finally{await previewBrowser?.close()}
  // V9: no mocked ASR result. The same browser microphone fixture is decoded
  // by Vosk and pitch worker; test actual recognized text and dialogue advance.
  let localBrowser=null,localPage=null;
@@ -275,7 +307,7 @@ try{
   await localPage.waitForFunction(()=>document.querySelector('.pgc-zh').textContent.includes('你好吗'),{},{timeout:20000});
   const dialogueAt=Date.now();
   await localPage.screenshot({path:dir+'/tone-v11-local-asr.png'});
-  const corpus=await localPage.evaluate(async()=>{const {transcribeLocalChinese}=await import('./assets/panda-tone-local-asr-v1.mjs?v=17');const {lookupClassicHintAudio}=await import('./assets/panda-ai-call-hint-audio-v1.mjs');const {lookupApprovedPandaVoice}=await import('./assets/panda-approved-voice-registry-v516.mjs');const ctx=new AudioContext({sampleRate:16000});const rows=[];try{for(const phrase of ['你好','我很好','我是学生','早上好','中午好','下午好','晚上好']){const clip=lookupClassicHintAudio(phrase)||lookupApprovedPandaVoice(phrase);const audio=await ctx.decodeAudioData(await (await fetch(clip.src)).arrayBuffer());const t=performance.now();const result=await transcribeLocalChinese(audio.getChannelData(0),audio.sampleRate,{allowed:[phrase,'你好','我很好','我是学生']});rows.push({phrase,...result,ms:Math.round(performance.now()-t)});}}finally{await ctx.close()}return rows});
+  const corpus=await localPage.evaluate(async()=>{const {transcribeLocalChinese}=await import('./assets/panda-tone-local-asr-v1.mjs?v=18');const {lookupClassicHintAudio}=await import('./assets/panda-ai-call-hint-audio-v1.mjs');const {lookupApprovedPandaVoice}=await import('./assets/panda-approved-voice-registry-v516.mjs');const ctx=new AudioContext({sampleRate:16000});const rows=[];try{for(const phrase of ['你好','我很好','我是学生','早上好','中午好','下午好','晚上好']){const clip=lookupClassicHintAudio(phrase)||lookupApprovedPandaVoice(phrase);const audio=await ctx.decodeAudioData(await (await fetch(clip.src)).arrayBuffer());const t=performance.now();const result=await transcribeLocalChinese(audio.getChannelData(0),audio.sampleRate,{allowed:[phrase,'你好','我很好','我是学生']});rows.push({phrase,...result,ms:Math.round(performance.now()-t)});}}finally{await ctx.close()}return rows});
   console.log('V11 seven real reference ASR samples',JSON.stringify(corpus));
   fs.writeFileSync(dir+'/tone-v11-asr-corpus.json',JSON.stringify(corpus,null,2));
   assert.ok(corpus.filter(r=>['你好','我很好','我是学生'].includes(r.phrase)).every(r=>r.text===r.phrase||r.candidate?.text===r.phrase),'Each main reply must be decoded or offered as a confirmation: '+JSON.stringify(corpus));
