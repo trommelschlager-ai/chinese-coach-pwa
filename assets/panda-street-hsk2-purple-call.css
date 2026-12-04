@@ -447,11 +447,12 @@ body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .p
 body[data-stage="1"][data-substep="3"] main #view .purple-practice-content {display:grid;min-width:0;gap:5px;padding:4px}
 body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answers h2 {display:none}
 body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer {
-  grid-template-columns:34px minmax(0,1fr);
+  grid-template-columns:44px minmax(0,1fr);
   gap:1px 3px;
 }
-body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer button {grid-row:span 2}
-body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer span {grid-column:2}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer button {grid-column:1;grid-row:1/3;min-width:44px;width:44px}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer > strong {grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer > span {grid-column:2;grid-row:2;min-width:0;overflow-wrap:anywhere}
 body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) > .street-original-topic {
   display:none;
 }
