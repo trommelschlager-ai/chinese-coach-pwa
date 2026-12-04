@@ -92,3 +92,32 @@ test('V22 partial evidence never becomes a grade or fabricates a contour',async(
  assert.deepEqual(partialVoicedEvidence({...sample,points:points.map((p,i)=>({...p,break:i===4}))}),[null]);
  assert.deepEqual(partialVoicedEvidence({...sample,syllables:[{...sample.syllables[0],contour:{shape:[0,1,2]}}]}),[null]);
 });
+
+test('V27 streaming normalization preserves raw microphone PCM and bounds gain',async()=>{
+ const {createStreamingASRGain}=await import('../assets/panda-tone-local-asr-v1.mjs');
+ const normalize=createStreamingASRGain();
+ const input=Float32Array.from({length:4096},(_,i)=>.04*Math.sin(i*.08));
+ const original=Float32Array.from(input);
+ const output=normalize(input);
+ assert.deepEqual(input,original);
+ assert.ok(Math.max(...output)>.119&&Math.max(...output)<=.121);
+ assert.ok(normalize(new Float32Array(4096)).every(x=>x===0));
+ const loud=Float32Array.from([-.7,.7,.1]);
+ assert.deepEqual(normalize(loud),loud);
+ const tiny=createStreamingASRGain()(Float32Array.from([.0001,-.0001]));
+ assert.ok(Math.abs(tiny[0]-.0001)<1e-8);
+});
+test('V27 quiet streamed PCM is amplified before it reaches the recognizer',async()=>{
+ const {createLocalChineseStream,disposeLocalChinese}=await import('../assets/panda-tone-local-asr-v1.mjs');
+ let observed=0;
+ class Recorder{
+  constructor(){this.handlers={}}
+  on(n,cb){this.handlers[n]=cb}
+  setWords(){}
+  acceptWaveformFloat(s){observed=Math.max(observed,...s.map(Math.abs));queueMicrotask(()=>this.handlers.partialresult?.({result:{partial:'早上'}}))}
+  retrieveFinalResult(){queueMicrotask(()=>this.handlers.result?.({result:{text:'早上 好',result:[{conf:.95}]}}))}
+  remove(){}
+ }
+ globalThis.Vosk={Model:class{constructor(){this.KaldiRecognizer=Recorder}on(n,cb){if(n==='load')queueMicrotask(()=>cb({result:true}))}terminate(){}}};
+ try{const stream=createLocalChineseStream();stream.push(Float32Array.from({length:4096},(_,i)=>.04*Math.sin(i*.08)),16000);const result=await stream.finish();assert.equal(result.text,'早上好');assert.ok(observed>.119&&observed<=.121);assert.ok(result.peak<.041,'raw diagnostics must not report amplified peak');}finally{disposeLocalChinese();delete globalThis.Vosk}
+});
