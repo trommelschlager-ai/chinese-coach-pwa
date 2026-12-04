@@ -3,18 +3,22 @@ on:
   push:
     branches:
       - 'feature/street-hsk2-coffee-pilot-20261130'
+      - 'feature/street-hsk2-lesson1-purple-approved-*'
+  workflow_dispatch:
   pull_request:
     paths:
       - 'panda-street-hsk2-pilot.html'
       - 'assets/panda-street-hsk2-*'
       - 'docs/design-lock/references/**'
       - 'scripts/verify_street_hsk2_browser.py'
+      - 'scripts/verify_street_hsk2_purple_browser.py'
+      - 'docs/design-lock/lesson1-purple/**'
       - '.github/workflows/panda-street-hsk2-visual.yml'
 permissions:
   contents: read
 jobs:
   browser:
-    if: startsWith(github.head_ref, 'feature/street-hsk2-') || github.ref == 'refs/heads/feature/street-hsk2-coffee-pilot-20261130'
+    if: startsWith(github.head_ref, 'feature/street-hsk2-') || github.ref == 'refs/heads/feature/street-hsk2-coffee-pilot-20261130' || startsWith(github.ref, 'refs/heads/feature/street-hsk2-lesson1-purple-approved-')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -35,15 +39,22 @@ jobs:
           echo 'dcfc36f8c64808eb8b688d997258d6a3a5f657069d9074fa28c9722598b5f32e  assets/panda-street-hsk2-audio/L01-037.mp3' | sha256sum --check
       - name: Install browser
         run: |
-          python -m pip install playwright==1.51.0
+          python -m pip install playwright==1.51.0 pillow==11.3.0
           python -m playwright install --with-deps chromium
       - name: Run isolated mobile browser audit
+        env:
+          HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           python -m http.server 4173 --bind 127.0.0.1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" || true' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:4173/panda-street-hsk2-pilot.html >/dev/null && break; sleep 1; done
-          python scripts/verify_street_hsk2_browser.py
+          if [[ "$HEAD_BRANCH" == feature/street-hsk2-lesson1-purple-approved-* ]]; then
+            python scripts/import_street_hsk2_purple_assets.py --verify
+            python scripts/verify_street_hsk2_purple_browser.py
+          else
+            python scripts/verify_street_hsk2_browser.py
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,0 +1,61 @@
+name: Import approved Panda Street HSK2 L01 originals
+on:
+  push:
+    branches:
+      - feature/street-hsk2-lesson1-purple-approved-20261203
+    paths:
+      - Panda-Street-HSK2-L01-asset-import.zip
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: street-hsk2-l01-approved-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/feature/street-hsk2-lesson1-purple-approved-20261203'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Import exact approved asset archive
+        run: python scripts/import_street_hsk2_purple_assets.py
+      - name: Commit only approved asset directories
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- assets/panda-street-hsk2-purple/ docs/design-lock/lesson1-purple/
+          if ! git diff --cached --quiet; then
+            git commit -m "Import exact approved lesson-one purple graphics"
+            git push origin HEAD:feature/street-hsk2-lesson1-purple-approved-20261203
+          fi
+      - name: Verify originals and isolated lesson code
+        run: |
+          python scripts/import_street_hsk2_purple_assets.py --verify
+          node --check assets/panda-street-hsk2-course-flow.mjs
+          node --check assets/panda-street-hsk2-purple-words.mjs
+          node --check assets/panda-street-hsk2-call-view.mjs
+          node tests/panda-street-hsk2-dialogue.test.mjs
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.51.0 pillow==11.3.0
+          python -m playwright install --with-deps chromium
+      - name: Run the approved lesson-one mobile browser audit
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/panda-street-hsk2-pilot.html >/dev/null && break; sleep 1; done
+          python scripts/verify_street_hsk2_purple_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: purple-lesson-one-browser-report
+          path: street-hsk2-browser-report/
+          if-no-files-found: warn

@@ -1,3 +1,6 @@
+import {estimatePitch, analyseContour} from './panda-tone-analytics-v457.mjs';
+import {analyseRecordedBlob} from './panda-tone-recording-analysis-v465.mjs';
+import {paintButton, streetBrand, streetIcon} from './panda-street-hsk2-purple-art.mjs';
 import {streetReferenceArt} from './panda-street-hsk2-ref-art.mjs';
 // Approved Stage 4. Recording is local, scores stay unavailable until a verified acoustic assessor is integrated.
 const CSS="\n*{box-sizing:border-box}:host{display:block;background:#63401e;margin:0;color:#301a0f;font:16px/1.2 system-ui,sans-serif}.stage-shell{max-width:480px;min-height:100dvh;margin:auto;padding:5px;background:linear-gradient(145deg,#fff1ce,#b67b3f 45%,#fff0c8 80%,#a56b31);display:flex}.screen{min-width:0;flex:1;display:flex;flex-direction:column;min-height:calc(100dvh - 10px);padding:10px 11px 8px;border:2px solid #fff3da;border-radius:26px;background:radial-gradient(ellipse at 30% 0%,#fffaf0 0%,#fff1dc 55%,#f1d4ae 100%);box-shadow:inset 0 0 0 2px #a67c50,0 1px 5px #442109;gap:8px}button{font:inherit;cursor:pointer}.badge{align-self:center;min-width:145px;text-align:center;padding:4px 12px;color:#fff4df;background:linear-gradient(#aa6b3e,#6f3519);box-shadow:inset 0 1px 1px #e6b47f;border-radius:25px;font-weight:800;font-size:17px}.heading{display:flex;align-items:center;gap:8px;min-width:0}.heading h1{font-size:clamp(17px,5vw,23px);line-height:1.15;margin:0;font-weight:850;letter-spacing:-.035em}.gold{background:linear-gradient(#e9b46b,#a8651f 48%,#60300e);color:#fff7e2;border:1.5px solid #ffdfa3;box-shadow:inset 0 1px 2px #fff3be,0 2px 3px #8e592e77;border-radius:24px;min-height:44px;display:grid;place-items:center;flex:none;text-shadow:0 1px 2px #6c3815}.gold:active{transform:translateY(2px);box-shadow:inset 0 0 2px #714318}.gold:focus-visible{outline:3px solid #2664af;outline-offset:2px}.book{width:47px;height:47px}.book svg{width:28px;height:28px}.tones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #dfbf92;border-radius:12px;overflow:hidden;background:linear-gradient(#fff9ee,#ffefd1);box-shadow:0 2px 3px #9b653831}.tone{padding:9px 3px 7px;text-align:center;min-width:0;font-weight:800;border-right:1px solid #dfbf92}.tone:last-child{border:0}.tone span{display:block;color:#301a0f;font-size:15px}.tone svg{display:block;width:100%;height:64px;max-height:12dvh;margin:auto}.tone small{font-size:12px;display:block;line-height:1}.phrase{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:82px;padding:4px 0}.hanzi{font:900 clamp(29px,9vw,43px)/1.15 \"Noto Serif CJK SC\",\"Noto Sans CJK SC\",serif;letter-spacing:-.05em;white-space:nowrap}.py{font-size:clamp(18px,5vw,23px);font-weight:550}.record{display:grid;grid-template-columns:minmax(0,1fr) clamp(82px,25vw,112px) minmax(0,1fr);align-items:center;justify-items:center;gap:5px}.mic{width:100%;aspect-ratio:1;border-radius:50%;border:3px solid #ffecbb;box-shadow:0 0 0 2px #9e6027,inset 0 0 0 3px #ca924e,0 3px 6px #7f4b24aa}.mic svg{width:53%;height:53%}.mic[data-recording=true]{background:linear-gradient(#e9896d,#a23422);box-shadow:0 0 0 2px #a23422,inset 0 0 0 3px #f4bb98,0 3px 6px #7f4b24aa}.wave{display:flex;gap:3px;align-items:center;justify-content:center;color:#bc884a;width:100%;height:48px}.wave i{display:block;width:3px;border-radius:2px;background:currentColor}.wave[data-recording=true] i{animation:beat .55s infinite alternate}.wave i:nth-child(3n){animation-delay:.2s}@keyframes beat{to{transform:scaleY(.35)}}.score{width:clamp(64px,21vw,88px);aspect-ratio:1;border-radius:50%;border:3px solid #ac9067;box-shadow:inset 0 0 0 2px #fff8e6,0 2px 3px #9b653831;background:linear-gradient(#fffaf0,#f4e3bf);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#695132}.score strong{font-size:25px;line-height:1}.score span{font-size:11px;line-height:1.1;text-align:center}.listen{margin:3px auto 0;width:78%;font-size:16px;font-weight:800;padding:6px}.tip{display:flex;align-items:center;gap:6px;font-size:clamp(12px,3.45vw,15px);line-height:1.24;background:#fff0d6;border:1px solid #dfbf92;border-radius:10px;padding:8px;color:#573419}.tip b{color:#a33625;font-size:20px;flex:none}.notice{font-size:12px;text-align:center;color:#76431f;margin:0;line-height:1.2}.notice:empty{display:none}.recorded{width:100%;height:44px}.recorded[hidden]{display:none}.nav{display:flex;justify-content:space-between;margin-top:auto}.nav button{width:56px;height:44px;font-size:30px;font-weight:800;line-height:1}@media(max-height:700px){.screen{gap:5px;padding:7px 8px 6px}.book{width:43px;height:43px}.tone{padding:5px 3px}.tone svg{height:48px}.phrase{min-height:70px}.tip{padding:5px}.record{grid-template-columns:1fr 79px 1fr}.score{width:66px}.listen{margin-top:0}}@media(prefers-reduced-motion:reduce){.wave i{animation:none!important}}\n\n.listen-row{display:flex;align-items:center;gap:6px;justify-content:center}.listen-row .listen{margin:0;width:auto;flex:1}.rate{min-width:55px}.extra{background:none;border:0;color:#76431f;font-size:12px;min-height:44px;text-decoration:underline}.listen:disabled,.mic:disabled{opacity:.55;cursor:not-allowed}.hanzi{white-space:normal;text-align:center}.py{text-align:center}.recorded{display:block}.recorded[hidden]{display:none}";
@@ -67,20 +70,48 @@ export function mountApprovedTones(host,opts){
  score.removeAttribute('aria-label');
  phrase.after(graph);graph.append(guide,tones,record);
  const toneTemplates=[...tones.querySelectorAll('.tone')].map(node=>node.cloneNode(true));
+ const syllableReadings=new Map();
+ function paintMeasuredTone(card, reading){
+   const label=document.createElement('small');
+   label.className='observed-tone';
+   label.textContent=reading.label;
+   card.append(label);
+   const plot=card.querySelector('svg');
+   const [x,y,width,height]=plot.viewBox.baseVal?[
+     plot.viewBox.baseVal.x,plot.viewBox.baseVal.y,plot.viewBox.baseVal.width,plot.viewBox.baseVal.height
+   ]:[0,0,70,60];
+   if(reading.points.length<2||width<=0||height<=0)return;
+   const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+   path.classList.add('observed-pitch');
+   path.setAttribute('d',reading.points.map(({t,st},i)=>{
+     const px=x+width*Math.min(1,t/1.2);
+     const py=y+height*Math.max(.04,Math.min(.96,.5-st/14));
+     return (i===0?'M':'L')+px.toFixed(1)+' '+py.toFixed(1);
+   }).join(' '));
+   plot.append(path);
+ }
  function renderLexicalGuide(item){
    const syllables=opts.lexicalGuides[item[0]];
    if(!syllables){tones.replaceChildren(...toneTemplates.map(node=>node.cloneNode(true)));tones.style.setProperty('--syllables','4');tones.setAttribute('aria-label','Четыре словарных тона');return;}
    tones.style.setProperty('--syllables',String(syllables.length));tones.setAttribute('aria-label','Словарные тоны слогов, не измеренная интонация');
-   tones.replaceChildren(...syllables.map(([syllable,tone])=>{
+   tones.replaceChildren(...syllables.map(([syllable,tone],i)=>{
      const node=toneTemplates[tone? tone-1:0].cloneNode(true);node.dataset.lexicalTone=String(tone);
      node.querySelector('span').textContent=syllable;
+     if(opts.purple){
+       const hanzi=document.createElement('span');
+       hanzi.lang='zh-Hans';hanzi.className='hanzi-syllable';hanzi.textContent=[...item[0]][i]??'';
+       node.prepend(hanzi);
+     }
      node.querySelector('small').textContent=tone?String(tone)+'-й тон':'Нейтр.';
      node.setAttribute('aria-label',syllable+' — '+(tone?String(tone)+'-й словарный тон':'нейтральный тон'));
      if(tone===0){const svg=node.querySelector('svg');svg.setAttribute('aria-label','Нейтральный тон: высота зависит от контекста');svg.replaceChildren();const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx','35');dot.setAttribute('cy','30');dot.setAttribute('r','4');dot.setAttribute('fill','#967144');svg.append(dot);}
+     const reading=syllableReadings.get(item[0])?.get(i);
+     if(reading)paintMeasuredTone(node,reading);
      return node;
    }));
  }const nav=frame.querySelector('.nav'),counter=document.createElement('span');counter.className='nav-progress';counter.textContent='4/8';const navDots=document.createElement('span');navDots.className='nav-dots';navDots.setAttribute('aria-hidden','true');for(let i=1;i<=8;i++){const dot=document.createElement('i');dot.dataset.state=i<4?'prior':i===4?'current':'next';navDots.append(dot)}counter.append(navDots);style.textContent+="\n.nav-progress{display:grid;justify-items:center;gap:3px;line-height:1;font-size:17px}\n.nav-dots{display:flex;gap:2px}.nav-dots i{width:7px;height:7px;border-radius:50%;border:1px solid #aa783f;background:#cda16d}.nav-dots i[data-state=prior]{background:linear-gradient(#b1ed54,#39a700);border-color:#338800}.nav-dots i[data-state=current]{background:#ffd331;border-color:#d39700}\n.nav .gold{background:linear-gradient(#ffc45a,#b4610b 40%,#713006);border:2px solid #ffe18d;box-shadow:inset 0 0 0 1px #b96c13,inset 0 2px 3px #fff0ae,0 2px 3px #744010aa}\n.tone{background:linear-gradient(#fffdf1,#ffedc5);border-radius:8px;box-shadow:inset 0 1px #fff9e6}\n.listen-row :is(.listen,.mic){box-shadow:inset 0 1px 4px #eaffaa,0 3px 4px #4e6d2a66}\n.listen-row :is(.rate,.analysis){border-radius:18px;background:linear-gradient(#fffdf0,#ffdfaa);box-shadow:inset 0 0 0 1px #cf9855,0 2px 3px #a35b2055}\n";nav.insertBefore(counter,nav.lastElementChild);nav.firstElementChild.textContent='‹ Назад';nav.lastElementChild.textContent='Далее ›';
  let rec=null,stream=null,preview=null,timer=null,starting=false,disposed=false,rate=1,selected=0;
+ let selectedSyllable=null, recordingVersion=0;
  const row=document.createElement('div');row.className='listen-row';listen.before(row);row.append(listen);
  const speed=document.createElement('button');speed.type='button';speed.className='gold rate';speed.textContent='×1.0';speed.setAttribute('aria-label','Скорость эталона');row.append(mic,speed);const micLabel=document.createElement('span');micLabel.textContent='Говорить';mic.append(micLabel);const analysis=document.createElement('button');analysis.type='button';analysis.className='gold analysis';analysis.textContent='Подробный разбор';analysis.setAttribute('aria-expanded','false');const tip=root.querySelector('.tip');
  const explanation=document.createElement('div');explanation.className='tone-explanation';
@@ -102,12 +133,12 @@ export function mountApprovedTones(host,opts){
  sample.type='button';sample.className='tone-sample';sample.setAttribute('aria-label','Воспроизвести образец');
  sample.append(nativeToneArt([522,632,138,129]));phrase.append(sample);
 
- listen.replaceChildren(nativeToneArt([54,1224,118,92]),document.createTextNode('Слушать образец'));
+ listen.replaceChildren(opts.purple?streetIcon('headphones'):nativeToneArt([54,1224,118,92]),document.createTextNode('Слушать образец'));
  mic.querySelector('svg')?.remove();mic.prepend(nativeToneArt([529,1215,79,105]));
- analysis.prepend(nativeToneArt([510,1376,115,95]));
+ analysis.prepend(opts.purple?streetIcon('book'):nativeToneArt([510,1376,115,95]));
  const updateSpeed=()=>{
    speed.setAttribute('aria-pressed',String(rate!==1));
-   speed.replaceChildren(nativeToneArt([50,1376,125,94]),document.createTextNode(rate===1?'Медленнее':'Обычная скорость'));
+   speed.replaceChildren(opts.purple?streetIcon('chart'):nativeToneArt([50,1376,125,94]),document.createTextNode(rate===1?'Медленнее':'Обычная скорость'));
  };
  updateSpeed();
  style.textContent+=`
@@ -334,20 +365,128 @@ export function mountApprovedTones(host,opts){
 }
 
 `;
+ if(opts.purple){
+   screen.querySelector('.brand-art').replaceWith(streetBrand('brand-art'));
+   phrase.querySelector('.panda-art').remove();
+   mic.querySelector('svg')?.replaceWith(streetIcon('mic','purple'));
+   mic.classList.add('purple-tone-mic');
+   screen.classList.add('purple-tones');
+   shell.dataset.purpleApproved='yes';
+   const micRow=document.createElement('div');
+   micRow.className='purple-tone-mic-row';
+   micRow.append(streetIcon('waves'),mic,streetIcon('waves'));
+   phrase.after(micRow);
+   heading.querySelector('.book').replaceChildren(streetIcon('mic','gold'));
+   paintButton(nav.firstElementChild,streetIcon('back','gold'));
+   paintButton(nav.lastElementChild,streetIcon('next','gold'));
+   sample.replaceChildren(streetIcon('audio','purple'));
+   record.querySelector('svg')?.replaceWith(streetIcon('mic'));
+   style.textContent+=`
+   .brand-art{width:100%;height:clamp(32px,6dvh,52px);object-fit:contain}
+   .heading{background:#ffde8d;color:#39190a;text-shadow:none}
+   .heading h1{color:#39190a}
+   .purple-tones .heading{position:relative;background:none;border:0;box-shadow:none;padding:0}
+   .purple-tones .heading{display:flex;justify-content:center;gap:6px;background:linear-gradient(#fff9e7,#ffda87);border:1px solid #d5a252;border-radius:16px}.purple-tones .heading .book svg{width:32px;height:32px}.purple-tones .heading .badge{display:none}
+   .purple-tones .listen-row .street-live-icon,.purple-tones .record .street-live-icon{width:20px;height:20px;flex:none}
+   .purple-tones .nav .purple-art-button{background:none;border:0;box-shadow:none;font-size:0;padding:0}
+   .purple-tones .nav .purple-art-button svg{display:block;width:100%;height:44px}
+   .purple-tone-mic-row{display:flex;align-items:center;justify-content:center;gap:4px}
+   .purple-tone-mic-row > svg{color:#9726d0;width:24%;height:34px}
+   .purple-tones .phrase{display:grid;grid-template-columns:minmax(0,1fr) 44px;text-align:center;padding:5px;min-height:0}
+   .purple-tones .phrase .hanzi{white-space:normal;overflow-wrap:anywhere}
+   .purple-tones .phrase :is(.py,.translation){background:none}
+   .purple-tones .phrase :is(.hanzi,.py,.translation){grid-column:1;grid-row:auto}
+   .purple-tones .phrase .tone-sample{grid-column:2;grid-row:1/4;align-self:center}
+   .purple-tones .purple-tone-mic{position:relative;display:grid;place-items:center;align-self:center;width:clamp(80px,23vw,110px);height:clamp(62px,13dvh,100px);padding:0;border:0;background:transparent;box-shadow:none}
+   .purple-tone-mic svg{width:100%;height:100%}
+   .purple-tone-mic span{position:absolute;bottom:0;background:#7d08b0;border-radius:9px;color:white;padding:2px 5px}
+   .purple-tone-panda{position:absolute;top:-7px;left:2px;width:44px;height:40px}
+   .purple-tones .tone-landscape,.purple-tones .tone-bamboo{display:none}
+   @media(max-height:700px){
+     .screen.purple-tones .listen-row{
+       grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;
+     }
+     .screen.purple-tones .listen-row button{
+       min-width:0;font-size:12px;padding-inline:3px;
+     }
+   }
+   @media(max-height:800px){
+     .screen.purple-tones .phrase{
+       min-height:0;gap:3px;padding:5px 8px;align-content:center;
+     }
+     .screen.purple-tones .phrase .hanzi{
+       font-size:clamp(25px,8vw,32px);line-height:1.04;
+     }
+     .screen.purple-tones .phrase .py,
+     .screen.purple-tones .phrase .translation{
+       font-size:clamp(13px,4vw,16px);line-height:1.13;
+     }
+     .purple-tones .purple-tone-mic{height:clamp(55px,10dvh,68px)}
+   }
+   .purple-tones .tone-chart .tone span.hanzi-syllable{font-size:clamp(15px,4.7vw,22px);font-weight:850}
+   .purple-tones .tone .observed-tone{font-size:10px;overflow-wrap:anywhere}
+   .purple-tones .tone svg path.observed-pitch{stroke:#8326b4;stroke-width:2px;fill:none}
+   .screen.purple-tones .heading{margin-right:0;min-height:44px}
+   .screen.purple-tones .phrase{background:linear-gradient(#fff9e6,#ffe7b6);border:2px solid #d5a252;border-radius:17px;box-shadow:inset 0 1px 2px #fff}
+   .screen.purple-tones .tone-chart{border-color:#e4b46e;border-radius:17px;background:linear-gradient(#fff9e7,#ffe5b5)}
+   .screen.purple-tones .tone-chart .tone-pinyin-toggle,
+   .screen.purple-tones .listen-row button{background:linear-gradient(#d277fa,#8a15c9 52%,#5f0796);color:#fff;border:2px solid #e8c5ff;box-shadow:inset 0 1px 2px #f4cfff,0 2px 3px #8f4b1544}
+   .screen.purple-tones .tone-chart .tone span.hanzi-syllable{color:#4b230e}
+   .screen.purple-tones .tone-pinyin-toggle[aria-pressed=false]{background:linear-gradient(#fff7df,#ffd99a);color:#54230c;border-color:#d5a252}
+
+   `;
+ }
  const extra=document.createElement('button');extra.type='button';extra.className='extra';extra.textContent='Другой пример';explanation.append(extra);
  const chartNote=document.createElement('p');chartNote.className='tone-chart-note';
- chartNote.textContent='График показывает схемы словарных тонов. Акустическая оценка не подключена.';
+ chartNote.textContent=opts.purple
+   ? 'Для измерения контура выбери отдельный слог. В целой фразе высота и длительность меняются, а границы слогов не определяются автоматически.'
+   : 'График показывает схемы словарных тонов. Акустическая оценка не подключена.';
  explanation.prepend(chartNote);
  score.prepend(nativeToneArt([529,1215,79,105]));
- const release=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;mic.dataset.recording='false';wave.dataset.recording='false';mic.setAttribute('aria-label','Записать произношение');mic.disabled=disposed||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder;};
+ const syllablePicker=document.createElement('label');
+ syllablePicker.textContent='Что записать: ';
+ const syllableChoice=document.createElement('select');
+ syllablePicker.append(syllableChoice);
+ if(opts.purple)explanation.append(syllablePicker);
+ syllableChoice.onchange=()=>{
+   if(starting||rec?.state==='recording')return;
+   clearPreview();
+   selectedSyllable=syllableChoice.value===''?null:Number(syllableChoice.value);
+   status.textContent=selectedSyllable===null?'': 'Произнеси слог: '+opts.lexicalGuides[opts.items[selected][0]][selectedSyllable][0];
+ };
+ function updateSyllablePicker(item){
+   if(!opts.purple)return;
+   selectedSyllable=null;
+   const options=(opts.lexicalGuides[item[0]]??[]).map(([name],index)=>new Option(name,String(index)));
+   syllableChoice.replaceChildren(new Option('Целая фраза',''),...options);
+ }
+ async function showSyllableContour(blob, syllableIndex, version){
+   const item=opts.items[selected];
+   const syllable=opts.lexicalGuides[item[0]][syllableIndex][0];
+   status.textContent='Измеряю контур слога '+syllable+'…';
+   try {
+     const {result}=await analyseRecordedBlob(blob,{
+       estimatePitch,analyseContour,AudioContextClass:window.AudioContext||window.webkitAudioContext
+     });
+     if(disposed||version!==recordingVersion)return;
+     const readings=syllableReadings.get(item[0])??new Map();
+     readings.set(syllableIndex,result);
+     syllableReadings.set(item[0],readings);
+     renderLexicalGuide(item);
+     status.textContent=syllable+' · '+result.label+'. '+result.reason;
+   } catch {
+     if(!disposed&&version===recordingVersion)status.textContent='График высоты голоса недоступен. Запись можно прослушать.';
+   }
+ }
+ const release=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;mic.dataset.recording='false';wave.dataset.recording='false';syllableChoice.disabled=false;mic.setAttribute('aria-label','Записать произношение');mic.disabled=disposed||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder;};
  const stop=()=>{if(rec?.state==='recording')rec.stop()};
- const clearPreview=()=>{player.pause();player.hidden=true;previewButton.hidden=true;player.removeAttribute('src');if(preview){URL.revokeObjectURL(preview);preview=null}};
- function update(){score.lastChild.textContent='Здесь появится твоя запись.';const item=opts.items[selected];root.querySelector('.hanzi').textContent=item[0];root.querySelector('.py').textContent=item[1];translation.textContent=item[2];renderLexicalGuide(item);listen.disabled=sample.disabled=!opts.available(item);extra.textContent=selected?'Вернуться к основной фразе':'Другой пример';root.querySelector('.tip span').textContent=!selected?'Совет: 我、有、点 — словарные третьи тоны. В сочетании 有点 первый слог произносится со вторым тоном (yóu diǎn); произношение 我 зависит от группировки. Перед máng третий тон 点 обычно низкий, без полного подъёма. Слушай эталон.':'Совет: zěn (3-й тон) — держи голос низко, me — нейтральный тон, yàng (4-й тон) — чёткое падение.';status.textContent=listen.disabled?'Эталонная запись пока недоступна.':'';}
+ const clearPreview=()=>{recordingVersion++;player.pause();player.hidden=true;previewButton.hidden=true;player.removeAttribute('src');if(preview){URL.revokeObjectURL(preview);preview=null}};
+ function update(){updateSyllablePicker(opts.items[selected]);score.lastChild.textContent='Здесь появится твоя запись.';const item=opts.items[selected];root.querySelector('.hanzi').textContent=item[0];root.querySelector('.py').textContent=item[1];translation.textContent=item[2];renderLexicalGuide(item);listen.disabled=sample.disabled=!opts.available(item);extra.textContent=selected?'Вернуться к основной фразе':'Другой пример';root.querySelector('.tip span').textContent=!selected?'Совет: 我、有、点 — словарные третьи тоны. В сочетании 有点 первый слог произносится со вторым тоном (yóu diǎn); произношение 我 зависит от группировки. Перед máng третий тон 点 обычно низкий, без полного подъёма. Слушай эталон.':'Совет: zěn (3-й тон) — держи голос низко, me — нейтральный тон, yàng (4-й тон) — чёткое падение.';status.textContent=listen.disabled?'Эталонная запись пока недоступна.':'';}
  speed.onclick=()=>{rate=rate===1?.9:1;updateSpeed()};
  extra.onclick=()=>{if(starting||rec?.state==='recording')return;opts.stopAudio();clearPreview();selected=(selected+1)%opts.items.length;update()};
  sample.onclick=listen.onclick=()=>{if(starting||rec?.state==='recording')return;player.pause();opts.play(opts.items[selected],status,rate)};
  player.addEventListener('play',()=>opts.stopAudio());
- mic.onclick=async()=>{if(disposed||starting)return;if(rec?.state==='recording'){stop();return}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent='Микрофон недоступен в этом браузере.';return}starting=true;mic.disabled=true;opts.stopAudio();clearPreview();try{const acquired=await navigator.mediaDevices.getUserMedia({audio:true});if(disposed){acquired.getTracks().forEach(t=>t.stop());return}stream=acquired;const current=new MediaRecorder(stream);rec=current;const chunks=[];current.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};current.onerror=()=>{if(rec!==current)return;rec=null;release();if(!disposed)status.textContent='Ошибка записи. Попробуй ещё раз.'};current.onstop=()=>{if(rec!==current)return;rec=null;release();if(disposed)return;if(!chunks.length){status.textContent='Запись пуста. Попробуй ещё раз.';return}preview=URL.createObjectURL(new Blob(chunks,{type:current.mimeType}));player.src=preview;player.hidden=false;previewButton.hidden=false;score.lastChild.textContent='Сравни запись с образцом.';status.textContent='Запись готова. Акустическая оценка не подключена.'};current.start();mic.disabled=false;mic.dataset.recording='true';wave.dataset.recording='true';mic.setAttribute('aria-label','Остановить запись');status.textContent='Идёт запись…';timer=setTimeout(stop,30000)}catch{rec=null;release();if(!disposed)status.textContent='Нет доступа к микрофону.'}finally{starting=false}};
+ mic.onclick=async()=>{if(disposed||starting)return;if(rec?.state==='recording'){stop();return}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent='Микрофон недоступен в этом браузере.';return}starting=true;mic.disabled=true;opts.stopAudio();clearPreview();try{const acquired=await navigator.mediaDevices.getUserMedia({audio:true});if(disposed){acquired.getTracks().forEach(t=>t.stop());return}stream=acquired;const current=new MediaRecorder(stream);rec=current;const chunks=[];const syllable=selectedSyllable;const version=recordingVersion;syllableChoice.disabled=true;current.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};current.onerror=()=>{if(rec!==current)return;rec=null;release();if(!disposed)status.textContent='Ошибка записи. Попробуй ещё раз.'};current.onstop=()=>{if(rec!==current)return;rec=null;release();if(disposed)return;if(!chunks.length){status.textContent='Запись пуста. Попробуй ещё раз.';return}const blob=new Blob(chunks,{type:current.mimeType});preview=URL.createObjectURL(blob);player.src=preview;player.hidden=false;previewButton.hidden=false;score.lastChild.textContent='Сравни запись с образцом.';if(syllable!==null)void showSyllableContour(blob,syllable,version);else status.textContent=opts.purple?'Запись готова. Сравни фразу с эталоном.':'Запись готова. Акустическая оценка не подключена.'};current.start();mic.disabled=false;mic.dataset.recording='true';wave.dataset.recording='true';mic.setAttribute('aria-label','Остановить запись');status.textContent='Идёт запись…';timer=setTimeout(stop,30000)}catch{rec=null;release();if(!disposed)status.textContent='Нет доступа к микрофону.'}finally{starting=false}};
  const cleanup=()=>{disposed=true;const active=rec;rec=null;if(active?.state==='recording'){try{active.stop()}catch{}}release();clearPreview()};opts.registerCleanup(cleanup);
  root.getElementById('prev').onclick=opts.back;root.getElementById('next').onclick=opts.next;update();mic.disabled=!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder;return root;
 }

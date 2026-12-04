@@ -306,6 +306,7 @@ const shadowKinds=[
  ['.approved-tones-host','tones'],['.draft-builder-host','builder']
 ];
 function composeShadow(host,kind){
+ if(host.dataset.purpleApproved==='yes')return; // do not paint the rejected brown theme over the new approved renderer
  const root=host.shadowRoot,screen=root?.querySelector('.screen,.cover');if(!screen)return;
  screen.classList.add('ref-native-root');screen.dataset.refKind=kind;mountStyle(root);
  skinAll(root,kind==='words'?'.nav > button':'.nav button','gold');

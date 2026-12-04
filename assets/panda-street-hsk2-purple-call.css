@@ -1,0 +1,622 @@
+body[data-purple-page=yes] main:has(.purple-page-host),
+body[data-purple-page=yes] main #view:has(.purple-page-host) {
+  display:block;
+  padding:0;
+  border:0;
+  min-height:0;
+  max-width:480px;
+  margin-inline:auto;
+  background:none;
+}
+body[data-purple-page=yes] main > :not(#view) {display:none!important}
+body:has(#purple-call) main {
+  min-height:100dvh;
+  padding:0;
+  background:#080f16;
+  border:0;
+}
+body:has(#purple-call) main > header,
+body:has(#purple-call) #progress,
+body:has(#purple-call) #view > h1,
+body:has(#purple-call) #purple-call .call-wave,
+body:has(#purple-call) #purple-call .call-word {display:none!important}
+body:has(#purple-call) #view {padding:0!important}
+body[data-screen=call] main #view #purple-call {
+  min-height:100dvh;
+  padding:max(4px,env(safe-area-inset-top)) 8px max(5px,env(safe-area-inset-bottom));
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:4px;
+  color:#fff;
+  background:#080f16;
+}
+body[data-call-state=incoming] main #view #purple-call {
+  background:#000;
+  text-align:center;
+}
+body[data-screen=call] main #view #purple-call .call-portrait {
+  margin:0;
+  width:100%;
+  max-height:35dvh;
+  min-height:0;
+}
+body[data-screen=call] main #view #purple-call .call-panda-image {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+body[data-call-state=incoming] main #view #purple-call .call-portrait {
+  margin-block:clamp(4px,2dvh,14px);
+  max-height:45dvh;
+}
+body[data-call-state=incoming]:has(#purple-call) #nav {
+  background:#000;
+  padding-bottom:max(5px,env(safe-area-inset-bottom));
+}
+body[data-call-state=incoming] main #view #purple-call {min-height:calc(100dvh - 60px)}
+#purple-call .purple-call-brand {display:block;width:100%;height:clamp(25px,6dvh,48px)}
+#purple-call .purple-call-trim {order:10;width:100%;height:clamp(20px,7dvh,60px);margin-top:auto}
+body[data-screen=call] main #view #purple-call .call-timer {
+  position:absolute;
+  right:8px;
+  top:40px;
+  color:#ffe09a;
+  font-size:12px;
+}
+body[data-screen=call] main #view #purple-call .call-phrase,
+body[data-screen=call] main #view #purple-call .call-response {
+  padding:0;
+  gap:2px;
+  color:white;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  text-align:center;
+  min-width:0;
+}
+body[data-screen=call] main #view #purple-call .call-phrase .zh,
+body[data-screen=call] main #view #purple-call .call-response .zh {font-size:clamp(19px,6vw,32px);line-height:1.04}
+body[data-screen=call] main #view #purple-call .call-phrase .py,
+body[data-screen=call] main #view #purple-call .call-response .py,
+body[data-screen=call] main #view #purple-call .call-phrase .ru,
+body[data-screen=call] main #view #purple-call .call-response .ru {
+  background:none;
+  color:#ffedc8;
+  font-size:clamp(11px,3.8vw,16px);
+  line-height:1.1;
+}
+body[data-screen=call] main #view #purple-call .call-language-controls,
+body[data-screen=call] main #view #purple-call .call-controls {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  width:100%;
+  gap:3px;
+  margin:0;
+}
+body[data-screen=call] main #view #purple-call .call-action-group {
+  display:grid;
+  grid-template-columns:1fr 3fr;
+  gap:3px;
+  width:100%;
+}
+body[data-screen=call] main #view #purple-call .call-controls {grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-screen=call] main #view #purple-call button.purple-art-button {
+  position:relative;
+  inset:auto;
+  transform:none;
+  width:100%;
+  height:clamp(45px,9dvh,76px);
+  min-height:44px;
+  padding:0;
+  border:0;
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:none;
+  color:transparent;
+  background:transparent;
+  font-size:0;
+}
+body[data-screen=call] main #view #purple-call .call-incoming-actions {
+  width:100%;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px;
+  margin:0;
+}
+body[data-screen=call] main #view #purple-call .call-incoming-actions button {
+  height:clamp(76px,15dvh,128px);
+  color:white;
+  font-size:15px;
+}
+#purple-call .call-incoming-actions button {
+  display:grid;
+  justify-items:center;
+  align-content:start;
+}
+#purple-call button.purple-art-button > svg {display:block;width:100%;height:100%;pointer-events:none}
+#purple-call .call-incoming-actions button.purple-art-button > svg {height:80%}
+#purple-call .call-mic[data-recording=true] > svg {filter:brightness(.7)}
+#purple-call .call-mic.purple-art-button,
+#purple-call .call-controls button:nth-child(1) {display:flex;flex-direction:column;align-items:center}
+body[data-screen=call] main #view #purple-call .call-mic.purple-art-button,
+body[data-screen=call] main #view #purple-call .call-controls button:nth-child(1) {
+  color:white;
+  font-size:clamp(9px,2.7vw,12px);
+}
+#purple-call .call-mic.purple-art-button > svg,
+#purple-call .call-controls button:nth-child(1) > svg {height:75%}
+#purple-call .call-controls button:nth-child(1)::after {content:'Динамик';color:#fff}
+#purple-call .call-controls button:nth-child(1)[aria-pressed=true]::after {content:'Звук выключен'}
+#purple-call .call-language-controls button:last-child::after {
+  content:attr(title);
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  color:#fff;
+  background:#170d07;
+  font-size:10px;
+}
+#purple-call .purple-call-entry {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content;
+  gap:4px;
+  border:1px solid #ffc45d;
+  border-radius:18px;
+  padding:3px;
+}
+#purple-call .purple-call-entry textarea {
+  min-height:44px;
+  max-height:44px;
+  resize:none;
+  background:#0b1c28;
+  color:#fff;
+  border:1px solid #b0bec5;
+  border-radius:14px;
+  font-size:16px;
+  padding:8px;
+}
+#purple-call .purple-call-entry button {
+  min-height:44px;
+  background:#0b1c28;
+  color:white;
+  border:1px solid #ffcc50;
+  border-radius:20px;
+}
+#purple-call [hidden] {display:none!important}
+#purple-call [role=status] {min-height:0;color:#ffdd9b}
+body[data-screen=call] main #view #purple-call ~ .nav:empty {display:none}
+body[data-screen=call][data-call-state=active]:has(#purple-call) #nav {display:none}
+body[data-screen=call] main #view #purple-call button.purple-art-button {
+  transform:none!important;
+  rotate:none!important;
+  translate:none!important;
+  float:none;
+  grid-column:auto!important;
+  grid-row:auto!important;
+}
+body[data-screen=call] main #view #purple-call button.purple-art-button svg {
+  transform:none!important;
+  position:static!important;
+  margin:0;
+}
+body[data-screen=call] main #view #purple-call .call-mic > svg {width:100%;height:72%}
+body[data-screen=call] main #view #purple-call .call-controls > button {min-width:0}
+body[data-screen=call] main #view #purple-call .call-controls > button.purple-art-button {display:grid;place-items:center}
+body[data-screen=call] main #view #purple-call .call-help:not([hidden]) {
+  position:fixed;
+  inset:0;
+  transform:none;
+  width:min(100%,480px);
+  margin-inline:auto;
+  height:100dvh;
+  max-height:100dvh;
+  overflow:auto;
+  align-content:start;
+  z-index:40;
+  background:#4d2b14;
+  padding:max(5px,env(safe-area-inset-top)) 6px max(5px,env(safe-area-inset-bottom));
+}
+#purple-call .purple-hints-brand {width:100%;height:clamp(72px,17dvh,145px);display:block}
+body[data-screen=call] #purple-call .call-help .call-hint-row {background:#fff0c9;color:#351907}
+body[data-screen=call] #purple-call .call-help .call-hint-row :is(.zh,.py,.ru) {color:#351907}
+body[data-screen=call] #purple-call .call-help .call-hint-listen {width:56px;height:44px}
+body[data-screen=call] #purple-call .call-help .call-hints-title {background:#8001c4;border-radius:20px;text-align:center;padding:5px}
+body[data-stage="6"] #view .purple-challenge-scene svg {display:block;width:100%;height:clamp(150px,33dvh,270px)}
+body[data-stage="6"] #view .challenge-mic .purple-art {width:52px;height:48px}
+body[data-purple-page=yes] main:has(.purple-page-host) {height:100dvh;overflow:hidden}
+body[data-purple-page=yes] main #view:has(.purple-page-host) {height:100%;margin-block:0}
+#purple-call .round-call-art {clip-path:ellipse(47% 47%)}
+body[data-screen=call] main #view #purple-call .purple-voice-button > svg {height:100%}
+body[data-screen=call] main #view #purple-call .purple-voice-button {
+  background:#080f16;
+  display:block;
+  color:transparent;
+}
+#purple-call .purple-voice-button::after {
+  content:attr(aria-label);
+  position:absolute;
+  bottom:12%;
+  left:50%;
+  transform:translateX(-50%);
+  color:white;
+  background:#116708;
+  font-size:clamp(10px,2.7vw,12px);
+  padding:1px 3px;
+  pointer-events:none;
+}
+#purple-call .call-controls > button:nth-child(1) > svg {height:100%}
+#purple-call .call-controls > button:nth-child(1)::after {
+  position:absolute;
+  bottom:12%;
+  left:50%;
+  transform:translateX(-50%);
+  background:#874800;
+  white-space:nowrap;
+  pointer-events:none;
+}
+body[data-stage="6"] #view .purple-challenge-scene svg {height:clamp(74px,18dvh,154px)}
+body[data-stage="6"] #view .challenge-prompt-scene:has(.purple-challenge-scene) {
+  grid-template-columns:42% minmax(0,1fr);
+  display:grid;
+  align-items:center;
+}
+body[data-stage="6"] #view .challenge-prompt-scene:has(.purple-challenge-scene) .challenge-question {margin:0}
+body[data-stage="6"] #view:has(.purple-challenge-brand) #progress,
+body[data-stage="6"]:has(.purple-challenge-brand) main > header,
+body[data-stage="6"]:has(.purple-challenge-brand) main > #progress {display:none!important}
+body[data-stage="6"] #view .purple-challenge-brand {width:100%;height:clamp(32px,6dvh,52px)}
+body[data-stage="6"] #view:has(.purple-challenge-brand) > h1 > .purple-art {width:44px;height:40px}
+body[data-stage="6"] main #view .challenge-controls button.challenge-mic:has(.purple-art) {background:#7900bc}
+body[data-stage="6"] #view .purple-challenge-replay {min-height:44px;background:#7900bc;color:white}
+body[data-screen=call] main #view #purple-call .call-help .call-hint-listen {
+  flex:0 0 52px;width:52px;height:44px;min-width:0;
+}
+body[data-screen=call] main #view #purple-call .call-help .call-hint-row .cardline {
+  flex:1 1 0;min-width:0;
+}
+#purple-call .purple-hints-brand {height:clamp(28px,6dvh,46px)}
+#purple-call .purple-hints-heading {
+  text-align:center;background:#ffdc81;color:#351907;border:2px solid #c48637;border-radius:20px;
+}
+#purple-call .call-action-group .purple-voice-button::after {
+  max-width:90%;width:max-content;white-space:nowrap;letter-spacing:-.03em;
+}
+body[data-screen=call] main #view #purple-call .call-action-group button.purple-art-button {
+  height:clamp(58px,13dvh,105px)
+}
+body[data-screen=call] main #view #purple-call .call-phrase>.zh {font-family:system-ui,sans-serif}
+#purple-call .call-help .call-hints-list {display:grid;gap:6px}
+#purple-call .call-help .call-hint-row {display:flex;align-items:center;gap:6px;padding:4px 7px;border:1px solid #d5a74d;border-radius:12px}
+#purple-call .call-help .call-hint-row .cardline {
+  background:transparent;border:0;box-shadow:none;padding:4px;text-align:left;
+}
+#purple-call .call-help .call-hint-row .zh {font-size:clamp(19px,5.6vw,27px)}
+#purple-call .call-help .call-hint-row .py {font-size:14px}
+#purple-call .call-help .call-hint-row .ru {font-size:13px}
+#purple-call .call-language-controls button[aria-pressed=false] svg {filter:grayscale(.8) brightness(.65)}
+#purple-call .call-timer {pointer-events:none}
+body[data-screen=call][data-call-state=active] main #view #purple-call {
+  justify-content:space-between;
+}
+#purple-call .purple-call-trim {margin-top:0}
+body[data-screen=call][data-call-state=incoming] main #view #purple-call .call-portrait {
+  background:#000;
+  max-height:47dvh;
+  margin-block:0;
+}
+body[data-screen=call] main #view #purple-call .call-incoming-actions button.purple-art-button {
+  display:block;
+  height:clamp(100px,20dvh,158px);
+  font-size:clamp(16px,4.6vw,19px);
+  background:transparent!important;
+}
+body[data-screen=call] main #view #purple-call .call-incoming-actions button.purple-art-button > svg {height:76%}
+body[data-screen=call] main #view #purple-call .purple-voice-button[data-recording=true]::after,
+#purple-call .call-controls > button:nth-child(1)[aria-pressed=false]::after,
+#purple-call .call-language-controls button:last-child[title="Скорость ×1.0"]::after {display:none}
+#purple-call .call-action-group .purple-voice-button::after {
+  bottom:16%;
+  border-radius:3px;
+  padding-inline:4px;
+}
+body[data-screen="lesson"][data-stage="6"]:has(.purple-challenge-brand) main > header,
+body[data-screen="lesson"][data-stage="6"]:has(.purple-challenge-brand) main > #progress {
+  display:none!important;
+}
+body[data-screen="lesson"][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene) {
+  position:relative;
+  display:block;
+  min-height:0;
+  aspect-ratio:353 / 314;
+  background:#754620;
+  border-radius:14px;
+}
+body[data-stage="6"] #view .purple-challenge-scene {
+  display:grid;
+  place-items:center;
+  height:100%;
+  background:none;
+}
+body[data-stage="6"] #view .purple-challenge-scene svg {
+  display:block;
+  height:auto;
+  width:100%;
+  max-height:100%;
+
+}
+body[data-screen="lesson"][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene) .challenge-question {
+  position:absolute;
+  right:1%;
+  top:24%;
+  width:53%;
+  padding:4px;
+  min-height:27%;
+  align-content:center;
+  gap:2px;
+  background:#fff3dc;
+}
+body[data-screen="lesson"][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene) .challenge-question .zh {
+  font-size:clamp(20px,5.8vw,30px);
+}
+body[data-screen="lesson"][data-stage="6"] main #view .challenge-question .purple-challenge-replay {
+  width:44px;
+  justify-self:end;
+  padding:0;
+}
+
+body[data-stage="6"] #view .purple-challenge-replay svg {display:block;width:100%;height:100%}
+body[data-stage="6"] main #view > .purple-challenge-title {
+  display:block;
+  position:relative;
+  background:none;
+  border:0;
+  box-shadow:none;
+  padding:0;
+}
+body[data-stage="6"] main #view > .purple-challenge-title > .purple-art {
+  display:block;
+  width:100%;
+  height:clamp(35px,8dvh,60px);
+}
+.purple-challenge-title :is(.challenge-title-label,.challenge-stage) {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+}
+body[data-stage="6"] main #view .challenge-prompt-scene > .purple-challenge-voice {
+  position:absolute;
+  left:34%;
+  bottom:0;
+  width:32%;
+  height:28%;
+  font-size:0;
+  background:transparent;
+  box-shadow:none;
+  border:0;
+}
+.purple-challenge-voice svg {display:none}
+body[data-stage="6"] main .purple-challenge-navigation .purple-art-button {
+  background:none;
+  border:0;
+  box-shadow:none;
+  font-size:0;
+  padding:0;
+}
+.purple-challenge-navigation .purple-art-button svg {
+  display:block;
+  width:100%;
+  height:44px;
+}
+body[data-screen="lesson"][data-stage="6"] main .nav.purple-challenge-navigation .purple-art-button {
+  background:transparent!important;
+  box-shadow:none!important;
+  border:0!important;
+}
+body[data-screen="lesson"][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene) .challenge-question {
+  border-radius:17px;
+  min-height:0;
+  gap:1px;
+}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) > .phrase-topic,
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .practice-title-art,
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-title .sub {
+  display:none;
+}
+body[data-stage="1"][data-substep="3"] main #view > .purple-practice-brand {display:block;width:100%;height:40px}
+body[data-stage="1"][data-substep="3"] main #view > .purple-practice-title {
+  display:block;
+  position:relative;
+  border:0;
+  background:none;
+  box-shadow:none;
+  padding:0;
+  font-size:0;
+}
+.purple-practice-title > .purple-art {display:block;width:100%;height:44px}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .practice-scene {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);
+  align-items:end;
+}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content {display:grid;min-width:0;gap:5px;padding:4px}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answers h2 {display:none}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer {
+  grid-template-columns:44px minmax(0,1fr);
+  gap:1px 3px;
+}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer button {grid-column:1;grid-row:1/3;min-width:44px;width:44px}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer > strong {grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer > span {grid-column:2;grid-row:2;min-width:0;overflow-wrap:anywhere}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) > .street-original-topic {
+  display:none;
+}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .practice-scene {
+  background:#fff0cd;
+  min-height:0;
+}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .practice-scene > .practice-panda {
+  display:block;
+  width:100%;
+  height:clamp(210px,45dvh,365px);
+  max-height:none;
+}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-audio:has(svg) {
+  background:transparent;
+  box-shadow:none;
+  padding:0;
+}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-audio svg {width:100%;height:auto}
+body[data-screen="lesson"][data-stage="1"][data-substep="3"] main .nav.purple-practice-navigation .purple-art-button {
+  background:transparent!important;
+  box-shadow:none!important;
+  border:0!important;
+  padding:0;
+  font-size:0;
+}
+.purple-practice-navigation .purple-art-button svg {display:block;width:100%;height:44px}
+body[data-screen=call] main #view #purple-call dialog.call-help:not([open]) {display:none!important}
+body[data-screen=call] main #view #purple-call dialog.call-help[open] {
+  display:grid;
+  grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
+  gap:5px;
+  margin:0 auto;
+  border:1px solid #d5a74d;
+  border-radius:0;
+  overflow:hidden;
+}
+#purple-call dialog.call-help::backdrop {background:#080f16}
+#purple-call .purple-hints-header {display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center}
+#purple-call .purple-hints-heading {
+  position:relative;
+  min-height:44px;
+  padding:0;
+  font-size:0;
+  border:0;
+  background:none;
+}
+#purple-call .purple-hints-heading svg {display:block;width:100%;height:44px}
+#purple-call .call-help .call-hints-list {
+  grid-auto-rows:max-content;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#purple-call .call-hint-status {margin:0;color:#ffe9b7;font-size:12px}
+#purple-call .call-hint-status:empty {display:none}
+#purple-call .purple-hints-navigation {display:flex;justify-content:space-between}
+body[data-screen=call] main #view #purple-call .purple-hints-navigation button,
+body[data-screen=call] main #view #purple-call .purple-hints-header .call-hint-close {
+  width:58px;
+  height:44px;
+}
+body[data-screen=call] main #view #purple-call .purple-hints-header .call-hint-close {width:44px}
+
+body[data-stage="1"][data-substep="3"] main #view > .purple-practice-title,
+body[data-stage="6"] main #view > .purple-challenge-title {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:40px;
+  padding:2px 6px;
+  border:1px solid #d5983c;
+  border-radius:16px;
+  background:linear-gradient(#fff9e7,#ffda87);
+  box-shadow:inset 0 1px 2px #fff3cc;
+  color:#421b0e;
+  font-size:clamp(16px,5vw,24px);
+}
+.purple-practice-title .street-live-icon,.purple-challenge-title .street-live-icon {width:32px;height:32px}
+.purple-practice-title small {font-size:.77em}
+body[data-stage="1"][data-substep="3"] .practice-wave.street-live-icon {color:#9726d0}
+body[data-stage="1"][data-substep="3"] .practice-entry textarea {min-height:44px;max-height:70px}
+body[data-stage="1"][data-substep="3"] .practice-panda {
+  mask-image:linear-gradient(90deg,transparent 0,#000 5% 90%,transparent 100%);
+}
+body[data-stage="4"] main #view .street-messages-brand {
+  height:clamp(34px,6dvh,52px);
+}
+body[data-stage="4"] main #view:has(.street-messages-brand) > h1,
+body[data-stage="4"] main #view:has(.street-messages-brand) .message-audio-player {
+  background:linear-gradient(#d982ff,#8e1ac8 49%,#570488);
+  color:#fff9e9;
+}
+body[data-stage="4"] main #view:has(.street-messages-brand) > h1 .street-live-icon {width:38px;height:38px}
+body[data-stage="4"] main #view:has(.street-messages-brand) .message-learner > svg {width:39px;height:39px;color:#8e34b6}
+body[data-stage="4"] main #view:has(.street-messages-brand) .message-stage {background:#63268a;border-color:#e9beee;color:#fff4d8}
+body[data-stage="4"] main #view:has(.street-messages-brand) .message-scene > .approved-crop {
+  mask-image:linear-gradient(90deg,transparent,#000 10% 85%,transparent);
+}
+body[data-stage="4"] main #view:has(.street-messages-brand) .message-controls > button:first-child,
+body[data-stage="4"] main:has(.street-messages-brand) .nav > .primary {
+  background:linear-gradient(#d982ff,#8e1ac8 49%,#570488);
+  color:#fff9e9;
+}
+body[data-stage="6"] main #view > .purple-challenge-title .challenge-title-label {
+  position:static;
+  clip-path:none;
+  width:auto;
+  height:auto;
+}
+body[data-stage="4"] main #view:has(.street-messages-brand) .message-audio-player .street-audio-ornament {width:100%;height:28px}
+body[data-screen="lesson"][data-stage="6"] main #view > h1.purple-challenge-title {
+  color:#421b0e;
+  text-shadow:none;
+  background:linear-gradient(#fff9e7,#ffda87);
+}
+
+body[data-screen=call] main #view #purple-call dialog.call-help[open] {
+  width:min(100%,480px);
+  max-width:min(100%,480px);
+  background:radial-gradient(ellipse at 2% 5%,#af5231,transparent 35%),linear-gradient(155deg,#2c1a34,#49262a 63%,#2b1c33);
+  border:3px double #f5bb60;
+  padding-inline:max(7px,env(safe-area-inset-left)) max(7px,env(safe-area-inset-right));
+}
+#purple-call .purple-hints-heading {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:40px;
+  font-size:clamp(17px,5vw,25px);
+  margin:0;
+  background:linear-gradient(#fff8df,#ffdc85);
+  border:1px solid #d5a74d;
+  box-shadow:inset 0 0 0 1px #fff3bd;
+}
+#purple-call .purple-hints-heading svg {width:33px;height:33px}
+#purple-call .purple-hints-heading small {font-size:.77em}
+body[data-screen=call] #purple-call .call-help .call-hints-title {
+  color:#fff9ed;
+  background:linear-gradient(#c160f4,#7b0cb3 55%,#580782);
+  border:1px solid #f4c783;
+}
+body[data-screen=call] #purple-call .call-help .call-hint-row {background:linear-gradient(#fff9e8,#ffe3a7)}
+#purple-call .call-hint-status:empty {display:block}
+#purple-call .call-hint-status {min-height:1lh}
+#purple-call .call-hints-list {overflow-anchor:none}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) {
+  align-content:start;
+  grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
+}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .practice-scene {
+  align-self:stretch;
+  align-items:center;
+  background:radial-gradient(ellipse at 5% 25%,#ffda82,transparent 55%),linear-gradient(120deg,#ffdea1,#fff2cf 47%,#ffe4ae);
+  border:2px solid #d09846;
+  box-shadow:inset 0 0 0 1px #fff4d0;
+}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer > span:last-child {grid-row:3}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer > button {grid-row:1/4}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer .practice-example-pinyin {font-size:clamp(10px,2.9vw,13px);line-height:1.04}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .practice-scene > .practice-panda {
+  min-height:0;
+  object-fit:contain;
+  mask-image:radial-gradient(ellipse at 42% 52%,black 58%,transparent 100%);
+}

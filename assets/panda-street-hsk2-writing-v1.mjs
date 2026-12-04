@@ -1,6 +1,6 @@
 // Uses the existing locally bundled Hanzi Writer; no external runtime requests.
-export function mountWriting(host,{entries,onComplete,onBack,showPy=true}){
- let index=0,writer=null,epoch=0,attempt=0,memory=false,disposed=false;
+export function mountWriting(host,{entries,onComplete,onBack,showPy=true,initialIndex=0}){
+ let index=initialIndex,writer=null,epoch=0,attempt=0,memory=false,disposed=false;
  const node=(tag,text='',cls='')=>{let e=document.createElement(tag);e.textContent=text;e.className=cls;return e};
  const btn=(text,action,cls='')=>{let e=node('button',text,cls);e.type='button';e.onclick=action;return e};
  const grid=(...children)=>{let e=node('div','','actions');e.append(...children);return e};
