@@ -959,7 +959,9 @@ async function startLocalToneAnswer(){
  cancelFollowup();stopAudio();stopRecognition();const token=++epoch;state.active=true;localAsrPending=true;micActivatedAt=Date.now();updateMic();callTone.loading();note('Загружаю локальное распознавание китайского…');
  const valid=()=>epoch===token&&callConnected&&localAsrPending;
  try{
-  const asr=await import('./panda-tone-local-asr-v1.mjs?v=3');await asr.loadLocalChinese();if(!valid())return;
+  const asr=await import('./panda-tone-local-asr-v1.mjs?v=3');if(!valid())return;
+  // Capture speech while the first model load completes; decoding awaits the same promise.
+  asr.loadLocalChinese().catch(()=>{});
   const ok=await callTone.begin({onVoiceEnd:()=>{if(valid())finalizeSpeech?.()}});if(!valid())return;
   if(!ok){stopRecognition();showMicRecovery('Не удалось записать голос. Проверь разрешение микрофона.');return}
   micActivatedAt=Date.now();pose('listening');note('Говори по-китайски. Запись завершится после паузы; можно нажать Стоп.');
