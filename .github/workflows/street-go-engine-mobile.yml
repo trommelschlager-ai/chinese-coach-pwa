@@ -1,0 +1,80 @@
+name: Street HSK2 — mobile acceptance
+on:
+  push:
+    branches:
+      - feature/street-hsk2-go-engine-l01
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Test actual lesson in Chromium
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 &
+          trap 'kill $! || true' EXIT
+          python - <<'PY'
+          import json, pathlib, time
+          from playwright.sync_api import sync_playwright
+          out=pathlib.Path('street-go-engine-report');out.mkdir(exist_ok=True)
+          key='panda-street-hsk2-go-engine-l1'
+          url='http://127.0.0.1:4173/panda-street-hsk2-lesson1-go.html'
+          errors=[];results=[]
+          with sync_playwright() as p:
+              browser=p.chromium.launch(headless=True)
+              for width,height in [(360,800),(393,852),(412,915)]:
+                  ctx=browser.new_context(viewport={'width':width,'height':height},device_scale_factor=1,is_mobile=True,has_touch=True)
+                  page=ctx.new_page()
+                  page.on('pageerror',lambda e: errors.append(str(e)))
+                  page.goto(url,wait_until='domcontentloaded')
+                  for n in range(14):
+                      page.evaluate("([key,n])=>localStorage.setItem(key,JSON.stringify({step:n,maxStep:n}))",[key,n])
+                      page.reload(wait_until='domcontentloaded')
+                      page.locator('#pg5-stage').wait_for()
+                      page.wait_for_function("document.querySelector('#pg5-stage').innerHTML.trim().length>0")
+                      page.evaluate("document.fonts.ready")
+                      bounds=page.evaluate("""()=>{const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};return {header:box('header'),footer:box('footer'),body:box('.body'),overflow:document.documentElement.scrollWidth>innerWidth,stage:document.querySelector('#pg5-stage').innerHTML.length,images:[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.alt)}}""")
+                      page.screenshot(path=str(out/f'{width}-screen-{n+1:02}.png'))
+                      assert not bounds['overflow'], (width,n,bounds)
+                      assert bounds['footer']['bottom']<=height+1,(width,n,bounds)
+                      assert bounds['header']['width']<=width+1,(width,n,bounds)
+                      assert not bounds['images'],(width,n,bounds['images'])
+                      results.append({'width':width,'screen':n+1,'bounds':bounds})
+                  if width==393:
+                      page.evaluate("([key])=>localStorage.setItem(key,JSON.stringify({step:10,maxStep:10}))",[key])
+                      page.reload(wait_until='domcontentloaded')
+                      for i in range(3):
+                          for j in range(3):
+                              page.locator(f'[data-piece="{j}"]').click()
+                          page.locator('[data-check]').click()
+                      assert 'Ты составил три предложения' in page.locator('#pg5-stage').inner_text()
+                      page.screenshot(path=str(out/'393-builder-complete.png'))
+                      page.locator('[data-repeat-builder]').click()
+                      assert 'Фраза 1 из 3' in page.locator('#pg5-stage').inner_text()
+                      page.evaluate("([key])=>localStorage.setItem(key,JSON.stringify({step:9,maxStep:9}))",[key])
+                      page.reload(wait_until='domcontentloaded')
+                      page.locator('[data-call-start]').click()
+                      page.locator('#street-call-answer').fill('我有点忙。')
+                      page.locator('[data-call-send]').click()
+                      assert '你在忙什么呢' in page.locator('#pg5-stage').inner_text()
+                      page.screenshot(path=str(out/'393-call-active.png'))
+                  ctx.close()
+              browser.close()
+          (out/'results.json').write_text(json.dumps({'screens':results,'errors':errors},ensure_ascii=False,indent=2))
+          assert not errors,errors
+          print('PASS: 42 real Chromium mobile screen renders, builder repeat, dialogue')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: street-go-engine-mobile-screens
+          path: street-go-engine-report/
