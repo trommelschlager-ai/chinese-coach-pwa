@@ -166,6 +166,46 @@ button.gold.original-word-skin>svg{max-width:84px}
  .original-words-frame .py,.original-words-frame .ru{font-size:clamp(10px,1.65dvh,13px)}
  .original-words-frame h1 svg[data-words-skin=book]{width:38px}
 }
+
+/* Follow the approved lantern band and rounded card profile; all lesson
+   copy, progress, accessibility and audio actions stay live. */
+.original-words-frame .heading{gap:2px}
+.original-words-frame .badge-band{
+  position:relative;isolation:isolate;width:100%;height:clamp(23px,3.8dvh,34px);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  margin-top:-1px;border-radius:0 0 11px 11px;
+  background:linear-gradient(180deg,#563024 0%,#a55b29 58%,#e0a14c 100%);
+}
+.original-words-frame .badge-band>svg{
+  position:absolute;z-index:-1;top:0;width:25%;height:100%;
+  display:block;pointer-events:none;
+}
+.original-words-frame .badge-band>svg:first-child{left:0}
+.original-words-frame .badge-band>svg:last-child{right:0}
+.original-words-frame .badge{
+  position:relative;white-space:nowrap;min-width:43%;text-align:center;
+  font-size:clamp(14px,4.2vw,19px);padding:2px 12px;border:1px solid #b67328;
+  background:linear-gradient(#fffdf0,#ffe5a7 70%,#ffd17f);
+  box-shadow:inset 0 1px 2px #fff,0 1px 3px #64341b;
+}
+.original-words-frame h1{
+  min-height:clamp(29px,4.8dvh,42px);border-radius:99px;
+  background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a);
+}
+.original-words-frame .word{
+  border-radius:clamp(12px,4.6vw,19px);
+  border-color:#c89659;
+  background:linear-gradient(155deg,#fffaf0 0%,#fff0d6 64%,#ffe4b6 100%);
+  box-shadow:inset 0 1px 2px #fffdf6,inset 0 -2px 3px #dca35b60,0 1px 2px #95521b55;
+}
+.original-words-frame .hanzi{font-weight:900;letter-spacing:-.02em}
+.original-words-frame .py,.original-words-frame .ru{font-weight:620}
+@media(max-height:700px){
+ .original-words-frame .badge-band{height:23px}
+ .original-words-frame .badge{font-size:14px;padding-block:1px}
+ .original-words-frame h1{min-height:28px}
+}
+
 `;
 
 function el(tag, className, label) {
@@ -227,7 +267,14 @@ export function mountPurpleWords(host, opts) {
   const book=purpleArt('01-words.png',[244,482],[18,53,47,30]);
   book.dataset.wordsSkin='book';
   title.append(book, el('span', '', 'Новые слова'), chineseTitle);
-  heading.append(el('div', 'badge', 'Урок 1 · 1/8'), title);
+  // Preserve the lanterns flanking the progress badge without importing its obsolete 1/16 label.
+  const badgeBand = el('div', 'badge-band');
+  const lanternLeft = purpleArt('01-words.png',[244,482],[0,30,61,23]);
+  const lanternRight = purpleArt('01-words.png',[244,482],[183,30,61,23]);
+  lanternLeft.dataset.wordsSkin = 'lantern-left';
+  lanternRight.dataset.wordsSkin = 'lantern-right';
+  badgeBand.append(lanternLeft, el('div', 'badge', 'Урок 1 · 1/8'), lanternRight);
+  heading.append(badgeBand, title);
 
   const status = el('div', 'notice');
   status.id = 'notice';
