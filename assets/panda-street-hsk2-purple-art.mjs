@@ -126,3 +126,68 @@ export function lockedArt(key) {
   if (clip) art.style.clipPath = clip;
   return art;
 }
+
+
+/* Lesson-wide visual primitives. Decorative illustrations remain independent
+   from interface labels; no reference screenshot is used as a frame or control. */
+export function applyStreetVisualSystem(screen){
+  if(!screen||screen.classList.contains('cover')||screen.classList.contains('original-words-frame'))return;
+  const root=screen.getRootNode();
+  if(root===document||root.querySelector('[data-street-visual-system]'))return;
+  screen.classList.add('street-unified');
+  const brandSelector='.original-listening-brand,.original-tone-brand,.purple-builder-brand,.teaching-original-brand,.recap-original-brand,.final-brand,.brand';
+  const oldBrand=screen.querySelector(brandSelector);
+  if(oldBrand){
+    const brand=streetBrand();
+    brand.classList.add('unified-brand');
+    brand.setAttribute('role','img');
+    brand.setAttribute('aria-label','Panda Street HSK2');
+    oldBrand.replaceWith(brand);
+  }
+  for(const band of screen.querySelectorAll('.phrase-stage-band,.listening-stage-band,.tone-stage-band,.builder-stage-band,.final-stage-band,.teaching-stage-band,.recap-stage-band')){
+    band.classList.add('unified-stage');
+    for(const art of band.querySelectorAll(':scope > svg'))art.remove();
+  }
+  // The actual buttons, names and listeners are untouched. Only decorative
+  // graphics are replaced with resolution-independent icons.
+  function replaceIcon(old,name,palette){
+    const icon=streetIcon(name,palette);
+    for(const [key,value] of Object.entries(old.dataset))icon.dataset[key]=value;
+    old.replaceWith(icon);
+    return icon;
+  }
+  for(const old of screen.querySelectorAll('[data-phrase-skin="audio"],[data-phrase-skin="back"],[data-phrase-skin="next"],[data-phrase-skin="title-icon"],[data-listening-skin="headphones"],[data-listening-skin="back"],[data-listening-skin="next"],[data-tone-skin="title"],[data-tone-skin="mic"],[data-builder-skin="puzzle"],[data-builder-skin="audio"],[data-builder-skin="back"],[data-builder-skin="next"],[data-result-skin="chart"],[data-result-skin="speech"],[data-result-skin="headphones"],[data-result-skin="mic"]')){
+    const name=old.dataset.phraseSkin||old.dataset.listeningSkin||old.dataset.toneSkin||old.dataset.builderSkin||old.dataset.resultSkin;
+    const icon=({'title-icon':'speech',title:'mic',puzzle:'book'})[name]||name;
+    replaceIcon(old,icon,['audio','mic','speech','headphones'].includes(icon)?'purple':'gold');
+  }
+  // Cover and actual character artwork are deliberately outside this skin.
+  for(const button of screen.querySelectorAll('nav button,.nav button')){
+    const label=button.getAttribute('aria-label')||button.textContent;
+    const name=/назад/i.test(label)?'back':/далее|к street challenge/i.test(label)?'next':null;
+    const old=button.querySelector('svg');
+    if(name&&old&&!old.classList.contains('street-live-icon'))replaceIcon(old,name,'gold');
+  }
+  const style=document.createElement('style');style.dataset.streetVisualSystem='v1';
+  style.textContent=`
+    .screen.street-unified{border:3px solid #b87522!important;border-image:none!important;border-radius:20px!important;padding:5px 6px max(5px,env(safe-area-inset-bottom))!important;gap:clamp(3px,.65dvh,6px)!important;background:radial-gradient(ellipse at 50% 20%,#fff5df,#ffe9bf 78%,#f4c77c)!important;box-shadow:inset 0 0 0 1px #fff3c8,inset 0 0 0 3px #ebae51!important}
+    .street-unified>.unified-brand{display:flex!important;flex:none!important;align-items:center;justify-content:center;aspect-ratio:244/30;width:100%!important;height:auto!important;min-height:32px!important;max-height:52px!important;margin:0!important;overflow:hidden;border-radius:12px 12px 5px 5px!important}
+    .street-unified>.unified-brand img{max-height:35px;max-width:35px}
+    .street-unified>.unified-stage{min-height:24px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:8px;margin:0;background:radial-gradient(ellipse at 8% 52%,#fff5ab 0 2%,#ef9b34 5%,transparent 17%),radial-gradient(ellipse at 92% 52%,#fff5ab 0 2%,#ef9b34 5%,transparent 17%),linear-gradient(90deg,#a3531e,#56301f 35%,#56301f 65%,#a3531e)}
+    .street-unified>.unified-stage :is(.stage,.badge,strong){font-size:clamp(13px,4vw,18px);font-weight:850;padding:2px 18px;border:1px solid #c18b43;border-radius:99px;background:linear-gradient(#fffdf0,#ffdfa4);box-shadow:inset 0 1px 1px #fff,0 1px 2px #6c381e;white-space:nowrap;color:#35190d}
+    .street-unified :is(h1,.heading,.builder-title,.final-title){color:#35190d!important;text-shadow:none!important}
+    .street-unified>:is(h1,.heading,.builder-title,.final-title){min-height:32px;border:1px solid #ce8b31!important;border-radius:99px!important;background:linear-gradient(#fffdf0,#ffe9b0 55%,#ffd486)!important;box-shadow:inset 0 1px 2px #fff,0 2px 2px #a25b2240!important}
+    .street-unified .heading h1{background:none!important;border:0!important;box-shadow:none!important}
+    .street-unified :is(h1,.heading,.builder-title) .street-live-icon{max-height:36px;width:36px;flex:none}
+    .street-unified .phrases li{grid-template-columns:clamp(25px,9vw,35px) minmax(0,1fr) clamp(44px,15vw,65px)!important;gap:5px!important;border-radius:14px!important;background:linear-gradient(160deg,#fffdf4,#fff2d8 65%,#ffe4b9)!important}
+    .street-unified .phrases .hear{width:100%;height:44px!important;min-height:44px}
+    .street-unified .phrases .hear svg{width:100%!important;height:100%!important;max-height:44px!important}
+    .street-unified :is(.nav,nav) button:has(>svg.street-live-icon){padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;min-height:44px}
+    .street-unified :is(.nav,nav) button>svg.street-live-icon{width:100%;height:44px;max-height:44px}
+    .street-unified .teaching-row,.street-unified .final-metric,.street-unified .results-list li{background:linear-gradient(160deg,#fffdf4,#fff2d8 65%,#ffe4b9)!important;border-color:#d4a36a!important}
+    .street-unified .final-metric>svg.street-live-icon,.street-unified .final-title>svg.street-live-icon{mask-image:none;mix-blend-mode:normal}
+    .street-unified .purple-tone-mic>svg.street-live-icon{max-height:none;width:100%;height:100%}
+    @media(max-height:700px){.screen.street-unified{gap:2px!important;padding:3px 4px 4px!important;border-width:2px!important}.street-unified>.unified-stage{min-height:22px}.street-unified>.unified-stage :is(.stage,.badge,strong){padding-block:1px;font-size:13px}}
+  `;
+  root.append(style);
+}
