@@ -131,3 +131,14 @@ test('all classic HSK1 call suggestions have complete tone guides and contextual
   }
  }
 });
+
+ test('adaptive endpoint stops with moderate background noise but preserves a slow learner pause',()=>{
+ const noisy=createToneEndpoint();for(let t=0;t<=500;t+=50)assert.equal(noisy(.09,t),false);
+ for(let t=550;t<1350;t+=50)assert.equal(noisy(.006,t),false);
+ assert.equal(noisy(.006,1350),true);
+ const slow=createToneEndpoint();for(let t=0;t<=250;t+=50)assert.equal(slow(.05,t),false);
+ for(let t=300;t<=850;t+=50)assert.equal(slow(.001,t),false);
+ for(let t=900;t<=1150;t+=50)assert.equal(slow(.02,t),false);
+ for(let t=1200;t<2000;t+=50)assert.equal(slow(.001,t),false);
+ assert.equal(slow(.001,2000),true);
+ });
