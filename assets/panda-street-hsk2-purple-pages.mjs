@@ -412,6 +412,36 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
     return;
   }
   const {screen,art} = page(host,...resultPages[kind],8);
+  screen.classList.add('original-recap');
+  const original=rect=>purpleArt('01-words.png',[244,482],rect);
+  const brand=original([0,0,244,30]);brand.classList.add('recap-original-brand');
+  brand.setAttribute('role','img');brand.setAttribute('aria-label','Panda Street HSK2');brand.removeAttribute('aria-hidden');
+  screen.querySelector('.brand').replaceWith(brand);
+  const stage=screen.querySelector('.stage'),band=element('div','','recap-stage-band');
+  stage.replaceWith(band);band.append(original([0,30,61,23]),stage,original([183,30,61,23]));
+  const title=screen.querySelector('h1'),label=element('span',resultPages[kind][2]);
+  const cn=element('small',({errors:'错误分析',progress:'个人进度',summary:'总结'})[kind]||'总结');cn.lang='zh-Hans';
+  title.replaceChildren(streetIcon(kind==='errors'?'book':kind==='progress'?'chart':'trophy','gold'),label,cn);
+  screen.style.setProperty('--recap-frame','url("'+new URL('../docs/design-lock/lesson1-purple/screens/01-words.png',import.meta.url).href+'")');
+  const recapStyle=element('style');
+  recapStyle.textContent=`
+    .screen.original-recap{border:6px solid #d38c29;border-image:var(--recap-frame) 8 7 8 7 stretch;border-radius:20px;padding:0 3px 3px;gap:3px;background:linear-gradient(90deg,#ffdfa4,#ffefcc 9%,#fff0cf 91%,#efb45e)}
+    .recap-original-brand{width:100%;height:auto;aspect-ratio:244/30;display:block;flex:none}
+    .recap-stage-band{position:relative;isolation:isolate;width:100%;height:clamp(23px,3.8dvh,33px);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;border-radius:0 0 11px 11px;background:linear-gradient(#563024,#a55b29 58%,#e0a14c)}
+    .recap-stage-band>svg{position:absolute;z-index:-1;top:0;width:25%;height:100%;pointer-events:none}
+    .recap-stage-band>svg:first-child{left:0}.recap-stage-band>svg:last-child{right:0}
+    .recap-stage-band .stage{white-space:nowrap;min-width:43%;text-align:center;font-size:clamp(14px,4.2vw,19px);background:linear-gradient(#fffdf0,#ffe5a7 70%,#ffd17f);box-shadow:inset 0 1px 2px #fff,0 1px 3px #64341b}
+    .original-recap h1{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:2px 5px;border-radius:999px;background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a);box-shadow:inset 0 1px 2px white,0 2px 2px #9f571e99;font-size:clamp(16px,4.8vw,22px);font-weight:900}
+    .original-recap h1 svg{width:clamp(26px,9vw,38px);height:32px;flex:none}
+    .original-recap h1 small{font-size:.72em;white-space:nowrap}
+    .original-recap .results-list li{border-radius:13px;background:linear-gradient(#fffaf0,#ffe6b4);box-shadow:inset 0 1px 2px #fff}
+    .original-recap .completion{width:min(59%,210px)}
+    .original-recap .results-errors .results-list li{font-size:clamp(15px,4.4vw,20px);line-height:1.3}
+    .original-recap nav .nav-arrow{width:clamp(72px,27vw,105px);height:44px}
+    .original-recap nav .nav-arrow svg{width:100%;height:100%;display:block}
+    @media(max-height:700px){.screen.original-recap{border-width:5px;gap:2px}.recap-stage-band{height:22px}.recap-stage-band .stage{font-size:14px;padding-block:1px}.original-recap h1 svg{height:25px}.original-recap .completion{width:min(48%,170px)}}
+  `;
+  screen.getRootNode().append(recapStyle);
   const body = element('section','','results results-'+kind);
   if (kind === 'results') {
     const trophy = art([19,58,139,61]);
@@ -446,6 +476,11 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
   }
   screen.append(body);
   navigation(screen,back,next,kind==='results'?'На обложку':'Далее',({errors:'1/4',progress:'2/4',summary:'3/4',results:'4/4'})[kind]);
+  const nav=screen.querySelector('nav');
+  for(const [button,rect] of [[nav.firstElementChild,[6,437,68,39]],[nav.lastElementChild,[173,437,68,39]]]){
+    if(!button.classList.contains('nav-arrow'))continue;
+    const skin=original(rect);skin.style.clipPath='inset(5% 3% 5% 3% round 99px)';button.replaceChildren(skin);
+  }
 }
 
 const teachingPages = {
