@@ -135,10 +135,12 @@ with sync_playwright() as pw:
         click('Вернуться к словам');click('Назад')
         click('Далее');snap(2)
         assert page.locator('[data-phrase-skin="audio"]').count()==8
+        assert page.locator('[data-phrase-skin="audio"]').evaluate_all("""icons => icons.every(icon => {const r=icon.getBoundingClientRect();return r.width>=44 && r.height>=25;})"""), 'Phrase audio artwork must not collapse to a dot'
         assert page.locator('[data-phrase-skin="back"]').count()==1
         assert page.locator('[data-phrase-skin="next"]').count()==1
         click('Далее');snap(3)
         assert page.locator('[data-phrase-skin="audio"]').count()==9
+        assert page.locator('[data-phrase-skin="audio"]').evaluate_all("""icons => icons.every(icon => {const r=icon.getBoundingClientRect();return r.width>=44 && r.height>=25;})"""), 'Phrase audio artwork must not collapse to a dot'
         assert page.locator('[data-phrase-skin="next"]').count()==1;click('Далее');snap(5)
         click('Далее');snap(6);click('Далее');snap(7)
         click('Написать')
