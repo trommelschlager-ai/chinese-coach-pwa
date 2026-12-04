@@ -289,3 +289,10 @@ nav span {font-weight:850;font-variant-numeric:tabular-nums}
 .december-approved-cover>svg[data-cover-layer=characters]{aspect-ratio:941/444;height:auto;align-self:stretch}
 .december-approved-cover>.december-fill{display:block;width:100%;height:100%;min-width:0;min-height:0;align-self:stretch;overflow:hidden}
 .december-cover-start{inset:5% 10% auto;width:80%;height:56%;min-height:44px}
+
+/* Approved neon cover, one continuous artwork; no mirror, no tile, no recolor. */
+.screen.neon-approved-cover{position:relative;display:block;width:min(100%,calc(100dvh * 941 / 1612));height:100dvh;min-height:0;margin-inline:auto;padding:0;gap:0;overflow:hidden;border:0;border-radius:0;box-shadow:none;background:linear-gradient(#050c41,#0c1027 65%,#241520)}
+.neon-approved-cover>svg{position:absolute;display:block;max-width:none;max-height:none;overflow:hidden}
+.neon-cover-start{position:absolute;z-index:2;min-height:44px;background:transparent;border:0;border-radius:999px;box-shadow:none;padding:0;cursor:pointer;touch-action:manipulation}
+.neon-cover-start:focus-visible{outline:3px solid white;outline-offset:2px}
+.neon-cover-start:active{background:#ffffff18}

@@ -10,6 +10,12 @@ out.mkdir(parents=True,exist_ok=True)
 url=environ.get('HSK2_TEST_URL','http://127.0.0.1:4173/panda-street-hsk2-pilot.html')
 refs=sorted(Path('docs/design-lock/lesson1-purple/screens').glob('*'))
 report=[]
+neon_cover=Path('docs/design-lock/lesson1-purple/panda-street-l01-cover-neon-final.png')
+if neon_cover.exists():
+    assert hashlib.sha256(neon_cover.read_bytes()).hexdigest()=='2dd6d52667c92b03978979faac9b98a8aead7b49c413bf75d54d92c28151ce25', 'Final neon cover changed'
+    assert Image.open(neon_cover).size==(941,2112)
+else:
+    print('PENDING: final neon cover asset missing; old cover only.')
 new_cover=Path('docs/design-lock/lesson1-purple/panda-street-l01-cover-approved-20261204.png')
 if new_cover.exists():
     assert hashlib.sha256(new_cover.read_bytes()).hexdigest()=='7b615aea7d3dbeb8d994e8eb03626da9d3266f597f2f20043e68f65a76b2c956', 'Approved new cover changed'
@@ -42,7 +48,7 @@ with sync_playwright() as pw:
         page.set_default_timeout(5000)
         errors=[]
         page.on('pageerror',lambda error: errors.append(str(error)))
-        page.on('response',lambda r: errors.append(f'{r.status} {r.url}') if r.status>=400 and not r.url.endswith('/favicon.ico') and not (not new_cover.exists() and r.status==404 and r.url.endswith(new_cover.name)) else None)
+        page.on('response',lambda r: errors.append(f'{r.status} {r.url}') if r.status>=400 and not r.url.endswith('/favicon.ico') and not (r.status==404 and ((not new_cover.exists() and r.url.endswith(new_cover.name)) or (not neon_cover.exists() and r.url.endswith(neon_cover.name)))) else None)
         def click(name): page.get_by_role('button',name=name,exact=True).first.click()
         def snap(n):
             page.evaluate('''() => Promise.all([document.fonts.ready,...Array.from(document.querySelectorAll('img')).map(i=>i.decode().catch(()=>{}))])''')
@@ -55,7 +61,9 @@ with sync_playwright() as pw:
             page.screenshot(path=real, animations='disabled')
             source = Path('docs/design-lock/lesson1-purple/panda-lesson1-08-results.png') if n == 21 else refs[n]
             approved=Image.open(new_cover if n==0 and new_cover.exists() else source).convert('RGB')
-            if n==0 and new_cover.exists():
+            if n==0 and neon_cover.exists():
+                approved=Image.open(neon_cover).convert('RGB').crop((0,150,941,1762))
+            elif n==0 and new_cover.exists():
                 approved=approved.crop((0,50,941,1672))
             reference,geometry=full_viewport_reference(approved,(w,h))
             report[-1]['referenceGeometry']=geometry
@@ -65,7 +73,24 @@ with sync_playwright() as pw:
             comparison.save(folder/(refs[n].stem+'-comparison.png'))
         page.goto(url)
         page.get_by_role('button',name='Начать урок').wait_for()
-        if new_cover.exists():
+        if neon_cover.exists():
+            page.locator('[data-cover-version="neon-final"][data-cover-ready="yes"]').wait_for()
+            assert page.locator('[data-cover-layer="neon-artwork"]').count()==1
+            assert page.locator('.cover-accessible li').count()==6
+            assert page.locator('canvas.december-fill').count()==0
+            assert page.locator('.neon-cover-start').evaluate("""b => {
+                const r=b.getBoundingClientRect();
+                const s=b.parentElement;
+                const svg=s.querySelector('svg');
+                const v=svg.viewBox.baseVal;
+                const a=svg.getBoundingClientRect();
+                const hit=s.shadowRoot ? null : b.getRootNode().elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+                return r.width>=44 && r.height>=44 && r.bottom<=innerHeight+1
+                  && v.y<=150.01 && v.y+v.height>=1761.99
+                  && Math.abs(a.width/v.width-a.height/v.height)<.01
+                  && hit===b;
+            }"""), 'Neon cover must be unscaled by axis, complete and clickable'
+        elif new_cover.exists():
             page.locator('[data-cover-asset="approved"]').wait_for()
             assert page.locator('[data-cover-layer]').count()==4
             assert page.locator('canvas.december-fill').count()==2

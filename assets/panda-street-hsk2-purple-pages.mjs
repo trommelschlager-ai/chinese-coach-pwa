@@ -75,7 +75,66 @@ export function mountPurpleCover(host, {lesson, start}) {
     mountDecemberCover(screen,original,start);
   };
   original.onerror=()=>{screen.dataset.coverAsset='pending';};
-  original.src=new URL('../docs/design-lock/lesson1-purple/panda-street-l01-cover-approved-20261204.png',import.meta.url);
+  const neon=new Image();
+  neon.onload=()=>{
+    if(!screen.isConnected)return;
+    if(neon.naturalWidth===941&&neon.naturalHeight===2112){
+      mountNeonCover(screen,neon,start);
+    }else loadPrevious();
+  };
+  const loadPrevious=()=>{
+    original.src=new URL('../docs/design-lock/lesson1-purple/panda-street-l01-cover-approved-20261204.png',import.meta.url);
+  };
+  neon.onerror=loadPrevious;
+  neon.src=new URL('../docs/design-lock/lesson1-purple/panda-street-l01-cover-neon-final.png',import.meta.url);
+}
+
+// Final user-approved neon cover. The approved artwork is a continuous,
+// native-pixel region [0,150,941,1612] in the extended decorative atlas.
+// Crop only the added decoration, not the characters or lesson cards.
+function mountNeonCover(screen,original,start){
+  const ns='http://www.w3.org/2000/svg';
+  screen.className='screen cover neon-approved-cover';
+  screen.dataset.coverAsset='approved';
+  screen.dataset.coverVersion='neon-final';
+  const heading=element('h1','Panda Street HSK2. Урок 1. 最近怎么样？ Как дела в последнее время?','cover-accessible');
+  const list=element('ul','','cover-accessible');
+  for(const label of ['Новые слова','Разговорные фразы','Грамматика и конструкции','Аудирование','Произношение и тоны','AI-звонок с Пандой'])list.append(element('li',label));
+  const svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('viewBox','0 150 941 1612');
+  svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  svg.dataset.coverLayer='neon-artwork';
+  const art=document.createElementNS(ns,'image');
+  art.setAttribute('href',original.src);art.setAttribute('width','941');art.setAttribute('height','2112');
+  svg.append(art);
+  const begin=control('',start,'neon-cover-start');
+  begin.setAttribute('aria-label','Начать урок');
+  screen.replaceChildren(heading,svg,list,begin);
+  const refresh=()=>{
+    if(!screen.isConnected){observer.disconnect();return;}
+    const {width,height}=screen.getBoundingClientRect();
+    if(!width||!height)return;
+    const scale=Math.min(width/941,height/1612);
+    const visible=Math.min(2112,height/scale);
+    const extra=Math.max(0,visible-1612);
+    const top=Math.min(150,Math.max(extra-350,extra*.28));
+    const y=150-top;
+    const offsetX=(width-941*scale)/2;
+    const offsetY=(height-visible*scale)/2;
+    svg.setAttribute('viewBox','0 '+y+' 941 '+visible);
+    svg.style.left=offsetX+'px';svg.style.top=offsetY+'px';
+    svg.style.width=941*scale+'px';svg.style.height=visible*scale+'px';
+    // Native bounds of the approved start artwork, including its gold rim.
+    begin.style.left=(offsetX+112*scale)+'px';
+    begin.style.top=(offsetY+(1420-y)*scale)+'px';
+    begin.style.width=716*scale+'px';begin.style.height=146*scale+'px';
+    screen.dataset.coverReady='yes';
+    screen.dataset.artScale=String(scale);
+  };
+  const observer=new ResizeObserver(refresh);
+  observer.observe(screen);refresh();
+  begin.onclick=()=>{observer.disconnect();start();};
 }
 
 // Sample the original without recompression. Each band is independently fitted,
