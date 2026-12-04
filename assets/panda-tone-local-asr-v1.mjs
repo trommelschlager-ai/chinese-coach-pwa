@@ -1,3 +1,5 @@
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=12';
+export const isKnownTonePhrase=text=>!!callToneTarget(text);
 // Explicit local ASR experiment. Same-origin model files, never upload speech.
 let modelPromise=null,model=null;
 const folder=new URL('./panda-tone-local-asr/',import.meta.url);
