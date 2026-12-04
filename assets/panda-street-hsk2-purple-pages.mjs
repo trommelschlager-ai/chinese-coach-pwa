@@ -1,16 +1,4 @@
-import {purpleArt} from './panda-street-hsk2-purple-art.mjs';
-
-const headingCrops = {
-  '02-phrases-a.png': [4,48,242,36],
-  '03-phrases-b.png': [4,48,243,36],
-  '04-writing.png': [7,47,242,37],
-  '05-secrets.png': [6,47,239,37],
-  '06-constructions.png': [6,48,234,37],
-  '18-errors.png': [4,34,156,30],
-  '19-progress.png': [3,33,156,28],
-  '20-summary.png': [4,41,192,32],
-  '21-results.png': [4,34,169,32]
-};
+import {purpleArt, streetBrand, streetIcon} from './panda-street-hsk2-purple-art.mjs';
 
 const commonCSS = new URL('./panda-street-hsk2-purple-pages.css', import.meta.url);
 
@@ -35,19 +23,12 @@ function page(host, source, dimensions, heading, stage) {
   stylesheet.rel = 'stylesheet';
   stylesheet.href = commonCSS;
   const screen = element('section', '', 'screen');
-  screen.style.setProperty('--original-frame', 'url("'+new URL('../docs/design-lock/lesson1-purple/screens/'+source,import.meta.url).href+'")');
   root.append(stylesheet, screen);
   host.replaceChildren(shell);
   const art = rectangle => purpleArt(source, dimensions, rectangle);
   if (heading) {
-    const brand = art([0, 0, dimensions[0], Math.round(dimensions[0]*.115)]);
-    brand.classList.add('brand');
+    const brand = streetBrand('brand');
     const title = element('h1',heading);
-    const crop = headingCrops[source];
-    if(crop && source!=='20-summary.png'){
-      title.classList.add('art-heading');
-      title.append(art(crop));
-    }
     screen.append(brand,element('div','Урок 1 · '+stage+'/8','stage'),title);
   }
   return {screen, art};
@@ -63,11 +44,8 @@ export function mountPurpleCover(host, {lesson, start}) {
   portrait.setAttribute('role','img');
   portrait.setAttribute('aria-label','Panda Street HSK2. Урок 1. ' + lesson.title.join(' · '));
   const factsPanel = element('div', '', 'cover-facts-panel');
-  const streetEdge = art([0, 292, 30, 125]);
-  streetEdge.classList.add('cover-street-edge');
-  streetEdge.setAttribute('preserveAspectRatio','xMinYMin meet');
   const facts = element('ul', '', 'facts');
-  factsPanel.append(streetEdge,facts);
+  factsPanel.append(facts);
   const labels = [
     lesson.words.length + ' новых слов',
     lesson.phrases.length + ' разговорных фраз',
@@ -75,29 +53,25 @@ export function mountPurpleCover(host, {lesson, start}) {
     'Аудирование и произношение',
     'Диалог и звонок с Пандой'
   ];
-  const icons = [[53,297,25,24],[53,321,25,22],[52,342,26,22],[52,363,26,22],[52,384,26,23]];
+  const icons = ['book','speech','pen','headphones','mic'];
   labels.forEach((label,index) => {
     const row=element('li');
-    row.append(art(icons[index]),document.createTextNode(label));
+    row.append(streetIcon(icons[index],'gold'),document.createTextNode(label));
     facts.append(row);
   });
-  const startButton = control('Начать урок',start,'start');
-  const buttonArt = art([0,417,265,65]);
-  startButton.append(buttonArt);
-  startButton.classList.add('image-control');
+  const startButton = control('Начать урок',start,'start primary');
+  startButton.append(streetIcon('next'));
   screen.append(portrait,factsPanel,startButton);
 }
 
-function navigation(screen, back, next, text, marker, arrows) {
+function navigation(screen, back, next, text, marker) {
   const nav = element('nav');
-  const previous = control('Назад',back,'image-control nav-arrow');
+  const previous = control('',back,'image-control nav-arrow');
   const advance = control(text || 'Далее',next,text==='На обложку'?'primary':'image-control nav-arrow');
-  const [left,right] = arrows ?? [
-    purpleArt('08-listening-a.png',[205,334],[5,294,63,34]),
-    purpleArt('08-listening-a.png',[205,334],[141,294,63,34])
-  ];
-  previous.append(left);
-  if(text!=='На обложку')advance.append(right);
+  previous.setAttribute('aria-label','Назад');
+  advance.setAttribute('aria-label', text || 'Далее');
+  previous.append(streetIcon('back','gold'));
+  if(text!=='На обложку')advance.append(streetIcon('next','gold'));
   nav.append(previous,element('span',marker),advance);
   screen.append(nav);
 }
@@ -105,7 +79,7 @@ function navigation(screen, back, next, text, marker, arrows) {
 export function mountPurplePhrases(host, {items, index, available, play, open, back, next}) {
   const isSecond = index > 0;
   const offset = isSecond ? 8 : 0;
-  const {screen,art} = page(host,isSecond?'03-phrases-b.png':'02-phrases-a.png',isSecond?[251,482]:[250,482],'Разговорные фразы',2);
+  const {screen} = page(host,isSecond?'03-phrases-b.png':'02-phrases-a.png',isSecond?[251,482]:[250,482],'Разговорные фразы',2);
   const status = element('output','','status');
   status.setAttribute('role','status');
   const list = element('ol','','phrases');
@@ -119,13 +93,12 @@ export function mountPurplePhrases(host, {items, index, available, play, open, b
     line.append(hanzi,element('span',item[1]),element('span',item[2]));
     const hear = control('Прослушать '+item[0],()=>play(item,status),'image-control hear');
     hear.disabled = !available(item);
-    hear.append(art(isSecond?[183,86,60,37]:[181,86,62,38]));
+    hear.append(streetIcon('audio','purple'));
     row.append(order,line,hear);
     list.append(row);
   }
   screen.append(list,status);
-  navigation(screen,back,next,'Далее',(index+1)+'/2',
-    [art([5,437,68,39]),art([174,437,70,39])]);
+  navigation(screen,back,next,'Далее',(index+1)+'/2');
 }
 
 const resultPages = {
@@ -140,26 +113,26 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
     const source='../panda-lesson1-08-results.png';
     const {screen,art}=page(host,source,[386,473]);
     screen.classList.add('final-results');
-    const brand=art([5,0,376,54]);brand.classList.add('final-brand');
+    const brand=streetBrand('final-brand');
     const title=element('h1','Итоги урока 总结','final-title');
-    title.prepend(art([55,54,42,37]));
+    title.prepend(streetIcon('trophy','gold'));
     const body=element('section','','final-body');
     const finished=checks>0 && completed===checks;
     const coreFinished=['Аудирование','Диалог','Конструктор','Street Challenge'].every(label=>rows.some(row=>row.label===label&&row.done));
     const award=element('div','','final-award');
-    award.append(art([29,97,86,62]));
+    award.append(streetIcon('trophy','gold'));
     const message=element('div');
     message.append(element('h2',finished?'Урок 1 пройден!':'Итоги урока 1'),element('p',finished?'Отличная работа!':coreFinished?'Основные задания выполнены':'Продолжай практику!'));
     award.append(message);
     const metrics=element('div','','final-metrics');
     const listening=rows.find(row=>row.label==='Аудирование');
-    for(const [label,value,rect] of [
-      ['Фразы','—',[55,159,38,34]],
-      ['Аудирование',listening?.value??'—',[175,159,34,34]],
-      ['Произношение','Не оценено',[296,159,34,34]]
+    for(const [label,value,icon] of [
+      ['Фразы','—','speech'],
+      ['Аудирование',listening?.value??'—','headphones'],
+      ['Произношение','Не оценено','mic']
     ]){
       const metric=element('div','','final-metric');
-      metric.append(art(rect),element('strong',label),element('span',value));
+      metric.append(streetIcon(icon,'purple'),element('strong',label),element('span',value));
       metrics.append(metric);
     }
     const progress=element('div','','final-progress');
@@ -216,8 +189,7 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
     body.append(trophy,element('h2','Итоги прохождения'));
   } else if (kind !== 'errors') {
     const meter = element('div','','completion');
-    const rectangle = kind === 'progress' ? [19,60,117,107] : [27,69,146,136];
-    meter.append(art(rectangle));
+    meter.style.setProperty('--completion-angle', (checks ? completed / checks * 360 : 0) + 'deg');
     const label = element('div','','completion-label');
     label.append(element('strong',completed+' / '+checks),element('span','этапов с результатом'));
     meter.append(label);
@@ -231,7 +203,7 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
     }else{
       const indicator=element('span','','result-indicator');
       indicator.setAttribute('aria-label',row.done?'Выполнено':'В процессе');
-      if(row.done)indicator.append(purpleArt('19-progress.png',[162,309],[5,165,18,14]));
+      if(row.done)indicator.append(streetIcon('check','gold'));
       item.append(indicator,element('strong',row.label),element('span',row.value,'result-value'));
     }
     list.append(item);
@@ -271,7 +243,7 @@ export function mountPurpleTeaching(host, {kind, rows, back, next, practice, exa
     if(kind!=='writing')card.append(text);
     if(row.action){
       const action=control(row.actionLabel,row.action,'image-control writing-play');
-      action.append(art([203,100,45,43]));
+      action.append(streetIcon('play','purple'));
       card.append(action);
     }
     list.append(card);

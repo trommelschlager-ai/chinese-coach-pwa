@@ -1,4 +1,4 @@
-import {paintButton, purpleArt} from './panda-street-hsk2-purple-art.mjs';
+import {paintButton, purpleArt, streetBrand, streetIcon} from './panda-street-hsk2-purple-art.mjs';
 import {approvedArt} from './panda-street-hsk2-design-components.mjs';
 import {streetReferenceArt} from './panda-street-hsk2-ref-art.mjs';
  // Stage 6: live controls with original reference artwork; visual approval pending.
@@ -116,12 +116,12 @@ if(opts.purple){
   shell.dataset.purpleApproved='yes';
   titleArtwork.className='purple-builder-title-art';
   titleRow.prepend(titleArtwork);
-  titleArtwork.append(builderOriginal([60,55,40,37]));
+  titleArtwork.append(streetIcon('book','gold'));
   heading.textContent='Конструктор 造句';
   badge.textContent='6/8';
-  purpleBrand.append(builderOriginal([0,0,357,35]));
+  purpleBrand.append(streetBrand('builder-live-brand'));
   taskArtwork.append(builderOriginal([29,305,140,109]));
-  sound.replaceChildren(builderOriginal([280,236,58,50]));
+  sound.replaceChildren(streetIcon('audio','purple'));
   if(mic)mic.querySelector('svg')?.remove();
   help.querySelector('.help-preview')?.remove();
   solvedAnswer.className='purple-solved-answer';
@@ -167,7 +167,7 @@ if(opts.purple){
     .purple-builder-feedback .status{width:auto;flex:1}
     @media(max-height:700px){
       .screen.purple-builder{gap:3px;padding:4px 7px}
-      .purple-builder .purple-builder-brand{height:34px}
+      .builder-live-brand{height:100%}.purple-builder .purple-builder-brand{height:34px}
       .purple-builder .purple-task-number{padding-block:2px;font-size:15px}
       .purple-builder .purple-task-art{height:28px}
       .purple-builder .purple-builder-feedback{min-height:44px;padding:2px 4px}
@@ -240,11 +240,11 @@ let index=0,chosen=[],solved=false,assisted=false;const completed=new Map();
 function render(){const t=tasks[index];
 if(opts.purple&&purpleBrand.dataset.index!==String(index)){
   purpleBrand.dataset.index=String(index);
-  for(const [id,rect] of [['back',[23,412,62,40]],['next',[280,412,64,40]]]){
+  for(const id of ['back','next']){
     const control=q(id);
     if(id==='back')control.setAttribute('aria-label','Назад');
     control.replaceChildren();
-    paintButton(control,builderOriginal(rect));
+    paintButton(control,streetIcon(id,'gold'));
   }
   taskNumber.textContent='Задание '+(index+1)+'/'+tasks.length;
   // One stable approved panda illustration for all three tasks.

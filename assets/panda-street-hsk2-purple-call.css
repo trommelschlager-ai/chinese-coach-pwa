@@ -516,3 +516,52 @@ body[data-screen=call] main #view #purple-call .purple-hints-header .call-hint-c
   height:44px;
 }
 body[data-screen=call] main #view #purple-call .purple-hints-header .call-hint-close {width:44px}
+
+body[data-stage="1"][data-substep="3"] main #view > .purple-practice-title,
+body[data-stage="6"] main #view > .purple-challenge-title {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:40px;
+  padding:2px 6px;
+  border:1px solid #d5983c;
+  border-radius:16px;
+  background:linear-gradient(#fff9e7,#ffda87);
+  box-shadow:inset 0 1px 2px #fff3cc;
+  color:#421b0e;
+  font-size:clamp(16px,5vw,24px);
+}
+.purple-practice-title .street-live-icon,.purple-challenge-title .street-live-icon {width:32px;height:32px}
+.purple-practice-title small {font-size:.77em}
+body[data-stage="1"][data-substep="3"] .practice-wave.street-live-icon {color:#9726d0}
+body[data-stage="1"][data-substep="3"] .practice-entry textarea {min-height:44px;max-height:70px}
+body[data-stage="1"][data-substep="3"] .practice-panda {
+  mask-image:linear-gradient(90deg,transparent 0,#000 5% 90%,transparent 100%);
+}
+body[data-stage="4"] main #view .street-messages-brand {
+  height:clamp(34px,6dvh,52px);
+}
+body[data-stage="4"] main #view:has(.street-messages-brand) > h1,
+body[data-stage="4"] main #view:has(.street-messages-brand) .message-audio-player {
+  background:linear-gradient(#d982ff,#8e1ac8 49%,#570488);
+  color:#fff9e9;
+}
+body[data-stage="4"] main #view:has(.street-messages-brand) > h1 .street-live-icon {width:38px;height:38px}
+body[data-stage="4"] main #view:has(.street-messages-brand) .message-learner > svg {width:39px;height:39px;color:#8e34b6}
+body[data-stage="4"] main #view:has(.street-messages-brand) .message-stage {background:#63268a;border-color:#e9beee;color:#fff4d8}
+body[data-stage="4"] main #view:has(.street-messages-brand) .message-scene > .approved-crop {
+  mask-image:linear-gradient(90deg,transparent,#000 10% 85%,transparent);
+}
+body[data-stage="4"] main #view:has(.street-messages-brand) .message-controls > button:first-child,
+body[data-stage="4"] main:has(.street-messages-brand) .nav > .primary {
+  background:linear-gradient(#d982ff,#8e1ac8 49%,#570488);
+  color:#fff9e9;
+}
+body[data-stage="6"] main #view > .purple-challenge-title .challenge-title-label {
+  position:static;
+  clip-path:none;
+  width:auto;
+  height:auto;
+}
+body[data-stage="4"] main #view:has(.street-messages-brand) .message-audio-player .street-audio-ornament {width:100%;height:28px}

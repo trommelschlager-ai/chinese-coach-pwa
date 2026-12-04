@@ -168,3 +168,30 @@ nav span {font-weight:850;font-variant-numeric:tabular-nums}
  .screen:has(.writing-cards) .teaching-note svg {height:48px;width:66px}
  .phrases .hear {height:34px}
 }
+
+/* Gold contours and interactive controls at the device's pixel density. */
+.screen {
+  border:3px solid #dfa747;
+  border-radius:17px;
+  background:linear-gradient(105deg,#ffdfa5,#fff0ca 52%,#ffde9e);
+  box-shadow:inset 0 0 0 1px #fff5d5,inset 0 0 0 3px #bd7d2a;
+}
+.screen h1 {background:linear-gradient(#fffdf1,#ffdfa0);box-shadow:inset 0 0 0 1px #fff7da}
+.screen .primary {background:linear-gradient(#d982ff,#8e1ac8 49%,#570488);color:white;border-color:#ffc780;box-shadow:inset 0 2px 3px #f4caff,0 2px 3px #72321755}
+.screen button:active:not(:disabled) {transform:translateY(2px);filter:brightness(.92)}
+.screen.cover {
+  border:0;border-radius:16px;padding:0 8px 8px;
+  background:radial-gradient(ellipse at 12% 35%,#e88027,transparent 64%),linear-gradient(#181835,#6d2830 53%,#23162e);
+  box-shadow:none;
+}
+.cover-art {width:calc(100% + 16px);min-height:0;flex:1;aspect-ratio:auto;mask-image:linear-gradient(#000 94%,transparent 100%)}
+.cover-facts-panel {flex:none;padding:0;margin:-4px 0 5px}
+.cover .facts {min-height:0;padding:4px 9px;border-radius:14px;gap:1px}
+.cover .facts svg {width:clamp(20px,5.6vw,29px);height:clamp(20px,5.6vw,29px)}
+.cover .start {height:clamp(45px,7dvh,60px);aspect-ratio:auto;display:flex;justify-content:center;align-items:center;gap:4px;font-size:clamp(20px,6.1vw,28px)}
+.start svg {width:28px;height:28px}
+.completion {background:conic-gradient(#a832e2 var(--completion-angle),#e3bf83 0);border-radius:50%;aspect-ratio:1;border:3px solid #d59537;box-shadow:inset 0 3px 8px #fff5,0 2px 5px #8f4b1544}
+.completion-label {inset:12%;border:2px solid #ffdd90}
+.cover-art {height:auto;flex:none;aspect-ratio:265 / 292;max-height:68dvh}
+.cover-facts-panel {flex:1}
+.cover .facts {min-height:0}

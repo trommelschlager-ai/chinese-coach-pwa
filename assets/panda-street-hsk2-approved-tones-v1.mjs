@@ -1,6 +1,6 @@
 import {estimatePitch, analyseContour} from './panda-tone-analytics-v457.mjs';
 import {analyseRecordedBlob} from './panda-tone-recording-analysis-v465.mjs';
-import {paintButton, purpleArt} from './panda-street-hsk2-purple-art.mjs';
+import {paintButton, streetBrand, streetIcon} from './panda-street-hsk2-purple-art.mjs';
 import {streetReferenceArt} from './panda-street-hsk2-ref-art.mjs';
 // Approved Stage 4. Recording is local, scores stay unavailable until a verified acoustic assessor is integrated.
 const CSS="\n*{box-sizing:border-box}:host{display:block;background:#63401e;margin:0;color:#301a0f;font:16px/1.2 system-ui,sans-serif}.stage-shell{max-width:480px;min-height:100dvh;margin:auto;padding:5px;background:linear-gradient(145deg,#fff1ce,#b67b3f 45%,#fff0c8 80%,#a56b31);display:flex}.screen{min-width:0;flex:1;display:flex;flex-direction:column;min-height:calc(100dvh - 10px);padding:10px 11px 8px;border:2px solid #fff3da;border-radius:26px;background:radial-gradient(ellipse at 30% 0%,#fffaf0 0%,#fff1dc 55%,#f1d4ae 100%);box-shadow:inset 0 0 0 2px #a67c50,0 1px 5px #442109;gap:8px}button{font:inherit;cursor:pointer}.badge{align-self:center;min-width:145px;text-align:center;padding:4px 12px;color:#fff4df;background:linear-gradient(#aa6b3e,#6f3519);box-shadow:inset 0 1px 1px #e6b47f;border-radius:25px;font-weight:800;font-size:17px}.heading{display:flex;align-items:center;gap:8px;min-width:0}.heading h1{font-size:clamp(17px,5vw,23px);line-height:1.15;margin:0;font-weight:850;letter-spacing:-.035em}.gold{background:linear-gradient(#e9b46b,#a8651f 48%,#60300e);color:#fff7e2;border:1.5px solid #ffdfa3;box-shadow:inset 0 1px 2px #fff3be,0 2px 3px #8e592e77;border-radius:24px;min-height:44px;display:grid;place-items:center;flex:none;text-shadow:0 1px 2px #6c3815}.gold:active{transform:translateY(2px);box-shadow:inset 0 0 2px #714318}.gold:focus-visible{outline:3px solid #2664af;outline-offset:2px}.book{width:47px;height:47px}.book svg{width:28px;height:28px}.tones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #dfbf92;border-radius:12px;overflow:hidden;background:linear-gradient(#fff9ee,#ffefd1);box-shadow:0 2px 3px #9b653831}.tone{padding:9px 3px 7px;text-align:center;min-width:0;font-weight:800;border-right:1px solid #dfbf92}.tone:last-child{border:0}.tone span{display:block;color:#301a0f;font-size:15px}.tone svg{display:block;width:100%;height:64px;max-height:12dvh;margin:auto}.tone small{font-size:12px;display:block;line-height:1}.phrase{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:82px;padding:4px 0}.hanzi{font:900 clamp(29px,9vw,43px)/1.15 \"Noto Serif CJK SC\",\"Noto Sans CJK SC\",serif;letter-spacing:-.05em;white-space:nowrap}.py{font-size:clamp(18px,5vw,23px);font-weight:550}.record{display:grid;grid-template-columns:minmax(0,1fr) clamp(82px,25vw,112px) minmax(0,1fr);align-items:center;justify-items:center;gap:5px}.mic{width:100%;aspect-ratio:1;border-radius:50%;border:3px solid #ffecbb;box-shadow:0 0 0 2px #9e6027,inset 0 0 0 3px #ca924e,0 3px 6px #7f4b24aa}.mic svg{width:53%;height:53%}.mic[data-recording=true]{background:linear-gradient(#e9896d,#a23422);box-shadow:0 0 0 2px #a23422,inset 0 0 0 3px #f4bb98,0 3px 6px #7f4b24aa}.wave{display:flex;gap:3px;align-items:center;justify-content:center;color:#bc884a;width:100%;height:48px}.wave i{display:block;width:3px;border-radius:2px;background:currentColor}.wave[data-recording=true] i{animation:beat .55s infinite alternate}.wave i:nth-child(3n){animation-delay:.2s}@keyframes beat{to{transform:scaleY(.35)}}.score{width:clamp(64px,21vw,88px);aspect-ratio:1;border-radius:50%;border:3px solid #ac9067;box-shadow:inset 0 0 0 2px #fff8e6,0 2px 3px #9b653831;background:linear-gradient(#fffaf0,#f4e3bf);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#695132}.score strong{font-size:25px;line-height:1}.score span{font-size:11px;line-height:1.1;text-align:center}.listen{margin:3px auto 0;width:78%;font-size:16px;font-weight:800;padding:6px}.tip{display:flex;align-items:center;gap:6px;font-size:clamp(12px,3.45vw,15px);line-height:1.24;background:#fff0d6;border:1px solid #dfbf92;border-radius:10px;padding:8px;color:#573419}.tip b{color:#a33625;font-size:20px;flex:none}.notice{font-size:12px;text-align:center;color:#76431f;margin:0;line-height:1.2}.notice:empty{display:none}.recorded{width:100%;height:44px}.recorded[hidden]{display:none}.nav{display:flex;justify-content:space-between;margin-top:auto}.nav button{width:56px;height:44px;font-size:30px;font-weight:800;line-height:1}@media(max-height:700px){.screen{gap:5px;padding:7px 8px 6px}.book{width:43px;height:43px}.tone{padding:5px 3px}.tone svg{height:48px}.phrase{min-height:70px}.tip{padding:5px}.record{grid-template-columns:1fr 79px 1fr}.score{width:66px}.listen{margin-top:0}}@media(prefers-reduced-motion:reduce){.wave i{animation:none!important}}\n\n.listen-row{display:flex;align-items:center;gap:6px;justify-content:center}.listen-row .listen{margin:0;width:auto;flex:1}.rate{min-width:55px}.extra{background:none;border:0;color:#76431f;font-size:12px;min-height:44px;text-decoration:underline}.listen:disabled,.mic:disabled{opacity:.55;cursor:not-allowed}.hanzi{white-space:normal;text-align:center}.py{text-align:center}.recorded{display:block}.recorded[hidden]{display:none}";
@@ -133,12 +133,12 @@ export function mountApprovedTones(host,opts){
  sample.type='button';sample.className='tone-sample';sample.setAttribute('aria-label','Воспроизвести образец');
  sample.append(nativeToneArt([522,632,138,129]));phrase.append(sample);
 
- listen.replaceChildren(nativeToneArt([54,1224,118,92]),document.createTextNode('Слушать образец'));
+ listen.replaceChildren(opts.purple?streetIcon('headphones'):nativeToneArt([54,1224,118,92]),document.createTextNode('Слушать образец'));
  mic.querySelector('svg')?.remove();mic.prepend(nativeToneArt([529,1215,79,105]));
- analysis.prepend(nativeToneArt([510,1376,115,95]));
+ analysis.prepend(opts.purple?streetIcon('book'):nativeToneArt([510,1376,115,95]));
  const updateSpeed=()=>{
    speed.setAttribute('aria-pressed',String(rate!==1));
-   speed.replaceChildren(nativeToneArt([50,1376,125,94]),document.createTextNode(rate===1?'Медленнее':'Обычная скорость'));
+   speed.replaceChildren(opts.purple?streetIcon('chart'):nativeToneArt([50,1376,125,94]),document.createTextNode(rate===1?'Медленнее':'Обычная скорость'));
  };
  updateSpeed();
  style.textContent+=`
@@ -366,37 +366,32 @@ export function mountApprovedTones(host,opts){
 
 `;
  if(opts.purple){
-   const art=rect=>purpleArt('10-tones.png',[200,334],rect);
-   const brand=art([0,0,200,26]);brand.classList.add('brand-art');
-   screen.querySelector('.brand-art').replaceWith(brand);
-   const panda=art([6,181,54,49]);panda.classList.add('purple-tone-panda');
+   screen.querySelector('.brand-art').replaceWith(streetBrand('brand-art'));
    phrase.querySelector('.panda-art').remove();
-   graph.prepend(panda);
-   const micArt=art([61,136,82,62]);
-   mic.querySelector('svg')?.replaceWith(micArt);
+   mic.querySelector('svg')?.replaceWith(streetIcon('mic','purple'));
    mic.classList.add('purple-tone-mic');
    screen.classList.add('purple-tones');
    shell.dataset.purpleApproved='yes';
    const micRow=document.createElement('div');
    micRow.className='purple-tone-mic-row';
-   micRow.append(art([13,151,49,32]),mic,art([142,150,49,33]));
+   micRow.append(streetIcon('waves'),mic,streetIcon('waves'));
    phrase.after(micRow);
-   const titlePlate=art([5,40,190,33]);
-   titlePlate.classList.add('purple-tone-title-art');
-   heading.prepend(titlePlate);
-   paintButton(nav.firstElementChild,art([5,293,62,37]));
-   paintButton(nav.lastElementChild,art([136,293,62,37]));
+   heading.querySelector('.book').replaceChildren(streetIcon('mic','gold'));
+   paintButton(nav.firstElementChild,streetIcon('back','gold'));
+   paintButton(nav.lastElementChild,streetIcon('next','gold'));
+   sample.replaceChildren(streetIcon('audio','purple'));
+   record.querySelector('svg')?.replaceWith(streetIcon('mic'));
    style.textContent+=`
    .brand-art{width:100%;height:clamp(32px,6dvh,52px);object-fit:contain}
    .heading{background:#ffde8d;color:#39190a;text-shadow:none}
    .heading h1{color:#39190a}
    .purple-tones .heading{position:relative;background:none;border:0;box-shadow:none;padding:0}
-   .purple-tones .heading :is(h1,.book,.badge){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-   .purple-tone-title-art{display:block;width:100%;height:44px}
+   .purple-tones .heading{display:flex;justify-content:center;gap:6px;background:linear-gradient(#fff9e7,#ffda87);border:1px solid #d5a252;border-radius:16px}.purple-tones .heading .book svg{width:32px;height:32px}.purple-tones .heading .badge{display:none}
+   .purple-tones .listen-row .street-live-icon,.purple-tones .record .street-live-icon{width:20px;height:20px;flex:none}
    .purple-tones .nav .purple-art-button{background:none;border:0;box-shadow:none;font-size:0;padding:0}
    .purple-tones .nav .purple-art-button svg{display:block;width:100%;height:44px}
    .purple-tone-mic-row{display:flex;align-items:center;justify-content:center;gap:4px}
-   .purple-tone-mic-row > svg{width:24%;height:34px}
+   .purple-tone-mic-row > svg{color:#9726d0;width:24%;height:34px}
    .purple-tones .phrase{display:grid;grid-template-columns:minmax(0,1fr) 44px;text-align:center;padding:5px;min-height:0}
    .purple-tones .phrase .hanzi{white-space:normal;overflow-wrap:anywhere}
    .purple-tones .phrase :is(.py,.translation){background:none}

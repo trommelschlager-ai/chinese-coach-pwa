@@ -1,5 +1,5 @@
 import {mountPurpleCover, mountPurplePhrases, mountPurpleResults, mountPurpleTeaching} from './panda-street-hsk2-purple-pages.mjs';
-import {paintButton, purpleArt, purpleCallArt} from './panda-street-hsk2-purple-art.mjs';
+import {paintButton, purpleArt, purpleCallArt, streetBrand, streetIcon} from './panda-street-hsk2-purple-art.mjs';
 import {callControlArt, callPortrait, callTrim} from './panda-street-hsk2-call-view.mjs';
 import {approvedArt, audioButtonArt, progressMarker} from './panda-street-hsk2-design-components.mjs';
 import {applyReferenceLayout,clearReferenceLayout} from './panda-street-hsk2-reference-layout-v2.mjs';
@@ -641,7 +641,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   function render() {
     clearReferenceLayout();
     renderLesson();
-    if (!document.querySelector('.purple-page-host, #purple-call, .purple-challenge-brand, .purple-practice-brand, [data-purple-approved=yes]')) applyReferenceLayout();
+    if (!document.querySelector('.purple-page-host, #purple-call, .purple-challenge-brand, .purple-practice-brand, .street-messages-brand, [data-purple-approved=yes]')) applyReferenceLayout();
     document.body.dataset.purplePage=document.querySelector('.purple-page-host')?'yes':'no';
   }
 
@@ -1052,13 +1052,11 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           button('Сбросить',()=>{selected=[];render()}));
       }
       if(substep===3){
-        const art=rect=>purpleArt('07-practice.png',[251,391],rect);
         if(lessonOneCallLanguageControls){
-          const brand=art([0,0,251,29]);
-          brand.classList.add('purple-practice-brand');
+          const brand=streetBrand('purple-practice-brand');
           view.prepend(brand);
           title.classList.add('purple-practice-title');
-          title.append(art([5,49,240,36]));
+          title.replaceChildren(streetIcon('chart','gold'),el('span','Мини-практика'),el('small','实战练习'));
           document.getElementById('home').closest('header').hidden=true;
           document.getElementById('progress').hidden=true;
         }
@@ -1085,7 +1083,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           const item=[hanzi,pinyin,translation];
           const hear=playControl([item],'Слушать',status)||button('Слушать',()=>{});
           hear.disabled=!audioAvailable([item]);hear.setAttribute('aria-label',(hear.disabled?'Озвучка пока недоступна: ':'Прослушать: ')+hanzi);hear.classList.add('practice-audio');
-          const icon=lessonOneCallLanguageControls?art([202,125,43,39]):approvedCrop('01','02d-practice.png',[60,901,91,82]);hear.replaceChildren(icon);
+          const icon=lessonOneCallLanguageControls?streetIcon('audio','purple'):approvedCrop('01','02d-practice.png',[60,901,91,82]);hear.replaceChildren(icon);
           row.append(hear,text,el('span',translation));examples.append(row);
         }
         const entry=el('div','','practice-entry');
@@ -1094,7 +1092,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         if(control){
           const action=control.onclick;
           control.classList.add('practice-mic');
-          const micArt=approvedCrop('01','02d-practice.png',[347,1192,247,219]);micArt.classList.add('practice-native-mic');
+          const micArt=lessonOneCallLanguageControls?streetIcon('mic','purple'):approvedCrop('01','02d-practice.png',[347,1192,247,219]);micArt.classList.add('practice-native-mic');
           control.replaceChildren(micArt,el('span','Говорить'));
           control.onclick=()=>{entry.hidden=false;action();};
         }
@@ -1106,7 +1104,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         practiceActions.classList.add('practice-actions');
         if(control){
           practiceActions.classList.add('native-practice-actions');
-          const left=approvedCrop('01','02d-practice.png',[150,1240,188,104]),right=approvedCrop('01','02d-practice.png',[608,1240,188,104]);
+          const left=lessonOneCallLanguageControls?streetIcon('waves'):approvedCrop('01','02d-practice.png',[150,1240,188,104]),right=lessonOneCallLanguageControls?streetIcon('waves'):approvedCrop('01','02d-practice.png',[608,1240,188,104]);
           left.classList.add('practice-wave','wave-left');right.classList.add('practice-wave','wave-right');
           practiceActions.prepend(left,right);
           control.querySelector('span').textContent='Нажми и говори';
@@ -1123,8 +1121,8 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       nav.replaceChildren(button('Назад',()=>{if(lessonOneCallLanguageControls && substep===0){phraseDetail=false;render()}else if(teachingDetail){teachingDetail=false;render()}else if(substep>=0){substep--;phraseDetail=false;render()}else go(0)}),progressMark,button('Далее',()=>{if(substep<3){substep++;teachingDetail=false;render()}else go(2)},'primary'));
       if(lessonOneCallLanguageControls&&substep===3){
         nav.classList.add('purple-practice-navigation');
-        paintButton(nav.firstElementChild,purpleArt('07-practice.png',[251,391],[4,352,69,34]));
-        paintButton(nav.lastElementChild,purpleArt('07-practice.png',[251,391],[177,352,70,34]));
+        paintButton(nav.firstElementChild,streetIcon('back','gold'));
+        paintButton(nav.lastElementChild,streetIcon('next','gold'));
       }
       return;
     }
@@ -1154,7 +1152,13 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     }
     if(step===4){const design=el('style');design.textContent="\nbody[data-screen=\"lesson\"][data-stage=\"4\"] #view{gap:6px;min-width:0;align-content:space-between;padding:4px 6px}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] #view>h1{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 5px;background:linear-gradient(#b97528,#713500);border:2px solid #ffe4a0;border-radius:26px;box-shadow:inset 0 1px 3px #ffe2a0,0 2px 4px #86420888;text-align:center}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] #view>h1 .approved-crop{width:clamp(34px,11vw,49px);height:auto;flex:none}\n.message-title-text{font-size:clamp(16px,5vw,25px);line-height:1.12;flex:1}\n.message-stage{display:grid;flex:none;justify-items:center;line-height:1;background:linear-gradient(#4b9d1c,#174a04);border:1px solid #d5ef88;border-radius:12px;padding:4px 6px;color:#fff4bb}\n.message-stage strong{font-size:20px;color:#ffe64c}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .phrase-topic{display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:center;padding:4px;background:linear-gradient(#fff9e6,#f3c27b);border:1px solid #e1aa54;border-radius:14px}\n.message-lesson{font-weight:850;font-size:12px;color:#fff7dc;background:linear-gradient(#af7029,#773901);border:1px solid #ffdc8d;padding:5px;border-radius:20px;white-space:nowrap}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .message-scene{grid-template-columns:30% minmax(0,1fr);gap:3px;min-height:0;align-items:center;background:radial-gradient(ellipse at 60% 10%,#fff5d5,#eec18a);border-radius:16px}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .message-scene>.approved-crop{width:100%;height:auto;max-height:clamp(140px,29dvh,230px);object-fit:contain;filter:none;border-radius:12px}\n.message-scene .cardline{position:relative;min-width:0;padding:7px;gap:5px;border:2px solid #ffdc91;box-shadow:inset 0 0 0 1px #cf953f,inset 0 0 0 4px #fff3d4,0 3px 5px #9a5c2755}\n.message-scene .cardline:before{content:'';position:absolute;left:-7px;top:38%;width:12px;height:12px;transform:rotate(45deg);background:#fff1cf;border-left:1px solid #e4ad55;border-bottom:1px solid #e4ad55}\n.message-scene .zh{font-size:clamp(28px,8.6vw,43px);font-weight:850;line-height:1.13;color:#42190c}\n.message-scene .py{font-size:clamp(14px,4.4vw,20px);font-weight:800;background:#dce99a;color:#421e12}\n.message-scene .cardline>div:last-of-type{font-size:clamp(14px,4.3vw,19px);font-weight:800;color:#672b12}\n.message-scene button{min-height:44px;background:linear-gradient(#b97528,#713500);color:white;border:2px solid #ffdc8d;border-radius:28px;box-shadow:inset 0 1px 3px #ffecad,0 2px 4px #88480e66;font-size:14px}\n.message-learner{display:grid;grid-template-columns:minmax(0,1fr) 49px;gap:5px;align-items:center;padding:3px 0 3px 12px}\n.message-learner>.approved-crop{width:49px;height:auto}\n.message-learner-text{position:relative;display:grid;place-items:center;min-height:54px;padding:8px;overflow-wrap:anywhere;border:2px solid #c9dc71;border-radius:20px;background:linear-gradient(#f6f9d8,#d9e7aa);color:#54210e;font-size:16px;font-weight:800;text-align:center;box-shadow:0 2px 4px #80500f55}\n.message-learner-text:after{content:'';position:absolute;right:-7px;top:38%;width:12px;height:12px;background:#e8efb9;border-right:1px solid #9db84c;border-top:1px solid #9db84c;transform:rotate(45deg)}\n.message-learner[data-sent=\"yes\"] .message-learner-text{font-size:clamp(24px,7vw,34px)}\n.message-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-items:start}\n.message-controls>button,.message-controls>details>summary{min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:clamp(14px,4.4vw,20px);border:1px solid #fff3ca;border-radius:24px;padding:5px;background:linear-gradient(#fff9e8,#ffd994);color:#572910;box-shadow:inset 0 1px 3px #fff8df,0 2px 4px #80500f55}\n.message-controls>button:first-child{background:linear-gradient(#f5ffe2,#b1d84c);color:#315800;border-color:#e4faad}\n.message-controls svg{width:24px;height:24px;flex:none}\n.message-controls>details{display:block;background:none;padding:0;border:0;box-shadow:none;min-width:0}\n.message-controls>details>summary{background:linear-gradient(#777e83,#33393e);color:white;cursor:pointer;list-style:none}\n.message-controls>details>summary::-webkit-details-marker{display:none}\n.message-controls>details[open]{grid-column:1/-1}\n.message-controls>details[open] .message-example{margin-top:5px}\n.message-controls>details:not([open])>:not(summary){display:none}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] #view>[role=\"status\"]:empty{display:none}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .nav{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;padding:4px 5px;background:linear-gradient(#ffedc5,#eec17b);border:1px solid #fff5d5;border-radius:24px}\nbody[data-screen=\"lesson\"][data-stage=\"4\"] .nav button{background:linear-gradient(#c17a27,#773901);border:2px solid #ffdc8d;color:white}\n.message-progress{display:grid;justify-items:center;gap:4px;color:#54210e;font-size:17px}\n.message-dots{display:flex;gap:2px}\n.message-dots i{width:8px;height:8px;border-radius:50%;background:#c9a477;border:1px solid #aa783f}\n.message-dots i[data-state=\"prior\"]{background:linear-gradient(#b1ed54,#39a700);border-color:#338800}\n.message-dots i[data-state=\"current\"]{background:linear-gradient(#fff3a1,#ffca19);border-color:#d39700;box-shadow:0 0 0 1px #fff5b4}\nbody[data-screen=\"call\"] .call{position:relative;align-content:start;padding:0 10px 6px;gap:clamp(5px,1.2dvh,11px)}\nbody[data-screen=\"call\"] .call-portrait,body[data-screen=\"call\"][data-call-state=\"active\"] .call-portrait,body[data-screen=\"call\"][data-call-state=\"incoming\"] .call-portrait{width:calc(100% + 20px);max-width:none;margin-inline:-10px;height:auto;max-height:none;aspect-ratio:941/520}\nbody[data-screen=\"call\"][data-call-state=\"incoming\"] .call-portrait{aspect-ratio:941/609}\nbody[data-screen=\"call\"] .call-portrait .approved-crop{width:100%;height:100%;display:block}\nbody[data-screen=\"call\"] .call .call-phrase{border-top:2px solid #f4bc54;border-radius:45% 45% 0 0;box-shadow:0 -4px 12px #d49b2920}\nbody[data-screen=\"call\"] .call-phrase .zh{font-size:clamp(29px,9vw,44px);font-weight:850}\nbody[data-screen=\"call\"] .call-incoming-actions{margin-top:5px}\nbody[data-screen=\"call\"] .call-incoming-actions .phone-symbol{box-shadow:inset 0 2px 6px #ffffff42,0 0 18px #19e52d38}\nbody[data-screen=\"call\"] .call-incoming-actions .hang .phone-symbol{box-shadow:inset 0 2px 6px #ffffff42,0 0 18px #ff252840}\n@media(min-height:740px) and (max-width:899px){body[data-screen=\"call\"] .call{align-content:space-between}}\n@media(max-height:700px){body[data-screen=\"lesson\"][data-stage=\"4\"] #view{gap:3px;padding:2px 4px}.message-learner-text{min-height:40px;padding:5px}.message-learner>.approved-crop{width:38px}.message-learner{grid-template-columns:minmax(0,1fr) 38px}.message-controls{gap:4px}.message-scene .cardline{padding:5px;gap:3px}body[data-screen=\"call\"] .call-portrait,body[data-screen=\"call\"][data-call-state=\"active\"] .call-portrait,body[data-screen=\"call\"][data-call-state=\"incoming\"] .call-portrait{max-height:31dvh}body[data-screen=\"call\"] .call{gap:4px}}\n";view.append(design);}
     if(step===4&&!callScreen){
-      title.replaceChildren(approvedCrop('02','05-messages.png',[26,237,148,146]),el('span','Сообщения от панды','message-title-text'));
+      if (lessonOneCallLanguageControls) {
+        document.getElementById('home').closest('header').hidden=true;
+        document.getElementById('progress').hidden=true;
+        view.prepend(streetBrand('street-messages-brand'));
+      }
+      const messageIcon=(name,rect)=>lessonOneCallLanguageControls?streetIcon(name):approvedCrop('02','05-messages.png',rect);
+      title.replaceChildren(messageIcon('speech',[26,237,148,146]),el('span','Сообщения от панды','message-title-text'));
       const badge=el('span','','message-stage');badge.append(el('small','Этап'),el('strong','5/8'));title.append(badge);
       const topic=el('div','','phrase-topic');
       const topicText=el('div');
@@ -1162,7 +1166,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       hanzi.lang='zh-Hans';
       topicText.append(hanzi,el('span',question[1]));
       topic.append(el('span','Урок 1','message-lesson'),topicText,el('span','Как жизнь?','phrase-screen-count'));
-      originalLessonTopic(topic,'02','05-messages.png',[0,109,941,125]);
+      if(!lessonOneCallLanguageControls)originalLessonTopic(topic,'02','05-messages.png',[0,109,941,125]);
       view.insertBefore(topic,title);
       const status=statusLine();
       const scene=el('div','','message-scene');
@@ -1172,8 +1176,8 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         replay.classList.add('message-audio-player');
         audioButtonArt(replay,{
           label:'Прослушать сообщение',
-          play:approvedCrop('02','05-messages.png',[342,742,135,130]),
-          wave:approvedCrop('02','05-messages.png',[496,760,354,89])
+          play:messageIcon('play',[342,742,135,130]),
+          wave:messageIcon('waves',[496,760,354,89])
         });
         message.append(replay);
       }
@@ -1186,7 +1190,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         model.lang='zh-Hans';
         replyText.append(el('small','Пример ответа','message-model-label'),model);
         if(lessonOneCallLanguageControls)replyText.append(el('span',lesson.messageExample[1],'message-model-py'),el('span',lesson.messageExample[2],'message-model-ru'));
-      }if(messageReply)replyBubble.dataset.sent='yes';replyBubble.append(replyText,approvedCrop('02','05-messages.png',[779,957,141,145]));
+      }if(messageReply)replyBubble.dataset.sent='yes';replyBubble.append(replyText,messageIcon('person',[779,957,141,145]));
 
       const example=phrase(lesson.messageExample,'Пример ответа');
       example.classList.add('message-example');
@@ -1221,12 +1225,12 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       const write=button('Написать',()=>{hint.open=false;reply.hidden=false;field.focus();});
       const hint=details('Подсказка',example,el('p',lesson.messageNote));
       const micControl=mic||button('Говорить',()=>{});if(!mic){micControl.disabled=true;micControl.title='Голосовой ввод недоступен в этом браузере'}
-      const micArtwork=approvedCrop('02','05-messages.png',[65,1259,79,115]);micArtwork.classList.add('message-native-icon');
-      const pencilArtwork=approvedCrop('02','05-messages.png',[520,1258,92,106]);pencilArtwork.classList.add('message-native-icon');
+      const micArtwork=messageIcon('mic',[65,1259,79,115]);micArtwork.classList.add('message-native-icon');
+      const pencilArtwork=messageIcon('pen',[520,1258,92,106]);pencilArtwork.classList.add('message-native-icon');
       micControl.prepend(micArtwork);write.prepend(pencilArtwork);
       const skip=button('Пропустить',openLessonCall,'message-skip');
-      const skipIcon=approvedCrop('02','05-messages.png',[536,1432,65,41]);skipIcon.classList.add('message-native-icon');skip.prepend(skipIcon);
-      const bulb=approvedCrop('02','05-messages.png',[150,1419,49,66]);bulb.classList.add('message-native-icon');hint.querySelector('summary').prepend(bulb);
+      const skipIcon=messageIcon('next',[536,1432,65,41]);skipIcon.classList.add('message-native-icon');skip.prepend(skipIcon);
+      const bulb=messageIcon('bulb',[150,1419,49,66]);bulb.classList.add('message-native-icon');hint.querySelector('summary').prepend(bulb);
       const controls=el('div','','message-controls');controls.append(micControl,write,hint,skip);
       const stageIndicator=progressMarker({current:5,total:8,className:'message-progress',dotsClass:'message-dots'});
       const messageTrim=el('style');messageTrim.textContent=`
@@ -1240,7 +1244,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   body[data-screen="lesson"][data-stage="4"] main #view .message-bamboo.right{right:0}
   @media(min-height:720px) and (max-width:899px){body[data-screen="lesson"][data-stage="4"] main #view .message-scene{grid-template-columns:37% minmax(0,1fr)}}
   `;
-      const bambooL=approvedCrop('02','05-messages.png',[0,1120,82,103]),bambooR=approvedCrop('02','05-messages.png',[856,1135,85,94]);bambooL.classList.add('message-bamboo','left');bambooR.classList.add('message-bamboo','right');replyBubble.prepend(bambooL,bambooR);
+      if(!lessonOneCallLanguageControls){const bambooL=approvedCrop('02','05-messages.png',[0,1120,82,103]),bambooR=approvedCrop('02','05-messages.png',[856,1135,85,94]);bambooL.classList.add('message-bamboo','left');bambooR.classList.add('message-bamboo','right');replyBubble.prepend(bambooL,bambooR);}
       view.append(messageTrim,scene,replyBubble,controls,reply,status);
       nav.append(stageIndicator,button('К звонку',openLessonCall,'primary'));
     }
@@ -1376,11 +1380,10 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       const challengeTitle=el('span','Street Challenge','challenge-title-label');
       title.replaceChildren(challengeIcon('chat'),challengeTitle);
       if(lessonOneCallLanguageControls){
-        const brand=purpleArt('17-challenge.png',[364,473],[6,0,352,54]);
-        brand.classList.add('purple-challenge-brand');
+        const brand=streetBrand('purple-challenge-brand');
         lessonBanner.replaceWith(brand);
         title.classList.add('purple-challenge-title');
-        title.replaceChildren(purpleArt('17-challenge.png',[364,473],[25,51,321,47]),challengeTitle);
+        title.replaceChildren(streetIcon('trophy','gold'),challengeTitle);
       }
       const badge=el('span','','challenge-stage');badge.append(el('span','Этап'),el('strong','7/8'));title.append(badge);
       const scene=el('div','','challenge-scene');
@@ -1394,7 +1397,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       if(lessonOneCallLanguageControls && audioAvailable([miniPractice.prompt])){
         const replay=button('♪',()=>playClips([miniPractice.prompt],status),'purple-challenge-replay');
         replay.setAttribute('aria-label','Прослушать вопрос');
-        replay.replaceChildren(purpleArt('17-challenge.png',[364,473],[310,202,40,44]));
+        replay.replaceChildren(streetIcon('audio','purple'));
         questionCard.append(replay);
       }
       const reveal=()=>{entry.hidden=false;};
@@ -1403,7 +1406,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       micControl.className='challenge-mic';const micArt=approvedCrop('02','07-challenge.png',[205,1218,104,121]);micArt.classList.add('challenge-native-mic');micControl.replaceChildren(micArt,el('span','Говорить'));micControl.setAttribute('aria-label','Говорить');
       if(lessonOneCallLanguageControls){
         micControl.classList.add('purple-challenge-voice');
-        micControl.replaceChildren(purpleArt('17-challenge.png',[364,473],[133,330,99,94]),el('span','Говорить'));
+        micControl.replaceChildren(streetIcon('mic','purple'),el('span','Говорить'));
       }
       if(mic){const action=mic.onclick;mic.onclick=()=>{reveal();action()}}
       else{micControl.disabled=true;micControl.title='Голосовой ввод недоступен в этом браузере'}
@@ -1473,8 +1476,8 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       nav.append(stageIndicator);
       next('К итогам');
       if(lessonOneCallLanguageControls){
-        paintButton(nav.firstElementChild,purpleArt('17-challenge.png',[364,473],[24,409,64,43]));
-        paintButton(nav.lastElementChild,purpleArt('17-challenge.png',[364,473],[281,409,62,43]));
+        paintButton(nav.firstElementChild,streetIcon('back','gold'));
+        paintButton(nav.lastElementChild,streetIcon('next','gold'));
         nav.classList.add('purple-challenge-navigation');
       }
     }

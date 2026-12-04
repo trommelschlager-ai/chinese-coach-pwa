@@ -1,4 +1,4 @@
-import {paintButton, purpleArt} from './panda-street-hsk2-purple-art.mjs';
+import {paintButton, streetBrand, streetIcon} from './panda-street-hsk2-purple-art.mjs';
 import {streetReferenceArt} from './panda-street-hsk2-ref-art.mjs';
 // Stage 3 — approved visual composition; playback and answers use real lesson data.
 const CSS="\n*{box-sizing:border-box}:host{display:block;background:#63401e;margin:0;color:#301a0f;font:16px/1.2 system-ui,sans-serif}.stage-shell{max-width:480px;min-height:100dvh;margin:auto;padding:5px;background:linear-gradient(145deg,#fff1ce,#b67b3f 45%,#fff0c8 80%,#a56b31);display:flex}.screen{min-width:0;flex:1;display:flex;flex-direction:column;min-height:calc(100dvh - 10px);padding:10px 11px 8px;border:2px solid #fff3da;border-radius:26px;background:radial-gradient(ellipse at 30% 0%,#fffaf0 0%,#fff1dc 55%,#f1d4ae 100%);box-shadow:inset 0 0 0 2px #a67c50,0 1px 5px #442109;gap:8px}button{font:inherit;cursor:pointer}.badge{align-self:center;min-width:145px;text-align:center;padding:4px 12px;color:#fff4df;background:linear-gradient(#aa6b3e,#6f3519);box-shadow:inset 0 1px 1px #e6b47f;border-radius:25px;font-weight:800;font-size:17px}.heading{display:flex;align-items:center;gap:8px;min-width:0}.heading h1{font-size:clamp(17px,5vw,23px);line-height:1.15;margin:0;font-weight:850;letter-spacing:-.035em}.gold{background:linear-gradient(#e9b46b,#a8651f 48%,#60300e);color:#fff7e2;border:1.5px solid #ffdfa3;box-shadow:inset 0 1px 2px #fff3be,0 2px 3px #8e592e77;border-radius:24px;min-height:44px;display:grid;place-items:center;flex:none;text-shadow:0 1px 2px #6c3815}.gold:active{transform:translateY(2px);box-shadow:inset 0 0 2px #714318}.gold:focus-visible{outline:3px solid #1e63b9;outline-offset:2px}.book{width:47px;height:47px}.book svg{width:28px;height:28px}\n.hero{border:1px solid #d5b17b;border-radius:13px;overflow:hidden;background:#d6a86a;box-shadow:0 2px 3px #8e592e55;display:flex;flex-direction:column;flex:none}.hero img{display:block;width:100%;height:auto;aspect-ratio:250/117;object-fit:cover}.player{display:grid;grid-template-columns:52px minmax(0,1fr) auto 54px;gap:6px;align-items:center;padding:5px;background:linear-gradient(#fff9ee,#ffe8c5);border-top:1px solid #dbb783}.play{width:52px;height:44px;font-size:23px}.wave{display:flex;align-items:center;justify-content:center;gap:2px;height:30px;color:#4a2d18;overflow:hidden}.wave i{display:block;width:2px;flex:0 1 3px;border-radius:2px;background:currentColor}.time{font-size:clamp(10px,2.9vw,13px);white-space:nowrap;font-variant-numeric:tabular-nums}.speed{min-height:44px;font-size:13px;font-weight:800;border:1px solid #d7b78a;border-radius:12px;background:linear-gradient(#fffdf3,#ffe6bc);color:#542e17;box-shadow:0 2px 3px #9b653831}.instruction{font-size:clamp(15px,4.4vw,19px);font-weight:750;margin:2px 1px;line-height:1.23}.quiz{border:1px solid #deb98d;border-radius:13px;padding:8px;display:grid;gap:5px;background:linear-gradient(#fff9ed,#fff0d6);box-shadow:0 2px 3px #9b653831;flex:1;align-content:space-evenly}.quiz h2{font-size:clamp(14px,4vw,18px);margin:0 0 2px}.choice{width:100%;min-height:44px;display:grid;grid-template-columns:20px auto minmax(0,1fr);align-items:center;gap:5px;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:5px;color:#321b10}.choice .radio{width:19px;height:19px;border:2px solid #b17a35;border-radius:50%;display:grid;place-items:center}.choice .cn{font-family:\"Noto Serif CJK SC\",\"Noto Sans CJK SC\",serif;font-size:clamp(17px,5vw,23px);font-weight:850;white-space:nowrap}.choice .ru{font-size:clamp(12px,3.35vw,15px);line-height:1.2}.choice[data-state=correct]{background:linear-gradient(#e9ffc8,#b8e595);border-color:#85b858;box-shadow:inset 0 1px 1px #fff}.choice[data-state=correct] .radio{background:#419f34;border-color:#3a8b2f;color:white;font-size:14px}.choice[data-state=retry]{border-color:#be765e;background:#fff0df}.notice{font-size:12px;line-height:1.25;color:#76431f;text-align:center;min-height:0;margin:0}.nav{display:flex;justify-content:space-between;margin-top:auto}.nav button{width:56px;height:44px;font-size:30px;font-weight:800;line-height:1}.gold:focus-visible,.choice:focus-visible,.speed:focus-visible{outline:3px solid #2664af;outline-offset:2px}@media(max-height:700px){.screen{gap:5px;padding:7px 8px 6px}.book{width:43px;height:43px}.hero img{max-height:24dvh;object-fit:cover}.quiz{padding:5px;gap:2px}.choice{padding:3px}.player{gap:4px;padding:4px}.instruction{margin:0}}\n\n.choice:disabled{opacity:.68;cursor:not-allowed}.text-mode{min-height:44px;background:transparent;border:0;color:#76431f;font-size:12px;text-decoration:underline}.transcript{font-size:14px;padding:5px;border:1px solid #deb98d;border-radius:10px;background:#fff9ed}.transcript[hidden]{display:none}.notice:empty{display:none}.play:disabled{opacity:.55}.wave[data-playing=true] i{animation:beat .65s ease-in-out infinite alternate}.wave[data-playing=true] i:nth-child(3n){animation-delay:.2s}@keyframes beat{to{transform:scaleY(.5)}}@media(prefers-reduced-motion:reduce){.wave i{animation:none!important}}";
@@ -79,25 +79,19 @@ export function mountApprovedListening(host,opts){
  };
  heading.querySelector('.book').replaceChildren(nativeListeningArt([70,235,144,132]));
  const instruction=root.querySelector('.instruction');instruction.replaceChildren(nativeListeningArt([83,778,132,107]),document.createTextNode(opts.instruction));
- const art=rect=>purpleArt(opts.dialog?'09-listening-b.png':'08-listening-a.png',opts.dialog?[197,334]:[205,334],rect);
  if(opts.purple){
-   const brand=art([0,0,opts.dialog?197:205,27]);brand.classList.add('brand-art');
-   screen.querySelector('.brand-art').replaceWith(brand);
-   heading.querySelector('.book').replaceChildren(art([12,42,37,29]));
+   screen.querySelector('.brand-art').replaceWith(streetBrand('brand-art'));
+   heading.querySelector('.book').replaceChildren(streetIcon('headphones','gold'));
+   instruction.replaceChildren(streetIcon('headphones'),document.createTextNode(opts.instruction));
    const title=document.createElement('strong');title.className='purple-listening-title';
    title.textContent='Упражнение '+(opts.listeningExercise+1);hero.before(title);
    hero.querySelector('.panda-art').hidden=true;
    shell.dataset.purpleApproved='yes';
    screen.classList.add('purple-listening');
-   const titlePlate=art(opts.dialog?[4,41,189,33]:[4,41,198,33]);
-   titlePlate.classList.add('purple-listening-heading-art');
-   heading.prepend(titlePlate);
-   title.append(art(opts.dialog?[35,75,134,29]:[38,75,137,29]));
-   const waveform=art(opts.dialog?[59,115,78,27]:[65,115,80,27]);
-   wave.replaceChildren(waveform);
+   wave.replaceChildren(streetIcon('waves'));
    for(const choice of choices)choice.querySelector('.radio').dataset.letter=choice.dataset.answer;
-   paintButton(nav.firstElementChild,art([4,294,63,36]));
-   paintButton(nav.lastElementChild,art(opts.dialog?[134,294,60,36]:[141,294,62,36]));
+   paintButton(nav.firstElementChild,streetIcon('back','gold'));
+   paintButton(nav.lastElementChild,streetIcon('next','gold'));
    style.textContent+=`
    .brand-art{height:clamp(32px,6dvh,52px);width:100%}
    .hero{display:block;min-height:0;background:#fff2c9}
@@ -106,9 +100,12 @@ export function mountApprovedListening(host,opts){
    .heading{background:#ffde8d;color:#39190a;text-shadow:none}
    .heading h1{color:#39190a}
    .purple-listening .heading{position:relative;background:none;border:0;box-shadow:none;min-height:44px}
-   .purple-listening .heading :is(h1,.book,.badge){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-   .purple-listening-heading-art{display:block;width:100%;height:clamp(44px,7dvh,60px)}
-   .purple-listening .purple-listening-title{display:grid;place-items:center;position:relative;min-height:44px;color:transparent;font-size:0}
+   .purple-listening .heading{justify-content:center;background:linear-gradient(#fff9e7,#ffda87);border:1px solid #d5a252;border-radius:16px}.purple-listening .heading .book svg{width:32px;height:32px}.purple-listening .heading .badge{display:none}
+   .purple-listening .instruction .street-live-icon{width:27px;height:27px;flex:none}
+   .purple-listening .wave{color:#922ac6}
+   .purple-listening .wave .street-live-icon{height:27px}
+   .purple-listening .listen-lock-art{width:19px;height:19px}
+   .purple-listening .purple-listening-title{display:grid;place-items:center;position:relative;min-height:44px;color:#681594;font-size:16px;border-radius:24px;background:linear-gradient(#f6d8ff,#e6aefb);border:1px solid #c17dde}
    .purple-listening-title svg{position:absolute;height:100%;width:100%}
    .purple-listening .wave > svg{display:block;width:100%;height:100%;min-height:23px}
    .purple-listening .hero .player{display:grid;grid-template-columns:clamp(54px,18vw,72px) minmax(0,1fr) max-content;gap:4px;align-items:center}
@@ -125,7 +122,7 @@ export function mountApprovedListening(host,opts){
    .purple-listening .nav-dots i[data-state=current]{background:#8c1ac6;border-color:#712b97}
    `;
  }
- const nativePlay=()=>play.replaceChildren(opts.purple?art([9,106,56,46]):nativeListeningArt([366,472,146,146]));
+ const nativePlay=()=>play.replaceChildren(opts.purple?streetIcon('play','purple'):nativeListeningArt([366,472,146,146]));
  nativePlay();
  style.textContent+=`
 .brand-art,.panda-art{filter:none;object-fit:contain}
@@ -144,7 +141,7 @@ export function mountApprovedListening(host,opts){
 let heard=false,revealed=false,running=false,rate=1,token=0;const durations=[];
  const textMode=document.createElement('button');textMode.type='button';textMode.className='text-mode';textMode.textContent='Показать текст';textMode.setAttribute('aria-label','Не воспроизводится? Открыть текст');
  const transcript=document.createElement('div');transcript.hidden=true;transcript.className='transcript';transcript.textContent=opts.lines.map(x=>x[0]+' · '+x[1]+' · '+x[2]).join(' / ');status.before(textMode,transcript);
- const lockArt=nativeListeningArt([218,1392,76,88]);lockArt.classList.add('listen-lock-art');textMode.prepend(lockArt);
+ const lockArt=opts.purple?streetIcon('book'):nativeListeningArt([218,1392,76,88]);lockArt.classList.add('listen-lock-art');textMode.prepend(lockArt);
  const landscape=nativeListeningArt([700,366,240,92]);landscape.classList.add('listen-landscape');hero.append(landscape);
  const bamboo=nativeListeningArt([0,1331,99,167]);bamboo.classList.add('listen-bamboo');screen.append(bamboo);
  style.textContent+=`
