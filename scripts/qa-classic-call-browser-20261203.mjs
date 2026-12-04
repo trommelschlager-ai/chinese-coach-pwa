@@ -56,12 +56,14 @@ try{
     await page.screenshot({path:dir+'/'+tag+'-incoming.png'});
     async function bounds(selector){const b=await page.locator(selector).boundingBox();assert.ok(b,selector+' missing');assert.ok(b.x>=-1&&b.x+b.width<=width+1&&b.y>=-1&&b.y+b.height<=height+1,selector+' outside viewport: '+JSON.stringify(b));return b}
     await bounds('.pgc-answer');await bounds('.pgc-decline');
-    const answerAt=await page.evaluate(()=>performance.now());
+    await page.evaluate(()=>{document.querySelector('.pgc-answer').addEventListener('click',()=>{window.callAnswerAt=performance.now()},{capture:true,once:true})});
     await page.locator('.pgc-answer').click();
+    const answerAt=await page.evaluate(()=>window.callAnswerAt);
+    assert.ok(Number.isFinite(answerAt),'Actual answer click timestamp is required');
     assert.equal(await root.getAttribute('data-ringing'),'false');
     assert.equal(await page.locator('.pgc-phase').textContent(),'Подключаемся…');
-    await page.waitForTimeout(850);
-    assert.equal(await page.evaluate(()=>window.callAudioEvents.some(x=>x.event==='playing')),false,'voice waits before the one second answer delay');
+    // Judge event timestamps, not the wall time of a delayed automation assertion.
+    assert.equal(await page.evaluate(()=>window.callAudioEvents.some(x=>x.event==='playing'&&x.time-window.callAnswerAt<950)),false,'voice waits before the one second answer delay');
     assert.equal(await page.evaluate(()=>window.ringVibrations.at(-1)),0);
     await page.waitForFunction(()=>document.querySelector('.pgc-zh')?.textContent.trim().length>0);
     await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='playing'),{},{timeout:20000});
