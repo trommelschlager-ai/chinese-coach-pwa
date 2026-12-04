@@ -35,33 +35,36 @@ function page(host, source, dimensions, heading, stage) {
 }
 
 export function mountPurpleCover(host, {lesson, start}) {
-  const {screen,art} = page(host,'00-cover.png',[265,482]);
-  screen.classList.add('cover');
-  const portrait = art([0, 0, 265, 292]);
-  portrait.classList.add('cover-art');
-  portrait.setAttribute('preserveAspectRatio','xMidYMin meet');
-  portrait.removeAttribute('aria-hidden');
-  portrait.setAttribute('role','img');
-  portrait.setAttribute('aria-label','Panda Street HSK2. Урок 1. ' + lesson.title.join(' · '));
-  const factsPanel = element('div', '', 'cover-facts-panel');
-  const facts = element('ul', '', 'facts');
-  factsPanel.append(facts);
-  const labels = [
-    lesson.words.length + ' новых слов',
-    lesson.phrases.length + ' разговорных фраз',
-    'Грамматика и конструкции',
-    'Аудирование и произношение',
-    'Диалог и звонок с Пандой'
-  ];
-  const icons = ['book','speech','pen','headphones','mic'];
-  labels.forEach((label,index) => {
+  const {screen} = page(host);
+  screen.classList.add('cover','street-cover-scene');
+  const portrait=element('img','','street-cover-portrait');
+  portrait.src=new URL('./panda-street-hsk2-purple-refined/cover-street.webp',import.meta.url);
+  portrait.alt='Панда и девушка на улице с фонарями';
+
+  const brand=streetBrand('brand street-cover-brand');
+  const heading=element('div','','street-cover-heading');
+  const title=element('h1',lesson.title[0]);
+  title.lang='zh-Hans';
+  heading.append(element('strong','Урок '+lesson.number,'street-cover-number'),title,
+    element('p','Как дела в последнее время?'));
+
+  const facts=element('ul','','facts street-cover-facts');
+  for(const [label,icon] of [
+    ['Спросить, как дела','clock'],
+    ['Ответить и рассказать','speech'],
+    ['Использовать ключевые фразы','book'],
+    ['Простая беседа','briefcase'],
+  ]){
     const row=element('li');
-    row.append(streetIcon(icons[index],'gold'),document.createTextNode(label));
+    const picture=element('img');
+    picture.src=new URL('./panda-street-hsk2-purple-refined/'+icon+'.webp',import.meta.url);
+    picture.alt='';
+    row.append(picture,document.createTextNode(label));
     facts.append(row);
-  });
-  const startButton = control('Начать урок',start,'start primary');
+  }
+  const startButton=control('Начать урок',start,'start primary');
   startButton.append(streetIcon('next'));
-  screen.append(portrait,factsPanel,startButton);
+  screen.append(portrait,brand,heading,facts,startButton);
 }
 
 function navigation(screen, back, next, text, marker) {

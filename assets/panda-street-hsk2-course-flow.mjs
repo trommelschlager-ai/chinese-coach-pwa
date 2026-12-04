@@ -562,6 +562,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     const hintButton=phoneButton('Подсказка','hint',()=>{
       if(lessonOneCallLanguageControls){
         hint.showModal();
+        hint.querySelector('.call-hints-list').scrollTop=0;
         hintButton.setAttribute('aria-expanded','true');
       }else{
         hint.hidden=!hint.hidden;
@@ -585,12 +586,13 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       }
       currentCard.querySelector('.call-language-controls').append(hintButton,rateButton);
       controls.insertBefore(muteButton,showText);
-      const hintArt=rectangle=>purpleArt('13-hints.png',[214,383],rectangle);
-      const referenceHeader=hintArt([43,0,168,24]);
-      referenceHeader.classList.add('purple-hints-brand');
-      const closeHint=paintButton(button('Закрыть подсказки',()=>hint.close(),'call-hint-close'),hintArt([4,3,36,29]));
+      const referenceHeader=streetBrand('purple-hints-brand');
+      const closeHint=paintButton(button('Закрыть подсказки',()=>hint.close(),'call-hint-close'),streetIcon('back','gold'));
       const heading=el('h2','Подсказки','purple-hints-heading');
-      heading.append(hintArt([3,45,208,34]));
+      heading.prepend(streetIcon('bulb','gold'));
+      const chineseTitle=el('small','提示');
+      chineseTitle.lang='zh-Hans';
+      heading.append(chineseTitle);
       const header=el('div','','purple-hints-header');
       header.append(closeHint,referenceHeader);
       hint.prepend(header,heading);
@@ -602,12 +604,12 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       });
       const hintList=hint.querySelector('.call-hints-list');
       const footer=el('div','','purple-hints-navigation');
-      const previous=paintButton(button('Предыдущие подсказки',()=>hintList.scrollBy({top:-hintList.clientHeight})),hintArt([4,346,45,35]));
-      const next=paintButton(button('Следующие подсказки',()=>hintList.scrollBy({top:hintList.clientHeight})),hintArt([166,346,45,35]));
+      const previous=paintButton(button('Предыдущие подсказки',()=>hintList.scrollBy({top:-hintList.clientHeight})),streetIcon('back','gold'));
+      const next=paintButton(button('Следующие подсказки',()=>hintList.scrollBy({top:hintList.clientHeight})),streetIcon('next','gold'));
       footer.append(previous,next);
       hint.append(footer);
       for(const listen of hint.querySelectorAll('.call-hint-listen')){
-        paintButton(listen,purpleArt('13-hints.png',[214,383],[171,127,33,32]));
+        paintButton(listen,streetIcon('audio','purple'));
       }
       const entry=el('div','','purple-call-entry');
       field.hidden=false;send.hidden=false;
@@ -1067,7 +1069,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         questionCard.lastElementChild.title=miniPractice.prompt[2];
         const teaching=el('section','','phrase-teaching');
         teaching.classList.add('practice-scene');
-        const portrait=lessonOneCallLanguageControls?purpleArt('07-practice.png',[251,391],[7,124,80,224]):approvedCrop('01','02d-practice.png',[0,425,285,365]);
+        const portrait=lessonOneCallLanguageControls?streetReferenceArt('messages-panda','approved-crop','Панда'):approvedCrop('01','02d-practice.png',[0,425,285,365]);
         portrait.classList.add('practice-panda');
         teaching.append(portrait,questionCard);
         const field=el('textarea');
@@ -1084,7 +1086,9 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           const hear=playControl([item],'Слушать',status)||button('Слушать',()=>{});
           hear.disabled=!audioAvailable([item]);hear.setAttribute('aria-label',(hear.disabled?'Озвучка пока недоступна: ':'Прослушать: ')+hanzi);hear.classList.add('practice-audio');
           const icon=lessonOneCallLanguageControls?streetIcon('audio','purple'):approvedCrop('01','02d-practice.png',[60,901,91,82]);hear.replaceChildren(icon);
-          row.append(hear,text,el('span',translation));examples.append(row);
+          row.append(hear,text);
+          if(lessonOneCallLanguageControls)row.append(el('span',pinyin,'practice-example-pinyin'));
+          row.append(el('span',translation));examples.append(row);
         }
         const entry=el('div','','practice-entry');
         entry.hidden=true;
@@ -1387,8 +1391,13 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       }
       const badge=el('span','','challenge-stage');badge.append(el('span','Этап'),el('strong','7/8'));title.append(badge);
       const scene=el('div','','challenge-scene');
-      scene.append(lessonOneCallLanguageControls?purpleArt('17-challenge.png',[364,473],[5,97,353,314]):streetReferenceArt('challenge-scene','approved-crop'));
-      if(lessonOneCallLanguageControls)scene.classList.add('purple-challenge-scene');
+      if(lessonOneCallLanguageControls){
+        const portrait=el('img');
+        portrait.src=new URL('./panda-street-hsk2-purple-refined/challenge-street.webp',import.meta.url);
+        portrait.alt='Собеседник на вечерней улице';
+        scene.classList.add('purple-challenge-scene');
+        scene.append(portrait);
+      }else scene.append(streetReferenceArt('challenge-scene','approved-crop'));
       const questionCard=phrase(miniPractice.prompt);questionCard.classList.add('challenge-question');
       const goal=el('p','','challenge-goal');
       goal.append(challengeIcon('target'),el('span','Ответь, как у тебя дела, и задай встречный вопрос. Причина — по желанию.','challenge-goal-text'));
@@ -1449,15 +1458,15 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       if(lessonOneCallLanguageControls){
         style.textContent+=`
           body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-brand{height:clamp(38px,9dvh,62px);display:block}
-          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene){width:100%;max-width:440px;justify-self:center;aspect-ratio:353/314;min-height:0;isolation:isolate;overflow:hidden}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene){width:100%;max-width:480px;justify-self:center;height:clamp(235px,50dvh,510px);min-height:0;isolation:isolate;overflow:hidden}
           body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-scene{border:0;box-shadow:none;border-radius:12px;width:100%;height:100%;display:block}
-          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-scene>svg{width:100%;height:100%;max-height:none;display:block}
-          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene) .challenge-question{box-sizing:border-box;position:absolute;left:45.5%;right:auto;top:24.6%;width:52.4%;height:27.5%;min-height:0;padding:2px 2px 2px 5px;border:0;border-radius:13px;box-shadow:none;background:#fff3dc;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:0;overflow:hidden}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-scene>img{width:100%;height:100%;object-fit:cover;object-position:50% 49%;display:block}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene) .challenge-question{box-sizing:border-box;position:absolute;left:45%;right:auto;top:32%;width:53%;height:auto;min-height:77px;padding:7px;border:2px solid #e6bb74;border-radius:16px;box-shadow:0 3px 8px #2c172988;background:linear-gradient(#fff9ee,#ffe6bc);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:0;overflow:hidden}
           body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene) .challenge-question .zh{font-size:clamp(16px,5.1vw,25px);line-height:1.08;color:#23170e;font-weight:850;max-width:100%;white-space:normal;overflow-wrap:anywhere}
           body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene) .challenge-question :is(.py,.ru){max-width:100%;font-size:clamp(11px,3.1vw,16px);line-height:1.13;padding:0;color:#23170e;background:none;border:0;box-shadow:none;font-weight:750;overflow-wrap:anywhere}
           body[data-screen=lesson][data-stage="6"] main #view .challenge-question:has(.purple-challenge-replay) :is(.py,.ru){max-width:calc(100% - 44px)}
           body[data-screen=lesson][data-stage="6"] main #view .challenge-question .purple-challenge-replay{position:absolute;right:0;top:34%;width:44px;height:44px;min-height:44px;background:transparent;border:0;box-shadow:none;padding:0}
-          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice{left:36%;bottom:-1%;width:28%;height:30%;border:0;background:transparent;box-shadow:none;padding:0;display:grid;place-items:center;min-height:44px}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice{left:36%;bottom:2%;width:28%;height:26%;border:0;background:transparent;box-shadow:none;padding:0;display:grid;place-items:center;min-height:44px}
           body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-voice>svg{display:block;width:100%;height:100%;pointer-events:none}
           body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-voice>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
           body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-voice[data-recording=true]{outline:3px solid #fff;outline-offset:-5px;border-radius:50%}
@@ -1466,7 +1475,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           body[data-screen=lesson][data-stage="6"] main #view .challenge-goal{padding:4px 6px;font-size:12px}
           body[data-screen=lesson][data-stage="6"] main .purple-challenge-navigation .challenge-progress-dots i[data-state=current]{background:#8c12d1;border-color:#60049e}
           body[data-screen=lesson][data-stage="6"] main .purple-challenge-navigation .challenge-progress-dots i[data-state=prior]{background:#c9a477;border-color:#aa783f}
-          @media(max-height:700px){body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene){max-width:min(100%,calc(48dvh * 353 / 314))}}
+          @media(max-height:700px){body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene){max-width:100%;height:clamp(210px,45dvh,325px)}}
         `;
       }
       promptScene.append(scene,questionCard);

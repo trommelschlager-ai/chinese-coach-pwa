@@ -570,3 +570,53 @@ body[data-screen="lesson"][data-stage="6"] main #view > h1.purple-challenge-titl
   text-shadow:none;
   background:linear-gradient(#fff9e7,#ffda87);
 }
+
+body[data-screen=call] main #view #purple-call dialog.call-help[open] {
+  width:min(100%,480px);
+  max-width:min(100%,480px);
+  background:radial-gradient(ellipse at 2% 5%,#af5231,transparent 35%),linear-gradient(155deg,#2c1a34,#49262a 63%,#2b1c33);
+  border:3px double #f5bb60;
+  padding-inline:max(7px,env(safe-area-inset-left)) max(7px,env(safe-area-inset-right));
+}
+#purple-call .purple-hints-heading {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:40px;
+  font-size:clamp(17px,5vw,25px);
+  margin:0;
+  background:linear-gradient(#fff8df,#ffdc85);
+  border:1px solid #d5a74d;
+  box-shadow:inset 0 0 0 1px #fff3bd;
+}
+#purple-call .purple-hints-heading svg {width:33px;height:33px}
+#purple-call .purple-hints-heading small {font-size:.77em}
+body[data-screen=call] #purple-call .call-help .call-hints-title {
+  color:#fff9ed;
+  background:linear-gradient(#c160f4,#7b0cb3 55%,#580782);
+  border:1px solid #f4c783;
+}
+body[data-screen=call] #purple-call .call-help .call-hint-row {background:linear-gradient(#fff9e8,#ffe3a7)}
+#purple-call .call-hint-status:empty {display:block}
+#purple-call .call-hint-status {min-height:1lh}
+#purple-call .call-hints-list {overflow-anchor:none}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) {
+  align-content:start;
+  grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
+}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .practice-scene {
+  align-self:stretch;
+  align-items:center;
+  background:radial-gradient(ellipse at 5% 25%,#ffda82,transparent 55%),linear-gradient(120deg,#ffdea1,#fff2cf 47%,#ffe4ae);
+  border:2px solid #d09846;
+  box-shadow:inset 0 0 0 1px #fff4d0;
+}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer > span:last-child {grid-row:3}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer > button {grid-row:1/4}
+body[data-stage="1"][data-substep="3"] main #view .purple-practice-content .practice-answer .practice-example-pinyin {font-size:clamp(10px,2.9vw,13px);line-height:1.04}
+body[data-stage="1"][data-substep="3"] main #view:has(.purple-practice-brand) .practice-scene > .practice-panda {
+  min-height:0;
+  object-fit:contain;
+  mask-image:radial-gradient(ellipse at 42% 52%,black 58%,transparent 100%);
+}

@@ -195,3 +195,67 @@ nav span {font-weight:850;font-variant-numeric:tabular-nums}
 .cover-art {height:auto;flex:none;aspect-ratio:265 / 292;max-height:68dvh}
 .cover-facts-panel {flex:1}
 .cover .facts {min-height:0}
+
+.screen.street-cover-scene {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  align-items:stretch;
+  justify-items:center;
+  gap:clamp(5px,1.1dvh,11px);
+  padding:max(5px,env(safe-area-inset-top)) 7px max(7px,env(safe-area-inset-bottom));
+  border:1px solid #fac961;
+  background:#281d4a;
+}
+.street-cover-portrait {
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 49%;
+}
+.street-cover-scene .street-cover-brand {grid-row:1;width:min(100%,420px)}
+.street-cover-heading {
+  grid-row:2;
+  width:89%;
+  margin-top:clamp(14px,4.5dvh,46px);
+  padding:clamp(14px,2.7dvh,23px) 5px 5px;
+  position:relative;
+  background:linear-gradient(150deg,#824017,#412012);
+  border:3px solid #ffcb45;
+  border-radius:17px;
+  box-shadow:inset 0 0 0 2px #ad5b12,0 0 10px #ffae5d89;
+  color:#fff9eb;
+  text-align:center;
+}
+.street-cover-number {
+  position:absolute;top:0;left:50%;transform:translate(-50%,-55%);
+  border:2px solid #ffd862;border-radius:8px;
+  background:linear-gradient(#c93b21,#780e0d);
+  box-shadow:inset 0 0 0 1px #ffb13a;
+  color:white;padding:2px 14px;white-space:nowrap;font-size:clamp(17px,5vw,25px);
+}
+.street-cover-scene .street-cover-heading h1 {
+  background:none;color:inherit;border:0;box-shadow:none;padding:0;
+  font-size:clamp(23px,7vw,34px);line-height:1.12;text-shadow:0 2px 3px #331003;
+}
+.street-cover-heading p {margin:3px 0 0;font-size:clamp(11px,3.8vw,16px);font-weight:750}
+.cover .street-cover-facts {
+  grid-row:4;
+  width:min(80%,360px);
+  justify-self:end;
+  margin-right:4%;
+  padding:4px 8px;
+  border:3px double #dca642;
+  background:linear-gradient(#fff9e8,#fff0c8);
+  box-shadow:0 3px 8px #2c0d0aa0;
+  font-size:clamp(12px,3.8vw,16px);
+  line-height:1.1;
+}
+.street-cover-facts img {width:clamp(20px,6.1vw,30px);height:auto;flex:none}
+.street-cover-scene .start {grid-row:5;width:min(78%,350px);min-height:44px}
+.screen.street-cover-scene {grid-template-columns:minmax(0,1fr);justify-content:stretch}
+.street-cover-scene .street-cover-brand {background:linear-gradient(90deg,#202750c9,#241637e8 70%,#432243b3);border-color:#f6cb6566}
