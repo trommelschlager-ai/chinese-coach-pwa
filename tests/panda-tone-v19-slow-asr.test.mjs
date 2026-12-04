@@ -146,3 +146,21 @@ test('V28 slow worker: coalesce backlog, retain all PCM, finalize only after all
   assert.equal(result.text,'早上好');assert.equal(messages,2);assert.equal(maxInFlight,1);assert.equal(finalized,true);
  }finally{disposeLocalChinese();delete globalThis.Vosk}
 });
+
+test('V29 preserves short observed fragments and real gaps without a tone verdict',async()=>{
+ const {partialVoicedEvidenceV29}=await import('../assets/panda-tone-validator-v6.mjs');
+ const run=(start,n,hz=180)=>Array.from({length:n},(_,i)=>({t:start+i*.01,hz:hz+i,break:i===0}));
+ const points=[...run(.05,5),...run(.18,5,190)];
+ const analysis={status:'candidate',points,syllables:[{token:'学',start:0,end:.3,contour:null}]};
+ const [fragment]=partialVoicedEvidenceV29(analysis);
+ assert.equal(fragment.status,'partial-voiced-fragment');
+ assert.equal(fragment.points.length,10);
+ assert.deepEqual(fragment.points.filter(p=>p.break).map(p=>p.t),[.05,.18]);
+ assert.deepEqual(fragment.points.map(p=>[p.t,p.hz]),points.map(p=>[p.t,p.hz]));
+ assert.ok(Math.abs(fragment.coverage-.08/.3)<1e-8);
+ assert.equal(fragment.grade,null);
+ assert.equal(fragment.canAffectProgress,false);
+ assert.deepEqual(partialVoicedEvidenceV29({...analysis,points:run(.05,4)}),[null]);
+ assert.deepEqual(partialVoicedEvidenceV29({...analysis,points:[]}),[null]);
+ assert.deepEqual(partialVoicedEvidenceV29({...analysis,syllables:[{...analysis.syllables[0],contour:{shape:[0,1,2,3,4]}}]}),[null]);
+});
