@@ -1,9 +1,10 @@
 // Independent window-corrected autocorrelation, no tone labels.
-export function hannPitch(buffer){
+export function hannPitch(buffer,{windowSeconds=.045,minHz=65}={}){
+ if(!Number.isFinite(windowSeconds)||windowSeconds<.025||windowSeconds>.06||!Number.isFinite(minHz)||minHz<65||minHz>150)return [];
  const rate=buffer.sampleRate,s=buffer.getChannelData(0),factor=Math.max(1,Math.round(rate/12000)),r=rate/factor;
  if(!Number.isFinite(rate)||rate<8000||s.length/rate>12)return [];
  const n=Math.floor(s.length/factor),x=new Float64Array(n);for(let i=0;i<n;i++){for(let j=0;j<factor;j++)x[i]+=s[i*factor+j]/factor;}
- const w=Math.round(.045*r),hop=Math.round(.01*r),lo=Math.ceil(r/550),hi=Math.floor(r/65);if(n<w||hi>=w-1)return [];
+ const w=Math.round(windowSeconds*r),hop=Math.round(.01*r),lo=Math.ceil(r/550),hi=Math.floor(r/minHz);if(n<w||hi>=w-1)return [];
  const win=Float64Array.from({length:w},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(w-1))),bias=new Float64Array(hi+2);
  for(let k=0;k<bias.length;k++)for(let i=0;i<w-k;i++)bias[k]+=win[i]*win[i+k];
  const windows=[];for(let i=0;i+w<=n;i+=hop){let e=0;for(let j=0;j<w;j++)e+=x[i+j]**2;windows.push({i,rms:Math.sqrt(e/w)});}
