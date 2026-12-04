@@ -97,6 +97,13 @@ async function mount(){
   }
   toneDetailBody.append(el('p','pgc-tone-info',result.status==='measured'?'Границы слогов приблизительные. Правильность тона пока не оценена.':stateText));
   if(result.signal){toneDetailBody.append(el('p','pgc-tone-info','Запись: '+result.signal.duration+' с · пик '+result.signal.peakDb+' дБFS · RMS '+result.signal.rmsDb+' дБFS · голосовых кадров: '+(result.voicedFrames??0)+' · усиление ×'+Number(result.signal.gain??1).toFixed(1)));if(result.status==='unavailable')toneDetailBody.append(el('p','pgc-tone-info','Повтори отдельно без записи экрана; при возможности открой в Chrome. График ученика отсутствует, если высота голоса не выделена.'));}
+  if(result.timing){
+   const t=result.timing,parts=[];
+   for(const [key,name] of [['speechEndToTranscriptMs','Распознавание после окончания речи'],['captureStopMs','Завершение записи'],['decodeMs','Декодирование'],['workerMs','Анализ тонов']])if(Number.isFinite(t[key]))parts.push(name+': '+t[key]+' мс');
+   const local=['captureStopMs','decodeMs','workerMs'];
+   if(local.every(k=>Number.isFinite(t[k])))parts.push('Локальный анализ всего: '+local.reduce((sum,k)=>sum+t[k],0)+' мс');
+   if(parts.length)toneDetailBody.append(el('p','pgc-tone-info',parts.join(' · ')));
+  }
   if(result.referenceOnly)toneDetailBody.append(el('p','pgc-tone-info','Содержание записи не проверено. Результат не влияет на диалог.'));
   if(result.phrase&&bridge()?.callPilot?.hintAudio(result.phrase)){const sample=el('button','pgc-tone-sample','▶ Образец фразы');sample.type='button';sample.onclick=()=>{const p=bridge()?.callPilot;if(p&&!p.snapshot().voiceBusy&&!bridge()?.snapshot().active)p.playHint(result.phrase)};toneDetailBody.append(sample)}
   addTest(toneDetailBody);
