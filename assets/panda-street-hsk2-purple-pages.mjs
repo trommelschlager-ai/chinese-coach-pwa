@@ -332,16 +332,18 @@ function mountCoverEdgeFill(screen,original,upper,lower){
     const ctx=canvas.getContext('2d');
     const n=top?49:100;
     for(let y=0;y<h;y++){
-      const d=(top?h-1-y:y)%(n*2);
-      const offset=Math.min(d,n*2-1-d);
+      const d=top?h-1-y:y;
+      // Reflect once, with progressively shorter steps. Never tile flowers or paving.
+      const offset=Math.min(n-1,Math.floor(n*(1-Math.exp(-d/n))));
       const sy=top?50+offset:1671-offset;
       ctx.drawImage(original,0,sy,941,1,0,y,941,1);
     }
     // Fade distant extensions slightly, never the main art or its joining edge.
     const edge=top?0:h, seam=top?h:0;
     const gradient=ctx.createLinearGradient(0,edge,0,seam);
-    gradient.addColorStop(0,top?'rgba(5,16,63,.65)':'rgba(19,12,32,.38)');
-    gradient.addColorStop(.68,'rgba(0,0,0,0)');
+    gradient.addColorStop(0,top?'rgba(5,16,63,.97)':'rgba(19,12,32,.9)');
+    gradient.addColorStop(.48,top?'rgba(5,16,63,.58)':'rgba(19,12,32,.48)');
+    gradient.addColorStop(.86,'rgba(0,0,0,0)');
     gradient.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=gradient;ctx.fillRect(0,0,941,h);
     canvas.dataset.painted='yes';

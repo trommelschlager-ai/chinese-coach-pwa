@@ -1415,7 +1415,12 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       micControl.className='challenge-mic';const micArt=approvedCrop('02','07-challenge.png',[205,1218,104,121]);micArt.classList.add('challenge-native-mic');micControl.replaceChildren(micArt,el('span','Говорить'));micControl.setAttribute('aria-label','Говорить');
       if(lessonOneCallLanguageControls){
         micControl.classList.add('purple-challenge-voice');
-        micControl.replaceChildren(lockedArt('challenge-mic'),el('span','Говорить'));
+        // Use the approved raster crop as an explicit button skin instead of
+        // relying on nested SVG sizing in the legacy challenge styles.
+        const originalMic=lockedArt('challenge-mic');
+        originalMic.style.display='none';
+        micControl.replaceChildren(originalMic,el('span','Говорить'));
+        micControl.style.backgroundImage='url("'+new URL('../docs/design-lock/lesson1-purple/panda-lesson1-07-challenge.png',import.meta.url).href+'")';
       }
       if(mic){const action=mic.onclick;mic.onclick=()=>{reveal();action()}}
       else{micControl.disabled=true;micControl.title='Голосовой ввод недоступен в этом браузере'}
@@ -1486,6 +1491,8 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           body[data-screen=lesson][data-stage="6"] main #view:has(.purple-challenge-brand)>:not(.challenge-prompt-scene){flex-shrink:0}
           body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene){position:relative;display:block;flex:1 1 0;min-height:0;height:auto;max-height:none;align-self:stretch}
           body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice{position:absolute;z-index:3;left:50%;bottom:3%;transform:translateX(-50%);width:clamp(82px,26vw,116px);height:auto;aspect-ratio:1;overflow:visible}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice{background-color:#8e10ce;background-size:343.396% 473%;background-position:50.388% 87.399%;background-repeat:no-repeat;border-radius:50%;border:2px solid #e8abff;box-shadow:0 0 14px #c34aff;opacity:1;visibility:visible}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice>svg[data-original-layer]{display:none}
           body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice:active{transform:translateX(-50%) scale(.96)}
           body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.challenge-question{z-index:2}
           body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-brand{height:clamp(38px,7dvh,56px)}

@@ -155,7 +155,14 @@ with sync_playwright() as pw:
         }"""), 'Challenge microphone must be visible, within scene, and hit-testable'
         assert page.locator('[data-original-layer="challenge-back"]').count()==1
         assert page.locator('[data-original-layer="challenge-next"]').count()==1
+        mic_rect=microphone.bounding_box()
         snap(17)
+        # A visible hit target alone is insufficient: verify the rendered purple skin.
+        with Image.open(folder/(refs[17].stem+'.png')) as im:
+            x,y,mw,mh=(mic_rect[k] for k in ('x','y','width','height'))
+            patch=im.convert('RGB').crop((int(x+mw*.2),int(y+mh*.2),int(x+mw*.8),int(y+mh*.8)))
+            purple=sum(1 for r,g,b in patch.getdata() if b>r+15 and r>g+15 and b>g+45)
+            assert purple>patch.width*patch.height*.20, 'Visible purple microphone artwork is missing'
         click('Написать');page.get_by_role('textbox',name='Ответ для Street Challenge').fill('我有点忙，你呢？')
         click('Проверить')
         click('К итогам');click('Завершить урок');snap(18)
