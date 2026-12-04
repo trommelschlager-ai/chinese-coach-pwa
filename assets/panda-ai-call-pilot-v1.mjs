@@ -86,10 +86,10 @@ async function mount(){
   if(flexibleThird){addPath([0,-1,-2,-3,-3],'#d0d5da',true);addPath([-3,-2,0,2,3],'#a0adb9',true);}
   else addPath(s.guide,'#d0d5da',true);
   addPath(s.shape,'#26d9f2',false);
-  const fragment=s.partial?.status==='partial-voiced-fragment'&&s.partial.points?.length>=8?s.partial:null;
+  const fragment=s.partial?.status==='partial-voiced-fragment'&&s.partial.points?.length>=5?s.partial:null;
   if(fragment&&!s.shape?.some(Number.isFinite)){
    const values=fragment.points.map(p=>12*Math.log2(p.hz));const sorted=[...values].sort((a,b)=>a-b),mid=(sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.floor(sorted.length/2)])/2;
-   const d=fragment.points.map((p,i)=>(i?'L':'M')+(22+92*(p.t-fragment.start)/(fragment.end-fragment.start)).toFixed(2)+' '+(27-Math.max(-20,Math.min(20,(values[i]-mid)*3.2))).toFixed(2)).join(' ');
+   const d=fragment.points.map((p,i)=>(i&&!p.break?'L':'M')+(22+92*(p.t-fragment.start)/(fragment.end-fragment.start)).toFixed(2)+' '+(27-Math.max(-20,Math.min(20,(values[i]-mid)*3.2))).toFixed(2)).join(' ');
    const line=document.createElementNS(svg.namespaceURI,'path');for(const [k,v] of Object.entries({d,fill:'none',stroke:'#f9c76b','stroke-width':2.6,'stroke-linecap':'round'}))line.setAttribute(k,v);svg.append(line);cell.dataset.measured='partial';svg.setAttribute('aria-label','Частичный голосовой участок '+s.han+'; тон не оценён');
    const number=cell.querySelector('.pgc-tone-number');number.textContent+=' · часть';
   }else if(!s.shape?.some(Number.isFinite)){const missing=document.createElementNS(svg.namespaceURI,'text');for(const [k,v] of Object.entries({x:68,y:27,'text-anchor':'middle','font-size':12,fill:'#fff4a8',stroke:'#07121c','stroke-width':2,'paint-order':'stroke'}))missing.setAttribute(k,v);missing.textContent='Нет данных';svg.append(missing);cell.dataset.measured='false'}else cell.dataset.measured='true';cell.append(svg);
