@@ -4,11 +4,18 @@ from pathlib import Path
 from PIL import Image,ImageOps
 from playwright.sync_api import sync_playwright
 import json
+import hashlib
 out=Path(environ.get('HSK2_REPORT_DIR','street-hsk2-browser-report'))
 out.mkdir(parents=True,exist_ok=True)
 url=environ.get('HSK2_TEST_URL','http://127.0.0.1:4173/panda-street-hsk2-pilot.html')
 refs=sorted(Path('docs/design-lock/lesson1-purple/screens').glob('*'))
 report=[]
+new_cover=Path('docs/design-lock/lesson1-purple/panda-street-l01-cover-approved-20261204.png')
+if new_cover.exists():
+    assert hashlib.sha256(new_cover.read_bytes()).hexdigest()=='9cc110db5885cacd8f1e070ba9750a4affad526eca24c2af7d1fb62425dfe79d', 'Approved new cover changed'
+    assert Image.open(new_cover).size==(941,1672)
+else:
+    print('PENDING: approved 04 Dec cover PNG not yet imported; testing previous cover only.')
 
 def full_viewport_reference(original, size):
     """Show the entire original at the same height as the browser.
@@ -35,7 +42,7 @@ with sync_playwright() as pw:
         page.set_default_timeout(5000)
         errors=[]
         page.on('pageerror',lambda error: errors.append(str(error)))
-        page.on('response',lambda r: errors.append(f'{r.status} {r.url}') if r.status>=400 and not r.url.endswith('/favicon.ico') else None)
+        page.on('response',lambda r: errors.append(f'{r.status} {r.url}') if r.status>=400 and not r.url.endswith('/favicon.ico') and not (not new_cover.exists() and r.status==404 and r.url.endswith(new_cover.name)) else None)
         def click(name): page.get_by_role('button',name=name,exact=True).first.click()
         def snap(n):
             page.evaluate('''() => Promise.all([document.fonts.ready,...Array.from(document.querySelectorAll('img')).map(i=>i.decode().catch(()=>{}))])''')
@@ -47,7 +54,9 @@ with sync_playwright() as pw:
             real=folder/(refs[n].stem+'.png')
             page.screenshot(path=real, animations='disabled')
             source = Path('docs/design-lock/lesson1-purple/panda-lesson1-08-results.png') if n == 21 else refs[n]
-            approved=Image.open(source).convert('RGB')
+            approved=Image.open(new_cover if n==0 and new_cover.exists() else source).convert('RGB')
+            if n==0 and new_cover.exists():
+                approved=approved.crop((0,50,941,1672))
             reference,geometry=full_viewport_reference(approved,(w,h))
             report[-1]['referenceGeometry']=geometry
             comparison=Image.new('RGB',(reference.width+w+2,h),'#101010')
@@ -56,9 +65,19 @@ with sync_playwright() as pw:
             comparison.save(folder/(refs[n].stem+'-comparison.png'))
         page.goto(url)
         page.get_by_role('button',name='Начать урок').wait_for()
-        assert page.locator('[data-original-layer="cover-start"]').count()==1
+        if new_cover.exists():
+            page.locator('[data-cover-asset="approved"]').wait_for()
+            assert page.locator('[data-cover-layer]').count()==4
+            assert page.locator('.december-cover-start').is_visible()
+            assert page.locator('.december-cover-start').evaluate("""b => {
+                const r=b.getBoundingClientRect();
+                return r.width>=44 && r.height>=44 && r.bottom<=innerHeight+1;
+            }""")
+        else:
+            page.locator('[data-cover-asset="pending"]').wait_for()
+            assert page.locator('[data-original-layer="cover-start"]').count()==1
+            assert page.locator('.street-cover-facts [data-original-layer]').count()==4
         assert page.get_by_role('button',name='Начать урок').is_visible()
-        assert page.locator('.street-cover-facts [data-original-layer]').count()==4
         snap(0);click('Начать урок');snap(1)
         assert page.locator('.approved-words-host .word').count()==8
         assert page.locator('.approved-words-host .audio:enabled').count()==8

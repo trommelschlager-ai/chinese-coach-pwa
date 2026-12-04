@@ -269,3 +269,17 @@ nav span {font-weight:850;font-variant-numeric:tabular-nums}
 /* Match the supplied full-height cover: wide original button, live text above. */
 .cover .start.original-cover-start {width:min(88%,380px);max-width:100%;aspect-ratio:234/44}
 .cover .street-cover-facts {width:min(83%,365px);font-size:clamp(12px,3.8vw,16px)}
+
+/* Approved 04 Dec cover: four independently fitted native-ratio artwork bands. */
+.screen.december-approved-cover {position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:0;align-items:stretch;justify-items:stretch;overflow:hidden;padding:0;border:0;border-radius:0;background:#111837;height:100dvh;box-shadow:none}
+.december-approved-cover>svg {display:block;width:100%;min-width:0;min-height:0;overflow:hidden}
+.december-approved-cover>svg[data-cover-layer=heading]{aspect-ratio:941/397;height:auto}
+.december-approved-cover>svg[data-cover-layer=characters]{height:100%;align-self:stretch}
+.december-approved-cover>svg[data-cover-layer=lesson-cards]{aspect-ratio:941/500;height:auto}
+.december-cover-footer{position:relative;aspect-ratio:941/281;min-height:0}
+.december-cover-footer>svg{display:block;width:100%;height:100%;overflow:hidden}
+.december-cover-start{position:absolute;inset:5% 10% auto;width:80%;height:54%;min-height:44px;background:transparent;border:0;box-shadow:none;padding:0;border-radius:999px}
+.december-cover-start:focus-visible{outline:3px solid white;outline-offset:2px}
+.december-cover-start:active{background:#ffffff20}
+.cover-accessible{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0!important}
+@media (min-aspect-ratio: 3/4){.screen.december-approved-cover{width:min(100%,calc(100dvh * .63));margin-inline:auto}}

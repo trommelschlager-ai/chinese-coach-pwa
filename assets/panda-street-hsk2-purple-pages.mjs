@@ -64,6 +64,51 @@ export function mountPurpleCover(host, {lesson, start}) {
   startButton.classList.add('original-cover-start');
   startButton.replaceChildren(lockedArt('cover-start'));
   screen.append(portrait,brand,heading,facts,startButton);
+  // Keep the last working cover until the exact, user-approved PNG is imported.
+  screen.dataset.coverAsset='loading';
+  const original=new Image();
+  original.onload=()=>{
+    if(!screen.isConnected)return;
+    if(original.naturalWidth!==941||original.naturalHeight!==1672){
+      screen.dataset.coverAsset='invalid';return;
+    }
+    mountDecemberCover(screen,original.src,start);
+  };
+  original.onerror=()=>{screen.dataset.coverAsset='pending';};
+  original.src=new URL('../docs/design-lock/lesson1-purple/panda-street-l01-cover-approved-20261204.png',import.meta.url);
+}
+
+// Sample the original without recompression. Each band is independently fitted,
+// and the centre scene alone can crop at the edges on different aspect ratios.
+function mountDecemberCover(screen,source,start){
+  const ns='http://www.w3.org/2000/svg';
+  function band(name,y,height,mode='meet'){
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 '+y+' 941 '+height);
+    svg.setAttribute('preserveAspectRatio','xMidYMid '+mode);
+    svg.setAttribute('aria-hidden','true');
+    svg.dataset.coverLayer=name;
+    const img=document.createElementNS(ns,'image');
+    img.setAttribute('href',source);
+    img.setAttribute('width','941');
+    img.setAttribute('height','1672');
+    svg.append(img);
+    return svg;
+  }
+  screen.className='screen cover december-approved-cover';
+  screen.dataset.coverAsset='approved';
+  const heading=element('h1','Panda Street HSK2. Урок 1. 最近怎么样？ Как дела в последнее время?','cover-accessible');
+  const top=band('heading',50,397);
+  const scene=band('characters',447,444,'slice');
+  const menu=band('lesson-cards',891,500);
+  const list=element('ul','','cover-accessible');
+  for(const label of ['Новые слова','Разговорные фразы','Грамматика и конструкции','Аудирование, произношение','Диалог и звонок с Пандой','Спросить, как дела','Ответить и рассказать','Использовать ключевые фразы','Свободный разговор'])list.append(element('li',label));
+  const footer=element('div','','december-cover-footer');
+  footer.append(band('start-art',1391,281));
+  const begin=control('',start,'december-cover-start');
+  begin.setAttribute('aria-label','Начать урок');
+  footer.append(begin);
+  screen.replaceChildren(heading,top,scene,menu,list,footer);
 }
 
 function navigation(screen, back, next, text, marker) {
