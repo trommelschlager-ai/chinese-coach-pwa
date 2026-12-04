@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createLocalChineseStream,transcribeLocalChinese,disposeLocalChinese} from '../assets/panda-tone-local-asr-v1.mjs';
+import {createLocalChineseStream,transcribeLocalChinese,disposeLocalChinese,readASRWordTimes} from '../assets/panda-tone-local-asr-v1.mjs';
 
 let created=0;
 class SlowRecognizer{
@@ -31,4 +31,11 @@ test('V19 slow recognizer: streaming and independent batch fallback',async()=>{
   assert.equal(batch.timing.streaming,false);
   assert.equal(created,2,'Batch must receive its own time budget after the delayed stream');
  }finally{disposeLocalChinese();delete globalThis.Vosk}
+});
+
+test('Research timestamps preserve word boundaries and remove batch padding',()=>{
+ const rows=readASRWordTimes([{word:'我',start:.375,end:.625,conf:.9},{word:'是',start:.625,end:.875,conf:.8},{word:'学生',start:.875,end:1.375,conf:.95}],{offset:.25,duration:1});
+ assert.deepEqual(rows,[{word:'我',start:.125,end:.375,confidence:.9},{word:'是',start:.375,end:.625,confidence:.8},{word:'学生',start:.625,end:1,confidence:.95}]);
+ assert.equal(rows.length,3,'Word timings cannot silently become four syllable timings');
+ for(const words of [[{word:'是',start:.5,end:.4}],[{word:'是',start:NaN,end:1}],[{word:'是',start:.5,end:1},{word:'学',start:.75,end:1.25}],[{word:'是',start:2,end:3}]])assert.deepEqual(readASRWordTimes(words,{offset:.25,duration:1}),[]);
 });
