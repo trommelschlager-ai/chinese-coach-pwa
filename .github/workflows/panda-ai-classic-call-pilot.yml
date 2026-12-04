@@ -93,3 +93,22 @@ jobs:
           name: classic-panda-call-browser-qa
           path: qa/classic-call-20261203/
           if-no-files-found: warn
+      - name: Assemble isolated V12 static preview (no deployment)
+        if: github.ref == 'refs/heads/feature/panda-tone-approved-layout-20261204'
+        run: |
+          mkdir -p /tmp/panda-tone-preview
+          git archive HEAD | tar -x -C /tmp/panda-tone-preview
+          mkdir -p /tmp/panda-tone-preview/assets/panda-tone-local-asr
+          cp assets/panda-tone-local-asr/vosk.js assets/panda-tone-local-asr/model.tar.gz /tmp/panda-tone-preview/assets/panda-tone-local-asr/
+          test -s /tmp/panda-tone-preview/assets/panda-tone-local-asr/model.tar.gz
+          test -s /tmp/panda-tone-preview/assets/panda-tone-local-asr/vosk.js
+          printf '%s\n' 'Serve this directory over HTTPS. Open panda-voice-pilot.html?call=1&lesson=1&from=hsk1-first&tone=1&localasr=1' > /tmp/panda-tone-preview/PANDA-TONE-PREVIEW.txt
+          tar -czf /tmp/panda-tone-preview-v12.tar.gz -C /tmp/panda-tone-preview .
+      - name: Upload isolated V12 static preview
+        if: github.ref == 'refs/heads/feature/panda-tone-approved-layout-20261204'
+        uses: actions/upload-artifact@v4
+        with:
+          name: panda-tone-preview-v12
+          path: /tmp/panda-tone-preview-v12.tar.gz
+          compression-level: 0
+          if-no-files-found: error
