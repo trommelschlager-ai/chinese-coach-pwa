@@ -236,7 +236,11 @@ try{
   assert.ok(!(await capturePage.locator('.pgc-tone-detail').isVisible()));
   assert.match(await capturePage.locator('.pgc-tone-summary').innerText(),/текст не проверен/);
   await capturePage.screenshot({path:dir+'/tone-real-recording-fixture.png'});
-  results.push({tag:'tone-browser-recording-fixture',status:'pass'});
+  const timing=await capturePage.evaluate(()=>window.PandaApprovedBridge337.callPilot.tone()?.timing);
+  assert.ok(timing,'Tone capture must report local stage timings');
+  for(const key of ['captureStopMs','decodeMs','workerMs'])assert.ok(Number.isFinite(timing[key])&&timing[key]>=0,'Missing valid '+key);
+  const localMs=timing.captureStopMs+timing.decodeMs+timing.workerMs;
+  results.push({tag:'tone-browser-recording-fixture',status:'pass',timing,localMs,target2000ms:localMs<=2000,scope:'recording stop to measured diagnostic; ASR and Android hardware not tested'});
  }catch(e){results.push({tag:'tone-browser-recording-fixture',status:'fail',error:String(e)});await capturePage?.screenshot({path:dir+'/tone-recording-fixture-failure.png'}).catch(()=>{})}
  finally{await captureBrowser?.close()}
 }finally{await browser.close();fs.writeFileSync(dir+'/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2))}
