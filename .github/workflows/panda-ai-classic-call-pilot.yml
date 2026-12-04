@@ -1,7 +1,7 @@
 name: Classic Panda AI call pilot
 on:
   push:
-    branches: [feature/panda-ai-call-voice-20261203]
+    branches: [feature/panda-ai-call-voice-20261203, feature/panda-tone-approved-layout-20261204]
   workflow_dispatch:
 permissions:
   contents: read
@@ -65,7 +65,7 @@ jobs:
           git commit -m "Import checksum-verified classic call reference crops"
           git push origin HEAD:feature/panda-ai-call-voice-20261203
   browser:
-    if: github.ref == 'refs/heads/feature/panda-ai-call-voice-20261203'
+    if: github.ref == 'refs/heads/feature/panda-ai-call-voice-20261203' || github.ref == 'refs/heads/feature/panda-tone-approved-layout-20261204'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

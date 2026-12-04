@@ -1,7 +1,7 @@
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=3';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout} from './panda-ai-call-reference-v2.mjs?v=8';
+import {applyApprovedCallLayout} from './panda-ai-call-reference-v2.mjs?v=9';
 const params=new URLSearchParams(location.search);
 const hsk2=params.get('practice')==='day'&&params.get('from')==='hsk2-lesson1';
 const hsk1=params.get('lesson')==='1'&&params.get('from')==='hsk1-first';
@@ -73,7 +73,8 @@ async function mount(){
   const cell=el('span','pgc-tone-cell');cell.append(el('b','',s.han+' '+s.py),el('small','pgc-tone-number',s.expected===null?'контекст':s.expected===0?'нейтр.':s.lexical!==s.expected?s.lexical+' → '+s.expected:String(s.expected)));
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 48');svg.setAttribute('aria-label','Учебная форма и измеренный контур '+s.han);
   const addPath=(values,color,dashed)=>{let d='',pen=false;for(const [i,v] of (values||[]).entries()){if(!Number.isFinite(v)){pen=false;continue}d+=(pen?' L':' M')+(6+i*22)+' '+(24-Math.max(-20,Math.min(20,v*3.2)));pen=true}if(!d)return;const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width',dashed?'1.7':'2.6');path.setAttribute('stroke-linecap','round');if(dashed)path.setAttribute('stroke-dasharray','4 3');svg.append(path);};
-  addPath(s.guide,'#a5a9ae',true);addPath(s.shape,'#8bd9ff',false);cell.append(svg);
+  for(const [x1,y1,x2,y2] of [[6,43,94,43],[6,43,6,5]]){const axis=document.createElementNS(svg.namespaceURI,'line');for(const [key,value] of Object.entries({x1,y1,x2,y2,stroke:'#b7c3ca','stroke-width':'.7'}))axis.setAttribute(key,value);svg.append(axis)}
+  addPath(s.guide,'#d0d5da',true);addPath(s.shape,'#26d9f2',false);cell.append(svg);
   if(large)cell.append(el('small','pgc-tone-verdict',s.shape?.some(Number.isFinite)?'Контур измерен':'Нет данных'));
   return cell;
  }
@@ -83,14 +84,14 @@ async function mount(){
   root.dataset.toneStatus=result.status;
   const key=JSON.stringify(result);if(key===toneKey)return;toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.hidden=false;const footer=tonePanel.closest('.pgc-ref-response');if(footer)footer.scrollTop=0;
   const stateText=({idle:'ожидаю голосовой ответ',recording:'говори сейчас…',processing:'анализ…',measured:'контуры готовы',off:'выключено'}[result.status]||reasons[result.reason]||'нет надёжного сигнала');
-  const label=el('span','pgc-tone-label','Panda Tone AI · '+stateText);tonePanel.append(label);
+  const label=el('span','pgc-tone-label','🐼 Panda Tone AI · '+(result.status==='measured'?'Контуры тонов':stateText));tonePanel.append(label);
   if(result.referenceOnly&&result.status==='measured')label.textContent='Panda Tone AI · '+result.phrase+' (текст не проверен)';
   const addTest=parent=>{const test=el('button','pgc-tone-sample','Отдельный тест: 你好');test.type='button';test.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active){label.textContent='Panda Tone AI · дождись окончания реплики';return;}if(toneDialog.open)toneDialog.close();closeComposer();p.recordTone?.('你好');};parent.append(test)};
   if(result.status==='idle'||result.status==='unavailable'){
    const actions=el('div','pgc-tone-actions');addTest(actions);if(result.status==='unavailable'){const details=el('button','pgc-tone-sample','Детали');details.type='button';details.onclick=openTone;actions.append(details)}tonePanel.append(actions);
   }
   if(result.syllables?.length){
-   const row=el('div','pgc-tone-row');for(const s of result.syllables)row.append(makeCurve(s));if(result.status==='measured'){tonePanel.append(row);row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Увеличить графики тонов');row.onclick=openTone;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTone()}}}
+   const row=el('div','pgc-tone-row');row.style.setProperty('--tone-count',String(result.syllables.length));for(const s of result.syllables)row.append(makeCurve(s));if(result.status==='measured'){tonePanel.append(row);row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Увеличить графики тонов');row.onclick=openTone;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTone()}};tonePanel.append(el('span','pgc-tone-legend-mini','┄ Учебная форма   ━ Твой голос'));}
    toneDetailBody.append(el('p','pgc-tone-phrase',result.phrase||''));
    const largeRow=el('div','pgc-tone-row');for(const s of result.syllables)largeRow.append(makeCurve(s,true));toneDetailBody.append(largeRow);
    toneDetailBody.append(el('p','pgc-tone-legend','┄ Учебная форма · ━ Твой голос'));

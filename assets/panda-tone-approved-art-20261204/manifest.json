@@ -1,0 +1,171 @@
+{
+  "sourceWidth": 842,
+  "sourceHeight": 1867,
+  "patchWidth": 842,
+  "patchHeight": 1153,
+  "rects": {
+    "back": [
+      24,
+      94,
+      112,
+      112
+    ],
+    "settings": [
+      708,
+      94,
+      114,
+      112
+    ],
+    "badge-level": [
+      72,
+      202,
+      232,
+      76
+    ],
+    "badge-lesson": [
+      308,
+      202,
+      230,
+      76
+    ],
+    "timer": [
+      540,
+      202,
+      244,
+      76
+    ],
+    "tone": [
+      24,
+      282,
+      794,
+      241
+    ],
+    "phase": [
+      315,
+      526,
+      212,
+      42
+    ],
+    "hero": [
+      0,
+      568,
+      842,
+      425
+    ],
+    "question": [
+      20,
+      993,
+      802,
+      240
+    ],
+    "pinyin": [
+      24,
+      1239,
+      168,
+      166
+    ],
+    "translation": [
+      192,
+      1239,
+      153,
+      166
+    ],
+    "repeat": [
+      345,
+      1239,
+      153,
+      166
+    ],
+    "hint": [
+      498,
+      1239,
+      153,
+      166
+    ],
+    "speed": [
+      651,
+      1239,
+      167,
+      166
+    ],
+    "speak": [
+      54,
+      1405,
+      246,
+      236
+    ],
+    "text": [
+      300,
+      1405,
+      243,
+      236
+    ],
+    "hangup": [
+      543,
+      1405,
+      244,
+      236
+    ]
+  },
+  "patches": {
+    "active-badge-level": [
+      0,
+      0,
+      232,
+      76
+    ],
+    "active-badge-lesson": [
+      0,
+      76,
+      230,
+      76
+    ],
+    "active-timer": [
+      0,
+      152,
+      244,
+      76
+    ],
+    "active-tone": [
+      0,
+      228,
+      794,
+      241
+    ],
+    "active-phase": [
+      0,
+      469,
+      212,
+      42
+    ],
+    "active-question": [
+      0,
+      511,
+      802,
+      240
+    ],
+    "active-speed": [
+      0,
+      751,
+      167,
+      166
+    ],
+    "active-speak": [
+      0,
+      917,
+      246,
+      236
+    ]
+  },
+  "sourcePngSha256": "82a6deca2be6b979041c9cbadba56d95d96b228cf23a7ce9956acffb1ae5b501",
+  "files": {
+    "tone-approved-active.webp": {
+      "sha256": "ae2aabace2b10695a6f07387901b19581f183cc112fbcc1673e10111daf77fec",
+      "bytes": 502122
+    },
+    "tone-approved-sprites.webp": {
+      "sha256": "f388bb1cbe37b5547f01192372c8a0ba73b2ea0741660adff4544e158cb9cc94",
+      "bytes": 65078
+    }
+  }
+}

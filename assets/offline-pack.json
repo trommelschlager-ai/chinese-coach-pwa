@@ -1,5 +1,5 @@
 {
-  "version": 592,
+  "version": 593,
   "bytes": 132031436,
   "files": [
     "./assets/panda-ai-call-reference-v1.mjs?v=2",
@@ -4272,6 +4272,12 @@
     "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone7",
     "./assets/panda-ai-call-pilot-v1.mjs?v=18",
     "./assets/panda-ai-call-reference-v2.mjs?v=8",
-    "./assets/panda-ai-call-reference-v2.css?v=8"
+    "./assets/panda-ai-call-reference-v2.css?v=8",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone8",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=19",
+    "./assets/panda-ai-call-reference-v2.mjs?v=9",
+    "./assets/panda-ai-call-reference-v2.css?v=9",
+    "./assets/panda-tone-approved-art-20261204/tone-approved-active.webp",
+    "./assets/panda-tone-approved-art-20261204/tone-approved-sprites.webp"
   ]
 }
