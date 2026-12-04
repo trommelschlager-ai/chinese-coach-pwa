@@ -14,14 +14,25 @@ export function loadLocalChinese(){
  })().catch(e=>{try{model?.terminate()}catch{}model=null;modelPromise=null;throw e});
  return modelPromise;
 }
-async function decodeChinese(samples,sampleRate,grammar=null,timeoutMs=10000){
+// Optional research metadata; word timestamps are not syllable alignment.
+export function readASRWordTimes(words,{offset=0,duration=Infinity}={}){
+ const out=[];let end=0;
+ for(const w of words||[]){
+  if(typeof w?.word!=='string'||!w.word.trim()||!Number.isFinite(w.start)||!Number.isFinite(w.end)||w.end<=w.start)return [];
+  const start=Math.max(0,w.start-offset),stop=Math.min(duration,w.end-offset);
+  if(!Number.isFinite(start)||!Number.isFinite(stop)||start<end-.001||stop<=start)return [];
+  out.push({word:w.word,start,end:stop,confidence:Number.isFinite(w.conf)?w.conf:null});end=stop;
+ }
+ return out;
+}
+async function decodeChinese(samples,sampleRate,grammar=null,timeoutMs=10000,includeWordTimings=false){
  const m=await loadLocalChinese();
  return new Promise((resolve,reject)=>{
   const rec=new m.KaldiRecognizer(sampleRate,grammar?JSON.stringify(grammar):undefined);let done=false,finalizing=false;
   const finish=(error,result)=>{if(done)return;done=true;clearTimeout(timer);try{rec.remove()}catch{};error?reject(error):resolve(result)};
   const timer=setTimeout(()=>finish(Error('asr-timeout')),timeoutMs);
   rec.on('error',()=>finish(Error('asr-recognition-error')));
-  rec.on('result',msg=>{const r=msg.result||{};const words=Array.isArray(r.result)?r.result:[];const confidence=words.length&&words.every(w=>Number.isFinite(w.conf))?Math.min(...words.map(w=>w.conf)):null;finish(null,{text:String(r.text||'').replace(/\s+/gu,''),confidence})});
+  rec.on('result',msg=>{const r=msg.result||{};const words=Array.isArray(r.result)?r.result:[];const confidence=words.length&&words.every(w=>Number.isFinite(w.conf))?Math.min(...words.map(w=>w.conf)):null;finish(null,{text:String(r.text||'').replace(/\s+/gu,''),confidence,...(includeWordTimings?{wordTimings:readASRWordTimes(words,{offset:Math.round(sampleRate*.25)/sampleRate,duration:(samples.length-2*Math.round(sampleRate*.25))/sampleRate})}:{})})});
   rec.on('partialresult',()=>{if(!done&&!finalizing){finalizing=true;try{rec.retrieveFinalResult()}catch(e){finish(e)}}});
   try{rec.setWords(true);rec.acceptWaveformFloat(samples,sampleRate)}catch(e){finish(e)}
  });
@@ -60,7 +71,7 @@ export function needsContextRetry(primary,allowed,knownPhrase=()=>false){
  if(key(primary?.text)&&Number.isFinite(primary?.confidence)&&primary.confidence>=.65&&knownPhrase(primary.text))return false;
  return toneGrammar(allowed).length>1;
 }
-export async function transcribeLocalChinese(samples,sampleRate,{allowed=[],knownPhrase=()=>false,streamedPrimary=null}={}){
+export async function transcribeLocalChinese(samples,sampleRate,{allowed=[],knownPhrase=()=>false,streamedPrimary=null,includeWordTimings=false}={}){
  const pcm=prepareLocalASR(samples,sampleRate);
  const started=performance.now();await loadLocalChinese();
  const modelWaitMs=Math.round(performance.now()-started);
@@ -69,7 +80,7 @@ export async function transcribeLocalChinese(samples,sampleRate,{allowed=[],know
  // A broken/quiet PCM tap falls back to the original normalized recording.
  const streamed=attempt&&attempt.audioSeconds>=samples.length/sampleRate*.70&&attempt.peak>=.012?attempt:null;
  // A slow streaming tail must not consume the independent fallback budget.
- const primary=streamed||await decodeChinese(pcm,sampleRate,null,10000);
+ const primary=streamed||await decodeChinese(pcm,sampleRate,null,10000,includeWordTimings);
  const primaryMs=Math.round(performance.now()-primaryStart);
  const timing=streamed?.timing||{modelWaitMs,primaryMs,retryMs:0,passes:1,streaming:false};
  if(!needsContextRetry(primary,allowed,knownPhrase))return {...primary,timing};
