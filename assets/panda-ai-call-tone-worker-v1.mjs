@@ -1,6 +1,6 @@
 import {analyzePrompt} from './panda-tone-validator-v6.mjs?v=14';
 import {wordPitch} from './panda-pitch-v5-fusion.mjs';
-import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=12';
+import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=17';
 let prepared=null,points=null,rate=null,pitchMs=null;
 self.onmessage=({data})=>{
  try{
