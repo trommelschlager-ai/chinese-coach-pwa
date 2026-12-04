@@ -125,11 +125,12 @@ export function mountApprovedListening(host,opts){
    .purple-listening .nav .purple-art-button{background:none;border:0;box-shadow:none;font-size:0;padding:0}
    .purple-listening .nav .purple-art-button svg{display:block;width:100%;height:44px}
    .purple-listening .nav-dots i[data-state=current]{background:#8c1ac6;border-color:#712b97}
-   @media(max-height:700px){
+   .purple-listening .hero .player{grid-template-columns:52px minmax(0,1fr) max-content 61px}
+   .purple-listening .player .speed{grid-column:4;grid-row:1;min-height:44px;padding:2px}
+   .purple-listening .player .time{font-size:clamp(11px,3vw,14px)}
+   @media(max-height:780px){
      .purple-listening .purple-listening-title{min-height:26px}
-     .purple-listening .hero .player{grid-template-columns:52px minmax(0,1fr) max-content 61px}
-     .purple-listening .player .speed{grid-column:4;grid-row:1;min-height:44px;padding:2px}
-     .purple-listening .player .time{font-size:11px}
+     .listening-approved-portrait{height:clamp(55px,10.5dvh,82px)}
    }
 
    `;
