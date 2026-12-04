@@ -7,7 +7,7 @@ import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=12';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=20261204-student';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
@@ -951,7 +951,7 @@ function selectPandaSpeech563(result, allowProfessionRecovery) {
 function cancelStandaloneTone(){clearTimeout(standaloneToneTimer);standaloneToneTimer=0;}
 // V9 is opt-in. Unlike Web Speech, this route decodes a single recorded blob
 // and uses exactly the same PCM samples for ASR and pitch analysis.
-function warmLocalChinese(){if(callTone?.isEnabled()&&dayParams.get('localasr')==='1')import('./panda-tone-local-asr-v1.mjs?v=3').then(m=>m.loadLocalChinese()).catch(()=>{})}
+function warmLocalChinese(){if(callTone?.isEnabled()&&dayParams.get('localasr')==='1')import('./panda-tone-local-asr-v1.mjs?v=12').then(m=>m.loadLocalChinese()).catch(()=>{})}
 async function startLocalToneAnswer(){
  if(!callConnected)return;
  if(state.active){if(finalizeSpeech&&Date.now()-micActivatedAt>350)finalizeSpeech();return;}
@@ -959,7 +959,7 @@ async function startLocalToneAnswer(){
  cancelFollowup();stopAudio();stopRecognition();const token=++epoch;state.active=true;localAsrPending=true;micActivatedAt=Date.now();updateMic();callTone.loading();note('Загружаю локальное распознавание китайского…');
  const valid=()=>epoch===token&&callConnected&&localAsrPending;
  try{
-  const asr=await import('./panda-tone-local-asr-v1.mjs?v=3');if(!valid())return;
+  const asr=await import('./panda-tone-local-asr-v1.mjs?v=12');if(!valid())return;
   // Capture speech while the first model load completes; decoding awaits the same promise.
   asr.loadLocalChinese().catch(()=>{});
   const ok=await callTone.begin({onVoiceEnd:()=>{if(valid())finalizeSpeech?.()}});if(!valid())return;
