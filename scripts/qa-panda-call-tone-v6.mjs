@@ -7,9 +7,9 @@ import {callToneTarget,callToneResult,prepareCallToneAudio} from '../assets/pand
 import {lookupClassicHintAudio} from '../assets/panda-ai-call-hint-audio-v1.mjs';
 import {lookupApprovedPandaVoice} from '../assets/panda-approved-voice-registry-v516.mjs';
 const phrases=['你好','我很好','我是学生','早上好','中午好','下午好','晚上好'];
-import {inspectPitchConsensus} from '../assets/panda-pitch-v5-fusion.mjs';
+import {inspectPitchConsensus,inspectShortWindowPitch} from '../assets/panda-pitch-v5-fusion.mjs';
 const report=[],quietReport=[],boundaryReport=[],v24=[];
-const v25=[];
+const v25=[],v26=[];
 // Research only: expose existing V6 boundary evidence without changing gates.
 function boundaryEvidence(analysis){return (analysis.syllables||[]).map(s=>{const points=(analysis.points||[]).filter(p=>p.t>=s.start&&p.t<s.end);const span=points.length>1?points.at(-1).t-points[0].t:0;const duration=s.end-s.start;const bins=new Set(points.map(p=>span>0?Math.min(4,Math.floor(5*(p.t-points[0].t)/span)):0));return {token:s.token,startMs:Math.round(s.start*1000),endMs:Math.round(s.end*1000),voicedFrames:points.length,voicedSpanMs:Math.round(span*1000),voicedCoverage:duration>0?+(span/duration).toFixed(3):0,occupiedBins:bins.size,measured:!!s.contour,missingReason:s.contour?null:points.length<8?'fewer-than-eight-voiced-frames':span<.05?'voiced-span-under-50ms':span<duration*.35?'voiced-coverage-under-35-percent':'insufficient-contour-bins'};});}
 for(const phrase of phrases){
@@ -36,6 +36,8 @@ for(const phrase of phrases){
  const observations=(points,start,end)=>points.filter(p=>p.t>=start&&p.t<end).length;
  v25.push({phrase,syllables:analysis.syllables.map(z=>({token:z.token,startMs:Math.round(z.start*1000),endMs:Math.round(z.end*1000),hann:observations(tracks.hann,z.start,z.end),multi:observations(tracks.multi,z.start,z.end),strict:observations(tracks.strict,z.start,z.end),accepted:observations(tracks.baseline,z.start,z.end),extra:observations(tracks.added,z.start,z.end)})),baseline:old,candidate:boundaryEvidence(experimental),addedFrames:tracks.added.length,grade:null});
 
+ const shortVariants=inspectShortWindowPitch({sampleRate:16000,getChannelData:()=>samples},tracks);
+ v26.push({phrase,baseline:old,variants:shortVariants.map(v=>({config:v.config,addedFrames:v.added.length,syllables:boundaryEvidence(analyzePrompt({sampleRate:16000,getChannelData:()=>samples},target.syllables.map(s=>s.han),{precomputedPitch:v.points}))}))});
  const count=rows=>rows.filter(x=>x.measured).length;
  v24.push({phrase,baseline:old,candidate:next,baselineMeasured:count(old),candidateMeasured:count(next),candidateMs,boundariesVerified:false,grade:null});
 
@@ -65,6 +67,23 @@ console.log('V24 pitch-supported comparison:',JSON.stringify(v24Report));
  const report25={kind:'pitch-consensus-research',cases:v25,noiseFrames:noise.candidate.length,noiseAdded:noise.added.length,silenceFrames:blank.candidate.length,grade:null,warning:'Two agreeing tracks do not establish pitch ground truth; no automatic deployment.'};
  fs.writeFileSync('qa/panda-call-tone-v25.json',JSON.stringify(report25,null,2));
  console.log('V25 consensus audit:',JSON.stringify(report25));
+// Synthetic ground truth measures F0, not Mandarin tone classification.
+const fixtures=[];
+for(const [name,f0] of [['low-flat',()=>95],['high-flat',()=>300],['rise',t=>120+240*t],['fall',t=>340-240*t]]){
+ const sr=16000,signal=new Float32Array(sr),truth=[];let phase=0;
+ for(let i=0;i<signal.length;i++){
+  const t=i/sr,hz=f0(t);truth.push(hz);phase+=2*Math.PI*hz/sr;
+  const envelope=t<.08||t>.92?0:Math.min(1,(t-.08)*100,(.92-t)*100);
+  signal[i]=.08*envelope*(Math.sin(phase)+.45*Math.sin(2*phase)+.20*Math.sin(3*phase));
+ }
+ const buf={sampleRate:sr,getChannelData:()=>signal},base=inspectPitchConsensus(buf);
+ const metrics=points=>{const voiced=points.filter(p=>p.t>=.12&&p.t<=.88);const errs=voiced.map(p=>Math.abs(12*Math.log2(p.hz/f0(p.t))));return {frames:voiced.length,meanErrorSemitones:errs.length?+(errs.reduce((a,b)=>a+b,0)/errs.length).toFixed(3):null,largeErrors:errs.filter(e=>e>2).length};};
+ fixtures.push({name,baseline:metrics(base.baseline),variants:inspectShortWindowPitch(buf,base).map(v=>({config:v.config,added:v.added.length,...metrics(v.points)}))});
+}
+const negative=[['silence',new Float32Array(16000)],['noise',noiseSamples]].map(([name,signal])=>({name,variants:inspectShortWindowPitch({sampleRate:16000,getChannelData:()=>signal}).map(v=>({config:v.config,frames:v.points.length,added:v.added.length}))}));
+const report26={kind:'short-window-pitch-research',cases:v26,fixtures,negative,grade:null,warning:'Synthetic known F0 is not human speech ground truth. No deployment or scoring.'};
+fs.writeFileSync('qa/panda-call-tone-v26.json',JSON.stringify(report26,null,2));
+console.log('V26 short-window comparison:',JSON.stringify(report26));
 
 const silence=analyzePitchSupportedPrompt({sampleRate:16000,getChannelData:()=>new Float32Array(16000)},['你','好']);
 assert.equal(silence.status,'insufficient-signal');
