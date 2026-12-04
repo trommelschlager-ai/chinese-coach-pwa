@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {performance} from 'node:perf_hooks';
-import {analyzePrompt} from '../assets/panda-tone-validator-v6.mjs';
+import {analyzePrompt,partialVoicedEvidence} from '../assets/panda-tone-validator-v6.mjs';
 import {callToneTarget,callToneResult,prepareCallToneAudio} from '../assets/panda-ai-call-tone-targets-v1.mjs';
 import {lookupClassicHintAudio} from '../assets/panda-ai-call-hint-audio-v1.mjs';
 import {lookupApprovedPandaVoice} from '../assets/panda-approved-voice-registry-v516.mjs';
@@ -26,7 +26,7 @@ for(const phrase of phrases){
  const prepared=prepareCallToneAudio(quiet);
  const quietAnalysis=analyzePrompt({sampleRate:16000,getChannelData:()=>prepared.samples},target.syllables.map(s=>s.han));
  const quietResult=callToneResult(target,quietAnalysis);
- boundaryReport.push({phrase,normal:boundaryEvidence(analysis),quiet:boundaryEvidence(quietAnalysis)});
+ boundaryReport.push({phrase,normal:boundaryEvidence(analysis),quiet:boundaryEvidence(quietAnalysis),partial:partialVoicedEvidence(analysis),quietPartial:partialVoicedEvidence(quietAnalysis)});
  quietReport.push({phrase,gain:prepared.gain,measured:quietResult.syllables.filter(s=>s.shape?.some(Number.isFinite)).length});
  assert.ok(quietResult.syllables.some(s=>s.shape?.some(Number.isFinite)), 'quiet reference must retain measured pitch: '+phrase);
  assert.equal(result.grade,null);
