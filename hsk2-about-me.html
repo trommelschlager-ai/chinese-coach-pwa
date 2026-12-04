@@ -1579,8 +1579,9 @@ html.course-layout body #app#app[data-view="1"] #pg433#pg433 .pg433-footer #next
 }
 </style>
 <link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css?v=3">
+<link rel="stylesheet" href="./assets/hsk2-hsk1-light-standard-v1.css?v=1">
 </head>
-<body>
+<body data-pg-hsk2-light>
 <div class="app" id="app">
   <header class="head">
     <div class="lesson-bar">
@@ -1779,6 +1780,27 @@ if (courseMode) {
   counter = document.createElement('span');
   counter.className = 'pg433-counter';
   back.after(counter);
+  const brand = document.createElement('span');
+  brand.className = 'pg2-light-brand';
+  const brandTitle = headLabel.querySelector('strong');
+  brandTitle.innerHTML = 'Panda <em>Go</em>';
+  brand.append(brandTitle,headLabel.querySelector('small'));
+  headLabel.append(brand);
+  const menu = document.createElement('button');
+  menu.type = 'button';menu.className = 'pg2-light-menu';menu.textContent = '⋯';
+  menu.setAttribute('aria-label','Разделы урока');menu.setAttribute('aria-expanded','false');
+  nav.id='pg2-light-sections';menu.setAttribute('aria-controls',nav.id);
+  top.append(menu);
+  const progress = document.createElement('div');
+  progress.className='pg2-light-progress';
+  progress.setAttribute('role','progressbar');
+  progress.setAttribute('aria-label','Этап урока');
+  progress.setAttribute('aria-valuemin','1');progress.setAttribute('aria-valuemax','8');
+  progress.append(document.createElement('span'));nav.before(progress);
+  const toggleMenu = open=>{nav.classList.toggle('pg2-light-open',open);menu.setAttribute('aria-expanded',String(open))};
+  menu.addEventListener('click',()=>toggleMenu(!nav.classList.contains('pg2-light-open')));
+  nav.addEventListener('click',event=>{if(event.target.closest('button:not(:disabled)'))toggleMenu(false)});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&nav.classList.contains('pg2-light-open')){toggleMenu(false);menu.focus()}});
 } else {
   nav.innerHTML = titles.map((title,i) => '<button type="button" class="nav-step" data-step="' + (i+1) +
     '" aria-label="Шаг ' + (i+1) + ' · ' + title + '"><span>' + (i+1) + '</span></button>').join('');
@@ -2076,7 +2098,10 @@ function render(resetScroll = false) {
     const indicator = number ? 'Шаг ' + number + ' / ' + total : label;
     counter.textContent = label;
     counter.title = indicator + ' · ' + titles[step-1];
-    chapter.textContent = indicator;
+    const lightStep = courseSteps.indexOf(step)+1;
+    chapter.textContent = lightStep+' из '+courseSteps.length;
+    const lightProgress=app.querySelector('.pg2-light-progress');
+    if(lightProgress){lightProgress.setAttribute('aria-valuenow',String(lightStep));lightProgress.firstElementChild.style.width=(lightStep/courseSteps.length*100)+'%';}
     chapter.setAttribute('aria-label', counter.title);
     nav.style.setProperty('--pg2-progress', (number * 100 / total) + '%');
   } else headLabel.textContent = 'HSK 2 · Урок 1 · Шаг ' + step + ' из 8';
@@ -2097,7 +2122,7 @@ function render(resetScroll = false) {
   const listLabel = speechList?.getAttribute('aria-label');
   const listScroll = speechList?.scrollTop ?? 0;
   if (courseMode) headLabel.querySelector('small').textContent =
-    step === 1 ? 'HSK 2 · Урок 1' : 'Panda Go PREMIUM · HSK 2';
+    'HSK 2 · О себе';
   workspace.innerHTML = [intro,newWords,quiz,grammar,day,tones,chat,finish][step-1]();
   mountActivePractice(step);
   const updatedList = workspace.querySelector('.pg-standard-list');
@@ -2110,7 +2135,7 @@ function render(resetScroll = false) {
   back.textContent = step === 1 ? '← Все уроки' : canExitQuiz ? '← К тестам' : '← Назад';
   const backLabel = step === 1 ? 'К списку уроков HSK 2' : canExitQuiz ? 'К списку тестов' : 'Предыдущий шаг';
   back.setAttribute('aria-label',backLabel);
-  headBack.setAttribute('aria-label',backLabel);
+  headBack.setAttribute('aria-label','К списку уроков HSK 2');
   if (courseMode) {
     const cursor = state.courseQuizCursor;
     const current = courseQuiz[cursor];
@@ -2896,7 +2921,7 @@ app.addEventListener('click',event => {
   clearTimeout(pressedNavTimer);
   pressedNavButton = button;
   button.classList.add('lesson-button-pressed');
-  pressedNavTimer = setTimeout(() => button.classList.remove('lesson-button-pressed'),160);
+  pressedNavTimer = setTimeout(() => button.classList.remove('lesson-button-pressed'),500);
 },true);
 
 app.addEventListener('click',event => {
@@ -2922,7 +2947,7 @@ function previousStep() {
 }
 
 back.addEventListener('click',previousStep);
-headBack.addEventListener('click',previousStep);
+headBack.addEventListener('click',()=>{location.href='./hsk2-life-course.html?view=map'});
 next.addEventListener('click',() => {
   if (!currentStepComplete()) {
     setStatus('Заверши текущее упражнение, чтобы продолжить.');
