@@ -17,7 +17,7 @@ export async function transcribeLocalChinese(samples,sampleRate){
  return new Promise((resolve,reject)=>{
   const rec=new m.KaldiRecognizer(sampleRate);let done=false,finalizing=false;
   const finish=(error,result)=>{if(done)return;done=true;clearTimeout(timer);try{rec.remove()}catch{};error?reject(error):resolve(result)};
-  const timer=setTimeout(()=>finish(Error('asr-timeout')),25000);
+  const timer=setTimeout(()=>finish(Error('asr-timeout')),15000);
   rec.on('error',()=>finish(Error('asr-recognition-error')));
   rec.on('result',msg=>{const r=msg.result||{};const words=Array.isArray(r.result)?r.result:[];const confidence=words.length&&words.every(w=>Number.isFinite(w.conf))?Math.min(...words.map(w=>w.conf)):null;finish(null,{text:String(r.text||'').replace(/\s+/gu,''),confidence})});
   rec.on('partialresult',()=>{if(!done&&!finalizing){finalizing=true;try{rec.retrieveFinalResult()}catch(e){finish(e)}}});

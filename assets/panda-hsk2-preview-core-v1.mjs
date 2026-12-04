@@ -951,6 +951,7 @@ function selectPandaSpeech563(result, allowProfessionRecovery) {
 function cancelStandaloneTone(){clearTimeout(standaloneToneTimer);standaloneToneTimer=0;}
 // V9 is opt-in. Unlike Web Speech, this route decodes a single recorded blob
 // and uses exactly the same PCM samples for ASR and pitch analysis.
+function warmLocalChinese(){if(callTone?.isEnabled()&&dayParams.get('localasr')==='1')import('./panda-tone-local-asr-v1.mjs?v=2').then(m=>m.loadLocalChinese()).catch(()=>{})}
 async function startLocalToneAnswer(){
  if(!callConnected)return;
  if(state.active){if(finalizeSpeech&&Date.now()-micActivatedAt>350)finalizeSpeech();return;}
@@ -958,19 +959,23 @@ async function startLocalToneAnswer(){
  cancelFollowup();stopAudio();stopRecognition();const token=++epoch;state.active=true;localAsrPending=true;micActivatedAt=Date.now();updateMic();callTone.loading();note('Загружаю локальное распознавание китайского…');
  const valid=()=>epoch===token&&callConnected&&localAsrPending;
  try{
-  const asr=await import('./panda-tone-local-asr-v1.mjs?v=1');await asr.loadLocalChinese();if(!valid())return;
-  const ok=await callTone.begin();if(!valid())return;
+  const asr=await import('./panda-tone-local-asr-v1.mjs?v=2');await asr.loadLocalChinese();if(!valid())return;
+  const ok=await callTone.begin({onVoiceEnd:()=>{if(valid())finalizeSpeech?.()}});if(!valid())return;
   if(!ok){stopRecognition();showMicRecovery('Не удалось записать голос. Проверь разрешение микрофона.');return}
-  micActivatedAt=Date.now();pose('listening');note('Говори по-китайски. Нажми Стоп после ответа.');
+  micActivatedAt=Date.now();pose('listening');note('Говори по-китайски. Запись завершится после паузы; можно нажать Стоп.');
   const finish=()=>{if(!valid()||!finalizeSpeech)return;finalizeSpeech=null;clearTimeout(standaloneToneTimer);standaloneToneTimer=0;note('Анализирую запись…');
    callTone.finishLocal({recognize:asr.transcribeLocalChinese,valid,onTranscript:({text,confidence})=>{
     if(!valid())return;
     if(!text){stopRecognition();showMicRecovery('Не распознаны слова. Повтори или ответь текстом.');return;}
-    if(!Number.isFinite(confidence)||confidence<.65){stopRecognition();$('message').value=text;note('Распознано неуверенно: '+text+'. Проверь текст и отправь.');return;}
-    state.confidence=confidence;submit(text);state.confidence=null;
+    // An exact approved response to this actual question is accepted as text,
+    // even if Vosk lacks a confidence score. No guessed words or tone grades.
+    const question=conversation.lines[state.step],visible=current();
+    const exact=!!(!state.dayMode&&!hsk2&&state.mode==='short'&&!state.done&&!state.fullAnswer&&normalize(question?.panda)===normalize(visible?.hanzi||visible?.panda)&&callHints?.matchClassicHint(question?.panda,text));
+    if(!exact&&(!Number.isFinite(confidence)||confidence<.65)){stopRecognition();$('message').value=text;note('Распознано неуверенно: '+text+'. Проверь текст и отправь.');return false;}
+    state.confidence=Number.isFinite(confidence)?confidence:null;submit(text);state.confidence=null;return exact;
    },onDone:()=>{if(valid()){stopRecognition();showMicRecovery('Локальный анализ не завершён. Повтори или ответь текстом.')}}});
   };
-  finalizeSpeech=finish;standaloneToneTimer=setTimeout(finish,6500);
+  finalizeSpeech=finish;standaloneToneTimer=setTimeout(finish,8000);
  }catch{if(valid()){callTone.unavailable('local-asr-failed');stopRecognition();showMicRecovery('Не удалось загрузить локальную модель. Можно отключить эксперимент и отвечать обычным голосом.');}}
 }
 async function startRecognition(skipTone=false){
@@ -1198,7 +1203,7 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({accept:()=>{if(!callConnected){callConnected=true;play()}},hangup:()=>{callTone?.reset();callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,recordTone:async text=>{if(!callTone?.isEnabled()||!callConnected||state.active||callVoice?.isBusy()||!['早上好','中午好','下午好','晚上好','你好','我很好','我是学生'].includes(text))return false;cancelFollowup();stopAudio();stopRecognition();const ok=await callTone.begin();if(!ok||!callConnected)return false;standaloneToneTimer=setTimeout(()=>{standaloneToneTimer=0;callTone.finish(text,null,true)},3500);return true;},setToneEnabled:value=>callTone?.setEnabled(value)??false,snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1})}):null,
+ callPilot:callPilot?Object.freeze({accept:()=>{if(!callConnected){callConnected=true;play();warmLocalChinese()}},hangup:()=>{callTone?.reset();callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,recordTone:async text=>{if(!callTone?.isEnabled()||!callConnected||state.active||callVoice?.isBusy()||!['早上好','中午好','下午好','晚上好','你好','我很好','我是学生'].includes(text))return false;cancelFollowup();stopAudio();stopRecognition();const ok=await callTone.begin();if(!ok||!callConnected)return false;standaloneToneTimer=setTimeout(()=>{standaloneToneTimer=0;callTone.finish(text,null,true)},3500);return true;},setToneEnabled:value=>callTone?.setEnabled(value)??false,snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1})}):null,
  retryPlayback:()=>play(blockedPlayback),play:()=>play(),playEntry:entry=>{const sameBlocked=!!state.pendingAudioReply&&normalize(entry?.hanzi||entry?.panda||'')===state.pendingAudioReply;if(!sameBlocked)cancelFollowup();play(entry)},stopPlayback:()=>stopAudio(),
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),

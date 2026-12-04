@@ -95,3 +95,16 @@ test('quiet call recording gain is bounded and does not invent a signal',()=>{
  const silent=new Float32Array(16000);assert.equal(prepareCallToneAudio(silent).gain,1);
  const quiet=Float32Array.from([0,.015,-.015,0]);const adjusted=prepareCallToneAudio(quiet);assert.ok(adjusted.gain>7&&adjusted.gain<9);assert.ok(Math.abs(adjusted.samples[1]-.12)<1e-6);assert.ok(Math.abs(adjusted.samples[2]+.12)<1e-6);assert.ok(Math.abs(quiet[1]-.015)<1e-6);assert.equal(prepareCallToneAudio(Float32Array.from([0,.0001])).gain,1);
 });
+
+import {createToneEndpoint,trimToneMargins} from '../assets/panda-tone-endpoint-v1.mjs';
+test('one-mic endpoint waits for real speech, then ends after a pause',()=>{
+ const endpoint=createToneEndpoint();for(let t=0;t<1000;t+=50)assert.equal(endpoint(.0001,t),false);
+ for(let t=1000;t<=1500;t+=50)assert.equal(endpoint(.02,t),false);
+ for(let t=1550;t<2150;t+=50)assert.equal(endpoint(.0001,t),false);
+ assert.equal(endpoint(.0001,2150),true);assert.equal(endpoint(.0001,2200),false);
+ const quiet=createToneEndpoint();for(let t=0;t<10000;t+=50)assert.equal(quiet(.0001,t),false);
+});
+test('local ASR trims only external silent margins',()=>{
+ const input=new Float32Array(16000*6);for(let i=16000;i<32000;i++)input[i]=Math.sin(i*.05)*.1;const output=trimToneMargins(input,16000);
+ assert.ok(output.length>=16000&&output.length<24000);assert.equal(trimToneMargins(new Float32Array(1600),16000).length,1600);
+});

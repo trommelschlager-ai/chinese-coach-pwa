@@ -262,12 +262,16 @@ try{
   await localPage.locator('.pgc-speak:enabled').click();
   const consent=localPage.locator('#speech-allow');if(await consent.isVisible())await consent.click();
   await localPage.waitForFunction(()=>document.querySelector('#pg-classic-call').dataset.toneStatus==='recording',{},{timeout:150000});
+  const recordedAt=Date.now();
   await localPage.waitForFunction(()=>['measured','unavailable'].includes(document.querySelector('#pg-classic-call').dataset.toneStatus),{},{timeout:45000});
   const result=await localPage.evaluate(()=>window.PandaApprovedBridge337.callPilot.tone());
   assert.equal(result.phrase,'你好',JSON.stringify(result));assert.equal(result.status,'measured',JSON.stringify(result));assert.equal(await localPage.evaluate(()=>window.pandaMicRequests),1,'Exactly one microphone request');
   assert.equal(await localPage.locator('.pgc-tone-summary .pgc-tone-cell').count(),2);
+  assert.equal(result.contentAccepted,true,JSON.stringify(result));
+  assert.ok(result.signal.duration<6.5,'Voice endpoint should stop before the old fixed deadline: '+JSON.stringify(result.signal));
+  await localPage.waitForFunction(()=>document.querySelector('.pgc-zh').textContent.includes('你好吗'),{},{timeout:20000});
   await localPage.screenshot({path:dir+'/tone-v9-local-asr.png'});
-  results.push({tag:'tone-v9-single-recording-local-asr',status:'pass',phrase:result.phrase});
+  results.push({tag:'tone-v10-single-recording-auto-endpoint',status:'pass',phrase:result.phrase,recordingSeconds:result.signal.duration,asrMs:result.asrMs,elapsedMs:Date.now()-recordedAt,contentAccepted:result.contentAccepted});
  }catch(e){results.push({tag:'tone-v9-single-recording-local-asr',status:'fail',error:String(e)});await localPage?.screenshot({path:dir+'/tone-v9-local-asr-failure.png'}).catch(()=>{})}
  finally{await localBrowser?.close()}
 }finally{await browser.close();fs.writeFileSync(dir+'/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2))}
