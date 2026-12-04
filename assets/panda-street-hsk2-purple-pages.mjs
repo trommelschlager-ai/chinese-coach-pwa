@@ -297,14 +297,17 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
     const source='../panda-lesson1-08-results.png';
     const {screen,art}=page(host,source,[386,473]);
     screen.classList.add('final-results');
-    const brand=streetBrand('final-brand');
+    const brand=art([0,0,386,31]);brand.classList.add('final-brand');brand.dataset.resultSkin='brand';
+    brand.setAttribute('role','img');brand.setAttribute('aria-label','Panda Street HSK2');brand.removeAttribute('aria-hidden');
+    const band=element('div','','final-stage-band');band.append(art([0,31,110,24]),element('strong','Урок 1 · 8/8'),art([276,31,110,24]));
+    screen.style.setProperty('--result-frame','url("'+new URL('../docs/design-lock/lesson1-purple/panda-lesson1-08-results.png',import.meta.url).href+'")');
     const title=element('h1','Итоги урока 总结','final-title');
-    title.prepend(streetIcon('trophy','gold'));
+    const titleArt=art([54,53,45,38]);titleArt.dataset.resultSkin='chart';title.prepend(titleArt);
     const body=element('section','','final-body');
     const finished=checks>0 && completed===checks;
     const coreFinished=['Аудирование','Диалог','Конструктор','Street Challenge'].every(label=>rows.some(row=>row.label===label&&row.done));
     const award=element('div','','final-award');
-    award.append(streetIcon('trophy','gold'));
+    const medal=art([37,96,72,62]);medal.dataset.resultSkin='medal';award.append(medal);
     const message=element('div');
     message.append(element('h2',finished?'Урок 1 пройден!':'Итоги урока 1'),element('p',finished?'Отличная работа!':coreFinished?'Основные задания выполнены':'Продолжай практику!'));
     award.append(message);
@@ -316,7 +319,9 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
       ['Произношение','Не оценено','mic']
     ]){
       const metric=element('div','','final-metric');
-      metric.append(streetIcon(icon,'purple'),element('strong',label),element('span',value));
+      const rect=({speech:[59,161,31,29],headphones:[174,161,34,29],mic:[299,159,29,33]})[icon];
+      const skin=art(rect);skin.dataset.resultSkin=icon;
+      metric.append(skin,element('strong',label),element('span',value));
       metrics.append(metric);
     }
     const progress=element('div','','final-progress');
@@ -362,7 +367,19 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
       .final-nav .primary{flex:1;border:2px solid #f4c8ff;border-radius:28px;background:linear-gradient(#c64cff,#7900cf 48%,#520096);font-size:clamp(17px,5.3vw,24px);min-height:48px;box-shadow:0 2px 4px #8f4b1544}
       @media(max-height:700px){.final-body{gap:3px;padding:3px}.final-metric svg{width:25px;height:25px}.final-checks li{padding:3px 1px}.final-panda{max-height:13dvh}}
     `;
-    screen.append(style,brand,title,body,nav);
+    style.textContent+=`
+      .screen.final-results{border:6px solid #d38c29;border-image:var(--result-frame) 11 11 11 11 stretch;border-radius:20px;padding:0 4px 4px;gap:3px;background:linear-gradient(90deg,#ffdfa4,#ffefcc 9%,#fff0cf 91%,#efb45e);box-shadow:none}
+      .final-brand{height:auto;aspect-ratio:386/31;width:100%;display:block}
+      .final-stage-band{position:relative;isolation:isolate;width:100%;height:clamp(22px,3.8dvh,33px);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;border-radius:0 0 11px 11px;background:linear-gradient(#563024,#a55b29 58%,#e0a14c)}
+      .final-stage-band>svg{position:absolute;z-index:-1;top:0;width:28%;height:100%;pointer-events:none}
+      .final-stage-band>svg:first-child{left:0}.final-stage-band>svg:last-child{right:0}
+      .final-stage-band strong{min-width:43%;white-space:nowrap;color:#39190a;text-align:center;font-size:clamp(14px,4.2vw,19px);padding:2px 12px;border:1px solid #b67328;border-radius:999px;background:linear-gradient(#fffdf0,#ffe5a7 70%,#ffd17f);box-shadow:inset 0 1px 2px #fff,0 1px 3px #64341b}
+      .final-title{border-radius:999px;background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a)}
+      .final-metric{background:linear-gradient(#fff9e8,#ffe3a7);border-color:#d5a252;box-shadow:inset 0 1px 2px #fff,0 2px 3px #9f571e44}
+      .final-award>svg,.final-metric>svg{mix-blend-mode:multiply}
+      @media(max-height:700px){.screen.final-results{border-width:5px;padding:0 3px 3px;gap:2px}.final-stage-band{height:22px}.final-stage-band strong{font-size:14px;padding-block:1px}.final-award>svg{height:45px}}
+    `;
+    screen.append(style,brand,band,title,body,nav);
     return;
   }
   const {screen,art} = page(host,...resultPages[kind],8);
