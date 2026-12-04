@@ -10,7 +10,10 @@ self.onmessage=({data})=>{
    const start=performance.now();
    points=wordPitch({sampleRate:rate,getChannelData:()=>prepared.samples});
    pitchMs=Math.round(performance.now()-start);
-   if(data.phase==='prepare')return;
+   if(data.phase==='prepare'){
+    if(data.preview===true){const contour=points.filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.y)).map(p=>({t:p.t,y:p.y,break:!!p.break}));self.postMessage({phase:'preview',contour,pitchMs,grade:null,canAffectProgress:false});}
+    return;
+   }
   }
   const target=callToneTarget(data.text);
   if(!target||!prepared||!points)throw Error('unsupported-input');
