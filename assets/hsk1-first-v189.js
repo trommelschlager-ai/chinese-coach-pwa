@@ -39,7 +39,7 @@
   }
 ];
  let step=0,radical=0,order=[],verified=false,listenPassed=false,listenSelected='',savedListenTarget=null,audio=null,recorder=null,stream=null,recordUrl=null,recording=false,playedAtLeastOnce=false;
- try{const v=JSON.parse(localStorage.getItem(PROGRESS_KEY)||'null');if(v&&Number.isInteger(v.step)){const alreadyDone=v.step===13&&(!v.lessonVersion||v.lessonVersion<194);const oldStep=alreadyDone?14:Math.min(14,Math.max(0,v.step));step=Number(v.lessonVersion)>=295?Math.min(15,Math.max(0,v.step)):(oldStep>=6?oldStep+1:oldStep);verified=!!v.verified||oldStep>8;listenPassed=!!v.listenPassed||alreadyDone;order=Array.isArray(v.order)?v.order.filter(n=>Number.isInteger(n)&&n>=0&&n<=2).slice(0,3):(verified?[0,1,2]:[]);savedListenTarget=typeof v.listenTarget==='string'?v.listenTarget:null;listenSelected=typeof v.listenSelected==='string'?v.listenSelected:''}}catch{}
+ try{const v=JSON.parse(localStorage.getItem(PROGRESS_KEY)||'null');if(v&&Number.isInteger(v.step)){const alreadyDone=v.step===13&&(!v.lessonVersion||v.lessonVersion<194);const oldStep=alreadyDone?14:Math.min(14,Math.max(0,v.step));step=Number(v.lessonVersion)>=295?Math.min(15,Math.max(0,v.step)):(oldStep>=6?oldStep+1:oldStep);verified=Number(v.lessonVersion)>=295?!!v.verified:(!!v.verified||oldStep>8);listenPassed=!!v.listenPassed||alreadyDone;order=Array.isArray(v.order)?v.order.filter(n=>Number.isInteger(n)&&n>=0&&n<=2).slice(0,3):(verified?[0,1,2]:[]);savedListenTarget=typeof v.listenTarget==='string'?v.listenTarget:null;listenSelected=typeof v.listenSelected==='string'?v.listenSelected:''}}catch{}
  if(!PREVIEW_KIND){
     // One-time migration of old radical-first screen positions. Never erase
     // completed milestones or the original stored word/exercise history.
@@ -258,7 +258,7 @@
     '<div><span>✓</span> Приветствовать: <b lang="zh-Hans">你好</b></div>'+
     '<div><span>✓</span> Понимать <b lang="zh-Hans">我、你、是、学生</b></div>'+
     '<div><span>✓</span> Сказать: <b lang="zh-Hans">我是学生。</b></div>'+
-    '<div><span>✓</span> Различать четыре тона</div>'+
+    '<div><span>✓</span> Познакомился с четырьмя тонами</div>'+
     '<div><span>✓</span> Увидеть порядок черт <b lang="zh-Hans">好</b></div></div>'+
     '<p class="pg-v415-smallnote">Молодец! Пройденный урок откроет следующее занятие «Местоимения».</p>'+
     '<div class="pg-lesson-complete-actions">'+
