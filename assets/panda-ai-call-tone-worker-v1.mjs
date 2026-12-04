@@ -1,4 +1,4 @@
-import {analyzePrompt,partialVoicedEvidence} from './panda-tone-validator-v6.mjs?v=22';
+import {analyzePrompt,partialVoicedEvidenceV29} from './panda-tone-validator-v6.mjs?v=22';
 import {wordPitch} from './panda-pitch-v5-fusion.mjs';
 import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=17';
 let prepared=null,points=null,rate=null,pitchMs=null;
@@ -18,7 +18,7 @@ self.onmessage=({data})=>{
   const target=callToneTarget(data.text);
   if(!target||!prepared||!points)throw Error('unsupported-input');
   const analysis=analyzePrompt({sampleRate:rate,getChannelData:()=>prepared.samples},target.syllables.map(s=>s.han),{precomputedPitch:points});
-  const result=callToneResult(target,analysis),fragments=partialVoicedEvidence(analysis);
+  const result=callToneResult(target,analysis),fragments=partialVoicedEvidenceV29(analysis);
   result.syllables=result.syllables.map((syllable,index)=>({...syllable,partial:fragments[index]??null}));
   self.postMessage({...result,gain:prepared.gain,pitchMs});
   prepared=null;points=null;
