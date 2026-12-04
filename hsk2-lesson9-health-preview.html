@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="panda-go-lesson-version" content="5">
-<meta name="theme-color" content="#9e2cc9">
+<meta name="theme-color" content="#faedff">
 <title>Panda Go · HSK 2 · Урок 9 · Здоровье и самочувствие</title>
 <script>
 {
@@ -2140,9 +2140,13 @@ body #app[data-view="5"] #pg433 .approved-story-answer {
 <script src="./assets/hsk2-jade-course-v1.js?v=2"></script>
 <link rel="stylesheet" href="./assets/hsk2-speech-v559.css">
 <script src="./assets/hsk2-speech-v559.js"></script>
-<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css?v=2">
+<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css?v=3">
+<link rel="stylesheet" href="./assets/hsk2-hsk1-light-standard-v1.css?v=1">
+<style>
+html.course-layout body[data-pg-hsk2-light] #app#app #pg433#pg433 .pg433-topline{grid-template-columns:37px minmax(0,1fr) auto!important}
+</style>
 </head>
-<body class="hsk2-jade-lesson">
+<body class="hsk2-jade-lesson" data-pg-hsk2-light>
 <div class="app" id="app">
   <header class="head">
     <div class="lesson-bar">
@@ -2269,6 +2273,7 @@ const back = document.getElementById('back');
 const next = document.getElementById('next');
 let counter;
 let chapter;
+let progress;
 if (courseMode) {
   const frame = document.createElement('div');
   frame.id = 'pg433';
@@ -2289,6 +2294,14 @@ if (courseMode) {
   chapter.className = 'pg433-pill';
   chapter.textContent = 'Урок 9 · Здоровье и самочувствие';
   top.append(chapter);
+  progress = document.createElement('div');
+  progress.className = 'pg2-light-progress';
+  progress.setAttribute('role','progressbar');
+  progress.setAttribute('aria-label','Этап урока');
+  progress.setAttribute('aria-valuemin','1');
+  progress.setAttribute('aria-valuemax','5');
+  progress.append(document.createElement('span'));
+  nav.before(progress);
   nav.innerHTML = courseSections.map(({name,steps},i) =>
     '<button type="button" data-step="' + steps[0] + '"><b>' + (i+1) + '</b><span>' + name + '</span></button>').join('');
   workspace.className = 'pg433-content';
@@ -2531,6 +2544,8 @@ function render(resetScroll = false) {
     chapter.textContent = indicator;
     chapter.setAttribute('aria-label', counter.title);
     nav.style.setProperty('--pg2-progress', (number * 100 / total) + '%');
+    progress.setAttribute('aria-valuenow', String(number));
+    progress.firstElementChild.style.width = (number * 100 / total) + '%';
   } else headLabel.textContent = 'HSK 2 · Урок 9 · Шаг ' + step + ' из 8';
   headBack.disabled = false;
   stepButtons.forEach((button,index) => {
