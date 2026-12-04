@@ -1,5 +1,5 @@
 import {createToneEndpoint,trimToneMargins} from './panda-tone-endpoint-v1.mjs?v=13';
-import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=12';
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=17';
 // Only temporary local audio, after existing speech consent. Never upload,
 // persist, or use these measurements to decide if an answer is correct.
 export function createCallToneCapture({onChange=()=>{}}={}){
@@ -29,7 +29,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    if(active!==s||s.discard){stream.getTracks().forEach(t=>t.stop());return false}
    s.stream=stream;s.recorder=new MediaRecorder(stream);
    // Load pitch code while the learner speaks, rather than after ASR finishes.
-   try{worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=14',import.meta.url),{type:'module'})}catch{}
+   try{worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=17',import.meta.url),{type:'module'})}catch{}
    s.recorder.ondataavailable=e=>{if(!s.discard&&e.data?.size)s.chunks.push(e.data)};
    s.recorder.onerror=()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-error'})}};
    s.recorder.start(250);s.startedAt=performance.now();s.timer=setTimeout(()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-too-long'})}},17500);
@@ -54,7 +54,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    const rawSamples=Float32Array.from(decoded.getChannelData(0));
    const samples=local?trimToneMargins(rawSamples,decoded.sampleRate):rawSamples;
    const decodeMs=elapsed();
-   worker??=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=14',import.meta.url),{type:'module'});
+   worker??=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=17',import.meta.url),{type:'module'});
    const job=worker;const copy=Float32Array.from(samples);
    job.postMessage({phase:'prepare',sampleRate:decoded.sampleRate,samples:copy},[copy.buffer]);
    let contentAccepted=false,asrMs=null,transcriptMs=null,candidate=null,recognizedText=null,asrTiming=null;
@@ -65,7 +65,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual,contentAccepted,...timing,decodeMs,asrMs,asrTiming,transcriptMs,pitchMs:data?.pitchMs??null,analysisMs:elapsed(),candidate,recognizedText})};
    job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
    workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),20000);
-   job.postMessage({phase:'align',text:target.zh});
+   job.postMessage({phase:'align',text:local?(candidate||recognizedText||target.zh):target.zh});
   }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target?.zh||'',reason:local?'local-asr-failed':'decode-or-worker',manual,referenceOnly})}
   finally{if(local&&local.valid())local.onDone();if(context)try{await context.close()}catch{}}
  }
