@@ -152,8 +152,14 @@ if(opts.purple){
     .purple-builder-feedback{display:flex;align-items:center;gap:4px}
     .purple-builder-feedback .status{width:auto;flex:1}
     @media(max-height:700px){
-      .purple-builder .purple-builder-brand{height:37px}
-      .purple-builder .purple-task-art{height:35px}
+      .screen.purple-builder{gap:3px;padding:4px 7px}
+      .purple-builder .purple-builder-brand{height:34px}
+      .purple-builder .purple-task-number{padding-block:2px;font-size:15px}
+      .purple-builder .purple-task-art{height:28px}
+      .purple-builder .purple-builder-feedback{min-height:44px;padding:2px 4px}
+      .purple-builder .purple-builder-feedback .status{min-height:0;font-size:14px;line-height:1.2}
+      .purple-builder .task-prompt .prompt{font-size:17px}
+      .purple-builder .instruction{margin-bottom:2px}
     }
     .purple-builder .nav{margin-top:auto}
     .purple-builder .voice-row button,.purple-builder #check{background:#7611aa;color:white}
