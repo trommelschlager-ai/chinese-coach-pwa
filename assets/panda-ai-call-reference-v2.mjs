@@ -29,7 +29,7 @@ function selectedLayout(root){
  const tone=root.dataset.tonePilot==='true';
  if(!tone)return {tone,G:BASE_G,URLS:BASE_URLS,SEL:BASE_SEL,GAPS:BASE_GAPS};
  return {tone,
- G:{...BASE_G,patchWidth:TONE_GEOMETRY.patchWidth,patchHeight:TONE_GEOMETRY.patchHeight,patches:TONE_GEOMETRY.patches,phases:{...BASE_G.phases,active:{width:TONE_GEOMETRY.sourceWidth,height:TONE_GEOMETRY.sourceHeight,offsetY:0,rects:TONE_GEOMETRY.rects}}},
+ G:{...BASE_G,patchWidth:TONE_GEOMETRY.patchWidth,patchHeight:TONE_GEOMETRY.patchHeight,patches:TONE_GEOMETRY.patches,phases:{...BASE_G.phases,active:{width:TONE_GEOMETRY.sourceWidth,height:TONE_GEOMETRY.sourceHeight,offsetY:0,rects:{...TONE_GEOMETRY.rects,question:[20,993,802,412],pinyin:[48,1293,180,92],translation:[237,1293,180,92],hint:[426,1293,180,92],speed:[615,1293,180,92],repeat:[718,1024,76,76]}}}},
  URLS:{...BASE_URLS,active:new URL('tone-approved-active.webp',TONE_ART).href,patch:new URL('tone-approved-sprites.webp',TONE_ART).href},
  SEL:{...BASE_SEL,active:{...BASE_SEL.active,tone:'.pgc-tone-summary'}},
  GAPS:{...BASE_GAPS,active:[[0,80],[1641,1867]]}};
@@ -49,10 +49,11 @@ function applyNew(root,{tone,G,URLS,SEL,GAPS}){
  if(!root||root.classList.contains('pgc-reference-locked'))return;
  root.classList.add('pgc-reference-locked','pgc-reference-20261204');if(tone)root.classList.add('pgc-tone-reference');root.dataset.referenceArt='loading';
  const q=s=>root.querySelector(s),screen=q('.pgc-screen');
+ if(tone){root.classList.add('pgc-compact-v23');const repeat=q('.pgc-repeat');repeat.querySelector('i').textContent='🔊';const hint=q('.pgc-hint');hint.setAttribute('aria-expanded','false');const dialog=q('.pgc-hints');dialog.addEventListener('close',()=>hint.setAttribute('aria-expanded','false'));hint.addEventListener('click',()=>requestAnimationFrame(()=>hint.setAttribute('aria-expanded',String(dialog.open))));}
  const speaker=q('.pgc-speaker');speaker.classList.remove('pgc-round');q('.pgc-options .pgc-close').before(speaker);
  q('.pgc-text summary').setAttribute('aria-label','Написать');
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=20',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=23',import.meta.url).href;document.head.append(style);
  // Replace only the hero container with an accessible image crop. The source
  // rectangle includes the whole approved panda and adjacent street pixels.
  for(const phase of ['incoming','active']){
@@ -62,7 +63,7 @@ function applyNew(root,{tone,G,URLS,SEL,GAPS}){
  for(const phase of ['incoming','active']){
   const wrap=q('.pgc-'+phase);const layer=document.createElement('div');layer.className='pgc-ref-tiles';layer.setAttribute('aria-hidden','true');wrap.prepend(layer);
   const tiles=partition(phase,G,GAPS).map(rect=>{const el=document.createElement('div');el.className='pgc-ref-tile';layer.append(el);return{el,rect}});
-  const pieces=Object.entries(SEL[phase]).map(([name,selector])=>{const el=q(selector);if(!el)throw Error('Missing call component '+selector);el.classList.add('pgc-ref-piece');el.dataset.refPart=name;if(fixedArtwork.has(name))el.classList.add('pgc-ref-art-control');if(el.tagName==='BUTTON'&&!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.innerText.trim());return{el,name,rect:G.phases[phase].rects[name]}});
+  const pieces=Object.entries(SEL[phase]).map(([name,selector])=>{const el=q(selector);if(!el)throw Error('Missing call component '+selector);el.classList.add('pgc-ref-piece');el.dataset.refPart=name;if(fixedArtwork.has(name)&&!(tone&&phase==='active'&&['pinyin','translation','repeat','hint'].includes(name)))el.classList.add('pgc-ref-art-control');if(el.tagName==='BUTTON'&&!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.innerText.trim());return{el,name,rect:G.phases[phase].rects[name]}});
   layouts[phase]={tiles,pieces};
  }
  const mic=q('.pgc-speak');const micGlyph=document.createElement('i');micGlyph.className='pgc-ref-mic-glyph';micGlyph.setAttribute('aria-hidden','true');micGlyph.innerHTML='<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="2" width="10" height="19" rx="5" fill="white"/><path d="M7 14v2a9 9 0 0 0 18 0v-2M16 25v5M10 30h12" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>';mic.prepend(micGlyph);
@@ -91,7 +92,7 @@ function applyNew(root,{tone,G,URLS,SEL,GAPS}){
   const mapY=y=>y*s+gaps.reduce((v,[a,b])=>v+delta*Math.max(0,Math.min(y,b)-a)/gapLen,0);
   screen.style.width=`${w}px`;screen.style.height=`${h}px`;screen.style.setProperty('--ref-u',`${s}px`);screen.style.setProperty('--ref-w',`${w}px`);
   const position=(el,rect)=>{const[x,y,rw,rh]=rect;const top=mapY(y),height=mapY(y+rh)-top;Object.assign(el.style,{left:`${x*s}px`,top:`${top}px`,width:`${rw*s}px`,height:`${height}px`});return{w:rw*s,h:height};};
-  const slice=(el,rect,patchName)=>{const sz=position(el,rect);const patch=G.patches[patchName];if(patch){texture(el,URLS.patch,patch,G.patchWidth,G.patchHeight,sz.w,sz.h)}else{const [x,y,rw,rh]=rect;texture(el,URLS[phase],[x,y+def.offsetY,rw,rh],def.width,def.height,sz.w,sz.h)}};
+  const slice=(el,rect,patchName)=>{const sz=position(el,rect);if(tone&&['active-question','active-pinyin','active-translation','active-repeat','active-hint','active-speed'].includes(patchName)){el.style.backgroundImage='none';return}const patch=G.patches[patchName];if(patch){texture(el,URLS.patch,patch,G.patchWidth,G.patchHeight,sz.w,sz.h)}else{const [x,y,rw,rh]=rect;texture(el,URLS[phase],[x,y+def.offsetY,rw,rh],def.width,def.height,sz.w,sz.h)}};
   for(const{el,rect}of layouts[phase].tiles){
    // Subpixel overlaps keep adjacent source crops seamless on fractional DPRs.
    const[x,y,rw,rh]=rect,top=mapY(y),height=mapY(y+rh)-top;
