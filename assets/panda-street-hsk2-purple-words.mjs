@@ -1,74 +1,196 @@
-// Approved 03 Dec 2026 purple/gold lesson 1 vocabulary layout.
-// Keep curriculum, audio callbacks and handwriting from the original lesson.
-import {purpleArt} from './panda-street-hsk2-purple-art.mjs';
-const wordsFrame=new URL('../docs/design-lock/lesson1-purple/screens/01-words.png',import.meta.url).href;
-const art = rect => purpleArt('01-words.png', [244, 482], rect);
-const wordArt = {
-  最近: [20, 91, 39, 36],
-  怎么样: [20, 135, 40, 35],
-  忙: [20, 178, 40, 35],
-  工作: [20, 263, 43, 35],
-  累: [20, 306, 44, 35]
-};
-const CSS=`
-*{box-sizing:border-box}
-:host{display:block;width:100%;color:#302015;font:16px/1.12 system-ui,sans-serif}
-.screen{position:relative;width:100%;height:100dvh;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:4px;padding:max(4px,env(safe-area-inset-top)) 7px max(5px,env(safe-area-inset-bottom));background:linear-gradient(145deg,#fff1ce,#ffe7b0 52%,#e0aa53);border:3px double #c9882d;border-radius:20px;box-shadow:inset 0 0 0 2px #fff2cc;overflow:hidden;border-image:url("${wordsFrame}") 5 / 5px stretch}
-.brand{height:clamp(34px,6.4dvh,52px);position:relative;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff4d9;background:#3c2117;border-radius:13px 13px 7px 7px;overflow:hidden;font:italic 900 clamp(20px,6vw,28px) Georgia,serif}
-.brand strong{font:800 14px system-ui;background:#845316;color:#fff4dc;border:1px solid #ffdc7f;border-radius:99px;padding:4px 8px}
-.brand .purple-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.heading{display:grid;justify-items:center;gap:2px}
-.badge{font-size:clamp(12px,3.8vw,16px);font-weight:850;background:#fff0d4;border:1px solid #c99753;border-radius:99px;padding:2px 15px}
-h1{width:100%;margin:0;display:flex;justify-content:center;align-items:center;gap:8px;text-align:center;padding:5px 3px;border:2px solid #fff3d4;border-radius:99px;background:linear-gradient(#fffdf1,#ffdfa4);box-shadow:inset 0 0 0 1px #c88d37,0 2px 3px #8f4b1544;font-size:clamp(17px,5vw,25px)}
-h1 small{font-size:.77em}
-h1:has(svg){position:relative;color:transparent;background:none;box-shadow:none;border:0;height:clamp(35px,8dvh,57px)}
-h1>svg{position:absolute;inset:0;width:100%;height:100%}
-.words{min-height:0;display:grid;grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:4px;align-content:stretch}
-.word{min-height:0;display:grid;grid-template-columns:clamp(42px,18%,72px) minmax(0,1fr) clamp(56px,18vw,75px);align-items:center;gap:6px;padding:4px 8px;border:2px solid #fff4d8;border-radius:16px;background:linear-gradient(155deg,#fffdf0,#ffedcc 60%,#ffdfaa);box-shadow:inset 0 0 0 1px #c99553,0 2px 3px #8f4b1544}
-.pic{width:100%;height:auto;max-height:100%;aspect-ratio:1;object-fit:contain;display:block}
-.copy{min-width:0;align-content:center}.hanzi{font-size:clamp(20px,6.7vw,31px);font-weight:900;line-height:1.04}.py{font-size:clamp(12px,3.9vw,16px);font-weight:750}.ru{font-size:clamp(12px,3.6vw,16px);font-weight:650;overflow-wrap:anywhere}
-button{font:inherit;font-weight:850;cursor:pointer;min-height:44px}
-button:focus-visible{outline:3px solid #5420a5;outline-offset:1px}
-button:disabled{opacity:.55;cursor:not-allowed}
-.audio{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid #e8c5ff;color:white;background:linear-gradient(#d882f9,#8b16cc 45%,#59078c);box-shadow:inset 0 2px 3px #f4cfff,0 3px 4px #6a289977;padding:0;display:grid;place-items:center}
-.audio:has(.purple-art){border:0;background:none;box-shadow:none;width:100%;border-radius:0}
-.audio svg{width:24px;height:24px}.audio .purple-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.write{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:44px;border:2px solid #fff4d8;border-radius:13px;background:linear-gradient(#fffaf0,#ffdfa4);color:#4b2514;padding:4px 8px;box-shadow:inset 0 0 0 1px #c99553}
-.write span{font-size:clamp(12px,3.6vw,16px)}.write strong{font-size:clamp(16px,5vw,23px)}
-.nav{display:grid;grid-template-columns:clamp(56px,22vw,85px) minmax(0,1fr) clamp(56px,22vw,85px);gap:4px;align-items:center}
-.nav>button{position:relative;color:transparent;background:linear-gradient(#fff6bd,#ffd46c);border:2px solid #c88b22;border-radius:99px;box-shadow:inset 0 2px 3px #fffbee,0 2px 3px #8f4b1544;font-size:28px;padding:0}
-.nav>button.svg-arrow{background:none;border:0;box-shadow:none}
-.svg-arrow svg{position:absolute;inset:0;width:100%;height:100%}
-.dots{display:flex;align-items:center;justify-content:center;gap:0;min-width:0}.dot{display:grid;place-items:center;width:22px;min-height:44px;padding:0;background:none;border:0}
-.dot:before{content:'';width:8px;height:8px;border-radius:50%;background:#c9a56d;box-shadow:inset 0 1px 2px #9f6b2a}
-.dot[aria-current=true]:before{background:#9719d0;box-shadow:inset 0 1px 2px #e6b1ff}
-.notice{position:absolute;bottom:104px;left:8px;right:8px;z-index:4;padding:6px;background:#fff2db;border:1px solid #c99553;border-radius:8px;text-align:center;font-size:13px}.notice:empty{display:none}
-@media(max-height:700px){.screen{gap:3px;padding-inline:5px}.word{padding:2px 5px;gap:4px}.hanzi{font-size:clamp(19px,6vw,26px)}.py,.ru{font-size:12px}.write{min-height:44px}}
-.word{grid-template-columns:clamp(48px,20%,78px) minmax(0,1fr) clamp(67px,23vw,87px)}
-.word .audio{height:clamp(44px,7dvh,57px)}
-.word .audio:has(.purple-art){min-height:44px}
-.word .hanzi{font-weight:900}
-@media(max-height:700px){.word{grid-template-columns:clamp(43px,17%,65px) minmax(0,1fr) clamp(62px,22vw,78px);gap:4px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-`;
-const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
-const button=(cls,label,fn,visible=label)=>{const n=el('button',cls,visible);n.type='button';n.setAttribute('aria-label',label);n.onclick=fn;return n};
-export function mountPurpleWords(host,opts){
- const shell=el('div','approved-words-host');shell.dataset.purpleApproved='yes';host.append(shell);
- const root=shell.attachShadow({mode:'open'});const style=el('style');style.textContent=CSS;root.append(style);
- const screen=el('section','screen');root.append(screen);
- const brand=el('div','brand');brand.setAttribute('aria-label','Panda Street HSK2');brand.append(art([0,0,244,29]));screen.append(brand);
- const heading=el('div','heading');heading.append(el('div','badge','Урок 1 · 1/8'));const title=el('h1','','📖 Новые слова');title.append(el('small','','新词'));title.append(art([9,48,228,37]));heading.append(title);screen.append(heading);
- const pageSize=5, count=Math.ceil(opts.words.length/pageSize),page=Math.max(0,Math.min(opts.page,count-1));
- const list=el('div','words');list.dataset.page=String(page);
- const items=opts.words.slice(page*pageSize,(page+1)*pageSize);list.style.setProperty('--rows',String(items.length));screen.append(list);
- const status=el('div','notice');status.id='notice';status.setAttribute('role','status');
+// The December 3 design lock supplies the composition. The course supplies the copy and audio.
+import {vocabularyIcon} from './panda-street-hsk2-purple-refined/words-icons.mjs';
 
- for(const item of items){const [zh,py,ru]=item;const row=el('article','word word-row');const picture=wordArt[zh]?art(wordArt[zh]):opts.art(item)||el('span','','书');picture.classList.add('pic');const copy=el('div','copy');const hanzi=el('div','hanzi',zh);hanzi.lang='zh-Hans';copy.append(hanzi,el('div','py',py),el('div','ru',ru));const audio=button('audio','Прослушать: '+zh,()=>opts.play(item,status),'🔊');audio.disabled=!opts.available(item);if(!audio.disabled){audio.textContent='';audio.append(art([178,91,56,31]));}row.append(picture,copy,audio);list.append(row)}
- const write=button('write','Письмо: '+opts.writing.map(x=>x[0]).join(' · '),opts.write,'');write.append(el('span','','Письмо иероглифов'),el('strong','',opts.writing.map(x=>x[0]).join(' · ')+' ›'));screen.append(write);
- const nav=el('nav','nav');const prev=button('gold','Назад',()=>page?opts.setPage(page-1):opts.back(),'‹');prev.id='prev';const next=button('gold','Далее',()=>page+1===count?opts.next():opts.setPage(page+1),'›');next.id='next';
- prev.classList.add('svg-arrow');prev.append(art([6,436,67,39]));
- next.classList.add('svg-arrow');next.append(art([171,436,67,39]));
- const dots=el('div','dots');dots.id='dots';for(let i=0;i<count;i++){const dot=button('dot','Страница '+(i+1),()=>opts.setPage(i),'');dot.setAttribute('aria-current',String(i===page));dots.append(dot)}nav.append(prev,dots,next);screen.append(nav,status);
- return root;
+const CSS = `
+* { box-sizing: border-box }
+:host { display: block; width: 100%; color: #281509; font: 16px/1.1 system-ui, sans-serif }
+.screen {
+  position: relative; isolation: isolate; height: 100dvh; overflow: hidden;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  gap: clamp(2px, .57dvh, 5px);
+  padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(5px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  border: 2px solid #f4bb58; border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 2% 14%, #ffad34, transparent 22%),
+    radial-gradient(ellipse at 98% 15%, #ffae32, transparent 21%),
+    linear-gradient(90deg, #9d501e, #f8b457 3%, #fff0c1 10% 90%, #f8b457 97%, #9d501e);
+  box-shadow: inset 0 0 0 2px #884219, inset 0 0 0 4px #ffe5a0;
+}
+.brand {
+  position: relative; isolation: isolate;
+  min-height: clamp(32px, 5.7dvh, 48px);
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  color: #fff8df; text-shadow: 0 2px 3px #241225;
+  font: italic 800 clamp(22px, 6.5vw, 30px)/1 Georgia, serif;
+}
+.brand::before, .brand::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+}
+.brand::before {
+  inset: -5px -5px -14px; border-radius: 12px 12px 50% 50% / 12px 12px 20% 20%;
+  background: radial-gradient(ellipse at 92% 70%, #fff7ac 0 2%, #fe952d 4%, transparent 14%),
+    radial-gradient(ellipse at 14% 66%, #ffe994 0 3%, #e87830 6%, transparent 16%),
+    linear-gradient(147deg, #9c3e42, transparent 34%),
+    linear-gradient(34deg, #ac5021, #2b182f 45%, #25192d 70%, #794020);
+  box-shadow: inset 0 0 0 1px #ffcf8b;
+}
+.brand::after {
+  top: -4px; left: -7px; width: 70px; height: 58px;
+  background:
+    radial-gradient(ellipse at 7% 41%, #ffcae5 0 5%, transparent 7%),
+    radial-gradient(ellipse at 17% 48%, #f674ae 0 6%, transparent 8%),
+    radial-gradient(ellipse at 17% 18%, #ffe3f1 0 7%, transparent 8%),
+    radial-gradient(ellipse at 28% 28%, #ff95c6 0 8%, transparent 10%),
+    radial-gradient(ellipse at 48% 10%, #ffd1ed 0 7%, transparent 9%),
+    radial-gradient(ellipse at 57% 19%, #ed72a1 0 7%, transparent 9%),
+    radial-gradient(ellipse at 72% 5%, #ffd2e6 0 7%, transparent 9%),
+    radial-gradient(ellipse at 6% 65%, #fa9ac6 0 5%, transparent 7%);
+}
+.brand strong {
+  padding: 4px 8px; border: 1px solid #ffdc80; border-radius: 99px;
+  background: linear-gradient(#c56e19, #673210); font: 800 14px/1 system-ui;
+}
+.vocabulary-icon { display: block; line-height: 0; filter: drop-shadow(0 2px 1px #9a491d4d) }
+.vocabulary-icon svg { width: 100%; height: auto; max-height: 100% }
+.brand .vocabulary-icon { width: 30px }
+.heading { display: grid; justify-items: center; gap: 2px; position: relative }
+.badge {
+  font-size: 15px; font-weight: 850; padding: 2px 16px; border: 1px solid #d5a25c;
+  border-radius: 99px; background: linear-gradient(#fff9e6, #ffe2ae);
+}
+h1 {
+  display: flex; align-items: center; justify-content: space-evenly; gap: 6px;
+  width: 100%; margin: 0; min-height: 35px; border-radius: 99px; font-size: clamp(19px, 5.7vw, 26px);
+  border: 1px solid #ae641d; background: linear-gradient(#fffdf0, #ffe8ad 55%, #ffcf76);
+  box-shadow: inset 0 0 0 2px #fff2c7, 0 2px 3px #78411163;
+}
+h1 .vocabulary-icon { width: clamp(29px, 6dvh, 44px) }
+h1 small { font-size: .76em }
+.words { min-height: 0; display: grid; grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: 2px }
+.word {
+  min-height: 0; display: grid; align-items: center;
+  grid-template-columns: clamp(39px, 15vw, 64px) minmax(0, 1fr) clamp(62px, 22vw, 89px);
+  gap: clamp(6px, 2.5vw, 13px); padding: 0 7px;
+  border: 1px solid #d6a268; border-radius: 14px; background: linear-gradient(160deg, #fff8e4, #ffedcb 75%, #ffe4ba);
+  box-shadow: inset 0 1px 0 #fffdf6, 0 1px 2px #a3693449;
+}
+.word .vocabulary-icon { width: min(100%, 7dvh); justify-self: center }
+.copy { min-width: 0 }
+.hanzi { font-size: clamp(19px, 3.2dvh, 28px); font-weight: 900; line-height: 1.03 }
+.py, .ru { font-size: clamp(11px, 1.88dvh, 16px); font-weight: 690; line-height: 1.05 }
+button { font: inherit; font-weight: 800; cursor: pointer; color: inherit; min-height: 44px; touch-action: manipulation }
+button:focus-visible { outline: 3px solid #60209c; outline-offset: -2px }
+button:disabled { opacity: .48; cursor: default }
+button svg { width: 24px; height: 24px; display: block }
+.audio {
+  width: 100%; display: grid; place-items: center; position: relative;
+  isolation: isolate; border: 0; background: transparent; color: white; padding: 0;
+}
+.audio::before {
+  content: ''; position: absolute; z-index: -1; inset: 5px 0;
+  border-radius: 99px; border: 1px solid #7021aa;
+  background: linear-gradient(#ea9cff, #aa30ed 34%, #7808bc 57%, #630794);
+  box-shadow: inset 0 0 0 1px #e6a2ff, inset 0 3px 4px #ffcafe89, 0 2px 2px #8e3b8380;
+}
+.audio svg { filter: drop-shadow(0 1px 1px #480663) }
+.gold, .write {
+  border-radius: 99px; border: 1px solid #a85810; padding: 0 10px;
+  box-shadow: inset 0 0 0 2px #fff5bb, inset 0 -3px 5px #ed9e23, 0 2px 2px #9c541956;
+  background: linear-gradient(#fffbd2, #ffdf71 51%, #ffbf3a);
+}
+.write {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px; border-radius: 13px;
+  background: linear-gradient(#fff9e9, #ffe3aa); font-size: clamp(12px, 3.8vw, 16px);
+}
+.write strong { font-size: 1.13em }
+.nav { display: grid; grid-template-columns: minmax(62px, 29%) 1fr minmax(62px, 29%); align-items: center; gap: 7px }
+.gold { display: grid; place-items: center }
+.dots { display: flex; justify-content: center; align-items: center; gap: 5px }
+.dot { width: 8px; height: 8px; border: 1px solid #ac7136; border-radius: 50%; background: #e7bd77 }
+.dot[aria-current] { border-color: #6d198c; background: radial-gradient(at 35% 20%, #edb3ff, #9620c4 60%, #5d1387) }
+button:active:not(:disabled) { transform: translateY(2px); filter: brightness(.9) }
+.notice { position: absolute; z-index: 4; bottom: 98px; inset-inline: 8px; padding: 8px; background: #fff2db; border: 1px solid #c99553; border-radius: 8px; text-align: center; font-size: 13px }
+.notice:empty { display: none }
+`;
+
+function el(tag, className, label) {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (label) node.textContent = label;
+  return node;
+}
+
+function control(className, label, action) {
+  const node = el('button', className);
+  node.type = 'button';
+  node.setAttribute('aria-label', label);
+  node.addEventListener('click', action);
+  return node;
+}
+
+const speaker = '<path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+const chevron = direction => `<path d="${direction === 'back' ? 'M15 4l-8 8 8 8' : 'M9 4l8 8-8 8'}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+function draw(control, markup) {
+  control.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${markup}</svg>`;
+}
+
+export function mountPurpleWords(host, opts) {
+  const shell = el('div', 'approved-words-host');
+  shell.dataset.purpleApproved = 'yes';
+  host.append(shell);
+
+  const root = shell.attachShadow({mode: 'open'});
+  const style = el('style', '', CSS);
+  const screen = el('section', 'screen');
+  root.append(style, screen);
+
+  const brand = el('div', 'brand');
+  brand.append(vocabularyIcon('paw'), el('span', '', 'Panda Street'), el('strong', '', 'HSK2'));
+  const heading = el('div', 'heading');
+  const title = el('h1', '');
+  const chineseTitle = el('small', '', '新词');
+  chineseTitle.lang = 'zh-Hans';
+  title.append(vocabularyIcon('book'), el('span', '', 'Новые слова'), chineseTitle);
+  heading.append(el('div', 'badge', 'Урок 1 · 1/8'), title);
+
+  const status = el('div', 'notice');
+  status.id = 'notice';
+  status.setAttribute('role', 'status');
+  const list = el('div', 'words');
+  list.style.setProperty('--rows', String(opts.words.length));
+  for (const item of opts.words) {
+    const [zh, py, ru] = item;
+    const row = el('article', 'word word-row');
+    const copy = el('div', 'copy');
+    const hanzi = el('div', 'hanzi', zh);
+    hanzi.lang = 'zh-Hans';
+    copy.append(hanzi, el('div', 'py', py), el('div', 'ru', ru));
+    const audio = control('audio', 'Прослушать: ' + zh, () => opts.play(item, status));
+    audio.disabled = !opts.available(item);
+    draw(audio, speaker);
+    row.append(vocabularyIcon(zh), copy, audio);
+    list.append(row);
+  }
+
+  const write = control('write', 'Письмо иероглифов', opts.write);
+  write.append(el('span', '', 'Письмо иероглифов'), el('strong', '', opts.writing.map(x => x[0]).join(' · ') + ' ›'));
+  const nav = el('nav', 'nav');
+  nav.setAttribute('aria-label', 'Этапы урока');
+  const prev = control('gold', 'Назад', opts.back);
+  const next = control('gold', 'Далее', opts.next);
+  prev.id = 'prev';
+  next.id = 'next';
+  draw(prev, chevron('back'));
+  draw(next, chevron('next'));
+  const dots = el('div', 'dots');
+  dots.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 8; i++) {
+    const dot = el('span', 'dot');
+    if (i === 0) dot.setAttribute('aria-current', 'step');
+    dots.append(dot);
+  }
+  nav.append(prev, dots, next);
+  screen.append(brand, heading, list, write, nav, status);
+  return root;
 }
