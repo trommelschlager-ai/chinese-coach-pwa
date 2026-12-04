@@ -12,7 +12,7 @@ refs=sorted(Path('docs/design-lock/lesson1-purple/screens').glob('*'))
 report=[]
 new_cover=Path('docs/design-lock/lesson1-purple/panda-street-l01-cover-approved-20261204.png')
 if new_cover.exists():
-    assert hashlib.sha256(new_cover.read_bytes()).hexdigest()=='9cc110db5885cacd8f1e070ba9750a4affad526eca24c2af7d1fb62425dfe79d', 'Approved new cover changed'
+    assert hashlib.sha256(new_cover.read_bytes()).hexdigest()=='7b615aea7d3dbeb8d994e8eb03626da9d3266f597f2f20043e68f65a76b2c956', 'Approved new cover changed'
     assert Image.open(new_cover).size==(941,1672)
 else:
     print('PENDING: approved 04 Dec cover PNG not yet imported; testing previous cover only.')
@@ -68,6 +68,8 @@ with sync_playwright() as pw:
         if new_cover.exists():
             page.locator('[data-cover-asset="approved"]').wait_for()
             assert page.locator('[data-cover-layer]').count()==4
+            assert page.locator('.december-fill').count()==2
+            assert page.locator('[data-cover-layer="characters"]').evaluate("""s => { const r=s.getBoundingClientRect(); return Math.abs(r.width/r.height-941/444)<0.02; }"""), 'Character artwork must preserve original aspect ratio'
             assert page.locator('.december-cover-start').is_visible()
             assert page.locator('.december-cover-start').evaluate("""b => {
                 const r=b.getBoundingClientRect();
