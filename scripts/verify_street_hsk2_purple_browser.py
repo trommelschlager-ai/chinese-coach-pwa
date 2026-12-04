@@ -57,11 +57,12 @@ with sync_playwright() as pw:
         page.goto(url)
         page.get_by_role('button',name='Начать урок').wait_for()
         snap(0);click('Начать урок');snap(1)
-        assert page.locator('.approved-words-host .word').count()==5
-        click('Письмо: 忙 · 累 · 近');snap(4);click('Писать')
+        assert page.locator('.approved-words-host .word').count()==8
+        assert page.locator('.approved-words-host .audio:enabled').count()==8
+        click('Письмо иероглифов');snap(4);click('Писать')
         page.get_by_role('button',name='Порядок черт',exact=True).click()
         click('Вернуться к словам');click('Назад')
-        click('Страница 2');click('Далее');snap(2);click('Далее');snap(3);click('Далее');snap(5)
+        click('Далее');snap(2);click('Далее');snap(3);click('Далее');snap(5)
         click('Далее');snap(6);click('Далее');snap(7)
         click('Написать')
         page.get_by_role('textbox',name='Ответ на китайском').fill('我有点忙。')
