@@ -382,6 +382,30 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
       .final-title{border-radius:999px;background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a)}
       .final-metric{background:linear-gradient(#fff9e8,#ffe3a7);border-color:#d5a252;box-shadow:inset 0 1px 2px #fff,0 2px 3px #9f571e44}
       .final-award>svg,.final-metric>svg{mix-blend-mode:multiply}
+      /* CI592: keep result rows intact, soften bitmap boundaries and use
+         the available vertical space for the approved panda illustration. */
+      .final-body{gap:clamp(5px,1.1dvh,10px);background:linear-gradient(#fff6dc,#ffdda0)}
+      .final-award{gap:8px;justify-content:flex-start}
+      .final-award>svg{width:clamp(58px,22vw,88px);height:auto;max-height:82px;mask-image:radial-gradient(ellipse at center,#000 58%,transparent 77%)}
+      .final-title>svg,.final-metric>svg{mask-image:radial-gradient(ellipse at center,#000 55%,transparent 78%)}
+      .final-award h2{line-height:1.12}
+      .final-award p{line-height:1.17}
+      .final-metric{min-height:clamp(68px,10.5dvh,92px);justify-content:center}
+      .final-checks li{min-height:clamp(30px,4.6dvh,41px);padding:4px 2px}
+      .final-lower{position:relative;justify-content:flex-start;gap:3px}
+      .final-checks{flex:none}
+      .final-panda{flex:1 1 0;align-self:flex-end;width:62%;height:auto;max-height:32dvh;min-height:0;
+        clip-path:polygon(43% 0,100% 0,100% 100%,0 100%,0 57%,26% 47%,37% 30%,43% 12%);
+        mask-image:radial-gradient(ellipse at 68% 63%,#000 46%,#000 58%,transparent 88%)}
+      .final-nav .primary{min-height:48px;line-height:1.12;box-shadow:inset 0 1px 3px #f4caff,0 2px 3px #8f4b1544}
+      @media(max-height:700px){
+        .final-body{gap:3px}
+        .final-award>svg{max-height:45px}
+        .final-metric{min-height:54px}
+        .final-checks li{min-height:26px;padding:2px 1px}
+        .final-panda{max-height:15dvh;width:54%}
+      }
+
       @media(max-height:700px){.screen.final-results{border-width:5px;padding:0 3px 3px;gap:2px}.final-stage-band{height:22px}.final-stage-band strong{font-size:14px;padding-block:1px}.final-award>svg{height:45px}}
     `;
     screen.append(style,brand,band,title,body,nav);
