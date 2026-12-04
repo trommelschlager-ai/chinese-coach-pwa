@@ -264,10 +264,10 @@ CORE.push(...["./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-
 CORE.push(...["./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone5","./assets/panda-ai-call-pilot-v1.mjs?v=16","./assets/panda-ai-call-reference-v2.mjs?v=6","./assets/panda-ai-call-reference-v2.css?v=6"]);
 CORE.push(...["./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone6","./assets/panda-ai-call-pilot-v1.mjs?v=17","./assets/panda-ai-call-reference-v2.mjs?v=7","./assets/panda-ai-call-reference-v2.css?v=7"]);
 CORE.push(...["./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone7","./assets/panda-ai-call-pilot-v1.mjs?v=18","./assets/panda-ai-call-reference-v2.mjs?v=8","./assets/panda-ai-call-reference-v2.css?v=8"]);
-CORE.push(...["./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone8","./assets/panda-ai-call-pilot-v1.mjs?v=19","./assets/panda-ai-call-reference-v2.mjs?v=20","./assets/panda-ai-call-reference-v2.css?v=20","./assets/panda-tone-approved-art-20261204/tone-approved-active.webp","./assets/panda-tone-approved-art-20261204/tone-approved-sprites.webp"]);
+CORE.push(...["./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone8","./assets/panda-ai-call-pilot-v1.mjs?v=19","./assets/panda-ai-call-reference-v2.mjs?v=23","./assets/panda-ai-call-reference-v2.css?v=23","./assets/panda-tone-approved-art-20261204/tone-approved-active.webp","./assets/panda-tone-approved-art-20261204/tone-approved-sprites.webp"]);
 CORE.push(...["./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone9","./assets/panda-ai-call-pilot-v1.mjs?v=20","./assets/panda-tone-local-asr-v1.mjs?v=1"]);
 CORE.push(...["./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone10","./assets/panda-ai-call-pilot-v1.mjs?v=21","./assets/panda-tone-local-asr-v1.mjs?v=2","./assets/panda-tone-endpoint-v1.mjs","./assets/panda-tone-endpoint-v1.mjs?v=13"]);
-CORE.push(...["./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone22","./assets/panda-ai-call-pilot-v1.mjs?v=32","./assets/panda-tone-local-asr-v1.mjs?v=19"]);
+CORE.push(...["./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone23","./assets/panda-ai-call-pilot-v1.mjs?v=33","./assets/panda-tone-local-asr-v1.mjs?v=19"]);
 CORE.push(...["./assets/panda-ai-call-tone-targets-v1.mjs?v=17","./assets/panda-ai-call-tone-worker-v1.mjs?v=22","./assets/panda-ai-call-tone-capture-v1.mjs?v=22"]);
 CORE.push('./assets/panda-tone-validator-v6.mjs?v=22');
 const INSTALL_SHELL=[
@@ -387,7 +387,7 @@ const INSTALL_SHELL=[
  "./assets/panda-hsk2-my-day-scenario-v1.mjs?v=539",
  "./assets/panda-hsk2-photo2-polish-v13.css?v=1",
  "./assets/panda-hsk2-preview-audio-v1.mjs?v=546",
- "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone22",
+ "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone23",
  "./assets/panda-hsk2-preview-ui-v1.mjs?v=547",
  "./assets/panda-hsk2-preview-v506.css?v=546",
  "./assets/panda-hsk2-smalltalk-v16.mjs?v=517",
