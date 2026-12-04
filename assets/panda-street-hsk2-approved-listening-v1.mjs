@@ -164,9 +164,8 @@ export function mountApprovedListening(host,opts){
  }
  const nativePlay=()=>{
    if(!opts.purple){play.replaceChildren(nativeListeningArt([366,472,146,146]));return}
-   const art=listeningArt([24,219,62,60]);
+   const art=streetIcon('play','purple');
    art.dataset.listeningSkin='play';
-   art.style.clipPath='ellipse(47% 47%)';
    play.replaceChildren(art);
  };
  nativePlay();
