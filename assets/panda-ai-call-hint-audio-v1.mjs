@@ -151,4 +151,6 @@ export const CLASSIC_HINT_AUDIO=Object.freeze([
 ]);
 const key=s=>String(s??'').normalize('NFC').replace(/[。！？?!，,、\s]/g,'');
 const clips=new Map(CLASSIC_HINT_AUDIO.map(x=>[key(x.zh),x.src]));
+// Reuse the exact Xiaoxiao model from lesson 1, for hints only.
+clips.set(key('我是学生'),'./assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3');
 export function lookupClassicHintAudio(zh){const src=clips.get(key(zh));return src?{src,start:0,end:null,source:'xiaoxiao-classic-hint-20261204'}:null;}

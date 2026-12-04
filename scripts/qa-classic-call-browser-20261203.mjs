@@ -127,6 +127,17 @@ try{
      await page.locator('.pgc-hint').click();
      assert.equal(await page.locator('.pgc-example').count(),6);
      await page.locator('.pgc-hints .pgc-close').click();
+     await page.waitForFunction(()=>!window.PandaApprovedBridge337.callPilot.snapshot().voiceBusy);
+     if(!(await page.locator('.pgc-text').evaluate(el=>el.open)))await page.locator('.pgc-text summary').click();
+     await page.locator('.pgc-text input').fill('我很好。');await page.locator('.pgc-text form button').click();
+     await page.waitForFunction(()=>document.querySelector('.pgc-zh').textContent.includes('你是学生吗')&&!window.PandaApprovedBridge337.callPilot.snapshot().voiceBusy,{},{timeout:20000});
+     await page.locator('.pgc-hint').click();assert.equal(await page.locator('.pgc-example').count(),1);
+     assert.equal(await page.locator('.pgc-example-zh').textContent(),'我是学生。');await page.locator('.pgc-example-play:not([disabled])').click();
+     await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='playing'&&x.src.endsWith('/woshixuesheng.mp3')),{},{timeout:15000});
+     await page.locator('.pgc-hints .pgc-close').click();
+     if(!(await page.locator('.pgc-text').evaluate(el=>el.open)))await page.locator('.pgc-text summary').click();
+     await page.locator('.pgc-text input').fill('我是学生。');await page.locator('.pgc-text form button').click();
+     await page.waitForFunction(()=>window.PandaApprovedBridge337.callPilot.snapshot().done===true);
     }
     if(level===2){
      const first=await page.locator('.pgc-zh').textContent();

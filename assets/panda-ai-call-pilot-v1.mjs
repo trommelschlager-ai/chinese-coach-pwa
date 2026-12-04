@@ -1,5 +1,5 @@
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
-import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=2';
+import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=3';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
 import {applyApprovedCallLayout} from './panda-ai-call-reference-v2.mjs?v=1';
 const params=new URLSearchParams(location.search);
@@ -114,7 +114,7 @@ async function mount(){
   b.callPilot?.pause();
   const line=b.snapshot().current||{},examples=classicHintsFor(line.hanzi||line.panda);
   const target=q('.pgc-examples');target.replaceChildren();q('.pgc-hint-status').textContent='';let unavailableAudio=0;
-  q('.pgc-hint-body').textContent=examples.length?'Прочитай пример и произнеси свой ответ.':'Для этой реплики пока нет подготовленных примеров.';
+  q('.pgc-hint-body').textContent=examples.length===1&&examples[0].zh==='我是学生。'?'Представь, что ты студент. Ответь полной фразой.':examples.length?'Прочитай пример и произнеси свой ответ.':'Для этой реплики пока нет подготовленных примеров.';
   for(const item of examples){
    const card=document.createElement('article');card.className='pgc-example';card.dataset.difficulty=item.level;
    const level=document.createElement('span');level.className='pgc-example-level';level.textContent=item.level;

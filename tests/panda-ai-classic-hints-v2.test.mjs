@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CLASSIC_HINTS,classicHintsFor,matchClassicHint} from '../assets/panda-ai-classic-hints-v2.mjs';
+import {CLASSIC_HINTS,classicHintsFor,matchClassicHint,withClassicStudentPractice} from '../assets/panda-ai-classic-hints-v2.mjs';
 import {dailyQuestions,checkDayAnswer} from '../assets/panda-hsk2-day-coach-v1.mjs';
 import {GREETINGS} from '../assets/panda-live-greetings.mjs';
 import {PILOT_LINES} from '../assets/panda-voice-pilot-engine.mjs';
 import {createCallRinger} from '../assets/panda-ai-call-ringer-v1.mjs';
 test('all eleven supported prompts have six distinct fully translated graded examples',()=>{
- assert.equal(Object.keys(CLASSIC_HINTS).length,11);
- for(const rows of Object.values(CLASSIC_HINTS)){
+ assert.equal(Object.keys(CLASSIC_HINTS).length,12);
+ for(const [question,rows] of Object.entries(CLASSIC_HINTS)){
+  if(question==='你是学生吗'){assert.equal(rows.length,1);assert.equal(rows[0].level,'Простой');assert.equal(rows[0].zh,'我是学生。');continue;}
   assert.equal(rows.length,6);assert.equal(new Set(rows.map(r=>r.zh)).size,6);
   assert.deepEqual(rows.map(r=>r.level),['Простой','Простой','Средний','Средний','Сложный','Сложный']);
   for(const row of rows){assert.match(row.zh,/\p{Script=Han}/u);assert.match(row.py,/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/u);assert.match(row.ru,/\p{Script=Cyrillic}/u)}
@@ -46,5 +47,16 @@ test('37 exact imported Xiaoxiao clips, matching Git blob checksums and non-empt
 test('every example in all eleven classic call prompt groups has exact audio',()=>{
  const ctx={window:{}};vm.runInNewContext(readFileSync(new URL('../assets/hsk2-lesson1-voice-v459.js',import.meta.url),'utf8'),ctx);
  const previous=globalThis.PandaGoHSK2Lesson1NativeAudioV459;globalThis.PandaGoHSK2Lesson1NativeAudioV459=ctx.window.PandaGoHSK2Lesson1NativeAudioV459;
- try{let count=0;for(const [q,rows] of Object.entries(CLASSIC_HINTS)){for(const r of rows){const clip=lookupClassicHintAudio(r.zh)||lookupApprovedPandaVoice(r.zh);assert.ok(clip?.src,q+': '+r.zh);count++;}}assert.equal(count,66);}finally{if(previous===undefined)delete globalThis.PandaGoHSK2Lesson1NativeAudioV459;else globalThis.PandaGoHSK2Lesson1NativeAudioV459=previous;}
+ try{let count=0;for(const [q,rows] of Object.entries(CLASSIC_HINTS)){for(const r of rows){const clip=lookupClassicHintAudio(r.zh)||lookupApprovedPandaVoice(r.zh);assert.ok(clip?.src,q+': '+r.zh);count++;}}assert.equal(count,67);}finally{if(previous===undefined)delete globalThis.PandaGoHSK2Lesson1NativeAudioV459;else globalThis.PandaGoHSK2Lesson1NativeAudioV459=previous;}
+});
+
+import {verifyAnswerFor} from '../assets/panda-voice-pilot-engine.mjs';
+test('lesson one call appends the student role-play and uses the exact existing Xiaoxiao hint',()=>{
+ const c=withClassicStudentPractice({id:1,lines:PILOT_LINES});const n=c.lines.length-1;
+ assert.equal(n,PILOT_LINES.length);assert.equal(c.lines[n].panda,'你是学生吗？');
+ assert.ok(verifyAnswerFor(c.lines,n,'我是学生。').ok);assert.equal(verifyAnswerFor(c.lines,n,'我学生').ok,false);assert.equal(verifyAnswerFor(c.lines,n,'学生').ok,false);
+ assert.equal(matchClassicHint('你是学生吗？','我是学生。')?.zh,'我是学生。');
+ const q=lookupApprovedPandaVoice('你是学生吗？');assert.ok(q?.src);
+ const clip=lookupClassicHintAudio('我是学生。');assert.equal(clip.src,'./assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3');
+ const bytes=readFileSync(new URL('../'+clip.src.slice(2),import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),'7514ec17a051415644b73b65d12011905ebfcb1fa3ce7f5c66af12196203c1ee');
 });
