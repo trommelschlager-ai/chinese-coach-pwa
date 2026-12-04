@@ -44,6 +44,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .dot[aria-current=true]:before{background:#9719d0;box-shadow:inset 0 1px 2px #e6b1ff}
 .notice{position:absolute;bottom:104px;left:8px;right:8px;z-index:4;padding:6px;background:#fff2db;border:1px solid #c99553;border-radius:8px;text-align:center;font-size:13px}.notice:empty{display:none}
 @media(max-height:700px){.screen{gap:3px;padding-inline:5px}.word{padding:2px 5px;gap:4px}.hanzi{font-size:clamp(19px,6vw,26px)}.py,.ru{font-size:12px}.write{min-height:44px}}
+.word{grid-template-columns:clamp(48px,20%,78px) minmax(0,1fr) clamp(67px,23vw,87px)}
+.word .audio{height:clamp(44px,7dvh,57px)}
+.word .audio:has(.purple-art){min-height:44px}
+.word .hanzi{font-weight:900}
+@media(max-height:700px){.word{grid-template-columns:clamp(43px,17%,65px) minmax(0,1fr) clamp(62px,22vw,78px);gap:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
