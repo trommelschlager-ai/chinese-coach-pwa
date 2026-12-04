@@ -52,7 +52,7 @@ function applyNew(root,{tone,G,URLS,SEL,GAPS}){
  const speaker=q('.pgc-speaker');speaker.classList.remove('pgc-round');q('.pgc-options .pgc-close').before(speaker);
  q('.pgc-text summary').setAttribute('aria-label','Написать');
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=9',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=20',import.meta.url).href;document.head.append(style);
  // Replace only the hero container with an accessible image crop. The source
  // rectangle includes the whole approved panda and adjacent street pixels.
  for(const phase of ['incoming','active']){
