@@ -57,6 +57,7 @@ with sync_playwright() as pw:
         page.goto(url)
         page.get_by_role('button',name='Начать урок').wait_for()
         assert page.locator('[data-original-layer="cover-start"]').count()==1
+        assert page.get_by_role('button',name='Начать урок').is_visible()
         assert page.locator('.street-cover-facts [data-original-layer]').count()==4
         snap(0);click('Начать урок');snap(1)
         assert page.locator('.approved-words-host .word').count()==8
@@ -116,6 +117,14 @@ with sync_playwright() as pw:
             snap(14+n)
             page.locator('.draft-builder-host #next').click()
         assert page.locator('[data-original-layer="challenge-mic"]').count()==1
+        microphone=page.locator('.purple-challenge-voice')
+        assert microphone.is_visible()
+        assert microphone.evaluate("""button => {
+            const r=button.getBoundingClientRect();
+            const parent=button.parentElement.getBoundingClientRect();
+            const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+            return r.width>=44 && r.height>=44 && r.top>=parent.top && r.bottom<=parent.bottom+1 && button.contains(top);
+        }"""), 'Challenge microphone must be visible, within scene, and hit-testable'
         assert page.locator('[data-original-layer="challenge-back"]').count()==1
         assert page.locator('[data-original-layer="challenge-next"]').count()==1
         snap(17)

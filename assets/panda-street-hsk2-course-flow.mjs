@@ -1480,7 +1480,18 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-voice>svg[data-original-layer]{max-width:116px;max-height:116px;filter:drop-shadow(0 0 7px #c34aff)}
           body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-replay>svg[data-original-layer]{width:100%;height:100%}
           body[data-screen=lesson][data-stage="6"] main .purple-challenge-navigation button:has(svg[data-original-layer]){background:transparent;border:0;box-shadow:none;padding:0}
-          @media(max-height:700px){body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene){max-width:100%;height:clamp(210px,45dvh,325px)}}
+          /* Keep the original scene and live microphone in one positioned layer stack. */
+          body[data-screen=lesson][data-stage="6"] main:has(.purple-challenge-brand){height:100dvh;min-height:100dvh;max-width:480px}
+          body[data-screen=lesson][data-stage="6"] main #view:has(.purple-challenge-brand){display:flex;flex-direction:column;min-height:0;flex:1}
+          body[data-screen=lesson][data-stage="6"] main #view:has(.purple-challenge-brand)>:not(.challenge-prompt-scene){flex-shrink:0}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene){position:relative;display:block;flex:1 1 0;min-height:0;height:auto;max-height:none;align-self:stretch}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice{position:absolute;z-index:3;left:50%;bottom:3%;transform:translateX(-50%);width:clamp(82px,26vw,116px);height:auto;aspect-ratio:1;overflow:visible}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice:active{transform:translateX(-50%) scale(.96)}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.challenge-question{z-index:2}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-brand{height:clamp(38px,7dvh,56px)}
+          body[data-screen=lesson][data-stage="6"] main:has(.purple-challenge-brand) .nav{flex:none;margin-top:0}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-entry:not([hidden]) textarea{min-height:44px;height:48px;resize:vertical}
+          @media(max-height:700px){body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice{width:clamp(68px,23vw,92px)}}
         `;
       }
       promptScene.append(scene,questionCard);
