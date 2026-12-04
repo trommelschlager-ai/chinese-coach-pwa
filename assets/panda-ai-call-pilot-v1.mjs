@@ -90,6 +90,15 @@ async function mount(){
   if(result.status==='idle'||result.status==='unavailable'){
    const actions=el('div','pgc-tone-actions');addTest(actions);if(result.status==='unavailable'){const details=el('button','pgc-tone-sample','Детали');details.type='button';details.onclick=openTone;actions.append(details)}tonePanel.append(actions);
   }
+  if(result.rawContour?.length>1&&result.status!=='measured'){
+   const raw=el('div','pgc-tone-row');raw.style.setProperty('--tone-count','1');
+   const cell=el('span','pgc-tone-cell');cell.append(el('small','pgc-tone-number','Твой голос · без привязки к слогам'));
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 280 48');svg.setAttribute('aria-label','Измеренная высота голоса без оценки тонов');
+   const points=result.rawContour.filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.y));const start=points[0]?.t??0,span=Math.max(.001,(points.at(-1)?.t??0)-start);
+   let d='';for(const [i,p] of points.entries()){d+=(i===0||p.break?' M':' L')+(6+268*(p.t-start)/span).toFixed(1)+' '+(24-Math.max(-20,Math.min(20,p.y*3.2))).toFixed(1);}
+   const path=document.createElementNS(svg.namespaceURI,'path');for(const [k,v] of Object.entries({d,fill:'none',stroke:'#26d9f2','stroke-width':'2','stroke-linecap':'round'}))path.setAttribute(k,v);svg.append(path);cell.append(svg);raw.append(cell);tonePanel.append(raw);toneDetailBody.append(raw.cloneNode(true));
+   tonePanel.append(el('span','pgc-tone-legend-mini',result.status==='processing'?'Распознаём слова…':'Слова не подтверждены · без оценки тонов'));
+  }
   if(result.syllables?.length){
    const row=el('div','pgc-tone-row');row.style.setProperty('--tone-count',String(result.syllables.length));for(const s of result.syllables)row.append(makeCurve(s));if(result.status==='measured'){tonePanel.append(row);row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Увеличить графики тонов');row.onclick=openTone;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTone()}};tonePanel.append(el('span','pgc-tone-legend-mini','┄ Учебная форма   ━ Твой голос'));}
    toneDetailBody.append(el('p','pgc-tone-phrase',result.phrase||''));
@@ -100,7 +109,7 @@ async function mount(){
   toneDetailBody.append(el('p','pgc-tone-info',result.status==='measured'?'Границы слогов приблизительные. Правильность тона пока не оценена.':stateText));
   if(result.signal){toneDetailBody.append(el('p','pgc-tone-info','Запись: '+result.signal.duration+' с · пик '+result.signal.peakDb+' дБFS · RMS '+result.signal.rmsDb+' дБFS · голосовых кадров: '+(result.voicedFrames??0)+' · усиление ×'+Number(result.signal.gain??1).toFixed(1)));if(result.status==='unavailable')toneDetailBody.append(el('p','pgc-tone-info','Повтори отдельно без записи экрана; при возможности открой в Chrome. График ученика отсутствует, если высота голоса не выделена.'));}
   if(result.referenceOnly)toneDetailBody.append(el('p','pgc-tone-info',result.contentAccepted?'Распознанный текст совпадает с допустимым ответом. Уверенность распознавания низкая; правильность тонов не оценена.':'Содержание записи не проверено. Результат не влияет на диалог.'));if(Number.isFinite(result.asrMs))toneDetailBody.append(el('p','pgc-tone-info','Распознавание: '+result.asrMs+' мс'));
-  if(Number.isFinite(result.recordingMs)){const fmt=x=>Number.isFinite(x)?(x/1000).toFixed(2)+' с':'—';toneDetailBody.append(el('p','pgc-tone-info','V17 · запись: '+fmt(result.recordingMs)+' · остановка: '+({silence:'автоматическая',limit:'лимит времени',manual:'ручная'}[result.endReason]||'—')+' · декодирование: '+fmt(result.decodeMs)+' · слова: '+fmt(result.asrMs)+' · высота голоса: '+fmt(result.pitchMs)+' · после остановки: '+fmt(result.analysisMs)));}
+  if(Number.isFinite(result.recordingMs)){const fmt=x=>Number.isFinite(x)?(x/1000).toFixed(2)+' с':'—';toneDetailBody.append(el('p','pgc-tone-info','V18 · запись: '+fmt(result.recordingMs)+' · остановка: '+({silence:'автоматическая',limit:'лимит времени',manual:'ручная'}[result.endReason]||'—')+' · декодирование: '+fmt(result.decodeMs)+' · слова: '+fmt(result.asrMs)+' · высота голоса: '+fmt(result.pitchMs)+' · после остановки: '+fmt(result.analysisMs)));}
   if(result.asrTiming){const t=result.asrTiming;const sec=v=>(v/1000).toFixed(2)+' с';toneDetailBody.append(el('p','pgc-tone-info','Модель: '+sec(t.modelWaitMs)+' · первый проход: '+sec(t.primaryMs)+' · повтор: '+sec(t.retryMs)+' · проходов: '+t.passes+' · режим: '+(t.streaming?'потоковый':'пакетный')+(Number.isFinite(t.tailMs)?' · остаток после Стоп: '+sec(t.tailMs):'')));}
   if(result.phrase&&bridge()?.callPilot?.hintAudio(result.phrase)){const sample=el('button','pgc-tone-sample','▶ Образец фразы');sample.type='button';sample.onclick=()=>{const p=bridge()?.callPilot;if(p&&!p.snapshot().voiceBusy&&!bridge()?.snapshot().active)p.playHint(result.phrase)};toneDetailBody.append(sample)}
   addTest(toneDetailBody);
