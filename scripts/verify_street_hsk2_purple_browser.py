@@ -9,6 +9,35 @@ out.mkdir(parents=True,exist_ok=True)
 url=environ.get('HSK2_TEST_URL','http://127.0.0.1:4173/panda-street-hsk2-pilot.html')
 refs=sorted(Path('docs/design-lock/lesson1-purple/screens').glob('*'))
 report=[]
+
+def full_viewport_reference(original, size):
+    """Fit the entire approved image with uniform scaling.
+    Extend only its outermost background pixels to remove empty margins.
+    The original file stays unchanged; padding is not original artwork.
+    """
+    w,h=size
+    fitted=ImageOps.contain(original,size,Image.Resampling.LANCZOS)
+    fw,fh=fitted.size
+    x,y=(w-fw)//2,(h-fh)//2
+    canvas=Image.new('RGB',size)
+    canvas.paste(fitted,(x,y))
+    if x:
+        canvas.paste(fitted.crop((0,0,1,fh)).resize((x,fh),Image.Resampling.NEAREST),(0,y))
+    if w-fw-x:
+        canvas.paste(fitted.crop((fw-1,0,fw,fh)).resize((w-fw-x,fh),Image.Resampling.NEAREST),(x+fw,y))
+    if y:
+        canvas.paste(canvas.crop((0,y,w,y+1)).resize((w,y),Image.Resampling.NEAREST),(0,0))
+    if h-fh-y:
+        canvas.paste(canvas.crop((0,y+fh-1,w,y+fh)).resize((w,h-fh-y),Image.Resampling.NEAREST),(0,y+fh))
+    return canvas, {'originalSize':list(original.size),'scaledSize':[fw,fh],
+                    'edgeExtension':[x,y,w-fw-x,h-fh-y]}
+
+(out/'COMPARISONS.txt').write_text(
+    'LEFT: entire approved reference, proportionally scaled, with edge extension only.\n'
+    'RIGHT: actual unmodified browser screenshot.\n'
+    'No original reference is cropped or stretched. The added edge pixels are not new approved art.\n'
+    'Reference sources remain in docs/design-lock/lesson1-purple/screens/.\n',
+    encoding='utf-8')
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=environ.get('HSK2_CHROMIUM'),args=['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
     for w,h in [(360,640),(393,740),(393,852),(412,915)]:
@@ -29,10 +58,11 @@ with sync_playwright() as pw:
             real=folder/(refs[n].stem+'.png')
             page.screenshot(path=real, animations='disabled')
             approved=Image.open(refs[n]).convert('RGB')
-            comparison=Image.new('RGB',(w*2,h),'#262626')
-            fit=ImageOps.contain(approved,(w,h))
-            comparison.paste(fit,((w-fit.width)//2,(h-fit.height)//2))
-            comparison.paste(Image.open(real),(w,0))
+            reference,geometry=full_viewport_reference(approved,(w,h))
+            report[-1]['referenceGeometry']=geometry
+            comparison=Image.new('RGB',(w*2,h))
+            comparison.paste(reference,(0,0))
+            comparison.paste(Image.open(real).convert('RGB'),(w,0))
             comparison.save(folder/(refs[n].stem+'-comparison.png'))
         page.goto(url)
         page.get_by_role('button',name='Начать урок').wait_for()
