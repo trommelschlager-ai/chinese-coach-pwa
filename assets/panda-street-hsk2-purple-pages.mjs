@@ -72,7 +72,7 @@ export function mountPurpleCover(host, {lesson, start}) {
     if(original.naturalWidth!==941||original.naturalHeight!==1672){
       screen.dataset.coverAsset='invalid';return;
     }
-    mountDecemberCover(screen,original.src,start);
+    mountDecemberCover(screen,original,start);
   };
   original.onerror=()=>{screen.dataset.coverAsset='pending';};
   original.src=new URL('../docs/design-lock/lesson1-purple/panda-street-l01-cover-approved-20261204.png',import.meta.url);
@@ -80,7 +80,8 @@ export function mountPurpleCover(host, {lesson, start}) {
 
 // Sample the original without recompression. Each band is independently fitted,
 // and extra decorative bands fill the remaining height without cropping the scene.
-function mountDecemberCover(screen,source,start){
+function mountDecemberCover(screen,original,start){
+  const source=original.src;
   const ns='http://www.w3.org/2000/svg';
   function band(name,y,height,mode='meet'){
     const svg=document.createElementNS(ns,'svg');
@@ -108,13 +109,13 @@ function mountDecemberCover(screen,source,start){
   const begin=control('',start,'december-cover-start');
   begin.setAttribute('aria-label','Начать урок');
   footer.append(begin);
-  const upper=band('top-fill',50,49,'slice');
-  upper.removeAttribute('data-cover-layer');
-  upper.classList.add('december-fill','december-fill-top');
-  const lower=band('bottom-fill',1572,100,'slice');
-  lower.removeAttribute('data-cover-layer');
-  lower.classList.add('december-fill','december-fill-bottom');
+  const upper=element('canvas','','december-fill december-fill-top');
+  const lower=element('canvas','','december-fill december-fill-bottom');
+  upper.setAttribute('aria-hidden','true');
+  lower.setAttribute('aria-hidden','true');
   screen.replaceChildren(heading,upper,top,scene,menu,list,footer,lower);
+  const cleanup=mountCoverEdgeFill(screen,original,upper,lower);
+  begin.onclick=()=>{cleanup();start();};
 }
 
 function navigation(screen, back, next, text, marker) {
@@ -317,4 +318,39 @@ export function mountPurpleTeaching(host, {kind, rows, back, next, practice, exa
   }
   navigation(screen,back,next,'Далее',undefined,kind==='writing'
     ? [art([9,353,68,33]),art([184,353,67,33])] : undefined);
+}
+
+// Edge extensions are sampled at the artwork's native horizontal scale, not
+// enlarged using SVG slice. Adjacent rows match the original exactly.
+function mountCoverEdgeFill(screen,original,upper,lower){
+  const paint=(canvas,top)=>{
+    const {width,height}=canvas.getBoundingClientRect();
+    if(!width||height<.5)return;
+    const h=Math.max(1,Math.round(height*941/width));
+    if(canvas.width===941&&canvas.height===h&&canvas.dataset.painted==='yes')return;
+    canvas.width=941;canvas.height=h;
+    const ctx=canvas.getContext('2d');
+    const n=top?49:100;
+    for(let y=0;y<h;y++){
+      const d=(top?h-1-y:y)%(n*2);
+      const offset=Math.min(d,n*2-1-d);
+      const sy=top?50+offset:1671-offset;
+      ctx.drawImage(original,0,sy,941,1,0,y,941,1);
+    }
+    // Fade distant extensions slightly, never the main art or its joining edge.
+    const edge=top?0:h, seam=top?h:0;
+    const gradient=ctx.createLinearGradient(0,edge,0,seam);
+    gradient.addColorStop(0,top?'rgba(5,16,63,.65)':'rgba(19,12,32,.38)');
+    gradient.addColorStop(.68,'rgba(0,0,0,0)');
+    gradient.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,941,h);
+    canvas.dataset.painted='yes';
+  };
+  const refresh=()=>{
+    if(!screen.isConnected){observer.disconnect();return;}
+    paint(upper,true);paint(lower,false);
+  };
+  const observer=new ResizeObserver(refresh);
+  observer.observe(upper);observer.observe(lower);refresh();
+  return ()=>observer.disconnect();
 }
