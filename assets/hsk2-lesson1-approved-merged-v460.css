@@ -867,3 +867,22 @@ html.course-layout body #app#app#app#app#app[data-view="2"] #pg433#pg433#pg433 .
 html.course-layout body #app#app#app#app#app[data-view="1"] #pg433#pg433#pg433 .premium-cover-hero{
   filter:brightness(1.2) saturate(.92) contrast(.98)!important;
 }
+
+/* User review refinements: brighter cover, neon lesson map, black play marks,
+   and consistent light-green forward actions. */
+html.course-layout body #app#app#app#app#app[data-view="1"] #pg433#pg433#pg433 .premium-cover-hero{
+  filter:brightness(1.32) saturate(.9) contrast(.97)!important;
+}
+html.course-layout body #app#app#app#app#app[data-view="1"] #pg433#pg433#pg433 .premium-cover-plan li{
+  border-color:#ef8be4!important;
+  box-shadow:0 0 5px #f55cdb,0 0 12px #ec45d6aa,0 0 20px #db40db55,inset 0 0 8px #f36cde38!important;
+}
+html.course-layout body #app#app#app#app#app[data-view] #pg433#pg433#pg433 button.orb .play{
+  border-left-color:#17121b!important;filter:none!important;
+}
+html.course-layout body #app#app#app#app#app[data-view] #pg433#pg433#pg433 .pg433-footer button#next:not(:disabled){
+  background:linear-gradient(180deg,#d9ffe1 0%,#aaf0b7 54%,#88df99 100%)!important;
+  border:1.5px solid #78cf89!important;color:#163d20!important;
+  -webkit-text-fill-color:#163d20!important;text-shadow:none!important;
+  box-shadow:inset 0 2px 2px #f1fff3,0 4px 0 #54ad68,0 6px 9px #4e9f6155!important;
+}
