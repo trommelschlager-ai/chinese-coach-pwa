@@ -272,7 +272,7 @@ try{
   previewPage=await previewBrowser.newPage({permissions:['microphone']});
   await previewPage.goto(base+'panda-voice-pilot.html',{waitUntil:'domcontentloaded'});
   const evidence=await previewPage.evaluate(async()=>{
-   const {createCallToneCapture}=await import('./assets/panda-ai-call-tone-capture-v1.mjs?v=19');
+   const {createCallToneCapture}=await import('./assets/panda-ai-call-tone-capture-v1.mjs?v=22');
    let resolveASR;const asr=new Promise(r=>{resolveASR=r});let asrReleased=false,transcriptCalls=0,early=null,final=null;
    const capture=createCallToneCapture({onChange:r=>{
     if(r.status==='processing'&&r.rawContour?.length>1&&!asrReleased)early=r;
