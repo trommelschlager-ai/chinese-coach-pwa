@@ -862,3 +862,8 @@ html.course-layout body #app#app#app#app#app[data-view="2"] #pg433#pg433#pg433 .
   color:#21172a!important;-webkit-text-fill-color:#21172a!important;
   background:none!important;text-shadow:none!important;
 }
+
+/* Slightly lift the approved dark cover artwork against the light course shell. */
+html.course-layout body #app#app#app#app#app[data-view="1"] #pg433#pg433#pg433 .premium-cover-hero{
+  filter:brightness(1.2) saturate(.92) contrast(.98)!important;
+}
