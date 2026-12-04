@@ -237,7 +237,11 @@ export function mountPurplePhrases(host, {items, index, available, play, open, b
     .original-phrases .line{min-width:0;min-height:0;gap:0;line-height:1.04;overflow-wrap:anywhere}
     .original-phrases .line strong{font-size:clamp(15px,2.5dvh,23px);font-weight:900}
     .original-phrases .line span{font-size:clamp(10px,1.58dvh,14px);font-weight:620}
-    .original-phrases .hear{min-height:44px;height:44px}
+    .original-phrases .hear{min-height:44px;height:44px;min-width:0;width:100%;display:flex;align-items:center;justify-content:center}
+    .original-phrases .hear svg[data-phrase-skin]{flex:none;width:100%;height:100%;max-height:44px;display:block}
+    .original-phrases .hear:disabled{opacity:.45}
+    .original-phrases nav .nav-arrow{width:clamp(72px,27vw,105px)}
+    .original-phrases nav svg[data-phrase-skin]{height:44px;width:100%}
     .original-phrases nav{flex:none;min-height:44px;margin-top:1px}
     .original-phrases nav .nav-arrow{width:clamp(65px,27vw,105px)}
     .original-phrases nav button>svg{max-height:44px}
@@ -271,7 +275,8 @@ export function mountPurplePhrases(host, {items, index, available, play, open, b
     const skin=art(isSecond?[187,90,54,30]:[182,90,58,32]);
     skin.dataset.phraseSkin='audio';
     skin.style.clipPath='inset(5% 3% 6% 3% round 99px)';
-    hear.append(skin);
+    hear.setAttribute('aria-label','Прослушать '+item[0]);
+    hear.replaceChildren(skin);
     row.append(order,line,hear);
     list.append(row);
   }
