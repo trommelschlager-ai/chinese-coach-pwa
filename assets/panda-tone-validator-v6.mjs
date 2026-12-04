@@ -119,6 +119,27 @@ export function partialVoicedEvidence(analysis){
  });
 }
 
+// V29: retain measured contiguous runs even if other parts of the syllable
+// are unvoiced or missing. This is diagnostic evidence, not a full contour.
+export function partialVoicedEvidenceV29(analysis){
+ if(analysis?.status!=='candidate'||!Array.isArray(analysis.syllables)||!Array.isArray(analysis.points))return [];
+ return analysis.syllables.map(s=>{
+  if(s.contour||!Number.isFinite(s.start)||!Number.isFinite(s.end)||s.end<=s.start)return null;
+  const voiced=analysis.points.filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.hz)&&p.hz>0&&p.t>=s.start&&p.t<s.end);
+  const runs=[];let run=[];
+  const keep=()=>{if(run.length>=5&&run.at(-1).t-run[0].t>=.039999)runs.push(run);run=[]};
+  for(const p of voiced){
+   const prev=run.at(-1);
+   if(prev&&(p.break||p.t<=prev.t||p.t-prev.t>.025||Math.abs(12*Math.log2(p.hz/prev.hz))>6))keep();
+   run.push(p);
+  }
+  keep();
+  if(!runs.length)return null;
+  const covered=runs.reduce((n,r)=>n+r.at(-1).t-r[0].t,0);
+  return {token:s.token,status:'partial-voiced-fragment',start:s.start,end:s.end,coverage:Math.min(1,covered/(s.end-s.start)),points:runs.flatMap(r=>r.map((p,i)=>({t:p.t,hz:p.hz,break:i===0}))),grade:null,boundaries:'estimated',canAffectProgress:false};
+ });
+}
+
 function readAudio(buffer, tokens) {
   const rate = buffer?.sampleRate;
   if (!Number.isFinite(rate) || rate < 8000 || rate > 192000 ||
