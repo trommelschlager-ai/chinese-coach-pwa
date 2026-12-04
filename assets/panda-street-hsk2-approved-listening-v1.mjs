@@ -299,6 +299,20 @@ let heard=false,revealed=false,running=false,rate=1,token=0;const durations=[];
      .screen.purple-listening .player .wave{height:29px;gap:1px}
    }
  `;
+ if(opts.purple)style.textContent+=`
+   /* CI614: remove the obsolete 180px hero minimum after separating
+      the portrait from the playback controls. Retain the actual controls. */
+   .screen.purple-listening .hero{min-height:0;flex:0 0 auto;grid-template-columns:minmax(0,1fr)}
+   .screen.purple-listening .hero .player{min-height:52px;grid-column:1/-1}
+   .screen.purple-listening .hero .panda-art[hidden]{display:none}
+   @media(max-height:780px){
+     .screen.purple-listening .listening-approved-portrait{height:clamp(64px,12dvh,94px);max-height:94px;aspect-ratio:auto}
+     .screen.purple-listening .quiz{gap:5px;align-content:space-evenly;min-height:0}
+     .screen.purple-listening .choice{min-height:44px;padding-block:4px}
+     .screen.purple-listening .instruction{padding-block:3px;margin:0}
+     .screen.purple-listening .hero .player{padding:2px;min-height:48px}
+   }
+ `;
  const playLabel=opts.dialog?'Воспроизвести диалог':'Воспроизвести фразу';
  play.setAttribute('aria-label',playLabel);
  root.querySelector('.quiz h2').remove();
