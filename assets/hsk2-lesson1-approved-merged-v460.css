@@ -838,3 +838,21 @@ html.course-layout body #app#app#app.app[data-view="1"] footer #next::before{dis
 html.course-layout body #app#app#app #pg433#pg433 .pg433-back{color:#21172a!important;-webkit-text-fill-color:#21172a!important;opacity:1!important;filter:none!important}
 html.course-layout body #app#app#app #pg433#pg433 .pg433-back :is(svg,path){color:#21172a!important;stroke:#21172a!important;fill:none!important;opacity:1!important}
 html.course-layout body #app#app#app[data-view="2"] #pg433#pg433 .pg433-title small{color:#24152d!important;-webkit-text-fill-color:#24152d!important;text-shadow:none!important}
+
+/* High-priority final correction for the cover footer and Chinese header label. */
+html.course-layout body #app#app#app#app#app[data-view="1"] footer.pg433-footer{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-content:stretch!important;
+}
+html.course-layout body #app#app#app#app#app[data-view="1"] footer.pg433-footer button#next{
+ grid-column:1!important;justify-self:stretch!important;align-self:stretch!important;
+ width:100%!important;min-width:100%!important;max-width:none!important;min-height:60px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;
+ padding:8px 18px!important;font-size:clamp(17px,5vw,21px)!important;
+}
+html.course-layout body #app#app#app#app#app[data-view="1"] footer.pg433-footer button#back{display:none!important}
+html.course-layout body #app#app#app#app#app[data-view="2"] #pg433#pg433#pg433 .pg433-title small{
+ color:#21172a!important;-webkit-text-fill-color:#21172a!important;text-shadow:none!important;
+}
+html.course-layout body #app#app#app#app#app #pg433#pg433#pg433 button.pg433-back{
+ color:#21172a!important;-webkit-text-fill-color:#21172a!important;opacity:1!important;filter:none!important;
+}
