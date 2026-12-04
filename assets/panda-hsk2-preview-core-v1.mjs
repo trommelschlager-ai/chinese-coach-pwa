@@ -967,7 +967,7 @@ async function startRecognition(skipTone=false){
   r=new Speech();r.lang='zh-CN';r.continuous=false;r.interimResults=false;r.maxAlternatives=5;
  }catch{showMicRecovery('Браузер не смог создать сеанс распознавания. Открой ссылку в Chrome.');return}
  recognition=r;const token=++epoch;state.active=true;micActivatedAt=Date.now();
- let heard=false,failed=false,started=false,audioStarted=false,toneCaptureStarted=false;
+ let heard=false,failed=false,started=false,audioStarted=false,toneCaptureStarted=false,speechEndedAt=null;
  const valid=()=>recognition===r&&epoch===token;
  const fail=(message,unheard=false)=>{
   if(!valid())return;
@@ -988,7 +988,7 @@ async function startRecognition(skipTone=false){
  r.onspeechstart=()=>{if(valid()){clearTimeout(speechEndTimer);note('🎙 Слышу речь, распознаю китайский…')}};
  // Request final transcription when Android Chrome detects the end of actual speech.
  // r.stop() finalizes audio; unlike abort() it can still deliver the final result.
- r.onspeechend=()=>{if(!valid()||heard)return;note('⏳ Речь закончилась. Распознаю китайскую фразу…');clearTimeout(speechEndTimer);speechEndTimer=setTimeout(()=>{if(valid()&&!heard){try{r.stop()}catch{fail('Не удалось завершить распознавание. Попробуй написать фразу или повтори ещё раз.')}}},1100)};
+ r.onspeechend=()=>{if(!valid()||heard)return;speechEndedAt=performance.now();note('⏳ Речь закончилась. Распознаю китайскую фразу…');clearTimeout(speechEndTimer);speechEndTimer=setTimeout(()=>{if(valid()&&!heard){try{r.stop()}catch{fail('Не удалось завершить распознавание. Попробуй написать фразу или повтори ещё раз.')}}},callTone&&toneCaptureStarted?200:1100)};
  r.onresult=e=>{
   if(!valid())return;
   clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);
@@ -1002,7 +1002,7 @@ async function startRecognition(skipTone=false){
   // Otherwise Android can later say 'speech not recognized' after Panda replied.
   clearTimeout(watchdog);
   const confidence=selected.confidence;
-  if(toneCaptureStarted)callTone?.finish(text,selected.recovered?null:confidence);
+  if(toneCaptureStarted)callTone?.finish(text,selected.recovered?null:confidence,false,{speechEndToTranscriptMs:speechEndedAt===null?null:Math.round(performance.now()-speechEndedAt)});
   stopRecognition();
   if(selected.recovered||confidence===null||confidence<.65){
    // The ASR transcript is uncertain: the learner must approve it before any dialogue update.
