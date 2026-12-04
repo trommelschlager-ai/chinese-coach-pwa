@@ -1,5 +1,5 @@
 {
-  "version": 601,
+  "version": 602,
   "bytes": 132031436,
   "files": [
     "./assets/panda-ai-call-reference-v1.mjs?v=2",
@@ -4289,11 +4289,11 @@
     "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone11",
     "./assets/panda-ai-call-pilot-v1.mjs?v=26",
     "./assets/panda-tone-local-asr-v1.mjs?v=3",
-    "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone16",
-    "./assets/panda-tone-local-asr-v1.mjs?v=16",
-    "./assets/panda-ai-call-tone-targets-v1.mjs?v=12",
-    "./assets/panda-ai-call-tone-worker-v1.mjs?v=14",
-    "./assets/panda-ai-call-tone-capture-v1.mjs?v=16",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone17",
+    "./assets/panda-tone-local-asr-v1.mjs?v=17",
+    "./assets/panda-ai-call-tone-targets-v1.mjs?v=17",
+    "./assets/panda-ai-call-tone-worker-v1.mjs?v=17",
+    "./assets/panda-ai-call-tone-capture-v1.mjs?v=17",
     "./assets/panda-tone-endpoint-v1.mjs?v=13",
     "./assets/panda-tone-validator-v6.mjs?v=14"
   ]
