@@ -1159,7 +1159,13 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       if (lessonOneCallLanguageControls) {
         document.getElementById('home').closest('header').hidden=true;
         document.getElementById('progress').hidden=true;
-        view.prepend(streetBrand('street-messages-brand'));
+        const brand=purpleArt('01-words.png',[244,482],[0,0,244,30]);
+        brand.classList.add('street-messages-brand');
+        brand.removeAttribute('aria-hidden');
+        brand.setAttribute('role','img');
+        brand.setAttribute('aria-label','Panda Street HSK2');
+        brand.style.cssText='display:block;width:100%;height:auto;aspect-ratio:244/30';
+        view.prepend(brand);
       }
       const messageIcon=(name,rect)=>lessonOneCallLanguageControls?streetIcon(name):approvedCrop('02','05-messages.png',rect);
       title.replaceChildren(messageIcon('speech',[26,237,148,146]),el('span','Сообщения от панды','message-title-text'));
@@ -1267,7 +1273,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       } else if(!callEnded)host.append(callTrim(callActive));
       if(callActive)host.append(callTimer());
       if(!callActive){
-        host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p',callEnded?'Учебный звонок':'Входящий учебный звонок','call-caption'));
+        host.append(el('div',callEnded?'Разговор завершён':'熊猫来电','zh'),el('h2',callEnded?'Panda Street':'Panda Street звонит…'),el('p',callEnded?'Учебный звонок':lessonOneCallLanguageControls?'Входящий AI-звонок':'Входящий учебный звонок','call-caption'));
         if(callEnded&&callLastLine){
           const farewell=[callLastLine.zh,callLastLine.py,callLastLine.ru],status=statusLine();
           host.append(phrase(farewell));
