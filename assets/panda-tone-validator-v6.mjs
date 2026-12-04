@@ -118,6 +118,32 @@ export function analyzePrompt(buffer, tokens, {precomputedPitch=null}={}) {
   return measureSyllables(points, tokens, intervals, 'energy');
 }
 
+// Research only: independent ASR word intervals constrain the existing
+// energy partition. Multi-character words still require acoustic subdivision.
+// Neither word timestamps nor this output prove correct syllable boundaries.
+export function analyzeWordConstrainedPrompt(buffer,tokens,wordTimings,{precomputedPitch=null}={}){
+ const unavailable=status=>({status,syllables:[],points:[],grade:null});
+ const audio=readAudio(buffer,tokens);
+ if(!audio||!Array.isArray(wordTimings)||!wordTimings.length)return unavailable('unverified-word-alignment');
+ const {samples,rate}=audio,duration=samples.length/rate;
+ if(wordTimings.some(w=>typeof w?.word!=='string'||!Number.isFinite(w.confidence)||w.confidence<.85)||wordTimings.map(w=>w.word).join('')!==tokens.join(''))return unavailable('unverified-word-alignment');
+ const {frames,step}=energyFrames(samples,rate);
+ let previousEnd=0,index=0;const intervals=[];
+ for(const word of wordTimings){
+  const count=Array.from(word.word).length;
+  if(!Number.isFinite(word.start)||!Number.isFinite(word.end)||word.start<previousEnd-.001||word.end>duration+.001||word.end<=word.start||count<1)return unavailable('unverified-word-alignment');
+  const first=Math.max(0,Math.ceil(word.start/step-1e-6)),end=Math.min(frames.length,Math.floor(word.end/step+1e-6));
+  if(end-first<Math.ceil(MIN_SECONDS/step)*count)return unavailable('insufficient-boundary-evidence');
+  const peak=Math.max(...frames.slice(first,end));
+  if(peak<.001)return unavailable('insufficient-signal');
+  const cuts=partition(frames,{first,end,peak},step,count);
+  if(!cuts)return unavailable('insufficient-boundary-evidence');
+  intervals.push(...cuts);index+=count;previousEnd=word.end;
+ }
+ if(index!==tokens.length)return unavailable('unverified-word-alignment');
+ return measureSyllables(precomputedPitch??wordPitch(buffer),tokens,intervals,'asr-word-constrained-research');
+}
+
 function measureSyllables(points, tokens, intervals, boundarySource) {
   return {
     status: 'candidate',
