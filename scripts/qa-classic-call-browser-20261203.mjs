@@ -224,6 +224,18 @@ try{
   const fit=await panel.evaluate(p=>{const box=p.getBoundingClientRect();const label=p.querySelector('.pgc-tone-label').getBoundingClientRect();const row=p.querySelector('.pgc-tone-row').getBoundingClientRect();const button=p.querySelector('button').getBoundingClientRect();return label.top>=box.top-1&&label.bottom<=row.top+1&&row.bottom<=button.top+1&&button.bottom<=box.bottom+1&&row.height>10});
   assert.ok(fit,'Four syllables, label and confirmation must fit without overlapping');
   await page.screenshot({path:dir+'/tone-v20-four-syllables-confirmation.png'});
+  await page.evaluate(()=>{
+   const bridge=window.PandaApprovedBridge337,original=bridge.callPilot.tone();
+   const partial={token:'是',status:'partial-voiced-fragment',start:.42,end:.64,coverage:.318,points:Array.from({length:8},(_,i)=>({t:.4325+i*.01,hz:324-i*4})),grade:null,canAffectProgress:false};
+   bridge.callPilot={...bridge.callPilot,tone:()=>({...original,id:901,syllables:original.syllables.map(s=>s.han==='是'?{...s,partial}:s)})};
+  });
+  await page.waitForFunction(()=>document.querySelector('.pgc-tone-summary [data-measured=partial]'));
+  assert.equal(await panel.locator('[data-measured=partial] svg path[stroke="#f9c76b"]').count(),1);
+  assert.equal(await panel.locator('[data-measured=false]').count(),1);
+  assert.equal(await panel.locator('[data-measured=partial] svg path[stroke="#26d9f2"]').count(),0);
+  await page.screenshot({path:dir+'/tone-v22-partial-voice-fragment.png'});
+  results.push({tag:'tone-v22-partial-voice-fragment-ui',status:'pass'});
+
   await page.evaluate(()=>{window.PandaApprovedBridge337.callPilot=window.originalTonePilot;delete window.originalTonePilot});
   results.push({tag:'tone-v20-four-syllables-confirmation-layout',status:'pass'});
 
