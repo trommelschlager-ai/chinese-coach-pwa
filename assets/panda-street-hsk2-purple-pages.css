@@ -283,3 +283,9 @@ nav span {font-weight:850;font-variant-numeric:tabular-nums}
 .december-cover-start:active{background:#ffffff20}
 .cover-accessible{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0!important}
 @media (min-aspect-ratio: 3/4){.screen.december-approved-cover{width:min(100%,calc(100dvh * .63));margin-inline:auto}}
+
+/* Final approved cover: preserve the entire meaningful image. */
+.screen.december-approved-cover {width:min(100%,calc(100dvh * 941 / 1622));margin-inline:auto;grid-template-rows:minmax(0,1fr) auto auto auto auto minmax(0,2fr);background:#09164d;align-content:stretch}
+.december-approved-cover>svg[data-cover-layer=characters]{aspect-ratio:941/444;height:auto;align-self:stretch}
+.december-approved-cover>svg.december-fill{width:100%;height:100%;min-height:0;align-self:stretch;overflow:hidden;transform:scaleY(-1)}
+.december-cover-start{inset:5% 10% auto;width:80%;height:56%;min-height:44px}
