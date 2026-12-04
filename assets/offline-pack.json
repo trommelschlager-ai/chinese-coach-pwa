@@ -4287,14 +4287,14 @@
     "./assets/panda-tone-local-asr-v1.mjs?v=2",
     "./assets/panda-tone-endpoint-v1.mjs",
     "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone11",
-    "./assets/panda-ai-call-pilot-v1.mjs?v=30",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=32",
     "./assets/panda-tone-local-asr-v1.mjs?v=3",
-    "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone19",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone22",
     "./assets/panda-tone-local-asr-v1.mjs?v=19",
     "./assets/panda-ai-call-tone-targets-v1.mjs?v=17",
-    "./assets/panda-ai-call-tone-worker-v1.mjs?v=18",
-    "./assets/panda-ai-call-tone-capture-v1.mjs?v=19",
+    "./assets/panda-ai-call-tone-worker-v1.mjs?v=22",
+    "./assets/panda-ai-call-tone-capture-v1.mjs?v=22",
     "./assets/panda-tone-endpoint-v1.mjs?v=13",
-    "./assets/panda-tone-validator-v6.mjs?v=14"
+    "./assets/panda-tone-validator-v6.mjs?v=22"
   ]
 }
