@@ -29,7 +29,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    if(active!==s||s.discard){stream.getTracks().forEach(t=>t.stop());return false}
    s.stream=stream;s.recorder=new MediaRecorder(stream);
    // Load pitch code while the learner speaks, rather than after ASR finishes.
-   try{worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=17',import.meta.url),{type:'module'})}catch{}
+   try{worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=18',import.meta.url),{type:'module'})}catch{}
    s.recorder.ondataavailable=e=>{if(!s.discard&&e.data?.size)s.chunks.push(e.data)};
    s.recorder.onerror=()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-error'})}};
    s.recorder.start(250);s.startedAt=performance.now();s.timer=setTimeout(()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-too-long'})}},17500);
@@ -43,7 +43,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
  }
  async function analyze(blob,id,target,referenceOnly=false,manual=false,local=null,endedAt=performance.now(),timing={}){
   const elapsed=()=>Math.round(performance.now()-endedAt);
-  let context=null;
+  let context=null,rawContour=[],previewDone=Promise.resolve(),previewTimer=0;
   try{
    if(!blob.size)throw Error('empty-recording');
    const C=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -54,19 +54,22 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    const rawSamples=Float32Array.from(decoded.getChannelData(0));
    const samples=local?trimToneMargins(rawSamples,decoded.sampleRate):rawSamples;
    const decodeMs=elapsed();
-   worker??=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=17',import.meta.url),{type:'module'});
+   worker??=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=18',import.meta.url),{type:'module'});
    const job=worker;const copy=Float32Array.from(samples);
-   job.postMessage({phase:'prepare',sampleRate:decoded.sampleRate,samples:copy},[copy.buffer]);
+   let finishPreview;previewDone=new Promise(resolve=>{finishPreview=resolve;previewTimer=setTimeout(resolve,2000)});
+   const handlePreview=data=>{if(data?.phase!=='preview')return false;clearTimeout(previewTimer);rawContour=Array.isArray(data.contour)?data.contour:[];if(worker===job&&id===seq&&enabled&&rawContour.length>1)publish('processing',{phrase:'',rawContour,referenceOnly:true,...timing,decodeMs,pitchMs:data.pitchMs,previewMs:elapsed()});finishPreview();return true;};
+   job.onmessage=e=>handlePreview(e.data);job.onerror=()=>{clearTimeout(previewTimer);finishPreview()};
+   job.postMessage({phase:'prepare',preview:!!local,sampleRate:decoded.sampleRate,samples:copy},[copy.buffer]);if(!local){clearTimeout(previewTimer);finishPreview()}
    let contentAccepted=false,asrMs=null,transcriptMs=null,candidate=null,recognizedText=null,asrTiming=null;
-   if(local){const t=performance.now();const transcript=await local.recognize(samples,decoded.sampleRate);asrMs=Math.round(performance.now()-t);asrTiming=transcript.timing??null;if(id!==seq||!enabled||!local.valid())return;candidate=transcript.candidate?.text||null;recognizedText=transcript.text;target=callToneTarget(candidate||recognizedText);referenceOnly=!!candidate||!Number.isFinite(transcript.confidence)||transcript.confidence<.85;transcriptMs=elapsed();contentAccepted=local.onTranscript(transcript)===true;if(!target){terminateWorker();publish('unavailable',{phrase:recognizedText,reason:recognizedText?'unsupported-phrase':'asr-no-text',candidate,recognizedText,referenceOnly,...timing,decodeMs,asrMs,asrTiming,transcriptMs,analysisMs:elapsed()});return;}}
+   if(local){const t=performance.now();const transcript=await local.recognize(samples,decoded.sampleRate);asrMs=Math.round(performance.now()-t);asrTiming=transcript.timing??null;if(id!==seq||!enabled||!local.valid())return;candidate=transcript.candidate?.text||null;recognizedText=transcript.text;target=callToneTarget(candidate||recognizedText);referenceOnly=!!candidate||!Number.isFinite(transcript.confidence)||transcript.confidence<.85;transcriptMs=elapsed();contentAccepted=local.onTranscript(transcript)===true;if(!target){await previewDone;if(id!==seq||!enabled)return;terminateWorker();publish('unavailable',{phrase:recognizedText,reason:recognizedText?'unsupported-phrase':'asr-no-text',rawContour,candidate,recognizedText,referenceOnly:true,...timing,decodeMs,asrMs,asrTiming,transcriptMs,analysisMs:elapsed()});return;}}
    // Record actual signal characteristics for diagnosis only. No grade from volume.
    let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
    const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
-   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual,contentAccepted,...timing,decodeMs,asrMs,asrTiming,transcriptMs,pitchMs:data?.pitchMs??null,analysisMs:elapsed(),candidate,recognizedText})};
-   job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
+   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual,contentAccepted,...timing,decodeMs,asrMs,asrTiming,transcriptMs,pitchMs:data?.pitchMs??null,analysisMs:elapsed(),candidate,recognizedText,rawContour})};
+   job.onmessage=e=>{if(!handlePreview(e.data))complete(e.data)};job.onerror=()=>complete({reason:'worker-error'});
    workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),20000);
    job.postMessage({phase:'align',text:local?(candidate||recognizedText||target.zh):target.zh});
-  }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target?.zh||'',reason:local?'local-asr-failed':'decode-or-worker',manual,referenceOnly})}
+  }catch{await previewDone;if(id===seq&&enabled){terminateWorker();publish('unavailable',{phrase:target?.zh||'',reason:local?'local-asr-failed':'decode-or-worker',rawContour,manual,referenceOnly:true})}}
   finally{if(local&&local.valid())local.onDone();if(context)try{await context.close()}catch{}}
  }
  function finish(text,confidence,referenceOnly=false,local=null,endReason='manual'){
