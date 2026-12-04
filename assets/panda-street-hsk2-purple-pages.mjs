@@ -194,6 +194,67 @@ export function mountPurplePhrases(host, {items, index, available, play, open, b
   const offset = isSecond ? 8 : 0;
   const {screen,art} = page(host,isSecond?'03-phrases-b.png':'02-phrases-a.png',isSecond?[251,482]:[250,482],'Разговорные фразы',2);
   screen.classList.add('original-phrases');
+  // Original decorative artwork only: keep curriculum text and navigation live.
+  const source = isSecond ? '03-phrases-b.png' : '02-phrases-a.png';
+  const width = isSecond ? 251 : 250;
+  screen.style.setProperty('--original-frame', 'url("' + new URL('../docs/design-lock/lesson1-purple/screens/' + source, import.meta.url).href + '")');
+  const brand = screen.querySelector('.brand');
+  const stage = screen.querySelector('.stage');
+  const title = screen.querySelector('h1');
+  const originalBrand = art([0,0,width,30]);
+  originalBrand.dataset.phraseSkin = 'brand';
+  brand.removeAttribute('style');
+  brand.replaceChildren(originalBrand);
+  brand.setAttribute('role','img');
+  brand.setAttribute('aria-label','Panda Street HSK2');
+  const band = element('div','','phrase-stage-band');
+  const left = art([0,30,61,23]);
+  const right = art([width-61,30,61,23]);
+  left.dataset.phraseSkin = 'lantern-left';
+  right.dataset.phraseSkin = 'lantern-right';
+  stage.replaceWith(band);
+  band.append(left,stage,right);
+  const titleIcon = art([25,53,43,29]);
+  titleIcon.dataset.phraseSkin = 'title-icon';
+  title.replaceChildren(titleIcon,element('span','Разговорные фразы'),element('small',items.length+'句'));
+  title.lastElementChild.lang = 'zh-Hans';
+  const style = element('style');
+  style.textContent = `
+    .screen.original-phrases{isolation:isolate;overflow:hidden;border:7px solid #d38c29;border-image:var(--original-frame) 8 7 8 7 stretch;padding:0 3px 3px;gap:2px;background:linear-gradient(90deg,#ffdfa4,#ffefcc 9%,#fff0cf 91%,#efb45e)}
+    .original-phrases .brand{height:auto;min-height:0;flex:none;display:block;margin:-6px -3px 0;width:calc(100% + 6px)}
+    .original-phrases .brand svg{display:block;width:100%;height:auto}
+    .phrase-stage-band{position:relative;isolation:isolate;width:100%;height:clamp(23px,3.8dvh,34px);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;margin-top:-1px;border-radius:0 0 11px 11px;background:linear-gradient(#563024,#a55b29 58%,#e0a14c)}
+    .phrase-stage-band>svg{position:absolute;z-index:-1;top:0;width:25%;height:100%;display:block;pointer-events:none}
+    .phrase-stage-band>svg:first-child{left:0}
+    .phrase-stage-band>svg:last-child{right:0}
+    .phrase-stage-band .stage{white-space:nowrap;min-width:43%;text-align:center;padding:2px 12px;font-size:clamp(14px,4.2vw,19px);background:linear-gradient(#fffdf0,#ffe5a7 70%,#ffd17f);box-shadow:inset 0 1px 2px #fff,0 1px 3px #64341b}
+    .original-phrases h1{flex:none;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:1px 5px;border:2px solid #d79835;border-radius:99px;background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a);box-shadow:inset 0 1px 2px white,0 2px 2px #9f571e99;font-size:clamp(15px,4.8vw,22px);font-weight:900}
+    .original-phrases h1 svg{width:clamp(30px,12vw,48px);height:auto;flex:none;display:block}
+    .original-phrases h1 small{font-size:.77em;white-space:nowrap}
+    .original-phrases .phrases{gap:1px}
+    .original-phrases .phrases li{min-height:0;grid-template-columns:clamp(27px,9vw,38px) minmax(0,1fr) clamp(58px,22vw,88px);gap:4px;padding:0 4px;border-radius:clamp(11px,3.8vw,16px);border-color:#d4a36a;background:linear-gradient(155deg,#fffaf0,#fff0d6 64%,#ffe4b6);box-shadow:inset 0 1px 2px #fffdf6,inset 0 -2px 3px #dca35b55,0 1px 2px #95521b44}
+    .original-phrases .order{width:100%;aspect-ratio:1;border:1px solid #d1a260;background:radial-gradient(circle at 34% 25%,#fffef1,#ffdf94 75%,#e7ae54);box-shadow:inset 0 1px 2px white,0 2px 2px #b07a3544;font-weight:900}
+    .original-phrases .line{min-width:0;min-height:0;gap:0;line-height:1.04;overflow-wrap:anywhere}
+    .original-phrases .line strong{font-size:clamp(15px,2.5dvh,23px);font-weight:900}
+    .original-phrases .line span{font-size:clamp(10px,1.58dvh,14px);font-weight:620}
+    .original-phrases .hear{min-height:44px;height:44px}
+    .original-phrases nav{flex:none;min-height:44px;margin-top:1px}
+    .original-phrases nav .nav-arrow{width:clamp(65px,27vw,105px)}
+    .original-phrases nav button>svg{max-height:44px}
+    .original-phrases .status:not(:empty){position:absolute;z-index:5;bottom:55px;inset-inline:8px;padding:5px;background:#fff2db;border:1px solid #c99553;border-radius:8px}
+    .original-phrases{position:relative}
+    @media(max-height:700px){
+      .screen.original-phrases{border-width:5px;padding-inline:2px;gap:1px}
+      .original-phrases .brand{margin:-4px -2px 0;width:calc(100% + 4px)}
+      .phrase-stage-band{height:23px}
+      .phrase-stage-band .stage{font-size:14px;padding-block:1px}
+      .original-phrases h1 svg{width:32px}
+      .original-phrases .phrases li{grid-template-columns:26px minmax(0,1fr) clamp(54px,19vw,72px);gap:3px}
+      .original-phrases .line strong{font-size:15px}
+      .original-phrases .line span{font-size:10px}
+    }
+  `;
+  screen.getRootNode().append(style);
   const status = element('output','','status');
   status.setAttribute('role','status');
   const list = element('ol','','phrases');
@@ -218,7 +279,7 @@ export function mountPurplePhrases(host, {items, index, available, play, open, b
   navigation(screen,back,next,'Далее',(index+1)+'/2');
   const nav=screen.querySelector('nav');
   for(const [button,kind,rect] of [[nav.firstElementChild,'back',[6,437,68,39]],[nav.lastElementChild,'next',[175,437,69,39]]]){
-    const skin=art(rect);skin.dataset.phraseSkin=kind;
+    const skin=art(isSecond && kind==='next' ? [177,437,68,39] : rect);skin.dataset.phraseSkin=kind;
     skin.style.clipPath='inset(4% 3% 4% 3% round 99px)';
     button.replaceChildren(skin);
   }
