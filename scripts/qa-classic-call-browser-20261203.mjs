@@ -212,6 +212,21 @@ try{
   assert.ok(cb.y+cb.height<=852+1,'All controls in viewport');
   assert.ok(Math.abs(hero.width/hero.height-842/425)<.03,'Panda artwork must not be stretched');
   await page.screenshot({path:dir+'/tone-approved-top-layout.png'});
+  // V20 layout regression: synthetic result only, not pronunciation evidence.
+  await page.evaluate(()=>{
+   const bridge=window.PandaApprovedBridge337;window.originalTonePilot=bridge.callPilot;
+   const syllables=[['我','wǒ',3,[0,-1,-2,-3,-4]],['是','shì',4,null],['学','xué',2,[-2,-1,0,1,2]],['生','sheng',0,null]].map(([han,py,expected,shape])=>({han,py,expected,lexical:expected,shape,guide:expected===4?[3,2,0,-2,-3]:null}));
+   bridge.callPilot={...bridge.callPilot,tone:()=>({id:900,status:'measured',phrase:'我是学生',candidate:'我是学生',recognizedText:'我学生',referenceOnly:true,syllables,grade:null})};
+  });
+  await page.waitForFunction(()=>document.querySelector('.pgc-tone-summary')?.dataset.confirmation==='true');
+  assert.equal(await panel.locator('[data-measured=false]').count(),2);
+  assert.equal(await panel.locator('.pgc-tone-legend-mini').count(),0);
+  const fit=await panel.evaluate(p=>{const box=p.getBoundingClientRect();const label=p.querySelector('.pgc-tone-label').getBoundingClientRect();const row=p.querySelector('.pgc-tone-row').getBoundingClientRect();const button=p.querySelector('button').getBoundingClientRect();return label.top>=box.top-1&&label.bottom<=row.top+1&&row.bottom<=button.top+1&&button.bottom<=box.bottom+1&&row.height>10});
+  assert.ok(fit,'Four syllables, label and confirmation must fit without overlapping');
+  await page.screenshot({path:dir+'/tone-v20-four-syllables-confirmation.png'});
+  await page.evaluate(()=>{window.PandaApprovedBridge337.callPilot=window.originalTonePilot;delete window.originalTonePilot});
+  results.push({tag:'tone-v20-four-syllables-confirmation-layout',status:'pass'});
+
   await page.waitForFunction(()=>!window.PandaApprovedBridge337.callPilot.snapshot().voiceBusy&&document.querySelector('.pgc-zh').textContent.trim(),{},{timeout:20000});
   await page.locator('.pgc-text summary').click();
   await page.locator('.pgc-text input').fill('你好');await page.locator('.pgc-text form button').click();
