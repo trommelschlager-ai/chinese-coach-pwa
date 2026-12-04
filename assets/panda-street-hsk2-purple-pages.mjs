@@ -192,7 +192,8 @@ function navigation(screen, back, next, text, marker) {
 export function mountPurplePhrases(host, {items, index, available, play, open, back, next}) {
   const isSecond = index > 0;
   const offset = isSecond ? 8 : 0;
-  const {screen} = page(host,isSecond?'03-phrases-b.png':'02-phrases-a.png',isSecond?[251,482]:[250,482],'Разговорные фразы',2);
+  const {screen,art} = page(host,isSecond?'03-phrases-b.png':'02-phrases-a.png',isSecond?[251,482]:[250,482],'Разговорные фразы',2);
+  screen.classList.add('original-phrases');
   const status = element('output','','status');
   status.setAttribute('role','status');
   const list = element('ol','','phrases');
@@ -206,12 +207,21 @@ export function mountPurplePhrases(host, {items, index, available, play, open, b
     line.append(hanzi,element('span',item[1]),element('span',item[2]));
     const hear = control('Прослушать '+item[0],()=>play(item,status),'image-control hear');
     hear.disabled = !available(item);
-    hear.append(streetIcon('audio','purple'));
+    const skin=art(isSecond?[187,90,54,30]:[182,90,58,32]);
+    skin.dataset.phraseSkin='audio';
+    skin.style.clipPath='inset(5% 3% 6% 3% round 99px)';
+    hear.append(skin);
     row.append(order,line,hear);
     list.append(row);
   }
   screen.append(list,status);
   navigation(screen,back,next,'Далее',(index+1)+'/2');
+  const nav=screen.querySelector('nav');
+  for(const [button,kind,rect] of [[nav.firstElementChild,'back',[6,437,68,39]],[nav.lastElementChild,'next',[175,437,69,39]]]){
+    const skin=art(rect);skin.dataset.phraseSkin=kind;
+    skin.style.clipPath='inset(4% 3% 4% 3% round 99px)';
+    button.replaceChildren(skin);
+  }
 }
 
 const resultPages = {

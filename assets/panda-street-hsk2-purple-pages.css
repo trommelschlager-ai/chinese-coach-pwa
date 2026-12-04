@@ -296,3 +296,10 @@ nav span {font-weight:850;font-variant-numeric:tabular-nums}
 .neon-cover-start{position:absolute;z-index:2;min-height:44px;background:transparent;border:0;border-radius:999px;box-shadow:none;padding:0;cursor:pointer;touch-action:manipulation}
 .neon-cover-start:focus-visible{outline:3px solid white;outline-offset:2px}
 .neon-cover-start:active{background:#ffffff18}
+
+/* Approved phrase controls use source artwork, while all text remains live. */
+.original-phrases .hear{min-height:44px;height:clamp(44px,6.6dvh,52px)}
+.original-phrases .hear svg[data-phrase-skin]{position:static;width:100%;height:auto;max-height:100%;display:block;pointer-events:none}
+.original-phrases .hear{display:grid;place-items:center}
+.original-phrases nav button:has([data-phrase-skin]){background:transparent;box-shadow:none;border:0;padding:0;min-height:44px;display:grid;place-items:center}
+.original-phrases nav svg[data-phrase-skin]{position:static;width:100%;height:auto;max-height:44px;pointer-events:none}

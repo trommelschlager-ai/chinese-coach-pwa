@@ -125,7 +125,13 @@ with sync_playwright() as pw:
         click('Письмо иероглифов');snap(4);click('Писать')
         page.get_by_role('button',name='Порядок черт',exact=True).click()
         click('Вернуться к словам');click('Назад')
-        click('Далее');snap(2);click('Далее');snap(3);click('Далее');snap(5)
+        click('Далее');snap(2)
+        assert page.locator('[data-phrase-skin="audio"]').count()==8
+        assert page.locator('[data-phrase-skin="back"]').count()==1
+        assert page.locator('[data-phrase-skin="next"]').count()==1
+        click('Далее');snap(3)
+        assert page.locator('[data-phrase-skin="audio"]').count()==9
+        assert page.locator('[data-phrase-skin="next"]').count()==1;click('Далее');snap(5)
         click('Далее');snap(6);click('Далее');snap(7)
         click('Написать')
         page.get_by_role('textbox',name='Ответ на китайском').fill('我有点忙。')
