@@ -14,7 +14,7 @@ async function mount(){
  root.innerHTML=`
  <div class="pgc-screen"><div class="pgc-ground" aria-hidden="true"></div>
  <header class="pgc-header"><button type="button" class="pgc-back" aria-label="Вернуться в урок">←</button><div><strong>PANDA AI</strong><small>Разговорный тренажёр китайского</small></div><button type="button" class="pgc-settings" aria-label="Настройки">⚙</button></header>
- <div class="pgc-incoming"><img class="pgc-hero" src="${art}incoming-hero.webp" alt="Розовая панда в наушниках"><div class="pgc-incoming-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-3-2 2a13 13 0 0 1-6-6l2-2-3-5Z"/></svg></div><h1>Panda AI звонит…</h1><p>Входящий звонок</p><p class="pgc-ready" role="status">Подключаю тренажёр…</p><button class="pgc-enable-ring" type="button" hidden>🔔 Начать звонок с мелодией</button><p class="pgc-ring-status" role="status"></p>
+ <div class="pgc-incoming"><img class="pgc-hero" src="${art}incoming-hero.webp" alt="Розовая панда в наушниках"><div class="pgc-incoming-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-3-2 2a13 13 0 0 1-6-6l2-2-3-5Z"/></svg></div><h1>Panda AI звонит…</h1><p>Входящий звонок</p><p class="pgc-ready" role="status">Подключаю тренажёр…</p><button class="pgc-enable-ring" type="button" hidden disabled aria-hidden="true"></button><p class="pgc-ring-status" role="status" hidden></p>
  <div class="pgc-calls"><button type="button" class="pgc-round pgc-decline"><img src="${art}decline.webp" alt=""><span>Отклонить</span></button><button type="button" class="pgc-round pgc-answer" disabled><img src="${art}answer.webp" alt=""><span>Ответить</span></button></div></div>
  <div class="pgc-active" hidden>
  <div class="pgc-badges"><b>HSK${hsk2?2:1}</b><span>Урок 1</span></div>
@@ -45,7 +45,7 @@ async function mount(){
  const ringer=createCallRinger({
   soundEnabled:()=>q('.pgc-ring-enabled').checked,
   vibrationEnabled:()=>q('.pgc-vibrate-enabled').checked,
-  onBlocked:blocked=>{ringSound=!q('.pgc-ring-enabled').checked?'off':blocked?'blocked':'running';q('.pgc-enable-ring').hidden=!blocked;showRingStatus()},
+  onBlocked:blocked=>{ringSound=!q('.pgc-ring-enabled').checked?'off':blocked?'blocked':'running';showRingStatus()},
   onVibration:ok=>{ringVibration=ok===null?'off':ok?'accepted':'blocked';showRingStatus()},
   onStop:()=>{root.dataset.ringing='false'}
  });
@@ -62,11 +62,17 @@ async function mount(){
  const bindTextToggle=(selector,line)=>{const button=q(selector),target=q(line);button.onclick=()=>{const show=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(show));target.classList.toggle('pgc-text-concealed',!show);target.setAttribute('aria-hidden',String(!show));};};
  bindTextToggle('.pgc-pinyin-toggle','.pgc-py');bindTextToggle('.pgc-translation-toggle','.pgc-ru');
  q('.pgc-settings').onclick=()=>options.showModal();
- q('.pgc-enable-ring').onclick=beginRinging;
- for(const selector of ['.pgc-ring-enabled','.pgc-vibrate-enabled'])q(selector).onchange=()=>{if(root.dataset.phase==='incoming'&&ringStarted)beginRinging()};
- if(navigator.userActivation?.hasBeenActive){queueMicrotask(beginRinging)}else{
-  q('.pgc-enable-ring').hidden=false;showRingStatus();
- }
+  for(const selector of ['.pgc-ring-enabled','.pgc-vibrate-enabled'])q(selector).onchange=()=>{if(root.dataset.phase==='incoming'&&ringStarted)beginRinging()};
+ // Automatically attempt the ringtone and vibration without an extra button.
+ // A fresh external tab may deny autoplay or vibration. Never gate answering
+ // on those permissions; an ordinary tap on the incoming artwork can retry.
+ queueMicrotask(()=>{if(!document.hidden&&root.dataset.phase==='incoming')beginRinging()});
+ let activationRetried=false;
+ const retryRing=e=>{
+  if(activationRetried||!e.isTrusted||document.hidden||root.dataset.phase!=='incoming'||e.target?.closest?.('button, a, input, dialog'))return;
+  if(ringSound==='blocked'||ringVibration==='blocked'||!ringStarted){activationRetried=true;beginRinging()}
+ };
+ root.addEventListener('click',retryRing);
  for(const d of [options,hints])d.querySelector('.pgc-close').onclick=()=>d.close();
  const outputButton=q('.pgc-output-select');
  outputButton.hidden=!bridge()?.callPilot?.canSelectAudioOutput?.();
@@ -78,7 +84,7 @@ async function mount(){
    if(Date.now()-readySince>15000)q('.pgc-ready').textContent='Тренажёр не загрузился. Вернись в урок и попробуй снова.';
    return;
   }
-  q('.pgc-ready').textContent='';q('.pgc-answer').disabled=!ringStarted;
+  q('.pgc-ready').textContent='';q('.pgc-answer').disabled=false;
   if(!started)return;
   if(!accepted){q('.pgc-phase').textContent='Подключаемся…';return;}
   const snap=b.snapshot(),cs=pilot.snapshot(),line=cs.voiceLine||snap.current||{};
@@ -96,7 +102,7 @@ async function mount(){
   const source=document.getElementById('message');if(source?.value&&snap.status!==last&&/неуверенно/i.test(snap.status||'')&&document.activeElement!==q('.pgc-text input'))q('.pgc-text input').value=source.value;
   last=snap.status;
  }
- q('.pgc-answer').onclick=()=>{const p=bridge()?.callPilot;if(!p||!ringStarted)return;ringer.stop();clearTimeout(acceptTimer);accepted=false;started=Date.now();root.dataset.phase='active';showRingStatus();q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;q('.pgc-zh').textContent='';q('.pgc-py').textContent='';q('.pgc-ru').textContent='';q('.pgc-phase').textContent='Подключаемся…';p.rate(rate);refresh();acceptTimer=setTimeout(()=>{if(root.dataset.phase!=='active')return;accepted=true;p.accept();refresh()},1000)};
+ q('.pgc-answer').onclick=()=>{const p=bridge()?.callPilot;if(!p)return;ringer.stop();clearTimeout(acceptTimer);accepted=false;started=Date.now();root.dataset.phase='active';showRingStatus();q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;q('.pgc-zh').textContent='';q('.pgc-py').textContent='';q('.pgc-ru').textContent='';q('.pgc-phase').textContent='Подключаемся…';p.rate(rate);refresh();acceptTimer=setTimeout(()=>{if(root.dataset.phase!=='active')return;accepted=true;p.accept();refresh()},1000)};
  q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>bridge()?.mic();
  q('.pgc-speaker').onclick=async()=>{const p=bridge()?.callPilot;if(!p)return;const enabling=p.isMuted();const muted=p.mute(!enabling);q('.pgc-speaker').setAttribute('aria-pressed',String(!muted));q('.pgc-speaker').setAttribute('aria-label',muted?'Включить громкую связь':'Выключить громкую связь');q('.pgc-speaker-disk').textContent=muted?'🔇':'🔊';if(enabling&&p.canSelectAudioOutput?.()){try{const selected=await p.selectAudioOutput();if(selected)q('.pgc-ring-status').textContent='Аудиовыход изменён.'}catch{q('.pgc-ring-status').textContent='Выбор аудиовыхода отменён; используется системный звук.'}}};
  q('.pgc-speed').onclick=()=>{const speeds=[.6,.8,1,1.2];rate=speeds[(speeds.indexOf(rate)+1)%speeds.length];bridge()?.callPilot?.rate(rate);refresh()};
@@ -132,6 +138,6 @@ async function mount(){
  hints.addEventListener('close',()=>{if(previewing)bridge()?.callPilot?.pause();previewing=false;q('.pgc-speak').focus({preventScroll:true})});
  q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';input.blur();q('.pgc-text').open=false;bridge().send(value);refresh()}};
  timer=setInterval(refresh,200);refresh();
- document.addEventListener('visibilitychange',()=>{if(document.hidden)ringer.stop()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)ringer.stop();else if(root.dataset.phase==='incoming'&&!ringer.isActive())beginRinging()});
  window.addEventListener('pagehide',()=>{clearInterval(timer);ringer.stop();bridge()?.callPilot?.hangup()},{once:true});
 }

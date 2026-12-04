@@ -31,13 +31,13 @@ try{
    try{
     await page.goto(base+path,{waitUntil:'domcontentloaded'});
     const ring=page.locator('.pgc-enable-ring');
-    await ring.waitFor({state:'visible',timeout:30000});
-    assert.ok(await page.locator('.pgc-answer').isDisabled());
-    await ring.click();
     await page.locator('#pg-classic-call .pgc-answer:enabled').waitFor({timeout:30000});
+    assert.ok(!(await ring.isVisible()),'No extra ringtone activation button');
     await page.waitForFunction(()=>document.querySelector('#pg-classic-call').dataset.ringSound==='running');
-    assert.equal(await page.locator('#pg-classic-call').getAttribute('data-ring-vibration'),'accepted');
-    assert.ok(await page.evaluate(()=>window.ringVibrations.some(Array.isArray)));
+    assert.ok(await page.evaluate(()=>window.ringVibrations.some(Array.isArray)),'Automatic vibration request before any tap');
+    // Real vibration permission is browser-dependent; no synthetic user gesture
+    // or headless autoplay override is treated as hardware confirmation.
+    assert.ok(['accepted','blocked'].includes(await page.locator('#pg-classic-call').getAttribute('data-ring-vibration')));
     const root=page.locator('#pg-classic-call');
     await page.waitForFunction(()=>[...document.querySelectorAll('#pg-classic-call img')].every(im=>im.complete&&im.naturalWidth>0));
     assert.equal(await root.getAttribute('data-phase'),'incoming');
@@ -185,8 +185,8 @@ try{
  for(const [level,path] of [[1,'panda-voice-pilot.html?call=1&lesson=1&from=hsk1-first'],[2,'panda-voice-pilot.html?call=1&practice=day&from=hsk2-lesson1']]){
   const page=await browser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true});
   try{
-   await page.goto(base+path,{waitUntil:'domcontentloaded'});await page.locator('.pgc-enable-ring').waitFor({state:'visible',timeout:30000});
-   await page.locator('.pgc-enable-ring').click();await page.locator('.pgc-decline').click();
+   await page.goto(base+path,{waitUntil:'domcontentloaded'});await page.locator('#pg-classic-call .pgc-answer:enabled').waitFor({timeout:30000});
+   assert.ok(!(await page.locator('.pgc-enable-ring').isVisible()));await page.locator('.pgc-decline').click();
    await page.waitForURL(level===1?'**/hsk1-first-v189.html':'**/hsk2-lesson1.html?step=8');
    results.push({tag:'decline-hsk'+level,status:'pass'});
   }catch(e){results.push({tag:'decline-hsk'+level,status:'fail',error:String(e)});await page.screenshot({path:dir+'/decline-hsk'+level+'-failure.png'}).catch(()=>{})}

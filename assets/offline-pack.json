@@ -1,5 +1,5 @@
 {
-  "version": 585,
+  "version": 586,
   "bytes": 132031436,
   "files": [
     "./assets/panda-ai-call-reference-v1.mjs?v=2",
@@ -4239,6 +4239,7 @@
     "./assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3",
     "./assets/panda-ai-call-pilot-v1.mjs?v=11",
     "./assets/panda-ai-call-reference-v2.mjs?v=3",
-    "./assets/panda-ai-call-reference-v2.css?v=3"
+    "./assets/panda-ai-call-reference-v2.css?v=3",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=12"
   ]
 }
