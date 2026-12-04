@@ -1376,7 +1376,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       const challengeTitle=el('span','Street Challenge','challenge-title-label');
       title.replaceChildren(challengeIcon('chat'),challengeTitle);
       if(lessonOneCallLanguageControls){
-        const brand=purpleArt('17-challenge.png',[364,473],[6,0,352,32]);
+        const brand=purpleArt('17-challenge.png',[364,473],[6,0,352,54]);
         brand.classList.add('purple-challenge-brand');
         lessonBanner.replaceWith(brand);
         title.classList.add('purple-challenge-title');
@@ -1398,10 +1398,13 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         questionCard.append(replay);
       }
       const reveal=()=>{entry.hidden=false;};
-      const mic=speech(field,status);
+      const mic=speech(field,status,lessonOneCallLanguageControls);
       const micControl=mic||button('Говорить',()=>{},'challenge-mic');
       micControl.className='challenge-mic';const micArt=approvedCrop('02','07-challenge.png',[205,1218,104,121]);micArt.classList.add('challenge-native-mic');micControl.replaceChildren(micArt,el('span','Говорить'));micControl.setAttribute('aria-label','Говорить');
-      if(lessonOneCallLanguageControls)micControl.classList.add('purple-challenge-voice');
+      if(lessonOneCallLanguageControls){
+        micControl.classList.add('purple-challenge-voice');
+        micControl.replaceChildren(purpleArt('17-challenge.png',[364,473],[133,330,99,94]),el('span','Говорить'));
+      }
       if(mic){const action=mic.onclick;mic.onclick=()=>{reveal();action()}}
       else{micControl.disabled=true;micControl.title='Голосовой ввод недоступен в этом браузере'}
       controls.append(micControl);
@@ -1440,6 +1443,28 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   body[data-screen="lesson"][data-stage="6"] main #view .challenge-controls .challenge-mic{width:92%;background:linear-gradient(#a7ec29 0%,#57b411 13%,#247606 49%,#104403 88%,#41930c);border-color:#f5dc8a;box-shadow:inset 0 0 0 1px #83d421,inset 0 2px 5px #f0ffb3,0 3px 4px #71400b88}
   body[data-stage="6"] #view .challenge-mic .challenge-native-mic{width:32px;height:32px;flex:none}
   `;
+      if(lessonOneCallLanguageControls){
+        style.textContent+=`
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-brand{height:clamp(38px,9dvh,62px);display:block}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene){width:100%;max-width:440px;justify-self:center;aspect-ratio:353/314;min-height:0;isolation:isolate;overflow:hidden}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-scene{border:0;box-shadow:none;border-radius:12px;width:100%;height:100%;display:block}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-scene>svg{width:100%;height:100%;max-height:none;display:block}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene) .challenge-question{box-sizing:border-box;position:absolute;left:45.5%;right:auto;top:24.6%;width:52.4%;height:27.5%;min-height:0;padding:2px 2px 2px 5px;border:0;border-radius:13px;box-shadow:none;background:#fff3dc;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:0;overflow:hidden}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene) .challenge-question .zh{font-size:clamp(16px,5.1vw,25px);line-height:1.04;color:#23170e;font-weight:850;white-space:nowrap}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene) .challenge-question :is(.py,.ru){max-width:calc(100% - 36px);font-size:clamp(11px,3.1vw,16px);line-height:1.08;padding:0;color:#23170e;background:none;border:0;box-shadow:none;font-weight:700}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-question .purple-challenge-replay{position:absolute;right:0;top:34%;width:44px;height:44px;min-height:44px;background:transparent;border:0;box-shadow:none;padding:0}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice{left:36%;bottom:-1%;width:28%;height:30%;border:0;background:transparent;box-shadow:none;padding:0;display:grid;place-items:center;min-height:44px}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-voice>svg{display:block;width:100%;height:100%;pointer-events:none}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-voice>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-voice[data-recording=true]{outline:3px solid #fff;outline-offset:-5px;border-radius:50%}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-voice[data-recording=true]>span{width:auto;height:auto;clip-path:none;bottom:2px;background:#7900bc;color:white;border-radius:8px;padding:2px 7px;font-size:12px}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-controls button{background:linear-gradient(#fff5ff,#e1a3f6);border-color:#b95cdb;color:#4c0879;min-height:44px}
+          body[data-screen=lesson][data-stage="6"] main #view .challenge-goal{padding:4px 6px;font-size:12px}
+          body[data-screen=lesson][data-stage="6"] main .purple-challenge-navigation .challenge-progress-dots i[data-state=current]{background:#8c12d1;border-color:#60049e}
+          body[data-screen=lesson][data-stage="6"] main .purple-challenge-navigation .challenge-progress-dots i[data-state=prior]{background:#c9a477;border-color:#aa783f}
+          @media(max-height:700px){body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene){max-width:min(100%,calc(48dvh * 353 / 314))}}
+        `;
+      }
       promptScene.append(scene,questionCard);
       if(lessonOneCallLanguageControls)promptScene.append(micControl);
       view.append(style,promptScene,goal,controls,entry,status);
