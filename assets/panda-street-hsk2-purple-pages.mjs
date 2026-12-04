@@ -79,7 +79,7 @@ export function mountPurpleCover(host, {lesson, start}) {
 }
 
 // Sample the original without recompression. Each band is independently fitted,
-// and the centre scene alone can crop at the edges on different aspect ratios.
+// and extra decorative bands fill the remaining height without cropping the scene.
 function mountDecemberCover(screen,source,start){
   const ns='http://www.w3.org/2000/svg';
   function band(name,y,height,mode='meet'){
@@ -99,7 +99,7 @@ function mountDecemberCover(screen,source,start){
   screen.dataset.coverAsset='approved';
   const heading=element('h1','Panda Street HSK2. Урок 1. 最近怎么样？ Как дела в последнее время?','cover-accessible');
   const top=band('heading',50,397);
-  const scene=band('characters',447,444,'slice');
+  const scene=band('characters',447,444);
   const menu=band('lesson-cards',891,500);
   const list=element('ul','','cover-accessible');
   for(const label of ['Новые слова','Разговорные фразы','Грамматика и конструкции','Аудирование, произношение','Диалог и звонок с Пандой','Спросить, как дела','Ответить и рассказать','Использовать ключевые фразы','Свободный разговор'])list.append(element('li',label));
@@ -108,7 +108,13 @@ function mountDecemberCover(screen,source,start){
   const begin=control('',start,'december-cover-start');
   begin.setAttribute('aria-label','Начать урок');
   footer.append(begin);
-  screen.replaceChildren(heading,top,scene,menu,list,footer);
+  const upper=band('top-fill',50,49,'slice');
+  upper.removeAttribute('data-cover-layer');
+  upper.classList.add('december-fill','december-fill-top');
+  const lower=band('bottom-fill',1572,100,'slice');
+  lower.removeAttribute('data-cover-layer');
+  lower.classList.add('december-fill','december-fill-bottom');
+  screen.replaceChildren(heading,upper,top,scene,menu,list,footer,lower);
 }
 
 function navigation(screen, back, next, text, marker) {
