@@ -212,6 +212,43 @@ try{
   assert.ok(cb.y+cb.height<=852+1,'All controls in viewport');
   assert.ok(Math.abs(hero.width/hero.height-842/425)<.03,'Panda artwork must not be stretched');
   await page.screenshot({path:dir+'/tone-approved-top-layout.png'});
+  // V23: real controls, no decorative sliders or picture-only hit areas.
+  await page.waitForFunction(()=>window.PandaApprovedBridge337.callPilot.snapshot().connected&&!window.PandaApprovedBridge337.callPilot.snapshot().voiceBusy&&document.querySelector('.pgc-zh').textContent.trim(),{},{timeout:20000});
+  for(const [w,h] of [[360,640],[393,852],[412,892]]){
+   await page.setViewportSize({width:w,height:h});
+   await page.waitForFunction(()=>Math.abs(document.querySelector('#pg-classic-call').clientWidth-innerWidth)<2);
+   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   const fit=await page.evaluate(()=>{
+    const box=s=>document.querySelector(s).getBoundingClientRect();
+    const card=box('.pgc-question'),hero=box('.pgc-active .pgc-hero'),last=box('.pgc-hangup');
+    const tabs=['.pgc-pinyin-toggle','.pgc-translation-toggle','.pgc-hint','.pgc-speed'].map(box);
+    const text=['.pgc-zh','.pgc-py','.pgc-ru'].map(box);
+    const speaker=box('.pgc-repeat');
+    return {heroRatio:hero.width/hero.height,fit:tabs.every((t,i)=>t.left>=card.left&&t.right<=card.right+1&&t.bottom<=card.bottom&&t.top>=Math.max(...text.map(x=>x.bottom))-1&&(!i||t.left>=tabs[i-1].right-1)),speaker:speaker.right<=card.right&&speaker.top>=card.top,last:last.bottom<=innerHeight+1,visible:document.querySelector('#pg-classic-call').scrollHeight<=document.querySelector('#pg-classic-call').clientHeight+3};
+   });
+   assert.ok(fit.fit&&fit.speaker&&fit.last&&fit.visible,'V23 dialogue card overflow at '+w+': '+JSON.stringify(fit));
+   assert.ok(Math.abs(fit.heroRatio-842/425)<.03,'Panda image must keep aspect ratio at '+w);
+   await page.screenshot({path:dir+'/tone-v23-compact-'+w+'.png'});
+  }
+  await page.setViewportSize({width:393,height:852});
+  await page.locator('.pgc-pinyin-toggle').click();
+  assert.equal(await page.locator('.pgc-pinyin-toggle').getAttribute('aria-pressed'),'false');
+  assert.equal(await page.locator('.pgc-py').evaluate(e=>getComputedStyle(e).visibility),'hidden');
+  await page.locator('.pgc-pinyin-toggle').click();
+  assert.equal(await page.locator('.pgc-py').evaluate(e=>getComputedStyle(e).visibility),'visible');
+  await page.locator('.pgc-translation-toggle').click();
+  assert.equal(await page.locator('.pgc-ru').evaluate(e=>getComputedStyle(e).visibility),'hidden');
+  await page.locator('.pgc-translation-toggle').click();
+  assert.equal(await page.locator('.pgc-ru').evaluate(e=>getComputedStyle(e).visibility),'visible');
+  const rateBefore=await page.evaluate(()=>window.PandaApprovedBridge337.callPilot.snapshot().rate);
+  await page.locator('.pgc-speed').click();
+  assert.notEqual(await page.evaluate(()=>window.PandaApprovedBridge337.callPilot.snapshot().rate),rateBefore);
+  await page.locator('.pgc-hint').click();
+  assert.ok(await page.locator('.pgc-hints').evaluate(e=>e.open));
+  await page.locator('.pgc-hints .pgc-close').click();
+  assert.ok(!(await page.locator('.pgc-hints').evaluate(e=>e.open)));
+  results.push({tag:'tone-v23-compact-controls-360-393-412',status:'pass'});
+
   // V20 layout regression: synthetic result only, not pronunciation evidence.
   await page.evaluate(()=>{
    const bridge=window.PandaApprovedBridge337;window.originalTonePilot=bridge.callPilot;
@@ -263,6 +300,8 @@ try{
   assert.equal(await capturePage.locator('.pgc-tone-summary .pgc-tone-cell').count(),2);
   const pb=await capturePage.locator('.pgc-tone-summary').boundingBox(),hero=await capturePage.locator('.pgc-active .pgc-hero').boundingBox();assert.ok(pb.y+pb.height<=hero.y+1);
   assert.equal(await capturePage.locator('.pgc-tone-summary svg path[stroke-dasharray]').count(),2);
+  assert.equal(await capturePage.locator('.pgc-tone-summary svg text').filter({hasText:'+6'}).count(),2);
+  assert.match(await capturePage.locator('.pgc-tone-summary').innerText(),/Образец.*Твой голос/s);
   assert.ok(await capturePage.locator('.pgc-tone-summary svg path:not([stroke-dasharray])').count()>0);
   assert.ok(await capturePage.locator('.pgc-tone-detail').isVisible());
   assert.match(await capturePage.locator('.pgc-tone-detail').innerText(),/Правильность тона пока не оценена/);
