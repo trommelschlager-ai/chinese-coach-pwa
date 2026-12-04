@@ -1,7 +1,7 @@
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=3';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout} from './panda-ai-call-reference-v2.mjs?v=1';
+import {applyApprovedCallLayout} from './panda-ai-call-reference-v2.mjs?v=3';
 const params=new URLSearchParams(location.search);
 const hsk2=params.get('practice')==='day'&&params.get('from')==='hsk2-lesson1';
 const hsk1=params.get('lesson')==='1'&&params.get('from')==='hsk1-first';
@@ -92,10 +92,9 @@ async function mount(){
   q('.pgc-speak span').textContent=snap.active?'Стоп':'Говорить';q('.pgc-speak').setAttribute('aria-label',snap.active?'Остановить запись':'Говорить');
   q('.pgc-repeat').disabled=!snap.audioAvailable||cs.voiceBusy;
   q('.pgc-speed span').textContent=String(rate)+'×';q('.pgc-speed').setAttribute('aria-label','Скорость '+rate+'×');
-  q('.pgc-status').textContent=snap.status||'';q('.pgc-feedback').textContent=snap.feedback||'';
-  if(!hints.open&&!options.open&&snap.status&&snap.status!==last&&(/неуверенно|не удалось|не расслыш|недоступ|запрещ|не подходит|попробуй полной|ошибка распознавания/i.test(snap.status)))q('.pgc-text').open=true;
+  if(q('.pgc-status').textContent!==(snap.status||''))q('.pgc-status').textContent=snap.status||'';if(q('.pgc-feedback').textContent!==(snap.feedback||''))q('.pgc-feedback').textContent=snap.feedback||'';
+  const source=document.getElementById('message');if(source?.value&&snap.status!==last&&/неуверенно/i.test(snap.status||'')&&document.activeElement!==q('.pgc-text input'))q('.pgc-text input').value=source.value;
   last=snap.status;
-  const source=document.getElementById('message');if(source?.value&&/неуверенно/i.test(snap.status||''))q('.pgc-text input').value=source.value;
  }
  q('.pgc-answer').onclick=()=>{const p=bridge()?.callPilot;if(!p||!ringStarted)return;ringer.stop();clearTimeout(acceptTimer);accepted=false;started=Date.now();root.dataset.phase='active';showRingStatus();q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;q('.pgc-zh').textContent='';q('.pgc-py').textContent='';q('.pgc-ru').textContent='';q('.pgc-phase').textContent='Подключаемся…';p.rate(rate);refresh();acceptTimer=setTimeout(()=>{if(root.dataset.phase!=='active')return;accepted=true;p.accept();refresh()},1000)};
  q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>bridge()?.mic();
@@ -131,7 +130,7 @@ async function mount(){
   updateHints();filterHints('all');hints.showModal();target.scrollTop=0;requestAnimationFrame(()=>{target.scrollTop=0});
  };
  hints.addEventListener('close',()=>{if(previewing)bridge()?.callPilot?.pause();previewing=false;q('.pgc-speak').focus({preventScroll:true})});
- q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';bridge().send(value);refresh()}};
+ q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';input.blur();q('.pgc-text').open=false;bridge().send(value);refresh()}};
  timer=setInterval(refresh,200);refresh();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ringer.stop()});
  window.addEventListener('pagehide',()=>{clearInterval(timer);ringer.stop();bridge()?.callPilot?.hangup()},{once:true});

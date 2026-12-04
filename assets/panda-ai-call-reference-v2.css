@@ -8,4 +8,15 @@
 #pg-classic-call.pgc-reference-20261204 .pgc-speak>span{inset:auto 7% 25% 7%!important}
 #pg-classic-call.pgc-reference-20261204 .pgc-options .pgc-speaker{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:auto;min-height:44px;margin:6px 0 12px;color:#fff}
 #pg-classic-call.pgc-reference-20261204 .pgc-options .pgc-speaker-disk{display:inline}
-#pg-classic-call.pgc-reference-20261204 .pgc-text[open] .pgc-ref-text-panel{bottom:calc(var(--ref-u)*294)}
+/* Text entry owns only the free pavement below the controls. Keyboard changes
+   the composer position, never the scale of the reference scene. */
+#pg-classic-call.pgc-reference-20261204 .pgc-text[open] .pgc-ref-text-panel{bottom:auto;left:3%;width:94%;padding:5px 7px;border-radius:12px;min-height:46px;max-height:58px;overflow:hidden}
+#pg-classic-call.pgc-reference-20261204 .pgc-ref-text-panel form{align-items:center;margin:0;gap:6px}
+#pg-classic-call.pgc-reference-20261204 .pgc-ref-text-panel input{min-width:0;flex:1;font-size:16px;min-height:36px;padding:6px 8px}
+#pg-classic-call.pgc-reference-20261204 .pgc-ref-text-panel button{flex:none;min-height:36px;padding:4px 10px;font-size:12px}
+#pg-classic-call.pgc-reference-20261204 .pgc-ref-response{position:absolute;left:3%;width:94%;z-index:3;overflow:auto;overscroll-behavior:contain;color:#fff;text-align:center;padding:0 6px;font-size:12px;line-height:1.25}
+#pg-classic-call.pgc-reference-20261204 .pgc-ref-response p{margin:2px 0;overflow-wrap:anywhere}
+#pg-classic-call.pgc-reference-20261204 .pgc-ref-response p:empty{display:none}
+#pg-classic-call.pgc-reference-20261204 .pgc-active:has(.pgc-text[open]) .pgc-ref-response,#pg-classic-call.pgc-reference-20261204[data-keyboard-open=true] .pgc-ref-response{visibility:hidden}
+#pg-classic-call.pgc-reference-20261204 .pgc-ref-text-panel:focus-within{box-shadow:0 0 12px #a97635}
+

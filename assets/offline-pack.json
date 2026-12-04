@@ -1,5 +1,5 @@
 {
-  "version": 584,
+  "version": 585,
   "bytes": 132031436,
   "files": [
     "./assets/panda-ai-call-reference-v1.mjs?v=2",
@@ -4236,6 +4236,9 @@
     "./assets/panda-ai-call-pilot-v1.mjs?v=10",
     "./assets/panda-ai-classic-hints-v2.mjs?v=3",
     "./assets/panda-ai-call-hint-audio-v1.mjs?v=20261204-student",
-    "./assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3"
+    "./assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=11",
+    "./assets/panda-ai-call-reference-v2.mjs?v=3",
+    "./assets/panda-ai-call-reference-v2.css?v=3"
   ]
 }

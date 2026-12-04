@@ -35,7 +35,7 @@ function applyNew(root){
  const speaker=q('.pgc-speaker');speaker.classList.remove('pgc-round');q('.pgc-options .pgc-close').before(speaker);
  q('.pgc-text summary').setAttribute('aria-label','Написать');
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=3',import.meta.url).href;document.head.append(style);
  // Replace only the hero container with an accessible image crop. The source
  // rectangle includes the whole approved panda and adjacent street pixels.
  for(const phase of ['incoming','active']){
@@ -49,7 +49,13 @@ function applyNew(root){
   layouts[phase]={tiles,pieces};
  }
  const mic=q('.pgc-speak');const micGlyph=document.createElement('i');micGlyph.className='pgc-ref-mic-glyph';micGlyph.setAttribute('aria-hidden','true');micGlyph.innerHTML='<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="2" width="10" height="19" rx="5" fill="white"/><path d="M7 14v2a9 9 0 0 0 18 0v-2M16 25v5M10 30h12" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>';mic.prepend(micGlyph);
- const details=q('.pgc-text'),form=q('.pgc-text form'),feedback=q('.pgc-feedback'),status=q('.pgc-status');const textPanel=document.createElement('div');textPanel.className='pgc-ref-text-panel';textPanel.append(form,status,feedback);details.append(textPanel);
+ const details=q('.pgc-text'),form=q('.pgc-text form'),feedback=q('.pgc-feedback'),status=q('.pgc-status');const textPanel=document.createElement('div');textPanel.className='pgc-ref-text-panel';textPanel.append(form);details.append(textPanel);
+ const responsePanel=document.createElement('div');responsePanel.className='pgc-ref-response';responsePanel.append(status,feedback);q('.pgc-active').append(responsePanel);
+ const input=form.querySelector('input');let lockedHeight=0,lockedWidth=0,footerTop=0;
+ function pinScene(){if(lockedHeight)return;lockedHeight=root.clientHeight;lockedWidth=root.clientWidth;if(!lockedHeight)return;root.style.height=lockedHeight+'px';root.style.bottom='auto';}
+ function placeComposer(){if(!footerTop)return;const vv=window.visualViewport;const visibleBottom=Math.min(root.clientHeight,(vv?vv.offsetTop+vv.height:window.innerHeight)-screen.getBoundingClientRect().top);const keyboard=lockedHeight>0&&visibleBottom<lockedHeight-90;root.dataset.keyboardOpen=String(keyboard);const panelH=details.open?Math.max(46,textPanel.offsetHeight):46;const y=keyboard?Math.max(6,Math.min(footerTop,visibleBottom-panelH-8)):footerTop;textPanel.style.top=y+'px';responsePanel.style.top=footerTop+'px';responsePanel.style.maxHeight=Math.max(0,root.clientHeight-footerTop-5)+'px';}
+ function viewportChanged(){if(lockedHeight){const vv=window.visualViewport;const nowH=vv?.height??window.innerHeight;const widthChanged=Math.abs(root.clientWidth-lockedWidth)>20;const restored=nowH>=lockedHeight-45;if(widthChanged||(document.activeElement!==input&&restored)){lockedHeight=0;lockedWidth=0;root.style.height='';root.style.bottom='';}}render();placeComposer();}
+ input.addEventListener('focus',()=>{pinScene();placeComposer()});input.addEventListener('blur',()=>{requestAnimationFrame(viewportChanged)});details.addEventListener('toggle',placeComposer);window.addEventListener('resize',viewportChanged);window.visualViewport?.addEventListener('resize',viewportChanged);window.visualViewport?.addEventListener('scroll',placeComposer);
  const question=q('.pgc-question');
  const fitQuestion=()=>{const zh=q('.pgc-zh').textContent.trim(),py=q('.pgc-py').textContent.trim(),ru=q('.pgc-ru').textContent.trim();question.style.setProperty('--zh-ref-size',String(Math.max(26,Math.min(60,540/Math.max(1,Array.from(zh).length)))));question.style.setProperty('--py-ref-size',String(Math.max(19,Math.min(34,920/Math.max(1,py.length)))));question.style.setProperty('--ru-ref-size',String(Math.max(20,Math.min(40,980/Math.max(1,ru.length)))))};
  new MutationObserver(fitQuestion).observe(question,{subtree:true,characterData:true,childList:true});fitQuestion();
@@ -61,7 +67,9 @@ function applyNew(root){
   const maxW=Math.min(vw,480),gaps=GAPS[phase],gapLen=gaps.reduce((s,[a,b])=>s+b-a,0);
   // Fit the unmodified artwork and controls at one common scale. Only empty
   // vertical gaps absorb aspect-ratio differences. No deformation of the panda.
-  const s=Math.min(maxW/def.width,vh/(def.height-.80*gapLen)),w=def.width*s,h=vh,delta=h-def.height*s;
+  const footerShare=phase==='active'?70/gapLen:0;
+  const footerFit=phase==='active'?Math.max(.15,(vh*(1-footerShare)-66)/(1256-def.height*footerShare)):Infinity;
+  const s=Math.min(maxW/def.width,vh/(def.height-.80*gapLen),footerFit),w=def.width*s,h=vh,delta=h-def.height*s;
   const mapY=y=>y*s+gaps.reduce((v,[a,b])=>v+delta*Math.max(0,Math.min(y,b)-a)/gapLen,0);
   screen.style.width=`${w}px`;screen.style.height=`${h}px`;screen.style.setProperty('--ref-u',`${s}px`);screen.style.setProperty('--ref-w',`${w}px`);
   const position=(el,rect)=>{const[x,y,rw,rh]=rect;const top=mapY(y),height=mapY(y+rh)-top;Object.assign(el.style,{left:`${x*s}px`,top:`${top}px`,width:`${rw*s}px`,height:`${height}px`});return{w:rw*s,h:height};};
@@ -74,6 +82,7 @@ function applyNew(root){
    Object.assign(el.style,{left:`${x*s-l}px`,top:`${top-t}px`,width:`${rw*s+l+r}px`,height:`${height+t+b}px`,backgroundImage:`url("${URLS[phase]}")`,backgroundSize:`${def.width*sx}px ${G.sourceHeight*sy}px`,backgroundPosition:`${-x*sx+l}px ${-(y+def.offsetY)*sy+t}px`});
   }
   for(const{el,name,rect}of layouts[phase].pieces){slice(el,rect,phase+'-'+name);if(name==='speak'){const[x,y,rw,rh]=rect;el.style.setProperty('--ref-record-image',`url("${URLS.active}")`);el.style.setProperty('--ref-record-size',`${def.width*s}px ${G.sourceHeight*s}px`);el.style.setProperty('--ref-record-position',`${-x*s}px ${-(y+def.offsetY)*s}px`)}}
+  if(phase==='active'){footerTop=mapY(1256)+6;placeComposer()}
   if(phase==='incoming'){
    for(const [selector,rect] of [['.pgc-enable-ring',[115,984,464,45]],['.pgc-ready',[60,982,574,44]],['.pgc-ring-status',[60,986,574,42]]])position(q(selector),rect);
   }
@@ -91,5 +100,5 @@ function applyNew(root){
   if(a.naturalWidth!==G.phases.incoming.width||b.naturalWidth!==G.phases.active.width||a.naturalHeight!==G.sourceHeight||b.naturalHeight!==G.sourceHeight||c.naturalWidth!==G.patchWidth||c.naturalHeight!==G.patchHeight)throw Error('Approved reference dimensions changed');
   ready=true;root.dataset.referenceArt='ready';notice.hidden=true;render();
  }).catch(()=>{root.dataset.referenceArt='error';notice.textContent='Не удалось загрузить утверждённые изображения. Вернись в урок и попробуй снова.'});
- window.addEventListener('pagehide',()=>ro.disconnect(),{once:true});
+ window.addEventListener('pagehide',()=>{ro.disconnect();window.removeEventListener('resize',viewportChanged);window.visualViewport?.removeEventListener('resize',viewportChanged);window.visualViewport?.removeEventListener('scroll',placeComposer)},{once:true});
 }

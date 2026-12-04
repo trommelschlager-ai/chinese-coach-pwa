@@ -117,6 +117,26 @@ try{
     assert.ok((await page.locator('.pgc-hint-body').textContent()).trim());
     await page.locator('.pgc-hints .pgc-close').click();
     const after=await hero.boundingBox();for(const k of ['x','y','width','height'])assert.ok(Math.abs(before[k]-after[k])<1,'Panda moved when closing hints: '+k);
+    // A keyboard-sized viewport must not shrink or move any reference controls.
+    const composerHero=await hero.boundingBox();
+    const composerCall=await page.locator('.pgc-hangup').boundingBox();
+    await page.locator('.pgc-text summary').click();
+    const composer=page.locator('.pgc-ref-text-panel');
+    const composerInput=page.locator('.pgc-text input');
+    const normalPanel=await composer.boundingBox();
+    assert.ok(normalPanel.y>=composerCall.y+composerCall.height-1,'Composer must be below call buttons');
+    if(width<500){
+     await composerInput.focus();
+     await page.setViewportSize({width,height:height-220});
+     await page.waitForFunction(()=>document.querySelector('#pg-classic-call').dataset.keyboardOpen==='true');
+     const keyboardHero=await hero.boundingBox();const keyboardCall=await page.locator('.pgc-hangup').boundingBox();
+     for(const k of ['x','y','width','height']){assert.ok(Math.abs(composerHero[k]-keyboardHero[k])<1,'Keyboard moved panda '+k);assert.ok(Math.abs(composerCall[k]-keyboardCall[k])<1,'Keyboard moved controls '+k)}
+     const keyboardPanel=await composer.boundingBox();assert.ok(keyboardPanel.y+keyboardPanel.height<=height-220+1,'Composer must remain above keyboard');
+     await page.screenshot({path:dir+'/'+tag+'-keyboard-simulated.png'});
+     await composerInput.blur();await page.setViewportSize({width,height});
+     await page.waitForFunction(()=>document.querySelector('#pg-classic-call').dataset.keyboardOpen==='false');
+    }
+    await page.locator('.pgc-text summary').click();
     if(level===1){
      const first=await page.locator('.pgc-zh').textContent();
      assert.equal(first.replace(/[！!]/g,''),['早上好','中午好','下午好','晚上好'][greetingIndex]);
@@ -150,6 +170,9 @@ try{
      assert.equal(await page.locator('.pgc-py').textContent(),'Tài bàng le!');assert.equal(await page.locator('.pgc-ru').textContent(),'Отлично!');
      await page.waitForFunction(()=>document.querySelector('.pgc-zh').textContent!== '太棒了！',{},{timeout:15000});
     }
+    assert.equal(await page.locator('.pgc-text').evaluate(el=>el.open),false,'Composer closes after sending');
+    const response=await page.locator('.pgc-ref-response').boundingBox();const control=await page.locator('.pgc-hangup').boundingBox();
+    assert.ok(response.y>=control.y+control.height-1,'Feedback must stay below controls');
     await page.locator('.pgc-hangup').click();
     await page.waitForURL(level===1?'**/hsk1-first-v189.html':'**/hsk2-lesson1.html?step=8');
     assert.equal(failed.length,0,failed.join(';'));
