@@ -856,3 +856,9 @@ html.course-layout body #app#app#app#app#app[data-view="2"] #pg433#pg433#pg433 .
 html.course-layout body #app#app#app#app#app #pg433#pg433#pg433 button.pg433-back{
  color:#21172a!important;-webkit-text-fill-color:#21172a!important;opacity:1!important;filter:none!important;
 }
+
+/* Darken only the Chinese subtitle in the lesson title for the light palette. */
+html.course-layout body #app#app#app#app#app[data-view="2"] #pg433#pg433#pg433 .pg433-title strong span[lang="zh-Hans"]{
+  color:#21172a!important;-webkit-text-fill-color:#21172a!important;
+  background:none!important;text-shadow:none!important;
+}
