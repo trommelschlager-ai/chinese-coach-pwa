@@ -7,18 +7,18 @@ export function createCallToneCapture({onChange=()=>{}}={}){
  let result={id:0,status:'idle',grade:null,canAffectProgress:false};
  const publish=(status,extra={})=>{result={...extra,id:seq,status,grade:null,canAffectProgress:false};onChange(result)};
  function release(session){
-  clearTimeout(session.timer);clearInterval(session.endpointTimer);try{session.endpointSource?.disconnect();session.endpointAnalyser?.disconnect();session.endpointContext?.close().catch(()=>{})}catch{}
+  clearTimeout(session.timer);clearInterval(session.endpointTimer);try{if(session.pcmNode)session.pcmNode.onaudioprocess=null;session.pcmNode?.disconnect();session.pcmMute?.disconnect();session.endpointSource?.disconnect();session.endpointAnalyser?.disconnect();session.endpointContext?.close().catch(()=>{})}catch{}
   try{if(session.recorder?.state!=='inactive')session.recorder?.stop()}catch{}
   session.stream?.getTracks().forEach(t=>t.stop());
  }
- function cancelCapture(){if(active){const s=active;active=null;s.discard=true;s.chunks=[];release(s);if(result.status==='recording')publish('unavailable',{reason:'cancelled'})}}
+ function cancelCapture(){if(active){const s=active;active=null;s.discard=true;s.chunks=[];s.onCancel?.();release(s);if(result.status==='recording')publish('unavailable',{reason:'cancelled'})}}
  function terminateWorker(){clearTimeout(workerTimer);worker?.terminate();worker=null}
  function reset(){cancelCapture();terminateWorker();seq++;publish('idle')}
  function setEnabled(value){enabled=!!value;reset();return enabled}
- async function begin({onVoiceEnd=null}={}){
+ async function begin({onVoiceEnd=null,onPCM=null,onCancel=null}={}){
   reset();if(!enabled)return false;
   if(!globalThis.MediaRecorder||!globalThis.Worker||!navigator.mediaDevices?.getUserMedia||!(globalThis.AudioContext||globalThis.webkitAudioContext)){publish('unavailable',{reason:'unsupported-device'});return false}
-  const s={id:seq,discard:false,chunks:[],recorder:null,stream:null,timer:0,startedAt:null};active=s;
+  const s={id:seq,discard:false,chunks:[],recorder:null,stream:null,timer:0,startedAt:null,onCancel};active=s;
   let timeout=0;
   try{
    const request=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
@@ -34,7 +34,10 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    s.recorder.onerror=()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-error'})}};
    s.recorder.start(250);s.startedAt=performance.now();s.timer=setTimeout(()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-too-long'})}},17500);
    publish('recording');
-   if(onVoiceEnd){try{const C=globalThis.AudioContext||globalThis.webkitAudioContext;const ctx=new C();s.endpointContext=ctx;s.endpointSource=ctx.createMediaStreamSource(stream);s.endpointAnalyser=ctx.createAnalyser();s.endpointAnalyser.fftSize=1024;s.endpointSource.connect(s.endpointAnalyser);const buf=new Float32Array(1024),endpoint=createToneEndpoint();ctx.resume().catch(()=>{});s.endpointTimer=setInterval(()=>{if(active!==s||ctx.state!=='running')return;s.endpointAnalyser.getFloatTimeDomainData(buf);let sum=0;for(const x of buf)sum+=x*x;if(endpoint(Math.sqrt(sum/buf.length),performance.now())){clearInterval(s.endpointTimer);onVoiceEnd()}},50)}catch{}}
+   if(onVoiceEnd){try{const C=globalThis.AudioContext||globalThis.webkitAudioContext;const ctx=onPCM?new C({sampleRate:16000}):new C();s.endpointContext=ctx;s.endpointSource=ctx.createMediaStreamSource(stream);s.endpointAnalyser=ctx.createAnalyser();s.endpointAnalyser.fftSize=1024;s.endpointSource.connect(s.endpointAnalyser);
+   // Feed the existing microphone to a silent PCM tap, not a second capture.
+   if(onPCM&&ctx.createScriptProcessor){try{s.pcmNode=ctx.createScriptProcessor(4096,1,1);s.pcmMute=ctx.createGain();s.pcmMute.gain.value=0;s.pcmNode.onaudioprocess=e=>{if(active===s&&!s.discard)onPCM(e.inputBuffer.getChannelData(0),ctx.sampleRate)};s.endpointSource.connect(s.pcmNode);s.pcmNode.connect(s.pcmMute);s.pcmMute.connect(ctx.destination)}catch{}}
+   const buf=new Float32Array(1024),endpoint=createToneEndpoint();ctx.resume().catch(()=>{});s.endpointTimer=setInterval(()=>{if(active!==s||ctx.state!=='running')return;s.endpointAnalyser.getFloatTimeDomainData(buf);let sum=0;for(const x of buf)sum+=x*x;if(endpoint(Math.sqrt(sum/buf.length),performance.now())){clearInterval(s.endpointTimer);onVoiceEnd()}},50)}catch{}}
    return true;
   }catch{clearTimeout(timeout);if(active===s){cancelCapture();publish('unavailable',{reason:'capture-unavailable'})}return false}
  }
