@@ -37,7 +37,7 @@ function assess(question,answer){
  const raw=String(answer??'').trim();
  if(!raw)return 'empty';
  if(question.zh.some(s=>cleanZh(s)===cleanZh(raw)))return 'hanzi';
- if(question.py.some(s=>cleanPy(s)===cleanPy(raw)))return 'pinyin';
+ if(!question.hanziOnly&&question.py.some(s=>cleanPy(s)===cleanPy(raw)))return 'pinyin';
  return 'retry';
 }
 function restore(raw,count){
