@@ -32,7 +32,7 @@ function speechRegion(frames) {
 
 // A constrained partition of the expected prompt. It does not recognize phones.
 // Silence can separate two syllables, but silence alone cannot occupy a syllable.
-function partition(frames, region, step, count) {
+function partition(frames, region, step, count, pitchSupport=null) {
   const {first, end, peak} = region;
   const width = end - first;
   const minimum = Math.ceil(MIN_SECONDS / step);
@@ -41,6 +41,12 @@ function partition(frames, region, step, count) {
   const mass = [0];
   for (const value of energy) mass.push(mass.at(-1) + (value > .27 ? value : 0));
   const meanMass = mass.at(-1) / count;
+  // V24 research: favor divisions supported by actual voicing transitions.
+  // Never look at expected tone shape when choosing a boundary.
+  const voiceMass=[0];
+  if(pitchSupport)for(let i=0;i<width;i++)voiceMass.push(voiceMass.at(-1)+(pitchSupport[first+i]||0));
+  const typicalVoice=pitchSupport?voiceMass.at(-1)/count:0;
+
   const typicalWidth = width / count;
   const costs = Array.from({length: count + 1}, () => new Float64Array(width + 1).fill(Infinity));
   const parents = Array.from({length: count + 1}, () => new Int32Array(width + 1).fill(-1));
@@ -56,7 +62,14 @@ function partition(frames, region, step, count) {
         if (support < 1.5) continue;
         const durationPenalty = Math.log((cut - previous) / typicalWidth) ** 2;
         const massPenalty = Math.log(support / meanMass) ** 2;
-        const cost = costs[k - 1][previous] + boundaryEnergy + .30 * durationPenalty + .32 * massPenalty;
+        let acousticPenalty=0;
+        if(pitchSupport&&typicalVoice>=8){
+          const v=voiceMass[cut]-voiceMass[previous];
+          // Soft evidence only: short or weakly voiced syllables remain possible.
+          acousticPenalty=.40*Math.log((v+4)/(typicalVoice+4))**2+.65*Math.max(0,8-v)/8;
+          if(cut<width&&pitchSupport[first+cut-1]&&pitchSupport[first+cut])acousticPenalty+=.22;
+        }
+        const cost = costs[k - 1][previous] + boundaryEnergy + .30 * durationPenalty + .32 * massPenalty + acousticPenalty;
         if (cost >= costs[k][cut]) continue;
         costs[k][cut] = cost;
         parents[k][cut] = previous;
@@ -158,6 +171,27 @@ export function analyzeWordConstrainedPrompt(buffer,tokens,wordTimings,{precompu
  }
  if(index!==tokens.length)return unavailable('unverified-word-alignment');
  return measureSyllables(precomputedPitch??wordPitch(buffer),tokens,intervals,'asr-word-constrained-research');
+}
+
+// V24 experiment, not connected to grading or the published call.
+// Run on identical recordings and identical pitch points as the energy baseline.
+export function analyzePitchSupportedPrompt(buffer,tokens,{precomputedPitch=null}={}){
+ const unavailable=status=>({status,syllables:[],points:[],grade:null,canAffectProgress:false});
+ const audio=readAudio(buffer,tokens);
+ if(!audio)return unavailable('unsupported-input');
+ const {frames,step}=energyFrames(audio.samples,audio.rate);
+ const region=speechRegion(frames);
+ if(!region)return unavailable('insufficient-signal');
+ const points=precomputedPitch??wordPitch(buffer);
+ const support=new Uint8Array(frames.length);
+ for(const p of points){
+  if(!Number.isFinite(p.t)||!Number.isFinite(p.hz)||p.hz<=0)continue;
+  const i=Math.floor(p.t/step);
+  if(i>=0&&i<support.length)support[i]=1;
+ }
+ const intervals=partition(frames,region,step,tokens.length,support);
+ if(!intervals)return {...unavailable('insufficient-boundary-evidence'),points};
+ return {...measureSyllables(points,tokens,intervals,'pitch-supported-research'),canAffectProgress:false};
 }
 
 function measureSyllables(points, tokens, intervals, boundarySource) {
