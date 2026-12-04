@@ -2270,6 +2270,49 @@ html.course-layout body #app#app[data-view="8"] #pg433#pg433 .results :is(dt,dd)
 html.course-layout body #app#app[data-view="8"] #pg433#pg433 .results dd{font-weight:800!important;color:#542379!important;text-align:right!important}
 html.course-layout body #app#app[data-view="8"] #pg433#pg433 .results dl>div.all{background:#fff4fb!important}
 </style>
+
+<style id="hsk2-hsk1-light-finish-v1">
+/* Finish the remaining lesson screens in the approved light HSK1 palette. */
+html.course-layout body .app[data-view="1"] .premium-cover-progress progress{
+  accent-color:#e34dad!important;border-color:#e7c9ee!important;background:#f0e3f4!important;
+}
+html.course-layout body .app[data-view="1"] .premium-cover-progress progress::-webkit-progress-bar{background:#f0e3f4!important}
+html.course-layout body .app[data-view="1"] .premium-cover-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#ec56b4,#bd43d8)!important;border-radius:999px}
+html.course-layout body .app[data-view="1"] .premium-cover-progress progress::-moz-progress-bar{background:linear-gradient(90deg,#ec56b4,#bd43d8)!important;border-radius:999px}
+html.course-layout body .app[data-view="1"] .premium-cover-plan ol{
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;
+}
+html.course-layout body .app[data-view="1"] .premium-cover-plan li{
+ grid-column:span 2!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:49px!important;padding:5px 3px!important;border:1px solid #e5c8ef!important;border-radius:13px!important;
+ background:linear-gradient(#fffaff,#f8efff)!important;color:#542379!important;text-align:center!important;
+}
+html.course-layout body .app[data-view="1"] .premium-cover-plan li:nth-child(4){grid-column:2/span 2!important}
+html.course-layout body .app[data-view="1"] .premium-cover-plan li:nth-child(5){grid-column:4/span 2!important}
+html.course-layout body .app[data-view="1"] .premium-cover-plan li strong{
+ font-size:clamp(11px,3.2vw,13px)!important;line-height:1.15!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;
+}
+html.course-layout body dialog#pg-active-practice{
+ width:min(92vw,400px)!important;max-height:85dvh!important;overflow:auto!important;box-sizing:border-box!important;
+ border:1px solid #dfb8e9!important;border-radius:22px!important;padding:16px!important;
+ background:linear-gradient(155deg,#fffaff,#f7eaff)!important;color:#542379!important;
+ box-shadow:0 12px 42px #40204d40!important;
+}
+html.course-layout body dialog#pg-active-practice::backdrop{background:#26163444!important;backdrop-filter:blur(2px)}
+html.course-layout body dialog#pg-active-practice :is(h2,h3,strong){color:#542379!important}
+html.course-layout body dialog#pg-active-practice button{
+ display:block!important;width:100%!important;min-height:44px!important;margin:7px 0!important;padding:10px!important;
+ border:1px solid #d9bde8!important;border-radius:14px!important;
+ background:linear-gradient(#fffaff,#eee1fb)!important;color:#62417e!important;
+ box-shadow:0 3px 0 #c2a5d8,0 5px 8px #9b77b326!important;font:inherit!important;font-weight:750!important;
+}
+html.course-layout body dialog#pg-active-practice button:last-of-type{
+ border-color:#e954b2!important;background:linear-gradient(#ff83ce,#ed39a7 56%,#c91d86)!important;color:white!important;
+ box-shadow:0 3px 0 #a51b72,0 5px 8px #a51b7228!important;
+}
+html.course-layout body dialog#pg-active-practice button:active{transform:translateY(2px)!important}
+</style>
+
 </head>
 <body>
 <div class="app" id="app">
