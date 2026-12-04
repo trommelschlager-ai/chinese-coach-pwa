@@ -83,6 +83,24 @@
 .app[data-step="9"] .street-portrait{width:100%;max-height:25dvh;object-fit:contain;border-radius:16px}
 .app[data-step="9"][data-call-phase="active"] .street-portrait{height:clamp(70px,15dvh,132px);object-fit:contain}
 @media(max-height:700px){.app[data-step="0"] .street-cover-panel{gap:5px}.app[data-step="0"] .street-cover-pill{margin:0 auto 5px;padding:5px 15px}.app[data-step="0"] .street-map{gap:5px}.app[data-step="0"] .street-map-tile{min-height:45px;padding:4px;grid-template-columns:34px minmax(0,1fr);font-size:11px}.street-map-tile img{max-height:35px}.app[data-step="0"] .cover-hero{max-height:23dvh}.street-scene img{max-height:100px}.street-scene.compact img{max-height:72px}}
+
+/* Cover only: fill the available space, keeping the approved artwork and buttons. */
+.app[data-lesson="street1"][data-step="0"] .body{display:flex;flex-direction:column;padding:8px 11px 10px}
+.app[data-step="0"] #pg5-stage{flex:1;min-height:0;display:flex;flex-direction:column}
+.app[data-lesson="street1"][data-step="0"] .street-cover-panel{flex:1;min-height:0;gap:clamp(6px,1.05dvh,10px)}
+.app[data-step="0"] .street-cover{flex:none}
+.app[data-step="0"] .street-cover-pill{margin:0 auto 7px;padding:7px 23px}
+.app[data-step="0"] .street-cover strong{font-size:clamp(30px,8.8vw,42px)}
+.app[data-step="0"] .cover-hero{flex:1;min-height:108px;max-height:28dvh;height:0;width:100%;object-fit:cover;object-position:center;border-radius:20px}
+.app[data-step="0"] .street-map{flex:1;grid-template-rows:repeat(4,minmax(48px,1fr));min-height:0;gap:clamp(6px,.9dvh,9px)}
+.app[data-step="0"] .street-map-tile{min-height:48px;grid-template-columns:clamp(42px,13vw,60px) minmax(0,1fr);padding:7px 8px;font-size:clamp(13px,3.8vw,17px);border-radius:19px}
+.app[data-step="0"] .street-map-tile img{max-height:57px}
+.app[data-step="0"] #street-write,.app[data-step="0"] #street-listen{display:none}
+.app[data-step="0"] .pg-hsk1-count{font-size:13px;padding:8px 12px}
+.app[data-step="0"] .pg-hsk1-brand strong{font-size:clamp(18px,5vw,25px)}
+.app[data-step="0"] .pg-hsk1-brand small{font-size:11px}
+.app[data-step="0"] .footer .primary{min-height:54px;font-size:19px}
+@media(max-height:700px){.app[data-step="0"] .street-cover-panel{gap:5px}.app[data-step="0"] .street-cover strong{font-size:28px}.app[data-step="0"] .street-cover p{font-size:13px;margin:3px 0}.app[data-step="0"] .street-cover-pill{font-size:11px;margin:0 auto 4px;padding:5px 16px}.app[data-step="0"] .street-map-tile{min-height:43px;padding:4px 5px;font-size:12px;grid-template-columns:36px minmax(0,1fr)}.app[data-step="0"] .street-map-tile img{max-height:35px}.app[data-step="0"] .street-map{gap:5px;grid-template-rows:repeat(4,minmax(43px,1fr))}}
 </style></head>
 <body data-street-hsk2="1">
 <main class="app" data-lesson="street1" data-step="0" aria-label="Panda Street HSK2, урок 1">
@@ -388,7 +406,7 @@ function refresh(){
  shell.dataset.step=String(n);shell.dataset.callPhase=callPhase;state.maxStep=Math.max(state.maxStep,n);
  const [k,h,d]=titles[n];label.textContent=k;title.textContent=h;sub.textContent=d;
  document.title='Урок '+lesson+' · '+h+' — Panda Street HSK2';
- count.textContent=(n+1)+' из '+TOTAL;bar.style.width=((n+1)/TOTAL*100)+'%';
+ count.textContent=n===0?'Урок 1':(n+1)+' из '+TOTAL;bar.style.width=((n+1)/TOTAL*100)+'%';
  const scene=streetScene(n);stage.innerHTML=([1,2,3,5,8,12].includes(n)?scene:'')+screens[n]()+([4,6,7,10,11,13].includes(n)?scene:'');say('');
  prev.disabled=n===0;
  next.disabled=(n===5&&state.listen<listening.length)||(n===10&&state.built<builds.length)||(n===13&&!state.quizPassed);
