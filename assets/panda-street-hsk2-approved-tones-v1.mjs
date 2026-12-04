@@ -469,6 +469,33 @@ export function mountApprovedTones(host,opts){
 
    `;
  }
+ if(opts.purple)style.textContent+=`
+   /* CI592: compact the oversized phrase card and give the microphone
+      and live lexical/measured tone graph the visual emphasis. */
+   .screen.purple-tones .phrase{flex:1 1 0;min-height:84px;max-height:clamp(105px,22dvh,180px);align-content:center}
+   .screen.purple-tones .phrase .hanzi{font-size:clamp(28px,9vw,43px)}
+   .screen.purple-tones .purple-tone-mic-row{flex:none;gap:6px;min-height:0}
+   .screen.purple-tones .purple-tone-mic{width:clamp(88px,33vw,132px);height:clamp(80px,15dvh,125px);aspect-ratio:auto}
+   .screen.purple-tones .purple-tone-mic svg{width:100%;height:100%}
+   .screen.purple-tones .purple-tone-mic span{bottom:0;font-size:clamp(11px,3.8vw,15px);font-weight:750}
+   .screen.purple-tones .purple-tone-mic-row>svg{width:26%;height:clamp(32px,6dvh,48px)}
+   .screen.purple-tones .tone-chart{flex:1 0 auto;align-content:center;gap:2px;min-height:0}
+   .screen.purple-tones .tone-chart .tones{width:100%;min-height:0}
+   .screen.purple-tones .tone-chart .tone svg{height:clamp(36px,8dvh,68px)}
+   .screen.purple-tones .tone-chart .tone span{font-size:clamp(16px,5vw,23px)}
+   .screen.purple-tones .listen-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+   .screen.purple-tones .listen-row button{min-width:0;min-height:44px;font-size:clamp(11px,3.4vw,14px);padding:3px;line-height:1.13}
+   .screen.purple-tones .listen-row .street-live-icon{width:17px;height:17px}
+   @media(max-height:700px){
+     .screen.purple-tones .phrase{max-height:110px;min-height:74px}
+     .screen.purple-tones .phrase .hanzi{font-size:clamp(25px,8vw,32px)}
+     .screen.purple-tones .purple-tone-mic{width:90px;height:78px}
+     .screen.purple-tones .purple-tone-mic-row>svg{height:30px}
+     .screen.purple-tones .tone-chart{padding-block:17px 3px}
+     .screen.purple-tones .tone-chart .tone svg{height:34px}
+     .screen.purple-tones .listen-row button{font-size:11px}
+   }
+ `;
  const extra=document.createElement('button');extra.type='button';extra.className='extra';extra.textContent='Другой пример';explanation.append(extra);
  const chartNote=document.createElement('p');chartNote.className='tone-chart-note';
  chartNote.textContent=opts.purple
