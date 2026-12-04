@@ -40,3 +40,32 @@ export function inspectPitchConsensus(buffer){
  const candidate=accepted.map((p,i)=>({...p,x:(p.t-start)/span,y:12*Math.log2(p.hz/base),break:i===0||p.t-accepted[i-1].t>.025||distance(p.hz,accepted[i-1].hz)>6}));
  return {hann:h,multi:v,strict:s,baseline,added,candidate};
 }
+
+// V26 research: shorter windows on the SAME raw audio, no predicted tone
+// and no interpolated data. Default runtime wordPitch is not changed.
+export function inspectShortWindowPitch(buffer,existing=null){
+ const tracks=existing??inspectPitchConsensus(buffer);
+ const baseline=tracks.baseline;
+ const variants=[];
+ for(const config of [{windowSeconds:.03,minHz:100},{windowSeconds:.035,minHz:90}]){
+  const short=hannPitch(buffer,config);
+  const candidates=short.filter(p=>{
+   if(near(baseline,p.t))return false;
+   const a=near(tracks.multi,p.t),b=near(tracks.strict,p.t);
+   if(!a||distance(a.hz,p.hz)>1.0||(b&&distance(b.hz,p.hz)>2))return false;
+   const neighbors=baseline.filter(q=>Math.abs(q.t-p.t)<=.04);
+   return neighbors.length>0&&neighbors.every(q=>distance(q.hz,p.hz)<=4);
+  });
+  const runs=[];let run=[];
+  for(const p of candidates){if(run.length&&(p.t-run.at(-1).t>.021||distance(p.hz,run.at(-1).hz)>3)){if(run.length>=3)runs.push(run);run=[];}run.push(p);}
+  if(run.length>=3)runs.push(run);
+  const added=runs.flat();
+  const accepted=[...baseline,...added].sort((a,b)=>a.t-b.t);
+  const freqs=accepted.map(p=>p.hz).sort((a,b)=>a-b);
+  const base=(freqs[Math.floor((freqs.length-1)/2)]+freqs[Math.floor(freqs.length/2)])/2;
+  const span=accepted.length>=2?accepted.at(-1).t-accepted[0].t:0;
+  const points=span>0?accepted.map((p,i)=>({...p,x:(p.t-accepted[0].t)/span,y:12*Math.log2(p.hz/base),break:i===0||p.t-accepted[i-1].t>.025||distance(p.hz,accepted[i-1].hz)>6})):[];
+  variants.push({config,short,added,points});
+ }
+ return variants;
+}
