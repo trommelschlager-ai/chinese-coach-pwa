@@ -29,7 +29,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    if(active!==s||s.discard){stream.getTracks().forEach(t=>t.stop());return false}
    s.stream=stream;s.recorder=new MediaRecorder(stream);
    // Load pitch code while the learner speaks, rather than after ASR finishes.
-   try{worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=18',import.meta.url),{type:'module'})}catch{}
+   try{worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=22',import.meta.url),{type:'module'})}catch{}
    s.recorder.ondataavailable=e=>{if(!s.discard&&e.data?.size)s.chunks.push(e.data)};
    s.recorder.onerror=()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-error'})}};
    s.recorder.start(250);s.startedAt=performance.now();s.timer=setTimeout(()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-too-long'})}},17500);
@@ -54,7 +54,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    const rawSamples=Float32Array.from(decoded.getChannelData(0));
    const samples=local?trimToneMargins(rawSamples,decoded.sampleRate):rawSamples;
    const decodeMs=elapsed();
-   worker??=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=18',import.meta.url),{type:'module'});
+   worker??=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=22',import.meta.url),{type:'module'});
    const job=worker;const copy=Float32Array.from(samples);
    let finishPreview;previewDone=new Promise(resolve=>{finishPreview=resolve;previewTimer=setTimeout(resolve,2000)});
    const handlePreview=data=>{if(data?.phase!=='preview')return false;clearTimeout(previewTimer);rawContour=Array.isArray(data.contour)?data.contour:[];if(worker===job&&id===seq&&enabled&&rawContour.length>1)publish('processing',{phrase:'',rawContour,referenceOnly:true,...timing,decodeMs,pitchMs:data.pitchMs,previewMs:elapsed()});finishPreview();return true;};
