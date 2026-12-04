@@ -1,9 +1,12 @@
 // Energy-based endpoint for the one-microphone HSK1 experiment.
 export function createToneEndpoint({silenceMs=850,minSpeechMs=180,initialThreshold=.004}={}){
- let noise=.001,voiceMs=0,lastVoice=null,firstVoice=null,finished=false;
+ let noise=.001,voiceMs=0,lastVoice=null,firstVoice=null,finished=false,speechPeak=0;
  return (rms,now,dt=50)=>{
   if(finished||!Number.isFinite(rms)||!Number.isFinite(now))return false;
-  const gate=Math.max(initialThreshold,noise*3.2);
+  // A quiet steady background must not keep recording alive after clear speech.
+  // Decay the observed peak so subsequent quieter syllables can still be heard.
+  speechPeak=Math.max(rms,speechPeak*.985);
+  const gate=Math.max(initialThreshold,noise*3.2,Math.min(.018,speechPeak*.12));
   if(rms>=gate){voiceMs+=dt;if(firstVoice===null)firstVoice=now;lastVoice=now}
   else if(firstVoice===null)noise=.96*noise+.04*Math.max(.0001,rms);
   if(voiceMs>=minSpeechMs&&lastVoice!==null&&now-lastVoice>=silenceMs){finished=true;return true}
