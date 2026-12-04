@@ -124,6 +124,48 @@ button.original-word-skin>svg[data-words-skin]{display:block;width:100%;height:a
 button.audio.original-word-skin>svg{max-width:70px}
 button.gold.original-word-skin>svg{max-width:84px}
 @media(max-height:700px){.word{padding-inline:5px}.word .vocabulary-icon{width:min(100%,6.7dvh)}.py,.ru{font-size:clamp(10px,1.8dvh,14px)}}
+/* Native reference frame, header and buttons. Only the decorative rails
+   are nine-sliced; content and illustrations are never stretched. */
+.screen.original-words-frame{
+  border:7px solid #d38c29;border-image:var(--words-frame-art) 8 7 8 7 stretch;
+  border-radius:17px;padding:0 3px 2px;gap:2px;
+  background:linear-gradient(90deg,#ffdfa4,#ffefcc 9%,#fff0cf 91%,#efb45e);
+  box-shadow:inset 0 0 0 1px #fff3c2;
+}
+.original-words-frame .brand{min-height:0;display:block;margin:-6px -3px 0;aspect-ratio:244/30}
+.original-words-frame .brand::before,.original-words-frame .brand::after{display:none}
+.original-words-frame .brand>svg{display:block;width:100%;height:auto}
+.original-words-frame .heading{gap:2px}
+.original-words-frame .badge{font-size:clamp(13px,4vw,18px);padding:1px 14px;box-shadow:0 1px 2px #8b4318aa,inset 0 1px 2px white}
+.original-words-frame h1{min-height:0;padding:1px 5px;font-weight:900;justify-content:space-between;border:2px solid #d79835;box-shadow:inset 0 1px 2px white,0 2px 2px #9f571e99}
+.original-words-frame h1 svg[data-words-skin=book]{width:clamp(38px,12vw,56px);height:auto;flex:none}
+.original-words-frame h1 small{font-size:.76em}
+.original-words-frame .words{gap:1px}
+.original-words-frame .word{
+  grid-template-columns:clamp(42px,17vw,71px) minmax(0,1fr) clamp(65px,23vw,95px);
+  gap:clamp(5px,2vw,9px);padding:0 5px;
+  border:1px solid #d4a36a;border-radius:12px;
+  background:linear-gradient(150deg,#fff9e8,#fff0d6 63%,#ffdfa9);
+  box-shadow:inset 0 1px 2px #fffdf6,inset 0 -2px 2px #dca35b55,0 1px 2px #95521b55;
+}
+.original-words-frame .word .vocabulary-icon{width:min(100%,7.8dvh);max-height:100%}
+.original-words-frame .hanzi{font-size:clamp(19px,3.3dvh,29px)}
+.original-words-frame .py,.original-words-frame .ru{font-size:clamp(11px,1.75dvh,15px)}
+.original-words-frame button.audio.original-word-skin>svg{max-width:90px}
+.original-words-frame button.gold.original-word-skin>svg{max-width:105px}
+.original-words-frame .nav{grid-template-columns:29% 1fr 29%;gap:3px}
+.original-words-frame .dots{gap:4px}
+.original-words-frame .dot{width:clamp(7px,2.4vw,10px);height:clamp(7px,2.4vw,10px)}
+.original-words-frame .write{min-height:44px}
+@media(max-height:700px){
+ .screen.original-words-frame{border-width:5px;padding-inline:2px;gap:1px}
+ .original-words-frame .brand{margin:-4px -2px 0}
+ .original-words-frame .word{grid-template-columns:clamp(37px,13vw,52px) minmax(0,1fr) clamp(59px,21vw,77px);gap:4px}
+ .original-words-frame .word .vocabulary-icon{width:min(100%,6.6dvh)}
+ .original-words-frame .hanzi{font-size:clamp(18px,3.1dvh,23px)}
+ .original-words-frame .py,.original-words-frame .ru{font-size:clamp(10px,1.65dvh,13px)}
+ .original-words-frame h1 svg[data-words-skin=book]{width:38px}
+}
 `;
 
 function el(tag, className, label) {
@@ -150,6 +192,7 @@ function draw(control, markup) {
 // Original button art from the eight-row reference. The raster is a skin;
 // the real accessible controls and course callbacks remain separate.
 const wordButtonCrops={audio:[178,92,55,30],back:[8,437,65,39],next:[174,437,65,39]};
+// No full-screen raster stretch: only narrow ornamental edge slices are scaled.
 function skinWordButton(button,kind){
   const art=purpleArt('01-words.png',[244,482],wordButtonCrops[kind]);
   art.dataset.wordsSkin=kind;
@@ -167,14 +210,23 @@ export function mountPurpleWords(host, opts) {
   const style = el('style', '', CSS);
   const screen = el('section', 'screen');
   root.append(style, screen);
+  screen.classList.add('original-words-frame');
+  screen.style.setProperty('--words-frame-art',`url("${new URL('../docs/design-lock/lesson1-purple/screens/01-words.png',import.meta.url).href}")`);
 
   const brand = el('div', 'brand');
-  brand.append(vocabularyIcon('paw'), el('span', '', 'Panda Street'), el('strong', '', 'HSK2'));
+  // Use the original sakura, logo and HSK2 badge together, at their native ratio.
+  const brandArt=purpleArt('01-words.png',[244,482],[0,0,244,30]);
+  brandArt.dataset.wordsSkin='brand';
+  brand.setAttribute('role','img');
+  brand.setAttribute('aria-label','Panda Street HSK2');
+  brand.append(brandArt);
   const heading = el('div', 'heading');
   const title = el('h1', '');
   const chineseTitle = el('small', '', '新词');
   chineseTitle.lang = 'zh-Hans';
-  title.append(vocabularyIcon('book'), el('span', '', 'Новые слова'), chineseTitle);
+  const book=purpleArt('01-words.png',[244,482],[18,53,47,30]);
+  book.dataset.wordsSkin='book';
+  title.append(book, el('span', '', 'Новые слова'), chineseTitle);
   heading.append(el('div', 'badge', 'Урок 1 · 1/8'), title);
 
   const status = el('div', 'notice');

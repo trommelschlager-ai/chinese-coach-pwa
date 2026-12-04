@@ -118,6 +118,14 @@ with sync_playwright() as pw:
         assert page.locator('.approved-words-host [data-words-skin="audio"]').count()==8
         assert page.locator('.approved-words-host [data-words-skin="back"]').count()==1
         assert page.locator('.approved-words-host [data-words-skin="next"]').count()==1
+        assert page.locator('.approved-words-host [data-words-skin="brand"]').count()==1
+        assert page.locator('.approved-words-host [data-words-skin="book"]').count()==1
+        assert page.locator('.approved-words-host .original-words-frame').evaluate("""s => {
+            const brand=s.querySelector('[data-words-skin=brand]');
+            const r=brand.getBoundingClientRect();const frame=s.getBoundingClientRect();
+            return Math.abs(r.width/r.height-244/30)<.12 && frame.bottom<=innerHeight+1
+              && s.scrollHeight<=s.clientHeight+1;
+        }"""), 'Original header must preserve its aspect ratio; screen must fit'
         assert page.locator('.approved-words-host .audio').evaluate_all("""buttons => buttons.every(b=>{
             const r=b.getBoundingClientRect();const art=b.querySelector('svg');
             return r.width>=44 && r.height>=44 && art.getBoundingClientRect().width>0;
