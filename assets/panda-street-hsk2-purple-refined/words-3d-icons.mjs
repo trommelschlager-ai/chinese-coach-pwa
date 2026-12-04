@@ -1,4 +1,4 @@
-const approvedIcons = {'最近': 'clock', '怎么样': 'speech', '忙': 'briefcase', '工作': 'laptop', '累': 'tired', 'book': 'book', 'paw': 'paw'};
+const approvedIcons = {'最近': 'clock', '怎么样': 'speech', '忙': 'briefcase', '工作': 'laptop', '累': 'tired', 'book': 'book', 'paw': 'paw-3d'};
 
 const drawings = {
   还行: '<circle cx="32" cy="32" r="24"/><path d="M20 33l8 8 16-17" fill="none" stroke="#713412" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
