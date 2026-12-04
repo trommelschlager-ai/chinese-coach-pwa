@@ -56,6 +56,8 @@ with sync_playwright() as pw:
             comparison.save(folder/(refs[n].stem+'-comparison.png'))
         page.goto(url)
         page.get_by_role('button',name='Начать урок').wait_for()
+        assert page.locator('[data-original-layer="cover-start"]').count()==1
+        assert page.locator('.street-cover-facts [data-original-layer]').count()==4
         snap(0);click('Начать урок');snap(1)
         assert page.locator('.approved-words-host .word').count()==8
         assert page.locator('.approved-words-host .audio:enabled').count()==8
@@ -113,6 +115,9 @@ with sync_playwright() as pw:
             assert page.locator('.draft-builder-host #status').inner_text() == '✓ Правильно!'
             snap(14+n)
             page.locator('.draft-builder-host #next').click()
+        assert page.locator('[data-original-layer="challenge-mic"]').count()==1
+        assert page.locator('[data-original-layer="challenge-back"]').count()==1
+        assert page.locator('[data-original-layer="challenge-next"]').count()==1
         snap(17)
         click('Написать');page.get_by_role('textbox',name='Ответ для Street Challenge').fill('我有点忙，你呢？')
         click('Проверить')

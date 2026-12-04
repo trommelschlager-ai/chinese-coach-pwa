@@ -1,4 +1,4 @@
-import {purpleArt, streetBrand, streetIcon} from './panda-street-hsk2-purple-art.mjs';
+import {purpleArt, streetBrand, streetIcon, lockedArt} from './panda-street-hsk2-purple-art.mjs';
 
 const commonCSS = new URL('./panda-street-hsk2-purple-pages.css', import.meta.url);
 
@@ -50,20 +50,19 @@ export function mountPurpleCover(host, {lesson, start}) {
 
   const facts=element('ul','','facts street-cover-facts');
   for(const [label,icon] of [
-    ['Спросить, как дела','clock'],
-    ['Ответить и рассказать','speech'],
-    ['Использовать ключевые фразы','book'],
-    ['Простая беседа','briefcase'],
+    ['Спросить, как дела','cover-clock'],
+    ['Ответить и рассказать','cover-heart'],
+    ['Использовать ключевые фразы','cover-pin'],
+    ['Простая беседа','cover-briefcase'],
   ]){
     const row=element('li');
-    const picture=element('img');
-    picture.src=new URL('./panda-street-hsk2-purple-refined/'+icon+'.webp',import.meta.url);
-    picture.alt='';
-    row.append(picture,document.createTextNode(label));
+    row.append(lockedArt(icon),document.createTextNode(label));
     facts.append(row);
   }
   const startButton=control('Начать урок',start,'start primary');
-  startButton.append(streetIcon('next'));
+  startButton.setAttribute('aria-label','Начать урок');
+  startButton.classList.add('original-cover-start');
+  startButton.replaceChildren(lockedArt('cover-start'));
   screen.append(portrait,brand,heading,facts,startButton);
 }
 

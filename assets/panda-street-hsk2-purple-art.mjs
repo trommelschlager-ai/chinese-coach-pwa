@@ -104,3 +104,25 @@ export function streetBrand(className = '') {
   brand.append(paw,name,level);
   return brand;
 }
+
+// Original raster components, sampled without rewriting approved source files.
+const originalLayers = {
+  'cover-start': ['00-cover', [357,470], [69,419,234,44], 'inset(0 round 24px)'],
+  'cover-clock': ['00-cover', [357,470], [94,328,25,24]],
+  'cover-heart': ['00-cover', [357,470], [94,351,25,21]],
+  'cover-pin': ['00-cover', [357,470], [95,373,23,19]],
+  'cover-briefcase': ['00-cover', [357,470], [94,391,25,20]],
+  'challenge-mic': ['07-challenge', [364,473], [130,326,106,100], 'ellipse(47% 49%)'],
+  'challenge-audio': ['07-challenge', [364,473], [312,208,37,33], 'ellipse(48% 48%)'],
+  'challenge-back': ['07-challenge', [364,473], [25,409,61,41], 'inset(0 round 22px)'],
+  'challenge-next': ['07-challenge', [364,473], [281,409,60,41], 'inset(0 round 22px)'],
+  'challenge-trophy': ['07-challenge', [364,473], [40,51,50,43]],
+};
+export function lockedArt(key) {
+  const [file, dimensions, rectangle, clip] = originalLayers[key];
+  const art = purpleArt('../panda-lesson1-'+file+'.png', dimensions, rectangle);
+  art.dataset.originalLayer = key;
+  art.style.pointerEvents = 'none';
+  if (clip) art.style.clipPath = clip;
+  return art;
+}

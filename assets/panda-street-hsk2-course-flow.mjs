@@ -1,5 +1,5 @@
 import {mountPurpleCover, mountPurplePhrases, mountPurpleResults, mountPurpleTeaching} from './panda-street-hsk2-purple-pages.mjs';
-import {paintButton, purpleArt, purpleCallArt, streetBrand, streetIcon} from './panda-street-hsk2-purple-art.mjs';
+import {paintButton, purpleArt, purpleCallArt, streetBrand, streetIcon, lockedArt} from './panda-street-hsk2-purple-art.mjs';
 import {callControlArt, callPortrait, callTrim} from './panda-street-hsk2-call-view.mjs';
 import {approvedArt, audioButtonArt, progressMarker} from './panda-street-hsk2-design-components.mjs';
 import {applyReferenceLayout,clearReferenceLayout} from './panda-street-hsk2-reference-layout-v2.mjs';
@@ -1387,7 +1387,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         const brand=streetBrand('purple-challenge-brand');
         lessonBanner.replaceWith(brand);
         title.classList.add('purple-challenge-title');
-        title.replaceChildren(streetIcon('trophy','gold'),challengeTitle);
+        title.replaceChildren(lockedArt('challenge-trophy'),challengeTitle);
       }
       const badge=el('span','','challenge-stage');badge.append(el('span','Этап'),el('strong','7/8'));title.append(badge);
       const scene=el('div','','challenge-scene');
@@ -1406,7 +1406,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       if(lessonOneCallLanguageControls && audioAvailable([miniPractice.prompt])){
         const replay=button('♪',()=>playClips([miniPractice.prompt],status),'purple-challenge-replay');
         replay.setAttribute('aria-label','Прослушать вопрос');
-        replay.replaceChildren(streetIcon('audio','purple'));
+        replay.replaceChildren(lockedArt('challenge-audio'));
         questionCard.append(replay);
       }
       const reveal=()=>{entry.hidden=false;};
@@ -1415,7 +1415,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       micControl.className='challenge-mic';const micArt=approvedCrop('02','07-challenge.png',[205,1218,104,121]);micArt.classList.add('challenge-native-mic');micControl.replaceChildren(micArt,el('span','Говорить'));micControl.setAttribute('aria-label','Говорить');
       if(lessonOneCallLanguageControls){
         micControl.classList.add('purple-challenge-voice');
-        micControl.replaceChildren(streetIcon('mic','purple'),el('span','Говорить'));
+        micControl.replaceChildren(lockedArt('challenge-mic'),el('span','Говорить'));
       }
       if(mic){const action=mic.onclick;mic.onclick=()=>{reveal();action()}}
       else{micControl.disabled=true;micControl.title='Голосовой ввод недоступен в этом браузере'}
@@ -1475,6 +1475,11 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           body[data-screen=lesson][data-stage="6"] main #view .challenge-goal{padding:4px 6px;font-size:12px}
           body[data-screen=lesson][data-stage="6"] main .purple-challenge-navigation .challenge-progress-dots i[data-state=current]{background:#8c12d1;border-color:#60049e}
           body[data-screen=lesson][data-stage="6"] main .purple-challenge-navigation .challenge-progress-dots i[data-state=prior]{background:#c9a477;border-color:#aa783f}
+          body[data-screen=lesson][data-stage="6"] main #view {align-content:start;gap:clamp(3px,.75dvh,7px)}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-title svg[data-original-layer]{width:40px;height:34px;flex:none;mix-blend-mode:multiply}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-voice>svg[data-original-layer]{max-width:116px;max-height:116px;filter:drop-shadow(0 0 7px #c34aff)}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-replay>svg[data-original-layer]{width:100%;height:100%}
+          body[data-screen=lesson][data-stage="6"] main .purple-challenge-navigation button:has(svg[data-original-layer]){background:transparent;border:0;box-shadow:none;padding:0}
           @media(max-height:700px){body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene:has(.purple-challenge-scene){max-width:100%;height:clamp(210px,45dvh,325px)}}
         `;
       }
@@ -1485,8 +1490,8 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       nav.append(stageIndicator);
       next('К итогам');
       if(lessonOneCallLanguageControls){
-        paintButton(nav.firstElementChild,streetIcon('back','gold'));
-        paintButton(nav.lastElementChild,streetIcon('next','gold'));
+        paintButton(nav.firstElementChild,lockedArt('challenge-back'));
+        paintButton(nav.lastElementChild,lockedArt('challenge-next'));
         nav.classList.add('purple-challenge-navigation');
       }
     }
