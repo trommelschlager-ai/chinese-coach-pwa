@@ -1,11 +1,21 @@
-import {analyzePrompt} from './panda-tone-validator-v6.mjs';
+import {analyzePrompt} from './panda-tone-validator-v6.mjs?v=14';
+import {wordPitch} from './panda-pitch-v5-fusion.mjs';
 import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=12';
+let prepared=null,points=null,rate=null,pitchMs=null;
 self.onmessage=({data})=>{
  try{
+  if(data.phase==='prepare'||data.samples instanceof Float32Array){
+   if(!Number.isFinite(data.sampleRate)||!(data.samples instanceof Float32Array))throw Error('unsupported-input');
+   prepared=prepareCallToneAudio(data.samples);rate=data.sampleRate;
+   const start=performance.now();
+   points=wordPitch({sampleRate:rate,getChannelData:()=>prepared.samples});
+   pitchMs=Math.round(performance.now()-start);
+   if(data.phase==='prepare')return;
+  }
   const target=callToneTarget(data.text);
-  if(!target||!Number.isFinite(data.sampleRate)||!(data.samples instanceof Float32Array))throw Error('unsupported-input');
-  const prepared=prepareCallToneAudio(data.samples);
-  const analysis=analyzePrompt({sampleRate:data.sampleRate,getChannelData:()=>prepared.samples},target.syllables.map(s=>s.han));
-  self.postMessage({...callToneResult(target,analysis),gain:prepared.gain});
+  if(!target||!prepared||!points)throw Error('unsupported-input');
+  const analysis=analyzePrompt({sampleRate:rate,getChannelData:()=>prepared.samples},target.syllables.map(s=>s.han),{precomputedPitch:points});
+  self.postMessage({...callToneResult(target,analysis),gain:prepared.gain,pitchMs});
+  prepared=null;points=null;
  }catch{self.postMessage({status:'unavailable',reason:'worker-error',grade:null,canAffectProgress:false});}
 };
