@@ -11,31 +11,20 @@ refs=sorted(Path('docs/design-lock/lesson1-purple/screens').glob('*'))
 report=[]
 
 def full_viewport_reference(original, size):
-    """Fit the entire approved image with uniform scaling.
-    Extend only its outermost background pixels to remove empty margins.
-    The original file stays unchanged; padding is not original artwork.
+    """Show the entire original at the same height as the browser.
+    Width is determined by the source aspect ratio: no padding, cropping,
+    invented pixels or distortion.
     """
-    w,h=size
-    fitted=ImageOps.contain(original,size,Image.Resampling.LANCZOS)
-    fw,fh=fitted.size
-    x,y=(w-fw)//2,(h-fh)//2
-    canvas=Image.new('RGB',size)
-    canvas.paste(fitted,(x,y))
-    if x:
-        canvas.paste(fitted.crop((0,0,1,fh)).resize((x,fh),Image.Resampling.NEAREST),(0,y))
-    if w-fw-x:
-        canvas.paste(fitted.crop((fw-1,0,fw,fh)).resize((w-fw-x,fh),Image.Resampling.NEAREST),(x+fw,y))
-    if y:
-        canvas.paste(canvas.crop((0,y,w,y+1)).resize((w,y),Image.Resampling.NEAREST),(0,0))
-    if h-fh-y:
-        canvas.paste(canvas.crop((0,y+fh-1,w,y+fh)).resize((w,h-fh-y),Image.Resampling.NEAREST),(0,y+fh))
-    return canvas, {'originalSize':list(original.size),'scaledSize':[fw,fh],
-                    'edgeExtension':[x,y,w-fw-x,h-fh-y]}
+    _,h=size
+    w=max(1,round(original.width*h/original.height))
+    fitted=original.resize((w,h),Image.Resampling.LANCZOS)
+    return fitted, {'originalSize':list(original.size),'scaledSize':[w,h],
+                    'edgeExtension':[0,0,0,0]}
 
 (out/'COMPARISONS.txt').write_text(
-    'LEFT: entire approved reference, proportionally scaled, with edge extension only.\n'
+    'LEFT: entire approved reference, proportionally resized to full browser height.\n'
     'RIGHT: actual unmodified browser screenshot.\n'
-    'No original reference is cropped or stretched. The added edge pixels are not new approved art.\n'
+    'Panel widths may differ to preserve aspect ratios. No padding or cropping.\n'
     'Reference sources remain in docs/design-lock/lesson1-purple/screens/.\n',
     encoding='utf-8')
 with sync_playwright() as pw:
@@ -60,9 +49,9 @@ with sync_playwright() as pw:
             approved=Image.open(refs[n]).convert('RGB')
             reference,geometry=full_viewport_reference(approved,(w,h))
             report[-1]['referenceGeometry']=geometry
-            comparison=Image.new('RGB',(w*2,h))
+            comparison=Image.new('RGB',(reference.width+w+2,h),'#101010')
             comparison.paste(reference,(0,0))
-            comparison.paste(Image.open(real).convert('RGB'),(w,0))
+            comparison.paste(Image.open(real).convert('RGB'),(reference.width+2,0))
             comparison.save(folder/(refs[n].stem+'-comparison.png'))
         page.goto(url)
         page.get_by_role('button',name='Начать урок').wait_for()
