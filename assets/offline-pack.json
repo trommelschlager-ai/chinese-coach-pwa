@@ -1,5 +1,5 @@
 {
-  "version": 586,
+  "version": 587,
   "bytes": 132031436,
   "files": [
     "./assets/panda-ai-call-reference-v1.mjs?v=2",
@@ -4240,6 +4240,20 @@
     "./assets/panda-ai-call-pilot-v1.mjs?v=11",
     "./assets/panda-ai-call-reference-v2.mjs?v=3",
     "./assets/panda-ai-call-reference-v2.css?v=3",
-    "./assets/panda-ai-call-pilot-v1.mjs?v=12"
+    "./assets/panda-ai-call-pilot-v1.mjs?v=12",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=20261204-hints-student-tone1",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=13",
+    "./assets/panda-ai-call-reference-v2.mjs?v=4",
+    "./assets/panda-ai-call-reference-v2.css?v=4",
+    "./assets/panda-ai-call-tone-targets-v1.mjs",
+    "./assets/panda-ai-call-tone-worker-v1.mjs",
+    "./assets/panda-ai-call-tone-capture-v1.mjs",
+    "./assets/panda-tone-validator-v6.mjs",
+    "./assets/panda-tone-validator-context-v01.mjs",
+    "./assets/panda-tone-validator-bridge-v02.mjs",
+    "./assets/panda-pitch-v5-fusion.mjs",
+    "./assets/panda-pitch-v5-hann.mjs",
+    "./assets/panda-pitch-v4-harmonic.mjs",
+    "./assets/panda-pitch-v5-strict.mjs"
   ]
 }

@@ -20,3 +20,12 @@
 #pg-classic-call.pgc-reference-20261204 .pgc-active:has(.pgc-text[open]) .pgc-ref-response,#pg-classic-call.pgc-reference-20261204[data-keyboard-open=true] .pgc-ref-response{visibility:hidden}
 #pg-classic-call.pgc-reference-20261204 .pgc-ref-text-panel:focus-within{box-shadow:0 0 12px #a97635}
 
+
+/* Research-only tone panel, in the existing non-overlapping footer. */
+#pg-classic-call .pgc-tone-summary{background:#10212cde;border:1px solid #d5af59;border-radius:10px;padding:3px 5px;color:#d9e8ef;text-align:center;line-height:1.15;font-size:10px}
+#pg-classic-call .pgc-tone-label{display:block;color:#e4d7b5;font-size:10px}
+#pg-classic-call .pgc-tone-row{display:flex;justify-content:center;gap:4px;align-items:center;margin-top:2px}
+#pg-classic-call .pgc-tone-cell{flex:1;min-width:0;max-width:84px;display:grid;grid-template-rows:auto 21px;color:#d9e8ef}
+#pg-classic-call .pgc-tone-cell b{font-size:11px;font-weight:600;white-space:nowrap}
+#pg-classic-call .pgc-tone-cell svg{height:21px;width:100%}
+#pg-classic-call .pgc-tone-summary .pgc-tone-sample{min-height:20px;padding:2px 6px;border-radius:7px;box-shadow:none;font-size:10px;margin-top:1px}
