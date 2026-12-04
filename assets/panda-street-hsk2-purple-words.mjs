@@ -1,5 +1,5 @@
 // The December 3 design lock supplies the composition. The course supplies the copy and audio.
-import {vocabularyIcon} from './panda-street-hsk2-purple-refined/words-icons.mjs';
+import {vocabularyIcon} from './panda-street-hsk2-purple-refined/words-icons.mjs?v=approved-3d';
 
 const CSS = `
 * { box-sizing: border-box }
@@ -52,7 +52,7 @@ const CSS = `
   background: linear-gradient(#c56e19, #673210); font: 800 14px/1 system-ui;
 }
 .vocabulary-icon { display: block; line-height: 0; filter: drop-shadow(0 2px 1px #9a491d4d) }
-.vocabulary-icon svg { width: 100%; height: auto; max-height: 100% }
+.vocabulary-icon :is(svg, img) { display: block; width: 100%; height: auto; max-height: 100% }
 .brand .vocabulary-icon { width: 30px }
 .heading { display: grid; justify-items: center; gap: 2px; position: relative }
 .badge {
