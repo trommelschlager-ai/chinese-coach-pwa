@@ -1390,10 +1390,16 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       const challengeTitle=el('span','Street Challenge','challenge-title-label');
       title.replaceChildren(challengeIcon('chat'),challengeTitle);
       if(lessonOneCallLanguageControls){
-        const brand=streetBrand('purple-challenge-brand');
-        lessonBanner.replaceWith(brand);
+        const challengeArt=rect=>purpleArt('../panda-lesson1-07-challenge.png',[364,473],rect);
+        const brand=challengeArt([0,0,364,31]);brand.classList.add('purple-challenge-brand');brand.dataset.challengeSkin='brand';
+        brand.setAttribute('role','img');brand.setAttribute('aria-label','Panda Street HSK2');brand.removeAttribute('aria-hidden');
+        const band=el('div','','challenge-stage-band');
+        band.append(challengeArt([0,31,104,23]),el('strong','Урок 1 · 7/8'),challengeArt([260,31,104,23]));
+        lessonBanner.replaceWith(brand,band);
         title.classList.add('purple-challenge-title');
-        title.replaceChildren(lockedArt('challenge-trophy'),challengeTitle);
+        const chinese=el('small','实战挑战','challenge-cn-title');chinese.lang='zh-Hans';
+        title.replaceChildren(lockedArt('challenge-trophy'),challengeTitle,chinese);
+        document.getElementById('view').style.setProperty('--challenge-frame','url("'+new URL('../docs/design-lock/lesson1-purple/panda-lesson1-07-challenge.png',import.meta.url).href+'")');
       }
       const badge=el('span','','challenge-stage');badge.append(el('span','Этап'),el('strong','7/8'));title.append(badge);
       const scene=el('div','','challenge-scene');
@@ -1502,6 +1508,16 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice:active{transform:translateX(-50%) scale(.96)}
           body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.challenge-question{z-index:2}
           body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-brand{height:clamp(38px,7dvh,56px)}
+          body[data-screen=lesson][data-stage="6"] main #view:has(.purple-challenge-brand){border:5px solid #d38c29;border-image:var(--challenge-frame) 11 11 11 11 stretch;background:linear-gradient(90deg,#ffdfa4,#ffefcc 9%,#fff0cf 91%,#efb45e);padding:0 3px 3px;gap:2px}
+          body[data-screen=lesson][data-stage="6"] main #view .purple-challenge-brand{height:auto;aspect-ratio:364/31;width:100%;max-height:none;display:block;flex:none}
+          .challenge-stage-band{position:relative;isolation:isolate;width:100%;height:clamp(22px,3.8dvh,33px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:0 0 11px 11px;background:linear-gradient(#563024,#a55b29 58%,#e0a14c)}
+          .challenge-stage-band>svg{position:absolute;z-index:-1;top:0;width:28%;height:100%;pointer-events:none}
+          .challenge-stage-band>svg:first-child{left:0}.challenge-stage-band>svg:last-child{right:0}
+          .challenge-stage-band strong{min-width:43%;white-space:nowrap;color:#39190a;text-align:center;font-size:clamp(14px,4.2vw,19px);padding:2px 12px;border:1px solid #b67328;border-radius:999px;background:linear-gradient(#fffdf0,#ffe5a7 70%,#ffd17f);box-shadow:inset 0 1px 2px #fff,0 1px 3px #64341b}
+          body[data-screen=lesson][data-stage="6"] main #view > h1.purple-challenge-title{border:2px solid #d79835;border-radius:999px;min-height:36px;background:linear-gradient(#fffdf0,#ffefbb 56%,#ffd48a);box-shadow:inset 0 1px 2px #fff,0 2px 2px #9f571e99;padding:1px 4px;gap:3px}
+          .purple-challenge-title .challenge-cn-title{font-size:clamp(12px,3.6vw,16px);color:#421b0e;font-weight:850;white-space:nowrap}
+          @media(max-height:700px){.challenge-stage-band{height:22px}.challenge-stage-band strong{font-size:14px;padding-block:1px}}
+
           body[data-screen=lesson][data-stage="6"] main:has(.purple-challenge-brand) .nav{flex:none;margin-top:0}
           body[data-screen=lesson][data-stage="6"] main #view .challenge-entry:not([hidden]) textarea{min-height:44px;height:48px;resize:vertical}
           @media(max-height:700px){body[data-screen=lesson][data-stage="6"] main #view .challenge-prompt-scene>.purple-challenge-voice{width:clamp(68px,23vw,92px)}}
