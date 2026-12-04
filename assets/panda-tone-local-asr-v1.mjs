@@ -113,16 +113,27 @@ export function createLocalChineseStream(){
  const result=new Promise(r=>{resolve=r});
  const settle=value=>{if(done)return;done=true;clearTimeout(timer);queue=[];try{rec?.remove()}catch{}rec=null;resolve(value)};
  const append=r=>{const text=String(r?.text||'').replace(/\s+/gu,'');if(!text)return;const words=Array.isArray(r.result)?r.result:[];parts.push({text,confidence:words.length&&words.every(w=>Number.isFinite(w.conf))?Math.min(...words.map(w=>w.conf)):null})};
- const finalize=()=>{if(done||!ended||!rec||pending||finalizing)return;finalizing=true;try{rec.retrieveFinalResult()}catch{settle(null)}};
- const ack=(r,isResult)=>{if(done)return;if(isResult)append(r);if(finalizing){const text=parts.map(p=>p.text).join('');const confidence=parts.length&&parts.every(p=>Number.isFinite(p.confidence))?Math.min(...parts.map(p=>p.confidence)):null;settle(text?{text,confidence,audioSeconds:frames/rate,peak,timing:{modelWaitMs,primaryMs:Math.round(performance.now()-(firstSentAt??started)),retryMs:0,passes:1,streaming:true,tailMs:Math.round(performance.now()-(stopAt??performance.now()))}}:null);return}pending=Math.max(0,pending-1);finalize()};
+ const finalize=()=>{if(done||!ended||!rec||pending||queue.length||finalizing)return;finalizing=true;try{rec.retrieveFinalResult()}catch{settle(null)}};
+ const ack=(r,isResult)=>{if(done)return;if(isResult)append(r);if(finalizing){const text=parts.map(p=>p.text).join('');const confidence=parts.length&&parts.every(p=>Number.isFinite(p.confidence))?Math.min(...parts.map(p=>p.confidence)):null;settle(text?{text,confidence,audioSeconds:frames/rate,peak,timing:{modelWaitMs,primaryMs:Math.round(performance.now()-(firstSentAt??started)),retryMs:0,passes:1,streaming:true,tailMs:Math.round(performance.now()-(stopAt??performance.now()))}}:null);return}pending=Math.max(0,pending-1);drain();finalize()};
  const send=s=>{if(done||!rec)return;try{firstSentAt??=performance.now();pending++;rec.acceptWaveformFloat(s,rate)}catch{settle(null)}};
+ // V28: one outstanding waveform message. Coalesce queued PCM rather
+ // than accumulating independent worker messages on slower phones.
+ // No frames are discarded, and finalization waits for the entire queue.
+ function drain(){
+  if(done||!rec||pending||!queue.length)return;
+  const blocks=queue;queue=[];
+  if(blocks.length===1){send(blocks[0]);return}
+  const merged=new Float32Array(blocks.reduce((n,b)=>n+b.length,0));
+  let offset=0;for(const b of blocks){merged.set(b,offset);offset+=b.length}
+  send(merged);
+ }
  let loading=false;
  function push(samples,sampleRate){
   if(done||ended||!(samples instanceof Float32Array)||!samples.length)return;
   if(!Number.isFinite(sampleRate)||sampleRate<8000||sampleRate>48000||(rate!==null&&rate!==sampleRate)){settle(null);return;}
   rate=sampleRate;frames+=samples.length;for(const x of samples)peak=Math.max(peak,Math.abs(x));const copy=normalize(samples);
-  if(rec){send(copy);return}queue.push(copy);
-  if(!loading){loading=true;const waitAt=performance.now();loadLocalChinese().then(m=>{if(done)return;modelWaitMs=Math.round(performance.now()-waitAt);try{rec=new m.KaldiRecognizer(rate);rec.on('error',()=>settle(null));rec.on('result',msg=>ack(msg.result,true));rec.on('partialresult',msg=>ack(msg.result,false));rec.setWords(true);for(const q of queue)send(q);queue=[];finalize()}catch{settle(null)}}).catch(()=>settle(null));}
+  queue.push(copy);if(rec){drain();return}
+  if(!loading){loading=true;const waitAt=performance.now();loadLocalChinese().then(m=>{if(done)return;modelWaitMs=Math.round(performance.now()-waitAt);try{rec=new m.KaldiRecognizer(rate);rec.on('error',()=>settle(null));rec.on('result',msg=>ack(msg.result,true));rec.on('partialresult',msg=>ack(msg.result,false));rec.setWords(true);drain();finalize()}catch{settle(null)}}).catch(()=>settle(null));}
  }
  return {push,finish(){if(!ended){ended=true;stopAt=performance.now();if(frames<rate*.12||!loading){settle(null)}else if(!done){timer=setTimeout(()=>settle(null),8000);finalize()}}return result},cancel:()=>settle(null)};
 }
