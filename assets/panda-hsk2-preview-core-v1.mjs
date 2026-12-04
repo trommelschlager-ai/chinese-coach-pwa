@@ -7,7 +7,7 @@ import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=13';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=14';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=20261204-student';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
@@ -962,10 +962,10 @@ async function startLocalToneAnswer(){
   const asr=await import('./panda-tone-local-asr-v1.mjs?v=12');if(!valid())return;
   // Capture speech while the first model load completes; decoding awaits the same promise.
   asr.loadLocalChinese().catch(()=>{});
-  const ok=await callTone.begin({onVoiceEnd:()=>{if(valid())finalizeSpeech?.()}});if(!valid())return;
+  const ok=await callTone.begin({onVoiceEnd:()=>{if(valid())finalizeSpeech?.('silence')}});if(!valid())return;
   if(!ok){stopRecognition();showMicRecovery('Не удалось записать голос. Проверь разрешение микрофона.');return}
   micActivatedAt=Date.now();pose('listening');note('Говори по-китайски. Запись завершится после паузы; можно нажать Стоп.');
-  const finish=()=>{if(!valid()||!finalizeSpeech)return;finalizeSpeech=null;clearTimeout(standaloneToneTimer);standaloneToneTimer=0;note('Анализирую запись…');
+  const finish=(endReason='manual')=>{if(!valid()||!finalizeSpeech)return;finalizeSpeech=null;clearTimeout(standaloneToneTimer);standaloneToneTimer=0;note('Анализирую запись…');
    const prompt=conversation.lines[state.step];const allowed=(callHints?.classicHintsFor(prompt?.panda)||[]).map(h=>h.zh);
    callTone.finishLocal({recognize:(samples,rate)=>asr.transcribeLocalChinese(samples,rate,{allowed}),valid,onTranscript:({text,confidence,candidate})=>{
     if(!valid())return;
@@ -977,9 +977,9 @@ async function startLocalToneAnswer(){
     const exact=!!(!state.dayMode&&!hsk2&&state.mode==='short'&&!state.done&&!state.fullAnswer&&normalize(question?.panda)===normalize(visible?.hanzi||visible?.panda)&&callHints?.matchClassicHint(question?.panda,text));
     if(!exact&&(!Number.isFinite(confidence)||confidence<.65)){stopRecognition();$('message').value=text;note('Распознано неуверенно: '+text+'. Проверь текст и отправь.');return false;}
     state.confidence=Number.isFinite(confidence)?confidence:null;submit(text);state.confidence=null;return exact;
-   },onDone:()=>{if(valid()){stopRecognition();showMicRecovery('Локальный анализ не завершён. Повтори или ответь текстом.')}}});
+   },onDone:()=>{if(valid()){stopRecognition();showMicRecovery('Локальный анализ не завершён. Повтори или ответь текстом.')}},endReason);
   };
-  finalizeSpeech=finish;standaloneToneTimer=setTimeout(finish,8000);
+  finalizeSpeech=finish;standaloneToneTimer=setTimeout(()=>finish('limit'),8000);
  }catch{if(valid()){callTone.unavailable('local-asr-failed');stopRecognition();showMicRecovery('Не удалось загрузить локальную модель. Можно отключить эксперимент и отвечать обычным голосом.');}}
 }
 async function startRecognition(skipTone=false){
