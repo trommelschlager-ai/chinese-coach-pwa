@@ -6,10 +6,10 @@ rows.push(...[["您好",["nín","hǎo"],[2,3],[2,3]],["你好呀",["nǐ","hǎo",
 // Reviewed course vocabulary, with explicit syllable boundaries. Do not infer
 // readings of unknown characters or ambiguous polyphones from spelling alone.
 const vocabulary={
- '我':'wǒ','你':'nǐ','您':'nín','他':'tā','她':'tā','它':'tā','我们':'wǒ men','你们':'nǐ men','他们':'tā men','她们':'tā men','它们':'tā men',
+ '我':'wǒ','对':'duì','对的':'duì de','好的':'hǎo de','行':'xíng','真':'zhēn','太':'tài','一般':'yì bān','还可以':'hái kě yǐ','早安':'zǎo ān','晚安':'wǎn ān','再会':'zài huì','认识你':'rèn shi nǐ','谢谢你':'xiè xie nǐ','工作':'gōng zuò','上学':'shàng xué','同学':'tóng xué','明白':'míng bai','懂':'dǒng','问题':'wèn tí','回答':'huí dá','你':'nǐ','您':'nín','他':'tā','她':'tā','它':'tā','我们':'wǒ men','你们':'nǐ men','他们':'tā men','她们':'tā men','它们':'tā men',
  '是':'shì','学生':'xué sheng','老师':'lǎo shī','医生':'yī shēng','好':'hǎo','很':'hěn','也':'yě','还':'hái','不':'bù','吗':'ma','呢':'ne','呀':'ya','啊':'a','的':'de','了':'le','叫':'jiào','小明':'xiǎo míng','安东':'ān dōng',
  '人':'rén','口':'kǒu','木':'mù','日':'rì','妈':'mā','麻':'má','马':'mǎ','骂':'mà','学':'xué','生':'shēng','早':'zǎo','中':'zhōng','午':'wǔ','下':'xià','上':'shàng','晚':'wǎn',
- '早上':'zǎo shang','中午':'zhōng wǔ','下午':'xià wǔ','晚上':'wǎn shang','上午':'shàng wǔ','朋友':'péng you','谢谢':'xiè xie','高兴':'gāo xìng','认识':'rèn shi','见到':'jiàn dào','再见':'zài jiàn','对不起':'duì bu qǐ','没关系':'méi guān xi','不客气':'bú kè qi','请':'qǐng','请问':'qǐng wèn','名字':'míng zi','什么':'shén me','怎么样':'zěn me yàng','最近':'zuì jìn','忙':'máng','累':'lèi','开心':'kāi xīn','不错':'bú cuò','可以':'kě yǐ','没有':'méi yǒu','有':'yǒu','没':'méi','中国':'zhōng guó','中文':'zhōng wén','俄罗斯':'é luó sī','学习':'xué xí','喜欢':'xǐ huan','说':'shuō','会':'huì','住':'zhù','在':'zài','哪儿':'nǎr','哪里':'nǎ lǐ','哪里人':'nǎ lǐ rén','中国人':'zhōng guó rén',
+ '早上':'zǎo shang','中午':'zhōng wǔ','下午':'xià wǔ','晚上':'wǎn shang','上午':'shàng wǔ','朋友':'péng you','谢谢':'xiè xie','高兴':'gāo xìng','认识':'rèn shi','见到':'jiàn dào','再见':'zài jiàn','对不起':'duì bu qǐ','没关系':'méi guān xi','不客气':'bú kè qi','请':'qǐng','请问':'qǐng wèn','名字':'míng zi','什么':'shén me','怎么样':'zěn me yàng','最近':'zuì jìn','忙':'máng','累':'lèi','开心':'kāi xīn','不错':'bú cuò','可以':'kě yǐ','没有':'méi yǒu','有':'yǒu','没':'méi','中国':'zhōng guó','中文':'zhōng wén','俄罗斯':'é luó sī','学习':'xué xí','喜欢':'xǐ huan','说':'shuō','会':'huì','住':'zhù','在':'zài','哪里':'nǎ lǐ','哪里人':'nǎ lǐ rén','中国人':'zhōng guó rén',
  '零':'líng','一':'yī','二':'èr','三':'sān','四':'sì','五':'wǔ','六':'liù','七':'qī','八':'bā','九':'jiǔ','十':'shí','百':'bǎi','一百':'yì bǎi','两':'liǎng','个':'ge','一个':'yí ge','两个':'liǎng ge','两个人':'liǎng ge rén','几':'jǐ','岁':'suì','多大':'duō dà','多少':'duō shao',
  '星期':'xīng qī','星期一':'xīng qī yī','星期二':'xīng qī èr','星期三':'xīng qī sān','星期四':'xīng qī sì','星期五':'xīng qī wǔ','星期六':'xīng qī liù','星期天':'xīng qī tiān','星期日':'xīng qī rì','今天':'jīn tiān','明天':'míng tiān','昨天':'zuó tiān','现在':'xiàn zài','每天':'měi tiān','年':'nián','月':'yuè','号':'hào',
  '妈妈':'mā ma','爸爸':'bà ba','哥哥':'gē ge','姐姐':'jiě jie','弟弟':'dì di','妹妹':'mèi mei','家':'jiā','这':'zhè','那':'nà',
@@ -36,7 +36,7 @@ function composeToneTarget(text){
    // explicitly reviewed word readings, otherwise no fixed guide in context.
    if(s.han==='一'&&s.word==='一'&&next)s.expected=null;
   }
-  for(let i=0;i<syllables.length;){if(syllables[i].lexical!==3){i++;continue;}let end=i+1;while(end<syllables.length&&syllables[end].lexical===3)end++;if(end-i===2)syllables[i].expected=2;else if(end-i>2)for(let k=i;k<end-2;k++)syllables[k].expected=null;if(end-i>2)syllables[end-2].expected=null;i=end;}
+  for(let i=0;i<syllables.length;){if(syllables[i].lexical!==3){i++;continue;}let end=i+1;while(end<syllables.length&&syllables[end].lexical===3)end++;if(end-i===2)syllables[i].expected=2;else if(end-i>2)for(let k=i;k<end-1;k++)syllables[k].expected=null;i=end;}
   result.push(...syllables.map(({word,...s})=>s));
  }
  if(!result.length||result.length>32)return null;
