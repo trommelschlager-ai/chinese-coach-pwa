@@ -565,3 +565,8 @@ body[data-stage="6"] main #view > .purple-challenge-title .challenge-title-label
   height:auto;
 }
 body[data-stage="4"] main #view:has(.street-messages-brand) .message-audio-player .street-audio-ornament {width:100%;height:28px}
+body[data-screen="lesson"][data-stage="6"] main #view > h1.purple-challenge-title {
+  color:#421b0e;
+  text-shadow:none;
+  background:linear-gradient(#fff9e7,#ffda87);
+}
