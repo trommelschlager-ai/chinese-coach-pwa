@@ -78,3 +78,14 @@
 #pg-classic-call.pgc-tone-reference .pgc-tone-summary .pgc-tone-row:has(.pgc-tone-cell:nth-child(3)) .pgc-tone-cell{grid-template-columns:1fr;grid-template-rows:auto auto auto}
 #pg-classic-call.pgc-tone-reference .pgc-tone-summary .pgc-tone-row:has(.pgc-tone-cell:nth-child(3)) svg{grid-column:1;grid-row:3;height:calc(var(--ref-u)*55)}
 #pg-classic-call.pgc-tone-reference .pgc-tone-summary .pgc-tone-row:has(.pgc-tone-cell:nth-child(3)) b{font-size:calc(var(--ref-u)*21)}
+
+/* V20: fit the live tone content within the unchanged artwork frame. */
+#pg-classic-call.pgc-tone-reference .pgc-tone-summary .pgc-tone-label,
+#pg-classic-call.pgc-tone-reference .pgc-tone-summary .pgc-tone-legend-mini{flex:none;min-height:0;margin:0}
+#pg-classic-call.pgc-tone-reference .pgc-tone-summary .pgc-tone-row{flex:0 1 auto;min-height:0;align-items:stretch}
+#pg-classic-call.pgc-tone-reference .pgc-tone-summary[data-confirmation=true]{gap:calc(var(--ref-u)*4);padding-block:calc(var(--ref-u)*10)!important}
+#pg-classic-call.pgc-tone-reference .pgc-tone-summary[data-confirmation=true] .pgc-tone-row{grid-template-rows:minmax(0,1fr);flex:1 1 0;overflow:hidden}
+#pg-classic-call.pgc-tone-reference .pgc-tone-summary[data-confirmation=true] .pgc-tone-cell{grid-template-rows:auto auto minmax(0,1fr);grid-template-columns:1fr;padding:calc(var(--ref-u)*4)}
+#pg-classic-call.pgc-tone-reference .pgc-tone-summary[data-confirmation=true] .pgc-tone-cell b{grid-column:1;grid-row:1;font-size:calc(var(--ref-u)*21)}
+#pg-classic-call.pgc-tone-reference .pgc-tone-summary[data-confirmation=true] .pgc-tone-cell svg{grid-column:1;grid-row:3;height:100%;max-height:calc(var(--ref-u)*55);min-height:0}
+#pg-classic-call.pgc-tone-reference .pgc-tone-summary[data-confirmation=true] .pgc-tone-sample{margin:0;line-height:1.15;padding:2px 6px}
