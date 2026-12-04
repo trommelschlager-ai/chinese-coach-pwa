@@ -7,7 +7,9 @@ import {callToneTarget,callToneResult,prepareCallToneAudio} from '../assets/pand
 import {lookupClassicHintAudio} from '../assets/panda-ai-call-hint-audio-v1.mjs';
 import {lookupApprovedPandaVoice} from '../assets/panda-approved-voice-registry-v516.mjs';
 const phrases=['你好','我很好','我是学生','早上好','中午好','下午好','晚上好'];
+import {inspectPitchConsensus} from '../assets/panda-pitch-v5-fusion.mjs';
 const report=[],quietReport=[],boundaryReport=[],v24=[];
+const v25=[];
 // Research only: expose existing V6 boundary evidence without changing gates.
 function boundaryEvidence(analysis){return (analysis.syllables||[]).map(s=>{const points=(analysis.points||[]).filter(p=>p.t>=s.start&&p.t<s.end);const span=points.length>1?points.at(-1).t-points[0].t:0;const duration=s.end-s.start;const bins=new Set(points.map(p=>span>0?Math.min(4,Math.floor(5*(p.t-points[0].t)/span)):0));return {token:s.token,startMs:Math.round(s.start*1000),endMs:Math.round(s.end*1000),voicedFrames:points.length,voicedSpanMs:Math.round(span*1000),voicedCoverage:duration>0?+(span/duration).toFixed(3):0,occupiedBins:bins.size,measured:!!s.contour,missingReason:s.contour?null:points.length<8?'fewer-than-eight-voiced-frames':span<.05?'voiced-span-under-50ms':span<duration*.35?'voiced-coverage-under-35-percent':'insufficient-contour-bins'};});}
 for(const phrase of phrases){
@@ -28,6 +30,12 @@ for(const phrase of phrases){
  assert.equal(alternative.canAffectProgress,false);
  assert.strictEqual(alternative.points,analysis.points,'same measured pitch evidence for both boundary algorithms');
  const old=boundaryEvidence(analysis),next=boundaryEvidence(alternative);
+ const tracks=inspectPitchConsensus({sampleRate:16000,getChannelData:()=>samples});
+ assert.deepEqual(tracks.baseline.map(p=>[p.t,p.hz]),analysis.points.map(p=>[p.t,p.hz]),'audit must reproduce deployed pitch observations');
+ const experimental=analyzePrompt({sampleRate:16000,getChannelData:()=>samples},target.syllables.map(s=>s.han),{precomputedPitch:tracks.candidate});
+ const observations=(points,start,end)=>points.filter(p=>p.t>=start&&p.t<end).length;
+ v25.push({phrase,syllables:analysis.syllables.map(z=>({token:z.token,startMs:Math.round(z.start*1000),endMs:Math.round(z.end*1000),hann:observations(tracks.hann,z.start,z.end),multi:observations(tracks.multi,z.start,z.end),strict:observations(tracks.strict,z.start,z.end),accepted:observations(tracks.baseline,z.start,z.end),extra:observations(tracks.added,z.start,z.end)})),baseline:old,candidate:boundaryEvidence(experimental),addedFrames:tracks.added.length,grade:null});
+
  const count=rows=>rows.filter(x=>x.measured).length;
  v24.push({phrase,baseline:old,candidate:next,baselineMeasured:count(old),candidateMeasured:count(next),candidateMs,boundariesVerified:false,grade:null});
 
@@ -50,6 +58,14 @@ const sum=(key)=>v24.reduce((total,item)=>total+item[key],0);
 const v24Report={kind:'unverified-boundary-research',baselineMeasured:sum('baselineMeasured'),candidateMeasured:sum('candidateMeasured'),totalSyllables:phrases.reduce((n,p)=>n+Array.from(p).length,0),warning:'Coverage does not prove boundary or tone accuracy. Never deploy automatically based on increased coverage.',cases:v24};
 fs.writeFileSync('qa/panda-call-tone-v24.json',JSON.stringify(v24Report,null,2));
 console.log('V24 pitch-supported comparison:',JSON.stringify(v24Report));
+ const noiseSamples=new Float32Array(16000);let seed=12345;for(let i=0;i<noiseSamples.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;noiseSamples[i]=(seed/4294967296-.5)*.04;}
+ const blank=inspectPitchConsensus({sampleRate:16000,getChannelData:()=>new Float32Array(16000)});
+ const noise=inspectPitchConsensus({sampleRate:16000,getChannelData:()=>noiseSamples});
+ assert.equal(blank.candidate.length,0,'silence cannot produce a contour');
+ const report25={kind:'pitch-consensus-research',cases:v25,noiseFrames:noise.candidate.length,noiseAdded:noise.added.length,silenceFrames:blank.candidate.length,grade:null,warning:'Two agreeing tracks do not establish pitch ground truth; no automatic deployment.'};
+ fs.writeFileSync('qa/panda-call-tone-v25.json',JSON.stringify(report25,null,2));
+ console.log('V25 consensus audit:',JSON.stringify(report25));
+
 const silence=analyzePitchSupportedPrompt({sampleRate:16000,getChannelData:()=>new Float32Array(16000)},['你','好']);
 assert.equal(silence.status,'insufficient-signal');
 assert.equal(silence.grade,null);
