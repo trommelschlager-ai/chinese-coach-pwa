@@ -110,8 +110,7 @@ try{
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 let audio=null,requestId=0,tts=null,writer=null,writerId=0;
 // Numbers use only the new single-voice Xiaoxiao clips.
-function cleanStop(){
- requestId++;
+function cleanStop(){ requestId++; state.heard=false;state.sounding=false;
  if(audio){try{audio.pause()}catch{}audio.onended=null;audio.onerror=null;audio=null}
  if(tts){tts.onstart=null;tts.onend=null;tts.onerror=null;tts=null}
  try{window.speechSynthesis?.cancel()}catch{}
@@ -376,7 +375,7 @@ function chooseAnswer(key,idx,n,correct,detail,updateState=true){
   save();
   return false;
  }
- if(key.startsWith('exam-')&&!state.wrong[key]&&!state.done)state.firstTry++;
+ if(key.startsWith('exam-')&&!state.wrong[key]&&!state.passed[key])state.firstTry++;
  inform('✓ Правильно! '+detail,'success');
  if(updateState)state.phase[idx]=(state.phase[idx]||0)+1;
  state.heard=false;state.questionAnswered=true;state.passed[key]=true;
@@ -504,7 +503,9 @@ root.addEventListener('click',ev=>{
  }
  if(b.hasAttribute('data-replay-quiz')||b.hasAttribute('data-review-rule')){
   const n=Number(b.dataset.replayQuiz||b.dataset.reviewRule);
-  state.phase[n]=0;state.heard=false;refreshScreen(true);return;
+  state.phase[n]=0;state.heard=false;
+   if(n===12){state.firstTry=0;for(const key of Object.keys(state.wrong))if(key.startsWith('exam-'))delete state.wrong[key];for(const key of Object.keys(state.passed))if(key.startsWith('exam-'))delete state.passed[key];}
+   refreshScreen(true);return;
  }
  if(b.hasAttribute('data-reset-build')){state.phase[9]=0;state.builder=[];state.used=[];refreshScreen(true);return}
  if(b.hasAttribute('data-replay-context')){state.phase[11]=0;refreshScreen(true);return}

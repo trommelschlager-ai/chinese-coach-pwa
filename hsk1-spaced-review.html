@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f0ff"><title>Повторение · Panda Go HSK1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f0ff;color:#35294a;font:16px/1.45 system-ui,sans-serif}main{max-width:520px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px}a{color:#624394}h1{font-size:26px;margin:0}p,h2{margin:0}h2{font-size:20px}.card{background:#fff;border:1px solid #dfd1ee;border-radius:20px;padding:16px;display:grid;gap:12px}.muted{color:#695a7c;font-size:14px}input,button{font:inherit;width:100%;border-radius:12px;padding:12px;min-height:44px}input{border:1px solid #a48bc9;color:inherit;background:white}button{border:1px solid #704daf;background:#704daf;color:#fff;font-weight:650}button.secondary{color:#624394;background:white}button:disabled{opacity:.55}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #9469d9;outline-offset:2px}.zh{font-size:26px;font-weight:650}#feedback:empty{display:none}
+</style></head>
+<body><main><a href="./hsk1-map.html">← Все уроки</a><header><p class="muted">PANDA GO · HSK1</p><h1>Повторение сегодня</h1></header>
+<p class="muted">Слова, числа и фразы из завершённых уроков. Вспоминай без подсказок: после правильного ответа интервалы составляют 1, 3, 7, 14 и 30 дней. После ошибки или просмотра образца — повторение через 10 минут.</p>
+<section class="card" id="review" aria-label="Интервальное повторение"><p>Загрузка…</p></section>
+<p class="muted">Результаты сохраняются на этом устройстве. Проверяются изученные варианты письменного ответа, а не произношение или тоны. Для некоторых одинаково звучащих слов нужен ответ иероглифами.</p>
+</main><script src="./assets/hsk1-active-recall-v1.js?v=3"></script><script src="./assets/hsk1-review-vocabulary-v1.js?v=1"></script><script src="./assets/hsk1-spaced-review-v1.js?v=2"></script><script>
+(function(){
+'use strict';
+const area=document.getElementById('review'),api=window.PandaHSK1Spaced,recall=window.PandaHSK1Recall;
+const make=(tag,label)=>{const e=document.createElement(tag);if(label!==undefined)e.textContent=label;return e};
+if(!api||!recall){area.textContent='Не удалось загрузить тренажёр. Обнови страницу.';return;}
+function render(){
+ const {entries,state,due}=api.read();
+ area.replaceChildren();
+ area.append(make('p','К повторению: '+due.length+' из '+entries.length));
+ if(!entries.length){area.append(make('h2','Сначала пройди первый урок'));return;}
+ if(!due.length){
+  const next=Math.min(...entries.map(q=>state.cards[q.id].due));
+  area.append(make('h2','На сегодня всё!'),make('p','Ближайшее повторение: '+new Date(next).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'})));
+  const refresh=make('button','Проверить снова');refresh.type='button';refresh.onclick=render;area.append(refresh);return;
+ }
+ const q=due[0];
+ area.append(make('h2',q.prompt));
+ const label=make('label',q.hanziOnly?'Ответ иероглифами':'Ответ иероглифами или пиньинем');
+ const input=make('input');input.type='text';input.autocomplete='off';input.autocapitalize='off';input.spellcheck=false;input.maxLength=120;label.append(input);
+ const check=make('button','Проверить'),show=make('button','Показать образец');check.type=show.type='button';show.className='secondary';
+ const feedback=make('div');feedback.id='feedback';feedback.setAttribute('role','status');
+ area.append(label,check,show,feedback);
+ let resolved=false;
+ function finish(result){
+  if(resolved)return;resolved=true;
+  const saved=api.track(q.id,result);
+  input.disabled=check.disabled=show.disabled=true;
+  const title=result==='hanzi'?'Верно!':result==='pinyin'?'Слова совпали; тоны не оценены.':result==='retry'?'Ответ не совпал. Повтори позже.':'Образец открыт. Повтори позже.';
+  feedback.append(make('p',title),make('p',q.zh[0]),make('p',q.py[0]));
+  if(!saved)feedback.append(make('p','График не изменён: проверь доступность локального хранилища или обнови страницу.'));
+  const next=make('button',saved?'Дальше':'Обновить список');next.type='button';next.onclick=render;area.append(next);
+ }
+ function verify(){const result=recall.assess(q,input.value);if(result==='empty'){feedback.textContent='Введи ответ.';return;}feedback.replaceChildren();finish(result);}
+ check.onclick=verify;show.onclick=()=>{feedback.replaceChildren();finish('revealed')};
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();verify()}});
+}
+render();
+})();
+</script></body></html>

@@ -68,7 +68,9 @@ const defaults=()=>({step:0,done:Array(TOTAL).fill(false),index:{},attempts:{},
  mistakes:[],finalFirstTry:0,finalWrong:[],reviewIndex:0,reviewing:false,
  selected:[],heard:false,spoken:false,completed:false});
 let state=defaults();
-let listenUnlockedKey=''; // only unlock the current listening question after pressing Play
+let listenUnlockedKey=''; // unlock only after actual playback begins
+ function listeningKey(step,pos){return step+'-'+pos}
+ function needsListening(step,q){return !!q?.sound&&(step===4||step===11)}
 try{
  const raw=JSON.parse(localStorage.getItem(KEY)||'null');
  if(raw&&typeof raw==='object'){
@@ -200,7 +202,17 @@ function play(hz,role='female'){
   a.onerror=()=>{if(audio===a)feedback('Запись не загрузилась. Проверь интернет.')};
   a.onended=()=>{if(audio===a)audio=null};
   a.onplaying=()=>{
-   if(state.step===10&&cleanText(hz)==='你是老师吗'){
+   if(audio!==a)return;
+    const step=state.step,pos=index(step),q=prompts[step]?.[pos];
+    const reviewQuestion=step===11&&pos>=5?prompts[11][state.finalWrong[state.reviewIndex]]:null;
+    if(needsListening(step,q)&&cleanText(q.sound)===cleanText(hz)){
+     listenUnlockedKey=listeningKey(step,pos);
+     area.querySelectorAll('[data-answer]').forEach(el=>el.disabled=false);
+    }else if(reviewQuestion?.sound&&cleanText(reviewQuestion.sound)===cleanText(hz)){
+     listenUnlockedKey='review-'+state.reviewIndex;
+     area.querySelectorAll('[data-review-answer]').forEach(el=>el.disabled=false);
+    }
+    if(state.step===10&&cleanText(hz)==='你是老师吗'){
     state.heard=true;save();const confirm=area.querySelector('[data-spoken]');if(confirm)confirm.disabled=false;
    }
   };
@@ -230,7 +242,7 @@ function questionBlock(step){
  '<h2>'+escapeHtml(q.q)+'</h2>'+
  (q.sound?audioButton(q.sound,'▶ Послушать запись',q.role||'female'):'')+
  '<div class="pg3-answers">'+q.a.map((answer,i)=>
- '<button type="button" data-answer="'+i+'"'+(step===4&&listenUnlockedKey!==step+'-'+pos?' disabled':'')+'>'+escapeHtml(answer)+'</button>').join('')+'</div>'+
+ '<button type="button" data-answer="'+i+'"'+(needsListening(step,q)&&listenUnlockedKey!==listeningKey(step,pos)?' disabled':'')+'>'+escapeHtml(answer)+'</button>').join('')+'</div>'+
  '<p class="pg3-feedback" data-feedback role="status"></p></div>';
 }
 function replayDrill(step){return '<div class="sheet pg3-replay"><p>Это упражнение уже выполнено. Можно повторить его, не теряя прогресс.</p><button type="button" class="pg3-main" data-repeat-step="'+step+'">↻ Повторить упражнение</button></div>'}
@@ -293,7 +305,7 @@ function renderFinal(){
   return head('ПОВТОРЕНИЕ ОШИБОК','Закрепим трудное','Задание '+(state.reviewIndex+1)+' из '+state.finalWrong.length)+
    '<div class="sheet"><div class="pg3-question"><h2>'+escapeHtml(q.q)+'</h2>'+
    (q.sound?audioButton(q.sound,'▶ Послушать'):'')+
-   '<div class="pg3-answers">'+q.a.map((opt,i)=>'<button data-review-answer="'+i+'">'+escapeHtml(opt)+'</button>').join('')+'</div>'+
+   '<div class="pg3-answers">'+q.a.map((opt,i)=>'<button data-review-answer="'+i+'"'+(q.sound&&listenUnlockedKey!=='review-'+state.reviewIndex?' disabled':'')+'>'+escapeHtml(opt)+'</button>').join('')+'</div>'+
    '<p class="pg3-feedback" data-feedback role="status"></p></div></div>';
  }
  return head('ПРОВЕРКА','Что ты запомнил?','Пять коротких заданий, затем повторение ошибок.')+
@@ -320,7 +332,7 @@ const screens=[
   audioButton('我是老师。','▶ Слушать предложение')+
   '<div class="pg3-note">我 — я · 是 — являюсь · 老师 — учитель</div>'+
   questionBlock(5)+'</div>',
- ()=>head('ПРАКТИКА','Собери утверждение','Три предложения из уже знакомых слов.')+
+ ()=>head('ПРАКТИКА','Собери утверждение','Два предложения из уже знакомых слов.')+
   buildSheet(6),
  ()=>head('НОВОЕ СЛОВО · 4/4','Как задать вопрос?','Новая частица 吗 (ma).')+
   sample('НОВОЕ',['吗'],'吗 ставится в конце предложения, произносится нейтральным тоном.')+
@@ -349,6 +361,7 @@ const screens=[
  renderFinal
 ];
 function safeStopMic(){
+  micEpoch++;
  if(recorder?.state==='recording'){try{recorder.stop()}catch{}}
  if(stream){for(const t of stream.getTracks())t.stop()}
  stream=null;recorder=null;micBusy=false;
@@ -360,7 +373,7 @@ function render(){
  stopReview();
  window.PG2_EXTRAS?.beforeRender?.();
  stopAudio();
- if(state.step!==10&&micBusy)safeStopMic();
+ if(state.step!==10)safeStopMic();
  const p=state.step;
  counter.textContent=String(p+1).padStart(2,'0')+' / 12';
  progress.setAttribute('aria-valuemax','12');
@@ -382,7 +395,7 @@ function advance(){
 }
 function applyAnswer(step,choice){
  const seq=prompts[step],pos=index(step),q=seq?.[pos];
- if(step===4&&listenUnlockedKey!==step+'-'+pos)return;
+ if(needsListening(step,q)&&listenUnlockedKey!==listeningKey(step,pos))return;
  if(!q)return;
  const key=step+'-'+pos;
  if(choice===q.r){
@@ -453,12 +466,6 @@ area.addEventListener('click',async ev=>{
   return;
  }
  if(btn.hasAttribute('data-audio')){
-  const step=state.step,pos=index(step),question=prompts[step]?.[pos];
-  if(step===4&&question?.sound===btn.dataset.audio&&fileFor(question.sound,question.role||'female')){
-   // Unlock on an actual Play tap; mobile audio.onended may never fire.
-   listenUnlockedKey=step+'-'+pos;
-   area.querySelectorAll('[data-answer]').forEach(el=>el.disabled=false);
-  }
   play(btn.dataset.audio,btn.dataset.role||'female');return;
  }
  if(btn.hasAttribute('data-answer')){applyAnswer(state.step,Number(btn.dataset.answer));return}
@@ -476,7 +483,8 @@ area.addEventListener('click',async ev=>{
  if(btn.hasAttribute('data-check-build')){applyBuild(state.step);return}
  if(btn.hasAttribute('data-review-answer')){
   const id=state.finalWrong[state.reviewIndex],q=prompts[11][id];
-  if(Number(btn.dataset.reviewAnswer)===q.r){
+  if(!q||(q.sound&&listenUnlockedKey!=='review-'+state.reviewIndex))return;
+   if(Number(btn.dataset.reviewAnswer)===q.r){
    state.reviewIndex++;
    if(state.reviewIndex>=state.finalWrong.length)state.done[11]=true;
    render();
@@ -489,7 +497,7 @@ area.addEventListener('click',async ev=>{
  }
  if(btn.hasAttribute('data-finish')){finish();return}
  if(btn.hasAttribute('data-restart')){
-  state=defaults();if(recUrl)URL.revokeObjectURL(recUrl);recUrl=null;render();return;
+  state=defaults();listenUnlockedKey='';if(recUrl)URL.revokeObjectURL(recUrl);recUrl=null;render();return;
  }
  if(btn.hasAttribute('data-record-start')){
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
@@ -500,7 +508,9 @@ area.addEventListener('click',async ev=>{
    stopAudio();
    await new Promise(resolve=>setTimeout(resolve,180));
    if(state.step!==10||take!==micEpoch)return;
-   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}});
+   const acquired=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}});
+    if(state.step!==10||take!==micEpoch){for(const track of acquired.getTracks())track.stop();return;}
+    stream=acquired;
    const formats=['audio/webm;codecs=opus','audio/mp4','audio/webm'];
    const mime=formats.find(m=>MediaRecorder.isTypeSupported(m));
    recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);

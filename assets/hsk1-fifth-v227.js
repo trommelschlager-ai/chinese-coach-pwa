@@ -88,7 +88,33 @@ function personalDateMarkup(){
   '<div class="pg-personal-result" aria-live="polite">'+personalDateResult()+'</div>'+
   '<p class="small">Прочитай самостоятельно и сравни составляющие с аудиозаписями урока. Для созданной даты отдельной MP3 нет; тоны не проверяются автоматически.</p></section>';
 }
+function missedFinalQuestions(){
+ return finalChecks.map((_,i)=>i).filter(i=>state.finalErrors[i]===true);
+}
+function pendingFinalReview(){
+ const missed=missedFinalQuestions();
+ return state.finalStep>=finalChecks.length&&state.finalReviewIndex<missed.length;
+}
+function finalReviewQuestion(){
+ const missed=missedFinalQuestions(),q=finalChecks[missed[state.finalReviewIndex]];
+ if(!q)return '';
+ // Rotate the choices so recalling the previous button position does not suffice.
+ const choices=q.choices.map((answer,i)=>({answer,i}));
+ choices.push(choices.shift());
+ return card('<h2>Работа над ошибками · '+(state.finalReviewIndex+1)+' / '+missed.length+'</h2>'+
+  '<p>'+esc(q.q)+'</p><div class="grid pg-final-answers">'+choices.map(({answer,i})=>
+  '<button type="button" class="card-choice" data-final-review="'+i+'">'+esc(answer)+'</button>').join('')+'</div>'+
+  '<p class="small">Вспомни правило и ответь ещё раз. Балл первой попытки не изменится.</p>');
+}
+function checkFinalReview(choice){
+ if(!pendingFinalReview())return null;
+ const q=finalChecks[missedFinalQuestions()[state.finalReviewIndex]];
+ if(choice!==q.correct)return {correct:false,explain:q.explain,complete:false};
+ state.finalReviewIndex++;
+ return {correct:true,explain:q.explain,complete:!pendingFinalReview()};
+}
 function finalQuizCard(){
+ if(pendingFinalReview())return finalReviewQuestion();
  const i=Math.min(finalChecks.length,Math.max(0,Number(state.finalStep)||0));
  if(i>=finalChecks.length)return card('<h2>🎯 Проверка: '+(state.finalLegacy?'прежний результат сохранён':state.finalFirstTry+' / '+finalChecks.length+' с первой попытки')+'</h2>'+
   '<p class="small">'+(state.finalLegacy?'Раньше этот урок завершался одним вопросом. Результат сохранён; новый тест из пяти вопросов доступен отдельно.':'Ты ответил на все пять вопросов. При желании повтори их.')+'</p>'+
@@ -100,7 +126,7 @@ function finalQuizCard(){
   '<p class="small">Ответы с первой попытки учитываются отдельно. После ошибки можно исправиться.</p>');
 }
 
-const defaultState=()=>({step:0,maxStep:0,heard:{},listen:0,built:0,chosen:[],used:[],quizPassed:false,done:false,finalStep:0,finalFirstTry:0,finalErrors:{},finalLegacy:false,personal:{month:11,day:6},audioReadFallbacks:{}});
+const defaultState=()=>({step:0,maxStep:0,heard:{},listen:0,built:0,chosen:[],used:[],quizPassed:false,done:false,finalStep:0,finalFirstTry:0,finalErrors:{},finalReviewIndex:0,finalLegacy:false,personal:{month:11,day:6},audioReadFallbacks:{}});
 let state=defaultState();
 try{
  const raw=JSON.parse(localStorage.getItem(KEY)||'null');
@@ -117,14 +143,17 @@ try{
   state.finalLegacy=state.quizPassed&&!Number.isInteger(raw.finalStep)||raw.finalLegacy===true;
   state.finalFirstTry=Number.isInteger(raw.finalFirstTry)?Math.max(0,Math.min(5,raw.finalFirstTry)):0;
   state.finalErrors=raw.finalErrors&&typeof raw.finalErrors==='object'?raw.finalErrors:{};
+   state.finalReviewIndex=Number.isInteger(raw.finalReviewIndex)?Math.max(0,Math.min(missedFinalQuestions().length,raw.finalReviewIndex)):(state.quizPassed?missedFinalQuestions().length:0);
+   if(pendingFinalReview())state.quizPassed=false;
   state.personal=raw.personal&&typeof raw.personal==='object'?{month:Number(raw.personal.month)||11,day:Number(raw.personal.day)||6}:{month:11,day:6};
   state.audioReadFallbacks=raw.audioReadFallbacks&&typeof raw.audioReadFallbacks==='object'?raw.audioReadFallbacks:{};
  }
 }catch{}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let audio=null,playId=0,writer=null,writerId=0,stream=null,recorder=null,micUrl=null,recordParts=[],listenReady=false;
+let audio=null,playId=0,writer=null,writerId=0,stream=null,recorder=null,micUrl=null,recordParts=[],listenReady=false,micRequest=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function markDone(){
+  if(pendingFinalReview())return;
  state.done=true;
  try{const k='pg-hsk1-path-v371';const v=Number(localStorage.getItem(k)||'0');if(v===4)localStorage.setItem(k,'5');}catch{}state.quizPassed=true;save();
  try{
@@ -229,10 +258,9 @@ function speaking(){
 function summary(){
  const q=topic.quiz;
  return '<div class="intro"><div class="intro-copy"><span class="pg5-kicker">УРОК 5 · HSK 1</span><strong>Отлично! 🌸</strong><p>Ты разобрал месяцы, слова 年、月、日、号 и китайский порядок даты.</p></div><div class="intro-art" role="img" aria-label="Панда в фиолетовых наушниках"></div></div>'+
- finalQuizCard()+
- personalDateMarkup()+
+ finalQuizCard()+ (Object.keys(state.audioReadFallbacks||{}).length?card('<p class="small">Часть заданий выполнена в режиме чтения. Аудирование не проверено полностью.</p>'):'')+ personalDateMarkup()+
  card('<h2>Повтори четыре важных слова</h2><div class="grid two">'+keywords.map(word).join('')+'</div>')+
- (state.done?'<div class="pg-lesson-complete-actions"><button type="button" class="pg-end-repeat" data-restart-lesson>↻ Повторить урок</button><a class="pg-end-next" href="./hsk1-family-v231.html">Следующий урок →</a><a class="pg-end-back" href="./hsk1-map.html">Назад к Урокам</a></div>':'');
+ (state.done&&state.quizPassed?'<div class="pg-lesson-complete-actions"><button type="button" class="pg-end-repeat" data-restart-lesson>↻ Повторить урок</button><a class="pg-end-next" href="./hsk1-family-v231.html">Следующий урок →</a><a class="pg-end-back" href="./hsk1-map.html">Назад к Урокам</a></div>':'');
 }
 const renderers=[intro,()=>groupWords(monthGroups[0]),()=>groupWords(monthGroups[1]),()=>groupWords(monthGroups[2]),basicTerms,monthRule,dateRule,sounds,conversation,listening,builder,writing,speaking,summary];
 function stopWriter(){++writerId;try{writer?.cancelQuiz?.();writer?.pauseAnimation?.()}catch{}writer=null}
@@ -251,8 +279,7 @@ function prepareWriter(){
   });
  }catch{area.innerHTML='<span style="font-size:85px;color:#6c5192">月</span>'}
 }
-function refresh(){
- if(recorder?.state==='recording')recorder.stop();
+function refresh(){ micRequest++; if(recorder?.state==='recording')recorder.stop();
  stopAudio();stopWriter();listenReady=false;const step=state.step;
  document.querySelector('.app')?.setAttribute('data-step',String(step));
  state.maxStep=Math.max(state.maxStep,step);
@@ -286,19 +313,21 @@ async function recordStart(){
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say('Запись не поддерживается этим браузером.','bad');return}
  try{
   if(recorder&&recorder.state==='recording')return;
-  stopAudio();
-  await new Promise(resolve=>setTimeout(resolve,180));
-  if(state.step!==12)return;
+  const request=++micRequest; stopAudio(); await new Promise(resolve=>setTimeout(resolve,180)); if(state.step!==12||request!==micRequest)return;
   if(micUrl){URL.revokeObjectURL(micUrl);micUrl=null}
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}});recordParts=[];
-  recorder=new MediaRecorder(stream);
-  recorder.ondataavailable=e=>{if(e.data?.size)recordParts.push(e.data)};
-  recorder.onstop=()=>{
-   if(recordParts.length){const raw=new Blob(recordParts,{type:recorder.mimeType||'audio/webm'});micUrl=URL.createObjectURL(raw);window.PANDA_MIC_V236?.enhance?.(raw,micUrl,()=>micUrl,url=>{micUrl=url})}
-   stream?.getTracks().forEach(t=>t.stop());stream=null;setButtons();
-   say(micUrl?'Запись готова. Нажми «Мой голос».':'Запись не получилась.',micUrl?'good':'bad');
+  const acquired=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}}); if(state.step!==12||request!==micRequest){acquired.getTracks().forEach(t=>t.stop());return;} stream=acquired;
+  const parts=[],active=new MediaRecorder(acquired);recorder=active;
+  active.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)};
+  active.onstop=()=>{
+   acquired.getTracks().forEach(t=>t.stop());
+   if(stream===acquired)stream=null;
+   if(request!==micRequest||state.step!==12)return;
+   if(micUrl)URL.revokeObjectURL(micUrl);
+   micUrl=null;
+   if(parts.length){const raw=new Blob(parts,{type:active.mimeType||'audio/webm'});micUrl=URL.createObjectURL(raw);window.PANDA_MIC_V236?.enhance?.(raw,micUrl,()=>micUrl,url=>{if(request===micRequest)micUrl=url})}
+   setButtons();say(micUrl?'Запись готова. Послушай свой голос.':'Пустая запись.',micUrl?'good':'bad');
   };
-  recorder.start();setButtons();say('Записываю голос…');
+  active.start();setButtons();say('Запись идёт…');
  }catch{say('Нет доступа к микрофону. Разреши его в браузере.','bad')}
 }
 function recordStop(){if(recorder?.state==='recording')recorder.stop()}
@@ -367,10 +396,17 @@ app.addEventListener('click',event=>{
  }
  if(b.hasAttribute('data-record-play')){if(micUrl){stopAudio();try{audio=new Audio(micUrl);audio.play().catch(()=>say('Не удалось открыть запись.','bad'))}catch{}}return}
  if(b.hasAttribute('data-final-retry')){
-  state.finalStep=0;state.finalFirstTry=0;state.finalErrors={};state.finalLegacy=false;
+  state.finalStep=0;state.finalFirstTry=0;state.finalErrors={};state.finalReviewIndex=0;state.finalLegacy=false;state.quizPassed=false;
   save();refresh();return;
  }
- if(b.hasAttribute('data-final')){
+ if(b.hasAttribute('data-final-review')){
+   const result=checkFinalReview(Number(b.dataset.finalReview));
+   if(!result)return;
+   if(!result.correct){say('Пока неверно. '+result.explain,'bad');return;}
+   if(result.complete){state.quizPassed=true;markDone();}else save();
+   refresh();say('✓ Правильно! '+result.explain,'good');return;
+  }
+  if(b.hasAttribute('data-final')){
   const i=state.finalStep,q=finalChecks[i];
   if(!q)return;
   const selected=Number(b.dataset.final);
@@ -379,7 +415,7 @@ app.addEventListener('click',event=>{
   }
   if(!state.finalErrors[i])state.finalFirstTry++;
   state.finalStep++;
-  if(state.finalStep>=finalChecks.length){state.quizPassed=true;markDone();}
+  if(state.finalStep>=finalChecks.length&&!pendingFinalReview()){state.quizPassed=true;markDone();}
   else save();
   refresh();say('✓ Правильно! '+q.explain,'good');
   return;
@@ -396,6 +432,6 @@ app.addEventListener('change',event=>{
   if(result)result.innerHTML=personalDateResult();
 });
 back.addEventListener('click',()=>go(-1));forward.addEventListener('click',()=>go(1));
-window.addEventListener('pagehide',()=>{stopAudio();stopWriter();if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(micUrl)URL.revokeObjectURL(micUrl)});
+window.addEventListener('pagehide',()=>{micRequest++;stopAudio();stopWriter();if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(micUrl)URL.revokeObjectURL(micUrl)});
 refresh();
 })();
