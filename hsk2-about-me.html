@@ -1975,7 +1975,7 @@ function mountActivePractice(step){
   const btn=document.createElement('button');
   btn.type='button';btn.className='soft';
   btn.style.cssText='display:block;margin:4px auto;min-height:38px;max-width:95%;font-size:13px';
-  btn.textContent=({2:'Слова в контексте',4:'Ещё 5 заданий',6:'Ответь своими словами',3:'Аудирование и перевод',7:'Мой личный рассказ',8:'Итоги дополнительной практики'})[step];
+  btn.textContent=({2:'Повторить слова',4:'Ещё 5 заданий',6:'Ответь своими словами',3:'Аудирование и перевод',7:'Мой личный рассказ',8:'Итоги дополнительной практики'})[step];
   btn.addEventListener('click',()=>openActivePractice(step));
   heading.insertAdjacentElement('afterend',btn);
 }
@@ -2052,7 +2052,7 @@ function openActivePractice(step){
   if(step===8){
     heading('Мои результаты');
     const stats=activePracticeStats();
-    for(const [id,title] of [[2,'Слова в контексте'],[4,'Грамматика'],[6,'Самостоятельная речь'],[3,'Аудирование и перевод'],[7,'Личный рассказ']]){
+    for(const [id,title] of [[2,'Повторить слова'],[4,'Грамматика'],[6,'Самостоятельная речь'],[3,'Аудирование и перевод'],[7,'Личный рассказ']]){
       const r=stats[id];el('p',title+': '+(r?(r.total?r.score+'/'+r.total+' по образцам; ':'')+r.self+' самостоятельных заданий':'ещё не выполнено'));
     }
     try{const saved=localStorage.getItem(activePracticeKey+'-story');if(saved){el('h3','Сохранённый рассказ');const p=el('p',saved);p.style.whiteSpace='pre-wrap';p.lang='zh-Hans';action('Удалить сохранённый рассказ',()=>{localStorage.removeItem(activePracticeKey+'-story');close()})}}catch{}
