@@ -118,3 +118,16 @@ test('contextual ASR disagreement stays a candidate, not an accepted answer',()=
  assert.equal(chooseContextCandidate({text:'你好'},{text:'你 好',confidence:.9},['你好']),null);
  assert.equal(prepareLocalASR(new Float32Array(16000),16000).length,24000);
 });
+
+test('all classic HSK1 call suggestions have complete tone guides and contextual ASR alternatives',()=>{
+ for(const q of ['你好','早上好','中午好','下午好','晚上好','你好吗','你是学生吗']){
+  for(const hint of classicHintsFor(q)){
+   const target=callToneTarget(hint.zh);
+   assert.ok(target, hint.zh);
+   assert.equal(target.syllables.length,Array.from(target.zh).length);
+   assert.ok(target.syllables.every(s=>Number.isInteger(s.lexical)&&s.lexical>=0&&s.lexical<=4));
+   assert.ok(toneGrammar([hint.zh]).length>1,hint.zh);
+   assert.equal(callToneResult(target,{status:'insufficient-signal',points:[],syllables:[]}).grade,null);
+  }
+ }
+});
