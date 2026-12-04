@@ -68,7 +68,14 @@ with sync_playwright() as pw:
         if new_cover.exists():
             page.locator('[data-cover-asset="approved"]').wait_for()
             assert page.locator('[data-cover-layer]').count()==4
-            assert page.locator('.december-fill').count()==2
+            assert page.locator('canvas.december-fill').count()==2
+            page.wait_for_function("""() => {
+                const root=document.querySelector('.purple-page-host')?.shadowRoot;
+                return root && [...root.querySelectorAll('canvas.december-fill')].every(c=>{
+                    const r=c.getBoundingClientRect();
+                    return r.height<.5 || (c.dataset.painted==='yes' && Math.abs(c.height-r.height*941/r.width)<=1);
+                });
+            }""")
             assert page.locator('[data-cover-layer="characters"]').evaluate("""s => { const r=s.getBoundingClientRect(); return Math.abs(r.width/r.height-941/444)<0.02; }"""), 'Character artwork must preserve original aspect ratio'
             assert page.locator('.december-cover-start').is_visible()
             assert page.locator('.december-cover-start').evaluate("""b => {
