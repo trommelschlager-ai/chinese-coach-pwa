@@ -65,7 +65,9 @@ export async function transcribeLocalChinese(samples,sampleRate,{allowed=[],know
  const started=performance.now();await loadLocalChinese();
  const modelWaitMs=Math.round(performance.now()-started);
  const primaryStart=performance.now();
- const streamed=streamedPrimary?await streamedPrimary:null;
+ const attempt=streamedPrimary?await streamedPrimary:null;
+ // A broken/quiet PCM tap falls back to the original normalized recording.
+ const streamed=attempt&&attempt.audioSeconds>=samples.length/sampleRate*.70&&attempt.peak>=.012?attempt:null;
  const primary=streamed||await decodeChinese(pcm,sampleRate);
  const primaryMs=Math.round(performance.now()-primaryStart);
  const timing=streamed?.timing||{modelWaitMs,primaryMs,retryMs:0,passes:1,streaming:false};
@@ -82,19 +84,19 @@ export async function transcribeLocalChinese(samples,sampleRate,{allowed=[],know
 // Stream the free recognizer during microphone capture. Vosk emits one
 // result/partialresult per waveform message; finalize only after all acks.
 export function createLocalChineseStream(){
- const started=performance.now();let rec=null,rate=null,queue=[],pending=0,ended=false,done=false,finalizing=false,frames=0,firstSentAt=null,stopAt=null,modelWaitMs=0,timer=0;
+ const started=performance.now();let rec=null,rate=null,queue=[],pending=0,ended=false,done=false,finalizing=false,frames=0,firstSentAt=null,stopAt=null,modelWaitMs=0,timer=0,peak=0;
  const parts=[];let resolve;
  const result=new Promise(r=>{resolve=r});
  const settle=value=>{if(done)return;done=true;clearTimeout(timer);queue=[];try{rec?.remove()}catch{}rec=null;resolve(value)};
  const append=r=>{const text=String(r?.text||'').replace(/\s+/gu,'');if(!text)return;const words=Array.isArray(r.result)?r.result:[];parts.push({text,confidence:words.length&&words.every(w=>Number.isFinite(w.conf))?Math.min(...words.map(w=>w.conf)):null})};
  const finalize=()=>{if(done||!ended||!rec||pending||finalizing)return;finalizing=true;try{rec.retrieveFinalResult()}catch{settle(null)}};
- const ack=(r,isResult)=>{if(done)return;if(isResult)append(r);if(finalizing){const text=parts.map(p=>p.text).join('');const confidence=parts.length&&parts.every(p=>Number.isFinite(p.confidence))?Math.min(...parts.map(p=>p.confidence)):null;settle(text?{text,confidence,timing:{modelWaitMs,primaryMs:Math.round(performance.now()-(firstSentAt??started)),retryMs:0,passes:1,streaming:true,tailMs:Math.round(performance.now()-(stopAt??performance.now()))}}:null);return}pending=Math.max(0,pending-1);finalize()};
+ const ack=(r,isResult)=>{if(done)return;if(isResult)append(r);if(finalizing){const text=parts.map(p=>p.text).join('');const confidence=parts.length&&parts.every(p=>Number.isFinite(p.confidence))?Math.min(...parts.map(p=>p.confidence)):null;settle(text?{text,confidence,audioSeconds:frames/rate,peak,timing:{modelWaitMs,primaryMs:Math.round(performance.now()-(firstSentAt??started)),retryMs:0,passes:1,streaming:true,tailMs:Math.round(performance.now()-(stopAt??performance.now()))}}:null);return}pending=Math.max(0,pending-1);finalize()};
  const send=s=>{if(done||!rec)return;try{firstSentAt??=performance.now();pending++;rec.acceptWaveformFloat(s,rate)}catch{settle(null)}};
  let loading=false;
  function push(samples,sampleRate){
   if(done||ended||!(samples instanceof Float32Array)||!samples.length)return;
   if(!Number.isFinite(sampleRate)||sampleRate<8000||sampleRate>48000||(rate!==null&&rate!==sampleRate)){settle(null);return;}
-  rate=sampleRate;frames+=samples.length;const copy=Float32Array.from(samples);
+  rate=sampleRate;frames+=samples.length;for(const x of samples)peak=Math.max(peak,Math.abs(x));const copy=Float32Array.from(samples);
   if(rec){send(copy);return}queue.push(copy);
   if(!loading){loading=true;const waitAt=performance.now();loadLocalChinese().then(m=>{if(done)return;modelWaitMs=Math.round(performance.now()-waitAt);try{rec=new m.KaldiRecognizer(rate);rec.on('error',()=>settle(null));rec.on('result',msg=>ack(msg.result,true));rec.on('partialresult',msg=>ack(msg.result,false));rec.setWords(true);for(const q of queue)send(q);queue=[];finalize()}catch{settle(null)}}).catch(()=>settle(null));}
  }
