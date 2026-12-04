@@ -18,7 +18,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
  async function begin({onVoiceEnd=null}={}){
   reset();if(!enabled)return false;
   if(!globalThis.MediaRecorder||!globalThis.Worker||!navigator.mediaDevices?.getUserMedia||!(globalThis.AudioContext||globalThis.webkitAudioContext)){publish('unavailable',{reason:'unsupported-device'});return false}
-  const s={id:seq,discard:false,chunks:[],recorder:null,stream:null,timer:0};active=s;
+  const s={id:seq,discard:false,chunks:[],recorder:null,stream:null,timer:0,startedAt:null};active=s;
   let timeout=0;
   try{
    const request=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
@@ -29,16 +29,16 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    if(active!==s||s.discard){stream.getTracks().forEach(t=>t.stop());return false}
    s.stream=stream;s.recorder=new MediaRecorder(stream);
    // Load pitch code while the learner speaks, rather than after ASR finishes.
-   try{worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=12',import.meta.url),{type:'module'})}catch{}
+   try{worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=14',import.meta.url),{type:'module'})}catch{}
    s.recorder.ondataavailable=e=>{if(!s.discard&&e.data?.size)s.chunks.push(e.data)};
    s.recorder.onerror=()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-error'})}};
-   s.recorder.start(250);s.timer=setTimeout(()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-too-long'})}},17500);
+   s.recorder.start(250);s.startedAt=performance.now();s.timer=setTimeout(()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-too-long'})}},17500);
    publish('recording');
    if(onVoiceEnd){try{const C=globalThis.AudioContext||globalThis.webkitAudioContext;const ctx=new C();s.endpointContext=ctx;s.endpointSource=ctx.createMediaStreamSource(stream);s.endpointAnalyser=ctx.createAnalyser();s.endpointAnalyser.fftSize=1024;s.endpointSource.connect(s.endpointAnalyser);const buf=new Float32Array(1024),endpoint=createToneEndpoint();ctx.resume().catch(()=>{});s.endpointTimer=setInterval(()=>{if(active!==s||ctx.state!=='running')return;s.endpointAnalyser.getFloatTimeDomainData(buf);let sum=0;for(const x of buf)sum+=x*x;if(endpoint(Math.sqrt(sum/buf.length),performance.now())){clearInterval(s.endpointTimer);onVoiceEnd()}},50)}catch{}}
    return true;
   }catch{clearTimeout(timeout);if(active===s){cancelCapture();publish('unavailable',{reason:'capture-unavailable'})}return false}
  }
- async function analyze(blob,id,target,referenceOnly=false,manual=false,local=null,endedAt=performance.now()){
+ async function analyze(blob,id,target,referenceOnly=false,manual=false,local=null,endedAt=performance.now(),timing={}){
   const elapsed=()=>Math.round(performance.now()-endedAt);
   let context=null;
   try{
@@ -50,21 +50,23 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    if(decoded.duration>18||decoded.duration<.12)throw Error('unsupported-duration');
    const rawSamples=Float32Array.from(decoded.getChannelData(0));
    const samples=local?trimToneMargins(rawSamples,decoded.sampleRate):rawSamples;
+   const decodeMs=elapsed();
+   worker??=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=14',import.meta.url),{type:'module'});
+   const job=worker;const copy=Float32Array.from(samples);
+   job.postMessage({phase:'prepare',sampleRate:decoded.sampleRate,samples:copy},[copy.buffer]);
    let contentAccepted=false,asrMs=null,transcriptMs=null,candidate=null,recognizedText=null;
-   if(local){const t=performance.now();const transcript=await local.recognize(samples,decoded.sampleRate);asrMs=Math.round(performance.now()-t);if(id!==seq||!enabled||!local.valid())return;candidate=transcript.candidate?.text||null;recognizedText=transcript.text;target=callToneTarget(candidate||recognizedText);referenceOnly=!!candidate||!Number.isFinite(transcript.confidence)||transcript.confidence<.85;transcriptMs=elapsed();contentAccepted=local.onTranscript(transcript)===true;if(!target){publish('unavailable',{phrase:recognizedText,reason:recognizedText?'unsupported-phrase':'asr-no-text',candidate,recognizedText,referenceOnly});return;}}
+   if(local){const t=performance.now();const transcript=await local.recognize(samples,decoded.sampleRate);asrMs=Math.round(performance.now()-t);if(id!==seq||!enabled||!local.valid())return;candidate=transcript.candidate?.text||null;recognizedText=transcript.text;target=callToneTarget(candidate||recognizedText);referenceOnly=!!candidate||!Number.isFinite(transcript.confidence)||transcript.confidence<.85;transcriptMs=elapsed();contentAccepted=local.onTranscript(transcript)===true;if(!target){terminateWorker();publish('unavailable',{phrase:recognizedText,reason:recognizedText?'unsupported-phrase':'asr-no-text',candidate,recognizedText,referenceOnly,...timing,decodeMs,asrMs,transcriptMs,analysisMs:elapsed()});return;}}
    // Record actual signal characteristics for diagnosis only. No grade from volume.
    let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
    const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
-   worker??=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=12',import.meta.url),{type:'module'});
-   const job=worker;
-   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual,contentAccepted,asrMs,transcriptMs,analysisMs:elapsed(),candidate,recognizedText})};
+   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual,contentAccepted,...timing,decodeMs,asrMs,transcriptMs,pitchMs:data?.pitchMs??null,analysisMs:elapsed(),candidate,recognizedText})};
    job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
    workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),20000);
-   job.postMessage({text:target.zh,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
+   job.postMessage({phase:'align',text:target.zh});
   }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target?.zh||'',reason:local?'local-asr-failed':'decode-or-worker',manual,referenceOnly})}
   finally{if(local&&local.valid())local.onDone();if(context)try{await context.close()}catch{}}
  }
- function finish(text,confidence,referenceOnly=false,local=null){
+ function finish(text,confidence,referenceOnly=false,local=null,endReason='manual'){
   const endedAt=performance.now();
   const s=active;active=null;
   if(!s){if(enabled&&result.status!=='unavailable')publish('unavailable',{reason:'empty-recording'});if(local&&local.valid())local.onDone();return;}
@@ -73,13 +75,14 @@ export function createCallToneCapture({onChange=()=>{}}={}){
   const manual=referenceOnly;
   referenceOnly=referenceOnly||!Number.isFinite(confidence)||confidence<.85;
   if(!target&&!local){s.discard=true;release(s);publish('unavailable',{reason:'unsupported-phrase'});return}
-  clearTimeout(s.timer);publish('processing',{phrase:target?.zh||'',referenceOnly,manual});
+  const timing={recordingMs:s.startedAt===null?null:Math.round(endedAt-s.startedAt),endReason};
+  clearTimeout(s.timer);publish('processing',{phrase:target?.zh||'',referenceOnly,manual,...timing});
   const rec=s.recorder;
   if(!rec||rec.state==='inactive'){s.discard=true;release(s);publish('unavailable',{reason:'empty-recording',manual,referenceOnly,phrase:target?.zh||''});if(local&&local.valid())local.onDone();return}
   let stopTimer=setTimeout(()=>{s.discard=true;s.chunks=[];if(seq===s.id&&enabled)publish('unavailable',{reason:'capture-timeout',manual,referenceOnly,phrase:target?.zh||''});if(local&&local.valid())local.onDone()},3000);
-  rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target,referenceOnly,manual,local,endedAt)};
+  rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target,referenceOnly,manual,local,endedAt,timing)};
   release(s);
  }
  function unavailable(reason){if(!enabled)return;cancelCapture();terminateWorker();seq++;publish('unavailable',{reason});}
- return Object.freeze({begin,finish,finishLocal:local=>finish('',null,false,local),loading:()=>{reset();publish('loading')},cancelCapture,reset,setEnabled,unavailable,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
+ return Object.freeze({begin,finish,finishLocal:(local,endReason)=>finish('',null,false,local,endReason),loading:()=>{reset();publish('loading')},cancelCapture,reset,setEnabled,unavailable,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
 }
