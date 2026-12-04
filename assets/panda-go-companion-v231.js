@@ -411,15 +411,18 @@ async function record(){
   if(media?.state==='recording')return;
   const request=++micRequest; stopAudio(); await new Promise(resolve=>setTimeout(resolve,180)); if(state.step!==12||request!==micRequest)return;
   const acquired=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}}); if(state.step!==12||request!==micRequest){acquired.getTracks().forEach(t=>t.stop());return;} stream=acquired;
-  chunks=[];media=new MediaRecorder(stream);
-  media.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  media.onstop=()=>{
+  const parts=[],active=new MediaRecorder(acquired);media=active;
+  active.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)};
+  active.onstop=()=>{
+   acquired.getTracks().forEach(t=>t.stop());
+   if(stream===acquired)stream=null;
+   if(request!==micRequest||state.step!==12)return;
    if(micUrl)URL.revokeObjectURL(micUrl);
-   if(chunks.length){const raw=new Blob(chunks,{type:media.mimeType||'audio/webm'});micUrl=URL.createObjectURL(raw);window.PANDA_MIC_V236?.enhance?.(raw,micUrl,()=>micUrl,url=>{micUrl=url})}else micUrl=null;
-   stream?.getTracks().forEach(t=>t.stop());stream=null;
+   micUrl=null;
+   if(parts.length){const raw=new Blob(parts,{type:active.mimeType||'audio/webm'});micUrl=URL.createObjectURL(raw);window.PANDA_MIC_V236?.enhance?.(raw,micUrl,()=>micUrl,url=>{if(request===micRequest)micUrl=url})}
    recorderButtons();say(micUrl?'Запись готова. Послушай свой голос.':'Пустая запись.',micUrl?'good':'bad');
   };
-  media.start();recorderButtons();say('Запись идёт…');
+  active.start();recorderButtons();say('Запись идёт…');
  }catch{say('Разреши доступ к микрофону и попробуй снова.','bad')}
 }
 stage.addEventListener('click',e=>{
