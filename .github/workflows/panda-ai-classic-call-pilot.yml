@@ -28,6 +28,8 @@ jobs:
           node --check assets/panda-tone-local-asr-v1.mjs
       - name: Voice and isolation regression
         run: node --test tests/panda-ai-call-voice-v1.test.mjs tests/panda-ai-call-reactions-v1.test.mjs tests/panda-ai-xiaoxiao-voice-boundary-v1.test.mjs tests/panda-ai-classic-hints-v2.test.mjs
+      - name: V19 slow ASR regression
+        run: node --test tests/panda-tone-v19-slow-asr.test.mjs
       - name: V6 diagnostic on existing Xiaoxiao recordings
         run: |
           command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
