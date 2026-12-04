@@ -1,5 +1,5 @@
 import {mountPurpleCover, mountPurplePhrases, mountPurpleResults, mountPurpleTeaching} from './panda-street-hsk2-purple-pages.mjs';
-import {paintButton, purpleArt, purpleCallArt, streetBrand, streetIcon, lockedArt} from './panda-street-hsk2-purple-art.mjs';
+import {paintButton, purpleArt, purpleCallArt, streetBrand, streetIcon, lockedArt, applyStreetVisualSystem} from './panda-street-hsk2-purple-art.mjs';
 import {callControlArt, callPortrait, callTrim} from './panda-street-hsk2-call-view.mjs';
 import {approvedArt, audioButtonArt, progressMarker} from './panda-street-hsk2-design-components.mjs';
 import {applyReferenceLayout,clearReferenceLayout} from './panda-street-hsk2-reference-layout-v2.mjs';
@@ -647,6 +647,13 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     const clean=lessonOneCallLanguageControls && ((step===1&&substep===0&&phraseDetail)||(step===4&&!callScreen)||(step===7&&!recapPage)||step===6);
     if(clean)mountCleanLessonChrome();
     else if (!document.querySelector('.purple-page-host, #purple-call, .purple-challenge-brand, .purple-practice-brand, .street-messages-brand, [data-purple-approved=yes]')) applyReferenceLayout();
+    if(lessonOneCallLanguageControls&&step>=0){
+      const view=document.getElementById('view');
+      for(const host of view.querySelectorAll('.purple-page-host,.approved-listening-host,.approved-tones-host,.draft-builder-host,.approved-words-host')){
+        const screen=host.shadowRoot?.querySelector('.screen');
+        if(screen)applyStreetVisualSystem(screen);
+      }
+    }
     document.body.dataset.purplePage=document.querySelector('.purple-page-host')?'yes':'no';
   }
 
@@ -657,8 +664,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     document.body.dataset.liveRebuild=step===1?'phrase':step===4?'message':step===6?'challenge':'recap';
     document.getElementById('home').closest('header').hidden=true;
     document.getElementById('progress').hidden=true;
-    const brand=el('div','','live-street-brand');
-    brand.append(el('span','●','live-paw'),el('strong','Panda Street'),el('b','HSK2'));
+    const brand=streetBrand('live-street-brand');
     const stageBand=el('div','','live-stage-band');
     stageBand.append(el('strong','Урок 1 · '+(step+1)+'/8'));
     for(const node of view.querySelectorAll('.street-original-topic,.phrase-topic,.recap-topic,.street-messages-brand,.purple-challenge-brand,.challenge-stage-band'))node.remove();
@@ -687,7 +693,12 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     if(step===6){
       // Retain original-layer markers and event callbacks, but mask the
       // rectangular background of the gold navigation skins.
-      for(const svg of nav.querySelectorAll('button > svg'))svg.style.clipPath='inset(5% 5% 5% 5% round 999px)';
+      for(const svg of nav.querySelectorAll('button > svg')){
+        const kind=svg.dataset.originalLayer==='challenge-back'?'back':svg.dataset.originalLayer==='challenge-next'?'next':null;
+        if(!kind)continue;
+        const icon=streetIcon(kind,'gold');icon.dataset.originalLayer=svg.dataset.originalLayer;
+        svg.replaceWith(icon);
+      }
     }
     const skin=el('style');skin.textContent=`
       body[data-live-rebuild] main{max-width:480px;min-height:100dvh;height:100dvh;padding:5px;gap:4px;border:3px solid #b87522;border-radius:20px;background:radial-gradient(ellipse at 50% 20%,#fff5df,#ffe9bf 78%,#f4c77c);box-shadow:inset 0 0 0 1px #fff3c8,inset 0 0 0 3px #ebae51}
