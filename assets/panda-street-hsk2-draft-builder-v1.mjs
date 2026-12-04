@@ -154,7 +154,7 @@ if(opts.purple){
     .purple-builder .purple-builder-feedback:has(.status:empty){visibility:hidden}
     .purple-builder .task-prompt .prompt{font-size:clamp(18px,5.6vw,23px)}
     .purple-builder .word{font-size:clamp(22px,6.6vw,29px)}
-    .purple-builder .builder-title > :not(.purple-builder-title-art){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
     .purple-builder-title-art{width:100%;height:42px}
     .purple-builder-title-art svg{display:block;width:100%;height:100%}
     .purple-builder .word{background:linear-gradient(#fff0fb,#e3acfa);border-color:#a85fbc;color:#460355;box-shadow:0 2px 3px #8f4b1544}
@@ -215,7 +215,9 @@ if(opts.purple){
     }
     .purple-builder .help-toggle[aria-expanded=false]{background:linear-gradient(#fff9e7,#ffdf9c);border-color:#d5a252;box-shadow:none;padding:4px 12px;color:#54230c}
     .purple-builder .nav #back.purple-art-button,.purple-builder .nav #next.purple-art-button{width:clamp(70px,24vw,105px)}
-    @media(max-height:700px){
+    @media(max-height:780px){
+      .screen.purple-builder{gap:4px;padding-block:5px}
+      .purple-builder .purple-builder-brand{height:38px}
       .purple-builder .purple-task-art{height:clamp(46px,9dvh,64px)}
       .purple-builder .purple-builder-feedback .status{font-size:14px}
       .purple-builder .purple-solved-answer{padding:2px;gap:1px}
