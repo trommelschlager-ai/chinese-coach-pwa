@@ -4,10 +4,10 @@
 *{box-sizing:border-box}body{margin:0;background:#f7f0ff;color:#35294a;font:16px/1.45 system-ui,sans-serif}main{max-width:520px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px}a{color:#624394}h1{font-size:26px;margin:0}p,h2{margin:0}h2{font-size:20px}.card{background:#fff;border:1px solid #dfd1ee;border-radius:20px;padding:16px;display:grid;gap:12px}.muted{color:#695a7c;font-size:14px}input,button{font:inherit;width:100%;border-radius:12px;padding:12px;min-height:44px}input{border:1px solid #a48bc9;color:inherit;background:white}button{border:1px solid #704daf;background:#704daf;color:#fff;font-weight:650}button.secondary{color:#624394;background:white}button:disabled{opacity:.55}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #9469d9;outline-offset:2px}.zh{font-size:26px;font-weight:650}#feedback:empty{display:none}
 </style></head>
 <body><main><a href="./hsk1-map.html">← Все уроки</a><header><p class="muted">PANDA GO · HSK1</p><h1>Повторение сегодня</h1></header>
-<p class="muted">Фразы из завершённых уроков. Вспоминай без подсказок: после правильного ответа интервалы составляют 1, 3, 7, 14 и 30 дней. После ошибки или просмотра образца — повторение через 10 минут.</p>
+<p class="muted">Слова, числа и фразы из завершённых уроков. Вспоминай без подсказок: после правильного ответа интервалы составляют 1, 3, 7, 14 и 30 дней. После ошибки или просмотра образца — повторение через 10 минут.</p>
 <section class="card" id="review" aria-label="Интервальное повторение"><p>Загрузка…</p></section>
-<p class="muted">Результаты сохраняются на этом устройстве. Проверяются изученные варианты письменного ответа, а не произношение или тоны.</p>
-</main><script src="./assets/hsk1-active-recall-v1.js?v=2"></script><script src="./assets/hsk1-spaced-review-v1.js?v=1"></script><script>
+<p class="muted">Результаты сохраняются на этом устройстве. Проверяются изученные варианты письменного ответа, а не произношение или тоны. Для некоторых одинаково звучащих слов нужен ответ иероглифами.</p>
+</main><script src="./assets/hsk1-active-recall-v1.js?v=3"></script><script src="./assets/hsk1-review-vocabulary-v1.js?v=1"></script><script src="./assets/hsk1-spaced-review-v1.js?v=2"></script><script>
 (function(){
 'use strict';
 const area=document.getElementById('review'),api=window.PandaHSK1Spaced,recall=window.PandaHSK1Recall;
@@ -25,7 +25,7 @@ function render(){
  }
  const q=due[0];
  area.append(make('h2',q.prompt));
- const label=make('label','Ответ иероглифами или пиньинем');
+ const label=make('label',q.hanziOnly?'Ответ иероглифами':'Ответ иероглифами или пиньинем');
  const input=make('input');input.type='text';input.autocomplete='off';input.autocapitalize='off';input.spellcheck=false;input.maxLength=120;label.append(input);
  const check=make('button','Проверить'),show=make('button','Показать образец');check.type=show.type='button';show.className='secondary';
  const feedback=make('div');feedback.id='feedback';feedback.setAttribute('role','status');
