@@ -115,6 +115,13 @@ with sync_playwright() as pw:
         snap(0);click('Начать урок');snap(1)
         assert page.locator('.approved-words-host .word').count()==8
         assert page.locator('.approved-words-host .audio:enabled').count()==8
+        assert page.locator('.approved-words-host [data-words-skin="audio"]').count()==8
+        assert page.locator('.approved-words-host [data-words-skin="back"]').count()==1
+        assert page.locator('.approved-words-host [data-words-skin="next"]').count()==1
+        assert page.locator('.approved-words-host .audio').evaluate_all("""buttons => buttons.every(b=>{
+            const r=b.getBoundingClientRect();const art=b.querySelector('svg');
+            return r.width>=44 && r.height>=44 && art.getBoundingClientRect().width>0;
+        })"""), 'All eight word audio controls must remain visible and tappable'
         click('Письмо иероглифов');snap(4);click('Писать')
         page.get_by_role('button',name='Порядок черт',exact=True).click()
         click('Вернуться к словам');click('Назад')

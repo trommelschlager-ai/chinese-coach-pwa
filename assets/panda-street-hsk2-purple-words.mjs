@@ -1,5 +1,6 @@
 // The December 3 design lock supplies the composition. The course supplies the copy and audio.
 import {vocabularyIcon} from './panda-street-hsk2-purple-refined/words-3d-icons.mjs';
+import {purpleArt} from './panda-street-hsk2-purple-art.mjs';
 
 const CSS = `
 * { box-sizing: border-box }
@@ -112,6 +113,17 @@ button svg { width: 24px; height: 24px; display: block }
 button:active:not(:disabled) { transform: translateY(2px); filter: brightness(.9) }
 .notice { position: absolute; z-index: 4; bottom: 98px; inset-inline: 8px; padding: 8px; background: #fff2db; border: 1px solid #c99553; border-radius: 8px; text-align: center; font-size: 13px }
 .notice:empty { display: none }
+/* The source has eight rows. Keep the existing high-resolution vocabulary
+   icons and live text; reproduce the approved compact button shapes. */
+.word {gap:clamp(5px,2vw,9px);grid-template-columns:clamp(35px,15vw,61px) minmax(0,1fr) clamp(54px,19vw,75px)}
+.word .vocabulary-icon {width:min(100%,7.8dvh)}
+.word .copy {overflow-wrap:anywhere}
+button.original-word-skin {background:transparent;border:0;box-shadow:none;padding:0;display:grid;place-items:center}
+button.original-word-skin::before{display:none}
+button.original-word-skin>svg[data-words-skin]{display:block;width:100%;height:auto;max-height:100%;pointer-events:none;filter:none}
+button.audio.original-word-skin>svg{max-width:70px}
+button.gold.original-word-skin>svg{max-width:84px}
+@media(max-height:700px){.word{padding-inline:5px}.word .vocabulary-icon{width:min(100%,6.7dvh)}.py,.ru{font-size:clamp(10px,1.8dvh,14px)}}
 `;
 
 function el(tag, className, label) {
@@ -133,6 +145,17 @@ const speaker = '<path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M
 const chevron = direction => `<path d="${direction === 'back' ? 'M15 4l-8 8 8 8' : 'M9 4l8 8-8 8'}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
 function draw(control, markup) {
   control.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${markup}</svg>`;
+}
+
+// Original button art from the eight-row reference. The raster is a skin;
+// the real accessible controls and course callbacks remain separate.
+const wordButtonCrops={audio:[178,92,55,30],back:[8,437,65,39],next:[174,437,65,39]};
+function skinWordButton(button,kind){
+  const art=purpleArt('01-words.png',[244,482],wordButtonCrops[kind]);
+  art.dataset.wordsSkin=kind;
+  art.style.clipPath=kind==='audio'?'inset(5% 3% 6% 3% round 99px)':'inset(4% 3% 5% 3% round 99px)';
+  button.replaceChildren(art);
+  button.classList.add('original-word-skin');
 }
 
 export function mountPurpleWords(host, opts) {
@@ -168,7 +191,7 @@ export function mountPurpleWords(host, opts) {
     copy.append(hanzi, el('div', 'py', py), el('div', 'ru', ru));
     const audio = control('audio', 'Прослушать: ' + zh, () => opts.play(item, status));
     audio.disabled = !opts.available(item);
-    draw(audio, speaker);
+    skinWordButton(audio,'audio');
     row.append(vocabularyIcon(zh), copy, audio);
     list.append(row);
   }
@@ -181,8 +204,8 @@ export function mountPurpleWords(host, opts) {
   const next = control('gold', 'Далее', opts.next);
   prev.id = 'prev';
   next.id = 'next';
-  draw(prev, chevron('back'));
-  draw(next, chevron('next'));
+  skinWordButton(prev,'back');
+  skinWordButton(next,'next');
   const dots = el('div', 'dots');
   dots.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < 8; i++) {
