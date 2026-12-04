@@ -2191,7 +2191,7 @@ function render(resetScroll = false) {
   const listLabel = speechList?.getAttribute('aria-label');
   const listScroll = speechList?.scrollTop ?? 0;
   if (courseMode) headLabel.querySelector('small').textContent =
-    step === 1 ? 'HSK 2 · Урок 1' : 'Panda Go PREMIUM · HSK 2';
+    step === 1 ? '🐼 Panda Go · HSK 2 · Урок 1' : '🐼 Panda Go · HSK 2';
   workspace.innerHTML = [intro,newWords,quiz,grammar,day,tones,chat,finish][step-1]();
   mountActivePractice(step);
   const updatedList = workspace.querySelector('.pg-standard-list');
