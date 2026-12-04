@@ -54,6 +54,7 @@ function record(state,result,count){
  state.results.push(result);return true;
 }
 if(typeof module==='object'&&module.exports)module.exports={BANK,assess,restore,record};
+if(typeof window!=='undefined')window.PandaHSK1Recall=Object.freeze({BANK,assess});
 if(typeof document==='undefined')return;
 const lesson=Number(document.body?.dataset.pgHsk1);
 const questions=BANK[lesson];
@@ -93,6 +94,7 @@ function draw(details){
  let resolved=false;
  function finish(result){
   if(resolved)return;resolved=true;record(state,result,questions.length);save();
+  window.PandaHSK1Spaced?.track(q.zh[0],result);
   input.disabled=true;check.disabled=show.disabled=true;
   const message=result==='hanzi'?'Верно: письменная фраза совпала.':result==='pinyin'?'Слова совпали. Тоны не оценивались.':'Образец открыт: ответ не засчитан как самостоятельный.';
   feedback.textContent=message+' '+q.zh[0]+' · '+q.py[0];
@@ -102,7 +104,7 @@ function draw(details){
  function verify(){
   const result=assess(q,input.value);
   if(result==='empty'){feedback.textContent='Сначала введи ответ или открой образец.';return;}
-  if(result==='retry'){feedback.textContent='Ответ не совпал с изученными вариантами. Попробуй ещё раз или сравни с образцом.';return;}
+  if(result==='retry'){window.PandaHSK1Spaced?.track(q.zh[0],'retry');feedback.textContent='Ответ не совпал с изученными вариантами. Попробуй ещё раз или сравни с образцом.';return;}
   finish(result);
  }
  check.addEventListener('click',verify);
