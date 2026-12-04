@@ -1,8 +1,8 @@
 import {purpleArt} from './panda-street-hsk2-purple-art.mjs';
 
 const headingCrops = {
-  '02-phrases-a.png': [4,48,242,42],
-  '03-phrases-b.png': [4,48,243,42],
+  '02-phrases-a.png': [4,48,242,36],
+  '03-phrases-b.png': [4,48,243,36],
   '04-writing.png': [7,47,242,37],
   '05-secrets.png': [6,47,239,37],
   '06-constructions.png': [6,48,234,37],
