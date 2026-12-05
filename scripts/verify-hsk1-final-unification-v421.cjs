@@ -18,7 +18,7 @@ for(const [i,p] of pages.entries()){
  assert.equal(d.querySelectorAll('.pg-hsk1-progress').length,1);
  if(i>=4){
   assert.equal(stripAllowed(readAt(unified,p)),stripAllowed(readAt(base,p)),'Only header/progress changed in v421: '+p);
-  const normalizeCache=(value)=>value.replace(/(panda-go-approved-lessons-v231\\.css\\?v=)\\d+/g,'$1<CACHE>');
+  const normalizeCache=(value)=>value.replace(/(panda-go-approved-lessons-v231\.css\?v=)\d+/g,'$1<CACHE>');
   assert.equal(normalizeCache(stripAllowed(html)),normalizeCache(stripAllowed(readAt(releaseBaseline,p))),'Current release must preserve lesson content and controls: '+p);
   assert(html.includes('panda-go-approved-lessons-v231.css?v=521'),'Current shared HSK1 stylesheet must use cache version 521: '+p);
   assert(!html.includes('hsk1-controls-v421'),'No button overrides loaded in '+p);
