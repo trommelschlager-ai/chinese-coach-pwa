@@ -1,0 +1,37 @@
+name: Street Tone classification accuracy audit
+on:
+  push:
+    branches: [audit/street-tone-v35-v457-20261206]
+    paths:
+      - 'scripts/qa-street-tone-classification.mjs'
+      - '.github/workflows/street-tone-classification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  classify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NATIVE_CORPUS: /tmp/street-native-corpus
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch frozen corpus and decoder
+        run: |
+          git clone --quiet https://github.com/jacqueline-1929/mandarin_tone_trainer.git "$NATIVE_CORPUS"
+          git -C "$NATIVE_CORPUS" checkout --quiet 8477f953d4c2665d2e2d9db95f02da7d178da84a
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Compare tone classification, coverage and wrong-tone acceptance
+        run: |
+          node --check scripts/qa-street-tone-classification.mjs
+          node scripts/qa-street-tone-classification.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: street-tone-classification-metrics
+          path: qa/street-tone-classification/report.json
+          retention-days: 7
+          if-no-files-found: warn
