@@ -1,0 +1,61 @@
+name: Street Tone Lab mobile smoke
+on:
+  push:
+    branches: [audit/street-tone-v35-v457-20261206]
+    paths:
+      - 'panda-street-tone-lab-v1.html'
+      - 'assets/panda-street-tone-lab-worker-v1.mjs'
+      - '.github/workflows/street-tone-lab-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Reference audio and responsive layout smoke test
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/panda-tone-http.log 2>&1 &
+          sleep 2
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          fs.mkdirSync('qa/street-tone-lab',{recursive:true});
+          const browser=await chromium.launch({args:['--no-sandbox']});
+          try{
+            for(const width of [360,393,412]){
+              const page=await browser.newPage({viewport:{width,height:852},isMobile:true,hasTouch:true});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(String(e)));
+              await page.goto('http://127.0.0.1:4173/panda-street-tone-lab-v1.html');
+              await page.locator('#measureRef').click();
+              await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Образец измерен: '),{},{timeout:30000});
+              assert.ok(await page.locator('#chart circle').count()>0,'Measured reference points');
+              assert.equal(await page.locator('#syllables .syllable').count(),4);
+              assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+              await page.screenshot({path:'qa/street-tone-lab/'+width+'.png',fullPage:true});
+              await page.selectOption('#phrase','2');
+              assert.equal(await page.locator('#chart circle').count(),0,'Old plot clears');
+              assert.equal(await page.locator('#syllables .syllable').count(),10);
+              await page.locator('#measureRef').click();
+              await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Образец измерен: '),{},{timeout:30000});
+              assert.ok(await page.locator('#chart circle').count()>0);
+              assert.equal(errors.length,0,errors.join('; '));
+              await page.close();
+            }
+          }finally{await browser.close()}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: street-tone-lab-mobile
+          path: qa/street-tone-lab/
+          if-no-files-found: warn
