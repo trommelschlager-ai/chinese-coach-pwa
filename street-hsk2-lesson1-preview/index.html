@@ -283,7 +283,33 @@
  .app[data-step="13"] .street-review{max-height:20dvh;overflow:auto}
 }
 </style>
-</head>
+<style id="street-mobile-fit-tuning">
+.app[data-step="1"],.app[data-step="2"]{}
+.app[data-step="1"] .word,.app[data-step="2"] .word{min-height:132px}
+.app[data-step="4"] #pg5-stage>.card{padding:6px;margin:0}
+.app[data-step="4"] #pg5-stage>.card h2{font-size:16px;line-height:1.1;margin:4px 0}
+.app[data-step="4"] #pg5-stage>.card>p{margin:4px 0;line-height:1.25}
+.app[data-step="4"] #pg5-stage>.card .example{padding:5px;margin:4px 0}
+.app[data-step="4"] #pg5-stage>.card .example strong{font-size:23px}
+.app[data-step="4"] #pg5-stage>.card .example .audio{width:32px;height:32px;min-width:32px}
+.app[data-step="4"] #pg5-stage>.card .grid{gap:4px}
+.app[data-step="4"] #pg5-stage>.card .card-choice{min-height:36px;padding:5px 7px;font-size:13px;line-height:1.15}
+.app[data-step="4"] #pg5-stage>.card .buttons{gap:4px;margin:4px 0}
+.app[data-step="4"] #pg5-stage>.card .buttons .soft{min-height:30px;padding:3px 8px}
+.app[data-step="11"] .write-grid{height:18dvh;max-height:18dvh;min-height:96px;margin:0 auto}
+.app[data-step="11"] #writer{width:min(100%,126px)!important;height:min(18dvh,126px)!important}
+.app[data-step="11"] .writing-words .soft{min-height:32px}
+.app[data-step="11"] .writing-detail strong{font-size:21px;line-height:1.1}
+.app[data-step="11"] .writing-detail span{font-size:11px;line-height:1.1}
+.app[data-step="11"] #pg5-stage>.card>.buttons:not(.writing-chars){gap:3px;margin:2px 0}
+.app[data-step="11"] #pg5-stage>.card>.buttons:not(.writing-chars) .soft{min-height:30px;padding:4px 7px;font-size:12px;line-height:1.1}
+.app[data-step="11"] #pg5-stage>.card .writing-chars button{min-height:32px}
+@media(max-height:700px){
+ .app[data-step="1"] .word,.app[data-step="2"] .word{min-height:120px}
+ .app[data-step="11"] .write-grid{height:16dvh;max-height:16dvh;min-height:88px}
+ .app[data-step="11"] #writer{height:min(16dvh,112px)!important}
+}
+</style></head>
 <body data-street-hsk2="1">
 <main class="app" data-lesson="street1" data-step="0" aria-label="Panda Street HSK2, урок 1">
 <header class="pg-hsk1-header" data-pg-hsk1-header>
