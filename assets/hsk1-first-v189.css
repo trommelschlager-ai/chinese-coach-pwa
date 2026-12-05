@@ -399,10 +399,10 @@
 }
 
 /* Panda Go HSK1 shared audio/microphone color standard. Preserve disabled and stop/error meanings. */
-#app :is(.audio,.tone-play,.sound-sm,.pg-v414-dialogue .pg-v414-bubble button,.pg-v415-record .recorder button:not(#record-stop),.pg-v416-hello-recorder button:not(#record-stop)){
+#app.pg-v414-preview :is(.audio,.tone-play,.sound-sm,.pg-v414-dialogue .pg-v414-bubble button,.pg-v415-record .recorder button:not(#record-stop),.pg-v416-hello-recorder button:not(#record-stop)){
   background:linear-gradient(180deg,#fff1fc 0%,#ffe3f8 58%,#f8d3ee 100%)!important;
   border:1.5px solid #ffb5e6!important;color:#542379!important;
   box-shadow:0 3px 0 #e7afd0,0 6px 12px #9f558b24!important;text-shadow:none!important;
 }
-#app :is(.audio,.tone-play,.sound-sm,.pg-v414-dialogue .pg-v414-bubble button,.pg-v415-record .recorder button:not(#record-stop),.pg-v416-hello-recorder button:not(#record-stop)) svg{stroke:#542379!important;fill:#542379!important}
-#app :is(.audio,.tone-play,.sound-sm,.pg-v414-dialogue .pg-v414-bubble button,.pg-v415-record .recorder button:not(#record-stop),.pg-v416-hello-recorder button:not(#record-stop)):focus-visible{outline:3px solid #9153cd!important;outline-offset:3px}
+#app.pg-v414-preview :is(.audio,.tone-play,.sound-sm,.pg-v414-dialogue .pg-v414-bubble button,.pg-v415-record .recorder button:not(#record-stop),.pg-v416-hello-recorder button:not(#record-stop)) svg{stroke:#542379!important;fill:#542379!important}
+#app.pg-v414-preview :is(.audio,.tone-play,.sound-sm,.pg-v414-dialogue .pg-v414-bubble button,.pg-v415-record .recorder button:not(#record-stop),.pg-v416-hello-recorder button:not(#record-stop)):focus-visible{outline:3px solid #9153cd!important;outline-offset:3px}
