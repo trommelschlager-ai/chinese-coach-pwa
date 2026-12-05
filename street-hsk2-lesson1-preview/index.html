@@ -138,6 +138,100 @@
 .app[data-step="9"][data-call-phase="active"] .call-hero{height:clamp(105px,23dvh,190px);margin-bottom:6px}
 .app[data-step="9"] .street-call [data-call-start]{background:linear-gradient(#69e28d,#23a451)!important;color:white;border:1px solid #70dd8b!important;box-shadow:inset 0 2px 2px #fff8,0 3px 7px #249a5045}
 @media(max-height:700px){.writing-words .soft{min-height:44px}.app[data-step="9"][data-call-phase="active"] .call-hero{height:110px}}
+/* Final compact interactions for the five approved correction screens. */
+.street-chat-title{font-size:clamp(22px,6vw,30px);margin:0 0 8px;text-align:center}
+.street-chat-bubble{max-width:92%;padding:9px 11px;gap:3px}
+.street-chat-bubble strong[lang]{font-size:clamp(23px,6vw,28px)}
+.street-chat-options{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+.street-chat-options .soft{min-height:38px;padding:7px 9px;font-size:13px}
+.street-chat-reply{border:1px solid #e7c4df;border-radius:15px;background:#fff7fc;padding:8px 10px;margin:7px 0}
+.street-chat-reply strong{display:block;font-size:23px}
+.street-chat-reply small{display:block;color:#75447b}
+.street-challenge-log{display:grid;gap:5px;margin:4px 0 8px}
+.street-challenge-line{max-width:92%;padding:7px 10px;border:1px solid #e8c5e0;border-radius:15px;background:#fff7fc}
+.street-challenge-line.you{justify-self:end;background:#f8d7ef;border-radius:15px 15px 5px 15px}
+.street-challenge-line.panda{justify-self:start;border-radius:15px 15px 15px 5px}
+.street-challenge-line strong{display:block;font-size:19px}
+.street-challenge-line small{display:block;color:#75447b;font-size:12px}
+.street-challenge-actions{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:7px 0}
+.street-challenge-actions .soft{min-height:38px;padding:7px 12px}
+.street-challenge-result{padding:7px 10px;border:1px solid #edc9e5;border-radius:14px;background:#fff4fb;margin:7px 0}
+.app[data-step="6"] .body,.app[data-step="7"] .body,.app[data-step="8"] .body,.app[data-step="9"] .body,.app[data-step="12"] .body{padding:4px 12px 6px}
+.app[data-step="6"] .card,.app[data-step="7"] .card,.app[data-step="8"] .card,.app[data-step="9"] .card,.app[data-step="12"] .card{padding:9px 10px;margin:4px 0;min-width:0}
+.app[data-step="6"] .street-scene,.app[data-step="7"] .street-scene,.app[data-step="8"] .street-scene,.app[data-step="12"] .street-scene{display:none}
+.app[data-step="6"] .speech-card{display:grid;grid-template-columns:1fr auto;gap:1px 6px;padding:5px 8px;margin:2px 0}
+.app[data-step="6"] .speech-card strong{grid-column:1;font-size:clamp(22px,6vw,28px)}
+.app[data-step="6"] .speech-card p{margin:1px 0;font-size:12px}
+.app[data-step="6"] .speech-card .py{grid-column:1}
+.app[data-step="6"] .tone-controls{display:grid!important;grid-template-columns:1fr 1fr;gap:5px;margin:5px 0}
+.app[data-step="6"] .tone-controls .soft{min-height:36px;padding:6px;font-size:12px}
+.app[data-step="6"] .tone-cards{gap:4px}
+.app[data-step="6"] .tone-cards .example{padding:4px 2px;margin:0}
+.app[data-step="6"] .tone-cards .example strong{font-size:21px}
+.app[data-step="6"] .tone-cards .example .py,.app[data-step="6"] .tone-cards .example .ru{font-size:10px}
+.app[data-step="6"] #street-pitch{margin:3px 0;padding:3px 7px}
+.app[data-step="6"] #street-pitch svg{display:block;width:100%;height:54px}
+.app[data-step="6"] #street-pitch p{margin:1px 0;font-size:10px}
+.app[data-step="6"] .tone-details{font-size:11px;margin:3px 0}
+.app[data-step="6"] .footer{padding-top:5px;padding-bottom:max(7px,env(safe-area-inset-bottom))}
+.app[data-step="7"] .dialogue{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.app[data-step="7"] .dialogue .bubble{padding:6px 7px;min-height:0}
+.app[data-step="7"] .dialogue .bubble strong{font-size:clamp(20px,5.7vw,26px)}
+.app[data-step="7"] .dialogue .bubble .ru,.app[data-step="7"] .dialogue .bubble small{font-size:11px}
+.app[data-step="7"] .dialogue .bubble .audio{width:34px;height:34px;font-size:16px}
+.app[data-step="7"] .dialogue-controls{margin:3px 0 6px}
+.app[data-step="7"] .card>.small{margin:4px 0}
+.app[data-step="8"] .street-chat{gap:5px;margin:2px 0 6px}
+.app[data-step="8"] textarea{min-height:42px;max-height:58px;resize:none}
+.app[data-step="8"] .street-chat .audio{width:38px;height:38px}
+.app[data-step="8"] .footer,.app[data-step="7"] .footer,.app[data-step="6"] .footer,.app[data-step="9"] .footer,.app[data-step="12"] .footer{padding-top:5px;padding-bottom:max(7px,env(safe-area-inset-bottom))}
+.app[data-step="9"] .street-call .street-portrait{width:min(70%,300px);height:auto;max-height:30dvh;aspect-ratio:1/1;object-fit:contain;margin:0 auto 4px}
+.app[data-step="9"] .call-hero{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;margin:0 auto 6px}
+.app[data-step="9"] .street-call{padding:3px 0}
+.app[data-step="9"] .street-call>p{margin:3px 0}
+.app[data-step="9"][data-call-phase="active"] .street-portrait{width:min(32%,150px);height:auto;max-height:13dvh;aspect-ratio:1/1}
+.app[data-step="12"] .street-challenge-instructions{font-size:12px;line-height:1.35;margin:4px 0}
+.app[data-step="12"] .street-challenge-log{max-height:29dvh;overflow:auto}
+.app[data-step="12"] textarea{min-height:42px;max-height:56px;resize:none}
+.app[data-step="12"] .street-challenge-result{font-size:12px;line-height:1.35}
+@media(max-height:700px){
+ .app[data-step="6"] .body,.app[data-step="7"] .body,.app[data-step="8"] .body,.app[data-step="9"] .body,.app[data-step="12"] .body{padding-top:2px;padding-bottom:3px}
+ .app[data-step="6"] .card,.app[data-step="7"] .card,.app[data-step="8"] .card,.app[data-step="9"] .card,.app[data-step="12"] .card{padding:6px 8px;margin:2px 0}
+ .app[data-step="6"] .tone-cards .example{padding:2px 1px}
+ .app[data-step="6"] .speech-card{padding:3px 6px}
+ .app[data-step="6"] .speech-card p{margin:0;line-height:1.15;font-size:11px}
+ .app[data-step="6"] .tone-controls{gap:3px;margin:3px 0}
+ .app[data-step="6"] .tone-controls .soft{min-height:32px}
+ .app[data-step="6"] .tone-details{font-size:10px;line-height:1;margin:0}
+ .app[data-step="6"] #street-pitch svg{height:42px}
+ .app[data-step="7"] .dialogue .bubble{padding:4px 6px}
+ .app[data-step="8"] .street-chat-bubble{padding:6px 8px}
+ .app[data-step="9"] .street-call .street-portrait{max-height:25dvh}
+ .app[data-step="12"] .street-challenge-log{max-height:23dvh}
+ .app[data-step="12"] .street-challenge-instructions{font-size:11px}
+}
+@media(max-width:400px){
+ .app[data-step="6"] #pg5-kicker,.app[data-step="6"] #pg5-subtitle,.app[data-step="7"] #pg5-kicker,.app[data-step="7"] #pg5-subtitle,.app[data-step="8"] #pg5-kicker,.app[data-step="8"] #pg5-subtitle,.app[data-step="9"] #pg5-kicker,.app[data-step="9"] #pg5-subtitle,.app[data-step="12"] #pg5-kicker,.app[data-step="12"] #pg5-subtitle{display:none}
+ .app[data-step="6"] #pg5-title,.app[data-step="7"] #pg5-title,.app[data-step="8"] #pg5-title,.app[data-step="9"] #pg5-title,.app[data-step="12"] #pg5-title{font-size:22px;line-height:1.08;margin:2px 0 5px}
+ .app[data-step="7"] .dialogue .bubble,.app[data-step="7"] .dialogue .bubble:nth-child(even){max-width:100%;margin:0;padding:5px 6px}
+ .app[data-step="7"] .dialogue .bubble:before{display:none}
+ .app[data-step="8"] #pg5-title{display:none}
+}
+@media(max-height:700px){
+ .app[data-step="8"] .street-chat-title{font-size:18px;margin:0 0 4px}
+ .app[data-step="8"] .street-chat-bubble{padding:5px 7px;gap:2px}
+ .app[data-step="8"] .street-chat-bubble strong[lang]{font-size:23px;line-height:1.08}
+ .app[data-step="8"] .street-chat-options{gap:4px;margin:4px 0}
+ .app[data-step="8"] .street-chat-options .soft{min-height:32px;padding:4px 6px;font-size:12px;line-height:1.1}
+ .app[data-step="8"] .street-chat-options .soft small{font-size:10px;line-height:1.1}
+ .app[data-step="8"] textarea{min-height:34px;max-height:40px;font-size:14px}
+ .app[data-step="8"] .buttons{gap:5px;margin:4px 0}
+ .app[data-step="8"] .buttons .soft{min-height:32px;padding:5px 10px}
+ .app[data-step="8"] .card>.small{font-size:10px;line-height:1.1;margin:2px 0}
+ .app[data-step="8"] .street-chat-reply{padding:5px 7px;margin:4px 0}
+ .app[data-step="8"] .street-chat-reply strong{font-size:21px}
+}
+
 </style></head>
 <body data-street-hsk2="1">
 <main class="app" data-lesson="street1" data-step="0" aria-label="Panda Street HSK2, урок 1">
@@ -327,7 +421,7 @@ function finalQuizCard(){
 }
 
 const route=[0,1,2,3,4,10,5,6,7,8,9,12,13];
-const defaultState=()=>({wordQuiz:0,grammarQuiz:{},messageText:'',messageOK:false,step:0,maxStep:0,listen:0,built:0,chosen:[],used:[],quizPassed:false,done:false,finalStep:0,finalFirstTry:0,finalErrors:{},finalLegacy:false,personal:{relative:'妹妹',has:'yes',when:'今天',kind:'冷'},audioReadFallbacks:{}});
+const defaultState=()=>({wordQuiz:0,grammarQuiz:{},messageText:'',messageOK:false,step:0,maxStep:0,listen:0,built:0,chosen:[],used:[],quizPassed:false,done:false,finalStep:0,finalFirstTry:0,finalErrors:{},finalLegacy:false,personal:{relative:'妹妹',has:'yes',when:'今天',kind:'冷'},audioReadFallbacks:{},challengeHistory:[],challengePhase:0,challengePrompt:null});
 let state=defaultState();
 try{
  const raw=JSON.parse(localStorage.getItem(KEY)||'null');
@@ -345,7 +439,7 @@ try{
   state.finalFirstTry=Number.isInteger(raw.finalFirstTry)?Math.max(0,Math.min(finalChecks.length,raw.finalFirstTry)):0;
   state.finalErrors=raw.finalErrors&&typeof raw.finalErrors==='object'?raw.finalErrors:{};
   state.personal=raw.personal&&typeof raw.personal==='object'?raw.personal:defaultState().personal;
-  state.audioReadFallbacks=raw.audioReadFallbacks&&typeof raw.audioReadFallbacks==='object'?raw.audioReadFallbacks:{};state.recap=Array.isArray(raw.recap)?raw.recap:[];state.challenge=typeof raw.challenge==='string'?raw.challenge:'';
+  state.audioReadFallbacks=raw.audioReadFallbacks&&typeof raw.audioReadFallbacks==='object'?raw.audioReadFallbacks:{};state.recap=Array.isArray(raw.recap)?raw.recap:[];state.challenge=typeof raw.challenge==='string'?raw.challenge:'';state.challengeHistory=Array.isArray(raw.challengeHistory)?raw.challengeHistory.filter(x=>x&&['panda','you'].includes(x.who)&&typeof x.zh==='string').slice(-12):[];state.challengePhase=Math.max(0,Math.min(3,Number(raw.challengePhase)||0));state.challengePrompt=raw.challengePrompt&&typeof raw.challengePrompt==='object'?raw.challengePrompt:null;
 
  }else{
   const prior=JSON.parse(localStorage.getItem(LEGACY)||'null');
@@ -359,18 +453,19 @@ let audioRate=1;let audio=null,serial=0,writer=null,media=null,stream=null,micUr
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function done(){state.done=true;state.quizPassed=true;save();try{localStorage.setItem(DONE,JSON.stringify([TOPIC]))}catch{}}
 function say(message,kind=''){notice.textContent=message;notice.className='result '+kind;notice.hidden=!message}
-function stopAudio(){serial++;try{audio?.pause();audio.currentTime=0}catch{}audio=null;stage.querySelectorAll('[aria-busy]').forEach(b=>b.removeAttribute('aria-busy'))}
+function stopAudio(){serial++;try{audio?.pause();audio.currentTime=0}catch{}try{window.speechSynthesis?.cancel()}catch{}audio=null;stage.querySelectorAll('[aria-busy]').forEach(b=>b.removeAttribute('aria-busy'))}
 function resolve(hz){return audioMap[String(hz).replace(/[\s，。！？、,.?!]/g,'')]||null}
 function play(hz,role='male',onComplete=null){
+ if(state.step===9){const line=stage.querySelector('.speech-card strong');if(line)line.setAttribute('data-speaking-text',hz)}
  if(media?.state==='recording'){say('Останови запись перед прослушиванием.','bad');onComplete?.(false);return}
- const src=resolve(hz);if(!src){say('Утверждённая запись пока недоступна.','bad');onComplete?.(false);return}
+ const src=resolve(hz);if(!src){const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance;if(!synth||!Utterance){say('Для этой реплики нет записи и синтез речи недоступен.','bad');onComplete?.(false);return}stopAudio();const token=serial,button=[...stage.querySelectorAll('[data-play]')].find(x=>x.dataset.play===hz);button?.setAttribute('aria-busy','true');try{const u=new Utterance(hz),voice=synth.getVoices().find(v=>/^zh(?:-|$)/i.test(v.lang));u.lang='zh-CN';if(voice)u.voice=voice;u.rate=audioRate;const finish=ok=>{if(token!==serial)return;button?.removeAttribute('aria-busy');if(!ok)say('Браузер не смог озвучить эту реплику.','bad');onComplete?.(ok)};u.onend=()=>finish(true);u.onerror=()=>finish(false);synth.speak(u)}catch{button?.removeAttribute('aria-busy');onComplete?.(false)}return}
  stopAudio();const token=serial;const button=[...stage.querySelectorAll('[data-play]')].find(x=>x.dataset.play===hz);
  button?.setAttribute('aria-busy','true');
  try{const a=new Audio(src);audio=a;a.preload='auto';a.preservesPitch=true;a.playbackRate=audioRate;const finish=ok=>{if(token!==serial)return;audio=null;button?.removeAttribute('aria-busy');if(!ok)say('Не удалось загрузить запись.','bad');onComplete?.(ok)};a.onended=()=>finish(true);a.onerror=()=>finish(false);a.play().catch(()=>finish(false))}catch{button?.removeAttribute('aria-busy');onComplete?.(false)}
 }
 function playBtn(hz,role='female'){
  const available=!!resolve(hz,role);
- return '<button type="button" class="audio" data-play="'+esc(hz)+'" data-role="'+role+'"'+(!available?' disabled title="Запись пока отсутствует"':'')+' aria-label="'+(available?'Слушать ':'Нет записи: ')+esc(hz)+'">🔊</button>';
+ return '<button type="button" class="audio" data-play="'+esc(hz)+'" data-role="'+role+'"'+(!available?' title="Если записи нет, будет использован голос браузера"':'')+' aria-label="Слушать '+esc(hz)+'">🔊</button>';
 }
 const wordArt={"最近":"panda-street-hsk2-word-zuijin.webp","怎么样":"panda-street-hsk2-word-zenmeyang.webp","还行":"panda-street-hsk2-word-haixing.webp","有点":"panda-street-hsk2-word-youdian.webp","累":"panda-street-hsk2-word-lei.webp","忙":"panda-street-hsk2-word-mang.webp","不错":"panda-street-hsk2-ref/word-approved-bucuo.webp","工作":"panda-street-hsk2-ref/word-approved-gongzuo.webp"};
 function word(w){
@@ -388,13 +483,15 @@ function vocab(slice){const base=card('<div class="grid two">'+words.slice(...sl
  const i=state.wordQuiz;if(i>=words.length)return card('<p class="result good">✓ Все 8 слов повторены.</p><button class="soft" data-word-reset>Повторить проверку</button>');
  const w=words[i],opts=[i,(i+3)%8,(i+5)%8].sort((a,b)=>((a*3+i)%8)-((b*3+i)%8));
  return card('<h2>Проверь себя · '+(i+1)+'/8</h2><p>Что означает <strong lang="zh-Hans">'+esc(w[0])+'</strong>?</p><div class="grid">'+opts.map(j=>'<button class="card-choice" data-word-check="'+j+'">'+esc(words[j][2])+'</button>').join('')+'</div>')}
-function tone(){return card('<div class="speech-card"><strong>我有点忙。</strong><p>Wǒ yǒudiǎn máng.</p><p>Я немного занят.</p></div><div class="buttons">'+playBtn('我有点忙。')+'</div><div class="grid four">'+[['我','wǒ','3'],['有','yǒu','3'],['点','diǎn','3'],['忙','máng','2']].map(([z,p,t])=>'<div class="example"><strong>'+z+'</strong><span class="py">'+p+'</span><span class="ru">Тон '+t+'</span></div>').join('')+'</div>')+card(topic.pronunciation.map(x=>'<p class="small">'+esc(x)+'</p>').join('')+'<div id="street-pitch" class="street-pitch" aria-live="polite"></div><div class="buttons"><button class="soft primary" data-record>🎙 Записать</button><button class="soft" data-stop disabled>■ Стоп</button><button class="soft" data-replay disabled>▶ Слушать себя</button></div><p class="small">Словарные тоны указаны выше. Сравнение мелодики не является оценкой произношения по слогам.</p>')}
+function tone(){return card('<div class="speech-card"><strong>我有点忙。</strong><p>Wǒ yǒudiǎn máng.</p><p>Я немного занят.</p>'+playBtn('我有点忙。')+'</div><div class="grid four tone-cards">'+[['我','wǒ','3'],['有','yǒu','3'],['点','diǎn','3'],['忙','máng','2']].map(([z,p,t])=>'<div class="example"><strong>'+z+'</strong><span class="py">'+p+'</span><span class="ru">Тон '+t+'</span></div>').join('')+'</div><div id="street-pitch" class="street-pitch" aria-live="polite"></div><div class="buttons tone-controls"><button class="soft primary" data-record>🎙 Записать</button><button class="soft" data-stop disabled>■ Стоп</button><button class="soft" data-replay disabled>▶ Слушать себя</button><button class="soft" data-tone-result disabled>✓ Результат</button></div><details class="tone-details"><summary>Подробнее о тонах</summary><p>'+topic.pronunciation.map(x=>esc(x)).join('<br>')+'</p><p>Диаграмма сравнивает мелодику записи с образцом и не ставит оценку правильности произношения.</p></details>')}
+
 let grammarPage=0;
 const grammarTasks=[['Как спросить, как дела?',['最近怎么样？','最近工作。','你忙。'],0],['Как сказать «Я немного устал»?',['我累死了。','我有点累。','我工作。'],1],['Как выразить сильную усталость в разговоре?',['我有点累。','我还行。','累死我了！'],2]];
 function rule(){const [head,ex,hz,py,ru]=topic.rules[grammarPage],q=grammarTasks[grammarPage];
  return card('<h2>'+esc(head)+'</h2><p>'+esc(ex)+'</p><div class="example"><strong>'+esc(hz)+'</strong><span class="py">'+esc(py)+'</span><span class="ru">'+esc(ru)+'</span><div class="buttons">'+playBtn(hz)+'</div></div><h2>'+esc(q[0])+'</h2><div class="grid">'+q[1].map((x,i)=>'<button class="card-choice" data-grammar="'+i+'">'+esc(x)+'</button>').join('')+'</div>'+(state.grammarQuiz[grammarPage]?'<p class="result good">✓ Верно</p>':'')+'<div class="buttons"><button class="soft" data-grammar-prev '+(grammarPage===0?'disabled':'')+'>←</button><span>'+(grammarPage+1)+' / 3</span><button class="soft primary" data-grammar-next '+(grammarPage===2||!state.grammarQuiz[grammarPage]?'disabled':'')+'>Ещё →</button></div>')}
 const phraseOrder=[0,13,12,11,4,14,15,16,17,9,3,2,8,1,10,5,6,7];const orderedPhrases=phraseOrder.map(i=>phrases[i]);let phrasePage=0;function examples(){const size=3, pages=Math.ceil(phrases.length/size);phrasePage=Math.min(phrasePage,pages-1);return card('<div class="street-phrase-page">'+orderedPhrases.slice(phrasePage*size,phrasePage*size+size).map(([zh,py,ru])=>'<div class="example"><strong>'+esc(zh)+'</strong><span class="py">'+esc(py)+'</span><span class="ru">'+esc(ru)+'</span>'+(register[zh]?'<p class="small">'+esc(register[zh])+'</p>':'')+'<div class="buttons">'+playBtn(zh)+'</div></div>').join('')+'</div><p class="small center">'+(phrasePage+1)+' из '+pages+'</p><div class="buttons"><button class="soft" data-phrase-prev '+(phrasePage===0?'disabled':'')+'>←</button><button class="soft primary" data-phrase-next '+(phrasePage===pages-1?'disabled':'')+'>Ещё фразы →</button></div>')}
-function dialogue(){return card('<div class="buttons"><button class="soft primary" data-dialogue-all>▶ Весь диалог</button><button class="soft" data-dialogue-stop>■ Стоп</button></div><div class="dialogue">'+topic.dialogue.map(([who,zh,py,ru],i)=>'<div class="bubble" data-dialogue-line="'+i+'"><span class="small">'+(who==='А'?'Собеседник':'Панда')+'</span><strong lang="zh-Hans">'+esc(zh)+'</strong><small>'+esc(py)+'</small><span class="ru">'+esc(ru)+'</span>'+playBtn(zh)+'</div>').join('')+'</div><p class="small">Используются имеющиеся утверждённые записи.</p>')}
+function dialogue(){return card('<div class="buttons dialogue-controls"><button class="soft primary" data-dialogue-all>▶ Весь диалог</button><button class="soft" data-dialogue-stop>■ Стоп</button></div><div class="dialogue">'+topic.dialogue.map(([who,zh,py,ru],i)=>'<div class="bubble" data-dialogue-line="'+i+'"><span class="small">'+(who==='А'?'Собеседник':'Панда')+'</span><strong lang="zh-Hans">'+esc(zh)+'</strong><small>'+esc(py)+'</small><span class="ru">'+esc(ru)+'</span>'+playBtn(zh)+'</div>').join('')+'</div>')}
+
 function listen(){
  const i=state.listen,finished=i>=listening.length,item=listening[Math.min(i,listening.length-1)];
  const choices=listening.map(([zh,ru])=>[zh,ru]);
@@ -418,13 +515,35 @@ function builder(){
 let writingChar='最',writingReturn=13,writingWord=0;
 function writing(){const w=words[writingWord],chars=[...w[0]];return card('<div class="writing-words">'+words.map((v,i)=>'<button class="soft'+(i===writingWord?' primary':'')+'" data-write-word="'+i+'" aria-pressed="'+(i===writingWord)+'"><strong>'+esc(v[0])+'</strong><small>'+esc(v[1])+'</small></button>').join('')+'</div><div class="writing-detail"><strong>'+esc(w[0])+'</strong><span>'+esc(w[1])+' · '+esc(w[2])+'</span></div><div class="buttons writing-chars">'+chars.map(x=>'<button class="soft'+(x===writingChar?' primary':'')+'" data-char="'+x+'" aria-pressed="'+(x===writingChar)+'">'+x+'</button>').join('')+'</div><div class="write-grid"><div id="writer" aria-label="Порядок черт"></div></div><div class="buttons"><button class="soft" data-animate>▶ Показать черты</button><button class="soft primary" data-write>Написать самому</button></div><div class="buttons"><button class="soft" data-next-char>Следующий иероглиф →</button></div>')}
 let messageHint=false;
-function messageScreen(){return card('<div class="street-chat"><div class="street-chat-bubble"><strong>🐼 Panda Street</strong><strong lang="zh-Hans">我有点忙。</strong><small>Wǒ yǒudiǎn máng.</small><small>Я немного занят.</small>'+playBtn('我有点忙。')+'</div>'+(state.messageText?'<div class="street-chat-bubble mine">'+esc(state.messageText)+'</div>':'')+(state.messageOK?'<div class="street-chat-bubble">✓ Ответ принят.</div>':'')+'</div><label>Ответь панде<textarea id="street-message" rows="2" placeholder="Напиши по-китайски"></textarea></label><div class="buttons"><button class="soft" data-message-hint>Подсказка</button><button class="soft primary" data-message-send>Отправить</button></div>'+(messageHint?'<p class="small">Можно ответить: 你先忙吧！ Nǐ xiān máng ba! — Тогда занимайся своими делами!</p>':''))}
+function messageScreen(){
+ const correct=state.messageOK===true;
+ return card('<h2 class="street-chat-title">Китайский чат</h2><div class="street-chat"><div class="street-chat-bubble"><strong>🐼 Panda Street</strong><strong lang="zh-Hans">我有点忙。</strong><small>Wǒ yǒudiǎn máng.</small><small>Я немного занят.</small>'+playBtn('我有点忙。')+'</div>'+
+ (state.messageText?'<div class="street-chat-bubble mine"><strong lang="zh-Hans">'+esc(state.messageText)+'</strong></div>':'')+
+ (correct?'<div class="street-chat-reply"><strong lang="zh-Hans">好，晚点聊！</strong><small>Hǎo, wǎndiǎn liáo! · Хорошо, поговорим позже!</small>'+playBtn('好，晚点聊！')+'</div>':'')+'</div>'+
+ (!correct?'<div class="street-chat-options"><button type="button" class="soft" data-message-choice="你先忙吧！">你先忙吧！<small>Занимайся делами</small></button><button type="button" class="soft" data-message-choice="好的，加油！">好的，加油！<small>Хорошо, удачи!</small></button><button type="button" class="soft" data-message-choice="你是老师吗？">你是老师吗？<small>Неуместно здесь</small></button></div>':'')+
+ (!correct?'<label>Или напиши свой ответ<textarea id="street-message" rows="1" placeholder="Напиши по-китайски">'+esc(state.messageText||'')+'</textarea></label><div class="buttons"><button class="soft" data-message-hint>Подсказка</button><button class="soft primary" data-message-send>Отправить</button></div>':'<p class="result good">✓ Ответ подходит по смыслу. Диалог продолжен.</p>')+
+ (messageHint?'<p class="small">Уместно поддержать собеседника: 你先忙吧！ или 好的，加油！ Также можно написать свой вежливый ответ.</p>':'')+
+ '<p class="small">Здесь проверяется смысл текста, не произношение и не тоны.</p>')
+}
+
+let incomingAudio=null,incomingTimer=0,vibrationTimer=0;
+function stopIncomingRing(){clearInterval(incomingTimer);clearInterval(vibrationTimer);incomingTimer=0;vibrationTimer=0;try{navigator.vibrate?.(0)}catch{}try{if(incomingAudio){incomingAudio.osc.forEach(o=>{try{o.stop()}catch{}});incomingAudio.ctx.close()}}catch{}incomingAudio=null}
+function startIncomingRing(){if(incomingTimer||callPhase!=='idle'||state.step!==9)return;const ring=()=>{if(state.step!==9||callPhase!=='idle'){stopIncomingRing();return}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!incomingAudio)incomingAudio={ctx:new C(),osc:[]};const ctx=incomingAudio.ctx;ctx.resume?.();const now=ctx.currentTime;[[659,0],[784,.18],[988,.36]].forEach(([hz,offset])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,now+offset);g.gain.exponentialRampToValueAtTime(.05,now+offset+.025);g.gain.exponentialRampToValueAtTime(.0001,now+offset+.24);o.connect(g);g.connect(ctx.destination);o.start(now+offset);o.stop(now+offset+.26);incomingAudio.osc.push(o);o.onended=()=>{const i=incomingAudio?.osc.indexOf(o);if(i>=0)incomingAudio.osc.splice(i,1)}})}catch{}};ring();incomingTimer=setInterval(ring,1900);try{navigator.vibrate?.([220,100,220,900])}catch{}vibrationTimer=setInterval(()=>{try{navigator.vibrate?.([220,100,220,900])}catch{}},1800)}
 let conversation=null,callLine=null,callPhase='idle',callFeedback='',callHint=false,callPy=true,callRu=true,callEpoch=0;
 function callScreen(){
  if(callPhase==='idle')return card('<div class="street-call"><div class="call-hero"><img class="street-portrait" src="'+approvedPandaArt+'" alt="Panda Street"><span class="call-online">● Входящий звонок</span></div><strong>Panda Street</strong><p>熊猫来电</p><p>Входящий звонок · Урок 1</p><div class="buttons"><button class="soft" data-call-end>Отклонить</button><button class="soft primary" data-call-start>Ответить</button></div></div>');
  if(callPhase==='ended')return card('<h2>Разговор завершён</h2><p>'+esc(callFeedback)+'</p><div class="buttons"><button class="soft primary" data-call-start>Повторить звонок</button></div>');
  const q=callLine;const hints={'最近怎么样？':'还行吧 · 我有点忙 · 我有点累','你在忙什么呢？':'工作很忙 · 在上班','为什么有点累？':'没睡好 · 工作很忙','最近有什么好事吗？':'没什么好事 · 没啥事儿','最近工作怎么样？':'还行 · 工作很忙','你想休息一下吗？':'我想休息一下 · 不想休息'};return card('<div class="call-hero"><img class="street-portrait" src="'+approvedPandaArt+'" alt="Panda Street"><span class="call-online">● Разговор с пандой</span></div><div class="speech-card"><strong>'+esc(q.zh)+'</strong>'+(callPy?'<p>'+esc(q.py)+'</p>':'')+(callRu?'<p>'+esc(q.ru)+'</p>':'')+'</div><div class="buttons">'+playBtn(q.zh)+'<button class="soft" data-call-py>Пиньинь</button><button class="soft" data-call-ru>Перевод</button><button class="soft" data-call-hint>Подсказка</button></div>'+(callHint?'<p class="small">'+esc(hints[q.zh]||'你呢？ · 再说一遍')+'</p>':'')+'<label>Твой ответ<textarea id="street-call-answer" rows="1" placeholder="Напиши или произнеси по-китайски"></textarea></label><div class="buttons"><button class="soft" data-asr="street-call-answer">🎙 Говорить</button><button class="soft primary" data-call-send>Отправить</button><button class="soft" data-call-end>Завершить</button></div><p class="small" role="status">'+esc(callFeedback)+'</p><p class="small">Распознавание речи зависит от браузера. Проверка тонов не подключена.</p>')}
-function speaking(){return card('<div class="speech-card"><strong>最近怎么样？</strong><p>Zuìjìn zěnmeyàng?</p><p>Как дела в последнее время?</p></div><p>Представь: ты встретил знакомого на китайской улице. Ответь о себе, объясни причину, если можешь, и задай встречный вопрос.</p><label>Твой ответ<textarea id="street-challenge" rows="3" placeholder="Твой ответ по-китайски">'+esc(state.challenge||'')+'</textarea></label><div class="buttons"><button class="soft" data-asr="street-challenge">🎙 Говорить</button><button class="soft primary" data-challenge-check>Проверить смысл</button></div><p class="small">Оценка текста, не тонов.</p>')}
+let challengeEngine=window.StreetOriginalDialogue.createLessonConversation();
+function resetChallengeEngine(){challengeEngine=window.StreetOriginalDialogue.createLessonConversation();challengeEngine.reset();for(const item of state.challengeHistory.filter(x=>x.who==='you')){if(item.zh!=='你呢？')challengeEngine.reply(item.zh)}}
+function challengeLine(item){return item.who==='panda'?'<div class="street-challenge-line panda"><span>🐼 Panda Street</span><strong lang="zh-Hans">'+esc(item.zh)+'</strong><small>'+esc(item.py||'')+(item.ru?' · '+esc(item.ru):'')+'</small>'+playBtn(item.zh)+'</div>':'<div class="street-challenge-line you"><span>Ты</span><strong lang="zh-Hans">'+esc(item.zh)+'</strong></div>'}
+function speaking(){
+ const question=state.challengePhase===0?{zh:'最近怎么样？',py:'Zuìjìn zěnmeyàng?',ru:'Как дела в последнее время?'}:state.challengePhase===1?state.challengePrompt||{zh:'Продолжи разговор.',py:'',ru:''}:{zh:'你呢？',py:'Nǐ ne?',ru:'А ты? Спроси встречным вопросом.'};
+ const tips=['Можно сказать: 我有点累。 · 我有点忙。 · 还行吧。 · 不错。','Ответь на уточнение, например 工作很忙。 или 没睡好。 Затем добавь 你呢？','Встречный вопрос: 你呢？'];
+ return card('<h2 class="street-chat-title">Street Challenge</h2><div class="street-challenge-log">'+state.challengeHistory.map(challengeLine).join('')+
+ (state.challengePhase<3?'<div class="street-challenge-line panda current"><span>🐼 Panda Street</span><strong lang="zh-Hans">'+esc(question.zh)+'</strong><small>'+esc(question.py||'')+(question.ru?' · '+esc(question.ru):'')+'</small>'+playBtn(question.zh)+'</div>':'')+'</div>'+
+ (state.challengePhase<3?'<p class="street-challenge-instructions">'+(state.challengePhase===0?'Ответь голосом или текстом.':state.challengePhase===1?'Ответь на уточняющий вопрос; добавь 你呢？, если готов.':'Теперь напиши или произнеси встречный вопрос 你呢？')+'</p><label>Твой ответ<textarea id="street-challenge" rows="1" placeholder="Твой ответ по-китайски">'+esc(state.challenge||'')+'</textarea></label><div class="street-challenge-actions"><button class="soft" data-asr="street-challenge">🎙 Говорить</button><button class="soft" data-challenge-hint>Подсказка</button><button class="soft primary" data-challenge-send>Отправить</button></div><p class="small">Оценивается смысл текста, не произношение и не тоны.</p>':'<div class="street-challenge-result">✓ Разговор завершён. Ты ответил и спросил 你呢？</div><div class="buttons"><button class="soft primary" data-challenge-reset>↻ Новый разговор</button></div>'))
+}
 function summary(){return finalQuizCard()+card('<h2>8 слов урока</h2><div class="street-review">'+words.map(w=>'<div><strong>'+esc(w[0])+'</strong><small>'+esc(w[1])+' · '+esc(w[2])+'</small>'+playBtn(w[0])+'</div>').join('')+'</div><p class="small">Ошибки итогового теста: '+Object.keys(state.finalErrors).length+'. '+(Object.keys(state.finalErrors).length?'Повтори вопросы, где ошибся.':'Продолжай практиковать свободные ответы.')+'</p><button class="soft" data-extra-writing>✍ Пропись (по желанию)</button>')+card('<h2>Твоя история</h2>'+(state.recap?.length?state.recap.map(x=>'<div class="example"><strong>'+esc(x.zh)+'</strong><span class="py">'+esc(x.py)+'</span><span class="ru">'+esc(x.ru)+'</span></div>').join(''):'<p>Пройди разговор или Street Challenge, чтобы составить историю.</p>')+'<p class="small">Аудирование: '+Math.max(0,state.listen-Object.keys(state.audioReadFallbacks||{}).length)+' из '+listening.length+' на слух; конструктор: '+state.built+' из '+builds.length+'.</p>')+(state.done?card('<div class="buttons"><button class="soft primary" data-restart-lesson>↻ Повторить урок</button></div>'):'')}
 const screens=[cover,()=>vocab([0,4]),()=>vocab([4,8]),examples,()=>rule([0,3]),listen,tone,dialogue,messageScreen,callScreen,builder,writing,speaking,summary];
 function stopWriter(){try{writer?.cancelQuiz?.();writer?.pauseAnimation?.()}catch{}writer=null}
@@ -439,6 +558,44 @@ function prepareWriter(){
   writer.animateCharacter();
  }catch{el.textContent=ch;el.style.fontSize='87px'}
 }
+function messageReplyFits(value){
+ const t=String(value||'').trim().replace(/[\s，。！？、,.?!！]/g,'');
+ if(!t)return false;
+ if(/你是老师吗|老师|你忙吗/.test(t))return false;
+ return /^(?:你先忙吧|那你先忙吧|你先忙|你忙吧|先忙吧|先忙你的吧|好的加油|好加油|好的你先忙吧|好你先忙吧|好吧晚点聊|好的晚点聊|行晚点聊|没问题晚点聊|好晚点聊|好的辛苦了|辛苦了|好的没问题)$/.test(t)
+  ||((/我知道|好|行|没问题|没关系|不着急|你先|那你先/.test(t))&&/忙|工作|晚点聊|回头聊|之后聊|等你|忙完|加油|辛苦/.test(t));
+}
+function sendMessage(value){
+ const t=String(value||'').trim();if(!t){say('Сначала выбери или напиши ответ.','bad');return}
+ state.messageText=t;state.messageOK=messageReplyFits(t);save();refresh();
+ say(state.messageOK?'':'Этот вопрос не подходит к сообщению о занятости. Попробуй 你先忙吧！, 好的，加油！ или свой вежливый ответ.',state.messageOK?'good':'bad')
+}
+function sendChallenge(value){
+ const t=String(value||'').trim();if(!t){say('Сначала ответь по-китайски.','bad');return}
+ if(state.challengePhase===0){
+  challengeEngine=window.StreetOriginalDialogue.createLessonConversation();challengeEngine.reset();
+  const r=challengeEngine.reply(t);
+  if(!r.accepted||!r.panda){say(r.message||'Попробуй короче: 我有点累。 / 我有点忙。 / 还行吧。 / 不错。','bad');return}
+  state.challengeHistory=[{who:'you',zh:t}];state.challengePrompt=r.panda;state.challengePhase=1;state.challenge='';save();refresh();play(r.panda.zh);return;
+ }
+ if(state.challengePhase===1){
+  const r=challengeEngine.reply(t);
+  if(!r.accepted){say(r.message||'Добавь короткое пояснение, например 工作很忙。','bad');return}
+  state.challengeHistory.push({who:'you',zh:t});
+  if(r.reciprocal){state.challengeHistory.push({who:'panda',...r.reciprocal});state.challengePhase=3;state.challengePrompt=null;state.recap=challengeEngine.summary()}
+  else{state.challengePhase=2;state.challengePrompt={zh:'你呢？',py:'Nǐ ne?',ru:'А у тебя? Задай встречный вопрос.'}}
+  state.challenge='';save();refresh();const line=r.reciprocal||state.challengePrompt;play(line.zh);return;
+ }
+ if(state.challengePhase===2){
+  const r=challengeEngine.reply(t);
+  if(!r.accepted||!(/你呢|你怎么样|你最近怎么样|你咋样/.test(t))){say('Добавь именно встречный вопрос 你呢？.','bad');return}
+  state.challengeHistory.push({who:'you',zh:t},{who:'panda',...r.panda});
+  state.challengePhase=3;state.challenge='';state.recap=challengeEngine.summary();save();refresh();play(r.panda.zh);return;
+ }
+}
+function resetChallenge(){
+ state.challenge='';state.challengePhase=0;state.challengeHistory=[];state.challengePrompt=null;state.recap=[];challengeEngine=window.StreetOriginalDialogue.createLessonConversation();challengeEngine.reset();save();refresh()
+}
 function refresh(){
  if(media?.state==='recording')media.stop();
  stopAudio();stopWriter();listenReady=false;const n=state.step;if(n!==9&&callPhase==='active'){callEpoch++;callPhase='ended';callFeedback='Звонок завершён.';}
@@ -450,8 +607,8 @@ function refresh(){
  prev.disabled=n===0;
  next.disabled=(n===2&&wordQuizOpen&&state.wordQuiz<8)||(n===4&&!state.grammarQuiz[grammarPage])||(n===5&&state.listen<listening.length)||(n===10&&state.built<builds.length)||(n===13&&!state.quizPassed);
  next.textContent=n===4&&grammarPage<2?'Следующее правило →':n===2&&!wordQuizOpen&&state.wordQuiz<8?'Проверить слова →':n===0?'Начать урок →':n===13?(state.done?'На обложку →':'✓ Завершить урок'):n===11?'Вернуться к уроку →':'Дальше →';
- scroll.scrollTop=0;save();recorderButtons();
- if(n===11)prepareWriter();if(n===6){drawStreetPitch();loadStreetReference()}
+ scroll.scrollTop=0;if(n===12){const log=stage.querySelector('.street-challenge-log');if(log)log.scrollTop=log.scrollHeight}save();recorderButtons();if(n===9&&callPhase==='idle')startIncomingRing();else stopIncomingRing();
+ if(n===11)prepareWriter();if(n===6){drawStreetPitch();loadStreetReference()}if(n===12)resetChallengeEngine();
 }
 function advance(dir){
  if(dir===1&&next.disabled)return;
@@ -533,18 +690,21 @@ stage.addEventListener('click',e=>{
  if(b.hasAttribute('data-speed')){audioRate=audioRate===1?.75:1;b.textContent='Скорость: '+(audioRate===1?'1×':'0,75×');if(audio)audio.playbackRate=audioRate;return}
  if(b.hasAttribute('data-dialogue-stop')){stopAudio();stage.querySelectorAll('[data-dialogue-line]').forEach(x=>x.classList.remove('speaking-now'));return}
  if(b.hasAttribute('data-dialogue-all')){let i=0;const sequence=()=>{if(state.step!==7||i>=topic.dialogue.length){stage.querySelectorAll('[data-dialogue-line]').forEach(x=>x.classList.remove('speaking-now'));return}stage.querySelectorAll('[data-dialogue-line]').forEach((x,j)=>x.classList.toggle('speaking-now',j===i));play(topic.dialogue[i++][1],'male',ok=>{if(ok)sequence();else stage.querySelectorAll('[data-dialogue-line]').forEach(x=>x.classList.remove('speaking-now'))})};sequence();return}
+ if(b.hasAttribute('data-message-choice')){const field=document.getElementById('street-message');if(field){field.value=b.dataset.messageChoice;sendMessage(field.value)}return}
  if(b.hasAttribute('data-message-hint')){const t=document.getElementById('street-message').value;messageHint=!messageHint;refresh();document.getElementById('street-message').value=t;return}
  if(b.hasAttribute('data-extra-writing')){writingReturn=state.step;state.step=11;refresh();return}
  if(b.hasAttribute('data-write-word')){writingWord=Number(b.dataset.writeWord);writingChar=[...words[writingWord][0]][0];refresh();return}
  if(b.hasAttribute('data-next-char')){const chars=[...words[writingWord][0]],i=chars.indexOf(writingChar);if(i<chars.length-1)writingChar=chars[i+1];else{writingWord=(writingWord+1)%words.length;writingChar=[...words[writingWord][0]][0]}refresh();return}
  if(b.hasAttribute('data-char')){writingChar=b.dataset.char;refresh();return}
- if(b.hasAttribute('data-message-send')){const t=document.getElementById('street-message')?.value?.trim()||'';const ok=/^(?:我)?(?:也)?(?:有点|很)?忙[。！!]?$|^(?:好|好的|我知道了|没事|你忙吧|你先忙吧|加油|辛苦了)[。！!]?$/.test(t);if(!t){say('Сначала напиши ответ.','bad');return}state.messageText=t;state.messageOK=ok;save();refresh();say(ok?'✓ Ответ по смыслу принят.':'Попробуй ещё раз или открой подсказку.',ok?'good':'bad');return}
- if(b.hasAttribute('data-call-start')){conversation=window.StreetOriginalDialogue.createLessonConversation();callLine=conversation.reset();callPhase='active';callFeedback='';callHint=false;refresh();const id=++callEpoch;setTimeout(()=>{if(id===callEpoch&&state.step===9&&callPhase==='active')play(callLine.zh)},1000);return}
- if(b.hasAttribute('data-call-end')){callEpoch++;stopAudio();callPhase='ended';callFeedback='Звонок завершён.';refresh();return}
+ if(b.hasAttribute('data-message-send')){sendMessage(document.getElementById('street-message')?.value?.trim()||'');return}
+ if(b.hasAttribute('data-call-start')){stopIncomingRing();conversation=window.StreetOriginalDialogue.createLessonConversation();callLine=conversation.reset();callPhase='active';callFeedback='';callHint=false;refresh();const id=++callEpoch;setTimeout(()=>{if(id===callEpoch&&state.step===9&&callPhase==='active')play(callLine.zh)},1000);return}
+ if(b.hasAttribute('data-call-end')){stopIncomingRing();callEpoch++;stopAudio();callPhase='ended';callFeedback='Звонок завершён.';refresh();return}
  if(b.hasAttribute('data-call-py')||b.hasAttribute('data-call-ru')||b.hasAttribute('data-call-hint')){const t=document.getElementById('street-call-answer')?.value||'';if(b.hasAttribute('data-call-py'))callPy=!callPy;if(b.hasAttribute('data-call-ru'))callRu=!callRu;if(b.hasAttribute('data-call-hint'))callHint=!callHint;refresh();document.getElementById('street-call-answer').value=t;return}
- if(b.hasAttribute('data-call-send')){const t=document.getElementById('street-call-answer')?.value||'';const r=conversation.reply(t);callFeedback=r.message||'';if(r.accepted){state.recap=conversation.summary();save();if(r.kind==='end')callPhase='ended';if(r.prompt)callLine=r.prompt;refresh();if(r.reciprocal?.zh)play(r.reciprocal.zh,'male',ok=>{if(ok&&state.step===9&&r.panda?.zh)play(r.panda.zh)});else if(r.panda?.zh)play(r.panda.zh)}else{say(callFeedback,'bad')}return}
+ if(b.hasAttribute('data-call-send')){const t=document.getElementById('street-call-answer')?.value||'';const r=conversation.reply(t);callFeedback=r.message||'';if(r.accepted){state.recap=conversation.summary();if(r.kind==='end')callPhase='ended';callLine=r.panda||r.prompt||callLine;save();refresh();if(callLine?.zh)play(callLine.zh,'male')}else{say(callFeedback,'bad')}return}
  if(b.hasAttribute('data-asr')){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){say('Распознавание недоступно. Введи ответ текстом.','bad');return}const target=b.dataset.asr,at=state.step;try{const rec=new R();rec.lang='zh-CN';rec.interimResults=false;rec.onresult=e=>{if(state.step===at){const el=document.getElementById(target);if(el)el.value=e.results[0][0].transcript;say('Проверь распознанный текст и отправь ответ.')}};rec.onerror=()=>say('Не удалось распознать речь.','bad');rec.start()}catch{say('Не удалось запустить микрофон.','bad')}return}
- if(b.hasAttribute('data-challenge-check')){const t=document.getElementById('street-challenge')?.value||'';state.challenge=t;const r=window.StreetOriginalDialogue.assessChallenge(t);if(r.complete){state.recap=window.StreetOriginalDialogue.recapChallenge(t);save();say('✓ Ответ и встречный вопрос приняты.','good')}else{save();say('Добавь ответ о себе и встречный вопрос 你呢？','bad')}return}
+ if(b.hasAttribute('data-challenge-send')){sendChallenge(document.getElementById('street-challenge')?.value||'');return}
+ if(b.hasAttribute('data-challenge-hint')){say(['Например: 我有点累。 · 我有点忙。 · 还行吧。 · 不错。','Объясни: 工作很忙。 · 没睡好。 · 最近加班。 Затем спроси 你呢？','Встречный вопрос: 你呢？'][state.challengePhase]||'Добавь встречный вопрос 你呢？');return}
+ if(b.hasAttribute('data-challenge-reset')){resetChallenge();return}
  if(b.hasAttribute('data-play')){
   const question=state.step===5&&listening[state.listen]?.[0]===b.dataset.play;
   if(question){
@@ -603,6 +763,7 @@ stage.addEventListener('click',e=>{
  }
  if(b.hasAttribute('data-animate')){try{writer?.animateCharacter?.()}catch{}return}
  if(b.hasAttribute('data-write')){try{writer?.quiz?.({onComplete:()=>say('✓ Отлично!','good')})}catch{say('Пропись недоступна.','bad')}return}
+ if(b.hasAttribute('data-tone-result')){say(pitchMessage||'Сравнение мелодики показано выше. Это не оценка точности произношения по тонам.','good');return}
  if(b.hasAttribute('data-record')){record();return}
  if(b.hasAttribute('data-stop')){if(media?.state==='recording')media.stop();return}
  if(b.hasAttribute('data-replay-filter')&&micUrl){
@@ -634,7 +795,7 @@ stage.addEventListener('click',e=>{
 prev.addEventListener('click',()=>advance(-1));
 next.addEventListener('click',()=>advance(1));
 window.addEventListener('pagehide',()=>{
- stopAudio();stopWriter();if(media?.state==='recording')media.stop();
+ stopIncomingRing();stopAudio();stopWriter();if(media?.state==='recording')media.stop();
  stream?.getTracks().forEach(t=>t.stop());if(micUrl)URL.revokeObjectURL(micUrl);
 });
 document.getElementById('street-listen')?.addEventListener('click',()=>{state.step=5;refresh()});
