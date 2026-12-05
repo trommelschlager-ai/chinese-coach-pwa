@@ -31,7 +31,8 @@ export function createPandaRig(character,canvas){
   frame=window.requestAnimationFrame(draw);
   if(document.hidden||now-lastDraw<33)return;lastDraw=now;
   const phase=(now%6800)/6800;
-  const blink=reduced?.matches?1:phase>.94?1-.91*Math.sin((phase-.94)/.06*Math.PI):1;
+  // One quick, gentle blink per cycle: about 204 ms instead of 408 ms.
+  const blink=reduced?.matches?1:phase>.97?1-.91*Math.sin((phase-.97)/.03*Math.PI):1;
   const mouth=talking&&!reduced?.matches? .22+.78*level:1;
   if(Math.abs(mouth-lastMouth)<.008&&Math.abs(blink-lastBlink)<.008)return;
   lastMouth=mouth;lastBlink=blink;output.data.set(source.data);
