@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {wordPitchShared} from '../assets/panda-pitch-v35-shared.mjs';
 import {wordPitch} from '../assets/panda-pitch-v5-fusion.mjs';
+import {toneFeatures,featureDistance} from '../assets/panda-tone-isolated-features-v1.mjs';
 const corpus=process.env.NATIVE_CORPUS;
 assert.equal(execFileSync('git',['-C',corpus,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),'8477f953d4c2665d2e2d9db95f02da7d178da84a');
 const dir=path.join(corpus,'audio'), groups=new Map();
@@ -62,13 +63,13 @@ for(const r of selection){
  const raw=execFileSync('ffmpeg',['-v','error','-i',path.join(dir,r.file),'-ac','1','-ar','16000','-f','f32le','pipe:1']);
  const samples=Float32Array.from({length:raw.length/4},(_,j)=>raw.readFloatLE(j*4));
  const buffer={sampleRate:16000,getChannelData:()=>samples};
- rows.push({...r,sha256:crypto.createHash('sha256').update(raw).digest('hex'),v35:feature(wordPitchShared(buffer)),v5:feature(wordPitch(buffer))});
+ rows.push({...r,sha256:crypto.createHash('sha256').update(raw).digest('hex'),v35:feature(wordPitchShared(buffer)),v5:feature(wordPitch(buffer)),trajectory:toneFeatures(wordPitchShared(buffer))});
  }
 assert.equal(new Set(rows.map(r=>r.sha256)).size,rows.length,'Duplicate audio across source recordings');
 const distance=(a,b)=>{if(!a||!b)return Infinity;const p=a.flatMap((x,i)=>x===null||b[i]===null?[]:[(x-b[i])**2]);return p.length>=4?Math.sqrt(p.reduce((a,b)=>a+b,0)/p.length):Infinity};
-function predict(r,bank,key){
+function predict(r,bank,key,method='shape'){
  if(!r[key])return null;
- const ranked=[1,2,3,4].map(t=>{const d=bank.filter(x=>x.tone===t).map(x=>distance(r[key],x[key])).filter(Number.isFinite).sort((a,b)=>a-b);return {tone:t,d:d.length>=3?median(d.slice(0,3)):Infinity}}).sort((a,b)=>a.d-b.d);
+ const ranked=[1,2,3,4].map(t=>{const d=bank.filter(x=>x.tone===t).map(x=>key==='trajectory'?featureDistance(r[key],x[key],method):distance(r[key],x[key])).filter(Number.isFinite).sort((a,b)=>a-b);return {tone:t,d:d.length>=3?median(d.slice(0,3)):Infinity}}).sort((a,b)=>a.d-b.d);
  if(!ranked.every(x=>Number.isFinite(x.d)))return null;
  return {tone:ranked[0].tone,distance:ranked[0].d,margin:ranked[1].d-ranked[0].d};
 }
@@ -81,15 +82,15 @@ function metrics(preds,threshold){
  return {n:preds.length,accepted,correct,wrongAccepted:accepted-correct,abstained:preds.length-accepted,coverage:accepted/preds.length,accuracyAmongAccepted:accepted?correct/accepted:null,wrongPromptAcceptRate:(accepted-correct)/(3*preds.length),correctPromptNotAcceptedRate:1-correct/preds.length,confusion};
 }
 const reports=[];
-for(const key of ['v5','v35'])for(const voice of voices){
+for(const [key,method] of [['v5','shape'],['v35','shape'],['trajectory','trajectory'],['trajectory','trajectory-duration']])for(const voice of voices){
  const bank=rows.filter(r=>r.voice!==voice&&train.has(r.syllable));
- const calibration=rows.filter(r=>r.voice!==voice&&dev.has(r.syllable)).map(r=>({tone:r.tone,p:predict(r,bank,key)}));
- const heldout=rows.filter(r=>r.voice===voice&&test.has(r.syllable)).map(r=>({tone:r.tone,p:predict(r,bank,key)}));
+ const calibration=rows.filter(r=>r.voice!==voice&&dev.has(r.syllable)).map(r=>({tone:r.tone,p:predict(r,bank,key,method)}));
+ const heldout=rows.filter(r=>r.voice===voice&&test.has(r.syllable)).map(r=>({tone:r.tone,p:predict(r,bank,key,method)}));
  // Predeclared exploratory criterion. Select threshold using development only.
  // If no threshold passes, report no candidate instead of tuning on held-out data.
  const table=thresholds.map(t=>({threshold:t,...metrics(calibration,t)}));
  const chosen=table.filter(r=>r.coverage>=.60&&r.accuracyAmongAccepted>=.95&&r.wrongPromptAcceptRate<=.02).sort((a,b)=>b.coverage-a.coverage||a.threshold-b.threshold)[0]??null;
- reports.push({engine:key,heldoutVoice:voice,training:bank.length,development:table,selectedThreshold:chosen?.threshold??null,heldoutUnfiltered:metrics(heldout,0),heldoutSelected:chosen?metrics(heldout,chosen.threshold):null});
+ reports.push({engine:key,method,heldoutVoice:voice,training:bank.length,development:table,selectedThreshold:chosen?.threshold??null,heldoutUnfiltered:metrics(heldout,0),heldoutSelected:chosen?metrics(heldout,chosen.threshold):null});
 }
-const report={scope:'Tone Perfect contrast-pair subset in pinned Tonely mirror; isolated syllables, incomplete per-syllable tone sets; all four labels represented per partition; disjoint syllables and held-out voice; previously used corpus, not independent learner validation; no automatic grades',voices,splitSeed:split.seed,labelCountsPerVoice:{train:counts(train),development:counts(dev),test:counts(test)},train:[...train],development:[...dev],test:[...test],recordings:rows.length,reports};
+const report={scope:'Tone Perfect contrast-pair subset in pinned Tonely mirror; isolated syllables, incomplete per-syllable tone sets; all four labels represented per partition; disjoint syllables and held-out voice; previously used corpus and inspected test results, retrospective comparison only; fresh independent learner evaluation required; no automatic grades',voices,splitSeed:split.seed,labelCountsPerVoice:{train:counts(train),development:counts(dev),test:counts(test)},train:[...train],development:[...dev],test:[...test],recordings:rows.length,reports};
 fs.mkdirSync('qa/street-tone-classification',{recursive:true});fs.writeFileSync('qa/street-tone-classification/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({scope:report.scope,voices,recordings:rows.length,train:train.size,development:dev.size,test:test.size,reports:reports.map(({development,...r})=>r)},null,2));
