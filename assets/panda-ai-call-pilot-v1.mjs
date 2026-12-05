@@ -103,6 +103,10 @@ async function mount(){
  reportBody.append(reportField,copyReports,clearReports,reportFeedback);reportDialog.append(reportHeader,reportBody);
  const openReports=()=>{refreshReports();if(toneDialog.open)toneDialog.close();if(options.open)options.close();if(!reportDialog.open)reportDialog.showModal();};
  const reportSettings=el('button','pgc-tone-sample','Последние отчёты');reportSettings.type='button';reportSettings.hidden=!tonePilot;reportSettings.onclick=openReports;options.insertBefore(reportSettings,options.querySelector('.pgc-close'));
+ // A recovery entry on the incoming screen is visible only if reports exist.
+ const recovery=el('button','pgc-report-recovery','Последние отчёты');recovery.type='button';recovery.hidden=!tonePilot||!reports.length;recovery.onclick=()=>{ringer.stop();openReports();};root.append(recovery);
+ const recoveryCss=el('style','');recoveryCss.textContent='#pg-classic-call .pgc-report-recovery{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:30;background:#10212c;color:#f4d897;border:1px solid #d5af59;border-radius:12px;padding:10px 16px;white-space:nowrap;font-size:14px}#pg-classic-call[data-phase=active] .pgc-report-recovery,#pg-classic-call .pgc-report-recovery[hidden]{display:none!important}';root.append(recoveryCss);
+ reportDialog.addEventListener('close',()=>{recovery.hidden=!tonePilot||!reports.length;});
  const openTone=()=>{if(!toneDialog.open)toneDialog.showModal()};
  for(const b of [toneClose,reportClose]){b.textContent='×';b.setAttribute('aria-label','Закрыть');Object.assign(b.style,{width:'44px',minWidth:'44px',maxWidth:'44px',flex:'0 0 44px',padding:'0',fontSize:'28px',lineHeight:'1',textAlign:'center'});}
 
