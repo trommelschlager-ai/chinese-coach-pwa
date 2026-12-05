@@ -1,0 +1,95 @@
+name: Panda Sherpa V34 browser benchmark
+on:
+  push:
+    branches: [experiment/panda-sherpa-v34-20261205]
+    paths:
+      - '.github/workflows/panda-sherpa-v34.yml'
+      - 'assets/panda-sherpa-*.mjs'
+      - 'assets/panda-sherpa-*.js'
+      - 'assets/panda-hsk2-preview-core-v1.mjs'
+      - 'scripts/qa-panda-sherpa-v34.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and existing regression checks
+        run: |
+          node --check assets/panda-sherpa-worker-v34.js
+          node --check assets/panda-sherpa-local-asr-v34.mjs
+          node --check assets/panda-hsk2-preview-core-v1.mjs
+          node --check scripts/qa-panda-sherpa-v34.mjs
+          node --test tests/panda-tone-v19-slow-asr.test.mjs
+      - uses: actions/checkout@v4
+        with:
+          repository: k2-fsa/sherpa-onnx
+          ref: v1.12.36
+          path: sherpa-upstream
+          persist-credentials: false
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.53
+          actions-cache-folder: emsdk-cache
+      - name: Prepare compact Chinese 14M Zipformer model (pinned revision)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd sherpa-upstream/wasm/asr/assets
+          base=https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23/resolve/204ad334e2e683fd295359930cc16fc0432a23ac
+          curl -fL --retry 3 --max-time 180 "$base/encoder-epoch-99-avg-1.int8.onnx" -o encoder.onnx
+          curl -fL --retry 3 --max-time 180 "$base/decoder-epoch-99-avg-1.onnx" -o decoder.onnx
+          curl -fL --retry 3 --max-time 180 "$base/joiner-epoch-99-avg-1.int8.onnx" -o joiner.onnx
+          curl -fL --retry 3 --max-time 60 "$base/tokens.txt" -o tokens.txt
+          test "$(stat -c%s encoder.onnx)" -gt 10000000
+          test "$(stat -c%s decoder.onnx)" -gt 1000000
+          test "$(stat -c%s joiner.onnx)" -gt 100000
+          sha256sum encoder.onnx decoder.onnx joiner.onnx tokens.txt
+      - name: Compile official single-thread browser WASM runtime
+        shell: bash
+        run: |
+          cd sherpa-upstream
+          ./build-wasm-simd-asr.sh
+      - name: Collect exact runtime and model
+        shell: bash
+        run: |
+          dst=assets/panda-sherpa-v34
+          src=sherpa-upstream/build-wasm-simd-asr/install/bin/wasm/asr
+          mkdir -p "$dst"
+          for file in sherpa-onnx-asr.js sherpa-onnx-wasm-main-asr.js sherpa-onnx-wasm-main-asr.wasm sherpa-onnx-wasm-main-asr.data; do
+            cp "$src/$file" "$dst/$file"
+            test -s "$dst/$file"
+          done
+          cp sherpa-upstream/LICENSE "$dst/LICENSE"
+          sha256sum "$dst"/* > "$dst/SHA256SUMS"
+          du -h "$dst"/*
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Prepare unchanged V33 comparison engine
+        run: bash scripts/prepare-panda-tone-local-asr.sh
+      - name: Compare both engines on identical reference recordings
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/panda-v34-http.log 2>&1 &
+          sleep 2
+          node scripts/qa-panda-sherpa-v34.mjs
+      - name: Preserve benchmark results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: panda-sherpa-v34-comparison
+          path: qa/panda-sherpa-v34/
+          if-no-files-found: warn
+      - name: Preserve runtime only after real benchmark succeeds
+        uses: actions/upload-artifact@v4
+        with:
+          name: panda-sherpa-v34-runtime
+          path: assets/panda-sherpa-v34/
+          compression-level: 0
+          if-no-files-found: error
