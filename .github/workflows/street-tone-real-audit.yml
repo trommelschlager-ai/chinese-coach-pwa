@@ -6,6 +6,7 @@ on:
       - '.github/workflows/street-tone-real-audit.yml'
       - 'scripts/qa-street-tone-v35-real.mjs'
       - 'scripts/street-tone-praat-reference.py'
+      - 'scripts/qa-street-tone-boundaries.mjs'
       - 'scripts/qa-street-tone-v35-v457-synthetic.mjs'
   workflow_dispatch:
 permissions:
@@ -33,10 +34,14 @@ jobs:
           node --check scripts/qa-street-tone-v35-real.mjs
           node scripts/qa-street-tone-v35-v457-synthetic.mjs
           node scripts/qa-street-tone-v35-real.mjs
+      - name: Exact Street phrase and estimated boundaries
+        run: node scripts/qa-street-tone-boundaries.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: street-tone-real-metrics
-          path: qa/street-tone-real/report.json
+          path: |
+            qa/street-tone-real/report.json
+            qa/street-tone-boundaries/report.json
           if-no-files-found: warn
           retention-days: 7
