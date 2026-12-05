@@ -1,0 +1,32 @@
+name: Panda V35 exact pitch optimization
+on:
+  push:
+    branches: [experiment/panda-sherpa-v34-20261205]
+    paths:
+      - '.github/workflows/panda-pitch-v35.yml'
+      - 'scripts/qa-panda-pitch-v35.mjs'
+      - 'assets/panda-pitch-v35-shared.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install reference audio decoder
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Exact contour comparison and timing
+        run: |
+          node --check assets/panda-pitch-v35-shared.mjs
+          node scripts/qa-panda-pitch-v35.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-pitch-v35-comparison
+          path: qa/panda-pitch-v35/
+          if-no-files-found: warn
