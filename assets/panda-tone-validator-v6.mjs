@@ -218,13 +218,13 @@ export function analyzePitchSupportedPrompt(buffer,tokens,{precomputedPitch=null
 // V30 research: an isolated, unvoiced late energy island can distort every
 // syllable boundary. Propose a narrower analysis region only; never modify
 // microphone PCM, recognition, or the deployed V29 result.
-export function analyzeDetachedTailPrompt(buffer,tokens,{precomputedPitch=null}={}){
+export function analyzeDetachedTailPrompt(buffer,tokens,{precomputedPitch=null,baselineAnalysis=null}={}){
  const audio=readAudio(buffer,tokens);
  if(!audio)return {status:'unsupported-input',syllables:[],points:[],grade:null,canAffectProgress:false};
  const {frames,step}=energyFrames(audio.samples,audio.rate);
  const region=speechRegion(frames);
  const points=precomputedPitch??wordPitch(buffer);
- const baseline=analyzePrompt(buffer,tokens,{precomputedPitch:points});
+ const baseline=baselineAnalysis??analyzePrompt(buffer,tokens,{precomputedPitch:points});
  if(!region||baseline.status!=='candidate')return {...baseline,tailExcluded:false,canAffectProgress:false};
  const gate=Math.max(.001,region.peak*.07),active=[];
  for(let i=region.first;i<region.end;i++)if(frames[i]>=gate)active.push(i);
@@ -241,6 +241,19 @@ export function analyzeDetachedTailPrompt(buffer,tokens,{precomputedPitch=null}=
  const intervals=partition(frames,proposed,step,tokens.length);
  if(!intervals)return {...baseline,tailExcluded:false,canAffectProgress:false};
  return {...measureSyllables(points,tokens,intervals,'detached-tail-research'),tailExcluded:true,originalEnd:region.end*step,proposedEnd:proposed.end*step,grade:null,canAffectProgress:false};
+}
+
+// V30 runtime gate: keep the original analysis unless the detached-tail
+// proposal adds a complete contour without losing any already measured one.
+// This is still estimated alignment, never a tone grade.
+export function analyzeCallPromptV30(buffer,tokens,{precomputedPitch=null}={}){
+ const baseline=analyzePrompt(buffer,tokens,{precomputedPitch});
+ if(baseline.status!=='candidate'||baseline.syllables.every(s=>s.contour))return baseline;
+ const proposal=analyzeDetachedTailPrompt(buffer,tokens,{precomputedPitch:baseline.points,baselineAnalysis:baseline});
+ if(!proposal.tailExcluded||proposal.status!=='candidate'||proposal.syllables.length!==baseline.syllables.length)return baseline;
+ if(baseline.syllables.some((s,i)=>s.contour&&!proposal.syllables[i].contour))return baseline;
+ if(proposal.syllables.filter(s=>s.contour).length<=baseline.syllables.filter(s=>s.contour).length)return baseline;
+ return {...proposal,boundarySource:'detached-tail-estimated',grade:null,canAffectProgress:false};
 }
 
 function measureSyllables(points, tokens, intervals, boundarySource) {
