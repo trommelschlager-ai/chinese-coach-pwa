@@ -37,6 +37,7 @@ html.course-layout body[data-pg-hsk2-light] #app#app #pg433#pg433 #workspace .or
 html.course-layout body[data-pg-hsk2-light] #app#app #pg433#pg433 #workspace :is(.tone-strokes,.pg-standard-tone,.pg-standard-tones){color:#9153cd!important}
 html.course-layout body[data-pg-hsk2-light] #app#app #pg433#pg433 #workspace :is(.tone-strokes,.pg-standard-tone) :is(path,polyline,line){stroke:#9153cd!important}
 html.course-layout body[data-pg-hsk2-light] #app#app #pg433#pg433 #workspace :is(.tone-strokes,.pg-standard-tone) circle{fill:#9153cd!important}
+html.course-layout body[data-pg-hsk2-light] #app#app #pg433#pg433 #workspace .pg-standard-tone b{display:grid!important;place-items:center!important;min-width:16px!important;height:16px!important;padding:0 3px!important;border:1px solid #ecc5ef!important;border-radius:999px!important;background:#fceaff!important;color:#70308c!important;box-shadow:0 2px 4px #c69bd535!important;font:800 9px/1 Arial,sans-serif!important}
 html.course-layout body[data-pg-hsk2-light] #app#app #pg433#pg433 #workspace :is(.progress,progress){background:#e4c6ef!important;border-color:#e4c6ef!important;accent-color:#f550b0!important}
 html.course-layout body[data-pg-hsk2-light] #app#app #pg433#pg433 #workspace .progress>span{background:linear-gradient(90deg,#ce57cf,#fb67ba)!important}
 html.course-layout body[data-pg-hsk2-light] #app#app #pg433#pg433 #workspace .jade-cover-art{border-radius:23px!important;overflow:hidden!important}
