@@ -44,6 +44,8 @@ jobs:
         if: always()
         with:
           name: street-tone-asr-metrics
-          path: qa/street-tone-asr/report.json
+          path: |
+            qa/street-tone-asr/report.json
+            qa/street-tone-asr/gain-comparison.json
           if-no-files-found: warn
           retention-days: 7
