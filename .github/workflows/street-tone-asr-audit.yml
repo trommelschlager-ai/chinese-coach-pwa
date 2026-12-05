@@ -1,0 +1,49 @@
+name: Street Tone independent ASR audit
+on:
+  push:
+    branches: [audit/street-tone-v35-v457-20261206]
+    paths:
+      - '.github/workflows/street-tone-asr-audit.yml'
+      - 'scripts/qa-street-tone-asr.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Dependencies
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python -m pip install numpy==1.26.4 sherpa-onnx==1.12.36 vosk==0.3.45
+      - name: Download frozen model assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .audit-models/sherpa
+          base=https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23/resolve/204ad334e2e683fd295359930cc16fc0432a23ac
+          curl -fL --retry 3 --max-time 180 "$base/encoder-epoch-99-avg-1.int8.onnx" -o .audit-models/sherpa/encoder.onnx
+          curl -fL --retry 3 --max-time 180 "$base/decoder-epoch-99-avg-1.onnx" -o .audit-models/sherpa/decoder.onnx
+          curl -fL --retry 3 --max-time 180 "$base/joiner-epoch-99-avg-1.int8.onnx" -o .audit-models/sherpa/joiner.onnx
+          curl -fL --retry 3 --max-time 60 "$base/tokens.txt" -o .audit-models/sherpa/tokens.txt
+          curl -fL --retry 3 --max-time 180 https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip -o .audit-models/vosk.zip
+          unzip -q .audit-models/vosk.zip -d .audit-models
+          sha256sum .audit-models/sherpa/* .audit-models/vosk.zip
+      - name: Independent text recognition without prompt bias
+        run: |
+          python -m py_compile scripts/qa-street-tone-asr.py
+          python scripts/qa-street-tone-asr.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: street-tone-asr-metrics
+          path: qa/street-tone-asr/report.json
+          if-no-files-found: warn
+          retention-days: 7
