@@ -33,7 +33,7 @@ export function createPandaRig(character,canvas){
   const phase=(now%6800)/6800;
   const blink=reduced?.matches?1:phase>.96?1-.94*Math.sin((phase-.96)/.04*Math.PI):1;
   const targetMouth=talking&&!reduced?.matches? .14+.86*level:1;
-  const mouthPose+=(targetMouth-mouthPose)*.35;
+  mouthPose+=(targetMouth-mouthPose)*.35;
   if(Math.abs(mouth-lastMouth)<.008&&Math.abs(blink-lastBlink)<.008)return;
   lastMouth=mouth;lastBlink=blink;output.data.set(source.data);
   compress(.424,.398,.032,.075,.094,mouth);
