@@ -232,6 +232,86 @@
  .app[data-step="8"] .street-chat-reply strong{font-size:21px}
 }
 
+</style>
+<style id="street-mobile-no-scroll-fix">
+/* Keep each step within the visible app area; preserve the approved cover art. */
+.app[data-lesson="street1"]:not([data-step="0"]) .body{overflow:hidden!important;overscroll-behavior:none;scrollbar-width:none}
+.app[data-lesson="street1"]:not([data-step="0"]) .body::-webkit-scrollbar{display:none}
+.app[data-lesson="street1"]:not([data-step="0"]) .street-scene{display:none!important}
+.app[data-lesson="street1"] .audio{font-size:0!important;overflow:hidden;position:relative}
+.app[data-lesson="street1"] .audio:after{content:none!important;display:none!important}
+.app[data-lesson="street1"] .audio:before{content:"";width:21px;height:21px;background:currentColor;mask:url('./assets/speaker-fill-v233.svg') center/contain no-repeat}
+.app[data-step="9"] .body{display:flex;flex-direction:column;justify-content:center;overflow:hidden!important}
+.app[data-step="9"] .body>.kicker,.app[data-step="9"] .body>h1,.app[data-step="9"] .body>.subtitle{flex:none}
+.app[data-step="9"] .body>h1{font-size:clamp(22px,6vw,30px);line-height:1.08;margin:3px 0 6px}
+.app[data-step="9"] .body>.subtitle{margin:0 0 8px;font-size:13px}
+.app[data-step="9"] .body>#pg5-stage{min-height:0;flex:1;display:flex;flex-direction:column;justify-content:center}
+.app[data-step="9"] #pg5-stage>.card{width:100%;margin:0 auto;padding:clamp(8px,2dvh,16px);max-height:100%;overflow:hidden}
+.app[data-step="9"] .call-hero{height:clamp(210px,42dvh,320px);min-height:0;margin:0 auto 8px}
+.app[data-step="9"] .call-hero .street-portrait{width:min(78%,320px)!important;height:auto!important;max-height:38dvh!important;max-width:100%;object-fit:contain}
+.app[data-step="9"] .street-call>strong{font-size:clamp(19px,5.8vw,26px)}
+.app[data-step="9"] .street-call>p{margin:2px 0;font-size:clamp(13px,3.6vw,17px)}
+.app[data-step="9"] .street-call .buttons{margin:8px 0 2px;gap:12px}
+.app[data-step="9"] .street-call .buttons .soft{min-width:130px;min-height:46px;font-size:16px}
+.app[data-step="9"][data-call-phase="active"] .body{justify-content:flex-start}
+.app[data-step="9"][data-call-phase="active"] .call-hero{height:clamp(90px,17dvh,140px);margin-bottom:4px}
+.app[data-step="9"][data-call-phase="active"] .call-hero .street-portrait{width:auto!important;height:100%!important;max-height:100%!important}
+.app[data-step="9"][data-call-phase="active"] #pg5-stage>.card{padding:6px 9px}
+.app[data-step="9"][data-call-phase="active"] .speech-card{padding:4px 7px}
+.app[data-step="9"][data-call-phase="active"] .buttons{gap:4px;margin:4px 0}
+.app[data-step="9"][data-call-phase="active"] .buttons .soft{min-height:34px;padding:5px 8px;font-size:12px}
+.app[data-step="9"][data-call-phase="active"] .street-call p,.app[data-step="9"][data-call-phase="active"] .small{font-size:10px;line-height:1.2;margin:2px 0}
+.app[data-step="11"] #pg5-stage>.card{padding:7px}
+.app[data-step="11"] .writing-detail{margin:4px 0 2px}
+.app[data-step="11"] .write-grid{margin:3px auto;max-height:25dvh}
+.app[data-step="11"] #writer{width:min(100%,180px)!important;height:min(25dvh,180px)!important}
+.app[data-step="11"] .writing-words .soft{min-height:38px}
+.app[data-step="11"] .writing-chars{margin:3px 0!important}
+.app[data-step="11"] .writing-chars button{min-width:38px;min-height:36px;padding:4px;font-size:20px}
+.app[data-step="11"] #pg5-stage>.card>.buttons{gap:4px;margin:4px 0}
+.app[data-step="13"] #pg5-stage>.card{padding:8px;margin:3px 0}
+.app[data-step="13"] .street-review-details,.app[data-step="13"] .street-story-details{padding:7px 9px;border:1px solid #edcbe7;border-radius:14px;background:#fff8fd}
+.app[data-step="13"] .street-review-details>summary,.app[data-step="13"] .street-story-details>summary{font-size:13px;font-weight:750}
+@media(max-height:700px){
+ .app[data-lesson="street1"]:not([data-step="0"]) .body{padding:3px 9px 4px}
+ .app[data-lesson="street1"]:not([data-step="0"]) #pg5-title{font-size:20px;line-height:1.05;margin:1px 0 3px}
+ .app[data-lesson="street1"]:not([data-step="0"]) #pg5-kicker,.app[data-lesson="street1"]:not([data-step="0"]) #pg5-subtitle{display:none!important}
+ .app[data-lesson="street1"]:not([data-step="0"]) .card{padding:7px 8px;margin:2px 0}
+ .app[data-step="9"] .call-hero{height:clamp(170px,35dvh,260px)}
+ .app[data-step="9"] .call-hero .street-portrait{max-height:32dvh!important}
+ .app[data-step="9"] .street-call .buttons .soft{min-height:42px}
+ .app[data-step="13"] .street-review{max-height:20dvh;overflow:auto}
+}
+</style>
+<style id="street-mobile-fit-tuning">
+.app[data-step="1"],.app[data-step="2"]{}
+.app[data-step="1"] .word,.app[data-step="2"] .word{min-height:132px}
+.app[data-step="4"] #pg5-stage>.card{padding:6px;margin:0}
+.app[data-step="4"] #pg5-stage>.card h2{font-size:16px;line-height:1.1;margin:4px 0}
+.app[data-step="4"] #pg5-stage>.card>p{margin:4px 0;line-height:1.25}
+.app[data-step="4"] #pg5-stage>.card .example{padding:5px;margin:4px 0}
+.app[data-step="4"] #pg5-stage>.card .example strong{font-size:23px}
+.app[data-step="4"] #pg5-stage>.card .example .audio{width:32px;height:32px;min-width:32px}
+.app[data-step="4"] #pg5-stage>.card .grid{gap:4px}
+.app[data-step="4"] #pg5-stage>.card .card-choice{min-height:36px;padding:5px 7px;font-size:13px;line-height:1.15}
+.app[data-step="4"] #pg5-stage>.card .buttons{gap:4px;margin:4px 0}
+.app[data-step="4"] #pg5-stage>.card .buttons .soft{min-height:30px;padding:3px 8px}
+.app[data-step="11"] .write-grid{height:18dvh;max-height:18dvh;min-height:96px;margin:0 auto}
+.app[data-step="11"] #writer{width:min(100%,126px)!important;height:min(18dvh,126px)!important}
+.app[data-step="11"] .writing-words .soft{min-height:32px}
+.app[data-step="11"] .writing-detail strong{font-size:21px;line-height:1.1}
+.app[data-step="11"] .writing-detail span{font-size:11px;line-height:1.1}
+.app[data-step="11"] #pg5-stage>.card>.buttons:not(.writing-chars){gap:3px;margin:2px 0}
+.app[data-step="11"] #pg5-stage>.card>.buttons:not(.writing-chars) .soft{min-height:30px;padding:4px 7px;font-size:12px;line-height:1.1}
+.app[data-step="11"] #pg5-stage>.card .writing-chars button{min-height:32px}
+@media(max-height:700px){
+ .app[data-step="1"] .word,.app[data-step="2"] .word{min-height:120px}
+ .app[data-step="11"] .write-grid{height:16dvh;max-height:16dvh;min-height:88px}
+ .app[data-step="11"] #writer{height:min(16dvh,112px)!important}
+}
+</style><style id="street-mobile-overflow-polish">
+.app[data-step="1"] .word,.app[data-step="2"] .word{min-height:112px}
+.app[data-step="11"] #writer svg{width:100%!important;height:100%!important;max-width:100%;max-height:100%}
 </style></head>
 <body data-street-hsk2="1">
 <main class="app" data-lesson="street1" data-step="0" aria-label="Panda Street HSK2, урок 1">
@@ -465,7 +545,7 @@ function play(hz,role='male',onComplete=null){
 }
 function playBtn(hz,role='female'){
  const available=!!resolve(hz,role);
- return '<button type="button" class="audio" data-play="'+esc(hz)+'" data-role="'+role+'"'+(!available?' title="Если записи нет, будет использован голос браузера"':'')+' aria-label="Слушать '+esc(hz)+'">🔊</button>';
+ return '<button type="button" class="audio" data-play="'+esc(hz)+'" data-role="'+role+'"'+(!available?' title="Если записи нет, будет использован голос браузера"':'')+' aria-label="Слушать '+esc(hz)+'"></button>';
 }
 const wordArt={"最近":"panda-street-hsk2-word-zuijin.webp","怎么样":"panda-street-hsk2-word-zenmeyang.webp","还行":"panda-street-hsk2-word-haixing.webp","有点":"panda-street-hsk2-word-youdian.webp","累":"panda-street-hsk2-word-lei.webp","忙":"panda-street-hsk2-word-mang.webp","不错":"panda-street-hsk2-ref/word-approved-bucuo.webp","工作":"panda-street-hsk2-ref/word-approved-gongzuo.webp"};
 function word(w){
@@ -544,7 +624,14 @@ function speaking(){
  (state.challengePhase<3?'<div class="street-challenge-line panda current"><span>🐼 Panda Street</span><strong lang="zh-Hans">'+esc(question.zh)+'</strong><small>'+esc(question.py||'')+(question.ru?' · '+esc(question.ru):'')+'</small>'+playBtn(question.zh)+'</div>':'')+'</div>'+
  (state.challengePhase<3?'<p class="street-challenge-instructions">'+(state.challengePhase===0?'Ответь голосом или текстом.':state.challengePhase===1?'Ответь на уточняющий вопрос; добавь 你呢？, если готов.':'Теперь напиши или произнеси встречный вопрос 你呢？')+'</p><label>Твой ответ<textarea id="street-challenge" rows="1" placeholder="Твой ответ по-китайски">'+esc(state.challenge||'')+'</textarea></label><div class="street-challenge-actions"><button class="soft" data-asr="street-challenge">🎙 Говорить</button><button class="soft" data-challenge-hint>Подсказка</button><button class="soft primary" data-challenge-send>Отправить</button></div><p class="small">Оценивается смысл текста, не произношение и не тоны.</p>':'<div class="street-challenge-result">✓ Разговор завершён. Ты ответил и спросил 你呢？</div><div class="buttons"><button class="soft primary" data-challenge-reset>↻ Новый разговор</button></div>'))
 }
-function summary(){return finalQuizCard()+card('<h2>8 слов урока</h2><div class="street-review">'+words.map(w=>'<div><strong>'+esc(w[0])+'</strong><small>'+esc(w[1])+' · '+esc(w[2])+'</small>'+playBtn(w[0])+'</div>').join('')+'</div><p class="small">Ошибки итогового теста: '+Object.keys(state.finalErrors).length+'. '+(Object.keys(state.finalErrors).length?'Повтори вопросы, где ошибся.':'Продолжай практиковать свободные ответы.')+'</p><button class="soft" data-extra-writing>✍ Пропись (по желанию)</button>')+card('<h2>Твоя история</h2>'+(state.recap?.length?state.recap.map(x=>'<div class="example"><strong>'+esc(x.zh)+'</strong><span class="py">'+esc(x.py)+'</span><span class="ru">'+esc(x.ru)+'</span></div>').join(''):'<p>Пройди разговор или Street Challenge, чтобы составить историю.</p>')+'<p class="small">Аудирование: '+Math.max(0,state.listen-Object.keys(state.audioReadFallbacks||{}).length)+' из '+listening.length+' на слух; конструктор: '+state.built+' из '+builds.length+'.</p>')+(state.done?card('<div class="buttons"><button class="soft primary" data-restart-lesson>↻ Повторить урок</button></div>'):'')}
+function summary(){
+ const review=words.map(w=>'<div><strong>'+esc(w[0])+'</strong><small>'+esc(w[1])+' · '+esc(w[2])+'</small>'+playBtn(w[0])+'</div>').join('');
+ const history=state.recap?.length?state.recap.map(x=>'<div class="example"><strong>'+esc(x.zh)+'</strong><span class="py">'+esc(x.py)+'</span><span class="ru">'+esc(x.ru)+'</span></div>').join(''):'<p>Пройди разговор или Street Challenge, чтобы составить историю.</p>';
+ return finalQuizCard()
+  +card('<details class="street-review-details"><summary>Повторить 8 слов</summary><div class="street-review">'+review+'</div><p class="small">Ошибки итогового теста: '+Object.keys(state.finalErrors).length+'. '+(Object.keys(state.finalErrors).length?'Повтори вопросы, где ошибся.':'Продолжай практиковать свободные ответы.')+'</p><button class="soft" data-extra-writing>✍ Пропись (по желанию)</button></details>')
+  +card('<details class="street-story-details"><summary>Твоя история</summary>'+history+'<p class="small">Аудирование: '+Math.max(0,state.listen-Object.keys(state.audioReadFallbacks||{}).length)+' из '+listening.length+' на слух; конструктор: '+state.built+' из '+builds.length+'.</p></details>')
+  +(state.done?card('<div class="buttons"><button class="soft primary" data-restart-lesson>↻ Повторить урок</button></div>'):'')
+}
 const screens=[cover,()=>vocab([0,4]),()=>vocab([4,8]),examples,()=>rule([0,3]),listen,tone,dialogue,messageScreen,callScreen,builder,writing,speaking,summary];
 function stopWriter(){try{writer?.cancelQuiz?.();writer?.pauseAnimation?.()}catch{}writer=null}
 function prepareWriter(){
