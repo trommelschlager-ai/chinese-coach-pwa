@@ -305,14 +305,35 @@ try{
   assert.equal(await capturePage.locator('.pgc-tone-summary svg text').filter({hasText:'+6'}).count(),2);
   assert.match(await capturePage.locator('.pgc-tone-summary').innerText(),/Образец.*Твой голос/s);
   assert.ok(await capturePage.locator('.pgc-tone-summary svg path:not([stroke-dasharray])').count()>0);
-  assert.ok(await capturePage.locator('.pgc-tone-detail').isVisible());
-  assert.match(await capturePage.locator('.pgc-tone-detail').innerText(),/Правильность тона пока не оценена/);
-  assert.match(await capturePage.locator('.pgc-tone-detail').innerText(),/голосовых кадров/);
+  assert.ok(await capturePage.locator('.pgc-tone-detail:not(.pgc-tone-reports)').isVisible());
+  assert.match(await capturePage.locator('.pgc-tone-detail:not(.pgc-tone-reports)').innerText(),/Правильность тона пока не оценена/);
+  assert.match(await capturePage.locator('.pgc-tone-detail:not(.pgc-tone-reports)').innerText(),/голосовых кадров/);
   await capturePage.screenshot({path:dir+'/tone-expanded-real-recording.png'});
-  await capturePage.locator('.pgc-tone-detail header button').click();
-  assert.ok(!(await capturePage.locator('.pgc-tone-detail').isVisible()));
+  await capturePage.locator('.pgc-tone-detail:not(.pgc-tone-reports) header button').click();
+  assert.ok(!(await capturePage.locator('.pgc-tone-detail:not(.pgc-tone-reports)').isVisible()));
   assert.match(await capturePage.locator('.pgc-tone-summary').innerText(),/текст не проверен/);
   await capturePage.screenshot({path:dir+'/tone-real-recording-fixture.png'});
+  // Re-open the same page after the call, retrieve the local text report, then delete it.
+  const reportKey='panda-tone-v32-last-reports';
+  await capturePage.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'[]').length>0,reportKey);
+  const stored=await capturePage.evaluate(k=>JSON.parse(localStorage.getItem(k)),reportKey);
+  assert.ok(stored.length<=3&&stored.every(s=>typeof s==='string'&&s.includes('Panda Tone V32')));
+  assert.match(stored.at(-1),/кадров/);
+  assert.ok(!stored.at(-1).includes('rawContour')&&!stored.at(-1).includes('samples'));
+  await capturePage.reload({waitUntil:'domcontentloaded'});
+  await capturePage.locator('.pgc-settings').click();
+  await capturePage.getByRole('button',{name:'Последние отчёты',exact:true}).click();
+  const report=capturePage.locator('.pgc-tone-reports');
+  await report.waitFor({state:'visible'});
+  assert.equal(await report.locator('textarea').inputValue(),stored.join('\n\n'));
+  const close=await report.locator('header button').boundingBox(),box=await report.boundingBox();
+  assert.ok(close&&box&&close.x>=box.x&&close.x+close.width<=box.x+box.width+1,'Report close button fits dialog');
+  await report.getByRole('button',{name:'Удалить отчёты'}).click();
+  assert.equal(await capturePage.evaluate(k=>localStorage.getItem(k),reportKey),null);
+  assert.equal(await report.locator('textarea').inputValue(),'');
+  await report.locator('header button').click();
+  assert.ok(!(await report.isVisible()));
+  results.push({tag:'tone-v32-report-survives-reload-and-deletes',status:'pass'});
   results.push({tag:'tone-browser-recording-fixture',status:'pass'});
  }catch(e){results.push({tag:'tone-browser-recording-fixture',status:'fail',error:String(e)});await capturePage?.screenshot({path:dir+'/tone-recording-fixture-failure.png'}).catch(()=>{})}
  finally{await captureBrowser?.close()}
