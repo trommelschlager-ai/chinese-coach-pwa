@@ -53,6 +53,44 @@ jobs:
             }
           }finally{await browser.close()}
           JS
+      - name: Simulated microphone capture and missing-model safety
+        run: |
+          python3 - <<'PY'
+          import base64,re
+          from pathlib import Path
+          s=Path('panda-street-tone-lab-v1.html').read_text()
+          m=re.search(r"src:'data:audio/mpeg;base64,([A-Za-z0-9+/=]+)'",s)
+          assert m
+          Path('/tmp/street-reference.mp3').write_bytes(base64.b64decode(m.group(1)))
+          PY
+          ffmpeg -y -loglevel error -i /tmp/street-reference.mp3 -af 'adelay=350,apad' -t 8 -ar 48000 -ac 1 /tmp/street-mic.wav
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch({args:['--no-sandbox','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture=/tmp/street-mic.wav']});
+          try{
+            const context=await browser.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,permissions:['microphone']});
+            const page=await context.newPage();
+            const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+            await page.goto('http://127.0.0.1:4173/panda-street-tone-lab-v1.html');
+            await page.locator('#record').click();
+            await page.waitForFunction(()=>!document.querySelector('#stop').disabled);
+            await page.waitForTimeout(3000);
+            await page.locator('#stop').click();
+            await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Измерено '),{},{timeout:30000});
+            assert.ok(await page.locator('#chart circle[fill="#b66a16"]').count()>0,'Real recorded audio must yield learner points');
+            assert.ok(await page.locator('#replay').isEnabled());
+            await page.locator('#verify').click();
+            await page.waitForFunction(()=>document.querySelector('#asrStatus').textContent.includes('Локальные модели не установлены'),{},{timeout:30000});
+            assert.ok((await page.locator('#asrStatus').textContent()).includes('оценка отключена'));
+            await page.screenshot({path:'qa/street-tone-lab/microphone.png',fullPage:true});
+            await page.selectOption('#phrase','1');
+            assert.equal(await page.locator('#chart circle').count(),0);
+            assert.ok(await page.locator('#verify').isDisabled());
+            assert.equal(errors.length,0,errors.join('; '));
+            await context.close();
+          }finally{await browser.close()}
+          JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
