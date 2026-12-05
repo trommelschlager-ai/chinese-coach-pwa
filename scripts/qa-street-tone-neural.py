@@ -52,25 +52,30 @@ def metrics(rows,threshold):
     accepted=n-sum(row[4] for row in matrix)
     return dict(n=n,correct=correct,accepted=accepted,accuracy=correct/accepted if accepted else None,
         coverage=accepted/n,wrongPromptAcceptRate=(accepted-correct)/(3*n),confusion=matrix)
-rows=[]
-files=sorted((ROOT/"audio").glob("*.mp3"))
-for f in files:
-    m=re.fullmatch(r"([a-z]+)([1-4])_([FM]V\d+)\.mp3",f.name)
-    if not m:continue
-    y,_=librosa.load(f,sr=RATE,mono=True,res_type="kaiser_fast")
-    for mode,samples in [("original",y),("quiet",y*.1)]:
-        rows.append(dict(file=f.name,label=int(m[2]),voice=m[3],variant=mode,prediction=predict(samples)))
-assert len(rows)>=400
-assert predict(np.zeros(RATE,dtype=np.float32)) is None
-report={"scope":"Training-source overlap smoke only; not validation of learner accuracy or continuous speech.",
-        "model":"nikaim/mandarin-tone-detector-2 ResNet50",
-        "weightSHA256":"2bf95a8d248ca69fd4676727d114ba20b65c662100d461eb12fc4f85e3f22705",
-        "silenceRejected":True,"results":{}}
-for mode in ("original","quiet"):
-    subset=[r for r in rows if r["variant"]==mode]
-    report["results"][mode]={str(t):metrics(subset,t) for t in (0,.8,.9,.95)}
-out=Path("qa/street-tone-neural")
-out.mkdir(parents=True,exist_ok=True)
-(out/"summary.json").write_text(json.dumps(report,indent=2))
-(out/"predictions.json").write_text(json.dumps(rows,indent=2))
-print("NEURAL_SMOKE",json.dumps(report))
+def native_smoke():
+    rows=[]
+    files=sorted((ROOT/"audio").glob("*.mp3"))
+    for f in files:
+        m=re.fullmatch(r"([a-z]+)([1-4])_([FM]V\d+)\.mp3",f.name)
+        if not m:continue
+        y,_=librosa.load(f,sr=RATE,mono=True,res_type="kaiser_fast")
+        for mode,samples in [("original",y),("quiet",y*.1)]:
+            rows.append(dict(file=f.name,label=int(m[2]),voice=m[3],variant=mode,prediction=predict(samples)))
+    assert len(rows)>=400
+    assert predict(np.zeros(RATE,dtype=np.float32)) is None
+    report={"scope":"Training-source overlap smoke only; not validation of learner accuracy or continuous speech.",
+            "model":"nikaim/mandarin-tone-detector-2 ResNet50",
+            "weightSHA256":"2bf95a8d248ca69fd4676727d114ba20b65c662100d461eb12fc4f85e3f22705",
+            "silenceRejected":True,"results":{}}
+    for mode in ("original","quiet"):
+        subset=[r for r in rows if r["variant"]==mode]
+        report["results"][mode]={str(t):metrics(subset,t) for t in (0,.8,.9,.95)}
+    out=Path("qa/street-tone-neural")
+    out.mkdir(parents=True,exist_ok=True)
+    (out/"summary.json").write_text(json.dumps(report,indent=2))
+    (out/"predictions.json").write_text(json.dumps(rows,indent=2))
+    print("NEURAL_SMOKE",json.dumps(report))
+    
+
+if __name__ == '__main__':
+    native_smoke()
