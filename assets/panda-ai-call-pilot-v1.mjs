@@ -1,16 +1,17 @@
-import {courseDayToneEnabled} from './panda-tone-course-gate-v1.mjs';
+import {courseDayToneEnabled,courseHSK1Lesson,COURSE_HSK1_BACK} from './panda-tone-course-gate-v1.mjs';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=3';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
 import {applyApprovedCallLayout} from './panda-ai-call-reference-v2.mjs?v=23';
 const params=new URLSearchParams(location.search);
 const hsk2=params.get('practice')==='day'&&params.get('from')==='hsk2-lesson1';
-const hsk1=params.get('lesson')==='1'&&params.get('from')==='hsk1-first';
+const courseLesson=courseHSK1Lesson(params);
+const hsk1=!!courseLesson||(params.get('lesson')==='1'&&params.get('from')==='hsk1-first');
 const tonePilot=(hsk1&&params.get('tone')==='1')||courseDayToneEnabled(params);
 if(params.get('call')==='1'&&!params.has('scenario')&&(hsk1||hsk2))mount();
 async function mount(){
  const art='./assets/panda-ai-call-art-20261203/';
- const back=hsk2?'./hsk2-lesson1.html?step=8':'./hsk1-first-v189.html';
+ const back=hsk2?'./hsk2-lesson1.html?step=8':courseLesson?'./'+COURSE_HSK1_BACK[courseLesson]:'./hsk1-first-v189.html';
  const root=document.createElement('section');root.id='pg-classic-call';root.dataset.phase='incoming';root.dataset.tonePilot=String(tonePilot);
  root.setAttribute('aria-label','Разговорный звонок Panda AI');
  root.innerHTML=`
@@ -19,7 +20,7 @@ async function mount(){
  <div class="pgc-incoming"><img class="pgc-hero" src="${art}incoming-hero.webp" alt="Розовая панда в наушниках"><div class="pgc-incoming-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-3-2 2a13 13 0 0 1-6-6l2-2-3-5Z"/></svg></div><h1>Panda AI звонит…</h1><p>Входящий звонок</p><p class="pgc-ready" role="status">Подключаю тренажёр…</p><button class="pgc-enable-ring" type="button" hidden disabled aria-hidden="true"></button><p class="pgc-ring-status" role="status" hidden></p>
  <div class="pgc-calls"><button type="button" class="pgc-round pgc-decline"><img src="${art}decline.webp" alt=""><span>Отклонить</span></button><button type="button" class="pgc-round pgc-answer" disabled><img src="${art}answer.webp" alt=""><span>Ответить</span></button></div></div>
  <div class="pgc-active" hidden>
- <div class="pgc-badges"><b>HSK${hsk2?2:1}</b><span>Урок 1</span></div>
+ <div class="pgc-badges"><b>HSK${hsk2?2:1}</b><span>Урок ${courseLesson||1}</span></div>
  <div class="pgc-timer"><span aria-hidden="true">🎙</span><time>00:00</time></div><div class="pgc-phase" role="status">Панда готова</div>
  <img class="pgc-hero" src="${art}conversation-hero.webp" alt="Панда приветствует ученика">
  <div class="pgc-question" aria-live="polite" aria-atomic="true"><strong lang="zh-CN" class="pgc-zh"></strong><span class="pgc-py"></span><span class="pgc-ru"></span><small class="pgc-missing" hidden>Для этой фразы пока нет MP3</small></div>
@@ -247,7 +248,7 @@ async function mount(){
  q('.pgc-hint').onclick=()=>{
   const b=bridge();if(!b||hints.open)return;
   b.callPilot?.pause();
-  const line=b.snapshot().current||{},examples=classicHintsFor(line.hanzi||line.panda);
+  const line=b.snapshot().current||{},courseExamples=b.callPilot?.courseHints?.()||[],examples=courseExamples.length?courseExamples:classicHintsFor(line.hanzi||line.panda);
   const target=q('.pgc-examples');target.replaceChildren();q('.pgc-hint-status').textContent='';let unavailableAudio=0;
   q('.pgc-hint-body').textContent=examples.length===1&&examples[0].zh==='我是学生。'?'Представь, что ты студент. Ответь полной фразой.':examples.length?'Прочитай пример и произнеси свой ответ.':'Для этой реплики пока нет подготовленных примеров.';
   for(const item of examples){
