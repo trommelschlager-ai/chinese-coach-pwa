@@ -205,3 +205,17 @@ test('V30 proposes a detached noise tail only when there is sufficient preceding
  const cleanBuffer={sampleRate:rate,getChannelData:()=>noTail};
  assert.deepEqual(analyzeCallPromptV30(cleanBuffer,tokens,{precomputedPitch:points}),analyzePrompt(cleanBuffer,tokens,{precomputedPitch:points}));
 });
+
+test('V31 diagnostic counts actual measured points and retains missing/partial distinction',async()=>{
+ const {describeToneEvidence}=await import('../assets/panda-tone-validator-v6.mjs');
+ const points=[...Array.from({length:5},(_,i)=>({t:.05+.01*i,hz:180})),...Array.from({length:9},(_,i)=>({t:.31+.01*i,hz:200}))];
+ const a={status:'candidate',boundarySource:'detached-tail-estimated',tailExcluded:true,originalEnd:1.5,proposedEnd:.9,points,syllables:[{token:'早',start:0,end:.3,contour:null},{token:'上',start:.3,end:.6,contour:{shape:[0,0,0,0,0]}},{token:'好',start:.6,end:.9,contour:null}]};
+ const e=describeToneEvidence(a);
+ assert.equal(e.frames,14);
+ assert.deepEqual(e.syllables.map(s=>[s.token,s.frames,s.spanMs,s.state]),[['早',5,40,'partial'],['上',9,80,'full'],['好',0,0,'missing']]);
+ assert.equal(e.originalEndMs,1500);
+ assert.equal(e.proposedEndMs,900);
+ assert.equal(e.tailExcluded,true);
+ assert.equal(e.syllables[0].maxGapMs,10);
+ assert.deepEqual(describeToneEvidence({status:'unavailable'}).syllables,[]);
+});
