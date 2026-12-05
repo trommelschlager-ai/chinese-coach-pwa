@@ -38,6 +38,7 @@ export function createPandaRig(character,canvas){
   lastMouth=mouth;lastBlink=blink;output.data.set(source.data);
   compress(.424,.398,.032,.075,.094,mouth);
   compress(.322,.292,.025,.058,.078,blink);
+  compress(.678,.292,.025,.058,.078,blink);
   ctx.putImageData(output,0,0);
  }
  function setup(){
