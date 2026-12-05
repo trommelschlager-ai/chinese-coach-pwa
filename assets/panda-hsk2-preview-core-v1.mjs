@@ -986,7 +986,7 @@ async function startLocalToneAnswer(){
   const finish=(endReason='manual')=>{if(!valid()||!finalizeSpeech)return;finalizeSpeech=null;clearTimeout(standaloneToneTimer);standaloneToneTimer=0;note('Анализирую запись…');
    const streamedPrimary=streamed?.finish()??null;
    const prompt=conversation.lines[state.step];const allowed=(callHints?.classicHintsFor(prompt?.panda)||[]).map(h=>h.zh);
-   callTone.finishLocal({recognize:(samples,rate)=>asr.transcribeLocalChinese(samples,rate,{allowed,knownPhrase:text=>!!asr.isKnownTonePhrase(text),streamedPrimary}),valid,onTranscript:({text,confidence,candidate})=>{
+   callTone.finishLocal({retryQuiet:dayParams.get('quietRetry')==='1'&&(!!courseHSK1||dayTonePilot),recognize:(samples,rate)=>asr.transcribeLocalChinese(samples,rate,{allowed,knownPhrase:text=>!!asr.isKnownTonePhrase(text),streamedPrimary}),valid,onTranscript:({text,confidence,candidate,timing})=>{
     if(!valid())return;
     if(candidate?.text){stopRecognition();pendingLocalTone={text:candidate.text,step:state.step};$('message').value=candidate.text;note('Возможно, ты сказал: '+candidate.text+'. Подтверди или повтори.');return false;}
     if(!text){stopRecognition();showMicRecovery('Не распознаны слова. Повтори или ответь текстом.');return;}
@@ -996,7 +996,7 @@ async function startLocalToneAnswer(){
     const dayExact=dayTonePilot&&state.dayMode&&reviewedDayToneReply({text,step:state.dayStep,mini:state.dayMini,visible:visible?.hanzi||visible?.panda,prompt:state.prompt?.line?.hanzi,done:state.dayDone,resuming:state.dayResumeStep!==null});
     const courseExact=!!courseHSK1&&!state.dayMode&&!hsk2&&reviewedHSK1ToneReply({lines:conversation.lines,step:state.step,text,visible:visible?.hanzi||visible?.panda,done:state.done,fullAnswer:!!state.fullAnswer,mode:state.mode});
     const exact=dayExact||courseExact||!!(!state.dayMode&&!hsk2&&state.mode==='short'&&!state.done&&!state.fullAnswer&&normalize(question?.panda)===normalize(visible?.hanzi||visible?.panda)&&callHints?.matchClassicHint(question?.panda,text));
-    if(!exact&&(!Number.isFinite(confidence)||confidence<.65)){stopRecognition();$('message').value=text;note('Распознано неуверенно: '+text+'. Проверь текст и отправь.');return false;}
+    if(timing?.passes>1||(!exact&&(!Number.isFinite(confidence)||confidence<.65))){stopRecognition();$('message').value=text;note('Распознано неуверенно: '+text+'. Проверь текст и отправь.');return false;}
     state.confidence=Number.isFinite(confidence)?confidence:null;submit(text);state.confidence=null;return exact;
    },onDone:()=>{if(valid()){stopRecognition();showMicRecovery('Локальный анализ не завершён. Повтори или ответь текстом.')}}},endReason);
   };
