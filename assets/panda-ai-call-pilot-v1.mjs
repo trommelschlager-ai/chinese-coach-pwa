@@ -1,3 +1,4 @@
+import {mountApprovedCallCharacter} from './panda-call-character-v1.mjs';
 import {courseDayToneEnabled,courseHSK1Lesson,COURSE_HSK1_BACK} from './panda-tone-course-gate-v1.mjs';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=3';
@@ -60,6 +61,12 @@ async function mount(){
  root.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;q('.pgc-art-warning').hidden=false;}));
  document.body.append(root);document.documentElement.dataset.classicCall='true';
  applyApprovedCallLayout(root);
+ if(tonePilot&&params.get('animate')==='1'){
+  let mounted=false;
+  const startAnimation=()=>{if(mounted||root.dataset.referenceArt!=='ready')return;mounted=true;observer.disconnect();mountApprovedCallCharacter(root,{readLevel:()=>window.PandaApprovedBridge337?.getCallAnimationLevel?.()??0});};
+  const observer=new MutationObserver(startAnimation);observer.observe(root,{attributes:true,attributeFilter:['data-reference-art']});startAnimation();
+  window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
+ }
  q('.pgc-back').onclick=ret;q('.pgc-decline').onclick=ret;q('.pgc-hangup').onclick=ret;
  const options=q('.pgc-options'),hints=q('.pgc-hints');
  const tonePanel=q('.pgc-tone-summary');let toneKey='',expandedToneId=null;
