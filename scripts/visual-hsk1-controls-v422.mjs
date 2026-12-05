@@ -35,7 +35,7 @@ try{
   assert.equal(style.border,'rgb(255, 181, 230)','Lesson '+lesson.n+' audio button uses the approved pink border');
   assert.equal(style.color,'rgb(84, 35, 121)','Lesson '+lesson.n+' audio control uses the approved plum foreground');
   await page.screenshot({path:out+'/hsk1-lesson'+lesson.n+'-audio-393x852.png',animations:'disabled'});
-  console.log('PASS HSK1 lesson '+lesson.n+': pink/plum audio control at 393x852 '+JSON.stringify(style));
+  console.log('PASS HSK1 lesson '+lesson.n+': shared pink/plum audio control at 393x852 '+JSON.stringify(style));
   await page.close();
  }
 }finally{await browser.close()}
