@@ -152,3 +152,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.5px;text-align:center;margin
  .pg-personal-line strong{font-size:23px}
  .pg-personal-field select{font-size:15px}
 }
+
+/* Shared speaker icon color for approved HSK1 lesson cards. */
+.audio{color:#542379!important}
+.audio::before{background:currentColor!important}
