@@ -56,6 +56,19 @@ export function chooseContextCandidate(primary,secondary,allowed){
  if(!candidate||candidate===original||!allowed.some(s=>key(s)===candidate)||!Number.isFinite(secondary?.confidence)||secondary.confidence<.60)return null;
  return {text:candidate,confidence:secondary.confidence};
 }
+// V33: when a fixed exercise has exactly one approved reply and free ASR
+// preserves a distinctive multi-character ending, offer an explicit suggestion.
+// This is not a second recognition result, never an automatic acceptance.
+export function suggestFixedReplyFromSuffix(primary,allowed){
+ const unique=[...new Set(allowed.map(key).filter(Boolean))];
+ if(unique.length!==1)return null;
+ const original=key(primary?.text),target=unique[0];
+ if(target!=='我是学生'||original===target||!original.endsWith('学生')||original.length<2||original.length>4)return null;
+ if(/不|没|非|不是|你|他|她|它|谁|吗|么|呢|哪|什么|问/u.test(original))return null;
+ // Only exact suffix plus a plausible ASR fragment; no unrelated prefix.
+ if(!['学生','是学生','我学生','只学生','指学生'].includes(original))return null;
+ return {text:target,confidence:null,source:'fixed-reply-suffix'};
+}
 export function prepareLocalASR(samples,rate){
  let peak=0;for(const x of samples)peak=Math.max(peak,Math.abs(x));
  const gain=peak>=.001&&peak<.12?Math.min(12,.12/peak):1;
@@ -88,9 +101,9 @@ export async function transcribeLocalChinese(samples,sampleRate,{allowed=[],know
  const retryStart=performance.now();
  try{
   const secondary=await decodeChinese(pcm,sampleRate,grammar,6000);
-  const candidate=chooseContextCandidate(primary,secondary,allowed);
+  const candidate=chooseContextCandidate(primary,secondary,allowed)||suggestFixedReplyFromSuffix(primary,allowed);
   return {...primary,...(candidate?{candidate}:{}),timing:{...timing,retryMs:Math.round(performance.now()-retryStart),passes:2}};
- }catch{return {...primary,timing:{...timing,retryMs:Math.round(performance.now()-retryStart),passes:2}}}
+ }catch{const candidate=suggestFixedReplyFromSuffix(primary,allowed);return {...primary,...(candidate?{candidate}:{}),timing:{...timing,retryMs:Math.round(performance.now()-retryStart),passes:2}}}
 }
 
 // Stream the free recognizer during microphone capture. Vosk emits one
