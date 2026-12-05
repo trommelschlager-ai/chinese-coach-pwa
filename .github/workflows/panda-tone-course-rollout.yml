@@ -18,4 +18,5 @@ jobs:
         run: |
           node --check assets/panda-hsk2-preview-core-v1.mjs
           node --check assets/panda-ai-call-pilot-v1.mjs
-          node --test tests/panda-tone-course-gate-v1.test.mjs tests/panda-tone-v19-slow-asr.test.mjs
+          node --check assets/panda-ai-call-tone-capture-v1.mjs
+          node --test tests/panda-tone-course-gate-v1.test.mjs tests/panda-tone-v19-slow-asr.test.mjs tests/panda-tone-quiet-retry-v1.test.mjs
