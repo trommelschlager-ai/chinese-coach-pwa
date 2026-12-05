@@ -1,4 +1,4 @@
-import {analyzeCallPromptV30,partialVoicedEvidenceV29} from './panda-tone-validator-v6.mjs?v=22';
+import {analyzeCallPromptV30,partialVoicedEvidenceV29,describeToneEvidence} from './panda-tone-validator-v6.mjs?v=22';
 import {wordPitch} from './panda-pitch-v5-fusion.mjs';
 import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=17';
 let prepared=null,points=null,rate=null,pitchMs=null;
@@ -20,7 +20,7 @@ self.onmessage=({data})=>{
   const analysis=analyzeCallPromptV30({sampleRate:rate,getChannelData:()=>prepared.samples},target.syllables.map(s=>s.han),{precomputedPitch:points});
   const result=callToneResult(target,analysis),fragments=partialVoicedEvidenceV29(analysis);
   result.syllables=result.syllables.map((syllable,index)=>({...syllable,partial:fragments[index]??null}));
-  self.postMessage({...result,gain:prepared.gain,pitchMs});
+  self.postMessage({...result,gain:prepared.gain,pitchMs,evidence:describeToneEvidence(analysis)});
   prepared=null;points=null;
  }catch{self.postMessage({status:'unavailable',reason:'worker-error',grade:null,canAffectProgress:false});}
 };
