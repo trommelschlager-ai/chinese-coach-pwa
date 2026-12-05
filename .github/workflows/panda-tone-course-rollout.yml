@@ -1,0 +1,21 @@
+name: Panda Tone course rollout checks
+on:
+  push:
+    branches: [integration/panda-tone-v36-courses-20261205]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and course gate
+        run: |
+          node --check assets/panda-hsk2-preview-core-v1.mjs
+          node --check assets/panda-ai-call-pilot-v1.mjs
+          node --test tests/panda-tone-course-gate-v1.test.mjs tests/panda-tone-v19-slow-asr.test.mjs
