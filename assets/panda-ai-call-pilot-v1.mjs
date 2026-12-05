@@ -66,7 +66,46 @@ async function mount(){
  toneTitle.textContent='🐼 Panda Tone AI';toneClose.type='button';toneClose.textContent='Закрыть';toneClose.onclick=()=>toneDialog.close();toneHeading.append(toneTitle,toneClose);
  const toneDetailBody=document.createElement('div');toneDetailBody.className='pgc-tone-detail-body';toneDialog.append(toneHeading,toneDetailBody);
  const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!=null)a.textContent=txt;return a;};
+ // V32: keep only an explicitly limited diagnostic summary on this device.
+ const reportKey='panda-tone-v32-last-reports';
+ let reports=[],reportSignature='',storageFailed=false;
+ try{const saved=JSON.parse(localStorage.getItem(reportKey)||'[]');if(Array.isArray(saved))reports=saved.filter(x=>typeof x==='string').slice(-3);}catch{storageFailed=true;}
+ const fmtMs=x=>Number.isFinite(x)?x+' мс':'нет данных';
+ function buildReport(r){
+  const lines=['Panda Tone V32 · '+(r.phrase||'без текста'),'Статус: '+r.status+' · смысл принят: '+(r.contentAccepted?'да':'нет')];
+  if(r.recognizedText)lines.push('Распознано: '+String(r.recognizedText).slice(0,80));
+  if(r.candidate)lines.push('Не подтверждённый вариант: '+String(r.candidate).slice(0,80));
+  if(r.reason)lines.push('Причина: '+r.reason);
+  if(r.signal)lines.push('Длительность: '+r.signal.duration+' с · пик: '+r.signal.peakDb+' дБFS · RMS: '+r.signal.rmsDb+' дБFS');
+  lines.push('Запись: '+fmtMs(r.recordingMs)+' · после остановки: '+fmtMs(r.analysisMs)+' · декодирование: '+fmtMs(r.decodeMs)+' · ASR: '+fmtMs(r.asrMs)+' · высота: '+fmtMs(r.pitchMs));
+  if(r.asrTiming){const t=r.asrTiming;lines.push('Модель: '+fmtMs(t.modelWaitMs)+' · первый проход: '+fmtMs(t.primaryMs)+' · повтор: '+fmtMs(t.retryMs)+' · остаток: '+fmtMs(t.tailMs)+' · проходов: '+t.passes);}
+  if(r.evidence){const e=r.evidence;lines.push('Границы: '+e.boundarySource+' · кадров: '+e.frames+' · исключён хвост: '+(e.tailExcluded?'да':'нет'));for(const x of e.syllables)lines.push(x.token+': '+x.startMs+'–'+x.endMs+' мс · кадров '+x.frames+' · размах '+x.spanMs+' мс · разрыв '+x.maxGapMs+' мс · '+x.state);}
+  lines.push('Границы приблизительные. Оценка тонов не подтверждена.');return lines.join('\n');
+ }
+ function rememberReport(r){
+  if(!['measured','unavailable'].includes(r.status)||!Number.isFinite(r.recordingMs)||(!r.signal&&!r.evidence&&!r.analysisMs))return;
+  const report=buildReport(r),signature=String(r.id)+':'+report;
+  if(signature===reportSignature)return;reportSignature=signature;
+  reports=[...reports,report].slice(-3);
+  try{localStorage.setItem(reportKey,JSON.stringify(reports));storageFailed=false;}catch{storageFailed=true;}
+ }
+ const reportDialog=el('dialog','pgc-tone-detail');reportDialog.setAttribute('aria-label','Последние отчёты Panda Tone');root.append(reportDialog);
+ const reportHeader=el('header',''),reportTitle=el('strong','','Отчёты Panda Tone'),reportClose=el('button','','×');
+ reportClose.type='button';reportClose.setAttribute('aria-label','Закрыть');reportClose.onclick=()=>reportDialog.close();reportHeader.append(reportTitle,reportClose);
+ const reportBody=el('div','pgc-tone-detail-body'),reportField=el('textarea',''),reportFeedback=el('p','pgc-tone-info','');
+ reportField.readOnly=true;reportField.rows=10;reportField.setAttribute('aria-label','Текст диагностических отчётов');
+ Object.assign(reportField.style,{width:'100%',boxSizing:'border-box',fontSize:'14px',color:'#e6f2f8',background:'#0d2029',border:'1px solid #84929a',borderRadius:'10px',padding:'10px'});
+ const copyReports=el('button','pgc-tone-sample','Копировать отчёт'),clearReports=el('button','pgc-tone-sample','Удалить отчёты');
+ copyReports.type=clearReports.type='button';
+ function refreshReports(){reportField.value=reports.join('\n\n');copyReports.disabled=clearReports.disabled=!reports.length;reportFeedback.textContent=storageFailed?'Память браузера недоступна: отчёт сохраняется только до закрытия страницы.':reports.length?'Последние '+reports.length+' отчёта · только на этом устройстве, без аудио.':'Отчётов пока нет.';}
+ copyReports.onclick=async()=>{try{await navigator.clipboard.writeText(reportField.value);reportFeedback.textContent='Отчёт скопирован.';}catch{reportField.focus();reportField.select();reportFeedback.textContent='Выделенный текст можно скопировать вручную.';}};
+ clearReports.onclick=()=>{reports=[];try{localStorage.removeItem(reportKey);storageFailed=false;}catch{storageFailed=true;}refreshReports();if(storageFailed)reportFeedback.textContent='Не удалось удалить данные из памяти браузера.';};
+ reportBody.append(reportField,copyReports,clearReports,reportFeedback);reportDialog.append(reportHeader,reportBody);
+ const openReports=()=>{refreshReports();if(toneDialog.open)toneDialog.close();if(options.open)options.close();if(!reportDialog.open)reportDialog.showModal();};
+ const reportSettings=el('button','pgc-tone-sample','Последние отчёты');reportSettings.type='button';reportSettings.hidden=!tonePilot;reportSettings.onclick=openReports;options.insertBefore(reportSettings,options.querySelector('.pgc-close'));
  const openTone=()=>{if(!toneDialog.open)toneDialog.showModal()};
+ for(const b of [toneClose,reportClose]){b.textContent='×';b.setAttribute('aria-label','Закрыть');Object.assign(b.style,{width:'44px',minWidth:'44px',maxWidth:'44px',flex:'0 0 44px',padding:'0',fontSize:'28px',lineHeight:'1',textAlign:'center'});}
+
  const reasons={'local-asr-failed':'локальное распознавание недоступно','asr-no-text':'слова не распознаны','unsupported-phrase':'фраза вне пилота','uncertain-text':'текст распознан неуверенно','unsupported-device':'устройство не поддерживает запись','capture-unavailable':'нет доступа к записи','microphone-conflict':'возможен конфликт микрофона; используй отдельный тест','capture-error':'ошибка записи','empty-recording':'нет записи','capture-timeout':'запись не завершилась','capture-too-long':'запись слишком длинная','decode-or-worker':'не удалось декодировать запись','worker-error':'ошибка модуля анализа','worker-timeout':'анализ не завершился','bridge-unavailable':'модуль не подключён','text-only':'введён текст, не голос','cancelled':'запись отменена','insufficient-signal':'не обнаружена речь','insufficient-pitch':'не удалось выделить высоту голоса','insufficient-boundary-evidence':'не удалось разделить слоги','unsupported-input':'неподдерживаемая запись'};
  q('.pgc-tone-enabled').onchange=e=>{bridge()?.callPilot?.setToneEnabled(e.target.checked);toneKey='';renderTone(bridge()?.callPilot?.tone?.());};
  function makeCurve(s,large=false,phrase=''){
@@ -100,8 +139,9 @@ async function mount(){
   if(!tonePilot){tonePanel.hidden=true;toneKey='';return;}
   result=!q('.pgc-tone-enabled').checked?{status:'off'}:result??{status:'unavailable',reason:'bridge-unavailable'};
   root.dataset.toneStatus=result.status;tonePanel.dataset.confirmation=String(!!result.candidate);
-  const key=JSON.stringify(result);if(key===toneKey)return;toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.hidden=false;const footer=tonePanel.closest('.pgc-ref-response');if(footer)footer.scrollTop=0;
+  const key=JSON.stringify(result);if(key===toneKey)return;toneKey=key;rememberReport(result);tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.hidden=false;const footer=tonePanel.closest('.pgc-ref-response');if(footer)footer.scrollTop=0;
   const stateText=({idle:'ожидаю голосовой ответ',loading:'загрузка модели китайского…',recording:'говори сейчас…',processing:'анализ…',measured:'контуры готовы',off:'выключено'}[result.status]||reasons[result.reason]||'нет надёжного сигнала');
+  if(['measured','unavailable'].includes(result.status)&&Number.isFinite(result.recordingMs)){const top=el('div','pgc-tone-info');top.append(el('p','','После остановки: '+fmtMs(result.analysisMs)+' · ASR: '+fmtMs(result.asrMs)+' · высота: '+fmtMs(result.pitchMs)));const b=el('button','pgc-tone-sample','Копировать отчёт');b.type='button';b.onclick=openReports;top.append(b);toneDetailBody.append(top);}
   const label=el('span','pgc-tone-label','🐼 Panda Tone AI · '+(result.status==='measured'?'Контуры тонов':stateText));tonePanel.append(label);
   if(result.referenceOnly&&result.status==='measured')label.textContent='Panda Tone AI · '+result.phrase+(result.contentAccepted?' · смысл принят':' (текст не проверен)');
   const addTest=parent=>{const test=el('button','pgc-tone-sample','Отдельный тест: 你好');test.type='button';test.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active){label.textContent='Panda Tone AI · дождись окончания реплики';return;}if(toneDialog.open)toneDialog.close();closeComposer();p.recordTone?.('你好');};parent.append(test)};
