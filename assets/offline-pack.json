@@ -1,7 +1,12 @@
 {
-  "version": 575,
-  "bytes": 101233194,
+  "version": 576,
+  "bytes": 101345832,
   "files": [
+    "./assets/hsk2-hsk1-light-standard-v1.css?v=3",
+    "./assets/hsk2-jade-course-v1.css?v=4",
+    "./assets/panda-go-approved-lessons-v231.css?v=521",
+    "./assets/hsk1-controls-v421.css?v=422",
+    "./assets/hsk1-first-v189.css?v=420",
     "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=576",
     "./assets/panda-hsk2-preview-ui-v1.mjs?v=547",
     "./assets/panda-hsk2-my-day-scenario-v1.mjs?v=539",
