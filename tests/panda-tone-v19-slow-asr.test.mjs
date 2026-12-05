@@ -164,3 +164,35 @@ test('V29 preserves short observed fragments and real gaps without a tone verdic
  assert.deepEqual(partialVoicedEvidenceV29({...analysis,points:[]}),[null]);
  assert.deepEqual(partialVoicedEvidenceV29({...analysis,syllables:[{...analysis.syllables[0],contour:{shape:[0,1,2,3,4]}}]}),[null]);
 });
+
+test('V30 proposes a detached noise tail only when there is sufficient preceding pitch evidence',async()=>{
+ const {analyzePrompt,analyzeDetachedTailPrompt}=await import('../assets/panda-tone-validator-v6.mjs');
+ const rate=16000,tokens=Array.from('早上好');
+ const samples=new Float32Array(rate*2);
+ let seed=123456;
+ for(let i=0;i<samples.length;i++){
+  const t=i/rate;
+  if((t>=.1&&t<.35)||(t>=.4&&t<.65)||(t>=.7&&t<.95))samples[i]=.08*Math.sin(2*Math.PI*180*t);
+  if(t>=1.35&&t<1.85){seed=(Math.imul(seed,1664525)+1013904223)>>>0;samples[i]=.1*(seed/4294967296-.5);}
+ }
+ const original=Float32Array.from(samples);
+ const points=[.1,.4,.7].flatMap(start=>Array.from({length:23},(_,i)=>({t:start+.01+i*.01,hz:180})));
+ const buffer={sampleRate:rate,getChannelData:()=>samples};
+ const base=analyzePrompt(buffer,tokens,{precomputedPitch:points});
+ const result=analyzeDetachedTailPrompt(buffer,tokens,{precomputedPitch:points});
+ assert.equal(base.status,'candidate');
+ assert.equal(result.tailExcluded,true);
+ assert.ok(Math.abs(result.proposedEnd-.95)<.021);
+ assert.ok(result.originalEnd>1.8);
+ assert.equal(result.syllables.length,3);
+ assert.ok(result.syllables.every(s=>s.contour));
+ assert.strictEqual(result.points,points);
+ assert.deepEqual(samples,original);
+ assert.equal(result.grade,null);
+ assert.equal(result.canAffectProgress,false);
+ const late=[...points,...Array.from({length:20},(_,i)=>({t:1.4+i*.01,hz:150}))];
+ assert.equal(analyzeDetachedTailPrompt(buffer,tokens,{precomputedPitch:late}).tailExcluded,false);
+ assert.equal(analyzeDetachedTailPrompt(buffer,tokens,{precomputedPitch:points.slice(0,10)}).tailExcluded,false);
+ const noTail=Float32Array.from(samples,(v,i)=>i>=rate*1.1?0:v);
+ assert.equal(analyzeDetachedTailPrompt({sampleRate:rate,getChannelData:()=>noTail},tokens,{precomputedPitch:points}).tailExcluded,false);
+});
