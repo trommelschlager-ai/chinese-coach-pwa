@@ -20,6 +20,7 @@ test('every versioned JS/CSS reference on active learning screens is offline',()
    assert.equal(arts.length,7,'Current HSK1 map keeps seven inline lesson artwork references');
    for(const url of arts){
     assert(fs.existsSync(path.join(root,url.slice(2))),'Broken map artwork '+url);
+    assert(pack.files.includes(url),'Missing downloadable map artwork '+url);
    }
   }else assert(urls.length>0,'No executable/style references found on '+page);
   for(const url of new Set(urls)){
