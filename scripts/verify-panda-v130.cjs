@@ -67,7 +67,7 @@ assert(q('.pg-portrait').src.includes('/assets/meaning-group.webp'),'Plural you 
 assert(!root.textContent.includes('Озвученные примеры для этого слова пока не подготовлены'),'Never show a dead empty example block');
 const currentCss=fs.readFileSync('assets/panda-v130.css','utf8');
 assert(currentCss.includes('Panda Go v148: consolidate'),'New lesson layout must replace prior visual patches');
-w.__panda130.show('unknown');assert(q('.pg-hsk-level[href="./hsk1-map.html"]'),'Invalid route recovers HSK home');
+w.__panda130.show('unknown');assert(q('.pg-premium-main-menu .pg-six-hit[href="./hsk-course-cover.html"]'),'Invalid route recovers the current approved Panda Go home');
 for(const img of root.querySelectorAll('img'))assert(fs.existsSync(new URL(img.src).pathname.replace('/chinese-coach-pwa/','')),'Asset exists: '+img.src);
 assert.deepEqual(errors,[]);assert.equal(w.__simpleSectionPreview.total,193,'Original course data retained');
 console.log('Panda v132 passed: actual boot, routes, 193 words, examples/audio, pinyin, 13 groups, tone recordings, dialogue paging, reorderable tokens, scoring, reward idempotency and topic switching.');
