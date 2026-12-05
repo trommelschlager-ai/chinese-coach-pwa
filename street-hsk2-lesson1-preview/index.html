@@ -607,7 +607,7 @@ function refresh(){
  prev.disabled=n===0;
  next.disabled=(n===2&&wordQuizOpen&&state.wordQuiz<8)||(n===4&&!state.grammarQuiz[grammarPage])||(n===5&&state.listen<listening.length)||(n===10&&state.built<builds.length)||(n===13&&!state.quizPassed);
  next.textContent=n===4&&grammarPage<2?'Следующее правило →':n===2&&!wordQuizOpen&&state.wordQuiz<8?'Проверить слова →':n===0?'Начать урок →':n===13?(state.done?'На обложку →':'✓ Завершить урок'):n===11?'Вернуться к уроку →':'Дальше →';
- scroll.scrollTop=0;save();recorderButtons();if(n===9&&callPhase==='idle')startIncomingRing();else stopIncomingRing();
+ scroll.scrollTop=0;if(n===12){const log=stage.querySelector('.street-challenge-log');if(log)log.scrollTop=log.scrollHeight}save();recorderButtons();if(n===9&&callPhase==='idle')startIncomingRing();else stopIncomingRing();
  if(n===11)prepareWriter();if(n===6){drawStreetPitch();loadStreetReference()}if(n===12)resetChallengeEngine();
 }
 function advance(dir){
