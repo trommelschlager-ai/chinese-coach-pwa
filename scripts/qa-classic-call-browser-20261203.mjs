@@ -321,8 +321,8 @@ try{
   assert.match(stored.at(-1),/кадров/);
   assert.ok(!stored.at(-1).includes('rawContour')&&!stored.at(-1).includes('samples'));
   await capturePage.reload({waitUntil:'domcontentloaded'});
-  await capturePage.locator('.pgc-settings').click();
-  await capturePage.getByRole('button',{name:'Последние отчёты',exact:true}).click();
+  await capturePage.locator('.pgc-report-recovery').click();
+  assert.equal(await capturePage.locator('#pg-classic-call').getAttribute('data-phase'),'incoming');
   const report=capturePage.locator('.pgc-tone-reports');
   await report.waitFor({state:'visible'});
   assert.equal(await report.locator('textarea').inputValue(),stored.join('\n\n'));
