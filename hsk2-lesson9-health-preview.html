@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="panda-go-lesson-version" content="5">
-<meta name="theme-color" content="#9e2cc9">
+<meta name="theme-color" content="#faedff">
 <title>Panda Go · HSK 2 · Урок 9 · Здоровье и самочувствие</title>
 <script>
 {
@@ -2140,9 +2140,29 @@ body #app[data-view="5"] #pg433 .approved-story-answer {
 <script src="./assets/hsk2-jade-course-v1.js?v=2"></script>
 <link rel="stylesheet" href="./assets/hsk2-speech-v559.css">
 <script src="./assets/hsk2-speech-v559.js"></script>
-<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css?v=2">
+<link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css?v=4">
+<link rel="stylesheet" href="./assets/hsk2-hsk1-light-standard-v1.css?v=3">
+<style>
+html.course-layout body.hsk2-jade-lesson[data-pg-hsk2-light] #app#app #pg433#pg433 .pg433-topline{grid-template-columns:44px minmax(0,1fr) auto!important}
+html.course-layout body.hsk2-jade-lesson[data-pg-hsk2-light] #app#app #pg433#pg433 .pg433-title{display:grid!important;grid-template-rows:auto auto!important;align-items:start!important;gap:1px!important}
+html.course-layout body.hsk2-jade-lesson[data-pg-hsk2-light] #app#app #pg433#pg433 .pg433-title::before{display:none!important}
+html.course-layout body.hsk2-jade-lesson[data-pg-hsk2-light] #app#app #pg433#pg433 .pg433-title strong{display:block!important;font:800 clamp(16px,4.7vw,21px)/1.12 Arial,system-ui,sans-serif!important;color:#542379!important;text-shadow:none!important;white-space:normal!important}
+html.course-layout body.hsk2-jade-lesson[data-pg-hsk2-light] #app#app #pg433#pg433 .pg433-title small{display:block!important;font:400 10px/1.25 Arial,system-ui,sans-serif!important;color:#805c97!important;text-shadow:none!important;white-space:nowrap!important}
+html.course-layout body.hsk2-jade-lesson[data-pg-hsk2-light] #app#app #pg433#pg433 .pg433-back,html.course-layout body.hsk2-jade-lesson[data-pg-hsk2-light] #app#app #pg433#pg433 .pg433-pill{background:#fff6ff!important;color:#57277c!important;border:1px solid #e9c7f4!important;box-shadow:0 2px 4px #b883d54a!important;text-shadow:none!important}
+
+/* Final light-theme correction: controls inherited the old jade button skin. */
+html.course-layout body[data-pg-hsk2-light] #app#app #pg433#pg433 .pg433-header .pg433-topline > button.pg433-back,
+html.course-layout body[data-pg-hsk2-light] #app#app #pg433#pg433 .pg433-header .pg433-topline > .pg433-pill {
+  background:#fff6ff!important;background-image:none!important;color:#57277c!important;
+  border:1px solid #e9c7f4!important;border-bottom:1px solid #e9c7f4!important;
+  box-shadow:0 2px 4px #b883d54a!important;text-shadow:none!important;
+}
+html.course-layout body[data-pg-hsk2-light] #app#app #pg433#pg433 .pg433-header .pg433-topline > button.pg433-back {
+  border-radius:50%!important;
+}
+</style>
 </head>
-<body class="hsk2-jade-lesson">
+<body class="hsk2-jade-lesson" data-pg-hsk2-light>
 <div class="app" id="app">
   <header class="head">
     <div class="lesson-bar">
@@ -2269,6 +2289,7 @@ const back = document.getElementById('back');
 const next = document.getElementById('next');
 let counter;
 let chapter;
+let progress;
 if (courseMode) {
   const frame = document.createElement('div');
   frame.id = 'pg433';
@@ -2282,13 +2303,23 @@ if (courseMode) {
   top.parentElement.className = 'pg433-header';
   headBack.className = 'pg433-back';
   headBack.textContent = '‹';
+  for (const [property,value] of Object.entries({background:'#fff6ff',color:'#57277c',border:'1px solid #e9c7f4',boxShadow:'0 2px 4px #b883d54a',textShadow:'none'})) headBack.style.setProperty(property.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important');
   headLabel.className = 'pg433-title';
   headLabel.removeAttribute('id');
-  headLabel.innerHTML = '<small>HSK 2 · Урок 9</small><strong>Здоровье и самочувствие</strong>';
+  headLabel.innerHTML = '<span class="pg2-light-brand"><strong>Здоровье и самочувствие</strong><small>HSK 2 · Урок 9</small></span>';
   chapter = document.createElement('span');
   chapter.className = 'pg433-pill';
   chapter.textContent = 'Урок 9 · Здоровье и самочувствие';
+  for (const [property,value] of Object.entries({background:'#fff6ff',color:'#57277c',border:'1px solid #e9c7f4',boxShadow:'0 2px 4px #b883d54a',textShadow:'none'})) chapter.style.setProperty(property.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important');
   top.append(chapter);
+  progress = document.createElement('div');
+  progress.className = 'pg2-light-progress';
+  progress.setAttribute('role','progressbar');
+  progress.setAttribute('aria-label','Этап урока');
+  progress.setAttribute('aria-valuemin','1');
+  progress.setAttribute('aria-valuemax','5');
+  progress.append(document.createElement('span'));
+  nav.before(progress);
   nav.innerHTML = courseSections.map(({name,steps},i) =>
     '<button type="button" data-step="' + steps[0] + '"><b>' + (i+1) + '</b><span>' + name + '</span></button>').join('');
   workspace.className = 'pg433-content';
@@ -2531,6 +2562,8 @@ function render(resetScroll = false) {
     chapter.textContent = indicator;
     chapter.setAttribute('aria-label', counter.title);
     nav.style.setProperty('--pg2-progress', (number * 100 / total) + '%');
+    progress.setAttribute('aria-valuenow', String(number));
+    progress.firstElementChild.style.width = (number * 100 / total) + '%';
   } else headLabel.textContent = 'HSK 2 · Урок 9 · Шаг ' + step + ' из 8';
   headBack.disabled = false;
   stepButtons.forEach((button,index) => {
