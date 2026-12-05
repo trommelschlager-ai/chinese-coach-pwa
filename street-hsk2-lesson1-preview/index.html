@@ -563,7 +563,7 @@ function messageReplyFits(value){
  if(!t)return false;
  if(/你是老师吗|老师|你忙吗/.test(t))return false;
  return /^(?:你先忙吧|那你先忙吧|你先忙|你忙吧|先忙吧|先忙你的吧|好的加油|好加油|好的你先忙吧|好你先忙吧|好吧晚点聊|好的晚点聊|行晚点聊|没问题晚点聊|好晚点聊|好的辛苦了|辛苦了|好的没问题)$/.test(t)
-  ||((/好|好的|行|没问题/.test(t))&&/加油|晚点聊|先忙|辛苦/.test(t));
+  ||((/我知道|好|行|没问题|没关系|不着急|你先|那你先/.test(t))&&/忙|工作|晚点聊|回头聊|之后聊|等你|忙完|加油|辛苦/.test(t));
 }
 function sendMessage(value){
  const t=String(value||'').trim();if(!t){say('Сначала выбери или напиши ответ.','bad');return}
