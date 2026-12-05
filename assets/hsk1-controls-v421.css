@@ -2,7 +2,7 @@
 :is([data-pg-hsk1="1"],[data-pg-hsk1="2"],[data-pg-hsk1="3"],[data-pg-hsk1="4"]) [data-pg-control]{box-sizing:border-box;border:1px solid #ceb4e6!important;border-radius:18px!important;min-height:44px;padding:10px 15px;font-size:15px;font-weight:800;line-height:1.25;text-decoration:none;touch-action:manipulation;transition:transform .1s,box-shadow .1s,filter .1s}
 [data-pg-hsk1] [data-pg-control="primary"]{background:linear-gradient(#fff5b0,#ffdc67 55%,#efbc37)!important;color:#582d65!important;border-color:#e2b64c!important;text-shadow:0 1px #fff9!important;box-shadow:0 4px 0 #c79836,0 6px 10px #b28d4030,inset 0 1px 2px #fff!important}
 [data-pg-hsk1] [data-pg-control="secondary"]{background:linear-gradient(#fff8ff,#edddfb)!important;color:#62417e!important;border-color:#cdb2e4!important;text-shadow:none!important;box-shadow:0 4px 0 #c2a5d8,0 6px 10px #9b77b333,inset 0 1px 2px #fff!important}
-[data-pg-hsk1] [data-pg-control="audio"]{background:linear-gradient(#f3fcff,#cfeeff)!important;color:#225778!important;border-color:#a4d4ed!important;text-shadow:none!important;box-shadow:0 4px 0 #9fcce3,0 6px 10px #739eb733,inset 0 1px 2px #fff!important}
+[data-pg-hsk1] [data-pg-control="audio"],[data-pg-hsk1] [data-pg-control="mic"]{background:linear-gradient(#fff1fc,#ffe3f8 58%,#f8d3ee)!important;color:#542379!important;border-color:#ffb5e6!important;text-shadow:none!important;box-shadow:0 3px 0 #e7afd0,0 6px 12px #9f558b24,inset 0 1px 2px #fff!important}
 [data-pg-hsk1] [data-pg-control]:not(:disabled):active{translate:none!important;transform:translateY(3px)!important;box-shadow:0 1px 0 #a893b2,inset 0 1px 3px #66547722!important;filter:brightness(.98)}
 [data-pg-hsk1] [data-pg-control]:disabled{opacity:.45!important;cursor:not-allowed;transform:none!important;box-shadow:0 1px 2px #9f8cac44!important}
 [data-pg-hsk1] [data-pg-control]:focus-visible{outline:3px solid #9256bf;outline-offset:3px}
@@ -20,4 +20,8 @@
 [data-pg-hsk1="4"] .pg4-repeat-tools>div{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 @media(prefers-reduced-motion:reduce){[data-pg-hsk1] [data-pg-control]{transition:none}}
 /* v422: keep former white speaker artwork legible on pale audio buttons. */
-[data-pg-hsk1] [data-pg-control="audio"] :is(img,svg){filter:brightness(0)!important}
+[data-pg-hsk1] [data-pg-control="audio"] img{filter:brightness(0)!important}
+[data-pg-hsk1] [data-pg-control="audio"] svg,[data-pg-hsk1] [data-pg-control="audio"] svg *{filter:none!important;color:#542379!important;fill:#542379!important;stroke:#542379!important}
+[data-pg-hsk1] [data-pg-control="mic"] :is(img,svg),[data-pg-hsk1] [data-pg-control="mic"] svg *{filter:none!important;color:#542379!important;fill:#542379!important;stroke:#542379!important}
+
+/* Shared plum speaker/microphone icon palette across the HSK1 lesson controls. */
