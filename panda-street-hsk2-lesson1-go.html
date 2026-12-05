@@ -405,7 +405,7 @@ let conversation=null,callLine=null,callPhase='idle',callFeedback='',callHint=fa
 function callScreen(){
  if(callPhase==='idle')return card('<div class="street-call"><img class="street-portrait" src="'+approvedPandaArt+'" alt="Panda Street"><strong>Panda Street</strong><p>熊猫来电</p><p>Входящий звонок · Урок 1</p><div class="buttons"><button class="soft" data-call-end>Отклонить</button><button class="soft primary" data-call-start>Ответить</button></div></div>');
  if(callPhase==='ended')return card('<h2>Разговор завершён</h2><p>'+esc(callFeedback)+'</p><div class="buttons"><button class="soft primary" data-call-start>Повторить звонок</button></div>');
- const q=callLine;return card('<img class="street-portrait" src="'+approvedPandaArt+'" alt="Panda Street"><div class="speech-card"><strong>'+esc(q.zh)+'</strong>'+(callPy?'<p>'+esc(q.py)+'</p>':'')+(callRu?'<p>'+esc(q.ru)+'</p>':'')+'</div><div class="buttons">'+playBtn(q.zh)+'<button class="soft" data-call-py>Пиньинь</button><button class="soft" data-call-ru>Перевод</button><button class="soft" data-call-hint>Подсказка</button></div>'+(callHint?'<p class="small">还行吧 · 我有点忙 · 工作很忙 · 没睡好 · 我想休息一下</p>':'')+'<label>Твой ответ<textarea id="street-call-answer" rows="1" placeholder="Напиши или произнеси по-китайски"></textarea></label><div class="buttons"><button class="soft" data-asr="street-call-answer">🎙 Говорить</button><button class="soft primary" data-call-send>Отправить</button><button class="soft" data-call-end>Завершить</button></div><p class="small" role="status">'+esc(callFeedback)+'</p><p class="small">Распознавание речи зависит от браузера. Проверка тонов не подключена.</p>')}
+ const q=callLine;const hints={'最近怎么样？':'还行吧 · 我有点忙 · 我有点累','你在忙什么呢？':'工作很忙 · 在上班','为什么有点累？':'没睡好 · 工作很忙','最近有什么好事吗？':'没什么好事 · 没啥事儿','最近工作怎么样？':'还行 · 工作很忙','你想休息一下吗？':'我想休息一下 · 不想休息'};return card('<img class="street-portrait" src="'+approvedPandaArt+'" alt="Panda Street"><div class="speech-card"><strong>'+esc(q.zh)+'</strong>'+(callPy?'<p>'+esc(q.py)+'</p>':'')+(callRu?'<p>'+esc(q.ru)+'</p>':'')+'</div><div class="buttons">'+playBtn(q.zh)+'<button class="soft" data-call-py>Пиньинь</button><button class="soft" data-call-ru>Перевод</button><button class="soft" data-call-hint>Подсказка</button></div>'+(callHint?'<p class="small">'+esc(hints[q.zh]||'你呢？ · 再说一遍')+'</p>':'')+'<label>Твой ответ<textarea id="street-call-answer" rows="1" placeholder="Напиши или произнеси по-китайски"></textarea></label><div class="buttons"><button class="soft" data-asr="street-call-answer">🎙 Говорить</button><button class="soft primary" data-call-send>Отправить</button><button class="soft" data-call-end>Завершить</button></div><p class="small" role="status">'+esc(callFeedback)+'</p><p class="small">Распознавание речи зависит от браузера. Проверка тонов не подключена.</p>')}
 function speaking(){return card('<div class="speech-card"><strong>最近怎么样？</strong><p>Zuìjìn zěnmeyàng?</p><p>Как дела в последнее время?</p></div><p>Представь: ты встретил знакомого на китайской улице. Ответь о себе, объясни причину, если можешь, и задай встречный вопрос.</p><label>Твой ответ<textarea id="street-challenge" rows="3" placeholder="Твой ответ по-китайски">'+esc(state.challenge||'')+'</textarea></label><div class="buttons"><button class="soft" data-asr="street-challenge">🎙 Говорить</button><button class="soft primary" data-challenge-check>Проверить смысл</button></div><p class="small">Оценка текста, не тонов.</p>')}
 function summary(){return finalQuizCard()+card('<h2>8 слов урока</h2><div class="street-review">'+words.map(w=>'<div><strong>'+esc(w[0])+'</strong><small>'+esc(w[1])+' · '+esc(w[2])+'</small>'+playBtn(w[0])+'</div>').join('')+'</div><p class="small">Ошибки итогового теста: '+Object.keys(state.finalErrors).length+'. '+(Object.keys(state.finalErrors).length?'Повтори вопросы, где ошибся.':'Продолжай практиковать свободные ответы.')+'</p><button class="soft" data-extra-writing>✍ Пропись (по желанию)</button>')+card('<h2>Твоя история</h2>'+(state.recap?.length?state.recap.map(x=>'<div class="example"><strong>'+esc(x.zh)+'</strong><span class="py">'+esc(x.py)+'</span><span class="ru">'+esc(x.ru)+'</span></div>').join(''):'<p>Пройди разговор или Street Challenge, чтобы составить историю.</p>')+'<p class="small">Аудирование: '+Math.max(0,state.listen-Object.keys(state.audioReadFallbacks||{}).length)+' из '+listening.length+' на слух; конструктор: '+state.built+' из '+builds.length+'.</p>')+(state.done?card('<div class="buttons"><button class="soft primary" data-restart-lesson>↻ Повторить урок</button></div>'):'')}
 const screens=[cover,()=>vocab([0,4]),()=>vocab([4,8]),examples,()=>rule([0,3]),listen,tone,dialogue,messageScreen,callScreen,builder,writing,speaking,summary];
@@ -423,23 +423,23 @@ function prepareWriter(){
 }
 function refresh(){
  if(media?.state==='recording')media.stop();
- stopAudio();stopWriter();listenReady=false;const n=state.step;
+ stopAudio();stopWriter();listenReady=false;const n=state.step;if(n!==9&&callPhase==='active'){callEpoch++;callPhase='ended';callFeedback='Звонок завершён.';}
  shell.dataset.step=String(n);shell.dataset.callPhase=callPhase;state.maxStep=Math.max(state.maxStep,n);
  const [k,h,d]=titles[n];label.textContent=k;title.textContent=h;sub.textContent=d;
  document.title='Урок '+lesson+' · '+h+' — Panda Street HSK2';
- const position=route.indexOf(n);count.textContent=n===0?'Урок 1':n===11?'Доп.':position+' из 12';bar.style.width=(Math.max(0,position)/12*100)+'%';
+ const position=route.indexOf(n);bar.parentElement?.setAttribute('aria-valuenow',String(Math.max(0,position)));count.textContent=n===0?'Урок 1':n===11?'Доп.':position+' из 12';bar.style.width=(Math.max(0,position)/12*100)+'%';
  const scene=streetScene(n);stage.innerHTML=([1,2,3,5,8,12].includes(n)?scene:'')+screens[n]()+([4,6,7,10,11,13].includes(n)?scene:'');say('');
  prev.disabled=n===0;
- next.disabled=(n===2&&wordQuizOpen&&state.wordQuiz<8)||(n===4&&Object.keys(state.grammarQuiz).length<3)||(n===5&&state.listen<listening.length)||(n===10&&state.built<builds.length)||(n===13&&!state.quizPassed);
- next.textContent=n===2&&!wordQuizOpen&&state.wordQuiz<8?'Проверить слова →':n===0?'Начать урок →':n===13?'✓ Завершить урок':n===11?'Вернуться к уроку →':'Дальше →';
+ next.disabled=(n===2&&wordQuizOpen&&state.wordQuiz<8)||(n===4&&!state.grammarQuiz[grammarPage])||(n===5&&state.listen<listening.length)||(n===10&&state.built<builds.length)||(n===13&&!state.quizPassed);
+ next.textContent=n===4&&grammarPage<2?'Следующее правило →':n===2&&!wordQuizOpen&&state.wordQuiz<8?'Проверить слова →':n===0?'Начать урок →':n===13?(state.done?'На обложку →':'✓ Завершить урок'):n===11?'Вернуться к уроку →':'Дальше →';
  scroll.scrollTop=0;save();recorderButtons();
  if(n===11)prepareWriter();if(n===6){drawStreetPitch();loadStreetReference()}
 }
 function advance(dir){
  if(dir===1&&next.disabled)return;
  if(dir<0&&state.step===0)return;
- if(dir===1&&state.step===13){done();say('✓ Урок завершён!','good');return}
- if(state.step===11){state.step=writingReturn;refresh();return}if(state.step===2&&dir===1&&!wordQuizOpen&&state.wordQuiz<8){wordQuizOpen=true;refresh();return}const index=route.indexOf(state.step);state.step=route[Math.max(0,Math.min(route.length-1,index+dir))];refresh();
+ if(dir===1&&state.step===13){if(state.done){state.step=0;refresh();return}done();refresh();say('✓ Урок завершён!','good');return}
+ if(state.step===11){state.step=writingReturn;refresh();return}if(state.step===2&&dir<0&&wordQuizOpen){wordQuizOpen=false;refresh();return}if(state.step===4&&dir===1&&grammarPage<2){grammarPage++;refresh();return}if(state.step===4&&dir<0&&grammarPage>0){grammarPage--;refresh();return}if(state.step===2&&dir===1&&!wordQuizOpen&&state.wordQuiz<8){wordQuizOpen=true;refresh();return}const index=route.indexOf(state.step);state.step=route[Math.max(0,Math.min(route.length-1,index+dir))];refresh();
 }
 
 let pitchRef=null,pitchUser=null,pitchMessage='Послушай образец и запиши свой голос.',pitchEpoch=0,pitchRefPending=null;
@@ -504,7 +504,7 @@ async function record(){
 }
 stage.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
- if(b.hasAttribute('data-street-jump')){const target=Number(b.dataset.streetJump);if(streetMenu.some(x=>x[2]===target)){state.step=target;refresh()}return}
+ if(b.hasAttribute('data-street-jump')){const target=Number(b.dataset.streetJump);if(streetMenu.some(x=>x[2]===target)){if(target===2)wordQuizOpen=false;state.step=target;refresh()}return}
  if(b.hasAttribute('data-phrase-prev')){phrasePage=Math.max(0,phrasePage-1);refresh();return}if(b.hasAttribute('data-phrase-next')){phrasePage=Math.min(Math.ceil(phrases.length/3)-1,phrasePage+1);refresh();return}
  if(b.hasAttribute('data-word-open')){wordQuizOpen=true;refresh();return}
  if(b.hasAttribute('data-word-check')){if(Number(b.dataset.wordCheck)===state.wordQuiz){state.wordQuiz++;save();refresh();say('✓ Верно!','good')}else say('Попробуй ещё раз.','bad');return}
@@ -522,7 +522,7 @@ stage.addEventListener('click',e=>{
  if(b.hasAttribute('data-call-start')){conversation=window.StreetOriginalDialogue.createLessonConversation();callLine=conversation.reset();callPhase='active';callFeedback='';callHint=false;refresh();const id=++callEpoch;setTimeout(()=>{if(id===callEpoch&&state.step===9&&callPhase==='active')play(callLine.zh)},1000);return}
  if(b.hasAttribute('data-call-end')){callEpoch++;stopAudio();callPhase='ended';callFeedback='Звонок завершён.';refresh();return}
  if(b.hasAttribute('data-call-py')||b.hasAttribute('data-call-ru')||b.hasAttribute('data-call-hint')){const t=document.getElementById('street-call-answer')?.value||'';if(b.hasAttribute('data-call-py'))callPy=!callPy;if(b.hasAttribute('data-call-ru'))callRu=!callRu;if(b.hasAttribute('data-call-hint'))callHint=!callHint;refresh();document.getElementById('street-call-answer').value=t;return}
- if(b.hasAttribute('data-call-send')){const t=document.getElementById('street-call-answer')?.value||'';const r=conversation.reply(t);callFeedback=r.message||'';if(r.accepted){state.recap=conversation.summary();save();if(r.kind==='end')callPhase='ended';if(r.prompt)callLine=r.prompt;refresh();if(r.panda?.zh)play(r.panda.zh)}else{say(callFeedback,'bad')}return}
+ if(b.hasAttribute('data-call-send')){const t=document.getElementById('street-call-answer')?.value||'';const r=conversation.reply(t);callFeedback=r.message||'';if(r.accepted){state.recap=conversation.summary();save();if(r.kind==='end')callPhase='ended';if(r.prompt)callLine=r.prompt;refresh();if(r.reciprocal?.zh)play(r.reciprocal.zh,'male',ok=>{if(ok&&state.step===9&&r.panda?.zh)play(r.panda.zh)});else if(r.panda?.zh)play(r.panda.zh)}else{say(callFeedback,'bad')}return}
  if(b.hasAttribute('data-asr')){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){say('Распознавание недоступно. Введи ответ текстом.','bad');return}const target=b.dataset.asr,at=state.step;try{const rec=new R();rec.lang='zh-CN';rec.interimResults=false;rec.onresult=e=>{if(state.step===at){const el=document.getElementById(target);if(el)el.value=e.results[0][0].transcript;say('Проверь распознанный текст и отправь ответ.')}};rec.onerror=()=>say('Не удалось распознать речь.','bad');rec.start()}catch{say('Не удалось запустить микрофон.','bad')}return}
  if(b.hasAttribute('data-challenge-check')){const t=document.getElementById('street-challenge')?.value||'';state.challenge=t;const r=window.StreetOriginalDialogue.assessChallenge(t);if(r.complete){state.recap=window.StreetOriginalDialogue.recapChallenge(t);save();say('✓ Ответ и встречный вопрос приняты.','good')}else{save();say('Добавь ответ о себе и встречный вопрос 你呢？','bad')}return}
  if(b.hasAttribute('data-play')){
@@ -594,7 +594,7 @@ stage.addEventListener('click',e=>{
   stopAudio();try{audio=new Audio(micUrl);audio.play().catch(()=>say('Не удалось воспроизвести запись.','bad'))}catch{}return;
  }
  if(b.hasAttribute('data-final-retry')){
-  state.finalStep=0;state.finalFirstTry=0;state.finalErrors={};state.finalLegacy=false;
+  state.quizPassed=false;state.finalStep=0;state.finalFirstTry=0;state.finalErrors={};state.finalLegacy=false;
   save();refresh();return;
  }
  if(b.hasAttribute('data-final')){
@@ -604,7 +604,7 @@ stage.addEventListener('click',e=>{
   if(selected!==q.correct){state.finalErrors[i]=true;save();say('Пока неверно. '+q.explain,'bad');return;}
   if(!state.finalErrors[i])state.finalFirstTry++;
   state.finalStep++;
-  if(state.finalStep>=finalChecks.length){state.quizPassed=true;done();}
+  if(state.finalStep>=finalChecks.length){state.quizPassed=true;save();}
   else save();
   refresh();say('✓ Правильно! '+q.explain,'good');
   return;
