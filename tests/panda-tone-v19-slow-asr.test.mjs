@@ -219,3 +219,12 @@ test('V31 diagnostic counts actual measured points and retains missing/partial d
  assert.equal(e.syllables[0].maxGapMs,10);
  assert.deepEqual(describeToneEvidence({status:'unavailable'}).syllables,[]);
 });
+
+test('V33 fixed student reply suggestion is not a recognition or acceptance',async()=>{
+ const {suggestFixedReplyFromSuffix}=await import('../assets/panda-tone-local-asr-v1.mjs');
+ const allowed=['我是学生。'];
+ for(const text of ['只学生','学生','是学生','我学生'])assert.deepEqual(suggestFixedReplyFromSuffix({text},allowed),{text:'我是学生',confidence:null,source:'fixed-reply-suffix'});
+ for(const text of ['我不是学生','你是学生','他是学生','学生吗','医生','我是学生',''])assert.equal(suggestFixedReplyFromSuffix({text},allowed),null);
+ assert.equal(suggestFixedReplyFromSuffix({text:'只学生'},['我是学生','我不是学生']),null);
+ assert.equal(suggestFixedReplyFromSuffix({text:'只学生'},[]),null);
+});
