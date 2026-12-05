@@ -214,9 +214,15 @@ async function mount(){
   const elapsed=Math.max(0,Math.floor((Date.now()-started)/1000));
   q('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');
   const speaking=cs.voiceBusy||snap.pose==='talking';
-  q('.pgc-phase').textContent=speaking?'Панда говорит…':snap.active?'Панда слушает…':cs.done?'Диалог завершён':'Твой ответ';
-  q('.pgc-speak').disabled=speaking||cs.done||['loading','processing'].includes(pilot.tone?.()?.status)||(!snap.active&&pilot.tone?.()?.status==='recording');q('.pgc-speak').classList.toggle('recording',snap.active);
-  q('.pgc-speak span').textContent=snap.active?'Стоп':'Говорить';q('.pgc-speak').setAttribute('aria-label',snap.active?'Остановить запись':'Говорить');
+  const toneStatus=pilot.tone?.()?.status,localModelState=cs.localModelState;
+  const sherpaMode=localModelState!==null&&localModelState!==undefined;
+  const preparing=sherpaMode&&localModelState==='loading';
+  const analyzing=sherpaMode&&toneStatus==='processing';
+  const connecting=sherpaMode&&snap.active&&!preparing&&!analyzing&&toneStatus!=='recording';
+  const micRecording=snap.active&&(!sherpaMode||toneStatus==='recording');
+  q('.pgc-phase').textContent=speaking?'Панда говорит…':analyzing?'Анализ записи…':preparing?'Подготовка модели…':connecting?'Подключение микрофона…':micRecording?'Панда слушает…':cs.done?'Диалог завершён':sherpaMode&&localModelState==='error'?'Модель не загружена. Повтори попытку.':'Твой ответ';
+  q('.pgc-speak').disabled=speaking||cs.done||preparing||connecting||['loading','processing'].includes(toneStatus)||(!snap.active&&toneStatus==='recording');q('.pgc-speak').classList.toggle('recording',micRecording);
+  q('.pgc-speak span').textContent=micRecording?'Стоп':'Говорить';q('.pgc-speak').setAttribute('aria-label',micRecording?'Остановить запись':'Говорить');
   q('.pgc-repeat').disabled=!snap.audioAvailable||cs.voiceBusy;
   q('.pgc-speed span').textContent=String(rate)+'×';q('.pgc-speed').setAttribute('aria-label','Скорость '+rate+'×');
   const statusText=tonePilot?(snap.status||'').replace(/Тоны (?:произношения |по тексту )?не оценивались\.?/g,'').trim():snap.status||'';if(q('.pgc-status').textContent!==statusText)q('.pgc-status').textContent=statusText;if(q('.pgc-feedback').textContent!==(snap.feedback||''))q('.pgc-feedback').textContent=snap.feedback||'';
