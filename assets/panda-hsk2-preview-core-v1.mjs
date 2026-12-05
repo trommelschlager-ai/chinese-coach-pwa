@@ -1,3 +1,4 @@
+import {courseDayToneEnabled,reviewedDayToneReply} from './panda-tone-course-gate-v1.mjs';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
 import {friendlyIntroduction,everydayMeaning} from './panda-everyday-meaning-v515.mjs?v=543';
@@ -42,7 +43,8 @@ const dayParams=new URLSearchParams(location.search);
 const dayLaunch=dayParams.get('practice')==='day';
 const callPilot=dayParams.get('call')==='1'&&!dayParams.has('scenario')&&((dayLaunch&&dayParams.get('from')==='hsk2-lesson1')||(dayParams.get('lesson')==='1'&&dayParams.get('from')==='hsk1-first'));
 let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0,localAsrPending=false,pendingLocalTone=null;
-const callTone=callPilot&&!dayLaunch&&dayParams.get('tone')==='1'?createCallToneCapture():null;
+const dayTonePilot=courseDayToneEnabled(dayParams);
+const callTone=callPilot&&(!dayLaunch||dayTonePilot)&&dayParams.get('tone')==='1'?createCallToneCapture():null;
 if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent=dayParams.get('localasr')==='1'?'При включённой проверке тонов китайская модель (около 42 МБ) загружается на устройство. Голос обрабатывается локально и не сохраняется. Если отключить проверку тонов, браузер может отправлять звук своей внешней службе распознавания.':'Распознавание выполняет браузер и может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
 let callConnected=false,callSeq=0,callRate=dayLaunch?1:.8,callSinkId='';
 let callVoice=null,callHints=null,callUtterance=null;
@@ -990,7 +992,8 @@ async function startLocalToneAnswer(){
     // An exact approved response to this actual question is accepted as text,
     // even if Vosk lacks a confidence score. No guessed words or tone grades.
     const question=conversation.lines[state.step],visible=current();
-    const exact=!!(!state.dayMode&&!hsk2&&state.mode==='short'&&!state.done&&!state.fullAnswer&&normalize(question?.panda)===normalize(visible?.hanzi||visible?.panda)&&callHints?.matchClassicHint(question?.panda,text));
+    const dayExact=dayTonePilot&&state.dayMode&&reviewedDayToneReply({text,step:state.dayStep,mini:state.dayMini,visible:visible?.hanzi||visible?.panda,prompt:state.prompt?.line?.hanzi,done:state.dayDone,resuming:state.dayResumeStep!==null});
+    const exact=dayExact||!!(!state.dayMode&&!hsk2&&state.mode==='short'&&!state.done&&!state.fullAnswer&&normalize(question?.panda)===normalize(visible?.hanzi||visible?.panda)&&callHints?.matchClassicHint(question?.panda,text));
     if(!exact&&(!Number.isFinite(confidence)||confidence<.65)){stopRecognition();$('message').value=text;note('Распознано неуверенно: '+text+'. Проверь текст и отправь.');return false;}
     state.confidence=Number.isFinite(confidence)?confidence:null;submit(text);state.confidence=null;return exact;
    },onDone:()=>{if(valid()){stopRecognition();showMicRecovery('Локальный анализ не завершён. Повтори или ответь текстом.')}}},endReason);
