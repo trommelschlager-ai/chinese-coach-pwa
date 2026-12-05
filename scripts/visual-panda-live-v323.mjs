@@ -21,7 +21,7 @@ try{
   await page.waitForFunction(()=>{const art=document.querySelector('.pg-premium-main-menu .pg-six-art');return art?.naturalWidth===844&&art.naturalHeight===1863});
   const hits=home.locator('.pg-six-hit');
   assert.equal(await hits.count(),6,'Six approved home hotspots');
-  assert.deepEqual(await hits.evaluateAll(els=>els.map(e=>e.getAttribute('href'))),['./hsk-course-cover.html','./hsk2-life-course.html?view=welcome','./panda-street-hsk1-map.html','./hsk2-life-course.html?view=map','./panda-voice-pilot.html','./panda-street-ai-preview.html']);
+  assert.deepEqual(await hits.evaluateAll(els=>els.map(e=>e.getAttribute('href'))),['./hsk-course-cover.html','./hsk-course-cover.html?level=2','./panda-street-hsk1-map.html','./hsk2-life-course.html?view=map','./panda-voice-pilot.html','./panda-street-ai-preview.html']);
   const layout=await home.evaluate(el=>{
    const stage=el.querySelector('.pg-six-stage').getBoundingClientRect();
    const screen=el.getBoundingClientRect(),images=[...el.querySelectorAll('.pg-six-art')];
