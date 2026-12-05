@@ -215,6 +215,34 @@ export function analyzePitchSupportedPrompt(buffer,tokens,{precomputedPitch=null
  return {...measureSyllables(points,tokens,intervals,'pitch-supported-research'),canAffectProgress:false};
 }
 
+// V30 research: an isolated, unvoiced late energy island can distort every
+// syllable boundary. Propose a narrower analysis region only; never modify
+// microphone PCM, recognition, or the deployed V29 result.
+export function analyzeDetachedTailPrompt(buffer,tokens,{precomputedPitch=null}={}){
+ const audio=readAudio(buffer,tokens);
+ if(!audio)return {status:'unsupported-input',syllables:[],points:[],grade:null,canAffectProgress:false};
+ const {frames,step}=energyFrames(audio.samples,audio.rate);
+ const region=speechRegion(frames);
+ const points=precomputedPitch??wordPitch(buffer);
+ const baseline=analyzePrompt(buffer,tokens,{precomputedPitch:points});
+ if(!region||baseline.status!=='candidate')return {...baseline,tailExcluded:false,canAffectProgress:false};
+ const gate=Math.max(.001,region.peak*.07),active=[];
+ for(let i=region.first;i<region.end;i++)if(frames[i]>=gate)active.push(i);
+ const voiced=points.filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.hz)&&p.hz>0);
+ let proposed=null;
+ for(let i=1;i<active.length;i++){
+  const a=active[i-1],b=active[i];
+  if((b-a-1)*step<.179999||(region.end-b)*step<.059999)continue;
+  if((a-region.first)*step<MIN_SECONDS*tokens.length)continue;
+  if(voiced.some(p=>p.t>=b*step)||voiced.filter(p=>p.t>=region.first*step&&p.t<a*step).length<8*tokens.length)continue;
+  proposed={first:region.first,end:a+1,peak:Math.max(...frames.slice(region.first,a+1))};break;
+ }
+ if(!proposed)return {...baseline,tailExcluded:false,canAffectProgress:false};
+ const intervals=partition(frames,proposed,step,tokens.length);
+ if(!intervals)return {...baseline,tailExcluded:false,canAffectProgress:false};
+ return {...measureSyllables(points,tokens,intervals,'detached-tail-research'),tailExcluded:true,originalEnd:region.end*step,proposedEnd:proposed.end*step,grade:null,canAffectProgress:false};
+}
+
 function measureSyllables(points, tokens, intervals, boundarySource) {
   return {
     status: 'candidate',
