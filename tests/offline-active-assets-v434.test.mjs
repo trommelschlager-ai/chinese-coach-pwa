@@ -16,7 +16,7 @@ test('every versioned JS/CSS reference on active learning screens is offline',()
   const html=read(page);
   const urls=[...html.matchAll(/(?:src|href)=["'](\.\/assets\/[^"']+\.(?:m?js|css)\?v=[^"']+)["']/g)].map(x=>x[1]);
   if(page==='hsk1-map.html'){
-   const arts=[...html.matchAll(/'([^']+\\.(?:webp|png))'/g)].map(x=>'./assets/'+x[1]).filter(x=>/hsk1-map-cartoon|family-cover/.test(x));
+   const arts=[...html.matchAll(/'([^']+\.(?:webp|png))'/g)].map(x=>'./assets/'+x[1]).filter(x=>/hsk1-map-cartoon|family-cover/.test(x));
    assert.equal(arts.length,7,'Current HSK1 map keeps seven inline lesson artwork references');
    for(const url of arts){
     assert(fs.existsSync(path.join(root,url.slice(2))),'Broken map artwork '+url);
