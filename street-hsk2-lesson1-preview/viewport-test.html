@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Street HSK2 responsive preview test</title>
+<style>
+html,body{margin:0;min-height:100%;background:#e9e9ed;font:14px Arial,sans-serif}
+body{display:grid;place-items:center}
+iframe{display:block;border:0;background:#faedf9;box-shadow:0 3px 18px #0003}
+</style>
+<script>
+const q=new URLSearchParams(location.search);
+const width=Math.min(480,Math.max(320,Number(q.get('w'))||393));
+const height=Math.min(1000,Math.max(560,Number(q.get('h'))||740));
+const step=Math.min(13,Math.max(0,Number(q.get('step'))||12));
+const key='panda-street-hsk2-go-engine-l1';
+localStorage.setItem(key,JSON.stringify({step,maxStep:step,challengeHistory:[],challengePhase:0,challengePrompt:null}));
+document.write('<iframe title="Panda Street lesson viewport" width="'+width+'" height="'+height+'" src="index.html?viewport='+Date.now()+'"></iframe>');
+</script>
