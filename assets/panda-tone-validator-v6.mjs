@@ -256,6 +256,22 @@ export function analyzeCallPromptV30(buffer,tokens,{precomputedPitch=null}={}){
  return {...proposal,boundarySource:'detached-tail-estimated',grade:null,canAffectProgress:false};
 }
 
+// V31 diagnostic only: report evidence for every estimated syllable without
+// storing microphone PCM or inferring correctness from frame counts.
+export function describeToneEvidence(analysis){
+ const points=Array.isArray(analysis?.points)?analysis.points.filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.hz)&&p.hz>0):[];
+ const fragments=partialVoicedEvidenceV29(analysis);
+ const syllables=(analysis?.syllables??[]).map((s,i)=>{
+  const local=points.filter(p=>p.t>=s.start&&p.t<s.end);
+  const ms=t=>Math.round(t*1000);
+  const span=local.length>1?local.at(-1).t-local[0].t:0;
+  let maxGap=0;
+  for(let j=1;j<local.length;j++)maxGap=Math.max(maxGap,local[j].t-local[j-1].t);
+  return {token:s.token,startMs:ms(s.start),endMs:ms(s.end),frames:local.length,spanMs:ms(span),maxGapMs:ms(maxGap),state:s.contour?'full':fragments[i]?'partial':'missing'};
+ });
+ return {boundarySource:analysis?.boundarySource??null,tailExcluded:analysis?.tailExcluded===true,originalEndMs:Number.isFinite(analysis?.originalEnd)?Math.round(analysis.originalEnd*1000):null,proposedEndMs:Number.isFinite(analysis?.proposedEnd)?Math.round(analysis.proposedEnd*1000):null,frames:points.length,syllables};
+}
+
 function measureSyllables(points, tokens, intervals, boundarySource) {
   return {
     status: 'candidate',
