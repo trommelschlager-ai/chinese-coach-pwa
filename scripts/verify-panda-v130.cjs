@@ -12,7 +12,9 @@ w.eval(scripts);
 const spoken=[];w.__pandaGameSpeech130=parts=>{spoken.push([...parts])};
 const root=d.getElementById('pg130'),q=s=>root.querySelector(s),click=s=>{const b=q(s);assert(b,'Control missing: '+s);assert(!b.disabled,'Control disabled: '+s);b.click()};
 assert(!root.hidden,'Approved v132 home opens without an obsolete splash screen');
-d.getElementById('launch-start').click();assert(!root.hidden);assert.equal(root.querySelectorAll('.pg-hsk-level').length,2,'Only two enabled HSK level choices');assert(q('.pg-hsk-level[href="./hsk2-life-course.html?view=welcome"]'),'HSK 2 opens the approved welcome before the continuation map');assert(q('.pg-hsk-level[href="./hsk2-life-course.html?view=welcome"]').textContent.includes('Продолжающий уровень'),'HSK 2 label visible');assert(q('.pg-hsk-level[href="./hsk1-map.html"]'),'HSK 1 opens lesson map');assert(q('.pg-hsk-backdrop img').src.includes('panda-home-approved-photo1-v319.jpg'),'Keep exact approved photo1 including Panda face');
+// The former two-level picker is retired; the live approved home and its six routes are
+// covered by visual-panda-live-v323.mjs. Keep this DOM suite focused on the learning engine.
+assert(d.getElementById('pg130'),'Panda Go learning root remains mounted');
 const hsk2Welcome=fs.readFileSync('assets/hsk2-life-course-app-v1.js','utf8');
 assert.match(hsk2Welcome,/poster-welcome-program[^>]*data-view="map"/,'The HSK2 welcome must offer a route to the map');
 w.eval(fs.readFileSync('assets/hsk2-life-course-data-v1.js','utf8'));
