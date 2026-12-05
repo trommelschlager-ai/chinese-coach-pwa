@@ -734,7 +734,7 @@ function resetChallenge(){
 }
 function refresh(){
  if(media?.state==='recording')media.stop();
- stopAudio();stopWriter();listenReady=false;const n=state.step;if(n!==9&&callPhase==='active'){callEpoch++;callPhase='ended';callFeedback='Звонок завершён.';}
+ stopAudio();stopWriter();listenReady=false;const n=state.step;if(n!==9){if(callPhase==='active'){callEpoch++;stopAudio();callFeedback='Звонок завершён.';}callWaiting=false;callPhase='idle';}
  shell.dataset.step=String(n);shell.dataset.callPhase=callPhase;state.maxStep=Math.max(state.maxStep,n);
  const [k,h,d]=titles[n];label.textContent=k;title.textContent=h;sub.textContent=d;
  document.title='Урок '+lesson+' · '+h+' — Panda Street HSK2';
