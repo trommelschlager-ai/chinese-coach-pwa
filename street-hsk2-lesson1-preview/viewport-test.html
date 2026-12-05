@@ -1,0 +1,7 @@
+<!doctype html><html><meta charset="utf-8"><title>Mobile viewport QA</title>
+<style>html,body{margin:0;width:100%;height:100%;background:#eee}body{display:grid;place-items:center}iframe{display:block;border:0;background:#fff}</style>
+<script>
+const q=new URLSearchParams(location.search),w=Math.min(480,Math.max(320,Number(q.get('w'))||393)),h=Math.min(1000,Math.max(560,Number(q.get('h'))||740)),step=Math.min(13,Math.max(0,Number(q.get('step'))||1));
+localStorage.setItem('panda-street-hsk2-go-engine-l1',JSON.stringify({step,maxStep:step,challengeHistory:[],challengePhase:0,challengePrompt:null,recap:[],finalErrors:{}}));
+document.write('<iframe title="Mobile QA" width="'+w+'" height="'+h+'" src="index.html?viewport='+Date.now()+'"></iframe>');
+</script></html>
