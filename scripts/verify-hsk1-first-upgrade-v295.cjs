@@ -75,9 +75,9 @@ const make=(saved, search='?preview=legacy')=>{
  dom.window.close();
 }
 {
- const route=new JSDOM(read('hsk1-map.html')).window;
- const search=new URL(route.document.querySelector('[data-num="1"]').getAttribute('href'),'https://panda.test').search;
- route.close();
+ const route=approvedMap.match(/function lessonURL\(index\)\{return '\.\/'\+lessons\[index\]\[4\]\+'([^']+)'\}/);
+ assert(route,'Current map must keep a versioned lesson route');
+ const search=route[1];
  const {d,dom}=make(null,search);
  const next=()=>d.querySelector('#pg-next').click();
  next();next();
