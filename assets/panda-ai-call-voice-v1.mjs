@@ -1,8 +1,9 @@
+import {createCallClipMeter} from './panda-call-animation-meter-v1.mjs';
 // Reusable classic HSK1/2 call voice controller; never used by Panda Street.
 import {lookupApprovedPandaVoice} from './panda-approved-voice-registry-v516.mjs?v=546';
 import {selectCallReaction} from './panda-ai-call-reactions-v1.mjs?v=2';
 
-export function createCallVoicePlayer({resolveLine,chooseReaction,audioFactory=src=>new Audio(src),stopMic=()=>{},onState=()=>{},onUtterance=()=>{},timeoutMs=12000,pilot=false}={}){
+export function createCallVoicePlayer({resolveLine,chooseReaction,audioFactory=src=>new Audio(src),stopMic=()=>{},onState=()=>{},onUtterance=()=>{},timeoutMs=12000,pilot=false,animateCharacter=false}={}){
  if(typeof resolveLine!=="function"||typeof chooseReaction!=="function")throw TypeError("Exact voice resolver and context selector required");
  let generation=0,active=null,lastId=null,busy=false,muted=false,sinkId='';
  const clear=()=>{if(active){const item=active;active=null;item.finish("cancelled");}};
@@ -10,9 +11,10 @@ export function createCallVoicePlayer({resolveLine,chooseReaction,audioFactory=s
  function playClip(src,rate,token,caption){return new Promise(resolve=>{
   if(token!==generation){resolve("cancelled");return}
   let a;try{a=audioFactory(src);a.playbackRate=rate;a.muted=muted;a.volume=1;if("preservesPitch" in a)a.preservesPitch=true;if(sinkId&&typeof a.setSinkId==='function')Promise.resolve(a.setSinkId(sinkId)).catch(()=>{});}catch{resolve("failed");return}
+  const meter=animateCharacter?createCallClipMeter(a,src):null;
   let timer,finished=false;
-  const finish=status=>{if(finished)return;finished=true;clearTimeout(timer);a.onplaying=a.onended=a.onerror=null;try{a.pause()}catch{}if(active?.audio===a)active=null;resolve(status);};
-  active={audio:a,finish};
+  const finish=status=>{if(finished)return;finished=true;meter?.dispose();clearTimeout(timer);a.onplaying=a.onended=a.onerror=null;try{a.pause()}catch{}if(active?.audio===a)active=null;resolve(status);};
+  active={audio:a,finish,meter};
   a.onplaying=()=>onUtterance(caption||null);a.onended=()=>finish("played");a.onerror=()=>finish("failed");
   timer=setTimeout(()=>finish("failed"),timeoutMs);
   const start=()=>{if(token!==generation){finish("cancelled");return}try{Promise.resolve(a.play()).catch(()=>finish("failed"))}catch{finish("failed")}};
@@ -53,6 +55,6 @@ export function createCallVoicePlayer({resolveLine,chooseReaction,audioFactory=s
   if(active?.audio&&typeof active.audio.setSinkId==='function')await active.audio.setSinkId(sinkId);
   return sinkId;
  }
- return Object.freeze({playTurn,cancel,isBusy:()=>busy,isMuted:()=>muted,setMuted,canSelectAudioOutput:()=>typeof globalThis.navigator?.mediaDevices?.selectAudioOutput==='function'&&typeof globalThis.HTMLMediaElement?.prototype?.setSinkId==='function',selectAudioOutput});
+ return Object.freeze({playTurn,cancel,isBusy:()=>busy,animationLevel:()=>active?.meter?.level()??0,isMuted:()=>muted,setMuted,canSelectAudioOutput:()=>typeof globalThis.navigator?.mediaDevices?.selectAudioOutput==='function'&&typeof globalThis.HTMLMediaElement?.prototype?.setSinkId==='function',selectAudioOutput});
 }
 export function createClassicCallVoice(options={}){return createCallVoicePlayer({...options,resolveLine:lookupApprovedPandaVoice,chooseReaction:selectCallReaction})}
