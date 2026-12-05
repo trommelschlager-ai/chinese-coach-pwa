@@ -584,6 +584,8 @@ try{
   if(completed||prior?.completed===true){state.done=true;state.quizPassed=true;state.finalStep=finalChecks.length;state.finalLegacy=true}
  }
 }catch{}
+// Explicit cover link: keep all achievements and exercise data, change only the entry screen.
+if(new URLSearchParams(window.location.search).get('start')==='cover'){state.step=0;}
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let audioRate=1;let audio=null,serial=0,writer=null,media=null,stream=null,micUrl=null,chunks=[],listenReady=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
