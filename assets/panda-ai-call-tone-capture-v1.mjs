@@ -1,3 +1,4 @@
+import {describeRecordedSignal,quietRetryInput} from './panda-tone-quiet-retry-v1.mjs';
 import {createToneEndpoint,trimToneMargins} from './panda-tone-endpoint-v1.mjs?v=13';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=17';
 // Only temporary local audio, after existing speech consent. Never upload,
@@ -43,7 +44,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
  }
  async function analyze(blob,id,target,referenceOnly=false,manual=false,local=null,endedAt=performance.now(),timing={}){
   const elapsed=()=>Math.round(performance.now()-endedAt);
-  let context=null,rawContour=[],previewDone=Promise.resolve(),previewTimer=0;
+  let context=null,rawContour=[],previewDone=Promise.resolve(),previewTimer=0,signal=null;
   try{
    if(!blob.size)throw Error('empty-recording');
    const C=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -53,6 +54,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    if(decoded.duration>18||decoded.duration<.12)throw Error('unsupported-duration');
    const rawSamples=Float32Array.from(decoded.getChannelData(0));
    const samples=local?trimToneMargins(rawSamples,decoded.sampleRate):rawSamples;
+   signal=describeRecordedSignal(samples,decoded.sampleRate,decoded.duration);
    const decodeMs=elapsed();
    worker??=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=22',import.meta.url),{type:'module'});
    const job=worker;const copy=Float32Array.from(samples);
@@ -61,15 +63,18 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    job.onmessage=e=>handlePreview(e.data);job.onerror=()=>{clearTimeout(previewTimer);finishPreview()};
    job.postMessage({phase:'prepare',preview:!!local,sampleRate:decoded.sampleRate,samples:copy},[copy.buffer]);if(!local){clearTimeout(previewTimer);finishPreview()}
    let contentAccepted=false,asrMs=null,transcriptMs=null,candidate=null,recognizedText=null,asrTiming=null;
-   if(local){const t=performance.now();const transcript=await local.recognize(samples,decoded.sampleRate);asrMs=Math.round(performance.now()-t);asrTiming=transcript.timing??null;if(id!==seq||!enabled||!local.valid())return;candidate=transcript.candidate?.text||null;recognizedText=transcript.text;target=callToneTarget(candidate||recognizedText);referenceOnly=!!candidate||!Number.isFinite(transcript.confidence)||transcript.confidence<.85;transcriptMs=elapsed();contentAccepted=local.onTranscript(transcript)===true;if(!target){await previewDone;if(id!==seq||!enabled)return;terminateWorker();publish('unavailable',{phrase:recognizedText,reason:recognizedText?'unsupported-phrase':'asr-no-text',rawContour,candidate,recognizedText,referenceOnly:true,...timing,decodeMs,asrMs,asrTiming,transcriptMs,analysisMs:elapsed()});return;}}
+   if(local){const t=performance.now();let transcript=await local.recognize(samples,decoded.sampleRate);
+    if(local.retryQuiet===true&&transcript.timing?.engine==='sherpa-zipformer-zh-14m'&&!transcript.text&&!transcript.candidate&&id===seq&&enabled&&local.valid()){
+     const retry=quietRetryInput(rawSamples,samples,decoded.sampleRate);
+     if(retry){const retryStart=performance.now();try{const second=await local.recognize(retry.samples,decoded.sampleRate);transcript={...second,confidence:null,timing:{...transcript.timing,retryMs:Math.round(performance.now()-retryStart),passes:2,retryGain:retry.gain,retryRestoredMargins:retry.restored}};}catch{transcript={...transcript,timing:{...transcript.timing,retryMs:Math.round(performance.now()-retryStart),passes:2,retryFailed:true}};}}
+    }asrMs=Math.round(performance.now()-t);asrTiming=transcript.timing??null;if(id!==seq||!enabled||!local.valid())return;candidate=transcript.candidate?.text||null;recognizedText=transcript.text;target=callToneTarget(candidate||recognizedText);referenceOnly=!!candidate||!Number.isFinite(transcript.confidence)||transcript.confidence<.85;transcriptMs=elapsed();contentAccepted=local.onTranscript(transcript)===true;if(!target){await previewDone;if(id!==seq||!enabled)return;terminateWorker();publish('unavailable',{phrase:recognizedText,reason:recognizedText?'unsupported-phrase':'asr-no-text',signal,rawContour,candidate,recognizedText,referenceOnly:true,...timing,decodeMs,asrMs,asrTiming,transcriptMs,analysisMs:elapsed()});return;}}
    // Record actual signal characteristics for diagnosis only. No grade from volume.
-   let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
-   const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
+   signal??=describeRecordedSignal(samples,decoded.sampleRate,decoded.duration);
    const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,evidence:data?.evidence??null,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual,contentAccepted,...timing,decodeMs,asrMs,asrTiming,transcriptMs,pitchMs:data?.pitchMs??null,analysisMs:elapsed(),candidate,recognizedText,rawContour})};
    job.onmessage=e=>{if(!handlePreview(e.data))complete(e.data)};job.onerror=()=>complete({reason:'worker-error'});
    workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),20000);
    job.postMessage({phase:'align',text:local?(candidate||recognizedText||target.zh):target.zh});
-  }catch(error){await previewDone;if(id===seq&&enabled){terminateWorker();const code=String(error?.message||'');const asrError=/^asr-[a-z-]+$/.test(code)?code:'unknown';publish('unavailable',{phrase:target?.zh||'',reason:local?'local-asr-failed':'decode-or-worker',asrError:local?asrError:null,rawContour,manual,referenceOnly:true,...timing,analysisMs:elapsed()})}}
+  }catch(error){await previewDone;if(id===seq&&enabled){terminateWorker();const code=String(error?.message||'');const asrError=/^asr-[a-z-]+$/.test(code)?code:'unknown';publish('unavailable',{phrase:target?.zh||'',reason:local?'local-asr-failed':'decode-or-worker',asrError:local?asrError:null,signal,rawContour,manual,referenceOnly:true,...timing,analysisMs:elapsed()})}}
   finally{if(local&&local.valid())local.onDone();if(context)try{await context.close()}catch{}}
  }
  function finish(text,confidence,referenceOnly=false,local=null,endReason='manual'){
