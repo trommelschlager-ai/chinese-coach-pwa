@@ -166,7 +166,7 @@ test('V29 preserves short observed fragments and real gaps without a tone verdic
 });
 
 test('V30 proposes a detached noise tail only when there is sufficient preceding pitch evidence',async()=>{
- const {analyzePrompt,analyzeDetachedTailPrompt}=await import('../assets/panda-tone-validator-v6.mjs');
+ const {analyzePrompt,analyzeDetachedTailPrompt,analyzeCallPromptV30}=await import('../assets/panda-tone-validator-v6.mjs');
  const rate=16000,tokens=Array.from('早上好');
  const samples=new Float32Array(rate*2);
  let seed=123456;
@@ -190,9 +190,18 @@ test('V30 proposes a detached noise tail only when there is sufficient preceding
  assert.deepEqual(samples,original);
  assert.equal(result.grade,null);
  assert.equal(result.canAffectProgress,false);
+ const selected=analyzeCallPromptV30(buffer,tokens,{precomputedPitch:points});
+ assert.equal(selected.syllables.filter(s=>s.contour).length,3);
+ assert.equal(selected.boundarySource,'detached-tail-estimated');
+ assert.equal(selected.grade,null);
+ assert.equal(selected.canAffectProgress,false);
+ assert.deepEqual(samples,original);
  const late=[...points,...Array.from({length:20},(_,i)=>({t:1.4+i*.01,hz:150}))];
  assert.equal(analyzeDetachedTailPrompt(buffer,tokens,{precomputedPitch:late}).tailExcluded,false);
+ assert.deepEqual(analyzeCallPromptV30(buffer,tokens,{precomputedPitch:late}),analyzePrompt(buffer,tokens,{precomputedPitch:late}));
  assert.equal(analyzeDetachedTailPrompt(buffer,tokens,{precomputedPitch:points.slice(0,10)}).tailExcluded,false);
  const noTail=Float32Array.from(samples,(v,i)=>i>=rate*1.1?0:v);
  assert.equal(analyzeDetachedTailPrompt({sampleRate:rate,getChannelData:()=>noTail},tokens,{precomputedPitch:points}).tailExcluded,false);
+ const cleanBuffer={sampleRate:rate,getChannelData:()=>noTail};
+ assert.deepEqual(analyzeCallPromptV30(cleanBuffer,tokens,{precomputedPitch:points}),analyzePrompt(cleanBuffer,tokens,{precomputedPitch:points}));
 });
