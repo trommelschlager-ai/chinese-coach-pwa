@@ -453,19 +453,19 @@ let audioRate=1;let audio=null,serial=0,writer=null,media=null,stream=null,micUr
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function done(){state.done=true;state.quizPassed=true;save();try{localStorage.setItem(DONE,JSON.stringify([TOPIC]))}catch{}}
 function say(message,kind=''){notice.textContent=message;notice.className='result '+kind;notice.hidden=!message}
-function stopAudio(){serial++;try{audio?.pause();audio.currentTime=0}catch{}audio=null;stage.querySelectorAll('[aria-busy]').forEach(b=>b.removeAttribute('aria-busy'))}
+function stopAudio(){serial++;try{audio?.pause();audio.currentTime=0}catch{}try{window.speechSynthesis?.cancel()}catch{}audio=null;stage.querySelectorAll('[aria-busy]').forEach(b=>b.removeAttribute('aria-busy'))}
 function resolve(hz){return audioMap[String(hz).replace(/[\s，。！？、,.?!]/g,'')]||null}
 function play(hz,role='male',onComplete=null){
  if(state.step===9){const line=stage.querySelector('.speech-card strong');if(line)line.setAttribute('data-speaking-text',hz)}
  if(media?.state==='recording'){say('Останови запись перед прослушиванием.','bad');onComplete?.(false);return}
- const src=resolve(hz);if(!src){say('Утверждённая запись пока недоступна.','bad');onComplete?.(false);return}
+ const src=resolve(hz);if(!src){const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance;if(!synth||!Utterance){say('Для этой реплики нет записи и синтез речи недоступен.','bad');onComplete?.(false);return}stopAudio();const token=serial,button=[...stage.querySelectorAll('[data-play]')].find(x=>x.dataset.play===hz);button?.setAttribute('aria-busy','true');try{const u=new Utterance(hz),voice=synth.getVoices().find(v=>/^zh(?:-|$)/i.test(v.lang));u.lang='zh-CN';if(voice)u.voice=voice;u.rate=audioRate;const finish=ok=>{if(token!==serial)return;button?.removeAttribute('aria-busy');if(!ok)say('Браузер не смог озвучить эту реплику.','bad');onComplete?.(ok)};u.onend=()=>finish(true);u.onerror=()=>finish(false);synth.speak(u)}catch{button?.removeAttribute('aria-busy');onComplete?.(false)}return}
  stopAudio();const token=serial;const button=[...stage.querySelectorAll('[data-play]')].find(x=>x.dataset.play===hz);
  button?.setAttribute('aria-busy','true');
  try{const a=new Audio(src);audio=a;a.preload='auto';a.preservesPitch=true;a.playbackRate=audioRate;const finish=ok=>{if(token!==serial)return;audio=null;button?.removeAttribute('aria-busy');if(!ok)say('Не удалось загрузить запись.','bad');onComplete?.(ok)};a.onended=()=>finish(true);a.onerror=()=>finish(false);a.play().catch(()=>finish(false))}catch{button?.removeAttribute('aria-busy');onComplete?.(false)}
 }
 function playBtn(hz,role='female'){
  const available=!!resolve(hz,role);
- return '<button type="button" class="audio" data-play="'+esc(hz)+'" data-role="'+role+'"'+(!available?' disabled title="Запись пока отсутствует"':'')+' aria-label="'+(available?'Слушать ':'Нет записи: ')+esc(hz)+'">🔊</button>';
+ return '<button type="button" class="audio" data-play="'+esc(hz)+'" data-role="'+role+'"'+(!available?' title="Если записи нет, будет использован голос браузера"':'')+' aria-label="Слушать '+esc(hz)+'">🔊</button>';
 }
 const wordArt={"最近":"panda-street-hsk2-word-zuijin.webp","怎么样":"panda-street-hsk2-word-zenmeyang.webp","还行":"panda-street-hsk2-word-haixing.webp","有点":"panda-street-hsk2-word-youdian.webp","累":"panda-street-hsk2-word-lei.webp","忙":"panda-street-hsk2-word-mang.webp","不错":"panda-street-hsk2-ref/word-approved-bucuo.webp","工作":"panda-street-hsk2-ref/word-approved-gongzuo.webp"};
 function word(w){
