@@ -27,7 +27,7 @@
 }
 
 #pg130 .pg-premium-main-menu .pg-six-stage {
-  width: min(100cqw, 100cqh * 844 / 1863);
+  width: min(100vw, 45.303dvh);
   aspect-ratio: 844 / 1863;
 }
 
