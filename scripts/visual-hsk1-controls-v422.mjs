@@ -7,7 +7,7 @@ fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox']});
 const lessons=[
  {n:1,url:'hsk1-first-v189.html',next:'#pg-next'},
- {n:2,url:'hsk1-second-v202.html',next:'#pg-next'},
+ {n:2,url:'hsk1-second-v203.html',next:'#pg-next'},
  {n:3,url:'hsk1-third-v212.html',next:'#pg3-next'},
  {n:4,url:'hsk1-fourth-v214.html',next:'#pg3-next'},
  {n:5,url:'hsk1-fifth-v227.html',next:'#pg5-next'},
@@ -20,7 +20,7 @@ try{
   page.on('pageerror',error=>{throw error});
   const response=await page.goto(base+'/'+lesson.url,{waitUntil:'load'});
   assert.equal(response?.status(),200,'HSK1 lesson '+lesson.n+' loads');
-  const audio=page.locator('button[data-pg-control="audio"],button.audio,button.pg4-audio,button.pg4-audio-icon,button.tone-play,button.sound-sm').first();
+  const audio=page.locator('button[data-pg-control="audio"],button[data-say],button.audio,button.pg4-audio,button.pg4-audio-icon,button.tone-play,button.sound-sm').first();
   let visible=await audio.isVisible().catch(()=>false);
   for(let i=0;i<4&&!visible;i++){
    const next=page.locator(lesson.next);
