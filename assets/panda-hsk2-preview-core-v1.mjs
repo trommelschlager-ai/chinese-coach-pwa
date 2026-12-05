@@ -1,3 +1,4 @@
+import {createCallClipMeter} from './panda-call-animation-meter-v1.mjs';
 import {courseDayToneEnabled,reviewedDayToneReply,courseHSK1Lesson,reviewedHSK1ToneReply,courseHSK1Hints} from './panda-tone-course-gate-v1.mjs';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
@@ -50,7 +51,7 @@ if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent
 let callConnected=false,callSeq=0,callRate=dayLaunch?1:.8,callSinkId='';
 let callVoice=null,callHints=null,callUtterance=null;
 if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=3')}catch{}}
-if(callPilot){try{const {createClassicCallVoice}=await import('./panda-ai-call-voice-v1.mjs?v=2');callVoice=createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onUtterance:line=>{callUtterance=line},onState:kind=>{document.documentElement.dataset.callVoice=kind}})}catch{document.documentElement.dataset.callVoice='unavailable'}}
+if(callPilot){try{const {createClassicCallVoice}=await import('./panda-ai-call-voice-v1.mjs?v=2');callVoice=createClassicCallVoice({pilot:true,animateCharacter:dayParams.get('animate')==='1',stopMic:()=>stopRecognition(),onUtterance:line=>{callUtterance=line},onState:kind=>{document.documentElement.dataset.callVoice=kind}})}catch{document.documentElement.dataset.callVoice='unavailable'}}
 function playCallLine(line,kind){
  if(!callPilot||!callConnected||!kind||!callVoice){if(line)play(line);return;}
  stopRecognition();stopAudio();const token=callSeq;
@@ -73,6 +74,7 @@ function observeSemanticPanda(line,owned=line?.analysis?.semanticPilot===true){
 const dayMini=Math.min(2,Math.max(0,Number(dayParams.get('mini'))||0));
 const rig=createPandaRig($('character'),$('panda-canvas'));
 let conversation,base,audio=null,audioFrame=0,audioBufferTimer=0,recognition=null,epoch=0,watchdog,speechEndTimer,recognitionEndTimer,poseTimer,followupTimer;
+let callClipMeter=null;
 let pandaVisualAudioLevel=0; // Read-only signal for the approved face animation.
 let micActivatedAt=0; // Guard the first seconds of a new recording against accidental second taps.
 const state={mode:'short',step:0,done:false,slow:false,allowed:[],cursor:0,askedInTopic:0,prompt:null,display:null,history:[],discussed:new Set(),questions:[],answers:[],awaitQuestion:false,speechConsent:false,active:false,hint:false,confidence:null,reviewStep:null,topic:1,lockedTopic:null,pendingAudioReply:null,fullAnswer:null,turns:0,profile:readSharedPandaProfile(storage),followup:null,speechSignal:null,dayMode:dayLaunch,dayMini,dayStep:0,dayDone:false,dayResumeStep:null};
@@ -91,7 +93,7 @@ const lesson=()=>state.mode==='nonstop'?(state.topic||state.prompt?.line.lesson|
 function note(text){$('status').textContent=text||''}
 function pose(value){clearTimeout(poseTimer);rig.setState(value)}
 function happy(){pose('happy');poseTimer=setTimeout(()=>pose('idle'),1300)}
-function stopAudio(){if(callVoice){callSeq++;callVoice.cancel()}const a=audio;audio=null;clearTimeout(audioBufferTimer);cancelAnimationFrame(audioFrame);if(a){a.onplaying=a.onended=a.onerror=a.onpause=a.onwaiting=a.onstalled=a.onloadedmetadata=a.ontimeupdate=a.onseeked=a.oncanplay=null;a.pause()}$('hear').classList.remove('playing');rig.setLevel(0);pandaVisualAudioLevel=0;if($('character').dataset.state==='talking')pose('idle')}
+function stopAudio(){if(callVoice){callSeq++;callVoice.cancel()}const a=audio;audio=null;callClipMeter?.dispose();callClipMeter=null;clearTimeout(audioBufferTimer);cancelAnimationFrame(audioFrame);if(a){a.onplaying=a.onended=a.onerror=a.onpause=a.onwaiting=a.onstalled=a.onloadedmetadata=a.ontimeupdate=a.onseeked=a.oncanplay=null;a.pause()}$('hear').classList.remove('playing');rig.setLevel(0);pandaVisualAudioLevel=0;if($('character').dataset.state==='talking')pose('idle')}
 function stopRecognition(){pendingLocalTone=null;localAsrPending=false;finalizeSpeech=null;cancelStandaloneTone();callTone?.cancelCapture();clearTimeout(watchdog);clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);epoch++;const r=recognition;recognition=null;state.active=false;micActivatedAt=0;if(r){r.onstart=r.onaudiostart=r.onspeechstart=r.onspeechend=r.onresult=r.onerror=r.onend=r.onnomatch=null;try{r.abort()}catch{}}if($('character').dataset.state==='listening')pose('idle');updateMic()}
 function updateMic(){$('mic').setAttribute('aria-pressed',String(state.active));$('mic').textContent=state.active?'■':'🎙';$('mic').setAttribute('aria-label',state.active?'Остановить распознавание':'Ответить Панде голосом')}
 let blockedPlayback=null;
@@ -105,7 +107,7 @@ function play(entry=null,retry=0){
  if(!part){stopAudio();note('Для этой точной фразы пока нет загруженной MP3-записи.');return}
  stopRecognition();stopAudio();
  const src=part.src,begin=Number(part.start)||0,end=Number.isFinite(part.end)?Number(part.end):null;
- const a=new Audio(new URL(src,document.baseURI).href);audio=a;a.playbackRate=callPilot?callRate:state.slow?.8:1;a.preload='auto';if(callPilot){a.muted=!!callVoice?.isMuted();if(callSinkId&&typeof a.setSinkId==='function')Promise.resolve(a.setSinkId(callSinkId)).catch(()=>{})}
+ const a=new Audio(new URL(src,document.baseURI).href);audio=a;if(callPilot&&dayParams.get('animate')==='1')callClipMeter=createCallClipMeter(a,src);a.playbackRate=callPilot?callRate:state.slow?.8:1;a.preload='auto';if(callPilot){a.muted=!!callVoice?.isMuted();if(callSinkId&&typeof a.setSinkId==='function')Promise.resolve(a.setSinkId(callSinkId)).catch(()=>{})}
  if('preservesPitch' in a)a.preservesPitch=true;
  const envelope=end===null?ENVELOPES[src]:null,valid=()=>audio===a;
  // Every indexed phrase is now its own MP3; playback starts at zero.
@@ -1231,6 +1233,7 @@ window.PandaApprovedBridge337={
  callPilot:callPilot?Object.freeze({accept:()=>{if(!callConnected){callConnected=true;play();warmLocalChinese()}},hangup:()=>{callTone?.reset();callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},courseHints:()=>courseHSK1&&state.mode==='short'&&!state.done?courseHSK1Hints({conversation,step:state.step,visible:current()?.hanzi||current()?.panda}):[],hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,confirmToneText:text=>{const pending=pendingLocalTone;if(!pending||pending.text!==text||pending.step!==state.step||!callConnected||state.active)return false;pendingLocalTone=null;state.confidence=null;submit(text);return true},recordTone:async text=>{if(!callTone?.isEnabled()||!callConnected||state.active||callVoice?.isBusy()||!['早上好','中午好','下午好','晚上好','你好','我很好','我是学生'].includes(text))return false;cancelFollowup();stopAudio();stopRecognition();const finishStandalone=()=>{if(!standaloneToneTimer)return;clearTimeout(standaloneToneTimer);standaloneToneTimer=0;callTone.finish(text,null,true)};const ok=await callTone.begin({onVoiceEnd:finishStandalone});if(!ok||!callConnected)return false;standaloneToneTimer=setTimeout(finishStandalone,3500);return true;},setToneEnabled:value=>callTone?.setEnabled(value)??false,snapshot:()=>({connected:callConnected,localModelState:isSherpaV34()&&callTone?.isEnabled()?sherpaWarmState:null,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1})}):null,
  retryPlayback:()=>play(blockedPlayback),play:()=>play(),playEntry:entry=>{const sameBlocked=!!state.pendingAudioReply&&normalize(entry?.hanzi||entry?.panda||'')===state.pendingAudioReply;if(!sameBlocked)cancelFollowup();play(entry)},stopPlayback:()=>stopAudio(),
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
+ getCallAnimationLevel:()=>audio?(callClipMeter?.level()??0):(callVoice?.animationLevel?.()??0),
  toggleSpeed:()=>$('speed-toggle').click(),
  setMode:mode=>{if(mode==='short'||mode==='nonstop')setMode(mode)},
  send:value=>{callTone?.unavailable('text-only');return submit(value)},mic:()=>startRecognition(),note:text=>note(text)
