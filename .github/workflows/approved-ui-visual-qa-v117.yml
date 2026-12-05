@@ -32,9 +32,8 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:4173/index.html >/dev/null || { cat /tmp/vite-v117.log; exit 1; }
-          # The retired visual suites below target an obsolete six-level
-          # home / single-file HSK1 pages. Validate the current approved home,
-          # seven actual lesson routes, and Panda AI screenshot regression.
+          # Check HSK1 controls independently before the broader home/Panda AI audit.
+          node scripts/visual-hsk1-controls-v422.mjs
           node scripts/visual-panda-live-v323.mjs
           node scripts/visual-mobile-v119.mjs
       - uses: actions/upload-artifact@v4
@@ -42,6 +41,7 @@ jobs:
         with:
           name: chinese-coach-mobile-v130-screenshots
           path: |
+            qa/hsk1-controls-v422/
             qa/panda-live-v323/
             qa/v119/
           if-no-files-found: warn

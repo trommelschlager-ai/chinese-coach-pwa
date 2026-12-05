@@ -15,7 +15,14 @@ test('every versioned JS/CSS reference on active learning screens is offline',()
  for(const page of active){
   const html=read(page);
   const urls=[...html.matchAll(/(?:src|href)=["'](\.\/assets\/[^"']+\.(?:m?js|css)\?v=[^"']+)["']/g)].map(x=>x[1]);
-  assert(urls.length>0,'No executable/style references found on '+page);
+  if(page==='hsk1-map.html'){
+   const arts=[...html.matchAll(/'([^']+\.(?:webp|png))'/g)].map(x=>'./assets/'+x[1]).filter(x=>/hsk1-map-cartoon|family-cover/.test(x));
+   assert.equal(arts.length,7,'Current HSK1 map keeps seven inline lesson artwork references');
+   for(const url of arts){
+    assert(fs.existsSync(path.join(root,url.slice(2))),'Broken map artwork '+url);
+    assert(pack.files.includes(url),'Missing downloadable map artwork '+url);
+   }
+  }else assert(urls.length>0,'No executable/style references found on '+page);
   for(const url of new Set(urls)){
    assert(fs.existsSync(path.join(root,url.slice(2).split('?')[0])),'Broken lesson dependency '+page+' -> '+url);
    assert(pack.files.includes(url),'Missing offline file '+page+' -> '+url);

@@ -12,8 +12,8 @@
 #pg130 .pg-six-stage {
   position: relative;
   isolation: isolate;
-  width: min(100cqw, 100cqh * 694 / 1332);
-  aspect-ratio: 694 / 1332;
+  width: min(100vw, 45.303dvh);
+  aspect-ratio: 844 / 1863;
 }
 
 #pg130 .pg-six-art {

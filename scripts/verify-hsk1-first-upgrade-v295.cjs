@@ -11,7 +11,8 @@ for(const [p,s] of [['radicals',radical],['extras',extras],['lesson1',main]])new
 assert(html.indexOf('hsk1-radicals-v295.js')<html.indexOf('hsk1-first-extras-v295.js'));
 assert(html.indexOf('hsk1-first-extras-v295.js')<html.indexOf('hsk1-first-v189.js'));
 assert(html.includes('aria-valuemax="16"'));
-assert(/href="\.\/hsk1-first-v189\.html(?:\?v=\d+)?"/.test(read('hsk1-map.html')),'Approved HSK1 map must still open the full 16-screen first lesson');
+const approvedMap=read('hsk1-map.html');
+assert(approvedMap.includes("'hsk1-first-v189.html'")&&approvedMap.includes('function lessonURL(index)'),'Current HSK1 map must route to the full first lesson');
 // Keep the original regression on the retained radical-first route.
 const make=(saved, search='?preview=legacy')=>{
  const dom=new JSDOM(html,{url:'https://panda.test/chinese-coach-pwa/hsk1-first-v189.html'+search,runScripts:'outside-only'});
@@ -74,9 +75,9 @@ const make=(saved, search='?preview=legacy')=>{
  dom.window.close();
 }
 {
- const route=new JSDOM(read('hsk1-map.html')).window;
- const search=new URL(route.document.querySelector('[data-num="1"]').getAttribute('href'),'https://panda.test').search;
- route.close();
+ const route=approvedMap.match(/function lessonURL\(index\)\{return '\.\/'\+lessons\[index\]\[4\]\+'([^']+)'\}/);
+ assert(route,'Current map must keep a versioned lesson route');
+ const search=route[1];
  const {d,dom}=make(null,search);
  const next=()=>d.querySelector('#pg-next').click();
  next();next();

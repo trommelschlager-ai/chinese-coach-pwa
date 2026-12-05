@@ -80,7 +80,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.5px;text-align:center;margin
 .app[data-lesson="6"] .pg6-review-copy{display:grid;gap:2px;min-width:0}
 .app[data-lesson="6"] .pg6-grandparent-review b{font-size:24px;line-height:1.15;font-family:LessonHanzi,'Noto Sans SC',sans-serif;color:#60328e}
 .app[data-lesson="6"] .pg6-grandparent-review small{font-size:12px;line-height:1.35;color:#655174}
-.app[data-lesson="6"] .audio{border-color:#f5afb9;background:#ffe9ee;color:#d94f7d}
+.app[data-lesson="6"] .audio{border-color:#ffb5e6;background:#ffe3f8;color:#542379}
 .app[data-lesson="6"] .footer .soft.primary{border:1.5px solid #975ad3;background:linear-gradient(#ae77e6,#8a49cd);box-shadow:0 3px 0 #6f31b2,0 5px 12px #955bcc45;color:#fff}
 .app[data-lesson="6"] .footer .soft:not(.primary){background:#fff;border:1.5px solid #e1cfeb;color:#292330;box-shadow:0 2px 7px #8d739d20}
 .app[data-lesson="6"] .word{grid-template-columns:minmax(0,1fr) 42px;min-height:95px;padding:9px 10px}
@@ -152,3 +152,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.5px;text-align:center;margin
  .pg-personal-line strong{font-size:23px}
  .pg-personal-field select{font-size:15px}
 }
+
+/* Shared speaker icon color for approved HSK1 lesson cards. */
+.audio{color:#542379!important}
+.audio::before{background:currentColor!important}

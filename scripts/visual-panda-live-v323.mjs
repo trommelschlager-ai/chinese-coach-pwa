@@ -18,10 +18,10 @@ try{
   await page.locator('#pg130:not([hidden])').waitFor();
   const home=page.locator('#pg130 .pg-six-approved');
   await home.waitFor({state:'visible'});
-  await page.waitForFunction(()=>{const art=document.querySelector('.pg-premium-main-menu .pg-six-art');return art?.naturalWidth===941&&art.naturalHeight===1617});
+  await page.waitForFunction(()=>{const art=document.querySelector('.pg-premium-main-menu .pg-six-art');return art?.naturalWidth===844&&art.naturalHeight===1863});
   const hits=home.locator('.pg-six-hit');
   assert.equal(await hits.count(),6,'Six approved home hotspots');
-  assert.deepEqual(await hits.evaluateAll(els=>els.map(e=>e.getAttribute('href'))),['./hsk-course-cover.html','./hsk2-life-course.html?view=welcome','./panda-street-hsk1-map.html','./hsk2-life-course.html?view=map','./panda-voice-pilot.html','./panda-street-ai-preview.html']);
+  assert.deepEqual(await hits.evaluateAll(els=>els.map(e=>e.getAttribute('href'))),['./hsk-course-cover.html','./hsk-course-cover.html?level=2','./panda-street-hsk1-map.html','./hsk2-life-course.html?view=map','./panda-voice-pilot.html','./panda-street-ai-preview.html']);
   const layout=await home.evaluate(el=>{
    const stage=el.querySelector('.pg-six-stage').getBoundingClientRect();
    const screen=el.getBoundingClientRect(),images=[...el.querySelectorAll('.pg-six-art')];
@@ -33,15 +33,16 @@ try{
     return {fits:l>=screen.left-1&&rr<=screen.right+1&&t>=screen.top-1&&bb<=screen.bottom+1&&rr-l>0&&bb-t>0,clickable:e===top||e.contains(top),width:rr-l,height:bb-t};
    });
    return {fullHeightAndUncropped:Math.abs(screen.top)<2&&Math.abs(screen.bottom-innerHeight)<2&&stage.top>=screen.top-1&&stage.bottom<=screen.bottom+1&&stage.left>=screen.left-1&&stage.right<=screen.right+1&&(Math.abs(stage.width-screen.width)<2||Math.abs(stage.height-screen.height)<2),
-    proportional:images.length===1&&image.complete&&image.naturalWidth===941&&image.naturalHeight===1617&&Math.abs(ir.width/941-ir.height/1617)<.001,
+    geometry:{viewport:[innerWidth,innerHeight],screen:{x:screen.x,y:screen.y,width:screen.width,height:screen.height},stage:{x:stage.x,y:stage.y,width:stage.width,height:stage.height},image:{x:ir.x,y:ir.y,width:ir.width,height:ir.height}},
+    proportional:images.length===1&&image.complete&&image.naturalWidth===844&&image.naturalHeight===1863&&Math.abs(ir.width/844-ir.height/1863)<.001,
     noScroll:getComputedStyle(el).overflow==='hidden'&&document.documentElement.scrollWidth<=innerWidth+2,
-    originalArtwork:image.getAttribute('src')==='./assets/panda-home-premium-20261130(1).webp',
+    originalArtwork:image.getAttribute('src')==='./assets/panda-go-scenic-motion-v3.webp',
     targets,petals:el.querySelectorAll('.pg-sakura').length,oldPetalsHidden:getComputedStyle(document.querySelector('#pg130 > .pg-sakura')).display==='none'};
   });
+  await page.screenshot({path:out+'/approved-six-home-'+width+'.png',animations:'disabled'});
   assert(layout.fullHeightAndUncropped&&layout.proportional&&layout.noScroll&&layout.originalArtwork&&layout.targets.every(x=>x.fits&&x.clickable&&x.width>44&&x.height>44),JSON.stringify(layout));
   assert.equal(layout.petals,0,'No animated petals on premium artwork');
   assert(layout.oldPetalsHidden);
-  await page.screenshot({path:out+'/approved-six-home-'+width+'.png',animations:'disabled'});
   const routes=await hits.evaluateAll(els=>els.map(e=>e.href));
   for(const [i,destination] of routes.entries()){
    if(i>0){await page.goto(base+'/index.html',{waitUntil:'load'});await page.locator('#pg130 .pg-premium-main-menu').waitFor({state:'visible'});}

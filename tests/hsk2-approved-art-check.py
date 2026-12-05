@@ -22,9 +22,9 @@ pages=[
 "hsk2-lesson10-relationships-preview.html"]
 for i,p in enumerate(pages,1):
  txt=(root/p).read_text(encoding="utf-8")
- if f'data-lesson="{i}"' not in txt or 'hsk2-approved-cover.css' not in txt:
-  bad.append("lesson not linked: "+p)
-print(f"HSK2 approved artwork: {len(manifest)} originals, 10 linked lessons")
+ if "Panda Go · HSK 2" not in txt or 'hsk2-lesson1-approved-merged-v460.css' not in txt:
+  bad.append("current approved HSK2 layout missing: "+p)
+print(f"HSK2 approved artwork: {len(manifest)} originals, 10 current lesson layouts")
 for error in bad:print("FAIL:",error,file=sys.stderr)
 if bad:sys.exit(1)
 print("SUCCESS: 10 PNGs, 10 decorative tails, 10 pages, hashes and dimensions correct")

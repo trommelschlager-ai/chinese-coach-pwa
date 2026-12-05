@@ -22,10 +22,11 @@ assert(liveCss&&liveJs,'Cache-versioned current lesson 4 styles and controller r
 assert(pack.files.includes('./assets/'+liveCss)&&pack.files.includes('./assets/'+liveJs),
  'The active lesson 4 assets must be cached offline');
 const controls=fs.readFileSync('assets/hsk1-controls-v421.css','utf8');
-assert(html.includes('hsk1-controls-v421.css?v=421'));
+assert(html.includes('hsk1-controls-v421.css?v=422'));
 assert(controls.includes('[data-pg-control="primary"]')&&controls.includes('#ffdc67'),'Next is gold');
 assert(controls.includes('[data-pg-control="secondary"]')&&controls.includes('#edddfb'),'Back is pale lilac');
-assert(controls.includes('[data-pg-control="audio"]')&&controls.includes('#cfeeff'),'Listen is pale blue');
+assert(controls.includes('[data-pg-control="audio"]')&&controls.includes('[data-pg-control="mic"]')&&controls.includes('#ffe3f8'),'Audio and microphone use the approved pale rose surface');
+assert(controls.includes('color:#542379')&&controls.includes('fill:#542379')&&controls.includes('stroke:#542379'),'Audio and microphone icons use plum');
 assert(css.includes('.pg4-people img{height:149px')&&app.includes('class="pg4-people"'),'Portraits displayed at readable sizes');
 assert(app.includes('Míngtiān xīngqī jǐ?')&&app.includes('Míngtiān xīngqī liù.'),'Correct conversational pinyin');
 assert(!app.includes('class="pg4-dialog-portrait"'),'No inline cropped portraits');

@@ -1,12 +1,17 @@
 {
-  "version": 575,
-  "bytes": 101233194,
+  "version": 579,
+  "bytes": 101345832,
   "files": [
+    "./assets/hsk2-hsk1-light-standard-v1.css?v=3",
+    "./assets/hsk2-jade-course-v1.css?v=4",
+    "./assets/panda-go-approved-lessons-v231.css?v=521",
+    "./assets/hsk1-controls-v421.css?v=422",
+    "./assets/hsk1-first-v189.css?v=420",
     "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=576",
     "./assets/panda-hsk2-preview-ui-v1.mjs?v=547",
     "./assets/panda-hsk2-my-day-scenario-v1.mjs?v=539",
     "./assets/panda-hsk2-day-understanding-v1.mjs?v=7",
-    "./assets/panda-home-approved-39982.css",
+    "./assets/panda-home-approved-39982.css?v=4",
     "./assets/panda-home-approved-39982.webp",
     "./assets/panda-ai-approved-layout-v547.css?v=547&rev=565",
     "./assets/panda-natural-statements-v552.mjs?v=563&rev=568",
@@ -4088,6 +4093,15 @@
     "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_15.mp3",
     "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_16.mp3",
     "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_17.mp3",
-    "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_18.mp3"
+    "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_18.mp3",
+    "./assets/panda-approved-covers.css?v=edges-5",
+    "./assets/panda-v130.js?v=approved-covers-edges-5",
+    "./assets/hsk2-storyboard-v439.js?v=street-hsk2-menu",
+    "./assets/hsk1-map-cartoon-v1-1.webp",
+    "./assets/hsk1-map-cartoon-v1-2.webp",
+    "./assets/hsk1-map-cartoon-v1-3.webp",
+    "./assets/hsk1-map-cartoon-v1-4.webp",
+    "./assets/hsk1-map-cartoon-v1-5.webp",
+    "./assets/hsk1-map-cartoon-v1-7.webp"
   ]
 }

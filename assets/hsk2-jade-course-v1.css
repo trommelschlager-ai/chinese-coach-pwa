@@ -503,3 +503,11 @@ html.course-layout body #app#app #pg433#pg433 #workspace :is(.word-row,.l9-word-
 html.course-layout body #app#app #pg433#pg433 #workspace .quiz-hero .tag::before{
   content:none!important;
 }
+
+/* Shared Panda Go HSK2 audio/microphone control standard. Keep success and recording states semantic. */
+html.course-layout body.hsk2-jade-lesson #app#app #pg433#pg433 #workspace :is(button.orb,button.audio):not(.recognized):not(.done):not(.correct):not(.wrong):not(.good):not(.bad):not(.recording){
+  background:#ffe3f8!important;color:#542379!important;border:1px solid #ffb5e6!important;
+  box-shadow:0 2px 3px #d185be4a,inset 0 1px #fff!important;text-shadow:none!important;
+}
+html.course-layout body.hsk2-jade-lesson #app#app #pg433#pg433 #workspace .orb .play{border-left-color:#542379!important;filter:none!important}
+html.course-layout body.hsk2-jade-lesson #app#app #pg433#pg433 #workspace :is(.orb,.audio) svg{color:#542379!important;fill:#542379!important;stroke:#542379!important}
