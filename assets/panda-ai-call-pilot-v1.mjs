@@ -1,3 +1,4 @@
+import {courseDayToneEnabled} from './panda-tone-course-gate-v1.mjs';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=3';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
@@ -5,7 +6,7 @@ import {applyApprovedCallLayout} from './panda-ai-call-reference-v2.mjs?v=23';
 const params=new URLSearchParams(location.search);
 const hsk2=params.get('practice')==='day'&&params.get('from')==='hsk2-lesson1';
 const hsk1=params.get('lesson')==='1'&&params.get('from')==='hsk1-first';
-const tonePilot=hsk1&&params.get('tone')==='1';
+const tonePilot=(hsk1&&params.get('tone')==='1')||courseDayToneEnabled(params);
 if(params.get('call')==='1'&&!params.has('scenario')&&(hsk1||hsk2))mount();
 async function mount(){
  const art='./assets/panda-ai-call-art-20261203/';
