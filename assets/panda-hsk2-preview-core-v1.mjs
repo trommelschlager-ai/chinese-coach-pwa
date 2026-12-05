@@ -954,7 +954,18 @@ function cancelStandaloneTone(){clearTimeout(standaloneToneTimer);standaloneTone
 // V34 is an explicit test flag. Normal Vosk and Web Speech paths are unchanged.
 function isSherpaV34(){return dayParams.get('asr')==='sherpa34'}
 function loadSelectedLocalASR(){return isSherpaV34()?import('./panda-sherpa-local-asr-v34.mjs?v=34'):import('./panda-tone-local-asr-v1.mjs?v=19')}
-function warmLocalChinese(){if(callTone?.isEnabled()&&dayParams.get('localasr')==='1')loadSelectedLocalASR().then(m=>m.loadLocalChinese()).catch(()=>{})}
+let sherpaWarmState='idle',sherpaWarmPending=null;
+function warmSherpaV36(){
+ if(sherpaWarmPending)return sherpaWarmPending;
+ sherpaWarmState='loading';
+ const pending=loadSelectedLocalASR().then(m=>m.loadLocalChinese()).then(value=>{sherpaWarmState='ready';return value},error=>{sherpaWarmState='error';throw error}).finally(()=>{sherpaWarmPending=null});
+ sherpaWarmPending=pending;return pending;
+}
+function warmLocalChinese(){
+ if(!callTone?.isEnabled()||dayParams.get('localasr')!=='1')return;
+ if(isSherpaV34()){warmSherpaV36().catch(()=>{});return;}
+ loadSelectedLocalASR().then(m=>m.loadLocalChinese()).catch(()=>{});
+}
 async function startLocalToneAnswer(){
  if(!callConnected)return;
  if(state.active){if(finalizeSpeech&&Date.now()-micActivatedAt>350)finalizeSpeech();return;}
@@ -964,7 +975,7 @@ async function startLocalToneAnswer(){
  try{
   const asr=await loadSelectedLocalASR();if(!valid())return;
   // Capture speech while the first model load completes; decoding awaits the same promise.
-  if(isSherpaV34()){note('Подготовка локальной модели Sherpa-ONNX…');await asr.loadLocalChinese();if(!valid())return;}else asr.loadLocalChinese().catch(()=>{});
+  if(isSherpaV34()){note('Подготовка локальной модели Sherpa-ONNX…');await warmSherpaV36();if(!valid())return;note('Подключение микрофона…');}else asr.loadLocalChinese().catch(()=>{});
   const streamed=isSherpaV34()?null:asr.createLocalChineseStream();
   const ok=await callTone.begin({onVoiceEnd:()=>{if(valid())finalizeSpeech?.('silence')},onPCM:streamed?((samples,rate)=>streamed.push(samples,rate)):null,onCancel:()=>streamed?.cancel()});if(!valid())return;
   if(!ok){streamed?.cancel();stopRecognition();showMicRecovery('Не удалось записать голос. Проверь разрешение микрофона.');return}
@@ -1212,7 +1223,7 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({accept:()=>{if(!callConnected){callConnected=true;play();warmLocalChinese()}},hangup:()=>{callTone?.reset();callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,confirmToneText:text=>{const pending=pendingLocalTone;if(!pending||pending.text!==text||pending.step!==state.step||!callConnected||state.active)return false;pendingLocalTone=null;state.confidence=null;submit(text);return true},recordTone:async text=>{if(!callTone?.isEnabled()||!callConnected||state.active||callVoice?.isBusy()||!['早上好','中午好','下午好','晚上好','你好','我很好','我是学生'].includes(text))return false;cancelFollowup();stopAudio();stopRecognition();const finishStandalone=()=>{if(!standaloneToneTimer)return;clearTimeout(standaloneToneTimer);standaloneToneTimer=0;callTone.finish(text,null,true)};const ok=await callTone.begin({onVoiceEnd:finishStandalone});if(!ok||!callConnected)return false;standaloneToneTimer=setTimeout(finishStandalone,3500);return true;},setToneEnabled:value=>callTone?.setEnabled(value)??false,snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1})}):null,
+ callPilot:callPilot?Object.freeze({accept:()=>{if(!callConnected){callConnected=true;play();warmLocalChinese()}},hangup:()=>{callTone?.reset();callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,confirmToneText:text=>{const pending=pendingLocalTone;if(!pending||pending.text!==text||pending.step!==state.step||!callConnected||state.active)return false;pendingLocalTone=null;state.confidence=null;submit(text);return true},recordTone:async text=>{if(!callTone?.isEnabled()||!callConnected||state.active||callVoice?.isBusy()||!['早上好','中午好','下午好','晚上好','你好','我很好','我是学生'].includes(text))return false;cancelFollowup();stopAudio();stopRecognition();const finishStandalone=()=>{if(!standaloneToneTimer)return;clearTimeout(standaloneToneTimer);standaloneToneTimer=0;callTone.finish(text,null,true)};const ok=await callTone.begin({onVoiceEnd:finishStandalone});if(!ok||!callConnected)return false;standaloneToneTimer=setTimeout(finishStandalone,3500);return true;},setToneEnabled:value=>callTone?.setEnabled(value)??false,snapshot:()=>({connected:callConnected,localModelState:isSherpaV34()&&callTone?.isEnabled()?sherpaWarmState:null,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1})}):null,
  retryPlayback:()=>play(blockedPlayback),play:()=>play(),playEntry:entry=>{const sameBlocked=!!state.pendingAudioReply&&normalize(entry?.hanzi||entry?.panda||'')===state.pendingAudioReply;if(!sameBlocked)cancelFollowup();play(entry)},stopPlayback:()=>stopAudio(),
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
@@ -1233,6 +1244,8 @@ function resolvePandaEntry(search){
 }
 const entry=resolvePandaEntry(location.search);
 initLesson(selectConversation(location.search).id);resize();document.documentElement.dataset.pandaLiveReady='true';
+// Download model on the incoming call screen. No microphone access or recording here.
+if(isSherpaV34())warmLocalChinese();
 if(entry.kind==='hsk2'){
  // A lesson/topic deep link starts on its first curriculum question, not a greeting.
  // The general home entry retains its original introductory conversation.
