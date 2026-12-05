@@ -1,5 +1,5 @@
 {
-  "version": 576,
+  "version": 577,
   "bytes": 101345832,
   "files": [
     "./assets/hsk2-hsk1-light-standard-v1.css?v=3",
@@ -4095,6 +4095,7 @@
     "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_17.mp3",
     "./assets/panda-street-audio/lesson7-examples-20261129/l7_example_18.mp3",
     "./assets/panda-approved-covers.css?v=edges-5",
-    "./assets/panda-v130.js?v=approved-covers-edges-5"
+    "./assets/panda-v130.js?v=approved-covers-edges-5",
+    "./assets/hsk2-storyboard-v439.js?v=street-hsk2-menu"
   ]
 }
