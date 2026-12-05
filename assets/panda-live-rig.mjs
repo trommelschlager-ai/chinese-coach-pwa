@@ -3,7 +3,7 @@
 export function createPandaRig(character,canvas){
  const picture=character.querySelector('img');
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
- let ctx,source,output,frame=0,level=0,talking=false,disposed=false,lastDraw=0,lastMouth=-1,lastBlink=-1;
+ let ctx,source,output,frame=0,level=0,talking=false,disposed=false,lastDraw=0,lastMouth=-1,lastBlink=-1,mouthPose=1;
  const width=448,height=560;
  function warp(y,c,inner,outer,scale){
   const distance=Math.abs(y-c);if(distance>=outer)return y;
@@ -31,12 +31,16 @@ export function createPandaRig(character,canvas){
   frame=window.requestAnimationFrame(draw);
   if(document.hidden||now-lastDraw<33)return;lastDraw=now;
   const phase=(now%6800)/6800;
-  const blink=reduced?.matches?1:phase>.94?1-.91*Math.sin((phase-.94)/.06*Math.PI):1;
-  const mouth=talking&&!reduced?.matches? .22+.78*level:1;
+  const blink=reduced?.matches?1:phase>.96?1-.94*Math.sin((phase-.96)/.04*Math.PI):1;
+  const targetMouth=talking&&!reduced?.matches? .14+.86*level:1;
+  mouthPose+=(targetMouth-mouthPose)*.35;
+  const mouth=mouthPose;
   if(Math.abs(mouth-lastMouth)<.008&&Math.abs(blink-lastBlink)<.008)return;
   lastMouth=mouth;lastBlink=blink;output.data.set(source.data);
   compress(.424,.398,.032,.075,.094,mouth);
-  compress(.322,.292,.025,.058,.078,blink);
+  // Compress both eyelids and their lashes together during the same blink.
+  compress(.322,.292,.025,.060,.080,blink);
+  compress(.678,.292,.025,.060,.080,blink);
   ctx.putImageData(output,0,0);
  }
  function setup(){
