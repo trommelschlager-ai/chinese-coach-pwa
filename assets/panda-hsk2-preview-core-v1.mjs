@@ -951,7 +951,10 @@ function selectPandaSpeech563(result, allowProfessionRecovery) {
 function cancelStandaloneTone(){clearTimeout(standaloneToneTimer);standaloneToneTimer=0;}
 // V9 is opt-in. Unlike Web Speech, this route decodes a single recorded blob
 // and uses exactly the same PCM samples for ASR and pitch analysis.
-function warmLocalChinese(){if(callTone?.isEnabled()&&dayParams.get('localasr')==='1')import('./panda-tone-local-asr-v1.mjs?v=19').then(m=>m.loadLocalChinese()).catch(()=>{})}
+// V34 is an explicit test flag. Normal Vosk and Web Speech paths are unchanged.
+function isSherpaV34(){return dayParams.get('asr')==='sherpa34'}
+function loadSelectedLocalASR(){return isSherpaV34()?import('./panda-sherpa-local-asr-v34.mjs?v=34'):import('./panda-tone-local-asr-v1.mjs?v=19')}
+function warmLocalChinese(){if(callTone?.isEnabled()&&dayParams.get('localasr')==='1')loadSelectedLocalASR().then(m=>m.loadLocalChinese()).catch(()=>{})}
 async function startLocalToneAnswer(){
  if(!callConnected)return;
  if(state.active){if(finalizeSpeech&&Date.now()-micActivatedAt>350)finalizeSpeech();return;}
@@ -959,15 +962,15 @@ async function startLocalToneAnswer(){
  cancelFollowup();stopAudio();stopRecognition();const token=++epoch;state.active=true;localAsrPending=true;micActivatedAt=Date.now();updateMic();callTone.loading();note('Загружаю локальное распознавание китайского…');
  const valid=()=>epoch===token&&callConnected&&localAsrPending;
  try{
-  const asr=await import('./panda-tone-local-asr-v1.mjs?v=19');if(!valid())return;
+  const asr=await loadSelectedLocalASR();if(!valid())return;
   // Capture speech while the first model load completes; decoding awaits the same promise.
-  asr.loadLocalChinese().catch(()=>{});
-  const streamed=asr.createLocalChineseStream();
-  const ok=await callTone.begin({onVoiceEnd:()=>{if(valid())finalizeSpeech?.('silence')},onPCM:(samples,rate)=>streamed.push(samples,rate),onCancel:()=>streamed.cancel()});if(!valid())return;
-  if(!ok){streamed.cancel();stopRecognition();showMicRecovery('Не удалось записать голос. Проверь разрешение микрофона.');return}
+  if(isSherpaV34()){note('Подготовка локальной модели Sherpa-ONNX…');await asr.loadLocalChinese();if(!valid())return;}else asr.loadLocalChinese().catch(()=>{});
+  const streamed=isSherpaV34()?null:asr.createLocalChineseStream();
+  const ok=await callTone.begin({onVoiceEnd:()=>{if(valid())finalizeSpeech?.('silence')},onPCM:streamed?((samples,rate)=>streamed.push(samples,rate)):null,onCancel:()=>streamed?.cancel()});if(!valid())return;
+  if(!ok){streamed?.cancel();stopRecognition();showMicRecovery('Не удалось записать голос. Проверь разрешение микрофона.');return}
   micActivatedAt=Date.now();pose('listening');note('Говори по-китайски. Запись завершится после паузы; можно нажать Стоп.');
   const finish=(endReason='manual')=>{if(!valid()||!finalizeSpeech)return;finalizeSpeech=null;clearTimeout(standaloneToneTimer);standaloneToneTimer=0;note('Анализирую запись…');
-   const streamedPrimary=streamed.finish();
+   const streamedPrimary=streamed?.finish()??null;
    const prompt=conversation.lines[state.step];const allowed=(callHints?.classicHintsFor(prompt?.panda)||[]).map(h=>h.zh);
    callTone.finishLocal({recognize:(samples,rate)=>asr.transcribeLocalChinese(samples,rate,{allowed,knownPhrase:text=>!!asr.isKnownTonePhrase(text),streamedPrimary}),valid,onTranscript:({text,confidence,candidate})=>{
     if(!valid())return;
