@@ -129,7 +129,7 @@
 .app[data-step="7"] #pg5-stage .dialogue .bubble .ru,.app[data-step="7"] #pg5-stage .dialogue .bubble small{font-size:clamp(12px,3.55vw,16px);line-height:1.22}
 .app[data-step="7"] #pg5-stage .dialogue .bubble .audio{width:44px;height:44px;min-height:44px;flex:none;margin-top:auto}
 @media(max-height:650px){.app[data-step="7"] #pg5-scroll{overflow:auto!important}.app[data-step="7"] #pg5-stage .dialogue{grid-template-rows:repeat(2,minmax(146px,1fr))}.app[data-step="7"] #pg5-stage>.card{min-height:365px}.app[data-step="7"] #pg5-stage .dialogue .bubble{gap:3px;padding:5px}}
-.street-pitch .small{margin:3px 0;font-size:11px!important}
+.street-solo-choices{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:5px}.street-solo-pair{display:flex;gap:3px}.street-solo-choices .soft{font-size:clamp(10px,2.9vw,13px);min-height:36px;padding:4px 6px;white-space:nowrap}.street-pitch .small{margin:3px 0;font-size:11px!important}
 
 .app[data-step="0"]>header,.app[data-step="0"]>.bar,.app[data-step="0"]>footer,.app[data-step="0"] #pg5-kicker,.app[data-step="0"] #pg5-title,.app[data-step="0"] #pg5-subtitle{display:none!important}
 .app[data-lesson="street1"][data-step="0"] .body{padding:0!important;overflow:hidden!important;display:flex;justify-content:center;align-items:center;background:#fbe9f5}
@@ -612,13 +612,15 @@ try{
  }
 }catch{}
 // Explicit cover link: keep all achievements and exercise data, change only the entry screen.
-if(new URLSearchParams(window.location.search).get('start')==='cover'){state.step=0;}
+const streetEntry=new URLSearchParams(window.location.search).get('start');
+if(streetEntry==='cover')state.step=0;
+if(streetEntry==='tones')state.step=6;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let audioRate=1;let audio=null,serial=0,writer=null,media=null,stream=null,micUrl=null,chunks=[],listenReady=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function done(){state.done=true;state.quizPassed=true;save();try{localStorage.setItem(DONE,JSON.stringify([TOPIC]))}catch{}}
 function say(message,kind=''){notice.textContent=message;notice.className='result '+kind;notice.hidden=!message}
-function stopAudio(){serial++;try{audio?.pause();audio.currentTime=0}catch{}try{window.speechSynthesis?.cancel()}catch{}audio=null;stage.querySelectorAll('[aria-busy]').forEach(b=>b.removeAttribute('aria-busy'))}
+function stopAudio(){serial++;try{stopStreetSnippet?.()}catch{}try{audio?.pause();audio.currentTime=0}catch{}try{window.speechSynthesis?.cancel()}catch{}audio=null;stage.querySelectorAll('[aria-busy]').forEach(b=>b.removeAttribute('aria-busy'))}
 function resolve(hz){return audioMap[String(hz).replace(/[\s，。！？、,.?!]/g,'')]||null}
 function play(hz,role='male',onComplete=null){
  if(state.step===9){const line=stage.querySelector('.speech-card strong');if(line)line.setAttribute('data-speaking-text',hz)}
@@ -776,8 +778,7 @@ function resetChallenge(){
  state.challenge='';state.challengePhase=0;state.challengeHistory=[];state.challengePrompt=null;state.recap=[];challengeEngine=window.StreetOriginalDialogue.createLessonConversation();challengeEngine.reset();save();refresh()
 }
 function refresh(){
- if(media?.state==='recording')media.stop();
- stopAudio();stopWriter();listenReady=false;const n=state.step;if(n!==9){if(callPhase==='active'){callEpoch++;stopAudio();callFeedback='Звонок завершён.';}callWaiting=false;callPhase='idle';}
+ stopAudio();stopWriter();listenReady=false;const n=state.step;if(n!==6){pitchRequestEpoch++;if(media?.state==='recording'){pitchEpoch++;media.stop();}}if(n!==9){if(callPhase==='active'){callEpoch++;stopAudio();callFeedback='Звонок завершён.';}callWaiting=false;callPhase='idle';}
  shell.dataset.step=String(n);shell.dataset.callPhase=callPhase;state.maxStep=Math.max(state.maxStep,n);
  const [k,h,d]=titles[n];label.textContent=k;title.textContent=h;sub.textContent=d;
  document.title='Урок '+lesson+' · '+h+' — Panda Street HSK2';
@@ -797,9 +798,9 @@ function advance(dir){
 }
 
 
-let pitchRef=null,pitchUser=null,pitchEpoch=0,pitchRefPending=null,pitchBusy=false,pitchView=null;
+let pitchRef=null,pitchUser=null,pitchEpoch=0,pitchRefPending=null,pitchBusy=false,pitchView=null,pitchCapturePending=false,pitchRequestEpoch=0,stopStreetSnippet=null;
 let pitchMessage='Послушай образец и запиши фразу.';
-const streetToneModule=()=>import('./assets/panda-street-syllable-feedback-v1.mjs');
+const streetToneModule=()=>import('./assets/panda-street-syllable-feedback-v2.mjs');
 async function streetPitch(blob){
  const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
  const ctx=AC?new AC(1,1,16000):new (window.AudioContext||window.webkitAudioContext)();
@@ -813,22 +814,27 @@ function drawStreetPitch(){
  const shapes={rise:'голос идёт вверх',fall:'голос идёт вниз',dip:'голос идёт вниз, затем вверх',level:'линия почти ровная',unknown:'движение неясно'};
  const scheme=['M13 21 Q28 31 63 34','M13 36 Q36 35 63 12','M13 21 Q28 31 63 34','M13 36 Q36 35 63 12'];
  const guide=syllables.map((z,i)=>'<g transform="translate('+(i*80)+' 0)"><text x="40" y="12" font-size="12" text-anchor="middle" fill="#51105c">'+z+'</text><path d="'+scheme[i]+'" transform="translate(0 7)" fill="none" stroke="#8743b3" stroke-width="2.4" stroke-linecap="round"/></g>').join('');
- const aligned=pitchUser?.status==='aligned';
+ const aligned=pitchUser?.status==='aligned', solo=pitchUser?.status==='solo';
  const dividers=[80,160,240].map(x=>'<path d="M'+x+' 0V'+(aligned?118:51)+'" stroke="#d9c2dd" stroke-dasharray="3 3" fill="none"/>').join('');
  const ink='#b64e09';
  const stroke=(d)=>'<path d="'+d+'" data-street-voice stroke="'+ink+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
  let lines='';
  if(aligned){lines=pitchUser.segments.map((seg,i)=>{
-   const d=pitchView.contourPath(seg.frames,seg.start,seg.end,{x:i*80+5,width:70,y:78,scale:2.55});
+   const d=pitchView.contourPath(seg.frames,seg.start,seg.end,{x:i*80+5,width:70,y:78,scale:2.8,smooth:true});
    const color=seg.feedback==='similar'?'#216946':seg.feedback==='falling'?'#9c420e':'#71596f';
    const label=seg.feedback==='similar'?'✓ Похоже':hints[seg.feedback];
    return '<g data-street-syllable="'+seg.token+'" data-feedback="'+seg.feedback+'"><title>'+seg.token+': '+shapes[seg.direction]+'</title>'+stroke(d)+'<text x="'+(i*80+40)+'" y="118" text-anchor="middle" font-size="9.5" font-weight="700" fill="'+color+'">'+label+'</text></g>';
   }).join('');
- }else if(pitchUser?.status==='unaligned'){
+ }else if(solo){
+   const seg=pitchUser.segments[0],i=syllables.indexOf(seg.token);
+   const d=pitchView.contourPath(seg.frames,seg.start,seg.end,{x:i*80+5,width:70,y:78,scale:2.8,smooth:true});
+   const label={rise:'Подъём',fall:'Снижение',dip:'Вниз и вверх',level:'Ровно',unknown:'Неясно'}[seg.direction];
+   lines='<g data-street-syllable="'+seg.token+'" data-feedback="'+seg.feedback+'"><title>'+seg.token+': '+shapes[seg.direction]+'</title>'+stroke(d)+'<text x="'+(i*80+40)+'" y="118" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9c420e">'+label+'</text></g>';
+  }else if(pitchUser?.status==='unaligned'){
    const f=pitchUser.frames.filter(p=>Number.isFinite(p.st));
-   if(f.length>1)lines=stroke(pitchView.contourPath(pitchUser.frames,f[0].t,f.at(-1).t,{x:5,width:310,y:78,scale:2.55}));
+   if(f.length>1)lines=stroke(pitchView.contourPath(pitchUser.frames,f[0].t,f.at(-1).t,{x:5,width:310,y:78,scale:2.8,smooth:true}));
  }
- el.innerHTML='<strong>Образец и твой голос</strong><p class="small pitch-caption">🟣 Схема произношения · 有: 3 → 2</p><svg viewBox="0 0 320 123" role="img" aria-label="Учебный образец сверху, измеренная линия твоего голоса снизу">'+dividers+guide+'<path d="M0 52H320 M0 66H320 M0 78H320 M0 91H320 M0 104H320" stroke="#ead1e9" fill="none"/>'+lines+'</svg><p class="small pitch-caption" style="color:#9c420e">● Твой голос'+(aligned?' · границы слогов приблизительные':'')+'</p><p class="small pitch-caption" role="status">'+esc(pitchMessage)+'</p>';
+ el.innerHTML='<strong>Образец и твой голос</strong><p class="small pitch-caption">🟣 Схема произношения · 有: 3 → 2</p><svg viewBox="0 0 320 123" role="img" aria-label="Учебный образец сверху, измеренная линия твоего голоса снизу">'+dividers+guide+'<path d="M0 52H320 M0 66H320 M0 78H320 M0 91H320 M0 104H320" stroke="#ead1e9" fill="none"/>'+lines+'</svg><p class="small pitch-caption" style="color:#9c420e">● Твой голос'+(solo?' · отдельно '+pitchUser.segments[0].token:aligned?' · границы слогов приблизительные':'')+'</p><p class="small pitch-caption" role="status">'+esc(pitchMessage)+'</p><div class="street-solo-choices" aria-label="Отдельная тренировка слогов"><div class="street-solo-pair"><button type="button" class="soft street-solo-play" aria-label="Послушать 有 в образце" data-street-solo-play="有">▶ 有</button><button type="button" class="soft" data-street-solo="有">Записать 有</button></div><div class="street-solo-pair"><button type="button" class="soft street-solo-play" aria-label="Послушать 忙 в образце" data-street-solo-play="忙">▶ 忙</button><button type="button" class="soft" data-street-solo="忙">Записать 忙</button></div></div>';
  recorderButtons();
 }
 async function loadStreetReference(){
@@ -840,14 +846,38 @@ async function loadStreetReference(){
  })().catch(()=>{pitchRefPending=null;return null});
  return pitchRefPending;
 }
-async function analyseStreetRecording(raw){
+async function playStreetSnippet(target){
+ if(state.step!==6||!['有','忙'].includes(target)||media?.state==='recording'||pitchCapturePending)return;
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC){say('Образец доступен целиком по нажатию на фразу.');return}
+ stopAudio();const token=serial;
+ let ctx,src=null;
+ try{
+  ctx=new AC();
+  stopStreetSnippet=()=>{try{src?.stop()}catch{}ctx.close().catch(()=>{});stopStreetSnippet=null;};
+  await ctx.resume();
+  const [ref,mod]=await Promise.all([loadStreetReference(),streetToneModule()]);
+  if(serial!==token||state.step!==6)return;
+  if(!ref)throw Error('missing reference');
+  const [a,b]=mod.soloLandmarks(target);
+  src=ctx.createBufferSource();src.buffer=ref.buffer;
+  const gain=ctx.createGain(),now=ctx.currentTime;
+  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(1,now+.004);
+  gain.gain.setValueAtTime(1,now+b-a-.008);gain.gain.linearRampToValueAtTime(0,now+b-a);
+  src.connect(gain);gain.connect(ctx.destination);
+  src.onended=()=>{if(serial===token){stopStreetSnippet=null;ctx.close().catch(()=>{})}};
+  src.start(0,a,b-a);
+ }catch{if(serial===token){try{stopStreetSnippet?.()}catch{}say('Фрагмент не загрузился. Можно послушать фразу целиком.');}}
+}
+async function analyseStreetRecording(raw,target){
  const token=++pitchEpoch;pitchBusy=true;pitchUser=null;pitchMessage='Анализ записи…';drawStreetPitch();
  try{
-  const [ref,user,mod]=await Promise.all([loadStreetReference(),streetPitch(raw),streetToneModule()]);
+  const [ref,user,mod]=await Promise.all([target?null:loadStreetReference(),streetPitch(raw),streetToneModule()]);
   if(token!==pitchEpoch)return;
-  pitchView=mod;pitchUser=mod.compareVoice(ref,user);
-  pitchMessage=pitchUser.status==='no-voice'?'Голос неясен. Повтори фразу в тихом месте.':
-    pitchUser.status==='unaligned'?'Не удалось разделить слоги. Ниже показана запись целиком.':
+  pitchView=mod;pitchUser=target?mod.soloVoice(user,target):mod.compareVoice(ref,user);
+  pitchMessage=pitchUser.status==='no-voice'?(target?'Голос неясен. Повтори только '+target+' в тихом месте.':'Голос неясен. Повтори фразу в тихом месте.'):
+    pitchUser.status==='solo-repeat'?'Запись длинная или с паузой. Повтори только '+target+'.':
+    pitchUser.status==='solo'?(pitchUser.segments[0].direction==='fall'?'Голос пошёл вниз. Попробуй поднять его, как в образце.':pitchUser.segments[0].direction==='rise'?'Слышен подъём, как в образце.':'Послушай образец и сравни движение линии. Это не оценка.'):
+    pitchUser.status==='unaligned'?'Слоги не разделились. График показывает всю фразу. Можно записать 有 или 忙 отдельно.':
     pitchUser.segments.some(s=>s.feedback==='falling')?'Где линия идёт вниз, попробуй поднять голос. Это подсказка, а не оценка.':
     '«Похоже» означает сходство линии, а не оценку произношения. «Неясно» — не ошибка.';
  }catch{if(token!==pitchEpoch)return;pitchMessage='Голос выделить не удалось. Повтори фразу в тихом месте.'}
@@ -856,32 +886,52 @@ async function analyseStreetRecording(raw){
 
 function recorderButtons(){
  const start=stage.querySelector('[data-record]'),stop=stage.querySelector('[data-stop]'),replay=stage.querySelector('[data-replay]'),filtered=stage.querySelector('[data-replay-filter]');
- if(start)start.disabled=media?.state==='recording';
+ const capturing=pitchCapturePending||media?.state==='recording';
+ if(start)start.disabled=capturing;
+ for(const control of stage.querySelectorAll('[data-street-solo],[data-street-solo-play]'))control.disabled=capturing;
  if(stop)stop.disabled=media?.state!=='recording';
  if(replay)replay.disabled=!micUrl;
  if(filtered)filtered.disabled=!micUrl;
- const result=stage.querySelector('[data-tone-result]');if(result)result.disabled=pitchBusy||media?.state==='recording'||!pitchUser||pitchUser.status==='no-voice';
+ const result=stage.querySelector('[data-tone-result]');if(result)result.disabled=pitchBusy||media?.state==='recording'||!pitchUser||pitchUser.status==='no-voice'||pitchUser.status==='solo-repeat';
 }
-async function record(){
+async function record(target=''){
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say('Микрофон не поддерживается этим браузером.','bad');return}
+ if(pitchCapturePending||media?.state==='recording'||state.step!==6)return;
+ const request=++pitchRequestEpoch;pitchCapturePending=true;recorderButtons();stopAudio();
+ let activeStream=null;
  try{
-  if(media?.state==='recording')return;
-  stopAudio();
-  await new Promise(resolve=>setTimeout(resolve,180));
-  if(state.step!==6)return;
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}});
-  pitchEpoch++;pitchBusy=false;pitchUser=null;pitchMessage='Запись идёт…';drawStreetPitch();
-  chunks=[];media=new MediaRecorder(stream);
-  media.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  media.onstop=()=>{
+  await new Promise(resolve=>setTimeout(resolve,130));
+  if(state.step!==6||request!==pitchRequestEpoch)return;
+  // Do not request speech enhancements that can suppress parts of a tone.
+  activeStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:false},noiseSuppression:{ideal:false},autoGainControl:{ideal:false},channelCount:{ideal:1}}});
+  if(state.step!==6||request!==pitchRequestEpoch){activeStream.getTracks().forEach(t=>t.stop());return}
+  const current=new MediaRecorder(activeStream),parts=[],capture=++pitchEpoch;
+  pitchBusy=false;pitchUser=null;
+  pitchMessage=target?'Запись идёт. Произнеси только '+target+' с подъёмом.':'Запись идёт…';
+  stream=activeStream;media=current;chunks=parts;
+  current.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+  current.onstop=()=>{
+   activeStream.getTracks().forEach(t=>t.stop());if(stream===activeStream)stream=null;
+   if(capture!==pitchEpoch||state.step!==6){recorderButtons();return}
    if(micUrl)URL.revokeObjectURL(micUrl);
-   if(chunks.length){const raw=new Blob(chunks,{type:media.mimeType||'audio/webm'});micUrl=URL.createObjectURL(raw);analyseStreetRecording(raw);window.PANDA_MIC_V236?.enhance?.(raw,micUrl,()=>micUrl,url=>{micUrl=url})}else micUrl=null;
-   stream?.getTracks().forEach(t=>t.stop());stream=null;
-   recorderButtons();say(micUrl?'Запись готова. Послушай свой голос.':'Пустая запись.',micUrl?'good':'bad');
+   micUrl=null;
+   if(parts.length){
+    const raw=new Blob(parts,{type:current.mimeType||'audio/webm'});
+    micUrl=URL.createObjectURL(raw);analyseStreetRecording(raw,target);
+    window.PANDA_MIC_V236?.enhance?.(raw,micUrl,()=>micUrl,url=>{micUrl=url});
+   }else{pitchMessage='Запись пустая. Попробуй ещё раз.';drawStreetPitch()}
+   recorderButtons();say(micUrl?(target?'Записан слог '+target+'. Послушай себя.':'Запись готова. Послушай свой голос.'):'Пустая запись.',micUrl?'good':'bad');
   };
-  media.start();const current=media;setTimeout(()=>{if(media===current&&current.state==='recording')current.stop()},8000);recorderButtons();say('Запись идёт…');
- }catch{say('Разреши доступ к микрофону и попробуй снова.','bad')}
+  current.start();
+  setTimeout(()=>{if(media===current&&current.state==='recording')current.stop()},target?4000:8000);
+  say(target?'Записываем '+target+'…':'Запись идёт…');drawStreetPitch();
+ }catch{
+  activeStream?.getTracks().forEach(t=>t.stop());
+  if(stream===activeStream)stream=null;
+  say('Разреши доступ к микрофону и попробуй снова.','bad');
+ }finally{pitchCapturePending=false;recorderButtons()}
 }
+
 stage.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.hasAttribute('data-street-jump')){const target=Number(b.dataset.streetJump);if(streetMenu.some(x=>x[2]===target)){if(target===2)wordQuizOpen=false;state.step=target;refresh()}return}
@@ -973,6 +1023,8 @@ stage.addEventListener('click',e=>{
  if(b.hasAttribute('data-animate')){try{writer?.animateCharacter?.()}catch{}return}
  if(b.hasAttribute('data-write')){try{writer?.quiz?.({onComplete:()=>say('✓ Отлично!','good')})}catch{say('Пропись недоступна.','bad')}return}
  if(b.hasAttribute('data-tone-result')){say(pitchMessage);document.getElementById('street-pitch')?.scrollIntoView?.({block:'nearest'});return}
+ if(b.dataset.streetSolo){record(b.dataset.streetSolo);return}
+ if(b.dataset.streetSoloPlay){playStreetSnippet(b.dataset.streetSoloPlay);return}
  if(b.hasAttribute('data-record')){record();return}
  if(b.hasAttribute('data-stop')){if(media?.state==='recording')media.stop();return}
  if(b.hasAttribute('data-replay-filter')&&micUrl){
