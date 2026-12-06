@@ -77,8 +77,7 @@ function applyNew(root){
   const maxW=Math.min(vw,480),gaps=GAPS[phase],gapLen=gaps.reduce((s,[a,b])=>s+b-a,0);
   // Both phases use the incoming-call scale, so the panda crop has identical
   // dimensions before and after the learner answers.
-  const incomingGapLen=GAPS.incoming.reduce((sum,[a,b])=>sum+b-a,0);
-  const s=Math.min(maxW/G.phases.incoming.width,vh/(G.phases.incoming.height-.80*incomingGapLen));
+  const s=Math.min(maxW/G.phases.incoming.width,vh/G.phases.incoming.height);
   const w=def.width*s,h=vh,delta=h-def.height*s;
   const mapY=y=>y*s+gaps.reduce((v,[a,b])=>v+delta*Math.max(0,Math.min(y,b)-a)/gapLen,0);
   root.style.alignItems=phase==='active'?'flex-start':'';root.style.justifyContent=phase==='active'?'flex-start':'';root.style.overflowY=phase==='active'?'auto':'';
