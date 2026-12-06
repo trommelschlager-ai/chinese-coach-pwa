@@ -4186,6 +4186,9 @@
     "./assets/panda-pitch-v5-hann.mjs",
     "./assets/panda-pitch-v5-strict.mjs",
     "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=578",
-    "./assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3"
+    "./assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3",
+    "./assets/hsk1-first-v189.js?v=517",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=28",
+    "./assets/hsk2-storyboard-v439.js?v=street-hsk2-menu"
   ]
 }
