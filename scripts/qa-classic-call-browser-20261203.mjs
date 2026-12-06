@@ -64,8 +64,15 @@ try{
     await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='playing'),{},{timeout:20000});
     const firstVoice=await page.evaluate(()=>window.callAudioEvents.find(x=>x.event==='playing'));
     assert.ok(firstVoice.time-answerAt>=950,'panda waits about one second after answer');
+    await page.waitForFunction(()=>{
+     const img=document.querySelector('.pgc-active .pgc-call-speaking-panda');
+     return img&&img.complete&&img.naturalWidth===767&&img.currentSrc.includes('/panda-ai-call-art-20261204/lesson-active-speaking.gif');
+    },{},{timeout:5000});
     await page.waitForFunction(()=>window.callAudioEvents.some(x=>x.event==='ended'),{},{timeout:20000});
-    assert.ok(await page.locator('.pgc-active .pgc-hero').evaluate(el=>getComputedStyle(el).backgroundImage.includes('locked-active.webp')));
+    await page.waitForFunction(()=>{
+     const hero=document.querySelector('.pgc-active .pgc-hero');
+     return hero&&!hero.querySelector('.pgc-call-speaking-panda')&&getComputedStyle(hero).backgroundImage.includes('locked-active.webp');
+    },{},{timeout:5000});
     const portrait=await page.locator('.pgc-active .pgc-hero').boundingBox();assert.ok(Math.abs(portrait.width/portrait.height-696/356)<.02,'Original hero proportions');
     await page.screenshot({path:dir+'/'+tag+'-active.png'});
     for(const sel of ['.pgc-question','.pgc-repeat','.pgc-hint','.pgc-speed','.pgc-speak','.pgc-text summary','.pgc-hangup'])await bounds(sel);
