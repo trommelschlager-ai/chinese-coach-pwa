@@ -1,7 +1,7 @@
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=3';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout} from './panda-ai-call-reference-v2.mjs?v=8';
+import {applyApprovedCallLayout} from './panda-ai-call-reference-v2.mjs?v=9';
 const params=new URLSearchParams(location.search);
 const hsk2=params.get('practice')==='day'&&params.get('from')==='hsk2-lesson1';
 const hsk1=params.get('lesson')==='1'&&params.get('from')==='hsk1-first';
@@ -121,19 +121,40 @@ async function mount(){
  const outputButton=q('.pgc-output-select');
  outputButton.hidden=!bridge()?.callPilot?.canSelectAudioOutput?.();
  outputButton.onclick=async()=>{try{const selected=await bridge()?.callPilot?.selectAudioOutput?.();q('.pgc-ring-status').textContent=selected?'Аудиовыход изменён.':''}catch{q('.pgc-ring-status').textContent='Браузер не разрешил выбрать аудиовыход.'}};
- let started=0,rate=hsk2?1:.8,last='',readySince=Date.now(),timer=0,livePanda=null,livePandaHero=null,livePandaArtwork=null;
+ let started=0,rate=hsk2?1:.8,last='',readySince=Date.now(),timer=0,livePanda=null,livePandaHero=null,livePandaSpeaking=false,livePandaBlinking=false,mouthTimer=0,blinkTimer=0,blinkReleaseTimer=0,mouthFrame=0;
+ const pandaArt='./assets/panda-ai-call-approved-20261206/';
+ const mouthFrames=['talk-small','talk-medium','talk-wide','talk-medium','talk-small'];
+ const pandaSprites=['idle','idle-blink',...mouthFrames,...mouthFrames.map(x=>x+'-blink')];
+ const pandaSpriteUrls=Object.fromEntries(pandaSprites.map(name=>[name,pandaArt+'panda-'+name+'.webp']));
+ for(const src of Object.values(pandaSpriteUrls)){const image=new Image();image.src=src}
+ function renderPandaFrame(){
+  if(!livePanda)return;
+  const pose=livePandaSpeaking?mouthFrames[mouthFrame%mouthFrames.length]:'idle';
+  const key=pose+(livePandaBlinking?'-blink':'');
+  const src=pandaSpriteUrls[key];if(src&&livePanda.getAttribute('src')!==src)livePanda.src=src;
+ }
+ function schedulePandaBlink(){
+  clearTimeout(blinkTimer);
+  blinkTimer=setTimeout(()=>{
+   if(!livePanda)return;
+   livePandaBlinking=true;renderPandaFrame();
+   clearTimeout(blinkReleaseTimer);
+   blinkReleaseTimer=setTimeout(()=>{livePandaBlinking=false;renderPandaFrame();schedulePandaBlink()},135);
+  },4200+Math.random()*1600);
+ }
  function syncPandaSpeakingAnimation(speaking){
   if(root.dataset.phase!=='active')return;
   const hero=q('.pgc-active .pgc-hero');if(!hero)return;
-  if(speaking){
-   if(livePandaHero===hero&&livePanda)return;
-   livePandaHero=hero;livePandaArtwork={image:hero.style.backgroundImage,size:hero.style.backgroundSize,position:hero.style.backgroundPosition,color:hero.style.backgroundColor};
-   hero.style.backgroundImage='none';hero.style.backgroundColor='#03132f';
-   const img=document.createElement('img');img.className='pgc-call-speaking-panda';img.src='./assets/panda-ai-call-art-20261204/lesson-active-speaking.gif?v=1';img.alt='';img.setAttribute('aria-hidden','true');hero.append(img);livePanda=img;
-  }else if(livePanda){
-   livePanda.remove();livePanda=null;
-   if(livePandaHero===hero&&livePandaArtwork){hero.style.backgroundImage=livePandaArtwork.image;hero.style.backgroundSize=livePandaArtwork.size;hero.style.backgroundPosition=livePandaArtwork.position;hero.style.backgroundColor=livePandaArtwork.color}
-   livePandaHero=null;livePandaArtwork=null;
+  hero.style.backgroundImage='none';hero.style.backgroundColor='transparent';
+  if(livePandaHero!==hero||!livePanda){
+   livePandaHero=hero;hero.style.backgroundImage='none';hero.style.backgroundColor='transparent';
+   const img=document.createElement('img');img.className='pgc-call-speaking-panda';img.src=pandaSpriteUrls.idle;img.alt='';img.setAttribute('aria-hidden','true');img.decoding='async';hero.replaceChildren(img);livePanda=img;
+   livePandaSpeaking=false;livePandaBlinking=false;mouthFrame=0;schedulePandaBlink();
+  }
+  if(speaking!==livePandaSpeaking){
+   livePandaSpeaking=speaking;mouthFrame=0;clearInterval(mouthTimer);mouthTimer=0;
+   if(speaking)mouthTimer=setInterval(()=>{mouthFrame=(mouthFrame+1)%mouthFrames.length;renderPandaFrame()},145);
+   renderPandaFrame();
   }
  }
  function refresh(){
@@ -200,5 +221,5 @@ async function mount(){
  q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';input.blur();q('.pgc-text').open=false;bridge().send(value);refresh()}};
  timer=setInterval(refresh,200);refresh();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ringer.stop();else if(root.dataset.phase==='incoming'&&!ringer.isActive())beginRinging()});
- window.addEventListener('pagehide',()=>{clearInterval(timer);ringer.stop();bridge()?.callPilot?.hangup()},{once:true});
+ window.addEventListener('pagehide',()=>{clearInterval(timer);clearInterval(mouthTimer);clearTimeout(blinkTimer);clearTimeout(blinkReleaseTimer);ringer.stop();bridge()?.callPilot?.hangup()},{once:true});
 }
