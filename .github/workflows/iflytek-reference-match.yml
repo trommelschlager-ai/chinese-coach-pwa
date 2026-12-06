@@ -1,0 +1,130 @@
+name: iFLYTEK TTS reference matching
+on:
+  push:
+    branches: ['experiment/iflytek-tts-smoke-20261206']
+    paths: ['.github/workflows/iflytek-reference-match.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8e969badc6592b33905ed51504812f682a21bfcc
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install websocket-client==1.8.0 numpy praat-parselmouth
+      - name: Generate matched phrase samples and compare acoustic metrics
+        env:
+          APP_ID: ${{ secrets.IFLYTEK_APP_ID || secrets.IFLYTEK_APPID }}
+          API_KEY: ${{ secrets.IFLYTEK_API_KEY || secrets.IFLYTEK_APIKEY }}
+          API_SECRET: ${{ secrets.IFLYTEK_API_SECRET || secrets.IFLYTEK_APISECRET }}
+        run: |
+          python - <<'PY'
+          import base64, hashlib, hmac, json, os, time, urllib.parse, email.utils
+          from pathlib import Path
+          import websocket, shutil, subprocess, math
+          import numpy as np
+          import parselmouth
+          creds = [os.environ.get(k, '') for k in ('APP_ID','API_KEY','API_SECRET')]
+          if not all(creds):
+              raise SystemExit('Missing one or more required GitHub secrets; no calls made.')
+          app, key, secret = creds
+          host = 'tts-api-sg.xf-yun.com'
+          path = '/v2/tts'
+          out = Path('tts-samples')
+          out.mkdir()
+          (out/'original').mkdir()
+          (out/'matched').mkdir()
+          refs = [
+              ('ai-01','ai','我今天很好，谢谢你。','assets/panda-ai-call-hint-voice-20261204/CH-006.mp3'),
+              ('ai-02','ai','我每天早上都学习中文。','assets/panda-ai-call-hint-voice-20261204/CH-008.mp3'),
+              ('street-01','street','你晚上有什么计划？','assets/panda-street-male-voice-v1/02.mp3'),
+              ('street-02','street','我们聊聊吧！','assets/panda-street-male-voice-v1/03.mp3'),
+          ]
+          presets = {
+              'ai':[('base','x4_lingxiaoqi_assist',40,50,50),('slower','x4_lingxiaoqi_assist',36,50,50),('faster','x4_lingxiaoqi_assist',44,50,50),('lower','x4_lingxiaoqi_assist',40,50,46)],
+              'street':[('lingfeichen','x4_lingfeichen_assist',42,55,50),('yifeng','x_yifeng',42,55,50)],
+          }
+          for ident, role, text, ref in refs:
+              shutil.copyfile(ref,out/'original'/(ident+'.mp3'))
+          cases=[(ident+'-'+tag,voice,speed,volume,pitch,text,ident,role) for ident,role,text,ref in refs for tag,voice,speed,volume,pitch in presets[role]]
+          assert len(cases)==12
+          def metrics(p):
+              pcm=subprocess.check_output(['ffmpeg','-v','error','-i',str(p),'-f','f32le','-ac','1','-ar','16000','-'])
+              x=np.frombuffer(pcm,dtype='<f4').astype(float)
+              peak=np.max(np.abs(x)); ix=np.flatnonzero(np.abs(x)>max(0.001,peak*0.025))
+              if len(ix)<1600: raise ValueError('Insufficient speech')
+              x=x[ix[0]:ix[-1]+1]
+              f0=parselmouth.Sound(x,sampling_frequency=16000).to_pitch(pitch_floor=70,pitch_ceiling=500).selected_array['frequency']
+              voiced=f0[f0>0]
+              return dict(duration_s=round(len(x)/16000,3),rms_db=round(20*np.log10(max(1e-8,np.sqrt(np.mean(x*x)))),2),peak_db=round(20*np.log10(max(1e-8,peak)),2),median_f0_hz=round(float(np.median(voiced)),2) if len(voiced) else None)
+          reference={ident:metrics(out/'original'/(ident+'.mp3')) for ident,_,_,_ in refs}
+          rubberband='rubberband' in subprocess.check_output(['ffmpeg','-filters'],stderr=subprocess.STDOUT,text=True)
+          def matched(label,ident):
+              source=out/(label+'.mp3'); target=out/'matched'/(label+'.wav')
+              m=metrics(source); r=reference[ident]
+              tempo=max(.85,min(1.15,m['duration_s']/r['duration_s']))
+              gain=max(-8,min(8,r['rms_db']-m['rms_db'])); gain=min(gain,-1-m['peak_db'])
+              shift=0.0
+              if m['median_f0_hz'] and r['median_f0_hz'] and rubberband:
+                  shift=max(-1,min(1,12*math.log2(r['median_f0_hz']/m['median_f0_hz'])))
+              filt=f'rubberband=tempo={tempo}:pitch={2**(shift/12)}:formant=preserved' if rubberband else f'atempo={tempo}'
+              subprocess.run(['ffmpeg','-v','error','-y','-i',str(source),'-af',filt+f',volume={gain}dB,alimiter=limit=0.89:level=false','-ar','24000','-ac','1',str(target)],check=True)
+              return dict(reference=r,raw=m,matched=metrics(target),tempo=round(tempo,4),gain_db=round(gain,2),pitch_shift_st=round(shift,3),pitch_filter=rubberband)
+          (out/'reference.json').write_text(json.dumps(dict(commit='8e969badc6592b33905ed51504812f682a21bfcc',phrases=refs,metrics=reference),ensure_ascii=False,indent=2))
+          results = []
+          b64 = lambda data: base64.b64encode(data).decode('ascii')
+          for label, voice, speed, volume, pitch, text, ident, role in cases:
+              ws = None
+              start = time.monotonic()
+              try:
+                  date = email.utils.formatdate(usegmt=True)
+                  signature = b64(hmac.new(secret.encode(), f'host: {host}\ndate: {date}\nGET {path} HTTP/1.1'.encode(), hashlib.sha256).digest())
+                  auth = b64(f'api_key="{key}", algorithm="hmac-sha256", headers="host date request-line", signature="{signature}"'.encode())
+                  url = f'wss://{host}{path}?' + urllib.parse.urlencode(dict(host=host,date=date,authorization=auth))
+                  ws = websocket.create_connection(url, timeout=15)
+                  ws.send(json.dumps(dict(common=dict(app_id=app),business=dict(vcn=voice,aue='lame',sfl=1,auf='audio/L16;rate=16000',tte='UTF8',speed=speed,volume=volume,pitch=pitch,bgs=0),data=dict(status=2,text=b64(text.encode())))))
+                  chunks = []
+                  first = None
+                  while True:
+                      if time.monotonic()-start > 35:
+                          raise TimeoutError()
+                      msg = json.loads(ws.recv())
+                      if msg.get('code') != 0:
+                          results.append(dict(label=label,voice=voice,speed=speed,volume=volume,pitch=pitch,code=msg.get('code')))
+                          break
+                      data = msg.get('data') or {}
+                      if data.get('audio'):
+                          if first is None: first = round((time.monotonic()-start)*1000)
+                          chunks.append(base64.b64decode(data['audio']))
+                      if data.get('status') == 2:
+                          audio = b''.join(chunks)
+                          if audio: (out/(label+'.mp3')).write_bytes(audio)
+                          acoustic=None
+                          if audio:
+                              try: acoustic=matched(label,ident)
+                              except Exception as exc: acoustic={'error':type(exc).__name__}
+                          results.append(dict(label=label,voice=voice,speed=speed,volume=volume,pitch=pitch,code=0,bytes=len(audio),reference_id=ident,phrase=text,acoustic=acoustic,first_audio_ms=first,total_ms=round((time.monotonic()-start)*1000)))
+                          break
+              except Exception as exc:
+                  results.append(dict(label=label,voice=voice,speed=speed,volume=volume,pitch=pitch,error=type(exc).__name__,http_status=getattr(exc,'status_code',None)))
+              finally:
+                  if ws: ws.close()
+          report = json.dumps(results,indent=2)
+          (out/'results.json').write_text(report)
+          print(report)
+          if not any(r.get('bytes',0)>0 for r in results): raise SystemExit('No samples produced')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iflytek-reference-match
+          path: tts-samples/
+          retention-days: 30
+          if-no-files-found: ignore
