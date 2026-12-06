@@ -1,0 +1,14 @@
+name: Panda local ASR preview assets
+on:
+  push:
+    branches:
+      - experiment/panda-local-asr-build-v1
+permissions:
+  contents: write
+jobs:
+  publish-model-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: bash experiments/panda-local-asr-build/build-assets.sh

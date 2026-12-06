@@ -1,0 +1,10 @@
+Panda experimental preview assets. No learner or course recordings.
+
+Vosk Browser 0.0.8 by Ciaran O’Reilly and Vosk Mandarin small CN 0.22 by Alpha Cephei.
+https://github.com/ccoreilly/vosk-browser
+https://alphacephei.com/vosk/models
+Sherpa-ONNX v1.12.36 WebAssembly by k2-fsa and the Zipformer Mandarin 14M model.
+https://github.com/k2-fsa/sherpa-onnx/tree/v1.12.36
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+Sherpa-ONNX loader modified to package the original 14M model with the runtime.
+Apache License 2.0; see LICENSE and upstream notices.
