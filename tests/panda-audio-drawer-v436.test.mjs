@@ -107,7 +107,7 @@ test('v436 offline pack and install service worker include new study metadata wi
  for(const file of ['./assets/panda-audio-study-v436.mjs?v=436','./assets/panda-topics-compact-v436.css?v=436'])assert(core.includes(file));
  const art=JSON.parse(sw.match(/const CORE_ART=new Set\((\[[^\n]+\])\)/)[1]);
  // CORE is now the downloadable course pack. The install handler uses INSTALL_SHELL.
- const shell=JSON.parse(sw.match(/const INSTALL_SHELL=(\[[\s\S]*?\]);/)[1].replace(/,\s*\]/,']'));
+ const shell=JSON.parse(sw.match(/const INSTALL_SHELL=(\[[\s\S]*?\]);/)[1].replace('...COVER_SHELL',sw.match(/const COVER_SHELL=(\[[\s\S]*?\]);/)[1].slice(1,-1).trim().replace(/,$/,'')).replace(/,\s*\]/,']'));
  assert(shell.length<=205,'Keep the actual install shell bounded');
  assert.equal(new Set(shell).size,shell.length,'No duplicate install requests');
  assert(!shell.some(p=>/\.(?:mp3|ogg)(?:\?|$)/i.test(p)),'Audio belongs in the resumable course pack');

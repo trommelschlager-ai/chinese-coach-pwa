@@ -51,7 +51,10 @@ test('both pages, offline pack and service worker use exact new layout version',
   const sw=load('../sw.js');
   assert(pack.version>=547,'Keep approved v547 layout and all later Panda updates');
   assert(sw.includes("const CACHE='chinese-coach-pwa-v"+pack.version+"-"),'PWA cache and pack must agree');
-  for(const file of ['./assets/panda-ai-approved-layout-v547.css?v=547','./assets/panda-ai-approved-layout-v547.js?v=547']){
+  const activeFiles=[...html.matchAll(/(?:src|href)="(\.\/assets\/panda-ai-approved-layout-v547\.(?:css|js)\?v=547(?:&rev=\d+)?)"/g)].map(m=>m[1]);
+  assert.equal(activeFiles.length,2);
+  for(const file of activeFiles){
+    assert(mirror.includes(file),'Missing matching preview revision '+file);
     assert(pack.files.includes(file),'missing offline file '+file);
     assert(sw.includes(file),'missing worker preload '+file);
   }

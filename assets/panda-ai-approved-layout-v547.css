@@ -232,7 +232,7 @@
 }
 /* Speech/listening status must never cover the footer navigation. */
 #pg346[data-pa-layout="v547"] .pg346-live[data-active="true"] {
-  position:absolute!important;top:calc(clamp(56px,8dvh,70px) + clamp(156px,22dvh,200px) + 4px)!important;
+  position:absolute!important;top:var(--pa-live-top,calc(clamp(56px,8dvh,70px) + clamp(156px,22dvh,200px) + 4px))!important;
   bottom:auto!important;left:auto!important;right:3%!important;
   width:auto!important;max-width:42%!important;z-index:24!important;
   padding:4px 7px!important;font-size:11px!important;line-height:1.2!important;

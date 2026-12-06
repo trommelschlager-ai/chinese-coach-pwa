@@ -61,6 +61,22 @@
     }, {capture:true});
     setGeometry(stage, pandaImage);
     stage.dataset.paLayout = 'v547';
+    // Anchor the speech pill below the actual visible conversation instead of
+    // assuming the same height on all Android viewports or long chat turns.
+    const chatRows = stage.querySelector('#pg346-rows');
+    const syncSpeechPill = () => {
+      if (!chatRows || !chatRows.getClientRects().length) return;
+      const stageBox = stage.getBoundingClientRect();
+      const chatBox = chatRows.getBoundingClientRect();
+      if (stageBox.height && chatBox.height) stage.style.setProperty('--pa-live-top', Math.ceil(chatBox.bottom - stageBox.top + 6) + 'px');
+    };
+    syncSpeechPill();
+    if (typeof ResizeObserver === 'function' && chatRows) {
+      const resize = new ResizeObserver(syncSpeechPill);
+      resize.observe(stage);
+      resize.observe(chatRows);
+    }
+    window.addEventListener('resize', syncSpeechPill);
     complete = true;
     observer?.disconnect();
     window.dispatchEvent(new CustomEvent('panda-approved-layout-ready',{detail:{version:'v547'}}));
