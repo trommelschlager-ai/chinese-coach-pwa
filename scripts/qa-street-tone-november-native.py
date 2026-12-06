@@ -51,7 +51,18 @@ def pitch(x,rate):
     return {"frames":int(len(f)),"binsHz":[round(float(np.median(f[(t>=a)&(t<b)])),1) if np.any((t>=a)&(t<b)) else None for a,b in zip(edges[:-1],edges[1:])]}
 cc=OpenCC("t2s")
 scorer=pronunciada.Scorer("zh")
-rows=[];phrases=[];errors=[];preprocessing=[]
+rows=[];phrases=[];errors=[];preprocessing=[];wordControls=[]
+# Explicit lexical readings for archived single-character prompts. These
+# are intended labels, not adjudicated acoustic truth. In particular 号
+# is the date word in lesson 5, and 几 the question word in lesson 4.
+SINGLE_TONES={"几":3,"日":4,"年":2,"月":4,"号":4,"家":1,"有":3,"是":4,
+              "妈":1,"麻":2,"马":3,"骂":4,"冷":3,"热":4,"晴":2,"阴":1,"风":1,"很":3}
+assert {t for t,b in clips.values() if len(t)==1}==set(SINGLE_TONES), "Check the actual archived single-character inventory"
+def noise_at_snr(x,snr,seed):
+    rng=np.random.default_rng(seed)
+    n=rng.standard_normal(len(x)).astype(np.float32)
+    rms=float(np.sqrt(np.mean(x.astype(np.float64)**2)))
+    return x+n*(rms/(float(np.sqrt(np.mean(n.astype(np.float64)**2)))+1e-12)*10**(-snr/20))
 # Fixed diagnostic transforms, not trained thresholds. No time stretching,
 # synthesis, pitch shifts or alteration of archived recordings.
 def variants(x):
@@ -78,7 +89,21 @@ for i,(text,data) in sorted(clips.items()):
         audit_preprocessing(x,int(i)-50,"isolated",i)
         for mode,signal in [("original",x),("quiet",x*.1)]:
             rows.append(dict(id=i,text=text,expected=int(i)-50,variant=mode,duration=len(x)/22050,peak=peak,sha256=hashlib.sha256(data).hexdigest(),pitch=pitch(signal,22050),prediction=predict(signal)))
-    if len(text)<2:continue
+    if len(text)==1:
+        expected=SINGLE_TONES[text]
+        original_pitch=pitch(x,22050)
+        # Reproducible additive-noise controls use original PCM; they are
+        # not independent utterances or newly recorded speakers.
+        for mode,signal in [("original",x),("quiet",x*.1),
+                            ("noise20dB",noise_at_snr(x,20,int(i))),
+                            ("noise10dB",noise_at_snr(x,10,int(i))),
+                            ("quietNoise20dB",noise_at_snr(x*.1,20,int(i)))]:
+            p=predict(signal)
+            wordControls.append(dict(id=i,text=text,expected=expected,variant=mode,
+                    duration=len(signal)/22050,originalPitch=original_pitch,
+                    sha256=hashlib.sha256(data).hexdigest(),
+                    prediction=p))
+        continue
     try:
         y=librosa.resample(x,orig_sr=22050,target_sr=24000)
         result=scorer.score((y,24000),text).to_dict()
@@ -111,9 +136,25 @@ for kind in ("isolated","phrase"):
         diagnostics[kind][variant]=dict(n=len(group),scored=scored_count,agreement=correct_count,
                                         predictionHistogram={str(t):sum(r["predicted"]==t for r in group) for t in (1,2,3,4)})
 summary["preprocessingDiagnostic"]=diagnostics
+def word_metrics(group,threshold):
+    decided=[r for r in group if r["prediction"] and r["prediction"]["confidence"]>=threshold]
+    correct=sum(r["prediction"]["tone"]==r["expected"] for r in decided)
+    return dict(n=len(group),decided=len(decided),correct=correct,wrong=len(decided)-correct,
+                abstained=len(group)-len(decided),coverage=len(decided)/len(group),
+                accuracyAmongDecided=correct/len(decided) if decided else None)
+summary["singleCharacterControls"]={
+    variant:{str(t):word_metrics([r for r in wordControls if r["variant"]==variant],t)
+             for t in (0,.9,.95)}
+    for variant in ("original","quiet","noise20dB","noise10dB","quietNoise20dB")}
+summary["singleCharacterControls"]["originalByTone"]={
+    str(t):word_metrics([r for r in wordControls if r["variant"]=="original" and r["expected"]==t],0)
+    for t in (1,2,3,4)}
+summary["singleCharacterControlLimitation"]="18 distinct archived prompts of one speaker; perturbations share source audio; intended labels, no independent adjudication or word recognition; no release authorization."
+print("NATIVE_WORD_CONTROLS",json.dumps(summary["singleCharacterControls"]),flush=True)
 summary["preprocessingLimitation"]="Retrospective fixed-input transform comparison only. Phrase dictionary tones and forced boundaries are not independent phonetic labels. Do not select or deploy an input transform on these results alone."
 out=Path("qa/street-tone-november-native");out.mkdir(parents=True,exist_ok=True)
 (out/"preprocessing.json").write_text(json.dumps(preprocessing,ensure_ascii=False,indent=2))
+(out/"word-controls.json").write_text(json.dumps(wordControls,ensure_ascii=False,indent=2))
 print("NATIVE_PREPROCESSING",json.dumps(diagnostics),flush=True)
 (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2))
 (out/"syllables.json").write_text(json.dumps(phrases,ensure_ascii=False,indent=2))
