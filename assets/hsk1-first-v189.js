@@ -265,6 +265,7 @@
     '<button type="button" class="pg-end-repeat" id="repeat-course">↻ Повторить урок</button>'+
     '<a class="pg-end-next" href="./hsk1-second-v203.html">Урок 2 · Местоимения →</a>'+
     '<a class="pg-end-back" href="./hsk1-map.html">Вернуться к карте</a>'+
+    '<a class="pg-end-back" href="./panda-voice-pilot.html?call=1&amp;lesson=1&amp;from=hsk1-first">Учебный звонок с Panda AI</a>'+
     '</div></div>'
  );
  function save(){try{localStorage.setItem(PROGRESS_KEY,JSON.stringify({step,order,verified,listenPassed,listenTarget,listenSelected,lessonVersion:295,pathVersion:516,updatedAt:Date.now()}))}catch{}}
