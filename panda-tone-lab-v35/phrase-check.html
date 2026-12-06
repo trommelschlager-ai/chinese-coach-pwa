@@ -61,41 +61,60 @@ function svg(tag,attrs,parent,txt){
  Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(txt!==undefined)el.textContent=txt;
  parent.append(el);return el;
 }
-function draw(el,r,known,color){
+// Use a sustained pitch track as the zero point, not the microphone start.
+function plot(raw,known){
+ const points=(raw?.points??[]).filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.y));
+ if(!points.length)return {points:[],offset:0,duration:0,known,stable:false};
+ let first=0,stable=false,run=0;
+ for(let i=1;i<points.length;i++){
+  if(points[i].break||points[i].t-points[i-1].t>.025)run=i;
+  if(i-run>=6&&points[i].t-points[run].t>=.059){first=run;stable=true;break}
+ }
+ const offset=points[first].t;
+ const end=Math.max(points.at(-1).t,known?.bounds.at(-1)||0);
+ return {points:points.slice(first),offset,duration:end-offset,known,stable};
+}
+function scaleFor(...plots){
+ const last=Math.max(.5,...plots.map(p=>p.duration));
+ const step=last<=2.25?.5:last<=4.5?1:2;
+ return {step,end:Math.ceil((last+.025)/step)*step};
+}
+function draw(el,view,scale,color){
  el.replaceChildren();
- const pts=(r?.points??[]).filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.y));
- const duration=Math.max(.5,r?.duration||0,known?.bounds.at(-1)||0);
- const left=10,right=350, x=t=>left+(right-left)*t/duration;
+ const {points,offset,known}=view,{end,step}=scale;
+ const left=10,right=350, x=t=>left+(right-left)*t/end;
  const grid={stroke:'#ebd9ed','stroke-width':1};
  for(const y of [26,54,82])svg('line',{x1:left,x2:right,y1:y,y2:y,...grid},el);
- if(known&&pts.length){
+ if(known&&points.length){
   [...known.han].forEach((han,i)=>{
-   const a=known.bounds[i],b=known.bounds[i+1];
-   if(i)svg('line',{x1:x(a),x2:x(a),y1:21,y2:92,stroke:color,'stroke-opacity':'.35','stroke-dasharray':'3 3'},el);
-   svg('text',{x:x((a+b)/2),y:16,fill:color,'font-size':15,'text-anchor':'middle',class:'syllable-label'},el,han);
+   const a=known.bounds[i]-offset,b=known.bounds[i+1]-offset;
+   if(b<=0)return;
+   if(i&&a>0)svg('line',{x1:x(a),x2:x(a),y1:21,y2:92,stroke:color,'stroke-opacity':'.35','stroke-dasharray':'3 3'},el);
+   svg('text',{x:Math.max(left+6,x((Math.max(0,a)+b)/2)),y:16,fill:color,'font-size':15,'text-anchor':'middle',class:'syllable-label'},el,han);
   });
  }
- if(!pts.length)return;
- const step=duration<=2.2?.5:duration<=4.2?1:2;
- for(let t=0;t<=duration;t+=step){
-  svg('text',{x:x(t)+(t===0?2:0),y:106,fill:'#68536a','font-size':10,'text-anchor':t===0?'start':x(t)>327?'end':'middle'},el,t+' с');
+ for(let t=0;t<=end;t+=step){
+  svg('text',{x:x(t)+(t===0?2:0),y:106,fill:'#68536a','font-size':10,'text-anchor':t===0?'start':t===end?'end':'middle'},el,t+' с');
  }
+ if(!points.length)return;
  let d='',prev=null;
- for(const p of pts){
-  const px=x(p.t),y=54-Math.max(-12,Math.min(12,p.y))*2.65;
+ for(const p of points){
+  const px=x(p.t-offset),y=54-Math.max(-12,Math.min(12,p.y))*2.65;
   d+=(prev!==null&&!p.break&&p.t-prev<=.025?'L':'M')+px.toFixed(2)+' '+y.toFixed(2)+' ';
   svg('circle',{cx:px,cy:y,r:1.15,fill:color},el);prev=p.t;
  }
- svg('path',{d,fill:'none',stroke:color,'stroke-width':1.6},el);
+ svg('path',{d,fill:'none',stroke:color,'stroke-width':'1.6'},el);
 }
 function render(){
- draw($('reference'),ref,phrases[key],'#8040aa');
- draw($('take'),take,take?.known,'#ad6219');
+ const reference=plot(ref,phrases[key]),recording=plot(take,take?.known);
+ const scale=scaleFor(reference,recording);
+ draw($('reference'),reference,scale,'#8040aa');
+ draw($('take'),recording,scale,'#ad6219');
  $('takeHeading').textContent=take?.known?'Контрольная запись':'Твоя запись';
  $('note').textContent=take?.known?
-   'Известная запись. Слоги подписаны по исходному тексту, границы приблизительные.':
-   take?'Границы слогов не подтверждены. Линия показана по времени, без оценки.':
-   'Запись с микрофона показывается по времени, без разметки слогов.';
+   'Общая шкала времени. Границы в исходных записях приблизительные.':
+   take?(recording.points.length&&!recording.stable?'Начало голоса неточное. Общая шкала без оценки.':'Общая шкала от начала голоса. Запись целиком, без оценки.'):
+   'Общая шкала времени. 0 с — начало голоса, не начало записи.';
 }
 function setTarget(){
  const p=phrases[key];$('target').value=key;$('han').textContent=p.han+(key==='question'?'？':'。');$('py').textContent=p.py;$('ru').textContent=p.ru;
