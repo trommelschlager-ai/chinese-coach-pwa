@@ -35,7 +35,7 @@ function applyNew(root){
  const speaker=q('.pgc-speaker');speaker.classList.remove('pgc-round');q('.pgc-options .pgc-close').before(speaker);
  q('.pgc-text summary').setAttribute('aria-label','Написать');
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=10',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=11',import.meta.url).href;document.head.append(style);
  // Replace only the hero container with an accessible image crop. The source
  // rectangle includes the whole approved panda and adjacent street pixels.
  for(const phase of ['incoming','active']){
@@ -83,6 +83,10 @@ function applyNew(root){
    Object.assign(el.style,{left:`${x*s-l}px`,top:`${top-t}px`,width:`${rw*s+l+r}px`,height:`${height+t+b}px`,backgroundImage:`url("${tileSource}")`,backgroundSize:`${def.width*sx}px ${G.sourceHeight*sy}px`,backgroundPosition:`${-x*sx+l}px ${-(y+def.offsetY)*sy+t}px`});
   }
   for(const{el,name,rect}of layouts[phase].pieces){
+   // Place every semantic element before deciding whether it receives an art
+   // crop. Active text and hero are live DOM, so they still need the exact
+   // reference geometry even though their artwork is intentionally blank.
+   position(el,rect);
    if(phase==='active'&&['hero','badge-level','badge-lesson','timer','phase','question'].includes(name)){el.style.backgroundImage='none';el.style.backgroundColor='transparent';continue}
    slice(el,rect,phase+'-'+name);
    if(name==='speak'){const[x,y,rw,rh]=rect;el.style.setProperty('--ref-record-image',`url("${URLS.active}")`);el.style.setProperty('--ref-record-size',`${def.width*s}px ${G.sourceHeight*s}px`);el.style.setProperty('--ref-record-position',`${-x*s}px ${-(y+def.offsetY)*s}px`)}

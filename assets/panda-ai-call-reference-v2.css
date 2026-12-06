@@ -66,7 +66,7 @@
 /* Active lesson call: clean bokeh only; all call controls remain live DOM elements. */
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-screen{background-color:#080d1a!important;background-image:url("./panda-ai-call-approved-20261206/call-background-empty-696.png")!important;background-size:cover;background-position:center;background-repeat:no-repeat}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-screen::before,#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-screen::after{display:none!important}
-#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-active .pgc-hero{position:relative;overflow:visible;background:none!important;z-index:1}
+#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-active .pgc-hero{position:absolute!important;overflow:visible;background:none!important;z-index:1}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-active .pgc-hero .pgc-call-speaking-panda{position:absolute;left:50%;bottom:0;width:58%;height:auto;max-width:none;object-fit:contain;object-position:center;transform:translateX(-50%);display:block;filter:none;animation:none}
 
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-header>div{position:absolute!important;left:50%;top:calc(var(--ref-u)*92);width:82%;height:auto;transform:translateX(-50%);overflow:visible;clip-path:none;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;pointer-events:none}
