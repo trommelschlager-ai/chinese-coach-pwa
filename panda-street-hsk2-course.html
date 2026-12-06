@@ -66,8 +66,17 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 #view[data-scene="dialogue"] .street-speech-bubble::after{left:60%}
 #view[data-scene]:not([data-scene=""]) h1{font-weight:850}
 </style>
+<link rel="stylesheet" href="./assets/panda-street-cover-full.css">
 </head>
 <body>
+<main class="fullstreet" data-fullstreet="2" hidden>
+ <img class="fullstreet-scene" src="./assets/panda-street-cover-full-hsk2.webp" fetchpriority="high" alt="">
+ <div class="fullstreet-bar"><span class="fullstreet-logo"><span aria-hidden="true">🐼</span> Panda Street</span><strong>HSK 2</strong></div>
+ <div class="fullstreet-content"><p class="fullstreet-kicker">Разговорный китайский</p><h1>От слов<br>к разговору.</h1><p class="fullstreet-sub">Спроси, как дела, и поддержи живой разговор.</p>
+ <div class="fullstreet-stats"><span>10 уроков</span><span>Слова и фразы</span><span>Диалоги</span></div>
+ <div class="fullstreet-actions"><a class="fullstreet-button list" href="?view=map">☷ Все уроки</a><a id="fullstreet-start" class="fullstreet-button start" href="./street-hsk2-lesson1-preview/">▶ Начать урок</a></div>
+ <a href="./index.html" class="fullstreet-utility">В меню</a></div>
+</main><script>if(new URLSearchParams(location.search).get('view')!=='map'){document.body.classList.add('fullstreet-on');document.querySelector('.fullstreet').hidden=false;}</script>
 <main>
 <header><div class="brand"><div class="street-brand">Panda Street <span class="street-level">HSK 2</span></div><div class="sub"><span lang="zh-Hans">真正的中文</span> · Учебный пилот</div></div></header>
 <section id="view" aria-labelledby="heading"></section>
