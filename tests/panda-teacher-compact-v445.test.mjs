@@ -97,7 +97,7 @@ test('PWA installation cache is current and does not reintroduce old correction 
   assert(match,'Missing current entry: '+name);
   return match[1];
  });
- const install=JSON.parse(sw.match(/const INSTALL_SHELL=(\[[\s\S]*?\]);/)[1].replace(/,\s*\]/,']'));
+ const install=JSON.parse(sw.match(/const INSTALL_SHELL=(\[[\s\S]*?\]);/)[1].replace('...COVER_SHELL',sw.match(/const COVER_SHELL=(\[[\s\S]*?\]);/)[1].slice(1,-1).trim().replace(/,$/,'')).replace(/,\s*\]/,']'));
  for(const name of activePaths){assert(core.includes(name),name);assert(install.includes(name),name);assert(pack.files.includes(name),name);}
  assert.equal(install.filter(x=>x.startsWith('./assets/panda-hsk2-preview-core-v1.mjs?v=')).length,1);
  assert.equal(install.filter(x=>x.startsWith('./assets/panda-hsk2-preview-ui-v1.mjs?v=')).length,1);
