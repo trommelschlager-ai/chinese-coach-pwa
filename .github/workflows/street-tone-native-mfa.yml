@@ -1,0 +1,70 @@
+name: Street Tone November MFA boundaries
+on:
+  push:
+    branches: [audit/street-tone-v35-v457-20261206]
+    paths:
+      - 'scripts/qa-street-tone-native-mfa.py'
+      - '.github/workflows/street-tone-native-mfa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NATIVE_MFA_WORK: /tmp/street-native-mfa
+      NATIVE_CORPUS: /tmp/street-native-corpus
+      TONE_WEIGHTS: /tmp/tone-resnet.pth
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch frozen sources and models
+        run: |
+          mkdir -p "$NATIVE_MFA_WORK"
+          git cat-file -e a4ba20409fb560e0403c58d251d1e9de7491254c || git fetch --no-tags https://github.com/trommelschlager-ai/chinese-coach-pwa.git a4ba20409fb560e0403c58d251d1e9de7491254c
+          git init "$NATIVE_CORPUS"
+          git -C "$NATIVE_CORPUS" fetch --depth=1 https://github.com/jacqueline-1929/mandarin_tone_trainer.git 8477f953d4c2665d2e2d9db95f02da7d178da84a
+          git -C "$NATIVE_CORPUS" checkout --detach FETCH_HEAD
+          curl -fL --retry 3 https://huggingface.co/spaces/nikaim/mandarin-tone-detector-2/resolve/main/models/best_model.pth -o "$TONE_WEIGHTS"
+          echo "2bf95a8d248ca69fd4676727d114ba20b65c662100d461eb12fc4f85e3f22705  $TONE_WEIGHTS" | sha256sum -c -
+          cd "$NATIVE_MFA_WORK"
+          curl -fL --retry 3 -o mandarin_mfa.zip https://github.com/MontrealCorpusTools/mfa-models/releases/download/acoustic-mandarin_mfa-v3.0.0/mandarin_mfa.zip
+          curl -fL --retry 3 -o mandarin_china_mfa.dict https://github.com/MontrealCorpusTools/mfa-models/releases/download/dictionary-mandarin_china_mfa-v3.0.0/mandarin_china_mfa.dict
+          printf '%s\n' 'c4c91c499ada0de35346481d4af69c7328075ddb0ce16a8cfb19fc74d0401199  mandarin_mfa.zip' '0881d4e338e26509d022992cb5b897ead24a176448f534481238cb3a7fe949f0  mandarin_china_mfa.dict' | sha256sum -c -
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Prepare frozen native controls
+        run: |
+          python -m pip install librosa==0.11.0 numpy==1.26.4 resampy==0.4.3 praatio==6.2.2 pypinyin==0.55.0
+          python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m py_compile scripts/qa-street-tone-native-mfa.py
+          python scripts/qa-street-tone-native-mfa.py prepare
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: tone-mfa
+          python-version: '3.11'
+          channels: conda-forge
+          channel-priority: strict
+      - name: Independent forced alignment
+        shell: bash -el {0}
+        run: |
+          conda install -y -c conda-forge montreal-forced-aligner=3.3.9 ffmpeg
+          mfa align "$NATIVE_MFA_WORK/corpus" "$NATIVE_MFA_WORK/mandarin_china_mfa.dict" "$NATIVE_MFA_WORK/mandarin_mfa.zip" "$NATIVE_MFA_WORK/grids" --no_tokenization --clean --num_jobs 2
+      - name: Compare original neural classifier on full intervals
+        shell: bash --noprofile --norc -eo pipefail {0}
+        run: |
+          "$pythonLocation/bin/python" scripts/qa-street-tone-native-mfa.py score
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: street-tone-native-mfa
+          path: qa/street-tone-native-mfa/
+          retention-days: 7
+          if-no-files-found: warn
