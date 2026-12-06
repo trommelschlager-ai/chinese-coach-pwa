@@ -1,0 +1,1 @@
+Panda AI classic lesson-call controls and incoming artwork. The incoming image and semantic call controls stay separate from the active-call panda animation. Active-call animation and its clean background are stored in `../panda-ai-call-approved-20261206/`.
