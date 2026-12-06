@@ -51,11 +51,31 @@ def pitch(x,rate):
     return {"frames":int(len(f)),"binsHz":[round(float(np.median(f[(t>=a)&(t<b)])),1) if np.any((t>=a)&(t<b)) else None for a,b in zip(edges[:-1],edges[1:])]}
 cc=OpenCC("t2s")
 scorer=pronunciada.Scorer("zh")
-rows=[];phrases=[];errors=[]
+rows=[];phrases=[];errors=[];preprocessing=[]
+# Fixed diagnostic transforms, not trained thresholds. No time stretching,
+# synthesis, pitch shifts or alteration of archived recordings.
+def variants(x):
+    core,_=librosa.effects.trim(x,top_db=30,frame_length=512,hop_length=128)
+    def pad_to(signal,duration):
+        extra=max(0,round(duration*22050)-len(signal))
+        return np.pad(signal,(extra//2,extra-extra//2))
+    return {"unchanged":x,"trimmed":core,
+            "trimmed_center_1s":pad_to(core,1.0),
+            "trimmed_center_1_5s":pad_to(core,1.5),
+            "untrimmed_center_1s":pad_to(x,1.0),
+            "untrimmed_center_1_5s":pad_to(x,1.5)}
+def audit_preprocessing(x,expected,kind,id,index=None):
+    if not len(x):return
+    for name,y in variants(x).items():
+        p=predict(y) if len(y)>=round(.08*22050) else None
+        preprocessing.append(dict(kind=kind,id=id,index=index,expected=expected,variant=name,
+                                  duration=len(y)/22050,predicted=p["tone"] if p else None,
+                                  confidence=p["confidence"] if p else None))
 for i,(text,data) in sorted(clips.items()):
     x=decode(data,22050)
     peak=float(np.max(np.abs(x)))
     if i in ("051","052","053","054"):
+        audit_preprocessing(x,int(i)-50,"isolated",i)
         for mode,signal in [("original",x),("quiet",x*.1)]:
             rows.append(dict(id=i,text=text,expected=int(i)-50,variant=mode,duration=len(x)/22050,peak=peak,sha256=hashlib.sha256(data).hexdigest(),pitch=pitch(signal,22050),prediction=predict(signal)))
     if len(text)<2:continue
@@ -71,13 +91,30 @@ for i,(text,data) in sorted(clips.items()):
             segment=y[round(p["start"]*24000):round(p["end"]*24000)]
             # Exclude contexts requiring human surface-tone labels.
             ambiguous=tone not in (1,2,3,4) or c in "一不" or (tone==3 and j+1<len(expected) and expected[j+1]==3) or len(pinyin(c,style=Style.TONE3,heteronym=True,neutral_tone_with_five=True)[0])>1
-            pred=predict(librosa.resample(segment,orig_sr=24000,target_sr=22050)) if not ambiguous and .08<=len(segment)/24000<=1.5 else None
+            pred=None
+            if not ambiguous and .08<=len(segment)/24000<=1.5:
+                input_audio=librosa.resample(segment,orig_sr=24000,target_sr=22050)
+                pred=predict(input_audio)
+                audit_preprocessing(input_audio,tone,"phrase",i,j)
             phrases.append(dict(id=i,text=text,index=j,char=c,expected=tone,excluded=bool(ambiguous),start=p["start"],end=p["end"],pitch=pitch(segment,24000) if len(segment)>=2400 else None,prediction=pred))
     except Exception as e:errors.append(dict(id=i,text=text,error=str(e)[:200]))
 eligible=[p for p in phrases if not p["excluded"]]
 scored=[p for p in eligible if p["prediction"]]
 summary=dict(scope="November owner-supplied native reference, one speaker; mapped intended labels, not independently adjudicated; forced boundaries approximate; no automatic grades or release authorization",sourceCommit=REF,uniqueClips=len(clips),isolated=rows,phraseClips=sum(len(t)>1 for t,b in clips.values()),phraseAlignmentErrors=errors,phraseSyllables=len(phrases),eligible=len(eligible),scored=len(scored),dictionaryToneAgreement=sum(p["prediction"]["tone"]==p["expected"] for p in scored),silenceRejected=predict(np.zeros(22050,dtype=np.float32)) is None)
+diagnostics={}
+for kind in ("isolated","phrase"):
+    diagnostics[kind]={}
+    for variant in ("unchanged","trimmed","trimmed_center_1s","trimmed_center_1_5s","untrimmed_center_1s","untrimmed_center_1_5s"):
+        group=[r for r in preprocessing if r["kind"]==kind and r["variant"]==variant]
+        scored_count=sum(r["predicted"] is not None for r in group)
+        correct_count=sum(r["predicted"]==r["expected"] for r in group)
+        diagnostics[kind][variant]=dict(n=len(group),scored=scored_count,agreement=correct_count,
+                                        predictionHistogram={str(t):sum(r["predicted"]==t for r in group) for t in (1,2,3,4)})
+summary["preprocessingDiagnostic"]=diagnostics
+summary["preprocessingLimitation"]="Retrospective fixed-input transform comparison only. Phrase dictionary tones and forced boundaries are not independent phonetic labels. Do not select or deploy an input transform on these results alone."
 out=Path("qa/street-tone-november-native");out.mkdir(parents=True,exist_ok=True)
+(out/"preprocessing.json").write_text(json.dumps(preprocessing,ensure_ascii=False,indent=2))
+print("NATIVE_PREPROCESSING",json.dumps(diagnostics),flush=True)
 (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2))
 (out/"syllables.json").write_text(json.dumps(phrases,ensure_ascii=False,indent=2))
 print("NOVEMBER_NATIVE",json.dumps(summary,ensure_ascii=False),flush=True)
