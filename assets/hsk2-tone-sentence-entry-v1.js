@@ -29,7 +29,7 @@
  function open(e){e.preventDefault();
   if(typeof dialog.showModal!=='function'){location.href='./panda-hsk2-tone-sentence-pilot.html';return;}
   if(dialog.open)return;
-  const iframe=document.createElement('iframe');iframe.title='Panda Tone — слова и фразы урока';iframe.src='./panda-hsk2-tone-sentence-pilot.html?v=6';iframe.allow='microphone; autoplay';dialog.append(iframe);dialog.showModal();
+  const iframe=document.createElement('iframe');iframe.title='Panda Tone — слова и фразы урока';iframe.src='./panda-hsk2-tone-sentence-pilot.html?v=7';iframe.allow='microphone; autoplay';dialog.append(iframe);dialog.showModal();
  }
  function button(type){const b=document.createElement('button');b.type='button';b.className='pg2-tone-pilot-link'+(type==='tones'?' pg2-tone-speechlink':'');b.textContent='🎙 Panda Tone';b.setAttribute('aria-label','Открыть сравнение интонации слов и фраз, без автоматической оценки');b.setAttribute('data-pg2-tone-pilot','');b.addEventListener('click',open);return b;}
  function mount(){

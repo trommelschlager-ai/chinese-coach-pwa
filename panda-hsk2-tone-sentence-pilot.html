@@ -114,6 +114,7 @@ main>.panel{margin:0;padding:7px 8px;flex-shrink:0}
 </section>
 <details id="tone-details"><summary>Анализ каждого слога ▾</summary><section class="panel"><p id="phrase-rule" class="small"></p><p id="whole-active">Нажми «Записать себя», чтобы увидеть движение голоса.</p><p id="whole-info" class="whole-note" aria-live="polite">Сначала послушай образец, затем произнеси всё предложение за одну запись.</p>
 <div class="align-panel">
+ <button type="button" class="align-button" id="replay-tail" disabled>🔁 Прослушать конец моей записи</button>
  <button type="button" class="align-button" id="guided-align" disabled>🎯 Сопоставить с образцом по звучанию</button>
  <small>Разметка переносится по акустическим признакам записи, не просто по её длительности. Это предварительное выравнивание, <b>не распознавание фонем и не оценка правильности тонов</b>.</small>
  <details id="ref-controls" hidden>
@@ -148,7 +149,7 @@ $('phrase-select').replaceChildren(...phraseOptions.map(p=>{const o=document.cre
 $('phrase-select').value=phrase.id;
 $('target-phrase').textContent=phrase.zh;$('target-pinyin').textContent=phrase.py;$('target-translation').textContent=phrase.ru;$('phrase-rule').textContent=phrase.rule;
 $('phrase-select').addEventListener('change',()=>{const next=new URL(location.href);next.searchParams.set('phrase',$('phrase-select').value);location.assign(next.href);});
-let reference=null, learner=null, selected=0, recorder=null, stream=null, recordedUrl=null, chunks=[], recorded=null, micTimer=null, autoBounds=null, firstLiveVoice=null, decodedReference=null, decodedLearner=null, refAutoBounds=null, alignmentStatus='';
+let reference=null, learner=null, selected=0, recorder=null, stream=null, recordedUrl=null, chunks=[], recorded=null, micTimer=null, autoBounds=null, firstLiveVoice=null, decodedReference=null, decodedLearner=null, refAutoBounds=null, alignmentStatus='',learnerReview=false,voicePlayer=null;
 function say(msg){$('status').textContent=msg;}
 function median(xs){if(!xs.length)return 0;const a=xs.slice().sort((x,y)=>x-y),m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;}
 function rms(d,start,end){let v=0,k=0;for(let i=start;i<end;i+=4){v+=d[i]*d[i];k++;}return k?Math.sqrt(v/k):0;}
@@ -191,6 +192,7 @@ function analyze(buffer){
  return {valid:frames.length>=5,bounds,frames,base,reason:frames.length<5?'Не удалось надёжно измерить высоту голоса':'Измерено'};
 }
 function path(data,i,x0,y0,w,h){
+ if(data===learner&&!learnerReview)return '';
  if(!data?.valid||!data.bounds?.length)return '';
  const start=data.bounds[i],end=data.bounds[i+1],pts=data.frames.filter(x=>x.t>=start&&x.t<=end);
  if(pts.length<3||end-start<.06)return '';
@@ -204,14 +206,14 @@ function path(data,i,x0,y0,w,h){
 }
 
 function syllableQuality(i){
- if(!learner?.valid)return {text:'ожидает',weak:true,count:0};
+ if(!learner?.valid||!learnerReview)return {text:'не размечен',weak:true,count:0};
  const a=learner.bounds[i],b=learner.bounds[i+1],pts=learner.frames.filter(p=>p.t>=a&&p.t<=b);
  const coverage=pts.length/Math.max(1,(b-a)/.025);
  const weak=pts.length<4||coverage<.32;
  return {text:pts.length<4?'мало F0':coverage<.32?'пропуски F0':'контур виден',weak,count:pts.length};
 }
 function describeMovement(i){
- if(!learner?.valid)return '';
+ if(!learner?.valid||!learnerReview)return '';
  const a=learner.bounds[i],b=learner.bounds[i+1],pts=learner.frames.filter(p=>p.t>=a&&p.t<=b);
  if(pts.length<6)return 'Мало точек F0 для анализа движения.';
  const k=Math.max(2,Math.floor(pts.length*.25)),first=median(pts.slice(0,k).map(p=>p.hz)),last=median(pts.slice(-k).map(p=>p.hz));
@@ -220,9 +222,9 @@ function describeMovement(i){
  return delta>1.8?'Высота в измеренном участке в основном повышается.':delta< -1.8?'Высота в измеренном участке в основном снижается.':'Высота в измеренном участке меняется незначительно.';
 }
 function adjustControls(){
- const root=$('boundary-controls');root.hidden=!learner?.valid;
+ const root=$('boundary-controls');root.hidden=!learner?.valid||!learnerReview;
  const list=$('boundary-sliders');list.replaceChildren();
- if(!learner?.valid)return;
+ if(!learner?.valid||!learnerReview)return;
  const a=learner.bounds[0],b=learner.bounds.at(-1),dur=b-a;if(dur<=0)return;
  for(let i=1;i<tokens.length;i++){
   const row=document.createElement('div');row.className='boundary-row';
@@ -246,7 +248,7 @@ $('boundary-reset').addEventListener('click',()=>{
 });
 function showUncertainty(){
  const group=$('whole-uncertainty');group.replaceChildren();
- if(!learner?.valid)return;
+ if(!learner?.valid||!learnerReview)return;
  const svg='http://www.w3.org/2000/svg',a=learner.bounds[0],dur=learner.bounds.at(-1)-a;if(dur<=0)return;
  for(let i=0;i<tokens.length;i++){
   if(!syllableQuality(i).weak)continue;
@@ -257,7 +259,7 @@ function showUncertainty(){
  }
 }
 function showFocus(){
- const rect=$('whole-focus'),bounds=learner?.valid?learner.bounds:reference?.bounds;
+ const rect=$('whole-focus'),bounds=learner?.valid&&learnerReview?learner.bounds:reference?.bounds;
  if(!bounds?.length){rect.setAttribute('width','0');return;}
  const a=bounds[0],dur=bounds.at(-1)-a;if(dur<=0)return;
  rect.setAttribute('x',String(xAt(bounds[selected]-a)));
@@ -272,7 +274,7 @@ function render(){
  $('reference-line').setAttribute('d',path(reference,selected,25,22,298,106));
  $('learner-line').setAttribute('d',path(learner,selected,25,22,298,106));
  const refCount=reference?.frames.filter(x=>x.t>=reference.bounds[selected]&&x.t<=reference.bounds[selected+1]).length||0;
- const userCount=learner?.frames.filter(x=>x.t>=learner.bounds[selected]&&x.t<=learner.bounds[selected+1]).length||0;
+ const userCount=(learnerReview?learner:null)?.frames.filter(x=>x.t>=learner.bounds[selected]&&x.t<=learner.bounds[selected+1]).length||0;
  $('detail').textContent=tokens[selected].zh+' · '+tokens[selected].py+' — '+tokens[selected].tone+'. '+describeMovement(selected)+' Точки F0: образец '+refCount+', ученик '+userCount+'. Нет точек F0 — не обязательно ошибка ученика. Оценка правильности не выставляется.';
 }
 async function decode(url){const resp=await fetch(url);if(!resp.ok)throw new Error('Не удалось прочитать запись');const b=await resp.arrayBuffer();const c=new (window.AudioContext||window.webkitAudioContext)();try{return await c.decodeAudioData(b.slice(0));}finally{await c.close();}}
@@ -372,10 +374,11 @@ function guidedAlign(){
   return {ok:false,reason:'Для сравнения нужны обе аудиозаписи'};
  const result=alignFromReference(decodedReference,decodedLearner,reference.bounds,autoBounds||learner.bounds);
  if(result.ok){
-  learner.bounds=result.bounds.slice();adjustControls();
+  learnerReview=true;learner.bounds=result.bounds.slice();adjustControls();
   alignmentStatus='Акустическое сопоставление выполнено (предварительно). Выделение слогов основано на эталонной разметке, которую нужно проверить вручную. Тоны не оцениваются.';
  }else{
-  alignmentStatus='Автоматическое сопоставление ненадёжно: '+result.reason+'. Оставлена предыдущая разметка; можно исправить её вручную.';
+  learnerReview=false;learner.bounds=autoBounds?.slice()||learner.bounds;adjustControls();
+  alignmentStatus='Автоматическое сопоставление ненадёжно: '+result.reason+'. Разметка голоса ученика скрыта; общий график остаётся доступен.';
  }
  render();updateWhole();return result;
 }
@@ -419,12 +422,12 @@ function updateWhole(){
  const display=isCapturing?{frames:liveFrames,base:median(liveFrames.map(p=>p.hz))}:learner;
  $('whole-mine').setAttribute('d',wholePath(display,isCapturing));
  if(!isCapturing){
-  $('whole-active').textContent=learner?.valid?'Выбран слог '+tokens[selected].zh+' · '+tokens[selected].py+'. Оранжевые зоны — недостаточно F0.':'Нажми «Записать себя», чтобы увидеть движение голоса.';
+  $('whole-active').textContent=learner?.valid?(learnerReview?'Предварительный слог '+tokens[selected].zh+' · '+tokens[selected].py+'. Оранжевые зоны — недостаточно F0.':'Общий контур без привязки голоса к иероглифам.'):'Нажми «Записать себя», чтобы увидеть движение голоса.';
   $('whole-state').textContent=learner?.valid?'Запись готова':'Эталон';
   $('whole-state').classList.remove('recording');
   $('whole-cursor').style.display='none';
   $('whole-info').textContent=alignmentStatus|| (learner?.valid
-   ?'Обе записи показаны на общей временной шкале в настоящих секундах, без растягивания. По высоте нормализованы, границы слогов предварительные. Оценки тонов нет.'
+   ?'Обе записи показаны в настоящих секундах, без растягивания. Иероглифы обозначают только эталон, пока ты не запросишь сопоставление. Оценки тонов нет.'
    :reference?.valid?'Пунктир — измеренный эталон. Запиши предложение целиком, чтобы поверх появилась твоя кривая.':'Данные эталона ещё не готовы.');
  }
 }
@@ -462,12 +465,7 @@ async function startLive(s){
    const cursor=$('whole-cursor');cursor.style.display='';cursor.setAttribute('x1',pos.toFixed(1));cursor.setAttribute('x2',pos.toFixed(1));
    if(level>.007){
     if(firstLiveVoice===null)firstLiveVoice=elapsed;
-    const seconds=reference?.valid?reference.bounds.at(-1)-reference.bounds[0]:2;
-    const progress=Math.max(0,Math.min(.999,(elapsed-firstLiveVoice)/Math.max(1.2,seconds*1.2)));
-    const total=weights.reduce((a,b)=>a+b,0);let sum=0,index=weights.length-1;
-    for(let k=0;k<weights.length;k++){sum+=weights[k]/total;if(progress<sum){index=k;break;}}
-    $('whole-active').textContent='≈ Сейчас: '+tokens[index].zh+' · '+tokens[index].py+' (приблизительно)';
-    for(const [k,el] of [...$('syllables').children].entries())el.classList.toggle('active',k===index);
+    $('whole-active').textContent='Измеряю высоту голоса без определения слогов.';
     const p=estimatePitch(liveFrame,context.sampleRate);
     if(p&&p.clarity>=.70&&p.hz>=65&&p.hz<=550){
      liveFrames.push({t:elapsed,hz:p.hz});
@@ -481,18 +479,30 @@ async function startLive(s){
  }catch(e){stopLive();$('whole-info').textContent='Живой график недоступен на этом устройстве; после записи попробуем построить итоговый.';}
 }
 
+// V39: playback uses the original recording; pitch only selects a starting point.
+function tailStart(duration,frames){
+ if(!Number.isFinite(duration)||duration<=0)return 0;
+ const last=(frames||[]).filter(p=>Number.isFinite(p.t)&&p.t>=0&&p.t<=duration).reduce((max,p)=>Math.max(max,p.t),-1);
+ return Math.max(0,last>=0?last-.85:duration-2);
+}
+function stopVoice(){if(voicePlayer){voicePlayer.pause();voicePlayer=null;}}
+function playVoice(url,offset=0){
+ stopVoice();if(!url)return;const audio=new Audio(url);voicePlayer=audio;
+ if(offset>0)audio.currentTime=offset;
+ audio.play().catch(()=>{if(voicePlayer===audio)say('Не удалось воспроизвести запись.');});
+}
 function stopStream(){stopLive();if(micTimer){clearTimeout(micTimer);micTimer=null;}stream?.getTracks().forEach(x=>x.stop());stream=null;$('level').style.width='0%';}
 async function load(){
  if(!source){say('Не найдена точная запись фразы в аудиокарте урока.');return;}
  try{decodedReference=await decode(source);reference=analyze(decodedReference);refAutoBounds=reference.bounds?.slice()||null;referenceSliders();wholeGuides();say(reference.valid?'Образец загружен. Послушай запись и нажми «Записать себя».':'Образец загружен, но данных F0 недостаточно для тоновой кривой.');render();updateWhole();}
  catch(e){say('Не удалось прочитать образец: '+(e?.message||'ошибка'));}
 }
-$('listen').addEventListener('click',()=>{if(!source)return;const a=new Audio(source);a.play().catch(()=>say('Звук не воспроизведён: проверь громкость и разрешения Chrome.'));});
+$('listen').addEventListener('click',()=>{if(!source)return;playVoice(source);});
 $('record').addEventListener('click',async()=>{
  if(recorder||!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){say('Для записи открой страницу в Chrome через HTTPS и разреши микрофон.');return;}
  try{
   if(recordedUrl){URL.revokeObjectURL(recordedUrl);recordedUrl=null;}
-  learner=null;autoBounds=null;decodedLearner=null;alignmentStatus='';$('guided-align').disabled=true;chunks=[];$('replay').disabled=true;adjustControls();render();updateWhole();
+  stopVoice();learnerReview=false;learner=null;autoBounds=null;decodedLearner=null;alignmentStatus='';$('replay-tail').disabled=true;$('guided-align').disabled=true;chunks=[];$('replay').disabled=true;adjustControls();render();updateWhole();
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   recorder=new MediaRecorder(stream);recorder.addEventListener('dataavailable',e=>{if(e.data.size)chunks.push(e.data);});
   recorder.addEventListener('stop',async()=>{
@@ -500,7 +510,7 @@ $('record').addEventListener('click',async()=>{
    if(!chunks.length){say('Запись пустая. Попробуй снова.');return;}
    recorded=new Blob(chunks,{type:mime});recordedUrl=URL.createObjectURL(recorded);$('replay').disabled=false;
    say('Анализирую короткую запись…');
-   try{decodedLearner=await decode(recordedUrl);learner=analyze(decodedLearner);autoBounds=learner?.bounds?.slice()||null;adjustControls();$('guided-align').disabled=!(learner?.valid&&reference?.valid&&decodedReference);if(!($('guided-align').disabled))guidedAlign();say(learner.valid?'Готово! Нажимай на иероглифы и сравнивай линии. Разделение на слоги пока приблизительное.':'Звук записан, но F0 извлечён не полностью. Попробуй произнести фразу естественно в тишине.');render();updateWhole();}
+   try{decodedLearner=await decode(recordedUrl);learner=analyze(decodedLearner);autoBounds=learner?.bounds?.slice()||null;adjustControls();$('guided-align').disabled=!(learner?.valid&&reference?.valid&&decodedReference);$('replay-tail').disabled=false;say(learner.valid?'Готово! Сравни общий график. Разметка слогов — только по твоему запросу.':'Звук записан, но F0 извлечён не полностью. Попробуй произнести фразу естественно в тишине.');render();updateWhole();}
    catch(e){say('Запись есть, но браузер не смог построить график: '+(e?.message||'ошибка'));}
   },{once:true});
   recorder.start();updateWhole();void startLive(stream);$('record').disabled=true;$('stop').disabled=false;say('🎙 Говори «'+phrase.zh+'» естественным голосом. Остановка автоматически через 6 секунд.');
@@ -508,8 +518,9 @@ $('record').addEventListener('click',async()=>{
  }catch(e){stopStream();recorder=null;$('record').disabled=false;$('stop').disabled=true;say(e?.name==='NotAllowedError'?'Микрофон запрещён. Разреши доступ в Chrome.':'Микрофон недоступен: '+(e?.message||'ошибка'));}
 });
 $('stop').addEventListener('click',()=>{if(recorder?.state==='recording')recorder.stop();});
-$('replay').addEventListener('click',()=>{if(!recordedUrl)return;new Audio(recordedUrl).play().catch(()=>say('Не удалось воспроизвести запись.'));});
-function cleanup(){if(recorder?.state==='recording'){recorder.onstop=null;try{recorder.stop();}catch{}}stopStream();if(recordedUrl){URL.revokeObjectURL(recordedUrl);recordedUrl=null;}}
+$('replay').addEventListener('click',()=>{if(!recordedUrl)return;playVoice(recordedUrl);});
+$('replay-tail').addEventListener('click',()=>{if(recordedUrl&&decodedLearner)playVoice(recordedUrl,tailStart(decodedLearner.duration,learner?.frames));});
+function cleanup(){stopVoice();if(recorder?.state==='recording'){recorder.onstop=null;try{recorder.stop();}catch{}}stopStream();if(recordedUrl){URL.revokeObjectURL(recordedUrl);recordedUrl=null;}}
 window.addEventListener('pagehide',cleanup);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&recorder?.state==='recording')recorder.stop();});
 wholeGuides();render();updateWhole();void load();
