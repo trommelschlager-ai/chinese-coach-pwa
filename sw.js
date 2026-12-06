@@ -7,7 +7,6 @@ const CORE=["./assets/panda-basic-chat-v1.mjs?v=2","./hsk-course-cover.html","./
 const CORE_ART=new Set(["./assets/hsk2-home-v445.webp","./assets/panda-home-approved-photo1-v319.jpg","./assets/panda-map-scene-hd-v319.webp","./assets/panda-map-traveller-hd-v319.webp","./assets/menu-v3-approved.webp","./assets/panda-go-hero-clean-v174.webp","./assets/hanzi-approved-v141.png","./assets/panda-reference-v175/bridge.webp","./assets/panda-reference-v175/mountain-stairs.webp","./assets/hanzi-paper-v141.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png"]);
 const COVER_SHELL=[
  "./assets/panda-approved-covers.css?v=edges-4",
- "./assets/panda-approved-covers.css",
  "./assets/panda-go-scenic-motion-v3.webp",
  "./assets/panda-go-scenic-sides-v4.webp",
  "./assets/panda-go-lake-extension.webp",
@@ -233,7 +232,7 @@ CORE.push(...["./assets/panda-ai-voice-batch01-v563/PA-V563-01.mp3","./assets/pa
 // Install only the home, HSK1 entry, writing and current Panda AI shell.
 // These exact query variants point to the same static GitHub Pages file.
 // Share bytes only within the new install cache; never alias older caches.
-const INSTALL_ALIASES={"./assets/panda-live-audio.mjs?v=281":"./assets/panda-live-audio.mjs?v=282","./assets/panda-calendar-literal-v383.mjs?v=401":"./assets/panda-calendar-literal-v383.mjs?v=405","./assets/panda-everyday-meaning-v515.mjs?v=536":"./assets/panda-everyday-meaning-v515.mjs?v=543","./assets/panda-approved-voice-registry-v516.mjs":"./assets/panda-approved-voice-registry-v516.mjs?v=546"};
+const INSTALL_ALIASES={"./assets/panda-live-audio.mjs?v=281":"./assets/panda-live-audio.mjs?v=451","./assets/panda-calendar-literal-v383.mjs?v=401":"./assets/panda-calendar-literal-v383.mjs?v=405","./assets/panda-everyday-meaning-v515.mjs?v=536":"./assets/panda-everyday-meaning-v515.mjs?v=543","./assets/panda-approved-voice-registry-v516.mjs":"./assets/panda-approved-voice-registry-v516.mjs?v=546","./assets/panda-approved-covers.css":"./assets/panda-approved-covers.css?v=edges-4","./assets/panda-everyday-meaning-v515.mjs":"./assets/panda-everyday-meaning-v515.mjs?v=543","./assets/panda-hsk2-smalltalk-v16.mjs?v=3":"./assets/panda-hsk2-smalltalk-v16.mjs?v=517","./assets/panda-live-audio.mjs?v=282":"./assets/panda-live-audio.mjs?v=451","./assets/panda-live-audio.mjs?v=285":"./assets/panda-live-audio.mjs?v=451","./assets/panda-live-audio.mjs?v=307":"./assets/panda-live-audio.mjs?v=451","./assets/panda-live-audio.mjs?v=424":"./assets/panda-live-audio.mjs?v=451","./assets/panda-live-audio.mjs?v=436":"./assets/panda-live-audio.mjs?v=451","./assets/panda-live-audio.mjs?v=live6":"./assets/panda-live-audio.mjs?v=451","./assets/panda-live-dialogue-v272.mjs?v=409":"./assets/panda-live-dialogue-v272.mjs?v=536","./assets/panda-live-dialogue-v272.mjs?v=434":"./assets/panda-live-dialogue-v272.mjs?v=536"};
 const INSTALL_SHELL=[
  "./assets/panda-basic-chat-v1.mjs?v=2",
  ...COVER_SHELL,
@@ -320,7 +319,6 @@ const INSTALL_SHELL=[
  "./assets/panda-curriculum-tutor.mjs",
  "./assets/panda-day-first-play-v398.css?v=398",
  "./assets/panda-error-coach-v441.mjs?v=441",
- "./assets/panda-everyday-meaning-v515.mjs",
  "./assets/panda-everyday-meaning-v515.mjs?v=543",
  "./assets/panda-family-turn-v426.mjs?v=427",
  "./assets/panda-go-hero-clean-v174.webp",
@@ -355,21 +353,12 @@ const INSTALL_SHELL=[
  "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=581",
  "./assets/panda-hsk2-preview-ui-v1.mjs?v=547",
  "./assets/panda-hsk2-preview-v506.css?v=546",
- "./assets/panda-hsk2-smalltalk-v16.mjs?v=3",
  "./assets/panda-hsk2-smalltalk-v16.mjs?v=517",
  "./assets/panda-hsk2-speed-slider-v14.css?v=1",
  "./assets/panda-live-animation-v354.css?v=354",
- "./assets/panda-live-audio.mjs?v=282",
- "./assets/panda-live-audio.mjs?v=285",
- "./assets/panda-live-audio.mjs?v=307",
- "./assets/panda-live-audio.mjs?v=424",
- "./assets/panda-live-audio.mjs?v=436",
  "./assets/panda-live-audio.mjs?v=451",
- "./assets/panda-live-audio.mjs?v=live6",
  "./assets/panda-live-contact-v365.css?v=365",
  "./assets/panda-live-conversation-v266.mjs?v=270",
- "./assets/panda-live-dialogue-v272.mjs?v=409",
- "./assets/panda-live-dialogue-v272.mjs?v=434",
  "./assets/panda-live-dialogue-v272.mjs?v=536",
  "./assets/panda-live-drafts.mjs?v=live6",
  "./assets/panda-live-effects-v352.css?v=352",
