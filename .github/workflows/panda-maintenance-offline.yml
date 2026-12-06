@@ -1,0 +1,25 @@
+name: Panda maintenance real offline gate
+on:
+  push:
+    branches: [maintenance/panda-repository-cleanup-20261207]
+    paths:
+      - sw.js
+      - assets/offline-pack.json
+      - scripts/qa-maintenance-offline.mjs
+      - .github/workflows/panda-maintenance-offline.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm install --no-save --no-package-lock puppeteer-core@24.27.0
+      - name: Real Chromium install, interrupted download and complete offline pack
+        run: CHROME_BIN="$(which google-chrome || which chromium)" node scripts/qa-maintenance-offline.mjs
