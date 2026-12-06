@@ -1,0 +1,50 @@
+name: Panda cleanup audit (read only)
+on:
+  push:
+    branches: ['maintenance/panda-repository-cleanup-20261207']
+    paths: ['.github/workflows/panda-cleanup-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inventory and conservative dependency scan
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          from collections import Counter
+          files=[pathlib.Path(x) for x in subprocess.check_output(['git','ls-files','-z']).decode().split('\0') if x]
+          candidates=[p for p in files if p.parts[0] in ('backups','qa') or (len(p.parts)==1 and ('-before-' in p.name or p.name.endswith('.zip')))]
+          candidate_set=set(candidates)
+          corpus=[]
+          for p in files:
+              if p in candidate_set or p.suffix.lower() not in {'.html','.js','.mjs','.cjs','.ts','.tsx','.json','.css','.md','.txt','.py','.sh','.yml','.yaml','.svg','.webmanifest','.toml'}: continue
+              try: corpus.append((str(p),p.read_text(encoding='utf-8',errors='replace')))
+              except OSError: pass
+          # Never remove any files in assets, source audio, tests, scripts or live pages.
+          # Keep backups and QA materials referenced by active code or documentation.
+          rows=[]
+          for p in candidates:
+              path=str(p)
+              refs=[name for name,txt in corpus if path in txt or p.name in txt]
+              rows.append(dict(path=path,bytes=p.stat().st_size,refs=refs))
+          generic=[name for name,txt in corpus if ('backups/' in txt or 'qa/' in txt) and pathlib.Path(name).parts[0] in ('scripts','tests','.github')]
+          result={'tracked_files':len(files),'candidates':rows,'generic_references':generic}
+          pathlib.Path('cleanup-audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          print('Candidates:',len(rows),'bytes:',sum(r['bytes'] for r in rows))
+          unref=[r for r in rows if not r['refs']]
+          print('No literal references outside candidate group:',len(unref),'bytes:',sum(r['bytes'] for r in unref))
+          print('Generic directory references:',json.dumps(generic))
+          for r in sorted(unref,key=lambda r:-r['bytes'])[:30]: print('UNREFERENCED',r['bytes'],r['path'])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: panda-cleanup-audit
+          path: cleanup-audit.json
+          retention-days: 7
