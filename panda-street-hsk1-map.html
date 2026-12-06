@@ -13,7 +13,16 @@ body{font-family:system-ui,sans-serif;color:#2b103f}
 .dialog a,.dialog button{background:linear-gradient(#fffaff,#f6e5fc);color:#2b103f;border-color:#d3adeb}
 .dialog .available{background:linear-gradient(#fff7df,#ffe6a0);border-color:#ecc978}
 .dialog .close{background:linear-gradient(#ff92d5,#ec0087);color:white;border-color:#ffedf8}
-</style></head><body class="street-cover-page">
+</style><link rel="stylesheet" href="./assets/panda-street-cover-full.css">
+</head><body class="street-cover-page">
+<main class="fullstreet" data-fullstreet="1" hidden>
+ <img class="fullstreet-scene" src="./assets/panda-street-cover-full-hsk1.webp" fetchpriority="high" alt="">
+ <div class="fullstreet-bar"><span class="fullstreet-logo"><span aria-hidden="true">🐼</span> Panda Street</span><strong>HSK 1</strong></div>
+ <div class="fullstreet-content"><p class="fullstreet-kicker">Разговорный китайский</p><h1>Первые слова.<br>Первый разговор.</h1><p class="fullstreet-sub">От «привет» до коротких диалогов в городе.</p>
+ <div class="fullstreet-stats"><span>7 уроков</span><span>Слова и фразы</span><span>Диалоги</span></div>
+ <div class="fullstreet-actions"><button type="button" class="fullstreet-button list" id="fullstreet-list">☷ Все уроки</button><a id="fullstreet-start" class="fullstreet-button start" href="./panda-street-slang-lesson1-preview.html?welcome=1">▶ Начать урок</a></div>
+ <a href="?view=map" class="fullstreet-utility">Разделы</a></div>
+</main><script>if(new URLSearchParams(location.search).get('view')!=='map'){document.body.classList.add('fullstreet-on');document.querySelector('.fullstreet').hidden=false;}</script>
 <main class="street-cover" aria-label="Разговорный китайский HSK 1 · Panda Street">
   <img src="./assets/panda-street-sakura-cover.webp" width="864" height="1536" fetchpriority="high" alt="" draggable="false">
   <nav aria-label="Разделы Panda Street">
@@ -55,4 +64,4 @@ try {
 }catch{}
 
 })();
-</script></body></html>
+</script><script>(()=>{const original=document.getElementById('street-home-start'), link=document.getElementById('fullstreet-start');if(original&&link){link.href=original.href;link.setAttribute('aria-label',original.getAttribute('aria-label')||'Начать урок')}const b=document.getElementById('fullstreet-list');if(b)b.addEventListener('click',()=>{const old=document.querySelector('[data-lessons="Все уроки Panda Street"]');old?.click();const dlg=document.getElementById('overlay');if(!dlg)return;new MutationObserver((_,ob)=>{if(!dlg.hidden)return;ob.disconnect();b.focus()}).observe(dlg,{attributes:true,attributeFilter:['hidden']})});})();</script></body></html>
