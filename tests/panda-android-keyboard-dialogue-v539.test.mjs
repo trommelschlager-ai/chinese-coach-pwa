@@ -76,8 +76,10 @@ test('v545 assets and SW cached together to avoid stale Android scripts',()=>{
   assert(pack.version>=545,'Panda Android fixes must not roll back');
   assert(worker.includes("const CACHE='chinese-coach-pwa-v"+pack.version+"-"),'SW and offline pack must agree');
   for(const asset of ['panda-hsk2-preview-v506.css?v=546','panda-hsk2-preview-ui-v1.mjs?v=547','panda-approved-soft-v500.js?v=546','panda-ai-approved-layout-v547.css?v=547','panda-ai-approved-layout-v547.js?v=547']){
-    assert(html.includes(asset));
-    assert(pack.files.some(f=>f.endsWith(asset)));
-    assert(worker.includes(asset));
+    // Revisioned URLs must match the actual live page exactly, not a stale v547 URL.
+    const active=html.match(/(?:src|href)="([^"]+)"/g)?.map(x=>x.slice(x.indexOf('"')+1,-1)).find(x=>x.endsWith(asset)||x.includes(asset+'&rev='));
+    assert(active,'Missing live asset '+asset);
+    assert(pack.files.includes(active),'Missing offline asset '+active);
+    assert(worker.includes(active),'Missing SW asset '+active);
   }
 });
