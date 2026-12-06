@@ -233,6 +233,7 @@ CORE.push(...["./assets/panda-ai-voice-batch01-v563/PA-V563-01.mp3","./assets/pa
 // Share bytes only within the new install cache; never alias older caches.
 const INSTALL_ALIASES={"./assets/panda-live-audio.mjs?v=281":"./assets/panda-live-audio.mjs?v=282","./assets/panda-calendar-literal-v383.mjs?v=401":"./assets/panda-calendar-literal-v383.mjs?v=405","./assets/panda-everyday-meaning-v515.mjs?v=536":"./assets/panda-everyday-meaning-v515.mjs?v=543","./assets/panda-approved-voice-registry-v516.mjs":"./assets/panda-approved-voice-registry-v516.mjs?v=546"};
 const INSTALL_SHELL=[
+ "./assets/panda-basic-chat-v1.mjs?v=2",
  ...COVER_SHELL,
  "./hsk-course-cover.html",
  "./assets/hsk1-course-cover-40741.webp",
