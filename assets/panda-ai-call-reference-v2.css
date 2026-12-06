@@ -68,9 +68,9 @@
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-screen::before,#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-screen::after{display:none!important}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-ref-tiles,#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-ref-extension{display:none!important}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-active .pgc-hero{position:absolute!important;overflow:visible;background-color:transparent!important;z-index:1}
-#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-active .pgc-hero .pgc-call-speaking-panda{position:absolute;left:50%;bottom:0;width:58%;height:auto;max-width:none;object-fit:contain;object-position:center;transform:translateX(-50%);display:block;filter:none;animation:none}
+#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-active .pgc-hero .pgc-call-speaking-panda{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center bottom;transform:none;display:block;filter:none;animation:none;transition:none}
 
-#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-header>div{position:absolute!important;left:50%;top:calc(var(--ref-u)*92);width:82%;height:auto;transform:translateX(-50%);overflow:visible;clip-path:none;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;pointer-events:none}
+#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-header>div{position:absolute!important;left:50%;top:calc(var(--ref-u)*45);width:82%;height:auto;transform:translateX(-50%);overflow:visible;clip-path:none;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;pointer-events:none}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-header>div strong{display:block;color:#fff;font-size:calc(var(--ref-u)*40);font-weight:850;line-height:1;text-shadow:0 0 7px #f1bd45}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-header>div small{display:block;color:#fff;font-size:calc(var(--ref-u)*21);font-weight:600;line-height:1.12;white-space:nowrap}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=back],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=settings],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=pinyin],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=translation],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=repeat],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=hint],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=speed],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=speak],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=text],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=hangup]{border-radius:50%!important}
@@ -85,3 +85,9 @@
 
 /* Keep the active-call background at source scale as the longer lesson view scrolls. */
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-screen{background-size:100% auto!important;background-position:top center!important}
+
+/* Compact active call: preserve the incoming panda scale and keep the whole call in one viewport. */
+#pg-classic-call{overflow:hidden!important}
+#pg-classic-call .pgc-screen{height:100%!important;min-height:0!important;max-height:100dvh;overflow:hidden!important}
+#pg-classic-call .pgc-active{min-height:0!important;overflow:hidden!important}
+#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-ref-response{overflow:hidden!important}
