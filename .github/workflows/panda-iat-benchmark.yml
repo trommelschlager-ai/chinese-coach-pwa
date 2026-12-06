@@ -1,0 +1,48 @@
+name: Panda Short Form ASR benchmark
+on:
+  push:
+    branches:
+      - experiment/panda-iat-short-form
+    paths:
+      - .github/workflows/panda-iat-benchmark.yml
+      - experiments/panda-iat-short-form/**
+permissions:
+  contents: read
+jobs:
+  verify-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 experiments/panda-iat-short-form/benchmark.py --offline
+  compare-cloud:
+    needs: verify-fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    environment:
+      name: panda-iat-test
+    steps:
+      - name: Check that the isolated test environment is configured
+        env:
+          PANDA_IAT_APP_ID: ${{ secrets.PANDA_IAT_APP_ID }}
+          PANDA_IAT_API_KEY: ${{ secrets.PANDA_IAT_API_KEY }}
+          PANDA_IAT_API_SECRET: ${{ secrets.PANDA_IAT_API_SECRET }}
+        shell: bash
+        run: |
+          if [[ -z "$PANDA_IAT_APP_ID" || -z "$PANDA_IAT_API_KEY" || -z "$PANDA_IAT_API_SECRET" ]]; then
+            echo "Configure the three secrets in the panda-iat-test environment, then rerun the failed job."
+            exit 2
+          fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned dependency
+        run: python3 -m pip install --require-hashes --only-binary=:all: -r experiments/panda-iat-short-form/requirements.txt
+      - name: Run 20 synthetic examples against iFLYTEK
+        env:
+          PANDA_IAT_APP_ID: ${{ secrets.PANDA_IAT_APP_ID }}
+          PANDA_IAT_API_KEY: ${{ secrets.PANDA_IAT_API_KEY }}
+          PANDA_IAT_API_SECRET: ${{ secrets.PANDA_IAT_API_SECRET }}
+        run: python3 experiments/panda-iat-short-form/benchmark.py
