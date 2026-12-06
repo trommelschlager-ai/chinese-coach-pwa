@@ -6,14 +6,9 @@
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden}
 body{font-family:system-ui,sans-serif;color:#2b103f}
-.overlay{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:18px;background:#000b;backdrop-filter:blur(7px)}.overlay[hidden]{display:none}.dialog{width:min(92vw,410px);max-height:85dvh;overflow-y:auto;background:linear-gradient(145deg,#22183c,#0e1027);padding:20px 16px;border:2px solid #ba60ef;border-radius:23px;box-shadow:0 0 30px #b135db88}.dialog h2{margin:0 0 11px;text-align:center;color:#ffdc82;font-size:23px}.dialog p{color:#ddd0e8;font-size:13px;line-height:1.45}.dialog a,.dialog button{display:block;width:100%;text-align:left;margin:8px 0;border-radius:13px;border:1px solid #a16ad3;padding:12px 13px;color:#fff;text-decoration:none;background:linear-gradient(110deg,#382451,#251a43);font-weight:750;font-size:15px;cursor:pointer}.dialog .available{border-color:#f0cf80;background:linear-gradient(110deg,#63438a,#3b205e)}.dialog .muted{opacity:.68}.dialog .close{text-align:center;background:#171627;border-color:#78698e}
-.overlay{background:#451c5c80}
-.dialog{background:linear-gradient(#fff8ff,#f4dffb);border-color:#cc9be9;color:#2b103f}
-.dialog h2{color:#2b103f}.dialog p{color:#593b68}
-.dialog a,.dialog button{background:linear-gradient(#fffaff,#f6e5fc);color:#2b103f;border-color:#d3adeb}
-.dialog .available{background:linear-gradient(#fff7df,#ffe6a0);border-color:#ecc978}
-.dialog .close{background:linear-gradient(#ff92d5,#ec0087);color:white;border-color:#ffedf8}
 </style><link rel="stylesheet" href="./assets/panda-street-cover-full.css">
+<link rel="stylesheet" href="./assets/panda-street-pastel-list.css">
+<script src="./assets/panda-street-pastel-list.js"></script>
 </head><body class="street-cover-page">
 <main class="fullstreet" data-fullstreet="1" hidden>
  <img class="fullstreet-scene" src="./assets/panda-street-cover-full-hsk1.webp" fetchpriority="high" alt="">
@@ -36,20 +31,21 @@ body{font-family:system-ui,sans-serif;color:#2b103f}
     <a class="cover-hit" id="street-home-start" href="./panda-street-slang-lesson1-preview.html?welcome=1" aria-label="Начать" style="--x:3.35648%;--y:84.24479%;--w:93.40278%;--h:6.96615%;--radius:999px"></a>
   </nav>
 </main>
-<div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-title"><section class="dialog"><h2 id="dlg-title">Темы</h2><div id="dlg-content"></div><button class="close" id="close" type="button">Закрыть</button></section></div>
 <script src="./assets/panda-street-course-progress.js"></script>
 <script>
 (()=>{'use strict';
-const lesson1='./panda-street-slang-lesson1-preview.html',lesson2='./panda-street-slang-lesson2-preview.html';const overlay=document.querySelector('#overlay'),dlgTitle=document.querySelector('#dlg-title'),dlgContent=document.querySelector('#dlg-content');;
+const lesson1='./panda-street-slang-lesson1-preview.html',lesson2='./panda-street-slang-lesson2-preview.html';
 const pages=[['01','哈喽! · Приветствия',lesson1+'?welcome=1'],['02','认识一下! · Знакомство',lesson2+'?welcome=1'],['03','语气词 · Разговорные частицы','./panda-street-slang-lesson3-preview.html?welcome=1'],['04','Еда и кафе','./panda-street-slang-lesson4-preview.html?welcome=1'],['05','На улице','./panda-street-slang-lesson5-preview.html?welcome=1'],['06','Работа и дела','./panda-street-slang-lesson6-preview.html?welcome=1'],['07','Планы и встречи','./panda-street-slang-lesson7-preview.html?welcome=1']];
-let opener;
-function show(title,content){opener=document.activeElement;dlgTitle.textContent=title;dlgContent.innerHTML=content;overlay.hidden=false;document.querySelector('#close').focus()}
-function close(){if(overlay.hidden)return;overlay.hidden=true;opener?.focus()}
-document.querySelector('#close').addEventListener('click',close);
-overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-function showLessons(heading){const links=pages.map(([num,label,url])=>window.PandaStreetCourseProgress.unlocked(Number(num))?'<a class="available" href="'+url+'"><span class="street-topic-art" style="--lesson-art:url(./assets/panda-street-covers/'+Number(num)+'.webp)"></span><span><small>Урок '+num+'</small>'+label+'</span><span aria-hidden="true">›</span></a>':'<div class="muted" style="padding:10px 13px;border-bottom:1px solid #66547b">🔒 '+num+' · '+label+'<br><small>Заверши разговор в предыдущем уроке.</small></div>').join('');show(heading,links+'<p>Следующий урок откроется после разговора с Пандой.</p>')}
-document.querySelectorAll('[data-lessons]').forEach(button=>{button.onclick=()=>showLessons(button.dataset.lessons)});
+const popup=window.StreetPastelList.mount();
+function showLessons(heading, opener) {
+  const rows=pages.map(([num,title,href])=>({
+    title,href,locked:!window.PandaStreetCourseProgress.unlocked(Number(num))
+  }));
+  popup.open(heading,rows,rows.some(row=>row.locked)?'Следующий урок откроется после разговора с Пандой.':'',opener);
+}
+document.querySelectorAll('[data-lessons]').forEach(button=>button.addEventListener('click',()=>showLessons(button.dataset.lessons,button)));
+const fullList=document.getElementById('fullstreet-list');
+fullList.addEventListener('click',()=>showLessons('Все уроки Panda Street',fullList));
 const start=document.querySelector('#street-home-start');
 try {
  for(let n=7;n>=1;n--){
@@ -64,4 +60,4 @@ try {
 }catch{}
 
 })();
-</script><script>(()=>{const original=document.getElementById('street-home-start'), link=document.getElementById('fullstreet-start');if(original&&link){link.href=original.href;link.setAttribute('aria-label',original.getAttribute('aria-label')||'Начать урок')}const b=document.getElementById('fullstreet-list');if(b)b.addEventListener('click',()=>{const old=document.querySelector('[data-lessons="Все уроки Panda Street"]');old?.click();const dlg=document.getElementById('overlay');if(!dlg)return;new MutationObserver((_,ob)=>{if(!dlg.hidden)return;ob.disconnect();b.focus()}).observe(dlg,{attributes:true,attributeFilter:['hidden']})});})();</script></body></html>
+</script><script>(()=>{const original=document.getElementById('street-home-start'),link=document.getElementById('fullstreet-start');if(original&&link){link.href=original.href;link.setAttribute('aria-label',original.getAttribute('aria-label')||'Начать урок')}})();</script></body></html>
