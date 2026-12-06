@@ -130,7 +130,33 @@ for i,(text,data) in sorted(clips.items()):
 fixtures=[("妈麻马骂",.08),("骂马麻妈",.08),("妈麻马骂",.20),
           ("家年有是",.08),("风晴冷热",.08),("月阴很几",.08)]
 bytext={text:(i,data) for i,(text,data) in clips.items() if len(text)==1}
-boundary_controls=[];fixture_errors=[]
+boundary_controls=[];fixture_errors=[];recovery_controls=[]
+# Candidate recovery: detect independent active islands from PCM only.
+# Does not see true joins, expected tones, or labels. No estimate when
+# quiet-separated regions do not match the known token count.
+def energy_islands(x,rate,expected_count):
+    frame=round(rate*.010)
+    n=len(x)//frame
+    if n<2:return None
+    rms=np.sqrt(np.mean(x[:n*frame].reshape(n,frame).astype(np.float64)**2,axis=1))
+    peak=float(np.max(rms))
+    if peak<.0005:return None
+    threshold=max(peak*.035,.00015)
+    active=np.flatnonzero(rms>=threshold)
+    if not len(active):return None
+    # Merge short internal gaps (closures and creaky phonation), not
+    # longer silent gaps between deliberate isolated repetitions.
+    groups=np.split(active,np.flatnonzero(np.diff(active)>5)+1)
+    groups=[g for g in groups if len(g)>=4]
+    if len(groups)!=expected_count:return None
+    spans=[]
+    for j,g in enumerate(groups):
+        lo=max(0,(int(g[0])-2)*frame/rate)
+        hi=min(len(x)/rate,(int(g[-1])+3)*frame/rate)
+        if j:lo=max(lo,spans[-1][1])
+        if hi-lo<.08:return None
+        spans.append((lo,hi))
+    return spans
 for sequence,gap in fixtures:
     parts=[]; truth=[]; cursor=0
     for char in sequence:
@@ -144,6 +170,22 @@ for sequence,gap in fixtures:
         silence=np.zeros(round(gap*24000),dtype=np.float32)
         parts.append(silence);cursor+=len(silence)
     audio=np.concatenate(parts)
+    # Independent silence-separated mode. Known clip intervals are used
+    # only to evaluate the result; they never reach the segmenter.
+    recovered=energy_islands(audio,24000,len(sequence))
+    for j,t in enumerate(truth):
+        row=dict(sequence=sequence,gap=gap,**t,expected=SINGLE_TONES[t["char"]],
+                 recoveredStart=None,recoveredEnd=None,clipCoverage=None,
+                 extraneousFraction=None,predicted=None)
+        if recovered:
+            a,b=recovered[j]
+            lo,hi=t["start"],t["end"]
+            overlap=max(0,min(hi,b)-max(lo,a))
+            seg=audio[round(a*24000):round(b*24000)]
+            p=predict(librosa.resample(seg,orig_sr=24000,target_sr=22050))
+            row.update(recoveredStart=a,recoveredEnd=b,clipCoverage=overlap/(hi-lo),
+                       extraneousFraction=1-overlap/(b-a),predicted=p["tone"] if p else None)
+        recovery_controls.append(row)
     try:
         d=scorer.score((audio,24000),sequence).to_dict()
         syllables=[p for w in d["words"] for p in w["syllables"]]
@@ -174,6 +216,15 @@ boundary_report=dict(scope="Artificial concatenations of original native words; 
     exactClipMatches=sum(r["exactClipPrediction"]==r["expected"] for r in boundary_controls),
     proposedClipMatches=sum(r["proposedClipPrediction"]==r["expected"] for r in boundary_controls),
     changedPredictions=sum(r["exactClipPrediction"]!=r["proposedClipPrediction"] for r in boundary_controls))
+recovered=[r for r in recovery_controls if r["recoveredStart"] is not None]
+recovery_report=dict(scope="Diagnostic for intentionally pause-separated individual words only; not a natural speech segmenter",
+    expectedSegments=len(recovery_controls),recovered=len(recovered),
+    medianClipCoverage=float(np.median([r["clipCoverage"] for r in recovered])) if recovered else None,
+    medianExtraneousFraction=float(np.median([r["extraneousFraction"] for r in recovered])) if recovered else None,
+    matches=sum(r["predicted"]==r["expected"] for r in recovered),
+    abstained=len(recovery_controls)-len(recovered))
+assert energy_islands(np.zeros(24000,dtype=np.float32),24000,1) is None
+print("NATIVE_BOUNDARY_RECOVERY",json.dumps(recovery_report),flush=True)
 print("NATIVE_BOUNDARY_CONTROL",json.dumps(boundary_report),flush=True)
 eligible=[p for p in phrases if not p["excluded"]]
 scored=[p for p in eligible if p["prediction"]]
@@ -189,6 +240,7 @@ for kind in ("isolated","phrase"):
                                         predictionHistogram={str(t):sum(r["predicted"]==t for r in group) for t in (1,2,3,4)})
 summary["preprocessingDiagnostic"]=diagnostics
 summary["boundaryControl"]=boundary_report
+summary["pauseSeparatedRecovery"]=recovery_report
 def word_metrics(group,threshold):
     decided=[r for r in group if r["prediction"] and r["prediction"]["confidence"]>=threshold]
     correct=sum(r["prediction"]["tone"]==r["expected"] for r in decided)
@@ -209,6 +261,7 @@ out=Path("qa/street-tone-november-native");out.mkdir(parents=True,exist_ok=True)
 (out/"preprocessing.json").write_text(json.dumps(preprocessing,ensure_ascii=False,indent=2))
 (out/"word-controls.json").write_text(json.dumps(wordControls,ensure_ascii=False,indent=2))
 (out/"boundary-controls.json").write_text(json.dumps(boundary_controls,ensure_ascii=False,indent=2))
+(out/"recovery-controls.json").write_text(json.dumps(recovery_controls,ensure_ascii=False,indent=2))
 print("NATIVE_PREPROCESSING",json.dumps(diagnostics),flush=True)
 (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2))
 (out/"syllables.json").write_text(json.dumps(phrases,ensure_ascii=False,indent=2))
