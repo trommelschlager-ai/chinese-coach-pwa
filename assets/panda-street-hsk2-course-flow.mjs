@@ -796,7 +796,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         return;
       }
       view.replaceChildren();nav.replaceChildren();
-      (lessonOneCallLanguageControls?mountPurpleWords:mountApprovedWords)(view,{words,hero:lesson.wordsHero,topic:lesson.title,number:lesson.number,page:wordPage,available:item=>audioAvailable([item]),play:(item,status)=>playClips([item],status),art:wordArtwork,writing:lesson.writing,setPage:p=>{wordPage=p;render()},write:()=>{writing=true;render();window.scrollTo?.(0,0)},back:()=>go(-1),next:()=>go(1)});
+      (lessonOneCallLanguageControls?mountPurpleWords:mountApprovedWords)(view,{words,wordGroups:lesson.wordGroups,hero:lesson.wordsHero,topic:lesson.title,number:lesson.number,page:wordPage,available:item=>audioAvailable([item]),play:(item,status)=>playClips([item],status),art:wordArtwork,writing:lesson.writing,setPage:p=>{wordPage=p;render()},write:()=>{writing=true;render();window.scrollTo?.(0,0)},back:()=>go(-1),next:()=>go(1)});
       return;
     }
     if(step===1){

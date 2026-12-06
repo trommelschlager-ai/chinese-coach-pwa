@@ -18,6 +18,8 @@ export function vocabularyIcon(name) {
   const icon = document.createElement('span');
   icon.className = 'vocabulary-icon';
   icon.setAttribute('aria-hidden', 'true');
+  const aliases={'年龄':'岁','今年':'岁','生日':'出生','哪年':'岁','属':'多大','对象':'女朋友','恋爱':'女朋友','结婚':'女朋友','约会':'多大','喜欢':'女朋友','收入':'工资','一个月':'岁','多少':'多大','块':'挣钱','方便':'还行','回答':'怎么样'};
+  name=aliases[name]||name;
   const approved = approvedIcons[name];
   if (approved) {
     const image = document.createElement('img');

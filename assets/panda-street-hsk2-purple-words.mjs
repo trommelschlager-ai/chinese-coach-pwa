@@ -138,12 +138,26 @@ export function mountPurpleWords(host, opts) {
   badgeBand.append(el('div','badge','Урок '+(document.body.dataset.streetLessonNumber||'1')+' · 1/8'));
   heading.append(badgeBand,title);
 
+  const pageSize=8;
+  const pageCount=Math.max(1,Math.ceil(opts.words.length/pageSize));
+  const page=Math.max(0,Math.min(pageCount-1,opts.page||0));
+  const paginated=pageCount>1;
+  const visible=opts.words.slice(page*pageSize,(page+1)*pageSize);
+  if(paginated){
+    const group=opts.wordGroups?.[page];
+    title.querySelector('span').textContent=group||'Новые слова';
+    title.querySelector('span').style.fontSize='clamp(13px,4.2vw,20px)';
+    chineseTitle.textContent=(page+1)+'/'+pageCount;
+    chineseTitle.lang='ru';
+    screen.dataset.wordPage=String(page+1);
+    screen.dataset.wordTotal=String(opts.words.length);
+  }
   const status = el('div', 'notice');
   status.id = 'notice';
   status.setAttribute('role', 'status');
   const list = el('div', 'words');
-  list.style.setProperty('--rows', String(opts.words.length));
-  for (const item of opts.words) {
+  list.style.setProperty('--rows', String(visible.length));
+  for (const item of visible) {
     const [zh, py, ru] = item;
     const row = el('article', 'word word-row');
     const copy = el('div', 'copy');
@@ -161,8 +175,8 @@ export function mountPurpleWords(host, opts) {
   write.append(el('span', '', 'Письмо иероглифов'), el('strong', '', opts.writing.map(x => x[0]).join(' · ') + ' ›'));
   const nav = el('nav', 'nav');
   nav.setAttribute('aria-label', 'Этапы урока');
-  const prev = control('gold', 'Назад', opts.back);
-  const next = control('gold', 'Далее', opts.next);
+  const prev = control('gold', 'Назад', () => paginated&&page>0 ? opts.setPage(page-1) : opts.back());
+  const next = control('gold', 'Далее', () => paginated&&page<pageCount-1 ? opts.setPage(page+1) : opts.next());
   prev.id = 'prev';
   next.id = 'next';
   skinWordButton(prev,'back');
