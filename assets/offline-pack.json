@@ -1,6 +1,6 @@
 {
   "version": 582,
-  "bytes": 105070525,
+  "bytes": 105071896,
   "files": [
     "./assets/panda-basic-chat-v1.mjs?v=1",
     "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=577",
@@ -4186,6 +4186,7 @@
     "./assets/panda-pitch-v5-hann.mjs",
     "./assets/panda-pitch-v5-strict.mjs",
     "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=578",
-    "./assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3"
+    "./assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3",
+    "./assets/panda-call-voice-engine-v1.mjs"
   ]
 }
