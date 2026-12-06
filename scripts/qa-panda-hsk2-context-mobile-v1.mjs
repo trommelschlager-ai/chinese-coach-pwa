@@ -99,6 +99,35 @@ try{
   await page.waitForFunction(()=>document.querySelector('#pg346')?.dataset.pose==='talking',null,{timeout:7000});
   await page.screenshot({path:'qa/panda-context-v1/panda-'+width+'-movie-why-reason.png',fullPage:false,animations:'disabled'});
   console.log('PASS mobile browser '+width+'px: 5 learner turns + 4-step movie chat + translations + approved Panda intact');
+  // The actual five screenshots must pass in both free conversation modes.
+  const pets=[
+   ['我要两只狗','Wǒ yào liǎng zhī gǒu.','Хочу двух собак.','你喜欢什么样的狗？'],
+   ['我的猫很可爱',"Wǒ de māo hěn kě'ài.",'Моя кошка очень милая.','它叫什么名字？'],
+   ['我要两只猫','Wǒ yào liǎng zhī māo.','Хочу двух кошек.','你喜欢什么样的猫？'],
+   ['你有没有狗','Nǐ yǒu méiyǒu gǒu?','У тебя есть собака?','我没有宠物。你呢？'],
+   ['我要一只狗','Wǒ yào yì zhī gǒu.','Хочу одну собаку.','你喜欢什么样的狗？']
+  ];
+  for(const mode of ['short','nonstop']){
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.locator('#pg346').waitFor({state:'visible',timeout:15000});
+   await page.waitForFunction(()=>document.documentElement.dataset.pandaUiReady==='true',{timeout:15000});
+   await page.locator('#pg346-'+mode).click();
+   for(const [input,py,ru,reply] of pets){
+    await page.locator('#pg346-send').click();
+    await page.locator('#pg346-input').fill(input);
+    await page.locator('#pg346-send').click();
+    const rows=page.locator('#pg346-rows .pg346-row');
+    await page.waitForFunction(expected=>document.querySelector('#pg346-rows .pg346-row:last-child .pg346-zh')?.textContent===expected,reply,{timeout:5000});
+    const student=rows.nth((await rows.count())-2);
+    assert.equal(await student.locator('.pg346-zh').textContent(),input);
+    assert.equal(await student.locator('.pg346-py').textContent(),py);
+    assert.equal(await student.locator('.pg346-ru').textContent(),ru);
+    assert.equal(await rows.last().locator('.pg346-zh').textContent(),reply);
+   }
+   await page.screenshot({path:'qa/panda-context-v1/panda-'+width+'-pets-'+mode+'.png',fullPage:false,animations:'disabled'});
+   console.log('PASS five screenshot pet cases '+width+'px '+mode);
+  }
+  assert(!errors.length,'Browser JS errors: '+JSON.stringify(errors));
   await context.close();
  }
 } finally {await browser.close()}
