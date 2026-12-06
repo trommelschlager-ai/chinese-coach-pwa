@@ -127,7 +127,7 @@ function applyNew(root){
  };
  new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-phase']});const ro=new ResizeObserver(render);ro.observe(root);
  Promise.all([load(URLS.incoming),load(URLS.active),load(URLS.patch),load(URLS.clean),motionReady,new Promise((resolve,reject)=>{if(style.sheet)resolve();else{style.onload=resolve;style.onerror=reject}})]).then(([a,b,c,d,frames])=>{
-  if(a.naturalWidth!==G.phases.incoming.width||b.naturalWidth!==696||a.naturalHeight!==G.sourceHeight||b.naturalHeight!==G.sourceHeight||c.naturalWidth!==G.patchWidth||c.naturalHeight!==G.patchHeight||d.naturalWidth!==G.phases.active.width||d.naturalHeight!==G.sourceHeight)throw Error('Approved reference dimensions changed');
+  if(a.naturalWidth!==G.phases.incoming.width||b.naturalWidth!==696||a.naturalHeight!==G.sourceHeight||b.naturalHeight!==G.sourceHeight||c.naturalWidth!==G.patchWidth||c.naturalHeight!==G.patchHeight||d.naturalWidth!==696||d.naturalHeight!==G.sourceHeight)throw Error('Approved reference dimensions changed');
   motionFrames=frames;pandaFrame.src=motionFrames.idle;pandaFrame.hidden=false;syncPanda();
   ready=true;root.dataset.referenceArt='ready';notice.hidden=true;render();
  }).catch(()=>{root.dataset.referenceArt='error';notice.textContent='Не удалось загрузить утверждённые изображения. Вернись в урок и попробуй снова.'});
