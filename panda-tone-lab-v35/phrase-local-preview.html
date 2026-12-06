@@ -14,7 +14,7 @@ select{width:100%;margin-bottom:2px}.controls{display:grid;grid-template-columns
 details{margin-top:5px}summary{cursor:pointer;min-height:32px;display:list-item;padding:6px 0;font-weight:620}.testTitle{margin-bottom:3px}
 svg{display:block;width:100%;height:clamp(82px,15dvh,126px)}#status{margin-top:6px;min-height:2.55em}
 .refText{color:#692b9a}.takeText{color:#894807}a{color:inherit}
-#localPanel{padding:7px 9px}#asrResult{margin:4px 0;font-weight:650}#modelLoad{min-height:32px;padding:4px 8px}#phraseFeedback{margin-top:5px;padding:6px 8px;border-radius:9px;background:#fff0d9;color:#693b12}
+#localPanel{padding:7px 9px}#asrDiagnostics{margin:0}#asrDiagnostics summary{min-height:26px;padding:3px 0}#asrDiagnostics ul{padding-left:17px;margin:2px 0;overflow-wrap:anywhere}#asrDiagnostics p{margin:4px 0}#asrResult{margin:4px 0;font-weight:650}#modelLoad{min-height:32px;padding:4px 8px}#phraseFeedback{margin-top:5px;padding:6px 8px;border-radius:9px;background:#fff0d9;color:#693b12}
 @media(max-height:670px){main{gap:4px;padding-top:5px}section{padding:6px}.han{font-size:24px}svg{height:75px}#status{min-height:2em;margin-top:3px}details{margin-top:2px}}
 </style></head>
 <body><main>
@@ -33,6 +33,11 @@ svg{display:block;width:100%;height:clamp(82px,15dvh,126px)}#status{margin-top:6
 <section id="localPanel" aria-label="Локальное распознавание">
 <button type="button" id="modelLoad">Подготовить распознавание</button>
 <p id="asrResult" class="source" role="status" aria-live="polite">Подготовка скачает около 85 МБ. Лучше по Wi‑Fi. Голос не отправляется.</p>
+<details id="asrDiagnostics" class="source" hidden>
+<summary>Что услышали Vosk и Sherpa</summary>
+<ul id="asrRows"></ul>
+<p>Это черновые расшифровки, не оценка. Время указано отдельно для каждой модели после загрузки.</p>
+</details>
 </section>
 <section aria-label="Управление записью">
 <div class="controls"><button id="listen">🔊 Образец</button><button id="record">🎙 Записать</button><div class="playback"><button id="replay" disabled>▶ Вся запись</button><button id="replayEnd" aria-label="Послушать конец записи" disabled>▶ Конец записи</button><button id="stop" disabled>■ Стоп</button></div></div>
@@ -44,10 +49,26 @@ svg{display:block;width:100%;height:clamp(82px,15dvh,126px)}#status{margin-top:6
 <script>window.courseNaturalAudio={};</script>
 <script src="../assets/panda-owner-lessons5-7-native-v221.js?v=221"></script>
 <script type="module">
-import {prepareEngines, recognizeBoth} from './assets/panda-phrase-local-engines-v1.mjs?v=2';
+import {prepareEngines, recognizeBoth} from './assets/panda-phrase-local-engines-v1.mjs?v=3';
 let engineReady=false,engineBusy=false,recognitionSerial=0;
 const resultText=s=>{$('asrResult').textContent=s};
+const seconds=ms=>(ms/1000).toFixed(1).replace('.',',')+' с';
+function resetDiagnostics(){
+ $('asrDiagnostics').hidden=true;
+ $('asrDiagnostics').open=false;
+ $('asrRows').replaceChildren();
+}
+function showDiagnostics(rows){
+ if(!rows.length)return;
+ $('asrDiagnostics').hidden=false;
+ for(const row of rows){
+  const li=document.createElement('li');
+  li.textContent=row.engine+': '+(row.status==='error'?'не ответил':row.text||'без текста')+' · '+seconds(row.ms);
+  $('asrRows').append(li);
+ }
+}
 function invalidate(){
+ resetDiagnostics();
  recognitionSerial++;
  resultText(engineReady?'Готово к записи. Аудио остаётся в браузере.':'Подготовка скачает около 85 МБ. Лучше по Wi‑Fi. Голос не отправляется.');
 }
@@ -58,8 +79,15 @@ async function recognize(recording){
  try{
   const result=await recognizeBoth(recording.pcm,recording.rate);
   if(serial!==recognitionSerial||take!==recording)return;
-  const seconds=((performance.now()-time)/1000).toFixed(1).replace('.',',');
-  resultText(result?'Я услышала: '+result+' · '+seconds+' с':'Текст не подтверждён: распознаватели не совпали. '+seconds+' с.');
+  const total=seconds(performance.now()-time);
+  const explanations={
+   'no-signal':'Недостаточно звука для распознавания.',
+   'engine-error':'Одна из моделей не ответила. Текст не подтверждён.',
+   'empty':'Одна из моделей не выдала текст.',
+   'disagreement':'Текст не подтверждён: распознаватели не совпали.'
+  };
+  resultText(result.text?'Я услышала: '+result.text+' · '+total:(explanations[result.reason]||'Текст не подтверждён.')+' '+total+'.');
+  showDiagnostics(result.rows);
  }catch{
   if(serial===recognitionSerial)resultText('Не удалось подтвердить текст. Запись можно переслушать.');
  }
