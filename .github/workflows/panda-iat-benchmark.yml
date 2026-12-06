@@ -39,7 +39,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Install pinned dependency
-        run: python3 -m pip install --require-hashes --only-binary=:all: -r experiments/panda-iat-short-form/requirements.txt
+        run: >-
+          python3 -m pip install --require-hashes --only-binary=:all:
+          -r experiments/panda-iat-short-form/requirements.txt
       - name: Run 20 synthetic examples against iFLYTEK
         env:
           PANDA_IAT_APP_ID: ${{ secrets.PANDA_IAT_APP_ID }}
