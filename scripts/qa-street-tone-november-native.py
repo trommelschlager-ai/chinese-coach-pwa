@@ -123,6 +123,58 @@ for i,(text,data) in sorted(clips.items()):
                 audit_preprocessing(input_audio,tone,"phrase",i,j)
             phrases.append(dict(id=i,text=text,index=j,char=c,expected=tone,excluded=bool(ambiguous),start=p["start"],end=p["end"],pitch=pitch(segment,24000) if len(segment)>=2400 else None,prediction=pred))
     except Exception as e:errors.append(dict(id=i,text=text,error=str(e)[:200]))
+# Artificial concatenations of original recordings used ONLY as known
+# boundary fixtures. They are not natural sentences or additional speakers.
+# The boundaries are known at clip joins, not manually labeled phone edges.
+# Compare model input extracted from proposed intervals with exact source audio.
+fixtures=[("妈麻马骂",.08),("骂马麻妈",.08),("妈麻马骂",.20),
+          ("家年有是",.08),("风晴冷热",.08),("月阴很几",.08)]
+bytext={text:(i,data) for i,(text,data) in clips.items() if len(text)==1}
+boundary_controls=[];fixture_errors=[]
+for sequence,gap in fixtures:
+    parts=[]; truth=[]; cursor=0
+    for char in sequence:
+        i,data=bytext[char]
+        x=decode(data,24000)
+        # Trim only low-energy outer padding; leave phonation unchanged.
+        x,_=librosa.effects.trim(x,top_db=35,frame_length=480,hop_length=120)
+        if not len(x):raise ValueError("empty fixture")
+        truth.append(dict(char=char,id=i,start=cursor/24000,end=(cursor+len(x))/24000))
+        parts.append(x);cursor+=len(x)
+        silence=np.zeros(round(gap*24000),dtype=np.float32)
+        parts.append(silence);cursor+=len(silence)
+    audio=np.concatenate(parts)
+    try:
+        d=scorer.score((audio,24000),sequence).to_dict()
+        syllables=[p for w in d["words"] for p in w["syllables"]]
+        if len(syllables)!=len(truth) or any(p["text"]!=t["char"] for p,t in zip(syllables,truth)):
+            raise ValueError("token mismatch")
+        if any(not np.isfinite(p["start"]) or not np.isfinite(p["end"]) or p["start"]<0 or p["end"]<=p["start"] or p["end"]>len(audio)/24000+.001 for p in syllables):
+            raise ValueError("invalid intervals")
+        for t,p in zip(truth,syllables):
+            lo,hi=t["start"],t["end"];a,b=p["start"],p["end"]
+            overlap=max(0,min(hi,b)-max(lo,a))
+            reference=audio[round(lo*24000):round(hi*24000)]
+            proposed=audio[round(a*24000):round(b*24000)]
+            def infer(x):
+                return predict(librosa.resample(x,orig_sr=24000,target_sr=22050)) if len(x)>=1920 else None
+            gold=infer(reference);candidate=infer(proposed)
+            boundary_controls.append(dict(sequence=sequence,gap=gap,**t,expected=SINGLE_TONES[t["char"]],
+                proposedStart=a,proposedEnd=b,clipCoverage=overlap/(hi-lo),
+                extraneousFraction=1-overlap/(b-a),
+                startErrorMs=1000*(a-lo),endErrorMs=1000*(b-hi),
+                exactClipPrediction=gold["tone"] if gold else None,
+                proposedClipPrediction=candidate["tone"] if candidate else None))
+    except Exception as e:
+        fixture_errors.append(dict(sequence=sequence,gap=gap,error=str(e)[:200]))
+boundary_report=dict(scope="Artificial concatenations of original native words; known clip joins only, not manual syllable boundaries or natural speech",
+    fixtures=len(fixtures),expectedSegments=sum(len(s) for s,g in fixtures),measured=len(boundary_controls),errors=fixture_errors,
+    medianClipCoverage=float(np.median([r["clipCoverage"] for r in boundary_controls])) if boundary_controls else None,
+    medianExtraneousFraction=float(np.median([r["extraneousFraction"] for r in boundary_controls])) if boundary_controls else None,
+    exactClipMatches=sum(r["exactClipPrediction"]==r["expected"] for r in boundary_controls),
+    proposedClipMatches=sum(r["proposedClipPrediction"]==r["expected"] for r in boundary_controls),
+    changedPredictions=sum(r["exactClipPrediction"]!=r["proposedClipPrediction"] for r in boundary_controls))
+print("NATIVE_BOUNDARY_CONTROL",json.dumps(boundary_report),flush=True)
 eligible=[p for p in phrases if not p["excluded"]]
 scored=[p for p in eligible if p["prediction"]]
 summary=dict(scope="November owner-supplied native reference, one speaker; mapped intended labels, not independently adjudicated; forced boundaries approximate; no automatic grades or release authorization",sourceCommit=REF,uniqueClips=len(clips),isolated=rows,phraseClips=sum(len(t)>1 for t,b in clips.values()),phraseAlignmentErrors=errors,phraseSyllables=len(phrases),eligible=len(eligible),scored=len(scored),dictionaryToneAgreement=sum(p["prediction"]["tone"]==p["expected"] for p in scored),silenceRejected=predict(np.zeros(22050,dtype=np.float32)) is None)
@@ -136,6 +188,7 @@ for kind in ("isolated","phrase"):
         diagnostics[kind][variant]=dict(n=len(group),scored=scored_count,agreement=correct_count,
                                         predictionHistogram={str(t):sum(r["predicted"]==t for r in group) for t in (1,2,3,4)})
 summary["preprocessingDiagnostic"]=diagnostics
+summary["boundaryControl"]=boundary_report
 def word_metrics(group,threshold):
     decided=[r for r in group if r["prediction"] and r["prediction"]["confidence"]>=threshold]
     correct=sum(r["prediction"]["tone"]==r["expected"] for r in decided)
@@ -155,6 +208,7 @@ summary["preprocessingLimitation"]="Retrospective fixed-input transform comparis
 out=Path("qa/street-tone-november-native");out.mkdir(parents=True,exist_ok=True)
 (out/"preprocessing.json").write_text(json.dumps(preprocessing,ensure_ascii=False,indent=2))
 (out/"word-controls.json").write_text(json.dumps(wordControls,ensure_ascii=False,indent=2))
+(out/"boundary-controls.json").write_text(json.dumps(boundary_controls,ensure_ascii=False,indent=2))
 print("NATIVE_PREPROCESSING",json.dumps(diagnostics),flush=True)
 (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2))
 (out/"syllables.json").write_text(json.dumps(phrases,ensure_ascii=False,indent=2))
