@@ -106,22 +106,34 @@ function status() {
   return message;
 }
 
+const cover = document.querySelector('.fullstreet');
+const listButton = document.querySelector('#fullstreet-list');
+const popup = window.StreetPastelList.mount();
 function showMap() {
-  heading('Уроки Panda Street', 'catalogue');
-  const grid = element('div', '', 'grid');
-  lessons.forEach((lesson, index) => {
-    if (index === 0) {
-      const firstLesson = element('a', '1. 最近怎么样？ · Как дела в последнее время?', 'btn tile');
-      firstLesson.href = './street-hsk2-lesson1-preview/';
-      grid.append(firstLesson);
-      return;
-    }
-    grid.append(button((index + 1) + '. ' + lesson[0], () => lessonTopics(index) ? showTopics(index) : showLesson(index, 0), 'tile'));
+  document.body.dataset.screen = '';
+  document.body.classList.add('fullstreet-on');
+  cover.hidden = false;
+  window.scrollTo(0, 0);
+  callInvitation.pause();
+  stopListening();
+  stopListening = () => {};
+  const rows = lessons.map((lesson, index) => {
+    if (index === 0) return {
+      title: '最近怎么样？ · Как дела в последнее время?',
+      href: './street-hsk2-lesson1-preview/'
+    };
+    return {
+      title: lesson[0],
+      action: () => {
+        cover.hidden = true;
+        document.body.classList.remove('fullstreet-on');
+        if (lessonTopics(index)) showTopics(index);
+        else showLesson(index, 0);
+        window.scrollTo(0, 0);
+      }
+    };
   });
-  const back = element('a', 'В главное меню', 'btn');
-  back.href = './index.html';
-  nav.append(back);
-  view.append(grid);
+  popup.open('Все уроки Panda Street', rows, '', listButton);
 }
 
 const courseTopics = [
@@ -492,4 +504,5 @@ function showLesson(index, stage, topic = 0, practiceReply) {
   }
 }
 
-showMap();
+listButton.addEventListener('click', showMap);
+if (new URLSearchParams(location.search).get('view') === 'map') showMap();
