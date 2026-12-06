@@ -1,5 +1,5 @@
 // Reviewed HSK1/2 everyday intentions, for ungraded chat only.
-// No arbitrary speech or tone inference. Questions and negative forms are not matched.
+// Bounded reviewed vocabulary, no inference of acoustic tones from text.
 const clean=s=>String(s??'').normalize('NFC').trim().replace(/[。！!，,\s]+$/gu,'');
 const rows=[
  [/^我(?:现在|今天)?想(?:跟|和)你聊天$/u,'Wǒ xiǎng gēn nǐ liáotiān.','Хочу с тобой поговорить.','你想聊什么？','Nǐ xiǎng liáo shénme?','О чём хочешь поговорить?','chat'],
@@ -64,9 +64,10 @@ function petTurn(raw,lookupExact,previous){
  if(m){
   const [, ,verb,num,n]=m, p=PETS[n], count=num?NUM[num][0]:null;
   const py='Wǒ '+({'想要':'xiǎng yào','想养':'xiǎng yǎng','要':'yào','有':'yǒu'}[verb])+' '+(num?NUM[num][1]+' zhī ':'')+p[0]+'.';
-  const object=count===null?(verb==='有'?p[1]:p[2]):count===1?'одн'+(female(n)?'у ':'ого ')+p[2]:count+' '+(count<=4?p[4]:p[5]);
+  const accusativeNumeral={2:'двух',3:'трёх',4:'четырёх',5:'пять',6:'шесть',7:'семь',8:'восемь',9:'девять',10:'десять'};
+  const object=count===null?(verb==='有'?p[1]:p[2]):count===1?'одн'+(female(n)?'у ':'ого ')+p[2]:accusativeNumeral[count]+' '+p[5];
   // Use numeral form for Russian accusative plural of animate nouns.
-  const quantity=count===1&&verb==='有'?'од'+(female(n)?'на ':'ин ')+p[1]:count===1?object:count===null?object:count+' '+(verb==='有'&&count<=4?({狗:'собаки',猫:'кошки',小狗:'щенка',小猫:'котёнка',兔子:'кролика',鸟:'птицы'}[n]):p[5]);
+  const quantity=count===1&&verb==='有'?'од'+(female(n)?'на ':'ин ')+p[1]:count===1?object:count===null?object:(verb==='有'?String(count):accusativeNumeral[count])+' '+(verb==='有'&&count<=4?({狗:'собаки',猫:'кошки',小狗:'щенка',小猫:'котёнка',兔子:'кролика',鸟:'птицы'}[n]):p[5]);
   const tr=(verb==='有'?'У меня есть ':verb==='想养'?'Хочу завести ':'Хочу ')+quantity+'.';
   const reply=verb==='有'?(count===null?number(n):['你喜欢和它们一起玩吗？','Nǐ xǐhuan hé tāmen yìqǐ wán ma?','Любишь играть с ними?']):which(n);
   if(verb==='有'&&count===1)return out(py,tr,['你喜欢和它一起玩吗？','Nǐ xǐhuan hé tā yìqǐ wán ma?','Любишь играть с ним?'],'pet-possession');
@@ -80,7 +81,7 @@ function petTurn(raw,lookupExact,previous){
   const py='Wǒ de '+(num?NUM[num][1]+' zhī ':'')+p[0]+' '+({'很':'hěn ','非常':'fēicháng ','真':'zhēn ','不太':'bú tài ','不':/^(dà|piào)/u.test(d[0])?'bú ':'bù ','太':'tài ','':''}[degree])+d[0]+(le?' le':'')+'.';
   const subject=count===1?(female(n)?'Моя ':'Мой ')+p[1]:'Мои '+count+' '+(count<=4?({狗:'собаки',猫:'кошки',小狗:'щенка',小猫:'котёнка',兔子:'кролика',鸟:'птицы'}[n]):p[5]);
   const translation=subject+' '+({'很':'очень ','非常':'очень ','真':'действительно ','不太':'не очень ','不':'не ','太':'слишком ','':''}[degree])+(count===1?d[female(n)?2:1]:d[3])+'.';
-  const reply=count===1?['它叫什么名字？','Tā jiào shénme míngzi?','Как его зовут?']:['它们叫什么名字？','Tāmen jiào shénme míngzi?','Как их зовут?'];
+  const reply=count===1?['它叫什么名字？','Tā jiào shénme míngzi?',female(n)?'Как её зовут?':'Как его зовут?']:['它们叫什么名字？','Tāmen jiào shénme míngzi?','Как их зовут?'];
   return out(py,translation,reply,'pet-description');
  }
  m=petNegative.exec(s);
