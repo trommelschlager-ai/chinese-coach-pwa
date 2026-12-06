@@ -1,6 +1,10 @@
 // Isolated lesson 2 draft audio. Never marks unreviewed MP3s as approved.
 export const PACK_SHA='3ad5db70fb41599b941def24fcbdfe0b6aec28bc4d1c45999c8e632f76d84db6';
 export const PACK_SIZE=1073031;
+// Same 92 verified MP3 bytes, repacked for repository delivery.
+export const REPO_PACK_SHA='404a93795e7e3625425fc0b1ba86841005867abcf726382fae40471e4697e3c3';
+export const REPO_PACK_SIZE=1057994;
+const supportedPacks=new Map([[PACK_SIZE,PACK_SHA],[REPO_PACK_SIZE,REPO_PACK_SHA]]);
 export const PACK_PATH='./assets/panda-street-hsk2-lesson2-audio/Panda_Street_HSK2_L02_audio_pack.zip';
 export const normalizePreviewText=s=>String(s??'').normalize('NFC').replace(/[\s\p{P}]/gu,'');
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
@@ -24,7 +28,7 @@ export function readStoredEntries(buffer){
  return files;
 }
 export async function verifyPreviewPack(buffer){
- if(!(buffer instanceof ArrayBuffer)||buffer.byteLength!==PACK_SIZE||await sha256(buffer)!==PACK_SHA)throw Error('Архив не совпадает с проверенным пакетом урока №2.');
+ if(!(buffer instanceof ArrayBuffer)||!supportedPacks.has(buffer.byteLength)||await sha256(buffer)!==supportedPacks.get(buffer.byteLength))throw Error('Архив не совпадает с проверенным пакетом урока №2.');
  const entries=readStoredEntries(buffer);
  if(entries.size!==93||!entries.has('manifest.json'))throw Error('Неполный комплект.');
  const m=JSON.parse(new TextDecoder().decode(entries.get('manifest.json')));
@@ -59,7 +63,7 @@ export async function choosePreviewAudio(view){
    try{finish(await preparePreviewAudio(buffer));}catch(e){if(!settled)status.textContent=e.message;}finally{busy=false;pick.disabled=false;}
   };
   skip.onclick=()=>finish(null);
-  pick.onchange=async()=>{const f=pick.files?.[0];if(!f)return;if(f.size!==PACK_SIZE){status.textContent='Выбери именно новый Panda_Street_HSK2_L02_audio_pack.zip.';return;}try{await load(await f.arrayBuffer());}catch(e){status.textContent=e.message;}};
+  pick.onchange=async()=>{const f=pick.files?.[0];if(!f)return;if(!supportedPacks.has(f.size)){status.textContent='Выбери именно новый Panda_Street_HSK2_L02_audio_pack.zip.';return;}try{await load(await f.arrayBuffer());}catch(e){status.textContent=e.message;}};
   fetch(PACK_PATH,{cache:'no-cache'}).then(async response=>{if(settled||busy)return;if(!response.ok){status.textContent='Выбери ZIP с 92 записями на телефоне.';return;}await load(await response.arrayBuffer());}).catch(()=>{if(!settled&&!busy)status.textContent='Выбери ZIP с 92 записями на телефоне.';});
  });
 }
