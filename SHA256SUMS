@@ -1,0 +1,6 @@
+014bfd27f26c973dc50efdb32016efc673258bf4b00b3d600b44889b0fb10a06  model.tar.gz
+29504515526e974f4cb053cf08811c4de5fb2a74007c0a5a957db50eaa8d5d0c  vosk.js
+d51ae8e8b756ee5e53423ffada0c9702973f154f561aca7984fe0b12f4060178  sherpa-onnx-asr.js
+97b1a84696659f2c5769211553f508a8624bab0d082026f22dab39164fa9a109  sherpa-onnx-wasm-main-asr.data
+78368cb91bc91919d12b5facd50db5af0289538761d3eeaa657cabe23b8d436b  sherpa-onnx-wasm-main-asr.js
+62cb6150cb9a0d2c4fdb807aaf3b0b87d739df2b7a697a976a70eb7c9fb7e6f9  sherpa-onnx-wasm-main-asr.wasm
