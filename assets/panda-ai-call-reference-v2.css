@@ -58,3 +58,7 @@
 #pg-classic-call[data-tone-pilot=true] .pgc-tone-summary .pgc-tone-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pg-classic-call .pgc-tone-actions{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:3px}
 #pg-classic-call .pgc-tone-actions .pgc-tone-sample{margin:0;min-height:25px}
+
+/* Only the lesson's active conversation swaps in the approved speaking loop. */
+#pg-classic-call.pgc-reference-20261204 .pgc-active .pgc-hero{position:relative}
+#pg-classic-call.pgc-reference-20261204 .pgc-active .pgc-hero .pgc-call-speaking-panda{position:absolute;top:0;left:50%;height:100%;width:auto;max-width:100%;object-fit:contain;object-position:center;transform:translateX(-50%);display:block}
