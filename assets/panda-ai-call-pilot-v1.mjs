@@ -129,7 +129,7 @@ async function mount(){
    if(livePandaHero===hero&&livePanda)return;
    livePandaHero=hero;livePandaArtwork={image:hero.style.backgroundImage,size:hero.style.backgroundSize,position:hero.style.backgroundPosition,color:hero.style.backgroundColor};
    hero.style.backgroundImage='none';hero.style.backgroundColor='#03132f';
-   const img=document.createElement('img');img.className='pgc-call-speaking-panda';img.src=art+'lesson-active-speaking.gif?v=1';img.alt='';img.setAttribute('aria-hidden','true');hero.append(img);livePanda=img;
+   const img=document.createElement('img');img.className='pgc-call-speaking-panda';img.src='./assets/panda-ai-call-art-20261204/lesson-active-speaking.gif?v=1';img.alt='';img.setAttribute('aria-hidden','true');hero.append(img);livePanda=img;
   }else if(livePanda){
    livePanda.remove();livePanda=null;
    if(livePandaHero===hero&&livePandaArtwork){hero.style.backgroundImage=livePandaArtwork.image;hero.style.backgroundSize=livePandaArtwork.size;hero.style.backgroundPosition=livePandaArtwork.position;hero.style.backgroundColor=livePandaArtwork.color}
@@ -150,7 +150,7 @@ async function mount(){
   q('.pgc-missing').hidden=!!snap.audioAvailable;
   const elapsed=Math.max(0,Math.floor((Date.now()-started)/1000));
   q('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');
-  const speaking=cs.voiceBusy||snap.pose==='talking';
+  const speaking=cs.voiceBusy;
   syncPandaSpeakingAnimation(speaking);
   q('.pgc-phase').textContent=speaking?'Панда говорит…':snap.active?'Панда слушает…':cs.done?'Диалог завершён':'Твой ответ';
   q('.pgc-speak').disabled=speaking||cs.done||(!snap.active&&pilot.tone?.()?.status==='recording');q('.pgc-speak').classList.toggle('recording',snap.active);
