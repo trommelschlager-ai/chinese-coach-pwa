@@ -26,3 +26,8 @@ body.fullstreet-on .fullstreet[data-fullstreet="2"]{--muted:#f3e8fb;--accent:#ff
 .fullstreet .fullstreet-utility{display:grid;place-items:center;color:#fff6ff;text-align:center;font-size:12px;font-weight:650;min-height:40px;text-underline-offset:3px}
 @media(max-height:700px){.fullstreet-bar{padding-top:max(10px,env(safe-area-inset-top))}.fullstreet .fullstreet-content h1{font-size:clamp(27px,7.8vw,39px)}.fullstreet .fullstreet-sub{margin-top:7px}.fullstreet-stats{margin-block:8px 11px}}
 @media(prefers-reduced-motion:reduce){.fullstreet .fullstreet-button{transition:none}}
+
+/* Leave room for the bottom gesture area in compact mobile browsers. */
+@media (max-width: 600px){
+  .fullstreet-content{padding-bottom:calc(30px + env(safe-area-inset-bottom, 0px))}
+}
