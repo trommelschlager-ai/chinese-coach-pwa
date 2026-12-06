@@ -25,3 +25,33 @@ test('audio is exact; contextual alternative if registered',()=>{
 test('work question is not repeated verbatim',()=>{
  assert.notEqual(basicChatTurn('我想工作',{previous:'你想做什么工作？'}).reply.hanzi,'你想做什么工作？');
 });
+
+const petCases=[
+ ['我要两只狗','pet-wish','Wǒ yào liǎng zhī gǒu.','Хочу двух собак.'],
+ ['我的猫很可爱','pet-description',"Wǒ de māo hěn kě'ài.",'Моя кошка очень милая.'],
+ ['我要两只猫','pet-wish','Wǒ yào liǎng zhī māo.','Хочу двух кошек.'],
+ ['你有没有狗','pet-question','Nǐ yǒu méiyǒu gǒu?','У тебя есть собака?'],
+ ['我要一只狗','pet-wish','Wǒ yào yì zhī gǒu.','Хочу одну собаку.']
+];
+for(const [input,kind,py,ru] of petCases)test('Android pet case '+input,()=>{
+ const r=basicChatTurn(input);
+ assert.equal(r.kind,kind);assert.equal(r.spoken.pinyin,py);assert.equal(r.spoken.translation,ru);
+ assert.equal(r.spoken.toneVerified,false);assert.equal(r.autoplay,false);
+});
+test('pet grammar combines reviewed animals, numerals and verbs',()=>{
+ for(const n of ['狗','猫','小狗','小猫','兔子','鸟']){
+  for(const num of ['一','两','三','四','五','六','七','八','九','十']){
+   for(const v of ['要','想要','想养','有'])assert.ok(basicChatTurn('我'+v+num+'只'+n)?.spoken.known);
+  }
+  for(const adj of ['可爱','漂亮','聪明','大','小'])assert.equal(basicChatTurn('我的'+n+'很'+adj).kind,'pet-description');
+  assert.equal(basicChatTurn('你有没有'+n+'？').kind,'pet-question');
+  assert.equal(basicChatTurn('我没有'+n).kind,'pet-negative');
+ }
+});
+test('pet questions and unsupported classifiers are not interpreted as wishes',()=>{
+ for(const s of ['我要两本狗','我要两只狗吗','我要两只狗？','我的猫很可爱吗','我要两只龙'])assert.equal(basicChatTurn(s),null);
+});
+test('pet reply audio uses exact registration only',()=>{
+ assert.equal(basicChatTurn('我要一只狗',{lookupExact:s=>s==='你喜欢什么样的狗？'}).autoplay,true);
+ assert.equal(basicChatTurn('我要一只狗',{lookupExact:s=>s==='你喜欢什么样的猫？'}).autoplay,false);
+});
