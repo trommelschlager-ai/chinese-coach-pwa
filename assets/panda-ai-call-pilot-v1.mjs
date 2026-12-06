@@ -20,7 +20,7 @@ async function mount(){
  <div class="pgc-active" hidden>
  <div class="pgc-badges"><b>HSK${hsk2?2:1}</b><span>Урок 1</span></div>
  <div class="pgc-timer"><span aria-hidden="true">🎙</span><time>00:00</time></div><div class="pgc-phase" role="status">Панда готова</div>
- <img class="pgc-hero" src="${art}conversation-hero.webp" alt="Панда приветствует ученика">
+ <img class="pgc-hero" src="${art}incoming-hero.webp" alt="Та же панда, что на экране входящего звонка">
  <div class="pgc-question" aria-live="polite" aria-atomic="true"><strong lang="zh-CN" class="pgc-zh"></strong><span class="pgc-py"></span><span class="pgc-ru"></span><small class="pgc-missing" hidden>Для этой фразы пока нет MP3</small></div>
  <div class="pgc-actions" role="group" aria-label="Помощь в разговоре"><button type="button" class="pgc-pinyin-toggle" aria-pressed="true" aria-label="Пиньинь"><i aria-hidden="true">ā</i><span>Пиньинь</span></button><button type="button" class="pgc-translation-toggle" aria-pressed="true" aria-label="Перевод"><i aria-hidden="true">文/A</i><span>Перевод</span></button><button type="button" class="pgc-repeat" aria-label="Повторить"><i aria-hidden="true">↻</i><span>Повторить</span></button><button type="button" class="pgc-hint" aria-label="Подсказка и примеры" aria-haspopup="dialog"><i aria-hidden="true">💡</i><span>Подсказка</span></button><button type="button" class="pgc-speed" aria-label="Скорость 0.8×"><i aria-hidden="true">◴</i><span>Скорость 0.8×</span></button></div>
  <div class="pgc-calls"><button type="button" class="pgc-round pgc-speak"><img src="${art}speak.webp" alt=""><span>Говорить</span></button><button type="button" class="pgc-round pgc-speaker" aria-label="Выключить громкую связь" aria-pressed="true"><span class="pgc-speaker-disk" aria-hidden="true">🔊</span><span>Динамик</span></button><button type="button" class="pgc-round pgc-hangup"><img src="${art}hangup.webp" alt=""><span>Завершить</span></button></div>
@@ -31,7 +31,7 @@ async function mount(){
  </div>
  <dialog class="pgc-options"><h2>Настройки разговора</h2><label><input type="checkbox" class="pgc-ring-enabled" checked> Мелодия звонка</label><label><input type="checkbox" class="pgc-vibrate-enabled" checked> Вибрация</label><button type="button" class="pgc-output-select" hidden>Выбрать аудиовыход устройства</button><p>Пиньинь и перевод включаются отдельно кнопками под репликой.</p><label class="pgc-tone-setting" ${tonePilot?'':'hidden'}><input type="checkbox" class="pgc-tone-enabled" checked> Диагностика тонов (эксперимент)</label><p>Контуры голоса измеряются локально. Оценка правильности тонов пока не подтверждена.</p><button type="button" class="pgc-close">Готово</button></dialog>
  <dialog class="pgc-hints" aria-label="Подсказка и примеры"><div class="pgc-sheet-grip" aria-hidden="true"></div><h2>💡 Подсказки и примеры</h2><p class="pgc-hint-body"></p><div class="pgc-hint-switches"><label><input type="checkbox" class="pgc-hint-py" checked> Пиньинь</label><label><input type="checkbox" class="pgc-hint-ru" checked> Перевод</label></div><div class="pgc-hint-levels" role="group" aria-label="Сложность примеров"><button type="button" data-level="all" aria-pressed="true">Все</button><button type="button" data-level="Простой" aria-pressed="false">Простые</button><button type="button" data-level="more" aria-pressed="false">Сложнее</button></div><div class="pgc-examples" tabindex="0" aria-label="Примеры от простого к сложному"></div><p class="pgc-hint-status" role="status"></p><button type="button" class="pgc-close">Готов говорить</button></dialog>`;
- const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=7';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=8';document.head.append(css);
  const q=s=>root.querySelector(s),bridge=()=>window.PandaApprovedBridge337;
  let ringStarted=false,ringSound='pending',ringVibration='pending',acceptTimer=0,accepted=false;
  const showRingStatus=()=>{
@@ -121,42 +121,7 @@ async function mount(){
  const outputButton=q('.pgc-output-select');
  outputButton.hidden=!bridge()?.callPilot?.canSelectAudioOutput?.();
  outputButton.onclick=async()=>{try{const selected=await bridge()?.callPilot?.selectAudioOutput?.();q('.pgc-ring-status').textContent=selected?'Аудиовыход изменён.':''}catch{q('.pgc-ring-status').textContent='Браузер не разрешил выбрать аудиовыход.'}};
- let started=0,rate=hsk2?1:.8,last='',readySince=Date.now(),timer=0,livePanda=null,livePandaHero=null,livePandaSpeaking=false,livePandaBlinking=false,mouthTimer=0,blinkTimer=0,blinkReleaseTimer=0,mouthFrame=0;
- const pandaArt='./assets/panda-ai-call-approved-20261206/';
- const mouthFrames=['talk-small','talk-medium','talk-wide','talk-medium','talk-small'];
- const pandaSprites=['idle','idle-blink',...mouthFrames,...mouthFrames.map(x=>x+'-blink')];
- const pandaSpriteUrls=Object.fromEntries(pandaSprites.map(name=>[name,pandaArt+'panda-'+name+'.webp']));
- for(const src of Object.values(pandaSpriteUrls)){const image=new Image();image.src=src}
- function renderPandaFrame(){
-  if(!livePanda)return;
-  const pose=livePandaSpeaking?mouthFrames[mouthFrame%mouthFrames.length]:'idle';
-  const key=pose+(livePandaBlinking?'-blink':'');
-  const src=pandaSpriteUrls[key];if(src&&livePanda.getAttribute('src')!==src)livePanda.src=src;
- }
- function schedulePandaBlink(){
-  clearTimeout(blinkTimer);
-  blinkTimer=setTimeout(()=>{
-   if(!livePanda)return;
-   livePandaBlinking=true;renderPandaFrame();
-   clearTimeout(blinkReleaseTimer);
-   blinkReleaseTimer=setTimeout(()=>{livePandaBlinking=false;renderPandaFrame();schedulePandaBlink()},135);
-  },12000+Math.random()*6000);
- }
- function syncPandaSpeakingAnimation(speaking){
-  if(root.dataset.phase!=='active')return;
-  const hero=q('.pgc-active .pgc-hero');if(!hero)return;
-  hero.style.backgroundImage='none';hero.style.backgroundColor='transparent';
-  if(livePandaHero!==hero||!livePanda){
-   livePandaHero=hero;hero.style.backgroundImage='none';hero.style.backgroundColor='transparent';
-   const img=document.createElement('img');img.className='pgc-call-speaking-panda';img.src=pandaSpriteUrls.idle;img.alt='';img.setAttribute('aria-hidden','true');img.decoding='async';hero.replaceChildren(img);livePanda=img;
-   livePandaSpeaking=false;livePandaBlinking=false;mouthFrame=0;schedulePandaBlink();
-  }
-  if(speaking!==livePandaSpeaking){
-   livePandaSpeaking=speaking;mouthFrame=0;clearInterval(mouthTimer);mouthTimer=0;
-   if(speaking)mouthTimer=setInterval(()=>{mouthFrame=(mouthFrame+1)%mouthFrames.length;renderPandaFrame()},145);
-   renderPandaFrame();
-  }
- }
+ let started=0,rate=hsk2?1:.8,last='',readySince=Date.now(),timer=0;
  function refresh(){
   const b=bridge(),pilot=b?.callPilot;
   if(!pilot){
@@ -172,7 +137,6 @@ async function mount(){
   const elapsed=Math.max(0,Math.floor((Date.now()-started)/1000));
   q('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');
   const speaking=cs.voiceBusy;
-  syncPandaSpeakingAnimation(speaking);
   q('.pgc-phase').textContent=speaking?'Панда говорит…':snap.active?'Панда слушает…':cs.done?'Диалог завершён':'Твой ответ';
   q('.pgc-speak').disabled=speaking||cs.done||(!snap.active&&pilot.tone?.()?.status==='recording');q('.pgc-speak').classList.toggle('recording',snap.active);
   q('.pgc-speak span').textContent=snap.active?'Стоп':'Говорить';q('.pgc-speak').setAttribute('aria-label',snap.active?'Остановить запись':'Говорить');
