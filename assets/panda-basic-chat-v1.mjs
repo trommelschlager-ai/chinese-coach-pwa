@@ -28,7 +28,7 @@ const PETS={
 };
 const NUM={一:[1,'yì'],两:[2,'liǎng'],三:[3,'sān'],四:[4,'sì'],五:[5,'wǔ'],六:[6,'liù'],七:[7,'qī'],八:[8,'bā'],九:[9,'jiǔ'],十:[10,'shí']};
 const DESCRIPTIONS={
- 可爱:['kě’ài','милый','милая','милые'],
+ 可爱:["kě'ài",'милый','милая','милые'],
  漂亮:['piàoliang','красивый','красивая','красивые'],
  大:['dà','большой','большая','большие'],
  小:['xiǎo','маленький','маленькая','маленькие'],
@@ -36,163 +36,11 @@ const DESCRIPTIONS={
 };
 const animal=Object.keys(PETS).sort((a,b)=>b.length-a.length).join('|');
 const numeral=Object.keys(NUM).join('|');
-const quantified=new RegExp('^(我)(想要|想养|要|有)(?:('+numeral+')只)?('+animal+'){lookupExact=()=>null,previous=''}={}){
- const pet=petTurn(raw,lookupExact,previous);
- if(pet)return pet;
- const s=clean(raw);
- const row=rows.find(([re])=>re.test(s));
- if(!row)return null;
- let [,pinyin,translation,zh,py,ru,kind]=row;
- // Compose reviewed metadata only for the exact recognized surface form.
- const time=s.includes('现在')?' xiànzài':s.includes('今天')?' jīntiān':'';
- const prefix='Wǒ'+time;
- if(kind==='chat')pinyin=prefix+' xiǎng '+(s.includes('和')?'hé':'gēn')+' nǐ liáotiān.';
- if(kind==='practice'){
-   const action=s.includes('练习说')?'liànxí shuō':s.includes('练习')?'liànxí':'shuō';
-   pinyin=prefix+' xiǎng '+action+' Zhōngwén.';
-   translation=action==='liànxí'?'Хочу практиковать китайский.':action==='liànxí shuō'?'Хочу практиковаться в разговорном китайском.':translation;
- }
- if(kind==='work'||kind==='sleep')pinyin=prefix+' xiǎng '+(s.includes('去')?'qù ':'')+(kind==='work'?'gōngzuò.':'shuìjiào.');
- if(kind==='drawing')pinyin=prefix+' xiǎng huàhuà.';
- if(kind==='movie'&&s.startsWith('我')){
-   pinyin=prefix+(s.includes('喜欢')?' xǐhuan':' xiǎng')+' kàn diànyǐng.';
-   translation=s.includes('喜欢')?'Я люблю смотреть фильмы.':'Хочу посмотреть фильм.';
- }
- if(time)translation=(time===' xiànzài'?'Сейчас: ':'Сегодня: ')+translation;
- let reply=line([zh,py,ru]);
- const alt=fallback[kind];
- // Prefer the same meaningful answer with exact existing audio, not an unrelated recorded response.
- if(!lookupExact(zh)&&alt&&lookupExact(alt[0]))reply=line(alt);
- if(kind==='work'&&clean(previous)===clean(zh)){
-   reply=line(['你想在哪儿工作？','Nǐ xiǎng zài nǎr gōngzuò?','Где хочешь работать?']);
- }
- return {kind,spoken:{known:true,pinyin,translation,toneVerified:false},reply,autoplay:!!lookupExact(reply.hanzi)};
-}
-,'u');
-const described=new RegExp('^我的(?:('+numeral+')只)?('+animal+')(很|非常|真|不太|不|太)?('+Object.keys(DESCRIPTIONS).join('|')+')(了)?{lookupExact=()=>null,previous=''}={}){
- const s=clean(raw);
- const row=rows.find(([re])=>re.test(s));
- if(!row)return null;
- let [,pinyin,translation,zh,py,ru,kind]=row;
- // Compose reviewed metadata only for the exact recognized surface form.
- const time=s.includes('现在')?' xiànzài':s.includes('今天')?' jīntiān':'';
- const prefix='Wǒ'+time;
- if(kind==='chat')pinyin=prefix+' xiǎng '+(s.includes('和')?'hé':'gēn')+' nǐ liáotiān.';
- if(kind==='practice'){
-   const action=s.includes('练习说')?'liànxí shuō':s.includes('练习')?'liànxí':'shuō';
-   pinyin=prefix+' xiǎng '+action+' Zhōngwén.';
-   translation=action==='liànxí'?'Хочу практиковать китайский.':action==='liànxí shuō'?'Хочу практиковаться в разговорном китайском.':translation;
- }
- if(kind==='work'||kind==='sleep')pinyin=prefix+' xiǎng '+(s.includes('去')?'qù ':'')+(kind==='work'?'gōngzuò.':'shuìjiào.');
- if(kind==='drawing')pinyin=prefix+' xiǎng huàhuà.';
- if(kind==='movie'&&s.startsWith('我')){
-   pinyin=prefix+(s.includes('喜欢')?' xǐhuan':' xiǎng')+' kàn diànyǐng.';
-   translation=s.includes('喜欢')?'Я люблю смотреть фильмы.':'Хочу посмотреть фильм.';
- }
- if(time)translation=(time===' xiànzài'?'Сейчас: ':'Сегодня: ')+translation;
- let reply=line([zh,py,ru]);
- const alt=fallback[kind];
- // Prefer the same meaningful answer with exact existing audio, not an unrelated recorded response.
- if(!lookupExact(zh)&&alt&&lookupExact(alt[0]))reply=line(alt);
- if(kind==='work'&&clean(previous)===clean(zh)){
-   reply=line(['你想在哪儿工作？','Nǐ xiǎng zài nǎr gōngzuò?','Где хочешь работать?']);
- }
- return {kind,spoken:{known:true,pinyin,translation,toneVerified:false},reply,autoplay:!!lookupExact(reply.hanzi)};
-}
-,'u');
-const petQuestion=new RegExp('^你(?:有没有('+animal+'|宠物)|有('+animal+'|宠物)吗|喜欢('+animal+'|宠物)吗){lookupExact=()=>null,previous=''}={}){
- const s=clean(raw);
- const row=rows.find(([re])=>re.test(s));
- if(!row)return null;
- let [,pinyin,translation,zh,py,ru,kind]=row;
- // Compose reviewed metadata only for the exact recognized surface form.
- const time=s.includes('现在')?' xiànzài':s.includes('今天')?' jīntiān':'';
- const prefix='Wǒ'+time;
- if(kind==='chat')pinyin=prefix+' xiǎng '+(s.includes('和')?'hé':'gēn')+' nǐ liáotiān.';
- if(kind==='practice'){
-   const action=s.includes('练习说')?'liànxí shuō':s.includes('练习')?'liànxí':'shuō';
-   pinyin=prefix+' xiǎng '+action+' Zhōngwén.';
-   translation=action==='liànxí'?'Хочу практиковать китайский.':action==='liànxí shuō'?'Хочу практиковаться в разговорном китайском.':translation;
- }
- if(kind==='work'||kind==='sleep')pinyin=prefix+' xiǎng '+(s.includes('去')?'qù ':'')+(kind==='work'?'gōngzuò.':'shuìjiào.');
- if(kind==='drawing')pinyin=prefix+' xiǎng huàhuà.';
- if(kind==='movie'&&s.startsWith('我')){
-   pinyin=prefix+(s.includes('喜欢')?' xǐhuan':' xiǎng')+' kàn diànyǐng.';
-   translation=s.includes('喜欢')?'Я люблю смотреть фильмы.':'Хочу посмотреть фильм.';
- }
- if(time)translation=(time===' xiànzài'?'Сейчас: ':'Сегодня: ')+translation;
- let reply=line([zh,py,ru]);
- const alt=fallback[kind];
- // Prefer the same meaningful answer with exact existing audio, not an unrelated recorded response.
- if(!lookupExact(zh)&&alt&&lookupExact(alt[0]))reply=line(alt);
- if(kind==='work'&&clean(previous)===clean(zh)){
-   reply=line(['你想在哪儿工作？','Nǐ xiǎng zài nǎr gōngzuò?','Где хочешь работать?']);
- }
- return {kind,spoken:{known:true,pinyin,translation,toneVerified:false},reply,autoplay:!!lookupExact(reply.hanzi)};
-}
-,'u');
-const petNegative=new RegExp('^我(没有|不喜欢|不想养)('+animal+'){lookupExact=()=>null,previous=''}={}){
- const s=clean(raw);
- const row=rows.find(([re])=>re.test(s));
- if(!row)return null;
- let [,pinyin,translation,zh,py,ru,kind]=row;
- // Compose reviewed metadata only for the exact recognized surface form.
- const time=s.includes('现在')?' xiànzài':s.includes('今天')?' jīntiān':'';
- const prefix='Wǒ'+time;
- if(kind==='chat')pinyin=prefix+' xiǎng '+(s.includes('和')?'hé':'gēn')+' nǐ liáotiān.';
- if(kind==='practice'){
-   const action=s.includes('练习说')?'liànxí shuō':s.includes('练习')?'liànxí':'shuō';
-   pinyin=prefix+' xiǎng '+action+' Zhōngwén.';
-   translation=action==='liànxí'?'Хочу практиковать китайский.':action==='liànxí shuō'?'Хочу практиковаться в разговорном китайском.':translation;
- }
- if(kind==='work'||kind==='sleep')pinyin=prefix+' xiǎng '+(s.includes('去')?'qù ':'')+(kind==='work'?'gōngzuò.':'shuìjiào.');
- if(kind==='drawing')pinyin=prefix+' xiǎng huàhuà.';
- if(kind==='movie'&&s.startsWith('我')){
-   pinyin=prefix+(s.includes('喜欢')?' xǐhuan':' xiǎng')+' kàn diànyǐng.';
-   translation=s.includes('喜欢')?'Я люблю смотреть фильмы.':'Хочу посмотреть фильм.';
- }
- if(time)translation=(time===' xiànzài'?'Сейчас: ':'Сегодня: ')+translation;
- let reply=line([zh,py,ru]);
- const alt=fallback[kind];
- // Prefer the same meaningful answer with exact existing audio, not an unrelated recorded response.
- if(!lookupExact(zh)&&alt&&lookupExact(alt[0]))reply=line(alt);
- if(kind==='work'&&clean(previous)===clean(zh)){
-   reply=line(['你想在哪儿工作？','Nǐ xiǎng zài nǎr gōngzuò?','Где хочешь работать?']);
- }
- return {kind,spoken:{known:true,pinyin,translation,toneVerified:false},reply,autoplay:!!lookupExact(reply.hanzi)};
-}
-,'u');
-const petLike=new RegExp('^我喜欢('+animal+'){lookupExact=()=>null,previous=''}={}){
- const s=clean(raw);
- const row=rows.find(([re])=>re.test(s));
- if(!row)return null;
- let [,pinyin,translation,zh,py,ru,kind]=row;
- // Compose reviewed metadata only for the exact recognized surface form.
- const time=s.includes('现在')?' xiànzài':s.includes('今天')?' jīntiān':'';
- const prefix='Wǒ'+time;
- if(kind==='chat')pinyin=prefix+' xiǎng '+(s.includes('和')?'hé':'gēn')+' nǐ liáotiān.';
- if(kind==='practice'){
-   const action=s.includes('练习说')?'liànxí shuō':s.includes('练习')?'liànxí':'shuō';
-   pinyin=prefix+' xiǎng '+action+' Zhōngwén.';
-   translation=action==='liànxí'?'Хочу практиковать китайский.':action==='liànxí shuō'?'Хочу практиковаться в разговорном китайском.':translation;
- }
- if(kind==='work'||kind==='sleep')pinyin=prefix+' xiǎng '+(s.includes('去')?'qù ':'')+(kind==='work'?'gōngzuò.':'shuìjiào.');
- if(kind==='drawing')pinyin=prefix+' xiǎng huàhuà.';
- if(kind==='movie'&&s.startsWith('我')){
-   pinyin=prefix+(s.includes('喜欢')?' xǐhuan':' xiǎng')+' kàn diànyǐng.';
-   translation=s.includes('喜欢')?'Я люблю смотреть фильмы.':'Хочу посмотреть фильм.';
- }
- if(time)translation=(time===' xiànzài'?'Сейчас: ':'Сегодня: ')+translation;
- let reply=line([zh,py,ru]);
- const alt=fallback[kind];
- // Prefer the same meaningful answer with exact existing audio, not an unrelated recorded response.
- if(!lookupExact(zh)&&alt&&lookupExact(alt[0]))reply=line(alt);
- if(kind==='work'&&clean(previous)===clean(zh)){
-   reply=line(['你想在哪儿工作？','Nǐ xiǎng zài nǎr gōngzuò?','Где хочешь работать?']);
- }
- return {kind,spoken:{known:true,pinyin,translation,toneVerified:false},reply,autoplay:!!lookupExact(reply.hanzi)};
-}
-,'u');
+const quantified=new RegExp('^(我)(想要|想养|要|有)(?:('+numeral+')只)?('+animal+')$','u');
+const described=new RegExp('^我的(?:('+numeral+')只)?('+animal+')(很|非常|真|不太|不|太)?('+Object.keys(DESCRIPTIONS).join('|')+')(了)?$','u');
+const petQuestion=new RegExp('^你(?:有没有('+animal+'|宠物)|有('+animal+'|宠物)吗|喜欢('+animal+'|宠物)吗)$','u');
+const petNegative=new RegExp('^我(没有|不喜欢|不想养)('+animal+')$','u');
+const petLike=new RegExp('^我喜欢('+animal+')$','u');
 const female=n=>['狗','猫','鸟'].includes(n);
 function petTurn(raw,lookupExact,previous){
  const s=String(raw??'').normalize('NFC').replace(/[\s。！!？?，,]+$/gu,'');
@@ -202,7 +50,6 @@ function petTurn(raw,lookupExact,previous){
   const l=line(reply);
   return {kind,spoken:{known:true,pinyin,translation,toneVerified:false},reply:l,autoplay:!!lookupExact(l.hanzi)};
  };
- const likes=n=>['你喜欢'+n+'吗？','Nǐ xǐhuan '+PETS[n][0]+' ma?','Тебе нравятся '+PETS[n][3]+'?'];
  const which=n=>['你喜欢什么样的'+n+'？','Nǐ xǐhuan shénme yàng de '+PETS[n][0]+'?','Какие '+PETS[n][3]+' тебе нравятся?'];
  const number=n=>['你有几只'+n+'？','Nǐ yǒu jǐ zhī '+PETS[n][0]+'?','Сколько у тебя '+PETS[n][5]+'?'];
  let m=petQuestion.exec(s);
@@ -230,7 +77,7 @@ function petTurn(raw,lookupExact,previous){
   const [,num,n,degree='',adj,le='']=m;
   if(le&&degree!=='太')return null;
   const p=PETS[n], d=DESCRIPTIONS[adj], count=num?NUM[num][0]:1;
-  const py='Wǒ de '+(num?NUM[num][1]+' zhī ':'')+p[0]+' '+({'很':'hěn ','非常':'fēicháng ','真':'zhēn ','不太':'bú tài ','不':'bù ','太':'tài ','':''}[degree])+d[0]+(le?' le':'')+'.';
+  const py='Wǒ de '+(num?NUM[num][1]+' zhī ':'')+p[0]+' '+({'很':'hěn ','非常':'fēicháng ','真':'zhēn ','不太':'bú tài ','不':/^(dà|piào)/u.test(d[0])?'bú ':'bù ','太':'tài ','':''}[degree])+d[0]+(le?' le':'')+'.';
   const subject=count===1?(female(n)?'Моя ':'Мой ')+p[1]:'Мои '+count+' '+(count<=4?({狗:'собаки',猫:'кошки',小狗:'щенка',小猫:'котёнка',兔子:'кролика',鸟:'птицы'}[n]):p[5]);
   const translation=subject+' '+({'很':'очень ','非常':'очень ','真':'действительно ','不太':'не очень ','不':'не ','太':'слишком ','':''}[degree])+(count===1?d[female(n)?2:1]:d[3])+'.';
   const reply=count===1?['它叫什么名字？','Tā jiào shénme míngzi?','Как его зовут?']:['它们叫什么名字？','Tāmen jiào shénme míngzi?','Как их зовут?'];
@@ -246,7 +93,10 @@ function petTurn(raw,lookupExact,previous){
  return null;
 }
 
+
 export function basicChatTurn(raw,{lookupExact=()=>null,previous=''}={}){
+ const pet=petTurn(raw,lookupExact,previous);
+ if(pet)return pet;
  const s=clean(raw);
  const row=rows.find(([re])=>re.test(s));
  if(!row)return null;
