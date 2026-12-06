@@ -95,7 +95,7 @@ function home(){
   ['./hsk-course-cover.html','Начальный уровень HSK 1'],
   ['./hsk-course-cover.html?level=2','Продолжающий уровень HSK 2'],
   ['./panda-street-hsk1-map.html','Начальный разговорный уровень HSK 1'],
-  ['./hsk2-life-course.html?view=map','Продолжающий разговорный уровень HSK 2'],
+  ['./panda-street-hsk2-course.html','Продолжающий разговорный уровень HSK 2'],
   ['./panda-voice-pilot.html','Панда ИИ — Диалоги и практика'],
   ['./panda-street-ai-preview.html','Панда Street — Живой китайский']
  ];
