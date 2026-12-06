@@ -90,7 +90,17 @@ function applyNew(root){
     texture(el,URLS.incoming,G.phases.incoming.rects.hero,G.phases.incoming.width,G.sourceHeight,sz.w,sz.h);continue;
    }
    if(phase==='active'&&['badge-level','badge-lesson','timer','phase','question','back','settings'].includes(name)){el.style.backgroundImage='none';el.style.backgroundColor='transparent';continue}
-   slice(el,rect,phase+'-'+name);
+   const patch=G.patches[phase+'-'+name];
+   if(patch){texture(el,URLS.patch,patch,G.patchWidth,G.patchHeight,sz.w,sz.h)}
+   else{
+    // Keep moved controls' art crops anchored to original atlas coordinates;
+    // only their on-screen positions change.
+    let sourceRect=rect;
+    if(phase==='active'&&['pinyin','translation','repeat','hint'].includes(name))sourceRect=[rect[0],925,rect[2],rect[3]];
+    if(phase==='active'&&['text','hangup'].includes(name))sourceRect=[rect[0],1064,rect[2],rect[3]];
+    const [x,y,rw,rh]=sourceRect;
+    texture(el,URLS[phase],[x,y+def.offsetY,rw,rh],def.width,G.sourceHeight,sz.w,sz.h);
+   }
    if(name==='speak'){const[x,y,rw,rh]=rect;el.style.setProperty('--ref-record-image',`url("${URLS.active}")`);el.style.setProperty('--ref-record-size',`${def.width*s}px ${G.sourceHeight*s}px`);el.style.setProperty('--ref-record-position',`${-x*s}px ${-(y+def.offsetY)*s}px`)}
   }
   if(phase==='active'){footerTop=mapY(1600)+6;placeComposer()}
