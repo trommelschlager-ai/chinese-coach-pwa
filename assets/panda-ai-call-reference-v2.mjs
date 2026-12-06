@@ -4,9 +4,9 @@
 import {applyApprovedCallLayout as applyLegacy} from './panda-ai-call-reference-v1.mjs?v=2';
 const ART=new URL('./panda-ai-call-art-20261204/',import.meta.url);
 const URLS={incoming:new URL('locked-incoming.webp',ART).href,active:new URL('locked-active.webp',ART).href,patch:new URL('dynamic-sprites.webp',ART).href,clean:new URL('./panda-ai-call-approved-20261206/call-background-empty-696.png',import.meta.url).href};
-const G={"sourceHeight":1536,"patchWidth":696,"patchHeight":749,"patches":{"active-badge-level":[0,0,180,61],"active-badge-lesson":[0,61,178,61],"active-timer":[0,122,257,60],"active-phase":[0,182,220,35],"active-question":[0,217,656,209],"active-speed":[0,426,132,131],"active-speak":[0,557,200,192]},"phases":{"incoming":{"width":694,"height":1536,"offsetY":0,"rects":{"hero":[0,120,694,685],"title":[50,836,594,78],"subtitle":[160,924,374,55],"decline":[83,1036,229,258],"answer":[379,1036,230,258]}},"active":{"width":696,"height":1536,"offsetY":0,"rects":{"back":[20,85,91,92],"settings":[578,85,92,92],"badge-level":[166,191,180,61],"badge-lesson":[350,191,178,61],"timer":[218,256,257,60],"phase":[240,319,220,35],"hero":[0,355,696,356],"question":[20,711,656,209],"pinyin":[24,925,132,131],"translation":[156,925,128,131],"repeat":[284,925,128,131],"hint":[412,925,128,131],"speed":[540,925,132,131],"speak":[47,1064,200,192],"text":[247,1064,200,192],"hangup":[447,1064,200,192]}}}};
+const G={"sourceHeight":1536,"patchWidth":696,"patchHeight":749,"patches":{"active-badge-level":[0,0,180,61],"active-badge-lesson":[0,61,178,61],"active-timer":[0,122,257,60],"active-phase":[0,182,220,35],"active-question":[0,217,656,209],"active-speed":[0,426,132,131],"active-speak":[0,557,200,192]},"phases":{"incoming":{"width":694,"height":1536,"offsetY":0,"rects":{"hero":[0,120,694,685],"title":[50,836,594,78],"subtitle":[160,924,374,55],"decline":[83,1036,229,258],"answer":[379,1036,230,258]}},"active":{"width":694,"height":1740,"offsetY":0,"rects":{"back":[20,85,91,92],"settings":[578,85,92,92],"badge-level":[166,191,180,61],"badge-lesson":[350,191,178,61],"timer":[218,256,257,60],"phase":[240,319,220,35],"hero":[0,355,694,685],"question":[20,1056,656,209],"pinyin":[24,1270,132,131],"translation":[156,1270,128,131],"repeat":[284,1270,128,131],"hint":[412,1270,128,131],"speed":[540,1270,132,131],"speak":[47,1409,200,192],"text":[247,1409,200,192],"hangup":[447,1409,200,192]}}}};
 const SEL={incoming:{hero:'.pgc-incoming .pgc-hero',title:'.pgc-incoming h1',subtitle:'.pgc-incoming > p:first-of-type',decline:'.pgc-decline',answer:'.pgc-answer'},active:{back:'.pgc-back',settings:'.pgc-settings','badge-level':'.pgc-badges b','badge-lesson':'.pgc-badges span',timer:'.pgc-timer',phase:'.pgc-phase',hero:'.pgc-active .pgc-hero',question:'.pgc-question',pinyin:'.pgc-pinyin-toggle',translation:'.pgc-translation-toggle',repeat:'.pgc-repeat',hint:'.pgc-hint',speed:'.pgc-speed',speak:'.pgc-speak',hangup:'.pgc-hangup',text:'.pgc-text summary'}};
-const GAPS={incoming:[[0,120],[1310,1536]],active:[[0,70],[1260,1536]]};
+const GAPS={incoming:[[0,120],[1310,1536]],active:[[0,70],[1600,1740]]};
 const fixedArtwork=new Set(['title','subtitle','decline','answer','pinyin','translation','repeat','hint','hangup','text']);
 const load=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Missing approved reference artwork'));img.src=src;});
 function partition(phase){
@@ -35,7 +35,7 @@ function applyNew(root){
  const speaker=q('.pgc-speaker');speaker.classList.remove('pgc-round');q('.pgc-options .pgc-close').before(speaker);
  q('.pgc-text summary').setAttribute('aria-label','Написать');
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=12',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=13',import.meta.url).href;document.head.append(style);
  // Replace only the hero container with an accessible image crop. The source
  // rectangle includes the whole approved panda and adjacent street pixels.
  for(const phase of ['incoming','active']){
@@ -53,7 +53,7 @@ function applyNew(root){
  const responsePanel=document.createElement('div');responsePanel.className='pgc-ref-response';const toneSummary=q('.pgc-tone-summary');responsePanel.append(toneSummary,status,feedback);q('.pgc-active').append(responsePanel);
  const input=form.querySelector('input');let lockedHeight=0,lockedWidth=0,footerTop=0;
  function pinScene(){if(lockedHeight)return;lockedHeight=root.clientHeight;lockedWidth=root.clientWidth;if(!lockedHeight)return;root.style.height=lockedHeight+'px';root.style.bottom='auto';}
- function placeComposer(){if(!footerTop)return;const vv=window.visualViewport;const visibleBottom=Math.min(root.clientHeight,(vv?vv.offsetTop+vv.height:window.innerHeight)-screen.getBoundingClientRect().top);const keyboard=lockedHeight>0&&visibleBottom<lockedHeight-90;root.dataset.keyboardOpen=String(keyboard);const panelH=details.open?Math.max(46,textPanel.offsetHeight):46;const y=keyboard?Math.max(6,Math.min(footerTop,visibleBottom-panelH-8)):footerTop;textPanel.style.top=y+'px';responsePanel.style.top=footerTop+'px';responsePanel.style.maxHeight=Math.max(0,root.clientHeight-footerTop-5)+'px';}
+ function placeComposer(){if(!footerTop)return;const vv=window.visualViewport;const visibleBottom=Math.min(root.clientHeight,(vv?vv.offsetTop+vv.height:window.innerHeight)-screen.getBoundingClientRect().top);const keyboard=lockedHeight>0&&visibleBottom<lockedHeight-90;root.dataset.keyboardOpen=String(keyboard);const panelH=details.open?Math.max(46,textPanel.offsetHeight):46;const y=keyboard?Math.max(6,Math.min(footerTop,visibleBottom-panelH-8)):footerTop;textPanel.style.top=y+'px';responsePanel.style.top=footerTop+'px';responsePanel.style.maxHeight=Math.max(0,screen.clientHeight-footerTop-5)+'px';}
  function viewportChanged(){if(lockedHeight){const vv=window.visualViewport;const nowH=vv?.height??window.innerHeight;const widthChanged=Math.abs(root.clientWidth-lockedWidth)>20;const restored=nowH>=lockedHeight-45;if(widthChanged||(document.activeElement!==input&&restored)){lockedHeight=0;lockedWidth=0;root.style.height='';root.style.bottom='';}}render();placeComposer();}
  input.addEventListener('focus',()=>{pinScene();placeComposer()});input.addEventListener('blur',()=>{requestAnimationFrame(viewportChanged)});details.addEventListener('toggle',placeComposer);window.addEventListener('resize',viewportChanged);window.visualViewport?.addEventListener('resize',viewportChanged);window.visualViewport?.addEventListener('scroll',placeComposer);
  const question=q('.pgc-question');
@@ -65,12 +65,13 @@ function applyNew(root){
   if(!ready)return;const phase=root.dataset.phase==='active'?'active':'incoming',def=G.phases[phase];const vw=root.clientWidth,vh=root.clientHeight;if(!vw||!vh)return;
   if(phase===lastPhase&&vw===lastW&&vh===lastH)return;lastPhase=phase;lastW=vw;lastH=vh;
   const maxW=Math.min(vw,480),gaps=GAPS[phase],gapLen=gaps.reduce((s,[a,b])=>s+b-a,0);
-  // Fit the unmodified artwork and controls at one common scale. Only empty
-  // vertical gaps absorb aspect-ratio differences. No deformation of the panda.
-  const footerShare=phase==='active'?70/gapLen:0;
-  const footerFit=phase==='active'?Math.max(.15,(vh*(1-footerShare)-66)/(1256-def.height*footerShare)):Infinity;
-  const s=Math.min(maxW/def.width,vh/(def.height-.80*gapLen),footerFit),w=def.width*s,h=vh,delta=h-def.height*s;
+  // Both phases use the incoming-call scale, so the panda crop has identical
+  // dimensions before and after the learner answers.
+  const incomingGapLen=GAPS.incoming.reduce((sum,[a,b])=>sum+b-a,0);
+  const s=Math.min(maxW/G.phases.incoming.width,vh/(G.phases.incoming.height-.80*incomingGapLen));
+  const w=def.width*s,h=phase==='active'?Math.max(vh,def.height*s):vh,delta=phase==='active'?0:h-def.height*s;
   const mapY=y=>y*s+gaps.reduce((v,[a,b])=>v+delta*Math.max(0,Math.min(y,b)-a)/gapLen,0);
+  root.style.alignItems=phase==='active'?'flex-start':'';root.style.justifyContent=phase==='active'?'flex-start':'';root.style.overflowY=phase==='active'?'auto':'';
   screen.style.width=`${w}px`;screen.style.height=`${h}px`;screen.style.setProperty('--ref-u',`${s}px`);screen.style.setProperty('--ref-w',`${w}px`);
   const position=(el,rect)=>{const[x,y,rw,rh]=rect;const top=mapY(y),height=mapY(y+rh)-top;Object.assign(el.style,{left:`${x*s}px`,top:`${top}px`,width:`${rw*s}px`,height:`${height}px`});return{w:rw*s,h:height};};
   const slice=(el,rect,patchName)=>{const sz=position(el,rect);const patch=G.patches[patchName];if(patch){texture(el,URLS.patch,patch,G.patchWidth,G.patchHeight,sz.w,sz.h)}else{const [x,y,rw,rh]=rect;texture(el,URLS[phase],[x,y+def.offsetY,rw,rh],def.width,G.sourceHeight,sz.w,sz.h)}};
@@ -83,15 +84,16 @@ function applyNew(root){
    Object.assign(el.style,{left:`${x*s-l}px`,top:`${top-t}px`,width:`${rw*s+l+r}px`,height:`${height+t+b}px`,backgroundImage:`url("${tileSource}")`,backgroundSize:`${def.width*sx}px ${G.sourceHeight*sy}px`,backgroundPosition:`${-x*sx+l}px ${-(y+def.offsetY)*sy+t}px`});
   }
   for(const{el,name,rect}of layouts[phase].pieces){
-   // Place every semantic element before deciding whether it receives an art
-   // crop. Active text and hero are live DOM, so they still need the exact
-   // reference geometry even though their artwork is intentionally blank.
-   position(el,rect);
-   if(phase==='active'&&['hero','badge-level','badge-lesson','timer','phase','question','back','settings'].includes(name)){el.style.backgroundImage='none';el.style.backgroundColor='transparent';continue}
+   // Keep the approved hero visible at exactly the incoming screen's scale.
+   const sz=position(el,rect);
+   if(phase==='active'&&name==='hero'){
+    texture(el,URLS.incoming,G.phases.incoming.rects.hero,G.phases.incoming.width,G.sourceHeight,sz.w,sz.h);continue;
+   }
+   if(phase==='active'&&['badge-level','badge-lesson','timer','phase','question','back','settings'].includes(name)){el.style.backgroundImage='none';el.style.backgroundColor='transparent';continue}
    slice(el,rect,phase+'-'+name);
    if(name==='speak'){const[x,y,rw,rh]=rect;el.style.setProperty('--ref-record-image',`url("${URLS.active}")`);el.style.setProperty('--ref-record-size',`${def.width*s}px ${G.sourceHeight*s}px`);el.style.setProperty('--ref-record-position',`${-x*s}px ${-(y+def.offsetY)*s}px`)}
   }
-  if(phase==='active'){footerTop=mapY(1256)+6;placeComposer()}
+  if(phase==='active'){footerTop=mapY(1600)+6;placeComposer()}
   if(phase==='incoming'){
    for(const [selector,rect] of [['.pgc-enable-ring',[115,984,464,45]],['.pgc-ready',[60,982,574,44]],['.pgc-ring-status',[60,986,574,42]]])position(q(selector),rect);
   }
