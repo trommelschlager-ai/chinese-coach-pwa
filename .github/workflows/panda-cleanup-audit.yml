@@ -14,34 +14,47 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Inventory and conservative dependency scan
+      - name: Narrow safe candidates and verify retained references
         run: |
           python3 - <<'PY'
-          import json, pathlib, subprocess
+          import json, pathlib, subprocess, hashlib, posixpath
           from collections import Counter
           files=[pathlib.Path(x) for x in subprocess.check_output(['git','ls-files','-z']).decode().split('\0') if x]
-          candidates=[p for p in files if p.parts[0] in ('backups','qa') or (len(p.parts)==1 and ('-before-' in p.name or p.name.endswith('.zip')))]
-          candidate_set=set(candidates)
+          text_ext={'.html','.js','.mjs','.cjs','.ts','.tsx','.json','.css','.md','.txt','.py','.sh','.yml','.yaml','.svg','.webmanifest','.toml','.bak','.log','.csv'}
           corpus=[]
           for p in files:
-              if p in candidate_set or p.suffix.lower() not in {'.html','.js','.mjs','.cjs','.ts','.tsx','.json','.css','.md','.txt','.py','.sh','.yml','.yaml','.svg','.webmanifest','.toml'}: continue
-              try: corpus.append((str(p),p.read_text(encoding='utf-8',errors='replace')))
+              if p.suffix.lower() not in text_ext: continue
+              try: corpus.append((p,p.read_text(encoding='utf-8',errors='replace')))
               except OSError: pass
-          # Never remove any files in assets, source audio, tests, scripts or live pages.
-          # Keep backups and QA materials referenced by active code or documentation.
-          rows=[]
-          for p in candidates:
-              path=str(p)
-              refs=[name for name,txt in corpus if path in txt or p.name in txt]
-              rows.append(dict(path=path,bytes=p.stat().st_size,refs=refs))
-          generic=[name for name,txt in corpus if ('backups/' in txt or 'qa/' in txt) and pathlib.Path(name).parts[0] in ('scripts','tests','.github')]
-          result={'tracked_files':len(files),'candidates':rows,'generic_references':generic}
+          roots={'panda-street-lesson1-before-unified-welcome-20261121.html','panda-street-hsk1-map-before-neon-home-20261121.html'}
+          old=[]
+          for p in files:
+              # Never select original assets, approved art, voice recordings,
+              # actual lessons, QA data, code or documentation.
+              if str(p) in roots or (p.parts[0]=='backups' and p.suffix=='.bak' and not any(w in str(p).lower() for w in ('approved','native','voice','audio','reference'))):
+                  old.append((p,'obsolete-backup'))
+              if p.suffix.lower()=='.png' and len(p.parts)==3 and p.parts[0]=='qa' and p.parts[1] in ('v113','v115'):
+                  later=pathlib.Path('qa',str(int(p.parts[1][1:])+1).join(['v','']),p.name)
+                  if later.exists() and p.read_bytes()==later.read_bytes():
+                      old.append((p,'identical-copy-retained:'+str(later)))
+          safe=[];blocked=[]
+          counts=Counter(p.name for p in files)
+          for p,reason in old:
+              refs=[]
+              for source,txt in corpus:
+                  if source==p: continue
+                  # Preserve any literal full path, local relative link,
+                  # and unique basename mentioned in other project files.
+                  rel=posixpath.relpath(str(p),str(source.parent))
+                  if str(p) in txt or rel in txt or (counts[p.name]==1 and p.name in txt):
+                      refs.append(str(source))
+              row={'path':str(p),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'reason':reason,'refs':refs}
+              (blocked if refs else safe).append(row)
+          result={'safe':safe,'blocked':blocked}
           pathlib.Path('cleanup-audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
-          print('Candidates:',len(rows),'bytes:',sum(r['bytes'] for r in rows))
-          unref=[r for r in rows if not r['refs']]
-          print('No literal references outside candidate group:',len(unref),'bytes:',sum(r['bytes'] for r in unref))
-          print('Generic directory references:',json.dumps(generic))
-          for r in sorted(unref,key=lambda r:-r['bytes'])[:30]: print('UNREFERENCED',r['bytes'],r['path'])
+          print('SAFE_COUNT',len(safe),'SAFE_BYTES',sum(r['bytes'] for r in safe))
+          for r in safe: print('SAFE_FILE',json.dumps(r,ensure_ascii=False))
+          for r in blocked: print('KEEP_FILE',r['path'],json.dumps(r['refs']))
           PY
       - uses: actions/upload-artifact@v4
         with:
