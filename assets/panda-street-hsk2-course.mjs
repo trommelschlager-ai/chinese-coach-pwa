@@ -122,6 +122,10 @@ function showMap() {
       title: '最近怎么样？ · Как дела в последнее время?',
       href: './street-hsk2-lesson1-preview/'
     };
+    if (index === 1) return {
+      title: '聊聊个人生活 · Личные вопросы',
+      href: './panda-street-hsk2-lesson2.html'
+    };
     return {
       title: lesson[0],
       action: () => {
