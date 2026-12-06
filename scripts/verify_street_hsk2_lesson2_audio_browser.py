@@ -1,17 +1,36 @@
 """Browser playback smoke test for lesson 2, using actual uploaded MP3 files."""
 import json
+import zipfile
+import hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 OUT=Path('street-hsk2-lesson2-browser-report')
 OUT.mkdir(exist_ok=True)
 URL='http://127.0.0.1:4173/panda-street-hsk2-lesson2.html'
+with zipfile.ZipFile('assets/panda-street-hsk2-lesson2-audio/Panda_Street_HSK2_L02_audio_pack.zip') as archive:
+    manifest=json.loads(archive.read('manifest.json'))
+    hashes={c['expected_text']:hashlib.sha256(archive.read(c['file'])).hexdigest() for c in manifest['clips']}
 results=[]
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     for w,h in [(360,640),(393,852),(412,915)]:
         page=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
         page.set_default_timeout(12000)
+        page.add_init_script("""() => {
+            window.mediaChecks=[];
+            const NativeAudio=window.Audio;
+            window.Audio=function(...args){
+                const media=new NativeAudio(...args);
+                const record={src:media.src,ended:false,hash:null,error:null};
+                window.mediaChecks.push(record);
+                media.addEventListener('ended',()=>record.ended=true,{once:true});
+                media.addEventListener('error',()=>record.error='media error',{once:true});
+                if(media.src)fetch(media.src).then(r=>r.arrayBuffer()).then(b=>crypto.subtle.digest('SHA-256',b)).then(b=>record.hash=Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('')).catch(e=>record.error=String(e));
+                return media;
+            };
+            window.Audio.prototype=NativeAudio.prototype;
+        }""")
         errors=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
         def go(i):
@@ -19,10 +38,10 @@ with sync_playwright() as pw:
         def click(name):
             page.get_by_role('button',name=name,exact=True).first.click()
         def playback(zh, action):
+            start=page.evaluate('mediaChecks.length')
             action()
-            page.wait_for_function("document.body.dataset.audioPlaying === 'yes'",timeout=15000)
-            page.wait_for_function("document.body.dataset.audioPlaying === 'no'",timeout=20000)
-            results.append({'viewport':[w,h],'phrase':zh,'status':'playback_started_and_stopped'})
+            page.wait_for_function("({sha,start})=>mediaChecks.slice(start).some(x=>x.hash===sha&&x.ended&&!x.error)",arg={'sha':hashes[zh],'start':start},timeout=20000)
+            results.append({'viewport':[w,h],'phrase':zh,'status':'exact_original_mp3_ended','sha256':hashes[zh]})
         def snap(name):
             page.screenshot(path=str(OUT/f'{w}-{name}.png'),animations='disabled')
         try:
@@ -43,11 +62,8 @@ with sync_playwright() as pw:
             snap('03-listening')
             page.evaluate("async ()=>(await import('./assets/panda-street-hsk2-lesson2-flow.mjs')).openLessonCall()")
             snap('05-incoming')
-            click('Ответить')
+            playback('对了，你多大呀？',lambda:click('Ответить'))
             assert page.locator('.call-phrase .zh').inner_text()=='对了，你多大呀？'
-            page.wait_for_function("Array.from(document.querySelectorAll('.call [role=status]')).some(x=>x.textContent.includes('对了，你多大呀？')) && document.body.dataset.audioPlaying === 'yes'",timeout=20000)
-            page.wait_for_function("document.body.dataset.audioPlaying === 'no'",timeout=20000)
-            results.append({'viewport':[w,h],'phrase':'对了，你多大呀？','status':'opening_playback'})
             snap('05-active')
             def send(zh):
                 page.get_by_role('textbox',name='Ответ Панде').fill(zh)
