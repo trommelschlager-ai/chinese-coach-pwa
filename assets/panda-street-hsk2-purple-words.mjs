@@ -135,23 +135,53 @@ export function mountPurpleWords(host, opts) {
   const book=vocabularyIcon('book');book.dataset.wordsSkin='book';
   title.append(book,el('span','','Новые слова'),chineseTitle);
   const badgeBand=el('div','badge-band');
-  badgeBand.append(el('div','badge','Урок 1 · 1/8'));
+  badgeBand.append(el('div','badge','Урок '+(document.body.dataset.streetLessonNumber||'1')+' · 1/8'));
   heading.append(badgeBand,title);
 
+  const pageSize=8;
+  const pageCount=Math.max(1,Math.ceil(opts.words.length/pageSize));
+  const page=Math.max(0,Math.min(pageCount-1,opts.page||0));
+  const paginated=pageCount>1;
+  const visible=opts.words.slice(page*pageSize,(page+1)*pageSize);
+  if(paginated){
+    const group=opts.wordGroups?.[page];
+    title.querySelector('span').textContent=group||'Новые слова';
+    title.querySelector('span').style.fontSize='clamp(13px,4.2vw,20px)';
+    chineseTitle.textContent=(page+1)+'/'+pageCount;
+    chineseTitle.lang='ru';
+    screen.dataset.wordPage=String(page+1);
+    screen.dataset.wordTotal=String(opts.words.length);
+  }
   const status = el('div', 'notice');
   status.id = 'notice';
   status.setAttribute('role', 'status');
   const list = el('div', 'words');
-  list.style.setProperty('--rows', String(opts.words.length));
-  for (const item of opts.words) {
+  list.style.setProperty('--rows', String(visible.length));
+  for (const item of visible) {
     const [zh, py, ru] = item;
     const row = el('article', 'word word-row');
     const copy = el('div', 'copy');
     const hanzi = el('div', 'hanzi', zh);
     hanzi.lang = 'zh-Hans';
     copy.append(hanzi, el('div', 'py', py), el('div', 'ru', ru));
-    const audio = control('audio', 'Прослушать: ' + zh, () => opts.play(item, status));
-    audio.disabled = !opts.available(item);
+    const candidate=opts.contextExamples?.[zh];
+    const contextual=!opts.available(item)&&candidate&&opts.available(candidate);
+    const audio=control('audio', (contextual?'Прослушать пример: ':'Прослушать: ')+zh,()=>{
+      status.replaceChildren();
+      if(contextual){
+        const example=el('div','context-example','Пример: '+candidate[0]);
+        example.lang='zh-Hans';
+        const meaning=el('div','context-meaning',candidate[1]+' · '+candidate[2]);
+        const playback=el('div','context-playback');
+        status.append(example,meaning,playback);
+        opts.play(candidate,playback);
+      }else opts.play(item,status);
+    });
+    if(contextual){
+      audio.title='Прослушать частицу в предложении: '+candidate[0];
+      row.dataset.contextAudio='yes';
+    }
+    audio.disabled=!opts.available(item)&&!contextual;
     skinWordButton(audio,'audio');
     row.append(vocabularyIcon(zh), copy, audio);
     list.append(row);
@@ -161,8 +191,8 @@ export function mountPurpleWords(host, opts) {
   write.append(el('span', '', 'Письмо иероглифов'), el('strong', '', opts.writing.map(x => x[0]).join(' · ') + ' ›'));
   const nav = el('nav', 'nav');
   nav.setAttribute('aria-label', 'Этапы урока');
-  const prev = control('gold', 'Назад', opts.back);
-  const next = control('gold', 'Далее', opts.next);
+  const prev = control('gold', 'Назад', () => paginated&&page>0 ? opts.setPage(page-1) : opts.back());
+  const next = control('gold', 'Далее', () => paginated&&page<pageCount-1 ? opts.setPage(page+1) : opts.next());
   prev.id = 'prev';
   next.id = 'next';
   skinWordButton(prev,'back');

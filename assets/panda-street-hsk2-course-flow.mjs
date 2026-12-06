@@ -52,7 +52,8 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
   let messageReply=typeof saved.messageReply==='string'?saved.messageReply:'';
   let challengeRecap=[],challengeWasAssisted=false;
   let callPinyinVisible=true,callTranslationVisible=true;
-  const lessonOneCallLanguageControls=lessonKey==='panda-street-hsk2-lesson1-flow';
+  const lessonOneCallLanguageControls=lessonKey==='panda-street-hsk2-lesson1-flow'||lesson.number===2;
+  document.body.dataset.streetLessonNumber=String(lesson.number);
   let practice = newPractice();
 
   function rememberAnswer(text, accepted, feedback) {
@@ -347,7 +348,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     node.style.setProperty('--topic-ratio',rect[2]+'/'+rect[3]);
     node.setAttribute('role','img');
     node.setAttribute('aria-label','Урок '+lesson.number+'. '+lesson.title.join(' · '));
-    node.replaceChildren(approvedCrop(part,name,rect));
+    if(lesson.number===1)node.replaceChildren(approvedCrop(part,name,rect));else node.replaceChildren(el('strong',lesson.title[0]),el('span',lesson.title[2]));
     return node;
   }
   function phoneButton(label, kind, fn, cls=''){
@@ -465,7 +466,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     const helpText=el('p',help);helpText.lang='zh-Hans';hint.append(helpText);
     if(lessonOneCallLanguageControls){
       helpText.hidden=true;
-      const examples={
+      const examples=lesson.callExamples?.[prompt.zh]??({
         '最近怎么样？':[
           ['还行吧。','Hái xíng ba.','В целом нормально.'],
           ['我很好。','Wǒ hěn hǎo.','У меня всё хорошо.'],
@@ -501,7 +502,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           ['我想休息一下。','Wǒ xiǎng xiūxi yíxià.','Хочу немного отдохнуть.'],
           ['我不想休息。','Wǒ bù xiǎng xiūxi.','Я не хочу отдыхать.']
         ]
-      }[prompt.zh]||[];
+      }[prompt.zh]||[]);
       const hintStatus=statusLine();
       hintStatus.classList.add('call-hint-status');
       const title=el('strong','Варианты ответа','call-hints-title');
@@ -666,7 +667,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     document.getElementById('progress').hidden=true;
     const brand=streetBrand('live-street-brand');
     const stageBand=el('div','','live-stage-band');
-    stageBand.append(el('strong','Урок 1 · '+(step+1)+'/8'));
+    stageBand.append(el('strong','Урок '+lesson.number+' · '+(step+1)+'/8'));
     for(const node of view.querySelectorAll('.street-original-topic,.phrase-topic,.recap-topic,.street-messages-brand,.purple-challenge-brand,.challenge-stage-band'))node.remove();
     // Keep the Challenge marker used by its layout, but not the raster header.
     if(step===6)brand.classList.add('purple-challenge-brand');
@@ -758,7 +759,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     document.body.dataset.callState=callActive?'active':callEnded?'ended':'incoming';
     document.body.dataset.writing=writing?'yes':'no';
     document.body.dataset.substep=String(substep);
-    document.getElementById('counter').textContent = step < 0 ? 'УРОК 1' : (step + 1) + ' / 8';
+    document.getElementById('counter').textContent = step < 0 ? 'УРОК '+lesson.number : (step + 1) + ' / 8';
     const progress = document.getElementById('progress');
     progress.setAttribute('aria-valuenow', String(step + 1));
     progress.firstChild.style.width = ((step + 1) / 8 * 100) + '%';
@@ -778,7 +779,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         nav.replaceChildren();
         const toWords=()=>{writing=false;writingIndex=null;render()};
         if(lessonOneCallLanguageControls && writingIndex===null){
-          const meanings=['занят','устал','близкий'];
+          const meanings=lesson.writingMeanings??['занят','устал','близкий'];
           mountPurpleTeaching(view,{kind:'writing',note:'Пиши по порядку следования черт.',
             rows:lesson.writing.map(([hanzi,pinyin,strokes],index)=>({
               title:hanzi, pinyin, text:meanings[index]+' · '+strokes+' черт',
@@ -795,7 +796,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         return;
       }
       view.replaceChildren();nav.replaceChildren();
-      (lessonOneCallLanguageControls?mountPurpleWords:mountApprovedWords)(view,{words,hero:lesson.wordsHero,topic:lesson.title,number:lesson.number,page:wordPage,available:item=>audioAvailable([item]),play:(item,status)=>playClips([item],status),art:wordArtwork,writing:lesson.writing,setPage:p=>{wordPage=p;render()},write:()=>{writing=true;render();window.scrollTo?.(0,0)},back:()=>go(-1),next:()=>go(1)});
+      (lessonOneCallLanguageControls?mountPurpleWords:mountApprovedWords)(view,{words,wordGroups:lesson.wordGroups,contextExamples:lesson.wordExamples,hero:lesson.wordsHero,topic:lesson.title,number:lesson.number,page:wordPage,available:item=>audioAvailable([item]),play:(item,status)=>playClips([item],status),art:wordArtwork,writing:lesson.writing,setPage:p=>{wordPage=p;render()},write:()=>{writing=true;render();window.scrollTo?.(0,0)},back:()=>go(-1),next:()=>go(1)});
       return;
     }
     if(step===1){
@@ -806,7 +807,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           play:(item,status)=>playClips([item],status),
           open:index=>{phraseIndex=index;phraseDetail=true;render()},
           back:()=>{if(phraseListPage){phraseListPage--;render()}else go(0)},
-          next:()=>{if(!phraseListPage)phraseListPage++;else substep=1;render()}
+          next:()=>{if(phraseListPage+1<(lesson.number===2?Math.ceil(streetPhrases.length/8):2))phraseListPage++;else substep=1;render()}
         });
         return;
       }
@@ -817,8 +818,8 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         const kind=substep===1?'secrets':'constructions';
         const rows=substep===1?[
           {title:speechSecret.term[0],pinyin:speechSecret.term[1],text:speechSecret.idiomatic,art:[9,90,54,51]},
-          {title:'吧',pinyin:'ba',text:lesson.messageNote,art:[9,156,54,51]},
-          {title:'儿化',pinyin:'érhuà',text:lesson.constructions.notes[1].paragraphs.join(' '),art:[9,229,54,55]}
+          {title:lesson.number===2?'有…吗？':'吧',pinyin:lesson.number===2?'yǒu…ma?':'ba',text:lesson.messageNote,art:[9,156,54,51]},
+          {title:lesson.number===2?'方便':'儿化',pinyin:lesson.number===2?'fāngbiàn':'érhuà',text:lesson.constructions.notes[1].paragraphs.join(' '),art:[9,229,54,55]}
         ]:lesson.constructions.examples.map(({rule,line},index)=>({
           title:line[0],pinyin:line[1],text:rule+' '+line[2],art:[22,98+60*index,38,38]
         }));
@@ -1267,7 +1268,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       const hanzi=el('strong',question[0]);
       hanzi.lang='zh-Hans';
       topicText.append(hanzi,el('span',question[1]));
-      topic.append(el('span','Урок 1','message-lesson'),topicText,el('span','Как жизнь?','phrase-screen-count'));
+      topic.append(el('span','Урок '+lesson.number,'message-lesson'),topicText,el('span',lesson.title[2],'phrase-screen-count'));
       if(!lessonOneCallLanguageControls)originalLessonTopic(topic,'02','05-messages.png',[0,109,941,125]);
       view.insertBefore(topic,title);
       const status=statusLine();
@@ -1371,7 +1372,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           host.append(phrase(farewell));
           const replay=playControl([farewell],'Прослушать прощание',status);if(replay)host.append(replay);host.append(status);
         }
-        const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callTranslationVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];const ask=()=>{if(version!==screenVersion)return;if(!playClips([question],live))live.textContent='Вопрос доступен по тексту.'};pendingCallGreeting=setTimeout(async()=>{
+        const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callTranslationVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];const ask=()=>{if(version!==screenVersion)return;const prompt=lesson.number===2?practice.engine.getState().prompt:null;const spoken=prompt?[prompt.zh,prompt.py,prompt.ru]:question;if(!playClips([spoken],live))live.textContent='Вопрос доступен по тексту.'};pendingCallGreeting=setTimeout(async()=>{
           pendingCallGreeting=null;
           if(version!==screenVersion)return;
           const request=new AbortController();greetingRequest=request;
@@ -1486,7 +1487,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         const brand=challengeArt([0,0,364,31]);brand.classList.add('purple-challenge-brand');brand.dataset.challengeSkin='brand';
         brand.setAttribute('role','img');brand.setAttribute('aria-label','Panda Street HSK2');brand.removeAttribute('aria-hidden');
         const band=el('div','','challenge-stage-band');
-        band.append(challengeArt([0,31,104,23]),el('strong','Урок 1 · 7/8'),challengeArt([260,31,104,23]));
+        band.append(challengeArt([0,31,104,23]),el('strong','Урок '+lesson.number+' · 7/8'),challengeArt([260,31,104,23]));
         lessonBanner.replaceWith(brand,band);
         title.classList.add('purple-challenge-title');
         const chinese=el('small','实战挑战','challenge-cn-title');chinese.lang='zh-Hans';
@@ -1504,7 +1505,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
       }else scene.append(streetReferenceArt('challenge-scene','approved-crop'));
       const questionCard=phrase(miniPractice.prompt);questionCard.classList.add('challenge-question');
       const goal=el('p','','challenge-goal');
-      goal.append(challengeIcon('target'),el('span','Ответь, как у тебя дела, и задай встречный вопрос. Причина — по желанию.','challenge-goal-text'));
+      goal.append(challengeIcon('target'),el('span',lesson.challengeGoal??'Ответь, как у тебя дела, и задай встречный вопрос. Причина — по желанию.','challenge-goal-text'));
       const entry=el('section','','challenge-entry'),field=el('textarea');field.placeholder='Скажи или напиши ответ';field.lang='zh-Hans';field.rows=2;field.setAttribute('aria-label','Ответ для Street Challenge');entry.hidden=true;
       const status=statusLine(),controls=el('div','','challenge-controls');
       if(lessonOneCallLanguageControls && audioAvailable([miniPractice.prompt])){
@@ -1549,7 +1550,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           result.mission=true;
           persist(lessonKey,result);
         }
-        status.textContent=(attempt.mood?'✓':'○')+' Ответил, как дела · '+(attempt.reciprocal?'✓':'○')+' Встречный вопрос'+
+        status.textContent=(attempt.mood?'✓':'○')+(lesson.number===2?' Ответил на личный вопрос · ':' Ответил, как дела · ')+(attempt.reciprocal?'✓':'○')+' Встречный вопрос'+
           (attempt.unknown.length?' · Не все части ответа понятны.':attempt.complete?
             (challengeHint?' · Выполнено с подсказкой.':' · Выполнено самостоятельно.'):' · Попробуй дополнить.');
       },'primary'));
@@ -1876,7 +1877,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           if (persist(recordingKey, null)) { story = null; render(); }
         }));
       } else {
-        storyBox.append(el('p', 'Расскажи, как дела. Запись сохранится на этом устройстве только после нажатия «Сохранить».'));
+        storyBox.append(el('p', (lesson.number===2?'Расскажи о себе. ':'Расскажи, как дела. ')+'Запись сохранится на этом устройстве только после нажатия «Сохранить».'));
         let pending;
         const status = statusLine();
         const save = button('Сохранить в истории', () => {

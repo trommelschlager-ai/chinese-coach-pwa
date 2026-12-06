@@ -148,7 +148,7 @@ export function mountApprovedListening(host,opts){
    brand.replaceWith(originalBrand);
    const band=document.createElement('div');band.className='listening-stage-band';
    const left=listeningArt([0,30,99,29]),right=listeningArt([258,30,99,29]);
-   const badge=heading.querySelector('.badge');badge.textContent='Урок 1 · 3/8';
+   const badge=heading.querySelector('.badge');badge.textContent='Урок '+(document.body.dataset.streetLessonNumber||'1')+' · 3/8';
    band.append(left,badge,right);heading.before(band);
    const titleIcon=listeningArt([47,58,53,37]);
    titleIcon.dataset.listeningSkin='headphones';
