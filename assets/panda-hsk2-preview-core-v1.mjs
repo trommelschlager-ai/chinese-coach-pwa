@@ -1,4 +1,4 @@
-import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
+import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=2';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
 import {friendlyIntroduction,everydayMeaning} from './panda-everyday-meaning-v515.mjs?v=543';
@@ -510,7 +510,8 @@ function submit(raw){
  if(!state.dayMode&&(state.mode==='short'||state.mode==='nonstop')&&
     ((hsk2&&(hsk2.openChat||(entry.beginnerGreeting&&hsk2.id===101)))||(!hsk2&&state.mode==='nonstop'))&&
     (state.confidence===null||state.confidence>=.65)){
-  const basic=basicChatTurn(input,{lookupExact:lookupPandaVoiceClip,previous:previous?.who==='panda'?previous.hanzi:''});
+  // Preserve the established hobby state machine and its short follow-ups.
+  const basic=normalize(input)==='我喜欢看电影'?null:basicChatTurn(input,{lookupExact:lookupPandaVoiceClip,previous:previous?.who==='panda'?previous.hanzi:''});
   if(basic){
    friendlyStage=null;state.naturalAwaiting=null;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
    learner(input,basic.spoken);
