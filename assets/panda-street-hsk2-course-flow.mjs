@@ -1372,7 +1372,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           host.append(phrase(farewell));
           const replay=playControl([farewell],'Прослушать прощание',status);if(replay)host.append(replay);host.append(status);
         }
-        const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callTranslationVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];const ask=()=>{if(version!==screenVersion)return;if(!playClips([question],live))live.textContent='Вопрос доступен по тексту.'};pendingCallGreeting=setTimeout(async()=>{
+        const startCall=()=>{practice=newPractice();callLastLine=null;callRecap=[];callPinyinVisible=true;callTranslationVisible=true;callActive=true;callEnded=false;callStartedAt=Date.now();render();const version=screenVersion;const live=document.querySelector('.call [role=status]');if(!live)return;const greeting=['喂？','Wéi?','Алло?'];const ask=()=>{if(version!==screenVersion)return;const prompt=lesson.number===2?practice.engine.getState().prompt:null;const spoken=prompt?[prompt.zh,prompt.py,prompt.ru]:question;if(!playClips([spoken],live))live.textContent='Вопрос доступен по тексту.'};pendingCallGreeting=setTimeout(async()=>{
           pendingCallGreeting=null;
           if(version!==screenVersion)return;
           const request=new AbortController();greetingRequest=request;
