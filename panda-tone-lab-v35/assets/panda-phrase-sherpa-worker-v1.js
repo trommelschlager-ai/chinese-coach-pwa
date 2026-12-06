@@ -37,7 +37,22 @@ self.onmessage=({data})=>{
  }catch{self.postMessage({type:'error',id,code:'asr-sherpa-decode'});}
  finally{try{stream?.free();}catch{}}
 };
-try{
- importScripts(new URL('sherpa-onnx-asr.js',folder).href);
- importScripts(new URL('sherpa-onnx-wasm-main-asr.js',folder).href);
-}catch{self.postMessage({type:'fatal',code:'asr-sherpa-load'});}
+async function checkedScript(name,hash){
+ const response=await fetch(new URL(name,folder),{mode:'cors',credentials:'omit'});
+ if(!response.ok)throw Error('asr-script-download');
+ const bytes=await response.arrayBuffer();
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(digest!==hash)throw Error('asr-script-checksum');
+ return URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+}
+(async()=>{
+ let scripts=[];
+ try{
+  scripts=await Promise.all([
+   checkedScript('sherpa-onnx-asr.js','d51ae8e8b756ee5e53423ffada0c9702973f154f561aca7984fe0b12f4060178'),
+   checkedScript('sherpa-onnx-wasm-main-asr.js','78368cb91bc91919d12b5facd50db5af0289538761d3eeaa657cabe23b8d436b')
+  ]);
+  importScripts(...scripts);
+ }catch{self.postMessage({type:'fatal',code:'asr-sherpa-load'});}
+ finally{scripts.forEach(s=>URL.revokeObjectURL(s));}
+})();

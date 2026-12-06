@@ -14,7 +14,7 @@ export function loadLocalChinese(){
  const promise=new Promise((resolve,reject)=>{resolveWarm=resolve;rejectWarm=reject;});
  readyPromise=promise;
  try{
-  const w=new Worker(new URL('./panda-phrase-sherpa-worker-v1.js',import.meta.url));
+  const w=new Worker(new URL('./panda-phrase-sherpa-worker-v1.js?v=2',import.meta.url));
   worker=w;
   const timer=setTimeout(()=>{if(worker===w)fail('asr-sherpa-load-timeout');},120000);
   promise.then(()=>clearTimeout(timer),()=>clearTimeout(timer));

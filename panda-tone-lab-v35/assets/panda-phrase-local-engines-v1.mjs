@@ -1,5 +1,5 @@
-import * as sherpa from './panda-phrase-sherpa-v1.mjs';
-import * as vosk from './panda-phrase-vosk-v1.mjs';
+import * as sherpa from './panda-phrase-sherpa-v1.mjs?v=2';
+import * as vosk from './panda-phrase-vosk-v1.mjs?v=2';
 let chain=Promise.resolve(),ready=false;
 const normalized=s=>String(s||'').normalize('NFKC').replace(/[\p{P}\p{Z}\s]/gu,'');
 export async function prepareEngines(status){

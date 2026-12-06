@@ -1,10 +1,24 @@
 // Explicit local ASR experiment. Same-origin model files, never upload speech.
 let modelPromise=null,model=null;
 const folder=new URL('https://raw.githubusercontent.com/trommelschlager-ai/chinese-coach-pwa/e4dcdd9af7b690b85a991961773daa5f56628e1d/',import.meta.url);
+async function checkedScript(name,hash){
+ const response=await fetch(new URL(name,folder),{mode:'cors',credentials:'omit'});
+ if(!response.ok)throw Error('asr-script-download');
+ const bytes=await response.arrayBuffer();
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(digest!==hash)throw Error('asr-script-checksum');
+ return URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+}
 export function loadLocalChinese(){
  if(modelPromise)return modelPromise;
  modelPromise=(async()=>{
-  if(!globalThis.Vosk){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL('vosk.js',folder).href;const t=setTimeout(()=>{s.remove();reject(Error('asr-script-timeout'))},30000);s.onload=()=>{clearTimeout(t);resolve()};s.onerror=()=>{clearTimeout(t);s.remove();reject(Error('asr-script-unavailable'))};document.head.append(s)})}
+  if(!globalThis.Vosk){
+   const src=await checkedScript('vosk.js','29504515526e974f4cb053cf08811c4de5fb2a74007c0a5a957db50eaa8d5d0c');
+   try{await new Promise((resolve,reject)=>{
+    const s=document.createElement('script'),t=setTimeout(()=>{s.remove();reject(Error('asr-script-timeout'))},30000);
+    s.src=src;s.onload=()=>{clearTimeout(t);s.remove();resolve()};s.onerror=()=>{clearTimeout(t);s.remove();reject(Error('asr-script-unavailable'))};document.head.append(s);
+   })}finally{URL.revokeObjectURL(src)}
+  }
   if(!globalThis.Vosk?.Model)throw Error('asr-library-unavailable');
   model=new globalThis.Vosk.Model(new URL('model.tar.gz',folder).href,-1);
   await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('asr-model-timeout')),120000);model.on('load',e=>{clearTimeout(t);e.result?resolve():reject(Error('asr-model-load'))});model.on('error',()=>{clearTimeout(t);reject(Error('asr-model-error'))})});
