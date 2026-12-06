@@ -17,3 +17,28 @@ jobs:
           node-version: '22'
       - run: find assets -maxdepth 1 -name 'panda-street-hsk2-*.mjs' -exec node --check {} \;
       - run: node --test tests/panda-street-hsk2-lesson2.test.mjs tests/panda-street-hsk2-dialogue.test.mjs tests/panda-street-hsk2-lesson2-audio-preview.test.mjs
+
+  lesson2-browser-audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Real lesson 2 playback in mobile viewport
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/panda-street-hsk2-lesson2.html >/dev/null && break; sleep 1; done
+          python scripts/verify_street_hsk2_lesson2_audio_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: street-hsk2-lesson2-audio-browser
+          path: street-hsk2-lesson2-browser-report/
+          if-no-files-found: warn
