@@ -289,7 +289,7 @@ function measureSyllables(points, tokens, intervals, boundarySource) {
 
 // Import external acoustic alignment in research only. A forced transcript is
 // not evidence that every expected syllable was actually pronounced.
-export function analyzeAlignedPrompt(buffer, tokens, intervals) {
+export function analyzeAlignedPrompt(buffer, tokens, intervals, {precomputedPitch=null}={}) {
   const unavailable = status => ({status, syllables: [], points: [], grade: null});
   const audio = readAudio(buffer, tokens);
   if (!audio) return unavailable('unsupported-input');
@@ -302,7 +302,7 @@ export function analyzeAlignedPrompt(buffer, tokens, intervals) {
     return unavailable('unverified-alignment');
   }
 
-  return measureSyllables(wordPitch(buffer), tokens, intervals, 'external-acoustic');
+  return measureSyllables(precomputedPitch??wordPitch(buffer), tokens, intervals, 'external-acoustic');
 }
 
 export function comparePrompts(attempt, reference) {
