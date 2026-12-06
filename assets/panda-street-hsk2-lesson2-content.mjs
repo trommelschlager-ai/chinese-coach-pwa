@@ -856,3 +856,32 @@ LESSON2.register['哇，真的啊？']='啊 в конце фразы обычн�
 LESSON2.callExamples['你多大了？'].push(['我二〇〇二年出生呀。','Wǒ èr líng líng èr nián chūshēng ya.','Я же родился в 2002 году.']);
 LESSON2.callExamples['你有女朋友吗？'].push(['其实我还是单身。','Qíshí wǒ háishi dānshēn.','На самом деле я пока без пары.']);
 LESSON2.callExamples['你一个月挣多少钱？'].push(['嗯，不太方便说。','Èn, bú tài fāngbiàn shuō.','Хм, не очень удобно говорить.']);
+
+// Exact prompts and matching contextual hints for natural Street calls.
+const callPromptAliases=[
+  [
+    "对了，你多大呀？",
+    "你多大了？"
+  ],
+  [
+    "哦！那你有对象吗？",
+    "你有女朋友吗？"
+  ],
+  [
+    "好，那你有对象吗？",
+    "你有女朋友吗？"
+  ],
+  [
+    "原来如此！那你一个月挣多少钱呢？",
+    "你一个月挣多少钱？"
+  ],
+  [
+    "那你一个月挣多少钱呢？",
+    "你一个月挣多少钱？"
+  ]
+];
+LESSON2.callExamples['你有女朋友吗？'].push(...[["有啊！","Yǒu a!","Да, есть!"],["没有啊！","Méiyǒu a!","Нет!"],["还没有呢。","Hái méiyǒu ne.","Пока нет."],["我有对象。","Wǒ yǒu duìxiàng.","У меня есть пара."]]);
+for(const [variant,base] of callPromptAliases){LESSON2.callExamples[variant]=LESSON2.callExamples[base];LESSON2.callHints[variant]=LESSON2.callHints[base];}
+for(const examples of Object.values(LESSON2.callExamples)){if(!examples.some(x=>x[0]==='聊聊别的吧。'))examples.push(["聊聊别的吧。","Liáoliao bié de ba.","Давай поговорим о другом."]);}
+for(const item of [["对了，你多大呀？","Duì le, nǐ duō dà ya?","Кстати, сколько тебе лет?"],["哦！那你有对象吗？","Ò! Nà nǐ yǒu duìxiàng ma?","А, понятно! Ну а у тебя есть пара?"],["好，那你有对象吗？","Hǎo, nà nǐ yǒu duìxiàng ma?","Хорошо, а у тебя есть пара?"],["原来如此！那你一个月挣多少钱呢？","Yuánlái rúcǐ! Nà nǐ yí ge yuè zhèng duōshao qián ne?","Вот оно что! А сколько ты зарабатываешь в месяц?"],["那你一个月挣多少钱呢？","Nà nǐ yí ge yuè zhèng duōshao qián ne?","А сколько ты зарабатываешь в месяц?"],["有啊！","Yǒu a!","Да, есть!"],["没有啊！","Méiyǒu a!","Нет!"],["还没有呢。","Hái méiyǒu ne.","Пока нет."],["我有对象。","Wǒ yǒu duìxiàng.","У меня есть пара."],["那你呢？","Nà nǐ ne?","Ну а ты?"],["聊聊别的吧。","Liáoliao bié de ba.","Давай поговорим о другом."]])if(!LESSON2.phrases.some(x=>x[0]===item[0]))LESSON2.phrases.push(item);
+LESSON2.messageAccepts=text=>/^(?:其实)?(?:我)?(?:还)?(?:有|没有)(?:对象|女朋友|男朋友)?[啊呀呢]?$|^(?:其实)?(?:我)?(?:还)?是?单身[啊呀呢]?$|^(?:这个)?不太方便说[啊呀呢]?$/.test(text);
