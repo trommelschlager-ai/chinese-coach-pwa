@@ -7,7 +7,7 @@ const URLS={incoming:new URL('locked-incoming.webp',ART).href,active:new URL('lo
 const G={"sourceHeight":1536,"patchWidth":696,"patchHeight":749,"patches":{"active-badge-level":[0,0,180,61],"active-badge-lesson":[0,61,178,61],"active-timer":[0,122,257,60],"active-phase":[0,182,220,35],"active-question":[0,217,656,209],"active-speed":[0,426,132,131],"active-speak":[0,557,200,192]},"phases":{"incoming":{"width":694,"height":1536,"offsetY":0,"rects":{"hero":[0,120,694,685],"title":[50,836,594,78],"subtitle":[160,924,374,55],"decline":[83,1036,229,258],"answer":[379,1036,230,258]}},"active":{"width":696,"height":1536,"offsetY":0,"rects":{"back":[20,85,91,92],"settings":[578,85,92,92],"badge-level":[166,191,180,61],"badge-lesson":[350,191,178,61],"timer":[218,256,257,60],"phase":[240,319,220,35],"hero":[0,355,696,356],"question":[20,711,656,209],"pinyin":[24,925,132,131],"translation":[156,925,128,131],"repeat":[284,925,128,131],"hint":[412,925,128,131],"speed":[540,925,132,131],"speak":[47,1064,200,192],"text":[247,1064,200,192],"hangup":[447,1064,200,192]}}}};
 const SEL={incoming:{hero:'.pgc-incoming .pgc-hero',title:'.pgc-incoming h1',subtitle:'.pgc-incoming > p:first-of-type',decline:'.pgc-decline',answer:'.pgc-answer'},active:{back:'.pgc-back',settings:'.pgc-settings','badge-level':'.pgc-badges b','badge-lesson':'.pgc-badges span',timer:'.pgc-timer',phase:'.pgc-phase',hero:'.pgc-active .pgc-hero',question:'.pgc-question',pinyin:'.pgc-pinyin-toggle',translation:'.pgc-translation-toggle',repeat:'.pgc-repeat',hint:'.pgc-hint',speed:'.pgc-speed',speak:'.pgc-speak',hangup:'.pgc-hangup',text:'.pgc-text summary'}};
 const GAPS={incoming:[[0,120],[1310,1536]],active:[[0,70],[1260,1536]]};
-const fixedArtwork=new Set(['title','subtitle','decline','answer','back','settings','pinyin','translation','repeat','hint','hangup','text']);
+const fixedArtwork=new Set(['title','subtitle','decline','answer','pinyin','translation','repeat','hint','hangup','text']);
 const load=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Missing approved reference artwork'));img.src=src;});
 function partition(phase){
  const {width,height,rects}=G.phases[phase],boxes=Object.values(rects),edges=[0,height,...boxes.flatMap(([,y,,h])=>[y,y+h]),...GAPS[phase].flat()];
@@ -35,7 +35,7 @@ function applyNew(root){
  const speaker=q('.pgc-speaker');speaker.classList.remove('pgc-round');q('.pgc-options .pgc-close').before(speaker);
  q('.pgc-text summary').setAttribute('aria-label','Написать');
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=11',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=12',import.meta.url).href;document.head.append(style);
  // Replace only the hero container with an accessible image crop. The source
  // rectangle includes the whole approved panda and adjacent street pixels.
  for(const phase of ['incoming','active']){
@@ -87,7 +87,7 @@ function applyNew(root){
    // crop. Active text and hero are live DOM, so they still need the exact
    // reference geometry even though their artwork is intentionally blank.
    position(el,rect);
-   if(phase==='active'&&['hero','badge-level','badge-lesson','timer','phase','question'].includes(name)){el.style.backgroundImage='none';el.style.backgroundColor='transparent';continue}
+   if(phase==='active'&&['hero','badge-level','badge-lesson','timer','phase','question','back','settings'].includes(name)){el.style.backgroundImage='none';el.style.backgroundColor='transparent';continue}
    slice(el,rect,phase+'-'+name);
    if(name==='speak'){const[x,y,rw,rh]=rect;el.style.setProperty('--ref-record-image',`url("${URLS.active}")`);el.style.setProperty('--ref-record-size',`${def.width*s}px ${G.sourceHeight*s}px`);el.style.setProperty('--ref-record-position',`${-x*s}px ${-(y+def.offsetY)*s}px`)}
   }
