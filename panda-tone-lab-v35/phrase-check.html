@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panda Tone V39 · Проверка фразы</title>
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;background:#f8edf7;color:#441b4c;font:14px/1.35 system-ui,sans-serif}
+main{width:min(100%,520px);margin:auto;padding:8px 10px max(8px,env(safe-area-inset-bottom));display:grid;gap:7px}
+h1{font-size:18px;margin:0}p,h2{margin:0}h2{font-size:13px}.source{font-size:12px;color:#684f6b}.han{text-align:center;font-size:30px;font-weight:650;margin:2px 0}.translation{text-align:center}
+section{padding:9px;border:1px solid #e6cae3;border-radius:16px;background:#fff9fd;box-shadow:0 6px 14px #00000014}
+button,select{font:inherit;color:inherit;background:#f7d8f1;border:1px solid #dcb4e1;border-radius:12px;min-height:44px;padding:5px 7px;font-weight:650}
+button:active:not(:disabled){transform:translateY(1px);background:#f1c2e6}button:disabled{opacity:.5}#record:not(:disabled){background:#efd5ff}
+select{width:100%;margin-bottom:2px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+details{margin-top:5px}summary{cursor:pointer;min-height:32px;display:list-item;padding:6px 0;font-weight:620}.testTitle{margin-bottom:3px}
+svg{display:block;width:100%;height:clamp(82px,15dvh,126px)}#status{margin-top:6px;min-height:2.55em}
+.refText{color:#692b9a}.takeText{color:#894807}a{color:inherit}
+@media(max-height:670px){main{gap:4px;padding-top:5px}section{padding:6px}.han{font-size:24px}svg{height:75px}#status{min-height:2em;margin-top:3px}details{margin-top:2px}}
+</style></head>
+<body><main>
+<header><h1>🐼 Panda Tone V39</h1><p class="source">Проверка фразы, без оценки произношения</p></header>
+<section aria-label="Фраза"><select id="target" aria-label="Выбрать фразу">
+<option value="question">明天下雨吗？</option><option value="plain">明天下雨。</option>
+</select><p class="han" id="han"></p><p class="translation" id="py"></p><p class="translation source" id="ru"></p></section>
+<section>
+<h2 class="refText">Образец носительницы <span class="source">(границы ≈)</span></h2>
+<svg id="reference" viewBox="0 0 360 112" role="img" aria-label="Высота голоса образца по слогам"></svg>
+<h2 class="takeText" id="takeHeading">Твоя запись</h2>
+<svg id="take" viewBox="0 0 360 112" role="img" aria-label="Высота голоса записи"></svg>
+<p class="source" id="note">Запись с микрофона показывается по времени, без разметки слогов.</p>
+</section>
+<section aria-label="Управление записью">
+<div class="controls"><button id="listen">🔊 Образец</button><button id="record">🎙 Записать</button><button id="replay" disabled>▶ Слушать запись</button><button id="stop" disabled>■ Стоп</button></div>
+<p class="source" id="status" role="status" aria-live="polite"></p>
+<details><summary>Проверить без микрофона</summary><p class="source testTitle">Две исходные записи с известным текстом.</p>
+<div class="controls"><button id="testPlain">明天下雨</button><button id="testQuestion">明天下雨吗</button></div></details>
+</section><a class="source" href="./?native=1&v=39">Ко всем фразам V39</a>
+</main>
+<script>window.courseNaturalAudio={};</script>
+<script src="../assets/panda-owner-lessons5-7-native-v221.js?v=221"></script>
+<script type="module">
+const phrases={
+ question:{han:'明天下雨吗',py:'míngtiān xiàyǔ ma',ru:'Завтра будет дождь?',hash:'784cacd9b93aa9f60756262fd6f81e48f1af0e145d5bc6fc524c8c5fea7e846f',bounds:[0.04,0.32,0.60,0.93,1.07,1.54]},
+ plain:{han:'明天下雨',py:'míngtiān xiàyǔ',ru:'Завтра будет дождь.',hash:'b21b5596824fcf61c11d46e2a6750fcc0604a20e05631b0ce3727349ebda948c',bounds:[0.05,0.28,0.51,0.85,1.24]}
+};
+// Approximate offline alignment applies ONLY to these exact original files (november native-063/064).
+for(const p of Object.values(phrases))p.src=window.courseNaturalAudio[p.han];
+const $=id=>document.getElementById(id);
+let key=new URLSearchParams(location.search).get('phrase')==='plain'?'plain':'question';
+let ref=null,take=null,player=null,url=null,busy=false,rec=null,stream=null,timer;
+const cache=new Map();
+const say=s=>{$('status').textContent=s};
+function controls(){
+ for(const id of ['record','listen','target','testPlain','testQuestion'])$(id).disabled=busy||!!rec;
+ $('stop').disabled=rec?.state!=='recording';
+ $('replay').disabled=busy||!!rec||!take?.src;
+}
+function stopPlay(){if(player){player.pause();player=null}}
+function play(src){stopPlay();if(!src)return Promise.reject(Error('Аудио недоступно.'));player=new Audio(src);return player.play()}
+function clearTake(){take=null;if(url)URL.revokeObjectURL(url);url=null}
+function svg(tag,attrs,parent,txt){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(txt!==undefined)el.textContent=txt;
+ parent.append(el);return el;
+}
+function draw(el,r,known,color){
+ el.replaceChildren();
+ const pts=(r?.points??[]).filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.y));
+ const duration=Math.max(.5,r?.duration||0,known?.bounds.at(-1)||0);
+ const left=10,right=350, x=t=>left+(right-left)*t/duration;
+ const grid={stroke:'#ebd9ed','stroke-width':1};
+ for(const y of [26,54,82])svg('line',{x1:left,x2:right,y1:y,y2:y,...grid},el);
+ if(known&&pts.length){
+  [...known.han].forEach((han,i)=>{
+   const a=known.bounds[i],b=known.bounds[i+1];
+   if(i)svg('line',{x1:x(a),x2:x(a),y1:21,y2:92,stroke:color,'stroke-opacity':'.35','stroke-dasharray':'3 3'},el);
+   svg('text',{x:x((a+b)/2),y:16,fill:color,'font-size':15,'text-anchor':'middle',class:'syllable-label'},el,han);
+  });
+ }
+ if(!pts.length)return;
+ const step=duration<=2.2?.5:duration<=4.2?1:2;
+ for(let t=0;t<=duration;t+=step){
+  svg('text',{x:x(t)+(t===0?2:0),y:106,fill:'#68536a','font-size':10,'text-anchor':t===0?'start':x(t)>327?'end':'middle'},el,t+' с');
+ }
+ let d='',prev=null;
+ for(const p of pts){
+  const px=x(p.t),y=54-Math.max(-12,Math.min(12,p.y))*2.65;
+  d+=(prev!==null&&!p.break&&p.t-prev<=.025?'L':'M')+px.toFixed(2)+' '+y.toFixed(2)+' ';
+  svg('circle',{cx:px,cy:y,r:1.15,fill:color},el);prev=p.t;
+ }
+ svg('path',{d,fill:'none',stroke:color,'stroke-width':1.6},el);
+}
+function render(){
+ draw($('reference'),ref,phrases[key],'#8040aa');
+ draw($('take'),take,take?.known,'#ad6219');
+ $('takeHeading').textContent=take?.known?'Контрольная запись':'Твоя запись';
+ $('note').textContent=take?.known?
+   'Известная запись. Слоги подписаны по исходному тексту, границы приблизительные.':
+   take?'Границы слогов не подтверждены. Линия показана по времени, без оценки.':
+   'Запись с микрофона показывается по времени, без разметки слогов.';
+}
+function setTarget(){
+ const p=phrases[key];$('target').value=key;$('han').textContent=p.han+(key==='question'?'？':'。');$('py').textContent=p.py;$('ru').textContent=p.ru;
+ ref=null;render();
+}
+async function run(fn){
+ if(busy||rec)return;
+ busy=true;controls();
+ try{await fn()}catch(e){say(e?.message||'Аудио не удалось обработать.')}
+ finally{busy=false;render();controls()}
+}
+async function measure(blob,text){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)throw Error('Анализ аудио недоступен в этом браузере.');
+ const ctx=new AudioCtx({sampleRate:16000});let b;
+ try{b=await ctx.decodeAudioData(await blob.arrayBuffer())}finally{await ctx.close()}
+ return new Promise((resolve,reject)=>{
+  const w=new Worker('./assets/panda-street-tone-lab-worker-v1.mjs?v=38',{type:'module'});
+  const end=(fn,value)=>{clearTimeout(timeout);w.terminate();fn(value)};
+  const timeout=setTimeout(()=>end(reject,Error('Анализ занял слишком много времени.')),15000);
+  w.onerror=()=>end(reject,Error('Анализатор недоступен.'));
+  w.onmessage=({data})=>{
+   // Forced candidate splits from V39 are deliberately discarded, even when text matches.
+   if(!data.ok)end(reject,Error('Не удалось измерить высоту голоса.'));
+   else end(resolve,{points:data.analysis.points,duration:data.duration});
+  };
+  const samples=Float32Array.from(b.getChannelData(0));
+  w.postMessage({id:1,phase:'measure',samples,rate:b.sampleRate,text},[samples.buffer]);
+ });
+}
+async function original(id){
+ if(cache.has(id))return cache.get(id);
+ const p=phrases[id];if(!p.src?.startsWith('data:audio/mpeg;base64,'))throw Error('Запись образца недоступна.');
+ const blob=await (await fetch(p.src)).blob();
+ const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+ if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==p.hash)throw Error('Запись образца отличается от проверенной версии.');
+ const result=await measure(blob,p.han);
+ cache.set(id,result);return result;
+}
+async function showRef(){ref=await original(key)}
+$('target').onchange=()=>run(async()=>{stopPlay();clearTake();key=$('target').value;setTarget();say('Измеряем образец…');await showRef();say('Послушай образец или запиши свой голос.')});
+$('listen').onclick=()=>run(()=>play(phrases[key].src));
+$('replay').onclick=()=>run(()=>play(take?.src));
+for(const [id,sample] of [['testPlain','plain'],['testQuestion','question']]){
+ $(id).onclick=()=>run(async()=>{
+  stopPlay();clearTake();render();say('Измеряем контрольную запись…');
+  const r=await original(sample);
+  take={...r,src:phrases[sample].src,known:phrases[sample]};
+  say(sample===key?'Контроль: текст совпадает с заданием.':
+   sample==='plain'?'Контроль: в записи нет 吗.':'Контроль: в записи есть 吗, хотя в задании его нет.');
+ });
+}
+function closeStream(){clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;rec=null}
+$('record').onclick=()=>run(async()=>{
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Микрофон недоступен в этом браузере.');
+ stopPlay();
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+  const local=new MediaRecorder(stream),chunks=[];
+  local.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  local.onerror=()=>{local.onstop=null;closeStream();controls();say('Ошибка записи. Попробуй ещё раз.')};
+  local.onstop=()=>{
+   closeStream();controls();
+   run(async()=>{
+    const blob=new Blob(chunks,{type:local.mimeType});if(!blob.size)throw Error('Запись пуста. Попробуй ещё раз.');
+    url=URL.createObjectURL(blob);take={src:url,points:[]};say('Измеряем высоту голоса…');
+    take={...(await measure(blob,phrases[key].han)),src:url};
+    say(take.points.length?'Голос измерен. Текст и слоги не подтверждены.':'Голос не выделился. Попробуй ещё раз.');
+   });
+  };
+  local.start();rec=local;clearTake();say('Говори фразу и нажми «Стоп».');
+  timer=setTimeout(()=>{if(rec?.state==='recording')rec.stop()},8000);
+ }catch(e){closeStream();throw Error(e.name==='NotAllowedError'?'Разреши доступ к микрофону в браузере.':'Не удалось включить микрофон.')}
+});
+$('stop').onclick=()=>{if(rec?.state==='recording'){rec.stop();controls()}};
+window.addEventListener('pagehide',e=>{if(rec)rec.onstop=null;closeStream();stopPlay();clearTake();if(e.persisted){render();controls()}});
+setTarget();run(async()=>{say('Измеряем образец…');await showRef();say('Послушай образец или запиши свой голос.')});
+</script></body></html>
