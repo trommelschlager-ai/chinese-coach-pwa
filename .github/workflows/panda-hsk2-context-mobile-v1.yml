@@ -4,6 +4,8 @@ on:
     paths:
       - 'assets/panda-hsk2-brain-v1.mjs'
       - 'assets/panda-hsk2-basic-context-v1.mjs'
+      - 'assets/panda-basic-chat-v1.mjs'
+      - 'tests/panda-basic-chat-v1.test.mjs'
       - 'assets/panda-approved-soft-v500.js'
       - 'assets/panda-hsk2-preview-core-v1.mjs'
       - 'panda-voice-pilot.html'
@@ -28,7 +30,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Verify five Mandarin reports and ordinary variants
-        run: node --test tests/panda-hsk2-basic-context-v1.test.mjs
+        run: node --test tests/panda-hsk2-basic-context-v1.test.mjs tests/panda-basic-chat-v1.test.mjs
       - name: Install isolated mobile Chromium
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1
