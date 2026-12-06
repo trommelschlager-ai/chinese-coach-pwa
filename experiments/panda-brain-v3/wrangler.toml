@@ -1,0 +1,11 @@
+name = "panda-brain-v3-private-pilot"
+main = "worker.mjs"
+compatibility_date = "2026-12-06"
+workers_dev = true
+preview_urls = false
+
+[ai]
+binding = "AI"
+
+[observability]
+enabled = false
