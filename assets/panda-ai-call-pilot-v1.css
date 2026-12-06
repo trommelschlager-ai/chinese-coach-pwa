@@ -212,6 +212,14 @@ html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!i
 #pg-classic-call .pgc-hints .pgc-close{font-size:15px;flex-shrink:0}
 @media(max-height:700px){#pg-classic-call .pgc-incoming-symbol{width:40px;height:40px;margin-top:-14px}#pg-classic-call[data-phase=incoming] .pgc-incoming .pgc-calls{margin-top:10px}#pg-classic-call[data-phase=active] .pgc-calls{padding-top:4px}#pg-classic-call dialog.pgc-hints[open]{max-height:78dvh}}
 
+/* In an active lesson, preserve the exact approved incoming-call artwork.
+   Keep it as one crisp source image; only the lesson content below it changes. */
+#pg-classic-call[data-phase=active] .pgc-active{justify-content:flex-start;gap:clamp(3px,.6dvh,7px)}
+#pg-classic-call[data-phase=active] .pgc-active .pgc-hero{display:block;width:100%;height:auto;max-height:min(42dvh,360px);flex:0 1 auto;object-fit:contain;object-position:center;margin:0;filter:none;mask-image:none;-webkit-mask-image:none}
+#pg-classic-call[data-phase=active] .pgc-active .pgc-badges,#pg-classic-call[data-phase=active] .pgc-active .pgc-timer,#pg-classic-call[data-phase=active] .pgc-active .pgc-phase{flex-shrink:0}
+#pg-classic-call[data-phase=active] .pgc-active .pgc-calls{margin-top:clamp(2px,.5dvh,6px);padding-top:0}
+@media(max-height:700px){#pg-classic-call[data-phase=active] .pgc-active .pgc-hero{max-height:36dvh}}
+
 /* Reference 41586.png: actual unobscured pavement pixels, sampled at phone
    resolution from [0,1164,864,1213] and [0,1500,864,1536].
    Reconstructed decorative backdrop, NOT the missing layered original.
