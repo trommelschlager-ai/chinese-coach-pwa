@@ -807,7 +807,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
           play:(item,status)=>playClips([item],status),
           open:index=>{phraseIndex=index;phraseDetail=true;render()},
           back:()=>{if(phraseListPage){phraseListPage--;render()}else go(0)},
-          next:()=>{if(!phraseListPage)phraseListPage++;else substep=1;render()}
+          next:()=>{if(phraseListPage+1<(lesson.number===2?Math.ceil(streetPhrases.length/8):2))phraseListPage++;else substep=1;render()}
         });
         return;
       }

@@ -193,7 +193,9 @@ function navigation(screen, back, next, text, marker) {
 
 export function mountPurplePhrases(host, {items, index, available, play, open, back, next}) {
   const isSecond = index > 0;
-  const offset = isSecond ? 8 : 0;
+  const expanded=lessonNo()==='2';
+  const offset = expanded?index*8:isSecond?8:0;
+  const pageCount=expanded?Math.ceil(items.length/8):2;
   const {screen,art} = page(host,isSecond?'03-phrases-b.png':'02-phrases-a.png',isSecond?[251,482]:[250,482],'Разговорные фразы',2);
   screen.classList.add('original-phrases');
   // Original decorative artwork only: keep curriculum text and navigation live.
@@ -265,7 +267,7 @@ export function mountPurplePhrases(host, {items, index, available, play, open, b
   status.setAttribute('role','status');
   const list = element('ol','','phrases');
   list.start = offset+1;
-  for (const [position,item] of items.slice(offset,isSecond?undefined:8).entries()) {
+  for (const [position,item] of items.slice(offset,expanded?offset+8:isSecond?undefined:8).entries()) {
     const row = element('li');
     const order = element('span',String(offset+position+1),'order');
     const line = control('',()=>open(offset+position),'line');
@@ -283,7 +285,7 @@ export function mountPurplePhrases(host, {items, index, available, play, open, b
     list.append(row);
   }
   screen.append(list,status);
-  navigation(screen,back,next,'Далее',(index+1)+'/2');
+  navigation(screen,back,next,'Далее',(index+1)+'/'+pageCount);
   const nav=screen.querySelector('nav');
   for(const [button,kind,rect] of [[nav.firstElementChild,'back',[6,437,68,39]],[nav.lastElementChild,'next',[175,437,69,39]]]){
     const skin=art(isSecond && kind==='next' ? [177,437,68,39] : rect);skin.dataset.phraseSkin=kind;
