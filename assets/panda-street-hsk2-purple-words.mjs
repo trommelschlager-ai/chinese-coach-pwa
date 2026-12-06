@@ -164,8 +164,24 @@ export function mountPurpleWords(host, opts) {
     const hanzi = el('div', 'hanzi', zh);
     hanzi.lang = 'zh-Hans';
     copy.append(hanzi, el('div', 'py', py), el('div', 'ru', ru));
-    const audio = control('audio', 'Прослушать: ' + zh, () => opts.play(item, status));
-    audio.disabled = !opts.available(item);
+    const candidate=opts.contextExamples?.[zh];
+    const contextual=!opts.available(item)&&candidate&&opts.available(candidate);
+    const audio=control('audio', (contextual?'Прослушать пример: ':'Прослушать: ')+zh,()=>{
+      status.replaceChildren();
+      if(contextual){
+        const example=el('div','context-example','Пример: '+candidate[0]);
+        example.lang='zh-Hans';
+        const meaning=el('div','context-meaning',candidate[1]+' · '+candidate[2]);
+        const playback=el('div','context-playback');
+        status.append(example,meaning,playback);
+        opts.play(candidate,playback);
+      }else opts.play(item,status);
+    });
+    if(contextual){
+      audio.title='Прослушать частицу в предложении: '+candidate[0];
+      row.dataset.contextAudio='yes';
+    }
+    audio.disabled=!opts.available(item)&&!contextual;
     skinWordButton(audio,'audio');
     row.append(vocabularyIcon(zh), copy, audio);
     list.append(row);

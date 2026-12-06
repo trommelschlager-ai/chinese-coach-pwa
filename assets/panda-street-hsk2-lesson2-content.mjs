@@ -780,10 +780,10 @@ export const STREET_SPEECH = [
       [
         "嗯",
         "èn",
-        "угу; подтверждение (один вариант звучания)",
-        "嗯，我知道了。",
-        "Èn, wǒ zhīdào le.",
-        "Угу, понял."
+        "угу; хм (интонация по контексту)",
+        "嗯，不太方便说。",
+        "Èn, bú tài fāngbiàn shuō.",
+        "Хм, не очень удобно говорить."
       ],
       [
         "哦",
@@ -848,6 +848,8 @@ LESSON2.wordGroups.push(...STREET_SPEECH.map(g=>g.title));
 LESSON2.words.push(...STREET_SPEECH.flatMap(g=>g.items.map(x=>x.slice(0,3))));
 LESSON2.phrases.push(...STREET_SPEECH.flatMap(g=>g.items.map(x=>x.slice(3))));
 LESSON2.optionalSpeechStart=24;
+// Teach particles in complete, explicitly labelled utterances when no isolated recording exists.
+LESSON2.wordExamples=Object.fromEntries(STREET_SPEECH.flatMap(g=>g.items.map(x=>[x[0],x.slice(3)])));
 LESSON2.cover.duration='≈ 25–35 мин + доп. практика';
 LESSON2.register['那就不说呗。']='Неформально; может звучать отстранённо или резко в зависимости от интонации.';
 LESSON2.register['这很正常嘛！']='嘛 подчёркивает очевидность для говорящего; не использовать как универсальный усилитель.';
