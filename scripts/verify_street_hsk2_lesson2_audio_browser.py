@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     for w,h in [(360,640),(393,852),(412,915)]:
         page=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
         page.set_default_timeout(12000)
-        page.add_init_script("""() => {
+        page.add_init_script("""(() => {
             window.mediaChecks=[];
             const NativeAudio=window.Audio;
             window.Audio=function(...args){
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
                 return media;
             };
             window.Audio.prototype=NativeAudio.prototype;
-        }""")
+        })();""")
         errors=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
         def go(i):
