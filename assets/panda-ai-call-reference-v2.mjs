@@ -3,7 +3,7 @@
 // semantic buttons, timer, text and form; no invisible hotspot overlay.
 import {applyApprovedCallLayout as applyLegacy} from './panda-ai-call-reference-v1.mjs?v=2';
 const ART=new URL('./panda-ai-call-art-20261204/',import.meta.url);
-const URLS={incoming:new URL('locked-incoming.webp',ART).href,active:new URL('locked-active.webp',ART).href,patch:new URL('dynamic-sprites.webp',ART).href};
+const URLS={incoming:new URL('locked-incoming.webp',ART).href,active:new URL('locked-active.webp',ART).href,patch:new URL('dynamic-sprites.webp',ART).href,clean:new URL('./panda-ai-call-approved-20261206/call-background-empty-696.png',import.meta.url).href};
 const G={"sourceHeight":1536,"patchWidth":696,"patchHeight":749,"patches":{"active-badge-level":[0,0,180,61],"active-badge-lesson":[0,61,178,61],"active-timer":[0,122,257,60],"active-phase":[0,182,220,35],"active-question":[0,217,656,209],"active-speed":[0,426,132,131],"active-speak":[0,557,200,192]},"phases":{"incoming":{"width":694,"height":1536,"offsetY":0,"rects":{"hero":[0,120,694,685],"title":[50,836,594,78],"subtitle":[160,924,374,55],"decline":[83,1036,229,258],"answer":[379,1036,230,258]}},"active":{"width":696,"height":1536,"offsetY":0,"rects":{"back":[20,85,91,92],"settings":[578,85,92,92],"badge-level":[166,191,180,61],"badge-lesson":[350,191,178,61],"timer":[218,256,257,60],"phase":[240,319,220,35],"hero":[0,355,696,356],"question":[20,711,656,209],"pinyin":[24,925,132,131],"translation":[156,925,128,131],"repeat":[284,925,128,131],"hint":[412,925,128,131],"speed":[540,925,132,131],"speak":[47,1064,200,192],"text":[247,1064,200,192],"hangup":[447,1064,200,192]}}}};
 const SEL={incoming:{hero:'.pgc-incoming .pgc-hero',title:'.pgc-incoming h1',subtitle:'.pgc-incoming > p:first-of-type',decline:'.pgc-decline',answer:'.pgc-answer'},active:{back:'.pgc-back',settings:'.pgc-settings','badge-level':'.pgc-badges b','badge-lesson':'.pgc-badges span',timer:'.pgc-timer',phase:'.pgc-phase',hero:'.pgc-active .pgc-hero',question:'.pgc-question',pinyin:'.pgc-pinyin-toggle',translation:'.pgc-translation-toggle',repeat:'.pgc-repeat',hint:'.pgc-hint',speed:'.pgc-speed',speak:'.pgc-speak',hangup:'.pgc-hangup',text:'.pgc-text summary'}};
 const GAPS={incoming:[[0,120],[1310,1536]],active:[[0,70],[1260,1536]]};
@@ -23,8 +23,8 @@ function partition(phase){
 function texture(el,src,rect,sourceW,sourceH,w,h){const [x,y,rw,rh]=rect;const sx=w/rw,sy=h/rh;el.style.backgroundImage=`url("${src}")`;el.style.backgroundSize=`${sourceW*sx}px ${sourceH*sy}px`;el.style.backgroundPosition=`${-x*sx}px ${-y*sy}px`;}
 export function applyApprovedCallLayout(root){
  if(!root)return;
- Promise.all([load(URLS.incoming),load(URLS.active),load(URLS.patch)]).then(([a,b,c])=>{
-  if(a.naturalWidth!==694||a.naturalHeight!==1536||b.naturalWidth!==696||b.naturalHeight!==1536||c.naturalWidth!==696||c.naturalHeight!==749)throw Error('New artwork dimensions mismatch');
+ Promise.all([load(URLS.incoming),load(URLS.active),load(URLS.patch),load(URLS.clean)]).then(([a,b,c,d])=>{
+  if(a.naturalWidth!==694||a.naturalHeight!==1536||b.naturalWidth!==696||b.naturalHeight!==1536||c.naturalWidth!==696||c.naturalHeight!==749||d.naturalWidth!==696||d.naturalHeight!==1536)throw Error('New artwork dimensions mismatch');
   applyNew(root);
  }).catch(()=>applyLegacy(root));
 }
@@ -35,7 +35,7 @@ function applyNew(root){
  const speaker=q('.pgc-speaker');speaker.classList.remove('pgc-round');q('.pgc-options .pgc-close').before(speaker);
  q('.pgc-text summary').setAttribute('aria-label','Написать');
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=9',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=10',import.meta.url).href;document.head.append(style);
  // Replace only the hero container with an accessible image crop. The source
  // rectangle includes the whole approved panda and adjacent street pixels.
  for(const phase of ['incoming','active']){
@@ -79,9 +79,14 @@ function applyNew(root){
    const[x,y,rw,rh]=rect,top=mapY(y),height=mapY(y+rh)-top;
    const sx=s,sy=height/rh,pad=.85;
    const l=x>0?pad:0,t=y>0?pad:0,r=x+rw<def.width?pad:0,b=y+rh<def.height?pad:0;
-   Object.assign(el.style,{left:`${x*s-l}px`,top:`${top-t}px`,width:`${rw*s+l+r}px`,height:`${height+t+b}px`,backgroundImage:`url("${URLS[phase]}")`,backgroundSize:`${def.width*sx}px ${G.sourceHeight*sy}px`,backgroundPosition:`${-x*sx+l}px ${-(y+def.offsetY)*sy+t}px`});
+   const tileSource=phase==='active'?URLS.clean:URLS[phase];
+   Object.assign(el.style,{left:`${x*s-l}px`,top:`${top-t}px`,width:`${rw*s+l+r}px`,height:`${height+t+b}px`,backgroundImage:`url("${tileSource}")`,backgroundSize:`${def.width*sx}px ${G.sourceHeight*sy}px`,backgroundPosition:`${-x*sx+l}px ${-(y+def.offsetY)*sy+t}px`});
   }
-  for(const{el,name,rect}of layouts[phase].pieces){slice(el,rect,phase+'-'+name);if(name==='speak'){const[x,y,rw,rh]=rect;el.style.setProperty('--ref-record-image',`url("${URLS.active}")`);el.style.setProperty('--ref-record-size',`${def.width*s}px ${G.sourceHeight*s}px`);el.style.setProperty('--ref-record-position',`${-x*s}px ${-(y+def.offsetY)*s}px`)}}
+  for(const{el,name,rect}of layouts[phase].pieces){
+   if(phase==='active'&&['hero','badge-level','badge-lesson','timer','phase','question'].includes(name)){el.style.backgroundImage='none';el.style.backgroundColor='transparent';continue}
+   slice(el,rect,phase+'-'+name);
+   if(name==='speak'){const[x,y,rw,rh]=rect;el.style.setProperty('--ref-record-image',`url("${URLS.active}")`);el.style.setProperty('--ref-record-size',`${def.width*s}px ${G.sourceHeight*s}px`);el.style.setProperty('--ref-record-position',`${-x*s}px ${-(y+def.offsetY)*s}px`)}
+  }
   if(phase==='active'){footerTop=mapY(1256)+6;placeComposer()}
   if(phase==='incoming'){
    for(const [selector,rect] of [['.pgc-enable-ring',[115,984,464,45]],['.pgc-ready',[60,982,574,44]],['.pgc-ring-status',[60,986,574,42]]])position(q(selector),rect);
@@ -92,12 +97,12 @@ function applyNew(root){
    const margin=vw<=480?(vw-w)/2:0;el.replaceChildren();el.style.display=margin>0.5?'block':'none';if(margin<=0.5)continue;
    Object.assign(el.style,{width:`${margin+0.5}px`,height:`${h}px`,left:isLeft?`${-margin}px`:`${w-0.5}px`,top:'0'});
    const bands=[...new Set([0,def.height,...gaps.flat()])].sort((a,b)=>a-b);
-   for(let i=0;i<bands.length-1;i++){const y=bands[i],rh=bands[i+1]-y,div=document.createElement('div'),height=mapY(y+rh)-mapY(y);Object.assign(div.style,{position:'absolute',inset:'auto 0 auto 0',top:`${mapY(y)}px`,height:`${height}px`});texture(div,URLS[phase],[isLeft?2:def.width-10,y+def.offsetY,8,rh],def.width,G.sourceHeight,margin+0.5,height);el.append(div)}
+   for(let i=0;i<bands.length-1;i++){const y=bands[i],rh=bands[i+1]-y,div=document.createElement('div'),height=mapY(y+rh)-mapY(y);Object.assign(div.style,{position:'absolute',inset:'auto 0 auto 0',top:`${mapY(y)}px`,height:`${height}px`});texture(div,phase==='active'?URLS.clean:URLS[phase],[isLeft?2:def.width-10,y+def.offsetY,8,rh],def.width,G.sourceHeight,margin+0.5,height);el.append(div)}
   }
  };
  new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-phase']});const ro=new ResizeObserver(render);ro.observe(root);
- Promise.all([load(URLS.incoming),load(URLS.active),load(URLS.patch),new Promise((resolve,reject)=>{if(style.sheet)resolve();else{style.onload=resolve;style.onerror=reject}})]).then(([a,b,c])=>{
-  if(a.naturalWidth!==G.phases.incoming.width||b.naturalWidth!==G.phases.active.width||a.naturalHeight!==G.sourceHeight||b.naturalHeight!==G.sourceHeight||c.naturalWidth!==G.patchWidth||c.naturalHeight!==G.patchHeight)throw Error('Approved reference dimensions changed');
+ Promise.all([load(URLS.incoming),load(URLS.active),load(URLS.patch),load(URLS.clean),new Promise((resolve,reject)=>{if(style.sheet)resolve();else{style.onload=resolve;style.onerror=reject}})]).then(([a,b,c,d])=>{
+  if(a.naturalWidth!==G.phases.incoming.width||b.naturalWidth!==G.phases.active.width||a.naturalHeight!==G.sourceHeight||b.naturalHeight!==G.sourceHeight||c.naturalWidth!==G.patchWidth||c.naturalHeight!==G.patchHeight||d.naturalWidth!==G.phases.active.width||d.naturalHeight!==G.sourceHeight)throw Error('Approved reference dimensions changed');
   ready=true;root.dataset.referenceArt='ready';notice.hidden=true;render();
  }).catch(()=>{root.dataset.referenceArt='error';notice.textContent='Не удалось загрузить утверждённые изображения. Вернись в урок и попробуй снова.'});
  window.addEventListener('pagehide',()=>{ro.disconnect();window.removeEventListener('resize',viewportChanged);window.visualViewport?.removeEventListener('resize',viewportChanged);window.visualViewport?.removeEventListener('scroll',placeComposer)},{once:true});
