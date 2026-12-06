@@ -115,10 +115,11 @@ export function basicChatTurn(raw,{lookupExact=()=>null,previous=''}={}){
  if(kind==='drawing')pinyin=prefix+' xiǎng huàhuà.';
  if(kind==='movie'&&s.startsWith('我')){
    pinyin=prefix+(s.includes('喜欢')?' xǐhuan':' xiǎng')+' kàn diànyǐng.';
-   translation=s.includes('喜欢')?'Я люблю смотреть фильмы.':'Хочу посмотреть фильм.';
+   translation=s.includes('喜欢')?'Я люблю смотреть фильмы.':'Я хочу посмотреть фильм.';
  }
  if(time)translation=(time===' xiànzài'?'Сейчас: ':'Сегодня: ')+translation;
  let reply=line([zh,py,ru]);
+ if(kind==='movie'&&s.includes('喜欢'))reply=line(['你经常做这件事吗？','Nǐ jīngcháng zuò zhè jiàn shì ma?','Ты часто этим занимаешься?']);
  const alt=fallback[kind];
  // Prefer the same meaningful answer with exact existing audio, not an unrelated recorded response.
  if(!lookupExact(zh)&&alt&&lookupExact(alt[0]))reply=line(alt);
