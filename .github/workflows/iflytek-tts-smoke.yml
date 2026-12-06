@@ -1,4 +1,4 @@
-name: iFLYTEK TTS isolated smoke test
+name: iFLYTEK TTS voice calibration
 on:
   push:
     branches: ['experiment/iflytek-tts-smoke-20261206']
@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install websocket-client==1.8.0
-      - name: Synthesize one short phrase per candidate
+      - name: Generate four calibration samples
         env:
           APP_ID: ${{ secrets.IFLYTEK_APP_ID || secrets.IFLYTEK_APPID }}
           API_KEY: ${{ secrets.IFLYTEK_API_KEY || secrets.IFLYTEK_APIKEY }}
@@ -35,7 +35,7 @@ jobs:
           out.mkdir()
           results = []
           b64 = lambda data: base64.b64encode(data).decode('ascii')
-          for voice in ('xiaoyan', 'x4_lingxiaoqi_assist', 'x4_lingfeizhe_assist'):
+          for label, voice, speed, volume in (('panda-ai-a','xiaoyan',40,50),('panda-ai-b','x4_lingxiaoqi_assist',40,50),('street-a','x4_lingfeizhe_assist',42,55),('street-b','x4_lingfeizhe_assist',45,55)):
               ws = None
               start = time.monotonic()
               try:
@@ -44,7 +44,7 @@ jobs:
                   auth = b64(f'api_key="{key}", algorithm="hmac-sha256", headers="host date request-line", signature="{signature}"'.encode())
                   url = f'wss://{host}{path}?' + urllib.parse.urlencode(dict(host=host,date=date,authorization=auth))
                   ws = websocket.create_connection(url, timeout=15)
-                  ws.send(json.dumps(dict(common=dict(app_id=app),business=dict(vcn=voice,aue='lame',sfl=1,auf='audio/L16;rate=16000',tte='UTF8',speed=45,volume=55,pitch=50,bgs=0),data=dict(status=2,text=b64('你好！最近怎么样？我很高兴见到你。'.encode())))))
+                  ws.send(json.dumps(dict(common=dict(app_id=app),business=dict(vcn=voice,aue='lame',sfl=1,auf='audio/L16;rate=16000',tte='UTF8',speed=speed,volume=volume,pitch=50,bgs=0),data=dict(status=2,text=b64('你好！最近怎么样？我很好。你今天忙不忙？别着急，我们慢慢来。'.encode())))))
                   chunks = []
                   first = None
                   while True:
@@ -52,7 +52,7 @@ jobs:
                           raise TimeoutError()
                       msg = json.loads(ws.recv())
                       if msg.get('code') != 0:
-                          results.append(dict(voice=voice,code=msg.get('code')))
+                          results.append(dict(label=label,voice=voice,speed=speed,volume=volume,pitch=50,code=msg.get('code')))
                           break
                       data = msg.get('data') or {}
                       if data.get('audio'):
@@ -60,22 +60,22 @@ jobs:
                           chunks.append(base64.b64decode(data['audio']))
                       if data.get('status') == 2:
                           audio = b''.join(chunks)
-                          if audio: (out/(voice+'.mp3')).write_bytes(audio)
-                          results.append(dict(voice=voice,code=0,bytes=len(audio),first_audio_ms=first,total_ms=round((time.monotonic()-start)*1000)))
+                          if audio: (out/(label+'.mp3')).write_bytes(audio)
+                          results.append(dict(label=label,voice=voice,speed=speed,volume=volume,pitch=50,code=0,bytes=len(audio),first_audio_ms=first,total_ms=round((time.monotonic()-start)*1000)))
                           break
               except Exception as exc:
-                  results.append(dict(voice=voice,error=type(exc).__name__,http_status=getattr(exc,'status_code',None)))
+                  results.append(dict(label=label,voice=voice,speed=speed,volume=volume,pitch=50,error=type(exc).__name__,http_status=getattr(exc,'status_code',None)))
               finally:
                   if ws: ws.close()
           report = json.dumps(results,indent=2)
           (out/'results.json').write_text(report)
           print(report)
-          if not any(r.get('bytes',0)>0 for r in results): raise SystemExit('No audio produced')
+          if len(results)!=4 or not all(r.get('bytes',0)>0 for r in results): raise SystemExit('One or more samples missing')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iflytek-tts-samples
+          name: iflytek-tts-calibration
           path: tts-samples/
           retention-days: 7
           if-no-files-found: ignore
