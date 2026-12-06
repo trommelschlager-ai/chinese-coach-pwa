@@ -1,9 +1,41 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panda Tone — лаборатория V35</title><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panda Tone — лаборатория V39</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f8edf7;color:#441b4c;font:14px system-ui,sans-serif}main{max-width:520px;margin:auto;padding:12px}h1{font-size:20px;margin:0 0 8px}h2{font-size:17px;margin:8px 0}section{border:1px solid #e6cae3;border-radius:20px;padding:12px;background:#fff9fd;box-shadow:0 6px 14px #00000020,0 2px 5px #00000010;margin:10px 0}.han{font-size:32px;text-align:center;margin:2px}.py{text-align:center;margin:3px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}button,select{font:inherit;color:#441b4c;border:1px solid #dcb4e1;background:#f7d8f1;border-radius:14px;padding:10px;min-height:44px;font-weight:650;max-width:100%}button:disabled{opacity:.45}select{width:100%}svg{display:block;width:100%;height:auto}.small{font-size:12px;line-height:1.4}.scroll{overflow-x:auto}#syllables{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:5px}.syllable{text-align:center;border:1px solid #ead3e8;border-radius:10px;padding:6px;min-width:0}.syllable b{font-size:21px;display:block}.syllable small{font-size:11px;display:block}input[type=range]{width:100%}label{display:block;margin:7px 0}.warning{color:#8e4d27}#status{min-height:34px}audio{max-width:100%}
-</style></head><body><main><h1>🐼 Panda Tone · V35</h1><p class="small">Экспериментальная лаборатория. Только измеренная высота голоса; оценки тонов и прогресс уроков отключены.</p>
-<section><select id="phrase" aria-label="Фраза"><option value="0">我有点忙</option><option value="1">我今天很好</option><option value="2">我每天早上六点半起床</option><option value="3">我今天早上先吃早饭，再去上班</option></select><h2 class="han" id="han"></h2><p class="py" id="py"></p><p class="py" id="ru"></p><p id="referenceSource" class="small" style="text-align:center"></p><div class="controls"><button id="listen">🔊 Образец</button><button id="measureRef">Анализ образца</button><button id="record">🎙 Записать</button><button id="stop" disabled>■ Стоп</button><button id="replay" disabled>▶ Слушать себя</button><button id="align" disabled>Сопоставить</button><button id="verify" disabled>Проверить текст</button><button id="saveAudio" disabled>Сохранить запись</button></div><p id="status" role="status" aria-live="polite"></p><p id="asrStatus" class="small" role="status" aria-live="polite">Проверка текста отдельно от анализа F0.</p></section>
-<section><h2>Измеренная мелодика</h2><select id="chartMode" aria-label="Режим графика"><option value="syllables">По слогам (приблизительно)</option><option value="raw">Исходная временная шкала</option></select><div class="scroll"><svg id="chart" viewBox="0 0 320 144" role="img" aria-label="Высота голоса в полутонах относительно медианы"></svg></div><p class="small">🟣 Образец · 🟠 Твой голос. <span id="chartNote">Границы приблизительные.</span> Пропуски не дорисовываются. Цвет не обозначает правильность тона.</p><div id="syllables"></div><p class="small warning" id="boundary">Границы приблизительные. Текст ученика не проверен.</p></section>
-<section><details><summary>Уточнение границ образца</summary><p class="small">Ползунки меняют только предварительную разметку. После прослушивания можно сравнить её с записью ученика. Это не фонетическая верификация.</p><div id="bounds"></div></details><p id="alignInfo" class="small"></p></section>
+
+/* V39: one-screen portrait lab, no change to diagnostic pipeline. */
+body{margin:0}main{width:100%;max-width:520px;min-height:100dvh;display:flex;flex-direction:column;gap:6px;padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+.labHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.labHeader h1{font-size:18px;margin:0}.labHeader button{font-size:12px;padding:5px 10px;min-height:36px;border-radius:12px}
+.labNotice{margin:0;font-size:11px;line-height:1.3}
+section{margin:0;border-radius:16px;padding:9px;min-width:0}
+#promptCard{display:grid;gap:3px;flex-shrink:0}
+#phrase{min-height:38px;padding:6px 9px;border-radius:11px}
+.han{font-size:clamp(23px,7vw,34px);line-height:1.18;margin:1px 0;overflow-wrap:anywhere}
+.py{font-size:13px;line-height:1.25;margin:0}
+#referenceSource{font-size:11px;margin:0;line-height:1.3}
+#graphCard{flex:1;min-height:154px;display:flex;flex-direction:column;gap:4px}
+.graphHeader{display:flex;align-items:center;gap:5px;justify-content:space-between}
+.graphHeader h2{font-size:15px;margin:0;white-space:nowrap}
+#chartMode{font-size:11px;width:auto;max-width:53%;min-height:32px;padding:4px 5px}
+#graphCard .scroll{flex:1;min-height:105px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#chart{width:100%;height:100%;min-width:0!important;max-height:230px}
+.legend{font-size:11px;margin:0;line-height:1.3}
+#controlCard{flex-shrink:0}
+.controls{gap:6px}.controls button{min-height:44px;padding:6px 4px;font-size:13px;line-height:1.15;border-radius:12px}
+#status{min-height:0;margin:6px 0 0;font-size:12px;line-height:1.3}
+#chartNote{display:block;color:#69516b;font-size:11px;line-height:1.25}
+dialog{max-width:min(420px,calc(100vw - 24px));width:100%;max-height:85dvh;border:1px solid #e6cae3;border-radius:18px;padding:12px;background:#fff9fd;color:#441b4c;overflow:auto;box-shadow:0 12px 40px #0004}
+dialog::backdrop{background:#26132977}
+dialog h2{margin:0}dialog .small{margin:8px 0}dialog #syllables{margin:8px 0}
+#closeTools{min-height:36px;padding:5px 12px}
+@media(min-height:590px) and (orientation:portrait){main{height:100dvh}#graphCard{min-height:0}#graphCard .scroll{min-height:80px}}
+@media(max-height:589px){main{gap:4px;padding:5px 8px}section{padding:7px}.labNotice{font-size:10px}.han{font-size:24px}#graphCard{min-height:120px}#graphCard .scroll{min-height:66px}.controls button{min-height:40px}}
+</style></head><body><main>
+<header class="labHeader"><h1>🐼 Panda Tone · V39</h1><button id="openTools" aria-haspopup="dialog">⋯ Подробнее</button></header>
+<p class="labNotice">Диагностика высоты голоса. Оценка отключена.</p>
+<section id="promptCard"><select id="phrase" aria-label="Фраза"><option value="0">我有点忙</option><option value="1">我今天很好</option><option value="2">我每天早上六点半起床</option><option value="3">我今天早上先吃早饭，再去上班</option></select><h2 class="han" id="han"></h2><p class="py" id="py"></p><p class="py" id="ru"></p><p id="referenceSource" class="small" style="text-align:center"></p></section>
+<section id="graphCard"><div class="graphHeader"><h2>График тонов</h2><select id="chartMode" aria-label="Режим графика"><option value="syllables">По слогам ≈</option><option value="raw">По времени</option></select></div><div class="scroll"><svg id="chart" viewBox="0 0 320 144" role="img" aria-label="Высота голоса в полутонах относительно медианы"></svg></div><p class="legend">🟣 Образец · 🟠 Твой голос</p><span id="chartNote">Границы приблизительные.</span></section>
+<section id="controlCard"><div class="controls"><button id="listen">🔊 Образец</button><button id="record">🎙 Записать</button><button id="replay" disabled>▶ Слушать себя</button><button id="stop" disabled>■ Стоп</button></div><p id="status" role="status" aria-live="polite"></p></section>
+<dialog id="tools"><div class="labHeader"><h2>Дополнительные функции</h2><button id="closeTools">Закрыть</button></div><div class="controls"><button id="measureRef">Анализ образца</button><button id="align" disabled>Сопоставить</button><button id="verify" disabled>Проверить текст</button><button id="saveAudio" disabled>Сохранить запись</button></div><p id="asrStatus" class="small" role="status" aria-live="polite">Проверка текста отдельно от анализа F0.</p><div id="syllables"></div><p id="boundary" class="small warning">Границы приблизительные. Текст ученика не проверен.</p><p class="small">Цвет графика обозначает источник записи, а не правильность тона. Пропуски не дорисовываются.</p><details><summary>Уточнение границ образца</summary><p class="small">Ползунки меняют только предварительную разметку. Это не фонетическая верификация.</p><div id="bounds"></div></details><p id="alignInfo" class="small"></p></dialog>
 </main><script>window.courseNaturalAudio={};window.courseHumanAudio={};</script>
 <script src="../assets/panda-owner-l4-native-v221.js?v=221"></script>
 <script src="../assets/panda-owner-lessons5-7-native-v221.js?v=221"></script>
@@ -50,11 +82,11 @@ function render(){
  const chart=$('chart');chart.replaceChildren();
  const chars=Array.from(phrases[index].han),n=chars.length;
  const isolatedUnavailable=n===1&&((ref&&!refBounds)||(learner&&!learnerBounds));
- const slots=chartMode==='syllables'&&!isolatedUnavailable,width=slots?Math.max(320,n*46):320;
- chart.setAttribute('viewBox','0 0 '+width+' 144');chart.style.minWidth=slots&&n>6?width+'px':'';
- $('chartNote').textContent=isolatedUnavailable?'Единый голосовой участок не подтверждён: показываем исходные измерения без границ.':slots?'Одинаковые зоны слогов, но их границы пока приблизительные.':'Каждая запись на собственной относительной временной шкале.';
+ const slots=chartMode==='syllables'&&!isolatedUnavailable,width=320;
+ chart.setAttribute('viewBox','0 0 '+width+' 144');chart.style.minWidth='0';
+ $('chartNote').textContent=isolatedUnavailable?'Границы не определены. Исходный график.':slots?'Границы слогов приблизительные.':'Относительная временная шкала.';
  for(const y of [26,50,74,98,122])chart.append(svg('line',{x1:5,y1:y,x2:width-5,y2:y,stroke:'#e9d4e7'}));
- if(slots){for(let i=0;i<n;i++){const x=5+(width-10)*i/n;if(i)chart.append(svg('line',{x1:x,x2:x,y1:21,y2:138,stroke:'#bba1bf','stroke-dasharray':'3 3'}));const label=svg('text',{x:x+(width-10)/n/2,y:15,'text-anchor':'middle','font-size':14,fill:'#652275'});label.textContent=chars[i];chart.append(label);}}
+ if(slots){for(let i=0;i<n;i++){const x=5+(width-10)*i/n;if(i)chart.append(svg('line',{x1:x,x2:x,y1:21,y2:138,stroke:'#bba1bf','stroke-dasharray':'3 3'}));const label=svg('text',{x:x+(width-10)/n/2,y:15,'text-anchor':'middle','font-size':Math.min(14,Math.max(9,280/n)),fill:'#652275'});label.textContent=chars[i];chart.append(label);}}
  for(const [item,bounds,color] of [[ref,refBounds,'#8743b3'],[learner,learnerBounds,'#b66a16']]){
  if(!item?.analysis?.points?.length)continue;
  const pts=item.analysis.points, valid=Array.isArray(bounds)&&bounds.length===n+1&&bounds.every((v,i)=>Number.isFinite(v)&&(i===0||v>bounds[i-1]));
@@ -77,7 +109,8 @@ async function measure(raw){const result=await request({phase:'measure',...raw,t
 async function reference(){if(ref)return ref;const response=await fetch(phrases[index].src);if(!response.ok)throw Error('Образец недоступен');const raw=await decode(await response.blob());ref=await measure(raw);refBounds=getBounds(ref);return ref}
 async function run(fn){if(busy)return;busy=true;buttons();try{await fn()}catch(e){status(String(e.message||e))}finally{busy=false;render();buttons()}}
 $('phrase').onchange=()=>{index=Number($('phrase').value);reset()};$('chartMode').onchange=()=>{chartMode=$('chartMode').value;render()};
-$('listen').onclick=()=>play(phrases[index].src).catch(e=>status(e.message));
+$('listen').onclick=()=>run(async()=>{await play(phrases[index].src);await reference();status(ref.analysis.points.length?'Образец измерен: '+ref.analysis.points.length+' точек F0.':'Образец воспроизведён. Высота голоса не измерена.')});
+$('openTools').onclick=()=>$('tools').showModal();$('closeTools').onclick=()=>$('tools').close();
 $('measureRef').onclick=()=>run(async()=>{status('Измеряем образец…');await reference();status(ref.analysis.points.length?'Образец измерен: '+ref.analysis.points.length+' точек F0.':'Не удалось измерить образец.')});
 $('record').onclick=async()=>{if(busy||rec)return;busy=true;buttons();stopPlayer();try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Микрофон недоступен в этом браузере');stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});chunks=[];rec=new MediaRecorder(stream);const local=rec;local.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};local.onstop=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;rec=null;const blob=new Blob(chunks,{type:local.mimeType});recordedBlob=blob;if(replayUrl)URL.revokeObjectURL(replayUrl);replayUrl=URL.createObjectURL(blob);run(async()=>{status('Анализируем запись…');learner=await measure(await decode(blob));learner.recordingId='lab-'+(++recordingSerial);learnerBounds=getBounds(learner);await reference();status(learner.analysis.status==='isolated-region-unverified'?'Не удалось выделить единый голосовой участок. Повтори один слог без посторонних звуков.':learner.analysis.points.length?'Измерено '+learner.analysis.points.length+' точек F0. Текст и границы не подтверждены.':'Недостаточно голосового сигнала. Повтори запись.');$('alignInfo').textContent=''})};local.onerror=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;rec=null;status('Ошибка записи');buttons()};local.start();timer=setTimeout(()=>{if(rec?.state==='recording')rec.stop()},8000);learner=null;learnerBounds=null;verification=null;recordedBlob=null;if(replayUrl)URL.revokeObjectURL(replayUrl);replayUrl=null;$('asrStatus').textContent='Новая запись: текст ещё не проверен.';$('boundary').textContent='Границы приблизительные. Текст ученика не проверен.';render();status('Говори китайскую фразу.')}catch(e){stream?.getTracks().forEach(t=>t.stop());stream=null;rec=null;status(e.message)}finally{busy=false;buttons()}};
 $('stop').onclick=()=>{if(rec?.state==='recording')rec.stop()};
