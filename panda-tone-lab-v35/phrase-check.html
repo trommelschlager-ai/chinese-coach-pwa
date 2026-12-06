@@ -10,6 +10,7 @@ section{padding:9px;border:1px solid #e6cae3;border-radius:16px;background:#fff9
 button,select{font:inherit;color:inherit;background:#f7d8f1;border:1px solid #dcb4e1;border-radius:12px;min-height:44px;padding:5px 7px;font-weight:650}
 button:active:not(:disabled){transform:translateY(1px);background:#f1c2e6}button:disabled{opacity:.5}#record:not(:disabled){background:#efd5ff}
 select{width:100%;margin-bottom:2px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.playback{display:grid;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 details{margin-top:5px}summary{cursor:pointer;min-height:32px;display:list-item;padding:6px 0;font-weight:620}.testTitle{margin-bottom:3px}
 svg{display:block;width:100%;height:clamp(82px,15dvh,126px)}#status{margin-top:6px;min-height:2.55em}
 .refText{color:#692b9a}.takeText{color:#894807}a{color:inherit}
@@ -30,7 +31,7 @@ svg{display:block;width:100%;height:clamp(82px,15dvh,126px)}#status{margin-top:6
 <p class="source" id="phraseFeedback" role="status" hidden></p>
 </section>
 <section aria-label="Управление записью">
-<div class="controls"><button id="listen">🔊 Образец</button><button id="record">🎙 Записать</button><button id="replay" disabled>▶ Слушать запись</button><button id="stop" disabled>■ Стоп</button></div>
+<div class="controls"><button id="listen">🔊 Образец</button><button id="record">🎙 Записать</button><div class="playback"><button id="replay" disabled>▶ Вся запись</button><button id="replayEnd" aria-label="Послушать конец записи" disabled>▶ Конец записи</button><button id="stop" disabled>■ Стоп</button></div></div>
 <p class="source" id="status" role="status" aria-live="polite"></p>
 <details><summary>Проверить без микрофона</summary><p class="source testTitle">Две исходные записи с известным текстом.</p>
 <div class="controls"><button id="testPlain">明天下雨</button><button id="testQuestion">明天下雨吗</button></div></details>
@@ -47,17 +48,42 @@ const phrases={
 for(const p of Object.values(phrases))p.src=window.courseNaturalAudio[p.han];
 const $=id=>document.getElementById(id);
 let key=new URLSearchParams(location.search).get('phrase')==='plain'?'plain':'question';
-let ref=null,take=null,player=null,url=null,busy=false,rec=null,stream=null,timer;
+let ref=null,take=null,player=null,url=null,endUrl=null,busy=false,rec=null,stream=null,timer;
 const cache=new Map();
 const say=s=>{$('status').textContent=s};
 function controls(){
  for(const id of ['record','listen','target','testPlain','testQuestion'])$(id).disabled=busy||!!rec;
  $('stop').disabled=rec?.state!=='recording';
  $('replay').disabled=busy||!!rec||!take?.src;
+ $('replayEnd').disabled=busy||!!rec||!endUrl;
 }
 function stopPlay(){if(player){player.pause();player=null}}
 function play(src){stopPlay();if(!src)return Promise.reject(Error('Аудио недоступно.'));player=new Audio(src);return player.play()}
-function clearTake(){take=null;if(url)URL.revokeObjectURL(url);url=null}
+function clearTake(){
+ take=null;
+ if(url)URL.revokeObjectURL(url);
+ if(endUrl)URL.revokeObjectURL(endUrl);
+ url=endUrl=null;
+}
+function tailWav(buffer,points){
+ const last=[...points].reverse().find(p=>Number.isFinite(p.t)&&p.t>=0&&p.t<=buffer.duration);
+ // Pitch only chooses where replay begins. Keep everything after that, including quiet syllables.
+ const from=Math.max(0,last?last.t-.85:buffer.duration-2);
+ const samples=buffer.getChannelData(0);
+ const start=Math.min(samples.length-1,Math.floor(from*buffer.sampleRate));
+ const count=samples.length-start;
+ const bytes=new ArrayBuffer(44+count*2);
+ const out=new DataView(bytes);
+ const tag=(i,s)=>[...s].forEach((c,j)=>out.setUint8(i+j,c.charCodeAt(0)));
+ tag(0,'RIFF');out.setUint32(4,bytes.byteLength-8,true);tag(8,'WAVE');tag(12,'fmt ');
+ out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);
+ out.setUint32(24,buffer.sampleRate,true);out.setUint32(28,buffer.sampleRate*2,true);
+ out.setUint16(32,2,true);out.setUint16(34,16,true);tag(36,'data');out.setUint32(40,count*2,true);
+ for(let i=0;i<count;i++){
+  const v=Math.max(-1,Math.min(1,samples[start+i]));out.setInt16(44+2*i,Math.round(v*(v<0?32768:32767)),true);
+ }
+ return new Blob([bytes],{type:'audio/wav'});
+}
 function svg(tag,attrs,parent,txt){
  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
  Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(txt!==undefined)el.textContent=txt;
@@ -134,7 +160,7 @@ async function run(fn){
  try{await fn()}catch(e){say(e?.message||'Аудио не удалось обработать.')}
  finally{busy=false;render();controls()}
 }
-async function measure(blob,text){
+async function measure(blob,text,wantTail=false){
  const AudioCtx=window.AudioContext||window.webkitAudioContext;
  if(!AudioCtx)throw Error('Анализ аудио недоступен в этом браузере.');
  const ctx=new AudioCtx({sampleRate:16000});let b;
@@ -147,7 +173,7 @@ async function measure(blob,text){
   w.onmessage=({data})=>{
    // Forced candidate splits from V39 are deliberately discarded, even when text matches.
    if(!data.ok)end(reject,Error('Не удалось измерить высоту голоса.'));
-   else end(resolve,{points:data.analysis.points,duration:data.duration});
+   else end(resolve,{points:data.analysis.points,duration:data.duration,...(wantTail?{tail:tailWav(b,data.analysis.points)}:{})});
   };
   const samples=Float32Array.from(b.getChannelData(0));
   w.postMessage({id:1,phase:'measure',samples,rate:b.sampleRate,text},[samples.buffer]);
@@ -166,6 +192,7 @@ async function showRef(){ref=await original(key)}
 $('target').onchange=()=>run(async()=>{stopPlay();clearTake();key=$('target').value;setTarget();say('Измеряем образец…');await showRef();say('Послушай образец или запиши свой голос.')});
 $('listen').onclick=()=>run(()=>play(phrases[key].src));
 $('replay').onclick=()=>run(()=>play(take?.src));
+$('replayEnd').onclick=()=>run(()=>play(endUrl));
 for(const [id,sample] of [['testPlain','plain'],['testQuestion','question']]){
  $(id).onclick=()=>run(async()=>{
   stopPlay();clearTake();render();say('Измеряем контрольную запись…');
@@ -189,7 +216,8 @@ $('record').onclick=()=>run(async()=>{
    run(async()=>{
     const blob=new Blob(chunks,{type:local.mimeType});if(!blob.size)throw Error('Запись пуста. Попробуй ещё раз.');
     url=URL.createObjectURL(blob);take={src:url,points:[]};say('Измеряем высоту голоса…');
-    take={...(await measure(blob,phrases[key].han)),src:url};
+    const {tail,...drawing}=await measure(blob,phrases[key].han,true);
+    endUrl=URL.createObjectURL(tail);take={...drawing,src:url};
     say(take.points.length?'Голос измерен. Текст и слоги не подтверждены.':'Голос не выделился. Попробуй ещё раз.');
    });
   };
