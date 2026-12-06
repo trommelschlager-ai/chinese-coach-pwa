@@ -66,6 +66,7 @@
 /* Active lesson call: clean bokeh only; all call controls remain live DOM elements. */
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-screen{background-color:#080d1a!important;background-image:url("./panda-ai-call-approved-20261206/call-background-empty-696.png")!important;background-size:cover;background-position:center;background-repeat:no-repeat}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-screen::before,#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-screen::after{display:none!important}
+#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-ref-tiles,#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-ref-extension{display:none!important}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-active .pgc-hero{position:absolute!important;overflow:visible;background:none!important;z-index:1}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-active .pgc-hero .pgc-call-speaking-panda{position:absolute;left:50%;bottom:0;width:58%;height:auto;max-width:none;object-fit:contain;object-position:center;transform:translateX(-50%);display:block;filter:none;animation:none}
 
@@ -76,6 +77,7 @@
 #pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=badge-level],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=badge-lesson],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=timer]{border-radius:999px!important}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=question]{border-radius:calc(var(--ref-u)*34)!important}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=badge-level],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=badge-lesson],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=timer]{background:rgba(5,17,30,.88)!important;border:2px solid #ffc340!important;border-radius:999px!important;box-shadow:0 0 9px #e6a8267a!important}
+#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=back],#pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=settings]{display:grid;place-items:center;color:#fff!important;font-size:calc(var(--ref-u)*42)!important;background:rgba(5,17,30,.86)!important;border:2px solid #ffc340!important;border-radius:50%!important;box-shadow:0 0 9px #e6a8267a!important}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] [data-ref-part=question]{background:rgba(5,17,30,.94)!important;border:2px solid #ffc340!important;border-radius:calc(var(--ref-u)*32)!important;box-shadow:0 0 12px #e6a8268a!important}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-timer{justify-content:center!important;padding-left:0!important}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-timer>span{display:none!important}
