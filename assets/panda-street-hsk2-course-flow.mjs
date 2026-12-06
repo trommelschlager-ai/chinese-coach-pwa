@@ -759,7 +759,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
     document.body.dataset.callState=callActive?'active':callEnded?'ended':'incoming';
     document.body.dataset.writing=writing?'yes':'no';
     document.body.dataset.substep=String(substep);
-    document.getElementById('counter').textContent = step < 0 ? 'УРОК 1' : (step + 1) + ' / 8';
+    document.getElementById('counter').textContent = step < 0 ? 'УРОК '+lesson.number : (step + 1) + ' / 8';
     const progress = document.getElementById('progress');
     progress.setAttribute('aria-valuenow', String(step + 1));
     progress.firstChild.style.width = ((step + 1) / 8 * 100) + '%';
@@ -779,7 +779,7 @@ export function mountStreetLesson({lesson, audio, dialogue}) {
         nav.replaceChildren();
         const toWords=()=>{writing=false;writingIndex=null;render()};
         if(lessonOneCallLanguageControls && writingIndex===null){
-          const meanings=['занят','устал','близкий'];
+          const meanings=lesson.writingMeanings??['занят','устал','близкий'];
           mountPurpleTeaching(view,{kind:'writing',note:'Пиши по порядку следования черт.',
             rows:lesson.writing.map(([hanzi,pinyin,strokes],index)=>({
               title:hanzi, pinyin, text:meanings[index]+' · '+strokes+' черт',

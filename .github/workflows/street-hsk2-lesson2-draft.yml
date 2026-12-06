@@ -1,0 +1,19 @@
+name: Street HSK2 lesson 2 draft checks
+on:
+  push:
+    branches: ['feature/street-hsk2-lesson2-personal-20261206']
+  pull_request:
+    paths: ['**/*street-hsk2*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  syntax-and-curriculum:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: find assets -maxdepth 1 -name 'panda-street-hsk2-*.mjs' -exec node --check {} \;
+      - run: node --test tests/panda-street-hsk2-lesson2.test.mjs tests/panda-street-hsk2-dialogue.test.mjs

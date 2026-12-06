@@ -550,3 +550,5 @@ export const LESSON2 = {
   }
 };
 LESSON2.messageAccepts=text=>/^(?:我)?(?:有|没有)(?:女朋友|男朋友)?$|^(?:我)?(?:还)?是?单身$|^(?:这个)?不太方便说$/.test(text);
+
+LESSON2.writingMeanings=['возраст','рождаться; жизнь','друг'];
