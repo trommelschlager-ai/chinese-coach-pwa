@@ -1,5 +1,6 @@
 import {purpleArt, streetBrand, streetIcon, lockedArt} from './panda-street-hsk2-purple-art.mjs';
 
+const lessonNo=()=>document.body.dataset.streetLessonNumber||'1';
 const commonCSS = new URL('./panda-street-hsk2-purple-pages.css', import.meta.url);
 
 function element(tag, text, className) {
@@ -29,7 +30,7 @@ function page(host, source, dimensions, heading, stage) {
   if (heading) {
     const brand = streetBrand('brand');
     const title = element('h1',heading);
-    screen.append(brand,element('div','Урок 1 · '+stage+'/8','stage'),title);
+    screen.append(brand,element('div','Урок '+lessonNo()+' · '+stage+'/8','stage'),title);
   }
   return {screen, art};
 }
@@ -46,14 +47,14 @@ export function mountPurpleCover(host, {lesson, start}) {
   const title=element('h1',lesson.title[0]);
   title.lang='zh-Hans';
   heading.append(element('strong','Урок '+lesson.number,'street-cover-number'),title,
-    element('p','Как дела в последнее время?'));
+    element('p',lesson.number===1?'Как дела в последнее время?':lesson.title[2]));
 
   const facts=element('ul','','facts street-cover-facts');
   for(const [label,icon] of [
-    ['Спросить, как дела','cover-clock'],
-    ['Ответить и рассказать','cover-heart'],
-    ['Использовать ключевые фразы','cover-pin'],
-    ['Простая беседа','cover-briefcase'],
+    [lesson.number===1?'Спросить, как дела':'Спросить возраст','cover-clock'],
+    [lesson.number===1?'Ответить и рассказать':'Поговорить об отношениях','cover-heart'],
+    [lesson.number===1?'Использовать ключевые фразы':'Вежливо отказаться','cover-pin'],
+    [lesson.number===1?'Простая беседа':'Спросить о доходе','cover-briefcase'],
   ]){
     const row=element('li');
     row.append(lockedArt(icon),document.createTextNode(label));
@@ -64,6 +65,7 @@ export function mountPurpleCover(host, {lesson, start}) {
   startButton.classList.add('original-cover-start');
   startButton.replaceChildren(lockedArt('cover-start'));
   screen.append(portrait,brand,heading,facts,startButton);
+  if(lesson.number!==1){screen.dataset.coverAsset='shared-live-layout';return;}
   // Keep the last working cover until the exact, user-approved PNG is imported.
   screen.dataset.coverAsset='loading';
   const original=new Image();
@@ -304,7 +306,7 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
     screen.classList.add('final-results');
     const brand=art([0,0,386,31]);brand.classList.add('final-brand');brand.dataset.resultSkin='brand';
     brand.setAttribute('role','img');brand.setAttribute('aria-label','Panda Street HSK2');brand.removeAttribute('aria-hidden');
-    const band=element('div','','final-stage-band');band.append(art([0,31,110,24]),element('strong','Урок 1 · 8/8'),art([276,31,110,24]));
+    const band=element('div','','final-stage-band');band.append(art([0,31,110,24]),element('strong','Урок '+lessonNo()+' · 8/8'),art([276,31,110,24]));
     screen.style.setProperty('--result-frame','url("'+new URL('../docs/design-lock/lesson1-purple/panda-lesson1-08-results.png',import.meta.url).href+'")');
     const title=element('h1','Итоги урока 总结','final-title');
     const titleArt=art([54,53,45,38]);titleArt.dataset.resultSkin='chart';title.prepend(titleArt);
@@ -314,7 +316,7 @@ export function mountPurpleResults(host, {kind, rows, back, next, completed, che
     const award=element('div','','final-award');
     const medal=art([37,96,72,62]);medal.dataset.resultSkin='medal';award.append(medal);
     const message=element('div');
-    message.append(element('h2',finished?'Урок 1 пройден!':'Итоги урока 1'),element('p',finished?'Отличная работа!':coreFinished?'Основные задания выполнены':'Продолжай практику!'));
+    message.append(element('h2',finished?'Урок '+lessonNo()+' пройден!':'Итоги урока '+lessonNo()),element('p',finished?'Отличная работа!':coreFinished?'Основные задания выполнены':'Продолжай практику!'));
     award.append(message);
     const metrics=element('div','','final-metrics');
     const listening=rows.find(row=>row.label==='Аудирование');

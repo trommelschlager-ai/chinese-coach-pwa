@@ -125,7 +125,7 @@ if(opts.purple){
   brandArt.setAttribute('role','img');brandArt.setAttribute('aria-label','Panda Street HSK2');brandArt.removeAttribute('aria-hidden');
   purpleBrand.append(brandArt);
   const band=document.createElement('div');band.className='builder-stage-band';
-  const stage=document.createElement('strong');stage.textContent='Урок 1 · 6/8';
+  const stage=document.createElement('strong');stage.textContent='Урок '+(document.body.dataset.streetLessonNumber||'1')+' · 6/8';
   band.append(builderOriginal([0,31,104,25]),stage,builderOriginal([253,31,104,25]));
   screen.style.setProperty('--builder-frame','url("'+new URL('../docs/design-lock/lesson1-purple/panda-lesson1-06-builder.png',import.meta.url).href+'")');
   const panda=builderOriginal([24,303,145,111]);panda.dataset.builderSkin='panda';

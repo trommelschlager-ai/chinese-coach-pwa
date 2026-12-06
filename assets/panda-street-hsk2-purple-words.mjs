@@ -135,7 +135,7 @@ export function mountPurpleWords(host, opts) {
   const book=vocabularyIcon('book');book.dataset.wordsSkin='book';
   title.append(book,el('span','','Новые слова'),chineseTitle);
   const badgeBand=el('div','badge-band');
-  badgeBand.append(el('div','badge','Урок 1 · 1/8'));
+  badgeBand.append(el('div','badge','Урок '+(document.body.dataset.streetLessonNumber||'1')+' · 1/8'));
   heading.append(badgeBand,title);
 
   const status = el('div', 'notice');

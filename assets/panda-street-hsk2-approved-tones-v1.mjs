@@ -373,7 +373,7 @@ export function mountApprovedTones(host,opts){
    screen.querySelector('.brand-art').replaceWith(brand);
    const band=document.createElement('div');band.className='tone-stage-band';
    const left=art([0,31,104,27]),right=art([260,31,104,27]);
-   badge.textContent='Урок 1 · 4/8';band.append(left,badge,right);heading.before(band);
+   badge.textContent='Урок '+(document.body.dataset.streetLessonNumber||'1')+' · 4/8';band.append(left,badge,right);heading.before(band);
    screen.style.setProperty('--tone-frame','url("'+new URL('../docs/design-lock/lesson1-purple/panda-lesson1-04-pronunciation.png',import.meta.url).href+'")');
    phrase.querySelector('.panda-art').remove();
    mic.querySelector('svg')?.replaceWith(streetIcon('mic','purple'));
