@@ -18,7 +18,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install websocket-client==1.8.0 numpy praat-parselmouth
+      - name: Install audio analysis tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          pip install websocket-client==1.8.0 numpy praat-parselmouth
+          ffmpeg -version | head -n 1
       - name: Generate matched phrase samples and compare acoustic metrics
         env:
           APP_ID: ${{ secrets.IFLYTEK_APP_ID || secrets.IFLYTEK_APPID }}
