@@ -16,4 +16,4 @@ jobs:
         with:
           node-version: '22'
       - run: find assets -maxdepth 1 -name 'panda-street-hsk2-*.mjs' -exec node --check {} \;
-      - run: node --test tests/panda-street-hsk2-lesson2.test.mjs tests/panda-street-hsk2-dialogue.test.mjs
+      - run: node --test tests/panda-street-hsk2-lesson2.test.mjs tests/panda-street-hsk2-dialogue.test.mjs tests/panda-street-hsk2-lesson2-audio-preview.test.mjs
