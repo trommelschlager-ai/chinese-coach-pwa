@@ -1,0 +1,81 @@
+name: iFLYTEK TTS isolated smoke test
+on:
+  push:
+    branches: ['experiment/iflytek-tts-smoke-20261206']
+    paths: ['.github/workflows/iflytek-tts-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install websocket-client==1.8.0
+      - name: Synthesize one short phrase per candidate
+        env:
+          APP_ID: ${{ secrets.IFLYTEK_APP_ID || secrets.IFLYTEK_APPID }}
+          API_KEY: ${{ secrets.IFLYTEK_API_KEY || secrets.IFLYTEK_APIKEY }}
+          API_SECRET: ${{ secrets.IFLYTEK_API_SECRET || secrets.IFLYTEK_APISECRET }}
+        run: |
+          python - <<'PY'
+          import base64, hashlib, hmac, json, os, time, urllib.parse, email.utils
+          from pathlib import Path
+          import websocket
+          creds = [os.environ.get(k, '') for k in ('APP_ID','API_KEY','API_SECRET')]
+          if not all(creds):
+              raise SystemExit('Missing one or more required GitHub secrets; no calls made.')
+          app, key, secret = creds
+          host = 'tts-api-sg.xf-yun.com'
+          path = '/v2/tts'
+          out = Path('tts-samples')
+          out.mkdir()
+          results = []
+          b64 = lambda data: base64.b64encode(data).decode('ascii')
+          for voice in ('xiaoyan', 'x4_lingxiaoqi_assist', 'x4_lingfeizhe_assist'):
+              ws = None
+              start = time.monotonic()
+              try:
+                  date = email.utils.formatdate(usegmt=True)
+                  signature = b64(hmac.new(secret.encode(), f'host: {host}\ndate: {date}\nGET {path} HTTP/1.1'.encode(), hashlib.sha256).digest())
+                  auth = b64(f'api_key="{key}", algorithm="hmac-sha256", headers="host date request-line", signature="{signature}"'.encode())
+                  url = f'wss://{host}{path}?' + urllib.parse.urlencode(dict(host=host,date=date,authorization=auth))
+                  ws = websocket.create_connection(url, timeout=15)
+                  ws.send(json.dumps(dict(common=dict(app_id=app),business=dict(vcn=voice,aue='lame',sfl=1,auf='audio/L16;rate=16000',tte='UTF8',speed=45,volume=55,pitch=50,bgs=0),data=dict(status=2,text=b64('你好！最近怎么样？我很高兴见到你。'.encode())))))
+                  chunks = []
+                  first = None
+                  while True:
+                      if time.monotonic()-start > 35:
+                          raise TimeoutError()
+                      msg = json.loads(ws.recv())
+                      if msg.get('code') != 0:
+                          results.append(dict(voice=voice,code=msg.get('code')))
+                          break
+                      data = msg.get('data') or {}
+                      if data.get('audio'):
+                          if first is None: first = round((time.monotonic()-start)*1000)
+                          chunks.append(base64.b64decode(data['audio']))
+                      if data.get('status') == 2:
+                          audio = b''.join(chunks)
+                          if audio: (out/(voice+'.mp3')).write_bytes(audio)
+                          results.append(dict(voice=voice,code=0,bytes=len(audio),first_audio_ms=first,total_ms=round((time.monotonic()-start)*1000)))
+                          break
+              except Exception as exc:
+                  results.append(dict(voice=voice,error=type(exc).__name__,http_status=getattr(exc,'status_code',None)))
+              finally:
+                  if ws: ws.close()
+          report = json.dumps(results,indent=2)
+          (out/'results.json').write_text(report)
+          print(report)
+          if not any(r.get('bytes',0)>0 for r in results): raise SystemExit('No audio produced')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iflytek-tts-samples
+          path: tts-samples/
+          retention-days: 7
+          if-no-files-found: ignore
