@@ -69,17 +69,28 @@ try{
  await page.waitForFunction(()=>typeof window.PandaStreetVoiceV20261125?.lookup==='function');
  await enable();
  await page.locator('#short').click();
- const candidates=await page.locator('[data-i]').allTextContents();
- const index=await page.evaluate(candidates=>candidates.findIndex(s=>!window.PandaStreetVoiceV20261125.lookup(s.split(' — ')[0],'male')),candidates);
- assert.ok(index>=0,'No missing phrase in Street short dialogue');
- await page.locator('[data-i]').nth(index).click();
- const phrase=await page.locator('.hanzi').last().textContent();
+ // The default six practice lines are already recorded. Exercise that priority first.
+ const approvedPhrase='我有点忙。';
+ assert.ok(await page.evaluate(text=>window.PandaStreetVoiceV20261125.lookup(text,'male'),approvedPhrase));
+ const approvedBefore=requests.length;
+ await page.locator('[data-i]').filter({hasText:approvedPhrase}).click();
  await page.locator('#hear').click();
+ await page.waitForTimeout(2500);
+ assert.equal(requests.length,approvedBefore,'Approved male recording must not trigger synthesis');
+ report.push({case:'street approved phrase priority',result:'passed',phrase:approvedPhrase});
+ // The actual short-conversation engine returns this reviewed reply to 我有点忙.
+ // It is not in the original male registry; do not mock registry or provider.
+ const phrase='好，那你先忙吧！';
+ assert.equal(await page.evaluate(text=>window.PandaStreetVoiceV20261125.lookup(text,'male'),phrase),null);
+ await page.locator('#reply').click();
+ await page.locator('#entry').fill(approvedPhrase);
+ await page.locator('#submit').click();
+ await page.waitForFunction(text=>document.querySelector('#live-panda .zh')?.textContent===text,phrase);
  await page.waitForFunction(()=>window.__voiceEvents.some(x=>x.event==='playing'),{},{timeout:20000});
  await page.screenshot({path:out+'/street-speaking.png'});
  await page.waitForFunction(()=>window.__voiceEvents.some(x=>x.event==='ended'),{},{timeout:20000});
  assert.ok(requests.some(r=>r.mode==='street'&&r.text===phrase));
- report.push({case:'street actual preview',result:'passed',phrase,events:await page.evaluate(()=>window.__voiceEvents)});
+ report.push({case:'street actual missing reply',result:'passed',phrase,events:await page.evaluate(()=>window.__voiceEvents)});
  console.log('PASS: actual classic and Street screens generated and played new phrases');
 }finally{
  await writeFile(out+'/report.json',JSON.stringify({report,requests},null,2));
