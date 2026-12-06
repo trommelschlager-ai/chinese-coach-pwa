@@ -1,0 +1,20 @@
+name: Panda Voice Engine v1 tests
+on:
+  push:
+    branches: ['experiment/panda-voice-engine-v1-20261207']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check assets/panda-voice-engine-v1.mjs
+      - run: node --test tests/panda-voice-engine-v1.test.mjs
