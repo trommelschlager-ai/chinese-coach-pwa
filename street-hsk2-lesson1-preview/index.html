@@ -886,7 +886,7 @@ stage.addEventListener('click',e=>{
  if(b.hasAttribute('data-word-open')){wordQuizOpen=true;refresh();return}
  if(b.hasAttribute('data-word-check')){if(Number(b.dataset.wordCheck)===state.wordQuiz){state.wordQuiz++;save();refresh();say('✓ Верно!','good')}else say('Попробуй ещё раз.','bad');return}
  if(b.hasAttribute('data-word-reset')){state.wordQuiz=0;wordQuizOpen=true;save();refresh();return}
- if(b.hasAttribute('data-grammar')){if(Number(b.dataset.grammar)===grammarTasks[grammarPage][2]){state.grammarQuiz[grammarPage]=true;save();refresh();say('✓ Верно!','good')}else say('Перечитай правило и попробуй снова.','bad');return}
+ if(b.hasAttribute('data-grammar')){if(Number(b.dataset.grammar)===grammarTasks[grammarPage][2]){state.grammarQuiz[grammarPage]=true;save();refresh()}else say('Перечитай правило и попробуй снова.','bad');return}
  if(b.hasAttribute('data-grammar-prev')){grammarPage=Math.max(0,grammarPage-1);refresh();return}
  if(b.hasAttribute('data-grammar-next')){grammarPage=Math.min(2,grammarPage+1);refresh();return}
  if(b.hasAttribute('data-speed')){audioRate=audioRate===1?.75:1;b.textContent='Скорость: '+(audioRate===1?'1×':'0,75×');if(audio)audio.playbackRate=audioRate;return}
