@@ -140,7 +140,7 @@ async function mount(){
    livePandaBlinking=true;renderPandaFrame();
    clearTimeout(blinkReleaseTimer);
    blinkReleaseTimer=setTimeout(()=>{livePandaBlinking=false;renderPandaFrame();schedulePandaBlink()},135);
-  },4200+Math.random()*1600);
+  },12000+Math.random()*6000);
  }
  function syncPandaSpeakingAnimation(speaking){
   if(root.dataset.phase!=='active')return;
