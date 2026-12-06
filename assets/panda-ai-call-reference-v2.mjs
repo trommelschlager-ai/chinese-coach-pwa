@@ -4,9 +4,11 @@
 import {applyApprovedCallLayout as applyLegacy} from './panda-ai-call-reference-v1.mjs?v=2';
 const ART=new URL('./panda-ai-call-art-20261204/',import.meta.url);
 const URLS={incoming:new URL('locked-incoming.webp',ART).href,active:new URL('locked-active.webp',ART).href,patch:new URL('dynamic-sprites.webp',ART).href,clean:new URL('./panda-ai-call-approved-20261206/call-background-empty-696.png',import.meta.url).href};
-const G={"sourceHeight":1536,"patchWidth":696,"patchHeight":749,"patches":{"active-badge-level":[0,0,180,61],"active-badge-lesson":[0,61,178,61],"active-timer":[0,122,257,60],"active-phase":[0,182,220,35],"active-question":[0,217,656,209],"active-speed":[0,426,132,131],"active-speak":[0,557,200,192]},"phases":{"incoming":{"width":694,"height":1536,"offsetY":0,"rects":{"hero":[0,120,694,685],"title":[50,836,594,78],"subtitle":[160,924,374,55],"decline":[83,1036,229,258],"answer":[379,1036,230,258]}},"active":{"width":696,"height":1740,"offsetY":0,"rects":{"back":[20,85,91,92],"settings":[578,85,92,92],"badge-level":[166,191,180,61],"badge-lesson":[350,191,178,61],"timer":[218,256,257,60],"phase":[240,319,220,35],"hero":[0,355,694,685],"question":[20,1056,656,209],"pinyin":[24,1270,132,131],"translation":[156,1270,128,131],"repeat":[284,1270,128,131],"hint":[412,1270,128,131],"speed":[540,1270,132,131],"speak":[47,1409,200,192],"text":[247,1409,200,192],"hangup":[447,1409,200,192]}}}};
+const MOTION_STATES=['idle','idle-blink','talk-small','talk-medium','talk-wide','talk-small-blink','talk-medium-blink','talk-wide-blink'];
+const motionUrl=state=>new URL('./panda-ai-call-approved-20261206/panda-'+state+'.webp',import.meta.url).href;
+const G={"sourceHeight":1536,"patchWidth":696,"patchHeight":749,"patches":{"active-badge-level":[0,0,180,61],"active-badge-lesson":[0,61,178,61],"active-timer":[0,122,257,60],"active-phase":[0,182,220,35],"active-question":[0,217,656,209],"active-speed":[0,426,132,131],"active-speak":[0,557,200,192]},"phases":{"incoming":{"width":694,"height":1536,"offsetY":0,"rects":{"hero":[0,120,694,685],"title":[50,836,594,78],"subtitle":[160,924,374,55],"decline":[83,1036,229,258],"answer":[379,1036,230,258]}},"active":{"width":694,"height":1536,"offsetY":0,"rects":{"back":[20,20,91,92],"settings":[578,20,92,92],"badge-level":[166,120,180,61],"badge-lesson":[350,120,178,61],"timer":[218,185,257,60],"phase":[240,249,220,35],"hero":[0,285,694,685],"question":[20,970,656,209],"pinyin":[24,1179,132,131],"translation":[156,1179,128,131],"repeat":[284,1179,128,131],"hint":[412,1179,128,131],"speed":[540,1179,132,131],"speak":[47,1310,200,192],"text":[247,1310,200,192],"hangup":[447,1310,200,192]}}}};
 const SEL={incoming:{hero:'.pgc-incoming .pgc-hero',title:'.pgc-incoming h1',subtitle:'.pgc-incoming > p:first-of-type',decline:'.pgc-decline',answer:'.pgc-answer'},active:{back:'.pgc-back',settings:'.pgc-settings','badge-level':'.pgc-badges b','badge-lesson':'.pgc-badges span',timer:'.pgc-timer',phase:'.pgc-phase',hero:'.pgc-active .pgc-hero',question:'.pgc-question',pinyin:'.pgc-pinyin-toggle',translation:'.pgc-translation-toggle',repeat:'.pgc-repeat',hint:'.pgc-hint',speed:'.pgc-speed',speak:'.pgc-speak',hangup:'.pgc-hangup',text:'.pgc-text summary'}};
-const GAPS={incoming:[[0,120],[1310,1536]],active:[[0,70],[1600,1740]]};
+const GAPS={incoming:[[0,120],[1310,1536]],active:[[0,20],[112,120],[181,185],[245,249],[284,285],[1502,1536]]};
 const fixedArtwork=new Set(['title','subtitle','decline','answer','pinyin','translation','repeat','hint','hangup','text']);
 const load=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Missing approved reference artwork'));img.src=src;});
 function partition(phase){
@@ -35,12 +37,20 @@ function applyNew(root){
  const speaker=q('.pgc-speaker');speaker.classList.remove('pgc-round');q('.pgc-options .pgc-close').before(speaker);
  q('.pgc-text summary').setAttribute('aria-label','Написать');
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=14',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v2.css?v=15',import.meta.url).href;document.head.append(style);
  // Replace only the hero container with an accessible image crop. The source
  // rectangle includes the whole approved panda and adjacent street pixels.
  for(const phase of ['incoming','active']){
   const old=q(SEL[phase].hero),hero=document.createElement('div');hero.className='pgc-hero';hero.setAttribute('role','img');hero.setAttribute('aria-label',old.alt);old.replaceWith(hero);
  }
+ const pandaFrame=document.createElement('img');pandaFrame.className='pgc-call-speaking-panda';pandaFrame.alt='';pandaFrame.decoding='async';pandaFrame.hidden=true;q(SEL.active.hero).append(pandaFrame);
+ let motionFrames=null,speaking=false,blink=false,mouthIndex=0,mouthTimer=0,blinkTimer=0,blinkReleaseTimer=0;
+ const mouthStates=['talk-small','talk-medium','talk-wide','talk-medium','talk-small'];
+ const paintPanda=()=>{if(!motionFrames)return;const state=speaking?mouthStates[mouthIndex]:'idle';pandaFrame.src=motionFrames[state+(blink?'-blink':'')];};
+ const scheduleBlink=()=>{clearTimeout(blinkTimer);if(document.hidden||root.dataset.phase!=='active')return;blinkTimer=setTimeout(()=>{blink=true;paintPanda();blinkReleaseTimer=setTimeout(()=>{blink=false;paintPanda();scheduleBlink()},125)},5100+Math.random()*1800)};
+ const syncPanda=()=>{if(!motionFrames)return;const active=root.dataset.phase==='active',nextSpeaking=active&&root.dataset.pandaSpeaking==='true';if(nextSpeaking!==speaking){speaking=nextSpeaking;clearInterval(mouthTimer);mouthTimer=0;mouthIndex=0;if(speaking)mouthTimer=setInterval(()=>{mouthIndex=(mouthIndex+1)%mouthStates.length;paintPanda()},145);paintPanda()}if(active&&!blinkTimer)scheduleBlink();if(!active){clearTimeout(blinkTimer);clearTimeout(blinkReleaseTimer);blinkTimer=blinkReleaseTimer=0;blink=false;speaking=false;clearInterval(mouthTimer);mouthTimer=0;paintPanda()}};
+ const motionObserver=new MutationObserver(syncPanda);motionObserver.observe(root,{attributes:true,attributeFilter:['data-phase','data-panda-speaking']});
+ const motionReady=Promise.all(MOTION_STATES.map(async state=>{const frame=await load(motionUrl(state));if(frame.naturalWidth!==756||frame.naturalHeight!==756)throw Error('Approved panda frame dimensions changed');if(frame.decode)await frame.decode().catch(()=>{});return[state,frame.src]})).then(entries=>Object.fromEntries(entries));
  const layouts={};
  for(const phase of ['incoming','active']){
   const wrap=q('.pgc-'+phase);const layer=document.createElement('div');layer.className='pgc-ref-tiles';layer.setAttribute('aria-hidden','true');wrap.prepend(layer);
@@ -69,7 +79,7 @@ function applyNew(root){
   // dimensions before and after the learner answers.
   const incomingGapLen=GAPS.incoming.reduce((sum,[a,b])=>sum+b-a,0);
   const s=Math.min(maxW/G.phases.incoming.width,vh/(G.phases.incoming.height-.80*incomingGapLen));
-  const w=def.width*s,h=phase==='active'?Math.max(vh,def.height*s):vh,delta=phase==='active'?0:h-def.height*s;
+  const w=def.width*s,h=vh,delta=h-def.height*s;
   const mapY=y=>y*s+gaps.reduce((v,[a,b])=>v+delta*Math.max(0,Math.min(y,b)-a)/gapLen,0);
   root.style.alignItems=phase==='active'?'flex-start':'';root.style.justifyContent=phase==='active'?'flex-start':'';root.style.overflowY=phase==='active'?'auto':'';
   screen.style.width=`${w}px`;screen.style.height=`${h}px`;screen.style.setProperty('--ref-u',`${s}px`);screen.style.setProperty('--ref-w',`${w}px`);
@@ -103,7 +113,7 @@ function applyNew(root){
    }
    if(name==='speak'){const[x,y,rw,rh]=rect;el.style.setProperty('--ref-record-image',`url("${URLS.active}")`);el.style.setProperty('--ref-record-size',`${def.width*s}px ${G.sourceHeight*s}px`);el.style.setProperty('--ref-record-position',`${-x*s}px ${-(y+def.offsetY)*s}px`)}
   }
-  if(phase==='active'){footerTop=mapY(1600)+6;placeComposer()}
+  if(phase==='active'){footerTop=mapY(1502)+2;placeComposer()}
   if(phase==='incoming'){
    for(const [selector,rect] of [['.pgc-enable-ring',[115,984,464,45]],['.pgc-ready',[60,982,574,44]],['.pgc-ring-status',[60,986,574,42]]])position(q(selector),rect);
   }
@@ -117,9 +127,10 @@ function applyNew(root){
   }
  };
  new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-phase']});const ro=new ResizeObserver(render);ro.observe(root);
- Promise.all([load(URLS.incoming),load(URLS.active),load(URLS.patch),load(URLS.clean),new Promise((resolve,reject)=>{if(style.sheet)resolve();else{style.onload=resolve;style.onerror=reject}})]).then(([a,b,c,d])=>{
-  if(a.naturalWidth!==G.phases.incoming.width||b.naturalWidth!==G.phases.active.width||a.naturalHeight!==G.sourceHeight||b.naturalHeight!==G.sourceHeight||c.naturalWidth!==G.patchWidth||c.naturalHeight!==G.patchHeight||d.naturalWidth!==G.phases.active.width||d.naturalHeight!==G.sourceHeight)throw Error('Approved reference dimensions changed');
+ Promise.all([load(URLS.incoming),load(URLS.active),load(URLS.patch),load(URLS.clean),motionReady,new Promise((resolve,reject)=>{if(style.sheet)resolve();else{style.onload=resolve;style.onerror=reject}})]).then(([a,b,c,d,frames])=>{
+  if(a.naturalWidth!==G.phases.incoming.width||b.naturalWidth!==696||a.naturalHeight!==G.sourceHeight||b.naturalHeight!==G.sourceHeight||c.naturalWidth!==G.patchWidth||c.naturalHeight!==G.patchHeight||d.naturalWidth!==G.phases.active.width||d.naturalHeight!==G.sourceHeight)throw Error('Approved reference dimensions changed');
+  motionFrames=frames;pandaFrame.src=motionFrames.idle;pandaFrame.hidden=false;syncPanda();
   ready=true;root.dataset.referenceArt='ready';notice.hidden=true;render();
  }).catch(()=>{root.dataset.referenceArt='error';notice.textContent='Не удалось загрузить утверждённые изображения. Вернись в урок и попробуй снова.'});
- window.addEventListener('pagehide',()=>{ro.disconnect();window.removeEventListener('resize',viewportChanged);window.visualViewport?.removeEventListener('resize',viewportChanged);window.visualViewport?.removeEventListener('scroll',placeComposer)},{once:true});
+ window.addEventListener('pagehide',()=>{motionObserver.disconnect();clearInterval(mouthTimer);clearTimeout(blinkTimer);clearTimeout(blinkReleaseTimer);ro.disconnect();window.removeEventListener('resize',viewportChanged);window.visualViewport?.removeEventListener('resize',viewportChanged);window.visualViewport?.removeEventListener('scroll',placeComposer)},{once:true});
 }
