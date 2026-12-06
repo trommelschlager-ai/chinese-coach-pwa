@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readStoredEntries,verifyPreviewPack,audioPreviewRequested,normalizePreviewText,sha256} from '../assets/panda-street-hsk2-lesson2-audio-preview.mjs';
+import {readStoredEntries,verifyPreviewPack,audioPreviewRequested,normalizePreviewText,sha256,preparePreviewAudio} from '../assets/panda-street-hsk2-lesson2-audio-preview.mjs';
 import {readFile} from 'node:fs/promises';
 const makeEntry=(name,data,method=0)=>{
  const n=Buffer.from(name),d=Buffer.from(data),h=Buffer.alloc(30);
@@ -26,4 +26,29 @@ test('all vocabulary, dialogue and phrases have exact or explicitly contextual a
  assert.equal(LESSON2.wordExamples['嗯'][0],'嗯，不太方便说。');
  for(const [zh] of LESSON2.phrases)assert.ok(has(zh)||zh==='你呢？',zh);
  for(const l of CALL_LINES)assert.ok(has(l.zh),l.zh);
+});
+
+test('playback URLs contain exactly one original MP3, never a concatenation',async()=>{
+ const b=await readFile(new URL('../assets/panda-street-hsk2-lesson2-audio/Panda_Street_HSK2_L02_audio_pack.zip',import.meta.url));
+ const bytes=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+ const map=await verifyPreviewPack(bytes);
+ const catalog=await preparePreviewAudio(bytes);
+ try{
+  const urls=new Set();
+  for(const entry of map.values()){
+   const clip=catalog.lookup(entry.hanzi);
+   assert.ok(clip);
+   assert.equal(clip.hanzi,entry.hanzi);
+   assert.equal(clip.status,'pending_listening_review');
+   assert.ok(!urls.has(clip.src));
+   urls.add(clip.src);
+   const response=await fetch(clip.src);
+   assert.equal(response.headers.get('content-type'),'audio/mpeg');
+   const played=new Uint8Array(await response.arrayBuffer());
+   assert.deepEqual(played,entry.bytes,entry.hanzi);
+  }
+  assert.equal(urls.size,92);
+  for(const text of ['啊','呀','呢','哦','你好，我有对象。','多大出生'])assert.equal(catalog.lookup(text),null);
+ }finally{catalog.dispose();}
+ assert.equal(catalog.lookup('多大'),null);
 });
