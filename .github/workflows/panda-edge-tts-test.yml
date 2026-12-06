@@ -1,0 +1,64 @@
+name: Panda Edge TTS private comparison
+on:
+  push:
+    branches: ['experiment/panda-edge-tts-20261207']
+    paths: ['.github/workflows/panda-edge-tts-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install edge-tts
+      - name: Generate exact voice comparisons (no deployment)
+        run: |
+          python - <<'PY'
+          import asyncio, json, shutil, time
+          from pathlib import Path
+          import edge_tts
+          out=Path('voice-comparison')
+          out.mkdir()
+          cases=[
+            ('01-panda-ai','zh-CN-XiaoxiaoNeural','-20%','+0%','我今天很好，谢谢你。','assets/panda-ai-call-hint-voice-20261204/CH-006.mp3'),
+            ('02-panda-ai','zh-CN-XiaoxiaoNeural','-20%','+0%','我每天早上都学习中文。','assets/panda-ai-call-hint-voice-20261204/CH-008.mp3'),
+            ('03-panda-street','zh-CN-YunjianNeural','-15%','+10%','你晚上有什么计划？','assets/panda-street-male-voice-v1/02.mp3'),
+            ('04-panda-street','zh-CN-YunjianNeural','-15%','+10%','我们聊聊吧！','assets/panda-street-male-voice-v1/03.mp3'),
+          ]
+          async def main():
+              report=[]
+              for name,voice,rate,volume,text,ref in cases:
+                  folder=out/name
+                  folder.mkdir()
+                  shutil.copyfile(ref,folder/'1-original.mp3')
+                  (folder/'phrase.txt').write_text(text,encoding='utf-8')
+                  dest=folder/'2-edge-tts.mp3'
+                  start=time.monotonic()
+                  item=dict(name=name,voice=voice,rate=rate,volume=volume,pitch='+0Hz',text=text,reference=ref)
+                  try:
+                      await asyncio.wait_for(edge_tts.Communicate(text,voice,rate=rate,volume=volume,pitch='+0Hz').save(str(dest)),timeout=30)
+                      item.update(bytes=dest.stat().st_size,seconds=round(time.monotonic()-start,2))
+                      if item['bytes']<1000: raise ValueError('empty audio')
+                  except Exception as exc:
+                      item['error']=type(exc).__name__
+                      dest.unlink(missing_ok=True)
+                  report.append(item)
+              (out/'results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+              print(json.dumps(report,ensure_ascii=False,indent=2))
+              if any('error' in i for i in report): raise SystemExit('One or more samples failed')
+          asyncio.run(main())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-xiaoxiao-yunjian-comparison
+          path: voice-comparison/
+          retention-days: 7
+          if-no-files-found: ignore
