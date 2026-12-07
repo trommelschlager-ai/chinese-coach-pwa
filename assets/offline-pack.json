@@ -4186,6 +4186,12 @@
     "./assets/panda-pitch-v5-hann.mjs",
     "./assets/panda-pitch-v5-strict.mjs",
     "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=578",
-    "./assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3"
+    "./assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3",
+    "./assets/panda-call-voice-engine-v1.mjs",
+    "./assets/panda-voice-engine-v1.mjs",
+    "./assets/panda-voice-cache-v1.mjs",
+    "./assets/panda-voice-http-provider-v1.mjs",
+    "./assets/panda-voice-reusable-catalog-v1.mjs",
+    "./assets/panda-voice-staging-v1.mjs"
   ]
 }

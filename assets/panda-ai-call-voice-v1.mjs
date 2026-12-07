@@ -1,3 +1,4 @@
+import {isLocalCallVoiceEnabled,resolveLocalCallAudio} from './panda-call-voice-engine-v1.mjs';
 // Reusable classic HSK1/2 call voice controller; never used by Panda Street.
 import {lookupApprovedPandaVoice} from './panda-approved-voice-registry-v516.mjs?v=546';
 import {selectCallReaction} from './panda-ai-call-reactions-v1.mjs?v=2';
@@ -22,11 +23,14 @@ export function createCallVoicePlayer({resolveLine,chooseReaction,audioFactory=s
   if(event?.mode!=="classic"||![1,2].includes(event.level))return {status:"unsupported"};
   cancel();const token=generation;
   const text=typeof line==='string'?line:(line?.hanzi||line?.panda||line?.audioKey||'');
-  const exact=text?resolveLine(text):null;
+  let exact=text?resolveLine(text):null;
+  let generated=null;
+  const dynamic=!!text&&!exact?.src&&isLocalCallVoiceEnabled();
+  if(dynamic){busy=true;stopMic();onState('preparing');generated=await resolveLocalCallAudio('classic',text,{isCurrent:()=>token===generation});if(token!==generation){generated?.release();return {status:'cancelled'};}if(generated)exact=generated;}
   const lineMissing=!!text&&!exact?.src;
   const reaction=chooseReaction(event,lastId,{pilot:pilot===true});
-  if(lineMissing&&!reaction?.src)return {status:"missing-line"};
-  if(!exact?.src&&!reaction?.src)return {status:"missing-audio"};
+  if(lineMissing&&!reaction?.src){busy=false;onState("idle");return {status:"missing-line"};}
+  if(!exact?.src&&!reaction?.src){busy=false;onState("idle");return {status:"missing-audio"};}
   const speed=[.6,.8,1,1.2].includes(rate)?rate:event.level===1?.8:1;
   busy=true;
   try{
@@ -39,11 +43,11 @@ export function createCallVoicePlayer({resolveLine,chooseReaction,audioFactory=s
    }
    let lineResult=null;
    if(exact?.src){
-    lineResult=await playClip(exact.src,speed,token,{hanzi:typeof line==='string'?line:(line.hanzi||line.panda||text),pinyin:line?.pinyin||'',ru:line?.ru||''});
+    lineResult=await playClip(exact.src,["generated","cache"].includes(generated?.origin)?1:speed,token,{hanzi:typeof line==='string'?line:(line.hanzi||line.panda||text),pinyin:line?.pinyin||'',ru:line?.ru||''});
     if(token!==generation)return {status:"cancelled",reactionResult};
    }
    return {status:lineMissing?"missing-line":lineResult||reactionResult||"missing-audio",reactionResult,lineResult};
-  }finally{if(token===generation){busy=false;onUtterance(null);onState("idle");}}
+  }finally{generated?.release();if(token===generation){busy=false;onUtterance(null);onState("idle");}}
  }
  function setMuted(value){muted=!!value;if(active?.audio)active.audio.muted=muted;return muted;}
  async function selectAudioOutput(){
