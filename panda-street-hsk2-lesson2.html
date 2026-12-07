@@ -185,9 +185,9 @@ html,body,#app{color:var(--street-ink);background:var(--street-bg)}
 @media(max-height:710px){.page .scene-frame{height:clamp(61px,13dvh,102px)}.page[data-stage="0"] .scene-frame{height:clamp(46px,8.5dvh,69px)}.page[data-stage="0"][data-vocab-first="1"] .scene-frame{display:none}.page .tone-row{padding:5px 8px;gap:6px}.page .tone-list{gap:4px}.page .tone-row .zh{font-size:clamp(17px,5.1vw,22px)}.page .tone-number{width:25px;font-size:15px}}
 </style>
 <link rel="stylesheet" href="./assets/panda-street-call-standard-v1.css?v=5">
-<link rel="stylesheet" href="./assets/panda-street-call-rollout-v1.css?v=1">
+<link rel="stylesheet" href="./assets/panda-street-call-rollout-v1.css?v=2">
 <script defer src="./assets/panda-street-call-motion-v1.js?v=5"></script>
-<script defer src="./assets/panda-street-call-rollout-v1.js?v=1"></script>
+<script defer src="./assets/panda-street-call-rollout-v1.js?v=2"></script>
 <main id="app"></main><script src="./assets/street-hsk2-content/lesson-2.js"></script><script>
 const lessonData=PandaStreetLessons[2],L=lessonData.legacy.L;
 </script><script>window.streetL02={art:{},audio:{}};</script>
@@ -405,11 +405,11 @@ function renderStreetCall(){
   close:()=>go(4),
   accept:()=>{stop();mode='active';call=createLessonConversation();callReciprocal=null;callLine=call.getState().prompt;render();timer=setTimeout(()=>playSeq([callLine.zh]),1000)},
   repeat:()=>{clearTimeout(timer);if(callLine)playSeq([...(callReciprocal?[callReciprocal.zh]:[]),callLine.zh])},
-  reply:(value,tell)=>{const r=call.reply(value);if(!r.accepted){tell(r.message);return}
+  reply:(value,tell)=>{const r=call.reply(value);if(!r.accepted){tell(r.message);return false}
    clearTimeout(timer);status=r.message||'Ответ принят.';callReciprocal=r.reciprocal||null;if(r.panda)callLine=r.panda;
    if(r.kind==='end')mode='ended';
    render();
-   if(r.panda)playSeq([...(r.reciprocal?[r.reciprocal.zh]:[]),r.panda.zh]);}
+   if(r.panda)playSeq([...(r.reciprocal?[r.reciprocal.zh]:[]),r.panda.zh]);return true;}
  });
 }
 function ringtone(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ring=new AC();for(const t of [0,.38,1.23,1.61,2.46,2.84]){const o=ring.createOscillator(),g=ring.createGain(),now=ring.currentTime+t;o.frequency.value=620+(t%1>.3?100:0);g.gain.setValueAtTime(.035,now);g.gain.exponentialRampToValueAtTime(.001,now+.20);o.connect(g);g.connect(ring.destination);o.start(now);o.stop(now+.22)}navigator.vibrate?.([140,80,140,600,140])}catch{}}

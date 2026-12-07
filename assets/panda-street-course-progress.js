@@ -52,10 +52,17 @@
         '<button type="button" data-street-hint>Подсказка</button><p data-street-model hidden>' + escape(response[0]) + ' · ' + escape(response[1]) + '</p>' + status() + '</div>';
     }
 
-    function answer(value) {
+    const isBusyQuestion = cue => /^(?:你)?最近忙(?:啥|什么)呢[？?]?$/.test(cue);
+    const busyReplies = new Set('我有点忙 有点忙 我很忙 很忙 我最近有点忙 我今天有点忙 我最近很忙 最近有点忙 我在上班 在上班 我在工作 在工作 我在学习 在学习 我最近在学习 我最近在上班 我最近在工作 最近在上班 最近在工作 最近在学习 我在加班 在加班 没忙什么 没什么 没忙啥 不太忙 我不太忙'.split(' '));
+    function matches(value) {
       if(!exchanges[turn])return false;
-      const reply = data.words[exchanges[turn][1]][0];
-      if (normalize(value) !== normalize(reply)) return false;
+      const [cue,reply]=exchanges[turn].map(i=>data.words[i]);
+      const text=normalize(value);
+      if(isBusyQuestion(cue[0]))return busyReplies.has(text);
+      return text===normalize(reply[0]);
+    }
+    function answer(value) {
+      if (!matches(value)) return false;
       turn++;
       if (turn === exchanges.length) complete(lesson);
       return true;
@@ -78,12 +85,12 @@
           const recording=new Audio(clip.src);
           if(ui.ownAudio(recording))recording.play().catch(()=>tell?.('Не удалось воспроизвести запись.'));
         };
-        ui.mount({phase:'active',question:cue,hint:response,close,repeat,
+        ui.mount({phase:'active',question:cue,hint:isBusyQuestion(cue[0])?['我有点忙。','Wǒ yǒudiǎn máng.','Я немного занят.']:response,voiceMatch:matches,close,repeat,
           reply:(value,tell)=>{
-            if(!answer(value)){tell('Попробуй ответить по образцу из подсказки.');return}
+            if(!answer(value)){tell('Попробуй ответить по образцу из подсказки.');return false}
             refresh();
-            if(turn<exchanges.length){next();return}
-            ui.mount({phase:'ended',feedback:'Разговор пройден.',close});
+            if(turn<exchanges.length){next();return true}
+            ui.mount({phase:'ended',feedback:'Разговор пройден.',close});return true;
           }});
         repeat();
       }

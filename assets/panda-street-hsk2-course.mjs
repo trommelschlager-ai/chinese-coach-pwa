@@ -381,7 +381,7 @@ function showCallTurn(lesson,index,replies) {
       const reply=normalizeAnswer(value);
       const spokenAge=lesson===1&&index===1?ageReply(value):null;
       if(!spokenAge&&reply!==normalizeAnswer(answer)&&!(lesson===0&&reply===parts.at(-1))){
-        tell('Для этой тренировки попробуй ответить по образцу.');return;
+        tell('Для этой тренировки попробуй ответить по образцу.');return false;
       }
       const full=spokenAge??[answer,answerPy,answerRu];
       const next=[...replies,full];
@@ -391,7 +391,7 @@ function showCallTurn(lesson,index,replies) {
         host.append(' ',button('Дальше',()=>advanceCall(lesson,index,next)));
         return;
       }
-      advanceCall(lesson,index,next);
+      advanceCall(lesson,index,next);return true;
     }});
   repeat();
 }

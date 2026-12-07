@@ -8,11 +8,14 @@ const hang=icon('M5 33C18 16 46 16 59 33l-7 12-11-3-2-9c-5-2-9-2-14 0l-2 9-11 3z
 const answer=icon('M22 8h-9a5 5 0 0 0-5 5c0 23 19 43 43 43a5 5 0 0 0 5-5v-9l-14-6-5 6c-7-3-12-8-15-15l6-5z');
 const hintIcon=icon('M11 23h10m-9 4h8m-6 3h4m-6-10c0-3.1-4-4.1-4-9a8 8 0 1 1 16 0c0 4.9-4 5.9-4 9Z','0 0 32 32','none');
 const esc=s=>String(s??'').replace(/[<>&"']/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[x]));
-let node, clockId, rec, session=0, settings, playing, behind, returnFocus;
-function cancelMic(){const old=rec;rec=null;try{old?.abort()}catch{}}
+let node, clockId, rec, speechTimer, capture, loading=false, localOn=false, session=0, settings, playing, behind, returnFocus;
+const normalize=s=>String(s??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+let localModule;
+const reserve=()=>localModule??=import(new URL('panda-ai-beginner-speech-v1.mjs?v=2',base).href).catch(e=>{localModule=null;throw e;});
+function cancelMic(){clearTimeout(speechTimer);const old=rec;rec=null;try{old?.abort()}catch{}const t=capture;capture=null;t?.r?.cancel();loading=false}
 function silence(){if(playing){playing.pause();playing=null}window.PandaStreetCallVisual?.stop()}
 function dispose(){cancelMic();silence();clearInterval(clockId);if(node){window.PandaStreetCallVisual?.mount(null);node.remove();node=null}if(behind){behind.inert=false;behind=null}if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null}
-function start(){dispose();session=Date.now();settings={py:true,ru:true,rate:1,sound:true}}
+function start(){dispose();localOn=false;session=Date.now();settings={py:true,ru:true,rate:1,sound:true}}
 function ownAudio(a){if(!settings?.sound)return false;silence();playing=a;a.playbackRate=settings.rate;window.PandaStreetCallVisual?.track(a);return true}
 const option=(id,label,mark,pressed='')=>'<button type="button" class="call-tool" data-ui="'+id+'" '+pressed+'><span class="tool-icon">'+mark+'</span><span>'+label+'</span></button>';
 function mount(s){
@@ -30,7 +33,7 @@ function mount(s){
  }else{
   const q=s.question??[];const h=s.hint??[];
   const previous=s.reciprocal?('<div class="call-phrase street-previous-line"><strong lang="zh-Hans">'+esc(s.reciprocal[0])+'</strong><span data-copy="py" '+(settings.py?'':'hidden')+'>'+esc(s.reciprocal[1])+'</span><span data-copy="ru" '+(settings.ru?'':'hidden')+'>'+esc(s.reciprocal[2])+'</span></div>'):'';
-  root.innerHTML='<div class="call-screen active-screen">'+baseContent+'<div class="active-art"><img alt="Panda Street" src="'+images[1]+'"><canvas class="street-call-motion" aria-hidden="true"></canvas></div><div class="active-call-title"><strong>Panda Street</strong><small>Разговор · <time></time></small></div>'+previous+'<div class="call-phrase"><strong lang="zh-Hans">'+esc(q[0])+'</strong><span data-copy="py" '+(settings.py?'':'hidden')+'>'+esc(q[1])+'</span><span data-copy="ru" '+(settings.ru?'':'hidden')+'>'+esc(q[2])+'</span></div><div class="street-call-middle"><button type="button" class="street-call-menu-button" data-ui="menu" aria-label="Меню звонка" aria-expanded="false">⋯</button><div class="street-call-tool-pane" hidden><div class="call-tools">'+option('py','Пиньинь','ā','aria-pressed="'+settings.py+'"')+option('ru','Перевод','文','aria-pressed="'+settings.ru+'"')+option('write','Написать','✎')+option('speed','Скорость '+settings.rate+'×','◷')+option('repeat','Повторить','⟳')+option('sound','Звук','♪','aria-pressed="'+settings.sound+'"')+'</div></div><div class="call-cue" hidden><b>Можно ответить: <span lang="zh-Hans">'+esc(h[0])+'</span></b><small>'+esc(h.slice(1).join(' · '))+'</small></div><form class="call-compose" hidden><label class="call-answer-label"><textarea rows="1" autocomplete="off" placeholder="Напиши по-китайски…" aria-label="Ответ панде"></textarea></label><button class="call-send" type="submit">Отправить</button></form><p class="call-feedback" id="street-shared-feedback" role="status">'+esc(s.feedback)+'</p></div><div class="call-bottom-controls"><button type="button" class="call-bottom" data-call-mic data-ui="mic" aria-pressed="false" aria-label="Говорить"><span>Говорить</span></button><button type="button" class="call-bottom" data-call-hint data-ui="hint" aria-expanded="false">'+hintIcon+'<span>Подсказка</span></button><button type="button" class="call-bottom" data-call-end data-ui="close"><span>Завершить</span></button></div></div>';
+  root.innerHTML='<div class="call-screen active-screen">'+baseContent+'<div class="active-art"><img alt="Panda Street" src="'+images[1]+'"><canvas class="street-call-motion" aria-hidden="true"></canvas></div><div class="active-call-title"><strong>Panda Street</strong><small>Разговор · <time></time></small></div>'+previous+'<div class="call-phrase"><strong lang="zh-Hans">'+esc(q[0])+'</strong><span data-copy="py" '+(settings.py?'':'hidden')+'>'+esc(q[1])+'</span><span data-copy="ru" '+(settings.ru?'':'hidden')+'>'+esc(q[2])+'</span></div><div class="street-call-middle"><button type="button" class="street-call-menu-button" data-ui="menu" aria-label="Меню звонка" aria-expanded="false">⋯</button><div class="street-call-tool-pane" hidden><div class="call-tools">'+option('py','Пиньинь','ā','aria-pressed="'+settings.py+'"')+option('ru','Перевод','文','aria-pressed="'+settings.ru+'"')+option('write','Написать','✎')+option('speed','Скорость '+settings.rate+'×','◷')+option('repeat','Повторить','⟳')+option('sound','Звук','♪','aria-pressed="'+settings.sound+'"')+'</div><button type="button" class="street-call-local-option" data-ui="local">'+(localOn?'Вернуться к браузерному вводу':'Распознать на устройстве (~38 МБ)')+'</button></div><div class="call-cue" hidden><b>Можно ответить: <span lang="zh-Hans">'+esc(h[0])+'</span></b><small>'+esc(h.slice(1).join(' · '))+'</small></div><form class="call-compose" hidden><label class="call-answer-label"><textarea rows="1" autocomplete="off" placeholder="Напиши по-китайски…" aria-label="Ответ панде"></textarea></label><button class="call-send" type="submit">Отправить</button></form><p class="call-feedback" id="street-shared-feedback" role="status">'+esc(s.feedback)+'</p><button type="button" class="street-call-local-quick" data-ui="local" hidden>Распознать на устройстве (~38 МБ)</button></div><div class="call-bottom-controls"><button type="button" class="call-bottom" data-call-mic data-ui="mic" aria-pressed="false" aria-label="Говорить"><span>Говорить</span></button><button type="button" class="call-bottom" data-call-hint data-ui="hint" aria-expanded="false">'+hintIcon+'<span>Подсказка</span></button><button type="button" class="call-bottom" data-call-end data-ui="close"><span>Завершить</span></button></div></div>';
  }
  if(!behind){const main=document.querySelector('main');if(main&&!main.inert){returnFocus=document.activeElement;behind=main;main.inert=true}}
  document.body.append(root);
@@ -39,6 +42,46 @@ function mount(s){
  const $=sel=>root.querySelector(sel);
  const tell=text=>{const el=$('[role=status]');if(el)el.textContent=text};
  const showWrite=()=>{const f=$('form');f.hidden=false;$('.street-call-tool-pane').hidden=true;$('[data-ui=menu]').setAttribute('aria-expanded','false');return f.elements[0]};
+ const live=()=>root===node&&root.isConnected&&s.phase==='active';
+ const mic=(on)=>{const b=$('[data-ui=mic]');const label=on?'Стоп':'Говорить';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',label);b.firstElementChild.textContent=label};
+ const offer=(message)=>{tell(message);if(!localOn)$('.street-call-local-quick').hidden=false};
+ const result=(text,confidence=null,final=true)=>{
+  if(!live())return;
+  const value=String(text??'').trim().slice(0,120),key=normalize(value);
+  if(!/[\u3400-\u9fff]/u.test(key)){offer('Не разобрал китайские слова. Можно повторить или включить распознавание на устройстве.');return}
+  const known=s.voiceMatch?s.voiceMatch(value):key===normalize(s.hint?.[0]);
+  if(final&&known&&(confidence===null||confidence>=.55)&&s.reply?.(value,tell)===true)return;
+  showWrite().value=value;
+  offer('Панда услышала неуверенно. Повтори или проверь текст перед отправкой.');
+ };
+ async function toggleLocal(){
+  if(!live()||loading||capture||rec)return;
+  if(localOn){
+   localOn=false;tell('Распознавание в браузере включено.');
+  }else{
+   loading=true;tell('Загружаю распознавание на устройстве…');
+   try{await (await reserve()).prepareBeginnerReserve();if(!live())return;localOn=true;$('.street-call-local-quick').hidden=true;tell('Готово. Нажми «Говорить», скажи фразу и нажми «Стоп».')}
+   catch{if(live())offer('Не удалось загрузить модель. Можно повторить попытку.')}
+   finally{if(live())loading=false}
+  }
+  if(live())$('.street-call-local-option').textContent=localOn?'Вернуться к браузерному вводу':'Распознать на устройстве (~38 МБ)';
+ }
+ async function startLocal(){
+  if(capture){capture.r?.stop();return}
+  silence();
+  const t={r:null};capture=t;
+  try{
+   const m=await reserve();if(!live()||capture!==t)return;
+   t.r=m.recordBeginnerReserve();
+   if(!await t.r.ready){if(live()&&capture===t)tell('Нет доступа к микрофону. Проверь разрешение в Chrome.');return}
+   if(!live()||capture!==t)return;
+   mic(true);tell('Слушаю. Скажи фразу и нажми «Стоп».');
+   const blob=await t.r.result;if(!live()||capture!==t)return;
+   mic(false);tell('Разбираю запись на устройстве…');
+   const text=await m.transcribeBeginnerReserve(blob);if(live()&&capture===t)result(text);
+  }catch{if(live()&&capture===t)tell('Не удалось разобрать запись. Попробуй ещё раз.')}
+  finally{if(capture===t){capture=null;if(live())mic(false)}}
+ }
  if(s.phase==='active'){
   const time=$('time');
   function clock(){const n=Math.max(0,Math.floor((Date.now()-session)/1000));time.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
@@ -58,15 +101,36 @@ function mount(s){
    case 'repeat':s.repeat?.(tell);break;
    case 'speed':{const opts=[1,.85,1.15];settings.rate=opts[(opts.indexOf(settings.rate)+1)%opts.length];b.lastElementChild.textContent='Скорость '+settings.rate+'×';if(playing)playing.playbackRate=settings.rate;break}
    case 'sound':settings.sound=!settings.sound;b.setAttribute('aria-pressed',settings.sound);if(!settings.sound)silence();break;
+   case 'local':toggleLocal();break;
    case 'mic':{
-    if(rec){try{rec.stop()}catch{cancelMic()}return}
+    if(loading)break;
+    if(localOn){startLocal();break}
+    if(rec){try{rec.stop()}catch{cancelMic();mic(false)}break}
     const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!R){showWrite().focus();tell('Микрофон недоступен. Можно написать ответ.');return}
-    silence();const r=rec=new R();r.lang='zh-CN';r.interimResults=false;
-    const finish=()=>{if(rec!==r)return false;rec=null;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Говорить');b.firstElementChild.textContent='Говорить';return true};
-    r.onresult=ev=>{if(!finish())return;const text=ev.results[ev.resultIndex]?.[0]?.transcript?.trim();if(text){showWrite().value=text;tell('Проверь распознанный текст и нажми «Отправить».')}else tell('Речь не распознана. Попробуй ещё раз.')};
-    r.onerror=r.onend=()=>{if(finish())tell('Речь не распознана. Попробуй ещё раз или напиши ответ.')};
-    try{r.start();b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','Стоп');b.firstElementChild.textContent='Стоп';tell('Слушаю…')}catch{if(finish())tell('Не удалось включить микрофон.')}
+    if(!R){offer('Браузер не поддерживает голосовой ввод. Включи распознавание на устройстве.');break}
+    silence();const r=rec=new R();r.lang='zh-CN';r.interimResults=true;r.maxAlternatives=3;
+    let interim='';
+    const valid=()=>rec===r&&live();
+    function finish(){
+     if(!valid())return false;
+     clearTimeout(speechTimer);rec=null;r.onresult=r.onerror=r.onnomatch=r.onend=null;
+     try{r.abort()}catch{}mic(false);return true;
+    }
+    function empty(message){
+     if(!finish())return;
+     if(interim)result(interim,null,false);else offer(message);
+    }
+    r.onresult=ev=>{
+     if(!valid())return;
+     const item=ev.results?.[ev.resultIndex??0],best=item?.[0];
+     if(!best?.transcript)return;
+     if(item.isFinal===false){interim=best.transcript;tell('Слышу: '+interim);return}
+     if(finish())result(best.transcript,Number.isFinite(best.confidence)&&best.confidence>0?best.confidence:null);
+    };
+    r.onnomatch=()=>empty('Не разобрал слова. Попробуй распознавание на устройстве.');
+    r.onerror=e=>empty(e.error==='not-allowed'?'Нет доступа к микрофону. Проверь разрешение в Chrome.':'Браузер не вернул слова. Попробуй распознавание на устройстве.');
+    r.onend=()=>{clearTimeout(speechTimer);speechTimer=setTimeout(()=>empty('Браузер не вернул слова. Попробуй распознавание на устройстве.'),1800)};
+    try{r.start();mic(true);tell('Слушаю. Скажи ответ по-китайски.');speechTimer=setTimeout(()=>{if(valid())try{r.stop();if(valid()){clearTimeout(speechTimer);speechTimer=setTimeout(()=>empty('Не услышал ответ. Попробуй ещё раз.'),2700)}}catch{empty('Не удалось завершить запись.')}},11500)}catch{empty('Микрофон не запустился. Проверь разрешение в Chrome.')}
     break;
    }
   }
