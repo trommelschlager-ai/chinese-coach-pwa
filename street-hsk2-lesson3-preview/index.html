@@ -1364,17 +1364,17 @@ function playExact(zh){const src=exactClip(zh);if(!src)return;stopAudio();const 
 function audioBtn(zh){const src=exactClip(zh),b=btn("Слушать",()=>playExact(zh),"audio",!src);b.setAttribute("aria-label",src?"Прослушать: "+zh:"Ожидается утверждённая запись: "+zh);b.title=src?"Прослушать":"Ожидается утверждённая запись";return b}
 const streetCoverStandard=Object.freeze({ratio:[941,1672],tiles:[[2.9,52.4,45.8,8.5],[50.8,52.4,46.6,8.5],[2.9,61.7,45.8,8.4],[50.8,61.7,46.6,8.4],[2.9,70.8,45.8,8.5],[50.8,70.8,46.6,8.5],[2.9,80,45.8,8.5],[50.8,80,46.6,8.5]],start:[4.0,90.3,92.0,8.0]});
 const coverBox=([x,y,w,h])=>'--cover-x:'+x+'%;--cover-y:'+((y*1672+9600)/1768)+'%;--cover-w:'+w+'%;--cover-h:'+(h*1672/1768)+'%';
-const defaults=()=>({page:0,built:{},quiz:{},challenge:{},responses:{},attempts:{},oralPractice:{},listen:{},produce:{},exam:{},deferred:{}});
+const defaults=()=>({page:0,built:{},quiz:{},challenge:{},responses:{},attempts:{},oralPractice:{},listen:{},produce:{},exam:{},deferred:{},challengeWritten:{}});
 let state=defaults();try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&typeof saved==="object")state={...state,...saved};}catch{}
 if(!Number.isInteger(state.page)||state.page<0||state.page>7)state.page=0;
-for(const k of ["built","quiz","challenge","responses","attempts","oralPractice","listen","produce","exam","deferred"])if(!state[k]||typeof state[k]!=="object"||Array.isArray(state[k]))state[k]={};
+for(const k of ["built","quiz","challenge","responses","attempts","oralPractice","listen","produce","exam","deferred","challengeWritten"])if(!state[k]||typeof state[k]!=="object"||Array.isArray(state[k]))state[k]={};
 let tab=0,example=0,picked=[],message="",good=false,challengeIndex=0,showHint=false,challengeMode="test";
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{}};
 const el=(tag,cls="",value="")=>{const x=document.createElement(tag);x.className=cls;x.textContent=value;return x};
 const btn=(value,fn,cls="",disabled=false)=>{const x=el("button","btn "+(cls==="gold"?"primary":cls),value);x.type="button";x.disabled=disabled;x.addEventListener("click",fn);return x};
 const panel=(...children)=>{const x=el("section","card stack");x.append(...children);return x};
 const phrase=(p)=>{const x=el("div","say"),copy=el("div","stack");const zh=el("div","zh",p[0]);zh.lang="zh-Hans";copy.append(zh,el("div","pinyin",p[1]),el("div","ru",p[2]));x.append(copy,audioBtn(p[0]));return x};
-const go=(n,mode="test")=>{stopAudio();cancelRecording();challengeMode=mode;state.page=n;tab=0;example=0;picked=[];message="";showHint=false;if(n===6){const next=challengeTasks.findIndex((_,i)=>!state.challenge[i]);challengeIndex=next<0?0:next;}save();render();window.scrollTo(0,0)};
+const go=(n,mode="test")=>{stopAudio();cancelRecording();challengeMode=mode;state.page=n;tab=0;example=0;picked=[];message="";showHint=false;if(n===6){const next=challengeTasks.findIndex((_,i)=>!state.challengeWritten[i]);challengeIndex=next<0?0:next;}save();render();window.scrollTo(0,0)};
 const count=o=>Object.values(o).filter(x=>x===true).length;
 const completed=i=>state.built[i]===true&&state.quiz[i]===true&&state.listen[i]===true&&[0,1].every(j=>state.produce[i+":"+j]===true)&&(state.oralPractice[i]===true||state.deferred[i]===true);
 const noteAttempt=(kind,i,ok)=>{const k=kind+":"+i;if(!state.attempts[k])state.attempts[k]=ok?"first":"retry";save()};
@@ -1488,6 +1488,27 @@ function examPanel(){
  return box;
 }
 
+
+const challengeVariants=[
+ ["我最近又忙又累","我最近又累又忙","最近我又忙又累","最近又忙又累"],
+ ["你说得真好","你说得很好","你说得太好了"],
+ ["我们一边喝茶一边聊天","我们一边聊天一边喝茶","我们一边喝茶一边聊"],
+ ["我一工作就忘了时间","我一工作就忘记时间","我一开始工作就忘了时间","我一开始工作就忘记时间"],
+ ["虽然很累但是很开心","虽然我很累但是我很开心","虽然很累但很开心","虽然很累很开心","虽然我很累但很开心"]
+];
+const challengeComplete=()=>challengeTasks.every((_,i)=>state.challengeWritten[i]===true);
+const examComplete=()=>examAudit.every((_,i)=>state.exam[i]===true);
+const courseComplete=()=>L.pages.every((_,i)=>completed(i))&&challengeComplete()&&examComplete();
+function writtenChallenge(){
+ const i=challengeIndex,t=challengeTasks[i],key="challenge:"+i,q=[t.q,challengeVariants[i]],box=panel(el("small","","Самостоятельный ответ "+(i+1)+"/5"),el("p","muted","Переведи без списка вариантов и самостоятельно выбери конструкцию."));
+ const input=el("textarea","response");input.placeholder="Напиши по-китайски";input.value=state.responses[key]||"";input.addEventListener("input",()=>{state.responses[key]=input.value;save()});
+ box.append(el("h2","",q[0]),input,btn("Проверить",()=>{const ok=q[1].some(v=>normAudit(v)===normAudit(input.value));noteAttempt("challengeWritten",i,ok);if(ok){state.challengeWritten[i]=true;save()}report(ok?"Верно!":"Не совпало с предусмотренными ответами. Попробуй снова или сравни с образцом.",ok)},"gold"));
+ if(state.challengeWritten[i])box.append(phrase([t.target,L.pages[i].examples.find(e=>e[0]===t.target)?.[1]||"",t.q]));
+ else{const d=el("details");d.append(el("summary","","Подсказка"),el("p","","Конструкция: "+L.pages[i].pattern),el("p","zh",t.target));box.append(d)}
+ const nav=el("div","row");nav.append(btn("‹ Назад",()=>{challengeIndex--;message="";render()},"",i===0),btn("Следующее ›",()=>{challengeIndex++;message="";render()},"gold",!state.challengeWritten[i]||i===4));box.append(nav);
+ return box
+}
+
 function render(){
  app.replaceChildren();const n=state.page;if(n===0){renderCover();return;}
  const page=el("div","page grammar-page");page.setAttribute("data-stage","grammar");app.append(page);
@@ -1501,13 +1522,13 @@ function render(){
  if(tab===3){const q=panel(el("h2","","Проверь грамматику"),el("p","",p.quiz.q));p.quiz.choices.forEach((v,j)=>q.append(btn(v,()=>{const ok=j===p.quiz.correct;noteAttempt("quiz",i,ok);if(ok){state.quiz[i]=true;save()}report(ok?"Верно!":"Попробуй ещё раз.",ok)})));if(state.quiz[i])q.append(el("p","success","✓ Задание пройдено"));main.append(q,btn("К произношению",()=>{tab=4;message="";render()},"gold",!state.quiz[i]));}
  if(tab===4){main.append(recordPanel(p,i),btn("К аудированию",()=>{cancelRecording();tab=5;render()},"gold",!state.oralPractice[i]&&!state.deferred[i]));}if(tab===5){main.append(listenPanel(i),btn("К самостоятельным фразам",()=>{tab=6;render()},"gold",!state.listen[i]));}if(tab===6){main.append(productionPanel(i));}
  }
- else if(n===6){main.append(el("h1","",challengeMode==="oral"?"Ответь панде":"Street Challenge"));const modes=el("div","actions");modes.append(btn("Задания",()=>{challengeMode="test";message="";showHint=false;render()},challengeMode==="test"?"gold":""),btn("Разговор",()=>{challengeMode="oral";message="";showHint=false;render()},challengeMode==="oral"?"gold":""));main.append(modes);if(challengeMode==="test"){const t=challengeTasks[challengeIndex],c=panel(el("small","","Задание "+(challengeIndex+1)+"/5"),el("h2","",t.q),el("small","", "Выбери конструкцию самостоятельно."));t.choices.forEach(v=>c.append(btn(v,()=>{const ok=v===t.target;noteAttempt("challenge",challengeIndex,ok);if(ok){state.challenge[challengeIndex]=true;save()}report(ok?"Верно!":"Выбери именно изученную конструкцию.",ok)})));const nav=el("div","row");nav.append(btn("‹ Назад",()=>{challengeIndex--;message="";showHint=false;render()},"",challengeIndex===0),btn("Следующее ›",()=>{challengeIndex++;message="";showHint=false;render()},"gold",!state.challenge[challengeIndex]||challengeIndex===4));c.append(nav);if(state.challenge[challengeIndex])c.append(el("small","success","✓ Задание пройдено"));main.append(c);}else{
+ else if(n===6){main.append(el("h1","",challengeMode==="oral"?"Ответь панде":"Street Challenge"));const modes=el("div","actions");modes.append(btn("Задания",()=>{challengeMode="test";message="";showHint=false;render()},challengeMode==="test"?"gold":""),btn("Разговор",()=>{challengeMode="oral";message="";showHint=false;render()},challengeMode==="oral"?"gold":""));main.append(modes);if(challengeMode==="test"){main.append(writtenChallenge());}else{
  const p=L.pages[challengeIndex],oral=panel(el("h2","","Ответь панде"),phrase(p.prompt),el("small","","В звонке можно ответить голосом или текстом. Шкала показывает высоту голоса, не ставит оценку."));const call=btn("☎ Открыть звонок",openStreetCall,"gold");call.dataset.l03Call="";oral.append(call);const input=el("textarea","response");input.placeholder="Запиши свой ответ по-китайски";input.value=state.responses[challengeIndex]||"";input.setAttribute("aria-label","Ответ по-китайски");input.addEventListener("input",()=>{state.responses[challengeIndex]=input.value;save()});oral.append(input,btn("Образец для самопроверки",()=>{showHint=!showHint;render()}));if(showHint)oral.append(phrase(p.oralSample));const turn=el("div","actions");turn.append(btn("‹",()=>{challengeIndex--;showHint=false;render()},"",challengeIndex===0),el("small","",(challengeIndex+1)+"/5"),btn("›",()=>{challengeIndex++;showHint=false;render()},"",challengeIndex===4));oral.append(turn);main.append(oral);}}
- else{main.append(examPanel(),el("h1","","Итоги"),panel(el("h2","","Результат"),el("p","","Конструкторы: "+count(state.built)+"/5"),el("p","","Грамматика: "+count(state.quiz)+"/5"),el("p","","Street Challenge: "+count(state.challenge)+"/5"),el("p","","Аудирование: "+count(state.listen)+"/5"),el("p","","Самостоятельные фразы: "+Object.keys(state.produce).filter(k=>/^\d:\d$/.test(k)&&state.produce[k]).length+"/10"),el("p","","Экзамен: "+count(state.exam)+"/12"),el("p","muted","Отложено произношение: "+L.pages.filter((_,i)=>state.deferred[i]&&!state.oralPractice[i]).length+"/5"),el("p","","Практика записи: "+L.pages.filter((_,i)=>state.oralPractice[i]).length+"/5 (без оценки тонов)"),el("p","muted",E.completed(L.pages,state.built,i=>i)&&E.completed(L.pages,state.quiz,i=>i)&&E.completed(challengeTasks,state.challenge,i=>i)?"Все 15 проверяемых заданий выполнены.":"Не все проверяемые задания выполнены."),el("p","muted","Ответы в свободной форме не оценены автоматически."),el("p","muted","Записи: "+recordingCatalog.filter(x=>x.src&&x.status!=="missing").length+"/"+recordingCatalog.length+". Оценка тонов пока не подключена.")),panel(el("h2","","Повтори конструкции"),...L.pages.map((p,i)=>btn(p.pattern,()=>go(i+1)))),btn("Сбросить прогресс",()=>{if(confirm("Начать урок заново?")){state=defaults();challengeIndex=0;save();go(0)}}));}
+ else{main.append(examPanel(),el("h1","","Итоги"),panel(el("h2","","Результат"),el("p","","Конструкторы: "+count(state.built)+"/5"),el("p","","Грамматика: "+count(state.quiz)+"/5"),el("p","","Street Challenge: "+count(state.challengeWritten)+"/5"),el("p","","Аудирование: "+count(state.listen)+"/5"),el("p","","Самостоятельные фразы: "+Object.keys(state.produce).filter(k=>/^\d:\d$/.test(k)&&state.produce[k]).length+"/10"),el("p","","Экзамен: "+count(state.exam)+"/12"),el("p","muted","Отложено произношение: "+L.pages.filter((_,i)=>state.deferred[i]&&!state.oralPractice[i]).length+"/5"),el("p","","Практика записи: "+L.pages.filter((_,i)=>state.oralPractice[i]).length+"/5 (без оценки тонов)"),el("p","muted",courseComplete()?"Учебные задания завершены. Отложенная устная практика не считается оценённой.":"Не все обязательные задания выполнены."),el("p","muted","Ответы в свободной форме не оценены автоматически."),el("p","muted","Записи: "+recordingCatalog.filter(x=>x.src&&x.status!=="missing").length+"/"+recordingCatalog.length+". Оценка тонов пока не подключена.")),panel(el("h2","","Повтори конструкции"),...L.pages.map((p,i)=>btn(p.pattern,()=>go(i+1)))),btn("Сбросить прогресс",()=>{if(confirm("Начать урок заново?")){state=defaults();challengeIndex=0;save();go(0)}}));}
  if(message){const s=el("p","status "+(good?"success":"error"),message);s.setAttribute("role","status");main.append(s)}
- const foot=el("nav","nav");foot.setAttribute("aria-label","Навигация по уроку");foot.append(btn("Назад",()=>go(n-1),"",n===0));if(n<7)foot.append(btn(n===0?"Начать урок":n===6?"Итоги":"Далее",()=>go(n+1),"gold",n>=1&&n<=5?!completed(n-1):n===6?count(state.challenge)!==5:false));else foot.append(btn("На обложку",()=>go(0),"gold"));page.append(foot);
+ const foot=el("nav","nav");foot.setAttribute("aria-label","Навигация по уроку");foot.append(btn("Назад",()=>go(n-1),"",n===0));if(n<7)foot.append(btn(n===0?"Начать урок":n===6?"Итоги":"Далее",()=>go(n+1),"gold",n>=1&&n<=5?!completed(n-1):n===6?!challengeComplete():false));else foot.append(btn("На обложку",()=>go(0),"gold"));page.append(foot);
 }
-if(state.page>1&&state.page<7){const first=L.pages.findIndex((_,i)=>!completed(i));if(first>=0&&first+1<state.page)state.page=first+1;}if(state.page===6){const next=challengeTasks.findIndex((_,i)=>!state.challenge[i]);challengeIndex=next<0?0:next;}
+if(state.page>1&&state.page<=7){const first=L.pages.findIndex((_,i)=>!completed(i));if(first>=0&&first+1<state.page)state.page=first+1;}if(state.page===7&&!challengeComplete())state.page=6;if(state.page===6){const next=challengeTasks.findIndex((_,i)=>!state.challengeWritten[i]);challengeIndex=next<0?0:next;}
 window.addEventListener("pagehide",()=>{window.PandaStreetSharedCall?.dispose();stopAudio();cancelRecording()});
 render();
 </script></body></html>
