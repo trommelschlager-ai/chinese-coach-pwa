@@ -81,7 +81,9 @@
  }
  function tick(now){
   raf=0;if(!canvas?.isConnected||!holder?.isConnected||reduced.matches)return;
-  const glint=mark<0?-1:(now-mark-500)/950;
+  // Preserve the first sweep and its cadence across dialog re-renders.
+  const elapsed=now-mark-500;
+  const glint=mark<0||elapsed<0?-1:(elapsed%6000)/950;
   const busy=(source?.playing&&!source.audio.paused&&!source.audio.ended)||!!tts||prev>.018||(glint>=0&&glint<=1);
   // 30 paints/sec at most; in the long idle gap don't keep waking the GPU.
   if(now-lastPaint<32){raf=requestAnimationFrame(tick);return;}
