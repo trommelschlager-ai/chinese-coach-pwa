@@ -4229,6 +4229,8 @@
     "./assets/street-hsk2-l02/audio-1.js",
     "./assets/street-hsk2-l02/audio-2.js",
     "./assets/street-hsk2-l02/audio-3.js",
-    "./assets/street-hsk2-l02/audio-4.js"
+    "./assets/street-hsk2-l02/audio-4.js",
+    "./assets/panda-ai-call-reference-v3.mjs?v=8",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=36"
   ]
 }

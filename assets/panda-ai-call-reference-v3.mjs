@@ -7,9 +7,9 @@ const PORTRAIT=new URL('./panda-ai-call-portrait-20261207.webp',import.meta.url)
 const ART=new URL('./panda-ai-call-art-20261204/',import.meta.url);
 const URLS={incoming:new URL('locked-incoming.webp',ART).href,active:new URL('locked-active.webp',ART).href,patch:new URL('dynamic-sprites.webp',ART).href,clean:new URL('./panda-ai-call-approved-20261206/call-background-empty-696.png',import.meta.url).href};
 const G={"sourceHeight":1536,"patchWidth":696,"patchHeight":749,"patches":{"active-badge-level":[0,0,180,61],"active-badge-lesson":[0,61,178,61],"active-timer":[0,122,257,60],"active-phase":[0,182,220,35],"active-question":[0,217,656,209],"active-speed":[0,426,132,131],"active-speak":[0,557,200,192]},"phases":{"incoming":{"width":694,"height":1536,"offsetY":0,"rects":{"hero":[0,120,694,685],"title":[50,836,594,78],"subtitle":[160,924,374,55],"decline":[83,1036,229,258],"answer":[379,1036,230,258]}},"active":{"width":694,"height":1536,"offsetY":0,"rects":{"back":[20,20,91,92],"settings":[578,20,92,92],"badge-level":[166,120,180,61],"badge-lesson":[350,120,178,61],"timer":[218,185,257,60],"phase":[240,249,220,35],"hero":[0,285,694,685],"question":[20,970,656,209],"pinyin":[24,1179,132,131],"translation":[156,1179,128,131],"repeat":[284,1179,128,131],"hint":[412,1179,128,131],"speed":[540,1179,132,131],"speak":[47,1310,200,192],"text":[247,1310,200,192],"hangup":[447,1310,200,192]}}}};
-const SEL={incoming:{hero:'.pgc-incoming .pgc-hero',title:'.pgc-incoming h1',subtitle:'.pgc-incoming > p:first-of-type',decline:'.pgc-decline',answer:'.pgc-answer'},active:{back:'.pgc-back',settings:'.pgc-settings','badge-level':'.pgc-badges b','badge-lesson':'.pgc-badges span',timer:'.pgc-timer',phase:'.pgc-phase',hero:'.pgc-active .pgc-hero',question:'.pgc-question',pinyin:'.pgc-pinyin-toggle',translation:'.pgc-translation-toggle',repeat:'.pgc-repeat',hint:'.pgc-hint',speed:'.pgc-speed',speak:'.pgc-speak',hangup:'.pgc-hangup',text:'.pgc-text summary'}};
+const SEL={incoming:{hero:'.pgc-incoming .pgc-hero',title:'.pgc-incoming h1',subtitle:'.pgc-incoming > p:first-of-type',decline:'.pgc-decline',answer:'.pgc-answer'},active:{back:'.pgc-back',settings:'.pgc-settings','badge-level':'.pgc-badges b','badge-lesson':'.pgc-badges span',timer:'.pgc-timer',phase:'.pgc-phase',hero:'.pgc-active .pgc-hero',question:'.pgc-question',pinyin:'.pgc-pinyin-toggle',translation:'.pgc-translation-toggle',repeat:'.pgc-repeat',hint:'.pgc-write-menu',speed:'.pgc-speed',speak:'.pgc-speak',hangup:'.pgc-hangup',text:'.pgc-hint'}};
 const GAPS={incoming:[[0,120],[1310,1536]],active:[[0,20],[112,120],[181,185],[245,249],[284,285],[1502,1536]]};
-const fixedArtwork=new Set(['title','subtitle','decline','answer','repeat','hint','hangup','text']);
+const fixedArtwork=new Set(['title','subtitle','decline','answer','repeat','hint','hangup']);
 const load=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Missing approved reference artwork'));img.src=src;});
 function partition(phase){
  const {width,height,rects}=G.phases[phase],boxes=Object.values(rects),edges=[0,height,...boxes.flatMap(([,y,,h])=>[y,y+h]),...GAPS[phase].flat()];
@@ -46,7 +46,14 @@ function applyNew(root){
  const advanced=document.createElement('button');advanced.type='button';advanced.className='pgc-call-tool-advanced';advanced.textContent='Настройки';advanced.setAttribute('aria-label','Дополнительные настройки звонка');
  head.append(dismiss,heading,advanced);pane.append(head);
  const actions=document.createElement('div');actions.className='pgc-call-tool-grid';
- actions.append(q(SEL.active.pinyin),q(SEL.active.translation),q(SEL.active.hint),q(SEL.active.speed),q(SEL.active.repeat),speaker);
+ const primaryHint=q('.pgc-hint');
+ primaryHint.classList.add('pgc-main-hint');
+ primaryHint.setAttribute('aria-label','Подсказка');
+ primaryHint.querySelector('i').innerHTML='<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 23h10m-9 4h8m-6 3h4m-6-10c0-3.1-4-4.1-4-9a8 8 0 1 1 16 0c0 4.9-4 5.9-4 9Z"/></svg>';
+ active.append(primaryHint);
+ const writer=document.createElement('button');writer.type='button';writer.className='pgc-write-menu';writer.setAttribute('aria-label','Написать');
+ writer.innerHTML='<i aria-hidden="true">✎</i><span>Написать</span>';
+ actions.append(q(SEL.active.pinyin),q(SEL.active.translation),writer,q(SEL.active.speed),q(SEL.active.repeat),speaker);
  pane.append(actions);active.append(pane);
  trigger.textContent='⋯';trigger.setAttribute('aria-label','Меню звонка');trigger.setAttribute('aria-controls',pane.id);trigger.setAttribute('aria-expanded','false');
  active.append(trigger);
@@ -55,7 +62,14 @@ function applyNew(root){
  dismiss.onclick=()=>setPane(false,true);
  advanced.onclick=()=>{setPane(false);options.showModal()};
  options.addEventListener('close',()=>trigger.focus({preventScroll:true}));
- for(const key of ['hint','repeat'])q(SEL.active[key]).addEventListener('click',()=>setPane(false),{capture:true});
+ for(const button of [primaryHint,q(SEL.active.repeat)])button.addEventListener('click',()=>setPane(false),{capture:true});
+ writer.onclick=()=>{
+  const bridge=window.PandaApprovedBridge337;
+  if(!bridge||bridge.snapshot().active||bridge.callPilot?.tone?.()?.status==='recording')return;
+  setPane(false);
+  const composer=q('.pgc-text');composer.open=true;
+  composer.querySelector('input').focus({preventScroll:true});
+ };
  const lightDismiss=e=>{if(!pane.hidden&&!pane.contains(e.target)&&e.target!==trigger)setPane(false)};
  const closeKey=e=>{if(e.key==='Escape'&&!pane.hidden){e.preventDefault();setPane(false,true)}};
  root.addEventListener('pointerdown',lightDismiss);root.addEventListener('keydown',closeKey);
@@ -63,9 +77,9 @@ function applyNew(root){
  q('.pgc-hangup').setAttribute('aria-label','Завершить');
  q('.pgc-phase').classList.add('pgc-call-sr-only');
  for(const k of ['badge-level','badge-lesson']){q(SEL.active[k]).classList.add('pgc-call-sr-only');}
- q('.pgc-text summary').setAttribute('aria-label','Написать');
+ q('.pgc-text summary').hidden=true;
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=6',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=7',import.meta.url).href;document.head.append(style);
  // A very small, unit-sum detail filter: no second photo, no added lights.
  const defs=document.createElementNS('http://www.w3.org/2000/svg','svg');
  defs.setAttribute('width','0');defs.setAttribute('height','0');defs.setAttribute('aria-hidden','true');
