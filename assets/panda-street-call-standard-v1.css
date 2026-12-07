@@ -63,7 +63,7 @@
  position:absolute;z-index:2;display:grid;place-items:center;color:#fbf0d4;text-shadow:none;pointer-events:none
 }
 .app[data-step="9"] .call-bottom-controls [data-call-hint]>svg{left:33%;width:34%;top:22%;height:34%;overflow:visible}
-.app[data-step="9"] .call-bottom-controls [data-call-hint]>span{top:61%;left:6%;width:88%;font:770 clamp(10px,3.4vw,14px)/1 system-ui}
+.app[data-step="9"] .call-bottom-controls [data-call-hint]>span{top:61%;left:6%;width:88%;font:770 clamp(9.5px,min(3.55vw,1.72dvh),12.5px)/1 system-ui;white-space:nowrap}
 @media(max-height:700px){
  .app[data-step="9"] .active-screen{gap:3px}
  .app[data-step="9"] .active-art{height:min(53vw,30dvh,214px);min-height:74px}
