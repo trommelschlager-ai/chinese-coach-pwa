@@ -61,3 +61,20 @@ test('memory cache bounded',async()=>{
  for(const text of ['一','二','三'])await engine.resolve({mode:'street',text,allowCache:true});
  assert.equal(cache.size,2);
 });
+
+test('429 pauses new network calls but keeps approved and cached audio available',async()=>{
+ let now=1000,calls=0;const cache=new Map();const provider={id:'limited',async synthesize({text}){calls++;if(text==='限流')throw Object.assign(Error('limited'),{status:429,retryAfterMs:90000});return audio();}};
+ const engine=createVoiceEngine({provider,cache,clock:()=>now,enableGeneration:true,approved:{classic:t=>t==='原声'?{src:'approved.mp3'}:null}});
+ const q=text=>({mode:'classic',text,allowCache:true});
+ assert.equal((await engine.resolve(q('缓存'))).origin,'generated');assert.equal((await engine.resolve(q('限流'))).status,'unavailable');
+ assert.equal((await engine.resolve(q('新句子'))).reason,'cooldown');assert.equal((await engine.resolve(q('缓存'))).origin,'cache');assert.equal((await engine.resolve(q('原声'))).origin,'approved');assert.equal(calls,2);assert.equal(engine.stats().cooldownMs,90000);
+ now+=90001;assert.equal((await engine.resolve(q('新句子'))).origin,'generated');assert.equal(calls,3);assert.equal(engine.stats().blocked,1);
+});
+test('403 prevents repeated requests for five minutes without changing voice',async()=>{
+ let calls=0;const engine=createVoiceEngine({enableGeneration:true,clock:()=>1000,provider:{id:'denied',async synthesize(){calls++;throw Object.assign(Error('denied'),{status:403})}}});
+ await engine.resolve({mode:'classic',text:'一'});assert.equal((await engine.resolve({mode:'street',text:'二'})).reason,'cooldown');assert.equal(calls,1);assert.equal(engine.stats().cooldownMs,300000);
+});
+test('limits simultaneous different utterances while duplicates share a job',async()=>{
+ let finish,calls=0;const engine=createVoiceEngine({enableGeneration:true,maxConcurrent:1,provider:{id:'slow',synthesize(){calls++;return new Promise(r=>finish=r)}}});
+ const q={mode:'classic',text:'你好'};const a=engine.resolve(q),b=engine.resolve(q);assert.equal((await engine.resolve({mode:'street',text:'你好'})).reason,'busy');finish(audio());await Promise.all([a,b]);assert.equal(calls,1);assert.equal(engine.stats().active,0);
+});

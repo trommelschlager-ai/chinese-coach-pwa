@@ -43,7 +43,7 @@ export function createCallVoicePlayer({resolveLine,chooseReaction,audioFactory=s
    }
    let lineResult=null;
    if(exact?.src){
-    lineResult=await playClip(exact.src,generated?.origin==="generated"?1:speed,token,{hanzi:typeof line==='string'?line:(line.hanzi||line.panda||text),pinyin:line?.pinyin||'',ru:line?.ru||''});
+    lineResult=await playClip(exact.src,["generated","cache"].includes(generated?.origin)?1:speed,token,{hanzi:typeof line==='string'?line:(line.hanzi||line.panda||text),pinyin:line?.pinyin||'',ru:line?.ru||''});
     if(token!==generation)return {status:"cancelled",reactionResult};
    }
    return {status:lineMissing?"missing-line":lineResult||reactionResult||"missing-audio",reactionResult,lineResult};

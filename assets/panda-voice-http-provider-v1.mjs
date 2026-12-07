@@ -11,7 +11,12 @@ export function createVoiceHttpProvider({endpoint,getAccessToken,request=globalT
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeoutMs);
   try{
    const response=await request(url.href,{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({mode,text}),signal:ctl.signal,cache:'no-store',redirect:'error',credentials:'omit'});
-   if(!response.ok)throw new Error('TTS_UNAVAILABLE');
+   if(!response.ok){
+    const error=new Error('TTS_UNAVAILABLE');error.status=response.status;
+    const retry=response.headers.get('retry-after');
+    if(retry!==null){const seconds=Number(retry);if(Number.isFinite(seconds))error.retryAfterMs=Math.max(0,seconds*1000);else{const date=Date.parse(retry);if(Number.isFinite(date))error.retryAfterMs=Math.max(0,date-Date.now());}}
+    throw error;
+   }
    if(response.headers.get('x-panda-voice')!==(mode==='classic'?'zh-CN-XiaoxiaoNeural':'zh-CN-YunjianNeural'))throw new Error('VOICE_MISMATCH');
    if(!/^audio\/mpeg(?:;|$)/i.test(response.headers.get('content-type')||''))throw new Error('BAD_AUDIO');
    const size=Number(response.headers.get('content-length'));

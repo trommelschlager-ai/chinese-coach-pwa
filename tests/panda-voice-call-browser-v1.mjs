@@ -26,10 +26,10 @@ async function enable(){
  await page.evaluate(async({endpoint,token})=>{
   const {createVoiceEngine}=await import('/assets/panda-voice-engine-v1.mjs');
   const {createVoiceHttpProvider}=await import('/assets/panda-voice-http-provider-v1.mjs');
-  const {enableLocalCallVoice}=await import('/assets/panda-call-voice-engine-v1.mjs');
+  const {enableLocalCachedCallVoice}=await import('/assets/panda-call-voice-engine-v1.mjs');
   const provider=createVoiceHttpProvider({endpoint,getAccessToken:async()=>token,id:'local-call-browser-v1'});
   // The actual existing screen checks approved recordings before the adapter.
-  enableLocalCallVoice(createVoiceEngine({provider,enableGeneration:true}));
+  window.__voiceCache=enableLocalCachedCallVoice({provider});
  },{endpoint,token});
 }
 const eventCount=()=>page.evaluate(()=>window.__voiceEvents.filter(x=>x.event==='ended').length);
@@ -91,6 +91,14 @@ try{
  await page.waitForFunction(()=>window.__voiceEvents.some(x=>x.event==='ended'),{},{timeout:20000});
  assert.ok(requests.some(r=>r.mode==='street'&&r.text===phrase));
  report.push({case:'street actual missing reply',result:'passed',phrase,events:await page.evaluate(()=>window.__voiceEvents)});
+ const previousRequests=requests.length;
+ await page.reload();await page.waitForFunction(()=>typeof window.PandaStreetVoiceV20261125?.lookup==='function');await enable();
+ // The persisted conversation row replays the same reviewed public phrase.
+ await page.locator('#row1').click();
+ await page.waitForFunction(()=>window.__voiceEvents.some(x=>x.event==='ended'),{},{timeout:20000});
+ assert.equal(requests.length,previousRequests,'Reload must not generate the saved phrase again');
+ assert.equal(await page.evaluate(()=>window.__voiceCache.stats().cached),1);
+ report.push({case:'street persistent cache after reload',result:'passed'});
  console.log('PASS: actual classic and Street screens generated and played new phrases');
 }finally{
  await writeFile(out+'/report.json',JSON.stringify({report,requests},null,2));

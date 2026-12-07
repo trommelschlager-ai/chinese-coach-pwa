@@ -56,3 +56,9 @@ test('classic hanging up while generating prevents playback',async()=>{
 test('unavailable dynamic voice returns text-only status',async()=>{
  local();try{enableLocalCallVoice({async resolve(){return {status:'unavailable',mode:'classic'}}});const f=fixture();assert.equal((await f.player.playTurn({event,line:'你好'})).status,'missing-line');assert.equal(f.player.isBusy(),false);assert.equal(f.played.length,0)}finally{reset()}
 });
+
+test('cache-enabled call adapter persists only exact reviewed reusable phrases',async()=>{
+ local();try{const seen=[];enableLocalCallVoice({async resolve(q){seen.push(q);return {status:'missing',mode:q.mode}}},{cacheReusable:true});
+ for(const text of ['好，那你先忙吧！','好，那你先忙吧？','我叫小明。'])await resolveLocalCallAudio('street',text);
+ assert.deepEqual(seen.map(x=>x.allowCache),[true,false,false]);}finally{reset()}
+});
