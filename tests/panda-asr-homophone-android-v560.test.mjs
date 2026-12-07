@@ -72,5 +72,8 @@ test('ASR code clears 16s watchdog and ends the recognition session when transcr
  assert(section.includes('heard=true;'));
  assert(section.includes('clearTimeout(watchdog);'));
  assert(section.includes('stopRecognition();'));
- assert.match(core,/watchdog=setTimeout\(\(\)=>\{if\(valid\(\)&&!heard&&!failed\)/);
+ const watchdog=core.slice(core.indexOf('r.onstart=()=>{',core.indexOf('async function startRecognition(')),core.indexOf('r.onaudiostart=()=>{',core.indexOf('async function startRecognition(')));
+ assert.match(watchdog,/watchdog=setTimeout\(\(\)=>\{if\(!valid\(\)\|\|heard\|\|failed\)return;/);
+ assert.match(watchdog,/if\(callPilot&&heardSpeech\)\{finalizeSpeech\(\);return;\}/);
+ assert.match(watchdog,/callPilot\?10500:16000/);
 });
