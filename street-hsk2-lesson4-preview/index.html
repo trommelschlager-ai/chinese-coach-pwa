@@ -174,6 +174,7 @@ function vocabulary(){
 function phrases(){
  const [name,start,end]=clusters[group];
  return visual(1)+'<div class="group">'+chips(clusters.map(x=>['group',x[0]]),group)+'</div>'+toggle()+
+ (group===1?'<aside class="note" aria-label="Как использовать 咱们"><strong><span lang="zh-Hans">咱们</span> (zánmen) = «мы с тобой»</strong><br>Это разговорное «мы», которое включает собеседника: «мы с тобой» или «мы с вами». Удобно, когда предлагаешь что-то сделать вместе.<br><span lang="zh-Hans">要不咱们去看个电影？</span> <span lang="zh-Latn">Yàobu zánmen qù kàn ge diànyǐng?</span> — «Может, сходим в кино?»<br><span lang="zh-Hans">我们</span> (wǒmen) — нейтральное «мы»: включает ли оно собеседника, зависит от ситуации.</aside>':'')+
  P.slice(start,end).map((w,i)=>btn('phrase:'+(start+i),line(w,shown===start+i),'card','aria-expanded="'+(shown===start+i)+'"')).join('')+
  note(name==='О себе'?'У «你呢？» простой смысл: «А ты?»':name==='Приглашение'?'要不…？ — мягкое «Может, …?» между друзьями.':name==='Согласие'?'啊 делает согласие дружелюбным, а 都行 даёт собеседнику выбор.':'改天吧 предлагает другой день без обязательства назвать дату.');
 }
