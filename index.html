@@ -1619,6 +1619,22 @@ html{touch-action:manipulation}
 <link rel="stylesheet" href="./assets/panda-mobile-v394.css?v=394"><link rel="preload" href="./assets/panda-go-scenic-motion-v3.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="./assets/panda-approved-covers.css?v=edges-4">
 <link rel="stylesheet" href="./assets/panda-split-course-v1.css?v=1">
+<style id="panda-home-button-inset">
+/* Keep the three home controls clear of the phone's navigation and status bars. */
+#pg130 .psm-shell .psm-home{
+ padding-top:calc(15px + env(safe-area-inset-top,0px));
+ padding-bottom:calc(38px + env(safe-area-inset-bottom,0px));
+}
+@media(max-height:720px){
+ #pg130 .psm-shell .psm-home{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+ #pg130 .psm-shell .psm-home .psm-body{padding-top:clamp(105px,20dvh,148px)}
+}
+@media(max-height:590px){
+ #pg130 .psm-shell .psm-home{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+ #pg130 .psm-shell .psm-home .psm-body{padding-top:clamp(77px,17dvh,115px)}
+ #pg130 .psm-shell .psm-home .psm-visual{height:clamp(175px,42dvh,240px)}
+}
+</style>
 </head>
 <body class="pg130-loading"><div id="launch-entry" aria-label="Выбор занятия"><section id="launch-cover" class="launch-screen"><div class="launch-cover-art"><span aria-hidden="true" class="retired-intro-image"></span><button class="hit-start" id="launch-start" type="button" aria-label="Начать обучение">Начать</button></div></section><section id="launch-menu" class="launch-screen six-lessons-menu" hidden>
 <img class="six-original-scenery" src="./assets/lessons-backdrop.webp" alt="" aria-hidden="true">
