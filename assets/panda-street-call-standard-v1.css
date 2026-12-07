@@ -132,3 +132,13 @@
  content:"";position:absolute;z-index:2;display:block;left:33%;top:22%;width:34%;height:34%;
  mask-image:none;background:var(--street-icon) center/contain no-repeat;pointer-events:none;
 }
+
+/* Multi-answer hints: keep the existing call controls and palette unchanged. */
+.app[data-step="9"] .call-cue{padding:8px;display:flex;flex-direction:column;gap:6px}
+.app[data-step="9"] .call-hint-list{display:flex;flex-direction:column;gap:5px}
+.app[data-step="9"] .call-hint-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 7px;border:1px solid #5a4a32;border-radius:9px;background:#182a39}
+.app[data-step="9"] .call-hint-row>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.app[data-step="9"] .call-hint-row strong{font-size:14px;line-height:1.3;color:#fff4de}
+.app[data-step="9"] .call-hint-pinyin,.app[data-step="9"] .call-hint-translation{font-size:11px;line-height:1.25;color:#e0d4c2}
+.app[data-step="9"] .call-hint-audio{flex:0 0 32px;width:32px;height:32px;border:1px solid #c99548;border-radius:50%;background:#261b22;color:#ffdd91}
+@media(max-height:710px){.app[data-step="9"] .call-hint-row{padding:4px 6px}.app[data-step="9"] .call-hint-row strong{font-size:13px}}
