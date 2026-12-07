@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {enableLocalCallVoice,disableLocalCallVoice,resolveLocalCallAudio} from '../assets/panda-call-voice-engine-v1.mjs';
+import {enableLocalCallVoice,disableLocalCallVoice,resolveLocalCallAudio,connectStagingCallVoice} from '../assets/panda-call-voice-engine-v1.mjs';
 import {createCallVoicePlayer} from '../assets/panda-ai-call-voice-v1.mjs';
 const blob=()=>new Blob(['audio'],{type:'audio/mpeg'});
 const local=()=>Object.defineProperty(globalThis,'location',{value:{hostname:'localhost'},configurable:true});
@@ -71,4 +71,16 @@ test('expanded public vocabulary and ordinary replies are automatically reusable
  local();try{const seen=[];enableLocalCallVoice({async resolve(q){seen.push(q);return {status:'missing',mode:q.mode}}},{cacheReusable:true});
  for(const text of ['学习','你叫什么名字？','我叫安东。'])await resolveLocalCallAudio('classic',text);
  assert.deepEqual(seen.map(x=>x.allowCache),[true,true,false]);}finally{reset()}
+});
+
+test('private HTTPS staging sends only static public text, same origin and temporary bearer',async()=>{
+ Object.defineProperty(globalThis,'location',{value:{hostname:'voice.example.test',protocol:'https:',origin:'https://voice.example.test'},configurable:true});
+ Object.defineProperty(globalThis,'isSecureContext',{value:true,configurable:true});
+ try{let calls=0;const api=await connectStagingCallVoice({providerId:'azure-speech-stage-v1',getAccessToken:async()=> 'temporary-test-token',cache:new Map(),request:async(url,opts)=>{calls++;assert.equal(url,'https://voice.example.test/v1/tts');assert.equal(opts.headers.authorization,'Bearer temporary-test-token');assert.deepEqual(JSON.parse(opts.body),{mode:'street',text:'学习'});return new Response(blob(),{headers:{'content-type':'audio/mpeg','x-panda-voice':'zh-CN-YunjianNeural'}});}});
+ assert.equal(await resolveLocalCallAudio('street','我叫安东。'),null);const c=await resolveLocalCallAudio('street','学习',{createUrl:()=> 'blob:test'});assert.equal(c.src,'blob:test');c.release();assert.equal(calls,1);api.disconnect();assert.equal(await resolveLocalCallAudio('street','学习'),null);
+ }finally{reset();delete globalThis.isSecureContext;}
+});
+test('staging cannot activate on public Github Pages or insecure origin',async()=>{
+ Object.defineProperty(globalThis,'isSecureContext',{value:true,configurable:true});
+ try{for(const loc of [{hostname:'trommelschlager-ai.github.io',protocol:'https:'},{hostname:'voice.example.test',protocol:'http:'}]){Object.defineProperty(globalThis,'location',{value:loc,configurable:true});await assert.rejects(connectStagingCallVoice({}),/PRIVATE_HTTPS_STAGE_REQUIRED/);}}finally{reset();delete globalThis.isSecureContext;}
 });

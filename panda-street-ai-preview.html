@@ -379,7 +379,7 @@ function speak(text,expression='neutral'){
  const clip=globalThis.PandaStreetVoiceV20261125?.lookup(text,'male');
  if(clip){playApprovedStreetMaleClip(clip,token,expression);return true}
  const missing=()=>{if(token===voiceToken){streetFaceRig?.acknowledge?.(expression);tip('Фраза показана текстом · мужская запись для неё пока не загружена')}};
- if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)){missing();return false}
+ if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('voicePilot')!=='1'){missing();return false}
  import('./assets/panda-call-voice-engine-v1.mjs').then(async mod=>{
   if(token!==voiceToken)return;
   if(!mod.isLocalCallVoiceEnabled()){missing();return}
@@ -658,4 +658,4 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
 }
 if(history.length){let x=history.at(-1);liveRow('live-panda',x.panda);liveRow('live-learner',x.userInfo||recognizedDetail(x.user))}
 })();
-</script></body></html>
+</script><script type="module">if(new URLSearchParams(location.search).get('voicePilot')==='1'&&location.protocol==='https:'&&!/(^|\\.)github\\.io$/i.test(location.hostname)){import('./assets/panda-voice-staging-v1.mjs').then(m=>m.offerStagingVoice()).catch(()=>{});}</script></body></html>
