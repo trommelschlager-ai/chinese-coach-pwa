@@ -106,17 +106,18 @@
     // Soft reflection sweeps inside the amber lens masks, never over the face.
     const p=glint;
     if(p>=0&&p<=1){
-     [lensPaths[0]].forEach(shape=>{
-      const step=clamp(p,0,1);
-      const x=247+151*step;
+     const step=clamp(p,0,1), opacity=.7*Math.sin(Math.PI*step);
+     // Both synced sweeps use lens-local coordinates and independent clipping paths.
+     lensPaths.forEach((shape,index)=>{
+      const x=(index===0?247:382)+151*step;
       const shine=c.createLinearGradient(x-30,163,x+38,143);
       shine.addColorStop(0,'rgba(255,192,105,0)');
       shine.addColorStop(.39,'rgba(255,198,116,.27)');
       shine.addColorStop(.49,'rgba(255,244,208,.58)');
       shine.addColorStop(.58,'rgba(255,206,132,.51)');
       shine.addColorStop(1,'rgba(255,192,105,0)');
-      c.save();c.clip(shape);c.globalAlpha=.7*Math.sin(Math.PI*step);
-      c.fillStyle=shine;c.fillRect(264,117,249,98);c.restore();
+      c.save();c.clip(shape);c.globalAlpha=opacity;
+      c.fillStyle=shine;c.fillRect(index===0?264:400,117,136,98);c.restore();
      });
     }
    }
