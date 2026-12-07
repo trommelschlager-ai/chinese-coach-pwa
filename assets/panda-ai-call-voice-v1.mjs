@@ -13,7 +13,7 @@ export function createCallVoicePlayer({resolveLine,chooseReaction,audioFactory=s
   let timer,finished=false;
   const finish=status=>{if(finished)return;finished=true;clearTimeout(timer);a.onplaying=a.onended=a.onerror=null;try{a.pause()}catch{}if(active?.audio===a)active=null;resolve(status);};
   active={audio:a,finish};
-  a.onplaying=()=>onUtterance(caption||null);a.onended=()=>finish("played");a.onerror=()=>finish("failed");
+  a.onplaying=()=>{onUtterance(caption||null);if(pilot&&typeof window!=='undefined'&&typeof window.CustomEvent==='function')window.dispatchEvent(new CustomEvent('panda-ai-classic-voice-playing',{detail:a}));};a.onended=()=>finish("played");a.onerror=()=>finish("failed");
   timer=setTimeout(()=>finish("failed"),timeoutMs);
   const start=()=>{if(token!==generation){finish("cancelled");return}try{Promise.resolve(a.play()).catch(()=>finish("failed"))}catch{finish("failed")}};
   try{if(sinkId&&typeof a.setSinkId==='function')Promise.resolve(a.setSinkId(sinkId)).then(start,start);else start()}catch{start()}
