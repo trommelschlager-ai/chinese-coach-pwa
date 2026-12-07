@@ -7,7 +7,10 @@ const examples=new Map(Object.entries({
  '还行吧':[['hái',2],['xíng',2],['ba',0]],
  '我在上班':[['wǒ',3],['zài',4],['shàng',4],['bān',1]],
  '在上班':[['zài',4],['shàng',4],['bān',1]],
- '我在工作':[['wǒ',3],['zài',4],['gōng',1],['zuò',4]]
+ '我在工作':[['wǒ',3],['zài',4],['gōng',1],['zuò',4]],
+ '我零二年的':[['wǒ',3],['líng',2],['èr',4],['nián',2],['de',0]],
+ '你呢':[['nǐ',3],['ne',0]],
+ '我零二年的你呢':[['wǒ',3],['líng',2],['èr',4],['nián',2],['de',0],['nǐ',3],['ne',0]]
 }));
 export function targetFor(text,hint){
  const zh=key(text),example=examples.get(zh),existing=callToneTarget(zh);
