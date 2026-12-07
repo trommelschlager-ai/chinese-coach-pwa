@@ -23,8 +23,10 @@ test('Panda AI My Day uses the same current script in both entry pages and offli
 });
 
 test('shared review uses bounded install shell and complete optional download manifest',()=>{
- const shell=sw.slice(sw.indexOf('const INSTALL_SHELL'),sw.indexOf('const COURSE_SHELL'));
- const installUrls=[...shell.matchAll(/"(\.\/[^"\n]+)"/g)].map(m=>m[1]);
+ const shell=sw.match(/const INSTALL_SHELL\s*=\s*(\[[\s\S]*?\]);/);
+ assert(shell,'Find exact install shell declaration');
+ const installUrls=JSON.parse(shell[1]);
+ assert(Array.isArray(installUrls));
  assert(new Set(installUrls).size<=200,'Install shell must stay bounded');
  const activeCore=read('panda-voice-pilot.html').match(/\.\/assets\/panda-hsk2-preview-core-v1\.mjs\?v=\d+(?:&rev=\d+)?/)?.[0];
  assert(activeCore,'Find currently active Panda AI core from real entrypoint');
