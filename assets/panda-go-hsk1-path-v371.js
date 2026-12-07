@@ -39,4 +39,20 @@
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',acknowledgeHistoricalCompletion,{once:true});
  else acknowledgeHistoricalCompletion();
+ // Only the real completion actions, never a floating button or a duplicate.
+ const current=({'hsk1-first-v189.html':1,'hsk1-second-v203.html':2,'hsk1-third-v212.html':3,
+   'hsk1-fourth-v214.html':4,'hsk1-fifth-v227.html':5,'hsk1-family-v231.html':6,
+   'hsk1-weather-v231.html':7})[location.pathname.split('/').pop()];
+ if(current){
+   const addCall=()=>document.querySelectorAll('.pg-lesson-complete-actions').forEach(actions=>{
+     if(actions.querySelector('a[href*="panda-voice-pilot.html?call=1"]'))return;
+     const link=document.createElement('a');link.className='pg-end-back pg-lesson-call';
+     link.href='./panda-voice-pilot.html?call=1&from=hsk1-course&lesson='+current;
+     link.textContent='🐼 Учебный звонок с Panda AI';link.style.gridColumn='1 / -1';
+     actions.append(link);
+   });
+   new MutationObserver(addCall).observe(document.body,{childList:true,subtree:true});
+   addCall();
+ }
+
 })();

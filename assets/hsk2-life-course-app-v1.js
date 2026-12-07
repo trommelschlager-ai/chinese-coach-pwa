@@ -32,7 +32,11 @@ var KEY='pg-hsk2-life-course-v1';
 var state={view:'welcome',topic:0,mini:0,stage:0,showPy:true,completed:[],difficult:[],quizWord:null,quizSentence:null,build:[],finalAnswers:{},examPassed:false,catalogExpanded:null};
 var dayUI=window.PandaGoDayFirstUIV1;
 function dayPilot(){return state.topic===0&&!!dayUI;}
-function dayCoachingLink(mini){return './panda-voice-pilot.html?practice=day&mini='+Math.max(0,Math.min(2,Number(mini)||0))+'&from=hsk2-life-course&return=done&start=audio&origin=lesson1-done';}
+function lessonCoachingLink(topic,mini){
+ return './panda-voice-pilot.html?call=1&from=hsk2-life-course&courseTopic='+topic+'&mini='+mini+(topic===0?'&practice=day':'');
+}
+function dayCoachingLink(mini){return lessonCoachingLink(0,mini);}
+function courseAiLink(topic,mini){return '<a class="secondary" data-panda-lesson-call href="'+E(lessonCoachingLink(topic,mini))+'">🐼 Учебный звонок с Panda AI</a>';}
 function dayAIBlock(mini){return '<section class="day-ai-panel"><h2>🐼 Поговори с Пандой AI</h2><p>Потренируй то, что уже изучил: Панда задаст вопросы, а ты ответишь голосом или текстом.</p><div class="day-ai-examples"><strong lang="zh-Hans">你早上做什么？</strong><br>Что ты делаешь утром?</div><a href="'+dayCoachingLink(mini)+'" aria-label="Открыть разговорную практику Мой день с Panda AI">🎙 Начать практику →</a></section>';}
 
 try{
@@ -328,7 +332,7 @@ function viewDone(){
   '<div class="day-ai-panel"><h2>🐼 Panda AI — полный разговор</h2><a href="'+dayCoachingLink(state.mini)+'" aria-label="Начать полный разговор с Panda AI">🎙 Продолжить разговор с Пандой AI →</a></div>'+
   '<div class="pg414-ai-actions"><button class="secondary" data-repeat>↻ Повторить</button><button class="primary" data-next-mini>Следующий мини-урок →</button></div>'+
   '<div class="day-done-line" hidden>'+phrase(sc[2],sc[3],sc[4])+'</div></section>';
- return '<section class="done"><div class="reward-icon">🏆</div><h1>Мини-урок пройден!</h1><p>Ты разобрал слова, грамматику и правильно собрал предложение.</p><div class="panel">'+phrase(sc[2],sc[3],sc[4])+'</div><p class="honest">Запоминание и произношение нужно закреплять повторениями. Эта отметка показывает выполнение заданий, а не официальный экзаменационный результат.</p><div class="button-row"><button class="secondary" data-repeat>↻ Повторить</button><button class="primary" data-next-mini>Следующий мини-урок →</button></div><button class="text-link" data-view="map">Вернуться к десяти темам</button></section>';
+ return '<section class="done"><div class="reward-icon">🏆</div><h1>Мини-урок пройден!</h1><p>Ты разобрал слова, грамматику и правильно собрал предложение.</p><div class="panel">'+phrase(sc[2],sc[3],sc[4])+'</div><p class="honest">Запоминание и произношение нужно закреплять повторениями. Эта отметка показывает выполнение заданий, а не официальный экзаменационный результат.</p>'+courseAiLink(state.topic,state.mini)+'<div class="button-row"><button class="secondary" data-repeat>↻ Повторить</button><button class="primary" data-next-mini>Следующий мини-урок →</button></div><button class="text-link" data-view="map">Вернуться к десяти темам</button></section>';
 }
 function viewTones(){
  var toneCards=[
@@ -581,10 +585,11 @@ try {
  // Panda AI -> the exact mini-lesson completion screen the student left.
  // Query values are fixed and validated; other courses keep their own routing.
  if(params.get('return')==='done'&&params.get('from')==='hsk2-life-course'){
-  const backMini=params.get('mini');
-  if(backMini!==null&&/^[0-2]$/.test(backMini)){
-   state.view='done';state.topic=0;state.mini=Number(backMini);
-   if(!state.day&&dayUI)state.day=dayUI.makeState(state.mini);
+  const backMini=params.get('mini'),backTopic=params.get('courseTopic')??'0';
+  if(/^[0-2]$/.test(backMini||'')&&/^[0-9]$/.test(backTopic)
+     &&state.completed.includes(Number(backTopic)*3+Number(backMini))){
+   state.view='done';state.topic=Number(backTopic);state.mini=Number(backMini);
+   if(state.topic===0&&dayUI&&(!state.day||state.day.mini!==state.mini))state.day=dayUI.makeState(state.mini);
   }
  }
  var requested=params.get('topic');
