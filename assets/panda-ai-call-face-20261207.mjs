@@ -32,15 +32,14 @@ async function envelope(src){
 }
 export function attachFace(root,hero){
  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;canvas.className='pgc-locked-face';canvas.setAttribute('aria-hidden','true');
- const c=canvas.getContext('2d',{alpha:false});
+ const c=canvas.getContext('2d',{alpha:true});
  if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const sprite=new Image(),plate=new Image();
+ const sprite=new Image();
  sprite.src=new URL('panda-ai-call-facial-sprites-20261207.webp',import.meta.url);
- plate.src=new URL('panda-ai-call-portrait-20261207.webp',import.meta.url);
  let sound=null,cue=null,raf=0,ready=false,spoken=false,mouth=1,token=0,nextBlink=performance.now()+2400,last=0;
  const draw=(b,v)=>{
   const p=clamp(v)*N,a=Math.floor(p),j=Math.min(N,a+1),f=p-a;
-  c.globalAlpha=1;c.drawImage(sprite,b.sx,b.sy+STRIP*a,b.w,b.h,b.x,b.y,b.w,b.h);
+  c.clearRect(b.x,b.y,b.w,b.h);c.globalAlpha=1;c.drawImage(sprite,b.sx,b.sy+STRIP*a,b.w,b.h,b.x,b.y,b.w,b.h);
   if(f>0){c.globalAlpha=f;c.drawImage(sprite,b.sx,b.sy+STRIP*j,b.w,b.h,b.x,b.y,b.w,b.h);c.globalAlpha=1}
  };
  const live=()=>root.dataset.phase==='active'&&!document.hidden;
@@ -73,8 +72,8 @@ export function attachFace(root,hero){
  window.addEventListener('panda-ai-classic-voice-playing',onVoice);
  document.addEventListener('visibilitychange',schedule);
  observer.observe(root,{attributes:true,attributeFilter:['data-phase']});
- Promise.all([sprite.decode(),plate.decode()]).then(()=>{
-  c.drawImage(plate,0,0,W,H);hero.append(canvas);ready=true;schedule();
+ sprite.decode().then(()=>{
+  hero.append(canvas);ready=true;schedule();
  }).catch(()=>{});
  window.addEventListener('pagehide',()=>{
   cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('panda-ai-classic-voice-playing',onVoice);
