@@ -69,3 +69,7 @@
  .app[data-step="9"] .active-art{height:min(53vw,30dvh,214px);min-height:74px}
  .app[data-step="9"] .active-screen .call-brand{margin-top:23px}
 }
+
+/* Keep the original dark call, without stripes down the left or right edge. */
+.app[data-step="9"]{border-left:0!important;border-right:0!important;box-shadow:none!important}
+.app[data-step="9"] .call-brand strong{letter-spacing:.045em;font-size:clamp(21px,5.9vw,29px)}

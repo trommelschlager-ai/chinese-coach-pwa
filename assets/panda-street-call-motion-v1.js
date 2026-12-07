@@ -12,7 +12,7 @@
   'M268 152Q269 124 302 122Q336 117 360 128Q380 140 369 163Q359 199 321 204Q279 210 270 177Z',
   'M405 137Q419 120 452 121Q495 118 504 151Q512 184 485 204Q449 214 419 185Q404 170 405 137Z'
  ].map(s=>new Path2D(s));
- const patch={x:304,y:263,w:168,h:75};
+ const patch={x:304,y:263,w:168,h:91};
  const mouthCanvas=document.createElement('canvas');
  mouthCanvas.width=patch.w;mouthCanvas.height=patch.h;
  const jaw=mouthCanvas.getContext('2d',{willReadFrequently:true});
@@ -27,20 +27,23 @@
     const horizontal=Math.exp(-Math.pow((x-84)/43,4));
     const dy=(y-32);
     // Drop and return the lower lip without deforming the nose or the glasses.
-    const influence=dy>=-4?Math.exp(-Math.pow((dy-11)/13,2)):0;
-    const fromY=clamp(y-8.5*amount*horizontal*influence,0,patch.h-1);
+    const influence=dy>=-4?Math.exp(-Math.pow((dy-15)/18,2)):0;
+    const fromY=clamp(y-20*amount*horizontal*influence,0,patch.h-1);
     const y0=Math.floor(fromY),y1=Math.min(patch.h-1,y0+1),f=fromY-y0;
     const idx=(y*patch.w+x)*4,p0=(y0*patch.w+x)*4,p1=(y1*patch.w+x)*4;
     for(let k=0;k<3;k++)data.data[idx+k]=interpolation(original.data[p0+k],original.data[p1+k],f);
-    const mask=Math.max(0,Math.min(1,(36-Math.abs(dy))/11))*Math.max(0,Math.min(1,(77-Math.abs(x-84))/15));
+    const mask=Math.max(0,Math.min(1,(50-Math.abs(dy))/14))*Math.max(0,Math.min(1,(77-Math.abs(x-84))/15));
     data.data[idx+3]=255*mask*amount;
    }
    if(i){jaw.putImageData(data,0,0);
     // A very small shadow between the lips; the face itself stays photographic.
     jaw.save();jaw.globalAlpha=.89*amount;
-    jaw.beginPath();jaw.moveTo(50,27);jaw.quadraticCurveTo(68,31,86,28);jaw.quadraticCurveTo(106,25,120,27);
-    jaw.bezierCurveTo(109,28+11*amount,74,30+14*amount,50,27);jaw.closePath();
-    jaw.fillStyle='#160c0a';jaw.fill();jaw.restore();return jaw.getImageData(0,0,patch.w,patch.h);
+    jaw.beginPath();jaw.moveTo(48,27);jaw.quadraticCurveTo(68,31,86,28);jaw.quadraticCurveTo(106,25,122,27);
+    jaw.bezierCurveTo(114,34+12*amount,102,39+18*amount,85,40+17*amount);
+    jaw.bezierCurveTo(66,39+15*amount,56,33+12*amount,48,27);jaw.closePath();
+    const inside=jaw.createLinearGradient(0,29,0,45+17*amount);
+    inside.addColorStop(0,'#100807');inside.addColorStop(.51,'#200d0d');inside.addColorStop(1,'#4c241d');
+    jaw.fillStyle=inside;jaw.fill();jaw.restore();return jaw.getImageData(0,0,patch.w,patch.h);
    }
    return data;
   });
@@ -59,7 +62,7 @@
    }
    const typical=result.filter(x=>x>.0015).sort((a,b)=>a-b);
    const max=Math.max(.018,typical[Math.floor(typical.length*.82)]||.03);
-   return result.map(v=>v<.0017?0:clamp(Math.pow(v/max,.8),0,1));
+   return result.map(v=>v<.0017?0:clamp(Math.pow(1.13*v/max,.68),0,1));
   })().catch(()=>null);
   if(clips.size>=20)clips.delete(clips.keys().next().value);
   clips.set(key,task);return task;
@@ -78,8 +81,8 @@
  }
  function tick(now){
   raf=0;if(!canvas?.isConnected||!holder?.isConnected||reduced.matches)return;
-  const phase=(now-mark)%8200/8200;
-  const glint=(phase-.58)/.19;
+  const phase=(now-mark)%4900;
+  const glint=(phase-530)/1670;
   const busy=(source?.playing&&!source.audio.paused&&!source.audio.ended)||!!tts||prev>.018||(glint>=0&&glint<=1);
   // 30 paints/sec at most; in the long idle gap don't keep waking the GPU.
   if(now-lastPaint<32){raf=requestAnimationFrame(tick);return;}
@@ -92,7 +95,7 @@
    if(canvas.width!==dw||canvas.height!==dh){canvas.width=dw;canvas.height=dh;}
    const c=canvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,dw,dh);
    c.setTransform(pixel*scale,0,0,pixel*scale,pixel*dx,pixel*dy);
-   const wanted=voiceAmount(now);prev=interpolation(prev,wanted,wanted>prev?.46:.34);
+   const wanted=voiceAmount(now);prev=interpolation(prev,wanted,wanted>prev?.62:.35);
    const idx=Math.round(clamp(prev,0,1)*10);
    if(idx&&frames){jaw.putImageData(frames[idx],0,0);c.drawImage(mouthCanvas,patch.x,patch.y);}
    const mouth=String(frames?idx:0);if(canvas.dataset.mouth!==mouth)canvas.dataset.mouth=mouth;
@@ -102,9 +105,18 @@
     // Soft reflection sweeps inside the amber lens masks, never over the face.
     const p=glint;
     if(p>=0&&p<=1){
-     const x=260+p*235;const shine=c.createLinearGradient(x-38,185,x+34,99);
-     shine.addColorStop(0,'transparent');shine.addColorStop(.52,'rgba(255,215,154,.35)');shine.addColorStop(1,'transparent');
-     lensPaths.forEach(shape=>{c.save();c.clip(shape);c.globalAlpha=.45*Math.sin(Math.PI*p);c.fillStyle=shine;c.fillRect(260,112,253,103);c.restore();});
+     lensPaths.forEach((shape,i)=>{
+      const step=clamp(p*1.25-i*.18,0,1);
+      const x=(i===0?241:377)+158*step;
+      const shine=c.createLinearGradient(x-30,163,x+38,143);
+      shine.addColorStop(0,'rgba(255,192,105,0)');
+      shine.addColorStop(.39,'rgba(255,198,116,.27)');
+      shine.addColorStop(.49,'rgba(255,244,208,.88)');
+      shine.addColorStop(.58,'rgba(255,206,132,.51)');
+      shine.addColorStop(1,'rgba(255,192,105,0)');
+      c.save();c.clip(shape);c.globalAlpha=.83*Math.sin(Math.PI*step);
+      c.fillStyle=shine;c.fillRect(264,117,249,98);c.restore();
+     });
     }
    }
   }
