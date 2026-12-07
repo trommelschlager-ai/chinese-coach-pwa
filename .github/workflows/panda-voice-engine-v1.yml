@@ -22,6 +22,7 @@ jobs:
       - run: node --check assets/panda-voice-http-provider-v1.mjs
       - run: python3 -m py_compile scripts/panda_voice_local_server_v1.py scripts/panda_voice_archive_v1.py
       - run: python3 scripts/test_panda_voice_archive_v1.py
+      - run: python3 scripts/test_panda_voice_archive_http_v1.py
       - run: node --check assets/panda-call-voice-engine-v1.mjs
       - run: node --check assets/panda-ai-call-voice-v1.mjs
       - run: node --test tests/panda-voice-engine-v1.test.mjs tests/panda-voice-cache-v1.test.mjs tests/panda-voice-http-provider-v1.test.mjs tests/panda-call-voice-engine-v1.test.mjs tests/panda-street-male-voice-queue-v1.test.mjs

@@ -35,6 +35,24 @@ class VoiceArchive:
         with closing(self.connect()) as db:
             row = db.execute("SELECT audio FROM clips WHERE key=?", (key,)).fetchone()
             return bytes(row[0]) if row else None
+    def backup(self, destination):
+        """Create a consistent SQLite snapshot without replacing an existing backup."""
+        target = Path(destination)
+        if target.resolve() == self.path.resolve():
+            raise ValueError("Backup must be a separate file")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb"):
+            pass
+        try:
+            with closing(self.connect()) as source, closing(sqlite3.connect(target)) as backup:
+                source.backup(backup)
+                if backup.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                    raise IOError("Backup integrity check failed")
+        except Exception:
+            target.unlink(missing_ok=True)
+            raise
+        return target
+
     def save(self, key, audio):
         if not key or not audio or len(audio)>2*1024*1024:
             return "skipped"

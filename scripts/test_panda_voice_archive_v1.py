@@ -22,5 +22,18 @@ class ArchiveTest(unittest.TestCase):
             self.assertEqual(reopened.get(one),b"abcd")
             self.assertEqual(reopened.get(two),b"efgh")
             self.assertIsNone(reopened.get(third))
+    def test_backup_survives_original_deletion(self):
+        with tempfile.TemporaryDirectory() as root:
+            path=Path(root)/"voices.sqlite"
+            backup=Path(root)/"backups"/"snapshot.sqlite"
+            a=VoiceArchive(path,["你好！"])
+            key=a.key("test","classic",("voice-a",),"你好！")
+            self.assertEqual(a.save(key,b"sample"),"saved")
+            self.assertEqual(a.backup(backup),backup)
+            with self.assertRaises(FileExistsError):
+                a.backup(backup)
+            path.unlink()
+            restored=VoiceArchive(backup,["你好！"])
+            self.assertEqual(restored.get(key),b"sample")
 if __name__=="__main__":
     unittest.main()

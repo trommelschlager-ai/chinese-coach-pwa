@@ -9,7 +9,9 @@ const out='voice-call-results';await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
 const context=await browser.newContext({viewport:{width:393,height:873},isMobile:true,hasTouch:true,permissions:['microphone']});
 const page=await context.newPage();
-const requests=[],report=[];
+const requests=[],report=[],errors=[];
+page.on('pageerror',e=>errors.push(String(e.message)));
+page.on('response',r=>{if(r.url()===endpoint&&r.status()>=400)errors.push('TTS HTTP '+r.status())});
 page.on('request',r=>{if(r.url()===endpoint&&r.method()==='POST')requests.push(r.postDataJSON())});
 await page.addInitScript(()=>{
  window.__voiceEvents=[];
@@ -101,7 +103,7 @@ try{
  report.push({case:'street persistent cache after reload',result:'passed'});
  console.log('PASS: actual classic and Street screens generated and played new phrases');
 }finally{
- await writeFile(out+'/report.json',JSON.stringify({report,requests},null,2));
- console.log(JSON.stringify({report,requests},null,2));
+ await writeFile(out+'/report.json',JSON.stringify({report,requests,errors},null,2));
+ console.log(JSON.stringify({report,requests,errors},null,2));
  await browser.close();
 }
