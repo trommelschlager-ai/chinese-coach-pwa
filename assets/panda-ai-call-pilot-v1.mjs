@@ -2,7 +2,7 @@ import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor} from './panda-ai-classic-hints-v2.mjs?v=3';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout} from './panda-ai-call-reference-v3.mjs?v=5';
+import {applyApprovedCallLayout} from './panda-ai-call-reference-v3.mjs?v=6';
 const params=new URLSearchParams(location.search);
 const hsk2=params.get('practice')==='day'&&params.get('from')==='hsk2-lesson1';
 const hsk1=params.get('lesson')==='1'&&params.get('from')==='hsk1-first';
@@ -149,6 +149,9 @@ async function mount(){
  }
 
  if(tonePilot){const test=el('button','pgc-tone-menu-test','Тест тонов: 你好');test.type='button';options.querySelector('.pgc-close').before(test);test.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active)return;options.close();closeComposer();p.recordTone?.('你好')};}
+ const reserveButton=hsk1?el('button','pgc-speech-reserve-toggle','Загрузить резерв речи (~38 МБ)'):null;
+ const reserveNote=hsk1?el('p','pgc-speech-reserve-note','Если браузер не разобрал короткое слово, резерв распознаёт запись на устройстве. После записи проверь услышанный текст. График тонов можно записать отдельно.'):null;
+ if(reserveButton){reserveButton.type='button';options.querySelector('.pgc-close').before(reserveNote,reserveButton);reserveButton.onclick=()=>bridge()?.callPilot?.toggleReserve?.();}
  const bindTextToggle=(selector,line)=>{const button=q(selector),target=q(line);button.onclick=()=>{const show=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(show));target.classList.toggle('pgc-text-concealed',!show);target.setAttribute('aria-hidden',String(!show));};};
  bindTextToggle('.pgc-pinyin-toggle','.pgc-py');bindTextToggle('.pgc-translation-toggle','.pgc-ru');
  q('.pgc-settings').onclick=()=>options.showModal();
@@ -177,6 +180,12 @@ async function mount(){
   q('.pgc-ready').textContent='';q('.pgc-answer').disabled=false;
   if(!started)return;
   if(!accepted){q('.pgc-phase').textContent='Подключаемся…';renderTone(pilot.tone?.());return;}
+  if(reserveButton){
+   const state=pilot.reserve?.()||'off';
+   reserveButton.textContent=({on:'Вернуться к обычному распознаванию',loading:'Загружаю резерв…',error:'Повторить загрузку резерва (~38 МБ)'})[state]||'Включить резерв речи (~38 МБ при первой загрузке)';
+   reserveButton.disabled=state==='loading'||b.snapshot().active;
+   reserveNote.textContent=state==='on'?'Резерв включён. Нажми «Говорить», скажи фразу и нажми «Стоп». Распознавание идёт на устройстве. График тонов можно записать отдельно.':'Резерв помогает, если браузер не разобрал короткую реплику. Загрузка начинается только по кнопке. После записи можно проверить услышанный текст.';
+  }
   const snap=b.snapshot(),cs=pilot.snapshot(),line=cs.voiceLine||snap.current||{};if(snap.active&&q('.pgc-text').open)closeComposer();renderTone(pilot.tone?.(),cs.voiceBusy,pilot.speechLast?.()||'');
   q('.pgc-zh').textContent=line.hanzi||line.panda||'';q('.pgc-py').textContent=line.pinyin||'';q('.pgc-ru').textContent=line.ru||'';
   q('.pgc-missing').hidden=!!snap.audioAvailable;

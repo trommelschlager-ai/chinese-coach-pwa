@@ -193,3 +193,8 @@
  #pg-classic-call .pgc-tone-summary[data-guide-only=true] .pgc-tone-cell{grid-template-rows:auto auto 12px}
  #pg-classic-call .pgc-tone-summary[data-guide-only=true] .pgc-tone-cell svg{height:12px}
 }
+#pg-classic-call .pgc-options .pgc-speech-reserve-toggle{
+ width:100%;min-height:40px;padding:7px;margin:3px 0 7px;border-radius:9px;
+ border:1px solid #b78a4e;background:#152838;color:#ffe1a2;
+}
+#pg-classic-call .pgc-options .pgc-speech-reserve-note{margin:8px 0 3px;color:#cbd8e3;font-size:12px}
