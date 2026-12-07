@@ -27,3 +27,4 @@ body:has(.street-shared-call){overflow:hidden}
 .street-shared-call .call-action{display:grid;place-items:center;width:clamp(54px,17vw,80px);aspect-ratio:1;border-radius:50%}
 .street-shared-call .call-end-state{display:grid;justify-items:stretch;gap:12px;margin:auto 0}
 .street-shared-call .call-end-state button{padding:10px}
+.street-shared-call .street-previous-line strong{font-size:clamp(16px,5.1vw,22px)}
