@@ -7,7 +7,15 @@ body:has(.street-shared-call){overflow:hidden}
 .street-shared-call [hidden]{display:none!important}
 .street-shared-call .call-back{align-self:flex-start;border-radius:20px;border:1px solid #d5ab57;background:#161317;padding:6px 10px;font-weight:750}
 .street-shared-call.app[data-step="9"] .call-brand{margin-top:0;min-height:0;color:#fff;padding:1px}
-.street-shared-call .incoming-art{height:min(56dvh,118vw);min-height:110px}
+.street-shared-call .incoming-screen{justify-content:center;align-items:center;padding-top:clamp(43px,8dvh,64px)}
+.street-shared-call .incoming-screen .call-back{position:absolute;top:8px;left:clamp(9px,4vw,18px)}
+.street-shared-call .incoming-art{width:min(100%,62dvh);aspect-ratio:673 / 558;flex:none;margin:0 auto}
+.street-shared-call .incoming-screen .incoming-art img{object-fit:contain}
+.street-shared-call .incoming-screen h2{font-size:clamp(21px,6.1vw,30px)}
+.street-shared-call .incoming-screen .call-ringing-actions{width:min(100%,320px);margin:clamp(8px,2.4dvh,20px) auto 0}
+.street-shared-call .incoming-screen .call-action{width:clamp(74px,min(25vw,16dvh),108px)}
+.street-shared-call.app[data-step="9"] .incoming-screen .call-action svg{width:55%;height:55%}
+.street-shared-call .street-call-local-quick{align-self:flex-start;margin:0}
 .street-shared-call .active-art{height:min(63vw,36dvh,290px);min-height:76px;flex-shrink:0}
 .street-shared-call :is(.incoming-art,.active-art){position:relative;overflow:hidden;border-radius:17px}
 .street-shared-call :is(.incoming-art,.active-art) img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
