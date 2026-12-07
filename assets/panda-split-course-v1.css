@@ -1,0 +1,47 @@
+.psm-screen{isolation:isolate;position:relative;overflow:hidden;background:linear-gradient(180deg,#f9e4ed,#f9ebf5 58%,#f8e5f0);min-height:100dvh;border:1px solid #fff;border-radius:0;box-shadow:0 12px 30px #6a2a581b,0 0 0 1px #e8ccdf;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 17px max(18px,env(safe-area-inset-bottom))}
+.psm-screen.street{background:linear-gradient(175deg,#f9e6f4,#f8ecfa 60%,#f0def6)}.psm-visual{position:absolute;z-index:-1;inset:0 0 auto;width:100%;height:438px;object-fit:cover;object-position:center 18%;mask-image:linear-gradient(#000 0 75%,transparent 100%)}
+.psm-brandline{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;margin:0 0 16px 0}.psm-brandicon,.psm-back{display:grid;place-items:center;border:1px solid #fff;background:#fff5fcda;box-shadow:0 2px 7px #7d3b6621;border-radius:13px;width:38px;height:38px;font-size:20px;text-decoration:none;color:#5e2463}.psm-accent{color:#dd208d}
+.psm-intro{margin-left:3px}.psm-intro h2{font-size:29px;letter-spacing:-.045em;line-height:1.03;margin:6px 0 4px}.psm-intro p{margin:0;font-size:13px;color:#70426b;font-weight:540}.psm-pill{display:inline-block;background:linear-gradient(#f166b4,#d5248a);font-size:10px;padding:5px 9px;border-radius:99px;color:#fff;font-weight:800;letter-spacing:.10em;box-shadow:0 3px 9px #a82a7630}
+.psm-home .psm-intro h2{font-size:35px}.psm-home .psm-visual{top:44px;height:414px;object-position:center 0;mask-image:linear-gradient(transparent,#000 18% 77%,transparent 100%)}.psm-level .psm-visual{top:163px;height:288px;object-position:center 44%;mask-image:linear-gradient(transparent,#000 11% 81%,transparent 100%)}.psm-street .psm-visual{top:169px;height:269px;object-position:51% 55%}
+.psm-body{margin-top:auto}.psm-section{font-size:11px;font-weight:780;margin:0 0 10px 5px;letter-spacing:.11em;color:#6f3f6a}
+.psm-tile{display:grid;grid-template-columns:42px minmax(0,1fr) 14px;gap:10px;align-items:center;text-decoration:none;color:#44154f;background:#fff7fceF;border:1px solid #fff;border-radius:19px;min-height:80px;padding:9px 11px;margin-bottom:10px;box-shadow:0 2px 1px #8a4e7d24,0 5px 13px #8a4e7d17}
+.psm-tile.street-tile{background:#f9eefb}.psm-tile .psm-mark{background:#f6daed;color:#8c266d;width:42px;height:42px;display:grid;place-items:center;border-radius:12px}.psm-tile.street-tile .psm-mark,.psm-street .psm-tile .psm-mark{background:#ebd7f5;color:#713383}.psm-mark svg{width:23px;height:23px}.psm-tile strong{display:block;font-size:17px;line-height:1.13;letter-spacing:-.02em}.psm-tile small{display:block;color:#6e426b;font-size:12px;margin-top:5px}.psm-trail{font-size:25px;color:#a3397f;font-weight:500;line-height:1}
+.psm-level .psm-tile{min-height:79px;grid-template-columns:58px minmax(0,1fr) 14px}.psm-badge{background:#f4d5e9;color:#7d2167;padding:7px 6px;border-radius:11px;font-size:12px;text-align:center;font-weight:850}.psm-street .psm-badge{background:#ebd6f4;color:#6d307e}
+.psm-resume,.psm-foot{min-height:58px;border-radius:18px;display:flex;justify-content:space-between;align-items:center;padding:10px 13px;font-size:13px;font-weight:760;text-decoration:none}
+.psm-resume{background:linear-gradient(#ed56a9,#d82485);color:#fff;border:1px solid #ffaad5;box-shadow:0 4px 12px #bb2c7740}
+.psm-resume small{display:block;font-size:11px;color:#fff5f9;margin-bottom:2px}.psm-foot{color:#77416e;background:#fff6fb87;border:1px solid #fff8;justify-content:center;gap:6px}
+.psm-screen a:focus-visible{outline:2px solid #a52d7e;outline-offset:2px}.psm-screen a:active{transform:translateY(1px)}
+
+#pg130 .pg-screen.psm-slot{display:block!important;position:relative!important;inset:auto!important;width:100%!important;max-width:none!important;height:100dvh!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:auto!important;overscroll-behavior:contain;border:0!important;border-radius:0!important;box-shadow:none!important;background:#f4e2ee!important}
+#pg130 .pg-screen.psm-slot::before,#pg130 .pg-screen.psm-slot::after,#pg130:has(.psm-slot) .pg-sakura{display:none!important}
+.psm-shell{background:#f4e2ee;color:#42154c;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.psm-shell,.psm-shell *{box-sizing:border-box}
+.psm-shell .psm-screen{margin:0 auto;width:100%;max-width:466px;min-height:100dvh}
+.psm-shell .psm-intro h1{font-size:clamp(24px,7.5vw,33px);letter-spacing:-.045em;line-height:1.03;margin:6px 0 5px;color:#42154c;outline:none}
+.psm-shell .psm-intro p{color:#70426b}
+.psm-shell .psm-home .psm-visual{height:clamp(235px,55dvh,440px);top:44px}
+.psm-shell .psm-home .psm-body{padding-top:clamp(158px,29dvh,255px)}
+.psm-shell .psm-level .psm-visual{height:clamp(165px,36dvh,310px);top:158px;object-position:50% 50%}
+.psm-shell .psm-level .psm-body{padding-top:clamp(145px,28dvh,264px)}
+.psm-shell .psm-resume{font:inherit;font-size:13px;font-weight:760;text-align:left;width:100%;cursor:pointer}
+.psm-shell .psm-tile{line-height:1.2}
+.psm-shell .psm-row{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:7px}
+.psm-shell .psm-row a{text-align:center;line-height:1.15;min-height:48px;padding-inline:6px}
+.psm-shell .psm-secondary{color:#763375;text-decoration:none}
+.psm-shell .psm-brandline:has(.psm-back) .psm-back{width:44px;height:44px;flex:none}
+.psm-shell .psm-back:focus-visible,.psm-shell .psm-resume:focus-visible,.psm-shell a:focus-visible{outline:2px solid #a42b81;outline-offset:2px}
+@media(max-height:720px){
+ .psm-shell .psm-screen{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ .psm-shell .psm-brandline{margin-bottom:9px}
+ .psm-shell .psm-home .psm-visual{top:40px;height:clamp(198px,49dvh,350px);object-position:50% 14%}
+ .psm-shell .psm-home .psm-body{padding-top:clamp(132px,24dvh,182px)}
+ .psm-shell .psm-level .psm-visual{top:138px;height:clamp(140px,36dvh,244px)}
+ .psm-shell .psm-level .psm-body{padding-top:clamp(138px,27dvh,200px)}
+ .psm-shell .psm-tile{min-height:61px;padding-block:6px;margin-bottom:7px}
+ .psm-shell .psm-tile strong{font-size:15px}
+ .psm-shell .psm-resume,.psm-shell .psm-foot{min-height:47px}
+ .psm-shell .psm-section{margin-bottom:6px}
+}
+@media(max-width:350px){.psm-shell .psm-screen{padding-inline:11px}.psm-shell .psm-intro p{font-size:12px}.psm-shell .psm-brandline{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.psm-shell *{scroll-behavior:auto!important}}
+:root{--panda-split-css:1}

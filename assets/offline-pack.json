@@ -1,7 +1,15 @@
 {
-  "version": 583,
-  "bytes": 105070525,
+  "version": 584,
+  "bytes": 105515646,
   "files": [
+    "./panda-go-levels.html",
+    "./panda-street-levels.html",
+    "./assets/panda-split-course-v1.css?v=1",
+    "./assets/panda-split-course-v1.js?v=1",
+    "./assets/panda-split-home-v1.webp",
+    "./assets/panda-split-go-v1.webp",
+    "./assets/panda-split-street-v1.webp",
+
     "./assets/panda-basic-chat-v1.mjs?v=1",
     "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=577",
     "./assets/panda-hsk2-preview-ui-v1.mjs?v=547",
@@ -4206,7 +4214,7 @@
     "./assets/hsk1-map-cartoon-v1-4.webp",
     "./assets/hsk1-map-cartoon-v1-5.webp",
     "./assets/hsk1-map-cartoon-v1-7.webp",
-    "./assets/panda-v130.js?v=approved-covers-edges-4",
+    "./assets/panda-v130.js?v=split-courses-1",
     "./assets/panda-go-scenic-motion-v3.webp",
     "./assets/panda-go-scenic-sides-v4.webp",
     "./assets/panda-go-lake-extension.webp",
