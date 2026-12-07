@@ -45,3 +45,9 @@
 @media(max-width:350px){.psm-shell .psm-screen{padding-inline:11px}.psm-shell .psm-intro p{font-size:12px}.psm-shell .psm-brandline{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.psm-shell *{scroll-behavior:auto!important}}
 :root{--panda-split-css:1}
+/* Keep the approved white label on the pink app button despite the legacy shell reset. */
+#pg130 .psm-shell button.psm-resume{color:#fff!important;font-size:13px!important;font-weight:760!important}
+@media(min-height:760px){
+ .psm-shell .psm-home .psm-visual{height:clamp(440px,59dvh,506px)}
+ .psm-shell .psm-level .psm-visual{height:clamp(310px,42dvh,365px)}
+}
