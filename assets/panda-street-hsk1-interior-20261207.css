@@ -95,3 +95,16 @@ body[data-street-lesson] #app:not(.street-cover-visible):has(> #pg-content[data-
  body[data-street-lesson] #app:not(.street-cover-visible):has(> #pg-content[data-stage]:not([data-stage="cover"])) > header.sl-top {padding-top:max(5px,env(safe-area-inset-top));grid-template-columns:38px minmax(0,1fr) auto}
  body[data-street-lesson] #app:not(.street-cover-visible):has(> #pg-content[data-stage]:not([data-stage="cover"])) .sl-top .sl-home{width:38px;height:38px}
 }
+
+/* The Lesson 2 launch screen uses the approved call portrait without stretching. */
+body[data-street-lesson="2"] #pg-content[data-stage="ai"] .street-ai-ready {
+ display:grid;align-content:start;justify-items:center;gap:clamp(8px,1.5dvh,14px);width:100%;min-width:0;min-height:0;
+}
+body[data-street-lesson="2"] #pg-content[data-stage="ai"] .street-ai-portrait {
+ display:block;width:min(100%,390px,48dvh);height:auto;aspect-ratio:673/558;object-fit:contain;flex:none;
+ border-radius:clamp(12px,4vw,20px);box-shadow:0 4px 16px #4a17422e;
+}
+body[data-street-lesson="2"] #pg-content[data-stage="ai"] .street-ai-ready > .street-conversation {
+ display:grid;align-content:start;gap:8px;width:min(100%,420px);box-sizing:border-box;flex:none;min-height:0;height:auto;margin:0;padding:10px;
+}
+body[data-street-lesson="2"] #pg-content[data-stage="ai"] .street-ai-ready > .street-conversation p {margin:0}
