@@ -447,7 +447,7 @@ A.innerHTML=layout(body)
 function tone(w){const s=w.normalize('NFD');return ['\u0304','\u0301','\u030c','\u0300'].findIndex(x=>s.includes(x))+1 || 5}
 function renderStreetCall(){
  const shared=window.PandaStreetSharedCall;
- shared.mount({phase:mode,callKey:session,showReflection:mode==='active',question:callLine&&[callLine.zh,callLine.py,callLine.ru],hint: hints[Math.min(2,call?.getState().turns??0)],reciprocal:callReciprocal&&[callReciprocal.zh,callReciprocal.py,callReciprocal.ru],feedback:status,
+ shared.mount({phase:mode,callKey:call,showReflection:mode==='active',question:callLine&&[callLine.zh,callLine.py,callLine.ru],hint: hints[Math.min(2,call?.getState().turns??0)],reciprocal:callReciprocal&&[callReciprocal.zh,callReciprocal.py,callReciprocal.ru],feedback:status,
   voiceMatch:value=>call?.canReply(value)===true,
   playHint:text=>{if(clip(text))playSeq([text])},
   close:()=>go(4),
