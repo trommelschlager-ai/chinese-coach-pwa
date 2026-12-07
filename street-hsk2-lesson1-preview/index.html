@@ -684,12 +684,12 @@ function finalQuizCard(){
 }
 
 const route=[0,1,2,3,4,5,6,7,8,10,9,12,13];
-const defaultState=()=>({wordQuiz:0,grammarQuiz:{},tonePractice:false,toneDeferred:false,messageText:'',messageOK:false,step:0,maxStep:0,listen:0,built:0,chosen:[],used:[],quizPassed:false,done:false,finalStep:0,finalFirstTry:0,finalErrors:{},finalLegacy:false,personal:{relative:'妹妹',has:'yes',when:'今天',kind:'冷'},audioReadFallbacks:{},challengeHistory:[],challengePhase:0,challengePrompt:null});
+const defaultState=()=>({wordQuiz:0,grammarQuiz:{},tonePractice:false,toneDeferred:false,tonePractices:{},toneIndex:0,messageText:'',messageOK:false,step:0,maxStep:0,listen:0,built:0,chosen:[],used:[],quizPassed:false,done:false,finalStep:0,finalFirstTry:0,finalErrors:{},finalLegacy:false,personal:{relative:'妹妹',has:'yes',when:'今天',kind:'冷'},audioReadFallbacks:{},challengeHistory:[],challengePhase:0,challengePrompt:null});
 let state=defaultState();
 try{
  const raw=JSON.parse(localStorage.getItem(KEY)||'null');
  if(raw&&typeof raw==='object'){
-  state.tonePractice=raw.tonePractice===true;state.toneDeferred=raw.toneDeferred===true;state.wordQuiz=Math.max(0,Math.min(8,Number(raw.wordQuiz)||0));state.grammarQuiz=raw.grammarQuiz||{};state.messageText=typeof raw.messageText==='string'?raw.messageText:'';state.messageOK=raw.messageOK===true;
+  state.tonePractices=raw.tonePractices&&typeof raw.tonePractices==='object'?raw.tonePractices:{};state.toneIndex=Math.max(0,Math.min(3,Number.isInteger(raw.toneIndex)?raw.toneIndex:0));state.tonePractice=Object.keys(state.tonePractices).filter(k=>state.tonePractices[k]===true).length===4;state.toneDeferred=raw.toneDeferred===true;state.wordQuiz=Math.max(0,Math.min(8,Number(raw.wordQuiz)||0));state.grammarQuiz=raw.grammarQuiz||{};state.messageText=typeof raw.messageText==='string'?raw.messageText:'';state.messageOK=raw.messageOK===true;
   state.step=Number.isInteger(raw.step)?Math.min(13,Math.max(0,raw.step)):0;
   state.maxStep=Number.isInteger(raw.maxStep)?Math.min(13,Math.max(state.step,raw.maxStep)):state.step;
   state.listen=Number.isInteger(raw.listen)?Math.min(listening.length,Math.max(0,raw.listen)):0;
@@ -750,7 +750,9 @@ function vocab(slice){const base=card('<div class="grid two">'+words.slice(...sl
  const i=state.wordQuiz;if(i>=words.length)return card('<p class="result good">✓ Все 8 слов повторены.</p><button class="soft" data-word-reset>Повторить проверку</button>');
  const w=words[i],opts=[i,(i+3)%8,(i+5)%8].sort((a,b)=>((a*3+i)%8)-((b*3+i)%8));
  return card('<h2>Проверь себя · '+(i+1)+'/8</h2><p>Что означает <strong lang="zh-Hans">'+esc(w[0])+'</strong>?</p><div class="grid">'+opts.map(j=>'<button class="card-choice" data-word-check="'+j+'">'+esc(words[j][2])+'</button>').join('')+'</div>')}
-function tone(){return card(audioCard('speech-card','我有点忙。','<strong lang="zh-Hans">我有点忙。</strong><span class="py">Wǒ yǒudiǎn máng.</span><span class="ru">Я немного занят.</span>')+'<div class="grid four tone-cards">'+[['我','wǒ','3'],['有','yǒu','3 → 2'],['点','diǎn','3'],['忙','máng','2']].map(([z,p,t])=>'<div class="example"><strong>'+z+'</strong><span class="py">'+p+'</span><span class="ru">Тон '+t+'</span></div>').join('')+'</div><div id="street-pitch" class="street-pitch" aria-live="polite"></div><div class="buttons tone-controls"><button class="soft primary" data-record>🎙 Записать</button><button class="soft" data-stop disabled>■ Стоп</button><button class="soft" data-replay disabled>▶ Слушать себя</button><button class="soft" data-tone-result disabled>✓ Результат</button></div><details class="tone-details"><summary>Подробнее о тонах</summary><p>'+topic.pronunciation.map(x=>esc(x)).join('<br>')+'</p><p>Словарные тоны: 3–3–3–2. В 有点 первый слог обычно становится вторым: yóudiǎn. 我 и 点 в связной речи часто звучат низко без полного подъёма. Верхняя схема условная; нижняя показывает только измеренную высоту. Границы приблизительны; оценки правильности пока нет.</p><p class="small">Если микрофон недоступен, можно отложить голосовую практику. Это не зачёт произношения.</p><button type="button" class="soft" data-tone-defer>Микрофон недоступен</button></details>')}
+const toneTargets=[{zh:'我有点忙。',py:'Wǒ yǒudiǎn máng.',ru:'Я немного занят.',note:'Словарные тоны: 3–3–3–2; 有 в 有点 обычно становится вторым.'},{zh:'还行吧。',py:'Hái xíng ba.',ru:'Да нормально вроде.',note:'还 и 行 — второй тон, 吧 — нейтральный.'},{zh:'我有点累。',py:'Wǒ yǒudiǎn lèi.',ru:'Я немного устал.',note:'Словарные тоны 3–3–3–4; 累 — четвёртый.'},{zh:'最近怎么样？',py:'Zuìjìn zěnmeyàng?',ru:'Как дела в последнее время?',note:'最、近、样 — четвёртый тон, 怎 — третий, 么 — нейтральный.'}];
+function markTonePractice(zh){state.tonePractices[zh]=true;state.tonePractice=toneTargets.every(t=>state.tonePractices[t.zh]===true);if(state.tonePractice)state.toneDeferred=false;save();const el=stage.querySelector('#street-tone-progress');if(el)el.textContent='Записано: '+toneTargets.filter(t=>state.tonePractices[t.zh]).length+' / '+toneTargets.length;if(state.step===6)next.disabled=!state.tonePractice&&!state.toneDeferred;}
+function tone(){const t=toneTargets[state.toneIndex];const nav='<div class="buttons"><button type="button" class="soft" data-tone-prev '+(state.toneIndex===0?'disabled':'')+'>←</button><span>Фраза '+(state.toneIndex+1)+' / '+toneTargets.length+'</span><button type="button" class="soft" data-tone-next '+(state.toneIndex===toneTargets.length-1?'disabled':'')+'>→</button></div><p class="small center" id="street-tone-progress">Записано: '+toneTargets.filter(t=>state.tonePractices[t.zh]).length+' / '+toneTargets.length+'</p>';const primary=state.toneIndex===0?'<div class="grid four tone-cards">'+[['我','wǒ','3'],['有','yǒu','3 → 2'],['点','diǎn','3'],['忙','máng','2']].map(([z,p,t])=>'<div class="example"><strong>'+z+'</strong><span class="py">'+p+'</span><span class="ru">Тон '+t+'</span></div>').join('')+'</div>':'<p class="small center">'+esc(t.note)+'</p>';return card(nav+audioCard('speech-card',t.zh,'<strong lang="zh-Hans">'+esc(t.zh)+'</strong><span class="py">'+esc(t.py)+'</span><span class="ru">'+esc(t.ru)+'</span>')+primary+'<div id="street-pitch" class="street-pitch" aria-live="polite"></div><div class="buttons tone-controls"><button class="soft primary" data-record>🎙 Записать</button><button class="soft" data-stop disabled>■ Стоп</button><button class="soft" data-replay disabled>▶ Слушать себя</button><button class="soft" data-tone-result disabled>✓ Результат</button></div><details class="tone-details"><summary>Подробнее о тонах</summary><p>'+esc(t.note)+'</p><p>Сравнение высоты голоса не подтверждает правильность произношения. Границы приблизительны; оценки правильности пока нет.</p><p class="small">Если микрофон недоступен, можно отложить голосовую практику. Это не зачёт произношения.</p><button type="button" class="soft" data-tone-defer>Микрофон недоступен</button></details>')}
 
 let grammarPage=0;
 const grammarTasks=[['Как спросить, как дела?',['最近怎么样？','最近工作。','你忙。'],0],['Как сказать «Я немного устал»?',['我累死了。','我有点累。','我工作。'],1],['Как выразить сильную усталость в разговоре?',['我有点累。','我还行。','累死我了！'],2]];
@@ -926,7 +928,7 @@ function refresh(){
  next.disabled=(n===2&&wordQuizOpen&&state.wordQuiz<8)||(n===4&&!grammarComplete())||(n===5&&state.listen<listening.length)||(n===6&&!state.tonePractice&&!state.toneDeferred)||(n===8&&!state.messageOK)||(n===10&&state.built<builds.length)||(n===12&&state.challengePhase!==3)||(n===13&&!state.done&&missingPractice().length>0);
  next.textContent=n===2&&!wordQuizOpen&&state.wordQuiz<8?'Проверить 8 слов →':n===0?'Начать урок →':n===13?(state.done?'На обложку →':'✓ Завершить урок'):n===11?'Вернуться к уроку →':'Дальше →';
  scroll.scrollTop=0;if(n===12){const log=stage.querySelector('.street-challenge-log');if(log)log.scrollTop=log.scrollHeight}save();recorderButtons();if(n===9&&callPhase==='idle')startIncomingRing();else stopIncomingRing();
- if(n===11)prepareWriter();if(n===6){drawStreetPitch();loadStreetReference()}if(n===12)resetChallengeEngine();
+ if(n===11)prepareWriter();if(n===6){drawStreetPitch();if(state.toneIndex===0)loadStreetReference();else warmExtraReference()}if(n===12)resetChallengeEngine();
 }
 function advance(dir){
  if(dir===1&&(next.disabled||(state.step===4&&!grammarComplete())))return;
@@ -937,6 +939,9 @@ function advance(dir){
 
 
 let pitchRef=null,pitchUser=null,pitchEpoch=0,pitchRefPending=null,pitchBusy=false,pitchView=null,pitchCapturePending=false,pitchRequestEpoch=0,stopStreetSnippet=null;
+const extraRefs=new Map();let pitchExtraReference=null;
+function loadExtraReference(zh){if(!extraRefs.has(zh)){extraRefs.set(zh,(async()=>{const src=resolve(zh);if(!src)return null;const res=await fetch(src);if(!res.ok)return null;return streetPitch(await res.blob())})().catch(()=>null));}return extraRefs.get(zh)}
+async function warmExtraReference(){const index=state.toneIndex;const [ref,mod]=await Promise.all([loadExtraReference(toneTargets[index].zh),streetToneModule()]).catch(()=>[null,null]);if(state.step===6&&state.toneIndex===index){pitchExtraReference=ref;pitchView=mod;drawStreetPitch()}}
 let pitchMessage='Послушай образец и запиши фразу.';
 const streetToneModule=()=>import('./assets/panda-street-syllable-feedback-v2.mjs');
 async function streetPitch(blob){
@@ -947,6 +952,7 @@ async function streetPitch(blob){
 }
 function drawStreetPitch(){
  const el=document.getElementById('street-pitch');if(!el)return;
+ if(state.toneIndex!==0){const path=(voice,y)=>{const f=voice?.frames?.filter(p=>Number.isFinite(p.st))||[];return f.length>1&&pitchView?pitchView.contourPath(voice.frames,f[0].t,f.at(-1).t,{x:6,width:308,y,scale:2.4,smooth:true}):''};const ref=path(pitchExtraReference,30),user=path(pitchUser,85);el.innerHTML='<strong>Образец и твой голос</strong><svg viewBox="0 0 320 110" role="img" aria-label="Две отдельно нормализованные кривые высоты голоса, без оценки тонов"><path d="M0 30H320 M0 55H320 M0 85H320" stroke="#ead1e9" fill="none"/><path d="'+ref+'" stroke="#8743b3" stroke-width="2.4" fill="none"/><path d="'+user+'" stroke="#b64e09" stroke-width="2.4" fill="none"/></svg><p class="small pitch-caption">Образец — фиолетовый; твой голос — оранжевый. Линии не выровнены по слогам.</p><p class="small pitch-caption" role="status">'+esc(pitchMessage)+'</p>';recorderButtons();return;}
  const syllables=['我','有','点','忙'];
  const hints={similar:'Похоже',falling:'Голос вниз',unknown:'Неясно'};
  const shapes={rise:'голос идёт вверх',fall:'голос идёт вниз',dip:'голос идёт вниз, затем вверх',level:'линия почти ровная',unknown:'движение неясно'};
@@ -1008,10 +1014,12 @@ async function playStreetSnippet(target){
 }
 async function analyseStreetRecording(raw,target){
  const token=++pitchEpoch;pitchBusy=true;pitchUser=null;pitchMessage='Анализ записи…';drawStreetPitch();
+ const index=state.toneIndex,t=toneTargets[index];
  try{
+  if(index!==0&&!target){const [ref,user,mod]=await Promise.all([loadExtraReference(t.zh),streetPitch(raw),streetToneModule()]);if(token!==pitchEpoch||state.toneIndex!==index)return;pitchExtraReference=ref;pitchView=mod;pitchUser=user?{status:'unaligned',frames:user.frames}:null;if(user){markTonePractice(t.zh);pitchMessage='Запись получена. Сравни движение голоса с образцом; оценка тонов не выставляется.'}else pitchMessage='Голос неясен. Повтори фразу в тихом месте.';return;}
   const [ref,user,mod]=await Promise.all([target?null:loadStreetReference(),streetPitch(raw),streetToneModule()]);
   if(token!==pitchEpoch)return;
-  pitchView=mod;pitchUser=target?mod.soloVoice(user,target):mod.compareVoice(ref,user);if(!target&&pitchUser&&['aligned','unaligned'].includes(pitchUser.status)){state.tonePractice=true;state.toneDeferred=false;save();if(state.step===6)next.disabled=false;}
+  pitchView=mod;pitchUser=target?mod.soloVoice(user,target):mod.compareVoice(ref,user);if(!target&&pitchUser&&['aligned','unaligned'].includes(pitchUser.status)){markTonePractice(t.zh);}
   pitchMessage=pitchUser.status==='no-voice'?(target?'Голос неясен. Повтори только '+target+' в тихом месте.':'Голос неясен. Повтори фразу в тихом месте.'):
     pitchUser.status==='solo-repeat'?'Запись длинная или с паузой. Повтори только '+target+'.':
     pitchUser.status==='solo'?(pitchUser.segments[0].direction==='fall'?'Голос пошёл вниз. Попробуй поднять его, как в образце.':pitchUser.segments[0].direction==='rise'?'Слышен подъём, как в образце.':'Послушай образец и сравни движение линии. Это не оценка.'):
@@ -1025,6 +1033,7 @@ async function analyseStreetRecording(raw,target){
 function recorderButtons(){
  const start=stage.querySelector('[data-record]'),stop=stage.querySelector('[data-stop]'),replay=stage.querySelector('[data-replay]'),filtered=stage.querySelector('[data-replay-filter]');
  const capturing=pitchCapturePending||media?.state==='recording';
+ const tonePrev=stage.querySelector('[data-tone-prev]'),toneNext=stage.querySelector('[data-tone-next]');if(tonePrev)tonePrev.disabled=capturing||pitchBusy||state.toneIndex===0;if(toneNext)toneNext.disabled=capturing||pitchBusy||state.toneIndex===toneTargets.length-1;
  if(start)start.disabled=capturing;
  for(const control of stage.querySelectorAll('[data-street-solo],[data-street-solo-play]'))control.disabled=capturing;
  if(stop)stop.disabled=media?.state!=='recording';
@@ -1074,6 +1083,7 @@ stage.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.hasAttribute('data-street-jump')){const target=Number(b.dataset.streetJump);if(streetMenu.some(x=>x[2]===target)){if(target===2)wordQuizOpen=false;state.step=target;refresh()}return}
  if(b.hasAttribute('data-audit-resume')){const target=Number(b.dataset.auditResume);if(!route.includes(target))return;if(target===2)wordQuizOpen=true;state.step=target;refresh();return}
+ if(b.hasAttribute('data-tone-prev')||b.hasAttribute('data-tone-next')){if(pitchBusy||pitchCapturePending||media?.state==='recording')return;state.toneIndex=Math.max(0,Math.min(toneTargets.length-1,state.toneIndex+(b.hasAttribute('data-tone-next')?1:-1)));pitchEpoch++;pitchUser=null;pitchExtraReference=null;pitchMessage='Послушай образец и запиши фразу.';if(micUrl){URL.revokeObjectURL(micUrl);micUrl=null}refresh();return}
  if(b.hasAttribute('data-tone-defer')){state.toneDeferred=true;save();refresh();say('Голосовая практика отложена; произношение не проверено.');return}
  if(b.hasAttribute('data-phrase-prev')){phrasePage=Math.max(0,phrasePage-1);refresh();return}if(b.hasAttribute('data-phrase-next')){phrasePage=Math.min(Math.ceil(phrases.length/3)-1,phrasePage+1);refresh();return}
  if(b.hasAttribute('data-word-open')){wordQuizOpen=true;refresh();return}
