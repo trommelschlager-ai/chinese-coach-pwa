@@ -1,0 +1,131 @@
+// Canonical ordinary Panda Go lessons only. No arbitrary redirect URLs or Street route.
+const HSK1=['hsk1-first-v189.html','hsk1-second-v203.html','hsk1-third-v212.html','hsk1-fourth-v214.html','hsk1-fifth-v227.html','hsk1-family-v231.html','hsk1-weather-v231.html'];
+const THEMES=['Мой распорядок дня','Работа и учёба','Хобби','В городе','Транспорт','В кафе','Покупки','Друзья и встречи','Вчера и опыт','Планы'];
+const HSK2_UNITS=Object.freeze({
+ 3:['Работа и учёба','hsk2-lesson3-work-study-preview.html',2],
+ 4:['Моё хобби','hsk2-lesson4-hobby-preview.html',3],
+ 5:['Друзья и встречи','hsk2-lesson5-friends-v2.html',8,'&rev=20261121'],
+ 6:['Вчера и мой опыт','hsk2-lesson6-yesterday-preview.html',9,'&v=4'],
+ 7:['Мои планы на будущее','hsk2-lesson7-future-preview.html',10,'&cover=v6&rev=mobile-20261126'],
+ 8:['В магазине','hsk2-lesson8-shop-preview.html',7,'&rev=shop8-layout-v4'],
+ 9:['Здоровье и самочувствие','hsk2-lesson9-health-preview.html',11],
+ 10:['Любовь и отношения','hsk2-lesson10-relationships-preview.html',12]
+});
+const FOUNDATIONS=['Знакомство','Местоимения','Числа','Дни недели','Месяцы и даты','Моя семья','Погода'];
+export function resolveLessonCall(search){
+ const p=new URLSearchParams(search),from=p.get('from'),lesson=p.get('lesson'),topic=p.get('courseTopic'),mini=p.get('mini');
+ if(p.get('call')!=='1'||p.has('scenario'))return null;
+ if(/^[1-7]$/.test(lesson||'')&&!p.has('practice')&&!p.has('topic')&&!p.has('courseTopic')
+    &&(from==='hsk1-course'||(lesson==='1'&&from==='hsk1-first'))){
+  const n=Number(lesson);
+  return {level:1,lesson:n,title:FOUNDATIONS[n-1],kind:n===1?'original':'guided',back:'./'+HSK1[n-1]};
+ }
+ if(from==='hsk2-lesson1'&&p.get('practice')==='day')return {level:2,lesson:2,mini:0,kind:'day',title:THEMES[0],back:'./hsk2-lesson1.html?step=8'};
+ if(from==='hsk2-life-course'&&/^[0-9]$/.test(topic||'')&&/^[0-2]$/.test(mini||'')
+    &&(topic==='0'?p.get('practice')==='day':!p.has('practice'))){
+  return {level:2,lesson:Number(topic)+1,mini:Number(mini),title:THEMES[Number(topic)],kind:topic==='0'?'day':'guided',
+   back:'./hsk2-life-course.html?view=map&from=hsk2-life-course&return=done&courseTopic='+topic+'&mini='+mini};
+ }
+ const unit=from==='hsk2-course'&&/^(?:[3-9]|10)$/.test(p.get('unit')||'')?Number(p.get('unit')):null;
+ if(unit&&!p.has('practice')){
+  const [title,path,group,variant='']=HSK2_UNITS[unit];
+  return {level:2,lesson:unit,group,title,kind:'guided',back:'./'+path+'?step=8'+variant};
+ }
+ if(from==='hsk2-about-me'&&p.get('topic')==='1'&&!p.has('practice'))return {level:2,lesson:1,kind:'guided',title:'О себе',back:'./hsk2-about-me.html?step=8',about:true};
+ return null;
+}
+const groups1={
+ 2:[
+ ['你是谁？','Nǐ shì shéi?','Кто ты?','我是学生。','Wǒ shì xuésheng.','Я студент.',/^我(?:是\p{Script=Han}+|叫\p{Script=Han}+)$/u],
+ ['你是老师吗？','Nǐ shì lǎoshī ma?','Ты учитель?','我不是老师。','Wǒ bú shì lǎoshī.','Я не учитель.',/^(?:是|不是|对|我(?:是|不是)\p{Script=Han}+|是的)$/u]
+ ],
+ 3:[
+ ['你有几个朋友？','Nǐ yǒu jǐ ge péngyou?','Сколько у тебя друзей?','我有三个朋友。','Wǒ yǒu sān ge péngyou.','У меня трое друзей.',/^(?:(?:我)?有)?[零〇一二两三四五六七八九十百\d]+(?:个)?(?:朋友)?$|^我?没有朋友$/u],
+ ['你有几本书？','Nǐ yǒu jǐ běn shū?','Сколько у тебя книг?','我有两本书。','Wǒ yǒu liǎng běn shū.','У меня две книги.',/^(?:(?:我)?有)?[零〇一二两三四五六七八九十百\d]+(?:本)?(?:书)?$|^我?没有书$/u]
+ ],
+ 4:[
+ ['今天星期几？','Jīntiān xīngqī jǐ?','Какой сегодня день недели?','今天星期一。','Jīntiān xīngqī yī.','Сегодня понедельник.',/^(?:今天(?:是)?)?(?:星期|周)[一二三四五六日天]$/u],
+ ['你星期几有空？','Nǐ xīngqī jǐ yǒu kòng?','В какой день ты свободен?','我星期六有空。','Wǒ xīngqīliù yǒu kòng.','В субботу я свободен.',/^我?(?:星期|周)[一二三四五六日天](?:有空)?$|^我?(?:没空|没有空)$/u]
+ ],
+ 5:[
+ ['明天几月几号？','Míngtiān jǐ yuè jǐ hào?','Какое завтра число?','明天五月十号。','Míngtiān wǔ yuè shí hào.','Завтра десятое мая.',/^(?:明天(?:是)?)?[一二两三四五六七八九十\d]+月[一二两三四五六七八九十\d]+[号日]$/u],
+ ['这个月有多少天？','Zhège yuè yǒu duōshao tiān?','Сколько дней в этом месяце?','这个月有三十天。','Zhège yuè yǒu sānshí tiān.','В этом месяце тридцать дней.',/^(?:这个月(?:有)?|有)?[二三十廿卅一八九\d]+天$/u]
+ ],
+ 6:[
+ ['你家有几口人？','Nǐ jiā yǒu jǐ kǒu rén?','Сколько человек в твоей семье?','我家有三口人。','Wǒ jiā yǒu sān kǒu rén.','В моей семье три человека.',/^(?:我?家(?:有)?|有)?[一二两三四五六七八九十\d]+(?:口|个)?(?:人)?$/u],
+ ['你有妹妹吗？','Nǐ yǒu mèimei ma?','У тебя есть младшая сестра?','我没有妹妹。','Wǒ méiyǒu mèimei.','У меня нет младшей сестры.',/^我?(?:有|没有|没)(?:[一二两三四五个\d]*妹妹)?$/u]
+ ],
+ 7:[
+ ['今天天气怎么样？','Jīntiān tiānqì zěnmeyàng?','Какая сегодня погода?','今天很冷。','Jīntiān hěn lěng.','Сегодня холодно.',/^(?:今天)?(?:天气)?(?:很|有点|不太|不)?(?:冷热|冷|热|好|暖和|晴天|阴天|下雨|下雪|有风)$/u],
+ ['今天有风吗？','Jīntiān yǒu fēng ma?','Сегодня ветрено?','今天有风。','Jīntiān yǒu fēng.','Сегодня ветрено.',/^(?:今天)?(?:有风|没有风|没风|风很大|有|没有|没|没什么风)$/u]
+ ]
+};
+const work=[
+ ['你在哪里工作？','Nǐ zài nǎlǐ gōngzuò?','Где ты работаешь?','我在公司工作。','Wǒ zài gōngsī gōngzuò.','Я работаю в компании.',/^我?(?:在\p{Script=Han}{1,16}|不工作|没有工作|是学生)$/u],
+ ['你会用电脑吗？','Nǐ huì yòng diànnǎo ma?','Ты умеешь пользоваться компьютером?','我会用电脑。','Wǒ huì yòng diànnǎo.','Я умею пользоваться компьютером.',/^我?(?:会|不会|会一点|会用电脑|不会用电脑)$/u],
+ ['你今天忙吗？','Nǐ jīntiān máng ma?','Ты сегодня занят?','我今天很忙。','Wǒ jīntiān hěn máng.','Сегодня я занят.',/^我?(?:今天)?(?:很|有点|不太|不)?忙$/u]
+];
+const groups2={
+ 2:work,
+ 3:[
+ ['你有什么爱好？','Nǐ yǒu shénme àihào?','Какие у тебя увлечения?','我喜欢听音乐。','Wǒ xǐhuan tīng yīnyuè.','Я люблю слушать музыку.',/^我?(?:很)?喜欢\p{Script=Han}{1,18}$|^我的爱好是\p{Script=Han}+$/u],
+ ['你周末喜欢做什么？','Nǐ zhōumò xǐhuan zuò shénme?','Что ты любишь делать по выходным?','我周末常常跑步。','Wǒ zhōumò chángcháng pǎobù.','Я часто бегаю по выходным.',/^我?(?:周末)?(?:常常|喜欢|有时候|一般)?(?:跑步|游泳|看书|看电影|听音乐|踢足球|打篮球|散步|睡觉|休息|运动|学习|学中文)$/u],
+ ['你觉得这个电影怎么样？','Nǐ juéde zhège diànyǐng zěnmeyàng?','Как тебе этот фильм?','我觉得这个电影很有意思。','Wǒ juéde zhège diànyǐng hěn yǒuyìsi.','Мне кажется, фильм интересный.',/^(?:我?觉得)?(?:这个电影|这部电影|电影)?(?:很|挺|不太|太|真)?(?:有意思|好看|有趣|无聊|没意思|不好看|不错|好)$/u]
+ ],
+ 4:[
+ ['银行在哪儿？','Yínháng zài nǎr?','Где банк?','银行在学校旁边。','Yínháng zài xuéxiào pángbiān.','Банк рядом со школой.',/^(?:银行)?在\p{Script=Han}{1,15}$/u],
+ ['公园在哪儿？','Gōngyuán zài nǎr?','Где парк?','公园在医院后面。','Gōngyuán zài yīyuàn hòumiàn.','Парк позади больницы.',/^(?:公园)?在\p{Script=Han}{1,15}$/u],
+ ['你家离学校远吗？','Nǐ jiā lí xuéxiào yuǎn ma?','Твой дом далеко от школы?','我家离学校很近。','Wǒ jiā lí xuéxiào hěn jìn.','Мой дом совсем рядом со школой.',/^(?:我家离学校|我家)?(?:很|不太|不|有点)?(?:远|近)$/u]
+ ],
+ 5:[
+ ['你怎么去上班？','Nǐ zěnme qù shàngbān?','Как ты добираешься на работу?','我坐地铁去上班。','Wǒ zuò dìtiě qù shàngbān.','Я езжу на работу на метро.',/^我?(?:(?:每天)?(?:坐|骑|开|走路|步行|打车)\p{Script=Han}{0,20}|不上班)$/u],
+ ['你从家到公司怎么去？','Nǐ cóng jiā dào gōngsī zěnme qù?','Как ты добираешься из дома до работы?','我从家到公司坐公交车。','Wǒ cóng jiā dào gōngsī zuò gōngjiāochē.','Я еду из дома на работу на автобусе.',/^我?(?:从家到公司)?(?:坐|骑|开|走路|步行|打车)\p{Script=Han}{0,20}$/u],
+ ['你打算怎么去？','Nǐ dǎsuàn zěnme qù?','Как ты планируешь добраться?','我打算坐地铁去。','Wǒ dǎsuàn zuò dìtiě qù.','Планирую поехать на метро.',/^我?(?:打算|想)?(?:坐|骑|开|走路|步行|打车)\p{Script=Han}{0,20}$/u]
+ ],
+ 6:[
+ ['你想吃什么？','Nǐ xiǎng chī shénme?','Что хочешь поесть?','我想要一碗面条。','Wǒ xiǎng yào yì wǎn miàntiáo.','Я хочу миску лапши.',/^(?:我)?(?:想吃|想要|要|想点|请给我)\p{Script=Han}{1,16}$|^(?:面条|饺子|米饭|包子)$/u],
+ ['你想喝什么？','Nǐ xiǎng hē shénme?','Что хочешь выпить?','请给我一杯茶。','Qǐng gěi wǒ yì bēi chá.','Дайте мне чашку чая, пожалуйста.',/^(?:我)?(?:想喝|想要|要|请给我)\p{Script=Han}{1,16}$|^(?:茶|水|咖啡|果汁)$/u],
+ ['你最喜欢什么中国菜？','Nǐ zuì xǐhuan shénme Zhōngguó cài?','Какое китайское блюдо тебе больше всего нравится?','我最喜欢吃饺子。','Wǒ zuì xǐhuan chī jiǎozi.','Больше всего люблю пельмени.',/^我?(?:最)?喜欢(?:吃)?\p{Script=Han}{1,16}$|^(?:面条|饺子|米饭|包子)$/u]
+ ],
+ 7:[
+ ['这件衣服多少钱？','Zhè jiàn yīfu duōshao qián?','Сколько стоит эта одежда?','这件衣服五十块。','Zhè jiàn yīfu wǔshí kuài.','Эта вещь стоит 50 юаней.',/^(?:这件(?:衣服)?|它)?(?:要|是)?[零一二两三四五六七八九十百千\d]+(?:块(?:钱)?|元)$/u],
+ ['这件衣服怎么样？','Zhè jiàn yīfu zěnmeyàng?','Как тебе эта одежда?','这件衣服太贵了。','Zhè jiàn yīfu tài guì le.','Эта вещь слишком дорогая.',/^(?:我觉得)?(?:这件(?:衣服)?|它)?(?:很|太|有点|不太|不)?(?:贵|便宜|好看|好|不错|漂亮)(?:了)?$/u],
+ ['你喜欢这件衣服吗？','Nǐ xǐhuan zhè jiàn yīfu ma?','Тебе нравится эта одежда?','我更喜欢那件。','Wǒ gèng xǐhuan nà jiàn.','Мне больше нравится та вещь.',/^我?(?:很|更|不太|不)?喜欢\p{Script=Han}{0,12}$/u]
+ ],
+ 8:[
+ ['你星期六有空吗？','Nǐ xīngqīliù yǒu kòng ma?','У тебя есть время в субботу?','我星期六有空。','Wǒ xīngqīliù yǒu kòng.','В субботу я свободен.',/^我?(?:星期六|周六)?(?:有空|没空|没有空|有时间|没时间|很忙|有|没有)$/u],
+ ['我们几点见面？','Wǒmen jǐ diǎn jiànmiàn?','Во сколько встретимся?','我们下午三点见面。','Wǒmen xiàwǔ sān diǎn jiànmiàn.','Встретимся в три часа дня.',/^(?:我们)?(?:早上|上午|中午|下午|晚上)?[一二两三四五六七八九十\d]+点(?:半|[一二三四五六七八九十\d]+分)?(?:见面)?(?:吧)?$/u],
+ ['我们一起做什么？','Wǒmen yìqǐ zuò shénme?','Что мы будем делать вместе?','我们一起去公园吧。','Wǒmen yìqǐ qù gōngyuán ba.','Давай вместе сходим в парк.',/^(?:我们)?(?:一起)?(?:去|想|看|吃|喝|玩|跑步|散步|聊天|运动|逛)\p{Script=Han}{0,18}$/u]
+ ],
+ 9:[
+ ['你昨天做什么了？','Nǐ zuótiān zuò shénme le?','Что ты вчера делал?','我昨天看了电影。','Wǒ zuótiān kàn le diànyǐng.','Я вчера посмотрел фильм.',/^我?(?:昨天)?(?:看|去|听|吃|喝|学|工作|上班|运动|睡觉|休息|没)\p{Script=Han}{0,20}$/u],
+ ['你昨天上班了吗？','Nǐ zuótiān shàngbān le ma?','Ты вчера работал?','我昨天没有上班。','Wǒ zuótiān méiyǒu shàngbān.','Я вчера не работал.',/^我?(?:昨天)?(?:上班了?|没(?:有)?上班|没有|上了|是|不是)$/u],
+ ['你去过上海吗？','Nǐ qùguo Shànghǎi ma?','Ты бывал в Шанхае?','我去过上海。','Wǒ qùguo Shànghǎi.','Я бывал в Шанхае.',/^我?(?:去过|没去过|没有去过|没去|没有去)(?:上海)?$/u]
+ ],
+ 10:[
+ ['你下个月打算做什么？','Nǐ xià ge yuè dǎsuàn zuò shénme?','Что планируешь на следующий месяц?','我打算下个月去上海。','Wǒ dǎsuàn xià ge yuè qù Shànghǎi.','Планирую в следующем месяце поехать в Шанхай.',/^我?(?:下个月)?(?:打算|想|准备|计划|要|会|去)\p{Script=Han}{1,24}$/u],
+ ['你为什么想学中文？','Nǐ wèishénme xiǎng xué Zhōngwén?','Почему ты хочешь учить китайский?','因为我喜欢中文，所以我每天学习。','Yīnwèi wǒ xǐhuan Zhōngwén, suǒyǐ wǒ měitiān xuéxí.','Потому что люблю китайский, я учусь каждый день.',/^(?:因为\p{Script=Han}{2,35}|我(?:喜欢|想|要)\p{Script=Han}{1,24})$/u],
+ ['你明天打算做什么？','Nǐ míngtiān dǎsuàn zuò shénme?','Что планируешь на завтра?','如果明天有空，我就去公园。','Rúguǒ míngtiān yǒu kòng, wǒ jiù qù gōngyuán.','Если завтра будет время, я пойду в парк.',/^(?:如果\p{Script=Han}{2,30}就\p{Script=Han}{1,15}|我?(?:明天)?(?:想|打算|准备|要|去|会)\p{Script=Han}{1,22})$/u]
+ ]
+};
+groups2[11]=[
+ ['你哪儿不舒服？','Nǐ nǎr bù shūfu?','Что у тебя болит?','我头疼。','Wǒ tóu téng.','У меня болит голова.',/^我?(?:(?:头|肚子|嗓子|牙|背|腿)(?:有点)?(?:疼|痛|不舒服)|不舒服|发烧|感冒|没事|很累)$/u],
+ ['你现在想做什么？','Nǐ xiànzài xiǎng zuò shénme?','Что хочешь сейчас сделать?','我想休息一下。','Wǒ xiǎng xiūxi yíxià.','Хочу немного отдохнуть.',/^我?(?:现在)?(?:想|要)(?:先)?(?:休息|喝水|睡觉|回家|去医院|看医生)(?:一下|一会儿)?$/u]
+];
+groups2[12]=[
+ ['周末要不要一起喝咖啡？','Zhōumò yào bu yào yìqǐ hē kāfēi?','Хочешь выпить кофе вместе на выходных?','好啊，周末一起喝咖啡吧。','Hǎo a, zhōumò yìqǐ hē kāfēi ba.','Давай выпьем кофе вместе на выходных.',/^(?:好[啊呀吧]?|可以|行[啊呀]?|我?想喝咖啡|周末(?:我)?有空|周末(?:我)?没空|不好意思\p{Script=Han}{0,20}|下次吧)$/u],
+ ['我们在哪儿见面？','Wǒmen zài nǎr jiànmiàn?','Где встретимся?','我们在咖啡馆见面吧。','Wǒmen zài kāfēiguǎn jiànmiàn ba.','Давай встретимся в кафе.',/^(?:我们)?(?:就)?在\p{Script=Han}{1,23}$/u],
+];
+const about=[
+ ['你来自哪里？','Nǐ láizì nǎlǐ?','Откуда ты?','我来自俄罗斯。','Wǒ láizì Éluósī.','Я из России.',/^我?(?:来自|从)\p{Script=Han}{1,15}$/u],
+ ['你现在住在哪里？','Nǐ xiànzài zhù zài nǎlǐ?','Где ты сейчас живёшь?','我现在住在莫斯科。','Wǒ xiànzài zhù zài Mòsīkē.','Сейчас я живу в Москве.',/^我?(?:现在)?住(?:在)?\p{Script=Han}{1,18}$/u]
+];
+const key=value=>String(value??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+export function lessonCallQuestions(route){
+ const list=route?.about?about:route?.level===1?groups1[route.lesson]:groups2[route?.group??route?.lesson];
+ if(!list)return [];
+ const selected=route.level===2&&Number.isInteger(route.mini)?[list[route.mini],list[(route.mini+1)%list.length]]:list;
+ return selected.map(([hanzi,pinyin,ru,zh,py,exampleRu,accept])=>({hanzi,pinyin,ru,audioKey:hanzi,example:{zh,py,ru:exampleRu,level:'Простой'},accept}));
+}
+export const acceptsLessonReply=(question,input)=>!!question&&(key(input)===key(question.example.zh)||question.accept.test(key(input)));
+export const isLessonCallQuestion=(prompt,speech)=>key(prompt?.hanzi)===key(speech);
