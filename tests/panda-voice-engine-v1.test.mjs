@@ -78,3 +78,13 @@ test('limits simultaneous different utterances while duplicates share a job',asy
  let finish,calls=0;const engine=createVoiceEngine({enableGeneration:true,maxConcurrent:1,provider:{id:'slow',synthesize(){calls++;return new Promise(r=>finish=r)}}});
  const q={mode:'classic',text:'你好'};const a=engine.resolve(q),b=engine.resolve(q);assert.equal((await engine.resolve({mode:'street',text:'你好'})).reason,'busy');finish(audio());await Promise.all([a,b]);assert.equal(calls,1);assert.equal(engine.stats().active,0);
 });
+
+test('approved listening reference remains identical to engine voice settings',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const approval=JSON.parse(await readFile(new URL('../docs/panda-voice-approved-reference-20261207.json',import.meta.url),'utf8'));
+ assert.deepEqual(PROFILES,approval.profiles);
+ assert.equal(approval.provider,'edge-tts');
+ assert.equal(approval.samples.length,4);
+ assert.equal(approval.archives.reduce((sum,a)=>sum+a.recordings,0),12);
+ for(const a of [...approval.samples,...approval.archives])assert.match(a.sha256,/^[a-f0-9]{64}$/);
+});
