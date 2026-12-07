@@ -5,7 +5,7 @@
  const W=775,H=470;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const clips=new Map();
- let portrait=null,canvas=null,holder=null,source=null,tts=null,epoch=0,raf=0,wake=0,lastPaint=0,mark=0,prev=0;
+ let portrait=null,canvas=null,holder=null,source=null,tts=null,epoch=0,raf=0,wake=0,lastPaint=0,mark=-1,reflectionCall=null,prev=0;
  const interpolation=(a,b,t)=>a+(b-a)*t;
  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
  const lensPaths=[
@@ -81,8 +81,7 @@
  }
  function tick(now){
   raf=0;if(!canvas?.isConnected||!holder?.isConnected||reduced.matches)return;
-  const phase=(now-mark)%4900;
-  const glint=(phase-530)/1670;
+  const glint=mark<0?-1:(now-mark-500)/950;
   const busy=(source?.playing&&!source.audio.paused&&!source.audio.ended)||!!tts||prev>.018||(glint>=0&&glint<=1);
   // 30 paints/sec at most; in the long idle gap don't keep waking the GPU.
   if(now-lastPaint<32){raf=requestAnimationFrame(tick);return;}
@@ -105,16 +104,16 @@
     // Soft reflection sweeps inside the amber lens masks, never over the face.
     const p=glint;
     if(p>=0&&p<=1){
-     lensPaths.forEach((shape,i)=>{
-      const step=clamp(p*1.25-i*.18,0,1);
-      const x=(i===0?241:377)+158*step;
+     [lensPaths[0]].forEach(shape=>{
+      const step=clamp(p,0,1);
+      const x=247+151*step;
       const shine=c.createLinearGradient(x-30,163,x+38,143);
       shine.addColorStop(0,'rgba(255,192,105,0)');
       shine.addColorStop(.39,'rgba(255,198,116,.27)');
-      shine.addColorStop(.49,'rgba(255,244,208,.88)');
+      shine.addColorStop(.49,'rgba(255,244,208,.58)');
       shine.addColorStop(.58,'rgba(255,206,132,.51)');
       shine.addColorStop(1,'rgba(255,192,105,0)');
-      c.save();c.clip(shape);c.globalAlpha=.83*Math.sin(Math.PI*step);
+      c.save();c.clip(shape);c.globalAlpha=.7*Math.sin(Math.PI*step);
       c.fillStyle=shine;c.fillRect(264,117,249,98);c.restore();
      });
     }
@@ -122,10 +121,11 @@
   }
   if(busy)raf=requestAnimationFrame(tick);else wake=setTimeout(()=>{wake=0;raf=requestAnimationFrame(tick)},84);
  }
- function mount(node){
+ function mount(node,callKey=null,showReflection=false){
   if(raf)cancelAnimationFrame(raf);if(wake)clearTimeout(wake);raf=0;wake=0;lastPaint=0;prev=0;holder=node;canvas=node?.querySelector('canvas');portrait=node?.querySelector('img');
   if(!canvas||!portrait||reduced.matches)return;
-  mark=performance.now();canvas.dataset.mouth='0';
+  if(callKey&&reflectionCall!==callKey){mark=-1;if(showReflection){mark=performance.now();reflectionCall=callKey;}}
+  canvas.dataset.mouth='0';
   if(portrait.complete&&portrait.naturalWidth)buildFrames();
   else portrait.addEventListener('load',buildFrames,{once:true});
   raf=requestAnimationFrame(tick);

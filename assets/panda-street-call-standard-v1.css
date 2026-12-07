@@ -73,3 +73,36 @@
 /* Keep the original dark call, without stripes down the left or right edge. */
 .app[data-step="9"]{border-left:0!important;border-right:0!important;box-shadow:none!important}
 .app[data-step="9"] .call-brand strong{letter-spacing:.045em;font-size:clamp(21px,5.9vw,29px)}
+/* Edge-to-edge call: no perimeter strokes or lower ornamental arc. */
+.app[data-step="9"]{border:0!important;box-shadow:none!important}
+.app[data-step="9"] .active-screen::after{display:none!important}
+.app[data-step="9"] .call-action{
+ border:2px solid currentColor!important;
+ box-shadow:inset 0 0 0 1px #ffffff42,0 2px 6px #000b!important;
+ color:#f9fff9!important;filter:none!important;opacity:1!important;transition:transform .12s,filter .12s
+}
+.app[data-step="9"] .call-action:active{transform:scale(.94);filter:brightness(.91)!important}
+.app[data-step="9"] .call-action.decline{background:radial-gradient(circle at 34% 19%,#f76f61 1%,#dc292d 47%,#890b24 100%)!important;border-color:#ffc1ab!important}
+.app[data-step="9"] .call-action.answer{background:radial-gradient(circle at 34% 19%,#60cf5a 1%,#1a9b48 45%,#096133 100%)!important;border-color:#d6ffb5!important}
+.app[data-step="9"] .call-action svg{width:47%;height:47%;filter:none!important}
+.app[data-step="9"] .call-ringing-actions small{text-shadow:none;font-weight:780}
+.app[data-step="9"] .street-call-local-quick,.app[data-step="9"] .street-call-local-option{
+ min-height:28px;max-width:100%;margin:2px auto 0;padding:4px 8px;border:1px solid #8e744c;
+ border-radius:8px;color:#ffe9bc;background:#192b33;font:650 11px/1.1 system-ui;cursor:pointer
+}
+.app[data-step="9"] .street-call-local-option{margin-top:5px;width:100%}
+.app[data-step="9"] .street-call-local-quick[hidden],.app[data-step="9"] .street-tone-panel[hidden]{display:none!important}
+.app[data-step="9"] .street-tone-panel{
+ position:relative;min-height:0;flex:0 1 auto;padding:5px 7px;overflow:auto;scrollbar-width:thin;
+ border:1px solid #8b6231;border-radius:11px;background:#0d1924;color:#ffedc9
+}
+.app[data-step="9"] .street-tone-head{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;line-height:1.04}
+.app[data-step="9"] .street-tone-head button{padding:3px 6px;border:1px solid #947747;border-radius:7px;background:#17242c;color:#ffdf9a;font:640 10px/1 system-ui;cursor:pointer}
+.app[data-step="9"] .street-tone-cells{display:grid;grid-template-columns:repeat(var(--tone-count),minmax(0,1fr));gap:3px;margin-top:3px}
+.app[data-step="9"] .street-tone-cell{display:grid;place-items:center;min-width:0;background:#142332;border:1px solid #455261;border-radius:6px;color:#e5edf5;padding:2px 1px;font-size:10px;overflow:hidden;text-align:center}
+.app[data-step="9"] .street-tone-cell small,.app[data-step="9"] .street-tone-note{font-size:9px;color:#d4be95}
+.app[data-step="9"] .street-tone-panel svg{display:block;width:100%;height:18px}
+.app[data-step="9"] .street-tone-panel>svg{height:25px}
+@media(max-height:700px){
+ .app[data-step="9"] .street-call-middle:has(.street-tone-panel:not([hidden])) .call-cue{display:none!important}
+}
