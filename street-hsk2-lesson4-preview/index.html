@@ -80,7 +80,7 @@ const P=[
 const meet=['我也喜欢看电影！周末有空吗？','Wǒ yě xǐhuan kàn diànyǐng! Zhōumò yǒu kòng ma?','Я тоже люблю кино! На выходных свободен?'];
 const free=['有空啊。','Yǒu kòng a.','Да, свободен.'];
 const invite=['那我们一起去看电影吧！','Nà wǒmen yìqǐ qù kàn diànyǐng ba!','Тогда давай вместе сходим в кино!'];
-const sure=['好呀！','Hǎo ya!','Давай!'];
+const sure=['好啊！','Hǎo a!','Давай!'];
 const askball=['周末要不要一起打篮球？','Zhōumò yào bu yào yìqǐ dǎ lánqiú?','Хочешь на выходных вместе поиграть в баскетбол?'];
 const acceptball=['行啊！那就这么定了。','Xíng a! Nà jiù zhème dìng le.','Давай! Тогда договорились.'];
 const noskill=['我不太会打。要不咱们去看个电影？','Wǒ bú tài huì dǎ. Yàobu zánmen qù kàn ge diànyǐng?','Я не очень умею играть. Может, лучше в кино?'];
@@ -125,8 +125,6 @@ let pinyin=true, translation=true, qi=0, quizFeedback=null, bi=0, picked=[], bui
 let wordPinyin=false, wordTranslation=false, wordPlayer=null, wordVoiceNote='';
 const oldReviewClips={
  '行啊，没问题！':'../assets/panda-street-audio/lesson7-examples-20261129/l7_example_09.mp3',
- '有空啊。':'../assets/panda-street-audio/lesson7-phrases-20261129/l7-03.mp3',
- '好呀！':'../assets/panda-street-audio/lesson3-20261127/21.mp3'
 };
 const clipSrc=zh=>globalThis.PandaStreetL04Audio?.[zh]?.src||oldReviewClips[zh]||null;
 function playLessonLines(lines,report){
