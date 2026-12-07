@@ -1,0 +1,49 @@
+/* Decorative scene strips for HSK1 exercises. Keep lesson and call behavior unchanged. */
+body[data-street-lesson="1"] #pg-content[data-stage="dialogue"] { --street-stage-art: url("./lesson-01-dialogue.webp"); }
+body[data-street-lesson="1"] #pg-content[data-stage="listen"] { --street-stage-art: url("./lesson-01-listen.webp"); }
+body[data-street-lesson="1"] #pg-content[data-stage="build"] { --street-stage-art: url("./lesson-01-build.webp"); }
+body[data-street-lesson="2"] #pg-content[data-stage="dialogue"] { --street-stage-art: url("./lesson-02-dialogue.webp"); }
+body[data-street-lesson="2"] #pg-content[data-stage="listen"] { --street-stage-art: url("./lesson-02-listen.webp"); }
+body[data-street-lesson="2"] #pg-content[data-stage="build"] { --street-stage-art: url("./lesson-02-build.webp"); }
+body[data-street-lesson="3"] #pg-content[data-stage="dialogue"] { --street-stage-art: url("./lesson-03-dialogue.webp"); }
+body[data-street-lesson="3"] #pg-content[data-stage="listen"] { --street-stage-art: url("./lesson-03-listen.webp"); }
+body[data-street-lesson="3"] #pg-content[data-stage="build"] { --street-stage-art: url("./lesson-03-build.webp"); }
+body[data-street-lesson="4"] #pg-content[data-stage="dialogue"] { --street-stage-art: url("./lesson-04-dialogue.webp"); }
+body[data-street-lesson="4"] #pg-content[data-stage="listen"] { --street-stage-art: url("./lesson-04-listen.webp"); }
+body[data-street-lesson="4"] #pg-content[data-stage="build"] { --street-stage-art: url("./lesson-04-build.webp"); }
+body[data-street-lesson="5"] #pg-content[data-stage="dialogue"] { --street-stage-art: url("./lesson-05-dialogue.webp"); }
+body[data-street-lesson="5"] #pg-content[data-stage="listen"] { --street-stage-art: url("./lesson-05-listen.webp"); }
+body[data-street-lesson="5"] #pg-content[data-stage="build"] { --street-stage-art: url("./lesson-05-build.webp"); }
+body[data-street-lesson="6"] #pg-content[data-stage="dialogue"] { --street-stage-art: url("./lesson-06-dialogue.webp"); }
+body[data-street-lesson="6"] #pg-content[data-stage="listen"] { --street-stage-art: url("./lesson-06-listen.webp"); }
+body[data-street-lesson="6"] #pg-content[data-stage="build"] { --street-stage-art: url("./lesson-06-build.webp"); }
+body[data-street-lesson="7"] #pg-content[data-stage="dialogue"] { --street-stage-art: url("./lesson-07-dialogue.webp"); }
+body[data-street-lesson="7"] #pg-content[data-stage="listen"] { --street-stage-art: url("./lesson-07-listen.webp"); }
+body[data-street-lesson="7"] #pg-content[data-stage="build"] { --street-stage-art: url("./lesson-07-build.webp"); }
+
+body[data-street-lesson] #app:not(.street-cover-visible) > #pg-content:is([data-stage="dialogue"],[data-stage="listen"],[data-stage="build"]) > :is(.screen-title,h2) {
+  width:100%;max-width:none;align-self:stretch;
+}
+body[data-street-lesson] #app:not(.street-cover-visible) > #pg-content:is([data-stage="dialogue"],[data-stage="listen"],[data-stage="build"]) > :is(.screen-title,h2)::after {
+  content:"";
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  height:clamp(80px,15.3dvh,143px);
+  margin:7px 0 1px;
+  border:1px solid #f2d7eb;
+  border-radius:16px;
+  background:#f6e8f1 var(--street-stage-art) center 22% / cover no-repeat;
+  box-shadow:0 3px 9px #70345e30;
+}
+@media(max-height:650px) {
+ body[data-street-lesson] #app:not(.street-cover-visible) > #pg-content:is([data-stage="dialogue"],[data-stage="listen"],[data-stage="build"]) > :is(.screen-title,h2)::after {
+   height:clamp(62px,12.5dvh,90px);
+   margin-top:5px;border-radius:13px;
+ }
+}
+@media(forced-colors:active) {
+ body[data-street-lesson] #app:not(.street-cover-visible) > #pg-content:is([data-stage="dialogue"],[data-stage="listen"],[data-stage="build"]) > :is(.screen-title,h2)::after {
+   forced-color-adjust:none;
+ }
+}
