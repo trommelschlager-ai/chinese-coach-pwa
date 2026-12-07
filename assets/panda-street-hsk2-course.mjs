@@ -134,6 +134,10 @@ function showMap() {
       title: '周末一起去吗？ · Увлечения и приглашения',
       href: './street-hsk2-lesson4-preview/'
     };
+    if (index === 4 && new URLSearchParams(location.search).get('legacy') !== '1') return {
+      title: '在哪儿见？ · Друзья: где встретимся?',
+      href: './street-hsk2-lesson5-preview/'
+    };
     return {
       title: lesson[0],
       action: () => {
