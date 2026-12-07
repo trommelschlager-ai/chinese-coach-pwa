@@ -172,6 +172,18 @@
       "id": "L04-E04",
       "sha256": "c2a0575af2cbc65aae825f242fd6ef642e01930fa5d301f74dce926905c5e5b1",
       "hanzi": "我不太喜欢打篮球。"
+    },
+    {
+      "id": "L04-D03",
+      "sha256": "a6a71b675877b9c6b1fdc7066b3d2b2637507c74a7c647ba9fa187087d65ce39",
+      "hanzi": "有空啊。",
+      "source": "2026-12-07 replacement recording, contiguous packet copy"
+    },
+    {
+      "id": "L04-D04",
+      "sha256": "f93c021c010dbccb3c187fefbe93a11b9c974003962a66fce590a1884a8d73c2",
+      "hanzi": "好啊！",
+      "source": "2026-12-07 replacement recording, contiguous packet copy"
     }
   ]
 }
