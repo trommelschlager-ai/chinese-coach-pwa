@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const source=read('assets/panda-street-engine-v1.js');
+const E=new Function('globalThis',source+'return globalThis.PandaStreetEngine;')({});
+const html=read('panda-street-hsk2-lesson2.html');
+const line=html.split('\n').find(x=>x.startsWith('const L='));
+const L=JSON.parse(line.slice(8,line.lastIndexOf(';')));
+const rules=html.slice(html.indexOf('const listenKey='),html.indexOf('const hints='));
+const get=new Function('PandaStreetEngine','L','progress','let st=7;'+rules+'return {missing:missingLesson(),blocked:stageBlocked()};');
+test('shared engine is loaded by both lessons and cached offline',()=>{assert.match(html,/src="\.\/assets\/panda-street-engine-v1\.js"/);assert.match(read('street-hsk2-lesson1-preview/index.html'),/src="\.\.\/assets\/panda-street-engine-v1\.js"/);assert.ok(read('sw.js').includes('./assets/panda-street-engine-v1.js'));});
+test('lesson 2 scripts parse and existing title is unchanged',()=>{assert.deepEqual(L.title,['聊聊个人生活','Liáoliao gèrén shēnghuó','Личные вопросы']);for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))if(!/\bsrc=/.test(m[1]))new vm.Script(m[2]);});
+test('lesson 2 cannot finish without required exercises',()=>{assert.equal(get(E,L,{listening:{},builder:{},challenge:false,finished:false}).missing.length,3);assert.equal(get(E,L,{listening:{'birth-chat-v1':true,1:true},builder:{'birth-chat-v1':true,1:true,2:true},challenge:true,finished:false}).blocked,false);});
+test('prior completed lesson remains completed',()=>assert.equal(get(E,L,{listening:{},builder:{},challenge:false,finished:true}).blocked,false));
+test('constructor rejects repeated indices and wrong order',()=>{assert.equal(E.matchTokens(['我','忙'],[0,0],['我','我']),false);assert.equal(E.matchTokens(['忙','我','有点'],[1,2,0],['我','有点','忙']),true);assert.equal(E.matchTokens(['忙','我','有点'],[0,2,1],['我','有点','忙']),false);});
+test('all required listening clips already exist',()=>{const window={streetL02:{audio:{}}};for(let i=1;i<=4;i++)new Function('window',read('assets/street-hsk2-l02/audio-'+i+'.js'))(window);for(const q of L.listeningExercises)for(const x of q.lines)assert.ok(window.streetL02.audio[E.normalize(x[0])],x[0]);});
