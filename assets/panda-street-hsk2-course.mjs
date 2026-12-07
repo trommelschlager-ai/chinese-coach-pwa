@@ -397,10 +397,11 @@ function showCallTurn(lesson,index,replies) {
 }
 function advanceCall(lesson,index,replies) {
   if(index<2){showCallTurn(lesson,index+1,replies);return}
-  window.PandaStreetSharedCall.dispose();
-  heading(lesson===0?'Мой рассказ':'Твои ответы');
-  view.append(...replies.map(reply=>phrase(...reply)));
-  nav.append(button('К уроку',()=>showTopics(lesson)),button('Повторить звонок',()=>showPracticeCall(lesson),'primary'));
+  window.PandaStreetSharedCall.mount({phase:'ended',feedback:'Разговор пройден.',close:()=>{
+    heading(lesson===0?'Мой рассказ':'Твои ответы');
+    view.append(...replies.map(reply=>phrase(...reply)));
+    nav.append(button('К уроку',()=>showTopics(lesson)),button('Повторить звонок',()=>showPracticeCall(lesson),'primary'));
+  }});
 }
 
 function showLesson(index, stage, topic = 0, practiceReply) {
