@@ -60,7 +60,7 @@ export function recordBeginnerReserve(){
    rec.ondataavailable=e=>{if(!settled&&e.data?.size)chunks.push(e.data)};
    rec.onerror=()=>settle(null,Error('recorder-error'));
    rec.onstop=()=>settle(new Blob(chunks,{type:rec.mimeType}));
-   rec.start(160);stopTimer=setTimeout(stop,6500);return true;
+   rec.start(160);stopTimer=setTimeout(stop,9000);return true;
   }catch{settle(null);return false;}finally{clearTimeout(timer)}
  })();
  return Object.freeze({ready,result,stop,cancel});

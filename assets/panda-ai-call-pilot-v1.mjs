@@ -150,7 +150,14 @@ async function mount(){
 
  if(tonePilot){const test=el('button','pgc-tone-menu-test','Тест тонов: 你好');test.type='button';options.querySelector('.pgc-close').before(test);test.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active)return;options.close();closeComposer();p.recordTone?.('你好')};}
  const reserveButton=hsk1?el('button','pgc-speech-reserve-toggle','Загрузить резерв речи (~38 МБ)'):null;
- const reserveNote=hsk1?el('p','pgc-speech-reserve-note','Если браузер не разобрал короткое слово, резерв распознаёт запись на устройстве. После записи проверь услышанный текст. График тонов можно записать отдельно.'):null;
+ const inlineReserve=hsk1?el('button','pgc-inline-reserve','Распознать на устройстве (~38 МБ)'):null;
+ if(inlineReserve){
+  inlineReserve.type='button';inlineReserve.hidden=true;
+  inlineReserve.style.cssText='align-self:center;max-width:100%;margin:2px 0;padding:5px 10px;border:1px solid #e8c675;border-radius:20px;background:#142e27;color:#fff4cd;font:600 11px/1.2 system-ui;cursor:pointer;pointer-events:auto;';
+  inlineReserve.onclick=async()=>{const p=bridge()?.callPilot;if(!p)return;if(await p.toggleReserve?.()==='on'&&root.dataset.phase==='active')p.note('Распознавание на устройстве включено. Нажми «Говорить», затем «Стоп».');};
+  // This node is moved to the visible response panel after the reference layout mounts.
+ }
+ const reserveNote=hsk1?el('p','pgc-speech-reserve-note','Если браузер не разобрал короткое слово, резерв распознаёт запись на устройстве. После записи проверь услышанный текст. График голоса строится по той же записи, если её удалось разобрать.'):null;
  if(reserveButton){reserveButton.type='button';options.querySelector('.pgc-close').before(reserveNote,reserveButton);reserveButton.onclick=()=>bridge()?.callPilot?.toggleReserve?.();}
  const bindTextToggle=(selector,line)=>{const button=q(selector),target=q(line);button.onclick=()=>{const show=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(show));target.classList.toggle('pgc-text-concealed',!show);target.setAttribute('aria-hidden',String(!show));};};
  bindTextToggle('.pgc-pinyin-toggle','.pgc-py');bindTextToggle('.pgc-translation-toggle','.pgc-ru');
@@ -184,9 +191,18 @@ async function mount(){
    const state=pilot.reserve?.()||'off';
    reserveButton.textContent=({on:'Вернуться к обычному распознаванию',loading:'Загружаю резерв…',error:'Повторить загрузку резерва (~38 МБ)'})[state]||'Включить резерв речи (~38 МБ при первой загрузке)';
    reserveButton.disabled=state==='loading'||b.snapshot().active;
-   reserveNote.textContent=state==='on'?'Резерв включён. Нажми «Говорить», скажи фразу и нажми «Стоп». Распознавание идёт на устройстве. График тонов можно записать отдельно.':'Резерв помогает, если браузер не разобрал короткую реплику. Загрузка начинается только по кнопке. После записи можно проверить услышанный текст.';
+   reserveNote.textContent=state==='on'?'Резерв включён. Нажми «Говорить», скажи фразу и нажми «Стоп». Распознавание идёт на устройстве. График голоса строится по той же записи, если её удалось разобрать.':'Резерв помогает, если браузер не разобрал короткую реплику. Загрузка начинается только по кнопке. После записи можно проверить услышанный текст.';
   }
-  const snap=b.snapshot(),cs=pilot.snapshot(),line=cs.voiceLine||snap.current||{};if(snap.active&&q('.pgc-text').open)closeComposer();renderTone(pilot.tone?.(),cs.voiceBusy,pilot.speechLast?.()||'');
+  const snap=b.snapshot(),cs=pilot.snapshot();
+  if(inlineReserve){
+   const status=q('.pgc-ref-response .pgc-status');
+   if(status&&inlineReserve.parentElement!==status.parentElement)status.after(inlineReserve);
+   const state=pilot.reserve?.();
+   inlineReserve.hidden=!pilot.offerReserve?.()||snap.active;
+   inlineReserve.disabled=state==='loading';
+   inlineReserve.textContent=state==='loading'?'Загружаю распознавание…':state==='error'?'Повторить загрузку (~38 МБ)':'Распознать на устройстве (~38 МБ)';
+  }
+  const line=cs.voiceLine||snap.current||{};if(snap.active&&q('.pgc-text').open)closeComposer();renderTone(pilot.tone?.(),cs.voiceBusy,pilot.speechLast?.()||'');
   q('.pgc-zh').textContent=line.hanzi||line.panda||'';q('.pgc-py').textContent=line.pinyin||'';q('.pgc-ru').textContent=line.ru||'';
   q('.pgc-missing').hidden=!!snap.audioAvailable;
   const elapsed=Math.max(0,Math.floor((Date.now()-started)/1000));
@@ -194,7 +210,7 @@ async function mount(){
   if(root.dataset.pandaListening!==String(snap.active))root.dataset.pandaListening=String(snap.active);
   const speaking=cs.voiceBusy;if(root.dataset.pandaSpeaking!==String(speaking))root.dataset.pandaSpeaking=String(speaking);
   q('.pgc-phase').textContent=speaking?'Панда говорит…':snap.active?'Панда слушает…':cs.done?'Диалог завершён':'Твой ответ';
-  q('.pgc-speak').disabled=speaking||cs.done||(!snap.active&&pilot.tone?.()?.status==='recording');q('.pgc-speak').classList.toggle('recording',snap.active);
+  q('.pgc-speak').disabled=speaking||cs.done||pilot.localProcessing?.()||(!snap.active&&pilot.tone?.()?.status==='recording');q('.pgc-speak').classList.toggle('recording',snap.active);
   q('.pgc-speak span').textContent=snap.active?'Стоп':'Говорить';q('.pgc-speak').setAttribute('aria-label',snap.active?'Остановить запись':'Говорить');
   q('.pgc-repeat').disabled=!snap.audioAvailable||cs.voiceBusy;
   q('.pgc-speed span').textContent='Скорость '+String(rate)+'×';q('.pgc-speed').setAttribute('aria-label','Скорость '+rate+'×');

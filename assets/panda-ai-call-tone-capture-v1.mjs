@@ -69,6 +69,16 @@ export function createCallToneCapture({onChange=()=>{}}={}){
   rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target,referenceOnly,manual)};
   release(s);
  }
+ function fromRecording(blob,text){
+  if(!enabled)return;
+  reset();
+  const target=callToneTarget(text,{fallback:true});
+  if(!target||!blob?.size){publish('unavailable',{reason:'empty-recording'});return;}
+  // Use the same clip as local recognition. The transcript still needs confirmation
+  // and this visualization is never a pronunciation grade.
+  publish('processing',{phrase:target.zh,referenceOnly:true,manual:false});
+  return analyze(blob,seq,target,true,false);
+ }
  function unavailable(reason){if(!enabled)return;cancelCapture();terminateWorker();seq++;publish('unavailable',{reason});}
- return Object.freeze({begin,finish,cancelCapture,reset,setEnabled,unavailable,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
+ return Object.freeze({begin,finish,fromRecording,cancelCapture,reset,setEnabled,unavailable,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
 }
