@@ -1,3 +1,4 @@
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=2';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
@@ -8,7 +9,7 @@ import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=2';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=3';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=20261204-student';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
@@ -1104,6 +1105,8 @@ async function startRecognition(skipTone=false){
   recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard&&!failed)fail(callPilot?emptyCall():started?'Распознавание завершилось без результата. Попробуй Chrome или текст.':'Браузер не подключил службу распознавания. Открой ссылку напрямую в Chrome.')},callPilot?900:1200);
  };
  const skipThisCapture=skipCallToneOnce;skipCallToneOnce=false;
+ // A recognition-only retry is a new utterance. Do not retain the prior voice graph.
+ if(callTone?.isEnabled()&&(skipThisCapture||skipTone===true||toneMicConflict))callTone.unavailable('recognition-only');
  if(callTone?.isEnabled()&&skipTone!==true&&!toneMicConflict&&!skipThisCapture){toneCaptureStarted=await callTone.begin();if(!valid())return;}
  // Start watchdog BEFORE r.start(): some implementations fire onstart synchronously.
  watchdog=setTimeout(()=>fail('Браузер не подключил распознавание за 7 секунд. Если ссылка открыта внутри мессенджера, выбери ⋮ → Открыть в браузере → Chrome.'),7000);
@@ -1228,7 +1231,15 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{if(!callConnected){callConnected=true;play()}},hangup:()=>{callTone?.reset();callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,recordTone:async text=>{if(!callTone?.isEnabled()||!callConnected||state.active||callVoice?.isBusy()||!['早上好','中午好','下午好','晚上好','你好','我很好','我是学生'].includes(text))return false;cancelFollowup();stopAudio();stopRecognition();const ok=await callTone.begin();if(!ok||!callConnected)return false;standaloneToneTimer=setTimeout(()=>{standaloneToneTimer=0;callTone.finish(text,null,true)},3500);return true;},setToneEnabled:value=>callTone?.setEnabled(value)??false,snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1})}):null,
+ callPilot:callPilot?Object.freeze({speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{if(!callConnected){callConnected=true;play()}},hangup:()=>{callTone?.reset();callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,recordTone:async (text,inline=false)=>{
+ if(!callTone?.isEnabled()||!callConnected||state.active||callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended)||!callToneTarget(text))return false;
+ if(!state.speechConsent){note('Сначала нажми «Говорить» и разреши запись.');return false;}
+ cancelFollowup();stopAudio();stopRecognition();const ok=await callTone.begin();if(!ok||!callConnected)return false;
+ const seconds=inline?4:3.5;
+ note('Повтори '+text+' · запись '+String(seconds).replace('.',',')+' с');
+ standaloneToneTimer=setTimeout(()=>{standaloneToneTimer=0;callTone.finish(text,null,true,!inline);note('');},seconds*1000);
+ return true;
+},setToneEnabled:value=>callTone?.setEnabled(value)??false,snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1})}):null,
  retryPlayback:()=>play(blockedPlayback),play:()=>play(),playEntry:entry=>{const sameBlocked=!!state.pendingAudioReply&&normalize(entry?.hanzi||entry?.panda||'')===state.pendingAudioReply;if(!sameBlocked)cancelFollowup();play(entry)},stopPlayback:()=>stopAudio(),
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),

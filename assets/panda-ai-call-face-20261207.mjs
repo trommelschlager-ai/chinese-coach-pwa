@@ -48,7 +48,7 @@ export function attachFace(root,hero){
   raf=0;if(!live())return;
   const dt=last?Math.min(50,now-last):16;last=now;
   const playing=!!sound&&!sound.paused&&!sound.ended&&sound.readyState>=2;
-  let m=root.dataset.pandaListening==='true'?1:(spoken?.075:1);
+  let m=1; // Open smile in every non-speaking state, including idle and listening.
   if(playing&&cue?.length&&root.dataset.pandaListening!=='true'){
    const f=sound.currentTime*50,i=Math.min(cue.length-1,Math.floor(f));m=cue[i]+(cue[Math.min(cue.length-1,i+1)]-cue[i])*(f-Math.floor(f));
    spoken=true;root.dataset.faceMotion='speech';

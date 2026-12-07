@@ -167,3 +167,29 @@
  #pg-classic-call.pgc-reference-20261204 .pgc-call-tool-close{height:31px;width:33px}
  #pg-classic-call .pgc-call-tool-pane{padding-bottom:5px}
 }
+/* Don't let the footer squash the graph or push its caption past the border. */
+#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-ref-response>*{flex-shrink:0}
+#pg-classic-call .pgc-ref-response .pgc-tone-summary .pgc-tone-row[data-tone-count="4"]{
+ grid-template-columns:repeat(4,minmax(0,1fr));
+}
+#pg-classic-call .pgc-tone-summary .pgc-tone-guide-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px}
+#pg-classic-call .pgc-tone-summary .pgc-tone-record-again{
+ flex:none;min-height:23px;border:1px solid #ad8b55;color:#ffe1a2;background:#152838;border-radius:8px;
+ font:700 10px/1 system-ui;padding:3px 6px;box-shadow:none;
+}
+#pg-classic-call .pgc-tone-summary .pgc-tone-guide-note{
+ width:100%;margin:2px 0 0;padding:2px 3px;background:none;border:0;box-shadow:none;
+ color:#ced9e6;font:500 9px/1.1 system-ui;
+}
+#pg-classic-call .pgc-tone-summary[data-guide-only=true] .pgc-tone-row{cursor:default}
+@media(max-height:710px){
+ #pg-classic-call .pgc-ref-response .pgc-tone-summary .pgc-tone-cell{grid-template-rows:auto auto 15px}
+ #pg-classic-call .pgc-ref-response .pgc-tone-summary .pgc-tone-cell svg{height:15px}
+}
+#pg-classic-call .pgc-tone-summary .pgc-tone-guide-note{
+ display:block;min-height:0!important;height:auto;box-shadow:none!important;line-height:1.12;padding:2px 3px;
+}
+@media(max-height:710px){
+ #pg-classic-call .pgc-tone-summary[data-guide-only=true] .pgc-tone-cell{grid-template-rows:auto auto 12px}
+ #pg-classic-call .pgc-tone-summary[data-guide-only=true] .pgc-tone-cell svg{height:12px}
+}
