@@ -245,6 +245,7 @@ const key='panda-street-l02-html-v1';let progress={listening:{},builder:{},chall
 try{progress={...progress,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}
 progress.listening=progress.listening&&typeof progress.listening==='object'?progress.listening:{};progress.builder=progress.builder&&typeof progress.builder==='object'?progress.builder:{};
 progress.exam=PandaStreetEngine.restoreExam(progress.exam,EXAM_VERSION,examTasks);
+for(const k of ['vocab','grammar','tones'])progress[k]=progress[k]&&typeof progress[k]==='object'?progress[k]:{};progress.toneDeferred=progress.toneDeferred===true;
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(progress))}catch{}};
 const recordable=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
 const img=(file,alt='',cls='')=>'<img class="'+cls+'" src="'+art[file]+'" alt="'+esc(alt)+'">';
@@ -275,7 +276,7 @@ function header(action,data,step){
 const fill=step=>'<div class="bar" role="progressbar" aria-label="Этап урока" aria-valuenow="'+step+'" aria-valuemax="8"><i style="width:'+(step*12.5)+'%"></i></div>';
 const heading=(name,headline,sub='')=>'<div class="stage-title"><span class="pill">'+esc(name.toUpperCase())+'</span><h1 class="headline">'+esc(headline)+'</h1>'+(sub?'<p class="stage-subtitle">'+esc(sub)+'</p>':'')+'</div>';
 function layout(body){
-  const batch=st===0?vocabPages[page]:null;
+  const batch=st===0&&mode!=='vocabCheck'?vocabPages[page]:null;
  const sub=!batch?'':page>=topicPageCount?'Живая речь · '+speakingGroups[page-topicPageCount][0]:'Слова '+(page===0?1:page*4+5)+'–'+(page===0?8:page*4+4+batch.length)+(page===0?' · Нажми на карточку':'');
  return '<div class="page" data-stage="'+st+'" data-vocab-first="'+(st===0&&page===0?'1':'0')+'">'+header('go',-1,st+1)+fill(st+1)+heading(names[st],sectionTitles[st],sub)+img('s'+(st+1),'','scene')+'<div class="content">'+body+'<p class="status" id="status" role="status">'+esc(status)+'</p></div><nav class="nav" aria-label="Навигация">'+b('← Назад','go','',st-1)+nextLessonButton()+'</nav></div>';
 }
@@ -297,12 +298,20 @@ const vocabPages=[...topicPages,...speakingGroups.map(([,items])=>items)];
 const vocabNav=()=>'<div class="actions vocab-pager">'+b('‹','pager','',-1,page===0)+'<strong>'+String(page+1)+' / '+vocabPages.length+'</strong>'+b('›','pager','',1,page===vocabPages.length-1)+b(page>=topicPageCount?'← К теме':'Живая речь →','vocabJump','vocab-jump',page>=topicPageCount?0:topicPageCount)+'</div>';
 const phraseRows=L.phrases.slice(4);
 const toneRows=STREET_DIALOGUE;
+const vocabPractice=lessonData.practice.vocabIndices.map(i=>L.words[i]),grammarPractice=lessonData.practice.grammar;
+let quizPage=0;
+function practiceOptions(index){return [index,(index+3)%vocabPractice.length,(index+5)%vocabPractice.length].sort((a,b)=>((a*3+index)%vocabPractice.length)-((b*3+index)%vocabPractice.length));}
+function practicePage(kind){const vocab=kind==='vocab',items=vocab?vocabPractice:grammarPractice,records=progress[kind],index=items.findIndex((_,i)=>records[i]!==true);if(index<0)return '<div class="card">'+p('✓ Все '+items.length+' заданий выполнены.')+b('К материалам','practiceBack','primary')+'</div>';quizPage=index;const q=items[index];let opts,body;if(vocab){opts=practiceOptions(index).map(i=>items[i][2]);body='<div class="say"><span class="zh">'+esc(q[0])+'</span>'+speaker(q[0])+'</div>'+p('Выбери перевод.');}else{opts=q.choices;body=p(q.pattern+' · '+q.note)+line(q.example)+p(q.q);}return '<div class="card"><strong>'+ (vocab?'Проверка слов':'Грамматика')+' · '+(index+1)+' / '+items.length+'</strong>'+body+PandaStreetUI.choices(opts,(x,i)=>b(x,'practiceAnswer','choice',i)) +b('К материалам','practiceBack')+'</div>';}
+function practiceCorrect(kind,index,answer){const items=kind==='vocab'?vocabPractice:grammarPractice;if(index<0||index>=items.length)return false;return kind==='vocab'?practiceOptions(index)[answer]===index:answer===items[index].correct;}
 const listenKey=i=>i===0?'birth-chat-v1':String(i);
 const builderKey=i=>i===0?'birth-chat-v1':String(i);
 const listeningComplete=()=>PandaStreetEngine.completed(L.listeningExercises,progress.listening,listenKey);
 const builderComplete=()=>PandaStreetEngine.completed(L.builder.tasks,progress.builder,builderKey);
-function missingLesson(){return PandaStreetEngine.missing([[listeningComplete(),2,'Аудирование'],[builderComplete(),5,'Конструктор'],[progress.challenge===true,6,'Street Challenge'],[progress.exam?.passed===true,7,'Итоговый экзамен']]);}
-function stageBlocked(){return (st===2&&!listeningComplete())||(st===5&&!builderComplete())||(st===6&&!progress.challenge)||(st===7&&!progress.finished&&missingLesson().length>0);}
+const vocabComplete=()=>PandaStreetEngine.completed(vocabPractice,progress.vocab,i=>i);
+const grammarComplete=()=>PandaStreetEngine.completed(grammarPractice,progress.grammar,i=>i);
+const toneComplete=()=>PandaStreetEngine.completed(toneRows,progress.tones,i=>i);
+function missingLesson(){return PandaStreetEngine.missing([[vocabComplete(),0,'Проверка слов'],[grammarComplete(),1,'Грамматика'],[listeningComplete(),2,'Аудирование'],[toneComplete()||progress.toneDeferred===true,3,'Практика произношения'],[builderComplete(),5,'Конструктор'],[progress.challenge===true,6,'Street Challenge'],[progress.exam?.passed===true,7,'Итоговый экзамен']]);}
+function stageBlocked(){if(progress.finished)return false;return (st===0&&!vocabComplete())||(st===1&&!grammarComplete())||(st===2&&!listeningComplete())||(st===3&&!toneComplete()&&!progress.toneDeferred)||(st===5&&!builderComplete())||(st===6&&!progress.challenge)||(st===7&&missingLesson().length>0);}
 function nextLessonButton(){return b(st===7?'Завершить урок':'Далее →',st===7?'finish':'next','primary',st+1,stageBlocked());}
 function syncNext(){const el=A.querySelector('[data-action="next"],[data-action="finish"]');if(el)el.disabled=stageBlocked();}
 const hints=[L.storyExample[0],L.messageExample,L.storyExample[2]];
@@ -320,7 +329,7 @@ function examFinish(result){if(!PandaStreetEngine.finishExam(progress.exam,examT
 function examWrong(){progress.exam.errors[progress.exam.index]=true;save();msg('Пока неверно. Попробуй ещё раз.');}
 function examCorrect(){examFinish(PandaStreetEngine.firstResult(progress.exam.errors,progress.exam.index));msg('✓ Ответ принят.');}
 async function examVoice(blob){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const ctx=new AC();try{const buf=await ctx.decodeAudioData(await blob.arrayBuffer());const mod=await import('./street-hsk2-lesson1-preview/assets/panda-street-syllable-feedback-v2.mjs');return {voice:mod.trackVoice(buf),mod}}finally{await ctx.close().catch(()=>{})}}
-async function startExamRecord(){if(examPending||examRec||st!==7||examTasks[progress.exam.index]?.kind!=='pronounce')return;stop();const token=++examEpoch;examPending=true;examCurve='';if(examUrl){URL.revokeObjectURL(examUrl);examUrl=null}render();let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(token!==examEpoch||st!==7){stream.getTracks().forEach(t=>t.stop());return}examStream=stream;const rec=new MediaRecorder(stream),chunks=[];examRec=rec;examPending=false;rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());if(token!==examEpoch)return;examRec=null;examStream=null;examPending=true;examFeedback='Анализ записи…';render();try{const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'}),user=await examVoice(blob);if(token!==examEpoch||st!==7)return;if(!user?.voice)throw Error('no voice');const path=(v,y,color)=>{const a=v?.frames?.filter(f=>Number.isFinite(f.st))||[];return a.length>1?'<path d="'+user.mod.contourPath(v.frames,a[0].t,a.at(-1).t,{x:6,width:308,y,scale:2.4,smooth:true})+'" stroke="'+color+'" stroke-width="2.4" fill="none"/>':''};const learner=path(user.voice,85,'#b64e09');if(!learner)throw Error('no contour');let model=null;try{const q=examTasks[progress.exam.index],res=await fetch('data:audio/mpeg;base64,'+clip(q.zh));model=await examVoice(await res.blob())}catch{}if(token!==examEpoch||st!==7)return;examCurve=path(model?.voice,30,'#8743b3')+learner;examUrl=URL.createObjectURL(blob);examFeedback=model?.voice?'Фиолетовый — образец; оранжевый — твой голос. Тоны не оценены.':'Запись выполнена. Эталонная кривая недоступна.';}catch{if(token===examEpoch)examFeedback='Не удалось выделить голос. Повтори запись.'}finally{if(token===examEpoch){examPending=false;render()}}};rec.start();examFeedback='Запись идёт…';render();setTimeout(()=>{if(examRec===rec&&rec.state==='recording')rec.stop()},8000)}catch{stream?.getTracks().forEach(t=>t.stop());if(token===examEpoch){examRec=null;examPending=false;examFeedback='Микрофон недоступен. Повтори или пропусти без оценки.';render()}}}
+async function startExamRecord(){const practice=st===3,recordStage=st,recordPage=page;if(examPending||examRec||(!practice&&(st!==7||examTasks[progress.exam.index]?.kind!=='pronounce')))return;const current=()=>st===recordStage&&(!practice||page===recordPage);stop();const token=++examEpoch;examPending=true;examCurve='';if(examUrl){URL.revokeObjectURL(examUrl);examUrl=null}render();let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(token!==examEpoch||!current()){stream.getTracks().forEach(t=>t.stop());return}examStream=stream;const rec=new MediaRecorder(stream),chunks=[];examRec=rec;examPending=false;rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());if(token!==examEpoch)return;examRec=null;examStream=null;examPending=true;examFeedback='Анализ записи…';render();try{const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'}),user=await examVoice(blob);if(token!==examEpoch||!current())return;if(!user?.voice)throw Error('no voice');const path=(v,y,color)=>{const a=v?.frames?.filter(f=>Number.isFinite(f.st))||[];return a.length>1?'<path d="'+user.mod.contourPath(v.frames,a[0].t,a.at(-1).t,{x:6,width:308,y,scale:2.4,smooth:true})+'" stroke="'+color+'" stroke-width="2.4" fill="none"/>':''};const learner=path(user.voice,85,'#b64e09');if(!learner)throw Error('no contour');let model=null;try{const zh=practice?toneRows[recordPage][0]:examTasks[progress.exam.index].zh,res=await fetch('data:audio/mpeg;base64,'+clip(zh));model=await examVoice(await res.blob())}catch{}if(token!==examEpoch||!current())return;examCurve=path(model?.voice,30,'#8743b3')+learner;examUrl=URL.createObjectURL(blob);examFeedback=model?.voice?'Фиолетовый — образец; оранжевый — твой голос. Тоны не оценены.':'Запись выполнена. Эталонная кривая недоступна.';}catch{if(token===examEpoch)examFeedback='Не удалось выделить голос. Повтори запись.'}finally{if(token===examEpoch){examPending=false;render()}}};rec.start();examFeedback='Запись идёт…';render();setTimeout(()=>{if(examRec===rec&&rec.state==='recording')rec.stop()},8000)}catch{stream?.getTracks().forEach(t=>t.stop());if(token===examEpoch){examRec=null;examPending=false;examFeedback='Микрофон недоступен. Повтори или пропусти без оценки.';render()}}}
 function examMic(){if(examRecognition)return;const R=recordable();if(!R)return;try{const rec=new R(),token=examEpoch;examRecognition=rec;rec.lang='zh-CN';rec.interimResults=false;rec.onresult=e=>{if(examRecognition===rec&&token===examEpoch&&st===7){const a=$('#exam-answer');if(a)a.value=e.results[0][0].transcript;msg('Проверь распознанный текст и отправь.')}};rec.onend=()=>{if(examRecognition===rec)examRecognition=null};rec.onerror=()=>msg('Не удалось распознать речь.');rec.start()}catch{examRecognition=null;msg('Микрофон недоступен.')}}
 function handleExam(a,n){if(st!==7)return;const e=progress.exam,q=examTasks[e.index];
  if(a==='examRetry'){cancelExamMedia();stop();progress.exam=PandaStreetEngine.newExam(EXAM_VERSION);save();render();return}
@@ -337,16 +346,16 @@ function render(){
 if(st<0){A.innerHTML=cover();return}
 let body='';
 if(st===0){
- const items=vocabPages[page];body='<div class="word-grid">'+items.map(wordCard).join('')+'</div>'+vocabNav()+'<details><summary>Письмо иероглифов</summary>'+L.writing.map(x=>p(x[0]+' · '+x[1]+' · '+x[2]+' черт')).join('')+'</details>';
+ if(mode==='vocabCheck')body=practicePage('vocab');else{const items=vocabPages[page];body='<div class="word-grid">'+items.map(wordCard).join('')+'</div>'+vocabNav()+'<details><summary>Письмо иероглифов</summary>'+L.writing.map(x=>p(x[0]+' · '+x[1]+' · '+x[2]+' черт')).join('')+'</details>'+b(vocabComplete()?'✓ Проверка слов пройдена':'Проверить 8 слов','vocabCheck','primary');}
 }
 if(st===1){
- body=b('▶ Слушать весь разговор','listenModel','primary')+'<div class="talk-lines">'+STREET_DIALOGUE.map((x,i)=>'<button type="button" class="talk-turn card" data-action="audio" data-val="'+esc(x[0])+'" aria-label="Прослушать: '+esc(x[0])+'"'+(clip(x[0])?'':' disabled')+'><span class="talk-role">'+(i%2?'Собеседник':'Панда')+'</span><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span></button>').join('')+'</div><details><summary>Ещё разговорные фразы</summary>'+phraseRows.map(x=>line(x)).join('')+'</details><details><summary>Грамматика: личные вопросы</summary>'+p('有 / 没有 — иметь / не иметь. 我没有女朋友。 — У меня нет девушки.')+p('还没 + действие — ещё не. 我还没结婚。 — Я ещё не женат / не замужем.')+p('Вопрос с 哪年 — какого года; 你呢？ — а ты?')+'</details>';
+ if(mode==='grammarCheck')body=practicePage('grammar');else body=b('▶ Слушать весь разговор','listenModel','primary')+'<div class="talk-lines">'+STREET_DIALOGUE.map((x,i)=>'<button type="button" class="talk-turn card" data-action="audio" data-val="'+esc(x[0])+'" aria-label="Прослушать: '+esc(x[0])+'"'+(clip(x[0])?'':' disabled')+'><span class="talk-role">'+(i%2?'Собеседник':'Панда')+'</span><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span></button>').join('')+'</div><details><summary>Ещё разговорные фразы</summary>'+phraseRows.map(x=>line(x)).join('')+'</details><details><summary>Грамматика: личные вопросы</summary>'+p('有 / 没有 — иметь / не иметь. 我没有女朋友。 — У меня нет девушки.')+p('还没 + действие — ещё не. 我还没结婚。 — Я ещё не женат / не замужем.')+p('Вопрос с 哪年 — какого года; 你呢？ — а ты?')+'</details>'+b(grammarComplete()?'✓ Грамматика пройдена':'Проверить грамматику · 3 задания','grammarCheck','primary');
 }
 if(st===2){
- const x=L.listeningExercises[page];body=p(x.instruction)+b(x.dialog?'▶ Слушать диалог':'▶ Слушать фразу','listen','primary')+x.choices.map((x,i)=>b(x,'listenAnswer','choice',i,heardPage!==page)).join('')+(progress.listening[listenKey(page)]?p('✓ Задание пройдено'):'')+pageNav(page,L.listeningExercises.length);
+ const x=L.listeningExercises[page];body=p('Задание '+(page+1)+' / '+L.listeningExercises.length)+p(x.instruction)+b(x.dialog?'▶ Слушать диалог':'▶ Слушать фразу','listen','primary')+x.choices.map((x,i)=>b(x,'listenAnswer','choice',i,heardPage!==page)).join('')+(progress.listening[listenKey(page)]?p('✓ Задание пройдено'):'')+pageNav(page,L.listeningExercises.length);
 }
 if(st===3){
- const x=toneRows[page];body=line(x)+p('Слушай целую реплику, затем повтори её вслух. Попробуй сказать свой год и не забудь «А ты?».')+pageNav(page,toneRows.length);
+ const x=toneRows[page];body=line(x)+p('Слушай и повтори. Запиши каждую из четырёх реплик.')+p('Записано: '+toneRows.filter((_,i)=>progress.tones[i]===true).length+' / '+toneRows.length+(progress.tones[page]?' · ✓ Эта реплика записана':''))+'<div class="actions">'+b('🎙 Записать','toneRecord','primary','',examPending||!!examRec)+b('■ Стоп','toneStop','','',!examRec)+b('▶ Себя','toneReplay','','',!examUrl||examPending||!!examRec)+'</div>'+p(examFeedback||'Сравнение высоты голоса, не оценка тонов.')+(examCurve?'<svg viewBox="0 0 320 110" role="img" aria-label="Кривые высоты голоса">'+examCurve+'</svg>':'')+b('✓ Сохранить практику','toneSave','primary','',!examCurve)+pageNav(page,toneRows.length)+'<details><summary>Микрофон недоступен</summary>'+b('Отложить произношение без оценки','toneDefer')+'</details>';
 }
 if(st===4){
  if(mode){A.innerHTML=callView();return}
@@ -374,7 +383,12 @@ A.addEventListener('click',e=>{const t=e.target.closest('button[data-action]');i
  switch(a){
  case 'go':go(n);break;
  case 'next':if(!stageBlocked())go(n);break;
+ case 'vocabCheck':if(st===0){mode='vocabCheck';status='';render()}break;
+ case 'grammarCheck':if(st===1){mode='grammarCheck';status='';render()}break;
+ case 'practiceBack':if(st===0||st===1){mode='';status='';render()}break;
+ case 'practiceAnswer':{const k=st===0&&mode==='vocabCheck'?'vocab':st===1&&mode==='grammarCheck'?'grammar':null;if(!k)break;if(practiceCorrect(k,quizPage,n)){progress[k][quizPage]=true;save();status='Верно!';render()}else msg('Пока неверно. Попробуй ещё раз.');break;}
  case 'audio':
+   if(st===3&&(examRec||examPending)){msg('Останови запись перед прослушиванием.');break;}
   if(t.matches('.word-card,.talk-turn')){
    A.querySelectorAll('.word-card.is-playing,.talk-turn.is-playing').forEach(el=>el.classList.remove('is-playing'));
    t.classList.add('is-playing');
@@ -382,7 +396,12 @@ A.addEventListener('click',e=>{const t=e.target.closest('button[data-action]');i
   }
   playSeq([v]);break;
  case 'vocabJump':if(st===0&&(n===0||n===topicPageCount)){stop();page=n;status='';render();window.scrollTo(0,0)}break;
- case 'pager':stop();page+=n;status='';selected=[];render();break;
+ case 'pager':if(st===3)cancelExamMedia();stop();page+=n;status='';selected=[];render();break;
+ case 'toneRecord':if(st===3)startExamRecord();break;
+ case 'toneStop':if(st===3&&examRec?.state==='recording')examRec.stop();break;
+ case 'toneReplay':if(st===3&&examUrl&&!examRec&&!examPending){stop();audioPlayer=new Audio(examUrl);audioPlayer.play().catch(()=>msg('Не удалось воспроизвести запись.'))}break;
+ case 'toneSave':if(st===3&&examCurve){progress.tones[page]=true;if(toneComplete())progress.toneDeferred=false;save();status='Практика сохранена. Тоны не оценены.';render()}break;
+ case 'toneDefer':if(st===3){cancelExamMedia();progress.toneDeferred=true;save();status='Произношение отложено, без оценки.';render()}break;
  case 'listenModel':playSeq(STREET_DIALOGUE.map(x=>x[0]));break;
  case 'listen':{const i=page;heardPage=-1;A.querySelectorAll('[data-action="listenAnswer"]').forEach(el=>el.disabled=true);playSeq(L.listeningExercises[i].lines.map(x=>x[0]),ok=>{if(ok&&st===2&&page===i){heardPage=i;A.querySelectorAll('[data-action="listenAnswer"]').forEach(el=>el.disabled=false);msg('Выбери ответ.')}});break}
  case 'listenAnswer':{if(st!==2||heardPage!==page)break;const q=L.listeningExercises[page],ok=q.choices[n]===q.answer[2];if(ok){progress.listening[listenKey(page)]=true;save();syncNext()}msg(ok?'Верно!':'Не совсем. Послушай ещё раз.');break}
