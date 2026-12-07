@@ -138,6 +138,10 @@ function showMap() {
       title: '在哪儿见？ · Друзья: где встретимся?',
       href: './street-hsk2-lesson5-preview/'
     };
+    if (index === 5 && new URLSearchParams(location.search).get('legacy') !== '1') return {
+      title: '昨天干嘛了？ · Что было вчера?',
+      href: './street-hsk2-lesson6-preview/'
+    };
     return {
       title: lesson[0],
       action: () => {
