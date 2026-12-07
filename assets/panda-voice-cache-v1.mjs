@@ -1,6 +1,6 @@
 // Persistent, bounded audio cache for explicitly reusable phrases only.
 // Browser Cache Storage; no credentials, no personal conversations by default.
-export function createPersistentVoiceCache({storage=globalThis.caches,origin=globalThis.location?.origin,name='panda-voice-cache-v1',maxEntries=256,maxBytes=32*1024*1024,maxItemBytes=2*1024*1024,ttlMs=30*86400000,clock=Date.now}={}){
+export function createPersistentVoiceCache({storage=globalThis.caches,origin=globalThis.location?.origin,name='panda-voice-cache-v1',maxEntries=2048,maxBytes=64*1024*1024,maxItemBytes=2*1024*1024,ttlMs=180*86400000,clock=Date.now}={}){
  const limits=[maxEntries,maxBytes,maxItemBytes,ttlMs];
  if(limits.some(x=>!Number.isSafeInteger(x)||x<=0))throw new RangeError('Invalid cache limits');
  let queue=Promise.resolve();

@@ -62,3 +62,13 @@ test('cache-enabled call adapter persists only exact reviewed reusable phrases',
  for(const text of ['好，那你先忙吧！','好，那你先忙吧？','我叫小明。'])await resolveLocalCallAudio('street',text);
  assert.deepEqual(seen.map(x=>x.allowCache),[true,false,false]);}finally{reset()}
 });
+
+test('expanded public vocabulary and ordinary replies are automatically reusable; private or unseen text is not',async()=>{
+ const {isReusableVoiceText,reusableVoiceCount}=await import('../assets/panda-voice-reusable-catalog-v1.mjs');
+ assert.ok(reusableVoiceCount>1500);
+ for(const text of ['你好','学习','现在','你叫什么名字？','你为什么想学中文？','好，那你先忙吧！'])assert.equal(isReusableVoiceText(text),true,text);
+ for(const text of ['我叫小明。','我叫安东。','我的电话号码是123456789。','好，那你先忙吧？'])assert.equal(isReusableVoiceText(text),false,text);
+ local();try{const seen=[];enableLocalCallVoice({async resolve(q){seen.push(q);return {status:'missing',mode:q.mode}}},{cacheReusable:true});
+ for(const text of ['学习','你叫什么名字？','我叫安东。'])await resolveLocalCallAudio('classic',text);
+ assert.deepEqual(seen.map(x=>x.allowCache),[true,true,false]);}finally{reset()}
+});

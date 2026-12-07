@@ -29,7 +29,7 @@ async function enable(){
   const {enableLocalCachedCallVoice}=await import('/assets/panda-call-voice-engine-v1.mjs');
   const provider=createVoiceHttpProvider({endpoint,getAccessToken:async()=>token,id:'local-call-browser-v1'});
   // The actual existing screen checks approved recordings before the adapter.
-  window.__voiceCache=enableLocalCachedCallVoice({provider});
+  window.__voiceCache=await enableLocalCachedCallVoice({provider});
  },{endpoint,token});
 }
 const eventCount=()=>page.evaluate(()=>window.__voiceEvents.filter(x=>x.event==='ended').length);
