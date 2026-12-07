@@ -91,7 +91,7 @@ function settingsView(){
 }
 const homeSixArt='./assets/panda-go-scenic-motion-v3.webp';
 function home(){
- if(window.PandaSplitCourseV1?.markup && getComputedStyle(document.documentElement).getPropertyValue('--panda-split-css').trim()==='1'){frame(window.PandaSplitCourseV1.markup,'psm-slot');return}
+ if(globalThis.PandaSplitCourseV1?.markup && getComputedStyle(document.documentElement).getPropertyValue('--panda-split-css').trim()==='1'){frame(globalThis.PandaSplitCourseV1.markup,'psm-slot');return}
  const entries=[
   ['./hsk-course-cover.html','Начальный уровень HSK 1'],
   ['./hsk-course-cover.html?level=2','Продолжающий уровень HSK 2'],
