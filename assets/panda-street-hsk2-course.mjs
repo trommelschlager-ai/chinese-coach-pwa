@@ -277,19 +277,17 @@ function showIntroductionPattern() {
 }
 
 function showPracticeCall(lesson) {
-  heading('Звонок Панды', 'dialogue');
-  const invitation = phrase('我们聊聊吧！', 'Wǒmen liáoliao ba!', 'Давай поговорим!');
-  const feedback = status();
-  invitation.append(button('Послушать Панду', async () => {
-    callInvitation.pause();
-    callInvitation.currentTime = 0;
-    feedback.textContent = '';
-    try { await callInvitation.play(); }
-    catch { if (feedback.isConnected) feedback.textContent = 'Не удалось воспроизвести запись. Попробуй ещё раз.'; }
-  }), feedback);
-  view.append(sceneWithDialogue(invitation));
-  view.append(element('p', 'Ответь на три вопроса по-китайски. Ответ можно произнести или написать.'));
-  nav.append(button('Назад', () => showTopics(lesson)), button('Ответить', () => showCallTurn(lesson, 0, []), 'primary'));
+  const ui=window.PandaStreetSharedCall;
+  ui.start();
+  try{navigator.vibrate?.([140,80,140]);}catch{}
+  ui.mount({phase:'incoming',close:()=>showTopics(lesson),accept:()=>showCallTurn(lesson,0,[])});
+}
+function playStreetQuestion(text){
+  const voice=window.PandaStreetVoiceV20261125?.lookup(text);
+  if(!voice)return false;
+  const audio=new Audio(voice.src);
+  if(window.PandaStreetSharedCall.ownAudio(audio))audio.play().catch(()=>{});
+  return true;
 }
 
 const normalizeAnswer = text => text.replace(/[\s\p{P}]/gu, '');
@@ -374,45 +372,35 @@ function speechInput(input, feedback) {
   return mic;
 }
 
-function showCallTurn(lesson, index, replies) {
-  const [, question, py, ru, answer, answerPy, answerRu, parts] = lessonTopics(lesson)[index];
-  heading('Разговор · ' + (index + 1) + ' из 3');
-  const feedback = status();
-  const input = answerField(feedback);
-  const hint = button('Подсказка', () => hint.replaceWith(phrase(answer, answerPy, answerRu)));
-  const mic = speechInput(input, feedback);
-  view.append(phrase(question, py, ru), input, feedback, mic, hint);
-  nav.append(button('Завершить', () => showTopics(lesson)), button('Отправить', () => {
-    const reply = normalizeAnswer(input.value);
-    const model = normalizeAnswer(answer);
-    const spokenAge = lesson === 1 && index === 1 ? ageReply(input.value) : null;
-    if (!spokenAge && reply !== model && !(lesson === 0 && reply === parts.at(-1))) {
-      feedback.textContent = 'Для этой тренировки попробуй ответить по образцу.';
-      return;
-    }
-    const fullReply = spokenAge ?? [answer, answerPy, answerRu];
-    const nextReplies = [...replies, fullReply];
-    if (reply !== normalizeAnswer(fullReply[0])) {
-      feedback.textContent = 'Короткий ответ подходит. Попробуй сказать полностью.';
-      stopListening();
-      mic.hidden = true;
-      input.replaceWith(phrase(...fullReply));
-      hint.hidden = true;
-      nav.lastElementChild.replaceWith(button('Дальше', () => advanceCall(lesson, index, nextReplies), 'primary'));
-      return;
-    }
-    advanceCall(lesson, index, nextReplies);
-  }, 'primary'));
+function showCallTurn(lesson,index,replies) {
+  const [,question,py,ru,answer,answerPy,answerRu,parts]=lessonTopics(lesson)[index];
+  const ui=window.PandaStreetSharedCall;
+  const repeat=(tell)=>{if(!playStreetQuestion(question))tell?.('Для этого вопроса пока нет отдельной записи.');};
+  ui.mount({phase:'active',question:[question,py,ru],hint:[answer,answerPy,answerRu],repeat,close:()=>showTopics(lesson),
+    reply:(value,tell)=>{
+      const reply=normalizeAnswer(value);
+      const spokenAge=lesson===1&&index===1?ageReply(value):null;
+      if(!spokenAge&&reply!==normalizeAnswer(answer)&&!(lesson===0&&reply===parts.at(-1))){
+        tell('Для этой тренировки попробуй ответить по образцу.');return;
+      }
+      const full=spokenAge??[answer,answerPy,answerRu];
+      const next=[...replies,full];
+      if(reply!==normalizeAnswer(full[0])){
+        tell('Короткий ответ подходит. Полная фраза: '+full[0]);
+        const host=document.querySelector('#street-shared-feedback');
+        host.append(' ',button('Дальше',()=>advanceCall(lesson,index,next)));
+        return;
+      }
+      advanceCall(lesson,index,next);
+    }});
+  repeat();
 }
-
-function advanceCall(lesson, index, replies) {
-  if (index < 2) {
-    showCallTurn(lesson, index + 1, replies);
-    return;
-  }
-  heading(lesson === 0 ? 'Мой рассказ' : 'Твои ответы');
-  view.append(...replies.map(reply => phrase(...reply)));
-  nav.append(button('К уроку', () => showTopics(lesson)), button('Повторить звонок', () => showPracticeCall(lesson), 'primary'));
+function advanceCall(lesson,index,replies) {
+  if(index<2){showCallTurn(lesson,index+1,replies);return}
+  window.PandaStreetSharedCall.dispose();
+  heading(lesson===0?'Мой рассказ':'Твои ответы');
+  view.append(...replies.map(reply=>phrase(...reply)));
+  nav.append(button('К уроку',()=>showTopics(lesson)),button('Повторить звонок',()=>showPracticeCall(lesson),'primary'));
 }
 
 function showLesson(index, stage, topic = 0, practiceReply) {

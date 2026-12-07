@@ -49,7 +49,7 @@
   });
  }
  function audioEnvelope(src){
-  let key;try{const u=new URL(src,document.baseURI);if(u.origin!==location.origin||!u.pathname.endsWith('.mp3'))return Promise.resolve(null);key=u.href}catch{return Promise.resolve(null);}
+  let key;try{const u=new URL(src,document.baseURI);const embedded=/^data:audio\/mpeg;base64,[A-Za-z0-9+/=]+$/.test(src)&&src.length<1000000;if(!embedded&&(u.origin!==location.origin||!u.pathname.endsWith('.mp3')))return Promise.resolve(null);key=u.href}catch{return Promise.resolve(null);}
   if(clips.has(key))return clips.get(key);
   const task=(async()=>{
    const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!Context)return null;

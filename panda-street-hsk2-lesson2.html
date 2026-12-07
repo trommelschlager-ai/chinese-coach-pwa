@@ -184,6 +184,10 @@ html,body,#app{color:var(--street-ink);background:var(--street-bg)}
 .page .tone-curve{display:block;width:100%;max-height:90px}
 @media(max-height:710px){.page .scene-frame{height:clamp(61px,13dvh,102px)}.page[data-stage="0"] .scene-frame{height:clamp(46px,8.5dvh,69px)}.page[data-stage="0"][data-vocab-first="1"] .scene-frame{display:none}.page .tone-row{padding:5px 8px;gap:6px}.page .tone-list{gap:4px}.page .tone-row .zh{font-size:clamp(17px,5.1vw,22px)}.page .tone-number{width:25px;font-size:15px}}
 </style>
+<link rel="stylesheet" href="./assets/panda-street-call-standard-v1.css?v=5">
+<link rel="stylesheet" href="./assets/panda-street-call-rollout-v1.css?v=1">
+<script defer src="./assets/panda-street-call-motion-v1.js?v=5"></script>
+<script defer src="./assets/panda-street-call-rollout-v1.js?v=1"></script>
 <main id="app"></main><script src="./assets/street-hsk2-content/lesson-2.js"></script><script>
 const lessonData=PandaStreetLessons[2],L=lessonData.legacy.L;
 </script><script>window.streetL02={art:{},audio:{}};</script>
@@ -278,10 +282,10 @@ const tapLine=(x,cls='')=>'<button type="button" class="say card tap-line '+cls+
 const line=(x,cls='')=>st===4&&mode?legacyLine(x,cls):tapLine(x,cls);
 const p=s=>'<p class="note">'+esc(s)+'</p>';
 const pageNav=(index,count)=>'<div class="actions">'+b('‹','pager','',-1,index===0)+'<strong>'+String(index+1)+' / '+count+'</strong>'+b('›','pager','',1,index===count-1)+'</div>';
-const msg=s=>{status=s;const t=$('#status');if(t)t.textContent=s};
+const msg=s=>{status=s;const t=document.querySelector('#street-shared-feedback')||$('#status');if(t)t.textContent=s};
 function stop(){run++;heardPage=-1;clearTimeout(timer);if(audioPlayer){audioPlayer.pause();audioPlayer=null}if(recognizer){try{recognizer.abort()}catch{}recognizer=null}if(ring){try{ring.close()}catch{}ring=null}navigator.vibrate?.(0)}
-function playSeq(lines,onComplete=null){if(audioPlayer)audioPlayer.pause();const id=++run;const files=lines.map(clip);if(!files.length||files.some(x=>!x)){msg('Для этой реплики нет отдельной записи.');onComplete?.(false);return}const play=i=>{if(id!==run)return;if(i>=files.length){audioPlayer=null;onComplete?.(true);return}const a=audioPlayer=new Audio('data:audio/mpeg;base64,'+files[i]);const fail=()=>{if(id===run){msg('Не удалось воспроизвести запись.');onComplete?.(false)}};a.onended=()=>play(i+1);a.onerror=fail;a.play().catch(fail)};play(0)}
-function go(n){cancelExamMedia();stop();st=n;page=0;mode='';selected=[];call=null;callReciprocal=null;status='';render();window.scrollTo(0,0)}
+function playSeq(lines,onComplete=null){if(audioPlayer)audioPlayer.pause();const id=++run;const files=lines.map(clip);if(!files.length||files.some(x=>!x)){msg('Для этой реплики нет отдельной записи.');onComplete?.(false);return}const play=i=>{if(id!==run)return;if(i>=files.length){audioPlayer=null;onComplete?.(true);return}const a=audioPlayer=new Audio('data:audio/mpeg;base64,'+files[i]);if(mode==='active'&&st===4&&window.PandaStreetSharedCall.running()&&!window.PandaStreetSharedCall.ownAudio(a)){audioPlayer=null;onComplete?.(true);return}const fail=()=>{if(id===run){msg('Не удалось воспроизвести запись.');onComplete?.(false)}};a.onended=()=>play(i+1);a.onerror=fail;a.play().catch(fail)};play(0)}
+function go(n){window.PandaStreetSharedCall?.dispose();cancelExamMedia();stop();st=n;page=0;mode='';selected=[];call=null;callReciprocal=null;status='';render();window.scrollTo(0,0)}
 // Matches the approved Lesson 1 atlas (941×1672). Percent coordinates are [x,y,width,height].
 const streetCoverStandard=Object.freeze({ratio:[941,1672],tiles:[[2.9,52.4,45.8,8.5],[50.8,52.4,46.6,8.5],[2.9,61.7,45.8,8.4],[50.8,61.7,46.6,8.4],[2.9,70.8,45.8,8.5],[50.8,70.8,46.6,8.5],[2.9,80,45.8,8.5],[50.8,80,46.6,8.5]],start:[4.0,90.3,92.0,8.0]});
 const coverBox=([x,y,w,h])=>'--cover-x:'+x+'%;--cover-y:'+((y*1672+9600)/1768)+'%;--cover-w:'+w+'%;--cover-h:'+(h*1672/1768)+'%';
@@ -384,7 +388,7 @@ if(st===3){
  body='<div class="tone-list">'+toneRows.map((x,i)=>'<button type="button" class="say card tone-row'+(page===i?' selected':'')+'" data-action="toneSelect" data-val="'+i+'" aria-pressed="'+(page===i)+'" aria-label="Прослушать: '+esc(x[0])+'"'+(examPending||!!examRec||!clip(x[0])?' disabled':'')+'><span class="tone-number">'+(progress.tones[i]?'✓':i+1)+'</span><span class="tap-copy"><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span></span></button>').join('')+'</div><p class="note tone-instruction">Нажми на фразу, чтобы послушать. Запиши выбранную реплику. '+toneRows.filter((_,i)=>progress.tones[i]===true).length+' / '+toneRows.length+'</p><div class="actions tone-actions">'+b('🎙 Записать','toneRecord','primary','',examPending||!!examRec)+b('■ Стоп','toneStop','','',!examRec)+b('▶ Себя','toneReplay','','',!examUrl||examPending||!!examRec)+'</div>'+(examFeedback?p(examFeedback):'')+(examCurve?'<svg class="tone-curve" viewBox="0 0 320 110" role="img" aria-label="Кривые высоты голоса, без оценки тонов">'+examCurve+'</svg>'+b('✓ Сохранить практику','toneSave','primary'):'')+'<details><summary>Микрофон недоступен</summary>'+b('Отложить произношение без оценки','toneDefer')+'</details>';
 }
 if(st===4){
- if(mode){A.innerHTML=callView();return}
+ if(mode){renderStreetCall();return}
  body=line(STREET_DIALOGUE[0])+line(STREET_DIALOGUE[1])+p('Ответь как в разговоре и спроси в ответ. Можно придумать год или вежливо не отвечать.')+b('☎ Открыть звонок','incoming','primary');
 }
 if(st===5){
@@ -395,15 +399,20 @@ if(st===7)body=examBody()+(!progress.exam.passed?'':(progress.finished?p('✓ П
 A.innerHTML=layout(body)
 }
 function tone(w){const s=w.normalize('NFD');return ['\u0304','\u0301','\u030c','\u0300'].findIndex(x=>s.includes(x))+1 || 5}
-function callView(){
- const active=mode==='active', ended=mode==='ended', portrait='callOriginal', hint=hints[Math.min(2,call?.getState().turns??0)];
- return '<section class="call" data-call-phase="'+(active?'active':ended?'ended':'incoming')+'">'+header('hang','',5)+fill(5)+heading('Диалог с пандой',active?'Разговор с пандой':ended?'Звонок завершён':'Входящий AI-звонок')+img(portrait,'Панда смотрит прямо на тебя','scene')+
-
- (active?(callReciprocal?line([callReciprocal.zh,callReciprocal.py,callReciprocal.ru],'call-reciprocal'):'')+line([callLine.zh,callLine.py,callLine.ru])+'<textarea id="answer" class="response" rows="2" aria-label="Ответ панде" placeholder="Напиши ответ по-китайски…"></textarea><div class="actions">'+b('🎙 Говорить','speech','round accept','',!recordable())+b('Отправить','reply','round gold')+b('Завершить','hang','round hang')+'</div><details><summary>Что можно ответить?</summary>'+line(hint)+'</details>':ended?b('Вернуться к уроку','hang','gold'):'<div class="actions">'+b('Отклонить','hang','round hang')+b('Ответить','accept','round accept')+'</div>')+
- '<p class="status" id="status" role="status">'+esc(status)+'</p></section>'
+function renderStreetCall(){
+ const shared=window.PandaStreetSharedCall;
+ shared.mount({phase:mode,question:callLine&&[callLine.zh,callLine.py,callLine.ru],hint:hints[Math.min(2,call?.getState().turns??0)],feedback:status,
+  close:()=>go(4),
+  accept:()=>{stop();mode='active';call=createLessonConversation();callReciprocal=null;callLine=call.getState().prompt;render();timer=setTimeout(()=>playSeq([callLine.zh]),1000)},
+  repeat:()=>{clearTimeout(timer);if(callLine)playSeq([...(callReciprocal?[callReciprocal.zh]:[]),callLine.zh])},
+  reply:(value,tell)=>{const r=call.reply(value);if(!r.accepted){tell(r.message);return}
+   clearTimeout(timer);status=r.message||'Ответ принят.';callReciprocal=r.reciprocal||null;if(r.panda)callLine=r.panda;
+   if(r.kind==='end')mode='ended';
+   render();
+   if(r.panda)playSeq([...(r.reciprocal?[r.reciprocal.zh]:[]),r.panda.zh]);}
+ });
 }
 function ringtone(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ring=new AC();for(const t of [0,.38,1.23,1.61,2.46,2.84]){const o=ring.createOscillator(),g=ring.createGain(),now=ring.currentTime+t;o.frequency.value=620+(t%1>.3?100:0);g.gain.setValueAtTime(.035,now);g.gain.exponentialRampToValueAtTime(.001,now+.20);o.connect(g);g.connect(ring.destination);o.start(now);o.stop(now+.22)}navigator.vibrate?.([140,80,140,600,140])}catch{}}
-function speech(){const R=recordable();if(!R){msg('Микрофон недоступен. Напиши ответ.');return}try{recognizer=new R();recognizer.lang='zh-CN';recognizer.onresult=e=>{const a=$('#answer');if(a)a.value=e.results[0][0].transcript;msg('Проверь распознанный текст и отправь.');};recognizer.onerror=()=>msg('Речь не распознана. Можно написать ответ.');recognizer.start();msg('Слушаю…')}catch{msg('Микрофон недоступен. Напиши ответ.')}}
 A.addEventListener('click',e=>{const t=e.target.closest('button[data-action]');if(!t||t.disabled)return;const a=t.dataset.action,v=t.dataset.val,n=Number(v);
  if(a.startsWith('exam')){handleExam(a,n);return;}
  switch(a){
@@ -432,11 +441,7 @@ A.addEventListener('click',e=>{const t=e.target.closest('button[data-action]');i
  case 'listenModel':playSeq(STREET_DIALOGUE.map(x=>x[0]));break;
  case 'listen':{const i=page;heardPage=-1;A.querySelectorAll('[data-action="listenAnswer"]').forEach(el=>el.disabled=true);playSeq(L.listeningExercises[i].lines.map(x=>x[0]),ok=>{if(ok&&st===2&&page===i){heardPage=i;A.querySelectorAll('[data-action="listenAnswer"]').forEach(el=>el.disabled=false);msg('Выбери ответ.')}});break}
  case 'listenAnswer':{if(st!==2||heardPage!==page)break;const q=L.listeningExercises[page],ok=q.choices[n]===q.answer[2];if(ok){progress.listening[listenKey(page)]=true;save();syncNext()}msg(ok?'Верно!':'Не совсем. Послушай ещё раз.');break}
- case 'incoming':stop();mode='incoming';status='';render();ringtone();break;
- case 'accept':stop();mode='active';call=createLessonConversation();callReciprocal=null;callLine=call.getState().prompt;render();timer=setTimeout(()=>playSeq([callLine.zh]),1000);break;
- case 'hang':go(4);break;
- case 'speech':speech();break;
- case 'reply':{const r=call.reply($('#answer').value);if(!r.accepted){msg(r.message);break}status=r.message||'Ответ принят.';callReciprocal=r.reciprocal||null;if(r.panda)callLine=r.panda;if(r.kind==='end')mode='ended';render();if(r.panda)playSeq([...(r.reciprocal?[r.reciprocal.zh]:[]),r.panda.zh]);break}
+ case 'incoming':stop();window.PandaStreetSharedCall.start();mode='incoming';status='';render();ringtone();break;
  case 'pick':if(st===5&&Number.isInteger(n)&&n>=0&&n<L.builder.tasks[page].tokens.length&&!selected.includes(n)&&selected.length<L.builder.tasks[page].target.length){selected.push(n);status='';render()}break;
  case 'clear':selected=[];status='';render();break;
  case 'builder':{const x=L.builder.tasks[page];if(PandaStreetEngine.matchTokens(x.tokens,selected,x.target)){progress.builder[builderKey(page)]=true;save();status='Верно!';render()}else msg('Порядок слов пока не совпадает.');break}
