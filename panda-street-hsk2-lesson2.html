@@ -144,13 +144,13 @@ html,body,#app{color:var(--street-ink);background:var(--street-bg)}
 .cover[data-cover-standard] .cover-frame{position:relative;width:min(100%,calc(100dvh * .562799));aspect-ratio:941/1672;max-height:100%;overflow:hidden;container-type:inline-size;isolation:isolate;background:linear-gradient(180deg,#fff1fc 0%,#fff5fb 50%,#fbe9f5 100%)}
 .cover[data-cover-standard] .cover-top{position:absolute;left:0;top:0;width:100%;height:auto;max-height:none;object-fit:contain;display:block;margin:0;z-index:3;filter:url(#street-l02-cover-sharp)}
 .cover[data-cover-standard] .cover-hero{position:absolute;inset:0 0 auto;height:52.4%;padding:0;display:block;overflow:hidden;z-index:1;isolation:isolate}
-.cover[data-cover-standard] .cover-hero::before{inset:29% 0 0;background:linear-gradient(180deg,#fff0fb 0%,#fff1fce8 9%,#fff1fc71 24%,transparent 42%,transparent 97%,#fbe9f5 100%)}
-.cover[data-cover-standard] .cover-hero .cover-art{position:absolute;inset:auto 0 0;width:100%;height:68%;object-fit:cover;object-position:center var(--art-focus,61%);filter:url(#street-l02-cover-sharp);z-index:-2}
+.cover[data-cover-standard] .cover-hero::before{inset:53% 0 0;background:linear-gradient(180deg,#fff3fc 0%,transparent 12%,transparent 97%,#fbe9f5 100%)}
+.cover[data-cover-standard] .cover-hero .cover-art{position:absolute;inset:auto 0 0;width:100%;height:47%;object-fit:cover;object-position:center 62%;filter:url(#street-l02-cover-sharp);z-index:-2}
 .cover[data-cover-standard] .cover-hero .pill{position:absolute;top:19.2%;left:50%;transform:translateX(-50%);white-space:nowrap;margin:0;padding:.28em 1.13em;background:linear-gradient(#ff79d0,#f62aab 45%,#da0784);font-size:clamp(10px,4cqw,20px)}
-.cover[data-cover-standard] .topic{position:absolute;top:29.5%;left:0;right:0;padding:0 6%;text-shadow:0 1px 5px #fff3fe,0 0 10px #fff4fc}
-.cover[data-cover-standard] .topic h1{font-size:clamp(21px,9.1cqw,45px);line-height:1.04;letter-spacing:.015em}
-.cover[data-cover-standard] .topic p{font-size:clamp(12px,4.35cqw,22px);margin:2px 0}
-.cover[data-cover-standard] .topic em{font-size:clamp(11px,3.8cqw,19px)}
+.cover[data-cover-standard] .topic{position:absolute;inset:29% 0 47%;display:grid;align-content:center;justify-items:center;gap:.85cqw;padding:0 6%;background:#fff3fc;text-shadow:none}
+.cover[data-cover-standard] .topic h1{font-size:clamp(19px,8cqw,40px);line-height:1.08;letter-spacing:.015em}
+.cover[data-cover-standard] .topic .cover-pinyin{font-size:clamp(11px,3.55cqw,18px);font-weight:550;line-height:1.12;color:#704269}
+.cover[data-cover-standard] .topic p{font-size:clamp(12px,4.3cqw,21px);line-height:1.15;margin:0}
 .cover[data-cover-standard] .course-return{left:2.9%;top:10.4%;min-height:0;width:clamp(22px,7cqw,34px);height:clamp(22px,7cqw,34px);font-size:clamp(14px,4.6cqw,22px);z-index:4}
 .cover[data-cover-standard] .tiles{display:contents;padding:0}
 .cover[data-cover-standard] .tile,.cover[data-cover-standard] .start{position:absolute;left:var(--cover-x);top:var(--cover-y);width:var(--cover-w);height:var(--cover-h);padding:0;margin:0;display:grid;place-items:center;z-index:2;isolation:isolate;overflow:clip;box-shadow:0 4px 7px #9f617333;border-radius:clamp(8px,4.1cqw,20px);background:#fff0fa}
@@ -254,7 +254,7 @@ const coverBox=([x,y,w,h])=>'--cover-x:'+x+'%;--cover-y:'+y+'%;--cover-w:'+w+'%;
 function cover(){
  const sharpen='<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="street-l02-cover-sharp" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -0.07 0 -0.07 1.28 -0.07 0 -0.07 0" divisor="1" edgeMode="duplicate" preserveAlpha="true"/></filter></defs></svg>';
  const header=img('top','Panda Street HSK2. Китайский для общения. Урок 2','cover-top');
- const hero='<div class="cover-hero"><span class="pill">ЖИВОЙ КИТАЙСКИЙ</span><div class="topic"><h1 lang="zh-Hans">'+L.title[0]+'</h1><p>'+L.title[2]+'</p><em>'+L.title[1]+'</em></div>'+img('s0','Панда и девушка беседуют за чаем в яркой чайной','cover-art')+'</div>';
+ const hero='<div class="cover-hero"><span class="pill">ЖИВОЙ КИТАЙСКИЙ</span><div class="topic"><h1 lang="zh-Hans">'+L.title[0]+'</h1><span class="cover-pinyin" lang="zh-Latn">'+L.title[1]+'</span><p>'+L.title[2]+'</p></div>'+img('s0','Панда и девушка беседуют за чаем в яркой чайной','cover-art')+'</div>';
  const tiles='<div class="tiles">'+names.map((x,i)=>'<button type="button" class="tile" data-action="go" data-val="'+i+'" style="'+coverBox(streetCoverStandard.tiles[i])+'" aria-label="'+esc(x)+'">'+img('tile'+i)+'</button>').join('')+'</div>';
  return '<div class="cover" data-cover-standard="street-hsk2-941x1672-v1"><div class="cover-frame">'+sharpen+'<a class="course-return" href="./panda-street-hsk2-course.html?view=map" aria-label="Назад ко всем урокам" title="Все уроки">←</a>'+header+hero+tiles+'<button type="button" class="start" data-action="go" data-val="0" style="'+coverBox(streetCoverStandard.start)+'" aria-label="Начать урок">'+img('start')+'</button></div></div>';
 }
