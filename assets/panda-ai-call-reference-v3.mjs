@@ -1,4 +1,4 @@
-import {attachFace} from './panda-ai-call-face-20261207.mjs?v=2';
+import {attachFace} from './panda-ai-call-face-20261207.mjs?v=3';
 // The two owner-provided files are source atlases, not rendered screenshots.
 // Each visible region is an independent crop. Interactive pieces are the existing
 // semantic buttons, timer, text and form; no invisible hotspot overlay.
@@ -34,35 +34,62 @@ function applyNew(root){
  if(!root||root.classList.contains('pgc-reference-locked'))return;
  root.classList.add('pgc-reference-locked','pgc-reference-20261204');root.dataset.referenceArt='loading';
  const q=s=>root.querySelector(s),screen=q('.pgc-screen');
- const options=q('.pgc-options'),close=q('.pgc-options .pgc-close');
- const speaker=q('.pgc-speaker');speaker.classList.remove('pgc-round');close.before(speaker);
- const actions=document.createElement('div');actions.className='pgc-call-options-actions';
- actions.append(q(SEL.active.repeat));
- const quick=document.createElement('div');quick.className='pgc-call-quick';quick.setAttribute('role','group');quick.setAttribute('aria-label','Подсказка и скорость');
- quick.append(q(SEL.active.hint),q(SEL.active.speed));q('.pgc-active').append(quick);
- close.before(actions);
- q('.pgc-settings').textContent='⋯';q('.pgc-settings').setAttribute('aria-label','Меню звонка');
- q('.pgc-options h2').textContent='Меню звонка';
+ const options=q('.pgc-options');
+ const speaker=q('.pgc-speaker');speaker.classList.remove('pgc-round');
+ speaker.querySelector('span:last-child').textContent='Звук';
+ const trigger=q('.pgc-settings'),active=q('.pgc-active');
+ const pane=document.createElement('section');pane.id='pgc-call-tool-pane';pane.className='pgc-call-tool-pane';pane.hidden=true;
+ pane.setAttribute('role','region');pane.setAttribute('aria-label','Меню звонка');
+ const head=document.createElement('div');head.className='pgc-call-tool-head';
+ const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='pgc-call-tool-close';dismiss.setAttribute('aria-label','Закрыть меню');dismiss.textContent='×';
+ const heading=document.createElement('strong');heading.textContent='Меню звонка';
+ const advanced=document.createElement('button');advanced.type='button';advanced.className='pgc-call-tool-advanced';advanced.textContent='Настройки';advanced.setAttribute('aria-label','Дополнительные настройки звонка');
+ head.append(dismiss,heading,advanced);pane.append(head);
+ const actions=document.createElement('div');actions.className='pgc-call-tool-grid';
+ actions.append(q(SEL.active.pinyin),q(SEL.active.translation),q(SEL.active.hint),q(SEL.active.speed),q(SEL.active.repeat),speaker);
+ pane.append(actions);active.append(pane);
+ trigger.textContent='⋯';trigger.setAttribute('aria-label','Меню звонка');trigger.setAttribute('aria-controls',pane.id);trigger.setAttribute('aria-expanded','false');
+ active.append(trigger);
+ const setPane=(open,focus=false)=>{pane.hidden=!open;trigger.setAttribute('aria-expanded',String(open));if(focus)(open?dismiss:trigger).focus({preventScroll:true});};
+ trigger.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();setPane(pane.hidden,true)},{capture:true});
+ dismiss.onclick=()=>setPane(false,true);
+ advanced.onclick=()=>{setPane(false);options.showModal()};
+ options.addEventListener('close',()=>trigger.focus({preventScroll:true}));
+ for(const key of ['hint','repeat'])q(SEL.active[key]).addEventListener('click',()=>setPane(false),{capture:true});
+ const lightDismiss=e=>{if(!pane.hidden&&!pane.contains(e.target)&&e.target!==trigger)setPane(false)};
+ const closeKey=e=>{if(e.key==='Escape'&&!pane.hidden){e.preventDefault();setPane(false,true)}};
+ root.addEventListener('pointerdown',lightDismiss);root.addEventListener('keydown',closeKey);
+ q('.pgc-options h2').textContent='Настройки звонка';
  q('.pgc-hangup').setAttribute('aria-label','Завершить');
  q('.pgc-phase').classList.add('pgc-call-sr-only');
  for(const k of ['badge-level','badge-lesson']){q(SEL.active[k]).classList.add('pgc-call-sr-only');}
  q('.pgc-text summary').setAttribute('aria-label','Написать');
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=3',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=4',import.meta.url).href;document.head.append(style);
+ // A very small, unit-sum detail filter: no second photo, no added lights.
+ const defs=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ defs.setAttribute('width','0');defs.setAttribute('height','0');defs.setAttribute('aria-hidden','true');
+ defs.style.position='absolute';
+ defs.innerHTML='<defs><filter id="pgc-photo-detail" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -.035 0 -.035 1.14 -.035 0 -.035 0" edgeMode="duplicate" preserveAlpha="true"/></filter></defs>';
+ root.prepend(defs);
  // Replace only the hero container with an accessible image crop. The source
  // rectangle includes the whole approved panda and adjacent street pixels.
  for(const phase of ['incoming','active']){
-  const old=q(SEL[phase].hero),hero=document.createElement('div');hero.className='pgc-hero';hero.setAttribute('role','img');hero.setAttribute('aria-label',old.alt);old.replaceWith(hero);
+  const old=q(SEL[phase].hero),hero=document.createElement('div');hero.className='pgc-hero';hero.setAttribute('role','img');hero.setAttribute('aria-label',old.alt);
+  const portrait=document.createElement('img');portrait.src=PORTRAIT;portrait.alt='';portrait.setAttribute('aria-hidden','true');portrait.className='pgc-native-portrait';hero.append(portrait);hero.style.filter='url(#pgc-photo-detail)';old.replaceWith(hero);
+ 
  }
  attachFace(root,q(SEL.active.hero));
- const commonTop=document.createElement('div');commonTop.className='pgc-call-common-top';commonTop.setAttribute('aria-hidden','true');
- const commonBands=[[0,0,694,120],[0,120,694,685]].map(rect=>{const el=document.createElement('div');commonTop.append(el);return{el,rect}});
- q('.pgc-active').prepend(commonTop);
+ const fullSkies={};
+ for(const phase of ['incoming','active']){
+  const sky=document.createElement('div');sky.className='pgc-full-sky';sky.setAttribute('aria-hidden','true');
+  q('.pgc-'+phase).prepend(sky);fullSkies[phase]=sky;
+ }
  const layouts={};
  for(const phase of ['incoming','active']){
   const wrap=q('.pgc-'+phase);const layer=document.createElement('div');layer.className='pgc-ref-tiles';layer.setAttribute('aria-hidden','true');wrap.prepend(layer);
   const tiles=partition(phase).map(rect=>{const el=document.createElement('div');el.className='pgc-ref-tile';layer.append(el);return{el,rect}});
-  const pieces=Object.entries(SEL[phase]).filter(([name])=>phase!=='active'||!['repeat','hint','speed','badge-level','badge-lesson','phase'].includes(name)).map(([name,selector])=>{const el=q(selector);if(!el)throw Error('Missing call component '+selector);el.classList.add('pgc-ref-piece');el.dataset.refPart=name;if(fixedArtwork.has(name))el.classList.add('pgc-ref-art-control');if(el.tagName==='BUTTON'&&!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.innerText.trim());return{el,name,rect:G.phases[phase].rects[name]}});
+  const pieces=Object.entries(SEL[phase]).filter(([name])=>phase!=='active'||!['repeat','hint','speed','pinyin','translation','badge-level','badge-lesson','phase'].includes(name)).map(([name,selector])=>{const el=q(selector);if(!el)throw Error('Missing call component '+selector);el.classList.add('pgc-ref-piece');el.dataset.refPart=name;if(fixedArtwork.has(name))el.classList.add('pgc-ref-art-control');if(el.tagName==='BUTTON'&&!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.innerText.trim());return{el,name,rect:G.phases[phase].rects[name]}});
   layouts[phase]={tiles,pieces};
  }
  const mic=q('.pgc-speak');const micGlyph=document.createElement('i');micGlyph.className='pgc-ref-mic-glyph';micGlyph.setAttribute('aria-hidden','true');micGlyph.innerHTML='<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="2" width="10" height="19" rx="5" fill="white"/><path d="M7 14v2a9 9 0 0 0 18 0v-2M16 25v5M10 30h12" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>';mic.prepend(micGlyph);
@@ -76,7 +103,6 @@ function applyNew(root){
  const question=q('.pgc-question');
  const fitQuestion=()=>{const zh=q('.pgc-zh').textContent.trim(),py=q('.pgc-py').textContent.trim(),ru=q('.pgc-ru').textContent.trim();question.style.setProperty('--zh-ref-size',String(Math.max(26,Math.min(60,540/Math.max(1,Array.from(zh).length)))));question.style.setProperty('--py-ref-size',String(Math.max(19,Math.min(34,920/Math.max(1,py.length)))));question.style.setProperty('--ru-ref-size',String(Math.max(20,Math.min(40,980/Math.max(1,ru.length)))))};
  new MutationObserver(fitQuestion).observe(question,{subtree:true,characterData:true,childList:true});fitQuestion();
- const leftExt=document.createElement('div'),rightExt=document.createElement('div');for(const el of [leftExt,rightExt]){el.className='pgc-ref-extension';el.setAttribute('aria-hidden','true');screen.prepend(el)}
  let lastPhase='',lastW=0,lastH=0,ready=false;
  const render=()=>{
   if(!ready)return;const phase=root.dataset.phase==='active'?'active':'incoming',def=G.phases[phase];const vw=root.clientWidth,vh=root.clientHeight;if(!vw||!vh)return;
@@ -85,11 +111,11 @@ function applyNew(root){
   // Both phases use the incoming-call scale, so the panda crop has identical
   // dimensions before and after the learner answers.
   const s=Math.min(maxW/G.phases.incoming.width,vh/G.phases.incoming.height);
-  const w=def.width*s,h=vh,delta=h-def.height*s;
+  const w=maxW,h=vh,inner=def.width*s,padX=(w-inner)/2,delta=h-def.height*s;
   const mapY=y=>y*s+gaps.reduce((v,[a,b])=>v+delta*Math.max(0,Math.min(y,b)-a)/gapLen,0);
   root.style.alignItems='';root.style.justifyContent='';root.style.overflowY=phase==='active'?'auto':'';
   screen.style.width=`${w}px`;screen.style.height=`${h}px`;screen.style.setProperty('--ref-u',`${s}px`);screen.style.setProperty('--ref-w',`${w}px`);
-  const position=(el,rect)=>{const[x,y,rw,rh]=rect;const top=mapY(y),height=mapY(y+rh)-top;Object.assign(el.style,{left:`${x*s}px`,top:`${top}px`,width:`${rw*s}px`,height:`${height}px`});return{w:rw*s,h:height};};
+  const position=(el,rect)=>{const[x,y,rw,rh]=rect;const top=mapY(y),height=mapY(y+rh)-top;Object.assign(el.style,{left:`${padX+x*s}px`,top:`${top}px`,width:`${rw*s}px`,height:`${height}px`});return{w:rw*s,h:height};};
   const slice=(el,rect,patchName)=>{const sz=position(el,rect);const patch=G.patches[patchName];if(patch){texture(el,URLS.patch,patch,G.patchWidth,G.patchHeight,sz.w,sz.h)}else{const [x,y,rw,rh]=rect;texture(el,URLS[phase],[x,y+def.offsetY,rw,rh],def.width,G.sourceHeight,sz.w,sz.h)}};
   for(const{el,rect}of layouts[phase].tiles){
    // Subpixel overlaps keep adjacent source crops seamless on fractional DPRs.
@@ -97,32 +123,30 @@ function applyNew(root){
    const sx=s,sy=height/rh,pad=.85;
    const l=x>0?pad:0,t=y>0?pad:0,r=x+rw<def.width?pad:0,b=y+rh<def.height?pad:0;
    const tileSource=phase==='active'?URLS.clean:URLS[phase];
-   Object.assign(el.style,{left:`${x*s-l}px`,top:`${top-t}px`,width:`${rw*s+l+r}px`,height:`${height+t+b}px`,backgroundImage:`url("${tileSource}")`,backgroundSize:`${def.width*sx}px ${G.sourceHeight*sy}px`,backgroundPosition:`${-x*sx+l}px ${-(y+def.offsetY)*sy+t}px`});
+   Object.assign(el.style,{left:`${padX+x*s-l}px`,top:`${top-t}px`,width:`${rw*s+l+r}px`,height:`${height+t+b}px`,backgroundImage:`url("${tileSource}")`,backgroundSize:`${def.width*sx}px ${G.sourceHeight*sy}px`,backgroundPosition:`${-x*sx+l}px ${-(y+def.offsetY)*sy+t}px`});
   }
-  const sharedEnd=805*s+delta*120/346;
-  const sharedY=y=>y*s+delta*Math.min(y,120)/346;
+  const sharedEnd=805*s+delta*120/346-(h<710?13:0);
+  const photoScale=w/694,photoHeight=685*photoScale,photoY=sharedEnd-photoHeight;
+  const sky=fullSkies[phase],skyStart=sharedEnd-805*photoScale;
+  Object.assign(sky.style,{height:Math.max(0,photoY+1)+'px',backgroundImage:`url("${URLS.incoming}")`,backgroundSize:w+'px '+1536*photoScale+'px',backgroundPosition:'0 '+skyStart+'px'});
   const footerSize=Math.min(106,Math.max(75,Math.min(w/3-6,h*.126)));
   const safe=Math.max(7,Number.parseFloat(getComputedStyle(screen).getPropertyValue('--pgc-safe-bottom'))||0);
   const footerY=h-footerSize-safe,questionY=sharedEnd+5,questionH=Math.min(94,Math.max(70,h*.115));
-  const toolsSize=Math.min(50,w*.137);
   const box=(el,left,top,width,height)=>{Object.assign(el.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});return {w:width,h:height};};
-  const toolsY=questionY+(questionH-toolsSize)/2;
   const activeBox=(el,name,rect)=>{
-    const [x,y,rw,rh]=rect,place=(top,height)=>{Object.assign(el.style,{left:x*s+'px',top:top+'px',width:rw*s+'px',height:height+'px'});return {w:rw*s,h:height};};
-    if(name==='hero')return place(sharedY(120),685*s);
-    if(name==='question')return box(el,9,questionY,w-18,questionH);
-    if(['pinyin','translation'].includes(name))return box(el,name==='pinyin'?14:w-14-toolsSize,toolsY,toolsSize,toolsSize);
+    if(name==='hero')return box(el,0,photoY,w,photoHeight);
+    if(name==='question')return box(el,10,questionY,w-20,questionH);
     if(['speak','text','hangup'].includes(name)){const i=['speak','text','hangup'].indexOf(name);return box(el,(i+.5)*w/3-footerSize/2,footerY,footerSize,footerSize);}
     if(name==='timer')return box(el,w/2-45,43,90,20);
-    if(name==='back'||name==='settings')return box(el,name==='back'?12:w-54,12,42,42);
+    if(name==='back')return box(el,12,12,42,42);
+    if(name==='settings')return box(el,17,questionY+questionH+9,37,35);
     return position(el,rect);
   };
-  if(phase==='active')for(const {el,rect} of commonBands){const [x,y,rw,rh]=rect;const top=sharedY(y),height=sharedY(y+rh)-top;Object.assign(el.style,{left:x*s+'px',top:top+'px',width:rw*s+'px',height:height+'px'});texture(el,URLS.incoming,rect,694,1536,rw*s,height);}
   for(const{el,name,rect}of layouts[phase].pieces){
    // Keep the approved hero visible at exactly the incoming screen's scale.
-   const sz=phase==='active'?activeBox(el,name,rect):position(el,rect);
+   const sz=name==='hero'?box(el,0,photoY,w,photoHeight):phase==='active'?activeBox(el,name,rect):position(el,rect);
    if(name==='hero'){
-    texture(el,PORTRAIT,[0,0,694,685],694,685,sz.w,sz.h);continue;
+    continue;
    }
    if(phase==='active'&&['pinyin','translation','speak','text','hangup'].includes(name)){el.style.backgroundImage='none';continue;}
    if(phase==='active'&&['badge-level','badge-lesson','timer','phase','question','back','settings'].includes(name)){el.style.backgroundImage='none';el.style.backgroundColor='transparent';continue}
@@ -139,20 +163,15 @@ function applyNew(root){
    }
    if(name==='speak'){const[x,y,rw,rh]=rect;el.style.setProperty('--ref-record-image',`url("${URLS.active}")`);el.style.setProperty('--ref-record-size',`${def.width*s}px ${G.sourceHeight*s}px`);el.style.setProperty('--ref-record-position',`${-x*s}px ${-(y+def.offsetY)*s}px`)}
   }
-  if(phase==='active'){const quickY=questionY+questionH+6;const quickH=h<710?29:34;box(quick,9,quickY,w-18,quickH);responseTop=quickY+quickH+4;footerTop=footerY;placeComposer()}
+  if(phase==='active'){
+   const quickY=questionY+questionH+5;
+   Object.assign(pane.style,{top:quickY+'px',left:'11px',width:(w-22)+'px',maxHeight:Math.max(80,footerY-quickY-3)+'px'});
+   responseTop=quickY+42;footerTop=footerY;placeComposer();
+  }
   if(phase==='incoming'){
    for(const [selector,rect] of [['.pgc-enable-ring',[115,984,464,45]],['.pgc-ready',[60,982,574,44]],['.pgc-ring-status',[60,986,574,42]]])position(q(selector),rect);
   }
-  // Extend the edge artwork only when a short mobile viewport requires a
-  // slightly narrower proportion-locked composition. Desktop stays centered.
-  for(const [el,isLeft]of [[leftExt,true],[rightExt,false]]){
-   const margin=vw<=480?(vw-w)/2:0;el.replaceChildren();el.style.display=margin>0.5?'block':'none';if(margin<=0.5)continue;
-   Object.assign(el.style,{width:`${margin+0.5}px`,height:`${h}px`,left:isLeft?`${-margin}px`:`${w-0.5}px`,top:'0'});
-   const bands=phase==='active'?[0,120,805]:[...new Set([0,def.height,...gaps.flat()])].sort((a,b)=>a-b);
-   const edgeY=phase==='active'?sharedY:mapY;
-   for(let i=0;i<bands.length-1;i++){const y=bands[i],rh=bands[i+1]-y,div=document.createElement('div'),height=edgeY(y+rh)-edgeY(y);Object.assign(div.style,{position:'absolute',inset:'auto 0 auto 0',top:`${edgeY(y)}px`,height:`${height}px`});texture(div,URLS.incoming,[isLeft?2:def.width-10,y,8,rh],def.width,G.sourceHeight,margin+0.5,height);el.append(div)}
 
-  }
  };
  new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-phase']});const ro=new ResizeObserver(render);ro.observe(root);
  Promise.all([load(URLS.incoming),load(URLS.active),load(URLS.patch),load(URLS.clean),load(PORTRAIT),new Promise((resolve,reject)=>{if(style.sheet)resolve();else{style.onload=resolve;style.onerror=reject}})]).then(([a,b,c,d])=>{
