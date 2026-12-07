@@ -205,7 +205,7 @@ L.builder.tasks.push({line:['我还没结婚。','Wǒ hái méi jiéhūn.','Я �
 <script src="./assets/street-hsk2-l02/audio-3.js"></script>
 <script src="./assets/street-hsk2-l02/audio-4.js"></script>
 <script>const {art,audio}=window.streetL02;
-const {createLessonConversation,assessChallenge}=(()=>{
+const {createLessonConversation,assessChallenge,accepted,clean,reciprocalPattern}=(()=>{
 // Topic-specific dialogue, separate from ordinary Panda AI.
 const line=([zh,py,ru])=>({zh,py,ru});
 const clean=x=>String(x??'').trim().replace(/[\s，。！？、,.?!]/g,'');
@@ -263,7 +263,7 @@ function assessChallenge(raw){let s=clean(raw),reciprocal=reciprocalPattern.test
 function recapChallenge(raw){const a=assessChallenge(raw);return a.mood?[{zh:clean(raw).replace(reciprocalPattern,'')+'。',py:'',ru:'Подтверждённый ответ ученика'}]:[];}
 const CALL_LINES=[...QUESTIONS,...transitions.flat(),...BACK,END,PRIVATE_END,SKIP_END].filter((v,i,a)=>a.findIndex(x=>x.zh===v.zh)===i);
 
-return {createLessonConversation,assessChallenge};})();
+return {createLessonConversation,assessChallenge,accepted,clean,reciprocalPattern};})();
 const STREET_DIALOGUE=lessonData.legacy.dialogue;
 const $=(s)=>document.querySelector(s), A=$('#app');
 const esc=s=>String(s??'').replace(/[<>&"']/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[x]);
@@ -275,6 +275,7 @@ const examTasks=lessonData.exam;
 const EXAM_VERSION=1;
 const key='panda-street-l02-html-v1';let progress={listening:{},builder:{},challenge:false,challengeTopics:{},story:'',finished:false};
 try{progress={...progress,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}
+if(!progress.challengeTopics||typeof progress.challengeTopics!=='object')progress.challengeTopics={};if(progress.challenge===true)progress.challengeTopics[0]=true;
 progress.listening=progress.listening&&typeof progress.listening==='object'?progress.listening:{};progress.builder=progress.builder&&typeof progress.builder==='object'?progress.builder:{};
 progress.exam=PandaStreetEngine.restoreExam(progress.exam,EXAM_VERSION,examTasks);
 for(const k of ['vocab','grammar','tones'])progress[k]=progress[k]&&typeof progress[k]==='object'?progress[k]:{};progress.toneDeferred=progress.toneDeferred===true;
@@ -350,7 +351,7 @@ const vocabComplete=()=>PandaStreetEngine.completed(vocabPractice,progress.vocab
 const grammarComplete=()=>PandaStreetEngine.completed(grammarPractice,progress.grammar,i=>i);
 const toneComplete=()=>PandaStreetEngine.completed(toneRows,progress.tones,i=>i);
 function missingLesson(){return PandaStreetEngine.missing([[vocabComplete(),0,'Проверка слов'],[grammarComplete(),1,'Грамматика'],[listeningComplete(),2,'Аудирование'],[toneComplete()||progress.toneDeferred===true,3,'Практика произношения'],[builderComplete(),5,'Конструктор'],[challengeDone(),6,'Street Challenge'],[progress.exam?.passed===true,7,'Итоговый экзамен']]);}
-function stageBlocked(){if(progress.finished)return false;return (st===0&&!vocabComplete())||(st===1&&!grammarComplete())||(st===2&&!listeningComplete())||(st===3&&!toneComplete()&&!progress.toneDeferred)||(st===5&&!builderComplete())||(st===6&&!challengeDone())||(st===7&&missingLesson().length>0);}
+function stageBlocked(){return (st===0&&!vocabComplete())||(st===1&&!grammarComplete())||(st===2&&!listeningComplete())||(st===3&&!toneComplete()&&!progress.toneDeferred)||(st===5&&!builderComplete())||(st===6&&!challengeDone())||(st===7&&missingLesson().length>0);}
 function nextLessonButton(){return b(st===7?'Завершить урок':'Далее →',st===7?'finish':'next','primary',st+1,stageBlocked());}
 function syncNext(){const el=A.querySelector('[data-action="next"],[data-action="finish"]');if(el)el.disabled=stageBlocked();}
 const hints=[L.storyExample[0],L.messageExample,L.storyExample[2]];
@@ -455,6 +456,7 @@ A.addEventListener('click',e=>{const t=e.target.closest('button[data-action]');i
  case 'clear':selected=[];status='';render();break;
  case 'builder':{const x=L.builder.tasks[page];if(PandaStreetEngine.matchTokens(x.tokens,selected,x.target)){progress.builder[builderKey(page)]=true;save();status='Верно!';render()}else msg('Порядок слов пока не совпадает.');break}
  case 'builderHint':msg(L.builder.tasks[page].hint);break;
+ case 'speech':{if(st!==6||!recordable())break;const stagePage=page;stop();const R=recordable();try{const rec=recognizer=new R();rec.lang='zh-CN';rec.interimResults=false;rec.onresult=e=>{if(recognizer!==rec||st!==6||page!==stagePage)return;const field=$('#answer');if(field)field.value=e.results[e.resultIndex||0][0].transcript;msg('Проверь распознанный текст и нажми «Проверить».')};rec.onerror=()=>{if(recognizer===rec)msg('Речь не распознана. Можно написать ответ.')};rec.onend=()=>{if(recognizer===rec)recognizer=null};rec.start();msg('Слушаю…')}catch{recognizer=null;msg('Микрофон недоступен. Можно написать ответ.')}break;}
  case 'challenge':{const raw=clean($('#answer').value),reciprocal=reciprocalPattern.test(raw),answer=raw.replace(reciprocalPattern,''),ok=accepted(answer,page);if(ok&&reciprocal){progress.challengeTopics=progress.challengeTopics||{};progress.challengeTopics[page]=true;progress.challenge=challengeDone();save();status='Принято: ответ и встречный вопрос.';render()}else msg(ok?'Добавь встречный вопрос: 你呢？':'Ответь по теме или вежливо откажись. Другие естественные варианты могут не распознаться.');break}
  case 'challengeHint':msg('Например: '+challengeHints[page]);break;
  case 'story':progress.story=$('#story').value.trim();save();msg('История сохранена на этом устройстве.');break;
