@@ -6,8 +6,9 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const source=read('assets/panda-street-engine-v1.js');
 const E=new Function('globalThis',source+'return globalThis.PandaStreetEngine;')({});
 const html=read('panda-street-hsk2-lesson2.html');
-const line=html.split('\n').find(x=>x.startsWith('const L='));
-const L=JSON.parse(line.slice(8,line.lastIndexOf(';')));
+const packSource=fs.readFileSync(new URL('../assets/street-hsk2-content/lesson-2.js',import.meta.url),'utf8');
+const pack=new Function('globalThis',packSource+'return globalThis.PandaStreetLessons[2];')({});
+const L=pack.legacy.L;
 const rules=html.slice(html.indexOf('const listenKey='),html.indexOf('const hints='));
 const get=new Function('PandaStreetEngine','L','progress','let st=7;'+rules+'return {missing:missingLesson(),blocked:stageBlocked()};');
 test('shared engine is loaded by both lessons and cached offline',()=>{assert.match(html,/src="\.\/assets\/panda-street-engine-v1\.js"/);assert.match(read('street-hsk2-lesson1-preview/index.html'),/src="\.\.\/assets\/panda-street-engine-v1\.js"/);assert.ok(read('sw.js').includes('./assets/panda-street-engine-v1.js'));});
@@ -17,7 +18,7 @@ test('prior completed lesson remains completed',()=>assert.equal(get(E,L,{listen
 test('constructor rejects repeated indices and wrong order',()=>{assert.equal(E.matchTokens(['我','忙'],[0,0],['我','我']),false);assert.equal(E.matchTokens(['忙','我','有点'],[1,2,0],['我','有点','忙']),true);assert.equal(E.matchTokens(['忙','我','有点'],[0,2,1],['我','有点','忙']),false);});
 test('all required listening clips already exist',()=>{const window={streetL02:{audio:{}}};for(let i=1;i<=4;i++)new Function('window',read('assets/street-hsk2-l02/audio-'+i+'.js'))(window);for(const q of L.listeningExercises)for(const x of q.lines)assert.ok(window.streetL02.audio[E.normalize(x[0])],x[0]);});
 
-const tasks=JSON.parse(html.match(/const examTasks=(\[[^\n]+\]);/)[1]);
+const tasks=pack.exam;
 test('lesson 2 exam includes ten tasks and all six skills',()=>{assert.equal(tasks.length,10);assert.equal(new Set(tasks.map(q=>q.kind)).size,6);});
 test('exam cannot turn pronunciation into a graded answer or fake completion',()=>{const e=E.newExam(1);for(let i=0;i<8;i++)assert.equal(E.finishExam(e,tasks,'first'),true);assert.equal(E.finishExam(e,tasks,'first'),false);assert.equal(E.finishExam(e,tasks,'practice'),true);assert.equal(e.passed,false);assert.equal(E.finishExam(e,tasks,'first'),true);assert.equal(e.passed,true);assert.equal(E.report(tasks,e.results).assessed,9);});
 test('restore only accepts contiguous valid results and ignores forged progress counters',()=>{const e=E.restoreExam({version:1,index:10,passed:true,results:{0:'first',2:'first'}},1,tasks);assert.equal(e.index,1);assert.equal(e.passed,false);});
