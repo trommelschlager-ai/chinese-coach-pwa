@@ -1,4 +1,4 @@
-import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs';
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=2';
 // Only temporary local audio, after existing speech consent. Never upload,
 // persist, or use these measurements to decide if an answer is correct.
 export function createCallToneCapture({onChange=()=>{}}={}){
@@ -46,21 +46,20 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    // Record actual signal characteristics for diagnosis only. No grade from volume.
    let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
    const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
-   worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=2',import.meta.url),{type:'module'});
    const job=worker;
-   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual})};
+   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch:Array.isArray(data?.pitch)?data.pitch:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual})};
    job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
    workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),20000);
    job.postMessage({text:target.zh,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
   }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target.zh,reason:'decode-or-worker',manual,referenceOnly})}
   finally{if(context)try{await context.close()}catch{}}
  }
- function finish(text,confidence,referenceOnly=false){
+ function finish(text,confidence,referenceOnly=false,manual=referenceOnly){
   const s=active;active=null;
   if(!s){if(enabled&&result.status!=='unavailable')publish('unavailable',{reason:'empty-recording'});return;}
-  const target=callToneTarget(text);
+  const target=callToneTarget(text,{fallback:!referenceOnly});
   // Preserve the measured audio even when ASR is uncertain; do not claim its text is verified.
-  const manual=referenceOnly;
   referenceOnly=referenceOnly||!Number.isFinite(confidence)||confidence<.85;
   if(!target){s.discard=true;release(s);publish('unavailable',{reason:'unsupported-phrase'});return}
   clearTimeout(s.timer);publish('processing',{phrase:target.zh,referenceOnly,manual});
@@ -70,6 +69,16 @@ export function createCallToneCapture({onChange=()=>{}}={}){
   rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target,referenceOnly,manual)};
   release(s);
  }
+ function fromRecording(blob,text){
+  if(!enabled)return;
+  reset();
+  const target=callToneTarget(text,{fallback:true});
+  if(!target||!blob?.size){publish('unavailable',{reason:'empty-recording'});return;}
+  // Use the same clip as local recognition. The transcript still needs confirmation
+  // and this visualization is never a pronunciation grade.
+  publish('processing',{phrase:target.zh,referenceOnly:true,manual:false});
+  return analyze(blob,seq,target,true,false);
+ }
  function unavailable(reason){if(!enabled)return;cancelCapture();terminateWorker();seq++;publish('unavailable',{reason});}
- return Object.freeze({begin,finish,cancelCapture,reset,setEnabled,unavailable,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
+ return Object.freeze({begin,finish,fromRecording,cancelCapture,reset,setEnabled,unavailable,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
 }

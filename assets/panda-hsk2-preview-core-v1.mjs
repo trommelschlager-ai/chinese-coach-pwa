@@ -1,4 +1,6 @@
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
+import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=2';
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=2';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
@@ -9,7 +11,7 @@ import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=4';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=20261204-student';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
@@ -43,13 +45,17 @@ const curriculum=window.PANDA_HSK1_FOUNDATIONS||[];
 const dayParams=new URLSearchParams(location.search);
 const dayLaunch=dayParams.get('practice')==='day';
 const callPilot=dayParams.get('call')==='1'&&!dayParams.has('scenario')&&((dayLaunch&&dayParams.get('from')==='hsk2-lesson1')||(dayParams.get('lesson')==='1'&&dayParams.get('from')==='hsk1-first'));
-let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0;
-const callTone=callPilot&&!dayLaunch&&dayParams.get('tone')==='1'?createCallToneCapture():null;
+const noviceCall=callPilot&&!dayLaunch;
+let reserveState='off',reserveLoaded=false,localCallTask=null;
+const singleBrowserMic=noviceCall&&(/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android');
+let reserveAction=false;
+let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0,skipCallToneOnce=false,callSpeechDraft=null,callSpeechDraftId=0,callSpeechLast="";
+const callTone=callPilot&&dayParams.get('tone')!=='0'?createCallToneCapture():null;
 if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent='Распознавание выполняет браузер и может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
-let callConnected=false,callSeq=0,callRate=dayLaunch?1:.8,callSinkId='';
+let callConnected=false,callSeq=0,callRate=1,callSinkId='';
 let callVoice=null,callHints=null,callUtterance=null;
 if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=3')}catch{}}
-if(callPilot){try{const {createClassicCallVoice}=await import('./panda-ai-call-voice-v1.mjs?v=2');callVoice=createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onUtterance:line=>{callUtterance=line},onState:kind=>{document.documentElement.dataset.callVoice=kind}})}catch{document.documentElement.dataset.callVoice='unavailable'}}
+if(callPilot){try{const {createClassicCallVoice}=await import('./panda-ai-call-voice-v1.mjs?v=3');callVoice=createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onUtterance:line=>{callUtterance=line},onState:kind=>{document.documentElement.dataset.callVoice=kind}})}catch{document.documentElement.dataset.callVoice='unavailable'}}
 function playCallLine(line,kind){
  if(!callPilot||!callConnected||!kind||!callVoice){if(line)play(line);return;}
  stopRecognition();stopAudio();const token=callSeq;
@@ -91,7 +97,7 @@ function note(text){$('status').textContent=text||''}
 function pose(value){clearTimeout(poseTimer);rig.setState(value)}
 function happy(){pose('happy');poseTimer=setTimeout(()=>pose('idle'),1300)}
 function stopAudio(){if(callVoice){callSeq++;callVoice.cancel()}const a=audio;audio=null;clearTimeout(audioBufferTimer);cancelAnimationFrame(audioFrame);if(a){a.onplaying=a.onended=a.onerror=a.onpause=a.onwaiting=a.onstalled=a.onloadedmetadata=a.ontimeupdate=a.onseeked=a.oncanplay=null;a.pause()}$('hear').classList.remove('playing');rig.setLevel(0);pandaVisualAudioLevel=0;if($('character').dataset.state==='talking')pose('idle')}
-function stopRecognition(){finalizeSpeech=null;cancelStandaloneTone();callTone?.cancelCapture();clearTimeout(watchdog);clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);epoch++;const r=recognition;recognition=null;state.active=false;micActivatedAt=0;if(r){r.onstart=r.onaudiostart=r.onspeechstart=r.onspeechend=r.onresult=r.onerror=r.onend=r.onnomatch=null;try{r.abort()}catch{}}if($('character').dataset.state==='listening')pose('idle');updateMic()}
+function stopRecognition(){cancelLocalCallTask();finalizeSpeech=null;cancelStandaloneTone();callTone?.cancelCapture();clearTimeout(watchdog);clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);epoch++;const r=recognition;recognition=null;state.active=false;micActivatedAt=0;if(r){r.onstart=r.onaudiostart=r.onspeechstart=r.onspeechend=r.onresult=r.onerror=r.onend=r.onnomatch=null;try{r.abort()}catch{}}if($('character').dataset.state==='listening')pose('idle');updateMic()}
 function updateMic(){$('mic').setAttribute('aria-pressed',String(state.active));$('mic').textContent=state.active?'■':'🎙';$('mic').setAttribute('aria-label',state.active?'Остановить распознавание':'Ответить Панде голосом')}
 let blockedPlayback=null;
 function play(entry=null,retry=0){
@@ -110,7 +116,7 @@ function play(entry=null,retry=0){
  // Every indexed phrase is now its own MP3; playback starts at zero.
  a.muted=callPilot?!!callVoice?.isMuted():false;a.volume=1;
  const animate=()=>{if(!valid()||a.paused||a.ended)return;pandaVisualAudioLevel=Math.max(0,Math.min(1,envelope?envelope.levels[Math.floor(a.currentTime/envelope.binSeconds)]||0:.5+.5*Math.sin(a.currentTime*23)));rig.setLevel(pandaVisualAudioLevel);audioFrame=requestAnimationFrame(animate)};
- a.onplaying=()=>{if(valid()){clearTimeout(audioBufferTimer);pose('talking');$('hear').classList.add('playing');if(/^(Нажми динамик|Браузер не включил звук|Запись не загрузилась|Не удалось перейти|Загрузка аудио|Повторная загрузка аудио)/.test($('status').textContent))note('');animate()}};
+ a.onplaying=()=>{if(valid()){if(callPilot)window.dispatchEvent(new CustomEvent('panda-ai-classic-voice-playing',{detail:a}));clearTimeout(audioBufferTimer);pose('talking');$('hear').classList.add('playing');if(/^(Нажми динамик|Браузер не включил звук|Запись не загрузилась|Не удалось перейти|Загрузка аудио|Повторная загрузка аудио)/.test($('status').textContent))note('');animate()}};
  const waitForAudio=()=>{if(!valid())return;cancelAnimationFrame(audioFrame);pose('idle');note('Загрузка аудио задерживается…');clearTimeout(audioBufferTimer);audioBufferTimer=setTimeout(()=>{if(valid()&&!retryExact())failed('Аудио не загрузилось за 10 секунд. Нажми 🔊 на реплике Панды или проверь интернет.')},10000)};
  a.onwaiting=waitForAudio;
  a.onstalled=waitForAudio;
@@ -856,7 +862,7 @@ function submit(raw){
  // Keep actual lesson answers and reviewed grammar corrections on the original path.
  if((state.done||!verifyAnswerFor(conversation.lines,state.step,input).ok)&&respondIndependentNatural(input))return;
  const spoken=explainPandaAnswer441(input,{prompt:conversation.lines[state.step],confidence:state.confidence})?.spoken||correctPandaGrammarV2(input,{prompt:conversation.lines[state.step],confidence:state.confidence})?.spoken||correctCommonPhrase(input)?.spoken||analyzeLearner(input,[1,conversation.id],conversation.lines[state.step],curriculum);learner(input,spoken);
- const greeting=/^(你好[呀啊]?|早上好[呀啊]?|中午好[呀啊]?|下午好[呀啊]?|晚上好[呀啊]?)$/.test(normalize(input));
+ const greeting=(noviceCall&&isBeginnerGreeting(input))||/^(你好[呀啊]?|早上好[呀啊]?|中午好[呀啊]?|下午好[呀啊]?|晚上好[呀啊]?)$/.test(normalize(input));
  const social=replyToExtraSpeech(input,conversation.id,curriculum);
  if(spoken.correction){recordCorrection(input,spoken);pose('retry');note(spoken.correction.why);render();return}
  const question=answerLive(input,{allowed:state.allowed,topic:conversation.id,curriculum,date:new Date(),turn:1,profile:state.profile});
@@ -952,69 +958,179 @@ function selectPandaSpeech563(result, allowProfessionRecovery) {
  if(exact)return {...exact,original:first.text,recovered:true};
  return {...first,text:key(first.text).endsWith('吗')?'你是医生吗？':'你是医生？',original:first.text,recovered:true};
 }
+function cancelLocalCallTask(){
+ const session=localCallTask;localCallTask=null;session?.capture.cancel();
+}
+async function toggleBeginnerReserve(){
+ if(!noviceCall||!callConnected||state.active||localCallTask||reserveState==='loading')return reserveState;
+ if(reserveState==='on'){reserveState='off';return reserveState;}
+ if(reserveLoaded){reserveState='on';return reserveState;}
+ reserveState='loading';
+ try{await prepareBeginnerReserve();reserveLoaded=true;reserveState='on';}
+ catch{reserveState='error';}
+ return reserveState;
+}
+async function startLocalCallVoice(){
+ if(!noviceCall||reserveState!=='on'||!callConnected||!state.speechConsent)return;
+ if(!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder){showMicRecovery('В этом браузере резерв не может открыть микрофон.');return;}
+ cancelFollowup();stopAudio();stopRecognition();callSpeechDraft=null;callSpeechLast='';reserveAction=false;
+ callTone?.unavailable('recognition-only');
+ hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
+ const session={capture:recordBeginnerReserve()};localCallTask=session;
+ try{
+  const ready=await session.capture.ready;if(localCallTask!==session)return;
+  if(!ready){localCallTask=null;state.active=false;updateMic();showMicRecovery('Резерв не получил доступ к микрофону. Проверь разрешение в Chrome.');return;}
+  pose('listening');note('Резерв слушает. Скажи фразу и нажми «Стоп».');
+  const blob=await session.capture.result;if(localCallTask!==session)return;
+  state.active=false;pose('idle');updateMic();note('Разбираю запись на устройстве…');
+  const text=await transcribeBeginnerReserve(blob);if(localCallTask!==session)return;
+  localCallTask=null;
+  if(!text){showMicRecovery('Резерв не распознал слова. Попробуй ещё раз или выбери «Написать».');return;}
+  callTone?.fromRecording(blob,text);
+  state.confidence=null;
+  state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
+  $('message').value=text;
+  callSpeechDraft={id:++callSpeechDraftId,text};
+  note('Проверь, что услышала панда, и нажми «Подтвердить».');
+ }catch{
+  if(localCallTask!==session)return;
+  session.capture.cancel();localCallTask=null;state.active=false;pose('idle');updateMic();
+  showMicRecovery('Резерв не смог обработать запись. Можно повторить или переключиться на обычный режим в настройках.');
+ }
+}
 function cancelStandaloneTone(){clearTimeout(standaloneToneTimer);standaloneToneTimer=0;}
 async function startRecognition(skipTone=false){
  cancelStandaloneTone();
  if(callPilot&&!callConnected)return;
+ if(localCallTask){if(state.active)localCallTask.capture.stop();else note('Разбираю запись на устройстве…');return;}
+ if(noviceCall&&reserveState==='on'){
+  if(!state.speechConsent){$('speech-dialog').showModal();return;}
+  if(window.isSecureContext===false){showMicRecovery('Для микрофона нужен HTTPS.');return;}
+  return startLocalCallVoice();
+ }
  if(state.active){
+   if(callPilot&&finalizeSpeech){finalizeSpeech();return;}
    // A second tap immediately after Android permission or microphone activation is usually accidental.
    if(Date.now()-micActivatedAt<2800){note('🎙 Микрофон уже включён. Говори по-китайски…');return}
    if(callTone&&finalizeSpeech){finalizeSpeech();return;}
    stopRecognition();note('Микрофон остановлен по нажатию. Нажми 🎙, чтобы говорить снова.');return
   }
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){showMicRecovery('Распознавание китайской речи в этом браузере недоступно. Открой ссылку в Chrome или отвечай текстом.');return}
+ if(!Speech){reserveAction=noviceCall;showMicRecovery('Распознавание китайской речи в этом браузере недоступно. Открой ссылку в Chrome или отвечай текстом.');return}
  if(!state.speechConsent){$('speech-dialog').showModal();return}
  if(window.isSecureContext===false){showMicRecovery('Для микрофона нужен HTTPS. Открой опубликованный Panda Go в Chrome.');return}
+ if(callPilot){callSpeechDraft=null;callSpeechLast="";reserveAction=false;}
  cancelFollowup();stopAudio();stopRecognition();let r;
  try{
-  r=new Speech();r.lang='zh-CN';r.continuous=false;r.interimResults=false;r.maxAlternatives=5;
+  r=new Speech();r.lang='zh-CN';r.continuous=false;r.interimResults=callPilot;r.maxAlternatives=5;
  }catch{showMicRecovery('Браузер не смог создать сеанс распознавания. Открой ссылку в Chrome.');return}
  recognition=r;const token=++epoch;state.active=true;micActivatedAt=Date.now();
- let heard=false,failed=false,started=false,audioStarted=false,toneCaptureStarted=false;
+ let heard=false,failed=false,started=false,startIssued=false,audioStarted=false,toneCaptureStarted=false,heardSpeech=false,finalizing=false,interim='';
  const valid=()=>recognition===r&&epoch===token;
+ const offerDraft=(text,confidence,original=text)=>{
+  const value=String(text||'').trim().slice(0,160);
+  if(!value)return false;
+  heard=true;
+  if(toneCaptureStarted)callTone?.finish(value,null);
+  stopRecognition();
+  state.confidence=null;$('message').value=value;
+  state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text:value,confidence,contentVerified:false,toneVerified:false};
+  if(callPilot){
+   callSpeechDraft={id:++callSpeechDraftId,text:value};
+   note('Проверь, что услышала панда, и нажми «Подтвердить».');
+  }else{
+   note('Распознано неуверенно: '+original+'. Проверь текст и нажми ➤ или повтори через 🎙.');
+   $('message').focus();
+  }
+  return true;
+ };
  const fail=(message,unheard=false)=>{
   if(!valid())return;
-  failed=true;stopRecognition();if(toneCaptureStarted){toneMicConflict=true;callTone?.unavailable('microphone-conflict');message+=' Следующий ответ: обычное распознавание; отдельный тест тонов доступен в панели.';}showMicRecovery(message);
-  if(unheard)play(clarificationLine(2));
- };;
- finalizeSpeech=()=>{if(!valid()||heard)return;note('Завершаю распознавание…');try{r.stop()}catch{fail('Не удалось завершить распознавание.')}clearTimeout(recognitionEndTimer);recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard)fail('Не получен окончательный текст. Попробуй ещё раз.')},3000);};
+  if(callPilot&&interim&&offerDraft(interim,null))return;
+  failed=true;
+  if(toneCaptureStarted)callTone?.finish('',null);
+  stopRecognition();
+   if(noviceCall){
+    reserveAction=true;
+    if(singleBrowserMic&&heardSpeech)message='Голос слышно, но браузер не разобрал слова. Можно попробовать распознавание на устройстве.';
+   }
+   if(callPilot&&toneCaptureStarted&&(heardSpeech||audioStarted)){
+   skipCallToneOnce=true;
+   message+=' Следующую попытку проверим без параллельной записи графика.';
+  }
+  showMicRecovery(message);
+  if(unheard&&!callPilot)play(clarificationLine(2));
+ };
+ const emptyCall=()=>heardSpeech
+  ?'Микрофон услышал голос, но браузер не вернул китайский текст. Нажми «Говорить» и попробуй ещё раз или выбери «Написать».'
+  :'Браузер не распознал речь. Нажми «Говорить» и произнеси короткую фразу или выбери «Написать».';
+ finalizeSpeech=()=>{
+  if(!valid()||heard||finalizing)return;
+  if(!startIssued){stopRecognition();note('Микрофон остановлен.');return}
+  finalizing=true;note('Завершаю распознавание…');
+  try{r.stop()}catch{fail(callPilot?emptyCall():'Не удалось завершить распознавание.');return}
+  if(!valid()||heard)return;
+  clearTimeout(recognitionEndTimer);
+  recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard)fail(callPilot?emptyCall():'Не получен окончательный текст. Попробуй ещё раз.')},noviceCall?3300:callPilot?1700:3000);
+ };
  hideMicRecovery();updateMic();note('Подключаю микрофон…');
  r.onstart=()=>{
   if(!valid())return;
   started=true;pose('listening');note('Распознавание запущено. Говори по-китайски…');
   clearTimeout(watchdog);
-  watchdog=setTimeout(()=>{if(valid()&&!heard&&!failed)fail(audioStarted
+  watchdog=setTimeout(()=>{if(!valid()||heard||failed)return;
+   if(callPilot&&heardSpeech){finalizeSpeech();return;}
+   fail(callPilot?emptyCall():audioStarted
    ?'Микрофон подключён, но речь не распознана. Попробуй говорить ближе или открой в Chrome.'
-   :'Служба распознавания запустилась, но не получила звук с микрофона. Проверь разрешение или открой в Chrome.');},16000);
+   :'Служба распознавания запустилась, но не получила звук с микрофона. Проверь разрешение или открой в Chrome.');},callPilot?10500:16000);
  };
  r.onaudiostart=()=>{if(valid()){audioStarted=true;note('🎙 Микрофон активен. Говори по-китайски…')}};
- r.onspeechstart=()=>{if(valid()){clearTimeout(speechEndTimer);note('🎙 Слышу речь, распознаю китайский…')}};
+ r.onspeechstart=()=>{if(valid()){heardSpeech=true;clearTimeout(speechEndTimer);note('🎙 Слышу речь, распознаю китайский…')}};
  // Request final transcription when Android Chrome detects the end of actual speech.
  // r.stop() finalizes audio; unlike abort() it can still deliver the final result.
- r.onspeechend=()=>{if(!valid()||heard)return;note('⏳ Речь закончилась. Распознаю китайскую фразу…');clearTimeout(speechEndTimer);speechEndTimer=setTimeout(()=>{if(valid()&&!heard){try{r.stop()}catch{fail('Не удалось завершить распознавание. Попробуй написать фразу или повтори ещё раз.')}}},1100)};
+ r.onspeechend=()=>{
+  if(!valid()||heard)return;
+  note('⏳ Речь закончилась. Распознаю китайскую фразу…');clearTimeout(speechEndTimer);
+  speechEndTimer=setTimeout(()=>{if(valid()&&!heard){if(callPilot)finalizeSpeech();else try{r.stop()}catch{fail('Не удалось завершить распознавание. Попробуй написать фразу или повтори ещё раз.')}}},noviceCall?1050:callPilot?420:1100);
+ };
  r.onresult=e=>{
   if(!valid())return;
-  clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);
   const result=e.results?.[e.resultIndex??0]||e.results?.[0];
+  if(callPilot&&result?.isFinal===false){
+   const text=String(result[0]?.transcript||'').trim().slice(0,160);
+   if(text){heardSpeech=true;interim=text;if(!finalizing)note('Слышу: '+text);}
+   return;
+  }
+  clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);
    const freeConversation=!state.dayMode&&(!hsk2||hsk2.openChat||(entry.beginnerGreeting&&hsk2.id===101));
-   const selected=selectPandaSpeech563(result,freeConversation);
-   const text=selected.text;
+   const greetingContext=noviceCall&&(state.step===0||isBeginnerGreeting(current()?.hanzi||current()?.panda));
+    const selected=beginnerSpeechCandidate(result,greetingContext)||selectPandaSpeech563(result,freeConversation);
+    const text=selected.text;
+    const prompt=conversation?.lines?.[state.step];
+    const visible=current();
+    // Allow exact recognized answers to the question actually on screen. Never replace
+    // unclear audio or an unrelated transcript with the text of the suggested answer.
+    const expected=noviceCall&&!state.done&&!state.fullAnswer&&state.mode==='short'&&prompt
+      &&normalize(prompt.panda)===normalize(visible?.hanzi||visible?.panda)
+      &&/[\u3400-\u9fff]/u.test(text)
+      &&(verifyAnswerFor(conversation.lines,state.step,text).ok||!!callHints?.matchClassicHint(prompt.panda,text));
   if(!text){fail('Браузер вернул пустой ответ. Попробуй ещё раз в Chrome или напиши фразу.');return}
+  const confidence=selected.confidence;
+  if(callPilot&&(selected.recovered||(confidence===null&&!selected.exactGreeting&&!expected)||(confidence!==null&&confidence<.65))){offerDraft(text,confidence,selected.original);return;}
   heard=true;
   // A final ASR transcript must cancel all watchdogs and finish mic capture.
   // Otherwise Android can later say 'speech not recognized' after Panda replied.
   clearTimeout(watchdog);
-  const confidence=selected.confidence;
   if(toneCaptureStarted)callTone?.finish(text,selected.recovered?null:confidence);
   stopRecognition();
-  if(selected.recovered||confidence===null||confidence<.65){
+  if(!callPilot&&(selected.recovered||confidence===null||confidence<.65)){
    // The ASR transcript is uncertain: the learner must approve it before any dialogue update.
    state.confidence=null;$('message').value=text;
    state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence,contentVerified:false,toneVerified:false};
    note('Распознано неуверенно: '+selected.original+(selected.recovered?' → возможно, '+text:'')+'. Проверь текст и нажми ➤ или повтори через 🎙.');
    $('message').focus();return;
   }
+  if(callPilot)callSpeechLast=String(text).slice(0,160);
   state.confidence=confidence;
   submit(text);
   // ASR returns text and optional confidence, never a validated acoustic tone score.
@@ -1051,12 +1167,16 @@ async function startRecognition(skipTone=false){
  r.onnomatch=()=>{if(valid()&&!heard)fail('Речь не распознана. Попробуй ещё раз или напиши ответ по-китайски.',true)};
  r.onend=()=>{if(!valid()||heard||failed)return;clearTimeout(watchdog);clearTimeout(speechEndTimer);note('⏳ Завершаю распознавание…');
   // Some mobile implementations deliver the final transcript after the end event.
-  recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard&&!failed)fail(started?'Распознавание завершилось без результата. Попробуй Chrome или текст.':'Браузер не подключил службу распознавания. Открой ссылку напрямую в Chrome.')},1200);
+  clearTimeout(recognitionEndTimer);
+  recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard&&!failed)fail(callPilot?emptyCall():started?'Распознавание завершилось без результата. Попробуй Chrome или текст.':'Браузер не подключил службу распознавания. Открой ссылку напрямую в Chrome.')},noviceCall?2600:callPilot?900:1200);
  };
- if(callTone?.isEnabled()&&skipTone!==true&&!toneMicConflict){toneCaptureStarted=await callTone.begin();if(!valid())return;}
+ const skipThisCapture=skipCallToneOnce;skipCallToneOnce=false;
+ // A recognition-only retry is a new utterance. Do not retain the prior voice graph.
+ if(callTone?.isEnabled()&&(singleBrowserMic||skipThisCapture||skipTone===true||toneMicConflict))callTone.unavailable('recognition-only');
+ if(callTone?.isEnabled()&&!singleBrowserMic&&skipTone!==true&&!toneMicConflict&&!skipThisCapture){toneCaptureStarted=await callTone.begin();if(!valid())return;}
  // Start watchdog BEFORE r.start(): some implementations fire onstart synchronously.
  watchdog=setTimeout(()=>fail('Браузер не подключил распознавание за 7 секунд. Если ссылка открыта внутри мессенджера, выбери ⋮ → Открыть в браузере → Chrome.'),7000);
- try{r.start()}catch{
+ try{startIssued=true;r.start()}catch{
   fail('Не удалось запустить распознавание. Проверь разрешения или открой Panda Go напрямую в Chrome.');
  }
 }
@@ -1177,12 +1297,20 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({accept:()=>{if(!callConnected){callConnected=true;play()}},hangup:()=>{callTone?.reset();callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,recordTone:async text=>{if(!callTone?.isEnabled()||!callConnected||state.active||callVoice?.isBusy()||!['早上好','中午好','下午好','晚上好','你好','我很好','我是学生'].includes(text))return false;cancelFollowup();stopAudio();stopRecognition();const ok=await callTone.begin();if(!ok||!callConnected)return false;standaloneToneTimer=setTimeout(()=>{standaloneToneTimer=0;callTone.finish(text,null,true)},3500);return true;},setToneEnabled:value=>callTone?.setEnabled(value)??false,snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1,dynamicVoice:isLocalCallVoiceEnabled()})}):null,
+ callPilot:callPilot?Object.freeze({reserve:()=>reserveState,offerReserve:()=>reserveAction&&reserveState!=='on',localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{if(!callConnected){callConnected=true;play()}},hangup:()=>{callTone?.reset();reserveAction=false;callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,recordTone:async (text,inline=false)=>{
+ if(!callTone?.isEnabled()||!callConnected||state.active||callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended)||!callToneTarget(text))return false;
+ if(!state.speechConsent){note('Сначала нажми «Говорить» и разреши запись.');return false;}
+ cancelFollowup();stopAudio();stopRecognition();const ok=await callTone.begin();if(!ok||!callConnected)return false;
+ const seconds=inline?4:3.5;
+ note('Повтори '+text+' · запись '+String(seconds).replace('.',',')+' с');
+ standaloneToneTimer=setTimeout(()=>{standaloneToneTimer=0;callTone.finish(text,null,true,!inline);note('');},seconds*1000);
+ return true;
+},setToneEnabled:value=>callTone?.setEnabled(value)??false,snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1,dynamicVoice:isLocalCallVoiceEnabled()})}):null,
  retryPlayback:()=>play(blockedPlayback),play:()=>play(),playEntry:entry=>{const sameBlocked=!!state.pendingAudioReply&&normalize(entry?.hanzi||entry?.panda||'')===state.pendingAudioReply;if(!sameBlocked)cancelFollowup();play(entry)},stopPlayback:()=>stopAudio(),
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
  setMode:mode=>{if(mode==='short'||mode==='nonstop')setMode(mode)},
- send:value=>{callTone?.unavailable('text-only');return submit(value)},mic:()=>startRecognition(),note:text=>note(text)
+ send:value=>{const fromVoice=!!callSpeechDraft;if(!fromVoice||normalize(callSpeechDraft.text)!==normalize(value))callTone?.unavailable('text-only');callSpeechLast=fromVoice?String(value).slice(0,160):'';callSpeechDraft=null;return submit(value)},mic:()=>startRecognition(),note:text=>note(text)
 };
 
 const opening={hanzi:'你好！',pinyin:'Nǐ hǎo!',ru:'Привет!',audioKey:'你好'};
