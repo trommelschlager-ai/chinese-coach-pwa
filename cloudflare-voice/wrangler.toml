@@ -1,0 +1,16 @@
+name = "panda-voice-private-pilot"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+[vars]
+PANDA_STAGE_ENABLED = "0"
+PANDA_STAGE_PROVIDER_RIGHTS_CONFIRMED = "0"
+PANDA_STAGE_AZURE_F0_CONFIRMED = "0"
+[[durable_objects.bindings]]
+name = "VOICE_BUDGET"
+class_name = "VoiceBudget"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VoiceBudget"]
+[observability]
+enabled = false

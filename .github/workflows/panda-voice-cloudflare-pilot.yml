@@ -1,0 +1,19 @@
+name: Panda private Cloudflare pilot checks
+on:
+  push:
+    branches: ['feature/panda-voice-cloudflare-pilot']
+    paths: ['cloudflare-voice/**', '.github/workflows/panda-voice-cloudflare-pilot.yml']
+  pull_request:
+    paths: ['cloudflare-voice/**', '.github/workflows/panda-voice-cloudflare-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check cloudflare-voice/worker.mjs
+      - run: node --test cloudflare-voice/worker.test.mjs
