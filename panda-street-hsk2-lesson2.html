@@ -451,7 +451,7 @@ function renderStreetCall(){
   voiceMatch:value=>call?.canReply(value)===true,
   playHint:text=>{if(clip(text))playSeq([text])},
   close:()=>go(4),
-  accept:()=>{stop();mode='active';call=createLessonConversation();callReciprocal=null;callLine=call.getState().prompt;render();timer=setTimeout(()=>playSeq([callLine.zh]),1000)},
+  accept:()=>{stop();mode='active';call=createLessonConversation();callReciprocal=null;callLine=call.getState().prompt;render();if(callLine)playSeq([callLine.zh])},
   repeat:()=>{clearTimeout(timer);if(callLine)playSeq([...(callReciprocal?[callReciprocal.zh]:[]),callLine.zh])},
   reply:(value,tell)=>{const r=call.reply(value);if(!r.accepted){tell(r.message);return false}
    clearTimeout(timer);status=r.message||'Ответ принят.';callReciprocal=r.reciprocal||null;if(r.panda)callLine=r.panda;
