@@ -154,7 +154,7 @@ async function mount(){
  if(inlineReserve){
   inlineReserve.type='button';inlineReserve.hidden=true;
   inlineReserve.style.cssText='align-self:center;max-width:100%;margin:2px 0;padding:5px 10px;border:1px solid #e8c675;border-radius:20px;background:#142e27;color:#fff4cd;font:600 11px/1.2 system-ui;cursor:pointer;pointer-events:auto;';
-  inlineReserve.onclick=async()=>{const p=bridge()?.callPilot;if(!p)return;if(await p.toggleReserve?.()==='on'&&root.dataset.phase==='active')p.note('Распознавание на устройстве включено. Нажми «Говорить», затем «Стоп».');};
+  inlineReserve.onclick=async()=>{const p=bridge()?.callPilot;if(!p)return;if(await p.toggleReserve?.()==='on'&&root.dataset.phase==='active')bridge()?.note('Распознавание на устройстве включено. Нажми «Говорить», затем «Стоп».');};
   // This node is moved to the visible response panel after the reference layout mounts.
  }
  const reserveNote=hsk1?el('p','pgc-speech-reserve-note','Если браузер не разобрал фразу, резерв распознаёт запись на устройстве. После записи проверь услышанный текст. График голоса строится по той же записи, если её удалось разобрать.'):null;
