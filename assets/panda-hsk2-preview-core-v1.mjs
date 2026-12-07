@@ -1,4 +1,5 @@
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
+import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=1';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=2';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=2';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
@@ -44,8 +45,27 @@ const storage=(()=>{try{return localStorage}catch{return null}})();
 const curriculum=window.PANDA_HSK1_FOUNDATIONS||[];
 const dayParams=new URLSearchParams(location.search);
 const dayLaunch=dayParams.get('practice')==='day';
-const callPilot=dayParams.get('call')==='1'&&!dayParams.has('scenario')&&((dayLaunch&&dayParams.get('from')==='hsk2-lesson1')||(dayParams.get('lesson')==='1'&&dayParams.get('from')==='hsk1-first'));
-const noviceCall=callPilot&&!dayLaunch;
+const lessonCall=resolveLessonCall(location.search);
+const callPilot=!!lessonCall;
+const noviceCall=lessonCall?.level===1;
+const lessonRound=lessonCall?.kind==='guided'?lessonCallQuestions(lessonCall):null;
+let lessonRoundIndex=0;
+const lessonQuestion=()=>lessonRound?.[lessonRoundIndex];
+function showLessonQuestion(kind=null){
+ const q=lessonQuestion();
+ if(!q){state.done=true;say({hanzi:'很好！',pinyin:'Hěn hǎo!',ru:'Хорошо!',audioKey:'很好！'},true,null,kind);
+  note('Диалог завершён. Тоны не оценивались.');return;}
+ say(q,!!kind,null,kind);
+ note('Вопрос '+(lessonRoundIndex+1)+' из '+lessonRound.length+' · '+lessonCall.title);
+}
+function submitLessonRound(input){
+ const q=lessonQuestion();if(!q)return;
+ const ok=acceptsLessonReply(q,input);
+ const ex=q.example;
+ learner(input,normalize(input)===normalize(ex.zh)?{known:true,pinyin:ex.py,translation:ex.ru}:null);
+ if(ok){lessonRoundIndex++;happy();showLessonQuestion('correct');}
+ else{note('Не получилось сопоставить ответ с вопросом. Открой «Подсказку» или попробуй другую фразу.');pose('retry');}
+}
 let reserveState='off',reserveLoaded=false,localCallTask=null;
 const singleBrowserMic=noviceCall&&(/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android');
 let reserveAction=false;
@@ -60,7 +80,7 @@ function playCallLine(line,kind){
  if(!callPilot||!callConnected||!kind||!callVoice){if(line)play(line);return;}
  stopRecognition();stopAudio();const token=callSeq;
  const spoken=line?.hanzi||line?.panda||'';
- callVoice.playTurn({event:{mode:'classic',level:dayLaunch?2:1,kind,confirmed:kind==='correct'},line,rate:callRate}).then(result=>{
+ callVoice.playTurn({event:{mode:'classic',level:lessonCall.level,kind,confirmed:kind==='correct'},line,rate:callRate}).then(result=>{
   if(token===callSeq&&callConnected&&spoken&&['missing-line','failed'].includes(result.status)&&(lookupPandaVoiceClip(spoken)||lookupPandaVoiceClip(line.audioKey)))play(line);
  }).catch(()=>{if(token===callSeq&&callConnected&&spoken&&(lookupPandaVoiceClip(spoken)||lookupPandaVoiceClip(line.audioKey)))play(line)});
 }
@@ -461,6 +481,7 @@ function continueMovie(line){
 function submit(raw){
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
+ if(lessonRound){submitLessonRound(input);return;}
  const pending=state.fullAnswer;
  // Exact, reviewed extra variants belong only to the classic call pilot.
  // Accept the examples we show without teaching the global engine arbitrary answers.
@@ -1103,7 +1124,7 @@ async function startRecognition(skipTone=false){
   }
   clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);
    const freeConversation=!state.dayMode&&(!hsk2||hsk2.openChat||(entry.beginnerGreeting&&hsk2.id===101));
-   const greetingContext=noviceCall&&(state.step===0||isBeginnerGreeting(current()?.hanzi||current()?.panda));
+   const greetingContext=noviceCall&&!lessonRound&&(state.step===0||isBeginnerGreeting(current()?.hanzi||current()?.panda));
     const selected=beginnerSpeechCandidate(result,greetingContext)||selectPandaSpeech563(result,freeConversation);
     const text=selected.text;
     const prompt=conversation?.lines?.[state.step];
@@ -1116,7 +1137,7 @@ async function startRecognition(skipTone=false){
       &&(verifyAnswerFor(conversation.lines,state.step,text).ok||!!callHints?.matchClassicHint(prompt.panda,text));
   if(!text){fail('Браузер вернул пустой ответ. Попробуй ещё раз в Chrome или напиши фразу.');return}
   const confidence=selected.confidence;
-  if(callPilot&&(selected.recovered||(confidence===null&&!selected.exactGreeting&&!expected)||(confidence!==null&&confidence<.65))){offerDraft(text,confidence,selected.original);return;}
+  if(callPilot&&(selected.recovered||(confidence===null&&!selected.exactGreeting&&!expected&&!acceptsLessonReply(lessonQuestion(),text))||(confidence!==null&&confidence<.65))){offerDraft(text,confidence,selected.original);return;}
   heard=true;
   // A final ASR transcript must cancel all watchdogs and finish mic capture.
   // Otherwise Android can later say 'speech not recognized' after Panda replied.
@@ -1305,7 +1326,7 @@ window.PandaApprovedBridge337={
  note('Повтори '+text+' · запись '+String(seconds).replace('.',',')+' с');
  standaloneToneTimer=setTimeout(()=>{standaloneToneTimer=0;callTone.finish(text,null,true,!inline);note('');},seconds*1000);
  return true;
-},setToneEnabled:value=>callTone?.setEnabled(value)??false,snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:dayLaunch?2:1,dynamicVoice:isLocalCallVoiceEnabled()})}):null,
+},setToneEnabled:value=>callTone?.setEnabled(value)??false,lessonHint:text=>isLessonCallQuestion(lessonQuestion(),text)?lessonQuestion()?.example:null,snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:lessonCall.level,dynamicVoice:isLocalCallVoiceEnabled()})}):null,
  retryPlayback:()=>play(blockedPlayback),play:()=>play(),playEntry:entry=>{const sameBlocked=!!state.pendingAudioReply&&normalize(entry?.hanzi||entry?.panda||'')===state.pendingAudioReply;if(!sameBlocked)cancelFollowup();play(entry)},stopPlayback:()=>stopAudio(),
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
@@ -1326,7 +1347,8 @@ function resolvePandaEntry(search){
 }
 const entry=resolvePandaEntry(location.search);
 initLesson(selectConversation(location.search).id);resize();document.documentElement.dataset.pandaLiveReady='true';
-if(entry.kind==='hsk2'){
+if(lessonRound){state.history=[];refreshHistory();showLessonQuestion();}
+else if(entry.kind==='hsk2'){
  // A lesson/topic deep link starts on its first curriculum question, not a greeting.
  // The general home entry retains its original introductory conversation.
  const firstQuestion=entry.beginnerGreeting?0:Math.max(0,getTopic(entry.id).questions.findIndex(q=>/[？?]\s*$/.test(q.q)));

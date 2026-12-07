@@ -4231,6 +4231,11 @@
     "./assets/street-hsk2-l02/audio-3.js",
     "./assets/street-hsk2-l02/audio-4.js",
     "./assets/panda-ai-call-reference-v3.mjs?v=8",
-    "./assets/panda-ai-call-pilot-v1.mjs?v=36"
+    "./assets/panda-ai-call-pilot-v1.mjs?v=36",
+    "./assets/panda-ai-lesson-call-v1.mjs?v=1",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=585",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=37",
+    "./assets/panda-go-hsk1-path-v371.js?v=372",
+    "./assets/hsk2-life-course-app-v1.js?v=554"
   ]
 }
