@@ -1,0 +1,15 @@
+name: Street HSK2 lesson 4 audio
+on:
+  push:
+    branches: ['feature/street-hsk2-l04-audio-current-20261207']
+  pull_request:
+    paths: ['street-hsk2-lesson4-preview/**','assets/street-hsk2-l04/**','tests/street-hsk2-l04-audio.test.mjs']
+jobs:
+  exact-audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/street-hsk2-l04-audio.test.mjs

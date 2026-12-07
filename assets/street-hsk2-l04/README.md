@@ -1,0 +1,1 @@
+Lesson 4 audio review: 34 exact stored MP3 excerpts; 3 legacy whole recordings pending voice/tone review. No audio stitching or TTS fallback. Latest main grammar explanation retained; call hint arrays with exact audio, 3 options for each question. Browser/device and linguistic approval pending.

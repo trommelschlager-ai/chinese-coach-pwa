@@ -1,0 +1,177 @@
+{
+  "lesson": 4,
+  "status": "pending_listening_review",
+  "method": "Single contiguous original MP3 excerpt, packet copy, no word/syllable concatenation, no gain/speed/pitch modification. Text mapped by supplied recording order and pauses.",
+  "clips": [
+    {
+      "id": "L04-W01",
+      "sha256": "2b23e39d4bfe51a5e7d38243f8ff94c32163b98bd07cbaa4ca6bdb277c7c3be3",
+      "hanzi": "平时"
+    },
+    {
+      "id": "L04-W02",
+      "sha256": "57df195c5ad836fdb85c70bcf7e1d3a91d0add000f1e4105382b3d4e02a58ed3",
+      "hanzi": "有空"
+    },
+    {
+      "id": "L04-W03",
+      "sha256": "3b38f2395c883923543eedd36fade171e045e4490762f42731a0605958e7ef56",
+      "hanzi": "周末"
+    },
+    {
+      "id": "L04-W04",
+      "sha256": "5c7fbc0ccf5b5875ef0e6fe33976b56a2981f5f773ffd60c12172ee40df764cc",
+      "hanzi": "一起"
+    },
+    {
+      "id": "L04-W05",
+      "sha256": "ace3bc4dc1547238e8d1aee9831fe3620dd75c8234282e0b8640c465c2117f10",
+      "hanzi": "看电影"
+    },
+    {
+      "id": "L04-W06",
+      "sha256": "efddbbaf08ea755071efe2723ebef6f1a8e4f1658b2a1d8f721bfc7777b6c773",
+      "hanzi": "打篮球"
+    },
+    {
+      "id": "L04-W07",
+      "sha256": "f846298a25807c66058e9559039bc30c2a61e293039a7e2fde23a11b0af44a4a",
+      "hanzi": "散步"
+    },
+    {
+      "id": "L04-W08",
+      "sha256": "b2761c4c58ee265eec2fa46856d36c7a96cd0181b319413af00c51c21eae0c45",
+      "hanzi": "听音乐"
+    },
+    {
+      "id": "L04-P01",
+      "sha256": "708060c1002e976f688b0ada60be682e500a319de0808b4365748923139c914e",
+      "hanzi": "你平时都干嘛呀？"
+    },
+    {
+      "id": "L04-P02",
+      "sha256": "5d88e09bafcbe9638ff5c47b9c28216a6dcedac49675c5ae9ce6aca6794d2015",
+      "hanzi": "我喜欢看电影。你呢？"
+    },
+    {
+      "id": "L04-P03",
+      "sha256": "85b98d8a0f118ee76af82e131a47dba00da809727c38d451a91e7f9cd368d563",
+      "hanzi": "我最近迷上打篮球了。"
+    },
+    {
+      "id": "L04-P04",
+      "sha256": "5446cad3271a64ea1f1539f479316ea64b75f9142d24151168de49b24f415646",
+      "hanzi": "我就喜欢听听音乐。"
+    },
+    {
+      "id": "L04-P05",
+      "sha256": "4c368e4739a799c6e42946a4ef633d0e4060d241733fa4e90ae6c6b611e5abcd",
+      "hanzi": "我不太会打，不过挺想试试的。"
+    },
+    {
+      "id": "L04-P06",
+      "sha256": "578fb9e07c9eade01b26ea56f4b1b2301bf1ddde17dd1d4785ae517b64fa34d5",
+      "hanzi": "周末有安排吗？"
+    },
+    {
+      "id": "L04-P07",
+      "sha256": "a9c0ce588a818b99dbb856cd7f414e5341896e8e64355f578a6aebd2668f84e9",
+      "hanzi": "要不咱们去看个电影？"
+    },
+    {
+      "id": "L04-P08",
+      "sha256": "740246298fe12132a784c4e212bc49da1b58238aa2a0afd947f42363301fc43b",
+      "hanzi": "走啊，一起去！"
+    },
+    {
+      "id": "L04-P09",
+      "sha256": "af6d1d6ad11d1a2ac84be6aedb7a89e385aaf49172162c4258a52c8796e83a50",
+      "hanzi": "那你想去哪儿？"
+    },
+    {
+      "id": "L04-P10",
+      "sha256": "78f5499a23341f27e5c8acf375974e3fa6c19a5a2e6c4f930aaa07c2ec78687d",
+      "hanzi": "都行，你挑吧。"
+    },
+    {
+      "id": "L04-P11",
+      "sha256": "907d7f763a375542df985d09fd02a83940dcb353637a1b1db977e857e648598f",
+      "hanzi": "我今天有点儿累，要不就去散散步？"
+    },
+    {
+      "id": "L04-P12",
+      "sha256": "5b00e4c4dba61fc47b18b45f531223c4798bad6d30969a508596ed43e8f6197e",
+      "hanzi": "那就这么定了！"
+    },
+    {
+      "id": "L04-P13",
+      "sha256": "18867b1cd2452ed85c296f06a6e6e8919605d37418897a3e303884105910a7cf",
+      "hanzi": "今天不太方便，改天吧。"
+    },
+    {
+      "id": "L04-P14",
+      "sha256": "6ad71bd1184a60536d9c5f9a1c7df07c1dbd328513b224a8ebeada3a44bf4c26",
+      "hanzi": "我就不去了，你们玩儿吧。"
+    },
+    {
+      "id": "L04-P15",
+      "sha256": "77d5d7122a4e50b9fb92f98d8dddd4b078796b2a667fe895898b135e22ba053e",
+      "hanzi": "下次叫上我啊！"
+    },
+    {
+      "id": "L04-P16",
+      "sha256": "680815a14dbaef4728cdd1c044dc5c06749162bfb3babfc9880343fa07e99a8c",
+      "hanzi": "行，那下次一起！"
+    },
+    {
+      "id": "L04-D01",
+      "sha256": "932356c189360d92434e5eea9d76f3bda2120157083fb092336562dd99a82841",
+      "hanzi": "我也喜欢看电影！周末有空吗？"
+    },
+    {
+      "id": "L04-D02",
+      "sha256": "3b841f62fef77e21560380d83ca4d782fbfeb7f6edabf158652fa020ca73fef3",
+      "hanzi": "那我们一起去看电影吧！"
+    },
+    {
+      "id": "L04-C01",
+      "sha256": "6aeeca36bca9ed6e6ccfa0db502e72e3c756092170e8047c3147953139dcffb4",
+      "hanzi": "周末要不要一起打篮球？"
+    },
+    {
+      "id": "L04-C02",
+      "sha256": "8234271e64b4c9b2ac92a268b287a77065489b26cf35532ad6ec5ce71a5c62e7",
+      "hanzi": "行啊！那就这么定了。"
+    },
+    {
+      "id": "L04-C03",
+      "sha256": "5486900ec098624fee81fbbfc21144f6b333408024a6ecc4dc18429ab1597b25",
+      "hanzi": "好啊！那咱们周末去看电影吧。"
+    },
+    {
+      "id": "L04-C04",
+      "sha256": "411a22661bc9b16472b082e99f3b4d0dce8412a5d563662a6f32b9356dc86a90",
+      "hanzi": "行，那下次再约吧！"
+    },
+    {
+      "id": "L04-E01",
+      "sha256": "250f30255f7e3a4b9f8ad95e2a2117e29927eba0f49bca3f6a9f5e1d7882ab09",
+      "hanzi": "我不太会打。要不咱们去看个电影？"
+    },
+    {
+      "id": "L04-E02",
+      "sha256": "ab28d136235a108f9e482ab2d675b4bb588eba0eb93bc9d0a0fc7a95e9862170",
+      "hanzi": "这周末不太方便，改天吧。"
+    },
+    {
+      "id": "L04-E03",
+      "sha256": "70addd3cd6ccfc3a5f28ad36198d266151d957e9f641caf3d7f2f545bfcf0cff",
+      "hanzi": "我也喜欢看电影。"
+    },
+    {
+      "id": "L04-E04",
+      "sha256": "c2a0575af2cbc65aae825f242fd6ef642e01930fa5d301f74dce926905c5e5b1",
+      "hanzi": "我不太喜欢打篮球。"
+    }
+  ]
+}
