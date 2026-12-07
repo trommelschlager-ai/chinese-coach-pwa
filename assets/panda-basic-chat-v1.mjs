@@ -7,7 +7,7 @@ const rows=[
  [/^我(?:现在|今天)?想(?:去)?工作$/u,'Wǒ xiǎng gōngzuò.','Хочу работать.','你想做什么工作？','Nǐ xiǎng zuò shénme gōngzuò?','Кем хочешь работать?','work'],
  [/^我(?:现在|今天)?想(?:去)?睡觉$/u,'Wǒ xiǎng shuìjiào.','Хочу спать.','那你休息一下吧。','Nà nǐ xiūxi yíxià ba.','Тогда немного отдохни.','sleep'],
  [/^我(?:现在|今天)?想画画$/u,'Wǒ xiǎng huàhuà.','Хочу рисовать.','你喜欢画画吗？','Nǐ xǐhuan huàhuà ma?','Ты любишь рисовать?','drawing'],
- [/^(?:我(?:现在|今天)?想|我喜欢)?看电影$/u,'kàn diànyǐng','Смотреть фильмы.','你想看什么电影？','Nǐ xiǎng kàn shénme diànyǐng?','Какой фильм хочешь посмотреть?','movie']
+ [/^(?:我(?:现在|今天)?想)?看电影$/u,'kàn diànyǐng','Смотреть фильмы.','你想看什么电影？','Nǐ xiǎng kàn shénme diànyǐng?','Какой фильм хочешь посмотреть?','movie']
 ];
 const fallback={
  chat:['你还想聊什么？','Nǐ hái xiǎng liáo shénme?','О чём ещё хочешь поговорить?'],
@@ -33,8 +33,8 @@ export function basicChatTurn(raw,{lookupExact=()=>null,previous=''}={}){
  if(kind==='work'||kind==='sleep')pinyin=prefix+' xiǎng '+(s.includes('去')?'qù ':'')+(kind==='work'?'gōngzuò.':'shuìjiào.');
  if(kind==='drawing')pinyin=prefix+' xiǎng huàhuà.';
  if(kind==='movie'&&s.startsWith('我')){
-   pinyin=prefix+(s.includes('喜欢')?' xǐhuan':' xiǎng')+' kàn diànyǐng.';
-   translation=s.includes('喜欢')?'Я люблю смотреть фильмы.':'Хочу посмотреть фильм.';
+   pinyin=prefix+' xiǎng kàn diànyǐng.';
+   translation='Я хочу посмотреть фильм.';
  }
  if(time)translation=(time===' xiànzài'?'Сейчас: ':'Сегодня: ')+translation;
  let reply=line([zh,py,ru]);
