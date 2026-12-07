@@ -2,7 +2,7 @@ name: Panda voice actual call screens
 on:
   push:
     branches: ['integration/panda-voice-v1-20261207', 'main']
-    paths: ['.github/workflows/panda-voice-call-browser-v1.yml','tests/panda-voice-call-browser-v1.mjs','assets/panda-voice-*-v1.mjs','assets/panda-call-voice-engine-v1.mjs','scripts/panda_voice_local_server_v1.py','scripts/panda_voice_archive_v1.py']
+    paths: ['.github/workflows/panda-voice-call-browser-v1.yml','tests/panda-voice-call-browser-v1.mjs','assets/panda-voice-*-v1.mjs','assets/panda-call-voice-engine-v1.mjs','assets/panda-ai-call-pilot-v1.mjs','assets/panda-ai-call-voice-v1.mjs','assets/panda-hsk2-preview-core-v1.mjs','assets/panda-basic-chat-v1.mjs','panda-voice-pilot.html','panda-street-ai-preview.html','scripts/panda_voice_local_server_v1.py','scripts/panda_voice_archive_v1.py']
   workflow_dispatch:
 permissions:
   contents: read
