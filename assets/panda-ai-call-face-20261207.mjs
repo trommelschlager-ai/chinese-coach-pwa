@@ -49,8 +49,8 @@ export function attachFace(root,hero){
   raf=0;if(!live())return;
   const dt=last?Math.min(50,now-last):16;last=now;
   const playing=!!sound&&!sound.paused&&!sound.ended&&sound.readyState>=2;
-  let m=spoken?.075:1;
-  if(playing&&cue?.length){
+  let m=root.dataset.pandaListening==='true'?1:(spoken?.075:1);
+  if(playing&&cue?.length&&root.dataset.pandaListening!=='true'){
    const f=sound.currentTime*50,i=Math.min(cue.length-1,Math.floor(f));m=cue[i]+(cue[Math.min(cue.length-1,i+1)]-cue[i])*(f-Math.floor(f));
    spoken=true;root.dataset.faceMotion='speech';
   }else if(!playing&&spoken){root.dataset.faceMotion='idle'}
@@ -58,6 +58,7 @@ export function attachFace(root,hero){
   const blinkT=now-nextBlink;
   const eye=blinkT<0?0:ease(blinkT/87)*(1-ease((blinkT-91)/116));
   if(blinkT>244)nextBlink=now+3800+Math.random()*1800;
+  root.dataset.facePose=root.dataset.pandaListening==='true'?'listening':playing&&cue?.length?'speaking':'idle';
   draw(boxes[0],mouth);draw(boxes[1],eye);draw(boxes[2],eye);
   schedule();
  }

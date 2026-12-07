@@ -1,4 +1,4 @@
-import {attachFace} from './panda-ai-call-face-20261207.mjs';
+import {attachFace} from './panda-ai-call-face-20261207.mjs?v=2';
 // The two owner-provided files are source atlases, not rendered screenshots.
 // Each visible region is an independent crop. Interactive pieces are the existing
 // semantic buttons, timer, text and form; no invisible hotspot overlay.
@@ -46,7 +46,7 @@ function applyNew(root){
  for(const k of ['badge-level','badge-lesson']){q(SEL.active[k]).classList.add('pgc-call-sr-only');}
  q('.pgc-text summary').setAttribute('aria-label','Написать');
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=2',import.meta.url).href;document.head.append(style);
  // Replace only the hero container with an accessible image crop. The source
  // rectangle includes the whole approved panda and adjacent street pixels.
  for(const phase of ['incoming','active']){
