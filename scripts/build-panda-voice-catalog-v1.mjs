@@ -29,7 +29,7 @@ export function collectReusable(contents){
  const keys=/(?:^|[,{]\s*)([\p{Script=Han}]+)\s*:/gmu;
  function add(raw){
   const s=raw.normalize('NFC').trim();
-  if(!/\p{Script=Han}/u.test(s)||[...s].length>300)return;
+  if(!/\p{Script=Han}/u.test(s)||[...s].length>300||/^[,，。！？、；：:.!?;…·－—（）()“”\s]|[:：]$/.test(s))return;
   const question=/[？?]$/.test(s)||/(?:吗|呢)$/.test(s);
   if(!question&&/(?:我|你|他|她|我们|你们|他们|她们)(?:的)?(?:名字(?:是|叫)|姓名(?:是|叫)|叫(?!什么)|住在|住址|地址|手机号码|电话号码|身份证|护照号码|生日|出生于|出生在)/u.test(s))return;
   if(/\d{6,}|身份证号|护照号|银行卡号|验证码|密码是/u.test(s))return;

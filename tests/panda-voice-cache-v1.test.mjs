@@ -56,3 +56,7 @@ test('integration: private replies not persisted',async()=>{
  const f=fixture();const engine=createVoiceEngine({cache:f.make(),provider:{id:'mock',async synthesize(){return audio();}},enableGeneration:true});
  await engine.resolve({mode:'street',text:'我叫小明。'});assert.equal((await f.make().stats()).count,0);
 });
+
+test('default cache has no age limit, including ten years later',async()=>{
+ const f=fixture();assert.equal(await f.make().set('permanent',audio()),true);f.advance(10*365*86400000);assert.equal((await f.make().get('permanent')).size,4);assert.equal((await f.make().stats()).count,1);
+});

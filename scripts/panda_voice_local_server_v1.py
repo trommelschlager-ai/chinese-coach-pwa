@@ -2,10 +2,12 @@
 Requires explicit enable flag and a random local bearer token.
 Use only for authorized technical evaluation; no production license assumed.
 """
-import asyncio, hmac, json, os, time, threading
+import asyncio, hmac, json, os, time, threading, sqlite3
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import edge_tts
+from pathlib import Path
+from panda_voice_archive_v1 import VoiceArchive, read_catalog
 
 PROFILES = {
     "classic": ("zh-CN-XiaoxiaoNeural", "-20%", "+0%"),
@@ -17,6 +19,14 @@ ORIGIN = os.environ.get("PANDA_TTS_LOCAL_ORIGIN", "http://localhost:5173")
 WINDOW = deque()
 LOCK = threading.Lock()
 SLOTS = threading.BoundedSemaphore(2)
+ARCHIVE = None
+# Explicit opt-in; production/reuse rights must be verified before enabling.
+if os.environ.get('PANDA_TTS_ARCHIVE_ENABLED') == '1':
+    directory = os.environ.get('PANDA_TTS_ARCHIVE_DIR')
+    if not directory:
+        raise SystemExit('Persistent archive directory required')
+    catalog = Path(__file__).resolve().parents[1] / 'assets/panda-voice-reusable-catalog-v1.mjs'
+    ARCHIVE = VoiceArchive(Path(directory) / 'panda-voices-v1.sqlite', read_catalog(catalog))
 
 async def generate(mode, text):
     voice, rate, volume = PROFILES[mode]
@@ -42,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Origin") == ORIGIN:
             self.send_header("Access-Control-Allow-Origin", ORIGIN)
             self.send_header("Vary", "Origin")
-            self.send_header("Access-Control-Expose-Headers", "X-Panda-Voice")
+            self.send_header("Access-Control-Expose-Headers", "X-Panda-Voice, X-Panda-Archive")
     def reply(self, status, message):
         body = json.dumps({"error": message}).encode()
         self.headers_for(status, "application/json", len(body))
@@ -75,6 +85,14 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError()
         except (ValueError, TypeError, OSError):
             return self.reply(400, "INVALID_REQUEST")
+        key = ARCHIVE.key("edge-tts", mode, (*PROFILES[mode], "+0Hz", "v1"), text) if ARCHIVE else None
+        if key:
+            try:
+                saved = ARCHIVE.get(key)
+                if saved:
+                    return self.send_audio(mode, saved, "hit")
+            except (OSError, sqlite3.Error):
+                pass
         with LOCK:
             now = time.monotonic()
             while WINDOW and now - WINDOW[0] >= 60:
@@ -90,8 +108,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(503, "TTS_UNAVAILABLE")
         finally:
             SLOTS.release()
+        archive_status = "off" if not ARCHIVE else "skipped"
+        if key:
+            try:
+                archive_status = ARCHIVE.save(key, audio)
+                if archive_status == "exists":
+                    audio = ARCHIVE.get(key) or audio
+            except (OSError, sqlite3.Error):
+                archive_status = "unavailable"
+        self.send_audio(mode, audio, archive_status)
+    def send_audio(self, mode, audio, archive_status):
         self.headers_for(200, "audio/mpeg", len(audio))
         self.send_header("X-Panda-Voice", PROFILES[mode][0])
+        self.send_header("X-Panda-Archive", archive_status)
         self.end_headers()
         self.wfile.write(audio)
 

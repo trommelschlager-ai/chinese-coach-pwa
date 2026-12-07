@@ -1,8 +1,10 @@
 // Persistent, bounded audio cache for explicitly reusable phrases only.
 // Browser Cache Storage; no credentials, no personal conversations by default.
-export function createPersistentVoiceCache({storage=globalThis.caches,origin=globalThis.location?.origin,name='panda-voice-cache-v1',maxEntries=2048,maxBytes=64*1024*1024,maxItemBytes=2*1024*1024,ttlMs=180*86400000,clock=Date.now}={}){
- const limits=[maxEntries,maxBytes,maxItemBytes,ttlMs];
+export function createPersistentVoiceCache({storage=globalThis.caches,origin=globalThis.location?.origin,name='panda-voice-cache-v1',maxEntries=2048,maxBytes=64*1024*1024,maxItemBytes=2*1024*1024,ttlMs=null,clock=Date.now}={}){
+ const limits=[maxEntries,maxBytes,maxItemBytes,...(ttlMs===null?[]:[ttlMs])];
  if(limits.some(x=>!Number.isSafeInteger(x)||x<=0))throw new RangeError('Invalid cache limits');
+ // Default: no expiry. Browser capacity or explicit deletion may still remove local copies.
+ const expired=(saved,now)=>!Number.isFinite(saved)||(ttlMs!==null&&(saved>now||now-saved>=ttlMs));
  let queue=Promise.resolve();
  const serial=fn=>{const task=queue.then(fn);queue=task.catch(()=>{});return task;};
  async function request(key){
@@ -19,7 +21,7 @@ export function createPersistentVoiceCache({storage=globalThis.caches,origin=glo
    const res=await c.match(req);
    if(!res)continue;
    const size=Number(res.headers.get('x-panda-size')),saved=Number(res.headers.get('x-panda-saved'));
-   if(!Number.isSafeInteger(size)||size<=0||size>maxItemBytes||!Number.isFinite(saved)||saved>now||now-saved>=ttlMs){
+   if(!Number.isSafeInteger(size)||size<=0||size>maxItemBytes||expired(saved,now)){
     await c.delete(req);continue;
    }
    rows.push({req,size,saved});
@@ -39,7 +41,7 @@ export function createPersistentVoiceCache({storage=globalThis.caches,origin=glo
    const c=await open(),req=await request(key),res=await c.match(req);
    if(!res)return undefined;
    const saved=Number(res.headers.get('x-panda-saved')),size=Number(res.headers.get('x-panda-size'));
-   if(!Number.isFinite(saved)||saved>clock()||clock()-saved>=ttlMs||size>maxItemBytes||size<=0){await c.delete(req);return undefined;}
+   if(expired(saved,clock())||size>maxItemBytes||size<=0){await c.delete(req);return undefined;}
    const b=await res.blob();
    if(!isAudio(b)||b.size!==size){await c.delete(req);return undefined;}
    return b;

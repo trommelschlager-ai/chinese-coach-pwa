@@ -3,7 +3,7 @@
 // before this can be enabled outside localhost.
 // Load experimental dependencies only when requested; ordinary offline calls need no new imports.
 let catalogPromise;
-const getCatalog=()=>catalogPromise??=import('./panda-voice-reusable-catalog-v1.mjs').catch(()=>null);
+const getCatalog=()=>catalogPromise??=import('./panda-voice-reusable-catalog-v1.mjs').catch(()=>{catalogPromise=null;return null;});
 let engine=null,cacheReusable=false;
 export async function enableLocalCachedCallVoice({provider,cache}={}){
  if(!['localhost','127.0.0.1','[::1]'].includes(globalThis.location?.hostname))throw new Error('LOCAL_TEST_ONLY');
@@ -27,7 +27,7 @@ export async function resolveLocalCallAudio(mode,text,{isCurrent=()=>true,create
  try{
   const catalog=cacheReusable?await getCatalog():null;
   if(engine!==current||!isCurrent())return null;
-  result=await current.resolve({mode,text,allowCache:cacheReusable&&catalog?.isReusableVoiceText(text)===true});
+  result=await current.resolve({mode,text,allowCache:cacheReusable&&catalog?.isReusableVoiceText?.(text)===true});
  }catch{return null;}
  if(engine!==current||!isCurrent()||result?.status!=='ready'||result.mode!==mode)return null;
  if(result.origin==='approved'&&result.src)return {src:result.src,origin:'approved',release(){}};
