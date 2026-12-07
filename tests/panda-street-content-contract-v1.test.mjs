@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const root={};
+for(const file of ['assets/panda-street-engine-v1.js','assets/street-hsk2-content/lesson-1.js','assets/street-hsk2-content/lesson-2.js'])new Function('globalThis',read(file))(root);
+const E=root.PandaStreetEngine,[a,b]=[root.PandaStreetLessons[1],root.PandaStreetLessons[2]];
+test('both existing Street lessons meet the content contract',()=>{for(const pack of [a,b])assert.deepEqual(E.validateLesson(pack),[]);});
+test('existing identities and storage keys are preserved',()=>{assert.equal(a.title[0],'最近怎么样？');assert.equal(b.title[0],'聊聊个人生活');assert.equal(a.storageKey,'panda-street-hsk2-go-engine-l1');assert.equal(b.storageKey,'panda-street-l02-html-v1');});
+test('incomplete or broken new lesson cannot pass validation',()=>{assert.ok(E.validateLesson({...a,exam:a.exam.slice(0,9)}).length);assert.ok(E.validateLesson({...b,words:[]}).length);const tasks=structuredClone(a.exam);tasks[0].correct=99;assert.ok(E.validateLesson({...a,exam:tasks}).length);});
+test('each existing lesson loads its own content and both packs are cached',()=>{for(const [n,p] of [[1,'street-hsk2-lesson1-preview/index.html'],[2,'panda-street-hsk2-lesson2.html']]){assert.ok(read(p).includes('street-hsk2-content/lesson-'+n+'.js'));assert.ok(read('sw.js').includes('./assets/street-hsk2-content/lesson-'+n+'.js'));}});
+test('extracted data remains internally consistent with legacy adapters',()=>{assert.deepEqual(a.words,a.legacy.topic.words);assert.deepEqual(a.exam,a.legacy.finalChecks);assert.deepEqual(b.words,b.legacy.L.words);assert.deepEqual(b.exam,b.legacy.exam);assert.deepEqual(a.tones,a.legacy.toneTargets);assert.deepEqual(b.dialogue,b.legacy.dialogue);});
