@@ -223,23 +223,29 @@ const PRIVATE_END=line(['好啊，没关系！下次再聊吧。','Hǎo a, méi 
 const SKIP_END=line(['好啊，那我们下次聊点别的吧！','Hǎo a, nà wǒmen xiàcì liáo diǎn bié de ba!','Хорошо, тогда в следующий раз поговорим о другом!']);
 const BACK=[line(["我零二年的。","Wǒ líng èr nián de.","Я 2002-го."]),line(['我还是单身呢。','Wǒ háishi dānshēn ne.','Я пока без пары (роль).']),line(['这个嘛，不太方便说。','Zhège ma, bú tài fāngbiàn shuō.','Ну, об этом не очень удобно говорить.'])];
 const normalize=s=>clean(s).replace(/^(?:(?:其实|反正|嗯|哦|哎呀|哎|啊|就是|这个嘛))+/,'').replace(/[啊呀呢嘛]+$/,'');
-const privateAnswer=s=>/^(?:这个)?(?:不太方便说|不方便说|不想说|不想回答|可以不回答吗|能不回答吗|不回答|保密|这是秘密)$/.test(s);
+const privateAnswer=s=>/^(?:我|这个)?(?:不太方便说|不方便说|不想说|不想回答|可以不回答吗|能不回答吗|不回答|保密|这是秘密)$/.test(s);
 const changeTopic=s=>/^(?:别问了|别问|聊聊别的吧|聊点别的吧|换个话题吧)$/.test(s);
 const reciprocalPattern=/(?:那(?:么)?)?你呢$/;
 const directQuestions=[/^(?:那)?你(?:多大(?:了|呀|啊)?|是哪年出生的|哪年的)$/, /^(?:那)?你有(?:对象|女朋友|男朋友)吗$/, /^(?:那)?你(?:一个月)?(?:挣|赚)多少钱(?:呢|啊)?$|^(?:那)?你工资多少$/];
 function accepted(s,i){
  const n=normalize(s);
  if(privateAnswer(n))return true;
- if(i===0&&/^(?:我)?(?:是)?[零〇一二两三四五六七八九\d]{4}年出生的$/.test(n))return true;
+ if(i===0){
+ const age=n.match(/^(?:我)?(?:今年|现在)?(?:已经|才|刚满|刚)?(?:是)?([零〇一二两三四五六七八九十百\d]{1,4})岁(?:了)?$/);
+ if(age){const v=age[1];if(/^\d+$/.test(v))return Number(v)>=1&&Number(v)<=120;return /^(?:[一二两三四五六七八九]|[一二两三四五六七八九]?十[一二三四五六七八九]?|一百(?:零[一二三四五六七八九]|一十[一二三四五六七八九]?|二十)?)$/.test(v);}
+ return /^(?:我)?(?:是)?(?:[零〇一二两三四五六七八九\d]{2}|[零〇一二两三四五六七八九\d]{4})年(?:出生)?(?:的)?$/.test(n);
+ }
  if(i===1&&/^(?:我)?(?:暂时|目前|现在)?(?:没有对象|没有女朋友|没有男朋友|单身|已婚|已经结婚了|离婚了|有对象了|有女朋友了|有男朋友了)$/.test(n))return true;
  if(i===2&&/^(?:我)?(?:每个月|一个月)?(?:大概|差不多|不到|超过)?(?:挣|赚|收入是?|工资是?)(?:大概|差不多|不到|超过)?[零〇一二两三四五六七八九十百千万\d]+(?:块|元)(?:钱)?$/.test(n))return true;
- if(i===0)return /^(?:我)?(?:今年)?[零〇一二两三四五六七八九十百\d]{1,4}岁$|^(?:我)?(?:是)?[零〇一二两三四五六七八九\d]{2}(?:[零〇一二两三四五六七八九\d]{2})?年(?:出生)?(?:的)?$/.test(n);
+ 
  if(i===1)return /^(?:我)?(?:还)?(?:有|没有)(?:对象|女朋友|男朋友)?$|^(?:我)?(?:现在)?(?:还)?是?单身$|^(?:我)?(?:还)?没结婚$|^(?:我)?结婚了$|^(?:我)?有(?:对象|女朋友|男朋友)不过(?:我|我们)?还没结婚$/.test(n);
  return /^(?:我)?(?:一个月)?(?:挣|赚|工资是?)[零〇一二两三四五六七八九十百千万\d]+(?:块|元)?$/.test(n);
 }
 function createLessonConversation(){
  let i=0,prompt=OPEN,ended=false,turns=0,facts=[];
- return {reset(){i=0;prompt=OPEN;ended=false;turns=0;facts=[];return OPEN},getState(){return {prompt,turns,ended}},summary(){return facts.slice()},reply(raw){
+ return {reset(){i=0;prompt=OPEN;ended=false;turns=0;facts=[];return OPEN},getState(){return {prompt,turns,ended}},summary(){return facts.slice()},
+ canReply(raw){if(ended)return false;let s=clean(raw);if(!s)return false;if(/^(?:再见|拜拜|下次聊)$/.test(s)||changeTopic(normalize(s)))return true;if(/^(?:那(?:么)?)?你呢$/.test(s)||directQuestions.some(re=>re.test(s)))return true;return accepted(s.replace(reciprocalPattern,''),i);},
+ reply(raw){
  let s=clean(raw);
  if(ended)return {kind:'ended',message:'Разговор завершён.'};
  if(!s)return {kind:'empty',message:'Напиши ответ по-китайски.',prompt};
@@ -411,7 +417,8 @@ A.innerHTML=layout(body)
 function tone(w){const s=w.normalize('NFD');return ['\u0304','\u0301','\u030c','\u0300'].findIndex(x=>s.includes(x))+1 || 5}
 function renderStreetCall(){
  const shared=window.PandaStreetSharedCall;
- shared.mount({phase:mode,question:callLine&&[callLine.zh,callLine.py,callLine.ru],hint:hints[Math.min(2,call?.getState().turns??0)],reciprocal:callReciprocal&&[callReciprocal.zh,callReciprocal.py,callReciprocal.ru],feedback:status,
+ shared.mount({phase:mode,question:callLine&&[callLine.zh,callLine.py,callLine.ru],hint:(()=>{const i=Math.min(2,call?.getState().turns??0),h=hints[i];return [h[0],['wǒ jiǔ jiǔ nián de nǐ ne','wǒ hái shì dān shēn ne','zhè ge ma bù tài fāng biàn shuō'][i],h[2]]})(),reciprocal:callReciprocal&&[callReciprocal.zh,callReciprocal.py,callReciprocal.ru],feedback:status,
+  voiceMatch:value=>call?.canReply(value)===true,
   close:()=>go(4),
   accept:()=>{stop();mode='active';call=createLessonConversation();callReciprocal=null;callLine=call.getState().prompt;render();timer=setTimeout(()=>playSeq([callLine.zh]),1000)},
   repeat:()=>{clearTimeout(timer);if(callLine)playSeq([...(callReciprocal?[callReciprocal.zh]:[]),callLine.zh])},
