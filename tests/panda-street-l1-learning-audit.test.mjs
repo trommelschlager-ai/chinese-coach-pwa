@@ -24,7 +24,9 @@ test('challenge rejects question alone and premature farewell',()=>{const {state
 test('reciprocal still works after a good-mood answer ends the engine',()=>{const {state,sendChallenge:s}=challenge();s('我很好。');s('没什么好事。');assert.equal(state.challengePhase,2);s('你呢？');assert.equal(state.challengePhase,3);});
 test('reason plus reciprocal completes the challenge',()=>{const {state,sendChallenge:s}=challenge();s('我有点忙。');s('工作很忙，你呢？');assert.equal(state.challengePhase,3);});
 
-const tasks=JSON.parse(section('finalChecks=[',',phrases=').slice('finalChecks='.length));
+const packSource=fs.readFileSync(new URL('../assets/street-hsk2-content/lesson-1.js',import.meta.url),'utf8');
+const pack=new Function('globalThis',packSource+'return globalThis.PandaStreetLessons[1];')({});
+const tasks=pack.exam;
 const report=section('function finalReport(','function finalQuizCard(');
 const talk=section('function finalTalkSession(','function finalFinish(');
 test('exam has ten tasks across six actual exercise types',()=>{assert.equal(tasks.length,10);assert.deepEqual(tasks.map(t=>t.kind),['word','word','grammar','grammar','listen','listen','build','build','pronounce','talk']);for(const t of tasks.filter(t=>t.kind==='build')){assert.ok(t.target.every(x=>t.pieces.includes(x)));assert.ok(t.pieces.length>t.target.length);}});
