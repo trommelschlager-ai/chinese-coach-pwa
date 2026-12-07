@@ -8,7 +8,7 @@ import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=2';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=20261204-student';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
@@ -43,7 +43,7 @@ const dayParams=new URLSearchParams(location.search);
 const dayLaunch=dayParams.get('practice')==='day';
 const callPilot=dayParams.get('call')==='1'&&!dayParams.has('scenario')&&((dayLaunch&&dayParams.get('from')==='hsk2-lesson1')||(dayParams.get('lesson')==='1'&&dayParams.get('from')==='hsk1-first'));
 let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0;
-const callTone=callPilot&&!dayLaunch&&dayParams.get('tone')==='1'?createCallToneCapture():null;
+const callTone=callPilot&&dayParams.get('tone')!=='0'?createCallToneCapture():null;
 if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent='Распознавание выполняет браузер и может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
 let callConnected=false,callSeq=0,callRate=dayLaunch?1:.8,callSinkId='';
 let callVoice=null,callHints=null,callUtterance=null;
@@ -956,6 +956,7 @@ async function startRecognition(skipTone=false){
  cancelStandaloneTone();
  if(callPilot&&!callConnected)return;
  if(state.active){
+   if(callPilot&&finalizeSpeech){finalizeSpeech();return;}
    // A second tap immediately after Android permission or microphone activation is usually accidental.
    if(Date.now()-micActivatedAt<2800){note('🎙 Микрофон уже включён. Говори по-китайски…');return}
    if(callTone&&finalizeSpeech){finalizeSpeech();return;}
@@ -970,14 +971,14 @@ async function startRecognition(skipTone=false){
   r=new Speech();r.lang='zh-CN';r.continuous=false;r.interimResults=false;r.maxAlternatives=5;
  }catch{showMicRecovery('Браузер не смог создать сеанс распознавания. Открой ссылку в Chrome.');return}
  recognition=r;const token=++epoch;state.active=true;micActivatedAt=Date.now();
- let heard=false,failed=false,started=false,audioStarted=false,toneCaptureStarted=false;
+ let heard=false,failed=false,started=false,startIssued=false,audioStarted=false,toneCaptureStarted=false;
  const valid=()=>recognition===r&&epoch===token;
  const fail=(message,unheard=false)=>{
   if(!valid())return;
-  failed=true;stopRecognition();if(toneCaptureStarted){toneMicConflict=true;callTone?.unavailable('microphone-conflict');message+=' Следующий ответ: обычное распознавание; отдельный тест тонов доступен в панели.';}showMicRecovery(message);
+  failed=true;if(toneCaptureStarted)callTone?.finish('',null);stopRecognition();showMicRecovery(message);
   if(unheard)play(clarificationLine(2));
  };;
- finalizeSpeech=()=>{if(!valid()||heard)return;note('Завершаю распознавание…');try{r.stop()}catch{fail('Не удалось завершить распознавание.')}clearTimeout(recognitionEndTimer);recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard)fail('Не получен окончательный текст. Попробуй ещё раз.')},3000);};
+ finalizeSpeech=()=>{if(!valid()||heard)return;if(!startIssued){stopRecognition();note('Микрофон остановлен.');return}note('Завершаю распознавание…');try{r.stop()}catch{fail('Не удалось завершить распознавание.')}clearTimeout(recognitionEndTimer);recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard)fail('Не получен окончательный текст. Попробуй ещё раз.')},3000);};
  hideMicRecovery();updateMic();note('Подключаю микрофон…');
  r.onstart=()=>{
   if(!valid())return;
@@ -1055,7 +1056,7 @@ async function startRecognition(skipTone=false){
  if(callTone?.isEnabled()&&skipTone!==true&&!toneMicConflict){toneCaptureStarted=await callTone.begin();if(!valid())return;}
  // Start watchdog BEFORE r.start(): some implementations fire onstart synchronously.
  watchdog=setTimeout(()=>fail('Браузер не подключил распознавание за 7 секунд. Если ссылка открыта внутри мессенджера, выбери ⋮ → Открыть в браузере → Chrome.'),7000);
- try{r.start()}catch{
+ try{startIssued=true;r.start()}catch{
   fail('Не удалось запустить распознавание. Проверь разрешения или открой Panda Go напрямую в Chrome.');
  }
 }
