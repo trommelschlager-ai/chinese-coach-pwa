@@ -12,7 +12,7 @@ let node, clockId, rec, speechTimer, capture, loading=false, localOn=false, sess
 const normalize=s=>String(s??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
 let localModule;
 let toneState=null,toneApi=null,toneImport;
-const toneModule=()=>toneImport??=import(new URL('panda-street-shared-tone-v1.mjs?v=1',base).href).then(m=>(toneApi=m)).catch(e=>{toneImport=null;throw e;});
+const toneModule=()=>toneImport??=import(new URL('panda-street-shared-tone-v1.mjs?v=2',base).href).then(m=>(toneApi=m)).catch(e=>{toneImport=null;throw e;});
 function drawTone(){
  const panel=node?.querySelector('.street-tone-panel');
  if(!panel||!toneState)return;
