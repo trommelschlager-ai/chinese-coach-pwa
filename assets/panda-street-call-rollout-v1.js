@@ -132,7 +132,7 @@ function mount(s){
   function clock(){const n=Math.max(0,Math.floor((Date.now()-session)/1000));time.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
   clock();clockId=setInterval(clock,1000);
   window.PandaStreetCallVisual?.mount($('.active-art'),session,true);
-  $('form').onsubmit=e=>{e.preventDefault();const text=e.target.elements[0].value.trim();if(text)s.reply?.(text,tell);else tell('Сначала введи ответ.')};
+  $('form').onsubmit=e=>{e.preventDefault();const text=e.target.elements[0].value.trim();if(text){if(s.voiceMatch?.(text))setTone(text,s.hint);s.reply?.(text,tell)}else tell('Сначала введи ответ.')};
  }else window.PandaStreetCallVisual?.mount(null);
  root.addEventListener('click',e=>{
   const b=e.target.closest('button[data-ui]');if(!b)return;
