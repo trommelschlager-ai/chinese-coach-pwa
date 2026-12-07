@@ -130,6 +130,10 @@ function showMap() {
       title: '开口就聊！ · Разговорная грамматика',
       href: './street-hsk2-lesson3-preview/'
     };
+    if (index === 3 && new URLSearchParams(location.search).get('legacy') !== '1') return {
+      title: '周末一起去吗？ · Увлечения и приглашения',
+      href: './street-hsk2-lesson4-preview/'
+    };
     return {
       title: lesson[0],
       action: () => {
