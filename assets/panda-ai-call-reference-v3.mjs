@@ -37,7 +37,9 @@ function applyNew(root){
  const options=q('.pgc-options'),close=q('.pgc-options .pgc-close');
  const speaker=q('.pgc-speaker');speaker.classList.remove('pgc-round');close.before(speaker);
  const actions=document.createElement('div');actions.className='pgc-call-options-actions';
- for(const key of ['repeat','hint','speed']){const el=q(SEL.active[key]);actions.append(el);if(key==='hint')el.addEventListener('click',()=>options.close(),{capture:true});}
+ actions.append(q(SEL.active.repeat));
+ const quick=document.createElement('div');quick.className='pgc-call-quick';quick.setAttribute('role','group');quick.setAttribute('aria-label','Подсказка и скорость');
+ quick.append(q(SEL.active.hint),q(SEL.active.speed));q('.pgc-active').append(quick);
  close.before(actions);
  q('.pgc-settings').textContent='⋯';q('.pgc-settings').setAttribute('aria-label','Меню звонка');
  q('.pgc-options h2').textContent='Меню звонка';
@@ -46,7 +48,7 @@ function applyNew(root){
  for(const k of ['badge-level','badge-lesson']){q(SEL.active[k]).classList.add('pgc-call-sr-only');}
  q('.pgc-text summary').setAttribute('aria-label','Написать');
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=2',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=3',import.meta.url).href;document.head.append(style);
  // Replace only the hero container with an accessible image crop. The source
  // rectangle includes the whole approved panda and adjacent street pixels.
  for(const phase of ['incoming','active']){
@@ -65,7 +67,7 @@ function applyNew(root){
  }
  const mic=q('.pgc-speak');const micGlyph=document.createElement('i');micGlyph.className='pgc-ref-mic-glyph';micGlyph.setAttribute('aria-hidden','true');micGlyph.innerHTML='<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="2" width="10" height="19" rx="5" fill="white"/><path d="M7 14v2a9 9 0 0 0 18 0v-2M16 25v5M10 30h12" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>';mic.prepend(micGlyph);
  const details=q('.pgc-text'),form=q('.pgc-text form'),feedback=q('.pgc-feedback'),status=q('.pgc-status');const textPanel=document.createElement('div');textPanel.className='pgc-ref-text-panel';textPanel.append(form);details.append(textPanel);
- const responsePanel=document.createElement('div');responsePanel.className='pgc-ref-response';const toneSummary=q('.pgc-tone-summary');responsePanel.append(toneSummary,status,feedback);q('.pgc-active').append(responsePanel);
+ const responsePanel=document.createElement('div');responsePanel.className='pgc-ref-response';const toneSummary=q('.pgc-tone-summary');responsePanel.append(q('.pgc-voice-transcript'),toneSummary,status,feedback);q('.pgc-active').append(responsePanel);
  const input=form.querySelector('input');let lockedHeight=0,lockedWidth=0,footerTop=0,responseTop=0;
  function pinScene(){if(lockedHeight)return;lockedHeight=root.clientHeight;lockedWidth=root.clientWidth;if(!lockedHeight)return;root.style.height=lockedHeight+'px';root.style.bottom='auto';}
  function placeComposer(){if(!footerTop)return;const vv=window.visualViewport;const visibleBottom=Math.min(root.clientHeight,(vv?vv.offsetTop+vv.height:window.innerHeight)-screen.getBoundingClientRect().top);const keyboard=lockedHeight>0&&visibleBottom<lockedHeight-90;root.dataset.keyboardOpen=String(keyboard);const panelH=details.open?Math.max(46,textPanel.offsetHeight):46;const y=keyboard?Math.max(6,Math.min(responseTop,visibleBottom-panelH-8)):Math.max(responseTop,footerTop-panelH-4);textPanel.style.top=y+'px';responsePanel.style.top=responseTop+'px';responsePanel.style.height=Math.max(0,footerTop-responseTop-5)+'px';}
@@ -137,7 +139,7 @@ function applyNew(root){
    }
    if(name==='speak'){const[x,y,rw,rh]=rect;el.style.setProperty('--ref-record-image',`url("${URLS.active}")`);el.style.setProperty('--ref-record-size',`${def.width*s}px ${G.sourceHeight*s}px`);el.style.setProperty('--ref-record-position',`${-x*s}px ${-(y+def.offsetY)*s}px`)}
   }
-  if(phase==='active'){responseTop=questionY+questionH+5;footerTop=footerY;placeComposer()}
+  if(phase==='active'){const quickY=questionY+questionH+6;const quickH=h<710?29:34;box(quick,9,quickY,w-18,quickH);responseTop=quickY+quickH+4;footerTop=footerY;placeComposer()}
   if(phase==='incoming'){
    for(const [selector,rect] of [['.pgc-enable-ring',[115,984,464,45]],['.pgc-ready',[60,982,574,44]],['.pgc-ring-status',[60,986,574,42]]])position(q(selector),rect);
   }

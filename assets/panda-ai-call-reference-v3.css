@@ -91,3 +91,20 @@
 #pg-classic-call .pgc-tone-summary .pgc-tone-asr{font-size:9px;color:#c7c4c0}
 #pg-classic-call .pgc-tone-summary .pgc-phrase-pitch svg,#pg-classic-call .pgc-tone-detail .pgc-phrase-pitch svg{display:block;width:100%;height:43px}
 #pg-classic-call .pgc-tone-summary .pgc-tone-legend-line{font-size:9px;color:#ccd8e4;margin-top:3px}
+#pg-classic-call .pgc-call-quick{position:absolute;z-index:5;display:flex;justify-content:center;align-items:stretch;gap:7px}
+#pg-classic-call.pgc-reference-20261204 .pgc-call-quick button{
+ display:flex;align-items:center;justify-content:center;gap:5px;height:100%;margin:0;padding:0 10px;
+ background:#122133;border:1px solid #ac803e;border-radius:999px;color:#ffe1a0;
+ font-size:clamp(10px,calc(var(--ref-u)*21),12px);font-weight:690;cursor:pointer;
+}
+#pg-classic-call.pgc-reference-20261204 .pgc-call-quick button span{position:static;width:auto;line-height:1;font-size:inherit}
+#pg-classic-call .pgc-call-quick .pgc-hint i{font-style:normal}
+#pg-classic-call .pgc-call-quick button:focus-visible{outline:2px solid #ffe0aa}
+#pg-classic-call .pgc-call-options-actions{grid-template-columns:1fr}
+#pg-classic-call .pgc-text[data-voice-draft=true] .pgc-ref-text-panel button{font-weight:730;background:#5e4322}
+@media(max-height:710px){
+ #pg-classic-call .pgc-ref-response .pgc-tone-summary .pgc-tone-cell{grid-template-rows:auto auto 17px;padding:2px}
+ #pg-classic-call .pgc-ref-response .pgc-tone-summary .pgc-tone-cell svg{height:17px}
+}
+
+#pg-classic-call .pgc-voice-transcript{color:#f3d9a1;font-size:12px}
