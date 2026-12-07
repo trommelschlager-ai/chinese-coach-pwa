@@ -1,0 +1,23 @@
+name: Panda Street L02 colloquial recordings
+on:
+  push:
+    branches:
+      - experiment/panda-street-l02-colloquial-audio
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install edge-tts==7.4.2
+      - run: python3 experiments/panda-street-l02-colloquial-audio/record.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: panda-street-l02-conversation-mp3
+          path: recorded/*.mp3
+          if-no-files-found: error
+          retention-days: 7
