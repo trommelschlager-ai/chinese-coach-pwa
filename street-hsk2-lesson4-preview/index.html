@@ -109,8 +109,31 @@ const clusters=[['О себе',0,5],['Приглашение',5,9],['Согла�
 const KEY='panda-street-hsk2-l04-review-v1';
 function read(k,d){try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch{return d}}
 function save(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}}
-let completed=new Set(read('done',[])), stage=-1, group=0, shown=-1, word=-1, dialogue=0;
+let completed=new Set(read('done',[])), stage=-1, group=0, shown=-1, dialogue=0;
 let pinyin=true, translation=true, qi=0, quizFeedback=null, bi=0, picked=[], built=false, buildMessage='', challenge=0;
+let wordPinyin=false, wordTranslation=false, wordPlayer=null, wordVoiceNote='';
+const wordClips=["L04-W01.mp3", "L04-W02.mp3", "L04-W03.mp3", "L04-W04.mp3", "L04-W05.mp3", "L04-W06.mp3", "L04-W07.mp3", "L04-W08.mp3"];
+function stopWordVoice(){
+ if(wordPlayer){const old=wordPlayer;wordPlayer=null;old.pause();old.removeAttribute('src');old.load();}
+}
+function setWordVoiceNote(text){
+ wordVoiceNote=text;
+ const status=root.querySelector('#word-voice-status');
+ if(status)status.textContent=text;
+}
+function playWord(i){
+ if(stage!==0||!wordClips[i])return;
+ stopWordVoice();setWordVoiceNote('');
+ const audio=new Audio();wordPlayer=audio;
+ audio.preload='none';
+ const onError=(err)=>{
+  if(wordPlayer!==audio||stage!==0)return;
+  setWordVoiceNote(err?.name==='NotAllowedError'?'Для звука ещё раз нажми на карточку.':'Озвучка этого слова ещё не подключена.');
+ };
+ audio.addEventListener('error',()=>onError(),{once:true});
+ audio.src=new URL('../assets/street-hsk2-l04/audio/'+wordClips[i],document.baseURI).href;
+ try{audio.play()?.catch(onError)}catch(err){onError(err)}
+}
 let call='ready', showHint=false, callPath=[], ri=0, practiced=new Set(), recording=null, audioURL='', recStatus='', recNonce=0;
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const img=(key,alt='',cls='')=>'<img class="'+cls+'" src="'+ART[key]+'" alt="'+e(alt)+'">';
@@ -125,7 +148,7 @@ const chips=(a,v)=>a.map((k,i)=>btn(k[0]+':'+i,e(k[1]),'chip'+(i===v?' active':'
 const toggle=()=>'<div class="group">'+btn('py','Пиньинь','chip'+(pinyin?' active':''),'aria-pressed="'+pinyin+'"')+btn('ru','Перевод','chip'+(translation?' active':''),'aria-pressed="'+translation+'"')+'</div>';
 function finish(n){completed.add(n);save('done',[...completed]);}
 function stopSay(){window.speechSynthesis?.cancel()}
-function cleanup(){stopSay();recNonce++;if(recording){const r=recording;recording=null;if(r.state==='recording')r.stop();for(const t of r.stream.getTracks())t.stop()}if(audioURL){URL.revokeObjectURL(audioURL);audioURL=''}recStatus=''}
+function cleanup(){stopSay();stopWordVoice();wordVoiceNote='';recNonce++;if(recording){const r=recording;recording=null;if(r.state==='recording')r.stop();for(const t of r.stream.getTracks())t.stop()}if(audioURL){URL.revokeObjectURL(audioURL);audioURL=''}recStatus=''}
 function go(n){cleanup();stage=n;quizFeedback=null;render();window.scrollTo(0,0);root.querySelector('h1,h2')?.focus({preventScroll:true})}
 function render(){
  if(stage<0){root.className='pc-host';root.innerHTML=globalThis.PandaStreetUnifiedCover.render(4,completed.size*12.5);return;}
@@ -135,8 +158,15 @@ function render(){
   '<section class="stage" data-stage="'+stage+'"><h2 tabindex="-1">'+e(names[stage])+'</h2>'+screens[stage]()+'</section><footer class="nav">'+
   (stage>0 ?btn('go:'+(stage-1),'Назад','muted'):'')+btn('next',stage===7?'Завершить урок':'Дальше →','primary',lock?'disabled':'')+'</footer>';
 }
-function vocabulary(){return visual(0)+note('Что тебе ближе: кино, музыка, баскетбол или прогулка? Нажми на карточку, чтобы раскрыть слово.')+
-  '<div class="grid">'+W.map((w,i)=>btn('word:'+i,line(w,word===i),'card','aria-expanded="'+(word===i)+'"')).join('')+'</div>'+toggle()}
+function vocabulary(){
+ return visual(0)+note('Что тебе ближе: кино, музыка, баскетбол или прогулка? Нажми на карточку, чтобы послушать слово.')+
+  '<div class="grid">'+W.map((w,i)=>btn('word:'+i,zh(w[0])+
+    (wordPinyin?'<span class="py" lang="zh-Latn">'+e(w[1])+'</span>':'')+
+    (wordTranslation?'<span class="ru">'+e(w[2])+'</span>':''),'card')).join('')+'</div>'+
+  '<div class="group">'+btn('wordPy','Пиньинь','chip'+(wordPinyin?' active':''),'aria-pressed="'+wordPinyin+'"')+
+  btn('wordRu','Перевод','chip'+(wordTranslation?' active':''),'aria-pressed="'+wordTranslation+'"')+
+  '</div><div class="note" role="status" id="word-voice-status">'+e(wordVoiceNote)+'</div>';
+}
 function phrases(){
  const [name,start,end]=clusters[group];
  return visual(1)+'<div class="group">'+chips(clusters.map(x=>['group',x[0]]),group)+'</div>'+toggle()+
@@ -215,7 +245,9 @@ root.addEventListener('click',ev=>{
   case 'cover':return go(-1);
   case 'go':return go(i);
   case 'next':finish(stage);return go(stage===7?-1:stage+1);
-  case 'word':word=word===i?-1:i;break;
+  case 'word':return playWord(i);
+  case 'wordPy':wordPinyin=!wordPinyin;break;
+  case 'wordRu':wordTranslation=!wordTranslation;break;
   case 'group':group=i;shown=-1;break;
   case 'phrase':shown=shown===i?-1:i;break;
   case 'py':pinyin=!pinyin;break;
