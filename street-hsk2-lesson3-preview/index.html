@@ -1422,7 +1422,7 @@ function openStreetCall(){
  const tonePinyin=["wǒ zuì jìn yòu máng yòu lèi","wǒ zuì jìn shuì de hái bú cuò","wǒ xǐ huan yì biān chī fàn yì biān tīng yīn yuè","wǒ yí xià bān jiù xiǎng huí jiā","suī rán zhèng qián bù róng yì dàn shì wǒ hái děi gōng zuò"];
  const practiced=[/^(?:我)?(?:最近)?又(?:忙|累|开心|紧张|困|饿|烦|着急)又(?:忙|累|开心|紧张|困|饿|烦|着急)$/u,/^(?:我)?(?:最近|昨晚|昨天)?睡得(?:还|很|不|太|真|挺|特别|非常|比较|有点|不太)*(?:好|不错|不好|差|香)$/u,/^(?:我)?(?:喜欢)?一边吃饭一边(?:听音乐|聊天|刷手机|看电视|看手机|看视频|喝茶)$/u,/^(?:我)?一下班就(?:想|要|会)?(?:回家|休息|放松|吃饭|睡觉|散步|看电影|听音乐|做饭)$/u,/^(?:我觉得)?虽然(?:挣钱|赚钱)(?:很难|不容易|很不容易|不太容易|很辛苦)(?:但是|但|可是)?(?:我)?(?:还得|还是要|也要|必须|还要|仍然要)工作$/u];
  function active(){
-  const i=challengeIndex,p=L.pages[i],voiceMatch=value=>norm(value)===norm(p.oralSample[0]);
+  const i=challengeIndex,p=L.pages[i],voiceMatch=value=>{const text=norm(value);return text===norm(p.oralSample[0])||(/^[\u3400-\u9fff]{4,80}$/u.test(text)&&practiced[i].test(text))};
   const src=exactClip(p.prompt[0]);
   function repeat(tell){
    if(!src){tell?.("Для этой реплики пока нет утверждённой записи.");return;}
@@ -1431,7 +1431,7 @@ function openStreetCall(){
   ui.mount({phase:"active",question:p.prompt,hint:[p.oralSample[0],tonePinyin[i].normalize("NFD"),p.oralSample[2]],feedback:src?"":"Реплика пока без озвучки. Ответь голосом или текстом.",repeat,close,voiceMatch,
    reply:(value,tell)=>{
     const text=norm(value);
-    if(!voiceMatch(value)&&(!/^[\u3400-\u9fff]{4,80}$/u.test(text)||!practiced[i].test(text))){tell("Попробуй ответить по теме вопроса с конструкцией "+p.pattern+". Образец в подсказке; другие правильные варианты могут не распознаться.");return false;}
+    if(!voiceMatch(value)){tell("Попробуй ответить по теме вопроса с конструкцией "+p.pattern+". Образец в подсказке; другие правильные варианты могут не распознаться.");return false;}
     state.responses[i]=value.trim();save();
     if(i===L.pages.length-1){ui.mount({phase:"ended",feedback:"Ответы сохранены. Проверены только предусмотренные шаблоны, не вся естественность речи и не тоны.",close});return true;}
     challengeIndex=i+1;active();return true;
