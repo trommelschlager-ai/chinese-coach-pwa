@@ -192,6 +192,7 @@ html,body,#app{color:var(--street-ink);background:var(--street-bg)}
 <script defer src="./assets/panda-street-call-rollout-v1.js?v=3"></script>
 <main id="app"></main><script src="./assets/street-hsk2-content/lesson-2.js"></script><script>
 const lessonData=PandaStreetLessons[2],L=lessonData.legacy.L;
+L.builder.tasks.push({line:['我还没结婚。','Wǒ hái méi jiéhūn.','Я ещё не женат / не замужем.'],tokens:['结婚','我','没','还'],target:['我','还','没','结婚'],hint:'还没 — ещё не.'},{line:['这个不太方便说。','Zhège bú tài fāngbiàn shuō.','Об этом не очень удобно говорить.'],tokens:['说','方便','这个','不太'],target:['这个','不太','方便','说'],hint:'不太 + прилагательное — не очень.'});
 </script><script>window.streetL02={art:{},audio:{}};</script>
 <script src="./assets/panda-street-engine-v1.js"></script>
 <script src="./assets/panda-street-ui-v1.js"></script>
@@ -222,13 +223,16 @@ const PRIVATE_END=line(['好啊，没关系！下次再聊吧。','Hǎo a, méi 
 const SKIP_END=line(['好啊，那我们下次聊点别的吧！','Hǎo a, nà wǒmen xiàcì liáo diǎn bié de ba!','Хорошо, тогда в следующий раз поговорим о другом!']);
 const BACK=[line(["我零二年的。","Wǒ líng èr nián de.","Я 2002-го."]),line(['我还是单身呢。','Wǒ háishi dānshēn ne.','Я пока без пары (роль).']),line(['这个嘛，不太方便说。','Zhège ma, bú tài fāngbiàn shuō.','Ну, об этом не очень удобно говорить.'])];
 const normalize=s=>clean(s).replace(/^(?:(?:其实|反正|嗯|哦|哎呀|哎|啊|就是|这个嘛))+/,'').replace(/[啊呀呢嘛]+$/,'');
-const privateAnswer=s=>/^(?:这个)?(?:不太方便说|不方便说|不想说|可以不回答吗|不回答|保密)$/.test(s);
+const privateAnswer=s=>/^(?:这个)?(?:不太方便说|不方便说|不想说|不想回答|可以不回答吗|能不回答吗|不回答|保密|这是秘密)$/.test(s);
 const changeTopic=s=>/^(?:别问了|别问|聊聊别的吧|聊点别的吧|换个话题吧)$/.test(s);
 const reciprocalPattern=/(?:那(?:么)?)?你呢$/;
 const directQuestions=[/^(?:那)?你(?:多大(?:了|呀|啊)?|是哪年出生的|哪年的)$/, /^(?:那)?你有(?:对象|女朋友|男朋友)吗$/, /^(?:那)?你(?:一个月)?(?:挣|赚)多少钱(?:呢|啊)?$|^(?:那)?你工资多少$/];
 function accepted(s,i){
  const n=normalize(s);
  if(privateAnswer(n))return true;
+ if(i===0&&/^(?:我)?(?:是)?[零〇一二两三四五六七八九\d]{4}年出生的$/.test(n))return true;
+ if(i===1&&/^(?:我)?(?:暂时|目前|现在)?(?:没有对象|没有女朋友|没有男朋友|单身|已婚|已经结婚了|离婚了|有对象了|有女朋友了|有男朋友了)$/.test(n))return true;
+ if(i===2&&/^(?:我)?(?:每个月|一个月)?(?:大概|差不多|不到|超过)?(?:挣|赚|收入是?|工资是?)(?:大概|差不多|不到|超过)?[零〇一二两三四五六七八九十百千万\d]+(?:块|元)(?:钱)?$/.test(n))return true;
  if(i===0)return /^(?:我)?(?:今年)?[零〇一二两三四五六七八九十百\d]{1,4}岁$|^(?:我)?(?:是)?[零〇一二两三四五六七八九\d]{2}(?:[零〇一二两三四五六七八九\d]{2})?年(?:出生)?(?:的)?$/.test(n);
  if(i===1)return /^(?:我)?(?:还)?(?:有|没有)(?:对象|女朋友|男朋友)?$|^(?:我)?(?:现在)?(?:还)?是?单身$|^(?:我)?(?:还)?没结婚$|^(?:我)?结婚了$|^(?:我)?有(?:对象|女朋友|男朋友)不过(?:我|我们)?还没结婚$/.test(n);
  return /^(?:我)?(?:一个月)?(?:挣|赚|工资是?)[零〇一二两三四五六七八九十百千万\d]+(?:块|元)?$/.test(n);
@@ -269,7 +273,7 @@ const clip=s=>audio[normalizeClip(s)];
 let st=-1,page=0,mode='',status='',selected=[],audioPlayer=null,recognizer=null,ring=null,timer=null,run=0,call=null,callLine=null,callReciprocal=null,heardPage=-1;
 const examTasks=lessonData.exam;
 const EXAM_VERSION=1;
-const key='panda-street-l02-html-v1';let progress={listening:{},builder:{},challenge:false,story:'',finished:false};
+const key='panda-street-l02-html-v1';let progress={listening:{},builder:{},challenge:false,challengeTopics:{},story:'',finished:false};
 try{progress={...progress,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}
 progress.listening=progress.listening&&typeof progress.listening==='object'?progress.listening:{};progress.builder=progress.builder&&typeof progress.builder==='object'?progress.builder:{};
 progress.exam=PandaStreetEngine.restoreExam(progress.exam,EXAM_VERSION,examTasks);
@@ -322,19 +326,22 @@ const wordCard=x=>{
 };
 const words=[...L.words,...(L.extraWords??[])];
 const speakingGroups=[["Реакции",[["哦","ò","а, понятно","哦，原来如此。"],["嗯","èn","м-м; пауза перед ответом","嗯，不太方便说。"],["哎","āi","эй; привлекает внимание","哎，你有对象吗？"],["哇","wā","ого!","哇，真的啊？"]]],["Частицы в конце",[["吗","ma","делает фразу вопросом","你有对象吗？"],["吧","ba","мягко предлагает","聊聊别的吧。"],["嘛","ma","ну ведь; подчёркивает очевидное","这很正常嘛。"],["呗","bei","ну и ладно (разг.)","那就不说呗。"]]],["Связки в разговоре",[["对了","duìle","кстати","对了，你多大了？"],["然后","ránhòu","потом, затем","然后。"],["那么","nàme","тогда, в таком случае","那么，你多大了？"],["原来如此","yuánlái rúcǐ","вот оно что","原来如此。"]]],["Оттенки смысла",[["其实","qíshí","на самом деле","其实我还是单身。"],["不过","búguò","но, однако","我有对象，不过还没结婚。"],["就是","jiùshì","просто, дело в том, что…","就是不太方便说。"],["反正","fǎnzhèng","всё равно, в любом случае","反正我现在还是单身。"]]]];
-const topicPages=[[...words.slice(0,4),...spokenBits],...Array.from({length:Math.ceil((words.length-4)/4)},(_,i)=>words.slice(4+i*4,8+i*4))];
+const topicPages=Array.from({length:Math.ceil(words.length/4)},(_,i)=>words.slice(i*4,i*4+4));
 const topicPageCount=topicPages.length;
-const vocabPages=[...topicPages,...speakingGroups.map(([,items])=>items)];
+const vocabPages=[...topicPages,spokenBits,...speakingGroups.map(([,items])=>items)];
 const vocabNav=()=>'<div class="actions vocab-pager">'+b('‹','pager','',-1,page===0)+'<strong>'+String(page+1)+' / '+vocabPages.length+'</strong>'+b('›','pager','',1,page===vocabPages.length-1)+b(page>=topicPageCount?'← К теме':'Живая речь →','vocabJump','vocab-jump',page>=topicPageCount?0:topicPageCount)+'</div>';
 const phraseRows=L.phrases.slice(4);
 const toneRows=lessonData.tones.map(t=>[t.zh,t.py,t.ru]);
 // Older versions stored the four dialogue lines by index, not by phrase.
 if(progress.toneVersion!==2){progress.tones=progress.tones[0]===true?{0:true}:{};progress.toneVersion=2;save();}
-const vocabPractice=lessonData.practice.vocabIndices.map(i=>L.words[i]),grammarPractice=lessonData.practice.grammar;
+const vocabPractice=[...lessonData.practice.vocabIndices,...L.words.map((_,i)=>i).filter(i=>!lessonData.practice.vocabIndices.includes(i))].map(i=>L.words[i]),grammarPractice=lessonData.practice.grammar;
 let quizPage=0;
 function practiceOptions(index){return [index,(index+3)%vocabPractice.length,(index+5)%vocabPractice.length].sort((a,b)=>((a*3+index)%vocabPractice.length)-((b*3+index)%vocabPractice.length));}
 function practicePage(kind){const vocab=kind==='vocab',items=vocab?vocabPractice:grammarPractice,records=progress[kind],index=items.findIndex((_,i)=>records[i]!==true);if(index<0)return '<div class="card">'+p('✓ Все '+items.length+' заданий выполнены.')+b('К материалам','practiceBack','primary')+'</div>';quizPage=index;const q=items[index];let opts,body;if(vocab){opts=practiceOptions(index).map(i=>items[i][2]);body='<button type="button" class="say card tap-line" data-action="audio" data-val="'+esc(q[0])+'" aria-label="Прослушать: '+esc(q[0])+'"><span class="zh">'+esc(q[0])+'</span></button>'+p('Выбери перевод.');}else{opts=q.choices;body=p(q.pattern+' · '+q.note)+line(q.example)+p(q.q);}return '<div class="card"><strong>'+ (vocab?'Проверка слов':'Грамматика')+' · '+(index+1)+' / '+items.length+'</strong>'+body+PandaStreetUI.choices(opts,(x,i)=>b(x,'practiceAnswer','choice',i)) +b('К материалам','practiceBack')+'</div>';}
 function practiceCorrect(kind,index,answer){const items=kind==='vocab'?vocabPractice:grammarPractice;if(index<0||index>=items.length)return false;return kind==='vocab'?practiceOptions(index)[answer]===index:answer===items[index].correct;}
+const challengePrompts=[L.question,['你有对象吗？','Nǐ yǒu duìxiàng ma?','У тебя есть пара?'],['你一个月挣多少钱？','Nǐ yí ge yuè zhèng duōshao qián?','Сколько ты зарабатываешь в месяц?']];
+const challengeHints=['我九九年的，你呢？','我还是单身，你呢？','这个不太方便说，你呢？'];
+const challengeDone=()=>[0,1,2].every(i=>progress.challengeTopics?.[i]===true);
 const listenKey=i=>i===0?'birth-chat-v1':String(i);
 const builderKey=i=>i===0?'birth-chat-v1':String(i);
 const listeningComplete=()=>PandaStreetEngine.completed(L.listeningExercises,progress.listening,listenKey);
@@ -342,8 +349,8 @@ const builderComplete=()=>PandaStreetEngine.completed(L.builder.tasks,progress.b
 const vocabComplete=()=>PandaStreetEngine.completed(vocabPractice,progress.vocab,i=>i);
 const grammarComplete=()=>PandaStreetEngine.completed(grammarPractice,progress.grammar,i=>i);
 const toneComplete=()=>PandaStreetEngine.completed(toneRows,progress.tones,i=>i);
-function missingLesson(){return PandaStreetEngine.missing([[vocabComplete(),0,'Проверка слов'],[grammarComplete(),1,'Грамматика'],[listeningComplete(),2,'Аудирование'],[toneComplete()||progress.toneDeferred===true,3,'Практика произношения'],[builderComplete(),5,'Конструктор'],[progress.challenge===true,6,'Street Challenge'],[progress.exam?.passed===true,7,'Итоговый экзамен']]);}
-function stageBlocked(){if(progress.finished)return false;return (st===0&&!vocabComplete())||(st===1&&!grammarComplete())||(st===2&&!listeningComplete())||(st===3&&!toneComplete()&&!progress.toneDeferred)||(st===5&&!builderComplete())||(st===6&&!progress.challenge)||(st===7&&missingLesson().length>0);}
+function missingLesson(){return PandaStreetEngine.missing([[vocabComplete(),0,'Проверка слов'],[grammarComplete(),1,'Грамматика'],[listeningComplete(),2,'Аудирование'],[toneComplete()||progress.toneDeferred===true,3,'Практика произношения'],[builderComplete(),5,'Конструктор'],[challengeDone(),6,'Street Challenge'],[progress.exam?.passed===true,7,'Итоговый экзамен']]);}
+function stageBlocked(){if(progress.finished)return false;return (st===0&&!vocabComplete())||(st===1&&!grammarComplete())||(st===2&&!listeningComplete())||(st===3&&!toneComplete()&&!progress.toneDeferred)||(st===5&&!builderComplete())||(st===6&&!challengeDone())||(st===7&&missingLesson().length>0);}
 function nextLessonButton(){return b(st===7?'Завершить урок':'Далее →',st===7?'finish':'next','primary',st+1,stageBlocked());}
 function syncNext(){const el=A.querySelector('[data-action="next"],[data-action="finish"]');if(el)el.disabled=stageBlocked();}
 const hints=[L.storyExample[0],L.messageExample,L.storyExample[2]];
@@ -378,10 +385,10 @@ function render(){
 if(st<0){A.innerHTML=cover();return}
 let body='';
 if(st===0){
- if(mode==='vocabCheck')body=practicePage('vocab');else{const items=vocabPages[page];body='<div class="word-grid">'+items.map(wordCard).join('')+'</div>'+vocabNav()+'<details><summary>Письмо иероглифов</summary>'+L.writing.map(x=>p(x[0]+' · '+x[1]+' · '+x[2]+' черт')).join('')+'</details>'+b(vocabComplete()?'✓ Проверка слов пройдена':'Проверить 8 слов','vocabCheck','primary');}
+ if(mode==='vocabCheck')body=practicePage('vocab');else{const items=vocabPages[page];body=p(page<topicPageCount?'Основная лексика · обязательная практика':'Дополнительная живая речь · по желанию')+'<div class="word-grid">'+items.map(wordCard).join('')+'</div>'+vocabNav()+'<details><summary>Письмо иероглифов</summary>'+L.writing.map(x=>p(x[0]+' · '+x[1]+' · '+x[2]+' черт')).join('')+'</details>'+b(vocabComplete()?'✓ Проверка слов пройдена':'Проверить 24 слова','vocabCheck','primary');}
 }
 if(st===1){
- if(mode==='grammarCheck')body=practicePage('grammar');else body=b('▶ Слушать весь разговор','listenModel','primary')+'<div class="talk-lines">'+STREET_DIALOGUE.map((x,i)=>'<button type="button" class="talk-turn card" data-action="audio" data-val="'+esc(x[0])+'" aria-label="Прослушать: '+esc(x[0])+'"'+(clip(x[0])?'':' disabled')+'><span class="talk-role">'+(i%2?'Собеседник':'Панда')+'</span><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span></button>').join('')+'</div><details><summary>Ещё разговорные фразы</summary>'+phraseRows.map(x=>line(x)).join('')+'</details><details><summary>Грамматика: личные вопросы</summary>'+p('有 / 没有 — иметь / не иметь. 我没有女朋友。 — У меня нет девушки.')+p('还没 + действие — ещё не. 我还没结婚。 — Я ещё не женат / не замужем.')+p('Вопрос с 哪年 — какого года; 你呢？ — а ты?')+'</details>'+b(grammarComplete()?'✓ Грамматика пройдена':'Проверить грамматику · 3 задания','grammarCheck','primary');
+ if(mode==='grammarCheck')body=practicePage('grammar');else body=b('▶ Слушать весь разговор','listenModel','primary')+'<div class="talk-lines">'+STREET_DIALOGUE.map((x,i)=>'<button type="button" class="talk-turn card" data-action="audio" data-val="'+esc(x[0])+'" aria-label="Прослушать: '+esc(x[0])+'"'+(clip(x[0])?'':' disabled')+'><span class="talk-role">'+(i%2?'Собеседник':'Панда')+'</span><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span></button>').join('')+'</div><details><summary>Ещё разговорные фразы</summary>'+phraseRows.map(x=>line(x)).join('')+'</details><details open><summary>Грамматика: личные вопросы</summary>'+p('有 / 没有 — иметь / не иметь. 我没有女朋友。 — У меня нет девушки.')+p('还没 + действие — ещё не. 我还没结婚。 — Я ещё не женат / не замужем.')+p('Вопрос с 哪年 — какого года; 你呢？ — а ты?')+'</details>'+b(grammarComplete()?'✓ Грамматика пройдена':'Проверить грамматику · 3 задания','grammarCheck','primary');
 }
 if(st===2){
  const x=L.listeningExercises[page];body=p('Задание '+(page+1)+' / '+L.listeningExercises.length)+p(x.instruction)+b(x.dialog?'▶ Слушать диалог':'▶ Слушать фразу','listen','primary')+x.choices.map((x,i)=>b(x,'listenAnswer','choice',i,heardPage!==page)).join('')+(progress.listening[listenKey(page)]?p('✓ Задание пройдено'):'')+pageNav(page,L.listeningExercises.length);
@@ -396,8 +403,8 @@ if(st===4){
 if(st===5){
  const x=L.builder.tasks[page],ok=progress.builder[builderKey(page)];body=p(x.line[2])+'<div class="slot" aria-label="Твой ответ">'+(selected.length?selected.map(i=>esc(x.tokens[i])).join(' '):'Собери реплику и скажи её вслух')+'</div><div class="chips">'+x.tokens.map((s,i)=>b(s,'pick','',i,selected.includes(i))).join('')+'</div><div class="actions">'+b('Сначала','clear')+b('Проверить','builder','primary')+b('Подсказка','builderHint')+'</div>'+(ok?line(x.line):'')+pageNav(page,L.builder.tasks.length);
 }
-if(st===6)body=line(L.question)+p(L.challengeGoal)+'<textarea aria-label="Ответ для Street Challenge" class="response" id="answer" rows="2" placeholder="Ответь по-китайски…"></textarea><div class="actions">'+b('🎙 Сказать','speech','', '',!recordable())+b('Проверить','challenge','primary')+b('Подсказка','challengeHint')+'</div>';
-if(st===7)body=examBody()+(!progress.exam.passed?'':(progress.finished?p('✓ Предыдущее достижение сохранено.'):'')+(!progress.finished&&missingLesson().length?'<div class="card">'+p('Сначала выполни обязательные задания:')+missingLesson().filter(([,step])=>step!==7).map(([,step,name])=>b(name+' →','go','',step)).join('')+'</div>':'')+p('Аудирование: '+L.listeningExercises.filter((_,i)=>progress.listening[listenKey(i)]).length+' / '+L.listeningExercises.length+' · Конструктор: '+L.builder.tasks.filter((_,i)=>progress.builder[builderKey(i)]).length+' / '+L.builder.tasks.length+' · Challenge: '+(progress.challenge?'пройден':'ещё не пройден'))+'<details><summary>Послушай и расскажи о себе вслух</summary>'+L.storyExample.map(x=>line(x)).join('')+'</details><label for="story">Моя история</label><textarea class="response" id="story" rows="3" placeholder="Ответь как вымышленный персонаж…">'+esc(progress.story)+'</textarea>'+b('Сохранить на этом устройстве','story'));
+if(st===6)body=p('Тема '+(page+1)+' / 3 · ответь и задай встречный вопрос. Можно придумать данные или отказаться.')+line(challengePrompts[page])+'<textarea aria-label="Ответ для Street Challenge" class="response" id="answer" rows="2" placeholder="Ответь по-китайски…"></textarea><div class="actions">'+b('🎙 Сказать','speech','', '',!recordable())+b('Проверить','challenge','primary')+b('Подсказка','challengeHint')+'</div>'+(progress.challengeTopics?.[page]?p('✓ Тема пройдена'):'')+pageNav(page,3);
+if(st===7)body=examBody()+(!progress.exam.passed?'':(progress.finished?p('✓ Предыдущее достижение сохранено.'):'')+(!progress.finished&&missingLesson().length?'<div class="card">'+p('Сначала выполни обязательные задания:')+missingLesson().filter(([,step])=>step!==7).map(([,step,name])=>b(name+' →','go','',step)).join('')+'</div>':'')+p('Аудирование: '+L.listeningExercises.filter((_,i)=>progress.listening[listenKey(i)]).length+' / '+L.listeningExercises.length+' · Конструктор: '+L.builder.tasks.filter((_,i)=>progress.builder[builderKey(i)]).length+' / '+L.builder.tasks.length+' · Challenge: '+(challengeDone()?'3/3 темы':'ещё не все темы пройдены'))+'<details><summary>Послушай и расскажи о себе вслух</summary>'+L.storyExample.map(x=>line(x)).join('')+'</details><label for="story">Моя история</label><textarea class="response" id="story" rows="3" placeholder="Ответь как вымышленный персонаж…">'+esc(progress.story)+'</textarea>'+b('Сохранить на этом устройстве','story'));
 A.innerHTML=layout(body)
 }
 function tone(w){const s=w.normalize('NFD');return ['\u0304','\u0301','\u030c','\u0300'].findIndex(x=>s.includes(x))+1 || 5}
@@ -448,8 +455,8 @@ A.addEventListener('click',e=>{const t=e.target.closest('button[data-action]');i
  case 'clear':selected=[];status='';render();break;
  case 'builder':{const x=L.builder.tasks[page];if(PandaStreetEngine.matchTokens(x.tokens,selected,x.target)){progress.builder[builderKey(page)]=true;save();status='Верно!';render()}else msg('Порядок слов пока не совпадает.');break}
  case 'builderHint':msg(L.builder.tasks[page].hint);break;
- case 'challenge':{const r=assessChallenge($('#answer').value);if(r.complete){progress.challenge=true;save();syncNext()}msg(r.complete?'Принято: ответ и встречный вопрос.':r.mood?'Добавь встречный вопрос: 你呢？':'Укажи возраст или год рождения, либо вежливо откажись.');break}
- case 'challengeHint':msg(L.challengeHint+' Например: 我九九年的，你呢？');break;
+ case 'challenge':{const raw=clean($('#answer').value),reciprocal=reciprocalPattern.test(raw),answer=raw.replace(reciprocalPattern,''),ok=accepted(answer,page);if(ok&&reciprocal){progress.challengeTopics=progress.challengeTopics||{};progress.challengeTopics[page]=true;progress.challenge=challengeDone();save();status='Принято: ответ и встречный вопрос.';render()}else msg(ok?'Добавь встречный вопрос: 你呢？':'Ответь по теме или вежливо откажись. Другие естественные варианты могут не распознаться.');break}
+ case 'challengeHint':msg('Например: '+challengeHints[page]);break;
  case 'story':progress.story=$('#story').value.trim();save();msg('История сохранена на этом устройстве.');break;
  case 'finish':if(st===7&&(progress.finished||!missingLesson().length)){progress.finished=true;save();go(-1)}else msg('Выполни обязательные задания.');break;
  }
