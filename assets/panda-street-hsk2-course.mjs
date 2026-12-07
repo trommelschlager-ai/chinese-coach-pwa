@@ -126,6 +126,10 @@ function showMap() {
       title: '聊聊个人生活 · Личные вопросы',
       href: './panda-street-hsk2-lesson2.html'
     };
+    if (index === 2) return {
+      title: '开口就聊！ · Разговорная грамматика',
+      href: './street-hsk2-lesson3-preview/'
+    };
     return {
       title: lesson[0],
       action: () => {
