@@ -155,7 +155,9 @@ html,body,#app{color:var(--street-ink);background:var(--street-bg)}
 .cover[data-cover-standard] .tiles{display:contents;padding:0}
 .cover[data-cover-standard] .tile,.cover[data-cover-standard] .start{position:absolute;left:var(--cover-x);top:var(--cover-y);width:var(--cover-w);height:var(--cover-h);padding:0;margin:0;display:grid;place-items:center;z-index:2;isolation:isolate;overflow:clip;box-shadow:0 4px 7px #9f617333;border-radius:clamp(8px,4.1cqw,20px);background:#fff0fa}
 .cover[data-cover-standard] .tile img,.cover[data-cover-standard] .start img{width:100%;height:100%;max-height:none;object-fit:contain;border-radius:0;filter:url(#street-l02-cover-sharp)}
-.cover[data-cover-standard] .tile{box-shadow:0 .9cqw 1.15cqw #68445758,0 .29cqw .48cqw #71465932}
+.cover[data-cover-standard] .cover-menu-art{display:block;position:absolute;top:102.98cqw;width:100%;height:auto;max-width:none;margin:0;pointer-events:none;z-index:1;filter:url(#street-l02-cover-sharp);mask-image:linear-gradient(to bottom,transparent,#000 1%,#000 98.8%,transparent)}
+.cover[data-cover-standard] .tile{background:transparent;overflow:visible;box-shadow:0 4px 7px #9f617333}
+.cover[data-cover-standard] .tile:active{background:#ff84c82a;filter:none;transform:none}
 .cover[data-cover-standard] .start{background:transparent;box-shadow:none;border-radius:999px}
 .cover[data-cover-standard] .start img{object-fit:cover;object-position:center}
 .cover[data-cover-standard] .tile:active,.cover[data-cover-standard] .start:active{transform:translateY(1px);filter:brightness(.96)}
@@ -256,7 +258,8 @@ function cover(){
  const sharpen='<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="street-l02-cover-sharp" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -0.07 0 -0.07 1.28 -0.07 0 -0.07 0" divisor="1" edgeMode="duplicate" preserveAlpha="true"/></filter></defs></svg>';
  const header=img('top','Panda Street HSK2. Китайский для общения. Урок 2','cover-top');
  const hero='<div class="cover-hero"><span class="pill">ЖИВОЙ КИТАЙСКИЙ</span><div class="topic"><h1 lang="zh-Hans">'+L.title[0]+'</h1><span class="cover-pinyin" lang="zh-Latn">'+L.title[1]+'</span><p>'+L.title[2]+'</p></div>'+img('s0','Панда и девушка беседуют за чаем на террасе с видом на горы','cover-art')+'</div>';
- const tiles='<div class="tiles">'+names.map((x,i)=>'<button type="button" class="tile" data-action="go" data-val="'+i+'" style="'+coverBox(streetCoverStandard.tiles[i])+'" aria-label="'+esc(x)+'">'+img('tile'+i)+'</button>').join('')+'</div>';
+ const menuArt=art.coverTiles;
+ const tiles=(menuArt?img('coverTiles','','cover-menu-art'):'')+'<div class="tiles">'+names.map((x,i)=>'<button type="button" class="tile" data-action="go" data-val="'+i+'" style="'+coverBox(streetCoverStandard.tiles[i])+'" aria-label="'+esc(x)+'">'+(menuArt?'':img('tile'+i))+'</button>').join('')+'</div>';
  return '<div class="cover" data-cover-standard="street-hsk2-941x1768-v2"><div class="cover-frame">'+sharpen+'<a class="course-return" href="./panda-street-hsk2-course.html?view=map" aria-label="Назад ко всем урокам" title="Все уроки">←</a>'+header+hero+tiles+'<button type="button" class="start" data-action="go" data-val="0" style="'+coverBox(streetCoverStandard.start)+'" aria-label="Начать урок">'+img('start')+'</button></div></div>';
 }
 const sectionTitles=['Личные вопросы','Я 99-го, а ты?','Пойми на слух','Повтори как в разговоре','Разговор с пандой','Собери фразу','Ответь по-китайски','Что запомнилось?'];
