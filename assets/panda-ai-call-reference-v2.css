@@ -66,7 +66,7 @@
 /* Active lesson call: clean bokeh only; all call controls remain live DOM elements. */
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-screen{background-color:#080d1a!important;background-image:url("./panda-ai-call-approved-20261206/call-background-empty-696.png")!important;background-size:cover;background-position:center;background-repeat:no-repeat}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-screen::before,#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-screen::after{display:none!important}
-#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-ref-tiles,#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-ref-extension{display:none!important}
+#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-ref-tiles{display:none!important}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-active .pgc-hero{position:absolute!important;overflow:visible;background-color:transparent!important;z-index:1}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-active .pgc-hero .pgc-call-speaking-panda{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center bottom;transform:none;display:block;filter:none;animation:none;transition:none}
 
@@ -91,3 +91,15 @@
 #pg-classic-call .pgc-screen{height:100%!important;min-height:0!important;max-height:100dvh;overflow:hidden!important}
 #pg-classic-call .pgc-active{min-height:0!important;overflow:hidden!important}
 #pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-ref-response{overflow:hidden!important}
+
+/* The exact incoming art occupies the same coordinates on answer. */
+#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-screen{background:#0b141f!important}
+#pg-classic-call .pgc-call-common-top{position:absolute;inset:0;pointer-events:none;z-index:0}
+#pg-classic-call .pgc-call-common-top>div{position:absolute}
+#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-active .pgc-hero{z-index:0}
+#pg-classic-call.pgc-reference-20261204 .pgc-question{padding:3px 12px;gap:2px}
+#pg-classic-call.pgc-reference-20261204 .pgc-question .pgc-zh{line-height:1.04;font-size:clamp(20px,calc(var(--ref-u)*var(--zh-ref-size)*.85),29px)}
+#pg-classic-call.pgc-reference-20261204 .pgc-question :is(.pgc-py,.pgc-ru){line-height:1.08;font-size:clamp(11px,calc(var(--ref-u)*26),16px)}
+#pg-classic-call.pgc-reference-20261204[data-phase=active] .pgc-ref-response{overflow:auto!important}
+#pg-classic-call .pgc-ref-response .pgc-tone-summary .pgc-tone-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#pg-classic-call .pgc-ref-response .pgc-tone-cell{max-width:none;min-width:0}
