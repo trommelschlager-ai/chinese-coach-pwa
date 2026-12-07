@@ -206,15 +206,15 @@ async function mount(){
   }
   const line=cs.voiceLine||snap.current||{};if(snap.active&&q('.pgc-text').open)closeComposer();renderTone(pilot.tone?.(),cs.voiceBusy,pilot.speechLast?.()||'');
   q('.pgc-zh').textContent=line.hanzi||line.panda||'';q('.pgc-py').textContent=line.pinyin||'';q('.pgc-ru').textContent=line.ru||'';
-  q('.pgc-missing').hidden=!!snap.audioAvailable;
+  q('.pgc-missing').hidden=!!snap.audioAvailable||!!cs.voiceLine||!!cs.dynamicVoice;
   const elapsed=Math.max(0,Math.floor((Date.now()-started)/1000));
   q('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');
   if(root.dataset.pandaListening!==String(snap.active))root.dataset.pandaListening=String(snap.active);
   const speaking=cs.voiceBusy;if(root.dataset.pandaSpeaking!==String(speaking))root.dataset.pandaSpeaking=String(speaking);
-  q('.pgc-phase').textContent=speaking?'Панда говорит…':snap.active?'Панда слушает…':cs.done?'Диалог завершён':'Твой ответ';
+  q('.pgc-phase').textContent=speaking?(document.documentElement.dataset.callVoice==='preparing'?'Готовим озвучку…':'Панда говорит…'):snap.active?'Панда слушает…':cs.done?'Диалог завершён':'Твой ответ';
   q('.pgc-speak').disabled=speaking||cs.done||pilot.localProcessing?.()||(!snap.active&&pilot.tone?.()?.status==='recording');q('.pgc-speak').classList.toggle('recording',snap.active);
   q('.pgc-speak span').textContent=snap.active?'Стоп':'Говорить';q('.pgc-speak').setAttribute('aria-label',snap.active?'Остановить запись':'Говорить');
-  q('.pgc-repeat').disabled=!snap.audioAvailable||cs.voiceBusy;
+  q('.pgc-repeat').disabled=(!snap.audioAvailable&&!cs.dynamicVoice)||cs.voiceBusy;
   q('.pgc-speed span').textContent='Скорость '+String(rate)+'×';q('.pgc-speed').setAttribute('aria-label','Скорость '+rate+'×');
   const voice=q('.pgc-voice-transcript'),heard=pilot.speechLast?.()||'';
   const contour=pilot.tone?.();

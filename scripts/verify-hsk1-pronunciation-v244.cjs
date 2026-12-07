@@ -29,8 +29,12 @@ for(const [unit,[id,py,hz]] of Object.entries(exact)){
 assert(fs.existsSync('assets/pinyin-combinations/bai.mp3'),'bái fallback audio must remain');
 const map=fs.readFileSync('hsk1-map.html','utf8');
 assert(map.includes('href="./hsk1-pronunciation.html"'));
-const mapLinks=(map.match(/class="node(?: current)?"/g)||[]).length+(map.match(/class="lesson"/g)||[]).length;
-assert.equal(mapLinks,7,'HSK1 map must link to seven lessons across approved layouts');
+const mapDom=new JSDOM(map,{url:'https://panda.test/chinese-coach-pwa/hsk1-map.html',runScripts:'outside-only'});
+for(const script of mapDom.window.document.querySelectorAll('script:not([src])'))mapDom.window.eval(script.textContent);
+const mapLinks=[...mapDom.window.document.querySelectorAll('#lessons a.lesson')];
+assert.equal(mapLinks.length,7,'HSK1 map must render seven lessons');
+assert.equal(new Set(mapLinks.map(x=>x.getAttribute('href'))).size,7,'Distinct lesson routes');
+mapDom.window.close();
 const l1=fs.readFileSync('assets/hsk1-first-v189.js','utf8');
 assert(l1.includes('PANDA_HSK1_LESSON1_EXTRAS_V295?.toneSection'),'Lesson1 must embed the complete sound library');
 const bridge=fs.readFileSync('assets/hsk1-first-extras-v295.js','utf8');

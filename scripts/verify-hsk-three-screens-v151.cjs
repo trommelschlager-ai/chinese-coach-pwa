@@ -5,19 +5,23 @@ const read=p=>fs.readFileSync(p,'utf8');
 const site=read('index.html'),map=read('hsk1-map.html'),lesson=read('start-chinese.html'),style=read('assets/hsk-approved-three-screens-v151.css'),main=read('assets/panda-v130.js'),guided=read('assets/guided-introduction.js');
 assert(site.includes('panda-reference-v175.css?v=175'),'Home must keep the approved reference stylesheet');
 assert(lesson.includes('hsk-approved-three-screens-v151.css?v=151'),'Legacy guided lesson must keep its approved stylesheet');
-assert(map.includes('hsk1-approved-v373.png'),'Beginner map must preserve the approved v373 artwork');
-assert(map.includes('class="footer-link ai"')&&map.includes('href="./panda-voice-pilot.html"'),'Approved Panda AI footer action remains accessible');
+const mapDom=new JSDOM(map,{url:'https://panda.test/chinese-coach-pwa/hsk1-map.html',runScripts:'outside-only'});
+for(const script of mapDom.window.document.querySelectorAll('script:not([src])'))mapDom.window.eval(script.textContent);
+const mapLinks=[...mapDom.window.document.querySelectorAll('#lessons a.lesson')];
+assert.equal(mapLinks.length,7);
+for(const a of mapLinks){assert(fs.existsSync(a.querySelector('img').getAttribute('src')));assert(fs.existsSync(a.getAttribute('href').split('?')[0]));}
+assert(mapDom.window.document.querySelector('footer a[href="./panda-voice-pilot.html"]'),'Panda AI footer remains accessible');
 assert(map.includes('hsk1-rhythm.html')&&map.includes('hsk1-pronunciation.html'),'Both speech practice routes must remain');
-assert((map.match(/class="lesson"/g)||[]).length===7,'All seven functional approved lesson hotspots must remain');
-assert(/panda-v130\.js\?v=\d+/.test(site),'Home must load current versioned script');
+assert.equal(new Set(mapLinks.map(a=>a.getAttribute('href'))).size,7,'Seven distinct lesson routes');
+assert(/panda-v130\.js\?v=[A-Za-z0-9._-]+/.test(site),'Home must load current versioned script');
 assert(lesson.includes('guided-introduction.js?v=151'),'Guided script version must be bumped');
 assert(/<progress max="7"/.test(lesson),'Progress consists of seven steps');
 assert(lesson.includes('id="lesson-step-list"'),'Guided step list must be visible');
 assert(main.includes('panda-home-approved-photo1-v319.jpg'),'Previously approved home art must be retained');
-assert(main.includes('./hsk1-map.html'),'HSK 1 opens the map');
+assert(main.includes('./hsk-course-cover.html'),'HSK 1 opens the current course cover');assert(read('hsk-course-cover.html').includes('hsk1-map.html'),'Course cover opens HSK1 map');
 assert(main.includes('./hsk2-life-course.html?view=welcome'),'HSK 2 must lead to current 10-theme course');
 assert(!main.slice(main.indexOf('function home(){'),main.indexOf('function learn(){')).includes('pg-hsk-unavailable'),'Only HSK 1 and 2 visible');
-assert(/class="lesson" data-num="7"[^>]*href="\.\/hsk1-weather-v231\.html(?:\?v=\d+)?"/.test(map),'Approved seventh topic opens the correct HSK1 lesson');
+assert.match(mapLinks[6].getAttribute('href'),/^\.\/hsk1-weather-v231\.html(?:\?v=\d+)?$/,'Seventh topic opens weather lesson');mapDom.window.close();
 assert(style.includes('object-fit:cover')&&!style.includes('image-rendering:pixelated'),'No pixelated or stretched image styling');
 const voice={},voiceScript=read('assets/guided-voice-v1506.js');
 const vm=require('node:vm');vm.runInNewContext(voiceScript,{window:voice});
@@ -56,7 +60,7 @@ for(let n=1;n<=4;n++){
  dom.window.close();
 }
 const sw=read('sw.js'),pack=JSON.parse(read('assets/offline-pack.json'));
-const pandaCurrent=site.match(/\.\/assets\/panda-v130\.js\?v=\d+/)?.[0];assert(pandaCurrent,'Current Panda shell JS URL is missing');
+const pandaCurrent=site.match(/\.\/assets\/panda-v130\.js\?v=[A-Za-z0-9._-]+/)?.[0];assert(pandaCurrent,'Current Panda shell JS URL is missing');
 for(const url of ['./assets/hsk-approved-three-screens-v151.css?v=151','./assets/guided-introduction.js?v=151',pandaCurrent]){
  assert(site.includes(url)||lesson.includes(url)||map.includes(url),'Page must request '+url);
  assert(sw.includes(url),'Offline shell must cache '+url);

@@ -1,3 +1,4 @@
+import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=1';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=2';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=2';
@@ -126,7 +127,7 @@ function play(entry=null,retry=0){
  const replyKey=normalize(currentLine?.hanzi||currentLine?.panda||'');
  const resumingMissedReply=!!state.pendingAudioReply&&replyKey===state.pendingAudioReply;
  const part=(callPilot&&entry?.classicHint===true?lookupClassicHintAudio(currentLine?.hanzi):null)||lookupPandaVoiceClip(currentLine?.hanzi||currentLine?.panda)||lookupPandaVoiceClip(currentLine?.audioKey);
- if(!part){stopAudio();note('Для этой точной фразы пока нет загруженной MP3-записи.');return}
+ if(!part){if(callPilot&&callConnected&&callVoice&&isLocalCallVoiceEnabled()&&(currentLine?.hanzi||currentLine?.panda)){playCallLine(currentLine,'neutral');return}stopAudio();note('Для этой точной фразы пока нет загруженной MP3-записи.');return}
  stopRecognition();stopAudio();
  const src=part.src,begin=Number(part.start)||0,end=Number.isFinite(part.end)?Number(part.end):null;
  const a=new Audio(new URL(src,document.baseURI).href);audio=a;a.playbackRate=callPilot?callRate:state.slow?.8:1;a.preload='auto';if(callPilot){a.muted=!!callVoice?.isMuted();if(callSinkId&&typeof a.setSinkId==='function')Promise.resolve(a.setSinkId(callSinkId)).catch(()=>{})}
@@ -204,7 +205,7 @@ function say(line,autoplay=true,analysis=null,callKind=null){
  state.display=line;render();record('panda',line.hanzi||line.panda,line.pinyin,line.ru,analysis);observeSemanticPanda(line,analysis?.semanticPilot===true);
  // Text-only is a valid learning response, not an audio failure. Show the
  // existing 🔇 caption, but never attempt playback without an exact MP3.
- if(autoplay&&callPilot&&callConnected&&callKind)playCallLine(line,callKind);
+ if(autoplay&&callPilot&&callConnected&&(callKind||isLocalCallVoiceEnabled()))playCallLine(line,callKind||'neutral');
  else if(autoplay&&(lookupPandaVoiceClip(line.hanzi||line.panda)||lookupPandaVoiceClip(line.audioKey)))play();
 }
 function learner(input,spoken){record('you',input,spoken?.known?spoken.pinyin:null,spoken?.known?spoken.translation:null,spoken);showLearnerFeedback(spoken);state.answers.push(input);if(state.answers.length>16)state.answers.shift()}
@@ -1325,7 +1326,7 @@ window.PandaApprovedBridge337={
  note('Повтори '+text+' · запись '+String(seconds).replace('.',',')+' с');
  standaloneToneTimer=setTimeout(()=>{standaloneToneTimer=0;callTone.finish(text,null,true,!inline);note('');},seconds*1000);
  return true;
-},setToneEnabled:value=>callTone?.setEnabled(value)??false,lessonHint:text=>isLessonCallQuestion(lessonQuestion(),text)?lessonQuestion()?.example:null,snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:lessonCall.level})}):null,
+},setToneEnabled:value=>callTone?.setEnabled(value)??false,lessonHint:text=>isLessonCallQuestion(lessonQuestion(),text)?lessonQuestion()?.example:null,snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:lessonCall.level,dynamicVoice:isLocalCallVoiceEnabled()})}):null,
  retryPlayback:()=>play(blockedPlayback),play:()=>play(),playEntry:entry=>{const sameBlocked=!!state.pendingAudioReply&&normalize(entry?.hanzi||entry?.panda||'')===state.pendingAudioReply;if(!sameBlocked)cancelFollowup();play(entry)},stopPlayback:()=>stopAudio(),
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),

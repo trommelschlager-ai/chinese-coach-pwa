@@ -370,13 +370,31 @@ function speakLegacy(text){
  else a.addEventListener('loadedmetadata',ready,{once:true});
  return true;
 }
+let streetDynamicClip=null;
+function releaseStreetDynamic(){streetDynamicClip?.release();streetDynamicClip=null;}
 function speak(text,expression='neutral'){
  if(playing){playing.pause();playing=null;streetFaceRig?.setState('idle')}
+ releaseStreetDynamic();
  const token=++voiceToken;
  const clip=globalThis.PandaStreetVoiceV20261125?.lookup(text,'male');
- if(!clip){streetFaceRig?.acknowledge?.(expression);tip('Фраза показана текстом · мужская запись для неё пока не загружена');return false}
- playApprovedStreetMaleClip(clip,token,expression);return true;
+ if(clip){playApprovedStreetMaleClip(clip,token,expression);return true}
+ const missing=()=>{if(token===voiceToken){streetFaceRig?.acknowledge?.(expression);tip('Фраза показана текстом · мужская запись для неё пока не загружена')}};
+ if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('voicePilot')!=='1'){missing();return false}
+ import('./assets/panda-call-voice-engine-v1.mjs').then(async mod=>{
+  if(token!==voiceToken)return;
+  if(!mod.isLocalCallVoiceEnabled()){missing();return}
+  const generated=await mod.resolveLocalCallAudio('street',text,{isCurrent:()=>token===voiceToken&&!streetRecognition});
+  if(!generated){missing();return}
+  if(token!==voiceToken||streetRecognition){generated.release();return}
+  streetDynamicClip=generated;
+  playApprovedStreetMaleClip(generated,token,expression);
+  if(!playing){releaseStreetDynamic();return}
+  const done=()=>{generated.release();if(streetDynamicClip===generated)streetDynamicClip=null};
+  for(const event of ['ended','error','pause'])playing.addEventListener(event,done,{once:true});
+ }).catch(missing);
+ return false;
 }
+window.addEventListener('pagehide',()=>{voiceToken++;if(playing){playing.pause();playing=null}releaseStreetDynamic()});
 function persist(){try{sessionStorage.setItem('panda-street-v7-log',JSON.stringify(history.slice(-100)))}catch(_e){}}
 function liveRow(id,item){
  const node=el(id),isLearner=id==='live-learner';
@@ -439,7 +457,7 @@ let responseSeq=0;
 let streetReviewConsent=false,streetLastCorrection=null,streetLastSaved=false;
 function streetReviewView(brain){
  if(!brain?.review){popup('Мои ошибки','<p>Модуль повторения недоступен. Обнови страницу.</p>');return}
- ++responseSeq;stopStreetRecognition();if(playing){playing.pause();playing=null;voiceToken++}
+ ++responseSeq;stopStreetRecognition();voiceToken++;if(playing){playing.pause();playing=null}releaseStreetDynamic()
  const api=brain.review,stats=api.stats();
  popup('📚 Мои ошибки','<label><input type="checkbox" id="street-review-consent"> Сохранять исправления и результаты в этом браузере</label><p class="hint">Согласие выключается после перезагрузки. Голос и исходная речь не сохраняются.</p><p>Всего: '+stats.total+' · Сегодня: '+stats.due+' · Позже: '+stats.scheduled+' · Завершено: '+stats.completed+'</p><div class="actions"><button class="action" id="street-review-save">Сохранить последнее исправление</button><button class="action primary" id="street-review-start">Тренировать ошибки</button></div><div id="street-review-cards"></div><button class="action" id="street-review-clear">Удалить личные карточки</button>');
  const consent=el('street-review-consent');consent.checked=streetReviewConsent;
@@ -554,7 +572,7 @@ function startStreetRecognition(){
  if(!window.isSecureContext){tip('Микрофон работает только по HTTPS или localhost.');return}
  if(streetRecognition)stopStreetRecognition();
  // Avoid the panda speaking into her own microphone while listening.
- if(playing){playing.pause();playing=null;voiceToken++;streetFaceRig?.setState('idle')}
+ voiceToken++;if(playing){playing.pause();playing=null;streetFaceRig?.setState('idle')}releaseStreetDynamic();
  let rec;
  try{
   rec=new SR();streetRecognition=rec;rec.lang='zh-CN';rec.interimResults=false;
@@ -640,4 +658,4 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
 }
 if(history.length){let x=history.at(-1);liveRow('live-panda',x.panda);liveRow('live-learner',x.userInfo||recognizedDetail(x.user))}
 })();
-</script></body></html>
+</script><script type="module">if(new URLSearchParams(location.search).get('voicePilot')==='1'&&location.protocol==='https:'&&!/(^|\\.)github\\.io$/i.test(location.hostname)){import('./assets/panda-voice-staging-v1.mjs').then(m=>m.offerStagingVoice()).catch(()=>{});}</script></body></html>

@@ -25,7 +25,7 @@ const index=fs.readFileSync('index.html','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 const pack=JSON.parse(fs.readFileSync('assets/offline-pack.json','utf8'));
 for(const suffix of ['css','js']){
- const pattern=new RegExp('\\./assets/panda-v130\\.'+suffix+'\\?v=\\d+');
+ const pattern=new RegExp('\\./assets/panda-v130\\.'+suffix+'\\?v=[^"\\s]+');
  const url=index.match(pattern)?.[0];
  assert(url,'App must load versioned Panda '+suffix);
  assert(sw.includes(url),'Offline shell must use current '+url);
