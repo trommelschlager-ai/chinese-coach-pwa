@@ -4,10 +4,10 @@ const THEMES=['Мой распорядок дня','Работа и учёба',
 const HSK2_UNITS=Object.freeze({
  3:['Работа и учёба','hsk2-lesson3-work-study-preview.html',2],
  4:['Моё хобби','hsk2-lesson4-hobby-preview.html',3],
- 5:['Друзья и встречи','hsk2-lesson5-friends-v2.html',8],
- 6:['Вчера и мой опыт','hsk2-lesson6-yesterday-preview.html',9],
- 7:['Мои планы на будущее','hsk2-lesson7-future-preview.html',10],
- 8:['В магазине','hsk2-lesson8-shop-preview.html',7],
+ 5:['Друзья и встречи','hsk2-lesson5-friends-v2.html',8,'&rev=20261121'],
+ 6:['Вчера и мой опыт','hsk2-lesson6-yesterday-preview.html',9,'&v=4'],
+ 7:['Мои планы на будущее','hsk2-lesson7-future-preview.html',10,'&cover=v6&rev=mobile-20261126'],
+ 8:['В магазине','hsk2-lesson8-shop-preview.html',7,'&rev=shop8-layout-v4'],
  9:['Здоровье и самочувствие','hsk2-lesson9-health-preview.html',11],
  10:['Любовь и отношения','hsk2-lesson10-relationships-preview.html',12]
 });
@@ -28,8 +28,8 @@ export function resolveLessonCall(search){
  }
  const unit=from==='hsk2-course'&&/^(?:[3-9]|10)$/.test(p.get('unit')||'')?Number(p.get('unit')):null;
  if(unit&&!p.has('practice')){
-  const [title,path,group]=HSK2_UNITS[unit];
-  return {level:2,lesson:unit,group,title,kind:'guided',back:'./'+path+'?step=8'};
+  const [title,path,group,variant='']=HSK2_UNITS[unit];
+  return {level:2,lesson:unit,group,title,kind:'guided',back:'./'+path+'?step=8'+variant};
  }
  if(from==='hsk2-about-me'&&p.get('topic')==='1'&&!p.has('practice'))return {level:2,lesson:1,kind:'guided',title:'О себе',back:'./hsk2-about-me.html?step=8',about:true};
  return null;
@@ -113,8 +113,8 @@ groups2[11]=[
  ['你现在想做什么？','Nǐ xiànzài xiǎng zuò shénme?','Что хочешь сейчас сделать?','我想休息一下。','Wǒ xiǎng xiūxi yíxià.','Хочу немного отдохнуть.',/^我?(?:现在)?(?:想|要)(?:先)?(?:休息|喝水|睡觉|回家|去医院|看医生)(?:一下|一会儿)?$/u]
 ];
 groups2[12]=[
+ ['周末要不要一起喝咖啡？','Zhōumò yào bu yào yìqǐ hē kāfēi?','Хочешь выпить кофе вместе на выходных?','好啊，周末一起喝咖啡吧。','Hǎo a, zhōumò yìqǐ hē kāfēi ba.','Давай выпьем кофе вместе на выходных.',/^(?:好[啊呀吧]?|可以|行[啊呀]?|我?想喝咖啡|周末(?:我)?有空|周末(?:我)?没空|不好意思\p{Script=Han}{0,20}|下次吧)$/u],
  ['我们在哪儿见面？','Wǒmen zài nǎr jiànmiàn?','Где встретимся?','我们在咖啡馆见面吧。','Wǒmen zài kāfēiguǎn jiànmiàn ba.','Давай встретимся в кафе.',/^(?:我们)?(?:就)?在\p{Script=Han}{1,23}$/u],
- ['你想在哪儿见面？','Nǐ xiǎng zài nǎr jiànmiàn?','Где ты хочешь встретиться?','我想在公园见面。','Wǒ xiǎng zài gōngyuán jiànmiàn.','Я хочу встретиться в парке.',/^(?:我)?(?:想)?在\p{Script=Han}{1,23}$/u]
 ];
 const about=[
  ['你来自哪里？','Nǐ láizì nǎlǐ?','Откуда ты?','我来自俄罗斯。','Wǒ láizì Éluósī.','Я из России.',/^我?(?:来自|从)\p{Script=Han}{1,15}$/u],
