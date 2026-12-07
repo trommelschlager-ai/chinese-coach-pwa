@@ -31,6 +31,74 @@ html,body{background:#fbeaf6}
 @media(max-height:710px){.page{gap:6px}.page .scene{height:clamp(103px,23dvh,168px)}.page[data-stage="0"] .scene{height:clamp(90px,18dvh,145px)}.cover-hero .topic h1{font-size:clamp(25px,min(9.7cqw,5.1cqh),44px)}}
 .call h1{z-index:1;text-shadow:0 2px 6px #211319}.call .top button{color:#51105c}.call details{background:#39292e;border-color:#795c54;color:#fff4ec}.call .actions .round{font-size:clamp(11px,3.55vw,16px);min-height:48px;min-width:0;padding:5px 10px}.call .top strong{color:#fff4ec}@media(max-height:540px){.cover{height:540px}.cover-top{max-height:58px}}
 .course-return{position:absolute;z-index:3;top:clamp(34px,10.2cqh,98px);left:8px;display:inline-flex;align-items:center;min-height:36px;width:40px;justify-content:center;padding:0;border-radius:20px;background:#fff2fb;color:#61105e;text-decoration:none;font-weight:800;font-size:12px;box-shadow:0 2px 6px #51105c38}
+/* Street HSK2 lesson 1: the approved light rose visual standard. */
+:root{--street-ink:#51105c;--street-muted:#75447b;--street-edge:#edcbe7;--street-bg:#faedf9;--street-surface:linear-gradient(145deg,#fff9fd,#fbedf8);--street-primary:linear-gradient(#ff85ca,#f344ad 55%,#ed2998);--street-soft:linear-gradient(#fff9ff,#f1e4ff);--street-raised:0 3px 6px #b883d54a,inset 0 1px 2px #fff9}
+html,body,#app{color:var(--street-ink);background:var(--street-bg)}
+#app{box-shadow:none}
+.cover{background:#fbe9f5;grid-template-rows:auto minmax(132px,1fr) auto auto}
+.cover .cover-hero{padding-top:5px}
+.cover .topic h1{font-size:clamp(28px,min(10.2cqw,5.25cqh),44px)}
+.cover .pill{background:linear-gradient(#ff85ca,#ed2799);box-shadow:0 3px 5px #d3429b44,inset 0 1px 2px #fff8;border-color:#ffb0dd;font-size:clamp(12px,4cqw,18px)}
+.cover .tiles{gap:clamp(3px,.64cqh,7px) 2%;padding:0 2.25%}
+.cover .tile{border-radius:16px}
+.cover .tile img{display:block;width:100%;height:min(15.7cqw,8.35cqh);object-fit:contain}
+.cover .start{width:96%;margin:4px auto max(8px,calc(env(safe-area-inset-bottom) + 4px))}
+.cover .start img{height:min(16.6cqw,9.3cqh);max-height:70px}
+.cover .tile:active,.cover .start:active{filter:brightness(.95)}
+.course-return,.street-back{display:grid;place-items:center;min-height:36px;width:36px;height:36px;padding:0;border:1px solid #e9c7f4;border-radius:50%;background:#fff6ff;color:#57277c;box-shadow:0 2px 4px #b883d54a;font:25px/1 Arial,sans-serif}
+.cover .course-return{top:clamp(39px,10.6cqh,94px);left:9px}
+.page{background:linear-gradient(145deg,#fff1fb,#f9e9fa);padding:0 15px max(11px,env(safe-area-inset-bottom));gap:7px;overflow:clip}
+.page::before,.call::before{display:none}
+.street-header{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;min-height:56px;padding:6px 10px 4px;margin:0 -15px;background:#faedf9;gap:7px}
+.street-brand{display:flex;align-items:center;gap:5px;min-width:0;font:900 clamp(15px,4.6vw,21px)/1 Arial,sans-serif;letter-spacing:-.7px;color:#542379}
+.street-brand img{width:26px;height:29px;object-fit:contain;display:block;flex:none}
+.street-brand b{white-space:nowrap}
+.street-brand small{display:block;margin-top:3px;font:400 10px/1.15 Arial,sans-serif;letter-spacing:0}
+.street-brand i{display:inline-block;margin-left:4px;font:800 9px/1 system-ui;letter-spacing:0;vertical-align:middle;padding:3px 4px;box-shadow:0 2px 3px #d1553c44}
+.street-header .count{color:#57277c;background:linear-gradient(#fffaff,#f6e5fc);border:1px solid #e8c1f0;box-shadow:0 2px 4px #b883d538;font-size:clamp(10px,2.85vw,12px);padding:5px 7px}
+.page .bar,.call .bar{margin:0 4px;height:7px;background:#e0bee8;flex:none}
+.page .bar i,.call .bar i{background:linear-gradient(90deg,#f562cc,#e831a8)}
+.stage-title{text-align:center}
+.stage-title .pill{display:table;margin:2px auto 5px;padding:5px 16px;font-size:clamp(10px,3.35vw,13px);line-height:1.2;background:linear-gradient(#ff85ca,#ed2799);border:1px solid #ffb0dd;box-shadow:0 3px 5px #d3429b44,inset 0 1px 2px #fff8}
+.stage-title .headline{display:block;margin:0;color:#51105c;font-size:clamp(20px,6.1vw,29px);line-height:1.14;letter-spacing:-.03em}
+.stage-subtitle{color:#724287;font-size:clamp(11px,3.4vw,14px);margin:3px 0 0}
+.page .scene{visibility:visible;width:100%;margin:0 auto;height:clamp(72px,16dvh,140px);object-fit:cover;object-position:center 45%;border:1px solid #edcbe7;border-radius:19px;box-shadow:0 3px 7px #b15a9b25}
+.page[data-stage="0"] .scene{height:clamp(65px,12dvh,108px);object-position:center 43%}
+.page>.content{margin-top:0}
+.card,.choice,details,.row,.word-card{border:1px solid var(--street-edge);background:var(--street-surface);border-radius:20px;box-shadow:0 4px 10px #0000001c,0 2px 4px #0000000e}
+.word-grid{gap:9px}
+.word-card{position:relative;text-align:left;min-width:0;min-height:74px;padding:8px 40px 8px 10px;color:var(--street-ink);width:100%}
+.word-card .zh{font-size:clamp(21px,6vw,28px);overflow-wrap:anywhere}
+.word-card .pinyin,.word-card .ru{color:#542379;overflow-wrap:anywhere;font-weight:500;line-height:1.19}
+.word-card .audio{position:absolute;right:7px;top:8px;pointer-events:none}
+.btn,.choice{border:1px solid #e8c1f0;background:var(--street-soft);color:#542379;box-shadow:var(--street-raised)}
+.btn:not(.audio):active,.word-card:active,.choice:active{filter:brightness(.95)}
+.choice{border-radius:16px;background:var(--street-surface);box-shadow:0 3px 6px #b883d538}
+.primary,.btn.primary{background:var(--street-primary);color:white;border-color:#fda7dc;border-radius:28px;box-shadow:0 3px 6px #ce4c9e45,inset 0 1px 2px #fff9}
+.btn.audio,.word-card .audio{background:#ffebf8;border:1px solid #f3b9dd;color:#b11a79;box-shadow:0 2px 4px #ce4c9e29,inset 0 1px 2px #fff}
+.audio::before{background:#bb237d}
+.nav{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:10px;padding-top:4px;margin-top:auto}
+.nav .btn{min-height:50px;border-radius:28px;font-size:clamp(15px,4.3vw,18px)}
+.note{color:#75447b}
+.status:empty{display:none}
+.response,.slot{border-color:#e8c7e4;background:#fff9fd}
+.call{background:linear-gradient(145deg,#fff1fb,#f9e9fa);color:var(--street-ink);padding:0 15px max(11px,env(safe-area-inset-bottom));min-height:100dvh;justify-content:start;gap:8px}
+.call .stage-title{margin:3px 0 1px}.call h1{color:var(--street-ink);text-shadow:none}
+.call .scene{visibility:visible;display:block;width:100%;margin:0 auto;height:clamp(155px,36dvh,320px);object-fit:cover;object-position:center 41%;border:1px solid #edcbe7;border-radius:21px;box-shadow:0 4px 12px #8254773b}
+.call[data-call-phase=active] .scene{height:clamp(110px,22dvh,198px)}
+.call .card,.call details{background:var(--street-surface);border-color:#edcbe7;color:var(--street-ink)}
+.call .card span,.call .note,.call .status{color:var(--street-ink)}
+.call .actions{margin-top:5px;gap:7px}
+.call .actions .round{min-height:48px;color:#fff;box-shadow:inset 0 1px 2px #fff8,0 3px 6px #98418c34}
+.call .round.accept{background:linear-gradient(#68db89,#28a653);border-color:#45be69;color:#173c25}
+.call .round.hang{background:linear-gradient(#ff827b,#dd3a49);border-color:#e96b70;color:#421323}
+.call .round.gold{background:var(--street-primary);border-color:#fda7dc}
+.call .top strong{color:var(--street-ink)}
+@media(max-height:710px){.street-header{min-height:47px}.page,.call{gap:5px}.page .scene{height:clamp(61px,13dvh,102px)}.page[data-stage="0"] .scene{height:clamp(53px,10dvh,83px)}.stage-title .pill{margin:0 auto 3px;padding:4px 13px}.stage-title .headline{font-size:clamp(19px,5.8vw,25px)}.word-card{min-height:65px;padding-top:6px;padding-bottom:6px}.nav .btn{min-height:46px}.call .scene{height:clamp(110px,30dvh,205px)}.call[data-call-phase=active] .scene{height:clamp(94px,18dvh,124px)}}
+.cover-hero::before{background:linear-gradient(180deg,#fff1fc 0%,#fff1fcef 16%,#fff1fcd9 29%,#fff1fc57 40%,transparent 53%,transparent 89%,#fbe9f5 100%)}
+.cover .cover-art{object-position:center 57%}
+.page[data-stage="0"] .scene{object-position:center 33%}
+.call .scene{object-position:center 24%}
 </style>
 <main id="app"></main><script>
 const L={"number":2,"storageKey":"panda-street-hsk2-lesson2-flow","title":["聊聊个人生活","Liáoliao gèrén shēnghuó","Личные вопросы"],"question":["你多大了？","Nǐ duō dà le?","Сколько тебе лет?"],"messagePrompt":["你有女朋友吗？","Nǐ yǒu nǚpéngyou ma?","У тебя есть девушка?"],"cover":{"topic":"Возраст, отношения и доход","duration":"≈ 25–35 мин","stageDescriptions":["Слова и письмо","Живые выражения","Понимание речи","Звуки и тоны","Ответь панде","Собери фразу","Говори сам","История и прогресс"]},"wordsHero":["01","01-words.png",[0,104,941,386]],"wordGroups":["Возраст и знакомство","Любовь и отношения","Деньги и личные границы"],"words":[["多大","duō dà","сколько лет"],["岁","suì","лет (возраст)"],["出生","chūshēng","родиться"],["年龄","niánlíng","возраст"],["今年","jīnnián","в этом году"],["生日","shēngrì","день рождения"],["哪年","nǎ nián","в каком году"],["属","shǔ","быть по знаку зодиака"],["女朋友","nǚpéngyou","девушка"],["男朋友","nánpéngyou","парень"],["单身","dānshēn","без пары"],["对象","duìxiàng","партнёр (разг.)"],["恋爱","liàn'ài","романтические отношения"],["结婚","jiéhūn","вступить в брак"],["约会","yuēhuì","свидание"],["喜欢","xǐhuan","нравиться"],["工资","gōngzī","зарплата"],["挣钱","zhèngqián","зарабатывать"],["收入","shōurù","доход"],["一个月","yí ge yuè","один месяц"],["多少","duōshao","сколько"],["块","kuài","юань (разг.)"],["方便","fāngbiàn","удобно"],["回答","huídá","отвечать"]],"phrases":[["你多大了？","Nǐ duō dà le?","Сколько тебе лет?"],["我二〇〇二年出生。","Wǒ èr líng líng èr nián chūshēng.","Я родился в 2002 году."],["你是哪年出生的？","Nǐ shì nǎ nián chūshēng de?","В каком году ты родился?"],["你有女朋友吗？","Nǐ yǒu nǚpéngyou ma?","У тебя есть девушка?"],["你有男朋友吗？","Nǐ yǒu nánpéngyou ma?","У тебя есть парень?"],["我没有女朋友。","Wǒ méiyǒu nǚpéngyou.","У меня нет девушки."],["我还是单身。","Wǒ háishi dānshēn.","Я пока без пары."],["你结婚了吗？","Nǐ jiéhūn le ma?","Ты женат / замужем?"],["我还没结婚。","Wǒ hái méi jiéhūn.","Я ещё не женат / не замужем."],["你一个月挣多少钱？","Nǐ yí ge yuè zhèng duōshao qián?","Сколько ты зарабатываешь в месяц?"],["你工资多少？","Nǐ gōngzī duōshao?","Какая у тебя зарплата?"],["我一个月挣五千块。","Wǒ yí ge yuè zhèng wǔqiān kuài.","Я зарабатываю пять тысяч юаней в месяц."],["不太方便说。","Bú tài fāngbiàn shuō.","Мне не очень удобно об этом говорить."],["这个不太方便说。","Zhège bú tài fāngbiàn shuō.","Об этом не очень удобно говорить."],["可以不回答吗？","Kěyǐ bù huídá ma?","Можно не отвечать?"],["你呢？","Nǐ ne?","А ты?"]],"practice":{"prompt":["你多大了？","Nǐ duō dà le?","Сколько тебе лет?"],"examples":[["我二〇〇二年出生。","Wǒ èr líng líng èr nián chūshēng.","Я родился в 2002 году."],["我二十四岁。","Wǒ èrshísì suì.","Мне 24 года."],["不太方便说。","Bú tài fāngbiàn shuō.","Мне не очень удобно об этом говорить."]]},"constructions":{"examples":[{"rule":"1. 多大了？ — сколько лет?","line":["你多大了？","Nǐ duō dà le?","Сколько тебе лет?"]},{"rule":"2. 有…吗？ — есть ли…?","line":["你有女朋友吗？","Nǐ yǒu nǚpéngyou ma?","У тебя есть девушка?"]},{"rule":"3. 多少…？ — сколько?","line":["你一个月挣多少钱？","Nǐ yí ge yuè zhèng duōshao qián?","Сколько ты зарабатываешь в месяц?"]}],"notes":[{"title":"Возраст","subtitle":"岁","hanzi":"岁","pinyin":"suì","paragraphs":["После числа ставится 岁.","Год рождения произносится по отдельным цифрам."]},{"title":"Вежливый отказ","subtitle":"личные границы","hanzi":"方便","pinyin":"fāngbiàn","paragraphs":["不太方便说 — не очень удобно говорить.","На личный вопрос можно не отвечать."]}]},"speechSecret":{"term":["还","hái","ещё, пока"],"literal":"Ещё, по-прежнему","idiomatic":"还没 — ещё не; 还是单身 — всё ещё без пары.","example":["我还没结婚。","Wǒ hái méi jiéhūn.","Я ещё не женат / не замужем."],"examples":[["我还是单身。","Wǒ háishi dānshēn.","Я пока без пары."],["我还没结婚。","Wǒ hái méi jiéhūn.","Я ещё не женат / не замужем."]],"notes":"了 le и 吗 ma имеют нейтральный тон."},"messageNote":"有…吗？ — вопрос о наличии. 没有 — отрицание 有.","challengeHint":"Назови возраст или год рождения и спроси 你呢？ Можно вежливо отказаться.","challengeGoal":"Ответь на личный вопрос и задай встречный вопрос. Можно вежливо отказаться.","reciprocalPrompt":["你呢？","Nǐ ne?","А ты?"],"callHints":{"你多大了？":"我二十四岁 · 我二〇〇二年出生 · 不太方便说","你有女朋友吗？":"有 · 没有 · 我还是单身 · 不太方便说","你一个月挣多少钱？":"我一个月挣五千块 · 不太方便说"},"callExamples":{"你多大了？":[["我二〇〇二年出生。","Wǒ èr líng líng èr nián chūshēng.","Я родился в 2002 году."],["我二十四岁。","Wǒ èrshísì suì.","Мне 24 года."],["不太方便说。","Bú tài fāngbiàn shuō.","Мне не очень удобно об этом говорить."]],"你有女朋友吗？":[["我没有女朋友。","Wǒ méiyǒu nǚpéngyou.","У меня нет девушки."],["有。","Yǒu.","Есть."],["我还是单身。","Wǒ háishi dānshēn.","Я пока без пары."],["不太方便说。","Bú tài fāngbiàn shuō.","Мне не очень удобно об этом говорить."]],"你一个月挣多少钱？":[["我一个月挣五千块。","Wǒ yí ge yuè zhèng wǔqiān kuài.","Я зарабатываю пять тысяч юаней в месяц."],["不太方便说。","Bú tài fāngbiàn shuō.","Мне не очень удобно об этом говорить."]]},"messageExample":["我没有女朋友。","Wǒ méiyǒu nǚpéngyou.","У меня нет девушки."],"listeningExercises":[{"label":"К фразе","lines":[["你有女朋友吗？","Nǐ yǒu nǚpéngyou ma?","У тебя есть девушка?"]],"answer":["你有女朋友吗？","Nǐ yǒu nǚpéngyou ma?","У тебя есть девушка?"],"instruction":"Прослушай вопрос. Выбери его смысл.","choices":["У тебя есть девушка?","Сколько тебе лет?","Ты женат?"]},{"label":"К диалогу","dialog":true,"lines":[["你有女朋友吗？","Nǐ yǒu nǚpéngyou ma?","У тебя есть девушка?"],["我没有女朋友。","Wǒ méiyǒu nǚpéngyou.","У меня нет девушки."]],"answer":["我没有女朋友。","Wǒ méiyǒu nǚpéngyou.","У меня нет девушки."],"instruction":"Прослушай диалог. Что ответил собеседник?","choices":["У меня есть девушка.","У меня нет девушки.","Я женат."]}],"storyExample":[["我二〇〇二年出生。","Wǒ èr líng líng èr nián chūshēng.","Я родился в 2002 году."],["我没有女朋友。","Wǒ méiyǒu nǚpéngyou.","У меня нет девушки."],["不太方便说。","Bú tài fāngbiàn shuō.","Мне не очень удобно об этом говорить."]],"wordArt":{},"writing":[["岁","suì",6,"Порядок черт"],["生","shēng",5,"Пиши по образцу"],["友","yǒu",4,"Порядок черт"]],"lexicalGuides":{"你有女朋友吗？":[["nǐ",3],["yǒu",3],["nǚ",3],["péng",2],["you",0],["ma",0]],"你多大了？":[["nǐ",3],["duō",1],["dà",4],["le",0]]},"builder":{"tasks":[{"line":["你多大了？","Nǐ duō dà le?","Сколько тебе лет?"],"tokens":["大","了","你","多"],"target":["你","多","大","了"],"hint":"多大 — сколько лет"},{"line":["我没有女朋友。","Wǒ méiyǒu nǚpéngyou.","У меня нет девушки."],"tokens":["女朋友","我","没有"],"target":["我","没有","女朋友"],"hint":"没有 — не иметь"},{"line":["你一个月挣多少钱？","Nǐ yí ge yuè zhèng duōshao qián?","Сколько ты зарабатываешь в месяц?"],"tokens":["多少钱","挣","你","一个月"],"target":["你","一个月","挣","多少钱"],"hint":"一个月 — в месяц"}],"tones":{"你":"nǐ","多":"duō","大":"dà","了":"le","我":"wǒ","没有":"méiyǒu","女朋友":"nǚpéngyou","一个月":"yí ge yuè","挣":"zhèng","多少钱":"duōshao qián"}},"register":{"你一个月挣多少钱？":"Личный вопрос: уместен не со всеми.","不太方便说。":"Вежливый способ не раскрывать личную информацию。"}};
@@ -121,7 +189,17 @@ function stop(){run++;clearTimeout(timer);if(audioPlayer){audioPlayer.pause();au
 function playSeq(lines){if(audioPlayer)audioPlayer.pause();const id=++run;const files=lines.map(clip);if(!files.length||files.some(x=>!x)){msg('Для этой реплики нет отдельной записи.');return}const play=i=>{if(id!==run||i>=files.length)return;const a=audioPlayer=new Audio('data:audio/mpeg;base64,'+files[i]);a.onended=()=>play(i+1);a.onerror=()=>msg('Не удалось воспроизвести запись.');a.play().catch(()=>msg('Нажми «Прослушать», чтобы включить звук.'))};play(0)}
 function go(n){stop();st=n;page=0;mode='';selected=[];call=null;status='';render();window.scrollTo(0,0)}
 function cover(){return '<div class="cover"><a class="course-return" href="./panda-street-hsk2-course.html?view=map" aria-label="Назад ко всем урокам" title="Все уроки">←</a>'+img('top','Panda Street HSK2. Китайский для общения. Урок 2','cover-top')+'<div class="cover-hero"><span class="pill">ЖИВОЙ КИТАЙСКИЙ</span><div class="topic"><h1 lang="zh-Hans">'+L.title[0]+'</h1><p>'+L.title[2]+'</p><em>'+L.title[1]+'</em></div>'+img('s0','Знакомство на вокзале','cover-art')+'</div><div class="tiles">'+names.map((x,i)=>'<button class="tile" data-action="go" data-val="'+i+'" aria-label="'+esc(x)+'">'+img('tile'+i)+'</button>').join('')+'</div><button class="start" data-action="go" data-val="0" aria-label="Начать урок">'+img('start')+'</button></div>'}
-function layout(body){return '<div class="page" data-stage="'+st+'" style="--scene:url('+art['s'+(st+1)]+')"><div class="top">'+b('←','go','',-1)+'<strong>🐼 Panda Street</strong><i>HSK2</i></div><div class="bar" role="progressbar" aria-label="Этап урока" aria-valuenow="'+(st+1)+'" aria-valuemax="8"><i style="width:'+((st+1)*12.5)+'%"></i></div><h1 class="headline">'+names[st]+' <span class="count">Урок 2 · '+(st+1)+'/8</span></h1>'+img('s'+(st+1), '','scene')+'<div class="content">'+body+'<p class="status" id="status" role="status">'+esc(status)+'</p></div><nav class="nav" aria-label="Навигация">'+b('← Назад','go','',st-1)+b(st===7?'Завершить урок':'Далее →',st===7?'finish':'go','primary',st+1)+'</nav></div>'}
+const sectionTitles=['Личные вопросы','Как спросить и ответить','Пойми на слух','Слушай и повторяй','Разговор с пандой','Собери фразу','Ответь по-китайски','Что запомнилось?'];
+function header(action,data,step){
+ return '<header class="top street-header">'+b('‹',action,'street-back',data).replace('type="button"','type="button" aria-label="Назад"')+'<div class="street-brand"><img src="./street-hsk2-lesson1-preview/assets/lesson-brand-v233.webp" alt=""><div><b>Panda Street<i>HSK2</i></b><small>Китайский для общения</small></div></div><span class="count">Урок 2 · '+step+'/8</span></header>';
+}
+const fill=step=>'<div class="bar" role="progressbar" aria-label="Этап урока" aria-valuenow="'+step+'" aria-valuemax="8"><i style="width:'+(step*12.5)+'%"></i></div>';
+const heading=(name,headline,sub='')=>'<div class="stage-title"><span class="pill">'+esc(name.toUpperCase())+'</span><h1 class="headline">'+esc(headline)+'</h1>'+(sub?'<p class="stage-subtitle">'+esc(sub)+'</p>':'')+'</div>';
+function layout(body){
+ const sub=st===0?'Слова '+(page*4+1)+'–'+Math.min(page*4+4,words.length):'';
+ return '<div class="page" data-stage="'+st+'">'+header('go',-1,st+1)+fill(st+1)+heading(names[st],sectionTitles[st],sub)+img('s'+(st+1),'','scene')+'<div class="content">'+body+'<p class="status" id="status" role="status">'+esc(status)+'</p></div><nav class="nav" aria-label="Навигация">'+b('← Назад','go','',st-1)+b(st===7?'Завершить урок':'Далее →',st===7?'finish':'go','primary',st+1)+'</nav></div>';
+}
+const wordCard=x=>'<button type="button" class="word-card" data-action="audio" data-val="'+esc(x[0])+'" aria-label="Прослушать: '+esc(x[0])+'"'+(clip(x[0])?'':' disabled')+'><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span><span class="audio" aria-hidden="true"></span></button>';
 const words=[...L.words,...(L.extraWords??[])];
 const phraseRows=L.phrases;
 const toneRows=[L.question,L.messagePrompt];
@@ -130,7 +208,7 @@ function render(){
 if(st<0){A.innerHTML=cover();return}
 let body='';
 if(st===0){
- const items=words.slice(page*6,page*6+6);body='<div class="word-grid">'+items.map(x=>line(x,'row')).join('')+'</div>'+pageNav(page,Math.ceil(words.length/6))+'<details><summary>Письмо иероглифов</summary>'+L.writing.map(x=>p(x[0]+' · '+x[1]+' · '+x[2]+' черт')).join('')+'</details>';
+ const items=words.slice(page*4,page*4+4);body='<div class="word-grid">'+items.map(wordCard).join('')+'</div>'+pageNav(page,Math.ceil(words.length/4))+'<details><summary>Письмо иероглифов</summary>'+L.writing.map(x=>p(x[0]+' · '+x[1]+' · '+x[2]+' черт')).join('')+'</details>';
 }
 if(st===1){
  const x=phraseRows[page];body=line(x)+p('Прослушай и повтори реплику целиком.')+pageNav(page,phraseRows.length)+'<details><summary>Как строится фраза</summary>'+L.constructions.examples.map(x=>line(x.line)).join('')+'</details>';
@@ -155,7 +233,8 @@ A.innerHTML=layout(body)
 function tone(w){const s=w.normalize('NFD');return ['\u0304','\u0301','\u030c','\u0300'].findIndex(x=>s.includes(x))+1 || 5}
 function callView(){
  const active=mode==='active', ended=mode==='ended', portrait='callOriginal', hint=hints[Math.min(2,call?.getState().turns??0)];
- return '<section class="call" style="--scene:url('+art[portrait]+')"><div class="top">'+b('←','hang')+'<strong style="color:#fff4ec">🐼 Panda Street</strong><i>5/8</i></div><h1>'+(active?'Разговор с пандой':ended?'Звонок завершён':'Входящий AI-звонок')+'</h1>'+img(portrait,'Панда смотрит прямо на тебя','scene')+
+ return '<section class="call" data-call-phase="'+(active?'active':ended?'ended':'incoming')+'">'+header('hang','',5)+fill(5)+heading('Диалог с пандой',active?'Разговор с пандой':ended?'Звонок завершён':'Входящий AI-звонок')+img(portrait,'Панда смотрит прямо на тебя','scene')+
+
  (active?line([callLine.zh,callLine.py,callLine.ru])+'<textarea id="answer" class="response" rows="2" aria-label="Ответ панде" placeholder="Напиши ответ по-китайски…"></textarea><div class="actions">'+b('🎙 Говорить','speech','round accept','',!recordable())+b('Отправить','reply','round gold')+b('Завершить','hang','round hang')+'</div><details><summary>Что можно ответить?</summary>'+line(hint)+'</details>':ended?b('Вернуться к уроку','hang','gold'):'<div class="actions">'+b('Отклонить','hang','round hang')+b('Ответить','accept','round accept')+'</div>')+
  '<p class="status" id="status" role="status">'+esc(status)+'</p></section>'
 }
