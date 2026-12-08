@@ -1,0 +1,28 @@
+name: Panda vocabulary audit
+on:
+  push:
+    branches: [main, 'feature/vocabulary-registry-*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vocabulary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build vocabulary registry and check new Street lessons
+        run: node scripts/panda-vocabulary-registry.mjs
+      - name: Upload full registry and audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: panda-vocabulary-registry
+          path: qa/vocabulary-registry/
+          if-no-files-found: error
+      - name: Publish audit summary
+        if: always()
+        run: cat qa/vocabulary-registry/report.md >> "$GITHUB_STEP_SUMMARY"
