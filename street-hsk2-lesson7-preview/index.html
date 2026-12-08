@@ -123,7 +123,9 @@ function render(n,progress=4){
 globalThis.PandaStreetUnifiedCover=Object.freeze({render});
 })();
 </script><script>const ART={"terrace":"./media/listening-terrace-v2.jpg","film":"./media/1b831932a0f7d98.webp","park":"./media/145f5d2b021d7f6.webp","incoming":"./media/7ddab30686a5ffe.webp","active":"./media/4c79593e433fe81.webp","plans":"./media/6510210ae5eaa30.webp"};
-const W=[["安排","ānpái","планы; организовывать"],["打算","dǎsuàn","собираться; намерение"],["准备","zhǔnbèi","готовиться; собираться"],["提前","tíqián","заранее"],["要是","yàoshi","если (разговорное)"],["下周","xià zhōu","на следующей неделе"],["有空","yǒu kòng","быть свободным"],["计划","jìhuà","план; планировать"],["如果","rúguǒ","если"],["就","jiù","тогда; то"],["改天","gǎitiān","в другой день"],["到时候","dào shíhou","к тому времени; тогда"],["可能","kěnéng","возможно"],["决定","juédìng","решать; решение"],["出发","chūfā","отправляться"],["后天","hòutiān","послезавтра"],["临时","línshí","временно; внезапно, в последний момент"],["取消","qǔxiāo","отменять"],["推迟","tuīchí","переносить на более позднее время"],["确定","quèdìng","подтверждать; точно определять"],["看情况","kàn qíngkuàng","смотреть по обстоятельствам"],["说不准","shuō bu zhǔn","трудно сказать наверняка"],["变化","biànhuà","изменение"],["来不及","láibují","не успевать"]];
+const W=[["安排","ānpái","планы; организовывать"],["打算","dǎsuàn","собираться; намерение"],["准备","zhǔnbèi","готовиться; собираться"],["提前","tíqián","заранее"],["要是","yàoshi","если (разговорное)"],["下周","xià zhōu","на следующей неделе"],["有空","yǒu kòng","быть свободным"],["计划","jìhuà","план; планировать"],["如果","rúguǒ","если"],["就","jiù","тогда; то"],["改天","gǎitiān","в другой день"],["到时候","dào shíhou","к тому времени; тогда"],["可能","kěnéng","возможно"],["决定","juédìng","решать; решение"],["出发","chūfā","отправляться"],["后天","hòutiān","послезавтра"],["临时","línshí","временно; внезапно, в последний момент"],["取消","qǔxiāo","отменять"],["推迟","tuīchí","переносить на более позднее время"],["确定","quèdìng","подтверждать; точно определять"],["看情况","kàn qíngkuàng","смотреть по обстоятельствам"],["说不准","shuō bu zhǔn","трудно сказать наверняка"],["变化","biànhuà","изменение"],["来不及","láibují","не успевать"],["明天","míngtiān","завтра"]];
+const VOCAB_GROUPS=[[1,2,3,4,5,8,11,12,13,14],[0,6,7,9,10,24],[15,16,17,18,19,20,21,22,23]];
+const VOCAB_LABELS=['Новые слова','Повторение','Street Extra'];
 const P=[["明天有什么安排？","Míngtiān yǒu shénme ānpái?","Какие планы на завтра?"],["你明天有空吗？","Nǐ míngtiān yǒu kòng ma?","Ты завтра свободен?"],["你周末打算干嘛？","Nǐ zhōumò dǎsuàn gànmá?","Что собираешься делать на выходных?"],["我还没想好。","Wǒ hái méi xiǎng hǎo.","Я ещё не решил."],["到时候再说吧。","Dào shíhou zài shuō ba.","Давай решим ближе к делу."],["我打算去看电影。","Wǒ dǎsuàn qù kàn diànyǐng.","Собираюсь сходить в кино."],["我打算在家休息。","Wǒ dǎsuàn zài jiā xiūxi.","Планирую отдохнуть дома."],["我打算下周去北京。","Wǒ dǎsuàn xià zhōu qù Běijīng.","На следующей неделе собираюсь в Пекин."],["你打算跟谁去？","Nǐ dǎsuàn gēn shéi qù?","С кем собираешься пойти?"],["我不打算出门。","Wǒ bù dǎsuàn chūmén.","Не собираюсь выходить из дома."],["我准备去买点儿东西。","Wǒ zhǔnbèi qù mǎi diǎnr dōngxi.","Собираюсь сходить за покупками."],["我准备在家做饭。","Wǒ zhǔnbèi zài jiā zuò fàn.","Собираюсь приготовить еду дома."],["你准备几点出发？","Nǐ zhǔnbèi jǐ diǎn chūfā?","Во сколько собираешься отправиться?"],["我在准备明天的东西。","Wǒ zài zhǔnbèi míngtiān de dōngxi.","Я готовлю вещи на завтра."],["我准备好了。","Wǒ zhǔnbèi hǎo le.","Я готов."],["如果明天有空，我就去公园。","Rúguǒ míngtiān yǒu kòng, wǒ jiù qù gōngyuán.","Если завтра будет время, я пойду в парк."],["如果下雨，咱们就改天吧。","Rúguǒ xiàyǔ, zánmen jiù gǎitiān ba.","Если пойдёт дождь, давай перенесём на другой день."],["如果你想去，我就陪你去。","Rúguǒ nǐ xiǎng qù, wǒ jiù péi nǐ qù.","Если захочешь пойти, я пойду с тобой."],["如果我没空，我就告诉你。","Rúguǒ wǒ méi kòng, wǒ jiù gàosu nǐ.","Если я буду занят, я тебе скажу."],["要是明天不下雨，咱们就出去玩吧！","Yàoshi míngtiān bù xiàyǔ, zánmen jiù chūqu wán ba!","Если завтра не будет дождя, давай куда-нибудь сходим!"],["我明天可能没空。","Wǒ míngtiān kěnéng méi kòng.","Завтра я, возможно, занят."],["我还没决定去哪儿。","Wǒ hái méi juédìng qù nǎr.","Я ещё не решил, куда пойти."],["咱们明天八点出发吧。","Zánmen míngtiān bā diǎn chūfā ba.","Давай завтра отправимся в восемь."],["要是你有空，咱们就一起去。","Yàoshi nǐ yǒu kòng, zánmen jiù yìqǐ qù.","Если у тебя будет время, пойдём вместе."],["我临时有点事儿。","Wǒ línshí yǒudiǎnr shìr.","У меня внезапно появились дела."],["咱们把计划取消吧。","Zánmen bǎ jìhuà qǔxiāo ba.","Давай отменим планы."],["能不能推迟半个小时？","Néng bu néng tuīchí bàn ge xiǎoshí?","Можно отложить на полчаса?"],["时间还没确定。","Shíjiān hái méi quèdìng.","Время ещё не согласовали."],["看情况吧。","Kàn qíngkuàng ba.","Посмотрим по обстоятельствам."],["现在还说不准。","Xiànzài hái shuō bu zhǔn.","Пока трудно сказать наверняка."],["有事儿就提前告诉我。","Yǒu shìr jiù tíqián gàosu wǒ.","Если что, скажи мне заранее."],["计划可能会有变化。","Jìhuà kěnéng huì yǒu biànhuà.","Планы могут измениться."],["再不出发就来不及了。","Zài bù chūfā jiù láibují le.","Если сейчас не выйдем, уже не успеем."],["我打算跟朋友去。","Wǒ dǎsuàn gēn péngyou qù.","Собираюсь пойти с другом."],["我准备提前出发。","Wǒ zhǔnbèi tíqián chūfā.","Собираюсь отправиться заранее."],["如果计划有变化，我就给你打电话。","Rúguǒ jìhuà yǒu biànhuà, wǒ jiù gěi nǐ dǎ diànhuà.","Если планы изменятся, я тебе позвоню."],["要是来不及，咱们就坐出租车吧。","Yàoshi láibují, zánmen jiù zuò chūzūchē ba.","Если не будем успевать, давай возьмём такси."],["那咱们就这么定了！","Nà zánmen jiù zhème dìng le!","Тогда договорились!"],["我打算一个人去。","Wǒ dǎsuàn yí ge rén qù.","Собираюсь пойти один."],["我准备后天再决定。","Wǒ zhǔnbèi hòutiān zài juédìng.","Планирую решить послезавтра."]];
 const X=[["那你准备在家做什么？","Nà nǐ zhǔnbèi zài jiā zuò shénme?","А что ты собираешься делать дома?"],["那咱们怎么办？","Nà zánmen zěnme bàn?","И что нам тогда делать?"]];
 const F=(n)=>{const pair=[1,9,20,5,27,31,13][n-1];return pair?P[pair-1]:X[n-8];};
@@ -179,7 +181,7 @@ const GR=[
 ];
 
 const root=document.querySelector('#app');
-const names=['Новые слова','Разговорные фразы','Аудирование','Произношение и тоны','Диалог с пандой','Конструктор предложений','Street Challenge','Моя история и итоги'];
+const names=['Словарь','Разговорные фразы','Аудирование','Произношение и тоны','Диалог с пандой','Конструктор предложений','Street Challenge','Моя история и итоги'];
 const shots=['plans','park','terrace','plans','park','film','terrace','park'];
 const attrs=['Панда на городской террасе','Друзья в парке','Друзья договариваются о времени','Панда обсуждает завтра','Друзья строят планы','После кино','Друзья договариваются','Прогулка в парке'];
 const examples=[L(1),L(12),L(16)];
@@ -195,7 +197,7 @@ if(!read('vocab-revision-3',false)){if(vIndex>3){vIndex=3;save('vIndex-v2',vInde
 let mistakes=read('mistakes-v2',{words:0,listening:0,builder:0,challenge:0});
 function miss(k){mistakes[k]=(mistakes[k]||0)+1;save('mistakes-v2',mistakes)}
 let pinyin=true, translation=true, qi=listenDone[0]||0, quizFeedback=null, bi=0, picked=[], built=false, buildMessage='', challenge=0;
-let vocabPage=0,extra=false,grammar=-1,wordShown=-1, wordPinyin=false, wordTranslation=false, wordPlayer=null, wordVoiceNote='';
+let vocabPage=0,vocabKind=0,extra=false,grammar=-1,wordShown=-1, wordPinyin=false, wordTranslation=false, wordPlayer=null, wordVoiceNote='';
 let call='ready', showHint=false, callPath=[], ri=0, practiced=new Set(read('practice-v2',[])), recording=null, audioURL='', recStatus='', recNonce=0;
 let recognition=null,voiceMessage='',toneState=null,toneModule=null;
 const TONE_TARGETS=[['míng2','tiān1','yǒu3','shén2','me0','ān1','pái2'],['wǒ3:2','zhǔn3','bèi4','zài4','jiā1','zuò4','fàn4'],['rú2','guǒ3','míng2','tiān1','yǒu3','kòng4','wǒ3','jiù4','qù4','gōng1','yuán2']];
@@ -214,7 +216,7 @@ const visual=(i,k)=>img(k||shots[i],attrs[i],'scene');
 const chips=(a,v)=>a.map((k,i)=>btn(k[0]+':'+i,e(k[1]),'chip'+(i===v?' active':'')).trim()).join('');
 const toggle=()=>'<div class="group">'+btn('py','Пиньинь','chip'+(pinyin?' active':''),'aria-pressed="'+pinyin+'"')+btn('ru','Перевод','chip'+(translation?' active':''),'aria-pressed="'+translation+'"')+'</div>';
 function finish(n){completed.add(n);save('done-learning-v2',[...completed]);}
-function glossary(){return '<details class="transcript"><summary>Слова для задания · Street Extra</summary>'+W.slice(15).map((w,i)=>'<div class="extra-gloss">'+e(w[0])+' · '+e(w[1])+' — '+e(w[2])+' '+playButton('gloss:'+(15+i),'🔊')+'</div>').join('')+'<p>把 + предмет + действие: 把计划取消 — отменить планы.</p></details>'}
+function glossary(){return '<details class="transcript"><summary>Слова для задания · Street Extra</summary>'+VOCAB_GROUPS[2].map(i=>{const w=W[i];return '<div class="extra-gloss">'+e(w[0])+' · '+e(w[1])+' — '+e(w[2])+' '+playButton('gloss:'+i,'🔊')+'</div>'}).join('')+'<p>把 + предмет + действие: 把计划取消 — отменить планы.</p></details>'}
 function wordQuestion(){const i=vIndex,correct=i%3,choices=[W[(i+5)%15][2],W[(i+9)%15][2]];choices.splice(correct,0,W[i][2]);return {i,correct,choices}}
 function storyCriteria(value){const t=String(value||'').trim(),han=(t.match(/\p{Script=Han}/gu)||[]).length,parts=t.split(/[。！？!?；;\n]+/).filter(x=>/\p{Script=Han}/u.test(x));return [han>=12&&parts.length>=3,/打算|准备|计划|想|要去|会/u.test(t),/跟|和|一起|一个人|\d|[一二三四五六七八九十两]点|上午|下午|晚上|早上/u.test(t),/如果|要是|不行|的话/u.test(t)&&/就|改天|再|换|取消|推迟/u.test(t)]}
 function blocked(n){return n===0?vIndex<15:n===2?listenDone.some((x,i)=>x<quizByDialogue[i].length):n===3?practiced.size<3:n===4?call!=='end'&&!completed.has(4):n===5?bi<B.length&&!completed.has(5):n===6?challenge<S.length&&!completed.has(6):n===7?!storyValid||ORDER.slice(0,7).some(i=>!completed.has(i)):false;}
@@ -231,7 +233,7 @@ const playButton=(act,label='🔊 Слушать')=>btn(act,label,'chip muted','
 
 function cancelRecognition(){if(recognition){const r=recognition;recognition=null;try{r.abort()}catch{}}}
 function cleanup(){stopSay();cancelRecognition();voiceMessage='';toneState=null;recNonce++;if(recording){const r=recording;recording=null;if(r.state==='recording')r.stop();for(const t of r.stream.getTracks())t.stop()}if(audioURL){URL.revokeObjectURL(audioURL);audioURL=''}recStatus=''}
-function go(n){cleanup();extra=false;group=0;vocabPage=0;grammar=-1;stage=n;quizFeedback=null;render();window.scrollTo(0,0);root.querySelector('h1,h2')?.focus({preventScroll:true})}
+function go(n){cleanup();extra=false;group=0;vocabPage=0;vocabKind=0;grammar=-1;stage=n;quizFeedback=null;render();window.scrollTo(0,0);root.querySelector('h1,h2')?.focus({preventScroll:true})}
 function render(){
  if(stage<0){root.className='pc-host';root.innerHTML=globalThis.PandaStreetUnifiedCover.render(7,completed.size*12.5);return;}
  root.className='shell';
@@ -241,17 +243,17 @@ function render(){
   (position>0 ?btn('go:'+ORDER[position-1],'Назад','muted'):'')+btn('next',stage===7?'Завершить урок':'Дальше →','primary',lock?'disabled':'')+'</footer>';paintTone();
 }
 function vocabulary(){
- if(vTest){if(vIndex>=15)return visual(0)+status('Все 15 основных слов проверены.')+btn('vTest','Вернуться к словам','muted');const q=wordQuestion();return visual(0)+note('Проверка слов · '+(vIndex+1)+'/15')+card([W[q.i][0],'',''],false)+playButton('gloss:'+q.i)+q.choices.map((x,i)=>btn('vAnswer:'+i,e(x),'card',vFeedback?.ok?'disabled':'')).join('')+(vFeedback?status(vFeedback.text,!vFeedback.ok):'')+(vFeedback?.ok?btn('vContinue','Следующее слово →','primary'):'')+btn('vTest','Повторить слова','muted');}
- const base=extra?15:0,end=extra?W.length:15, pages=Math.ceil((end-base)/5),start=base+vocabPage*5;
+ if(vTest){if(vIndex>=15)return visual(0)+status('Все 15 обязательных слов проверены (новые и повторение).')+btn('vTest','Вернуться к словам','muted');const q=wordQuestion();return visual(0)+note('Проверка слов: '+(VOCAB_GROUPS[1].includes(q.i)?'повторение':'новое слово')+' · '+(vIndex+1)+'/15')+card([W[q.i][0],'',''],false)+playButton('gloss:'+q.i)+q.choices.map((x,i)=>btn('vAnswer:'+i,e(x),'card',vFeedback?.ok?'disabled':'')).join('')+(vFeedback?status(vFeedback.text,!vFeedback.ok):'')+(vFeedback?.ok?btn('vContinue','Следующее слово →','primary'):'')+btn('vTest','Повторить слова','muted');}
+ const ids=VOCAB_GROUPS[vocabKind],pages=Math.ceil(ids.length/5),start=vocabPage*5;
  return visual(0)+note('Нажми на карточку, чтобы услышать слово. Пиньинь и перевод открываются по нажатию.')+
- '<div class="group">'+btn('extra',extra?'Основные слова · 15':'Street Extra · '+(W.length-15),'chip muted')+
+ '<div class="group">'+VOCAB_LABELS.map((label,i)=>btn('vKind:'+i,e(label)+' · '+VOCAB_GROUPS[i].length,'chip'+(i===vocabKind?' active':''),'aria-pressed="'+(i===vocabKind)+'"')).join('')+
  Array.from({length:pages},(_,i)=>btn('vPage:'+i,String(i+1),'chip'+(i===vocabPage?' active':''))).join('')+'</div>'+
- '<div class="grid">'+W.slice(start,Math.min(end,start+5)).map((w,i)=>btn('word:'+(start+i),zh(w[0])+
-    ((wordPinyin||wordShown===start+i)?'<span class="py" lang="zh-Latn">'+e(w[1])+'</span>':'')+
-    ((wordTranslation||wordShown===start+i)?'<span class="ru">'+e(w[2])+'</span>':''),'card')).join('')+'</div>'+
+ '<div class="grid">'+ids.slice(start,start+5).map(i=>{const w=W[i];return btn('word:'+i,zh(w[0])+
+    ((wordPinyin||wordShown===i)?'<span class="py" lang="zh-Latn">'+e(w[1])+'</span>':'')+
+    ((wordTranslation||wordShown===i)?'<span class="ru">'+e(w[2])+'</span>':''),'card')}).join('')+'</div>'+
  '<div class="group">'+btn('wordPy','Пиньинь','chip'+(wordPinyin?' active':''),'aria-pressed="'+wordPinyin+'"')+
  btn('wordRu','Перевод','chip'+(wordTranslation?' active':''),'aria-pressed="'+wordTranslation+'"')+
- '</div><div class="note" role="status" id="word-voice-status">'+e(wordVoiceNote)+'</div>'+btn('vTest',vIndex>=15?'Слова проверены · 15/15':'Проверить слова · '+vIndex+'/15','primary');
+ '</div><div class="note" role="status" id="word-voice-status">'+e(wordVoiceNote)+'</div>'+btn('vTest',vIndex>=15?'Слова проверены · 15/15':'Проверить новые и повторение · '+vIndex+'/15','primary');
 }
 function phrases(){
  const [name,start,end]=clusters[group];
@@ -337,6 +339,7 @@ root.addEventListener('click',ev=>{
   case 'gloss':return sayLine(W[i]);
   case 'storyCheck':{const criteria=storyCriteria(read('story',''));storyValid=criteria.every(Boolean);storyFeedback=storyValid?'Структура подходит. Проверь смысл и произношение самостоятельно.':'Дополни: '+['три китайские реплики','намерение или план','с кем или во сколько','условие и другой план'].filter((_,j)=>!criteria[j]).join('; ')+'.';break;}
   case 'word':wordShown=wordShown===i?-1:i;sayLine(W[i]);break;
+  case 'vKind':if(!VOCAB_GROUPS[i])return;vocabKind=i;vocabPage=0;wordShown=-1;stopSay();break;
   case 'vPage':vocabPage=i;wordShown=-1;stopSay();break;
   case 'extra':extra=!extra;vocabPage=0;group=extra?5:0;grammar=-1;shown=-1;wordShown=-1;stopSay();break;
   case 'grammar':grammar=grammar===i?-1:i;shown=-1;break;
