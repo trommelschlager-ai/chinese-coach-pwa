@@ -46,7 +46,7 @@ const curriculum=window.PANDA_HSK1_FOUNDATIONS||[];
 const dayParams=new URLSearchParams(location.search);
 const dayLaunch=dayParams.get('practice')==='day';
 // Match the standalone garden chat; lesson, call and legacy playback keep their defaults.
-const gardenSlowDefault=location.pathname.endsWith('/panda-voice-pilot.html')&&dayParams.get('call')!=='1'&&!['scenario','practice','from'].some(k=>dayParams.has(k))&&dayParams.get('garden')!=='0';
+const gardenChat=location.pathname.endsWith('/panda-voice-pilot.html')&&dayParams.get('call')!=='1'&&!['scenario','practice','from'].some(k=>dayParams.has(k))&&dayParams.get('garden')!=='0';
 const lessonCall=resolveLessonCall(location.search);
 const callPilot=!!lessonCall;
 const noviceCall=lessonCall?.level===1;
@@ -102,7 +102,7 @@ const rig=createPandaRig($('character'),$('panda-canvas'));
 let conversation,base,audio=null,audioFrame=0,audioBufferTimer=0,recognition=null,epoch=0,watchdog,speechEndTimer,recognitionEndTimer,poseTimer,followupTimer;
 let pandaVisualAudioLevel=0; // Read-only signal for the approved face animation.
 let micActivatedAt=0; // Guard the first seconds of a new recording against accidental second taps.
-const state={mode:'short',step:0,done:false,slow:gardenSlowDefault,allowed:[],cursor:0,askedInTopic:0,prompt:null,display:null,history:[],discussed:new Set(),questions:[],answers:[],awaitQuestion:false,speechConsent:false,active:false,hint:false,confidence:null,reviewStep:null,topic:1,lockedTopic:null,pendingAudioReply:null,fullAnswer:null,turns:0,profile:readSharedPandaProfile(storage),followup:null,speechSignal:null,dayMode:dayLaunch,dayMini,dayStep:0,dayDone:false,dayResumeStep:null};
+const state={mode:'short',step:0,done:false,slow:false,allowed:[],cursor:0,askedInTopic:0,prompt:null,display:null,history:[],discussed:new Set(),questions:[],answers:[],awaitQuestion:false,speechConsent:false,active:false,hint:false,confidence:null,reviewStep:null,topic:1,lockedTopic:null,pendingAudioReply:null,fullAnswer:null,turns:0,profile:readSharedPandaProfile(storage),followup:null,speechSignal:null,dayMode:dayLaunch,dayMini,dayStep:0,dayDone:false,dayResumeStep:null};
 // Cache verified question groups while the same HSK lessons are unlocked.
 let cachedAskGroupsKey='',cachedAskGroups=[];
 function topicCatalogGroups(){
@@ -135,6 +135,7 @@ function play(entry=null,retry=0){
  const a=new Audio(new URL(src,document.baseURI).href);audio=a;a.playbackRate=callPilot?callRate:state.slow?.8:1;a.preload='auto';if(callPilot){a.muted=!!callVoice?.isMuted();if(callSinkId&&typeof a.setSinkId==='function')Promise.resolve(a.setSinkId(callSinkId)).catch(()=>{})}
  if('preservesPitch' in a)a.preservesPitch=true;
  const envelope=end===null?ENVELOPES[src]:null,valid=()=>audio===a;
+ if(gardenChat)window.dispatchEvent(new CustomEvent('panda-ai-garden-voice',{detail:a}));
  // Every indexed phrase is now its own MP3; playback starts at zero.
  a.muted=callPilot?!!callVoice?.isMuted():false;a.volume=1;
  const animate=()=>{if(!valid()||a.paused||a.ended)return;pandaVisualAudioLevel=Math.max(0,Math.min(1,envelope?envelope.levels[Math.floor(a.currentTime/envelope.binSeconds)]||0:.5+.5*Math.sin(a.currentTime*23)));rig.setLevel(pandaVisualAudioLevel);audioFrame=requestAnimationFrame(animate)};
@@ -1240,7 +1241,6 @@ $('ask-panda-open').addEventListener('click',openAskPandaGuide);
 $('message-form').addEventListener('submit',e=>{e.preventDefault();callTone?.unavailable('text-only');state.confidence=null;submit($('message').value)});
 $('mic').addEventListener('click',startRecognition);$('speech-allow').addEventListener('click',()=>{state.speechConsent=true;$('speech-dialog').close();startRecognition()});
 function reflectSpeechSpeed(){ const button=$('speed-toggle');button.textContent=state.slow?'🐢 0,8×':'▶ 1×';button.setAttribute('aria-pressed',String(state.slow)); }
-if(gardenSlowDefault)reflectSpeechSpeed();
 $('hear').addEventListener('click',()=>play());$('speed-toggle').addEventListener('click',()=>{state.slow=!state.slow;reflectSpeechSpeed();if(audio)audio.playbackRate=state.slow?.8:1});
 $('mode-short').addEventListener('click',()=>setMode('short'));$('mode-nonstop').addEventListener('click',()=>setMode('nonstop'));
 $('next').addEventListener('click',askNext);$('finish').addEventListener('click',()=>{if(state.dayMode){location.assign(dayReturnHref());return;}cancelFollowup();stopAudio();stopRecognition();state.prompt=null;setMode('short');note('Non-Stop завершён. История осталась в этой вкладке.');});
