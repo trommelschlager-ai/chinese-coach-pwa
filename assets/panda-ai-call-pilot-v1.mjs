@@ -78,7 +78,7 @@ async function mount(){
   const button=el('button','',topic.title);button.type='button';
   button.onclick=()=>{
    if(!bridge()?.callPilot?.selectTopic?.(key))return;
-   topicChosen=true;topicDialog.close();q('.pgc-speak').focus({preventScroll:true});refresh();
+   topicChosen=true;q('.pgc-question').style.visibility='';topicDialog.close();q('.pgc-speak').focus({preventScroll:true});refresh();
   };
   topicButtons.append(button);
  }
@@ -88,7 +88,7 @@ async function mount(){
  topicDialog.append(topicBack);root.append(topicDialog);
  const topics=el('button','pgc-switch-topic');topics.type='button';
  topics.innerHTML='<i aria-hidden="true">☷</i><span>Сменить тему</span>';
- q('#pgc-call-tool-pane .pgc-call-tool-grid').append(topics);
+
  topics.onclick=()=>{
   const p=bridge()?.callPilot;
   if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active)return;
@@ -98,7 +98,7 @@ async function mount(){
  const retryCall=el('button','','Повторить'),writeCall=el('button','','Написать');
  for(const button of [retryCall,writeCall])button.type='button';
  retryCall.onclick=()=>{closeComposer();bridge()?.mic()};
- writeCall.onclick=()=>q('.pgc-write-menu').click();
+ writeCall.onclick=()=>{const writer=q('.pgc-write-menu');if(writer)writer.click();else{q('.pgc-text').open=true;q('.pgc-text input').focus()}};
  quickRecovery.append(retryCall,writeCall);
  q('.pgc-status').after(quickRecovery);
  const topicStyle=document.createElement('style');
@@ -241,12 +241,14 @@ async function mount(){
    reserveNote.textContent=state==='on'?'Резерв включён. Нажми «Говорить», скажи фразу и нажми «Стоп». Распознавание идёт на устройстве. График голоса строится по той же записи, если её удалось разобрать.':'Резерв помогает, если браузер не разобрал реплику. Загрузка начинается только по кнопке. После записи можно проверить услышанный текст.';
   }
   const snap=b.snapshot(),cs=pilot.snapshot();
+  const toolGrid=q('#pgc-call-tool-pane .pgc-call-tool-grid');if(toolGrid&&!topics.isConnected)toolGrid.append(topics);
+  const recoveryStatus=q('.pgc-status');if(quickRecovery.parentElement!==recoveryStatus.parentElement)recoveryStatus.after(quickRecovery);
   const recover=pilot.recovery?.()||0;quickRecovery.hidden=!recover||snap.active||cs.voiceBusy||q('.pgc-text').open;
   if(inlineReserve){
    const status=q('.pgc-ref-response .pgc-status');
    if(status&&inlineReserve.parentElement!==status.parentElement)status.after(inlineReserve);
    const state=pilot.reserve?.();
-   inlineReserve.hidden=!pilot.offerReserve?.()||snap.active;
+   inlineReserve.hidden=!!recover||!pilot.offerReserve?.()||snap.active;
    inlineReserve.disabled=state==='loading';
    inlineReserve.textContent=state==='loading'?'Загружаю распознавание…':state==='error'?'Повторить загрузку (~38 МБ)':'Распознать на устройстве (~38 МБ)';
   }
@@ -280,7 +282,7 @@ async function mount(){
   const source=document.getElementById('message');if(source?.value&&snap.status!==last&&/неуверенно/i.test(snap.status||'')&&document.activeElement!==q('.pgc-text input'))q('.pgc-text input').value=source.value;
   last=snap.status;
  }
- q('.pgc-answer').onclick=()=>{const p=bridge()?.callPilot;if(!p)return;ringer.stop();clearTimeout(acceptTimer);accepted=false;started=Date.now();root.dataset.phase='active';showRingStatus();q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;q('.pgc-zh').textContent='';q('.pgc-py').textContent='';q('.pgc-ru').textContent='';q('.pgc-phase').textContent='Подключаемся…';p.rate(rate);refresh();acceptTimer=setTimeout(()=>{if(root.dataset.phase!=='active')return;accepted=true;p.accept();if(standalone&&!topicChosen)topicDialog.showModal();refresh()},1000)};
+ q('.pgc-answer').onclick=()=>{const p=bridge()?.callPilot;if(!p)return;ringer.stop();clearTimeout(acceptTimer);accepted=false;started=Date.now();root.dataset.phase='active';showRingStatus();q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;q('.pgc-zh').textContent='';q('.pgc-py').textContent='';q('.pgc-ru').textContent='';q('.pgc-phase').textContent='Подключаемся…';p.rate(rate);refresh();acceptTimer=setTimeout(()=>{if(root.dataset.phase!=='active')return;accepted=true;p.accept();if(standalone&&!topicChosen){q('.pgc-question').style.visibility='hidden';topicDialog.showModal();}refresh()},1000)};
  function closeComposer(){const details=q('.pgc-text');details.querySelector('input').blur();details.open=false;}
  q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>{closeComposer();bridge()?.mic();};
  q('.pgc-text summary').addEventListener('click',e=>{if(bridge()?.snapshot().active||bridge()?.callPilot?.tone?.()?.status==='recording'){e.preventDefault();}});
