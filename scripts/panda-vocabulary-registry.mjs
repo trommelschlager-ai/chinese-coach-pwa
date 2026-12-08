@@ -142,10 +142,28 @@ const semanticCandidates=registry.flatMap(({key,occurrences})=>{
  }
  return variants.size>1?[{key,variants:[...variants.values()],status:'needs-editorial-review'}]:[];
 });
-const report={schema:2,semanticCandidates,scope:'Explicit course targets, not learner mastery. Phrase substring matches require human review. Legacy sources are not fully classified.',coverage,errors,counts:{entries:entries.length,uniqueTargets:registry.length,uniqueWordCardKeys:new Set(entries.filter(isWord).map(e=>e.key)).size,duplicateNew:duplicateNew.length,unresolvedReview:unresolvedReview.length,phraseCandidates:phraseCandidates.length,semanticCandidates:semanticCandidates.length},duplicateNew,withinLesson,unresolvedReview,phraseCandidates,registry};
+// A decision is valid only for the exact observed gloss/pinyin/source signature.
+const semanticSignature=d=>d.variants.map(v=>v.py+' — '+v.ru+' ['+v.sources.map(e=>e.course+' L'+e.lesson).join(', ')+']').join(' / ');
+const decisionFile=JSON.parse(read('docs/panda-vocabulary-semantic-decisions.json'));
+assert.equal(decisionFile.schema,1);
+assert(Array.isArray(decisionFile.decisions));
+const decisions=new Map();
+for(const d of decisionFile.decisions){
+ assert(typeof d.key==='string'&&typeof d.signature==='string'&&typeof d.note==='string'&&d.note.trim()&&['same','contextual','sense-extension','orthography'].includes(d.status));
+ assert(!decisions.has(d.key),'Duplicate editorial decision '+d.key);
+ decisions.set(d.key,d);
+}
+for(const d of semanticCandidates){
+ const decision=decisions.get(d.key);
+ if(decision&&decision.signature===semanticSignature(d)){
+  d.status='reviewed';d.decision=decision.status;d.note=decision.note;
+ }
+}
+const semanticPending=semanticCandidates.filter(d=>d.status!=='reviewed');
+const report={schema:3,semanticCandidates,semanticPending,scope:'Explicit course targets, not learner mastery. Phrase substring matches require human review. Legacy sources are not fully classified.',coverage,errors,counts:{entries:entries.length,uniqueTargets:registry.length,uniqueWordCardKeys:new Set(entries.filter(isWord).map(e=>e.key)).size,duplicateNew:duplicateNew.length,unresolvedReview:unresolvedReview.length,phraseCandidates:phraseCandidates.length,semanticCandidates:semanticCandidates.length,semanticReviewed:semanticCandidates.length-semanticPending.length,semanticPending:semanticPending.length},duplicateNew,withinLesson,unresolvedReview,phraseCandidates,registry};
 fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'registry.json'),JSON.stringify(report,null,2)+'\n');
-const lines=['# Panda vocabulary audit','',...Object.entries(report.counts).map(([k,v])=>'- '+k+': '+v),'','## Source coverage',...coverage.map(c=>'- '+c.course+' L'+c.lesson+': '+c.status+' ('+(c.rows||0)+') '+c.source),'','## Duplicate declarations',...duplicateNew.map(d=>'- '+d.entry.zh+' — '+d.entry.course+' L'+d.entry.lesson+'; first: '+d.first.course+' L'+d.first.lesson),'','## Unresolved reviews',...unresolvedReview.map(e=>'- '+e.zh+' — '+e.course+' L'+e.lesson),'','## Manual phrase review',...phraseCandidates.map(d=>'- '+d.entry.zh+': '+d.examples.map(e=>e.course+' L'+e.lesson+' '+e.zh).join(' / ')),'','## Semantic review candidates (not confirmed errors)',...semanticCandidates.map(d=>'- '+d.key+': '+d.variants.map(v=>v.py+' — '+v.ru+' ['+v.sources.map(e=>e.course+' L'+e.lesson).join(', ')+']').join(' / '))];
+const lines=['# Panda vocabulary audit','',...Object.entries(report.counts).map(([k,v])=>'- '+k+': '+v),'','## Source coverage',...coverage.map(c=>'- '+c.course+' L'+c.lesson+': '+c.status+' ('+(c.rows||0)+') '+c.source),'','## Duplicate declarations',...duplicateNew.map(d=>'- '+d.entry.zh+' — '+d.entry.course+' L'+d.entry.lesson+'; first: '+d.first.course+' L'+d.first.lesson),'','## Unresolved reviews',...unresolvedReview.map(e=>'- '+e.zh+' — '+e.course+' L'+e.lesson),'','## Manual phrase review',...phraseCandidates.map(d=>'- '+d.entry.zh+': '+d.examples.map(e=>e.course+' L'+e.lesson+' '+e.zh).join(' / ')),'','## Semantic review candidates (not confirmed errors)',...semanticCandidates.map(d=>'- '+d.key+': '+semanticSignature(d)+' — '+(d.status==='reviewed'?'reviewed ('+d.decision+'): '+d.note:'NEEDS REVIEW'))];
 fs.writeFileSync(path.join(out,'report.md'),lines.join('\n')+'\n');
 console.log(JSON.stringify(report.counts));console.log(lines.join('\n'));for(const e of errors)console.error(e);
 const blocking=duplicateNew.filter(d=>d.entry.course===S2&&d.entry.lesson>=7).length+withinLesson.filter(e=>e.course===S2&&e.lesson>=7).length+unresolvedReview.filter(e=>e.course===S2&&e.lesson>=7).length;
-if(errors.length||blocking)process.exitCode=1;
+if(errors.length||blocking||semanticPending.length)process.exitCode=1;
