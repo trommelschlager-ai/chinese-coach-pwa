@@ -1,3 +1,4 @@
+import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=1';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=2';
@@ -922,6 +923,7 @@ function showMicRecovery(message){
  $('speech-recovery-message').textContent=message;
  $('speech-check-result').textContent='';
  $('speech-recovery').hidden=false;
+ offerPandaMicRecovery('ai');
 }
 function hideMicRecovery(){
  $('speech-recovery').hidden=true;

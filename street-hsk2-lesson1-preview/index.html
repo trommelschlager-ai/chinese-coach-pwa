@@ -498,7 +498,7 @@
 }
 </style><link rel="stylesheet" href="../assets/panda-street-call-standard-v1.css?v=5">
 <script src="../assets/panda-street-call-motion-v1.js?v=4"></script>
-<script type="module" src="../assets/panda-street-call-voice-v1.mjs?v=1"></script>
+<script type="module" src="../assets/panda-street-call-voice-v1.mjs?v=2"></script>
 </head>
 <body data-street-hsk2="1">
 <main class="app" data-lesson="street1" data-step="0" aria-label="Panda Street HSK2, урок 1">
@@ -868,7 +868,7 @@ function callScreen(){
  const footer='<div class="call-bottom-controls"><button class="call-bottom stop" data-call-mic aria-label="Говорить" aria-pressed="false"'+disabled+'><span>Говорить</span></button><button class="call-bottom" data-call-hint aria-label="Подсказка" aria-expanded="'+callHint+'"'+disabled+'><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 23h10m-9 4h8m-6 3h4m-6-10c0-3.1-4-4.1-4-9a8 8 0 1 1 16 0c0 4.9-4 5.9-4 9Z"/></svg><span>Подсказка</span></button><button class="call-bottom end" data-call-end aria-label="Завершить"><span>Завершить</span></button></div>';
  const examples={'最近怎么样？':['还行吧。','Hái xíng ba.','Да нормально.'],'你在忙什么呢？':['我在上班。','Wǒ zài shàngbān.','Я на работе.'],'为什么有点累？':['我没睡好。','Wǒ méi shuì hǎo.','Я плохо спал.'],'最近有什么好事吗？':['没什么好事。','Méi shénme hǎoshì.','Ничего особенного.'],'最近工作怎么样？':['工作很忙。','Gōngzuò hěn máng.','На работе много дел.'],'你想休息一下吗？':['我想休息一下。','Wǒ xiǎng xiūxi yíxià.','Я хочу немного отдохнуть.']};
  const ex=examples[q.zh]||['你呢？','Nǐ ne?','А у тебя?'];
- const cue=callWaiting?'':'<div class="call-cue" '+(callHint?'':'hidden')+'><div><b>Можно ответить: <span lang="zh-Hans">'+esc(ex[0])+'</span></b><small>'+esc(ex[1])+' · '+esc(ex[2])+'</small></div><small class="call-more">Ещё варианты: '+esc(hints[q.zh]||'你呢？ · 再说一遍')+'</small></div>';
+ const cue=callWaiting?'':'<div class="call-cue" '+(callHint?'':'hidden')+'><div><b>Можно ответить: <span lang="zh-Hans">'+esc(ex[0])+'</span></b><small>'+esc(ex[1])+' · '+esc(ex[2])+'</small></div><button type="button" class="soft" data-call-hint-use="'+esc(ex[0])+'">Ответить этим</button><small class="call-more">Ещё варианты: '+esc(hints[q.zh]||'你呢？ · 再说一遍')+'</small></div>';
  const middle='<div class="street-call-middle">'+(callWaiting?'':'<button type="button" class="street-call-menu-button" data-call-menu aria-label="Меню звонка" aria-expanded="false" aria-controls="street-call-tools">⋯</button>')+cue+'<p class="call-feedback" role="status">'+esc(callFeedback)+'</p><button class="street-call-local-quick" type="button" data-call-local hidden>Распознать на устройстве (~38 МБ)</button><section class="street-tone-panel" aria-live="polite" hidden></section>'+tools+form+'</div>';
  return card('<div class="call-screen active-screen">'+callBack+callBrand+'<div class="active-art"><img src="'+window.activeCallArt+'" alt="Panda Street"><canvas class="street-call-motion" aria-hidden="true"></canvas></div><div class="active-call-title"><strong>Panda Street</strong><small>Разговор · <time data-street-call-clock>'+callClock()+'</time></small></div>'+phrase+middle+footer+'</div>')}
 
@@ -1137,6 +1137,7 @@ stage.addEventListener('click',e=>{
  if(b.hasAttribute('data-call-ru')){callRu=!callRu;b.setAttribute('aria-pressed',String(callRu));const line=stage.querySelector('[data-street-translation]');if(line)line.hidden=!callRu;return}
  if(b.hasAttribute('data-call-speed')){callPlaybackRate=callPlaybackRate===1?.75:callPlaybackRate===.75?.5:1;if(audio)audio.playbackRate=callPlaybackRate;const label=b.querySelector('[data-street-speed]');label.textContent='Скорость '+callPlaybackRate+'×';return}
  if(b.hasAttribute('data-call-speaker')){callSpeakerOn=!callSpeakerOn;if(audio)audio.volume=callSpeakerOn?1:0;b.setAttribute('aria-pressed',String(callSpeakerOn));return}
+ if(b.hasAttribute('data-call-hint-use')){applyStreetReply(b.dataset.callHintUse,false);return}
  if(b.hasAttribute('data-call-hint')){setCallOptions(false);const input=stage.querySelector('.call-compose');if(input)input.hidden=true;callHint=!callHint;b.setAttribute('aria-expanded',String(callHint));const hint=stage.querySelector('.call-cue');if(hint)hint.hidden=!callHint;return}
  if(b.hasAttribute('data-call-stop')){stopAudio();callFeedback='';const status=stage.querySelector('.call-feedback');if(status)status.textContent='';return}
  if(b.hasAttribute('data-call-write')){revealCallComposer(true);return}
