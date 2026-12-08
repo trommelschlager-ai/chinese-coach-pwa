@@ -59,22 +59,36 @@ function mount(s){
  root.setAttribute('aria-label','Звонок Panda AI Street');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');
  const baseContent='<button type="button" class="call-back" data-ui="close">← К уроку</button><div class="call-brand"><strong>Panda AI Street</strong></div>';
  if(s.phase==='incoming'){
-  root.innerHTML='<div class="call-screen incoming-screen">'+baseContent+'<div class="incoming-art"><img alt="Panda Street" src="'+images[0]+'"></div><h2 lang="zh-Hans">熊猫来电</h2><p>Panda Street звонит...</p><p>Входящий видеозвонок</p><div class="call-ringing-actions"><button type="button" class="call-action decline" data-ui="close" aria-label="Отклонить звонок">'+hang+'</button><button type="button" class="call-action answer" data-ui="accept" aria-label="Ответить на звонок">'+answer+'</button><small>Отклонить</small><small>Ответить</small></div></div>';
+  const incomingImage=images[1];
+  root.innerHTML='<div class="call-screen incoming-screen">'+baseContent+'<div class="incoming-art"><img alt="Panda Street" src="'+incomingImage+'"></div><h2 lang="zh-Hans">熊猫来电</h2><p>Panda Street звонит...</p><p>Входящий видеозвонок</p><div class="call-ringing-actions"><button type="button" class="call-action decline" data-ui="close" aria-label="Отклонить звонок">'+hang+'</button><button type="button" class="call-action answer" data-ui="accept" aria-label="Ответить на звонок">'+answer+'</button><small>Отклонить</small><small>Ответить</small></div></div>';
  }else if(s.phase==='ended'){
   root.innerHTML='<div class="call-screen ended-screen">'+baseContent+'<div class="call-end-state"><h2>Разговор завершён</h2><p>'+esc(s.feedback)+'</p><section class="street-tone-panel" aria-live="polite" hidden></section><button type="button" data-ui="close">Продолжить урок →</button></div></div>';
  }else{
   const q=s.question??[];const h=hintRows;
   const previous=s.reciprocal?('<div class="call-phrase street-previous-line"><strong lang="zh-Hans">'+esc(s.reciprocal[0])+'</strong><span data-copy="py" '+(settings.py?'':'hidden')+'>'+esc(s.reciprocal[1])+'</span><span data-copy="ru" '+(settings.ru?'':'hidden')+'>'+esc(s.reciprocal[2])+'</span></div>'):'';
-  root.innerHTML='<div class="call-screen active-screen">'+baseContent+'<div class="active-art"><img alt="Panda Street" src="'+images[1]+'"><canvas class="street-call-motion" aria-hidden="true"></canvas></div><div class="active-call-title"><strong>Panda Street</strong><small>Разговор · <time></time></small></div>'+previous+'<div class="call-phrase"><strong lang="zh-Hans">'+esc(q[0])+'</strong><span data-copy="py" '+(settings.py?'':'hidden')+'>'+esc(q[1])+'</span><span data-copy="ru" '+(settings.ru?'':'hidden')+'>'+esc(q[2])+'</span></div><div class="street-call-middle"><button type="button" class="street-call-menu-button" data-ui="menu" aria-label="Меню звонка" aria-expanded="false">⋯</button><div class="street-call-tool-pane" hidden><div class="call-tools">'+option('py','Пиньинь','ā','aria-pressed="'+settings.py+'"')+option('ru','Перевод','文','aria-pressed="'+settings.ru+'"')+option('write','Написать','✎')+option('speed','Скорость '+settings.rate+'×','◷')+option('repeat','Повторить','⟳')+option('sound','Звук','♪','aria-pressed="'+settings.sound+'"')+'</div><button type="button" class="street-call-local-option" data-ui="local">'+(localOn?'Вернуться к браузерному вводу':'Распознать на устройстве (~38 МБ)')+'</button></div><div class="call-cue" hidden><b>Варианты ответа</b><div class="call-hint-list">'+h.map((x,i)=>'<div class="call-hint-row"><div><strong lang="zh-Hans">'+esc(x[0])+'</strong><small class="call-hint-pinyin">'+esc(x[1])+'</small><small class="call-hint-translation">'+esc(x[2])+'</small></div>'+(x[3]&&typeof s.playHint==='function'?'<button type="button" class="call-hint-audio" data-ui="hintAudio" data-index="'+i+'" aria-label="Прослушать вариант '+(i+1)+'">🔊</button>':'')+'</div>').join('')+'</div></div><form class="call-compose" hidden><label class="call-answer-label"><textarea rows="1" autocomplete="off" placeholder="Напиши по-китайски…" aria-label="Ответ панде"></textarea></label><button class="call-send" type="submit">Отправить</button></form><p class="call-feedback" id="street-shared-feedback" role="status">'+esc(s.feedback)+'</p><button type="button" class="street-call-local-quick" data-ui="local" hidden>Распознать на устройстве (~38 МБ)</button></div><section class="street-tone-panel" aria-live="polite" hidden></section><div class="call-bottom-controls"><button type="button" class="call-bottom" data-call-mic data-ui="mic" aria-pressed="false" aria-label="Говорить"><span>Говорить</span></button><button type="button" class="call-bottom" data-call-hint data-ui="hint" aria-expanded="false">'+hintIcon+'<span>Подсказка</span></button><button type="button" class="call-bottom" data-call-end data-ui="close"><span>Завершить</span></button></div></div>';
+  root.innerHTML='<div class="call-screen active-screen">'+baseContent+'<div class="active-art"><img alt="Panda Street" src="'+images[1]+'"><canvas class="street-call-motion" aria-hidden="true"></canvas></div><div class="active-call-title"><strong>Panda Street</strong><small>Разговор · <time></time></small></div>'+previous+'<div class="call-phrase"><strong lang="zh-Hans">'+esc(q[0])+'</strong><span data-copy="py" '+(settings.py?'':'hidden')+'>'+esc(q[1])+'</span><span data-copy="ru" '+(settings.ru?'':'hidden')+'>'+esc(q[2])+'</span></div><div class="street-call-middle"><button type="button" class="street-call-menu-button" data-ui="menu" aria-label="Меню звонка" aria-expanded="false">⋯</button><div class="street-call-tool-pane" hidden><div class="call-tools">'+option('py','Пиньинь','ā','aria-pressed="'+settings.py+'"')+option('ru','Перевод','文','aria-pressed="'+settings.ru+'"')+option('write','Написать','✎')+option('speed','Скорость '+settings.rate+'×','◷')+option('repeat','Повторить','⟳')+option('sound','Звук','♪','aria-pressed="'+settings.sound+'"')+'</div><button type="button" class="street-call-local-option" data-ui="local">'+(localOn?'Вернуться к браузерному вводу':'Распознать на устройстве (~38 МБ)')+'</button></div><div class="call-cue" hidden><b>Варианты ответа</b><div class="call-hint-list">'+h.map((x,i)=>'<div class="call-hint-row"><div><strong lang="zh-Hans">'+esc(x[0])+'</strong><small class="call-hint-pinyin">'+esc(x[1])+'</small><small class="call-hint-translation">'+esc(x[2])+'</small></div>'+'<button type="button" class="call-hint-use" data-ui="hintUse" data-index="'+i+'">Ответить этим</button>'+(x[3]&&typeof s.playHint==='function'?'<button type="button" class="call-hint-audio" data-ui="hintAudio" data-index="'+i+'" aria-label="Прослушать вариант '+(i+1)+'">🔊</button>':'')+'</div>').join('')+'</div></div><form class="call-compose" hidden><label class="call-answer-label"><textarea rows="1" autocomplete="off" placeholder="Напиши по-китайски…" aria-label="Ответ панде"></textarea></label><button class="call-send" type="submit">Отправить</button><button class="call-close-compose" type="button" data-ui="dismissWrite" aria-label="Закрыть поле ввода">×</button></form><p class="call-own-line" aria-live="polite" hidden></p><p class="call-feedback" id="street-shared-feedback" role="status">'+esc(s.feedback)+'</p><button type="button" class="street-call-local-quick" data-ui="local" hidden>Распознать на устройстве (~38 МБ)</button></div><section class="street-tone-panel" aria-live="polite" hidden></section><div class="call-bottom-controls"><button type="button" class="call-bottom" data-call-mic data-ui="mic" aria-pressed="false" aria-label="Говорить"><span>Говорить</span></button><button type="button" class="call-bottom" data-call-hint data-ui="hint" aria-expanded="false">'+hintIcon+'<span>Подсказка</span></button><button type="button" class="call-bottom" data-call-end data-ui="close"><span>Завершить</span></button></div></div>';
  }
  if(!behind){const main=document.querySelector('main');if(main&&!main.inert){returnFocus=document.activeElement;behind=main;main.inert=true}}
- document.body.append(root);
+ const css=document.createElement('style');
+ css.textContent='.street-shared-call .call-hint-use,.street-shared-call .call-close-compose{border:1px solid #b69457;border-radius:8px;background:#17202b;color:#ffe2a3;padding:6px;font:600 12px system-ui}.street-shared-call .call-hint-row{flex-wrap:wrap}.street-shared-call .call-own-line{font-size:13px;color:#c4d8e4;margin:4px 8px;overflow-wrap:anywhere}';
+ root.append(css);document.body.append(root);
  drawTone();
  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dispose();s.close()}});
  root.querySelector('[data-ui=accept], [data-ui=close]')?.focus({preventScroll:true});
  const $=sel=>root.querySelector(sel);
  const tell=text=>{const el=$('[role=status]');if(el)el.textContent=text};
  const showWrite=()=>{const f=$('form');f.hidden=false;$('.street-call-tool-pane').hidden=true;$('[data-ui=menu]').setAttribute('aria-expanded','false');return f.elements[0]};
+ const sendText=text=>{
+  if(!text){tell('Сначала введи ответ.');return}
+  settings.lastText=text;
+  const last=$('.call-own-line');last.textContent='Ты: '+text;last.hidden=false;
+  $('form').hidden=true;$('.call-cue').hidden=true;$('[data-ui=hint]').setAttribute('aria-expanded','false');
+  if(s.voiceMatch?.(text))setTone(text,toneHint(text));
+  s.reply?.(text,tell);
+ };
+ if(s.phase==='active'&&settings.lastText){
+  const last=$('.call-own-line');last.textContent='Ты: '+settings.lastText;last.hidden=false;
+ }
  const live=()=>root===node&&root.isConnected&&s.phase==='active';
  const mic=(on)=>{const b=$('[data-ui=mic]');const label=on?'Стоп':'Говорить';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',label);b.firstElementChild.textContent=label};
  const offer=(message)=>{tell(message);if(!localOn)$('.street-call-local-quick').hidden=false};
@@ -141,7 +155,7 @@ function mount(s){
   function clock(){const n=Math.max(0,Math.floor((Date.now()-session)/1000));time.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
   clock();clockId=setInterval(clock,1000);
   window.PandaStreetCallVisual?.mount($('.active-art'),session,true);
-  $('form').onsubmit=e=>{e.preventDefault();const text=e.target.elements[0].value.trim();if(text){if(s.voiceMatch?.(text))setTone(text,toneHint(text));s.reply?.(text,tell)}else tell('Сначала введи ответ.')};
+  $('form').onsubmit=e=>{e.preventDefault();sendText(e.target.elements[0].value.trim())};
  }else window.PandaStreetCallVisual?.mount(null);
  root.addEventListener('click',e=>{
   const b=e.target.closest('button[data-ui]');if(!b)return;
@@ -151,7 +165,9 @@ function mount(s){
    case 'hint': {const c=$('.call-cue');c.hidden=!c.hidden;b.setAttribute('aria-expanded',!c.hidden);break}
    case 'hintAudio': {const item=hintRows[Number(b.dataset.index)];if(item?.[3])s.playHint?.(item[0]);break}
    case 'menu':{const c=$('.street-call-tool-pane');c.hidden=!c.hidden;b.setAttribute('aria-expanded',!c.hidden);break}
-   case 'write':showWrite().focus();break;
+   case 'write':showWrite().focus({preventScroll:true});break;
+   case 'dismissWrite': $('form').hidden=true;$('[data-ui=menu]').focus({preventScroll:true});break;
+   case 'hintUse':{const item=hintRows[Number(b.dataset.index)];if(item)sendText(item[0]);break}
    case 'py':case 'ru':{const k=b.dataset.ui;settings[k]=!settings[k];root.querySelectorAll('[data-copy='+k+']').forEach(el=>{el.hidden=!settings[k]});b.setAttribute('aria-pressed',settings[k]);break}
    case 'repeat':s.repeat?.(tell);break;
    case 'speed':{const opts=[1,.85,1.15];settings.rate=opts[(opts.indexOf(settings.rate)+1)%opts.length];b.lastElementChild.textContent='Скорость '+settings.rate+'×';if(playing)playing.playbackRate=settings.rate;break}
@@ -193,5 +209,34 @@ function mount(s){
   }
  });
 }
-window.PandaStreetSharedCall=Object.freeze({mount,start,dispose,ownAudio,running:()=>!!node});
+function launch(config){
+ let id=config.first,question=null,revision=0;
+ function close(){revision++;config.close?.();}
+ function show(){
+  const rev=++revision,state=config.get(id);
+  if(!state?.question){config.complete?.(id);mount({phase:'ended',feedback:state?.end||'Разговор завершён.',close});return;}
+  question=state;const choices=state.choices.filter(o=>o?.line?.[0]);
+  const find=value=>choices.find(o=>normalize(o.line[0])===normalize(value));
+  const play=(src,tell)=>{
+   if(!src){tell?.('Для этой реплики пока нет утверждённой записи. Можно прочитать вопрос и ответить.');return}
+   const a=new Audio(src);if(!ownAudio(a))return;
+   try{Promise.resolve(a.play()).catch(()=>{if(revision===rev)tell?.('Не удалось проиграть реплику. Нажми «Повторить».')});}
+   catch{if(revision===rev)tell?.('Не удалось проиграть реплику.');}
+  };
+  const repeat=tell=>play(state.audio,tell);
+  mount({phase:'active',question:state.question,hint:choices.map(o=>[...o.line.slice(0,3),Boolean(o.audio)]),close,repeat,
+   feedback:state.audio?'Ответь голосом, текстом или выбери фразу в подсказке.':'Пока без озвучки вопроса. Можно ответить голосом, текстом или выбрать фразу.',
+   voiceMatch:value=>!!find(value),
+   playHint:value=>{const option=find(value);if(option?.audio)play(option.audio)},
+   reply(value,tell){
+    const option=find(value);if(!option){tell('Этого ответа нет в сценарии. Выбери фразу в подсказке или повтори её голосом.');return false}
+    config.chosen?.(state.question,option.line);id=option.next;show();return true;
+   }
+  });
+  if(state.audio)repeat(msg=>{if(revision===rev){const el=node?.querySelector('[role=status]');if(el)el.textContent=msg}});
+ }
+ start();mount({phase:'incoming',close,accept:show});
+}
+window.addEventListener('pagehide',dispose);
+window.PandaStreetSharedCall=Object.freeze({launch,mount,start,dispose,ownAudio,running:()=>!!node});
 })();
