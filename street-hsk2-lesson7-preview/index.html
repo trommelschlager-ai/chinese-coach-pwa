@@ -106,11 +106,12 @@ function attributes(n,i){
 function render(n,progress=4){
  const [zh,py,ru,focus]=x.info[n-1];
  const back=new URL('https://trommelschlager-ai.github.io/chinese-coach-pwa/panda-street-hsk2-course.html?view=map');
- const safeProgress=Math.min(100,Math.max(4,Number(progress)||4));
+ const safeProgress=Math.min(100,Math.max(0,Number(progress)||0));
  let out='<section class="pc-cover" data-lesson="'+n+'" aria-label="Обложка урока '+n+'" style="--pc-focus:'+focus+';--pc-progress:'+safeProgress+'%">';
  out+='<header class="pc-brand"><a class="pc-home" aria-label="К списку уроков Panda Street HSK2" href="'+esc(back.href)+'">'+img('brand')+'</a><div><strong>Panda Street <span class="pc-level">HSK2</span></strong><small>Китайский для общения</small></div><b class="pc-num">Урок '+n+'</b></header>';
  out+='<div class="pc-progress" aria-hidden="true"><i></i></div><span class="pc-kicker">ЖИВОЙ КИТАЙСКИЙ</span><div class="pc-title"><h1 class="pc-zh" lang="zh-Hans">'+esc(zh)+'</h1><p class="pc-py" lang="zh-Latn">'+esc(py)+'</p><p class="pc-ru">'+esc(ru)+'</p></div><figure class="pc-illustration">'+img('hero'+n)+'</figure>';
- out+=x.coords.map((r,i)=>{
+ out+=x.coords.map((r,position)=>{
+  const i=n===7?[0,1,2,3,5,4,6,7][position]:position;
   const sub=n===3?x.grammar[i]:null, name=sub?sub.join(' · '):x.labels[i];
   return '<button type="button" class="pc-tile" style="'+box(r)+'" '+attributes(n,i)+' aria-label="'+esc(name)+'">'+img('tile'+i)+(sub?'<span class="pc-tile-copy"><b>'+esc(sub[0])+'</b><small>'+esc(sub[1])+'</small></span>':'')+'</button>';
  }).join('');
@@ -120,7 +121,7 @@ function render(n,progress=4){
 globalThis.PandaStreetUnifiedCover=Object.freeze({render});
 })();
 </script><script>const ART={"terrace":"./media/listening-terrace-v2.jpg","film":"./media/1b831932a0f7d98.webp","park":"./media/145f5d2b021d7f6.webp","incoming":"./media/7ddab30686a5ffe.webp","active":"./media/4c79593e433fe81.webp","plans":"./media/6510210ae5eaa30.webp"};
-const W=[["安排","ānpái","планы; организовывать"],["打算","dǎsuàn","собираться; намерение"],["准备","zhǔnbèi","готовиться; собираться"],["明天","míngtiān","завтра"],["要是","yàoshi","если (разговорное)"],["下周","xià zhōu","на следующей неделе"],["有空","yǒu kòng","быть свободным"],["计划","jìhuà","план; планировать"],["如果","rúguǒ","если"],["就","jiù","тогда; то"],["改天","gǎitiān","в другой день"],["到时候","dào shíhou","к тому времени; тогда"],["可能","kěnéng","возможно"],["决定","juédìng","решать; решение"],["出发","chūfā","отправляться"],["后天","hòutiān","послезавтра"],["临时","línshí","в последний момент"],["取消","qǔxiāo","отменять"],["推迟","tuīchí","переносить на более позднее время"],["确定","quèdìng","подтверждать; точно определять"],["看情况","kàn qíngkuàng","смотреть по обстоятельствам"],["说不准","shuō bu zhǔn","трудно сказать наверняка"],["提前","tíqián","заранее"],["变化","biànhuà","изменение"],["来不及","láibují","не успевать"]];
+const W=[["安排","ānpái","планы; организовывать"],["打算","dǎsuàn","собираться; намерение"],["准备","zhǔnbèi","готовиться; собираться"],["明天","míngtiān","завтра"],["要是","yàoshi","если (разговорное)"],["下周","xià zhōu","на следующей неделе"],["有空","yǒu kòng","быть свободным"],["计划","jìhuà","план; планировать"],["如果","rúguǒ","если"],["就","jiù","тогда; то"],["改天","gǎitiān","в другой день"],["到时候","dào shíhou","к тому времени; тогда"],["可能","kěnéng","возможно"],["决定","juédìng","решать; решение"],["出发","chūfā","отправляться"],["后天","hòutiān","послезавтра"],["临时","línshí","временно; внезапно, в последний момент"],["取消","qǔxiāo","отменять"],["推迟","tuīchí","переносить на более позднее время"],["确定","quèdìng","подтверждать; точно определять"],["看情况","kàn qíngkuàng","смотреть по обстоятельствам"],["说不准","shuō bu zhǔn","трудно сказать наверняка"],["提前","tíqián","заранее"],["变化","biànhuà","изменение"],["来不及","láibují","не успевать"]];
 const P=[["明天有什么安排？","Míngtiān yǒu shénme ānpái?","Какие планы на завтра?"],["你明天有空吗？","Nǐ míngtiān yǒu kòng ma?","Ты завтра свободен?"],["你周末打算干嘛？","Nǐ zhōumò dǎsuàn gànmá?","Что собираешься делать на выходных?"],["我还没想好。","Wǒ hái méi xiǎng hǎo.","Я ещё не решил."],["到时候再说吧。","Dào shíhou zài shuō ba.","Давай решим ближе к делу."],["我打算去看电影。","Wǒ dǎsuàn qù kàn diànyǐng.","Собираюсь сходить в кино."],["我打算在家休息。","Wǒ dǎsuàn zài jiā xiūxi.","Планирую отдохнуть дома."],["我打算下周去北京。","Wǒ dǎsuàn xià zhōu qù Běijīng.","На следующей неделе собираюсь в Пекин."],["你打算跟谁去？","Nǐ dǎsuàn gēn shéi qù?","С кем собираешься пойти?"],["我不打算出门。","Wǒ bù dǎsuàn chūmén.","Не собираюсь выходить из дома."],["我准备去买点儿东西。","Wǒ zhǔnbèi qù mǎi diǎnr dōngxi.","Собираюсь сходить за покупками."],["我准备在家做饭。","Wǒ zhǔnbèi zài jiā zuò fàn.","Собираюсь приготовить еду дома."],["你准备几点出发？","Nǐ zhǔnbèi jǐ diǎn chūfā?","Во сколько собираешься отправиться?"],["我在准备明天的东西。","Wǒ zài zhǔnbèi míngtiān de dōngxi.","Я готовлю вещи на завтра."],["我准备好了。","Wǒ zhǔnbèi hǎo le.","Я готов."],["如果明天有空，我就去公园。","Rúguǒ míngtiān yǒu kòng, wǒ jiù qù gōngyuán.","Если завтра будет время, я пойду в парк."],["如果下雨，咱们就改天吧。","Rúguǒ xiàyǔ, zánmen jiù gǎitiān ba.","Если пойдёт дождь, давай перенесём на другой день."],["如果你想去，我就陪你去。","Rúguǒ nǐ xiǎng qù, wǒ jiù péi nǐ qù.","Если захочешь пойти, я пойду с тобой."],["如果我没空，我就告诉你。","Rúguǒ wǒ méi kòng, wǒ jiù gàosu nǐ.","Если я буду занят, я тебе скажу."],["要是明天不下雨，咱们就出去玩吧！","Yàoshi míngtiān bù xiàyǔ, zánmen jiù chūqu wán ba!","Если завтра не будет дождя, давай куда-нибудь сходим!"],["我明天可能没空。","Wǒ míngtiān kěnéng méi kòng.","Завтра я, возможно, занят."],["我还没决定去哪儿。","Wǒ hái méi juédìng qù nǎr.","Я ещё не решил, куда пойти."],["咱们明天八点出发吧。","Zánmen míngtiān bā diǎn chūfā ba.","Давай завтра отправимся в восемь."],["要是你有空，咱们就一起去。","Yàoshi nǐ yǒu kòng, zánmen jiù yìqǐ qù.","Если у тебя будет время, пойдём вместе."],["我临时有点事儿。","Wǒ línshí yǒudiǎnr shìr.","У меня внезапно появились дела."],["咱们把计划取消吧。","Zánmen bǎ jìhuà qǔxiāo ba.","Давай отменим планы."],["能不能推迟半个小时？","Néng bu néng tuīchí bàn ge xiǎoshí?","Можно отложить на полчаса?"],["时间还没确定。","Shíjiān hái méi quèdìng.","Время ещё не согласовали."],["看情况吧。","Kàn qíngkuàng ba.","Посмотрим по обстоятельствам."],["现在还说不准。","Xiànzài hái shuō bu zhǔn.","Пока трудно сказать наверняка."],["有事儿就提前告诉我。","Yǒu shìr jiù tíqián gàosu wǒ.","Если что, скажи мне заранее."],["计划可能会有变化。","Jìhuà kěnéng huì yǒu biànhuà.","Планы могут измениться."],["再不出发就来不及了。","Zài bù chūfā jiù láibují le.","Если сейчас не выйдем, уже не успеем."],["我打算跟朋友去。","Wǒ dǎsuàn gēn péngyou qù.","Собираюсь пойти с другом."],["我准备提前出发。","Wǒ zhǔnbèi tíqián chūfā.","Собираюсь отправиться заранее."],["如果计划有变化，我就给你打电话。","Rúguǒ jìhuà yǒu biànhuà, wǒ jiù gěi nǐ dǎ diànhuà.","Если планы изменятся, я тебе позвоню."],["要是来不及，咱们就坐出租车吧。","Yàoshi láibují, zánmen jiù zuò chūzūchē ba.","Если не будем успевать, давай возьмём такси."],["那咱们就这么定了！","Nà zánmen jiù zhème dìng le!","Тогда договорились!"],["我打算一个人去。","Wǒ dǎsuàn yí ge rén qù.","Собираюсь пойти один."],["我准备后天再决定。","Wǒ zhǔnbèi hòutiān zài juédìng.","Планирую решить послезавтра."]];
 const X=[["那你准备在家做什么？","Nà nǐ zhǔnbèi zài jiā zuò shénme?","А что ты собираешься делать дома?"],["那咱们怎么办？","Nà zánmen zěnme bàn?","И что нам тогда делать?"]];
 const F=(n)=>{const pair=[1,9,20,5,27,31,13][n-1];return pair?P[pair-1]:X[n-8];};
@@ -137,7 +138,7 @@ const dialogues=[
  [['小林',F(1)],['安东',L(6)],['小林',F(2)],['安东',L(34)],['小林',F(7)],['安东',L(35)]],
  [['小林',F(3)],['安东',L(21)],['小林',F(4)],['安东',L(25)],['小林',F(5)],['安东',L(28)],['小林',F(6)],['安东',L(36)]]
 ];
-let dial=0,heard=[false,false];
+let dial=0,heard=[false,false],listenDone=[0,0];
 const quizByDialogue=[
  [
  {prompt:'О каком дне спрашивает Сяолинь?',choices:['О завтрашнем','О сегодняшнем','О вчерашнем'],right:0,why:'明天 — завтра.'},
@@ -153,7 +154,12 @@ const quizByDialogue=[
 const S=[
  {prompt:'На выходных хочешь сходить в кино. Как сказать по-разговорному?',choices:[L(10),L(6),L(21)],right:1,why:'打算 указывает на намерение.'},
  {prompt:'Если пойдёт дождь, предложи другой день.',choices:[L(26),L(37),L(17)],right:2,why:'改天 — перенести на другой день, а не отменить.'},
- {prompt:'Хочешь перенести встречу на полчаса. Как спросишь?',choices:[L(27),L(29),L(28)],right:0,why:'能不能…？ — мягкая просьба.'}
+ {prompt:'Хочешь перенести встречу на полчаса. Как спросишь?',choices:[L(27),L(29),L(28)],right:0,why:'能不能…？ — мягкая просьба.'},
+ {prompt:'Ты ещё не решил, что делать. Что ответишь?',choices:[L(4),L(15),L(23)],right:0,why:'还没想好 — ещё не решил.'},
+ {prompt:'Скажи, что хочешь отдохнуть дома.',choices:[L(12),L(7),L(8)],right:1,why:'在家休息 — отдохнуть дома.'},
+ {prompt:'Попроси сообщить заранее, если что-то случится.',choices:[L(28),L(33),L(31)],right:2,why:'提前告诉我 — предупреди меня заранее.'},
+ {prompt:'Скажи, что позвонишь, если планы поменяются.',choices:[L(36),L(35),L(32)],right:0,why:'如果…就… связывает условие и действие.'},
+ {prompt:'Вы согласовали планы. Как закончить разговор?',choices:[L(30),L(38),L(26)],right:1,why:'这么定了 — договорились.'}
 ];
 const C={
  start:{prompt:F(1),hint:'Расскажи о плане или скажи, что ещё не решил. Дальше панда задаст вопрос по твоему ответу.',options:[[L(6),'cinema'],[L(7),'home'],[L(4),'unsure'],[L(21),'busy'],[L(20),'weather']]},
@@ -165,8 +171,8 @@ const C={
  end:{end:'Готово! Ты договорился о планах или предложил другой вариант.'}
 };
 const GR=[
- ['打算 · намерение','打算 + действие. Это уже обдуманный план, а не просто «хочу».',[6,7,8,9,10]],
- ['准备 · подготовка','准备 + действие: «собираюсь». 在准备 + предмет: «сейчас готовлю что-то».',[11,12,13,14,15]],
+ ['打算 · намерение','打算 + действие. Это намерение или план, не обязательно окончательный.',[6,7,8,9,10]],
+ ['准备 · подготовка','准备 + действие: «собираюсь». 在准备 + предмет: «сейчас готовлю что-то». 准备好了 — уже готов: 好 показывает результат.',[11,12,13,14,15]],
  ['如果…就… · условие','Если случится первое, произойдёт второе. В разговоре часто говорят 要是 вместо 如果.',[16,17,18,19,20]]
 ];
 
@@ -177,12 +183,17 @@ const attrs=['Панда на городской террасе','Друзья �
 const examples=[L(1),L(12),L(16)];
 const clusters=[['Спроси',0,5],['Намерения',5,10],['Подготовка',10,15],['Если…',15,20],['Время и планы',20,24],['Перенос',24,30],['Если что',30,37],['Договорились',37,40]];
 const KEY='panda-street-hsk2-l07-design-v1';
+const ORDER=[0,1,2,3,5,4,6,7];
 function read(k,d){try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch{return d}}
 function save(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}}
-let completed=new Set(read('done',[])), stage=-1, group=0, shown=-1, dialogue=0;
-let pinyin=true, translation=true, qi=0, quizFeedback=null, bi=0, picked=[], built=false, buildMessage='', challenge=0;
+let completed=new Set(read('done-learning-v2',[])), stage=-1, group=0, shown=-1, dialogue=0;
+heard=read('heard-v2',[false,false]);listenDone=read('listen-v2',[0,0]);
+let vTest=false, vIndex=Number(read('vIndex-v2',0)),vFeedback=null,storyFeedback='',storyValid=false;
+let mistakes=read('mistakes-v2',{words:0,listening:0,builder:0,challenge:0});
+function miss(k){mistakes[k]=(mistakes[k]||0)+1;save('mistakes-v2',mistakes)}
+let pinyin=true, translation=true, qi=listenDone[0]||0, quizFeedback=null, bi=0, picked=[], built=false, buildMessage='', challenge=0;
 let vocabPage=0,extra=false,grammar=-1,wordShown=-1, wordPinyin=false, wordTranslation=false, wordPlayer=null, wordVoiceNote='';
-let call='ready', showHint=false, callPath=[], ri=0, practiced=new Set(), recording=null, audioURL='', recStatus='', recNonce=0;
+let call='ready', showHint=false, callPath=[], ri=0, practiced=new Set(read('practice-v2',[])), recording=null, audioURL='', recStatus='', recNonce=0;
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const img=(key,alt='',cls='')=>'<img class="'+cls+'" src="'+ART[key]+'" alt="'+e(alt)+'">';
 const btn=(a,t,c='chip',extra='')=>'<button type="button" class="'+c+'" data-action="'+a+'" '+extra+'>'+t+'</button>';
@@ -194,7 +205,11 @@ const status=(s,wrong=false)=>'<div class="feedback '+(wrong?'wrong':'')+'" role
 const visual=(i,k)=>img(k||shots[i],attrs[i],'scene');
 const chips=(a,v)=>a.map((k,i)=>btn(k[0]+':'+i,e(k[1]),'chip'+(i===v?' active':'')).trim()).join('');
 const toggle=()=>'<div class="group">'+btn('py','Пиньинь','chip'+(pinyin?' active':''),'aria-pressed="'+pinyin+'"')+btn('ru','Перевод','chip'+(translation?' active':''),'aria-pressed="'+translation+'"')+'</div>';
-function finish(n){completed.add(n);save('done',[...completed]);}
+function finish(n){completed.add(n);save('done-learning-v2',[...completed]);}
+function glossary(){return '<details class="transcript"><summary>Слова для задания · Street Extra</summary>'+W.slice(15).map((w,i)=>'<div class="extra-gloss">'+e(w[0])+' · '+e(w[1])+' — '+e(w[2])+' '+playButton('gloss:'+(15+i),'🔊')+'</div>').join('')+'<p>把 + предмет + действие: 把计划取消 — отменить планы.</p></details>'}
+function wordQuestion(){const i=vIndex,correct=i%3,choices=[W[(i+5)%15][2],W[(i+9)%15][2]];choices.splice(correct,0,W[i][2]);return {i,correct,choices}}
+function storyCriteria(value){const t=String(value||'').trim(),han=(t.match(/\p{Script=Han}/gu)||[]).length,parts=t.split(/[。！？!?；;\n]+/).filter(x=>/\p{Script=Han}/u.test(x));return [han>=12&&parts.length>=3,/打算|准备|计划|想|要去|会/u.test(t),/跟|和|一起|一个人|\d|[一二三四五六七八九十两]点|上午|下午|晚上|早上/u.test(t),/如果|要是|不行|的话/u.test(t)&&/就|改天|再|换|取消|推迟/u.test(t)]}
+function blocked(n){return n===0?vIndex<15:n===2?listenDone.some((x,i)=>x<quizByDialogue[i].length):n===3?practiced.size<3:n===4?call!=='end'&&!completed.has(4):n===5?bi<B.length&&!completed.has(5):n===6?challenge<S.length&&!completed.has(6):n===7?!storyValid||ORDER.slice(0,7).some(i=>!completed.has(i)):false;}
 const L07_AUDIO={"F01":"./media/4a69095d6ec5276.mp3","F02":"./media/a94359d65965e2c.mp3","F03":"./media/c463d84c6fc5775.mp3","F04":"./media/20ff7a241f68a05.mp3","F05":"./media/fc7915fb34bb876.mp3","F06":"./media/b18bf44fe0e7f45.mp3","F07":"./media/73010723c01dd6a.mp3","F08":"./media/9649c0dec63f875.mp3","F09":"./media/a6300209627a6a3.mp3","P01":"./media/cc2dfb7f7616960.mp3","P02":"./media/77d6480486b92ca.mp3","P03":"./media/6acb7a7e5a9b57c.mp3","P04":"./media/ec2fc6a49aecd29.mp3","P05":"./media/42c7d510f675ae7.mp3","P06":"./media/694451d37dc5249.mp3","P07":"./media/8edca6e6a6ae9bb.mp3","P08":"./media/cc0cecbb52c0d17.mp3","P09":"./media/6446e7a1960f7b0.mp3","P10":"./media/1c21213438c3138.mp3","P11":"./media/62376d6cd7e3103.mp3","P12":"./media/77de1d348e302f7.mp3","P13":"./media/1039103305dfdb2.mp3","P14":"./media/010db5020727078.mp3","P15":"./media/31cc9af7c5e63ab.mp3","P16":"./media/33a6fd5a7439a65.mp3","P17":"./media/7656a727578ecdf.mp3","P18":"./media/a600575c3585c26.mp3","P19":"./media/2a03caed92eedd6.mp3","P20":"./media/b7a9113f8f96bda.mp3","P21":"./media/a81a074af977877.mp3","P22":"./media/eb71d6f312d98b2.mp3","P23":"./media/81acc5ca382dcee.mp3","P24":"./media/ebd94c9e0d2f6b1.mp3","P25":"./media/a1f8275fa6d3977.mp3","P26":"./media/3c71464a0931b56.mp3","P27":"./media/c160158bcca10f8.mp3","P28":"./media/ca928fce08a06f6.mp3","P29":"./media/18a1addaa652886.mp3","P30":"./media/10a9d6856f572a7.mp3","P31":"./media/15635cf17409147.mp3","P32":"./media/fcaaff467f7d80b.mp3","P33":"./media/5375c08c67193a4.mp3","P34":"./media/e8ca620b46e1c95.mp3","P35":"./media/6636df0043289f3.mp3","P36":"./media/7b6bb6c517c0838.mp3","P37":"./media/96bc2656f22889c.mp3","P38":"./media/a3d72d3c1eb0d50.mp3","P39":"./media/fd9508ab0b8b510.mp3","P40":"./media/08a55b134302548.mp3","W01":"./media/8b041f3fb34ba15.mp3","W02":"./media/8ceb265dc731b8b.mp3","W03":"./media/b62ebefc105c06f.mp3","W04":"./media/6f3d3b410378edc.mp3","W05":"./media/36f8c3fafd378fd.mp3","W06":"./media/74c7b31d88fd309.mp3","W07":"./media/575d494163ffdc4.mp3","W08":"./media/de64cf4a05bef58.mp3","W09":"./media/635e4f561a4613f.mp3","W10":"./media/ec5c0539e539169.mp3","W11":"./media/181566e0ede63e3.mp3","W12":"./media/90b3024e4a3aa7b.mp3","W13":"./media/753788ffd2858b7.mp3","W14":"./media/73c02a3783bec7f.mp3","W15":"./media/d8b13577a7735e5.mp3","W16":"./media/eb781fa8b276e0e.mp3","W17":"./media/25fb60775020e21.mp3","W18":"./media/0b0a0d6fb1224da.mp3","W19":"./media/019750343850bc8.mp3","W20":"./media/7b43542d3f408b7.mp3","W21":"./media/4eed5c8f03e0306.mp3","W22":"./media/fb2f56b67bb8555.mp3","W23":"./media/6cb4d8072d16736.mp3","W24":"./media/866b65dc798e21e.mp3","W25":"./media/b006071e43202d1.mp3"};
 const L07_MALE={"安排":"W01","打算":"W02","准备":"W03","明天":"W04","要是":"W05","下周":"W06","有空":"W07","计划":"W08","如果":"W09","就":"W10","改天":"W11","到时候":"W12","可能":"W13","决定":"W14","出发":"W15","后天":"W16","临时":"W17","取消":"W18","推迟":"W19","确定":"W20","看情况":"W21","说不准":"W22","提前":"W23","变化":"W24","来不及":"W25","明天有什么安排":"P01","你明天有空吗":"P02","你周末打算干嘛":"P03","我还没想好":"P04","到时候再说吧":"P05","我打算去看电影":"P06","我打算在家休息":"P07","我打算下周去北京":"P08","你打算跟谁去":"P09","我不打算出门":"P10","我准备去买点儿东西":"P11","我准备在家做饭":"P12","你准备几点出发":"P13","我在准备明天的东西":"P14","我准备好了":"P15","如果明天有空，我就去公园":"P16","如果下雨，咱们就改天吧":"P17","如果你想去，我就陪你去":"P18","如果我没空，我就告诉你":"P19","要是明天不下雨，咱们就出去玩吧":"P20","我明天可能没空":"P21","我还没决定去哪儿":"P22","咱们明天八点出发吧":"P23","要是你有空，咱们就一起去":"P24","我临时有点事儿":"P25","咱们把计划取消吧":"P26","能不能推迟半个小时":"P27","时间还没确定":"P28","看情况吧":"P29","现在还说不准":"P30","有事儿就提前告诉我":"P31","计划可能会有变化":"P32","再不出发就来不及了":"P33","我打算跟朋友去":"P34","我准备提前出发":"P35","如果计划有变化，我就给你打电话":"P36","要是来不及，咱们就坐出租车吧":"P37","那咱们就这么定了":"P38","我打算一个人去":"P39","我准备后天再决定":"P40"};
 const L07_FEMALE={"明天有什么安排":"F01","你打算跟谁去":"F02","要是明天不下雨，咱们就出去玩吧":"F03","到时候再说吧":"F04","能不能推迟半个小时":"F05","有事儿就提前告诉我":"F06","你准备几点出发":"F07","那你准备在家做什么":"F08","那咱们怎么办":"F09"};
@@ -211,12 +226,13 @@ function go(n){cleanup();extra=false;group=0;vocabPage=0;grammar=-1;stage=n;quiz
 function render(){
  if(stage<0){root.className='pc-host';root.innerHTML=globalThis.PandaStreetUnifiedCover.render(7,completed.size*12.5);return;}
  root.className='shell';
- const lock=(stage===2&&qi<quizByDialogue[dial].length)||(stage===3&&practiced.size<3)||(stage===5&&bi<B.length)||(stage===6&&challenge<S.length);
- root.innerHTML='<header class="top">'+btn('cover','‹','round','aria-label="На обложку"')+'<div><b>Panda Street<span class="accent"> · HSK2</span></b><div class="subbar"><i style="width:'+((stage+1)*12.5)+'%"></i></div></div><span class="step">'+(stage+1)+'/8</span></header>'+
+ const lock=blocked(stage),position=ORDER.indexOf(stage);
+ root.innerHTML='<header class="top">'+btn('cover','‹','round','aria-label="На обложку"')+'<div><b>Panda Street<span class="accent"> · HSK2</span></b><div class="subbar"><i style="width:'+((position+1)*12.5)+'%"></i></div></div><span class="step">'+(position+1)+'/8</span></header>'+
   '<section class="stage" data-stage="'+stage+'"><h2 tabindex="-1">'+e(names[stage])+'</h2>'+screens[stage]()+'</section><footer class="nav">'+
-  (stage>0 ?btn('go:'+(stage-1),'Назад','muted'):'')+btn('next',stage===7?'Завершить урок':'Дальше →','primary',lock?'disabled':'')+'</footer>';
+  (position>0 ?btn('go:'+ORDER[position-1],'Назад','muted'):'')+btn('next',stage===7?'Завершить урок':'Дальше →','primary',lock?'disabled':'')+'</footer>';
 }
 function vocabulary(){
+ if(vTest){if(vIndex>=15)return visual(0)+status('Все 15 основных слов проверены.')+btn('vTest','Вернуться к словам','muted');const q=wordQuestion();return visual(0)+note('Проверка слов · '+(vIndex+1)+'/15')+card([W[q.i][0],'',''],false)+playButton('gloss:'+q.i)+q.choices.map((x,i)=>btn('vAnswer:'+i,e(x),'card',vFeedback?.ok?'disabled':'')).join('')+(vFeedback?status(vFeedback.text,!vFeedback.ok):'')+(vFeedback?.ok?btn('vContinue','Следующее слово →','primary'):'')+btn('vTest','Повторить слова','muted');}
  const base=extra?15:0,end=extra?25:15, pages=Math.ceil((end-base)/5),start=base+vocabPage*5;
  return visual(0)+note('Нажми на карточку, чтобы услышать слово. Пиньинь и перевод открываются по нажатию.')+
  '<div class="group">'+btn('extra',extra?'Основные слова · 15':'Street Extra · 10','chip muted')+
@@ -226,7 +242,7 @@ function vocabulary(){
     ((wordTranslation||wordShown===start+i)?'<span class="ru">'+e(w[2])+'</span>':''),'card')).join('')+'</div>'+
  '<div class="group">'+btn('wordPy','Пиньинь','chip'+(wordPinyin?' active':''),'aria-pressed="'+wordPinyin+'"')+
  btn('wordRu','Перевод','chip'+(wordTranslation?' active':''),'aria-pressed="'+wordTranslation+'"')+
- '</div><div class="note" role="status" id="word-voice-status">'+e(wordVoiceNote)+'</div>';
+ '</div><div class="note" role="status" id="word-voice-status">'+e(wordVoiceNote)+'</div>'+btn('vTest',vIndex>=15?'Слова проверены · 15/15':'Проверить слова · '+vIndex+'/15','primary');
 }
 function phrases(){
  const [name,start,end]=clusters[group];
@@ -242,11 +258,11 @@ function listening(){
  const D=dialogues[dial], Q=quizByDialogue[dial];
  const [who,rep]=dialogues[dial][dialogue];
  return visual(2)+'<div class="group">'+dialogues.map((_,i)=>btn('dial:'+i,'Диалог '+(i+1),'chip'+(i===dial?' active':''))).join('')+'</div>'+
- note('Сначала прослушай диалог, затем ответь на четыре вопроса.')+
+ note('Пройди оба диалога. Диалог 1: '+listenDone[0]+'/4 · Диалог 2: '+listenDone[1]+'/4')+glossary()+
  btn('say','▶ Слушать диалог','primary')+playButton('stopAudio','■ Стоп')+'<div class="powered" id="speech-status" role="status"></div>'+
  '<details class="transcript"><summary>Открыть текст диалога</summary><div class="group">'+btn('linePrev','←','chip','aria-label="Предыдущая реплика"')+
  '<span class="chip">'+(dialogue+1)+'/'+dialogues[dial].length+' · '+who+'</span>'+btn('lineNext','→','chip','aria-label="Следующая реплика"')+'</div>'+card(rep)+playButton('sayTurn')+'</details>'+
- (!heard[dial]?note('Вопросы откроются после прослушивания.'):qi<Q.length?question(quizByDialogue[dial][qi]):status('Готово: четыре вопроса пройдены.'));
+ (!heard[dial]?note('Вопросы откроются после прослушивания.'):qi<Q.length?question(quizByDialogue[dial][qi]):status('Готово: четыре вопроса пройдены.')+(listenDone[1-dial]<4?btn('dial:'+(1-dial),'Перейти к другому диалогу','primary'):''));
 }
 
 function question(q){return '<strong>'+e(q.prompt)+'</strong><div class="options">'+q.choices.map((x,i)=>btn('answer:'+i,typeof x==='string'?e(x):line(x,false),'card',quizFeedback?.ok?'disabled':'')).join('')+'</div>'+
@@ -254,7 +270,7 @@ function question(q){return '<strong>'+e(q.prompt)+'</strong><div class="options
 function pronunciation(){
  return visual(3)+toggle()+note('Послушай образец, повтори фразу и сравни свою запись. Автоматической оценки тонов пока нет.')+
  '<div class="group">'+examples.map((_,i)=>btn('example:'+i,'Фраза '+(i+1),'chip'+(ri===i?' active':''))).join('')+'</div>'+card(examples[ri])+playButton('sayExample')+
- '<div class="group">'+btn('rec',recording?'■ Стоп':'Записать себя','muted')+btn('practiced','Я повторил · '+practiced.size+'/3','chip')+'</div>'+
+ '<div class="group">'+btn('rec',recording?'■ Стоп':'Записать себя','muted')+btn('practiced',audioURL?'Отметить повторение · '+practiced.size+'/3':'Самопроверка без записи · '+practiced.size+'/3','chip')+'</div>'+
  (audioURL?'<audio class="recording" aria-label="Прослушать свою запись" src="'+e(audioURL)+'" controls></audio>':'')+(recStatus?status(recStatus):'');
 }
 function conversation(){
@@ -264,21 +280,21 @@ function conversation(){
  '<div class="group">'+btn('redo','Попробовать другой ответ','muted')+'</div>'+callPath.map(turn=>card(turn)).join('');
  return '<div class="call-canvas">'+img('active','Утверждённая панда в звонке')+'<h3>Panda AI Street</h3>'+card(state.prompt)+playButton('sayPrompt','🔊 Повторить вопрос')+
  '<div class="call-control">'+btn('hint','Подсказка','gold')+btn('hang','Завершить','red')+'</div></div>'+
- (showHint?note(state.hint):'')+toggle()+'<div class="options">'+state.options.map((x,i)=>'<div>'+btn('reply:'+i,line(x[0],showHint),'card')+(showHint?playButton('sayOption:'+i):'')+'</div>').join('')+'</div>';
+ (showHint?note(state.hint)+glossary():'')+toggle()+'<div class="options">'+state.options.map((x,i)=>'<div>'+btn('reply:'+i,line(x[0],showHint),'card')+(showHint?playButton('sayOption:'+i):'')+'</div>').join('')+'</div>';
 }
 function builder(){
  if(bi===B.length)return visual(5)+status('Готово: собраны все '+B.length+' фраз.');
  const item=B[bi];
- return visual(5)+note('Фраза '+(bi+1)+'/'+B.length+' · '+item.phrase[2])+
+ return visual(5)+note('Фраза '+(bi+1)+'/'+B.length+' · '+item.phrase[2])+(bi>=8?glossary():'')+
  '<div class="builder-line" aria-label="Собранная фраза" lang="zh-Hans">'+(picked.length?e(picked.map(i=>item.parts[i]).join(' ')):'…')+'</div>'+
  '<div class="group">'+item.order.map(i=>btn('token:'+i,e(item.parts[i]),'chip token',picked.includes(i)||built?'disabled':'')).join('')+'</div>'+
  (built?card(item.phrase)+playButton('sayBuild')+btn('nextBuild','Следующая фраза →','primary'):('<div class="group">'+btn('undo','Убрать последнее','chip')+btn('check','Проверить','primary',!picked.length?'disabled':'')+'</div>'))+
  (buildMessage?status(buildMessage,!built):'');
 }
-function streetChallenge(){return visual(6)+note('Три ситуации. Выбери не самое буквальное, а уместное высказывание.')+(challenge<S.length?question(S[challenge]):status('Готово. Ты умеешь рассказать о планах и предложить другой вариант.'));}
+function streetChallenge(){return visual(6)+note('Ситуация '+Math.min(challenge+1,S.length)+'/'+S.length+'. Выбери уместное высказывание.')+glossary()+(challenge<S.length?question(S[challenge]):status('Готово. Все восемь ситуаций пройдены.'));}
 function story(){return visual(7)+note('Расскажи, что собираешься делать завтра и с кем. Добавь, как поменяешь планы, если не получится.')+
  '<label for="story">Три короткие реплики по-китайски</label><textarea class="story" id="story" placeholder="我明天打算……。如果……，我就……。">'+e(read('story',''))+'</textarea>'+
- '<ul class="done-list"><li>Сказать, что собираешься делать</li><li>Добавить, с кем или во сколько</li><li>Предложить другой план при условии</li></ul>'+note('Отмечено этапов: '+completed.size+'/8. Можно вернуться к любому этапу с обложки.');}
+ '<ul class="done-list"><li>Сказать, что собираешься делать</li><li>Добавить, с кем или во сколько</li><li>Предложить другой план при условии</li></ul>'+btn('storyCheck','Проверить структуру','primary')+(storyFeedback?'<div class="story-result">'+status(storyFeedback,!storyValid)+'</div>':'')+note('Проверка ориентировочная: наличие трёх реплик и нужных конструкций, не оценка грамматики.')+note('Ошибки за попытки: слова '+mistakes.words+' · аудирование '+mistakes.listening+' · конструктор '+mistakes.builder+' · Challenge '+mistakes.challenge)+note('Пройдено: '+completed.size+'/8. Для завершения нужны все предыдущие этапы.');}
 const screens=[vocabulary,phrases,listening,pronunciation,conversation,builder,streetChallenge,story];
 async function record(){
  if(recording){const r=recording;recording=null;r.stop();render();return}
@@ -296,19 +312,24 @@ async function record(){
   setTimeout(()=>{if(recording===r){recording=null;r.stop()}},12000);
  }catch{stream?.getTracks().forEach(t=>t.stop());if(nonce!==recNonce)return;recording=null;recStatus='Нет доступа к микрофону. Можно повторить фразу без записи.';render()}
 }
-root.addEventListener('input',ev=>{if(ev.target.id==='story')save('story',ev.target.value)});
+root.addEventListener('input',ev=>{if(ev.target.id==='story'){save('story',ev.target.value);storyValid=false;storyFeedback='';completed.delete(7);save('done-learning-v2',[...completed]);const b=root.querySelector('[data-action="next"]');if(b)b.disabled=true;root.querySelector('.story-result')?.remove()}});
 root.addEventListener('click',ev=>{
  const el=ev.target.closest('button[data-action]');if(!el)return;
  const [action,num]=el.dataset.action.split(':'), i=Number(num);
  switch(action){
   case 'cover':return go(-1);
   case 'go':return go(i);
-  case 'next':finish(stage);return go(stage===7?-1:stage+1);
+  case 'next':if(blocked(stage))return;finish(stage);return go(stage===7?-1:ORDER[ORDER.indexOf(stage)+1]);
+  case 'vTest':vTest=!vTest;vFeedback=null;stopSay();break;
+  case 'vAnswer':{if(vIndex>=15||vFeedback?.ok)return;const q=wordQuestion();if(i!==q.correct)miss('words');vFeedback={ok:i===q.correct,text:i===q.correct?'Верно: '+W[q.i][0]+' — '+W[q.i][2]:'Не совсем. Прослушай слово и попробуй снова.'};break;}
+  case 'vContinue':if(!vFeedback?.ok)return;vIndex++;save('vIndex-v2',vIndex);vFeedback=null;break;
+  case 'gloss':return sayLine(W[i]);
+  case 'storyCheck':{const criteria=storyCriteria(read('story',''));storyValid=criteria.every(Boolean);storyFeedback=storyValid?'Структура подходит. Проверь смысл и произношение самостоятельно.':'Дополни: '+['три китайские реплики','намерение или план','с кем или во сколько','условие и другой план'].filter((_,j)=>!criteria[j]).join('; ')+'.';break;}
   case 'word':wordShown=wordShown===i?-1:i;sayLine(W[i]);break;
   case 'vPage':vocabPage=i;wordShown=-1;stopSay();break;
   case 'extra':extra=!extra;vocabPage=0;group=extra?5:0;grammar=-1;shown=-1;wordShown=-1;stopSay();break;
   case 'grammar':grammar=grammar===i?-1:i;shown=-1;break;
-  case 'dial':dial=i;dialogue=0;qi=0;quizFeedback=null;stopSay();break;
+  case 'dial':dial=i;dialogue=0;qi=listenDone[i]||0;quizFeedback=null;stopSay();break;
   case 'wordPy':wordPinyin=!wordPinyin;break;
   case 'wordRu':wordTranslation=!wordTranslation;break;
   case 'group':group=i;grammar=-1;shown=-1;break;
@@ -317,9 +338,9 @@ root.addEventListener('click',ev=>{
   case 'ru':translation=!translation;break;
   case 'linePrev':dialogue=(dialogue+dialogues[dial].length-1)%dialogues[dial].length;render();root.querySelector('details').open=true;return;
   case 'lineNext':dialogue=(dialogue+1)%dialogues[dial].length;render();root.querySelector('details').open=true;return;
-  case 'answer':{const q=stage===2?quizByDialogue[dial][qi]:S[challenge];if(q){quizFeedback={ok:q.right===i,text:q.right===i?'Верно. '+q.why:'Попробуй ещё раз.'};if(stage===6&&q.right===i)sayLine(q.choices[i]);}break;}
-  case 'continue':if(!quizFeedback?.ok)return;if(stage===2)qi++;else challenge++;quizFeedback=null;break;
-  case 'say':{const d=dial;sayStatus('Воспроизведение диалога…');return sayClips(dialogues[d].map(([who,line])=>clipFor(line,who==='小林'?'female':'male')),()=>{if(stage!==2||d!==dial)return;heard[d]=true;render();});}
+  case 'answer':{const q=stage===2?quizByDialogue[dial][qi]:S[challenge];if(q&&!quizFeedback?.ok){if(q.right!==i)miss(stage===2?'listening':'challenge');quizFeedback={ok:q.right===i,text:q.right===i?'Верно. '+q.why:'Попробуй ещё раз.'};if(stage===6&&q.right===i)sayLine(q.choices[i]);}break;}
+  case 'continue':if(!quizFeedback?.ok)return;if(stage===2){qi++;listenDone[dial]=qi;save('listen-v2',listenDone)}else challenge++;quizFeedback=null;break;
+  case 'say':{const d=dial;sayStatus('Воспроизведение диалога…');return sayClips(dialogues[d].map(([who,line])=>clipFor(line,who==='小林'?'female':'male')),()=>{if(stage!==2||d!==dial)return;heard[d]=true;save('heard-v2',heard);render();});}
   case 'stopAudio':stopSay();sayStatus('');return;
   case 'sayTurn':return sayLine(dialogues[dial][dialogue][1],dialogues[dial][dialogue][0]==='小林'?'female':'male');
   case 'sayExample':return sayLine(examples[ri]);
@@ -327,7 +348,7 @@ root.addEventListener('click',ev=>{
   case 'sayPrompt':return sayLine(C[call].prompt,'female');
   case 'sayOption':return sayLine(C[call].options[i][0]);
   case 'example':cleanup();ri=i;break;
-  case 'practiced':practiced.add(ri);ri=(ri+1)%examples.length;cleanup();break;
+  case 'practiced':practiced.add(ri);save('practice-v2',[...practiced]);ri=(ri+1)%examples.length;cleanup();break;
   case 'rec':stopSay();return record();
   case 'pickUp':call='start';showHint=false;callPath=[];render();return sayLine(C[call].prompt,'female');
   case 'hang':stopSay();call='ready';showHint=false;callPath=[];break;
@@ -336,7 +357,7 @@ root.addEventListener('click',ev=>{
   case 'reply':{const s=C[call];if(!s?.options?.[i])return;const answer=s.options[i][0];callPath.push(s.prompt,answer);call=s.options[i][1];showHint=false;if(C[call].end)finish(4);render();return sayClips([clipFor(answer),...(C[call].prompt?[clipFor(C[call].prompt,'female')]:[])]);}
   case 'token':if(!picked.includes(i))picked.push(i);buildMessage='';break;
   case 'undo':picked.pop();buildMessage='';break;
-  case 'check':built=picked.length===B[bi].parts.length&&picked.every((v,i)=>v===i);buildMessage=built?'Верно!':'Порядок пока не совпадает. Можно убрать последнее слово.';break;
+  case 'check':{if(built)return;const parts=B[bi].parts;built=picked.length===parts.length&&picked.every((v,i)=>v===i);if(!built)miss('builder');const wrong=picked.findIndex((v,i)=>v!==i);buildMessage=built?'Верно!':wrong>=0?'Проверь позицию '+(wrong+1)+': здесь нужно «'+parts[wrong]+'».':'Фраза ещё не закончена.';break;}
   case 'nextBuild':if(!built)return;bi++;picked=[];built=false;buildMessage='';break;
   default:return;
  }
