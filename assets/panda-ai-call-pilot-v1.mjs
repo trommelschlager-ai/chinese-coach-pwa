@@ -3,7 +3,7 @@ import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=4';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout} from './panda-ai-call-reference-v3.mjs?v=9';
+import {applyApprovedCallLayout} from './panda-ai-call-reference-v3.mjs?v=10';
 const params=new URLSearchParams(location.search);
 const route=resolveLessonCall(location.search);
 const hsk2=route?.level===2;
@@ -32,7 +32,7 @@ async function mount(){
  <div class="pgc-question" aria-live="polite" aria-atomic="true"><strong lang="zh-CN" class="pgc-zh"></strong><span class="pgc-py"></span><span class="pgc-ru"></span><small class="pgc-missing" hidden>Для этой фразы пока нет MP3</small></div>
  <div class="pgc-actions" role="group" aria-label="Помощь в разговоре"><button type="button" class="pgc-pinyin-toggle" aria-pressed="true" aria-label="Пиньинь"><i aria-hidden="true">ā</i><span>Пиньинь</span></button><button type="button" class="pgc-translation-toggle" aria-pressed="true" aria-label="Перевод"><i aria-hidden="true">文</i><span>Перевод</span></button><button type="button" class="pgc-repeat" aria-label="Повторить"><i aria-hidden="true">↻</i><span>Повторить</span></button><button type="button" class="pgc-hint" aria-label="Подсказка и примеры" aria-haspopup="dialog"><i aria-hidden="true">💡</i><span>Подсказка</span></button><button type="button" class="pgc-speed" aria-label="Скорость 1×"><i aria-hidden="true">◴</i><span>Скорость 1×</span></button></div>
  <div class="pgc-calls"><button type="button" class="pgc-round pgc-speak"><img src="${art}speak.webp" alt=""><span>Говорить</span></button><button type="button" class="pgc-round pgc-speaker" aria-label="Выключить громкую связь" aria-pressed="true"><span class="pgc-speaker-disk" aria-hidden="true">🔊</span><span>Динамик</span></button><button type="button" class="pgc-round pgc-hangup"><img src="${art}hangup.webp" alt=""><span>Завершить</span></button></div>
- <details class="pgc-text"><summary>Ответить текстом / помощь</summary><form><input maxlength="160" lang="zh-CN" aria-label="Ответ по-китайски" placeholder="Напиши по-китайски…"><button type="submit">Отправить</button></form><p class="pgc-voice-transcript" aria-live="polite"></p><p class="pgc-status" role="status"></p><p class="pgc-feedback"></p></details><div class="pgc-tone-summary" hidden aria-live="polite"></div>
+ <details class="pgc-text"><summary>Ответить текстом / помощь</summary><form><input maxlength="160" lang="zh-CN" aria-label="Ответ по-китайски" placeholder="Напиши по-китайски…"><button type="submit">Отправить</button></form><p class="pgc-voice-transcript" aria-live="polite"></p><p class="pgc-status" role="status"></p><p class="pgc-feedback"></p></details><p class="pgc-own-line" hidden aria-live="polite" style="margin:3px 0;overflow-wrap:anywhere;color:#ffe1a0"></p><div class="pgc-tone-summary" hidden aria-live="polite"></div>
  </div>
  <p class="pgc-art-warning" hidden>Тестовый экран: графика ещё не импортирована.</p>
  <img class="pgc-wave" src="${art}wave.webp" alt="">
@@ -327,7 +327,7 @@ async function mount(){
   const details=q('.pgc-text');details.open=true;details.querySelector('input').focus({preventScroll:true});
  };
  hints.addEventListener('close',()=>{if(previewing)bridge()?.callPilot?.pause();previewing=false;if(!writingFromHints)q('.pgc-speak').focus({preventScroll:true});writingFromHints=false});
- q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';input.blur();q('.pgc-text').open=false;bridge().send(value);refresh()}};
+ q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';input.blur();q('.pgc-text').open=false;bridge().send(value);const echo=q('.pgc-own-line');echo.textContent='Ты: '+value;echo.hidden=false;refresh()}};
  timer=setInterval(refresh,200);refresh();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ringer.stop();else if(root.dataset.phase==='incoming'&&!ringer.isActive())beginRinging()});
  window.addEventListener('pagehide',()=>{clearInterval(timer);ringer.stop();bridge()?.callPilot?.hangup()},{once:true});

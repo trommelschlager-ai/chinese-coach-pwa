@@ -346,7 +346,7 @@ function pronunciation(){
 function conversation(){
  if(call10.phase!=='off')return renderVoiceCall();
  if(call==='ready')return coverArt()+note('Друг написал тебе. Как ответишь?')+
- group(btn('callText','Переписка','chip')+btn('callVoice','Позвонить Panda AI Street','primary'))+
+ group(btn('callVoice','Позвонить Panda AI Street','primary'))+
  note(call10.completed?'Звонок завершён. Можно продолжить урок или позвонить ещё раз.':'Переписка с готовыми ответами или голосовой звонок по теме урока.');
  if(call==='end')return coverArt()+note('Разговор завершён. Можно попробовать другой вариант.')+btn('callAgain','Ещё раз')+turns.map(p=>card(p)).join('');
  const x=D8.call.nodes[call];
@@ -380,7 +380,7 @@ const L10_ROUNDS=[
 ];
 const L10_FINAL=19;
 const voiceNorm=s=>String(s??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'').replace(/[剛沒語發現點電個會兒樣嗎給見話聽傳嗎後這說][\uFE00-\uFE0F]?/gu,c=>({'剛':'刚','沒':'没','語':'语','發':'发','現':'现','點':'点','電':'电','個':'个','會':'会','兒':'儿','樣':'样','嗎':'吗','給':'给','見':'见','話':'话','聽':'听','傳':'传','後':'后','這':'这','說':'说'}[c[0]]||c));
-const call10={phase:'off',i:0,stamp:0,time:0,clock:null,speech:null,speechTimer:null,promptTimer:null,hint:false,compose:false,seen:'',typed:'',note:'',busy:false,completed:false};
+const call10={menu:false,phase:'off',i:0,stamp:0,time:0,clock:null,speech:null,speechTimer:null,promptTimer:null,hint:false,compose:false,seen:'',typed:'',note:'',busy:false,completed:false};
 function voiceStatus(value){call10.note=value;const node=root.querySelector('.l10-status');if(node)node.textContent=value;}
 function stopVoiceMic(){
  clearTimeout(call10.speechTimer);call10.speechTimer=null;const old=call10.speech;call10.speech=null;
@@ -398,7 +398,7 @@ function clearVoiceCall(){
 }
 function openVoiceCall(){
  stopLessonAudio();clearVoiceCall();
- Object.assign(call10,{phase:'incoming',i:0,completed:false,hint:false,compose:false,typed:'',seen:'',note:''});
+ Object.assign(call10,{phase:'incoming',i:0,menu:false,completed:false,hint:false,compose:false,typed:'',seen:'',note:''});
  render(false);
 }
 function finishVoiceCall(success=false){
@@ -446,7 +446,8 @@ function acceptedVoiceReply(t){
  return exact.includes(normalized)||exact.includes(normalized.replace(/[呀啊啦呢]$/,''));
 }
 function processVoiceReply(t,source){
- if(call10.phase!=='active'||call10.busy||call10.i>=L10_ROUNDS.length)return;
+ if(call10.phase!=='active'||call10.i>=L10_ROUNDS.length)return;
+ if(call10.busy)cancelVoicePrompt();
  stopVoiceMic();const text=String(t||'').trim().slice(0,120);
  call10.seen=text;
  if(!text||!acceptedVoiceReply(text)){
@@ -496,21 +497,23 @@ function startVoiceMic(){
  }catch{recover('Микрофон не запустился. Проверь разрешение или напиши ответ.');}
 }
 function renderVoiceCall(){
- const img='<img class="l10-portrait" src="'+ART8.call+'" alt="Панда Street с телефоном">';
+ const img='<img class="l10-portrait" src="../assets/panda-street-call-active-approved.webp" alt="Панда Street в тёмных очках">';
  const art='<div class="l10-call-art">'+img+'</div>';
  if(call10.phase==='incoming')return '<section class="l10-call"><h3>Входящий звонок</h3><p class="l10-brand">Panda AI Street</p>'+art+
   '<p>Урок 10 · Переписка и голосовые</p><div class="l10-controls incoming">'+btn('voiceDecline','Отклонить','l10-btn stop')+btn('voiceAccept','Ответить','l10-btn talk')+'</div></section>';
  const finished=call10.i>=L10_ROUNDS.length;
  const target=finished?L10_FINAL:L10_ROUNDS[call10.i].prompt;
  const hint=!finished&&call10.hint?'<div class="l10-hints"><b>Можно ответить так:</b>'+L10_ROUNDS[call10.i].examples.map((n,i)=>btn('voiceExample:'+i,line(P(n),true),'l10-answer')).join('')+'</div>':'';
- const compose=!finished&&call10.compose?'<div class="l10-compose"><label for="l10-typed">Твой ответ</label><div><input id="l10-typed" lang="zh-Hans" maxlength="120" value="'+e(call10.typed)+'" placeholder="Китайский ответ"><button type="button" class="chip" data-action="voiceSend">Отправить</button></div></div>':'';
+ const compose=!finished&&call10.compose?'<div class="l10-compose"><label for="l10-typed">Твой ответ</label><div><input id="l10-typed" lang="zh-Hans" maxlength="120" value="'+e(call10.typed)+'" placeholder="Китайский ответ"><button type="button" class="chip" data-action="voiceSend">Отправить</button><button type="button" class="chip" data-action="voiceCompose" aria-label="Закрыть поле ввода">×</button></div></div>':'';
  const controls=finished?btn('voiceHang','Вернуться к уроку','l10-btn stop'):
-  btn('voiceMic',call10.speech?'Стоп':'Говорить','l10-btn talk')+btn('voiceHint','Подсказка','l10-btn hint',call10.busy?'disabled':'')+btn('voiceHang','Завершить','l10-btn stop');
+  btn('voiceMic',call10.speech?'Стоп':'Говорить','l10-btn talk')+btn('voiceHint','Подсказка','l10-btn hint')+btn('voiceHang','Завершить','l10-btn stop');
  return '<section class="l10-call"><div class="l10-call-head"><b>Panda AI Street</b><small class="l10-clock">'+clockString()+'</small></div>'+art+
-  '<div class="l10-prompt">'+line(P(target),call10.hint)+btn('voiceReplay','↻','chip','aria-label="Повторить реплику" '+(call10.speech||call10.busy?'disabled':''))+'</div>'+
+  '<div class="l10-prompt">'+line(P(target),call10.hint)+'</div>'+
   (call10.seen?'<p class="l10-seen">Твой ответ: '+e(call10.seen)+'</p>':'')+
-  '<p class="l10-status" role="status">'+e(call10.note)+'</p><div class="l10-controls">'+controls+'</div>'+
-  (!finished?btn('voiceCompose',call10.compose?'Скрыть поле':'Написать','chip',call10.busy?'disabled':''):'')+hint+compose+
+  '<p class="l10-status" role="status">'+e(call10.note)+'</p>'+
+  (!finished?btn('voiceMenu','⋯','chip','aria-label="Меню звонка" aria-expanded="'+call10.menu+'"'):'')+
+  (call10.menu&&!finished?'<div class="l10-menu">'+btn('voiceCompose',call10.compose?'Скрыть поле':'Написать','chip')+btn('voiceReplay','Повторить','chip',call10.speech||call10.busy?'disabled':'')+'</div>':'')+hint+compose+
+  '<div class="l10-controls">'+controls+'</div>'+
   '<p class="l10-footnote">Учебный звонок по теме урока. Распознавание браузера может использовать интернет. Тоны здесь не оцениваются.</p></section>';
 }
 
@@ -560,7 +563,8 @@ root.addEventListener('click',event=>{
   case'voiceReplay':return voicePlayPrompt();
   case'voiceMic':return startVoiceMic();
   case'voiceHint':call10.hint=!call10.hint;break;
-  case'voiceCompose':call10.compose=!call10.compose;break;
+  case'voiceMenu':call10.menu=!call10.menu;break;
+  case'voiceCompose':call10.menu=false;call10.compose=!call10.compose;break;
   case'voiceSend':return processVoiceReply(call10.typed,'typed');
   case'voiceExample':{const n=L10_ROUNDS[call10.i]?.examples[i];if(n)return processVoiceReply(P(n)[0],'example');return;}case'callAgain':call='ready';turns=[];showHint=false;break;case'callHint':showHint=!showHint;break;case'hang':call='end';break;
   case'reply':{const n=D8.call.nodes[call],o=n?.options?.[i];if(o){turns.push(P(n.prompt),o.line||P(o.phrase));call=o.next;showHint=false;}break}

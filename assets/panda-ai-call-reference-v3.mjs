@@ -108,7 +108,13 @@ function applyNew(root){
  }
  const mic=q('.pgc-speak');const micGlyph=document.createElement('i');micGlyph.className='pgc-ref-mic-glyph';micGlyph.setAttribute('aria-hidden','true');micGlyph.innerHTML='<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="2" width="10" height="19" rx="5" fill="white"/><path d="M7 14v2a9 9 0 0 0 18 0v-2M16 25v5M10 30h12" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>';mic.prepend(micGlyph);
  const details=q('.pgc-text'),form=q('.pgc-text form'),feedback=q('.pgc-feedback'),status=q('.pgc-status');const textPanel=document.createElement('div');textPanel.className='pgc-ref-text-panel';textPanel.append(form);details.append(textPanel);
- const responsePanel=document.createElement('div');responsePanel.className='pgc-ref-response';const toneSummary=q('.pgc-tone-summary');responsePanel.append(q('.pgc-voice-transcript'),toneSummary,status,feedback);q('.pgc-active').append(responsePanel);
+ const closeField=document.createElement('button');
+ closeField.type='button';closeField.className='pgc-close-field';closeField.textContent='×';
+ closeField.setAttribute('aria-label','Закрыть поле ввода');
+ Object.assign(closeField.style,{width:'auto',minWidth:'32px',padding:'0 5px',color:'#ffe1a0',background:'#17202b'});
+ closeField.onclick=()=>{input.blur();details.open=false;trigger.focus({preventScroll:true})};
+ form.append(closeField);
+ const responsePanel=document.createElement('div');responsePanel.className='pgc-ref-response';const toneSummary=q('.pgc-tone-summary');responsePanel.append(q('.pgc-own-line'),q('.pgc-voice-transcript'),toneSummary,status,feedback);q('.pgc-active').append(responsePanel);
  const input=form.querySelector('input');let lockedHeight=0,lockedWidth=0,footerTop=0,responseTop=0;
  function pinScene(){if(lockedHeight)return;lockedHeight=root.clientHeight;lockedWidth=root.clientWidth;if(!lockedHeight)return;root.style.height=lockedHeight+'px';root.style.bottom='auto';}
  function placeComposer(){if(!footerTop)return;const vv=window.visualViewport;const visibleBottom=Math.min(root.clientHeight,(vv?vv.offsetTop+vv.height:window.innerHeight)-screen.getBoundingClientRect().top);const keyboard=lockedHeight>0&&visibleBottom<lockedHeight-90;root.dataset.keyboardOpen=String(keyboard);const panelH=details.open?Math.max(46,textPanel.offsetHeight):46;const y=keyboard?Math.max(6,Math.min(responseTop,visibleBottom-panelH-8)):Math.max(responseTop,footerTop-panelH-4);textPanel.style.top=y+'px';responsePanel.style.top=responseTop+'px';responsePanel.style.height=Math.max(0,footerTop-responseTop-5)+'px';}

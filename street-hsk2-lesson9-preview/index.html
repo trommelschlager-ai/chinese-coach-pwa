@@ -127,7 +127,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #8636ac;outline-offset:2p
 .s8 h2{font-size:clamp(19px,5.6vw,25px)}
 .s8 .draft8{color:#604759}
 @media(max-height:650px){.s8 .scene{height:90px}.s8 .card{padding:7px 10px}.s8 .chips8{margin:6px 0}}
-#listen9{display:block;width:100%;height:clamp(136px,23dvh,200px);object-fit:contain;background:#30243a;border-radius:16px;margin-bottom:7px}.s8 .caption9{border:1px solid #eac8de;background:#fff7fc;border-radius:13px;padding:7px 10px;color:#452038;margin:5px 0}.s8 .caption9[hidden]{display:none}.s8 .caption9 strong,.s8 .caption9 span{display:block}.s8 .caption9 strong{font-size:20px}.s8 .caption9 span{font-size:13px}.s8 .subtitle9{display:block;margin:5px 0}</style></head><body><main id="app"></main><script>
+#listen9{display:block;width:100%;height:clamp(136px,23dvh,200px);object-fit:contain;background:#30243a;border-radius:16px;margin-bottom:7px}.s8 .caption9{border:1px solid #eac8de;background:#fff7fc;border-radius:13px;padding:7px 10px;color:#452038;margin:5px 0}.s8 .caption9[hidden]{display:none}.s8 .caption9 strong,.s8 .caption9 span{display:block}.s8 .caption9 strong{font-size:20px}.s8 .caption9 span{font-size:13px}.s8 .subtitle9{display:block;margin:5px 0}</style><link rel="stylesheet" href="../assets/panda-street-call-standard-v1.css?v=7"><link rel="stylesheet" href="../assets/panda-street-call-rollout-v1.css?v=3"><script defer src="../assets/panda-street-call-motion-v1.js?v=6"></script><script defer src="../assets/panda-street-call-rollout-v1.js?v=unified1"></script></head><body><main id="app"></main><script>
 (()=>{'use strict';
 const images={"brand":"../street-hsk2-lesson7-preview/media/8be55dcbc349425.webp","start":"../street-hsk2-lesson7-preview/media/43725e7506e0cf2.webp","tile0":"../street-hsk2-lesson7-preview/media/6cf95f468c02e0b.webp","tile1":"../street-hsk2-lesson7-preview/media/bfe6f46779660c5.webp","tile2":"../street-hsk2-lesson7-preview/media/7e66b926bf9e5fb.webp","tile3":"../street-hsk2-lesson7-preview/media/a0a2095db3143e8.webp","tile4":"../street-hsk2-lesson7-preview/media/ad8120c7ecb231c.png","tile5":"../street-hsk2-lesson7-preview/media/a9c06574d46f41b.webp","tile6":"../street-hsk2-lesson7-preview/media/88248ee94005a21.webp","tile7":"../street-hsk2-lesson7-preview/media/59022404aafee51.webp","hero9":"./cover.webp"};
 const x={"info":[["最近怎么样？","Zuìjìn zěnmeyàng?","Как дела в последнее время?","50% 50%"],["聊聊个人生活","Liáoliao gèrén shēnghuó","Личные вопросы","50% 75%"],["开口就聊！","Kāikǒu jiù liáo!","Начни говорить!","50% 63%"],["周末一起去吗？","Zhōumò yìqǐ qù ma?","Пойдём вместе на выходных?","50% 57%"],["在哪儿见？","Zài nǎr jiàn?","Где встретимся?","50% 64%"],["昨天干嘛了？","Zuótiān gànmá le?","Что было вчера?","50% 45%"],["明天有什么安排？","Míngtiān yǒu shénme ānpái?","Какие планы на завтра?","50% 53%"],["","","","50% 60%"],["你怎么了？","Nǐ zěnme le?","Самочувствие","50% 42%"]],"labels":["Новые слова","Разговорные фразы","Аудирование","Произношение и тоны","Диалог с пандой","Конструктор предложений","Street Challenge","Моя история и итоги"],"grammar":[["又……又……","И… и…"],["动词 + 得","Как выполняется действие"],["一边……一边……","Одновременно"],["一……就……","Как только… сразу…"],["虽然……但是……","Хотя… но…"],["Ответь панде","Разговор"]],"coords":[[2.9,52.4,45.8,8.5],[50.8,52.4,46.6,8.5],[2.9,61.7,45.8,8.4],[50.8,61.7,46.6,8.4],[2.9,70.8,45.8,8.5],[50.8,70.8,46.6,8.5],[2.9,80,45.8,8.5],[50.8,80,46.6,8.5]]};
@@ -224,7 +224,7 @@ function pronunciation(){
  (recURL?'<audio class="rec8" controls aria-label="Твоя запись" src="'+e(recURL)+'"></audio>':'');
 }
 function conversation(){
- if(call==='ready')return '<div class="call8"><img src="'+ART8.incoming+'" alt="Входящий звонок Panda AI Street"><h3>Panda AI Street</h3>'+btn('pick','Ответить','primary')+'</div>'+draft+note('Разговорный сценарий: выбирай готовые реплики. Микрофон и голос Панды в этом превью не подключены.');
+ if(call==='ready')return '<div class="call8"><img src="'+ART8.incoming+'" alt="Входящий звонок Panda AI Street"><h3>Panda AI Street</h3>'+btn('pick','Ответить','primary')+'</div>'+draft+note('Разговорный сценарий: выбирай готовые реплики. Реплики Панды пока без озвучки; ответить можно голосом, текстом или готовой фразой.');
  if(call==='end')return coverArt()+note('Разговор завершён. Можно попробовать другой вариант.')+btn('callAgain','Ещё раз')+turns.map(p=>card(p)).join('');
  const x=D8.call.nodes[call];
  return '<div class="call8"><img src="'+ART8.active+'" alt="Панда Street в разговоре">'+card(P(x.prompt),showHint)+group(btn('callHint','Подсказка')+btn('hang','Завершить'))+'</div>'+
@@ -289,7 +289,7 @@ root.addEventListener('click',event=>{
   case'answer':{const q=stage===2?D8.dialogues[dial].quiz[quiz]:D8.challenge[challenge];correct=!!q&&q.correct===i;feedback=correct?'Верно.':'Попробуй ещё раз.';break}
   case'questionNext':if(correct){if(stage===2)quiz++;else if(stage===6)challenge++;correct=false}break;
   case'pron':pron=i;break;case'pronShow':showPron=!showPron;break;case'record':return record();case'practiced':practiced.add(pron);break;
-  case'pick':case'callAgain':call=D8.call.start;turns=[];showHint=false;break;case'callHint':showHint=!showHint;break;case'hang':call='end';break;
+  case'pick':case'callAgain':if(launchUnifiedCall())return;call=D8.call.start;turns=[];showHint=false;break;case'callHint':showHint=!showHint;break;case'hang':call='end';break;
   case'reply':{const n=D8.call.nodes[call],o=n?.options?.[i];if(o){turns.push(P(n.prompt),o.line||P(o.phrase));call=o.next;showHint=false;}break}
   case'part':if(!parts.includes(i))parts.push(i);correct=false;break;case'undo':parts.pop();correct=false;break;case'clear':parts=[];correct=false;break;
   case'checkBuild':{const b=D8.builder[bi];correct=!!b&&norm(parts.map(n=>b.parts[n]).join(''))===norm(P(b.phrase)[0]);feedback=correct?'Верно.':'Порядок слов пока не совпадает. Проверь и попробуй снова.';break}
@@ -299,6 +299,14 @@ root.addEventListener('click',event=>{
  }
  render();
 });
+function launchUnifiedCall(){
+ const ui=window.PandaStreetSharedCall;
+ if(!ui?.launch)return false;
+ cleanup();call='ready';turns=[];showHint=false;
+ let done=false;
+ ui.launch({first:D8.call.start,get(id){const node=D8.call.nodes[id];if(!node||id==='end')return {};return {question:P(node.prompt),audio:null,choices:node.options.map(o=>{const line=o.line||P(o.phrase);return {line,next:o.next,audio:null};})};},chosen(q,a){turns.push(q,a)},complete(id){done=true;call='end'},close(){if(!done){call='ready';turns=[]}render()}});
+ return true;
+}
 window.addEventListener('pagehide',cleanup);
 go(-1);
 </script></body></html>
