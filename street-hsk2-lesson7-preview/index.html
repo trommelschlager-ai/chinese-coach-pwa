@@ -237,6 +237,9 @@ function stopSay(){l07Epoch++;if(l07Player){l07Player.pause();l07Player=null;}}
 function sayStatus(t){const n=root.querySelector('#speech-status');if(n)n.textContent=t;}
 async function sayClips(ids,onEnd){stopSay();const epoch=l07Epoch;for(const id of ids){if(epoch!==l07Epoch)return;if(!L07_AUDIO[id]){sayStatus('Запись недоступна.');return;}const a=new Audio(L07_AUDIO[id]);l07Player=a;try{await new Promise((resolve,reject)=>{a.onended=resolve;a.onpause=resolve;a.onerror=reject;a.play().catch(reject);});}catch{if(epoch===l07Epoch)sayStatus('Не удалось воспроизвести. Нажми ещё раз.');return;}if(epoch!==l07Epoch)return;await new Promise(r=>setTimeout(r,180));}if(epoch===l07Epoch){l07Player=null;sayStatus('');onEnd?.();}}
 const sayLine=(line,voice='male')=>sayClips([clipFor(line,voice)]);
+// Street Panda uses the lesson's existing male clips, never a different speaker as fallback.
+const pandaCallClip=line=>clipFor(line,'male');
+function sayPandaCall(line){const clip=pandaCallClip(line);if(clip)return sayClips([clip]);stopSay();}
 const playButton=(act,label='🔊 Слушать')=>btn(act,label,'chip muted','aria-label="'+label+'"');
 
 function cancelRecognition(){if(recognition){const r=recognition;recognition=null;try{r.abort()}catch{}}}
@@ -297,11 +300,11 @@ function conversation(){
  const state=C[call];
  if(state.end)return visual(4)+status(state.end)+
  '<div class="group">'+btn('redo','Попробовать другой ответ','muted')+'</div>'+callPath.map(turn=>card(turn)).join('');
- return '<div class="call-canvas">'+img('active','Утверждённая панда в звонке')+'<h3>Panda AI Street</h3>'+card(state.prompt)+playButton('sayPrompt','🔊 Повторить вопрос')+
+ return '<div class="call-canvas">'+img('active','Утверждённая панда в звонке')+'<h3>Panda AI Street</h3>'+card(state.prompt)+(pandaCallClip(state.prompt)?playButton('sayPrompt','🔊 Повторить вопрос'):note('Для этой реплики пока нет мужской записи. Можно прочитать её и ответить ниже.'))+
  '<div class="call-control">'+btn('hint','Подсказка','gold')+btn('hang','Завершить','red')+'</div></div>'+
  (showHint?note(state.hint)+glossary():'')+toggle()+btn('voiceReply','🎙 Ответить голосом','primary',recognition?'disabled':'')+note(voiceMessage||'Распознавание браузера, если доступно; может использовать интернет. Можно выбрать фразу вручную.')+'<div class="options">'+state.options.map((x,i)=>'<div>'+btn('reply:'+i,line(x[0],showHint),'card')+(showHint?playButton('sayOption:'+i):'')+'</div>').join('')+'</div>';
 }
-function reply(i){const state=C[call];if(!state?.options?.[i])return;cancelRecognition();voiceMessage='';const answer=state.options[i][0];callPath.push(state.prompt,answer);call=state.options[i][1];showHint=false;if(C[call].end)finish(4);render();return sayClips([clipFor(answer),...(C[call].prompt?[clipFor(C[call].prompt,'female')]:[])]);}
+function reply(i){const state=C[call];if(!state?.options?.[i])return;cancelRecognition();voiceMessage='';const answer=state.options[i][0];callPath.push(state.prompt,answer);call=state.options[i][1];showHint=false;if(C[call].end)finish(4);render();const clips=[clipFor(answer),pandaCallClip(C[call].prompt||'')].filter(Boolean);if(clips.length)return sayClips(clips);}
 function voiceReply(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){voiceMessage='Распознавание недоступно. Выбери ответ вручную.';render();return}if(recognition||!C[call]?.options)return;stopSay();const state=call;let r;try{r=new R()}catch{voiceMessage='Не удалось включить распознавание.';render();return}recognition=r;r.lang='zh-CN';r.interimResults=false;r.maxAlternatives=3;voiceMessage='Говори по-китайски…';render();const norm=t=>String(t).normalize('NFKC').replace(/[^\p{Script=Han}]/gu,'').replace(/兒/g,'儿').replace(/這/g,'这').replace(/麼/g,'么').replace(/還/g,'还').replace(/沒/g,'没').replace(/電/g,'电').replace(/話/g,'话');r.onresult=ev=>{if(recognition!==r||call!==state)return;recognition=null;const results=Array.from(ev.results[ev.resultIndex]||[]).map(x=>x.transcript);const options=C[state].options;const idx=options.findIndex(x=>results.some(t=>norm(t)===norm(x[0][0])||norm(t).replace(/儿/g,'')===norm(x[0][0]).replace(/儿/g,'')));if(idx>=0)return reply(idx);voiceMessage='Распознано: '+(results[0]||'—')+'. Не совпало с вариантами. Повтори или выбери ответ.';render()};r.onerror=ev=>{if(recognition!==r)return;recognition=null;voiceMessage='Не удалось распознать речь ('+ev.error+'). Можно выбрать ответ.';render()};r.onend=()=>{if(recognition!==r)return;recognition=null;voiceMessage='Запись закончена. Повтори или выбери ответ.';render()};try{r.start()}catch{recognition=null;voiceMessage='Не удалось включить распознавание.';render()}}
 function builder(){
  if(bi===B.length)return visual(5)+status('Готово: собраны все '+B.length+' фраз.');
@@ -367,14 +370,14 @@ root.addEventListener('click',ev=>{
   case 'sayTurn':return sayLine(dialogues[dial][dialogue][1],dialogues[dial][dialogue][0]==='小林'?'female':'male');
   case 'sayExample':return sayLine(examples[ri]);
   case 'sayBuild':return sayLine(B[bi].phrase);
-  case 'sayPrompt':return sayLine(C[call].prompt,'female');
+  case 'sayPrompt':return sayPandaCall(C[call].prompt);
   case 'sayOption':return sayLine(C[call].options[i][0]);
   case 'example':cleanup();ri=i;break;
   case 'practiced':practiced.add(ri);save('practice-v2',[...practiced]);ri=(ri+1)%examples.length;cleanup();break;
   case 'rec':stopSay();return record();
-  case 'pickUp':call='start';showHint=false;callPath=[];render();return sayLine(C[call].prompt,'female');
+  case 'pickUp':call='start';showHint=false;callPath=[];render();return sayPandaCall(C[call].prompt);
   case 'hang':stopSay();cancelRecognition();voiceMessage='';call='ready';showHint=false;callPath=[];break;
-  case 'redo':call='start';showHint=false;callPath=[];render();return sayLine(C[call].prompt,'female');
+  case 'redo':call='start';showHint=false;callPath=[];render();return sayPandaCall(C[call].prompt);
   case 'hint':showHint=!showHint;break;
   case 'voiceReply':return voiceReply();
   case 'reply':return reply(i);
