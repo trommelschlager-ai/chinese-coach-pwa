@@ -271,18 +271,19 @@ function familyParentsAndGrandparents(){
  '<p class="small center">По-китайски родственников по маминой и папиной линии называют разными словами.</p>';
 }
 function vocab(slice,optional=false){return card('<div class="grid two">'+words.slice(...slice).map(word).join('')+'</div>')+
- '<p class="small center">'+(optional?'Дополнительные слова: послушай времена года. Запоминать все четыре сейчас необязательно.':'🔊 Нажимай на значок и повторяй слова вслух.')+'</p>'}
+ '<p class="small center">'+(optional?'Нажми на карточку, чтобы услышать слово. Запоминать все четыре сейчас необязательно.':(isFamily?'🔊 Нажимай на значок и повторяй слова вслух.':'Нажми на карточку, чтобы услышать слово.'))+'</p>'}
 function tone(){
  const examples=isFamily?['妈','麻','马','骂']:['天气','冷','热','下雨'];
  const meaning=isFamily?['mā · первый','má · второй','mǎ · третий','mà · четвёртый']:['tiānqì · 1-й, 4-й','lěng · третий','rè · четвёртый','xià yǔ · 4-й, 3-й'];
- return card('<h2>Слушай и повторяй</h2><div class="grid two">'+examples.map((z,i)=>
+ return card('<h2>Слушай и повторяй</h2>'+(!isFamily?'<p class="small">Нажми на карточку, чтобы услышать произношение.</p>':'')+'<div class="grid two">'+examples.map((z,i)=>
  '<div class="example"><strong lang="zh-Hans">'+esc(z)+'</strong><span class="ru">'+esc(meaning[i])+'</span><div class="buttons">'+playBtn(z)+'</div></div>').join('')+'</div>')+
  card('<h2>Обрати внимание</h2>'+topic.pronunciation.map(x=>'<div class="rule-card">'+esc(x)+'</div>').join(''));
 }
 function rule(range){
+ const tips=!isFamily?'<p class="small center">Нажми на карточку, чтобы услышать пример.</p>':'';
  return topic.rules.slice(...range).map(([head,ex,hz,py,ru])=>
   card('<h2>'+esc(head)+'</h2><div class="rule-card">'+esc(ex)+'</div>'+
-  '<div class="example"><strong lang="zh-Hans">'+esc(hz)+'</strong><span class="py">'+esc(py)+'</span><span class="ru">'+esc(ru)+'</span><div class="buttons">'+playBtn(hz)+'</div></div>')).join('');
+  '<div class="example"><strong lang="zh-Hans">'+esc(hz)+'</strong><span class="py">'+esc(py)+'</span><span class="ru">'+esc(ru)+'</span><div class="buttons">'+playBtn(hz)+'</div></div>')).join('')+tips;
 }
 function examples(){
  const a=isFamily?[
@@ -294,7 +295,7 @@ function examples(){
  ['明天下雨。','Míngtiān xià yǔ.','Завтра будет дождь.'],
  ['今天天气怎么样？','Jīntiān tiānqì zěnmeyàng?','Какая сегодня погода?']
  ];
- return card('<h2>Слушай короткие фразы</h2>'+a.map(([zh,py,ru])=>
+ return card('<h2>Слушай короткие фразы</h2>'+(!isFamily?'<p class="small">Нажми на карточку, чтобы услышать фразу.</p>':'')+a.map(([zh,py,ru])=>
   '<div class="example"><strong lang="zh-Hans">'+esc(zh)+'</strong><span class="py">'+esc(py)+'</span><span class="ru">'+esc(ru)+'</span><div class="buttons">'+playBtn(zh)+'</div></div>').join('')+
   (isFamily?'<h2 class="pg6-grandparents-heading">Представляем бабушек и дедушек</h2>'+
   '<div class="pg6-grandparent-examples">'+grandparentExamples.map(([zh,py,ru],i)=>
@@ -341,6 +342,16 @@ function speaking(){
  card('<div class="rule-card">'+esc(z.tip||'Повтори фразу вслух.')+'</div>')+personalPracticeMarkup();
 }
 function summary(){
+ if(!isFamily){
+  if(state.finalStep<finalChecks.length)return finalQuizCard();
+  return '<div class="intro pg-weather-finish"><div class="intro-art" role="img" aria-label="Панда поздравляет"></div></div>'+
+   card('<div class="pg-weather-score">'+(state.finalLegacy?'Результат сохранён':(state.finalFirstTry+' из '+finalChecks.length+' с первой попытки'))+'</div>'+
+   '<p class="small center">'+(state.finalLegacy?'Пять новых вопросов можно пройти по желанию.':'Ты умеешь спрашивать о погоде и отвечать на простые вопросы.')+'</p>','pg-weather-scorecard')+
+   '<div class="pg-lesson-complete-actions pg-weather-final-links">'+
+   '<button type="button" data-final-retry>Повторить проверку</button>'+
+   '<button type="button" data-restart-lesson>Повторить урок</button>'+
+   '<a href="./hsk1-map.html">К карте HSK1</a></div>';
+ }
  const c=topic.quiz;
  return '<div class="intro"><div class="intro-copy"><span class="pg5-kicker">HSK 1 · УРОК '+lesson+'</span><strong>Отлично! 🌸</strong><p>'+(isFamily?'Ты научился говорить о своей семье.':'Ты научился говорить о погоде.')+'</p></div><div class="intro-art" role="img" aria-label="Панда поздравляет"></div></div>'+
  finalQuizCard()+
@@ -359,7 +370,7 @@ const screens=[
  ()=>isFamily?vocab([7,11]):vocab([8,12],!isFamily),
  tone,
  ()=>rule([0,1]),
- ()=>rule([1,4]),
+ ()=>rule(isFamily?[1,4]:[1,3]),
  examples,
  dialogue,
  listen,
@@ -384,20 +395,22 @@ function refresh(){
  if(media?.state==='recording')media.stop();
  stopAudio();stopWriter();listenReady=false;const n=state.step;
  shell.dataset.step=String(n);state.maxStep=Math.max(state.maxStep,n);
- const [k,h,d]=titles[n];label.textContent=k;title.textContent=h;sub.textContent=d;
+ const weatherFinal=!isFamily&&n===13;
+ const [k,h,d]=weatherFinal?(state.finalStep<finalChecks.length?['ПРОВЕРКА','Проверь себя','Пять вопросов о погоде']:['ИТОГ','Урок пройден','HSK1 · Погода']):titles[n];
+ label.textContent=k;title.textContent=h;sub.textContent=d;
  document.title='Урок '+lesson+' · '+h+' — Panda Go';
  count.textContent=(n+1)+' из '+TOTAL;bar.style.width=((n+1)/TOTAL*100)+'%';
  stage.innerHTML=screens[n]();window.PandaLessonVisuals?.decorate(stage,lesson,n);say('');
  prev.disabled=n===0;
  next.disabled=(n===9&&state.listen<listening.length)||(n===10&&state.built<builds.length)||(n===13&&!state.quizPassed);
- next.textContent=n===0?'Начать урок →':n===13?'✓ Завершить урок':'Дальше →';
+ next.textContent=n===0?'Начать урок →':n===13?(isFamily?'✓ Завершить урок':'Итоговый тест HSK 1 →'):'Дальше →';
  scroll.scrollTop=0;save();recorderButtons();
  if(n===11)prepareWriter();
 }
 function advance(dir){
  if(dir===1&&next.disabled)return;
  if(dir<0&&state.step===0)return;
- if(dir===1&&state.step===13){done();location.assign(lesson===6?'./hsk1-weather-v231.html':'./hsk1-map.html');return}
+ if(dir===1&&state.step===13){done();location.assign(lesson===6?'./hsk1-weather-v231.html':'./hsk1-diagnostic.html');return}
  state.step=Math.min(13,Math.max(0,state.step+dir));refresh();
 }
 function recorderButtons(){
@@ -509,7 +522,7 @@ stage.addEventListener('click',e=>{
   state.finalStep++;
   if(state.finalStep>=finalChecks.length){state.quizPassed=true;done();}
   else save();
-  refresh();say('✓ Правильно! '+q.explain,'good');
+  refresh();if(isFamily||state.finalStep<finalChecks.length)say('✓ Правильно! '+q.explain,'good');
   return;
  }
 });

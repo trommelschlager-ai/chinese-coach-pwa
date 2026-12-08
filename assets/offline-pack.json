@@ -1,7 +1,8 @@
 {
-  "version": 586,
+  "version": 587,
   "bytes": 105515646,
   "files": [
+    "./assets/panda-go-companion-v231.js?v=weather-audit-1",
     "./assets/panda-ai-call-reference-v3.css?v=8",
     "./assets/panda-street-call-rollout-v1.js?v=hint-tuples-1",
     "./assets/panda-street-hsk1-interior-20261207.css?v=l2-call-portrait-1",
