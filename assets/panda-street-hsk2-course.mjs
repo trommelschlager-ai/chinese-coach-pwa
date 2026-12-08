@@ -142,6 +142,10 @@ function showMap() {
       title: '昨天干嘛了？ · Что было вчера?',
       href: './street-hsk2-lesson6-preview/'
     };
+    if (index === 6 && new URLSearchParams(location.search).get('legacy') !== '1') return {
+      title: '明天有什么安排？ · Какие планы на завтра?',
+      href: './street-hsk2-lesson7-preview/'
+    };
     return {
       title: lesson[0],
       action: () => {
