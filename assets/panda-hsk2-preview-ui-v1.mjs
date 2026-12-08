@@ -27,6 +27,8 @@ if (!bridge) {
   };
   function icon(name){return `<svg viewBox="0 0 24 24" xmlns="${ns}" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${icons[name]||icons.chat}</svg>`}
   const stage=document.createElement('section');stage.id='pg346';stage.dataset.py='true';stage.dataset.ru='true';stage.dataset.listening='false';stage.dataset.headphones='idle';stage.setAttribute('aria-label','Pоговори с Пандой — Panda AI');
+  const pageParams=new URLSearchParams(location.search);
+  const useGarden=pageParams.get('call')!=='1'&&!pageParams.has('scenario')&&!pageParams.has('practice')&&!pageParams.has('from')&&pageParams.get('garden')!=='0';
   stage.innerHTML=`
     <header class="pg346-header">
       <a class="pg346-back" href="./panda-lesson1.html" aria-label="Назад к уроку">← Назад</a>
@@ -85,7 +87,7 @@ if (!bridge) {
     <div class="pg346-side-rail" role="group" aria-label="Быстрые действия">
       <button id="pg346-topics-btn" type="button" class="pg346-all-topics" aria-label="Все темы — выбрать урок" aria-expanded="false" aria-controls="pg346-topics">${icon('layers')}<span>Все<br>темы</span></button>
     </div>
-    <div class="pg346-composer"><form class="pg346-form" id="pg346-form"><input id="pg346-input" class="pg346-input" name="message" maxlength="160" autocomplete="off" placeholder="Напиши по-китайски…" enterkeyhint="send" aria-label="Напиши по-китайски"></form><button class="pg346-send" id="pg346-send" type="button" aria-label="Отправить">${icon('send')}</button><button class="pg346-mic" id="pg346-mic" type="button" aria-label="Ответить голосом" aria-pressed="false">${icon('mic')}</button></div>
+    <div class="pg346-composer"><form class="pg346-form" id="pg346-form">${useGarden ? '<textarea rows="2" id="pg346-input" class="pg346-input" name="message" maxlength="160" autocomplete="off" placeholder="Напиши по-китайски…" enterkeyhint="enter" aria-label="Напиши по-китайски"></textarea>' : '<input id="pg346-input" class="pg346-input" name="message" maxlength="160" autocomplete="off" placeholder="Напиши по-китайски…" enterkeyhint="send" aria-label="Напиши по-китайски">'}</form><button class="pg346-send" id="pg346-send" type="button" aria-label="Отправить">${icon('send')}</button><button class="pg346-mic" id="pg346-mic" type="button" aria-label="Ответить голосом" aria-pressed="false">${icon('mic')}</button></div>
     <nav class="pg346-nav" aria-label="Разделы Panda Go">
       <a href="./index.html#panda/home">${icon('home')}<span>Главная</span></a>
       <a href="./hsk1-map.html">${icon('book')}<span>Уроки</span></a>
