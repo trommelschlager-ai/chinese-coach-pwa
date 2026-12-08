@@ -1,3 +1,4 @@
+import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=2';
 
 const key=s=>String(s??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
@@ -55,6 +56,7 @@ function reset(){stopNative();stopTask();clearScale();offer=false;localMode=loca
 function fail(message){
  if(!canTalk())return;
  offer=localMode!=='on';say(message);paint();
+ if(/\/street-hsk2-lesson1-preview\/(?:index\.html)?$/.test(location.pathname))offerPandaMicRecovery('street');
 }
 function reference(text,extra={}){
  const zh=key(text);const target=targetFor(zh);
