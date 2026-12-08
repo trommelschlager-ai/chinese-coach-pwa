@@ -90,6 +90,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #8636ac;outline-offset:2p
 
 /* Lesson 7 local pitch feedback */
 .lesson-tone{margin:8px 0;padding:10px;border:1px solid var(--edge);border-radius:14px;background:#fff9fd;color:var(--text)}.lesson-tone[hidden]{display:none}.lesson-tone .street-tone-head{font-size:14px;margin-bottom:6px}.lesson-tone .street-tone-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:5px}.lesson-tone .street-tone-cell{display:flex;flex-direction:column;align-items:center;min-width:0;padding:4px;border-radius:8px;background:#5e305c;color:#fff}.lesson-tone .street-tone-cell b{font-size:12px;text-align:center}.lesson-tone .street-tone-cell small{font-size:11px}.lesson-tone .street-tone-cell svg{width:100%;height:20px}.lesson-tone>svg{width:100%;height:36px;background:#5e305c;border-radius:6px}.lesson-tone .street-tone-note{display:block;font-size:12px;margin-top:6px}.extra-gloss{padding:4px 0;border-bottom:1px solid var(--edge)}.extra-gloss .chip{min-height:32px;padding:3px 8px}
+
+/* Vocabulary category colors; leave navigation and lesson artwork unchanged. */
+.stage .chip.vocab-kind-0{background:#eefaf0;color:#166534;border:1px solid #a7d8ad}
+.stage .chip.vocab-kind-1{background:#edf6ff;color:#1e40af;border:1px solid #a8c9ef}
+.stage .chip.vocab-kind-2{background:#f6efff;color:#6b21a8;border:1px solid #d5b9f0}
+.stage .chip.vocab-kind-0.active{box-shadow:inset 0 0 0 1px #166534}
+.stage .chip.vocab-kind-1.active{box-shadow:inset 0 0 0 1px #1e40af}
+.stage .chip.vocab-kind-2.active{box-shadow:inset 0 0 0 1px #6b21a8}
 </style></head><body><main id="app"></main><script>
 (()=>{'use strict';
 const images={"brand":"./media/8be55dcbc349425.webp","start":"./media/43725e7506e0cf2.webp","tile0":"./media/6cf95f468c02e0b.webp","tile1":"./media/bfe6f46779660c5.webp","tile2":"./media/7e66b926bf9e5fb.webp","tile3":"./media/a0a2095db3143e8.webp","tile4":"./media/ad8120c7ecb231c.png","tile5":"./media/a9c06574d46f41b.webp","tile6":"./media/88248ee94005a21.webp","tile7":"./media/59022404aafee51.webp","hero7":"./media/6510210ae5eaa30.webp"};
@@ -246,7 +254,7 @@ function vocabulary(){
  if(vTest){if(vIndex>=15)return visual(0)+status('Все 15 обязательных слов проверены (новые и повторение).')+btn('vTest','Вернуться к словам','muted');const q=wordQuestion();return visual(0)+note('Проверка слов: '+(VOCAB_GROUPS[1].includes(q.i)?'повторение':'новое слово')+' · '+(vIndex+1)+'/15')+card([W[q.i][0],'',''],false)+playButton('gloss:'+q.i)+q.choices.map((x,i)=>btn('vAnswer:'+i,e(x),'card',vFeedback?.ok?'disabled':'')).join('')+(vFeedback?status(vFeedback.text,!vFeedback.ok):'')+(vFeedback?.ok?btn('vContinue','Следующее слово →','primary'):'')+btn('vTest','Повторить слова','muted');}
  const ids=VOCAB_GROUPS[vocabKind],pages=Math.ceil(ids.length/5),start=vocabPage*5;
  return visual(0)+note('Нажми на карточку, чтобы услышать слово. Пиньинь и перевод открываются по нажатию.')+
- '<div class="group">'+VOCAB_LABELS.map((label,i)=>btn('vKind:'+i,e(label)+' · '+VOCAB_GROUPS[i].length,'chip'+(i===vocabKind?' active':''),'aria-pressed="'+(i===vocabKind)+'"')).join('')+
+ '<div class="group">'+VOCAB_LABELS.map((label,i)=>btn('vKind:'+i,e(label)+' · '+VOCAB_GROUPS[i].length,'chip vocab-kind-'+i+(i===vocabKind?' active':''),'aria-pressed="'+(i===vocabKind)+'"')).join('')+
  Array.from({length:pages},(_,i)=>btn('vPage:'+i,String(i+1),'chip'+(i===vocabPage?' active':''))).join('')+'</div>'+
  '<div class="grid">'+ids.slice(start,start+5).map(i=>{const w=W[i];return btn('word:'+i,zh(w[0])+
     ((wordPinyin||wordShown===i)?'<span class="py" lang="zh-Latn">'+e(w[1])+'</span>':'')+
