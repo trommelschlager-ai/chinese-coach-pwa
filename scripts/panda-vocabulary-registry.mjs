@@ -83,6 +83,21 @@ function streetGrouped(n){
 for(let n=4;n<=7;n++)capture(S2,n,street(n),()=>streetGrouped(n));
 const future=fs.readdirSync('.').map(x=>/^street-hsk2-lesson(\d+)-preview$/.exec(x)).filter(Boolean).map(m=>Number(m[1])).filter(n=>n>=8).sort((a,b)=>a-b);
 for(const n of future)capture(S2,n,street(n),()=>streetGrouped(n));
+const candidateArg=process.argv.indexOf('--candidate');
+if(candidateArg>=0){
+ const p=process.argv[candidateArg+1];
+ if(!p)throw Error('Provide a JSON candidate file');
+ const data=JSON.parse(read(p)),n=data.lesson;
+ if(!Number.isInteger(n)||n<8||future.includes(n))throw Error('Candidate must be a new Street HSK2 lesson number >=8');
+ capture(S2,n,p,()=>{
+  for(const k of ['new','review','extra']){
+   if(!Array.isArray(data[k]))throw Error('Missing category '+k);
+   if(data[k].length)add(data[k],S2,n,p,'word',k);
+  }
+  if(data.phrases?.length)add(data.phrases,S2,n,p,'phrase');
+ });
+}
+
 // Policy order for cross-course comparison, not proof of an individual pupil's mastery.
 const order=[G1,S1,G2,'Go HSK2 Life',S2];
 entries.sort((a,b)=>order.indexOf(a.course)-order.indexOf(b.course)||a.lesson-b.lesson);
@@ -105,6 +120,6 @@ const report={schema:1,scope:'Explicit course targets, not learner mastery. Phra
 fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'registry.json'),JSON.stringify(report,null,2)+'\n');
 const lines=['# Panda vocabulary audit','',...Object.entries(report.counts).map(([k,v])=>'- '+k+': '+v),'','## Source coverage',...coverage.map(c=>'- '+c.course+' L'+c.lesson+': '+c.status+' ('+(c.rows||0)+') '+c.source),'','## Duplicate declarations',...duplicateNew.map(d=>'- '+d.entry.zh+' — '+d.entry.course+' L'+d.entry.lesson+'; first: '+d.first.course+' L'+d.first.lesson),'','## Unresolved reviews',...unresolvedReview.map(e=>'- '+e.zh+' — '+e.course+' L'+e.lesson),'','## Manual phrase review',...phraseCandidates.map(d=>'- '+d.entry.zh+': '+d.examples.map(e=>e.course+' L'+e.lesson+' '+e.zh).join(' / '))];
 fs.writeFileSync(path.join(out,'report.md'),lines.join('\n')+'\n');
-console.log(JSON.stringify(report.counts));for(const e of errors)console.error(e);
+console.log(JSON.stringify(report.counts));console.log(lines.join('\n'));for(const e of errors)console.error(e);
 const blocking=duplicateNew.filter(d=>d.entry.course===S2&&d.entry.lesson>=8).length+withinLesson.filter(e=>e.course===S2&&e.lesson>=8).length+unresolvedReview.filter(e=>e.course===S2&&e.lesson>=8).length;
 if(errors.length||blocking)process.exitCode=1;
