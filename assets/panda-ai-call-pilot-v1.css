@@ -247,3 +247,10 @@ html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!i
 #pg-classic-call .pgc-hints-reviewed .pgc-hint-status{font-size:11px}
 
 #pg-classic-call dialog.pgc-hints-reviewed[open]{max-height:78dvh}
+
+#pg-classic-call .pgc-example-use{justify-self:start;padding:7px 12px;margin-top:4px;min-height:42px;border:1px solid #7acd88;border-radius:999px;background:#103e29;color:#edfff0;font:700 13px/1.15 system-ui;text-align:left}
+#pg-classic-call .pgc-example-use:active{background:#1d5d3d}
+#pg-classic-call .pgc-hint-footer{display:flex;gap:8px;flex-wrap:wrap}
+#pg-classic-call .pgc-hint-footer button{flex:1 1 130px;min-height:40px;font-size:13px}
+#pg-classic-call .pgc-hints .pgc-hint-write{border:1px solid #c99435;border-radius:12px;background:#162735;color:#ffe5ac;padding:7px}
+#pg-classic-call .pgc-hint-footer .pgc-close{margin:0;width:auto}

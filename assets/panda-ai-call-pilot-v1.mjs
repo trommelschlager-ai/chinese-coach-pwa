@@ -38,8 +38,8 @@ async function mount(){
  <img class="pgc-wave" src="${art}wave.webp" alt="">
  </div>
  <dialog class="pgc-options"><h2>Настройки разговора</h2><label><input type="checkbox" class="pgc-ring-enabled" checked> Мелодия звонка</label><label><input type="checkbox" class="pgc-vibrate-enabled" checked> Вибрация</label><button type="button" class="pgc-output-select" hidden>Выбрать аудиовыход устройства</button><p>Пиньинь и перевод включаются отдельно кнопками под репликой.</p><label class="pgc-tone-setting" ${tonePilot?'':'hidden'}><input type="checkbox" class="pgc-tone-enabled" checked> Показывать график голоса</label><p>Контуры голоса измеряются локально. Оценка правильности тонов пока не подтверждена.</p><button type="button" class="pgc-close">Готово</button></dialog>
- <dialog class="pgc-hints" aria-label="Подсказка и примеры"><div class="pgc-sheet-grip" aria-hidden="true"></div><h2>💡 Подсказки и примеры</h2><p class="pgc-hint-body"></p><div class="pgc-hint-switches"><label><input type="checkbox" class="pgc-hint-py" checked> Пиньинь</label><label><input type="checkbox" class="pgc-hint-ru" checked> Перевод</label></div><div class="pgc-hint-levels" role="group" aria-label="Сложность примеров"><button type="button" data-level="all" aria-pressed="true">Все</button><button type="button" data-level="Простой" aria-pressed="false">Простые</button><button type="button" data-level="more" aria-pressed="false">Сложнее</button></div><div class="pgc-examples" tabindex="0" aria-label="Примеры от простого к сложному"></div><p class="pgc-hint-status" role="status"></p><button type="button" class="pgc-close">Готов говорить</button></dialog>`;
- const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=10';document.head.append(css);
+ <dialog class="pgc-hints" aria-label="Подсказка и примеры"><div class="pgc-sheet-grip" aria-hidden="true"></div><h2>💡 Подсказки и примеры</h2><p class="pgc-hint-body"></p><div class="pgc-hint-switches"><label><input type="checkbox" class="pgc-hint-py" checked> Пиньинь</label><label><input type="checkbox" class="pgc-hint-ru" checked> Перевод</label></div><div class="pgc-hint-levels" role="group" aria-label="Сложность примеров"><button type="button" data-level="all" aria-pressed="true">Все</button><button type="button" data-level="Простой" aria-pressed="false">Простые</button><button type="button" data-level="more" aria-pressed="false">Сложнее</button></div><div class="pgc-examples" tabindex="0" aria-label="Примеры от простого к сложному"></div><p class="pgc-hint-status" role="status"></p><div class="pgc-hint-footer"><button type="button" class="pgc-hint-write">Написать свой ответ</button><button type="button" class="pgc-close">Готов говорить</button></div></dialog>`;
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=11';document.head.append(css);
  const q=s=>root.querySelector(s),bridge=()=>window.PandaApprovedBridge337;
  let ringStarted=false,ringSound='pending',ringVibration='pending',acceptTimer=0,accepted=false;
  const showRingStatus=()=>{
@@ -266,7 +266,10 @@ async function mount(){
   const withToneCards=reviewed.length>0;
   hints.classList.toggle('pgc-hints-reviewed',withToneCards);
   const target=q('.pgc-examples');target.replaceChildren();q('.pgc-hint-status').textContent='';let unavailableAudio=0;
-  q('.pgc-hint-body').textContent=examples.length===1&&examples[0].zh==='我是学生。'?'Представь, что ты студент. Ответь полной фразой.':examples.length?withToneCards?'Произнеси один из примеров или ответь по-своему. 0 — нейтральный тон.':'Прочитай пример и произнеси свой ответ.':'Для этой реплики пока нет подготовленных примеров.';
+  const selectable=!!replyKey(text)&&!b.callPilot?.snapshot().done;
+  q('.pgc-hint-body').textContent=examples.length
+   ? (selectable?'Скажи фразу или нажми «Ответить этим». Клавиатура не нужна.':'Можно прочитать или прослушать примеры.')+(withToneCards?' 0 — нейтральный тон.':'')
+   : 'Для этой реплики пока нет подготовленных примеров.';
   for(const item of examples){
    const card=document.createElement('article');card.className='pgc-example';card.dataset.difficulty=item.level;
    const level=document.createElement('span');level.className='pgc-example-level';level.textContent=item.level;
@@ -296,12 +299,34 @@ async function mount(){
    const hasAudio=!!b.callPilot?.hintAudio(item.zh);if(!hasAudio)unavailableAudio++;
    const play=document.createElement('button');play.type='button';play.className='pgc-example-play'+(hasAudio?'':' unavailable');play.textContent=hasAudio?'▶':'🔊';play.disabled=!hasAudio;play.setAttribute('aria-label',hasAudio?'Прослушать '+item.zh:'Нет точной записи Xiaoxiao: '+item.zh);if(!hasAudio)play.title='Для этой фразы пока нет точной MP3-записи утверждённого голоса Xiaoxiao';
    play.onclick=()=>{b.callPilot?.pause();previewing=!!b.callPilot?.playHint(item.zh);q('.pgc-hint-status').textContent=previewing?'Прослушай и повтори самостоятельно.':''};card.append(play);
+   if(selectable){
+    const use=el('button','pgc-example-use','Ответить этим');use.type='button';
+    use.setAttribute('aria-label','Ответить этим: '+item.zh);
+    use.onclick=()=>{
+     const live=bridge(),current=live?.snapshot().current,call=live?.callPilot;
+     if(!hints.open||root.dataset.phase!=='active'||!call?.snapshot().connected||call.snapshot().done||replyKey(current?.hanzi||current?.panda)!==replyKey(text)){
+      q('.pgc-hint-status').textContent='Реплика изменилась. Закрой и снова открой подсказку.';
+      return;
+     }
+     if(previewing)call.pause();
+     previewing=false;hints.close();closeComposer();
+     live.send(item.zh);refresh();
+    };
+    card.append(use);
+   }
    target.append(card);
   }
   q('.pgc-hint-status').textContent=withToneCards?(unavailableAudio<examples.length?'▶ — есть запись. Остальные примеры можно произнести самому.':'Примеры без записи: прочитай их вслух.'):(unavailableAudio?`Точная озвучка Xiaoxiao есть для ${examples.length-unavailableAudio} из ${examples.length} фраз.`:'Для всех примеров есть точная озвучка Xiaoxiao.');
   updateHints();filterHints('all');hints.showModal();target.scrollTop=0;requestAnimationFrame(()=>{target.scrollTop=0});
  };
- hints.addEventListener('close',()=>{if(previewing)bridge()?.callPilot?.pause();previewing=false;q('.pgc-speak').focus({preventScroll:true})});
+ let writingFromHints=false;
+ q('.pgc-hint-write').onclick=()=>{
+  const live=bridge();if(root.dataset.phase!=='active'||!live?.callPilot?.snapshot().connected||live.snapshot().active)return;
+  if(previewing)live.callPilot.pause();
+  previewing=false;writingFromHints=true;hints.close();
+  const details=q('.pgc-text');details.open=true;details.querySelector('input').focus({preventScroll:true});
+ };
+ hints.addEventListener('close',()=>{if(previewing)bridge()?.callPilot?.pause();previewing=false;if(!writingFromHints)q('.pgc-speak').focus({preventScroll:true});writingFromHints=false});
  q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';input.blur();q('.pgc-text').open=false;bridge().send(value);refresh()}};
  timer=setInterval(refresh,200);refresh();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ringer.stop();else if(root.dataset.phase==='incoming'&&!ringer.isActive())beginRinging()});
