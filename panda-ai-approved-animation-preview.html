@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d1a">
+<title>Panda AI — чистый фон и мимика</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#05070d;color:#fff;font:14px/1.4 system-ui,sans-serif}.stage{height:100dvh;display:flex;justify-content:center;align-items:center;overflow:hidden}.screen{position:relative;height:min(100dvh,221.35vw);width:min(100vw,45.17dvh);aspect-ratio:696/1536;overflow:hidden;background:#080d1a}.background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.panda{position:absolute;left:50%;top:12%;width:58%;height:auto;max-height:none;object-fit:contain;transform:translateX(-50%);display:block}.screen:focus-visible{outline:2px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Предпросмотр анимации в пустом фоне урока">
+ <div class="screen" role="img" aria-label="Панда на чистом тёмном фоне с золотым боке">
+  <img class="background" src="assets/panda-ai-call-approved-20261206/call-background-empty-696.png" alt="">
+  <img class="panda" id="panda" src="assets/panda-ai-call-approved-20261206/panda-idle.webp" alt="">
+ </div>
+</main>
+<script>
+const base='assets/panda-ai-call-approved-20261206/panda-';
+const mouth=['talk-small','talk-medium','talk-wide','talk-medium','talk-small'];
+const cache={};
+for(const state of ['idle','idle-blink',...mouth,...mouth.map(s=>s+'-blink')]){const img=new Image();img.src=base+state+'.webp';cache[state]=img}
+const panda=document.querySelector('#panda');let speaking=false,blink=false,index=0,blinkTimer=0,releaseTimer=0,mouthTimer=0;
+function paint(){const state=speaking?mouth[index%mouth.length]:'idle';panda.src=base+state+(blink?'-blink':'')+'.webp'}
+function cycle(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;setTimeout(()=>{speaking=true;index=0;paint();mouthTimer=setInterval(()=>{index=(index+1)%mouth.length;paint()},145);blinkTimer=setTimeout(()=>{blink=true;paint();releaseTimer=setTimeout(()=>{blink=false;paint()},135)},900);setTimeout(()=>{clearInterval(mouthTimer);clearTimeout(blinkTimer);clearTimeout(releaseTimer);speaking=false;blink=false;paint();setTimeout(cycle,1000)},2800)},800)}
+cycle();
+</script>
+</body>
+</html>

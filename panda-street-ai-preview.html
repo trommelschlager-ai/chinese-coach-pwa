@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#030513"><meta name="description" content="Panda Street AI: отдельная интерактивная версия утверждённого экрана, две последние реплики, история, учебные диалоги и ввод голосом.">
+<title>Panda Street AI — v10 общий мозг Panda AI, мужской голос</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#030513;color:#fff;font-family:system-ui,Arial,sans-serif}
+#stage{position:relative;width:100%;height:100vh;height:var(--street-stage-h,100dvh);overflow:hidden;isolation:isolate;touch-action:manipulation;background:#030513}
+@media (min-aspect-ratio:3/4){#stage{width:min(100%,calc(var(--street-stage-h,100dvh) * 393 / 852));margin-inline:auto}}
+#art{position:absolute;filter:brightness(1.07);inset:0;width:100%;height:100%;pointer-events:none;z-index:0;image-rendering:auto}
+#src,#day-src{display:none}
+#day-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .5s ease}
+[data-theme="day"] #day-art{opacity:1}
+#theme{
+ display:grid;place-items:center;padding:2px;border-radius:30px;background:#211932;color:#fff;
+ border:1px solid #bf89e4;font-size:clamp(8px,2.45vw,13px);line-height:1.04;font-weight:750;
+ transition:transform .14s,background-color .5s,color .5s;
+}
+#theme:active{transform:scale(.9);box-shadow:inset 0 2px 5px #0008}
+#theme[aria-busy="true"]{cursor:progress}
+[data-theme="day"] #theme{background:#fff8e8;color:#242444;border-color:#7079aa}
+[data-theme="day"] .live,[data-theme="day"] #sheet,[data-theme="day"] #toast{
+ background:#f9faff;color:#171c35;border-color:#777fa0;box-shadow:0 2px 10px #151b4233;
+}
+[data-theme="day"] .live :is(.ru,.py),[data-theme="day"] .live:after,
+[data-theme="day"] #body :is(.ru,.hint,.py){color:#303853;text-shadow:none}
+[data-theme="day"] .live .ru{border-color:#8791ad}
+[data-theme="day"] :is(#close,.action,.example,#entry){background:#e8edff;color:#182140;border-color:#737fac}
+[data-theme="day"] #entry::placeholder{color:#46516c}
+[data-theme="day"] .action.primary{background:#3b467f;color:#fff}
+[data-theme="day"] .logline{border-color:#aab2c8}
+@media (prefers-reduced-motion:reduce){#day-art,#theme{transition:none}}
+.hit{position:absolute;z-index:2;border:0;background:transparent;color:transparent;cursor:pointer;border-radius:30px;font:inherit;font-size:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.hit:active{background:rgba(219,132,251,.11)}.hit:focus-visible{outline:2px solid #f1c9ff;outline-offset:2px}
+#toast{position:fixed;bottom:17%;left:10%;right:10%;z-index:25;background:rgba(15,13,34,.97);border:1px solid #b56bdc;border-radius:14px;text-align:center;font-size:13px;padding:12px;opacity:0;transform:translateY(10px);transition:opacity .15s,transform .15s;pointer-events:none;box-shadow:0 4px 24px #0009}
+#toast.show{opacity:1;transform:translateY(0)}
+#shade{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center}
+#shade.open{display:flex}
+#sheet{width:min(100%,680px);max-height:min(76dvh,650px);overflow:auto;background:linear-gradient(145deg,#1d173b,#090d1f);border:1px solid #ae73d3;border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -10px 48px #b751f14a;padding:16px 17px max(20px,env(safe-area-inset-bottom))}
+#sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#title{margin:0;font-size:19px;font-weight:750}
+#close{border:1px solid #ab8ccc;background:#352348;color:#fff;border-radius:50%;font-size:25px;width:39px;height:39px;flex-shrink:0;cursor:pointer}
+#body{font-size:15px;line-height:1.45}#body .hanzi{font-size:26px;font-weight:750}#body .py{font-size:16px;font-style:italic;color:#e2dcff}#body .ru{color:#fff;font-weight:800;margin-bottom:12px}
+#body p{margin:8px 0 12px}#body .hint{font-size:13px;color:#d2c8dc}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:11px 0}.action,.example{border:1px solid #a56bc5;background:#241a41;color:#fff;padding:11px 14px;border-radius:13px;cursor:pointer;font-size:15px}
+.action.primary{background:#703197}.action:active,.example:active{background:#8542a4}.example{display:block;width:100%;text-align:left;margin:8px 0}
+#entry{width:100%;min-height:78px;background:#0f1329;border:1px solid #9b72c8;border-radius:12px;color:#fff;font:inherit;font-size:17px;padding:12px;resize:vertical}
+#entry::placeholder{color:#aea7c0}#entry:focus{outline:2px solid #ba8ee0}
+.logline{padding:9px 0;border-bottom:1px solid #fff3;overflow-wrap:anywhere}
+/* V8: only the live chat cards; underlying approved illustration is untouched. */
+.live{
+ position:absolute;z-index:4;display:none;grid-template-columns:var(--avatarW) minmax(0,1.08fr) minmax(0,.89fr);
+ align-items:center;column-gap:var(--cardGap);padding:var(--cardPadV) var(--cardPadH);
+ border:1px solid #b5b8ca;border-radius:999px;
+ background:linear-gradient(180deg,#222639 0%,#0b1020 53%,#070a14 100%);
+ box-shadow:0 2px 8px #000b,inset 0 1px 5px #c2b8e044;
+ color:white;overflow:hidden;pointer-events:none;
+}
+.live.show{display:grid}
+.live .av,.live .user-badge{display:block;width:var(--avatarW);height:var(--avatarW);min-width:0;max-width:100%;object-fit:cover;
+ border-radius:50%;border:1px solid #fff9;box-shadow:0 0 3px #e7a6ff99;overflow:hidden}
+.live .user-badge{display:grid;place-items:center;background:linear-gradient(145deg,#542f7d,#110c2c);
+ color:#fff;font-size:var(--avatarLabel);font-weight:800}
+.live .lh{min-width:0;max-height:100%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:var(--textGap)}
+.live .zh{font-size:var(--zhFont);font-weight:800;line-height:1.08;white-space:normal;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.live .py{font-size:var(--pyFont);font-style:italic;color:#dcd7eb;line-height:1.14;
+ white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.live .ru{min-width:0;font-size:var(--ruFont);line-height:1.15;color:#fff;font-weight:800;text-shadow:0 1px 2px #000b;
+ border-left:1px solid #e5d6e4; padding-left:var(--ruPadL);padding-right:var(--ruPadR);
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.live:after{content:'›';position:absolute;right:var(--arrowRight);top:50%;transform:translateY(-53%);
+ color:#fff;font-size:var(--arrowFont);font-weight:650;line-height:1;pointer-events:none}
+#mode-ring{display:none;position:absolute;z-index:3;border:2px solid #eea0ff;border-radius:999px;pointer-events:none;box-shadow:0 0 13px #ca52ff88}
+#mode-ring.show{display:block}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* Restore the approved original UI artwork as independent, clipped controls.
+   The V1.2 scene underneath remains untouched. */
+#approved-header,#approved-nav{display:none;position:absolute;z-index:2;pointer-events:none}
+.street-live-v12 #approved-header,.street-live-v12 #approved-nav{display:block}
+.street-live-v12{--approved-ui:url('./assets/panda-street-day-night/night.webp')}
+[data-theme="day"] .street-live-v12{--approved-ui:url('./assets/panda-street-day-night/day.webp?v=2')}
+.street-live-v12 .approved-sprite{background-image:var(--approved-ui);background-size:var(--ui-width) var(--ui-height);background-position:var(--ui-x) var(--ui-y);background-repeat:no-repeat}
+/* Fill only the letterbox outside the undistorted animation canvas with matching scene edges. */
+#stage.street-live-v12{--street-scene:url('./assets/panda-street-live-v12/night.webp');background-image:var(--street-scene),var(--street-scene);background-position:center top,center bottom;background-size:100% auto;background-repeat:no-repeat}
+[data-theme="day"] #stage.street-live-v12{--street-scene:url('./assets/panda-street-live-v12/day.webp')}
+.street-live-v12 :is(#art,#day-art){visibility:hidden}
+.street-live-v12 #street-face-motion-layer{background:transparent!important}
+.street-live-v12 #approved-header{border-radius:0 0 12px 12px}
+.street-live-v12 #approved-nav{mask-image:linear-gradient(to bottom,transparent 0%,black 13%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,black 13%)}
+.street-live-v12 .hit{z-index:3;transition:transform .5s ease,filter .5s ease;overflow:visible}
+.street-live-v12 .hit:active{transform:scale(.94);filter:brightness(1.16)}
+.street-live-v12 :is(#back,#history,#theme,#home,#lessons,#trainer,#chat,#profile){background:transparent;color:transparent;font-size:0;border:0;box-shadow:none}
+.street-live-v12 :is(#back,#history,#theme,#home,#lessons,#trainer,#chat,#profile):active{background:#ffffff24}
+.street-live-v12 :is(#short,#nonstop,#row1,#row2,#game,#topics,#book,#send,#mic){border:0;box-shadow:none;color:transparent;font-size:0;background-color:transparent;border-radius:999px}
+.street-live-v12 :is(#game,#topics,#book,#send,#mic){border-radius:50%}
+.street-live-v12 #mic[aria-pressed="true"]{outline:2px solid #ff647b;box-shadow:0 0 14px #ff4169}
+.street-live-v12[data-dialog-mode="short"] #nonstop{filter:saturate(.45) brightness(.77)}
+.street-live-v12 #mode-ring{z-index:4}
+@media(prefers-reduced-motion:reduce){.street-live-v12 .hit{transition:none}}
+
+</style><script src="./assets/hsk1-foundations-data-v152.js?v=188"></script></head>
+<body><main id="stage" aria-label="Panda Street AI — утверждённый экран">
+<img id="src" alt="" src="./assets/panda-street-day-night/night.webp">
+<img id="day-src" alt="" src="./assets/panda-street-day-night/day.webp?v=2">
+<canvas id="art" aria-hidden="true"></canvas>
+<canvas id="day-art" aria-hidden="true"></canvas>
+<div id="approved-header" class="approved-sprite" aria-hidden="true"></div><div id="approved-nav" class="approved-sprite" aria-hidden="true"></div>
+<button id="back" class="hit" data-visible-label="‹ Назад" aria-label="Вернуться в действующую Panda AI"></button>
+<button id="short" class="hit" data-visible-label="Краткие диалоги" aria-label="Краткие диалоги"></button>
+<button id="nonstop" class="hit" data-visible-label="Non-Stop" aria-label="Non-Stop диалоги"></button>
+<button id="history" class="hit" data-visible-label="История" aria-label="История всех реплик"></button>
+<button id="theme" class="hit" type="button" aria-label="Дневная тема" aria-pressed="false">☀ День<br>☾ Ночь</button>
+<button id="row1" class="hit" data-visible-label="🔊 Фраза панды" aria-label="Прослушать первую реплику"></button>
+<button id="row2" class="hit" data-visible-label="Твой ответ" aria-label="Прослушать вторую реплику"></button>
+<button id="game" class="hit" data-visible-label="↻ Повторить" aria-label="Повторить текущую фразу"></button><button id="topics" class="hit" data-visible-label="Все темы" aria-label="Все темы"></button><button id="book" class="hit" data-visible-label="Подсказка" aria-label="Подсказка — вариант ответа"></button>
+<button id="send" class="hit" data-visible-label="✎" aria-label="Написать по-китайски"></button><button id="mic" class="hit" data-visible-label="🎙" aria-label="Произнести фразу по-китайски"></button>
+<button id="home" class="hit" data-visible-label="Главная" aria-label="Главная"></button><button id="lessons" class="hit" data-visible-label="Уроки" aria-label="Уроки"></button><button id="trainer" class="hit" data-visible-label="Тренажёр" aria-label="Тренажёр"></button><button id="chat" class="hit" data-visible-label="Panda AI" aria-label="Panda AI"></button><button id="profile" class="hit" data-visible-label="Профиль" aria-label="Профиль"></button>
+<div id="live-panda" class="live" aria-live="polite"></div><div id="live-learner" class="live" aria-live="polite"></div><div id="mode-ring" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div></main>
+<section id="shade" role="dialog" aria-modal="true" aria-labelledby="title"><div id="sheet"><header><h2 id="title">Panda Street AI</h2><button id="close" type="button" aria-label="Закрыть">×</button></header><div id="body"></div></div></section>
+<script src="./assets/panda-street-voice-v20261125.js"></script>
+<script src="./assets/panda-street-lesson3.js"></script>
+<script>
+(()=>{'use strict';
+// Stable approved Street scene: Android soft keyboard reduces dvh/innerHeight,
+// but must never resize the Panda artwork or its hit targets.
+let streetViewportWidth=window.innerWidth,streetViewportHeight=Math.max(1,window.innerHeight);
+const setStreetStageHeight=()=>document.documentElement.style.setProperty('--street-stage-h',streetViewportHeight+'px');
+setStreetStageHeight();
+function keepStreetStageSize(){
+  const width=window.innerWidth;
+  // A width change means actual rotation/resizing; a height-only change
+  // from the software keyboard must NOT change the approved scene.
+  if(Math.abs(width-streetViewportWidth)>4){
+    streetViewportWidth=width;
+    streetViewportHeight=Math.max(1,window.innerHeight);
+    setStreetStageHeight();
+  }
+}
+const el=id=>document.getElementById(id),stage=el('stage'),src=el('src'),canvas=el('art');
+const W=693,H=1444,SKY_START=338,SKY_SIZE=60,FLOOR_START=1303,FLOOR_SIZE=25,NAV_START=1328;
+const boxes={
+ back:[15,12,120,65], short:[23,73,325,66], nonstop:[357,73,316,66], history:[426,6,145,63],theme:[576,6,110,63],
+ row1:[27,147,643,86],row2:[27,237,645,98],
+ game:[565,542,110,114],topics:[564,651,110,114],book:[566,766,112,117],
+ send:[438,1191,112,112],mic:[550,1169,133,144],
+ home:[57,1344,87,95],lessons:[179,1344,92,95],trainer:[302,1344,92,95],chat:[428,1344,92,95],profile:[569,1344,91,95]
+};
+let s=1,removedSky=0,removedFloor=0,stageX=0,floorGap=0,mode='nonstop',current=0,history=[];
+let streetFaceRig=null;
+const lesson3=new URLSearchParams(location.search).get('lesson')==='3'?globalThis.PandaStreetLesson3:null;
+const lesson3Cues=lesson3?.words.map(([zh,py,ru])=>({zh,py,ru}));
+const cues=[
+ {zh:'我有点忙。',py:'Wǒ yǒudiǎn máng.',ru:'Я немного занят.'},
+ {zh:'你晚上有什么计划？',py:'Nǐ wǎnshang yǒu shénme jìhuà?',ru:'Какие у тебя планы на вечер?'},
+ {zh:'我们聊聊吧！',py:'Wǒmen liáoliao ba!',ru:'Давай поболтаем!'},
+ {zh:'你好！',py:'Nǐ hǎo!',ru:'Привет!'},
+ {zh:'你今天怎么样？',py:'Nǐ jīntiān zěnmeyàng?',ru:'Как ты сегодня?'},
+ {zh:'你晚上做什么？',py:'Nǐ wǎnshang zuò shénme?',ru:'Что ты делаешь вечером?'}
+];
+const activeCues=lesson3Cues?lesson3.dialogs.map(dialogue=>lesson3Cues[dialogue[0]]):cues;
+const replies=[
+ {match:/你好|您好/,zh:'你今天怎么样？',py:'Nǐ jīntiān zěnmeyàng?',ru:'Как ты сегодня?'},
+ {match:/忙/,zh:'没关系，我们慢慢来。',py:'Méi guānxi, wǒmen mànmàn lái.',ru:'Ничего страшного, не будем спешить.'},
+ {match:/学习|中文|汉语/,zh:'你学中文吗？',py:'Nǐ xué Zhōngwén ma?',ru:'Ты изучаешь китайский?'},
+ {match:/晚上|计划/,zh:'你晚上做什么？',py:'Nǐ wǎnshang zuò shénme?',ru:'Что ты делаешь вечером?'},
+ {match:/工作/,zh:'你做什么工作？',py:'Nǐ zuò shénme gōngzuò?',ru:'Кем ты работаешь?'},
+ {match:/住/,zh:'你住在哪里？',py:'Nǐ zhù zài nǎlǐ?',ru:'Где ты живёшь?'},
+ {match:/吃|饭/,zh:'你吃饭了吗？',py:'Nǐ chī fàn le ma?',ru:'Ты уже поел?'},
+ {match:/谢谢/,zh:'不客气！',py:'Bú kèqi!',ru:'Не за что!'},
+ {match:/.*/,zh:'你想聊什么？',py:'Nǐ xiǎng liáo shénme?',ru:'О чём хочешь поговорить?'}
+];
+
+/* v9 — curriculum-based Non-Stop conversation, without changing the artwork */
+const dayQuestions=[
+ {zh:'你早上做什么？',py:'Nǐ zǎoshang zuò shénme?',ru:'Что ты делаешь утром?'},
+ {zh:'你上午做什么？',py:'Nǐ shàngwǔ zuò shénme?',ru:'Что ты делаешь до обеда?'},
+ {zh:'你中午做什么？',py:'Nǐ zhōngwǔ zuò shénme?',ru:'Что ты делаешь в полдень?'},
+ {zh:'你下午做什么？',py:'Nǐ xiàwǔ zuò shénme?',ru:'Что ты делаешь после обеда?'},
+ {zh:'你晚上做什么？',py:'Nǐ wǎnshang zuò shénme?',ru:'Что ты делаешь вечером?'},
+ {zh:'你回家以后做什么？',py:'Nǐ huí jiā yǐhòu zuò shénme?',ru:'Что ты делаешь после возвращения домой?'}
+];
+const recognizedPhrases=[
+ ['我想聊聊我的一天','Wǒ xiǎng liáoliao wǒ de yì tiān.','Я хочу поговорить о своём дне.'],
+ ['我想说说我的一天','Wǒ xiǎng shuōshuo wǒ de yì tiān.','Я хочу рассказать о своём дне.'],
+ ['还好','Hái hǎo.','Нормально / Более-менее.'],
+ ['我七点起床','Wǒ qī diǎn qǐchuáng.','Я встаю в семь.'],
+ ['我早上七点起床','Wǒ zǎoshang qī diǎn qǐchuáng.','Я встаю в семь утра.'],
+ ['我八点起床','Wǒ bā diǎn qǐchuáng.','Я встаю в восемь.'],
+ ['我早上吃早饭','Wǒ zǎoshang chī zǎofàn.','Утром я завтракаю.'],
+ ['我上午学习中文','Wǒ shàngwǔ xuéxí Zhōngwén.','До обеда я учу китайский.'],
+ ['我中午吃饭','Wǒ zhōngwǔ chī fàn.','В полдень я ем.'],
+ ['我下午看书','Wǒ xiàwǔ kàn shū.','После обеда я читаю книгу.'],
+ ['我晚上听音乐','Wǒ wǎnshang tīng yīnyuè.','Вечером я слушаю музыку.'],
+ ['我回家以后休息','Wǒ huí jiā yǐhòu xiūxi.','После возвращения домой я отдыхаю.'],
+ ['你好','Nǐ hǎo.','Привет!'],['谢谢','Xièxie.','Спасибо.']
+];
+let streetTopic='',streetDayIndex=0;
+function recognizedDetail(zh){
+ const known=recognizedPhrases.find(x=>normalizeZh(x[0])===normalizeZh(zh));
+ return known?{zh,py:known[1],ru:known[2]}:{zh,py:'',ru:'Распознано ✓ · перевод не подготовлен'};
+}
+function chooseStreetReply(zh){
+ const phrase=normalizeZh(zh);
+ if(/我的一天|我的日常|聊聊一天|说说今天|聊聊今天/.test(phrase)){
+  streetTopic='day';streetDayIndex=1;return dayQuestions[0];
+ }
+ if(streetTopic==='day' && phrase && !/^(你好|您好|谢谢|再见)$/.test(phrase)){
+  if(streetDayIndex<dayQuestions.length)return dayQuestions[streetDayIndex++];
+  streetTopic='';streetDayIndex=0;
+  return {zh:'你想练习什么？',py:'Nǐ xiǎng liànxí shénme?',ru:'Что хочешь потренировать?'};
+ }
+ return replies.find(x=>x.match.test(phrase))||replies.at(-1);
+}
+
+try{const stored=sessionStorage.getItem('panda-street-v7-log');if(stored){const arr=JSON.parse(stored);if(Array.isArray(arr))history=arr.slice(-100)}}catch(_e){}
+function offsetY(y){return (y>=SKY_START+removedSky?removedSky:Math.max(0,y-SKY_START))+(y>=FLOOR_START+removedFloor?removedFloor:Math.max(0,y-FLOOR_START));}
+function coords(x,y){return [stageX+x*s, (y-offsetY(y))*s+(y>=NAV_START?floorGap:0)]}
+function place(node,b){const [x,y,w,h]=b,[l,t]=coords(x,y);node.style.left=l+'px';node.style.top=t+'px';node.style.width=w*s+'px';node.style.height=h*s+'px'}
+function approvedSprite(node,b){const [x,y]=b;node.classList.add('approved-sprite');node.style.setProperty('--ui-width',W*s+'px');node.style.setProperty('--ui-height',H*s+'px');node.style.setProperty('--ui-x',-x*s+'px');node.style.setProperty('--ui-y',-y*s+'px');}
+function paint(){if(!src.complete||!src.naturalWidth)return;
+ const width=stage.clientWidth,height=stage.clientHeight;if(!width||!height)return;
+ // Uniform scaling ONLY: no change to the panda's body, face, outfit or scene proportions.
+ s=width/W;stageX=0;
+ const needCut=Math.max(0,H-height/s);
+ removedSky=Math.min(SKY_SIZE,needCut*.60);
+ removedFloor=Math.min(FLOOR_SIZE,Math.max(0,needCut-removedSky));
+ if(needCut>SKY_SIZE+FLOOR_SIZE){removedSky=SKY_SIZE;removedFloor=FLOOR_SIZE;s=Math.min(width/W,height/(H-SKY_SIZE-FLOOR_SIZE));stageX=(width-W*s)/2;}
+ floorGap=Math.max(0,height-(H-removedSky-removedFloor)*s);
+ const dpr=Math.min(3,devicePixelRatio||1);
+ paintScene(canvas,src,width,height,dpr,'#050817');
+ if(daySrc.complete&&daySrc.naturalWidth)paintScene(el('day-art'),daySrc,width,height,dpr,'#e6edf8');
+ for(const [k,v]of Object.entries(boxes)){place(el(k),v);if(['short','nonstop','row1','row2','game','topics','book','send','mic'].includes(k))approvedSprite(el(k),v);}
+ const headerBox=[0,0,W,69],navBox=[0,NAV_START,W,H-NAV_START];
+ for(const [id,b]of [['approved-header',headerBox],['approved-nav',navBox]]){place(el(id),b);approvedSprite(el(id),b);}
+ stage.dataset.dialogMode=mode;
+ place(el('live-panda'),[26,148,642,82]);place(el('live-learner'),[27,240,642,96]);
+ const u={avatarW:60,cardGap:12,cardPadV:5,cardPadH:11,zhFont:25,pyFont:17.5,ruFont:23,
+  avatarLabel:28,textGap:2,ruPadL:13,ruPadR:20,arrowRight:12,arrowFont:39};
+ for(const id of ['live-panda','live-learner']){const node=el(id);for(const [k,v] of Object.entries(u))node.style.setProperty('--'+k,v*s+'px');}
+ streetFaceRig?.resize({width,height,scale:s,left:stageX,cutSky:removedSky});
+ const ring=mode==='short'?[26,76,323,60]:null;if(ring){place(el('mode-ring'),ring);el('mode-ring').classList.add('show')}else el('mode-ring').classList.remove('show');
+}
+function paintScene(canvas,image,width,height,dpr,fill){
+ canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+ const c=canvas.getContext('2d',{alpha:false});c.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ c.fillStyle=fill;c.fillRect(0,0,width,height);
+ // Keep the approved crop points and extend the pavement on taller screens.
+ const drawStrip=(sourceY,stripHeight,destY)=>{
+  if(stripHeight<=0)return;
+  c.drawImage(image,0,sourceY,W,stripHeight,stageX,destY,W*s,stripHeight*s);
+  if(stageX>0){
+   c.drawImage(image,0,sourceY,1,stripHeight,0,destY,stageX,stripHeight*s);
+   c.drawImage(image,W-1,sourceY,1,stripHeight,stageX+W*s,destY,stageX,stripHeight*s);
+  }
+ };
+ const skyEnd=SKY_START+removedSky,floorEnd=FLOOR_START+removedFloor;
+ drawStrip(0,SKY_START,0);
+ drawStrip(skyEnd,FLOOR_START-skyEnd,SKY_START*s);
+ const floorY=(FLOOR_START-removedSky)*s;
+ drawStrip(floorEnd,NAV_START-floorEnd,floorY);
+ const navY=(NAV_START-removedSky-removedFloor)*s;
+ if(floorGap>0){
+  c.save();
+  c.beginPath();
+  c.rect(0,navY,width,floorGap);
+  c.clip();
+  const pavementHeight=24;
+  for(let y=navY;y<navY+floorGap;y+=pavementHeight*s)drawStrip(FLOOR_START,pavementHeight,y);
+  c.restore();
+ }
+ drawStrip(NAV_START,H-NAV_START,navY+floorGap);
+}
+const daySrc=el('day-src');
+daySrc.addEventListener('load',paint);
+import('./assets/panda-street-live-v12.mjs?v=1').then(module=>module.createStreetLiveV12({stage})).catch(error=>{
+ console.warn('Street V1.2 unavailable; keep existing approved scene:',error);
+ return import('./assets/panda-street-face-rig-v1.mjs?v=3').catch(error=>{
+ console.warn('Street face rig first load failed; retrying:',error);
+ return import('./assets/panda-street-face-rig-v1.mjs?v=3-retry');
+}).then(module=>{
+ return module.createStreetFaceRig({stage,source:src});
+});
+}).then(rig=>{streetFaceRig=rig;paint();streetFaceRig?.greet?.();}).catch(error=>{console.error('Street face animation unavailable:',error);tip('Мимика не загрузилась. Обнови страницу.')});
+src.addEventListener('load',paint);window.addEventListener('resize',()=>{keepStreetStageSize();paint()});window.visualViewport?.addEventListener('resize',()=>{keepStreetStageSize();paint()});new ResizeObserver(paint).observe(stage);if(src.complete&&src.naturalWidth)paint();
+const esc=str=>String(str).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+let timer;function tip(msg){const t=el('toast');t.textContent=msg;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),2700)}
+const shade=el('shade'),body=el('body');let oldFocus=null;
+function popup(title,html){oldFocus=document.activeElement;el('title').textContent=title;body.innerHTML=html;shade.classList.add('open');el('close').focus({preventScroll:true})}
+function closePopup(){shade.classList.remove('open');oldFocus?.focus?.({preventScroll:true})}el('close').onclick=closePopup;shade.addEventListener('click',e=>{if(e.target===shade)closePopup()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&shade.classList.contains('open'))closePopup()});
+// Only play a verified recording when its full Chinese phrase matches exactly.
+// These are existing Panda Go Luvvoice MP3 clips; never substitute another phrase or voice.
+// Panda Street audio: ONLY the approved male Luvvoice sample, never Panda Go female voices.
+const normalizeZh=text=>String(text||'').normalize('NFC').replace(/[。，！？?!,\s]/g,'');
+const MALE_VOICE='./assets/panda-street-lesson1-luvvoice.m4a';
+const MALE_CUES=Object.freeze({
+ '哈喽聊两句':[.150,1.443], '哈喽':[1.613,2.120], '嗨':[2.290,2.632],
+ '早啊':[2.802,3.248], '最近怎么样':[3.418,4.280],
+ '还行吧':[4.450,5.117], '挺好的':[5.286,5.913],
+ '你呢':[6.083,6.605], '拜拜':[6.775,7.371],
+ '没事':[7.541,8.053], '还行吧你呢':[8.223,9.407],
+ '改天聊':[9.576,10.313], '哈喽最近怎么样':[10.483,11.847],
+ '那就好':[12.017,12.653]
+});
+let playing=null,voiceToken=0;
+const approvedMaleRegistryPromise=import('./assets/panda-street-approved-male-mp3-v1.mjs?v=1')
+ .catch(error=>{console.error('Approved Street male registry:',error);return null});
+function playApprovedStreetMaleClip(clip,token,expression='neutral'){
+ if(token!==voiceToken)return;
+ // Only possible after a reviewed same-male entry is activated in the registry.
+ const a=new Audio(clip.src);playing=a;a.preload='auto';a.playbackRate=1;streetFaceRig?.bindAudio?.(a);
+ if('preservesPitch' in a)a.preservesPitch=true;
+ const valid=()=>token===voiceToken&&playing===a;
+ const reset=()=>{if(valid()){streetFaceRig?.setState('idle');playing=null}};
+ a.addEventListener('playing',()=>{if(valid()){streetFaceRig?.setState('talking');requestAnimationFrame(animate)}});
+ a.addEventListener('ended',()=>{if(valid()){reset();if(expression!=='neutral')streetFaceRig?.acknowledge?.(expression)}});
+ a.addEventListener('pause',()=>{if(valid())streetFaceRig?.setState('idle')});
+ a.addEventListener('error',()=>{if(valid()){reset();tip('Мужская MP3 не загрузилась. Фраза остаётся текстом.')}});
+ function animate(){
+  if(!valid()||a.paused||a.ended)return;
+  // Time-based visual cue, not acoustic lip sync or pronunciation grading.
+  streetFaceRig?.talk(.5+.35*Math.sin(a.currentTime*23));
+  requestAnimationFrame(animate);
+ }
+ const play=a.play();
+ if(play?.catch)play.catch(()=>{if(valid()){reset();tip('Браузер не включил мужскую запись. Нажми повторить.')}});
+}
+// Retained only as a rollback reference; the active path below never calls this.
+function speakLegacy(text){
+ const cue=MALE_CUES[normalizeZh(text)];
+ if(playing){playing.pause();playing=null;streetFaceRig?.setState('idle')}
+ const token=++voiceToken;
+ if(!cue){
+  streetFaceRig?.setState('idle');
+  approvedMaleRegistryPromise.then(mod=>{
+   if(token!==voiceToken)return;
+   const clip=mod?.lookupApprovedStreetMaleMp3(text);
+   if(!clip){streetFaceRig?.acknowledge?.();tip('Фраза показана текстом · мужская запись для неё пока не загружена');return}
+   playApprovedStreetMaleClip(clip,token);
+  });
+  return false;
+ }
+ const a=new Audio(MALE_VOICE);playing=a;a.preload='auto';a.playbackRate=.75;
+ a.addEventListener('playing',()=>{if(token===voiceToken)streetFaceRig?.setState('talking')});
+ a.addEventListener('pause',()=>{if(token===voiceToken)streetFaceRig?.setState('idle')});
+ a.addEventListener('ended',()=>{if(token===voiceToken)streetFaceRig?.setState('idle')});
+ if('preservesPitch' in a)a.preservesPitch=true;
+ const ready=()=>{
+  if(token!==voiceToken)return;
+  try{
+   a.currentTime=cue[0];a.volume=0;
+   const play=a.play();
+   const tick=()=>{
+    if(token!==voiceToken||playing!==a||a.paused)return;
+    const elapsed=a.currentTime-cue[0],left=cue[1]-a.currentTime;
+    if(left<=.05){a.volume=0;a.pause();return}
+    a.volume=Math.min(1,Math.max(0,elapsed/.035),Math.max(0,(left-.05)/.125));
+    // Mouth motion approximates speech timing; it is not acoustic lip-sync or tone grading.
+    streetFaceRig?.talk(Math.max(0,.50+.42*Math.sin(a.currentTime*20))*a.volume);
+    requestAnimationFrame(tick);
+   };
+   if(play?.then)play.then(()=>requestAnimationFrame(tick)).catch(()=>{streetFaceRig?.setState('idle');tip('Аудио недоступно. Попробуй ещё раз.')});
+   else requestAnimationFrame(tick);
+  }catch(e){tip('Не удалось воспроизвести запись')}
+ };
+ if(a.readyState>=1)ready();
+ else a.addEventListener('loadedmetadata',ready,{once:true});
+ return true;
+}
+let streetDynamicClip=null;
+function releaseStreetDynamic(){streetDynamicClip?.release();streetDynamicClip=null;}
+function speak(text,expression='neutral'){
+ if(playing){playing.pause();playing=null;streetFaceRig?.setState('idle')}
+ releaseStreetDynamic();
+ const token=++voiceToken;
+ const clip=globalThis.PandaStreetVoiceV20261125?.lookup(text,'male');
+ if(clip){playApprovedStreetMaleClip(clip,token,expression);return true}
+ const missing=()=>{if(token===voiceToken){streetFaceRig?.acknowledge?.(expression);tip('Фраза показана текстом · мужская запись для неё пока не загружена')}};
+ if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('voicePilot')!=='1'){missing();return false}
+ import('./assets/panda-call-voice-engine-v1.mjs').then(async mod=>{
+  if(token!==voiceToken)return;
+  if(!mod.isLocalCallVoiceEnabled()){missing();return}
+  const generated=await mod.resolveLocalCallAudio('street',text,{isCurrent:()=>token===voiceToken&&!streetRecognition});
+  if(!generated){missing();return}
+  if(token!==voiceToken||streetRecognition){generated.release();return}
+  streetDynamicClip=generated;
+  playApprovedStreetMaleClip(generated,token,expression);
+  if(!playing){releaseStreetDynamic();return}
+  const done=()=>{generated.release();if(streetDynamicClip===generated)streetDynamicClip=null};
+  for(const event of ['ended','error','pause'])playing.addEventListener(event,done,{once:true});
+ }).catch(missing);
+ return false;
+}
+window.addEventListener('pagehide',()=>{voiceToken++;if(playing){playing.pause();playing=null}releaseStreetDynamic()});
+function persist(){try{sessionStorage.setItem('panda-street-v7-log',JSON.stringify(history.slice(-100)))}catch(_e){}}
+function liveRow(id,item){
+ const node=el(id),isLearner=id==='live-learner';
+ const avatar=isLearner?'<span class="user-badge" aria-hidden="true">你</span>':
+  '<img class="av" src="data:image/png;base64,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" alt="Панда">';
+ node.innerHTML=avatar+'<div class="lh"><div class="zh" lang="zh-Hans">'+esc(item.zh)+'</div>'+
+  (item.py?'<div class="py">'+esc(item.py)+'</div>':'')+'</div><div class="ru">'+esc(item.ru||'')+'</div>';
+ node.classList.add('show');
+}
+// Safe local fallback: never claims to understand phrases it cannot parse.
+// It has NO shared memory writes, no synthesized voice and no tone grading.
+function createStreetOfflineBrain(){
+ const line=(zh,py,ru)=>({zh,py,ru});
+ const hello=line('哈喽！最近怎么样？','Hālou! Zuìjìn zěnmeyàng?','Привет! Как дела?');
+ const unknown=line('我还没理解。你能换个说法吗？','Wǒ hái méi lǐjiě. Nǐ néng huàn ge shuōfǎ ma?','Пока не понял. Можешь сказать иначе?');
+ const clean=s=>String(s??'').normalize('NFC').replace(/[\s，。？！?!、,.]/g,'');
+ return {
+  fallback:true,
+  start:()=>hello,
+  nextQuestion:()=>null,
+  answer(text){
+   const raw=String(text??'').trim(),s=clean(raw);
+   if(!s)return {kind:'empty',message:'Введи фразу по-китайски.'};
+   let panda=unknown,learner=line(raw,'','Фраза принята · подробный перевод недоступен');
+   if(['我有点忙','我很忙','我现在有点忙','我也有点忙'].includes(s)){
+    learner=line(raw,s==='我也有点忙'?'Wǒ yě yǒudiǎn máng.':s==='我很忙'?'Wǒ hěn máng.':s==='我现在有点忙'?'Wǒ xiànzài yǒudiǎn máng.':'Wǒ yǒudiǎn máng.',
+      s==='我也有点忙'?'Я тоже немного занят.':s==='我很忙'?'Я очень занят.':'Я немного занят.');
+    panda=line('好，那你先忙吧！','Hǎo, nà nǐ xiān máng ba!','Хорошо, тогда занимайся своими делами.');
+   }else if(['哈喽','你好','嗨','早上好'].includes(s)){
+    panda=hello;learner=line(raw,'','Приветствие');
+   }else if(['我很好','我还好','还好','挺好的','不错'].includes(s)){
+    panda=line('太好了！你今天有什么计划？','Tài hǎo le! Nǐ jīntiān yǒu shénme jìhuà?','Здорово! Какие у тебя планы на сегодня?');
+    learner=line(raw,'','Ответ о самочувствии');
+   }else if(/^我是(老师|学生|医生|工程师|司机|厨师|老板)$/.test(s)){
+    panda=line('你喜欢吗？','Nǐ xǐhuan ma?','Тебе нравится?');
+   }
+   return {kind:'answer',learner,panda,nextQuestion:null,message:''};
+  }
+ };
+}
+let streetOfflineMode=false;
+const makeStreetBrain=m=>m.createStreetBrain({storage:(()=>{try{return localStorage}catch{return null}})(),
+ curriculum:window.PANDA_HSK1_FOUNDATIONS||[],unified:new URLSearchParams(location.search).get('semantic')!=='0',
+ practiceDialogs:lesson3?.dialogs.map(dialogue=>dialogue.map(i=>lesson3Cues[i]))||[],
+ lookupMale:text=>globalThis.PandaStreetVoiceV20261125?.lookup(text,'male')||null});
+const streetBrainPromise=import('./assets/panda-street-shared-brain-v1.mjs?v=4')
+ .catch(firstError=>{
+  console.warn('Street brain first load failed; retrying:',firstError);
+  return import('./assets/panda-street-shared-brain-v1.mjs?v=4-retry');
+ })
+ .then(m=>{const brain=makeStreetBrain(m);stage.dataset.brainState='full';return brain})
+ .catch(error=>{
+  console.error('Street brain unavailable; using limited offline conversation:',error);
+  streetOfflineMode=true;stage.dataset.brainState='fallback';
+  tip('Включён базовый диалог. Полный модуль не загрузился.');
+  return createStreetOfflineBrain();
+ });
+let responseSeq=0;
+
+let streetReviewConsent=false,streetLastCorrection=null,streetLastSaved=false;
+function streetReviewView(brain){
+ if(!brain?.review){popup('Мои ошибки','<p>Модуль повторения недоступен. Обнови страницу.</p>');return}
+ ++responseSeq;stopStreetRecognition();voiceToken++;if(playing){playing.pause();playing=null}releaseStreetDynamic()
+ const api=brain.review,stats=api.stats();
+ popup('📚 Мои ошибки','<label><input type="checkbox" id="street-review-consent"> Сохранять исправления и результаты в этом браузере</label><p class="hint">Согласие выключается после перезагрузки. Голос и исходная речь не сохраняются.</p><p>Всего: '+stats.total+' · Сегодня: '+stats.due+' · Позже: '+stats.scheduled+' · Завершено: '+stats.completed+'</p><div class="actions"><button class="action" id="street-review-save">Сохранить последнее исправление</button><button class="action primary" id="street-review-start">Тренировать ошибки</button></div><div id="street-review-cards"></div><button class="action" id="street-review-clear">Удалить личные карточки</button>');
+ const consent=el('street-review-consent');consent.checked=streetReviewConsent;
+ const refresh=()=>{el('street-review-save').disabled=!streetReviewConsent||!streetLastCorrection||streetLastSaved;el('street-review-start').disabled=!streetReviewConsent||!api.stats().due};
+ consent.onchange=()=>{streetReviewConsent=consent.checked;refresh()};
+ el('street-review-save').onclick=()=>{if(!streetReviewConsent||!streetLastCorrection||streetLastSaved)return;streetLastSaved=api.save(streetLastCorrection,true);streetReviewView(brain)};
+ el('street-review-start').onclick=()=>streetRecall(brain);
+ el('street-review-clear').onclick=()=>{if(!confirm('Удалить все личные карточки ошибок обеих Панд из этого браузера?'))return;api.clear();streetLastCorrection=null;streetLastSaved=false;streetReviewView(brain)};
+ for(const card of api.cards()){
+  const row=document.createElement('p');row.className='logline';row.textContent=card.line.join(' — ')+' · '+(card.stage===4?'Цикл завершён':card.due>Date.now()?'Следующее: '+new Date(card.due).toLocaleDateString('ru-RU'):'К повторению')+' · Ошибок: '+card.count;el('street-review-cards').append(row);
+ }
+ refresh();
+}
+function streetRecall(brain,retry=null){
+ if(!streetReviewConsent)return;
+ const due=brain.review.due(),card=due.find(x=>x.zh===retry)||due[0];
+ if(!card){streetReviewView(brain);return}
+ popup('Тренировка ошибок','<p id="street-recall-prompt"></p><form id="street-recall-form"><textarea id="street-recall-input" lang="zh-Hans" maxlength="100" aria-label="Переведи на китайский" autocomplete="off"></textarea><button class="action primary" type="submit">Проверить</button></form><p id="street-recall-feedback" role="status"></p><div class="actions"><button class="action" id="street-recall-next" hidden>Следующая карточка</button><button class="action" id="street-recall-close">К словарю</button></div>');
+ el('street-recall-prompt').textContent='Переведи на китайский: '+card.line[2];
+ el('street-recall-close').onclick=()=>streetReviewView(brain);
+ let done=false;
+ el('street-recall-form').onsubmit=e=>{
+  e.preventDefault();if(done)return;
+  const r=brain.review.practice(card.zh,el('street-recall-input').value,streetReviewConsent);
+  if(r.kind==='empty'){el('street-recall-feedback').textContent='Введи ответ.';return}
+  if(!['matched','different'].includes(r.kind)){streetReviewView(brain);return}
+  done=true;el('street-recall-input').disabled=true;el('street-recall-form').querySelector('button').disabled=true;
+  el('street-recall-feedback').textContent=r.kind==='matched'?(r.stage===4?'✓ Цикл завершён.':'✓ Совпало. Следующее повторение через '+['1 день','3 дня','7 дней'][r.stage-1]):'Ответ не совпал с образцом (другой вариант может быть правильным). '+r.line.join(' — ');
+  const next=el('street-recall-next');next.hidden=false;next.textContent=r.kind==='different'?'Попробовать ещё раз':'Следующая карточка';next.onclick=()=>streetRecall(brain,r.kind==='different'?card.zh:null);
+ };
+ el('street-recall-input').focus();
+}
+
+async function respond(text,{fromSpeech=false,confidence=null}={}){
+ const zh=String(text||'').trim();
+ if(!zh){tip('Введи или произнеси фразу по-китайски');return}
+ const token=++responseSeq;
+ if(fromSpeech&&Number.isFinite(confidence)&&confidence<.85){
+  if(!el('entry'))composition();
+  const entry=el('entry');if(entry)entry.value=zh;
+  tip('Речь распознана неуверенно. Проверь текст и нажми Отправить или повтори. Тоны не оценивались.');return;
+ }
+ const brain=await streetBrainPromise;
+ if(token!==responseSeq)return;
+ if(!brain){tip('Диалог временно не готов. Обнови страницу.');return}
+ let result;
+ try{result=brain.answer(zh,{mode,fromSpeech,confidence})}
+ catch(error){
+  console.error('Street conversation error:',error);
+  if(!streetOfflineMode){streetOfflineMode=true;stage.dataset.brainState='fallback';}
+  result=createStreetOfflineBrain().answer(zh);
+ }
+ if(!result||result.kind==='empty'||result.kind==='error'){tip(result?.message||'Не удалось разобрать фразу');return}
+ if(['correction','clarify','locked','explanation'].includes(result.kind)||!result.panda){
+  if(result.kind==='clarify')streetFaceRig?.confused?.();
+  const correction=result.correction;
+  streetLastCorrection=result.reviewCorrection||null;streetLastSaved=false;
+  if(streetLastCorrection&&streetReviewConsent&&brain.review)streetLastSaved=brain.review.save(streetLastCorrection,true);
+  const detail=correction?'<p class="hanzi">'+esc(correction.zh)+'</p><p class="py">'+esc(correction.py)+'</p><p class="ru">'+esc(correction.ru)+'</p>':'';
+  popup('Панда объясняет',detail+'<p class="hint">'+esc(result.why||result.message||'Пожалуйста, уточни фразу.')+
+    '</p><p class="hint">Это проверка текста, не оценка китайских тонов по звуку.</p>'+(streetLastCorrection?'<button class="action" id="street-correction-review">📚 Мои ошибки</button>':''));
+  if(streetLastCorrection)el('street-correction-review').onclick=()=>streetReviewView(brain);
+  return;
+ }
+ const panda=result.panda,learner=result.learner||recognizedDetail(zh);
+ const item={user:zh,userInfo:learner,panda,at:Date.now(),feedback:result.message||''};
+ history.push(item);history=history.slice(-100);persist();
+ liveRow('live-panda',panda);liveRow('live-learner',learner);
+ closePopup();if(result.message)tip(result.message);speak(panda.zh,result.expression||'neutral');
+ if(mode==='nonstop'&&result.nextQuestion){
+   // Keep a conversational turn: acknowledge first, then let Panda ask the next reviewed question.
+   setTimeout(()=>{
+    if(token!==responseSeq||mode!=='nonstop'||shade.classList.contains('open'))return;
+    const next=brain.nextQuestion();
+    if(!next?.zh)return;
+    item.nextQuestion=next;persist();liveRow('live-panda',next);speak(next.zh);
+   },2800);
+ }
+}
+function composition(){popup('Ответь Панде по-китайски',`<p class="hint">Набери ответ или нажми микрофон. На экране будут только две последние реплики; все предыдущие сохраняются в «Истории».</p><textarea id="entry" lang="zh-Hans" autocomplete="off" placeholder="Напиши по-китайски…" aria-label="Твой ответ"></textarea><div class="actions"><button class="action primary" id="submit">➤ Отправить</button><button class="action" id="voice">🎙 Говорить</button></div><p class="hint">Разговорный движок использует проверенные темы HSK и Panda Street. Акустическая проверка тонов не подключена.</p>`);el('submit').onclick=()=>respond(el('entry').value);el('voice').onclick=listen;setTimeout(()=>el('entry')?.focus({preventScroll:true}),0)}
+/* Street voice v2: one recognizer, explicit consent and clear Android states.
+ * The browser may send speech to its recognition provider; we do not record or
+ * send raw audio to our own service. Never infer acoustic tones from ASR text.
+ */
+let streetRecognition=null,streetMicConsent=false;
+function streetMicState(active){
+ const mic=el('mic');mic.setAttribute('aria-pressed',String(active));
+ mic.setAttribute('aria-label',active?'Остановить микрофон':'Ответить голосом по-китайски');
+ mic.style.filter=active?'drop-shadow(0 0 10px #a9edff)':'';
+}
+function stopStreetRecognition(manual=false){
+ const rec=streetRecognition;streetRecognition=null;streetMicState(false);
+ if(rec){rec.onresult=null;rec.onerror=null;rec.onend=null;rec.onstart=null;try{rec.abort()}catch(_e){}}
+ streetFaceRig?.setState('idle');
+ if(manual)tip('Микрофон остановлен');
+}
+function listen(){
+ if(streetRecognition){stopStreetRecognition(true);return}
+ if(!streetMicConsent){
+  popup('Разрешение на голос',`<p class="hint">Для распознавания китайской речи используется браузер Chrome. Он может отправлять звук своей службе распознавания. Panda Street не сохраняет голосовые записи.</p>
+   <p class="hint">Распознавание слов <strong>не является проверкой тонов</strong>. Для разговора можно также писать текстом.</p>
+   <div class="actions"><button class="action primary" id="street-allow">🎙 Разрешить и говорить</button><button class="action" id="street-text">Печатать</button></div>`);
+  el('street-allow').onclick=()=>{streetMicConsent=true;closePopup();startStreetRecognition()};
+  el('street-text').onclick=()=>{closePopup();composition()};
+  return;
+ }
+ startStreetRecognition();
+}
+function startStreetRecognition(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){tip('Распознавание недоступно. Открой страницу в Chrome по HTTPS или напиши ответ.');return}
+ if(!window.isSecureContext){tip('Микрофон работает только по HTTPS или localhost.');return}
+ if(streetRecognition)stopStreetRecognition();
+ // Avoid the panda speaking into her own microphone while listening.
+ voiceToken++;if(playing){playing.pause();playing=null;streetFaceRig?.setState('idle')}releaseStreetDynamic();
+ let rec;
+ try{
+  rec=new SR();streetRecognition=rec;rec.lang='zh-CN';rec.interimResults=false;
+  rec.continuous=false;rec.maxAlternatives=1;
+  let handled=false;
+  rec.onstart=()=>{if(streetRecognition===rec){streetMicState(true);streetFaceRig?.setState('listening');tip('🎙 Слушаю китайскую речь…')}};
+  rec.onresult=e=>{
+   if(streetRecognition!==rec||handled)return;
+   let transcript='',confidence=null;
+   for(let i=e.resultIndex||0;i<e.results.length;i++){
+    if(e.results[i].isFinal){const choice=e.results[i][0];transcript=String(choice?.transcript||'').trim();confidence=Number.isFinite(choice?.confidence)?choice.confidence:null;break}
+   }
+   if(!transcript)return;
+   handled=true;stopStreetRecognition();
+   const input=el('entry');if(input)input.value=transcript;
+   respond(transcript,{fromSpeech:true,confidence});
+  };
+  rec.onerror=e=>{
+   if(streetRecognition!==rec)return;
+   const reason=e.error||'unknown';stopStreetRecognition();
+   const help=reason==='not-allowed'?'Разреши микрофон в настройках Chrome.':
+    reason==='no-speech'?'Не услышал речь. Нажми микрофон и повтори.':
+    reason==='network'?'Браузер не смог распознать речь без сети. Используй текстовый ввод.':
+    reason==='audio-capture'?'Телефон не открыл микрофон. Проверь разрешения.':
+    'Микрофон: '+reason;
+   tip(help);
+  };
+  rec.onend=()=>{
+   if(streetRecognition!==rec)return;
+   stopStreetRecognition();
+   if(!handled)tip('Распознавание завершилось. Можешь повторить или написать ответ.');
+  };
+  rec.start();
+ }catch(e){stopStreetRecognition();tip('Микрофон недоступен: '+e.message)}
+}
+function phrase(i){current=i;const d=activeCues[i];popup('Практика фразы',`<div class="hanzi">${esc(d.zh)}</div><div class="py">${esc(d.py)}</div><div class="ru">${esc(d.ru)}</div><div class="actions"><button class="action" id="hear">🔊 Слушать</button><button class="action primary" id="reply">Ответить</button><button class="action" id="other">Следующая →</button></div><p class="hint">Можно произнести или написать ответ. Предыдущие реплики остаются в истории.</p>`);el('hear').onclick=()=>speak(d.zh);el('reply').onclick=async()=>{if(lesson3){const brain=await streetBrainPromise;brain?.setPrompt?.(d);liveRow('live-panda',d)}composition()};el('other').onclick=()=>phrase((i+1)%activeCues.length)}
+function historyView(){
+ const rendered=history.length?history.map(x=>{
+  const learner=x.userInfo||recognizedDetail(x.user);
+  return '<div class="logline"><strong>Ты:</strong> '+esc(x.user)+
+   (learner.py?'<br><em>'+esc(learner.py)+'</em>':'')+
+   '<br>'+esc(learner.ru)+'<br><strong>Панда:</strong> '+esc(x.panda.zh)+
+   '<br><em>'+esc(x.panda.py)+'</em><br>'+esc(x.panda.ru)+'</div>';
+ }).join(''):'<p>Реплик пока нет.</p>';
+ popup('История разговора','<p class="hint">Последние '+history.length+' реплик. Личные разговоры не добавляются в общий словарь.</p><p><a href="./panda-shared-profile-settings.html">🧠 Общая память двух Панд — настройки</a></p><button class="action" id="street-history-review">📚 Мои ошибки</button>'+rendered);
+ el('street-history-review').onclick=async()=>streetReviewView(await streetBrainPromise);
+}
+function shortMode(){mode='short';paint();popup('Краткие диалоги',activeCues.map((d,i)=>`<button class="example" data-i="${i}">${esc(d.zh)} — ${esc(d.ru)}</button>`).join('')+'<p class="hint">Выбери фразу для тренировки.</p>');body.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>phrase(Number(b.dataset.i)))}
+el('row1').onclick=()=>history.length?speak(history.at(-1).panda.zh):phrase(0);
+el('row2').onclick=()=>history.length?composition():phrase(1);
+el('short').onclick=shortMode;el('nonstop').onclick=async()=>{mode='nonstop';paint();const b=await streetBrainPromise;if(b){const start=b.start('nonstop');liveRow('live-panda',start);speak(start.zh)}composition()};
+el('send').onclick=composition;el('mic').onclick=listen;el('history').onclick=historyView;
+el('topics').onclick=shortMode;el('book').onclick=()=>{popup('Подсказка',`<p class="hint">Ответь на текущую фразу Панды:</p><div class="hanzi">我有点忙。</div><div class="py">Wǒ yǒudiǎn máng.</div><div class="ru">Я немного занят.</div><div class="actions"><button class="action primary" id="usehint">Попробовать ответить</button></div>`);el('usehint').onclick=composition;};
+const themeButton=el('theme');
+const themeKey='panda-street-theme';
+function applyTheme(theme){
+ const day=theme==='day';
+ document.documentElement.dataset.theme=theme;
+ document.querySelector('meta[name="theme-color"]').content=day?'#e6edf8':'#030513';
+ themeButton.setAttribute('aria-pressed',String(day));
+ streetFaceRig?.resize({width:stage.clientWidth,height:stage.clientHeight,scale:s,left:stageX,cutSky:removedSky});
+}
+const dayReady=daySrc.decode().then(()=>{paint();return true},()=>false);
+let themeRequest=0;
+try{
+ if(localStorage.getItem(themeKey)==='day')dayReady.then(ready=>{if(ready&&!themeRequest)applyTheme('day')});
+}catch{}
+themeButton.onclick=async()=>{
+ const request=++themeRequest;
+ const theme=document.documentElement.dataset.theme==='day'?'night':'day';
+ themeButton.setAttribute('aria-busy','true');
+ const ready=theme==='night'||await dayReady;
+ if(request!==themeRequest)return;
+ themeButton.removeAttribute('aria-busy');
+ if(!ready){tip('Дневная сцена недоступна. Подключись к интернету и обнови страницу.');return}
+ applyTheme(theme);
+ try{localStorage.setItem(themeKey,theme)}catch{}
+};
+const base='https://trommelschlager-ai.github.io/chinese-coach-pwa/';
+el('back').onclick=()=>location.assign(base+'panda-voice-pilot.html');el('home').onclick=()=>location.assign(base+'index.html');el('lessons').onclick=()=>location.assign(base+'panda-street-hsk1-map.html');el('game').onclick=()=>speak(history.length?history.at(-1).panda.zh:activeCues[current].zh);el('trainer').onclick=()=>location.assign(base+'game.html');el('chat').onclick=composition;el('profile').onclick=()=>location.assign('./panda-shared-profile-settings.html');
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+ navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Panda Street offline cache:',error));
+}
+if(history.length){let x=history.at(-1);liveRow('live-panda',x.panda);liveRow('live-learner',x.userInfo||recognizedDetail(x.user))}
+})();
+</script><script type="module">if(new URLSearchParams(location.search).get('voicePilot')==='1'&&location.protocol==='https:'&&!/(^|\\.)github\\.io$/i.test(location.hostname)){import('./assets/panda-voice-staging-v1.mjs').then(m=>m.offerStagingVoice()).catch(()=>{});}</script></body></html>

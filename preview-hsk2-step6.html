@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#9023b0">
+<meta name="description" content="Panda Go — изолированная HTML-демоверсия утверждённого шага 6 HSK 2. Не меняет основной курс.">
+<title>Демо · Panda Go HSK 2 · Все 8 шагов</title>
+<style>
+:root{--purple:#671185;--deep:#4c0b72;--rose:#dc1988;--pink:#ed53b4;--paper:#fffafd;--stroke:#e8c2eb;--shadow:0 7px 19px #a43eaf29;--font:system-ui,-apple-system,"Segoe UI","Noto Sans SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}html{min-height:100%;background:#fff1fc}body{margin:0;color:var(--deep);font-family:var(--font);background:radial-gradient(circle at 12% 10%,#ffe3f3 0,transparent 29%),radial-gradient(circle at 92% 37%,#f5d4ff 0,transparent 35%),linear-gradient(180deg,#fbdaf9,#fef6fc 78%,#f9e4fd);min-height:100dvh}
+.page{position:relative;max-width:505px;min-height:100dvh;margin:0 auto;padding-bottom:calc(124px + env(safe-area-inset-bottom,0px));overflow:hidden;box-shadow:0 0 48px #650e7828;background:radial-gradient(circle at 8% 15%,#fff6fb9c,transparent 40%)}
+.top{position:relative;padding:15px 17px 13px;background:linear-gradient(160deg,#c33ae1 0%,#8520b5 44%,#68108d 100%);box-shadow:0 5px 13px #9322a053;color:white;border-radius:0 0 28px 28px}
+.brand{display:flex;align-items:center;gap:12px}.avatar{width:50px;height:50px;object-fit:cover;border-radius:17px;box-shadow:0 3px 8px #3b0c5955;border:2px solid #ffe7ff;flex:none}.brandtitle{font-weight:850;font-size:19px;line-height:1.12;letter-spacing:-.3px}.brandtitle small{font-size:12px;font-weight:600;opacity:.9;letter-spacing:0;display:block;margin-top:4px}.pill{margin-left:auto;align-self:flex-start;font-size:10px;white-space:nowrap;font-weight:800;letter-spacing:.5px;color:#77208d;background:#fff4ff;padding:6px 8px;border-radius:99px}
+.steps{display:flex;justify-content:space-between;align-items:center;gap:2px;margin:14px 2px 0;padding:2px 0 0}.step{display:grid;place-items:center;width:29px;height:29px;flex:1;max-width:35px;border-radius:100%;background:#ffe6ff;color:#67217e;box-shadow:0 2px 3px #470d7633;font-weight:850;font-size:14px;border:2px solid #d592ed}.step.active{background:linear-gradient(160deg,#fa70d6,#dc188d);color:white;border-color:#ffe4f9;box-shadow:0 0 0 3px #ffffff47,0 3px 10px #ff63c0b0}.line{min-width:6px;flex:1;height:3px;background:#e6bbf3}
+.hero{margin:15px 14px 13px;background:linear-gradient(130deg,#fffefd,#fff2fa);border:1px solid #eabbea;border-radius:23px;padding:14px 15px;box-shadow:var(--shadow);position:relative}
+.hero h1{font-size:19px;line-height:1.1;margin:0 0 8px;font-weight:900}.hero p{font-size:12px;line-height:1.5;color:#90638f;margin:0}.hero .hint{color:#9e458f;font-weight:650}.star{position:absolute;right:16px;top:12px;font-size:21px}
+.list{display:grid;gap:10px;margin:0 14px}.card{display:grid;grid-template-columns:minmax(89px,33%) 1fr auto;align-items:center;gap:9px;position:relative;padding:15px 10px 14px 14px;min-height:105px;background:linear-gradient(145deg,#fff,#fff8fd);border:1px solid #eccbed;border-bottom:2px solid #d7a2df;border-radius:22px;box-shadow:var(--shadow);transition:box-shadow .22s,transform .16s,border-color .2s}.card.focused{border-color:#db2caa;box-shadow:0 0 0 2px #ed81ca70,0 6px 22px #c646ac45}.card button:active{transform:scale(.94);filter:brightness(.97)}.card button:focus-visible{outline:3px solid #962fc4;outline-offset:2px}
+.word{align-self:center;min-width:0}.hanzi{display:block;font-size:29px;letter-spacing:0;font-weight:800;line-height:1.3;white-space:nowrap}.py{display:block;color:#cb228a;font-size:16px;font-weight:800;line-height:1.35;white-space:nowrap;margin-top:2px}.meaning{min-width:0;align-self:center}.ru{font-size:13px;line-height:1.25;font-weight:800;display:block;min-height:24px;margin-bottom:2px}.tones{display:flex;gap:1px;align-items:center;min-width:0}.tone{width:32px;height:27px;flex:none}.tone path{fill:none;stroke:#dc188b;stroke-width:5.4;stroke-linecap:round;stroke-linejoin:round}.tonenote{font-size:10px;color:#965881;line-height:1.18;display:block;margin-top:1px}
+.controls{display:flex;flex-direction:column;gap:7px;align-items:center}.btn-round{height:35px;min-width:41px;padding:0 8px;border:1px solid #d683eb;border-bottom:3px solid #ad44bc;border-radius:16px;background:linear-gradient(#f6d4ff,#eaa7f8);color:#662083;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 7px #b353bf3b}.btn-round.mic{background:linear-gradient(#ff9fe5,#e947ae);border-color:#e64ab0;border-bottom-color:#a71b80;color:white}.btn-round svg{width:20px;height:20px}.btn-round[disabled]{opacity:.48;cursor:not-allowed}.btn-round.talking{animation:pulse .7s infinite alternate}.card .feedback{grid-column:1/-1;border-radius:11px;padding:6px 9px;font-size:11px;background:#fff1fa;color:#914078;display:none;line-height:1.4;word-break:break-word}.card .feedback.visible{display:block}.card .feedback.ok{color:#276840;background:#e4f9eb}
+.legend{margin:14px 15px 0;padding:11px 13px;background:linear-gradient(120deg,#fff7e7,#fff2d0);color:#84592b;border-radius:17px;border:1px solid #e9d7a5;font-size:12px;line-height:1.45}.legend b{font-weight:850}.legend .legend-tones{display:flex;gap:12px;justify-content:space-around;margin:8px 0 0}.legend-tone{text-align:center;font-weight:800;color:#8b3673;font-size:11px}.legend .tone{width:44px;height:27px}.status{font-size:12px;color:#844577;text-align:center;min-height:17px;margin:12px 17px 0;line-height:1.4}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:505px;padding:12px 15px calc(13px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#fce8fd22,#ffeefdee 21%,#ffe9fd);box-shadow:0 -8px 15px #d975c01b;z-index:10}.go{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;color:white;font-weight:900;font-size:16px;line-height:1.15;padding:16px 8px;background:linear-gradient(180deg,#e477f6,#ae32d2 48%,#7610a1);border-radius:26px;border:2px solid #e7a0fe;border-bottom:6px solid #5d0a88;box-shadow:0 4px 8px #9a28b947;cursor:pointer}.go:active{transform:translateY(2px);border-bottom-width:4px}.go svg{width:23px;height:23px;flex:none}.bottom small{display:block;text-align:center;color:#936293;font-size:10px;font-weight:600;margin-top:5px}
+.petals{position:absolute;pointer-events:none;z-index:1;opacity:.55;font-size:23px}.p1{left:1px;top:182px;transform:rotate(-18deg)}.p2{right:5px;top:325px;transform:rotate(24deg)}.p3{right:2px;top:760px}.p4{left:2px;top:1090px}
+@keyframes pulse{from{box-shadow:0 2px 7px #e844b37a}to{box-shadow:0 0 0 5px #f06ab65c}}
+@media(max-width:385px){.brandtitle{font-size:17px}.card{grid-template-columns:minmax(89px,33%) 1fr auto;gap:5px;padding-left:11px;padding-right:8px}.hanzi{font-size:27px}.py{font-size:15px}.tone{width:28px}.ru{font-size:12px}.btn-round{min-width:37px;height:33px}.controls{gap:5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* DEMO v2: approved light-lilac header and premium tactile 1–8 step buttons.
+   Overrides only the header and navigation; exercise cards, tones and controls remain untouched. */
+.top{
+  color:#54216f;
+  background:linear-gradient(155deg,#fff6fe 0%,#f8dafa 28%,#edbff7 64%,#e2acf3 100%);
+  border-bottom:1px solid #cc87e3;
+  box-shadow:0 6px 17px #b76dcc48,inset 0 2px 1px #fff;
+}
+.brandtitle{color:#642180;text-shadow:0 1px 0 #ffffffd9}
+.brandtitle small{color:#86568f;opacity:1}
+.avatar{border:2px solid white;box-shadow:0 4px 11px #9b4ea74d}
+.pill{color:#79278e;border:1px solid #e6b5ef;background:linear-gradient(#fff,#fff0fd);
+  box-shadow:0 3px 7px #b17fb240,inset 0 1px 1px white}
+.steps{gap:1px;margin-top:15px;padding:2px 0 3px}
+.line{height:4px;min-width:4px;border-radius:99px;box-shadow:0 1px 0 white;
+  background:linear-gradient(180deg,#e2afed,#cb81df)}
+.step{
+  position:relative;isolation:isolate;min-width:0;aspect-ratio:1/1;
+  width:34px;height:34px;max-width:37px;border:2px solid #c97cdf;
+  background:linear-gradient(150deg,#fff 0%,#fff4ff 35%,#efc6fa 100%);
+  box-shadow:0 3px 0 #b76bc9,0 5px 9px #9d55b03d,inset 0 2px 1px #fff;
+  color:#6d218b;font-size:15px;font-weight:900;text-shadow:0 1px white;
+  transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease;
+}
+.step.active{
+  border-color:#fff4c6;background:linear-gradient(155deg,#ff84d8 0%,#eb39b9 48%,#ad17a8 100%);
+  color:#fff;text-shadow:0 1px 2px #711268;
+  box-shadow:0 3px 0 #9e259f,0 4px 12px #d145b595,0 0 0 3px #fff6,
+    inset 0 2px 2px #ffffffb0;
+}
+.step.active::after{
+  content:"";pointer-events:none;position:absolute;inset:-5px;border:1px solid #e964c9;
+  border-radius:50%;box-shadow:0 0 12px #f471d77d;
+}
+@media (max-width:360px){
+  .step{width:29px;height:29px;font-size:13px}
+  .line{min-width:2px}
+  .brandtitle{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.step{transition:none}}
+
+
+/* Eight-step isolated Chrome preview navigation; does not touch production lessons. */
+#demo-other{display:none;margin:15px 14px 22px;position:relative;z-index:2}
+body.pg-other #demo-other{display:block}
+body.pg-other .hero,body.pg-other #words,body.pg-other .legend,body.pg-other .status{display:none!important}
+.steps .step{font-family:inherit;cursor:pointer;padding:0;line-height:1}
+.steps .step:active{transform:translateY(2px) scale(.95);box-shadow:0 1px 0 #ac63b8,inset 0 2px 5px #9c53b653}
+.steps .step:focus-visible{outline:3px solid #7d1ba6;outline-offset:3px}
+.pg-panel{border:1px solid #e7b8e4;border-radius:23px;background:linear-gradient(155deg,#fffefd,#fff5fc);padding:17px 15px;margin-bottom:12px;box-shadow:0 6px 17px #af51ac28}
+.pg-panel h1{font-size:23px;color:#641478;margin:0 0 8px}
+.pg-panel h2{font-size:18px;margin:0 0 10px;color:#6c237f}
+.pg-panel p{line-height:1.5;color:#745279;font-size:13px;margin:7px 0}
+.pg-kicker{display:inline-block;border-radius:50px;padding:6px 12px;background:#f7e0fa;color:#862c95;font-weight:850;font-size:12px;margin-bottom:10px}
+.pg-intro{background:linear-gradient(160deg,#fae2fa,#fef7fe);text-align:center;padding:18px}
+.pg-intro img{width:min(48%,172px);aspect-ratio:1;object-fit:cover;border:5px solid #fff;border-radius:50%;box-shadow:0 6px 20px #a345b642}
+.pg-intro h1{font-size:30px;margin:12px 0 6px}
+.pg-cn{display:block;font-weight:900;color:#5b147d;font-size:26px;line-height:1.3}
+.pg-py{display:block;color:#ce238e;font-weight:750;font-size:14px;line-height:1.4}
+.pg-ru{display:block;color:#6d456a;font-weight:700;font-size:13px}
+.pg-wordline{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:9px;padding:11px 8px;border-bottom:1px solid #eddaed}
+.pg-wordline:last-child{border:0}
+.pg-emoji{font-size:26px;background:#fbe9ff;border-radius:12px;width:39px;height:39px;display:grid;place-items:center}
+.pg-wordline .pg-cn{font-size:24px}.pg-wordline .pg-py{font-size:13px}
+.pg-play{border:1px solid #d47ee2;border-bottom:3px solid #a742bb;box-shadow:0 3px 8px #d16de64a;border-radius:100%;background:linear-gradient(150deg,#fff2ff,#e9a9f7);color:#7b2b9b;min-width:40px;min-height:40px;font-size:20px;cursor:pointer}
+.pg-play:active{transform:scale(.93)}
+.pg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.pg-choice,.pg-tile{border:1px solid #e6a7e1;border-bottom:3px solid #d18ad2;border-radius:15px;min-height:56px;padding:10px 8px;background:linear-gradient(#fff,#fce8fa);color:#622080;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 3px 7px #b769b02a;overflow-wrap:anywhere}
+.pg-choice:active,.pg-tile:active{transform:translateY(2px);border-bottom-width:1px}
+.pg-choice[disabled],.pg-tile[disabled]{opacity:.5}
+.pg-correct{border-color:#58b87f;background:#e3f9eb;color:#27774d}
+.pg-feedback{margin-top:12px;padding:12px;border-radius:15px;background:#fff1fa;border:1px solid #efd0eb;color:#914a86;font-size:13px;line-height:1.5}
+.pg-feedback.good{background:#e3f7e8;color:#237848;border-color:#a8d7b8}
+.pg-mini-nav{display:flex;gap:5px;overflow-x:auto;padding:5px 1px 12px}
+.pg-mini-nav button{min-width:52px;border-radius:13px;border:1px solid #d9a2e4;background:#fff;color:#7e328a;padding:10px 6px;font-weight:850;cursor:pointer}
+.pg-mini-nav button.selected{color:#fff;background:linear-gradient(160deg,#e54ccc,#9728bb);border-color:#9a2db2}
+.pg-quiz-progress{height:8px;background:#f2daf5;border-radius:99px;margin:12px 0;overflow:hidden}
+.pg-quiz-progress>div{background:linear-gradient(90deg,#f48aca,#b532bc);height:100%;border-radius:99px}
+.pg-action{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d77cdc;border-bottom:4px solid #8c2aa2;border-radius:17px;background:linear-gradient(145deg,#e78cf2,#ac32c6);color:#fff;font-weight:850;padding:11px 17px;cursor:pointer;box-shadow:0 4px 10px #b950bc54}
+.pg-action:active{transform:translateY(2px);border-bottom-width:2px}
+.pg-action.secondary{background:linear-gradient(#fff,#f8e3fb);color:#7a2a99;border-color:#d7b2e5;border-bottom-color:#b38cc2}
+.pg-action:disabled{opacity:.5;cursor:not-allowed}
+.pg-mb{margin-bottom:12px}.pg-spread{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pg-sentence{border:1px solid #ead0eb;border-radius:16px;padding:13px;margin:9px 0;background:#fff}
+.pg-sentence .pg-cn{font-size:19px}.pg-sentence .pg-py{font-size:12px}
+.pg-box{border:2px dashed #c68bd4;border-radius:17px;padding:12px;min-height:64px;margin:9px 0;background:#fef4ff;color:#7b4781}
+.pg-chat{border-radius:17px;padding:12px 14px;margin:9px 0;background:#f7e7fc;border:1px solid #e4c5ef}
+.pg-chat.me{margin-left:24px;background:#e8f4ff;border-color:#c0dcf0}
+.pg-chat strong{display:block;color:#77248d;font-size:14px;margin-bottom:3px}
+.pg-chat .pg-cn{font-size:19px}
+.pg-win{text-align:center;padding:18px;background:linear-gradient(160deg,#fff2d9,#fdf0ff);border-radius:18px;font-size:17px;color:#7c3184;font-weight:800}
+.pg-win .trophy{font-size:80px;display:block}
+.pg-note{padding:10px 12px;border-radius:14px;background:#fff0d7;color:#885d32;font-size:12px;line-height:1.4;border:1px solid #edd7a6;margin:10px 0}
+@media (max-width:360px){.pg-panel{padding:13px 11px}.pg-choice{font-size:13px}.pg-cn{font-size:22px}.pg-wordline{gap:5px}}
+
+
+/* v449 — user-approved pixel-artwork for Steps 1 & 3, as an isolated Chrome preview. */
+body.pg-poster-mode .top,body.pg-poster-mode .bottom{display:none!important}
+body.pg-poster-mode .page{padding:0!important;min-height:100dvh;overflow:visible;background:#f9e9fa}
+body.pg-poster-mode #demo-other{margin:0!important;display:block!important}
+.pg-poster{position:relative;width:100%;overflow:hidden;margin:0 auto;max-width:505px;line-height:0;background:#f9e6fa}
+.pg-poster-art{display:block;width:100%;height:auto;aspect-ratio:606 / 1036;object-fit:contain}
+.pg-poster-tap{position:absolute;display:block;border:none;border-radius:14px;background:transparent;cursor:pointer;outline-offset:-3px;-webkit-tap-highlight-color:transparent;line-height:1}
+.pg-poster-tap:active{background:#e12cc128;box-shadow:inset 0 0 0 2px #ec6bc6;transform:scale(.982)}
+.pg-poster-tap:focus-visible{outline:3px solid #6d1aa1;background:#ed8acc30}
+.pg-poster-navigation{top:13.3%;height:6%;width:7.8%;border-radius:50%}
+.pg-poster-first-next{left:8.5%;top:86%;width:83%;height:7.4%;border-radius:44px}
+.pg-poster-testrow{left:4%;width:92%;height:7%;border-radius:16px}
+.pg-poster-testnext{left:8.5%;top:86%;width:83%;height:7.4%;border-radius:44px}
+.pg-poster-aural{position:absolute;bottom:0;left:0;opacity:0;pointer-events:none}
+body.pg-quiz-detail .pg-panel:first-child{background:linear-gradient(180deg,#f2c4fa,#ffeffb 45%,#fff8ff);border:2px solid #d77be7;box-shadow:0 5px 0 #d8a0de,0 12px 26px #af5cbe32}
+body.pg-quiz-detail #demo-other>.pg-panel:first-child h1{font-size:23px;font-weight:900;text-shadow:0 1px #fff;color:#652184}
+body.pg-quiz-detail .pg-panel{border:1px solid #d9a0e4;border-bottom:3px solid #c987df;box-shadow:0 6px 16px #c881c447;background:linear-gradient(165deg,#fffaff,#fff0f9)}
+body.pg-quiz-detail .pg-kicker{background:linear-gradient(#e881ec,#a62bbf);border:1px solid #fbd4ff;box-shadow:0 2px 0 #81219b;color:#fff;text-shadow:0 1px #651475}
+body.pg-quiz-detail .pg-mini-nav button{border-bottom:3px solid #c47ed5;box-shadow:0 3px 7px #b25dc04a}
+body.pg-quiz-detail .pg-mini-nav button.selected{background:linear-gradient(#f172ed,#ba29cb);color:white;border-bottom:3px solid #8f159e}
+body.pg-quiz-detail .pg-choice{font-size:15px;border:1px solid #ddabe8;border-bottom:4px solid #c282d4;box-shadow:0 5px 10px #ad60c333}
+body.pg-quiz-detail .pg-choice:active{transform:translateY(3px)}
+body.pg-quiz-detail .pg-action{border-bottom:5px solid #78118f;box-shadow:0 6px 12px #c15dbd73}
+body.pg-quiz-detail .pg-quiz-decoration{width:68px;height:68px;border:3px solid #fff;border-radius:20px;box-shadow:0 5px 12px #963a9988;object-fit:cover;float:right;margin:0 0 5px 10px}
+
+
+/* v451 -- one fixed header, one-screen cards, premium Sakura UI */
+html,body{height:100%;overflow:hidden}
+.page{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0!important;background:linear-gradient(160deg,#fff1fc,#f6d1f4 48%,#f9e2ff)}
+.top{position:relative!important;z-index:20;flex:none;border-radius:0 0 20px 20px;padding:8px 13px 8px!important;background:linear-gradient(145deg,#ffe8fc,#edb9f6 75%,#dd90e9);box-shadow:0 4px 13px #9e49ba45}
+.brand{gap:8px}.avatar{width:39px;height:39px;border-radius:13px}.brandtitle{font-size:16px}.brandtitle small{font-size:10px;margin-top:2px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{margin:8px 0 1px;gap:1px}.step{width:29px;height:29px;font-size:13px;max-width:32px;box-shadow:0 3px 0 #bd7acc,0 4px 8px #ac65b43c;min-width:0}
+.step.active{box-shadow:0 3px 0 #8b158c,0 0 0 2px #fff9,0 0 10px #f64bd3a6}
+.line{min-width:3px;height:3px}
+#demo-other{display:none;overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;margin:0!important;padding:8px 10px 10px;overscroll-behavior:contain;scrollbar-width:thin}
+body.pg-other #demo-other{display:block}
+.page > .hero,.page > .list,.page > .legend,.page > .status{overflow:auto}
+body.pg-poster-mode .top{display:block!important}
+body.pg-poster-mode .bottom{display:flex!important}
+body.pg-poster-mode .page{height:100dvh;min-height:0;overflow:hidden!important;padding:0!important;background:linear-gradient(#f9dcfa,#ffeafa)}
+body.pg-poster-mode #demo-other{margin:0!important;display:block!important}
+body.pg-other .bottom{flex:none;position:relative!important;bottom:auto!important;left:auto!important;transform:none!important;width:100%;margin:0;box-shadow:0 -4px 15px #ad5db132;padding:7px 10px calc(10px + env(safe-area-inset-bottom))}
+body.pg-other .bottom .go{font-size:14px;border-radius:21px;padding:11px 7px;border-bottom-width:4px}
+body.pg-other .bottom small{font-size:9px;margin-top:3px}
+body:not(.pg-other) .bottom{z-index:30}
+.pg451-sakura{background:radial-gradient(circle at 4% 13%,#ff96d6,transparent 18%),radial-gradient(circle at 93% 25%,#ff9ed8,transparent 21%),linear-gradient(175deg,#fcddfa,#fff4fa);border:1px solid #e5abe6;border-radius:23px;padding:11px;box-shadow:0 5px 13px #b66eb23d;position:relative}
+.pg451-title{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;color:#6c1982;font-size:20px;font-weight:950;text-shadow:0 1px white;margin:3px 0 8px}
+.pg451-title .pg451-icon{font-size:23px}
+.pg451-hero{display:flex;align-items:center;gap:12px;background:linear-gradient(125deg,#fff1ff,#fffbfc);border:2px solid #eabbde;border-radius:18px;box-shadow:0 3px 0 #d89bdc;padding:9px;margin:5px 0 10px}
+.pg451-hero img{width:30%;aspect-ratio:1/1;border-radius:14px;object-fit:cover;object-position:center 40%;border:2px solid #f7a4e3;box-shadow:0 3px 8px #b364ac4a}
+.pg451-hero strong{color:#61147c;font-size:21px;display:block}.pg451-hero .pg-py{font-size:14px}
+.pg451-hero p{font-size:12px;color:#63316e;line-height:1.35;margin:5px 0}
+.pg451-learn{background:linear-gradient(175deg,#fff9ff,#fce6fa);border:1.5px solid #e3a7d8;border-bottom:3px solid #ce82ca;border-radius:17px;padding:10px;text-align:center;margin-top:8px}
+.pg451-learn h3{font-size:13px;margin:0 0 8px;background:linear-gradient(#ca62e6,#8b22ad);color:white;border-radius:30px;padding:7px}
+.pg451-learn p{font-size:13px;line-height:1.4;color:#59216e}
+.pg451-features{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.pg451-features>div{text-align:center;border-radius:12px;background:#fff5fc;border:1px solid #e9b8df;padding:7px 2px;font-size:10px;font-weight:800;box-shadow:0 2px 4px #b973b02a}
+.pg451-features em{display:block;font-style:normal;font-size:23px;margin-bottom:4px}
+.pg451-vlist{display:grid;gap:6px}
+.pg451-vrow{display:grid;grid-template-columns:46px minmax(0,1fr) 37px;align-items:center;gap:8px;min-height:68px;padding:6px 8px;border:1px solid #e1abe0;border-bottom:3px solid #ce80d8;border-radius:15px;background:linear-gradient(160deg,#fff,#ffeefb);box-shadow:0 2px 6px #b46fb23a}
+.pg451-vrow .pg451-illustration{width:44px;height:48px;border-radius:12px;background:linear-gradient(140deg,#fde4fc,#fffaea);border:1px solid #e7b9e5;display:grid;place-items:center;font-size:28px}
+.pg451-vrow .pg-cn{font-size:22px;line-height:1.1}.pg451-vrow .pg-py{font-size:12px}.pg451-vrow .pg-ru{font-size:11px;min-height:0}
+.pg451-vrow .pg-play{min-width:35px;min-height:35px;font-size:16px;background:linear-gradient(#f5a0f8,#9826ba);color:white;border:1px solid #e7abf2;border-bottom:3px solid #6f198f}
+.pg451-testlist{display:grid;gap:7px}
+.pg451-testlist button{background:linear-gradient(135deg,#fff9ff,#fce7f8);border:1px solid #e3a6dd;border-bottom:3px solid #c987d0;border-radius:14px;padding:9px;min-height:62px;display:grid;grid-template-columns:33px 43px 1fr 19px;gap:7px;align-items:center;color:#632174;text-align:left;box-shadow:0 3px 7px #b36db040}
+.pg451-testlist button:active{transform:translateY(2px)}
+.pg451-num{border-radius:50%;width:31px;height:31px;display:grid;place-items:center;color:#fff;font-weight:900;background:linear-gradient(#ed5ddd,#a521bc);border:1px solid #fae1ff}
+.pg451-ico{font-size:27px;text-align:center}
+.pg451-testlist strong{display:block;font-size:12px}.pg451-testlist small{display:block;font-size:10px;line-height:1.15;margin-top:2px;color:#865c8b}
+.pg451-rule{background:linear-gradient(135deg,#fff8ff,#ffe8f7);border:1px solid #dba4e0;border-bottom:3px solid #ca80cc;border-radius:16px;padding:10px;margin-bottom:9px;box-shadow:0 3px 9px #a75bb136}
+.pg451-rule h3{margin:0 0 7px;color:#d0199c;font-size:22px;text-align:center}
+.pg451-rule p{font-size:12px;margin:5px 0;text-align:center;color:#63336e}
+.pg451-rule .pg-cn{font-size:19px;text-align:center}.pg451-rule .pg-py{font-size:11px;text-align:center}
+.pg451-rule .pg-ru{text-align:center;font-size:11px}
+.pg451-ordergrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pg451-ordergrid button{padding:6px 3px;background:linear-gradient(#fff8ff,#fce1f7);border:1px solid #e2a8de;border-bottom:3px solid #bb7acb;border-radius:13px;box-shadow:0 3px 7px #b16da33b;color:#5b1a72;min-width:0;cursor:pointer}
+.pg451-ordergrid button[disabled]{opacity:.38}
+.pg451-ordergrid .pg451-illus{font-size:31px;display:block;line-height:1.25}
+.pg451-ordergrid strong{display:block;font-size:17px}
+.pg451-ordergrid small{display:block;font-size:10px;color:#ad3294}
+.pg451-answer{border:1.5px dashed #d89acf;background:#fff7ff;border-radius:13px;min-height:50px;padding:9px;font-size:12px;color:#752f7a}
+.pg451-compact .pg-panel{margin-bottom:7px;padding:11px 13px}
+.pg451-compact .pg-panel h1{font-size:21px;margin:0 0 4px}
+.pg451-compact .pg-panel p{font-size:11px;margin:4px 0}
+.pg451-compact .pg-panel h2{font-size:16px}
+.pg451-compact .pg-mini-nav{padding:2px 0 7px}
+.pg451-compact .pg-mini-nav button{padding:7px 5px;font-size:12px}
+@media(max-height:730px){.pg451-title{font-size:17px;margin:0 0 5px}.pg451-vrow{min-height:58px;padding:4px 6px}.pg451-vrow .pg451-illustration{height:38px}.pg451-testlist button{min-height:51px;padding:6px}.pg451-rule{padding:7px}.pg451-ordergrid .pg451-illus{font-size:25px}}
+
+
+/* v459 Panda Go approval-inspired makeover. One HTML header, no geometry jumps.
+   Artwork is only from the user's approved picture; buttons remain live. */
+body{background:#ffefff}
+.page{background:radial-gradient(ellipse at 7% 17%,#ffd4f2,transparent 33%),linear-gradient(#f8c9f7,#fee7fa 62%,#e8cbff)}
+.top{background:linear-gradient(145deg,#9b26c2 0%,#c65cdb 45%,#9d32c9 100%)!important;border-bottom:2px solid #f3c17b!important;box-shadow:0 4px 16px #8d2ba570!important;color:white!important}
+.brandtitle{color:white!important;text-shadow:0 2px 3px #63108c8f!important;font-weight:950!important}
+.brandtitle small{color:#ffeefe!important;opacity:1!important}
+.top .pill{background:linear-gradient(#fff6ce,#ffe2a3)!important;border:1px solid #ffc15f!important;color:#731388!important;box-shadow:0 2px 7px #7330656b!important}
+.top .step{background:linear-gradient(#fff8ff,#f0c7ff)!important;border:2px solid #fff5c6!important;color:#73138f!important;box-shadow:0 2px 0 #a541c1,0 3px 7px #48075a66!important}
+.top .step.active{background:linear-gradient(#ff91e9,#d633ac 54%,#a81ea1)!important;border-color:#ffdb76!important;color:white!important;box-shadow:0 2px 0 #79168b,0 0 0 3px #fff3b8a6,0 0 14px #ff9beabb!important}
+.top .line{background:linear-gradient(#ffe3a1,#eb9b6e)!important}
+body.pg-other .bottom{background:linear-gradient(#fff1ffcc,#f8c9ee)!important;box-shadow:0 -6px 15px #ae53c34a!important}
+body.pg-other .bottom .go{border:2px solid #ffc7f1!important;border-bottom:5px solid #5b0b88!important;background:linear-gradient(#ef91ff,#b62cd8 58%,#710b99)!important;box-shadow:0 5px 12px #822d9a72!important;text-shadow:0 2px 3px #5a1262c1}
+body.pg-other .bottom small{color:#9a628e;font-size:10px}
+body.pg-other #demo-other{padding:8px 8px 6px}
+.pg457-scene{min-height:100%;height:auto;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-around;gap:8px;overflow:hidden;padding:12px 10px;background:radial-gradient(ellipse at 10% 7%,#fff7ff 0,transparent 35%),radial-gradient(ellipse at 97% 80%,#efbff8 0,transparent 44%),linear-gradient(145deg,#ffdafa,#fff4ff 51%,#fae3fd);border:2px solid #e5a5e6;border-bottom:4px solid #c375d2;border-radius:25px;box-shadow:0 5px 15px #b05eaa59,inset 0 0 0 3px #fff7f9}
+.pg457-scene::before,.pg457-scene::after{content:"";position:absolute;width:98px;height:98px;pointer-events:none;opacity:.5;z-index:-1;background:radial-gradient(ellipse at 30% 35%,#fff3ff 0 14%,transparent 15%),radial-gradient(ellipse at 60% 30%,#ff7dc4 0 13%,transparent 14%),radial-gradient(ellipse at 72% 56%,#ffb0da 0 16%,transparent 17%),radial-gradient(ellipse at 36% 70%,#e585c9 0 14%,transparent 15%)}
+.pg457-scene::before{left:-29px;top:-32px;transform:rotate(22deg)}.pg457-scene::after{right:-38px;bottom:-33px;transform:rotate(-35deg)}
+.pg457-heading{font-size:clamp(18px,4.7vw,23px);font-weight:950;color:#65168a;line-height:1.2;text-align:center;text-shadow:0 1px #fff;margin:3px 0 6px}
+.pg457-banner{display:flex;gap:10px;align-items:center;background:linear-gradient(145deg,#fff6ff,#ffe8f8);border:1px solid #e6abd7;border-bottom:3px solid #cb83d2;border-radius:18px;padding:9px;box-shadow:0 3px 9px #ac55a339}
+.pg457-banner img{width:31%;max-width:130px;aspect-ratio:1/1;object-fit:cover;border-radius:15px;flex:none;border:2px solid #ffd0f5;box-shadow:0 3px 8px #a93b9e55}
+.pg457-banner strong{font-size:clamp(16px,4.7vw,23px);color:#59117f;line-height:1.13;display:block}
+.pg457-banner .pg-py{color:#d333aa;font-size:13px;margin:4px 0 1px}
+.pg457-banner p{margin:5px 0;font-size:12px;color:#714179;line-height:1.3}
+.pg457-gold{border:2px solid #f6c67a;border-radius:17px;padding:8px;background:linear-gradient(140deg,#fffefa,#fff0fc);box-shadow:0 4px 11px #c28d9347,inset 0 1px white}
+.pg457-gold strong{display:block;font-weight:900;color:#611288;text-align:center;margin-bottom:4px;font-size:14px}
+.pg457-gold p{font-size:12px;line-height:1.45;color:#66316f;text-align:center;margin:4px 0}
+.pg457-ribbon{border:2px solid #eb9fef;border-bottom:4px solid #8615ad;box-shadow:0 3px 8px #a553ad88;border-radius:99px;background:linear-gradient(#e88af2,#ad2ccd 60%,#8620ae);color:white;text-align:center;padding:7px 14px;font-weight:900;font-size:15px;margin:0 16px;text-shadow:0 1px #6c1086}
+.pg457-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pg457-feature{padding:10px 3px 7px;text-align:center;background:linear-gradient(160deg,#fffaff,#ffeff9);border:1px solid #e9b1e5;border-bottom:3px solid #cd84cc;border-radius:13px;box-shadow:0 3px 7px #a66aa54a;font-weight:850;font-size:11px;color:#651c82}
+.pg457-feature b{display:block;font-size:25px;line-height:1.1;margin-bottom:5px}
+.pg457-word-list{display:grid;gap:6px;grid-template-rows:repeat(6,minmax(0,1fr));flex:1;min-height:0}
+.pg457-word-card{display:grid;grid-template-columns:clamp(57px,19vw,78px) minmax(0,1fr) 42px;align-items:center;gap:8px;padding:5px 6px;border:1px solid #e6addf;border-bottom:3px solid #c980d6;border-radius:16px;background:linear-gradient(145deg,#fffaff,#fdebf8);box-shadow:0 3px 7px #b772bb4a;min-height:0;overflow:hidden}
+.pg457-word-card img{height:100%;min-height:65px;max-height:82px;width:100%;border-radius:12px;object-fit:cover;object-position:center;border:2px solid #f1c3eb;box-shadow:0 2px 4px #b465b64d}
+.pg457-word-card .pg-cn{font-size:clamp(21px,6.8vw,30px);line-height:1.12}
+.pg457-word-card .pg-py{font-size:clamp(11px,3.3vw,15px);color:#ca248c}
+.pg457-word-card .pg-ru{font-size:clamp(10px,3.1vw,13px);min-height:0;margin-bottom:0;line-height:1.2}
+.pg457-word-card .pg-play{width:40px;height:40px;min-width:40px;min-height:40px;border:2px solid #ffd5a6;border-bottom:4px solid #8311a8;border-radius:50%;background:linear-gradient(#e887fb,#b627d2 60%,#8614ae);color:white;font-size:20px;box-shadow:0 3px 6px #922bb274}
+.pg457-quiz-list{display:grid;gap:7px;flex:1;grid-template-rows:repeat(5,minmax(0,1fr));min-height:0}
+.pg457-quiz-item{display:grid;grid-template-columns:32px 43px minmax(0,1fr) 19px;align-items:center;gap:7px;border:1px solid #e3a2e0;border-bottom:3px solid #b45fc5;border-radius:16px;background:linear-gradient(#fffbff,#ffe7f8);box-shadow:0 3px 8px #a953a947;padding:5px 7px;min-height:0;text-align:left;color:#601581;cursor:pointer}
+.pg457-quiz-item:active{transform:translateY(2px)}
+.pg457-quiz-item strong{font-size:clamp(12px,3.6vw,15px);line-height:1.25;display:block}
+.pg457-quiz-item small{font-size:clamp(10px,2.7vw,12px);display:block;margin-top:2px;color:#805387}
+.pg457-quiz-num{background:linear-gradient(#fa76dc,#b322ba);border-radius:50%;display:grid;place-items:center;border:1px solid #fff0ff;color:white;font-size:14px;font-weight:950;width:30px;height:30px;box-shadow:0 2px 4px #a223b1aa}
+.pg457-quiz-symbol{font-size:29px;line-height:1;display:grid;place-items:center}
+.pg457-quiz-arrow{font-size:26px;font-weight:900;color:#a32bbb;text-align:center}
+.pg457-rule{display:flex;flex-direction:column;justify-content:center;flex:1;border:1px solid #e9aee4;border-bottom:3px solid #c17ec7;border-radius:18px;background:linear-gradient(#fffafa,#fce9f6);box-shadow:0 4px 8px #ab66b545;padding:9px 10px}
+.pg457-rule h3{color:#d62c9d;font-size:22px;text-align:center;margin:0 0 4px}
+.pg457-rule p{font-size:12px;color:#784a80;text-align:center;margin:4px 0}
+.pg457-rule .pg-cn{text-align:center;font-size:21px}.pg457-rule .pg-py{text-align:center;font-size:12px}.pg457-rule .pg-ru{text-align:center;font-size:12px}
+.pg457-rule .pg-play{margin:5px auto 0;display:block;width:35px;height:35px;min-height:35px;min-width:35px;font-size:15px}
+.pg457-practice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:7px;flex:1;min-height:0}
+.pg457-practice-grid button{border:1px solid #dca1e2;border-bottom:3px solid #af67c4;border-radius:16px;background:linear-gradient(#fffafa,#f9e5f7);box-shadow:0 3px 7px #b46dbd59;color:#651881;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;cursor:pointer}
+.pg457-practice-grid button:disabled{opacity:.48;filter:grayscale(.5);cursor:default}
+.pg457-practice-grid img{width:100%;height:clamp(75px,15dvh,125px);max-height:62%;object-fit:cover;object-position:center;border-radius:12px;border:1px solid #f5c2e9}
+.pg457-practice-grid strong{font-size:clamp(17px,4.6vw,22px);margin-top:3px}
+.pg457-practice-grid small{font-size:11px;color:#b42b94;font-weight:750;line-height:1.2}
+.pg457-practice-tools{display:flex;gap:5px;justify-content:space-between}
+.pg457-practice-tools .pg-action{font-size:12px;min-height:36px;padding:7px 10px;white-space:nowrap;border-radius:17px}
+.pg457-answer{border:2px dashed #cd84c8;border-radius:14px;background:#fff5fc;color:#722283;font-size:12px;padding:8px;min-height:48px}
+.pg457-surface-title{font-size:20px;font-weight:950;color:#68207d;text-align:center;line-height:1.2;margin:2px 0}
+@media(max-height:780px){.pg457-scene{padding:8px;gap:6px}.pg457-word-card{padding:3px 5px}.pg457-word-card img{min-height:51px;max-height:69px}.pg457-banner img{width:27%}.pg457-feature{padding:7px 2px}.pg457-quiz-item{padding:4px 6px}.pg457-practice-grid img{height:clamp(64px,12dvh,85px)}}
+@media(max-height:650px){.pg457-banner img{width:23%}.pg457-feature b{font-size:20px}.pg457-feature{padding:5px 2px}.pg457-gold p{font-size:11px}}
+
+</style>
+<link rel="stylesheet" href="./assets/hsk2-preview-illustrated-v457.css?v=457">
+<link rel="stylesheet" href="./assets/hsk2-preview-approved-v460.css?v=460">
+<link rel="stylesheet" href="./assets/hsk2-preview-approved-v462.css?v=462">
+<link rel="stylesheet" href="./assets/hsk2-reference-compact-v464.css?v=464">
+</head>
+<body>
+<div class="page">
+ <header class="top">
+  <div class="brand"><img class="avatar" src="./assets/hsk2-storyboard-v433-avatar.jpg" alt="Панда в розовых наушниках"><div class="brandtitle">Panda Go · HSK 2<small>Урок 1 «Мой день» · Все 8 шагов</small></div><span class="pill">ДЕМО</span></div>
+  <div class="steps" aria-label="Шаг 6 из 8"><span class="step">1</span><span class="line"></span><span class="step">2</span><span class="line"></span><span class="step">3</span><span class="line"></span><span class="step">4</span><span class="line"></span><span class="step">5</span><span class="line"></span><span class="step active">6</span><span class="line"></span><span class="step">7</span><span class="line"></span><span class="step">8</span></div>
+ </header>
+ <span class="petals p1" aria-hidden="true">🌸</span><span class="petals p2" aria-hidden="true">🌸</span><span class="petals p3" aria-hidden="true">🌸</span><span class="petals p4" aria-hidden="true">🌸</span>
+ <section id="demo-other" aria-live="polite"></section>
+ <section class="hero"><span class="star" aria-hidden="true">✨</span><h1>6 слов · 6 повторений</h1><p>Нажми <b>▶</b>, послушай слово, затем повтори в <b>🎙 микрофон</b>.</p><p class="hint">Маленькие линии показывают движение тона каждого слога.</p></section>
+ <main class="list" id="words" aria-label="Слова для тренировки произношения"></main>
+ <section class="legend" aria-label="Четыре китайских тона"><b>Памятка: движение четырёх тонов</b><div class="legend-tones" id="legend"></div><div style="margin-top:8px">Для <b>洗脸 xǐliǎn</b> пишем 3 + 3, но в обычной речи первый слог произносим как 2-й тон.</div></section>
+ <p class="status" id="status" aria-live="polite">Это интерактивный макет. Для звука используется голос браузера, не наши MP3.</p>
+<div class="bottom"><button class="go" type="button" id="advance"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4v16l13-8z"/></svg><span>Начать повторение всех 6 слов</span></button><small>Предпросмотр · действующий урок не изменён</small></div>
+</div>
+<script>
+(()=>{'use strict';
+ const words=[
+  {zh:'起床',py:'qǐchuáng',ru:'вставать',tones:[3,2]},
+  {zh:'洗脸',py:'xǐliǎn',ru:'умываться',tones:[2,3],note:'3 + 3 → 2 + 3 в речи'},
+  {zh:'刷牙',py:'shuāyá',ru:'чистить зубы',tones:[1,2]},
+  {zh:'吃早饭',py:'chī zǎofàn',ru:'завтракать',tones:[1,3,4]},
+  {zh:'去上班',py:'qù shàngbān',ru:'идти на работу',tones:[4,4,1]},
+  {zh:'睡觉',py:'shuìjiào',ru:'спать',tones:[4,4]}
+ ];
+ const paths={1:'M5 18 L46 18',2:'M5 34 L46 8',3:'M5 14 Q21 38 31 31 Q40 22 46 12',4:'M5 8 L46 36'};
+ const svg=(n)=>'<svg viewBox="0 0 52 44" class="tone" role="img" aria-label="'+n+'-й тон"><path d="'+paths[n]+'"/></svg>';
+ const playSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4v16l13-8z"/></svg>';
+ const micSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3M8 22h8"/></svg>';
+ const list=document.querySelector('#words');
+ list.innerHTML=words.map((w,i)=>'<article class="card" id="word-'+i+'" data-i="'+i+'"><div class="word"><span class="hanzi" lang="zh-Hans">'+w.zh+'</span><span class="py">'+w.py+'</span></div><div class="meaning"><span class="ru">'+w.ru+'</span><div class="tones" aria-label="Тоны '+w.tones.join(' и ')+ '">'+w.tones.map(svg).join('')+'</div>'+(w.note?'<span class="tonenote">'+w.note+'</span>':'')+'</div><div class="controls"><button class="btn-round" type="button" data-play="'+i+'" aria-label="Прослушать '+w.zh+'">'+playSvg+'</button><button class="btn-round mic" type="button" data-mic="'+i+'" aria-label="Повторить '+w.zh+' в микрофон">'+micSvg+'</button></div><div class="feedback" id="fb-'+i+'" role="status"></div></article>').join('');
+ const legend=document.querySelector('#legend');legend.innerHTML=[1,2,3,4].map(n=>'<div class="legend-tone">'+svg(n)+'<div>'+n+'-й</div></div>').join('');
+ const status=document.querySelector('#status'); const advance=document.querySelector('#advance');
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let active=-1, recog=null, speaking=null;
+ const norm=s=>String(s||'').replace(/[\s。，？！.,!?]/g,'');
+ function mark(i){active=i;document.querySelectorAll('.card').forEach((e,j)=>e.classList.toggle('focused',j===i));const b=advance.querySelector('span');b.textContent=i===words.length-1?'Повторить всё сначала':'Следующее слово · '+(i+2)+' / 6';}
+ function result(i,msg,ok){const f=document.querySelector('#fb-'+i);f.textContent=msg;f.className='feedback visible'+(ok?' ok':'');}
+ function play(i){
+  const w=words[i];if(!('speechSynthesis' in window)){status.textContent='На этом устройстве нет синтеза китайской речи. В рабочем уроке понадобится отдельный MP3.';return}
+  if(speaking)speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(w.zh);u.lang='zh-CN';u.rate=.78;u.pitch=1;
+  const voices=speechSynthesis.getVoices();u.voice=voices.find(v=>/^zh[-_]CN/i.test(v.lang))||voices.find(v=>/^zh[-_]/i.test(v.lang))||null;
+  const b=list.querySelector('[data-play="'+i+'"]');
+  b.classList.add('talking');u.onend=()=>{b.classList.remove('talking');speaking=null};u.onerror=()=>{b.classList.remove('talking');speaking=null;status.textContent='Голос браузера не запустился. В рабочей версии используем проверенные MP3.'};speaking=u;
+  speechSynthesis.speak(u);status.textContent='Демо: слушаем «'+w.zh+'» голосом браузера (не MP3 носительницы).';
+ }
+ function mic(i){
+   if(!SpeechRecognition){result(i,'Распознавание речи здесь недоступно. Открой демо через Chrome на Android.');return}
+   if(recog){try{recog.abort()}catch(e){}recog=null}
+   const R=new SpeechRecognition();R.lang='zh-CN';R.continuous=false;R.interimResults=false;R.maxAlternatives=1;
+   const w=words[i];
+   R.onresult=e=>{const found=e.results[0][0].transcript||'';const ok=norm(found)===norm(w.zh);result(i,ok?'✓ Распознано: '+found+'. Точность тонов отдельно не проверена.':'Распознано: '+found+'. Ожидалось: '+w.zh+'. Попробуй ещё раз.',ok);status.textContent='Проверено только распознавание текста, не точность китайских тонов.'};
+   R.onerror=e=>result(i,'Микрофон: '+e.error+'. Можно продолжить без записи.');
+   R.onend=()=>{if(recog===R)recog=null};
+   try{recog=R;R.start();result(i,'🎙 Слушаю… произнеси '+w.py);status.textContent='Браузер может отправлять аудио в сторонний сервис распознавания речи.'}
+   catch(e){result(i,'Не удалось включить микрофон: '+e.message)}
+ }
+ list.addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const i=Number(btn.dataset.play??btn.dataset.mic);mark(i);if(btn.dataset.play!==undefined)play(i);else mic(i)});
+ advance.addEventListener('click',()=>{const i=active<0||active===words.length-1?0:active+1;mark(i);document.querySelector('#word-'+i).scrollIntoView({behavior:'smooth',block:'center'});play(i)});
+})();
+</script>
+<script>
+
+(()=>{'use strict';
+ const root=document.querySelector('#demo-other'),hero=document.querySelector('.hero'),wordList=document.querySelector('#words');
+ hero.insertAdjacentElement('beforebegin',root);
+ const title=document.querySelector('.brandtitle small');
+ const bottom=document.querySelector('#advance'),bottomText=bottom.querySelector('span');
+ const baseline=bottomText.textContent;
+ const headings=['Вступление','Новые слова','Пять мини-тестов','Грамматика','Практика','Произношение','Фразы и диалог','Результат'];
+ const vocab=[
+  {zh:'起床',py:'qǐchuáng',ru:'вставать',em:'🌅'},
+  {zh:'洗脸',py:'xǐliǎn',ru:'умываться',em:'💧'},
+  {zh:'刷牙',py:'shuāyá',ru:'чистить зубы',em:'🪥'},
+  {zh:'吃早饭',py:'chī zǎofàn',ru:'завтракать',em:'🥣'},
+  {zh:'去上班',py:'qù shàngbān',ru:'идти на работу',em:'🎒'},
+  {zh:'睡觉',py:'shuìjiào',ru:'спать',em:'🌙'}
+ ];
+ const sentences=[
+ ['我每天七点起床。','Wǒ měitiān qī diǎn qǐchuáng.','Я каждый день встаю в семь часов.'],
+ ['我起床以后洗脸。','Wǒ qǐchuáng yǐhòu xǐliǎn.','После того как встаю, я умываюсь.'],
+ ['我每天刷牙。','Wǒ měitiān shuāyá.','Я каждый день чищу зубы.'],
+ ['我早上吃早饭。','Wǒ zǎoshang chī zǎofàn.','Утром я завтракаю.'],
+ ['我八点去上班。','Wǒ bā diǎn qù shàngbān.','Я иду на работу в восемь часов.'],
+ ['我晚上十一点睡觉。','Wǒ wǎnshang shíyī diǎn shuìjiào.','Я ложусь спать в одиннадцать вечера.']
+ ];
+ const lessonOrder=[0,1,2,3,4,5];
+ const mixedOrder=[4,2,0,5,1,3];
+ let step=1, q={test:0,i:0,done:false,started:false,assembled:[],correct:Array(5).fill(0)},dayOrder=[],dayChecked=false,dialogIndex=0,chatLog=[];
+ const norm=s=>String(s||'').replace(/[\s。，？！.,!?]/g,'');
+ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const nav=document.querySelector('.steps');
+ [...nav.querySelectorAll('.step')].forEach((old,i)=>{
+  const b=document.createElement('button');
+  b.type='button';b.className='step';b.textContent=String(i+1);b.title=headings[i];
+  b.setAttribute('aria-label','Открыть шаг '+(i+1)+': '+headings[i]);
+  b.addEventListener('click',()=>showStep(i+1));
+  old.replaceWith(b);
+ });
+ const navButtons=[...nav.querySelectorAll('button.step')];
+ const audioText=s=>{
+  if(!window.speechSynthesis){alert('Голос браузера недоступен. В настоящем курсе будут проверенные MP3.');return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(s);u.lang='zh-CN';u.rate=.78;u.pitch=1;
+  const voices=speechSynthesis.getVoices?.()||[];
+  u.voice=voices.find(x=>/^zh[-_]CN/i.test(x.lang))||voices.find(x=>/^zh[-_]/i.test(x.lang))||null;
+  speechSynthesis.speak(u);
+ };
+ const listen=(zh)=>'<button type="button" class="pg-play" data-say="'+escape(zh)+'" aria-label="Прослушать '+escape(zh)+'">▶</button>';
+ const info=(w)=>'<span class="pg-cn" lang="zh-Hans">'+w.zh+'</span><span class="pg-py">'+w.py+'</span><span class="pg-ru">'+w.ru+'</span>';
+ const caption=(txt)=>'<span class="pg-kicker">'+txt+'</span>';
+
+
+
+ const illustration=(index)=>'./assets/hsk2-preview-v457/word-'+(index+1)+'.webp';
+
+ const v460Hero='./assets/hsk2-preview-v457/hero-reading.webp';
+ function poster(n){return n===1?intro():testHome()}
+
+ function intro(){
+  const features=[['📚','6 слов'],['🎯','5 мини-тестов'],['🧩','грамматика'],['🗓️','распорядок'],['🎙️','произношение'],['💬','диалог']];
+  return '<section class="v460-stage">'+
+   '<div class="v460-intro"><img class="v460-intro-image" src="'+v460Hero+'" alt="Панда в розовых наушниках с красной книгой">'+
+   '<div class="v460-cloud"><b lang="zh-Hans">我的一天</b><span class="pg-py">Wǒ de yì tiān</span><span class="pg-ru">Мой день</span></div></div>'+
+   '<section class="v460-feature-frame"><h2 class="v460-ribbon">✨ Тебя ждут ✨</h2>'+
+   '<div class="v460-feature-grid">'+features.map(x=>'<div><i>'+x[0]+'</i>'+x[1]+'</div>').join('')+'</div></section></section>';
+ }
+ function wordStep(){
+  return '<section class="v460-stage"><h1 class="v460-heading">🌸 Новые слова</h1>'+
+   '<div class="v460-word-list">'+vocab.map((w,i)=>'<div class="v460-word-card"><img src="'+illustration(i)+'" alt="Панда: '+w.ru+'"><div>'+info(w)+'</div>'+listen(w.zh)+'</div>').join('')+'</div></section>';
+ }
+ function testHome(){
+  const tests=[['📖','Значение слова','Выбери перевод',0],['🔊','По аудио','Послушай и выбери',2],['🧩','Собери слово','Расставь иероглифы',3],['📝','Заполни фразу','Вспомни нужное слово',4],['🎙️','Произнеси','Тренировка произношения',1]];
+  return '<section class="v460-stage">'+
+   '<div class="v460-test-hero"><img src="'+v460Hero+'" alt="Панда с книгой"><div><b>Проверь слова!</b><p>Пять интерактивных тестов. Шесть слов в каждом.</p></div></div>'+
+   '<div class="v460-test-list">'+tests.map((t,i)=>'<button type="button" data-start-test="'+t[3]+'"><span class="v460-bubble">'+(i+1)+'</span><span class="v460-symbol">'+t[0]+'</span><span><strong>Тест '+(i+1)+' · '+t[1]+'</strong><small>'+t[2]+'</small></span><span style="font-size:24px;color:#9324ac">›</span></button>').join('')+'</div></section>';
+ }
+ function quizHeader(){
+  return '<section class="pg-panel">'+caption('Шаг 3 · 5 видов проверки')+'<img class="pg-quiz-decoration" src="./assets/hsk2-storyboard-v433-avatar.jpg" alt="Панда"><h1>Закрепим слова!</h1><p>Каждый из 5 мини-тестов проверяет все 6 слов. Всего 30 упражнений.</p>'+
+  '<div class="pg-mini-nav">'+[0,1,2,3,4].map(i=>'<button data-test="'+i+'" type="button" class="'+(q.test===i?'selected':'')+'">Тест '+(i+1)+'</button>').join('')+'</div>'+
+  '<div class="pg-spread"><strong>Тест '+(q.test+1)+' · '+Math.min(q.i+1,6)+' / 6</strong><span>'+q.correct[q.test]+' из 6</span></div>'+
+  '<button type="button" class="pg-action secondary" data-back-tests style="margin:4px 0 9px;padding:8px 13px;font-size:12px">← Все пять тестов</button>'+
+  '<div class="pg-quiz-progress"><div style="width:'+(q.correct[q.test]/6*100)+'%"></div></div></section>';
+ }
+ const testNames=['Выбери перевод','Произнеси в микрофон','Послушай и выбери','Собери иероглифы','Заполни фразу'];
+ function quizStep(){
+  if(!q.started)return testHome();
+  let out=quizHeader();
+  if(q.i>=6){
+    return out+'<section class="pg-panel"><h2>✅ Тест '+(q.test+1)+' завершён!</h2><p>Ты проверил все шесть слов.</p><button class="pg-action" data-test-next>'+ (q.test===4?'Повторить первый тест':'Следующий мини-тест →')+'</button></section>';
+  }
+  const i=q.i,w=vocab[i],test=q.test,others=[1,2,3].map(n=>vocab[(i+n)%6]);
+  const options=([w,...others]).sort((a,b)=>(vocab.indexOf(a)*7+i*3)%11-(vocab.indexOf(b)*7+i*3)%11);
+  // Shift the correct item to different places without randomizing while reviewing designs.
+  const rotated=[...options.slice((i+test)%4),...options.slice(0,(i+test)%4)];
+  out+='<section class="pg-panel">'+caption('Тест '+(test+1)+' · '+testNames[test])+'<h2>'+(test===0?'Что означает слово?':test===1?'Произнеси китайское слово':test===2?'Что ты услышал?':test===3?'Составь слово по порядку' :'Заполни пропуск')+'</h2>';
+  if(test===1){
+    out+='<div class="pg-sentence" style="text-align:center"><span class="pg-cn" style="font-size:35px">'+w.zh+'</span><span class="pg-py">'+w.py+'</span><span class="pg-ru">'+w.ru+'</span></div>'+
+     '<div class="v460-cloud"><p>Нажми кнопку, произнеси слово на китайском.</p><button type="button" class="pg-action" data-quiz-mic>🎙 Произнести</button>'+
+     '<p style="font-size:11px;margin-top:6px">Распознавание проверяет текст, но не точность тонов.</p></div>';
+  }else if(test===0||test===2||test===4){
+    if(test===0)out+='<div class="pg-sentence"><span class="pg-cn">'+w.zh+'</span><span class="pg-py">'+w.py+'</span></div>';
+    if(test===2)out+='<div class="pg-sentence pg-spread"><strong>Прослушай слово</strong>'+listen(w.zh)+'</div>';
+    if(test===4)out+='<div class="pg-sentence"><span class="pg-cn" lang="zh-Hans">我每天 ____ 。</span><span class="pg-ru">Вставь слово: '+w.ru+'</span></div>';
+    out+='<div class="pg-grid">'+rotated.map(v=>'<button type="button" class="pg-choice'+(q.done&&v.zh===w.zh?' pg-correct':'')+'" data-choice="'+escape(v.zh)+'" '+(q.done?'disabled':'')+'>'+(test===0?v.ru:v.zh)+'</button>').join('')+'</div>';
+  }else{
+   const chars=[...w.zh],scrambled=chars.slice(1).concat(chars[0]);
+   out+='<div class="pg-sentence"><span class="pg-ru">'+w.ru+'</span><span class="pg-py">'+w.py+'</span></div>';
+   out+='<div class="pg-box" aria-live="polite">'+q.assembled.map(x=>x.char).join(' ')+'</div>';
+   out+='<div class="pg-grid">'+scrambled.map((ch,k)=>'<button type="button" class="pg-tile" data-char="'+k+'" '+(q.done||q.assembled.some(x=>x.i===k)?'disabled':'')+'>'+ch+'</button>').join('')+'</div>';
+   if(!q.done)out+='<p><button class="pg-action secondary" data-clear>Очистить</button> <button class="pg-action" data-check>Проверить</button></p>';
+  }
+  out+='<div id="pg-q-feedback" class="pg-feedback'+(q.done?' good':'')+'" role="status">'+(q.done?'✓ Правильно! '+w.zh+' — '+w.ru+'.':'Выбери ответ. Ошибки можно исправлять.')+'</div>';
+  if(q.done)out+='<p><button type="button" class="pg-action" data-q-next>'+(i===5?'Завершить тест →':'Следующее слово →')+'</button></p>';
+  return out+'</section>';
+ }
+
+
+
+
+ const v460SentenceTokens=['我','起床','以后','洗脸','。'];
+ const v460TokenOrder=[2,0,3,1,4];
+ let v460Assembled=[];
+ function gramStep(){
+  return '<section class="v460-stage"><h1 class="v460-heading">📚 Грамматика</h1>'+
+   '<div class="v460-rule-main"><b lang="zh-Hans">以后</b><span>yǐhòu — после того как…</span><p>Ставим после первого действия, чтобы сказать, что произошло дальше.</p></div>'+
+   '<div class="v460-rule-example"><img src="'+illustration(1)+'" alt="Панда умывается"><div><span class="pg-cn" lang="zh-Hans">我起床以后洗脸。</span><span class="pg-py">Wǒ qǐchuáng yǐhòu xǐliǎn.</span><span class="pg-ru">После того как встаю, я умываюсь.</span>'+listen('我起床以后洗脸')+'</div></div>'+
+   '<div class="v460-builder"><h3>🧩 Составь предложение</h3>'+
+   '<div class="v460-tokens">'+v460TokenOrder.map(k=>'<button type="button" data-gram-token="'+k+'" '+(v460Assembled.includes(k)?'disabled':'')+'>'+v460SentenceTokens[k]+'</button>').join('')+'</div>'+
+   '<div class="v460-response" aria-live="polite">'+(v460Assembled.map(k=>v460SentenceTokens[k]).join('')||'Нажимай на слова по порядку')+'</div>'+
+   '<div style="display:flex;justify-content:center;gap:8px"><button type="button" class="pg-action secondary" data-gram-reset>↶ Заново</button><button type="button" class="pg-action" data-gram-check>✓ Проверить</button></div>'+
+   '<div class="v460-feedback" id="v460-gram-feedback" role="status">Поставь 以后 после 起床.</div></div></section>';
+ }
+ function practiceStep(){
+  const chosen=dayOrder.map(i=>vocab[i].zh).join(' → ');
+  return '<section class="v460-stage"><h1 class="v460-heading">🎯 Мой распорядок</h1>'+
+   '<p style="font-size:12px;text-align:center;color:#6f327e;margin:0">Расположи действия Панды по порядку.</p>'+
+   '<div class="v460-practice-grid">'+mixedOrder.map(i=>'<button type="button" data-order="'+i+'" '+(dayOrder.includes(i)?'disabled':'')+'><img src="'+illustration(i)+'" alt="'+vocab[i].ru+'"><strong>'+vocab[i].zh+'</strong><small>'+vocab[i].py+'</small></button>').join('')+'</div>'+
+   '<div class="v460-answer"><b>Твой порядок:</b><div>'+(chosen||'Выбери первое действие')+'</div></div>'+
+   '<div class="v460-practice-tools"><button class="pg-action secondary" data-order-back>↶ Отменить</button><button class="pg-action secondary" data-order-reset>Сброс</button><button class="pg-action" data-order-check>✓ Проверить</button></div>'+
+   '<div class="pg-feedback'+(dayChecked?' good':'')+'" role="status" style="font-size:11px;padding:5px;margin:0">'+(dayChecked?'✓ Правильная последовательность!':'От подъёма до сна — выбери все шесть.')+'</div></section>';
+ }
+ const conversations=[
+  {q:'你每天几点起床？',py:'Nǐ měitiān jǐ diǎn qǐchuáng?',ru:'Во сколько ты каждый день встаёшь?',answers:[['我每天七点起床。','Я встаю в 7 часов.'],['我每天八点起床。','Я встаю в 8 часов.']]},
+  {q:'你早上做什么？',py:'Nǐ zǎoshang zuò shénme?',ru:'Что ты делаешь утром?',answers:[['我早上洗脸。','Утром я умываюсь.'],['我早上吃早饭。','Утром я завтракаю.']]},
+  {q:'你几点睡觉？',py:'Nǐ jǐ diǎn shuìjiào?',ru:'Во сколько ты ложишься спать?',answers:[['我晚上十点睡觉。','Я ложусь спать в 10 вечера.'],['我晚上十一点睡觉。','Я ложусь спать в 11 вечера.']]}
+ ];
+ function chatStep(){
+  let out='<section class="pg-panel">'+caption('Шаг 7 из 8')+'<h1>Полезные фразы</h1>'+
+  '<p>Здесь ученик соединяет слова в полноценные предложения. Прослушай их.</p>'+
+  sentences.map(([zh,py,ru])=>'<div class="pg-sentence pg-spread"><div><span class="pg-cn" lang="zh-Hans">'+zh+'</span><span class="pg-py">'+py+'</span><span class="pg-ru">'+ru+'</span></div>'+listen(zh)+'</div>').join('')+'</section>';
+  out+='<section class="pg-panel">'+caption('💬 Тренировка общения')+'<h2>Разговор с Пандой</h2><p>Выбери один из двух естественных ответов. Это демонстрационный сценарий, а не свободный AI-диалог.</p>'+
+    chatLog.map(x=>'<div class="pg-chat"><strong>🐼 Панда</strong><span class="pg-cn">'+x.q+'</span></div><div class="pg-chat me"><strong>👤 Ты</strong><span class="pg-cn">'+x.a+'</span></div>').join('');
+  if(dialogIndex<conversations.length){
+    const c=conversations[dialogIndex];
+    out+='<div class="pg-chat"><strong>🐼 Панда '+listen(c.q)+'</strong><span class="pg-cn">'+c.q+'</span><span class="pg-py">'+c.py+'</span><span class="pg-ru">'+c.ru+'</span></div>'+
+     '<div class="pg-grid">'+c.answers.map(([a,ru])=>'<button class="pg-choice" data-chat="'+escape(a)+'"><span class="pg-cn" style="font-size:16px">'+a+'</span><small>'+ru+'</small></button>').join('')+'</div>';
+  }else out+='<div class="pg-feedback good">✓ Три ответа готовы. В настоящем уроке следующий этап — практика в Panda AI.</div><p><button class="pg-action secondary" data-chat-reset>Повторить диалог</button></p>';
+  return out+'</section>';
+ }
+ function finishStep(){
+  return '<section class="pg-panel pg-intro">'+caption('Шаг 8 из 8')+
+  '<div class="pg-win"><span class="trophy">🏆</span><h1>Урок пройден!</h1><p>В настоящем уроке результат появится только после выполнения заданий.</p></div>'+
+  '<h2>Что ты умеешь после урока</h2>'+
+  '<p>✅ Называть шесть действий дня<br>✅ Строить предложения с 每天 и 以后<br>✅ Составлять распорядок<br>✅ Тренировать произношение<br>✅ Отвечать Панде</p>'+
+  '<p class="pg-note">Этот экран — предварительный дизайн, а не настоящая оценка твоей успеваемости.</p>'+
+  '<button type="button" class="pg-action" data-restart>↻ Посмотреть демо сначала</button></section>';
+ }
+ function showStep(n){
+  step=Math.max(1,Math.min(8,n));
+  document.body.classList.toggle('pg-other',step!==6);
+  document.body.classList.remove('pg-poster-mode');
+  document.body.classList.toggle('pg-quiz-detail',step===3&&q.started);
+  document.body.classList.toggle('pg451-compact',step===3);
+   document.body.dataset.step=String(step);
+  title.textContent='Урок 1 «Мой день» · Шаг '+step+' — '+headings[step-1];
+  nav.setAttribute('aria-label','Шаг '+step+' из 8');
+  navButtons.forEach((b,i)=>{b.classList.toggle('active',i+1===step);b.setAttribute('aria-current',i+1===step?'step':'false')});
+  if(step===6){root.innerHTML='';root.hidden=true;bottomText.textContent=baseline}
+  else{
+   root.hidden=false;
+   const views={1:intro,2:wordStep,3:quizStep,4:gramStep,5:practiceStep,7:chatStep,8:finishStep};
+   root.innerHTML=views[step]();
+   bottomText.textContent=step===8?'↻ В начало демо'
+       :step===3&&!q.started?'Начать тесты'
+       :step===3&&q.started?'← К списку тестов'
+       :step===4?'Проверить предложение'
+       :step===5?'Проверить порядок'
+       :'Дальше: '+headings[step]+' →';
+  }
+  root.scrollTop=0;
+ }
+ bottom.addEventListener('click',e=>{
+   if(step===6)return;
+   e.preventDefault();e.stopImmediatePropagation();
+   if(step===3){if(!q.started){q.started=true;q.test=0;q.i=q.correct[0];q.done=false;q.assembled=[];}else{q.started=false;}showStep(3);return}
+   if(step===4){root.querySelector('[data-gram-check]')?.click();return}
+   if(step===5){root.querySelector('[data-order-check]')?.click();return}
+   showStep(step===8?1:step+1)
+ },true);
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.say!==undefined){audioText(d.say);return}
+
+  if(d.quizMic!==undefined){
+    const Rec=window.SpeechRecognition||window.webkitSpeechRecognition,feedback=root.querySelector('#pg-q-feedback');
+    if(!Rec){if(feedback)feedback.textContent='Этот браузер не поддерживает распознавание китайской речи. Можно продолжить в Chrome на Android.';return}
+    const expected=vocab[q.i].zh;const R=new Rec();
+    R.lang='zh-CN';R.continuous=false;R.interimResults=false;R.maxAlternatives=1;
+    R.onresult=(event)=>{
+      const heard=event.results?.[0]?.[0]?.transcript||'';
+      const cleaned=s=>s.replace(/[\s。，？！.,!?]/g,'');
+      const ok=cleaned(heard)===cleaned(expected);
+      if(ok){q.done=true;q.correct[q.test]=Math.max(q.correct[q.test],q.i+1);showStep(3);
+       const status=root.querySelector('#pg-q-feedback');
+       if(status)status.textContent='✓ Распознано: '+heard+'. Точность тонов НЕ проверялась.';}
+      else if(feedback){feedback.textContent='Распознано: '+heard+'. Ожидалось: '+expected+'. Попробуй ещё раз.';}
+    };
+    R.onerror=e=>{if(feedback)feedback.textContent='Микрофон: '+e.error+'. Для демо разреши доступ в Chrome.'};
+    if(feedback)feedback.textContent='🎙 Слушаю... Произнеси '+expected+'. Аудио может обрабатываться сервисом браузера.';
+    try{R.start()}catch(e){if(feedback)feedback.textContent='Не удалось включить микрофон.'}
+    return;
+  }
+  if(d.gramToken!==undefined){const k=Number(d.gramToken);
+   if(k>=0&&k<5&&!v460Assembled.includes(k)){v460Assembled.push(k);showStep(4)}return}
+  if(d.gramReset!==undefined){v460Assembled=[];showStep(4);return}
+  if(d.gramCheck!==undefined){const el=root.querySelector('#v460-gram-feedback');
+   const ok=v460Assembled.map(k=>v460SentenceTokens[k]).join('')===v460SentenceTokens.join('');
+   if(el){el.textContent=ok?'✓ Верно! 我起床以后洗脸。':'Пока неверно. Порядок: Я → встаю → после этого → умываюсь.';el.style.background=ok?'#e6fae9':'#fff4dc'}return}
+
+  if(d.jump!==undefined){showStep(Number(d.jump));return}
+  if(d.posterNext!==undefined){showStep(2);return}
+  if(d.startTest!==undefined){q.started=true;q.test=Number(d.startTest);q.i=q.correct[q.test];q.done=false;q.assembled=[];showStep(3);return}
+  if(d.backTests!==undefined){q.started=false;showStep(3);return}
+  if(d.test!==undefined){q.started=true;q.test=Number(d.test);q.i=q.correct[q.test];q.assembled=[];q.done=false;showStep(3);return}
+  if(d.choice!==undefined){if(q.done)return;const target=vocab[q.i];const box=root.querySelector('#pg-q-feedback');
+   if(d.choice===target.zh){q.done=true;q.correct[q.test]=Math.max(q.correct[q.test],q.i+1);showStep(3)}
+   else{box.textContent='Пока неверно — попробуй ещё раз.';box.className='pg-feedback';}
+   return;
+  }
+  if(d.char!==undefined){const i=q.i;const chars=[...vocab[i].zh],scrambled=chars.slice(1).concat(chars[0]);const k=Number(d.char);
+   if(q.assembled.some(x=>x.i===k))return;q.assembled.push({i:k,char:scrambled[k]});showStep(3);return}
+  if(d.clear!==undefined){q.assembled=[];showStep(3);return}
+  if(d.check!==undefined){const correct=q.assembled.map(x=>x.char).join('')===vocab[q.i].zh;
+   if(correct){q.done=true;q.correct[q.test]=Math.max(q.correct[q.test],q.i+1);showStep(3)}
+   else{const box=root.querySelector('#pg-q-feedback');box.textContent='Порядок пока неправильный. Нажми «Очистить» и попробуй снова.';}
+   return;
+  }
+  if(d.qNext!==undefined){q.i++;q.done=false;q.assembled=[];showStep(3);return}
+  if(d.testNext!==undefined){q.started=true;q.test=(q.test+1)%5;q.i=q.correct[q.test];q.done=false;q.assembled=[];showStep(3);return}
+  if(d.grammar!==undefined){const el=root.querySelector('#pg-grammar-result');el.textContent=d.grammar==='ok'?'✓ Верно! 我每天刷牙。':'Попробуй ещё раз: 每天 обычно ставится перед действием.';el.className='pg-feedback'+(d.grammar==='ok'?' good':'');return}
+  if(d.order!==undefined){const i=Number(d.order);if(!dayOrder.includes(i)){dayOrder.push(i);dayChecked=false;showStep(5)}return}
+  if(d.orderBack!==undefined){dayOrder.pop();dayChecked=false;showStep(5);return}
+  if(d.orderReset!==undefined){dayOrder=[];dayChecked=false;showStep(5);return}
+  if(d.orderCheck!==undefined){dayChecked=dayOrder.length===6&&dayOrder.every((i,j)=>i===lessonOrder[j]);showStep(5);
+   if(!dayChecked){root.querySelector('.pg-feedback').textContent='Пока не совпадает с историей Панды. Проверь порядок и попробуй снова.';}
+   return}
+  if(d.chat!==undefined){const c=conversations[dialogIndex];if(!c)return;
+   chatLog.push({q:c.q,a:d.chat});dialogIndex++;showStep(7);return}
+  if(d.chatReset!==undefined){dialogIndex=0;chatLog=[];showStep(7);return}
+  if(d.restart!==undefined){showStep(1);return}
+ });
+ const startStep=Number(new URLSearchParams(location.search).get('step'));
+ showStep(Number.isInteger(startStep)&&startStep>=1&&startStep<=8?startStep:1);
+})();
+
+</script>
+</body>
+</html>

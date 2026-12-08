@@ -1,0 +1,90 @@
+name: Panda Go HSK2 exact design Android QA v391
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'hsk2-life-course.html'
+      - 'assets/hsk2-life-course-app-v1.js'
+      - 'assets/hsk2-day-first-ui-v1.js'
+      - 'assets/hsk2-day-no-scroll-v398.css'
+      - 'assets/hsk2-art-sharp-fullheight-v398.css'
+      - 'assets/panda-hsk2-day-coach-v1.mjs'
+      - 'assets/panda-live-screen-v270.mjs'
+      - 'assets/panda-live-v346.mjs'
+      - 'panda-voice-pilot.html'
+      - 'assets/panda-day-first-play-v398.css'
+      - 'tests/panda-hsk2-day-chat-v1.test.mjs'
+      - 'assets/hsk2-day-topic-one-v391.js'
+      - 'assets/approved-course-v390/**'
+      - 'assets/hsk2-edge-fill-v403.css'
+      - 'hsk2-bastian-intro.html'
+      - 'assets/bastian-voice-five-v397.js'
+      - 'assets/bastian-voice-five-v397.css'
+      - 'tests/hsk2-bastian-voice-five-v397.test.cjs'
+      - 'assets/bastian-split-v394.js'
+      - 'assets/bastian-fullscreen-reflow-v396.js'
+      - 'assets/bastian-fullscreen-reflow-v396.css'
+      - 'assets/pandago-art-fullscreen-tap-v395.css'
+      - 'assets/pandago-art-touch-feedback-v395.js'
+      - 'scripts/qa-pandago-fullscreen-v395.mjs'
+      - 'scripts/qa-hsk2-approved-course-v391.mjs'
+      - 'scripts/qa-panda-day-voice-v399.mjs'
+      - '.github/workflows/hsk2-approved-v391-mobile.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'hsk2-life-course.html'
+      - 'assets/hsk2-life-course-app-v1.js'
+      - 'assets/approved-course-v390/**'
+      - 'assets/hsk2-edge-fill-v403.css'
+      - 'scripts/qa-hsk2-approved-course-v391.mjs'
+      - '.github/workflows/hsk2-approved-v391-mobile.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mobile-course:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Regression HSK2 day v413 stage order, microphone, MP3 and progress
+        run: |
+          node tests/hsk2-day-v413.test.cjs
+          node tests/hsk2-day-first-speech-v1.test.cjs
+          node tests/hsk2-life-course-v1.test.cjs
+          node tests/hsk2-life-fullscreen-v412.test.cjs
+      - name: Install Chromium for Android screenshots
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Test entire first topic in mobile viewports
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pandago-hsk2-v391.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/hsk2-life-course.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node --test tests/panda-hsk2-day-chat-v1.test.mjs
+          node scripts/qa-panda-day-voice-v399.mjs
+          node scripts/qa-hsk2-approved-course-v391.mjs
+          node tests/hsk2-bastian-voice-five-v397.test.cjs
+          node scripts/qa-pandago-fullscreen-v395.mjs
+      - name: Upload visual screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: panda-hsk2-approved-v391-android
+          path: |
+            qa/hsk2-approved-v391/
+            qa/pandago-fullscreen-v395/
+            qa/panda-day-voice-v399/
+          if-no-files-found: warn

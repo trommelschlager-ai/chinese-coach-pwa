@@ -1,0 +1,505 @@
+/* Premium theme for the HSK2 catalog and its existing standalone lessons. */
+body.hsk2-jade-lesson, body.hsk2-jade-map {
+  --jade-deep:#102f26;
+  --jade-ink:#173b30;
+  --jade-paper:#f6ebd6;
+  --jade-gold:#e3c18d;
+  --jade-border:#c6aa76;
+  --jade-shadow:0 0 5px #ffdf82,0 0 13px #ffbb5977,inset 0 0 8px #ffe09044;
+}
+html body.hsk2-jade-lesson #app#app, body.hsk2-jade-map #app #pg433.pgc-catalog {
+  background:var(--jade-deep)!important;
+  color:var(--jade-paper)!important;
+  border-color:var(--jade-ink)!important;
+  box-shadow:none!important;
+}
+html body.hsk2-jade-lesson #app#app #pg433#pg433,
+html body.hsk2-jade-lesson #app#app #pg433#pg433 :is(.pg433-header,.pg433-topline,.pg433-content,.pg433-footer),
+body.hsk2-jade-map #app #pg433.pgc-catalog :is(.pg433-header,.pg433-content,.pg433-footer) {
+  background:var(--jade-deep)!important;
+  color:var(--jade-paper)!important;
+  border-color:#547568!important;
+  box-shadow:none!important;
+}
+body.hsk2-jade-map #app #pg433.pgc-catalog {
+  --pgc-ink:var(--jade-ink);
+  --pgc-sub:#486256;
+  --pgc-edge:var(--jade-border);
+  --pgc-gold:var(--jade-gold);
+}
+body.hsk2-jade-map #app #pg433.pgc-catalog :is(.pg433-title strong,.pg433-title small,.pgc-endnote) {
+  color:var(--jade-paper)!important;
+  text-shadow:none!important;
+}
+body.hsk2-jade-map #app #pg433.pgc-catalog .pg433-title strong,
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-title strong {
+  font-family:Georgia,serif!important;
+}
+body.hsk2-jade-map #app #pg433.pgc-catalog :is(.pg433-pill,.pgc-main-menu,.pgc-grammar-link,.pgc-grammar-lesson,.pgc-topic-card,.pgc-mini-panel,.pgc-mini-card,.pg433-secondary) {
+  background:#214b3e!important;
+  color:var(--jade-paper)!important;
+  border-color:var(--jade-border)!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+body.hsk2-jade-map #app #pg433.pgc-catalog .pgc-grammar-rule {
+  background:var(--jade-paper)!important;
+  color:var(--jade-ink)!important;
+  border-color:var(--jade-border)!important;
+}
+body.hsk2-jade-map #app #pg433.pgc-catalog .pgc-hero {
+  background:linear-gradient(90deg,#0b3028 3%,#0b3028e6 44%,#0b302833 83%),url('./hsk2-premium/lesson-landscape.webp') center 48%/cover!important;
+  border:1px solid var(--jade-border)!important;
+  border-radius:14px!important;
+  box-shadow:none!important;
+  min-height:120px;
+  grid-template-columns:1fr!important;
+}
+body.hsk2-jade-map #app #pg433.pgc-catalog .pgc-hero::before {display:none!important}
+body.hsk2-jade-map #app #pg433.pgc-catalog .pgc-hero-copy h2 {
+  color:var(--jade-paper)!important;
+  font:700 clamp(22px,6vw,29px)/1.1 Georgia,serif!important;
+  text-shadow:none!important;
+}
+body.hsk2-jade-map #app #pg433.pgc-catalog .pgc-hero-eyebrow {color:var(--jade-gold)!important}
+body.hsk2-jade-map #app #pg433.pgc-catalog .pgc-feature-card {
+  background:var(--jade-paper)!important;
+  border:1px solid var(--jade-border)!important;
+  border-radius:14px!important;
+  box-shadow:0 3px 9px #071d17a0!important;
+  color:var(--jade-ink)!important;
+  text-shadow:none!important;
+}
+body.hsk2-jade-map #app #pg433.pgc-catalog .pgc-feature-text strong {
+  color:var(--jade-ink)!important;
+  font-family:Georgia,serif!important;
+  text-shadow:none!important;
+}
+body.hsk2-jade-map #app #pg433.pgc-catalog :is(.pgc-feature-tag,.pgc-feature-cn,.pgc-feature-text small) {color:#38594b!important}
+body.hsk2-jade-map #app #pg433.pgc-catalog .pgc-feature-art {
+  background:var(--jade-cover) center/cover no-repeat!important;
+  border:1px solid #a48653!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+}
+.pgc-art-about {--jade-cover:url('./hsk2-premium/cover-panda.webp')}
+.pgc-art-day {--jade-cover:url('./hsk2-premium/day.webp')}
+.pgc-art-work {--jade-cover:url('./hsk2-premium/work.webp')}
+.pgc-art-hobby {--jade-cover:url('./hsk2-premium/hobby.webp')}
+.pgc-art-friends {--jade-cover:url('./hsk2-premium/friends.webp')}
+.pgc-art-yesterday {--jade-cover:url('./hsk2-premium/yesterday.webp')}
+.pgc-art-future {--jade-cover:url('./hsk2-premium/future.webp')}
+.pgc-art-shop {--jade-cover:url('./hsk2-premium/shop.webp')}
+.pgc-art-health {--jade-cover:url('./hsk2-premium/health.webp')}
+.pgc-art-relationships {--jade-cover:url('./hsk2-premium/relationships.webp')}
+body.hsk2-jade-map #app #pg433.pgc-catalog :is(.pgc-feature-action,.pg433-primary),
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-footer #next {
+  background:linear-gradient(180deg,#236950,#0b493c 50%,#062c24)!important;
+  color:#fff4d9!important;
+  border:1px solid #ffdf82!important;
+  border-radius:999px!important;
+  box-shadow:var(--jade-shadow)!important;
+  text-shadow:none!important;
+}
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-footer #next:disabled {box-shadow:none!important}
+body.hsk2-jade-map #app #pg433.pgc-catalog:not(.pgc-grammar-page) .pg433-footer {grid-template-columns:minmax(0,1fr)!important}
+body.hsk2-jade-map #app #pg433.pgc-catalog .pg433-footer .pg433-primary {min-height:48px!important;width:100%!important}
+html body.hsk2-jade-lesson #app#app #pg433#pg433 :is(.pg433-title strong,.pg433-title small,.pg433-content>h1,.pg433-content>h2,.pg433-counter) {
+  color:var(--jade-paper)!important;
+  text-shadow:none!important;
+}
+html body.hsk2-jade-lesson #app#app #pg433#pg433 :is(.pg433-back,.pg433-pill,.pg433-tabs button,.pg433-footer #back) {
+  background:#214b3e!important;
+  color:var(--jade-paper)!important;
+  border:1px solid #8b9e83!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-tabs button.active {
+  background:var(--jade-gold)!important;
+  color:var(--jade-ink)!important;
+}
+html body.hsk2-jade-lesson #app#app #pg433#pg433 :is(.pg433-tabs button,.pg433-pill) :is(b,span) {color:inherit!important;text-shadow:none!important}
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.panel,.word-row,.test-card,.quiz-word,.hero-message,.pg-standard-speech-row,.pg433-panel,.pg433-note,.lesson7-vocab-card,.shop-word-card,.health-word-card,.relationship-word-card,.approved-story-card,.approved-phrase-row,.chat-bubble,.day-card,.results) {
+  background:var(--jade-paper)!important;
+  color:var(--jade-ink)!important;
+  border-color:var(--jade-border)!important;
+  box-shadow:none!important;
+}
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.panel,.word-row,.test-card,.hero-message,.lesson7-vocab-card,.shop-word-card,.health-word-card,.relationship-word-card,.pg-standard-speech-row,.approved-story-card) :is(h1,h2,h3,.cn,.py,.ru,.pg-standard-cn,.pg-standard-py,.pg-standard-ru) {
+  color:var(--jade-ink)!important;
+  text-shadow:none!important;
+}
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .pg433-content :is(.orb,.audio,.primary,.soft,.token,.choice,.pg433-option):not(.correct):not(.wrong):not(.good):not(.bad) {
+  background:#214b3e!important;
+  color:#fff6e3!important;
+  border-color:var(--jade-border)!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+html body.hsk2-jade-lesson #app#app[data-view='1'] #pg433#pg433 {
+  display:flex!important;
+  flex-direction:column!important;
+  height:100%!important;
+  min-height:0!important;
+}
+html body.hsk2-jade-lesson #app#app[data-view='1'] #pg433#pg433 .pg433-header {
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding:calc(5px + env(safe-area-inset-top,0px)) 12px 6px!important;
+  flex:none!important;
+  border:0!important;
+}
+html body.hsk2-jade-lesson #app#app[data-view='1'] #pg433#pg433 .pg433-header::before {display:none!important}
+html body.hsk2-jade-lesson #app#app[data-view='1'] #pg433#pg433 .pg433-topline {
+  display:grid!important;
+  grid-template-columns:44px minmax(0,1fr) 44px!important;
+  height:44px!important;
+  min-height:44px!important;
+  align-items:center!important;
+}
+html body.hsk2-jade-lesson #app#app[data-view='1'] #pg433#pg433 .pg433-back {
+  position:static!important;
+  display:block!important;
+  visibility:visible!important;
+  width:44px!important;
+  height:44px!important;
+  border:0!important;
+  background:transparent!important;
+  font-size:28px!important;
+}
+html body.hsk2-jade-lesson #app#app[data-view='1'] #pg433#pg433 .pg433-title {text-align:center!important}
+html body.hsk2-jade-lesson #app#app[data-view='1'] #pg433#pg433 :is(.pg433-tabs,.pg433-pill,.pg433-counter,.pg433-title strong,#back) {display:none!important}
+html body.hsk2-jade-lesson #app#app[data-view='1'] #pg433#pg433 .pg433-content {
+  display:block!important;
+  padding:0 12px 12px!important;
+  flex:1 1 0!important;
+  min-height:0!important;
+  height:auto!important;
+  overflow:auto!important;
+}
+html body.hsk2-jade-lesson #app#app[data-view='1'] #pg433#pg433 .pg433-footer {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  position:relative!important;
+  inset:auto!important;
+  flex:none!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px))!important;
+  background:#104235!important;
+}
+html body.hsk2-jade-lesson #app#app[data-view='1'] #pg433#pg433 .pg433-footer #next {
+  display:block!important;
+  visibility:visible!important;
+  width:100%!important;
+  height:52px!important;
+  min-height:52px!important;
+  margin:0!important;
+  border-width:2px!important;
+  font:700 clamp(20px,6vw,27px)/1.1 Georgia,serif!important;
+}
+.hsk2-jade-lesson .jade-cover-art {
+  display:grid;
+  position:relative;
+  min-height:190px;
+  overflow:hidden;
+  isolation:isolate;
+  aspect-ratio:3/2;
+  border-radius:12px;
+  color:var(--jade-paper);
+  background:var(--jade-deep);
+}
+.hsk2-jade-lesson .jade-cover-art img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:-2;
+}
+.hsk2-jade-lesson .jade-cover-art::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,#0b241eea,#0b241e99 49%,transparent 88%);
+  z-index:-1;
+}
+.hsk2-jade-lesson .jade-cover-title {align-self:center;padding:16px;max-width:82%}
+.hsk2-jade-lesson .jade-cover-title small {color:#ffe0a1;font-weight:750}
+html body.hsk2-jade-lesson #app#app #pg433#pg433 .jade-cover-title h1 {
+  color:var(--jade-paper)!important;
+  font:700 clamp(29px,9vw,49px)/1.04 Georgia,serif!important;
+  margin:8px 0!important;
+  text-shadow:0 2px 5px #061c16!important;
+}
+.hsk2-jade-lesson .jade-cover-title p {border-left:3px solid #c64e43;padding-left:8px;color:#fff2d7;font-size:clamp(17px,5vw,24px);font-weight:700}
+.hsk2-jade-lesson .jade-progress {display:grid;grid-template-columns:1fr auto;gap:6px;margin:12px 2px;color:var(--jade-paper);font-size:14px}
+.hsk2-jade-lesson .jade-progress progress {grid-column:1/-1;width:100%;height:9px;accent-color:#d4ad6d;border-radius:999px;overflow:hidden}
+.hsk2-jade-lesson .jade-progress progress::-webkit-progress-bar {background:#3c5a4d}
+.hsk2-jade-lesson .jade-progress progress::-webkit-progress-value {background:#d4ad6d}
+.hsk2-jade-lesson .jade-plan {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  list-style:none;
+  padding:11px 3px;
+  margin:0;
+  background:var(--jade-paper);
+  border:1px solid var(--jade-border);
+  border-radius:12px;
+  color:var(--jade-ink);
+  text-align:center;
+}
+.hsk2-jade-lesson .jade-plan li {display:grid;grid-template-rows:1.2em 2.4em;align-items:start;min-width:0;padding:0 2px;font-size:clamp(12px,3.5vw,16px);line-height:1.2}
+.hsk2-jade-lesson .jade-plan li+li {border-left:1px solid #d7c6a9}
+.hsk2-jade-lesson .jade-plan b {grid-row:2}
+.hsk2-jade-lesson .jade-plan span {grid-row:1;color:#347056;font-weight:800}
+.hsk2-jade-lesson :focus-visible,.hsk2-jade-map :focus-visible {outline:2px solid #ffe0a1;outline-offset:3px}
+
+/* Lesson interiors and the cover's five-section summary. */
+html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 .pg433-content :is(.pill-title,.l7-horizontal-vocab .pill-title) {
+  background:var(--jade-paper)!important;
+  color:var(--jade-ink)!important;
+  border:1px solid var(--jade-border)!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 .pg433-tabs::after {
+  background:linear-gradient(to right,var(--jade-gold) 0 var(--pg2-progress,0%),#527367 var(--pg2-progress,0%) 100%)!important;
+}
+html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 .pg433-header::before {display:none!important}
+html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 :is(.lesson7-vocab-card,.l7-horizontal-card) {
+  background:var(--jade-paper)!important;
+  border-color:var(--jade-border)!important;
+  box-shadow:0 2px #c6aa76!important;
+}
+html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 :is(.lesson7-vocab-card,.l7-horizontal-card) :is(.cn,.py,.ru) {color:var(--jade-ink)!important}
+html body.hsk2-jade-lesson #app#app[data-view] #pg433#pg433 .jade-lesson-art {
+  border-color:var(--jade-border)!important;
+  box-shadow:none!important;
+}
+
+@media (max-width: 430px) and (max-height: 930px) {
+  html body #app#app[data-view='2'] #pg433#pg433 .about-myday-wordlist:has(> .word-row:nth-child(8)) {
+    grid-template-rows:none!important;
+    grid-auto-rows:minmax(52px,auto)!important;
+    gap:4px!important;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .about-myday-wordlist:has(> .word-row:nth-child(8)) > .word-row {
+    min-height:52px!important;
+    padding-block:2px!important;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .about-myday-wordlist:has(> .word-row:nth-child(8)) .about-myday-art {
+    height:46px!important;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .shop-word-list {
+    gap:3px;
+    margin-block:4px;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .shop-word-card {
+    grid-template-columns:46px minmax(0,1fr) max-content;
+    padding-block:2px;
+    min-height:52px!important;
+    gap:6px;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .shop-word-card > .shop-photo {
+    width:46px!important;
+    height:46px!important;
+    object-fit:cover;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .shop-word-copy {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    column-gap:6px;
+    align-items:center;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .shop-word-copy .ru {
+    grid-column:1/-1;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .pg433-content:has(.l7-horizontal-vocab) {
+    padding-bottom:8px!important;
+    overflow-x:hidden!important;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .l7-horizontal-vocab {
+    gap:3px;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .word-list.l7-horizontal-list {
+    gap:4px!important;
+    min-width:0;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .l7-horizontal-card {
+    min-height:52px!important;
+    padding-block:2px!important;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 .l7-horizontal-card .l7-horizontal-art {
+    height:46px!important;
+  }
+  html body #app#app[data-view='2'] #pg433#pg433 :is(.shop-word-card,.l7-horizontal-card) > .orb {
+    width:44px!important;
+    height:44px!important;
+  }
+}
+
+/* Leave short screens scrollable while keeping the complete vocabulary grid still. */
+@media (min-width: 360px) and (max-width: 430px) and (min-height: 800px) and (max-height: 930px) {
+  html body #app#app[data-view='2'] #pg433#pg433 .pg433-content:has(.l7-horizontal-vocab) {
+    overflow:clip!important;
+  }
+}
+
+/* One launch button for the ten HSK2 lesson covers and the catalog. */
+html.course-layout body #app#app[data-view="1"]:has(.jade-cover,.premium-cover){
+  height:100svh!important;min-height:0!important;max-height:100svh!important;
+  overflow:hidden!important;background:#102f26!important;
+}
+html.course-layout body #app#app[data-view="1"] #pg433#pg433:has(.jade-cover,.premium-cover){
+  display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;
+  overflow:hidden!important;background:#102f26!important;
+}
+html.course-layout body #app#app[data-view="1"] #pg433#pg433 :is(.jade-cover-art,.premium-cover-hero){
+  max-height:39svh!important;
+}
+html.course-layout body #app#app[data-view="1"] #pg433#pg433 .premium-cover-hero{
+  object-fit:contain;
+}
+html.course-layout body #app#app[data-view="1"] #pg433#pg433:has(.jade-cover,.premium-cover) .pg433-content{
+  flex:1 1 0!important;min-height:0!important;overflow:clip!important;
+  background:linear-gradient(#102f26 38%,#104235)!important;
+}
+html body #app#app[data-view="1"] #pg433#pg433:has(.jade-cover,.premium-cover) .pg433-footer,
+html body.hsk2-jade-map #app#app #pg433#pg433.pgc-catalog .pg433-footer:has([data-start]){
+  display:grid!important;grid-template:52px / minmax(0,1fr)!important;
+  position:relative!important;inset:auto!important;flex:0 0 auto!important;
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px))!important;
+  margin:0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  background:#104235!important;border:0!important;box-shadow:none!important;
+}
+html body #app#app[data-view="1"] #pg433#pg433:has(.jade-cover,.premium-cover) .pg433-footer :is(#back,.pg433-counter){
+  display:none!important;
+}
+html body #app#app[data-view="1"] #pg433#pg433:has(.jade-cover,.premium-cover) .pg433-footer #next,
+html body.hsk2-jade-map #app#app #pg433#pg433.pgc-catalog .pg433-footer [data-start]{
+  display:block!important;visibility:visible!important;position:static!important;
+  grid-area:1/1!important;width:100%!important;height:52px!important;
+  min-height:52px!important;max-height:52px!important;margin:0!important;padding:0 8px!important;
+  border:2px solid #ffdf82!important;border-radius:999px!important;
+  background:linear-gradient(180deg,#236950,#0b493c 45%,#062c24)!important;
+  box-shadow:0 0 6px #ffdf82,0 0 16px #ffbb5999,inset 0 0 9px #ffe09066!important;
+  color:#fff4d6!important;font:700 clamp(20px,6vw,28px)/1.1 Georgia,serif!important;
+  white-space:nowrap!important;
+}
+
+/* Fit the complete lesson frame, including its footer, in the mobile viewport. */
+html.course-layout body #app#app:has(> #pg433 > #workspace),
+html body.hsk2-jade-map #app#app:has(#pg433.pgc-catalog){
+  box-sizing:border-box!important;height:100svh!important;min-height:0!important;
+  max-height:100svh!important;margin-block:0!important;overflow:hidden!important;
+}
+html.course-layout body #app#app > #pg433#pg433:has(> #workspace),
+html body.hsk2-jade-map #app#app #pg433#pg433.pgc-catalog{
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+  height:100%!important;min-height:0!important;max-height:100%!important;
+}
+html.course-layout body #app#app > #pg433#pg433 > #workspace,
+html body.hsk2-jade-map #app#app #pg433#pg433.pgc-catalog .pg433-content{
+  flex:1 1 0!important;min-height:0!important;
+}
+html.course-layout body #app#app > #pg433#pg433:has(> #workspace) > .pg433-footer,
+html body.hsk2-jade-map #app#app #pg433#pg433.pgc-catalog > .pg433-footer:has([data-start]){
+  box-sizing:border-box!important;position:relative!important;inset:auto!important;
+  flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+  padding-bottom:max(16px,calc(8px + env(safe-area-inset-bottom,0px)))!important;
+}
+
+/* Replace legacy purple accents and maintain contrast on both surfaces. */
+html.course-layout body #app#app #pg433#pg433 #workspace{
+  scrollbar-color:#789485 #102f26!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace::-webkit-scrollbar-thumb{
+  background:#789485!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.hint,.audio-note,.feedback):not(.good):not(.bad){
+  color:#fff!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.panel,.hero-message,.test-card,.approved-story-card) :is(.hint,.audio-note,.feedback):not(.good):not(.bad){
+  color:#173b30!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.about-manual-complete,.pg2-tone-pilot-link,.test-card .badge,.hero-message .tag){
+  background:#214b3e!important;color:#fff6e3!important;border-color:#c6aa76!important;
+  box-shadow:none!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .detail-hero{
+  background:#214b3e!important;box-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .about-premium-photo{
+  background-color:#f6ebd6!important;box-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .orb .play{
+  border-left-color:#fff6e3!important;filter:none!important;
+}
+
+/* Grammar cards and tone marks use the same palette as the lesson shell. */
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.about-grammar-compact,.about-grammar-formula,.about-grammar-example,.rule-cloud,.answer){
+  background:#f6ebd6!important;color:#173b30!important;
+  border:1px solid #c6aa76!important;border-radius:14px!important;box-shadow:none!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.about-grammar-compact,.about-grammar-formula,.about-grammar-example,.rule-cloud,.answer,.example) :is(b,strong,em,.cn,.py,.ru),
+html.course-layout body #app#app #pg433#pg433 #workspace .answer::before,
+html.course-layout body #app#app #pg433#pg433 #workspace .answer::after{
+  color:#173b30!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.about-grammar-example,.example) .cn em{
+  color:#2d7654!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .about-grammar-rule{
+  color:#fff!important;background:transparent!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.tone-strokes,.pg-standard-tone){
+  color:#267653!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.tone-strokes,.pg-standard-tone) :is(path,polyline,line){
+  stroke:#267653!important;filter:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.tone-strokes,.pg-standard-tone) circle{
+  fill:#267653!important;filter:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.tone-number,.pg-standard-tone b,.quiz-type-icon,.tag,.badge){
+  background:#214b3e!important;color:#fff6e3!important;border-color:#c6aa76!important;
+  box-shadow:none!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .quiz-clipboard{
+  display:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.progress,progress){
+  background:#d6c9ac!important;border-color:#c6aa76!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .progress > span{
+  background:#267653!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .pg-speech-art{
+  box-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .pg-standard-tones{
+  color:#267653!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .about-dialogue-head{
+  background:#f6ebd6!important;color:#173b30!important;border-color:#c6aa76!important;box-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .about-dialogue-head :is(h2,.hint),
+html.course-layout body #app#app #pg433#pg433 #workspace .chat-role{
+  color:#173b30!important;text-shadow:none!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace .l9-word-card{
+  border-color:#c6aa76!important;
+}
+html.course-layout body #app#app #pg433#pg433 #workspace :is(.word-row,.l9-word-card,.l7-horizontal-card,.shop-word-card) :is(.cn,.py,.ru){
+  color:#173b30!important;background-image:none!important;text-shadow:none!important;
+  -webkit-text-fill-color:currentColor!important;
+}
+
+/* The badge already says “Шаг 4”; discard the inherited decorative tile. */
+html.course-layout body #app#app #pg433#pg433 #workspace .quiz-hero .tag::before{
+  content:none!important;
+}

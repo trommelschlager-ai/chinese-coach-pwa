@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff6e9">
+<title>Panda Go · Все уроки HSK 1</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#fff6e9;color:#173e32;font:15px system-ui,sans-serif}
+a,button{font:inherit;color:inherit;touch-action:manipulation}
+a:focus-visible,button:focus-visible{outline:3px solid #d9b56d;outline-offset:2px}
+main{max-width:560px;min-height:100dvh;margin:auto;padding:calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom));display:grid;align-content:start;gap:8px}
+header a,footer a{display:inline-grid;place-items:center;padding:6px 10px;min-height:36px;border:1px solid #bba36f;border-radius:999px;background:#fffdf8;text-decoration:none}
+header small{display:block;letter-spacing:.08em;font-weight:700;margin-top:6px}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font:700 clamp(26px,8vw,39px)/1 Georgia,serif;margin:0}
+.heading span{border:1px solid #bba36f;border-radius:999px;padding:5px 10px;white-space:nowrap}
+#lessons{display:grid;gap:6px}
+.lesson{display:grid;grid-template-columns:clamp(43px,13vw,67px) minmax(0,1fr) 36px;align-items:center;gap:9px;padding:7px 8px;border:1px solid #d0b583;border-radius:16px;background:linear-gradient(#fff9ef,#f2e7d0);color:#143e32;text-decoration:none;min-height:85px}
+.lesson img{display:block;width:100%;height:70px;object-fit:cover;border-radius:10px}
+.lesson b{display:block;font:700 clamp(15px,4.6vw,24px)/1.04 Georgia,serif}
+.lesson small{display:block;letter-spacing:.06em;font-size:10px;font-weight:750}
+.lesson .cn{display:block;font-weight:700}
+.lesson em{display:block;font-style:normal;font-size:clamp(10px,3vw,13px);line-height:1.15;margin-top:2px}
+.gate{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#175845;color:#fff6da}
+.lesson[aria-disabled="true"] .gate{background:#665b44}
+footer{display:grid;gap:5px}
+footer nav{display:flex;align-items:center;justify-content:space-between;gap:5px}
+footer nav a{font-size:11px;text-align:center;flex:1}
+#notice{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90vw;border:1px solid #d9b56d;border-radius:12px;padding:9px 12px;background:#fffdf8;z-index:2}
+#notice:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a href="./index.html#panda/home">← Главное меню</a>
+<small>PANDA GO · КУРС HSK 1</small>
+<div class="heading"><h1>Все уроки</h1><span>7 уроков</span></div>
+</header>
+<section id="lessons" aria-label="Уроки HSK 1"></section>
+<footer>
+<nav aria-label="Практика HSK 1">
+<a href="./hanzi-writing.html?lesson=1">Иероглифы</a>
+<a href="./hsk1-rhythm.html">В ритме</a>
+<a href="./hsk1-pronunciation.html">Тренажёр</a>
+<a href="./panda-voice-pilot.html">Panda AI</a>
+</nav>
+</footer>
+<div id="notice" role="status"></div>
+</main>
+<script>
+const lessons=[
+ ['Знакомство','你好','Научись здороваться и представляться','hsk1-map-cartoon-v1-1.webp','hsk1-first-v189.html'],
+ ['Местоимения','代词','Научись говорить о себе и других','hsk1-map-cartoon-v1-2.webp','hsk1-second-v203.html'],
+ ['Числа','数字','Научись считать по-китайски','hsk1-map-cartoon-v1-3.webp','hsk1-third-v212.html'],
+ ['Дни недели','星期','Назови любой день недели','hsk1-map-cartoon-v1-4.webp','hsk1-fourth-v214.html'],
+ ['Месяцы и даты','日期','Скажи, какое сегодня число','hsk1-map-cartoon-v1-5.webp','hsk1-fifth-v227.html'],
+ ['Моя семья','家人','Расскажи о своей семье','family-cover-v235.webp','hsk1-family-v231.html'],
+ ['Погода','天气','Поговори о погоде','hsk1-map-cartoon-v1-7.webp','hsk1-weather-v231.html']
+];
+let completed=0,timer;
+const list=document.getElementById('lessons');
+const notice=document.getElementById('notice');
+function refresh(){
+ try{
+  const saved=Number(localStorage.getItem('pg-hsk1-path-v371')||0);
+  if(Number.isInteger(saved))completed=Math.max(0,Math.min(lessons.length,saved));
+ }catch{}
+}
+function lessonURL(index){return './'+lessons[index][4]+'?v=440'}
+function render(){
+ refresh();
+ list.innerHTML=lessons.map(([title,zh,description,art],index)=>{
+  const locked=index>completed;
+  return `<a class="lesson" href="${lessonURL(index)}" data-index="${index}" aria-disabled="${locked}">
+  <img src="./assets/${art}" alt=""><span><small>УРОК ${index+1}</small><b>${title}</b><span class="cn" lang="zh-Hans">${zh}</span><em>${description}</em></span>
+  <span class="gate" aria-label="${locked?'Закрыт':index<completed?'Пройден':'Открыть'}">${locked?'🔒':index<completed?'✓':'▶'}</span></a>`;
+ }).join('');
+}
+list.addEventListener('click',event=>{
+ const link=event.target.closest('a[aria-disabled="true"]');
+ if(!link)return;
+ event.preventDefault();
+ notice.textContent='Сначала заверши урок '+link.dataset.index+'.';
+ clearTimeout(timer);timer=setTimeout(()=>notice.textContent='',2500);
+});
+refresh();
+if(new URLSearchParams(location.search).get('start')==='1')location.replace(lessonURL(Math.min(lessons.length-1,completed)));
+else render();
+addEventListener('pageshow',render);
+addEventListener('storage',render);
+</script>
+</body>
+</html>

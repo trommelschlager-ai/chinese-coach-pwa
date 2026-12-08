@@ -1,0 +1,141 @@
+/* v89 – New crisp illustrated backdrops for ONLY Build and Choose game modes.
+   Independent HTML answers/panda graphics stay unchanged. */
+#topics .game-shell:has(.game-build-hero){
+ background:#edd9f2 linear-gradient(180deg,rgba(255,237,255,.12),rgba(255,243,255,.15) 70%,rgba(244,221,255,.35)),url("./china-autumn-temple-v71.webp") center top / 100% 100%,cover no-repeat!important;
+ background-image:linear-gradient(180deg,rgba(255,245,255,.12),rgba(255,238,255,.06) 58%,rgba(248,231,255,.22)),url("./china-autumn-temple-v71.webp")!important;
+ background-size:100% 100%,cover!important;
+ background-position:center center,center top!important;
+ background-repeat:no-repeat!important;
+}
+#topics .game-shell:has(.game-build-hero)::before{
+ background:linear-gradient(to bottom,rgba(255,249,255,.08),transparent 25%,rgba(251,232,255,.04) 75%,rgba(252,233,255,.16))!important;
+ opacity:1!important;filter:none!important;
+}
+#topics .game-shell:has(.game-choice-list):not(:has(.game-build-hero)){
+ background-image:linear-gradient(180deg,rgba(255,249,255,.1),rgba(255,242,252,.08) 58%,rgba(255,230,250,.24)),url("./chinese-pastel-wallpaper.svg")!important;
+ background-size:100% 100%,100% 100%!important;
+ background-position:center center,center top!important;
+ background-repeat:no-repeat!important;
+ background-color:#f3dcef!important;
+}
+#topics .game-shell:has(.game-choice-list):not(:has(.game-build-hero))::before{
+ background:linear-gradient(180deg,rgba(255,250,255,.04),rgba(255,250,255,.12) 95%)!important;
+ opacity:1!important;filter:none!important;
+}
+#topics .game-shell:has(.game-build-hero) .game-prompt,
+#topics .game-shell:has(.game-choice-list) .game-prompt{background:rgba(255,249,255,.95)!important}
+
+/* v91: scenic background corrections, scoped to the two exercise screens only.
+   The previous background was stretched, causing visible pixelation.
+   Keep panda, live questions, Russian text, answer controls and MP3 untouched. */
+#topics .game-shell:has(.game-build-hero){
+ background-color:#eadcf0!important;
+ background-image:linear-gradient(180deg,#f5edff06,#faf2ff12 70%,#eddbf923),url("./chinese-painting-daily.webp")!important;
+ background-size:100% 100%,cover!important;
+ background-position:center top,center center!important;
+ background-repeat:no-repeat!important;
+}
+#topics .game-shell:has(.game-choice-list):not(:has(.game-build-hero)){
+ background-color:#ecdef6!important;
+ background-image:linear-gradient(180deg,#fff8ff08,#f6e8fc0e 66%,#f1d9fb20),url("./china-misty-pavilion-v70.webp")!important;
+ background-size:100% 100%,cover!important;
+ background-position:center top,center center!important;
+ background-repeat:no-repeat!important;
+}
+#topics .game-shell:has(.game-build-hero)::before,
+#topics .game-shell:has(.game-choice-list):not(:has(.game-build-hero))::before{
+ background:none!important;filter:none!important;opacity:0!important;
+}
+#topics .game-shell:has(.game-build-hero) .game-task-title{margin-bottom:20px!important}
+
+
+/* v92 — sharp portrait-only scene artwork. The old 220×291 thumbnail and 960×480
+   banner must never be stretched to full-height game canvases. The scene is
+   behind the existing live answers, panda, audio, and accessible controls. */
+#topics .game-shell:has(.game-build-hero) {
+  background-color:#f3e5f7!important;
+  background-image:linear-gradient(180deg,rgba(255,248,255,.12),rgba(255,245,255,.05) 47%,rgba(251,235,253,.38)),url("./chinese-pastel-wallpaper.svg")!important;
+  background-size:100% 100%,cover!important;
+  background-position:center center,center top!important;
+  background-repeat:no-repeat!important;
+}
+#topics .game-shell:has(.game-choice-list):not(:has(.game-build-hero)) {
+  background-color:#f2e2fa!important;
+  background-image:linear-gradient(180deg,rgba(255,247,255,.06),rgba(255,242,255,.08) 51%,rgba(252,237,255,.40)),url("./game-landscape-v77.svg")!important;
+  background-size:100% 100%,cover!important;
+  background-position:center center,center top!important;
+  background-repeat:no-repeat!important;
+}
+#topics .game-shell:has(.game-build-hero)::before,
+#topics .game-shell:has(.game-choice-list):not(:has(.game-build-hero))::before {
+  background:none!important;
+  opacity:0!important;
+  filter:none!important;
+  pointer-events:none!important;
+}
+#topics .game-shell:has(.game-build-hero) .game-task-title h1,
+#topics .game-shell:has(.game-choice-list):not(:has(.game-build-hero)) .game-task-title h1 {
+  color:#35124f!important;
+  text-shadow:0 2px 2px #fff9ff!important;
+}
+
+
+/* v93 — Actual locally hosted 1080 × 1920 photo backgrounds, not faded vector previews.
+   Scoped to Build / Choose. Preserve all user-approved game mechanics and art elsewhere. */
+#topics .game-shell:has(.game-build-hero) {
+ background-color:#e9daf5!important;
+ background-image:linear-gradient(180deg,rgba(248,240,255,.15),rgba(255,246,255,.06) 47%,rgba(251,235,252,.33)),url("./game-scene-build-v93.webp")!important;
+ background-size:100% 100%,cover!important;
+ background-position:center center,center top!important;
+ background-repeat:no-repeat!important;
+}
+#topics .game-shell:has(.game-choice-list):not(:has(.game-build-hero)) {
+ background-color:#eedff8!important;
+ background-image:linear-gradient(180deg,rgba(250,245,255,.16),rgba(255,247,254,.10) 49%,rgba(251,235,251,.34)),url("./game-scene-choose-v93.webp")!important;
+ background-size:100% 100%,cover!important;
+ background-position:center center,center top!important;
+ background-repeat:no-repeat!important;
+}
+#topics .game-shell:has(.game-build-hero)::before,
+#topics .game-shell:has(.game-choice-list):not(:has(.game-build-hero))::before {
+ background:none!important;
+ opacity:0!important;
+ filter:none!important;
+ pointer-events:none!important;
+}
+#topics .game-shell:has(.game-build-hero) .game-task-title h1,
+#topics .game-shell:has(.game-choice-list):not(:has(.game-build-hero)) .game-task-title h1 {
+ color:#301040!important;
+ -webkit-text-stroke:0!important;
+ text-shadow:0 2px 7px rgba(255,255,255,.92)!important;
+}
+
+/* v94 approved vivid portrait art — two separate local illustration files.
+   Avoid faded vectors and keep all live HTML quiz controls above the artwork. */
+#topics .game-shell:has(.game-build-hero) {
+ background:#e9daf4 linear-gradient(180deg,rgba(255,246,255,.24),rgba(255,244,255,.04) 50%,rgba(252,232,255,.27)),url("./game-scene-build-v94.webp") center top / 100% 100%,cover no-repeat!important;
+ background-image:linear-gradient(180deg,rgba(255,246,255,.24),rgba(255,244,255,.04) 50%,rgba(252,232,255,.27)),url("./game-scene-build-v94.webp")!important;
+ background-size:100% 100%,cover!important;
+ background-position:center center,center top!important;
+ background-repeat:no-repeat!important;
+}
+#topics .game-shell:has(.game-choice-list):not(:has(.game-build-hero)) {
+ background:#e9ddf4!important;
+ background-image:linear-gradient(180deg,rgba(255,246,255,.25),rgba(255,244,255,.06) 50%,rgba(252,232,255,.27)),url("./game-scene-choose-v94.webp")!important;
+ background-size:100% 100%,cover!important;
+ background-position:center center,center top!important;
+ background-repeat:no-repeat!important;
+}
+#topics .game-shell:has(.game-build-hero)::before,
+#topics .game-shell:has(.game-choice-list):not(:has(.game-build-hero))::before {
+ opacity:0!important;
+ background:none!important;
+ filter:none!important;
+ pointer-events:none!important;
+}
+#topics .game-shell:has(.game-build-hero) .game-task-title h1,
+#topics .game-shell:has(.game-choice-list):not(:has(.game-build-hero)) .game-task-title h1 {
+ color:#2c1246!important;
+ -webkit-text-stroke:0!important;
+ text-shadow:0 2px 7px rgba(255,255,255,.93)!important;
+}

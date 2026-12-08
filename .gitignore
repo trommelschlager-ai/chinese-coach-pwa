@@ -1,0 +1,23 @@
+node_modules/
+qa-mobile.html
+
+# Do not accidentally publish credentials or local configuration.
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+id_rsa
+id_ed25519
+.npmrc
+credentials.json
+credentials.*.json
+secrets.json
+secrets.*.json
+*.log
+.DS_Store
+
+# Do not publish unreviewed AI-generated Mandarin voices.
+.voice-staging/
