@@ -217,3 +217,44 @@
 #pg-classic-call.pgc-reference-20261204 .pgc-main-hint[data-ref-part=text]>span{
  top:61%;font-size:clamp(10px,calc(var(--ref-u)*25),14px);font-weight:770;
 }
+
+/* Reclaim the strip below the question only when a graph is shown.
+   The question, portrait, menu trigger and call controls keep their coordinates. */
+#pg-classic-call[data-course-tone-layout].pgc-reference-20261204[data-phase=active] .pgc-ref-response:has(.pgc-tone-summary:not([hidden]) :is(.pgc-tone-row,.pgc-phrase-pitch)){
+ top:var(--pgc-tone-top)!important;
+ bottom:var(--pgc-tone-bottom)!important;
+ height:auto!important;
+}
+#pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-summary .pgc-tone-label,
+#pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-summary .pgc-tone-cell b{
+ white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+}
+#pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-summary .pgc-tone-guide-head{margin-bottom:2px;min-height:15px}
+#pg-classic-call[data-course-tone-layout] .pgc-ref-response:has(.pgc-tone-summary:not([hidden]) .pgc-tone-row) .pgc-status{
+ position:absolute;top:1px;right:8px;margin:0;font-size:10px;
+}
+#pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-summary .pgc-tone-cell{
+ grid-template-rows:auto auto 11px;padding:1px 2px;line-height:1.08;
+}
+#pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-summary .pgc-tone-cell svg{height:11px}
+#pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-summary .pgc-tone-cell b{line-height:1.12}
+
+#pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-guide-head{
+ padding-inline-start:38px;
+}
+#pg-classic-call[data-course-tone-layout].pgc-reference-20261204[data-phase=active] .pgc-ref-response:has(.pgc-tone-summary:not([hidden]) .pgc-tone-row){
+ padding-top:13px;
+}
+@media(max-height:595px){
+ #pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-summary .pgc-tone-row[data-tone-count="6"]{
+  grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
+ }
+ #pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-row[data-tone-count="6"] .pgc-tone-cell b{font-size:10px}
+}
+#pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-summary .pgc-tone-row{row-gap:2px}
+#pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-summary .pgc-tone-row:is([data-tone-count="7"],[data-tone-count="8"]){
+ grid-template-columns:repeat(4,minmax(0,1fr));
+}
+#pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-summary .pgc-tone-row:is([data-tone-count="9"],[data-tone-count="10"]){
+ grid-template-columns:repeat(5,minmax(0,1fr));
+}
