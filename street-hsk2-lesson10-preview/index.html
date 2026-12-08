@@ -446,7 +446,8 @@ function acceptedVoiceReply(t){
  return exact.includes(normalized)||exact.includes(normalized.replace(/[呀啊啦呢]$/,''));
 }
 function processVoiceReply(t,source){
- if(call10.phase!=='active'||call10.busy||call10.i>=L10_ROUNDS.length)return;
+ if(call10.phase!=='active'||call10.i>=L10_ROUNDS.length)return;
+ if(call10.busy)cancelVoicePrompt();
  stopVoiceMic();const text=String(t||'').trim().slice(0,120);
  call10.seen=text;
  if(!text||!acceptedVoiceReply(text)){
@@ -503,9 +504,9 @@ function renderVoiceCall(){
  const finished=call10.i>=L10_ROUNDS.length;
  const target=finished?L10_FINAL:L10_ROUNDS[call10.i].prompt;
  const hint=!finished&&call10.hint?'<div class="l10-hints"><b>Можно ответить так:</b>'+L10_ROUNDS[call10.i].examples.map((n,i)=>btn('voiceExample:'+i,line(P(n),true),'l10-answer')).join('')+'</div>':'';
- const compose=!finished&&call10.compose?'<div class="l10-compose"><label for="l10-typed">Твой ответ</label><div><input id="l10-typed" lang="zh-Hans" maxlength="120" value="'+e(call10.typed)+'" placeholder="Китайский ответ"><button type="button" class="chip" data-action="voiceSend">Отправить</button></div></div>':'';
+ const compose=!finished&&call10.compose?'<div class="l10-compose"><label for="l10-typed">Твой ответ</label><div><input id="l10-typed" lang="zh-Hans" maxlength="120" value="'+e(call10.typed)+'" placeholder="Китайский ответ"><button type="button" class="chip" data-action="voiceSend">Отправить</button><button type="button" class="chip" data-action="voiceCompose" aria-label="Закрыть поле ввода">×</button></div></div>':'';
  const controls=finished?btn('voiceHang','Вернуться к уроку','l10-btn stop'):
-  btn('voiceMic',call10.speech?'Стоп':'Говорить','l10-btn talk')+btn('voiceHint','Подсказка','l10-btn hint',call10.busy?'disabled':'')+btn('voiceHang','Завершить','l10-btn stop');
+  btn('voiceMic',call10.speech?'Стоп':'Говорить','l10-btn talk')+btn('voiceHint','Подсказка','l10-btn hint')+btn('voiceHang','Завершить','l10-btn stop');
  return '<section class="l10-call"><div class="l10-call-head"><b>Panda AI Street</b><small class="l10-clock">'+clockString()+'</small></div>'+art+
   '<div class="l10-prompt">'+line(P(target),call10.hint)+'</div>'+
   (call10.seen?'<p class="l10-seen">Твой ответ: '+e(call10.seen)+'</p>':'')+
