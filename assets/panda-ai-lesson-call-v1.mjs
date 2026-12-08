@@ -15,6 +15,8 @@ const FOUNDATIONS=['Знакомство','Местоимения','Числа',
 export function resolveLessonCall(search){
  const p=new URLSearchParams(search),from=p.get('from'),lesson=p.get('lesson'),topic=p.get('courseTopic'),mini=p.get('mini');
  if(p.get('call')!=='1'||p.has('scenario'))return null;
+ if(from==='panda-ai-topics'&&!lesson&&!topic&&!mini&&!p.has('practice')&&!p.has('topic'))
+  return {level:1,lesson:0,title:'Темы разговора',kind:'topics',back:'./panda-voice-pilot.html'};
  if(/^[1-7]$/.test(lesson||'')&&!p.has('practice')&&!p.has('topic')&&!p.has('courseTopic')
     &&(from==='hsk1-course'||(lesson==='1'&&from==='hsk1-first'))){
   const n=Number(lesson);
@@ -129,4 +131,3 @@ export function lessonCallQuestions(route){
 }
 export const acceptsLessonReply=(question,input)=>!!question&&(key(input)===key(question.example.zh)||question.accept.test(key(input)));
 export const isLessonCallQuestion=(prompt,speech)=>key(prompt?.hanzi)===key(speech);
-
