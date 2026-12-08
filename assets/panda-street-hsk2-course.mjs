@@ -146,6 +146,10 @@ function showMap() {
       title: '明天有什么安排？ · Какие планы на завтра?',
       href: './street-hsk2-lesson7-preview/'
     };
+    if (index === 7 && new URLSearchParams(location.search).get('legacy') !== '1') return {
+      title: 'Реакции и заимствования · превью без озвучки',
+      href: './street-hsk2-lesson8-preview/'
+    };
     return {
       title: lesson[0],
       action: () => {
