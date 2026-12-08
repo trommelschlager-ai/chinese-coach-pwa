@@ -24,6 +24,14 @@ jobs:
             exit 1
           fi
           node -e 'const r=require(process.argv[1]); if(r.errors.length || !r.duplicateNew.some(x=>x.entry.lesson===9999 && x.entry.key==="明天")) process.exit(1)' "$RUNNER_TEMP/panda-vocab-test/registry.json"
+      - name: Test unreviewed meaning rejection
+        run: |
+          echo '{"lesson":9999,"new":[],"review":[["明天","míngtiān","проверочный изменённый перевод"]],"extra":[]}' > "$RUNNER_TEMP/panda-vocab-semantic.json"
+          if PANDA_VOCAB_OUT="$RUNNER_TEMP/panda-vocab-semantic-test" node scripts/panda-vocabulary-registry.mjs --candidate "$RUNNER_TEMP/panda-vocab-semantic.json"; then
+            echo "ERROR: unreviewed meaning was accepted"
+            exit 1
+          fi
+          node -e 'const r=require(process.argv[1]); if(r.errors.length || r.duplicateNew.length || r.unresolvedReview.length || !r.semanticPending.some(x=>x.key==="明天")) process.exit(1)' "$RUNNER_TEMP/panda-vocab-semantic-test/registry.json"
       - name: Upload full registry and audit
         if: always()
         uses: actions/upload-artifact@v4
