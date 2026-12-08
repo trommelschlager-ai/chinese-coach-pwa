@@ -1,7 +1,8 @@
 {
-  "version": 585,
+  "version": 586,
   "bytes": 105515646,
   "files": [
+    "./assets/panda-ai-call-reference-v3.css?v=8",
     "./assets/panda-street-call-rollout-v1.js?v=hint-tuples-1",
     "./assets/panda-street-hsk1-interior-20261207.css?v=l2-call-portrait-1",
     "./assets/panda-street-hsk1-approved-v588.js?v=course-audit-1&voice=lesson2-male1&ai=portrait-1",
@@ -4245,11 +4246,11 @@
     "./assets/street-hsk2-l02/audio-2.js",
     "./assets/street-hsk2-l02/audio-3.js",
     "./assets/street-hsk2-l02/audio-4.js",
-    "./assets/panda-ai-call-reference-v3.mjs?v=8",
+    "./assets/panda-ai-call-reference-v3.mjs?v=9",
     "./assets/panda-ai-call-pilot-v1.mjs?v=36",
     "./assets/panda-ai-lesson-call-v1.mjs?v=2",
     "./assets/panda-hsk2-preview-core-v1.mjs?v=563&rev=585",
-    "./assets/panda-ai-call-pilot-v1.mjs?v=39",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=40",
     "./assets/panda-go-hsk1-path-v371.js?v=call-step-1",
     "./assets/hsk2-life-course-app-v1.js?v=554",
     "./assets/panda-street-call-motion-v1.js?v=2",

@@ -79,7 +79,7 @@ function applyNew(root){
  for(const k of ['badge-level','badge-lesson']){q(SEL.active[k]).classList.add('pgc-call-sr-only');}
  q('.pgc-text summary').hidden=true;
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=7',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=8',import.meta.url).href;document.head.append(style);
  // A very small, unit-sum detail filter: no second photo, no added lights.
  const defs=document.createElementNS('http://www.w3.org/2000/svg','svg');
  defs.setAttribute('width','0');defs.setAttribute('height','0');defs.setAttribute('aria-hidden','true');
@@ -180,7 +180,10 @@ function applyNew(root){
   if(phase==='active'){
    const quickY=questionY+questionH+5;
    Object.assign(pane.style,{top:quickY+'px',left:'11px',width:(w-22)+'px',maxHeight:Math.max(80,footerY-quickY-3)+'px'});
-   responseTop=quickY+42;footerTop=footerY;placeComposer();
+   responseTop=quickY+42;footerTop=footerY;
+   responsePanel.style.setProperty('--pgc-tone-top',quickY+'px');
+   responsePanel.style.setProperty('--pgc-tone-bottom',(h-footerY+5)+'px');
+   placeComposer();
   }
   if(phase==='incoming'){
    for(const [selector,rect] of [['.pgc-enable-ring',[115,984,464,45]],['.pgc-ready',[60,982,574,44]],['.pgc-ring-status',[60,986,574,42]]])position(q(selector),rect);

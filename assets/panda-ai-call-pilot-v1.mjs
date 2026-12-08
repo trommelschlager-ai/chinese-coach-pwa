@@ -3,7 +3,7 @@ import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=4';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout} from './panda-ai-call-reference-v3.mjs?v=8';
+import {applyApprovedCallLayout} from './panda-ai-call-reference-v3.mjs?v=9';
 const params=new URLSearchParams(location.search);
 const route=resolveLessonCall(location.search);
 const hsk2=route?.level===2;
@@ -18,6 +18,7 @@ async function mount(){
  const art='./assets/panda-ai-call-art-20261203/';
  const back=route.back;
  const root=document.createElement('section');root.id='pg-classic-call';root.dataset.phase='incoming';root.dataset.tonePilot=String(tonePilot);
+ if(hsk1)root.setAttribute('data-course-tone-layout','');
  root.setAttribute('aria-label','Разговорный звонок Panda AI');
  root.innerHTML=`
  <div class="pgc-screen"><div class="pgc-ground" aria-hidden="true"></div>
