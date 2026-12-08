@@ -232,3 +232,18 @@ html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!i
 #pg-classic-call[data-phase=active] .pgc-ground{display:block}
 #pg-classic-call[data-phase=active] .pgc-header strong{color:#fff;text-shadow:0 1px 5px #15243b;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 #pg-classic-call[data-phase=active] .pgc-header strong::before,#pg-classic-call[data-phase=active] .pgc-header strong::after{content:"";height:2px;flex:0 1 32px;background:linear-gradient(90deg,transparent,#ffda88,transparent)}
+
+/* Guided HSK1 example cards are read-aloud references, not a pronunciation score. */
+#pg-classic-call .pgc-hints-reviewed .pgc-example{padding:7px 9px;gap:3px}
+#pg-classic-call .pgc-hints-reviewed .pgc-example:has(.pgc-example-play:not(:disabled)){padding-right:54px}
+#pg-classic-call .pgc-hints-reviewed .pgc-example-play:disabled{display:none}
+#pg-classic-call .pgc-example-tones{display:flex;flex-wrap:wrap;gap:3px;margin:2px 0}
+#pg-classic-call .pgc-example-tone{display:inline-flex;align-items:center;gap:3px;padding:2px 4px;white-space:nowrap;border:1px solid #457086;border-radius:6px;background:#172c3a;color:#c6f2f7;font-size:clamp(10px,3.25vw,13px);line-height:1.2}
+#pg-classic-call .pgc-example-tone b{font-weight:750}
+#pg-classic-call .pgc-example-tone small{font-size:.82em;color:#ffe392}
+#pg-classic-call .pgc-hints.no-pinyin .pgc-example-tones{display:none}
+#pg-classic-call .pgc-hints-reviewed .pgc-example-zh{font-size:19px;line-height:1.18}
+#pg-classic-call .pgc-hints-reviewed .pgc-example-ru{font-size:13px;line-height:1.18}
+#pg-classic-call .pgc-hints-reviewed .pgc-hint-status{font-size:11px}
+
+#pg-classic-call dialog.pgc-hints-reviewed[open]{max-height:78dvh}

@@ -18,7 +18,7 @@ export function resolveLessonCall(search){
  if(/^[1-7]$/.test(lesson||'')&&!p.has('practice')&&!p.has('topic')&&!p.has('courseTopic')
     &&(from==='hsk1-course'||(lesson==='1'&&from==='hsk1-first'))){
   const n=Number(lesson);
-  return {level:1,lesson:n,title:FOUNDATIONS[n-1],kind:n===1?'original':'guided',back:'./'+HSK1[n-1]};
+  return {level:1,lesson:n,title:FOUNDATIONS[n-1],kind:n===1?'original':'guided',back:'./'+HSK1[n-1]+(from==='hsk1-course'&&p.get('entry')==='lesson-call-step'?'#panda-ai-results':'')};
  }
  if(from==='hsk2-lesson1'&&p.get('practice')==='day')return {level:2,lesson:2,mini:0,kind:'day',title:THEMES[0],back:'./hsk2-lesson1.html?step=8'};
  if(from==='hsk2-life-course'&&/^[0-9]$/.test(topic||'')&&/^[0-2]$/.test(mini||'')
@@ -129,3 +129,4 @@ export function lessonCallQuestions(route){
 }
 export const acceptsLessonReply=(question,input)=>!!question&&(key(input)===key(question.example.zh)||question.accept.test(key(input)));
 export const isLessonCallQuestion=(prompt,speech)=>key(prompt?.hanzi)===key(speech);
+
