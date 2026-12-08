@@ -114,7 +114,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #8636ac;outline-offset:2p
 .s8 h2{margin:3px 0 7px}.s8 h3{margin:7px 0}.s8 .rec8{max-width:100%;height:42px}
 
 .s8 .stage[data-stage="2"] .filmwrap8{position:relative;width:100%;overflow:hidden;border-radius:16px;background:#24122d;flex-shrink:0}
-.s8 .stage[data-stage="2"] #filmVideo8{display:block;width:100%;height:auto;max-height:none;aspect-ratio:16/9;object-fit:contain;object-position:center;flex-shrink:0;background:#24122d;border-radius:0;transform:scale(1.08);transform-origin:50% 100%}
+.s8 .stage[data-stage="2"] #filmVideo8{display:block;width:100%;height:auto;max-height:none;aspect-ratio:16/9;object-fit:contain;object-position:center;flex-shrink:0;background:#24122d;border-radius:0;transform:scale(var(--film-zoom8,1.08));transform-origin:var(--film-origin8,50% 100%)}
 .filmwrap8 .filmstart8{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:58px;height:58px;border:2px solid #fff;border-radius:50%;background:#321741d9;color:white;font-size:26px;display:grid;place-items:center;box-shadow:0 3px 12px #0005;z-index:2}
 .filmwrap8.is-playing .filmstart8{display:none}
 .filmcaption8{position:absolute;bottom:0;left:0;right:0;padding:7px 8px 9px;text-align:center;background:#211125f5;color:white;line-height:1.25;min-height:35px}
@@ -176,6 +176,35 @@ const phraseAudio8={"2": "L08-P02.mp3", "3": "L08-P03.mp3", "4": "L08-P04.mp3", 
 const dialogAudio8=[Array.from({length:8},(_,i)=>`L08-D1-${String(i+1).padStart(2,'0')}.mp3`),Array.from({length:5},(_,i)=>`L08-D2-${String(i+1).padStart(2,'0')}.mp3`)];
 const pandaAudio8={weekend:'L08-PANDA-01.mp3',party:'L08-PANDA-02.mp3',food:'L08-PANDA-03.mp3',drink:'L08-PANDA-04.mp3'};
 let audio8=null,audioRun8=0,timer8=null,videoRun8=false,filmLine8=-1,filmCtx8=null,filmSource8=null,filmBuffers8=null,filmTimers8=[];
+// Detect encoded dark side bars; leave already wide shots at the original title-hiding crop.
+const filmCropSeen8=new WeakSet();
+function attachFilmCrop8(video){
+ if(filmCropSeen8.has(video))return;filmCropSeen8.add(video);
+ const canvas=document.createElement('canvas');canvas.width=96;canvas.height=54;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return;
+ function crop(){
+  if(video.readyState<2)return;
+  try{
+   ctx.drawImage(video,0,0,96,54);const data=ctx.getImageData(0,0,96,54).data;
+   function pixel(x,y){const i=(y*96+x)*4;return [data[i],data[i+1],data[i+2]]}
+   const left=pixel(2,20),right=pixel(93,20);
+   const dark=p=>Math.max(...p)<75;
+   const near=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<15);
+   function flat(x,ref){let n=0;for(let y=6;y<48;y+=3){if(near(pixel(x,y),ref))n++}return n>=12}
+   let l=0,r=0;
+   if(dark(left)&&dark(right)&&near(left,right)){
+    while(l<30&&flat(l,left))l++;
+    while(r<30&&flat(95-r,right))r++;
+   }
+   const narrow=l>=10&&r>=10&&Math.abs(l-r)<=5&&l<30&&r<30;
+   const zoom=narrow?Math.min(1.9,96/(96-l-r)*1.025):1.08;
+   video.style.setProperty('--film-zoom8',String(zoom));
+   video.style.setProperty('--film-origin8',narrow?'50% 44%':'50% 100%');
+  }catch{/* retain safe default when frame pixels are unavailable */}
+ }
+ for(const event of ['loadeddata','seeked','timeupdate','playing','pause'])video.addEventListener(event,crop);
+ crop();
+}
 function filmCaption8(){const p=filmLine8>=0?P(D8.dialogues[1].turns[filmLine8][1]):null;return p?'<strong lang="zh-Hans">'+e(p[0])+'</strong><span>'+e(p[1])+'</span><span class="filmru8">'+e(p[2])+'</span>':'<span>▶ Нажми Play, чтобы услышать диалог</span>'}
 function paintFilm8(){const w=root.querySelector('.filmwrap8');if(w){w.classList.toggle('is-playing',videoRun8);w.querySelector('.filmcaption8').innerHTML=filmCaption8()}}
 function pauseVideo8(){videoRun8=false;const v=root.querySelector('#filmVideo8');if(v)v.pause();paintFilm8()}
@@ -276,7 +305,7 @@ function render(keep=true){
  root.className='shell s8';
  root.innerHTML='<header class="top">'+btn('cover','‹','round','aria-label="На обложку"')+'<div><b>Panda Street <span class="accent">· HSK2</span></b><div class="subbar"><i style="width:'+((stage+1)*12.5)+'%"></i></div></div><span class="step">'+(stage+1)+'/8</span></header><section class="stage" data-stage="'+stage+'"><h2 tabindex="-1">'+e(labels[stage])+'</h2>'+screens[stage]()+ (feedback?'<p class="explain8" role="status">'+e(feedback)+'</p>':'')+'</section><footer class="nav">'+(stage>0?btn('back','Назад','muted'):'')+btn('next',stage===7?'Завершить урок':'Дальше →','primary',locked()?'disabled':'')+'</footer>';
  if(keptVideo){const fresh=root.querySelector('#filmVideo8');if(fresh){fresh.replaceWith(keptVideo);if(videoRun8&&keptVideo.paused&&!keptVideo.ended)keptVideo.play().catch(()=>{videoRun8=false;paintFilm8()})}}
- const film=root.querySelector('#filmVideo8');if(film){film.onerror=()=>{pauseVideo8();feedback='Не удалось загрузить видео. Можно прослушать диалог отдельно.';const status=root.querySelector('.filmcaption8');if(status)status.textContent=feedback}}
+ const film=root.querySelector('#filmVideo8');if(film){attachFilmCrop8(film);film.onerror=()=>{pauseVideo8();feedback='Не удалось загрузить видео. Можно прослушать диалог отдельно.';const status=root.querySelector('.filmcaption8');if(status)status.textContent=feedback}}
  paintFilm8();
  if(keep)root.querySelector('.stage').scrollTop=prev;
 }
