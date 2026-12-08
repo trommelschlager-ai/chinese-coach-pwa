@@ -98,6 +98,19 @@ if(candidateArg>=0){
  });
 }
 
+// Verified lexical targets embedded in earlier explicitly taught phrases.
+ // Exact anchors must still exist in the curriculum; if removed, fail coverage.
+ const embedded=[
+  [S1,7,s1c,'改天聊！',['改天','gǎitiān','в другой день']],
+  [S1,7,s1c,'你晚上有什么计划？',['计划','jìhuà','план']],
+  [S2,4,street(4),'周末有安排吗？',['安排','ānpái','планы; организовывать']],
+  [S2,4,street(4),'今天不太方便，改天吧。',['改天','gǎitiān','в другой день']]
+ ];
+ for(const [course,lesson,source,anchor,row] of embedded)capture(course,lesson,source,()=>{
+  if(!entries.some(e=>e.course===course&&e.lesson===lesson&&e.source===source&&normalize(e.zh)===normalize(anchor)))throw Error('Missing reviewed phrase anchor: '+anchor);
+  add([row],course,lesson,source,'embedded-target');
+  entries.at(-1).anchor=anchor;
+ },'Manually verified lexical target in an explicit taught phrase: '+anchor);
 // Policy order for cross-course comparison, not proof of an individual pupil's mastery.
 const order=[G1,S1,G2,'Go HSK2 Life',S2];
 entries.sort((a,b)=>order.indexOf(a.course)-order.indexOf(b.course)||a.lesson-b.lesson);
