@@ -396,6 +396,7 @@ function refresh(){
  stopAudio();stopWriter();listenReady=false;const n=state.step;
  shell.dataset.step=String(n);state.maxStep=Math.max(state.maxStep,n);
  const weatherFinal=!isFamily&&n===13;
+ if(!isFamily)shell.classList.toggle('pg-weather-results',weatherFinal&&state.finalStep>=finalChecks.length);
  const [k,h,d]=weatherFinal?(state.finalStep<finalChecks.length?['ПРОВЕРКА','Проверь себя','Пять вопросов о погоде']:['ИТОГ','Урок пройден','HSK1 · Погода']):titles[n];
  label.textContent=k;title.textContent=h;sub.textContent=d;
  document.title='Урок '+lesson+' · '+h+' — Panda Go';

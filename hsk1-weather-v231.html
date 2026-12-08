@@ -18,12 +18,23 @@
 <script defer src="./assets/panda-go-audio-cards-v1.js?v=1"></script>
 <style>
 body[data-pg-hsk1="7"] .pg-weather-finish{min-height:0;margin:0 0 12px}
-body[data-pg-hsk1="7"] .pg-weather-finish .intro-art{min-height:0;height:clamp(95px,23dvh,180px)}
+body[data-pg-hsk1="7"] .pg-weather-finish .intro-art{min-height:0!important;height:clamp(66px,22dvh,172px)}
 body[data-pg-hsk1="7"] .pg-weather-scorecard{text-align:center;padding:12px 10px}
 body[data-pg-hsk1="7"] .pg-weather-scorecard p{margin:.35em 0 0}
 body[data-pg-hsk1="7"] .pg-weather-score{font-weight:800;font-size:clamp(16px,4.8vw,23px)}
-body[data-pg-hsk1="7"] .pg-weather-final-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;margin:7px 0 0;padding:0}
-body[data-pg-hsk1="7"] .pg-weather-final-links :is(button,a){color:#633883;font:inherit;font-size:.8rem;font-weight:700;min-height:44px;padding:6px 4px;background:transparent;border:0;box-shadow:none;text-decoration:underline;display:inline-flex;align-items:center}
+body[data-pg-hsk1="7"] .pg-weather-final-links{display:flex!important;flex-wrap:wrap;justify-content:center;gap:0 8px!important;margin:7px 0 0!important;padding:0!important}
+body[data-pg-hsk1="7"] .pg-weather-final-links :is(button,a){color:#633883!important;font:inherit;font-size:.8rem!important;font-weight:700;min-height:44px!important;width:auto!important;padding:6px 4px!important;background:transparent!important;border:0!important;box-shadow:none!important;text-decoration:underline;display:inline-flex!important;align-items:center}
+body[data-pg-hsk1="7"] .pg-weather-results #pg5-next{font-size:clamp(11px,3.3vw,16px)!important}
+@media(max-height:630px){
+ body[data-pg-hsk1="7"] .pg-weather-results #pg5-scroll{padding-bottom:4px!important}
+ body[data-pg-hsk1="7"] .pg-weather-results #pg5-title{font-size:22px;margin-block:4px!important}
+ body[data-pg-hsk1="7"] .pg-weather-results #pg5-subtitle{display:none!important}
+ body[data-pg-hsk1="7"] .pg-weather-finish{margin:0 0 6px!important;padding:0!important;min-height:0!important}
+ body[data-pg-hsk1="7"] .pg-weather-finish .intro-art{height:clamp(52px,11.5dvh,72px)!important}
+ body[data-pg-hsk1="7"] .pg-weather-scorecard{padding:7px 8px!important;margin-bottom:0!important}
+ body[data-pg-hsk1="7"] .pg-weather-final-links{margin-top:0!important}
+ body[data-pg-hsk1="7"] .pg-weather-final-links a{display:none!important}
+}
 </style>
 </head>
 <body data-pg-hsk1="7">
