@@ -127,7 +127,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #8636ac;outline-offset:2p
 .s8 h2{font-size:clamp(19px,5.6vw,25px)}
 .s8 .draft8{color:#604759}
 @media(max-height:650px){.s8 .scene{height:90px}.s8 .card{padding:7px 10px}.s8 .chips8{margin:6px 0}}
-</style></head><body><main id="app"></main><script>
+#listen9{display:block;width:100%;height:clamp(136px,23dvh,200px);object-fit:contain;background:#30243a;border-radius:16px;margin-bottom:7px}.s8 .caption9{border:1px solid #eac8de;background:#fff7fc;border-radius:13px;padding:7px 10px;color:#452038;margin:5px 0}.s8 .caption9[hidden]{display:none}.s8 .caption9 strong,.s8 .caption9 span{display:block}.s8 .caption9 strong{font-size:20px}.s8 .caption9 span{font-size:13px}.s8 .subtitle9{display:block;margin:5px 0}</style></head><body><main id="app"></main><script>
 (()=>{'use strict';
 const images={"brand":"../street-hsk2-lesson7-preview/media/8be55dcbc349425.webp","start":"../street-hsk2-lesson7-preview/media/43725e7506e0cf2.webp","tile0":"../street-hsk2-lesson7-preview/media/6cf95f468c02e0b.webp","tile1":"../street-hsk2-lesson7-preview/media/bfe6f46779660c5.webp","tile2":"../street-hsk2-lesson7-preview/media/7e66b926bf9e5fb.webp","tile3":"../street-hsk2-lesson7-preview/media/a0a2095db3143e8.webp","tile4":"../street-hsk2-lesson7-preview/media/ad8120c7ecb231c.png","tile5":"../street-hsk2-lesson7-preview/media/a9c06574d46f41b.webp","tile6":"../street-hsk2-lesson7-preview/media/88248ee94005a21.webp","tile7":"../street-hsk2-lesson7-preview/media/59022404aafee51.webp","hero9":"./cover.webp"};
 const x={"info":[["最近怎么样？","Zuìjìn zěnmeyàng?","Как дела в последнее время?","50% 50%"],["聊聊个人生活","Liáoliao gèrén shēnghuó","Личные вопросы","50% 75%"],["开口就聊！","Kāikǒu jiù liáo!","Начни говорить!","50% 63%"],["周末一起去吗？","Zhōumò yìqǐ qù ma?","Пойдём вместе на выходных?","50% 57%"],["在哪儿见？","Zài nǎr jiàn?","Где встретимся?","50% 64%"],["昨天干嘛了？","Zuótiān gànmá le?","Что было вчера?","50% 45%"],["明天有什么安排？","Míngtiān yǒu shénme ānpái?","Какие планы на завтра?","50% 53%"],["","","","50% 60%"],["你怎么了？","Nǐ zěnme le?","Самочувствие","50% 42%"]],"labels":["Новые слова","Разговорные фразы","Аудирование","Произношение и тоны","Диалог с пандой","Конструктор предложений","Street Challenge","Моя история и итоги"],"grammar":[["又……又……","И… и…"],["动词 + 得","Как выполняется действие"],["一边……一边……","Одновременно"],["一……就……","Как только… сразу…"],["虽然……但是……","Хотя… но…"],["Ответь панде","Разговор"]],"coords":[[2.9,52.4,45.8,8.5],[50.8,52.4,46.6,8.5],[2.9,61.7,45.8,8.4],[50.8,61.7,46.6,8.4],[2.9,70.8,45.8,8.5],[50.8,70.8,46.6,8.5],[2.9,80,45.8,8.5],[50.8,80,46.6,8.5]]};
@@ -190,9 +190,27 @@ function question(q,items=q.options.map(e)){
  return '<h3>'+e(q.question||q.prompt)+'</h3>'+items.map((s,i)=>btn('answer:'+i,s,'card',correct?'disabled':'')).join('')+
  (correct?btn('questionNext','Следующий →','primary'):'');
 }
+const L09_VID="./meeting-listening.mp4";
+const timed9=[[0, "你怎么了？", "Что с тобой?"], [2.292, "我昨晚没睡好。", "Я вчера ночью плохо спал(а)."], [4.902, "我有点儿头疼。", "У меня немного болит голова."], [7.079, "要不咱们改天见？", "Может, встретимся в другой день?"], [9.542, "行，你先休息吧。", "Ладно, ты пока отдохни."]]; let caps9=false;
+function updateCaptions9(){
+ const v=root.querySelector('#listen9'), panel=root.querySelector('#listen9-subtitles'), toggle=root.querySelector('#listen9-toggle');
+ if(!v||!panel||!toggle)return;
+ panel.hidden=!caps9;
+ toggle.setAttribute('aria-expanded', String(caps9));
+ toggle.textContent=caps9?'Скрыть субтитры':'Субтитры: китайский и перевод';
+ if(!caps9)return;
+ const [,zh,ru]=timed9.filter(x=>v.currentTime>=x[0]).at(-1)||timed9[0];
+ if(panel.firstElementChild.textContent!==zh){panel.firstElementChild.textContent=zh;panel.lastElementChild.textContent=ru;}
+}
+root.addEventListener('timeupdate',e=>{if(e.target.id==='listen9')updateCaptions9()},true);
+root.addEventListener('seeked',e=>{if(e.target.id==='listen9')updateCaptions9()},true);
+root.addEventListener('click',e=>{if(e.target.closest('#listen9-toggle')){caps9=!caps9;updateCaptions9();}});
+
 function listening(){
  const d=D8.dialogues[dial],q=d.quiz[quiz];
- return coverArt('film')+draft+note('Пока доступен режим чтения: прочитай диалог, затем проверь понимание.')+
+ return (dial===0
+  ?'<video id="listen9" aria-label="Диалог: переносим встречу" controls playsinline preload="metadata" poster="'+ART8.film+'" src="'+L09_VID+'"></video><div class="caption9" id="listen9-subtitles" hidden><strong lang="zh-Hans"></strong><span></span></div><button type="button" class="chip subtitle9" id="listen9-toggle" aria-controls="listen9-subtitles" aria-expanded="false">Субтитры: китайский и перевод</button>'+note('Послушай диалог и ответь на вопросы. Если нужно, включи ещё раз.')
+  :coverArt('film')+draft+note('Второй диалог в этом превью пока доступен текстом.'))+
  group(D8.dialogues.map((v,i)=>btn('dial:'+i,e(v.title),sel(dial===i))).join(''))+
  btn('transcript',transcript?'Скрыть диалог':'Открыть текст диалога','chip','aria-expanded="'+transcript+'"')+
  (transcript?d.turns.map(([who,n])=>'<div class="readturn"><b>'+e(who)+'</b>'+card(P(n),true)+'</div>').join(''):'')+
@@ -236,8 +254,11 @@ function locked(){return (stage===2&&quiz<D8.dialogues[dial].quiz.length)||(stag
 function render(keep=true){
  const prev=root.querySelector('.stage')?.scrollTop||0;
  if(stage<0){root.className='pc-host';root.innerHTML=PandaStreetUnifiedCover.render(9,done.size*12.5);return}
+ const savedVideo=stage===2&&dial===0?root.querySelector('#listen9'):null;
  root.className='shell s8';
  root.innerHTML='<header class="top">'+btn('cover','‹','round','aria-label="На обложку"')+'<div><b>Panda Street <span class="accent">· HSK2</span></b><div class="subbar"><i style="width:'+((stage+1)*12.5)+'%"></i></div></div><span class="step">'+(stage+1)+'/8</span></header><section class="stage" data-stage="'+stage+'"><h2 tabindex="-1">'+e(labels[stage])+'</h2>'+screens[stage]()+ (feedback?'<p class="explain8" role="status">'+e(feedback)+'</p>':'')+'</section><footer class="nav">'+(stage>0?btn('back','Назад','muted'):'')+btn('next',stage===7?'Завершить урок':'Дальше →','primary',locked()?'disabled':'')+'</footer>';
+ if(savedVideo)root.querySelector('#listen9')?.replaceWith(savedVideo);
+ updateCaptions9();
  if(keep)root.querySelector('.stage').scrollTop=prev;
 }
 async function record(){
