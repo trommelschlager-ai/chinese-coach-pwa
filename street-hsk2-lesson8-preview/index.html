@@ -113,7 +113,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #8636ac;outline-offset:2p
 .s8 .accent{color:#a91d72}.s8 .readturn{border-left:3px solid #ee8ac2;padding-left:7px;margin:7px 0}
 .s8 h2{margin:3px 0 7px}.s8 h3{margin:7px 0}.s8 .rec8{max-width:100%;height:42px}
 
-.s8 .stage[data-stage="2"] #filmVideo8{display:block;width:100%;height:auto;max-height:none;aspect-ratio:16/9;object-fit:contain;object-position:center;flex-shrink:0;background:#24122d;border-radius:16px}
+.s8 .stage[data-stage="2"] .filmwrap8{position:relative;width:100%;overflow:hidden;border-radius:16px;background:#24122d;flex-shrink:0}
+.s8 .stage[data-stage="2"] #filmVideo8{display:block;width:100%;height:auto;max-height:none;aspect-ratio:16/9;object-fit:contain;object-position:center;flex-shrink:0;background:#24122d;border-radius:0}
+.filmwrap8 .filmstart8{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:58px;height:58px;border:2px solid #fff;border-radius:50%;background:#321741d9;color:white;font-size:26px;display:grid;place-items:center;box-shadow:0 3px 12px #0005;z-index:2}
+.filmwrap8.is-playing .filmstart8{display:none}
+.filmcaption8{position:absolute;bottom:0;left:0;right:0;padding:7px 8px 9px;text-align:center;background:#211125f5;color:white;line-height:1.25;min-height:35px}
+.filmcaption8 strong{display:block;font-family:PandaHan,system-ui,sans-serif;font-size:clamp(19px,5.6vw,29px);font-weight:800;overflow-wrap:anywhere}
+.filmcaption8 span{display:block;font-size:clamp(13px,3.6vw,18px);color:#fff;line-height:1.25;margin-top:3px}
+.filmcaption8 .filmru8{font-size:clamp(12px,3.2vw,16px);color:#f5e2f4}
 </style></head><body><main id="app"></main><script>
 (()=>{'use strict';
 const images={"brand":"../street-hsk2-lesson7-preview/media/8be55dcbc349425.webp","start":"../street-hsk2-lesson7-preview/media/43725e7506e0cf2.webp","tile0":"../street-hsk2-lesson7-preview/media/6cf95f468c02e0b.webp","tile1":"../street-hsk2-lesson7-preview/media/bfe6f46779660c5.webp","tile2":"../street-hsk2-lesson7-preview/media/7e66b926bf9e5fb.webp","tile3":"../street-hsk2-lesson7-preview/media/a0a2095db3143e8.webp","tile4":"../street-hsk2-lesson7-preview/media/ad8120c7ecb231c.png","tile5":"../street-hsk2-lesson7-preview/media/a9c06574d46f41b.webp","tile6":"../street-hsk2-lesson7-preview/media/88248ee94005a21.webp","tile7":"../street-hsk2-lesson7-preview/media/59022404aafee51.webp","hero8":"./cover.webp"};
@@ -158,7 +165,7 @@ const coverArt=(key='cover')=>'<img class="scene" src="'+ART8[key]+'" alt="'+(ke
 const group=s=>'<div class="chips8">'+s+'</div>', sel=(cond)=>'chip'+(cond?' is-selected':'');
 const norm=s=>String(s).normalize('NFKC').replace(/[\p{P}\s]/gu,'');
 const KEY8='street-hsk2-l08-preview-v1';
-let done=new Set(),stage=-1,vtab=0,vshow=-1,phrasePage=0,pshow=-1,grammar=-1,dial=0,transcript=false,quiz=0,pron=0,showPron=true,practiced=new Set(),call='ready',turns=[],showHint=false,bi=0,parts=[],challenge=0,feedback='',correct=false,story='',storyChecked=false,rec=null,stream=null,recURL='',mediaEpoch=0;
+let done=new Set(),stage=-1,vtab=0,vshow=-1,phrasePage=0,pshow=-1,grammar=-1,dial=1,transcript=false,quiz=0,pron=0,showPron=true,practiced=new Set(),call='ready',turns=[],showHint=false,bi=0,parts=[],challenge=0,feedback='',correct=false,story='',storyChecked=false,rec=null,stream=null,recURL='',mediaEpoch=0;
 try{done=new Set(JSON.parse(localStorage.getItem(KEY8)||'[]').filter(v=>Number.isInteger(v)&&v>=0&&v<8))}catch{}
 const labels=['Новые слова','Разговорные фразы','Аудирование','Произношение и тоны','Диалог с пандой','Конструктор предложений','Street Challenge','Моя история и итоги'];
 const voc=[D8.new,D8.review,D8.extra],vc=['Слова урока','Повторение','Street Extra'],targets=[3,9,20];
@@ -168,12 +175,20 @@ const audioFiles8={"L08-W01.mp3": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAA
 const phraseAudio8={"2": "L08-P02.mp3", "3": "L08-P03.mp3", "4": "L08-P04.mp3", "5": "L08-P05.mp3", "6": "L08-P06.mp3", "7": "L08-P07.mp3", "8": "L08-P08.mp3", "13": "L08-P13.mp3", "14": "L08-P14.mp3", "15": "L08-P15.mp3", "16": "L08-P16.mp3", "17": "L08-P17.mp3", "18": "L08-P18.mp3", "19": "L08-P19.mp3", "20": "L08-P20.mp3", "21": "L08-P21.mp3", "22": "L08-P22.mp3", "23": "L08-P23.mp3", "25": "L08-P25.mp3", "26": "L08-P26.mp3", "27": "L08-P27.mp3", "28": "L08-P28.mp3", "29": "L08-P29.mp3", "33": "L08-P33.mp3", "34": "L08-P34.mp3", "35": "L08-P35.mp3", "36": "L08-P36.mp3", "30": "L08-PANDA-01.mp3", "1": "L08-PANDA-02.mp3", "9": "L08-PANDA-03.mp3", "11": "L08-PANDA-04.mp3", "31": "L08-D1-02.mp3", "32": "L08-D1-04.mp3", "10": "L08-D1-06.mp3", "12": "L08-D1-08.mp3", "37": "L08-D2-02.mp3", "39": "L08-D2-04.mp3", "24": "L08-D2-01.mp3", "38": "L08-D2-03.mp3", "40": "L08-D2-05.mp3"}, textAudio8={"我想吃汉堡，喝可乐。": "L08-P02.mp3", "别急，我来搞定。": "L08-P03.mp3", "放心，他很靠谱。": "L08-P04.mp3", "说真的，刚才有点尴尬。": "L08-P05.mp3", "这个视频太搞笑了！": "L08-P06.mp3", "太酷了！": "L08-P07.mp3", "我是他的粉丝。": "L08-P08.mp3", "别急，我们还有时间。": "L08-P13.mp3", "你放心吧！": "L08-P14.mp3", "我已经搞定了。": "L08-P15.mp3", "这事儿你能搞定吗？": "L08-P16.mp3", "这个办法靠谱吗？": "L08-P17.mp3", "他办事很靠谱。": "L08-P18.mp3", "说真的，我很喜欢这家店。": "L08-P19.mp3", "我觉得有点尴尬。": "L08-P20.mp3", "你刚才说什么？": "L08-P21.mp3", "没事儿，别急。": "L08-P22.mp3", "这件衣服真酷！": "L08-P23.mp3", "今天你太给力了！": "L08-P25.mp3", "听到这话，我都无语了。": "L08-P26.mp3", "这个价格也太离谱了吧！": "L08-P27.mp3", "你也是她的粉丝吗？": "L08-P28.mp3", "说真的，这个视频太搞笑了！": "L08-P29.mp3", "我还没决定。": "L08-P33.mp3", "那就吃汉堡吧！": "L08-P34.mp3", "我有点饿了。": "L08-P35.mp3", "你想吃什么？": "L08-P36.mp3", "你周末有空吗？": "L08-PANDA-01.mp3", "周末有个派对，你来吗？": "L08-PANDA-02.mp3", "你想吃汉堡还是三明治？": "L08-PANDA-03.mp3", "你想喝可乐吗？": "L08-PANDA-04.mp3", "有空，怎么了？": "L08-D1-02.mp3", "好啊，我想去！": "L08-D1-04.mp3", "我想吃三明治。": "L08-D1-06.mp3", "我不喝可乐，谢谢。": "L08-D1-08.mp3", "这个视频是你拍的吗？": "L08-D2-02.mp3", "听起来挺搞笑的，我也想看看！": "L08-D2-04.mp3", "这个视频真是绝了！": "L08-D2-01.mp3", "不是，是我朋友拍的。": "L08-D2-03.mp3", "没问题，我发给你。": "L08-D2-05.mp3", "放心": "L08-W01.mp3", "别急": "L08-W02.mp3", "说真的": "L08-W03.mp3", "尴尬": "L08-W04.mp3", "派对": "L08-W05.mp3", "汉堡": "L08-W06.mp3", "三明治": "L08-W07.mp3", "可乐": "L08-W08.mp3", "搞定": "L08-W09.mp3", "靠谱": "L08-W10.mp3", "搞笑": "L08-W11.mp3", "酷": "L08-W12.mp3", "绝了": "L08-W13.mp3", "给力": "L08-W14.mp3", "无语": "L08-W15.mp3", "离谱": "L08-W16.mp3", "粉丝": "L08-W17.mp3", "周末没空，下次吧。": "L08-ANS-01.mp3", "我想吃汉堡。": "L08-ANS-02.mp3", "好啊，我想喝。": "L08-ANS-03.mp3", "周末有个派对，我想去。": "L08-STORY-01.mp3"};
 const dialogAudio8=[Array.from({length:8},(_,i)=>`L08-D1-${String(i+1).padStart(2,'0')}.mp3`),Array.from({length:5},(_,i)=>`L08-D2-${String(i+1).padStart(2,'0')}.mp3`)];
 const pandaAudio8={weekend:'L08-PANDA-01.mp3',party:'L08-PANDA-02.mp3',food:'L08-PANDA-03.mp3',drink:'L08-PANDA-04.mp3'};
-let audio8=null,audioRun8=0,timer8=null,videoRun8=false;
-function pauseVideo8(){videoRun8=false;const v=root.querySelector('#filmVideo8');if(v)v.pause()}
-function startVideo8(){const v=root.querySelector('#filmVideo8');if(!v)return;stop8();videoRun8=true;v.muted=false;try{v.currentTime=0}catch{}v.play().catch(()=>{videoRun8=false})}
+let audio8=null,audioRun8=0,timer8=null,videoRun8=false,filmLine8=-1;
+function filmCaption8(){const p=filmLine8>=0?P(D8.dialogues[1].turns[filmLine8][1]):null;return p?'<strong lang="zh-Hans">'+e(p[0])+'</strong><span>'+e(p[1])+'</span><span class="filmru8">'+e(p[2])+'</span>':'<span>▶ Нажми Play, чтобы услышать диалог</span>'}
+function paintFilm8(){const w=root.querySelector('.filmwrap8');if(w){w.classList.toggle('is-playing',videoRun8);w.querySelector('.filmcaption8').innerHTML=filmCaption8()}}
+function pauseVideo8(){videoRun8=false;const v=root.querySelector('#filmVideo8');if(v)v.pause();paintFilm8()}
+function startVideo8(){play8(dialogAudio8[1],0,true)}
 
-function stop8(){pauseVideo8();audioRun8++;clearTimeout(timer8);if(audio8){audio8.pause();audio8.onended=null;audio8.onerror=null;audio8=null}}
-function play8(files,delay=0,withVideo=false){stop8();const run=audioRun8;let i=0;function next(){if(run!==audioRun8)return;if(i>=files.length){pauseVideo8();return}const path=audioFiles8[files[i++]];if(!path){pauseVideo8();return}const a=new Audio(path);audio8=a;a.onended=next;a.onerror=()=>{if(run===audioRun8){pauseVideo8();feedback='Не удалось воспроизвести звук.';render()}};a.play().catch(()=>{if(run===audioRun8){pauseVideo8();feedback='Нажми кнопку воспроизведения ещё раз.';render()}})}if(delay)timer8=setTimeout(next,delay);else next();if(withVideo)startVideo8()}
+function stop8(){audioRun8++;filmLine8=-1;pauseVideo8();clearTimeout(timer8);if(audio8){audio8.pause();audio8.onended=null;audio8.onerror=null;audio8=null}}
+function play8(files,delay=0,withVideo=false){stop8();const run=audioRun8;let i=0;
+ if(withVideo){const v=root.querySelector('#filmVideo8');if(v){videoRun8=true;v.muted=true;try{v.currentTime=0}catch{}paintFilm8();v.play().catch(()=>{if(run===audioRun8){videoRun8=false;paintFilm8()}})}}
+ function fail(msg){if(run===audioRun8){stop8();feedback=msg;render()}}
+ function next(){if(run!==audioRun8)return;if(i>=files.length){pauseVideo8();audio8=null;return}
+ const index=i++,path=audioFiles8[files[index]];if(!path){fail('Не удалось найти запись.');return}
+ const a=new Audio(path);audio8=a;if(withVideo){filmLine8=index;paintFilm8()}a.onended=next;a.onerror=()=>fail('Не удалось воспроизвести звук.');a.play().catch(()=>fail('Нажми кнопку воспроизведения ещё раз.'))}
+ if(delay)timer8=setTimeout(next,delay);else next()}
 const playText8=zh=>play8([textAudio8[zh]]);
 
 function store(){try{localStorage.setItem(KEY8,JSON.stringify([...done]))}catch{}}
@@ -192,7 +207,7 @@ function question(q,items=q.options.map(e)){
 }
 function listening(){
  const d=D8.dialogues[dial],q=d.quiz[quiz];
- return (dial?'<video id="filmVideo8" class="scene" poster="'+e(ART8.film)+'" src="./funny-video.mp4" preload="metadata" playsinline controls aria-label="Смешное видео"></video>':coverArt())+ (dial?group(btn('videoPlay','↻ Смотреть видео / ещё раз')):'')+note('Прослушай диалог, затем проверь понимание.')+group(btn('listenPlay','▶ Прослушать диалог')+btn('listenStop','■ Стоп'))+
+ return (dial?'<div class="filmwrap8'+(videoRun8?' is-playing':'')+'"><video id="filmVideo8" class="scene" poster="'+e(ART8.film)+'" src="./funny-video.mp4" preload="auto" muted playsinline loop aria-label="Смешное видео"></video>'+btn('videoPlay','▶','filmstart8','aria-label="Воспроизвести видео со звуком"')+'<div class="filmcaption8">'+filmCaption8()+'</div></div>':coverArt())+note('Прослушай диалог, затем проверь понимание.')+group(btn('listenPlay',dial?'▶ Play · Смотреть / ещё раз':'▶ Прослушать диалог')+btn('listenStop','■ Стоп'))+
  group(D8.dialogues.map((v,i)=>btn('dial:'+i,e(v.title),sel(dial===i))).join(''))+
  btn('transcript',transcript?'Скрыть диалог':'Открыть текст диалога','chip','aria-expanded="'+transcript+'"')+
  (transcript?d.turns.map(([who,n],j)=>'<div class="readturn"><b>'+e(who)+'</b>'+btn('listenLine:'+j,line(P(n),true),'card')+'</div>').join(''):'')+
@@ -240,7 +255,7 @@ function render(keep=true){
  root.className='shell s8';
  root.innerHTML='<header class="top">'+btn('cover','‹','round','aria-label="На обложку"')+'<div><b>Panda Street <span class="accent">· HSK2</span></b><div class="subbar"><i style="width:'+((stage+1)*12.5)+'%"></i></div></div><span class="step">'+(stage+1)+'/8</span></header><section class="stage" data-stage="'+stage+'"><h2 tabindex="-1">'+e(labels[stage])+'</h2>'+screens[stage]()+ (feedback?'<p class="explain8" role="status">'+e(feedback)+'</p>':'')+'</section><footer class="nav">'+(stage>0?btn('back','Назад','muted'):'')+btn('next',stage===7?'Завершить урок':'Дальше →','primary',locked()?'disabled':'')+'</footer>';
  if(keptVideo){const fresh=root.querySelector('#filmVideo8');if(fresh){fresh.replaceWith(keptVideo);if(videoRun8&&keptVideo.paused&&!keptVideo.ended)keptVideo.play().catch(()=>{videoRun8=false})}}
- const film=root.querySelector('#filmVideo8');if(film){film.onplay=()=>{videoRun8=true;audioRun8++;clearTimeout(timer8);if(audio8){audio8.pause();audio8.onended=null;audio8.onerror=null;audio8=null}};film.onended=()=>{videoRun8=false};film.onpause=()=>{if(film.isConnected)videoRun8=false}}
+ paintFilm8();
  if(keep)root.querySelector('.stage').scrollTop=prev;
 }
 async function record(){
@@ -267,7 +282,7 @@ root.addEventListener('click',event=>{
   case'v':vtab=i;vshow=-1;break;case'word':vshow=i===vshow?-1:i;playText8(voc[vtab][i][0]);break;
   case'phraseBack':phrasePage=Math.max(0,phrasePage-1);pshow=-1;break;case'phraseNext':phrasePage=Math.min(7,phrasePage+1);pshow=-1;break;
   case'grammar':grammar=i===grammar?-1:i;pshow=-1;break;case'phrase':pshow=i===pshow?-1:i;play8([phraseAudio8[i]]);break;
-  case'videoPlay':startVideo8();return;case'listenPlay':play8(dialogAudio8[dial]);return;case'listenStop':stop8();return;case'listenLine':play8([dialogAudio8[dial][i]]);return;case'dial':stop8();dial=i;quiz=0;correct=false;transcript=false;break;case'transcript':transcript=!transcript;break;
+  case'videoPlay':startVideo8();return;case'listenPlay':if(dial===1)startVideo8();else play8(dialogAudio8[dial]);return;case'listenStop':stop8();return;case'listenLine':play8([dialogAudio8[dial][i]]);return;case'dial':stop8();dial=i;quiz=0;correct=false;transcript=false;break;case'transcript':transcript=!transcript;break;
   case'answer':{const q=stage===2?D8.dialogues[dial].quiz[quiz]:D8.challenge[challenge];correct=!!q&&q.correct===i;feedback=correct?'Верно.':'Попробуй ещё раз.';if(stage===6&&q)play8([phraseAudio8[q.choices[i]]]);break}
   case'questionNext':if(correct){if(stage===2)quiz++;else if(stage===6)challenge++;correct=false}break;
   case'pron':pron=i;play8([phraseAudio8[targets[pron]]]);break;case'pronPlay':play8([phraseAudio8[targets[pron]]]);break;case'pronShow':showPron=!showPron;break;case'record':stop8();return record();case'practiced':practiced.add(pron);break;
