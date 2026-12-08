@@ -154,6 +154,10 @@ function showMap() {
       title: '你怎么了？ · Самочувствие · превью без озвучки',
       href: './street-hsk2-lesson9-preview/'
     };
+    if (index === 9 && new URLSearchParams(location.search).get('legacy') !== '1') return {
+      title: '你看到我的消息了吗？ · Ты видел моё сообщение? · превью',
+      href: './street-hsk2-lesson10-preview/'
+    };
     return {
       title: lesson[0],
       action: () => {
