@@ -112,6 +112,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #8636ac;outline-offset:2p
 .s8 .draft8{color:#725069;font-size:12px;margin:4px 0}
 .s8 .accent{color:#a91d72}.s8 .readturn{border-left:3px solid #ee8ac2;padding-left:7px;margin:7px 0}
 .s8 h2{margin:3px 0 7px}.s8 h3{margin:7px 0}.s8 .rec8{max-width:100%;height:42px}
+
+.s8 .stage[data-stage="2"] #filmVideo8{display:block;width:100%;height:auto;max-height:none;aspect-ratio:16/9;object-fit:contain;object-position:center;flex-shrink:0;background:#24122d;border-radius:16px}
 </style></head><body><main id="app"></main><script>
 (()=>{'use strict';
 const images={"brand":"../street-hsk2-lesson7-preview/media/8be55dcbc349425.webp","start":"../street-hsk2-lesson7-preview/media/43725e7506e0cf2.webp","tile0":"../street-hsk2-lesson7-preview/media/6cf95f468c02e0b.webp","tile1":"../street-hsk2-lesson7-preview/media/bfe6f46779660c5.webp","tile2":"../street-hsk2-lesson7-preview/media/7e66b926bf9e5fb.webp","tile3":"../street-hsk2-lesson7-preview/media/a0a2095db3143e8.webp","tile4":"../street-hsk2-lesson7-preview/media/ad8120c7ecb231c.png","tile5":"../street-hsk2-lesson7-preview/media/a9c06574d46f41b.webp","tile6":"../street-hsk2-lesson7-preview/media/88248ee94005a21.webp","tile7":"../street-hsk2-lesson7-preview/media/59022404aafee51.webp","hero8":"./cover.webp"};
@@ -168,7 +170,7 @@ const dialogAudio8=[Array.from({length:8},(_,i)=>`L08-D1-${String(i+1).padStart(
 const pandaAudio8={weekend:'L08-PANDA-01.mp3',party:'L08-PANDA-02.mp3',food:'L08-PANDA-03.mp3',drink:'L08-PANDA-04.mp3'};
 let audio8=null,audioRun8=0,timer8=null,videoRun8=false;
 function pauseVideo8(){videoRun8=false;const v=root.querySelector('#filmVideo8');if(v)v.pause()}
-function startVideo8(){const v=root.querySelector('#filmVideo8');if(!v)return;videoRun8=true;try{v.currentTime=0}catch{}v.play().catch(()=>{videoRun8=false})}
+function startVideo8(){const v=root.querySelector('#filmVideo8');if(!v)return;stop8();videoRun8=true;v.muted=false;try{v.currentTime=0}catch{}v.play().catch(()=>{videoRun8=false})}
 
 function stop8(){pauseVideo8();audioRun8++;clearTimeout(timer8);if(audio8){audio8.pause();audio8.onended=null;audio8.onerror=null;audio8=null}}
 function play8(files,delay=0,withVideo=false){stop8();const run=audioRun8;let i=0;function next(){if(run!==audioRun8)return;if(i>=files.length){pauseVideo8();return}const path=audioFiles8[files[i++]];if(!path){pauseVideo8();return}const a=new Audio(path);audio8=a;a.onended=next;a.onerror=()=>{if(run===audioRun8){pauseVideo8();feedback='Не удалось воспроизвести звук.';render()}};a.play().catch(()=>{if(run===audioRun8){pauseVideo8();feedback='Нажми кнопку воспроизведения ещё раз.';render()}})}if(delay)timer8=setTimeout(next,delay);else next();if(withVideo)startVideo8()}
@@ -190,7 +192,7 @@ function question(q,items=q.options.map(e)){
 }
 function listening(){
  const d=D8.dialogues[dial],q=d.quiz[quiz];
- return (dial?'<video id="filmVideo8" class="scene" style="display:block;width:100%;object-fit:contain;background:#24122d" poster="'+e(ART8.film)+'" src="./funny-video.mp4" preload="metadata" muted playsinline loop aria-label="Смешное видео: иллюстрация диалога"></video>':coverArt())+note('Прослушай диалог, затем проверь понимание.')+group(btn('listenPlay','▶ Прослушать диалог')+btn('listenStop','■ Стоп'))+
+ return (dial?'<video id="filmVideo8" class="scene" poster="'+e(ART8.film)+'" src="./funny-video.mp4" preload="metadata" playsinline controls aria-label="Смешное видео"></video>':coverArt())+ (dial?group(btn('videoPlay','↻ Смотреть видео / ещё раз')):'')+note('Прослушай диалог, затем проверь понимание.')+group(btn('listenPlay','▶ Прослушать диалог')+btn('listenStop','■ Стоп'))+
  group(D8.dialogues.map((v,i)=>btn('dial:'+i,e(v.title),sel(dial===i))).join(''))+
  btn('transcript',transcript?'Скрыть диалог':'Открыть текст диалога','chip','aria-expanded="'+transcript+'"')+
  (transcript?d.turns.map(([who,n],j)=>'<div class="readturn"><b>'+e(who)+'</b>'+btn('listenLine:'+j,line(P(n),true),'card')+'</div>').join(''):'')+
@@ -237,7 +239,8 @@ function render(keep=true){
  if(stage<0){root.className='pc-host';root.innerHTML=PandaStreetUnifiedCover.render(8,done.size*12.5);return}
  root.className='shell s8';
  root.innerHTML='<header class="top">'+btn('cover','‹','round','aria-label="На обложку"')+'<div><b>Panda Street <span class="accent">· HSK2</span></b><div class="subbar"><i style="width:'+((stage+1)*12.5)+'%"></i></div></div><span class="step">'+(stage+1)+'/8</span></header><section class="stage" data-stage="'+stage+'"><h2 tabindex="-1">'+e(labels[stage])+'</h2>'+screens[stage]()+ (feedback?'<p class="explain8" role="status">'+e(feedback)+'</p>':'')+'</section><footer class="nav">'+(stage>0?btn('back','Назад','muted'):'')+btn('next',stage===7?'Завершить урок':'Дальше →','primary',locked()?'disabled':'')+'</footer>';
- if(keptVideo){const fresh=root.querySelector('#filmVideo8');if(fresh){fresh.replaceWith(keptVideo);if(videoRun8&&keptVideo.paused)keptVideo.play().catch(()=>{videoRun8=false})}}
+ if(keptVideo){const fresh=root.querySelector('#filmVideo8');if(fresh){fresh.replaceWith(keptVideo);if(videoRun8&&keptVideo.paused&&!keptVideo.ended)keptVideo.play().catch(()=>{videoRun8=false})}}
+ const film=root.querySelector('#filmVideo8');if(film){film.onplay=()=>{videoRun8=true;audioRun8++;clearTimeout(timer8);if(audio8){audio8.pause();audio8.onended=null;audio8.onerror=null;audio8=null}};film.onended=()=>{videoRun8=false};film.onpause=()=>{if(film.isConnected)videoRun8=false}}
  if(keep)root.querySelector('.stage').scrollTop=prev;
 }
 async function record(){
@@ -264,7 +267,7 @@ root.addEventListener('click',event=>{
   case'v':vtab=i;vshow=-1;break;case'word':vshow=i===vshow?-1:i;playText8(voc[vtab][i][0]);break;
   case'phraseBack':phrasePage=Math.max(0,phrasePage-1);pshow=-1;break;case'phraseNext':phrasePage=Math.min(7,phrasePage+1);pshow=-1;break;
   case'grammar':grammar=i===grammar?-1:i;pshow=-1;break;case'phrase':pshow=i===pshow?-1:i;play8([phraseAudio8[i]]);break;
-  case'listenPlay':play8(dialogAudio8[dial],0,dial===1);return;case'listenStop':stop8();return;case'listenLine':play8([dialogAudio8[dial][i]]);return;case'dial':stop8();dial=i;quiz=0;correct=false;transcript=false;break;case'transcript':transcript=!transcript;break;
+  case'videoPlay':startVideo8();return;case'listenPlay':play8(dialogAudio8[dial]);return;case'listenStop':stop8();return;case'listenLine':play8([dialogAudio8[dial][i]]);return;case'dial':stop8();dial=i;quiz=0;correct=false;transcript=false;break;case'transcript':transcript=!transcript;break;
   case'answer':{const q=stage===2?D8.dialogues[dial].quiz[quiz]:D8.challenge[challenge];correct=!!q&&q.correct===i;feedback=correct?'Верно.':'Попробуй ещё раз.';if(stage===6&&q)play8([phraseAudio8[q.choices[i]]]);break}
   case'questionNext':if(correct){if(stage===2)quiz++;else if(stage===6)challenge++;correct=false}break;
   case'pron':pron=i;play8([phraseAudio8[targets[pron]]]);break;case'pronPlay':play8([phraseAudio8[targets[pron]]]);break;case'pronShow':showPron=!showPron;break;case'record':stop8();return record();case'practiced':practiced.add(pron);break;
