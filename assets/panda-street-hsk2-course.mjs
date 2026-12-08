@@ -150,6 +150,10 @@ function showMap() {
       title: 'Реакции и заимствования · превью без озвучки',
       href: './street-hsk2-lesson8-preview/'
     };
+    if (index === 8 && new URLSearchParams(location.search).get('legacy') !== '1') return {
+      title: '你怎么了？ · Самочувствие · превью без озвучки',
+      href: './street-hsk2-lesson9-preview/'
+    };
     return {
       title: lesson[0],
       action: () => {
