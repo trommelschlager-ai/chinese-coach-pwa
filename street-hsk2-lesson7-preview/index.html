@@ -88,6 +88,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #8636ac;outline-offset:2p
 .stage[data-stage="1"] h3{margin:7px 0;font-size:20px}
 .stage[data-stage="2"] .transcript{margin-top:6px}
 
+/* Lesson 7 local pitch feedback */
+.lesson-tone{margin:8px 0;padding:10px;border:1px solid var(--edge);border-radius:14px;background:#fff9fd;color:var(--text)}.lesson-tone[hidden]{display:none}.lesson-tone .street-tone-head{font-size:14px;margin-bottom:6px}.lesson-tone .street-tone-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:5px}.lesson-tone .street-tone-cell{display:flex;flex-direction:column;align-items:center;min-width:0;padding:4px;border-radius:8px;background:#5e305c;color:#fff}.lesson-tone .street-tone-cell b{font-size:12px;text-align:center}.lesson-tone .street-tone-cell small{font-size:11px}.lesson-tone .street-tone-cell svg{width:100%;height:20px}.lesson-tone>svg{width:100%;height:36px;background:#5e305c;border-radius:6px}.lesson-tone .street-tone-note{display:block;font-size:12px;margin-top:6px}.extra-gloss{padding:4px 0;border-bottom:1px solid var(--edge)}.extra-gloss .chip{min-height:32px;padding:3px 8px}
 </style></head><body><main id="app"></main><script>
 (()=>{'use strict';
 const images={"brand":"./media/8be55dcbc349425.webp","start":"./media/43725e7506e0cf2.webp","tile0":"./media/6cf95f468c02e0b.webp","tile1":"./media/bfe6f46779660c5.webp","tile2":"./media/7e66b926bf9e5fb.webp","tile3":"./media/a0a2095db3143e8.webp","tile4":"./media/ad8120c7ecb231c.png","tile5":"./media/a9c06574d46f41b.webp","tile6":"./media/88248ee94005a21.webp","tile7":"./media/59022404aafee51.webp","hero7":"./media/6510210ae5eaa30.webp"};
@@ -194,6 +196,11 @@ function miss(k){mistakes[k]=(mistakes[k]||0)+1;save('mistakes-v2',mistakes)}
 let pinyin=true, translation=true, qi=listenDone[0]||0, quizFeedback=null, bi=0, picked=[], built=false, buildMessage='', challenge=0;
 let vocabPage=0,extra=false,grammar=-1,wordShown=-1, wordPinyin=false, wordTranslation=false, wordPlayer=null, wordVoiceNote='';
 let call='ready', showHint=false, callPath=[], ri=0, practiced=new Set(read('practice-v2',[])), recording=null, audioURL='', recStatus='', recNonce=0;
+let recognition=null,voiceMessage='',toneState=null,toneModule=null;
+const TONE_TARGETS=[['míng2','tiān1','yǒu3','shén2','me0','ān1','pái2'],['wǒ3:2','zhǔn3','bèi4','zài4','jiā1','zuò4','fàn4'],['rú2','guǒ3','míng2','tiān1','yǒu3','kòng4','wǒ3','jiù4','qù4','gōng1','yuán2']];
+function toneTarget(i){const text=examples[i][0].replace(/[^\p{Script=Han}]/gu,'');return {zh:text,syllables:TONE_TARGETS[i].map((item,j)=>{const m=item.match(/^(.+?)([0-4])(?::([0-4]))?$/u);return {han:text[j],py:m[1],lexical:Number(m[2]),expected:m[3]?Number(m[3]):Number(m[2])}})}}
+async function showTone(blob,idx,nonce){const target=toneTarget(idx);toneState={text:target.zh,target,phase:'processing',actual:null};render();try{toneModule=await import('../assets/panda-street-shared-tone-v1.mjs');const actual=await toneModule.analyze(blob,target.zh,target);if(stage!==3||ri!==idx||recNonce!==nonce)return;toneState={text:target.zh,target,phase:actual?'ready':'unavailable',actual};render()}catch{if(stage===3&&ri===idx&&recNonce===nonce){toneState={text:target.zh,target,phase:'unavailable',actual:null};render()}}}
+function paintTone(){const panel=root.querySelector('#tone-panel');if(!panel||!toneState)return;if(toneModule){toneModule.paint(panel,toneState,false)}else{panel.hidden=false;panel.textContent=toneState.phase==='processing'?'Строю график голоса…':'График недоступен. Прослушай запись.'}}
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const img=(key,alt='',cls='')=>'<img class="'+cls+'" src="'+ART[key]+'" alt="'+e(alt)+'">';
 const btn=(a,t,c='chip',extra='')=>'<button type="button" class="'+c+'" data-action="'+a+'" '+extra+'>'+t+'</button>';
@@ -221,7 +228,8 @@ async function sayClips(ids,onEnd){stopSay();const epoch=l07Epoch;for(const id o
 const sayLine=(line,voice='male')=>sayClips([clipFor(line,voice)]);
 const playButton=(act,label='🔊 Слушать')=>btn(act,label,'chip muted','aria-label="'+label+'"');
 
-function cleanup(){stopSay();recNonce++;if(recording){const r=recording;recording=null;if(r.state==='recording')r.stop();for(const t of r.stream.getTracks())t.stop()}if(audioURL){URL.revokeObjectURL(audioURL);audioURL=''}recStatus=''}
+function cancelRecognition(){if(recognition){const r=recognition;recognition=null;try{r.abort()}catch{}}}
+function cleanup(){stopSay();cancelRecognition();voiceMessage='';toneState=null;recNonce++;if(recording){const r=recording;recording=null;if(r.state==='recording')r.stop();for(const t of r.stream.getTracks())t.stop()}if(audioURL){URL.revokeObjectURL(audioURL);audioURL=''}recStatus=''}
 function go(n){cleanup();extra=false;group=0;vocabPage=0;grammar=-1;stage=n;quizFeedback=null;render();window.scrollTo(0,0);root.querySelector('h1,h2')?.focus({preventScroll:true})}
 function render(){
  if(stage<0){root.className='pc-host';root.innerHTML=globalThis.PandaStreetUnifiedCover.render(7,completed.size*12.5);return;}
@@ -229,7 +237,7 @@ function render(){
  const lock=blocked(stage),position=ORDER.indexOf(stage);
  root.innerHTML='<header class="top">'+btn('cover','‹','round','aria-label="На обложку"')+'<div><b>Panda Street<span class="accent"> · HSK2</span></b><div class="subbar"><i style="width:'+((position+1)*12.5)+'%"></i></div></div><span class="step">'+(position+1)+'/8</span></header>'+
   '<section class="stage" data-stage="'+stage+'"><h2 tabindex="-1">'+e(names[stage])+'</h2>'+screens[stage]()+'</section><footer class="nav">'+
-  (position>0 ?btn('go:'+ORDER[position-1],'Назад','muted'):'')+btn('next',stage===7?'Завершить урок':'Дальше →','primary',lock?'disabled':'')+'</footer>';
+  (position>0 ?btn('go:'+ORDER[position-1],'Назад','muted'):'')+btn('next',stage===7?'Завершить урок':'Дальше →','primary',lock?'disabled':'')+'</footer>';paintTone();
 }
 function vocabulary(){
  if(vTest){if(vIndex>=15)return visual(0)+status('Все 15 основных слов проверены.')+btn('vTest','Вернуться к словам','muted');const q=wordQuestion();return visual(0)+note('Проверка слов · '+(vIndex+1)+'/15')+card([W[q.i][0],'',''],false)+playButton('gloss:'+q.i)+q.choices.map((x,i)=>btn('vAnswer:'+i,e(x),'card',vFeedback?.ok?'disabled':'')).join('')+(vFeedback?status(vFeedback.text,!vFeedback.ok):'')+(vFeedback?.ok?btn('vContinue','Следующее слово →','primary'):'')+btn('vTest','Повторить слова','muted');}
@@ -268,20 +276,22 @@ function listening(){
 function question(q){return '<strong>'+e(q.prompt)+'</strong><div class="options">'+q.choices.map((x,i)=>btn('answer:'+i,typeof x==='string'?e(x):line(x,false),'card',quizFeedback?.ok?'disabled':'')).join('')+'</div>'+
  (quizFeedback?status(quizFeedback.text,!quizFeedback.ok):'')+(quizFeedback?.ok?btn('continue','Следующий вопрос →','chip nextbit'):'')}
 function pronunciation(){
- return visual(3)+toggle()+note('Послушай образец, повтори фразу и сравни свою запись. Автоматической оценки тонов пока нет.')+
+ return visual(3)+toggle()+note('Послушай образец, запиши фразу и сравни график высоты голоса. График — подсказка, не оценка правильности тонов.')+
  '<div class="group">'+examples.map((_,i)=>btn('example:'+i,'Фраза '+(i+1),'chip'+(ri===i?' active':''))).join('')+'</div>'+card(examples[ri])+playButton('sayExample')+
  '<div class="group">'+btn('rec',recording?'■ Стоп':'Записать себя','muted')+btn('practiced',audioURL?'Отметить повторение · '+practiced.size+'/3':'Самопроверка без записи · '+practiced.size+'/3','chip')+'</div>'+
- (audioURL?'<audio class="recording" aria-label="Прослушать свою запись" src="'+e(audioURL)+'" controls></audio>':'')+(recStatus?status(recStatus):'');
+ (audioURL?'<audio class="recording" aria-label="Прослушать свою запись" src="'+e(audioURL)+'" controls></audio>':'')+(recStatus?status(recStatus):'')+'<div id="tone-panel" class="lesson-tone" hidden></div>';
 }
 function conversation(){
- if(call==='ready')return '<div class="call-canvas incoming">'+img('incoming','Утверждённое изображение входящего звонка')+'<h3>Panda AI Street</h3><div class="call-control">'+btn('pickUp','Ответить','green')+'</div></div>'+note('Расскажи о планах на завтра или скажи, что ещё не решил. Панда озвучит следующий вопрос, а ты выберешь ответ.');
+ if(call==='ready')return '<div class="call-canvas incoming">'+img('incoming','Утверждённое изображение входящего звонка')+'<h3>Panda AI Street</h3><div class="call-control">'+btn('pickUp','Ответить','green')+'</div></div>'+note('Расскажи о планах на завтра или скажи, что ещё не решил. Панда озвучит следующий вопрос. Ответь голосом или выбери готовую фразу.');
  const state=C[call];
  if(state.end)return visual(4)+status(state.end)+
  '<div class="group">'+btn('redo','Попробовать другой ответ','muted')+'</div>'+callPath.map(turn=>card(turn)).join('');
  return '<div class="call-canvas">'+img('active','Утверждённая панда в звонке')+'<h3>Panda AI Street</h3>'+card(state.prompt)+playButton('sayPrompt','🔊 Повторить вопрос')+
  '<div class="call-control">'+btn('hint','Подсказка','gold')+btn('hang','Завершить','red')+'</div></div>'+
- (showHint?note(state.hint)+glossary():'')+toggle()+'<div class="options">'+state.options.map((x,i)=>'<div>'+btn('reply:'+i,line(x[0],showHint),'card')+(showHint?playButton('sayOption:'+i):'')+'</div>').join('')+'</div>';
+ (showHint?note(state.hint)+glossary():'')+toggle()+btn('voiceReply','🎙 Ответить голосом','primary',recognition?'disabled':'')+note(voiceMessage||'Распознавание браузера, если доступно; может использовать интернет. Можно выбрать фразу вручную.')+'<div class="options">'+state.options.map((x,i)=>'<div>'+btn('reply:'+i,line(x[0],showHint),'card')+(showHint?playButton('sayOption:'+i):'')+'</div>').join('')+'</div>';
 }
+function reply(i){const state=C[call];if(!state?.options?.[i])return;cancelRecognition();voiceMessage='';const answer=state.options[i][0];callPath.push(state.prompt,answer);call=state.options[i][1];showHint=false;if(C[call].end)finish(4);render();return sayClips([clipFor(answer),...(C[call].prompt?[clipFor(C[call].prompt,'female')]:[])]);}
+function voiceReply(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){voiceMessage='Распознавание недоступно. Выбери ответ вручную.';render();return}if(recognition||!C[call]?.options)return;stopSay();const state=call;let r;try{r=new R()}catch{voiceMessage='Не удалось включить распознавание.';render();return}recognition=r;r.lang='zh-CN';r.interimResults=false;r.maxAlternatives=3;voiceMessage='Говори по-китайски…';render();const norm=t=>String(t).normalize('NFKC').replace(/[^\p{Script=Han}]/gu,'').replace(/兒/g,'儿').replace(/這/g,'这').replace(/麼/g,'么').replace(/還/g,'还').replace(/沒/g,'没').replace(/電/g,'电').replace(/話/g,'话');r.onresult=ev=>{if(recognition!==r||call!==state)return;recognition=null;const results=Array.from(ev.results[ev.resultIndex]||[]).map(x=>x.transcript);const options=C[state].options;const idx=options.findIndex(x=>results.some(t=>norm(t)===norm(x[0][0])||norm(t).replace(/儿/g,'')===norm(x[0][0]).replace(/儿/g,'')));if(idx>=0)return reply(idx);voiceMessage='Распознано: '+(results[0]||'—')+'. Не совпало с вариантами. Повтори или выбери ответ.';render()};r.onerror=ev=>{if(recognition!==r)return;recognition=null;voiceMessage='Не удалось распознать речь ('+ev.error+'). Можно выбрать ответ.';render()};r.onend=()=>{if(recognition!==r)return;recognition=null;voiceMessage='Запись закончена. Повтори или выбери ответ.';render()};try{r.start()}catch{recognition=null;voiceMessage='Не удалось включить распознавание.';render()}}
 function builder(){
  if(bi===B.length)return visual(5)+status('Готово: собраны все '+B.length+' фраз.');
  const item=B[bi];
@@ -307,8 +317,8 @@ async function record(){
   if(audioURL){URL.revokeObjectURL(audioURL);audioURL=''}
   const r=new MediaRecorder(stream), chunks=[];recording=r;
   r.ondataavailable=ev=>{if(ev.data.size)chunks.push(ev.data)};
-  r.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(nonce!==recNonce||stage!==3)return;if(chunks.length){audioURL=URL.createObjectURL(new Blob(chunks,{type:r.mimeType}));recStatus='Запись готова. Она не отправляется из браузера.'}else recStatus='Не удалось сохранить звук.';render()};
-  r.start();recStatus='Идёт запись…';render();
+  r.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(nonce!==recNonce||stage!==3)return;if(chunks.length){const blob=new Blob(chunks,{type:r.mimeType});audioURL=URL.createObjectURL(blob);recStatus='Запись готова. Она не отправляется из браузера.';showTone(blob,ri,nonce);return}else recStatus='Не удалось сохранить звук.';render()};
+  toneState=null;r.start();recStatus='Идёт запись…';render();
   setTimeout(()=>{if(recording===r){recording=null;r.stop()}},12000);
  }catch{stream?.getTracks().forEach(t=>t.stop());if(nonce!==recNonce)return;recording=null;recStatus='Нет доступа к микрофону. Можно повторить фразу без записи.';render()}
 }
@@ -351,10 +361,11 @@ root.addEventListener('click',ev=>{
   case 'practiced':practiced.add(ri);save('practice-v2',[...practiced]);ri=(ri+1)%examples.length;cleanup();break;
   case 'rec':stopSay();return record();
   case 'pickUp':call='start';showHint=false;callPath=[];render();return sayLine(C[call].prompt,'female');
-  case 'hang':stopSay();call='ready';showHint=false;callPath=[];break;
+  case 'hang':stopSay();cancelRecognition();voiceMessage='';call='ready';showHint=false;callPath=[];break;
   case 'redo':call='start';showHint=false;callPath=[];render();return sayLine(C[call].prompt,'female');
   case 'hint':showHint=!showHint;break;
-  case 'reply':{const s=C[call];if(!s?.options?.[i])return;const answer=s.options[i][0];callPath.push(s.prompt,answer);call=s.options[i][1];showHint=false;if(C[call].end)finish(4);render();return sayClips([clipFor(answer),...(C[call].prompt?[clipFor(C[call].prompt,'female')]:[])]);}
+  case 'voiceReply':return voiceReply();
+  case 'reply':return reply(i);
   case 'token':if(!picked.includes(i))picked.push(i);buildMessage='';break;
   case 'undo':picked.pop();buildMessage='';break;
   case 'check':{if(built)return;const parts=B[bi].parts;built=picked.length===parts.length&&picked.every((v,i)=>v===i);if(!built)miss('builder');const wrong=picked.findIndex((v,i)=>v!==i);buildMessage=built?'Верно!':wrong>=0?'Проверь позицию '+(wrong+1)+': здесь нужно «'+parts[wrong]+'».':'Фраза ещё не закончена.';break;}
