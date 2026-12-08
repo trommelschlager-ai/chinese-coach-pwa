@@ -277,10 +277,17 @@ async function mount(){
     const strip=el('div','pgc-example-tones');
     strip.setAttribute('aria-label','Подсказка произношения по слогам');
     for(const s of item.syllables){
-     const direction=['·','→','↗','⌄','↘'][s.expected];
      const chip=el('span','pgc-example-tone');
      chip.setAttribute('aria-label',s.py+', '+(s.expected?s.expected+'-й тон':'нейтральный тон'));
-     chip.append(el('b','',s.py),el('small','',direction+' '+s.expected));
+     const ns='http://www.w3.org/2000/svg';
+     const mark=document.createElementNS(ns,'svg');
+     mark.setAttribute('viewBox','0 0 12 12');mark.setAttribute('width','10');mark.setAttribute('height','10');
+     mark.setAttribute('aria-hidden','true');mark.setAttribute('focusable','false');mark.style.color='#ffe392';
+     const trace=document.createElementNS(ns,'path');
+     trace.setAttribute('d',['M5 6h2','M2 4h8','M2 9l8-6','M2 5l4 5 4-6','M2 3l8 6'][s.expected]);
+     trace.setAttribute('fill','none');trace.setAttribute('stroke','currentColor');trace.setAttribute('stroke-width','1.6');
+     trace.setAttribute('stroke-linecap','round');trace.setAttribute('stroke-linejoin','round');mark.append(trace);
+     chip.append(el('b','',s.py),mark,el('small','',String(s.expected)));
      strip.append(chip);
     }
     card.append(strip,ru);
