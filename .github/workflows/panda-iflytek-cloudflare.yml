@@ -1,0 +1,51 @@
+name: Panda iFLYTEK Cloudflare isolated deploy
+on:
+  push:
+    branches: [experiment/iflytek-call-pilot-20261209]
+    paths:
+      - '.github/workflows/panda-iflytek-cloudflare.yml'
+      - 'cloudflare/panda-iflytek/**'
+permissions:
+  contents: read
+concurrency:
+  group: panda-iflytek-cloudflare
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/experiment/iflytek-call-pilot-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check disabled endpoint locally
+        working-directory: cloudflare/panda-iflytek
+        run: |
+          node --check worker.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import worker from './worker.mjs';
+          const r=await worker.fetch(new Request('https://example.test/health'));
+          assert.equal(r.status,200);
+          assert.equal((await r.json()).assessmentEnabled,false);
+          const p=await worker.fetch(new Request('https://example.test/assess',{method:'POST'}));
+          assert.equal(p.status,503);
+          console.log('LOCAL_HEALTH_OK; assessment disabled');
+          JS
+      - name: Publish only the dedicated disabled Worker
+        working-directory: cloudflare/panda-iflytek
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Cloudflare deployment credentials are not configured in GitHub Actions."
+            echo "CF_DEPLOY_BLOCKED"
+            exit 0
+          fi
+          npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars
+          curl --silent --show-error --fail --max-time 20 https://panda-iflytek.anton-tuchinn.workers.dev/health | node --input-type=module -e 'import assert from "node:assert/strict";let s="";for await(const c of process.stdin)s+=c;const j=JSON.parse(s);assert.equal(j.version,"cf-pilot-20261209-1");assert.equal(j.assessmentEnabled,false);console.log("REMOTE_HEALTH_OK")'
