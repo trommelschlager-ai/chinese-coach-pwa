@@ -1,5 +1,5 @@
 // Isolated research bridge. Public assessment remains disabled.
-const VERSION="cf-pilot-20261209-4";
+const VERSION="cf-pilot-20261209-5";
 const HOST="ise-api-sg.xf-yun.com",PATH="/v2/ise";
 const enc=new TextEncoder();
 const headers={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
@@ -22,7 +22,7 @@ function parse(raw){
  if(toneScore===null||toneScore<0||toneScore>100)throw Error("MISSING_TONE");
  return {toneScore,rejected};
 }
-async function assess(env,pcm){
+async function assess(env,pcm,prompt){
  const resp=await fetch(await url(env),{headers:{Upgrade:"websocket"},redirect:"manual",signal:AbortSignal.timeout(12000)});
  const ws=resp.webSocket;if(!ws)throw Error("UPGRADE_FAILED");
  return await new Promise((resolve,reject)=>{
@@ -38,7 +38,7 @@ async function assess(env,pcm){
  }catch{finish(Error("BAD_VENDOR_RESPONSE"))}});
  try{ws.accept()}catch{finish(Error("SOCKET_ACCEPT"));return}
  (async()=>{try{
-  ws.send(JSON.stringify({common:{app_id:env.IFLYTEK_APP_ID},business:{sub:"ise",ent:"cn_vip",category:"read_syllable",cmd:"ssb",text:"\ufeff妈",tte:"utf-8",ttp_skip:true,aue:"raw",auf:"audio/L16;rate=16000",rstcd:"utf8",rst:"entirety",ise_unite:"1",extra_ability:"syll_phone_err_msg;multi_dimension",group:"adult"},data:{status:0,data:""}}));
+  ws.send(JSON.stringify({common:{app_id:env.IFLYTEK_APP_ID},business:{sub:"ise",ent:"cn_vip",category:"read_syllable",cmd:"ssb",text:"\ufeff"+prompt,tte:"utf-8",ttp_skip:true,aue:"raw",auf:"audio/L16;rate=16000",rstcd:"utf8",rst:"entirety",ise_unite:"1",extra_ability:"syll_phone_err_msg;multi_dimension",group:"adult"},data:{status:0,data:""}}));
   for(let i=0;i<pcm.length&&!done;i+=1280){ws.send(JSON.stringify({business:{cmd:"auw",aus:i===0?1:2,aue:"raw"},data:{status:1,data:b64(pcm.subarray(i,i+1280))}}));await new Promise(r=>setTimeout(r,40))}
   if(!done)ws.send(JSON.stringify({business:{cmd:"auw",aus:4,aue:"raw"},data:{status:2,data:""}}));
  }catch{finish(Error("SEND_FAILED"))}})();
@@ -47,20 +47,25 @@ async function assess(env,pcm){
 export default {async fetch(request,env={}){
  const u=new URL(request.url);
  if(request.method==="GET"&&(u.pathname==="/"||u.pathname==="/health"))return json({service:"panda-iflytek",version:VERSION,status:"ok",assessmentEnabled:false});
- if(u.pathname!=="/internal/ise-smoke"||request.method!=="POST")return json({error:"PILOT_DISABLED",assessmentEnabled:false},503);
+ if(u.pathname!=="/internal/ise-matrix"||request.method!=="POST")return json({error:"PILOT_DISABLED",assessmentEnabled:false},503);
  const expiry=Number(env.PILOT_EXPIRES);
  if(!env.PILOT_AUTH||!Number.isFinite(expiry)||Date.now()>=expiry||expiry-Date.now()>600000||Date.now()>=Date.parse("2027-03-01T00:00:00Z"))return json({error:"SMOKE_DISABLED"},503);
  if(!equal(request.headers.get("authorization"),"Bearer "+env.PILOT_AUTH))return json({error:"UNAUTHORIZED"},403);
- if(!env.IFLYTEK_APP_ID||!env.IFLYTEK_API_KEY||!env.IFLYTEK_API_SECRET||!/^[a-f0-9]{64}$/.test(env.PILOT_PCM_SHA||""))return json({error:"NOT_CONFIGURED"},503);
+ if(!env.IFLYTEK_APP_ID||!env.IFLYTEK_API_KEY||!env.IFLYTEK_API_SECRET||!env.PILOT_PCM_MATRIX)return json({error:"NOT_CONFIGURED"},503);
  const size=Number(request.headers.get("content-length"));
  if(!Number.isInteger(size)||size<3200||size>128000||size%2||!request.body)return json({error:"INVALID_AUDIO"},400);
  const rd=request.body.getReader();let offset=0;const pcm=new Uint8Array(size);
  try{for(;;){const {done,value}=await rd.read();if(done)break;if(offset+value.byteLength>size){await rd.cancel();return json({error:"INVALID_AUDIO"},400)}pcm.set(value,offset);offset+=value.byteLength}}catch{return json({error:"INVALID_AUDIO"},400)}
- if(offset!==size||!equal(hex(new Uint8Array(await crypto.subtle.digest("SHA-256",pcm))),env.PILOT_PCM_SHA))return json({error:"INVALID_AUDIO"},400);
+ const prompt=u.searchParams.get("prompt"),chars=["妈","麻","马","骂"];
+ if(!chars.includes(prompt))return json({error:"INVALID_PROMPT"},400);
+ let hashes;try{hashes=JSON.parse(env.PILOT_PCM_MATRIX)}catch{return json({error:"NOT_CONFIGURED"},503)}
+ if(offset!==size||!Array.isArray(hashes)||hashes.length!==4||!hashes.every(h=>typeof h==="string"&&/^[a-f0-9]{64}$/.test(h)))return json({error:"INVALID_AUDIO"},400);
+ const digest=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",pcm)));
+ if(!hashes.some(h=>equal(digest,h)))return json({error:"INVALID_AUDIO"},400);
  const start=Date.now();
  try {
-  const evidence=await assess(env,pcm);
-  return json({mode:"research",prompt:"妈",...evidence,elapsedMs:Date.now()-start,canAffectProgress:false});
+  const evidence=await assess(env,pcm,prompt);
+  return json({mode:"research",prompt,...evidence,elapsedMs:Date.now()-start,canAffectProgress:false});
  }catch(e){
   const code=String(e?.message||"");
   return json({error:/^(UPGRADE_FAILED|SOCKET_ERROR|SOCKET_CLOSED|SOCKET_ACCEPT|TIMEOUT|SEND_FAILED|BAD_VENDOR_RESPONSE|VENDOR_[0-9]+)$/.test(code)?code:"ASSESSMENT_UNAVAILABLE"},502);
