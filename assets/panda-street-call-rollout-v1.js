@@ -71,9 +71,58 @@ function normalizeHintRows(hint){
  const list=Array.isArray(hint[0]);
  return (list?hint:[hint]).filter(row=>Array.isArray(row)&&typeof row[0]==='string'&&row[0].trim()).map(([zh,py,ru,recording])=>[zh,typeof py==='string'?py:'',typeof ru==='string'?ru:'',list?recording:recording===true]);
 }
+// Reviewed variants are scoped to an existing, visible option in this turn.
+const shortReplyRows = new Map([
+ ["好久不见！",["你好！","Nǐ hǎo!","Привет!"]],
+ ["叫我小明就行。",["我叫小明。","Wǒ jiào Xiǎomíng.","Меня зовут Сяомин."]],
+ ["不太忙，你呢？",["不太忙。","Bú tài máng.","Не очень занят."]],
+ ["还没呢。",["还没。","Hái méi.","Ещё нет."]],
+ ["就在前面。",["在前面。","Zài qiánmiàn.","Впереди."]],
+ ["我有点忙。",["有点忙。","Yǒudiǎn máng.","Немного занят."]],
+ ["还没想好。",["没想好。","Méi xiǎng hǎo.","Ещё не решил."]],
+ ["我九九年的，你呢？",["我九九年的。","Wǒ jiǔjiǔ nián de.","Я 99-го года."]],
+ ["我今年四十四岁，你呢？",["我四十四岁。","Wǒ sìshísì suì.","Мне 44 года."]],
+ ["我是二〇〇二年出生的。",["我二〇〇二年的。","Wǒ èr líng líng èr nián de.","Я 2002-го года."]],
+ ["这个不太方便说。",["不方便说。","Bù fāngbiàn shuō.","Неудобно об этом говорить."]],
+ ["我最近又忙又累。",["又忙又累。","Yòu máng yòu lèi.","И занят, и устал."]],
+ ["我最近睡得还不错。",["睡得不错。","Shuì de búcuò.","Сплю неплохо."]],
+ ["我喜欢一边吃饭，一边听音乐。",["一边吃饭，一边听音乐。","Yìbiān chīfàn, yìbiān tīng yīnyuè.","Ем и одновременно слушаю музыку."]],
+ ["我一下班就想回家。",["一下班就想回家。","Yí xiàbān jiù xiǎng huí jiā.","Как только заканчиваю работу, хочу домой."]],
+ ["虽然挣钱不容易，但是我还得工作。",["虽然挣钱不容易，但还得工作。","Suīrán zhèngqián bù róngyì, dàn hái děi gōngzuò.","Хотя зарабатывать нелегко, всё равно надо работать."]],
+ ["行啊，没问题！",["行啊！","Xíng a!","Да, давай!"]],
+ ["地铁站门口见吧。",["地铁站门口见。","Dìtiězhàn ménkǒu jiàn.","Увидимся у входа в метро."]],
+ ["下雨了。要不在咖啡店见？",["咖啡店见吧。","Kāfēidiàn jiàn ba.","Давай встретимся в кафе."]],
+ ["我快到了，你呢？",["我快到了。","Wǒ kuài dào le.","Я почти на месте."]],
+ ["我去看电影了。",["去看电影了。","Qù kàn diànyǐng le.","Сходил в кино."]],
+ ["我跟朋友去了夜市。",["跟朋友去了夜市。","Gēn péngyou qù le yèshì.","Сходил с другом на ночной рынок."]],
+ ["我哪儿也没去。",["哪儿也没去。","Nǎr yě méi qù.","Никуда не ходил."]],
+ ["我在家看电影了。",["在家看电影了。","Zài jiā kàn diànyǐng le.","Посмотрел фильм дома."]],
+ ["我打算去看电影。",["打算看电影。","Dǎsuàn kàn diànyǐng.","Собираюсь посмотреть фильм."]],
+ ["我打算在家休息。",["打算在家休息。","Dǎsuàn zài jiā xiūxi.","Планирую отдохнуть дома."]],
+ ["我还没想好。",["还没想好。","Hái méi xiǎng hǎo.","Ещё не решил."]],
+ ["有空，怎么了？",["有空。","Yǒu kòng.","Да, я свободен."]],
+ ["周末没空，下次吧。",["周末没空。","Zhōumò méi kòng.","На выходных не могу."]],
+ ["我还是有点儿累。",["还有点累。","Hái yǒudiǎn lèi.","Я всё ещё немного устал."]],
+ ["刚看到。",["看到了。","Kàndào le.","Да, увидел."]],
+ ["不好意思，刚才没看手机。",["刚才没看手机。","Gāngcái méi kàn shǒujī.","Только что не смотрел в телефон."]],
+].map(([full, line])=>[normalize(full), line]));
 function mount(s){
- const hintRows=normalizeHintRows(s.hint);
- const toneHint=text=>hintRows.find(row=>normalize(row[0])===normalize(text))??hintRows[0];
+ const originalRows=normalizeHintRows(s.hint);
+ const originalKeys=new Set(originalRows.map(r=>normalize(r[0])));
+ const aliases=new Map(), shortRows=[];
+ if(s.phase==='active'&&s.reply)for(const full of originalRows){
+  const line=shortReplyRows.get(normalize(full[0]));if(!line)continue;
+  const key=normalize(line[0]);if(originalKeys.has(key)||aliases.has(key))continue;
+  aliases.set(key,full[0]);shortRows.push(line);
+ }
+ // Keep original cards (and their audio). Show a single short answer first;
+ // the others are accepted without making the hint sheet longer.
+ const preferred=shortRows.find(line=>aliases.get(normalize(line[0]))===originalRows[0]?.[0]);
+ const hintRows=preferred?[preferred,...originalRows]:originalRows;
+ const toneRows=[...originalRows,...shortRows];
+ const knownReply=text=>Boolean(s.voiceMatch?.(text)||aliases.has(normalize(text)));
+ const replyValue=text=>s.voiceMatch?.(text)?text:(aliases.get(normalize(text))??text);
+ const toneHint=text=>toneRows.find(row=>normalize(row[0])===normalize(text))??hintRows[0];
  if(!settings)start();
  const previousScroll=s.phase==='active'&&node?.dataset.callPhase==='active'?node.scrollTop:0;
  stopIncomingRing();cancelMic();silence();clearInterval(clockId);node?.remove();
@@ -128,8 +177,8 @@ function mount(s){
   settings.lastText=text;
   const last=$('.call-own-line');last.textContent='Ты: '+text;last.hidden=false;
   $('form').hidden=true;closeHint(false);
-  if(s.showTones!==false&&s.voiceMatch?.(text))setTone(text,toneHint(text));
-  s.reply?.(text,tell);
+  if(s.showTones!==false&&knownReply(text))setTone(text,toneHint(text));
+  s.reply?.(replyValue(text),tell);
  };
  if(s.phase==='active'&&settings.lastText){
   const last=$('.call-own-line');last.textContent='Ты: '+settings.lastText;last.hidden=false;
@@ -141,13 +190,13 @@ function mount(s){
   if(!live())return;
   const value=String(text??'').trim().slice(0,120),key=normalize(value);
   if(!/[\u3400-\u9fff]/u.test(key)){offer('Не разобрал китайские слова. Можно повторить или включить распознавание на устройстве.');return}
-  const known=s.voiceMatch?s.voiceMatch(value):hintRows.some(row=>key===normalize(row[0]));
+  const known=knownReply(value)||(!s.voiceMatch&&originalKeys.has(key));
   const sure=final&&known;
   if(s.showTones!==false){
    if(blob||sure)setTone(value,toneHint(value),blob);
    else if(hintRows[0])setTone(hintRows[0][0],hintRows[0]);
   }
-  if(sure&&s.reply?.(value,tell)===true)return;
+  if(sure&&s.reply?.(replyValue(value),tell)===true)return;
   showWrite().value=value;
   offer('Панда услышала неуверенно. Повтори или проверь текст перед отправкой.');
  };
