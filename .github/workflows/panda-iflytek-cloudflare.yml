@@ -54,7 +54,7 @@ jobs:
           npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars
           ready=0
           for attempt in $(seq 1 12); do
-            if curl --silent --show-error --fail --max-time 10 "https://panda-iflytek.anton-tuchinn.workers.dev/health?probe=${GITHUB_RUN_ID}-${attempt}" | node --input-type=module -e 'let s="";for await(const c of process.stdin)s+=c;try{const j=JSON.parse(s);if(j.version!=="cf-pilot-20261209-2"||j.assessmentEnabled!==false)process.exit(1)}catch{process.exit(1)}'; then
+            if curl --silent --show-error --fail --max-time 10 "https://panda-iflytek.anton-tuchinn.workers.dev/health?probe=${GITHUB_RUN_ID}-${attempt}" | node --input-type=module -e 'let s="";for await(const c of process.stdin)s+=c;try{const j=JSON.parse(s);if(j.version!=="cf-pilot-20261209-3"||j.assessmentEnabled!==false)process.exit(1)}catch{process.exit(1)}'; then
               ready=1
               echo REMOTE_HEALTH_OK
               break
@@ -63,15 +63,15 @@ jobs:
           done
           test "$ready" = 1
       - name: Install audio conversion dependency
-        if: contains(github.event.head_commit.message, '[ise-smoke-once]') && github.run_attempt == 1
+        if: contains(github.event.head_commit.message, '[ise-probe-once]') && github.run_attempt == 1
         run: |
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
           ffmpeg -version | head -n 1
-      - name: One authorized fixed-reference ISE smoke
-        if: contains(github.event.head_commit.message, '[ise-smoke-once]') && github.run_attempt == 1
+      - name: Authenticated audio transport and signing probe (zero ISE requests)
+        if: contains(github.event.head_commit.message, '[ise-probe-once]') && github.run_attempt == 1
         working-directory: cloudflare/panda-iflytek
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -109,25 +109,38 @@ jobs:
           python - <<'PY'
           import os,json,pathlib,urllib.request,urllib.error
           p=pathlib.Path(os.environ['PILOT_TMP']); s=json.loads((p/'secrets.json').read_text())
-          endpoint='https://panda-iflytek.anton-tuchinn.workers.dev/internal/ise-smoke'
-          req=urllib.request.Request(endpoint,data=b'x',method='POST')
-          try:
-              urllib.request.urlopen(req,timeout=10)
-              raise AssertionError('Unauthenticated endpoint unexpectedly succeeded')
-          except urllib.error.HTTPError as e:
-              assert e.code==403
-          print('UNAUTHORIZED_BLOCKED',flush=True)
-          req=urllib.request.Request(endpoint,data=(p/'control.pcm').read_bytes(),headers={'Authorization':'Bearer '+s['PILOT_AUTH'],'Content-Type':'application/octet-stream'},method='POST')
-          try:
-              with urllib.request.urlopen(req,timeout=50) as response:
-                  d=json.load(response)
-          except urllib.error.HTTPError as e:
-              d=json.load(e)
-              print('ISE_SMOKE_HTTP',e.code,d.get('error','UNKNOWN'),flush=True)
-              raise SystemExit(1)
-          assert d.get('mode')=='research' and d.get('prompt')=='妈' and d.get('canAffectProgress') is False
-          print('ISE_SMOKE_RESULT '+json.dumps(d,ensure_ascii=False),flush=True)
-          assert d.get('toneScore')==100 and d.get('rejected') is False
+          endpoint='https://panda-iflytek.anton-tuchinn.workers.dev/internal/ise-probe'
+          import time
+          def request(data, token=None):
+              headers={'Content-Type':'application/octet-stream'}
+              if token: headers['Authorization']='Bearer '+token
+              req=urllib.request.Request(endpoint,data=data,headers=headers,method='POST')
+              try:
+                  response=urllib.request.urlopen(req,timeout=20)
+              except urllib.error.HTTPError as e:
+                  response=e
+              with response:
+                  raw=response.read(65536)
+                  ctype=response.headers.get_content_type()
+                  try: payload=json.loads(raw)
+                  except (ValueError,UnicodeError): payload=None
+                  code=payload.get('error','NONE') if isinstance(payload,dict) else 'NON_JSON'
+                  if not isinstance(code,str) or not code.replace('_','').isalnum(): code='UNKNOWN'
+                  print('PROBE_HTTP',response.status,ctype,code,flush=True)
+                  return response.status,payload
+          for attempt in range(6):
+              status,body=request(b'x')
+              if status==403 and isinstance(body,dict) and body.get('error')=='UNAUTHORIZED':
+                  print('UNAUTHORIZED_BLOCKED_BY_WORKER',flush=True)
+                  break
+              time.sleep(5)
+          else: raise SystemExit('No confirmed application-level authorization response')
+          audio=(p/'control.pcm').read_bytes()
+          status,body=request(audio,s['PILOT_AUTH'])
+          assert status==200 and isinstance(body,dict), 'Audio transport failed'
+          assert body.get('mode')=='probe' and body.get('audioBytes')==len(audio)
+          assert body.get('hashVerified') is True and body.get('signingReady') is True and body.get('vendorRequests')==0
+          print('ISE_OFFLINE_PROBE_OK '+json.dumps(body),flush=True)
           PY
       - name: Confirm public assessment stays disabled
         if: always()
