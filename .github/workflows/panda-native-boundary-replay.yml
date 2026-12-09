@@ -53,7 +53,9 @@ jobs:
           git show d89a24678dc48abbaebafde83e72f5f7ed705357:scripts/qa-street-tone-native-mfa.py > /tmp/panda-native-prepare.py
           curl -fL --retry 3 -o "$NATIVE_MFA_WORK/mandarin_china_mfa.dict" https://github.com/MontrealCorpusTools/mfa-models/releases/download/dictionary-mandarin_china_mfa-v3.0.0/mandarin_china_mfa.dict
           echo "0881d4e338e26509d022992cb5b897ead24a176448f534481238cb3a7fe949f0  $NATIVE_MFA_WORK/mandarin_china_mfa.dict" | sha256sum -c -
-          command -v ffmpeg
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          ffmpeg -version | sed -n '1p'
+          echo AUDIO_DECODER_READY
           python -m pip install librosa==0.11.0 numpy==1.26.4 praatio==6.2.2 pypinyin==0.55.0
           python /tmp/panda-native-prepare.py prepare
       - name: Run exact browser modules on identical audio
