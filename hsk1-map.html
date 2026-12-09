@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fff6e9">
+<meta name="theme-color" content="#f5e5fa">
 <title>Panda Go · Все уроки HSK 1</title>
 <style>
 *{box-sizing:border-box}
@@ -31,6 +31,19 @@ footer nav{display:flex;align-items:center;justify-content:space-between;gap:5px
 footer nav a{font-size:11px;text-align:center;flex:1}
 #notice{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90vw;border:1px solid #d9b56d;border-radius:12px;padding:9px 12px;background:#fffdf8;z-index:2}
 #notice:empty{display:none}
+
+body{background:linear-gradient(155deg,#fbf1ff,#eedaf7);color:#451c63}
+header a,footer a{border-color:#ddbee8;background:#fff9ff;color:#552576;min-height:44px}
+.heading span{border-color:#ddbee8;background:#fff9ff}
+h1,.lesson b{font-family:system-ui,sans-serif;letter-spacing:-.02em}
+.lesson{border-color:#e0c7eb;background:linear-gradient(#fffaff,#f9ecff);color:#451c63;box-shadow:0 2px 4px #783e9a19}
+.lesson:active{box-shadow:inset 0 2px 4px #783e9a30}
+.lesson img{height:62px}
+.gate{background:linear-gradient(#c642c5,#8620b2);color:#fff}
+.lesson[aria-disabled="true"] .gate{background:#e4d3ed;color:#513764}
+a:focus-visible,button:focus-visible{outline-color:#8b32bd}
+#notice{border-color:#ddbee8;background:#fff9ff}
+@media(max-width:360px){footer nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
