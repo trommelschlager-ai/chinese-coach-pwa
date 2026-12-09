@@ -80,7 +80,7 @@ const map = hsk2 ? './hsk2-life-course.html?view=map' : './hsk1-map.html';
 const links = hsk2 ? [
   ['Выбрать уровень',home,71,6.2,26,5.6],
   ['Все уроки HSK 2',map,2.8,51,30.3,10.2],
-  ['Начать курс','./hsk2-about-me.html?step=1',7.6,75.2,85,9]
+  ['Начать курс',navigator.onLine===false?'./hsk2-about-me.html?step=1':'./panda-go-lesson-cover.html?level=2&lesson=1',7.6,75.2,85,9]
 ] : [
   ['Назад к выбору уровня',home,4.9,4.8,9,5.2],
   ['Все уроки',map,4,57.2,92,8.8],
