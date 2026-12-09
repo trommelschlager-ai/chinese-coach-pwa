@@ -52,7 +52,16 @@ jobs:
             exit 1
           fi
           npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars
-          curl --silent --show-error --fail --max-time 20 https://panda-iflytek.anton-tuchinn.workers.dev/health | node --input-type=module -e 'import assert from "node:assert/strict";let s="";for await(const c of process.stdin)s+=c;const j=JSON.parse(s);assert.equal(j.version,"cf-pilot-20261209-2");assert.equal(j.assessmentEnabled,false);console.log("REMOTE_HEALTH_OK")'
+          ready=0
+          for attempt in $(seq 1 12); do
+            if curl --silent --show-error --fail --max-time 10 "https://panda-iflytek.anton-tuchinn.workers.dev/health?probe=${GITHUB_RUN_ID}-${attempt}" | node --input-type=module -e 'let s="";for await(const c of process.stdin)s+=c;try{const j=JSON.parse(s);if(j.version!=="cf-pilot-20261209-2"||j.assessmentEnabled!==false)process.exit(1)}catch{process.exit(1)}'; then
+              ready=1
+              echo REMOTE_HEALTH_OK
+              break
+            fi
+            sleep 5
+          done
+          test "$ready" = 1
       - name: One authorized fixed-reference ISE smoke
         if: contains(github.event.head_commit.message, '[ise-smoke-once]') && github.run_attempt == 1
         working-directory: cloudflare/panda-iflytek
