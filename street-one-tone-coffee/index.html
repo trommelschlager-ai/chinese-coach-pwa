@@ -7,12 +7,11 @@
 <header><a class="link" id="back" href="../panda-street-slang-lesson4-preview.html?stage=one-tone">← К уроку</a><span class="pill">Panda Street · HSK1</span></header>
 <figure class="hero"><img src="../assets/panda-street-call-active-approved.webp" alt="Панда Street в золотых очках"></figure>
 <section id="intro" class="titlewrap">
- <div class="card"><p class="kicker">В кафе · 30–45 секунд</p><h1 class="title">Один тон</h1><p class="sub">Закажи кофе, используя только первый тон. Нажми на слово, чтобы его услышать.</p>
- <div class="wordlist" aria-label="Слова первого тона">
+ <div class="card"><p class="kicker">В кафе · 30–45 секунд</p><h1 class="title">Один тон</h1><p class="sub">Закажи кофе, используя только первый тон. Нажми на слово или фразу, чтобы их услышать.</p>
+ <div class="wordlist" aria-label="Слова и фразы первого тона">
   <button class="word" data-audio="today"><b lang="zh-Hans">今天</b><small>jīntiān · сегодня</small></button>
-  <button class="word" data-audio="drink"><b lang="zh-Hans">喝</b><small>hē · пить</small></button>
   <button class="word" data-audio="iced"><b lang="zh-Hans">冰</b><small>bīng · лёд</small></button>
-  <button class="word" data-audio="coffee"><b lang="zh-Hans">咖啡</b><small>kāfēi · кофе</small></button>
+  <button class="word" data-audio="drink" style="grid-column:1/-1"><b lang="zh-Hans">喝咖啡</b><small>hē kāfēi · пить кофе</small></button>
  </div></div>
  <button id="begin" class="primary round micro">Начать раунд</button>
 </section>
@@ -31,13 +30,13 @@
  </div>
 </section>
 <p id="status" class="status" role="status"></p>
-<small class="preview">Пробный раунд · учебная синтезированная озвучка. Запись остаётся на устройстве.</small>
+<small class="preview">Первый тон · запись остаётся на устройстве.</small>
 </main>
 <script type="module">
 
 const $=id=>document.getElementById(id),status=t=>{$('status').textContent=t},answer='冰咖啡';
 let playing, stream, rec, timer, clip, lastBlob, revision=0, pending=false;
-const paths={today:'today.mp3',drink:'drink.mp3',iced:'iced.mp3',coffee:'coffee.mp3',question:'question.mp3',answer:'answer.mp3'};
+const paths={today:'voice-v1-today.mp3',drink:'voice-v1-drink.mp3',iced:'voice-v1-iced.mp3',question:'voice-v1-question.mp3',answer:'voice-v1-answer.mp3'};
 function play(src){
  if(!src||rec||pending)return;
  playing?.pause();const a=playing=new Audio(src);
