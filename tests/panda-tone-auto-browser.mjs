@@ -36,6 +36,7 @@ try{
  assert.equal(await page.locator('.pgc-tone-summary .pgc-tone-record-again:visible').count(),0);
  const firstVisual=await page.locator('.pgc-tone-summary .pgc-tone-cell svg').evaluateAll(nodes=>nodes.map(svg=>({height:parseFloat(getComputedStyle(svg).height),paths:[...svg.querySelectorAll('path')].map(p=>({stroke:p.getAttribute('stroke'),dash:p.getAttribute('stroke-dasharray')}))})));
  assert.ok(firstVisual.length>=2,'Per-syllable tone charts are visible');
+ assert.equal(firstVisual.length,[...expected].length,'One measured chart is required per spoken syllable');
  for(const graph of firstVisual){assert.ok(graph.height>=33,`Graph height < 3x baseline: ${graph.height}`);assert.ok(graph.paths.some(p=>p.stroke==='#e5b84f'&&p.dash),'Missing dashed gold pedagogical guide');assert.ok(graph.paths.some(p=>p.stroke==='#21e6d0'&&!p.dash),'Missing solid turquoise measured voice');}
  const layout=await page.evaluate(()=>({height:innerHeight,scroll:document.documentElement.scrollHeight,card:document.querySelector('.pgc-tone-summary').getBoundingClientRect().toJSON(),controls:document.querySelector('.pgc-speak')?.getBoundingClientRect().toJSON()}));
  assert.ok(layout.scroll<=layout.height+2,'Call layout must fit the phone screen without scrolling');
