@@ -28,6 +28,7 @@ try{
  assert.ok(result.tone.pitch?.length||result.tone.syllables?.some(s=>s.shape?.some(Number.isFinite)));
  assert.ok((result.draft?.text||'').normalize('NFC').includes(expected),`ASR transcript did not contain ${expected}: ${result.draft?.text}`);
  await page.locator('.pgc-tone-summary').waitFor({state:'visible'});
+ await page.waitForFunction(()=>document.querySelectorAll('.pgc-tone-summary .pgc-tone-cell svg').length>=2,{}, {timeout:10000});
  assert.equal(await page.locator('.pgc-text').evaluate(e=>e.open),false,'Automatic voice draft must not open overlay');
  await page.locator('.pgc-auto-confirm-text').waitFor({state:'visible'});
  assert.ok((await page.locator('.pgc-auto-confirm-text').innerText()).normalize('NFC').includes(expected));
