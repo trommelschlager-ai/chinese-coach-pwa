@@ -136,6 +136,13 @@ try{
   }
  }
 }catch{}
+// Starting from the cover replays a finished attempt, but leaves course unlocks and in-progress work intact.
+const coverEntry=new URL(location.href);
+if(coverEntry.searchParams.get('entry')==='cover-start'){
+ if(state.step===LAST_STEP&&state.done===true){const score=state.legacyScore;state=newState();state.legacyDone=true;state.legacyScore=score;}
+ coverEntry.searchParams.delete('entry');
+ try{history.replaceState(history.state,'',coverEntry)}catch{}
+}
 // Page 3 was merged into page 2. Respect progress from earlier versions.
 if(state.step===2)state.step=1;
 const save=()=>{try{localStorage.setItem(VERSION,JSON.stringify(state))}catch{}};

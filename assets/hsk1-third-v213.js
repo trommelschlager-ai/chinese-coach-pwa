@@ -107,6 +107,13 @@ try{
   }
  }
 }catch{}
+// Starting from the cover replays a finished attempt, but leaves course unlocks and in-progress work intact.
+const coverEntry=new URL(location.href);
+if(coverEntry.searchParams.get('entry')==='cover-start'){
+ if(state.step===13&&state.done===true){state=fresh();state.legacyCompleted=true;}
+ coverEntry.searchParams.delete('entry');
+ try{history.replaceState(history.state,'',coverEntry)}catch{}
+}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 let audio=null,requestId=0,tts=null,writer=null,writerId=0;
 // Numbers use only the new single-voice Xiaoxiao clips.
