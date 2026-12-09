@@ -98,3 +98,10 @@ html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433
 html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 .pg433-header::after {
   background:linear-gradient(90deg,#dfbd83 var(--pg2-progress,20%),#315347 var(--pg2-progress,20%))!important;
 }
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 #detail-back {
+  display:grid!important;place-items:center!important;font-size:0!important;
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 #detail-back::before {
+  content:""!important;display:block!important;position:static!important;width:8px;height:8px;
+  border:solid #fff2d7;border-width:0 0 2px 2px;transform:rotate(45deg)!important;
+}
