@@ -62,6 +62,14 @@ jobs:
             sleep 5
           done
           test "$ready" = 1
+      - name: Install audio conversion dependency
+        if: contains(github.event.head_commit.message, '[ise-smoke-once]') && github.run_attempt == 1
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -n 1
       - name: One authorized fixed-reference ISE smoke
         if: contains(github.event.head_commit.message, '[ise-smoke-once]') && github.run_attempt == 1
         working-directory: cloudflare/panda-iflytek
