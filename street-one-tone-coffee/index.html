@@ -110,11 +110,11 @@ $('record').onclick=async()=>{
 $('stop').onclick=()=>{if(rec&&rec.state!=='inactive')rec.stop()};
 $('listen').onclick=()=>play(clip);
 // Local pitch contour, not recognition, syllable alignment or tone scoring.
-async function analyze(blob){
+async function analyze(blob,teaMic=false){
  const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext;
  if(!Context||!blob?.size)return null;
  const clip=await new Context(1,1,8000).decodeAudioData(await blob.arrayBuffer());
- const x=clip.getChannelData(0), rate=clip.sampleRate, windowSize=Math.round(rate*.034);
+ const x=clip.getChannelData(0), rate=clip.sampleRate, windowSize=Math.round(rate*(teaMic ? .026 : .034));
  const hop=Math.round(rate*.018), lo=Math.floor(rate/420), hi=Math.floor(rate/72);
  const result=[];
  for(let at=0;at+windowSize+hi<x.length;at+=hop){
@@ -123,15 +123,21 @@ async function analyze(blob){
   for(let j=0;j<windowSize;j++)energy+=(x[at+j]-mean)**2;
   if(Math.sqrt(energy/windowSize)<.008){result.push(null);continue;}
   const scores=new Float32Array(hi+1);let best=0;
+  // Locally center both windows in the tea microphone trace. A shorter
+  // window retains more pitch-changing vowel frames near consonants.
+  let otherSum=0;
+  if(teaMic)for(let j=0;j<windowSize;j++)otherSum+=x[at+lo+j];
   for(let lag=lo;lag<=hi;lag++){
+   const otherMean=teaMic?otherSum/windowSize:mean;
    let dot=0,a=0,b=0;
    for(let j=0;j<windowSize;j++){
-    const u=x[at+j]-mean,v=x[at+j+lag]-mean;dot+=u*v;a+=u*u;b+=v*v;
+    const u=x[at+j]-mean,v=x[at+j+lag]-otherMean;dot+=u*v;a+=u*u;b+=v*v;
    }
    scores[lag]=dot/Math.sqrt(a*b||1);if(scores[lag]>best)best=scores[lag];
+   if(teaMic&&lag<hi)otherSum+=x[at+lag+windowSize]-x[at+lag];
   }
   let lag=0;
-  if(best>.67)for(let i=lo+1;i<hi;i++)if(scores[i]>=best*.9&&scores[i]>=scores[i-1]&&scores[i]>=scores[i+1]){lag=i;break;}
+  if(best>(teaMic ? .60 : .67))for(let i=lo+1;i<hi;i++)if(scores[i]>=best*.9&&scores[i]>=scores[i-1]&&scores[i]>=scores[i+1]){lag=i;break;}
   result.push(lag?12*Math.log2(rate/lag):null);
  }
  const voiced=result.filter(Number.isFinite).sort((a,b)=>a-b);
@@ -160,7 +166,7 @@ $('compare').onclick=async()=>{
  if(!lastBlob||rec||pending)return;
  const k=revision,b=lastBlob;$('compare').disabled=true;status('Строю две линии…');
  try{
-  const [guide,mine]=await Promise.all([isTea?teaGuide:(async()=>{const src=await fetch(paths.answer);if(!src.ok)throw Error('sample');return analyze(await src.blob())})(),analyze(b)]);
+  const [guide,mine]=await Promise.all([isTea?teaGuide:(async()=>{const src=await fetch(paths.answer);if(!src.ok)throw Error('sample');return analyze(await src.blob())})(),analyze(b,isTea)]);
   if(k!==revision)return;plot('modelGraph',guide);plot('myGraph',mine);$('result').hidden=false;
   status(mine?.pitch?.length?'':'Если линия не появилась, попробуй ещё раз в более тихом месте.');
  }catch{if(k===revision)status('Не удалось сравнить записи. Можно попробовать ещё раз.')}
