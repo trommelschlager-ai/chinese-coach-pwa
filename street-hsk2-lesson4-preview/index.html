@@ -160,7 +160,7 @@ function render(){
  const lock=(stage===3&&practiced.size<3)||(stage===5&&bi<B.length)||(stage===6&&challenge<S.length);
  root.innerHTML='<header class="top">'+btn('cover','‹','round','aria-label="На обложку"')+'<div><b>Panda Street<span class="accent"> · HSK2</span></b><div class="subbar"><i style="width:'+((stage+1)*12.5)+'%"></i></div></div><span class="step">'+(stage+1)+'/8</span></header>'+
   '<section class="stage" data-stage="'+stage+'"><h2 tabindex="-1">'+e(names[stage])+'</h2>'+screens[stage]()+'</section><footer class="nav">'+
-  (stage>0 ?btn('go:'+(stage-1),'Назад','muted'):'')+btn('next',stage===7?'Завершить урок':'Дальше →','primary',lock?'disabled':'')+'</footer>';
+  (stage>0 ?btn('go:'+(stage-1),'Назад','muted'):'')+btn('next',stage===7?(completed.has(7)?'Следующий урок →':'Завершить урок'):'Дальше →','primary',lock?'disabled':'')+'</footer>';
 }
 function vocabulary(){
  return visual(0)+note('Что тебе ближе: кино, музыка, баскетбол или прогулка? Нажми на карточку, чтобы послушать слово.')+
@@ -300,7 +300,7 @@ root.addEventListener('click',ev=>{
  switch(action){
   case 'cover':return go(-1);
   case 'go':return go(i);
-  case 'next':if(stage!==4||C[call]?.end||completed.has(4))finish(stage);return go(stage===7?-1:stage+1);
+  case 'next':if(stage===7){if(completed.has(7)){location.assign('../street-hsk2-lesson5-preview/');return}finish(7);render();root.querySelector('[data-action=next]')?.focus({preventScroll:true});return;}if(stage!==4||C[call]?.end||completed.has(4))finish(stage);return go(stage+1);
   case 'word':return playWord(i);
   case 'wordPy':wordPinyin=!wordPinyin;break;
   case 'wordRu':wordTranslation=!wordTranslation;break;
