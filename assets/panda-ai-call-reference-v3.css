@@ -278,3 +278,9 @@
  #pg-classic-call .pgc-ref-response .pgc-tone-summary .pgc-tone-cell{padding:2px}
  #pg-classic-call .pgc-ref-response .pgc-tone-summary .pgc-tone-cell b{font-size:11px}
 }
+
+/* Final mobile tone chart size: override legacy 11px rules in the isolated preview package. */
+@media(max-height:900px){
+ #pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-summary .pgc-tone-cell{grid-template-rows:auto auto 36px!important;padding:3px 4px!important}
+ #pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-summary .pgc-tone-cell svg{width:100%!important;height:36px!important;display:block!important}
+}
