@@ -45,3 +45,26 @@ body:has(.street-shared-call){overflow:hidden}
  .street-shared-call .active-screen:has(.street-tone-panel:not([hidden])) .active-art{height:min(42vw,24dvh,165px);min-height:65px}
  .street-shared-call .active-screen:has(.street-tone-panel:not([hidden])) .street-call-middle{min-height:33px;padding:0}
 }
+
+/* A call is one screen. Reserve space for the footer and compact the portrait
+   when recognition adds a reply field, a status message, or the tone card. */
+.street-shared-call.app[data-call-phase="active"]{overflow:clip;overscroll-behavior:none}
+.street-shared-call.app[data-call-phase="active"] .active-screen{height:100%;min-height:0}
+.street-shared-call.app[data-call-phase="active"] .active-screen > :not(.active-art,.street-call-middle){flex-shrink:0}
+.street-shared-call.app[data-call-phase="active"] .active-art{flex:0 1 auto;min-height:36px}
+.street-shared-call.app[data-call-phase="active"] .street-call-middle{flex:1 0 auto!important}
+.street-shared-call.app[data-call-phase="active"] .call-bottom-controls{margin-top:auto}
+.street-shared-call.app[data-call-phase="active"] .street-call-tool-pane{top:auto;bottom:100%;left:0}
+.street-shared-call.app[data-call-phase="active"] .street-tone-panel{overscroll-behavior:contain}
+@media(max-height:650px){
+ .street-shared-call.app[data-call-phase="active"] .active-screen{gap:3px}
+ .street-shared-call.app[data-call-phase="active"] .call-phrase{padding-block:3px}
+ .street-shared-call.app[data-call-phase="active"] .call-phrase strong{line-height:1.08}
+ .street-shared-call.app[data-call-phase="active"] .street-call-middle{gap:3px}
+}
+@media(max-height:650px){
+ .street-shared-call.app[data-call-phase="active"] .active-screen .call-back{position:absolute;top:3px;left:clamp(9px,4vw,18px);z-index:1}
+ .street-shared-call.app[data-call-phase="active"] .active-screen .call-brand{min-height:31px;display:grid;place-items:center;padding-inline:94px 0}
+ .street-shared-call.app[data-call-phase="active"] .active-screen:has(.street-tone-panel:not([hidden])) .active-art{min-height:44px}
+ .street-shared-call.app[data-call-phase="active"] .active-screen .active-call-title strong{font-size:19px}
+}
