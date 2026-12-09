@@ -133,8 +133,19 @@ jobs:
             sleep 5
           done
           test "$ready" = 1
-          test "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/pilot/status")" = 403
-          test "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -X POST "$base/assess")" = 503
+          secure=0
+          for attempt in $(seq 1 18); do
+            status="$(curl -sS --max-time 10 -o "$tmp/unauth.json" -w '%{http_code}' "$base/pilot/status?probe=$attempt")"
+            public="$(curl -sS --max-time 10 -o "$tmp/public.json" -w '%{http_code}' -X POST "$base/assess?probe=$attempt")"
+            echo "ACCESS_CHECK unauthorized=$status public=$public"
+            if [ "$status" = 403 ] && [ "$public" = 503 ] && python -c 'import json,sys; assert json.load(open(sys.argv[1]))["error"]=="UNAUTHORIZED"; assert json.load(open(sys.argv[2]))["error"]=="PILOT_DISABLED"' "$tmp/unauth.json" "$tmp/public.json"; then
+              secure=1
+              break
+            fi
+            if [ "$status" = 200 ] || [ "$public" = 200 ]; then exit 1; fi
+            sleep 5
+          done
+          test "$secure" = 1
           armed=0
           echo OWNER_PILOT_ENABLED_NO_VENDOR_CALLS
 
