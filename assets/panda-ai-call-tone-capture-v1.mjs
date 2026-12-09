@@ -1,7 +1,7 @@
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=2';
 // Only temporary local audio, after existing speech consent. Never upload,
 // persist, or use these measurements to decide if an answer is correct.
-export function createCallToneCapture({onChange=()=>{}}={}){
+export function createCallToneCapture({onChange=()=>{},evidencePilot=false}={}){
  let enabled=true,active=null,seq=0,worker=null,workerTimer=0;
  let result={id:0,status:'idle',grade:null,canAffectProgress:false};
  const publish=(status,extra={})=>{result={...extra,id:seq,status,grade:null,canAffectProgress:false};onChange(result)};
@@ -46,12 +46,12 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    // Record actual signal characteristics for diagnosis only. No grade from volume.
    let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
    const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
-   worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=2',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=3-evidence',import.meta.url),{type:'module'});
    const job=worker;
-   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch:Array.isArray(data?.pitch)?data.pitch:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual})};
+   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch:Array.isArray(data?.pitch)?data.pitch:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',evidencePilot:evidencePilot&&data?.evidencePilot===true,referenceOnly,manual})};
    job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
    workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),20000);
-   job.postMessage({text:target.zh,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
+   job.postMessage({text:target.zh,sampleRate:decoded.sampleRate,samples,evidencePilot},[samples.buffer]);
   }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target.zh,reason:'decode-or-worker',manual,referenceOnly})}
   finally{if(context)try{await context.close()}catch{}}
  }

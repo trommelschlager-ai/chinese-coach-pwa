@@ -34,3 +34,5 @@
 - Context acoustic run 48257569929 successful, 160/167 shared contours, third-tone P90 disagreement 4.977 semitones; see docs/panda-tone-evidence-gate-20261209.md. New research evidence gate saved; tests pending. No grades or production changes.
 
 - Evidence gate replay 48258165404: 155 contour-only, 5 review, 7 insufficient of 167 natural syllables; all 24 fixture contours. Summary preserved. Next learner boundary replay on 1335 existing OMPAL labels; see docs/panda-tone-learner-boundaries-20261209.md. No production changes.
+
+- Final learner replay 48258786809 completed successfully; diagnostic-only call integration in separate preview, toneEvidence=1. See docs/panda-tone-call-integration-20261209.md. No threshold fitting; tests and physical smartphone validation pending.

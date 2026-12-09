@@ -82,7 +82,7 @@ async function mount(){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 48');svg.setAttribute('aria-label',(s.shape?.some(Number.isFinite)?'Учебная форма и измеренный контур ':'Учебный образец, без измерения голоса: ')+s.han);
   const addPath=(values,color,dashed)=>{let d='',pen=false;for(const [i,v] of (values||[]).entries()){if(!Number.isFinite(v)){pen=false;continue}d+=(pen?' L':' M')+(6+i*22)+' '+(24-Math.max(-20,Math.min(20,v*3.2)));pen=true}if(!d)return;const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width',dashed?'1.7':'2.6');path.setAttribute('stroke-linecap','round');if(dashed)path.setAttribute('stroke-dasharray','4 3');svg.append(path);};
   addPath(s.guide,'#d7e2ee',true);addPath(s.shape,'#63e3e1',false);cell.append(svg);
-  if(large)cell.append(el('small','pgc-tone-verdict',s.shape?.some(Number.isFinite)?'Контур измерен':'Нет данных'));
+  if(large||s.evidenceState==='review')cell.append(el('small','pgc-tone-verdict',s.evidenceState==='review'?'Нестабильное измерение':s.evidenceState==='insufficient'?'Недостаточно данных':s.shape?.some(Number.isFinite)?'Контур измерен':'Нет данных'));
   return cell;
  }
  function renderPitch(points){
@@ -142,6 +142,10 @@ async function mount(){
   const addTest=parent=>{const test=el('button','pgc-tone-sample','Отдельный тест: 你好');test.type='button';test.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active){label.textContent='Panda Tone AI · дождись окончания реплики';return;}if(toneDialog.open)toneDialog.close();closeComposer();p.recordTone?.('你好');};parent.append(test)};
   if(result.status==='unavailable'){
    const actions=el('div','pgc-tone-actions');addTest(actions);if(result.status==='unavailable'){const details=el('button','pgc-tone-sample','Детали');details.type='button';details.onclick=openTone;actions.append(details)}tonePanel.append(actions);
+  }
+  if(result.evidencePilot&&result.syllables?.some(s=>s.evidenceState==='review')){
+   const notice=()=>el('p','pgc-tone-info','Некоторые контуры нестабильны. Это не ошибка произношения; оценки нет.');
+   tonePanel.append(notice());toneDetailBody.append(notice());
   }
   if(result.syllables?.length){
    const row=el('div','pgc-tone-row');row.dataset.toneCount=String(result.syllables.length);for(const s of result.syllables)row.append(makeCurve(s));if(result.status==='measured'){tonePanel.append(row,el('p','pgc-tone-legend-line','┄ Учебный образец · ━ Твой голос'));row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Увеличить графики тонов');row.onclick=openTone;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTone()}}}

@@ -1,0 +1,45 @@
+name: Panda Tone actual call diagnostic preview
+on:
+  push:
+    branches: [experiment/iflytek-call-pilot-20261209]
+    paths:
+      - 'assets/panda-ai-call-tone-*.mjs'
+      - 'assets/panda-tone-evidence-gate-v1.mjs'
+      - 'panda-ai-tone-evidence-preview.html'
+      - 'tests/panda-tone-call-*.mjs'
+      - '.github/workflows/panda-tone-call-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/panda-tone-call-evidence.test.mjs
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Browser smoke test on actual call
+        run: |
+          set -euo pipefail
+          python3 -m http.server 5173 --bind 127.0.0.1 >/tmp/panda-tone-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://localhost:5173/panda-ai-tone-evidence-preview.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/panda-tone-call-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-tone-call-preview
+          path: qa/panda-tone-call-preview/
+          retention-days: 14
+          if-no-files-found: warn

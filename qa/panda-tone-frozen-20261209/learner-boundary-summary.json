@@ -1,0 +1,95 @@
+{
+  "scope": "Previously used OMPAL teacher binary tone labels, four speakers. Expected tone from prior prompt-conditioned model, not manually verified surface labels. No grading or tuning.",
+  "vendorRequests": 0,
+  "clips": 120,
+  "rows": 1335,
+  "referenceClips": 74,
+  "priorArchiveSHA256": "03d9d6ff45ead3c394bd2d79272c59be82b14da0883cb6f975c1bd6c752ab87e",
+  "oldDistanceAvailable": 491,
+  "reproducedPairedDistances": 470,
+  "pairedDistanceMismatches": 0,
+  "methods": {
+    "forced_forced": {
+      "rows": 1335,
+      "distanceAvailable": 470,
+      "true_accept": 318,
+      "false_accept": 21,
+      "true_reject": 2,
+      "false_reject": 26,
+      "positive_abstain": 866,
+      "negative_abstain": 102
+    },
+    "forced_energy": {
+      "rows": 1335,
+      "distanceAvailable": 514,
+      "true_accept": 302,
+      "false_accept": 24,
+      "true_reject": 6,
+      "false_reject": 37,
+      "positive_abstain": 871,
+      "negative_abstain": 95
+    },
+    "energy_forced": {
+      "rows": 1335,
+      "distanceAvailable": 454,
+      "true_accept": 254,
+      "false_accept": 19,
+      "true_reject": 7,
+      "false_reject": 39,
+      "positive_abstain": 917,
+      "negative_abstain": 99
+    },
+    "energy_energy": {
+      "rows": 1335,
+      "distanceAvailable": 751,
+      "true_accept": 388,
+      "false_accept": 34,
+      "true_reject": 16,
+      "false_reject": 75,
+      "positive_abstain": 747,
+      "negative_abstain": 75
+    }
+  },
+  "third": {
+    "forced_forced": {
+      "rows": 200,
+      "distanceAvailable": 54,
+      "true_accept": 33,
+      "false_accept": 2,
+      "true_reject": 1,
+      "false_reject": 7,
+      "positive_abstain": 137,
+      "negative_abstain": 20
+    },
+    "forced_energy": {
+      "rows": 200,
+      "distanceAvailable": 70,
+      "true_accept": 34,
+      "false_accept": 4,
+      "true_reject": 3,
+      "false_reject": 12,
+      "positive_abstain": 131,
+      "negative_abstain": 16
+    },
+    "energy_forced": {
+      "rows": 200,
+      "distanceAvailable": 55,
+      "true_accept": 24,
+      "false_accept": 3,
+      "true_reject": 3,
+      "false_reject": 8,
+      "positive_abstain": 145,
+      "negative_abstain": 17
+    },
+    "energy_energy": {
+      "rows": 200,
+      "distanceAvailable": 92,
+      "true_accept": 40,
+      "false_accept": 5,
+      "true_reject": 4,
+      "false_reject": 17,
+      "positive_abstain": 120,
+      "negative_abstain": 14
+    }
+  }
+}

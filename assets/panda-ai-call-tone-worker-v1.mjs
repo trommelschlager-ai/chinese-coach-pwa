@@ -1,5 +1,6 @@
 import {analyzePrompt} from './panda-tone-validator-v6.mjs';
 import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=2';
+import {describeContourEvidence} from './panda-tone-evidence-gate-v1.mjs';
 const noGrade={grade:null,canAffectProgress:false};
 function rawPitch(points){
  const p=points?.filter(x=>Number.isFinite(x.t)&&Number.isFinite(x.hz)&&x.hz>0)||[];
@@ -16,6 +17,12 @@ self.onmessage=({data})=>{
   const buffer={sampleRate:data.sampleRate,getChannelData:()=>prepared.samples};
   const analysis=analyzePrompt(buffer,target.rawOnly?['声']:target.syllables.map(s=>s.han));
   const result=target.rawOnly?{status:'unavailable',reason:analysis.status,syllables:[],voicedFrames:analysis.points?.length??0,...noGrade}:callToneResult(target,analysis);
+  if(data.evidencePilot===true&&!target.rawOnly){
+   const evidence=describeContourEvidence(analysis);
+   const matched=evidence.status==='diagnostic-only'&&evidence.syllables.length===result.syllables.length&&evidence.syllables.every((s,i)=>s.token===result.syllables[i].han);
+   result.syllables=result.syllables.map((s,i)=>({...s,evidenceState:matched?evidence.syllables[i].state:'insufficient',grade:null}));
+   result.evidencePilot=true;
+  }
   if(result.status!=='measured'){
    const pitch=rawPitch(analysis.points);
    if(pitch.length){self.postMessage({...result,status:'measured',syllables:[],pitch,gain:prepared.gain});return;}
