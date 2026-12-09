@@ -1,5 +1,5 @@
 // Isolated research bridge. Public assessment remains disabled.
-const VERSION="cf-pilot-20261209-8";
+const VERSION="cf-pilot-20261209-9";
 const HOST="ise-api-sg.xf-yun.com",PATH="/v2/ise";
 const enc=new TextEncoder();
 const headers={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
@@ -85,6 +85,18 @@ async function boundedPCM(request){
 }
 export default {async fetch(request,env={}){
  const u=new URL(request.url);
+ if(request.method==="GET"&&(u.pathname==="/pilot"||u.pathname==="/pilot/")){
+  if(!env.ASSETS)return json({error:"ASSETS_NOT_CONFIGURED"},503);
+  const asset=new URL("/pilot/index.html",u.origin);
+  const r=await env.ASSETS.fetch(new Request(asset,{method:"GET"}));
+  if(r.status>=300&&r.status<400){
+   const next=new URL(r.headers.get("location")||"/pilot/",u.origin);
+   if(next.origin!==u.origin)return json({error:"ASSET_REDIRECT"},503);
+   return env.ASSETS.fetch(new Request(next,{method:"GET"}));
+  }
+  return r;
+ }
+ if(request.method==="GET"&&["/assets/panda-street-call-incoming-approved.webp","/assets/panda-street-call-active-approved.webp"].includes(u.pathname)&&env.ASSETS)return env.ASSETS.fetch(request);
  if(request.method==="GET"&&(u.pathname==="/"||u.pathname==="/health"))return json({service:"panda-iflytek",version:VERSION,status:"ok",assessmentEnabled:false,ownerPilotConfigured:configured(env)});
  if(u.pathname!=="/pilot/status"&&u.pathname!=="/pilot/assess")return json({error:"PILOT_DISABLED",assessmentEnabled:false},503);
  if(!configured(env))return json({error:"PILOT_DISABLED"},503);
