@@ -89,3 +89,51 @@ jobs:
           done
           test "$(curl -sS -o /dev/null -w '%{http_code}' https://panda-iflytek.anton-tuchinn.workers.dev/pilot/status)" = 503
           echo LOCKED_PILOT_DEPLOYED
+      - name: Activate only with owner-provided GitHub secret
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$OWNER_ACCESS_CODE" ]; then
+            echo "OWNER_SECRET_MISSING; pilot remains locked"
+            exit 0
+          fi
+          umask 077
+          tmp="$(mktemp -d)"
+          armed=0
+          cleanup() {
+            if [ "$armed" = 1 ]; then
+              npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars --var PILOT_ENABLED:false >/dev/null || echo "::warning::Rollback not confirmed; owner auth and persistent quota remain enforced."
+            fi
+            rm -rf "$tmp"
+          }
+          trap cleanup EXIT
+          export PILOT_TMP="$tmp"
+          python - <<'PY'
+          import os,re,json,pathlib
+          code=os.environ['OWNER_ACCESS_CODE']
+          if not re.fullmatch(r'[A-Za-z0-9._~!@#$%^&*+=-]{32,128}',code) or len(set(code))<12:
+              raise SystemExit('Owner code must be a strong random 32–128 character ASCII password.')
+          p=pathlib.Path(os.environ['PILOT_TMP'])
+          (p/'secret.json').write_text(json.dumps({'OWNER_ACCESS_CODE':code}))
+          (p/'header').write_text('Authorization: Bearer '+code+'\n')
+          PY
+          npx --yes wrangler@4.50.0 secret bulk "$tmp/secret.json" --config wrangler.jsonc
+          armed=1
+          npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars --var PILOT_ENABLED:true
+          base=https://panda-iflytek.anton-tuchinn.workers.dev
+          ready=0
+          for attempt in $(seq 1 18); do
+            if curl -fsS --max-time 10 --header "@$tmp/header" "$base/pilot/status?probe=$attempt" | node --input-type=module -e 'let s="";for await(const c of process.stdin)s+=c;try{const j=JSON.parse(s);if(j.mode!=="research"||j.canAffectProgress!==false||!Number.isInteger(j.remaining)||j.remaining<0||j.remaining>36)process.exit(1);console.log("OWNER_STATUS_OK remaining="+j.remaining)}catch{process.exit(1)}'; then
+              ready=1
+              break
+            fi
+            sleep 5
+          done
+          test "$ready" = 1
+          test "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/pilot/status")" = 403
+          test "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -X POST "$base/assess")" = 503
+          armed=0
+          echo OWNER_PILOT_ENABLED_NO_VENDOR_CALLS
