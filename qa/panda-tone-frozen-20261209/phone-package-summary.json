@@ -1,0 +1,73 @@
+{
+  "run": 48372874000,
+  "job": 148549582137,
+  "commit": "8fac357439229f97cca00c969f9cb868f2a594ab",
+  "artifact": 16318388677,
+  "expires": "2027-01-08T18:26:19Z",
+  "package": {
+    "scope": "HSK1 diagnostic call 你好 only; no full course or automatic grading. Browser ASR may use an external browser service after consent. No production SW.",
+    "files": 154,
+    "bytes": 5255953
+  },
+  "verified": {
+    "bytes": 4032756,
+    "sha256": "ef930f5bf13f4af04ad800b368340c6a61bbbbebe8471ca68041df331da5835f"
+  },
+  "all154HashesVerified": true,
+  "results": [
+    {
+      "fixture": false,
+      "status": "unavailable",
+      "frames": 4,
+      "signal": {
+        "duration": 3.5,
+        "peakDb": 0,
+        "rmsDb": -21,
+        "gain": 1
+      },
+      "grade": null,
+      "canAffectProgress": false
+    },
+    {
+      "fixture": true,
+      "status": "measured",
+      "frames": 149,
+      "signal": {
+        "duration": 3.5,
+        "peakDb": 0,
+        "rmsDb": -14,
+        "gain": 1
+      },
+      "grade": null,
+      "canAffectProgress": false
+    },
+    {
+      "fixture": false,
+      "status": "unavailable",
+      "frames": 4,
+      "signal": {
+        "duration": 3.5,
+        "peakDb": 0,
+        "rmsDb": -21,
+        "gain": 1
+      },
+      "grade": null,
+      "canAffectProgress": false
+    },
+    {
+      "fixture": true,
+      "status": "measured",
+      "frames": 149,
+      "signal": {
+        "duration": 3.5,
+        "peakDb": 0,
+        "rmsDb": -14,
+        "gain": 1
+      },
+      "grade": null,
+      "canAffectProgress": false
+    }
+  ],
+  "liveDeployment": false,
+  "physicalPhoneVerified": false
+}
