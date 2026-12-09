@@ -53,10 +53,10 @@ function stopTask(){
 function cleanWorker(){if(worker){worker.terminate();worker=null;}clearTimeout(workerTimer);}
 function clearScale(){version++;cleanWorker();scale=null;primer='';paint();}
 function reset(){stopNative();stopTask();clearScale();offer=false;localMode=localMode==='loading'?'off':localMode;paint();}
-function fail(message){
+function fail(message,recover=true){
  if(!canTalk())return;
  offer=localMode!=='on';say(message);paint();
- if(/\/street-hsk2-lesson1-preview\/(?:index\.html)?$/.test(location.pathname))offerPandaMicRecovery('street');
+ if(recover&&/\/street-hsk2-lesson1-preview\/(?:index\.html)?$/.test(location.pathname))offerPandaMicRecovery('street');
 }
 function reference(text,extra={}){
  const zh=key(text);const target=targetFor(zh);
@@ -76,7 +76,7 @@ function result(text,certainty=null,blob=null,final=true){
  say(final?'Панда услышала: '+value+' Проверь текст и нажми «Отправить».':'Проверь, что услышала панда, и нажми «Отправить».');
 }
 function startNative(){
- if(native){try{native.rec.stop()}catch{}return;}
+ if(native){native.stop?.();return;}
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!R){fail('В этом браузере нет распознавания. Можно включить распознавание на устройстве.');return;}
  binding.stopPanda();clearScale();offer=false;paint();
@@ -84,10 +84,10 @@ function startNative(){
   const rec=new R(),s={rec,interim:'',settled:false};
   native=s;rec.lang='zh-CN';rec.interimResults=true;rec.maxAlternatives=3;
   const valid=()=>native===s&&canTalk();
-  function end(message){
+  function end(message,recover=false){
    if(!valid()||s.settled)return;
    const pending=s.interim;stopNative();
-   if(pending)result(pending,null,null,false);else fail(message);
+   if(pending)result(pending,null,null,false);else fail(message,recover);
   }
   rec.onresult=e=>{
    if(!valid())return;
@@ -96,11 +96,21 @@ function startNative(){
    s.settled=true;stopNative();
    result(best.transcript,Number.isFinite(best.confidence)&&best.confidence>0?best.confidence:null);
   };
-  rec.onnomatch=()=>end('Речь не разобрана. Попробуй распознавание на устройстве или напиши.');
-  rec.onerror=e=>end(e.error==='not-allowed'?'Нет доступа к микрофону. Разреши его в Chrome или напиши ответ.':'Браузер не вернул слова. Попробуй распознавание на устройстве.');
-  rec.onend=()=>{clearTimer();nativeTimer=setTimeout(()=>end('Браузер не вернул слова. Попробуй распознавание на устройстве.'),2000);};
-  rec.start();micState(true);say('Слушаю. Скажи ответ по-китайски.');
-  nativeTimer=setTimeout(()=>{if(valid())try{rec.stop();setTimeout(()=>end('Пауза затянулась. Повтори или напиши ответ.'),2450)}catch{end('Не удалось завершить запись.')}},11500);
+  const noSpeech='Не услышал ответ. Нажми «Говорить», чтобы попробовать снова.';
+  function waitForFinal(delay,message){
+   if(!valid())return;
+   clearTimer();nativeTimer=setTimeout(()=>end(message),delay);
+  }
+  s.stop=()=>{
+   if(!valid()||s.stopping)return;
+   s.stopping=true;say('Разбираю ответ…');waitForFinal(2200,noSpeech);
+   try{rec.stop()}catch{end('Не удалось завершить запись. Попробуй ещё раз.')}
+  };
+  rec.onnomatch=()=>end(noSpeech);
+  rec.onerror=e=>end(e.error==='no-speech'?noSpeech:(e.error==='not-allowed'||e.error==='service-not-allowed')?'Нет доступа к микрофону. Разреши его в Chrome или напиши ответ.':'Распознавание недоступно. Попробуй ещё раз или напиши ответ.',!['no-speech','not-allowed','service-not-allowed'].includes(e.error));
+  rec.onend=()=>waitForFinal(2000,noSpeech);
+  rec.start();
+  if(valid()){micState(true);say('Слушаю. Скажи ответ по-китайски.');nativeTimer=setTimeout(s.stop,11500);}
  }catch{stopNative();fail('Микрофон не запустился. Проверь разрешение в Chrome.');}
 }
 async function toggleLocal(){
