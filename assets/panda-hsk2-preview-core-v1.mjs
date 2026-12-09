@@ -1016,6 +1016,10 @@ async function startLocalCallVoice(){
   // Keep the original transcript visible when offering a known greeting correction.
   const original = text;
   if (automaticToneCall && normalize(text) === '早上很') text = '早上好';
+  else if (automaticToneCall) {
+   const candidate = beginnerSpeechCandidate([{transcript:text}], true);
+   if (candidate?.recovered && candidate.text === '你好') text = candidate.text;
+  }
   if(automaticToneCall&&blob?.size)callTone?.fromRecording(blob,text);
   if(!text){showMicRecovery('Не удалось распознать слова. Если голос записан, появится общий контур без оценки.');return;}
   if(!automaticToneCall)callTone?.fromRecording(blob,text);

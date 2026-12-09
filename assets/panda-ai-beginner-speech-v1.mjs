@@ -35,6 +35,9 @@ export async function transcribeBeginnerReserve(blob){
  for(const x of samples){energy+=x*x;peak=Math.max(peak,Math.abs(x))}
  // Reject digital silence and severely attenuated noise, not low-confidence pronunciation.
  if(Math.sqrt(energy/samples.length)<.0014||peak<.008)return '';
+ // Boost quiet recordings for recognition only. Tone analysis keeps the original blob.
+ const gain=peak<.12?Math.min(8,.12/peak):1;
+ if(gain>1)for(let i=0;i<samples.length;i++)samples[i]*=gain;
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
  return localTranscript(result.text);
 }
@@ -65,7 +68,7 @@ export function recordBeginnerReserve({autoStop=false}={}){
    rec.start(160);stopTimer=setTimeout(stop,9000);
    if(autoStop){try{
     const C=window.AudioContext||window.webkitAudioContext;ctx=new C();source=ctx.createMediaStreamSource(stream);const analyser=ctx.createAnalyser();analyser.fftSize=1024;source.connect(analyser);const buf=new Float32Array(analyser.fftSize);let voiced=0,lastVoice=0;const started=performance.now();ctx.resume().catch(()=>{});
-    vadTimer=setInterval(()=>{if(settled||stopping)return;analyser.getFloatTimeDomainData(buf);let sum=0;for(const v of buf)sum+=v*v;const rms=Math.sqrt(sum/buf.length),now=performance.now();if(rms>.012){voiced++;lastVoice=now;}if(voiced>=3&&now-started>750&&now-lastVoice>=700)stop();},50);
+    vadTimer=setInterval(()=>{if(settled||stopping)return;analyser.getFloatTimeDomainData(buf);let sum=0;for(const v of buf)sum+=v*v;const rms=Math.sqrt(sum/buf.length),now=performance.now();if(rms>.008){voiced++;lastVoice=now;}if(voiced>=3&&now-started>750&&now-lastVoice>=700)stop();},50);
    }catch{/* The hard timeout and manual Stop remain available. */}}
    return true;
   }catch{settle(null);return false;}finally{clearTimeout(timer)}
