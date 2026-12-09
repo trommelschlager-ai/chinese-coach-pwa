@@ -51,6 +51,17 @@
     }catch{}
   }
   if(FIRST4_PREVIEW)step=Math.min(PREVIEW_KIND==='first4-v414'?3:15,Math.max(0,step));
+ // Start a new attempt after a completed run; unfinished lessons still resume.
+ // The completion history and unlocks remain untouched. Consume the entry
+ // flag so refreshing a just-completed run still shows the saved recap.
+ const coverEntry=new URL(location.href);
+ if(!PREVIEW_KIND&&coverEntry.searchParams.get('entry')==='cover-start'){
+   if(step===STEPS-1){
+     step=0;radical=0;order=[];verified=false;listenPassed=false;listenSelected='';savedListenTarget=null;
+   }
+   coverEntry.searchParams.delete('entry');
+   try{history.replaceState(history.state,'',coverEntry)}catch{}
+ }
  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const intro=(n,title,sub)=>`${n?`<p class="screen-eyebrow">${esc(n)}</p>`:""}<h1 class="screen-title">${esc(title)}</h1>${sub?`<p class="screen-sub">${sub}</p>`:""}`;
  // Use one consistent Xiaoxiao voice for all 10 playable strings in Lesson 1.
