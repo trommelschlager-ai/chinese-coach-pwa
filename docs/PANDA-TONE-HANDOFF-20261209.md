@@ -30,3 +30,5 @@
 
 - Cross-source retry 48256625836 succeeded: full/full 0/12 false accepts, 1/4 false reject (third tone), 9/16 abstentions. Context contract 48256780819 succeeded (39 guard cases). Both summaries preserved. See docs/panda-tone-cross-source-context-results-20261209.md.
 - Next: contextual acoustic audit (Panda/Praat) on 191 frozen segments plus eight isolated recordings; results pending. No grade, no production changes.
+
+- Context acoustic run 48257569929 successful, 160/167 shared contours, third-tone P90 disagreement 4.977 semitones; see docs/panda-tone-evidence-gate-20261209.md. New research evidence gate saved; tests pending. No grades or production changes.

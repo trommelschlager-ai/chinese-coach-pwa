@@ -1,0 +1,271 @@
+{
+  "scope": "Pitch disagreement only. Dictionary context flags are not manual surface-tone annotations. No grades.",
+  "rows": 191,
+  "vendorRequests": 0,
+  "natural": {
+    "segments": 167,
+    "panda_contours": 160,
+    "praat_contours": 164,
+    "both": 160,
+    "median_tracker_distance": 0.12743781754236752,
+    "p90_tracker_distance": 1.3572459159557835
+  },
+  "fixture": {
+    "segments": 24,
+    "panda_contours": 24,
+    "praat_contours": 24,
+    "both": 24,
+    "median_tracker_distance": 0.12217621302612344,
+    "p90_tracker_distance": 0.3610748225137943
+  },
+  "groups": {
+    "dictionary_third": {
+      "segments": 27,
+      "panda_contours": 26,
+      "praat_contours": 27,
+      "both": 26,
+      "median_tracker_distance": 0.1376795645046115,
+      "p90_tracker_distance": 4.976933643424664
+    },
+    "third_phrase_final": {
+      "segments": 6,
+      "panda_contours": 6,
+      "praat_contours": 6,
+      "both": 6,
+      "median_tracker_distance": 0.2150728935104018,
+      "p90_tracker_distance": 2.7137982842871105
+    },
+    "third_before_third": {
+      "segments": 4,
+      "panda_contours": 4,
+      "praat_contours": 4,
+      "both": 4,
+      "median_tracker_distance": 0.14180550345773696,
+      "p90_tracker_distance": 0.29998495800120567
+    },
+    "third_before_other": {
+      "segments": 17,
+      "panda_contours": 16,
+      "praat_contours": 17,
+      "both": 16,
+      "median_tracker_distance": 0.10867036047863864,
+      "p90_tracker_distance": 5.4668678456511675
+    },
+    "yi_bu": {
+      "segments": 5,
+      "panda_contours": 5,
+      "praat_contours": 5,
+      "both": 5,
+      "median_tracker_distance": 0.05358234861101644,
+      "p90_tracker_distance": 0.11977939800967972
+    },
+    "dictionary_neutral": {
+      "segments": 8,
+      "panda_contours": 7,
+      "praat_contours": 8,
+      "both": 7,
+      "median_tracker_distance": 0.058952380061767194,
+      "p90_tracker_distance": 0.34685080773689503
+    },
+    "baseline_excluded": {
+      "segments": 78,
+      "panda_contours": 74,
+      "praat_contours": 77,
+      "both": 74,
+      "median_tracker_distance": 0.12743781754236752,
+      "p90_tracker_distance": 1.4271075129882138
+    }
+  },
+  "isolated": {
+    "reference:妈": {
+      "source": "reference",
+      "char": "妈",
+      "duration": 0.758625,
+      "panda_shape": [
+        -0.9701814912854587,
+        0.08411721512423753,
+        0.07523368820289988,
+        0,
+        -0.0041253092641966305
+      ],
+      "praat": {
+        "frames": 71,
+        "span": 0.7000000000000001,
+        "shape": [
+          -0.603079810344866,
+          0.08497627134616437,
+          0.07400550079373147,
+          0,
+          -0.007860755424019317
+        ]
+      }
+    },
+    "reference:麻": {
+      "source": "reference",
+      "char": "麻",
+      "duration": 0.88925,
+      "panda_shape": [
+        0,
+        -0.6421753153716878,
+        -0.43672687416527367,
+        1.16853012012335,
+        6.052810120115396
+      ],
+      "praat": {
+        "frames": 84,
+        "span": 0.8300000000000001,
+        "shape": [
+          0,
+          -0.5327618362542665,
+          -0.3263959774335916,
+          1.435102588079701,
+          6.53951419174507
+        ]
+      }
+    },
+    "reference:马": {
+      "source": "reference",
+      "char": "马",
+      "duration": 0.88925,
+      "panda_shape": [
+        2.185828710687275,
+        0,
+        -2.573771436064902,
+        -1.6258630877293996,
+        4.492538911479244
+      ],
+      "praat": {
+        "frames": 84,
+        "span": 0.8300000000000001,
+        "shape": [
+          2.4362965012546596,
+          0,
+          -2.2779811596553685,
+          -0.4328177000102329,
+          5.8410956530419185
+        ]
+      }
+    },
+    "reference:骂": {
+      "source": "reference",
+      "char": "骂",
+      "duration": 0.7325,
+      "panda_shape": [
+        0,
+        2.4409697794814917,
+        1.583995928430113,
+        -1.2403975826045013,
+        -4.709872630375344
+      ],
+      "praat": {
+        "frames": 54,
+        "span": 0.6,
+        "shape": [
+          0.9145307979964912,
+          2.764330714729695,
+          0,
+          -4.251824082180349,
+          -22.018564132053967
+        ]
+      }
+    },
+    "query:妈": {
+      "source": "query",
+      "char": "妈",
+      "duration": 1.032,
+      "panda_shape": [
+        -2.242907924377647,
+        0.17419897185996547,
+        0.12227659182642014,
+        0,
+        -0.15787762193104982
+      ],
+      "praat": {
+        "frames": 39,
+        "span": 0.38000000000000006,
+        "shape": [
+          -2.3410665016599808,
+          0.26978475520544976,
+          0.17801043981515363,
+          0,
+          -0.11415740028667187
+        ]
+      }
+    },
+    "query:麻": {
+      "source": "query",
+      "char": "麻",
+      "duration": 1.0209166666666667,
+      "panda_shape": [
+        0,
+        -0.8994231189926865,
+        -0.6003560115075004,
+        1.5175845389312315,
+        5.505827333643779
+      ],
+      "praat": {
+        "frames": 42,
+        "span": 0.41000000000000003,
+        "shape": [
+          0,
+          -0.9678276895676561,
+          -0.9971795973404767,
+          0.8088767644652108,
+          4.413839778536655
+        ]
+      }
+    },
+    "query:马": {
+      "source": "query",
+      "char": "马",
+      "duration": 1.1254166666666667,
+      "panda_shape": [
+        3.4383724825585205,
+        1.6764534436035916,
+        -0.9116136659023653,
+        -13.055369100812555,
+        0
+      ],
+      "praat": {
+        "frames": 46,
+        "span": 0.48,
+        "shape": [
+          2.2869721965334975,
+          0.293127172403274,
+          -14.63196048510963,
+          -14.169450056852241,
+          0
+        ]
+      }
+    },
+    "query:骂": {
+      "source": "query",
+      "char": "骂",
+      "duration": 0.8642083333333334,
+      "panda_shape": null,
+      "praat": {
+        "frames": 17,
+        "span": 0.15999999999999998,
+        "shape": null
+      }
+    }
+  },
+  "isolated_same_tone_distance": {
+    "妈": {
+      "panda": 0.5751173975493867,
+      "praat": 0.784457509231027
+    },
+    "麻": {
+      "panda": 0.3206181788485335,
+      "praat": 1.053554313225975
+    },
+    "马": {
+      "panda": 5.620651992005813,
+      "praat": 8.666515948129987
+    },
+    "骂": {
+      "panda": null,
+      "praat": null
+    }
+  }
+}
