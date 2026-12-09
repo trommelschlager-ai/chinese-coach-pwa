@@ -51,7 +51,7 @@ jobs:
           for i in {1..20}; do curl -fsS http://localhost:5175/ >/dev/null && break; sleep 1; done
           PANDA_TEST_MIC_WAV=/tmp/panda-auto-mic.wav PANDA_TEST_EXPECTED_TEXT=你好 PANDA_TEST_REPEAT=1 node tests/panda-tone-auto-browser.mjs
           test "$(git hash-object assets/panda-ai-call-hint-voice-20261204/CH-026.mp3)" = "e78f9719c479b1e85916371e7c70ba5424eebc8a"
-          ffmpeg -nostdin -v error -i assets/panda-ai-call-hint-voice-20261204/CH-026.mp3 -af 'atrim=duration=0.72,adelay=200,apad=pad_dur=8' -t 8 -ar 48000 -ac 1 -c:a pcm_s16le /tmp/panda-auto-zao-mic.wav
+          ffmpeg -nostdin -v error -i assets/panda-ai-call-hint-voice-20261204/CH-026.mp3 -af 'atrim=duration=0.78,adelay=200,apad=pad_dur=8' -t 8 -ar 48000 -ac 1 -c:a pcm_s16le /tmp/panda-auto-zao-mic.wav
           PANDA_TEST_MIC_WAV=/tmp/panda-auto-zao-mic.wav PANDA_TEST_EXPECTED_TEXT=早上好 node tests/panda-tone-auto-browser.mjs
       - name: Publish separate automatic preview only after test success
         env:
