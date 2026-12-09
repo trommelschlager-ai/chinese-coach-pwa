@@ -45,7 +45,11 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::notice::Cloudflare deployment credentials are not configured in GitHub Actions."
             echo "CF_DEPLOY_BLOCKED"
-            exit 0
+            exit 1
+          fi
+          if ! [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]; then
+            echo "::error::Account ID must be a 32-character hexadecimal identifier."
+            exit 1
           fi
           npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars
           curl --silent --show-error --fail --max-time 20 https://panda-iflytek.anton-tuchinn.workers.dev/health | node --input-type=module -e 'import assert from "node:assert/strict";let s="";for await(const c of process.stdin)s+=c;const j=JSON.parse(s);assert.equal(j.version,"cf-pilot-20261209-1");assert.equal(j.assessmentEnabled,false);console.log("REMOTE_HEALTH_OK")'
