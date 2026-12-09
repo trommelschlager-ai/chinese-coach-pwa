@@ -46,17 +46,26 @@ area.addEventListener('submit',event=>{
 const views=[{type:'cover',render:cover},...Array.from({length:4},(_,i)=>({type:'phrase',i,render:()=>card(i)})),{type:'dialogue',i:0,render:()=>dialogue(0)},{type:'tone',render:tone},...Array.from({length:4},(_,k)=>({type:'phrase',i:k+4,render:()=>card(k+4)})),{type:'grammar',render:grammar},...d.builds.map((_,i)=>({type:'build',i,render:()=>build(i)})),...Array.from({length:cardCount-8},(_,k)=>({type:'phrase',i:k+8,render:()=>card(k+8)})),... [1,2].map(i=>({type:'dialogue',i,render:()=>dialogue(i)})),...d.listen.map((_,i)=>({type:'listen',i,render:()=>listen(i)})),...d.records.map((_,i)=>({type:'record',i,render:()=>record(i)})),{type:'finish',render:finish},{type:'ai',render:ai}];
 index=Math.max(0,Math.min(views.length-1,index));
 resume=Math.max(0,Math.min(views.length-1,resume));
+// An existing save at the old call-launch page resumes at the lesson results.
+if(lesson===3){if(views[index].type==='ai')index--;if(views[resume].type==='ai')resume--;}
+function goTo(target){
+ if(lesson===3&&views[target]?.type==='ai'){
+  stopVoice();clearRecord();
+  if(guided.openCall?.())return;
+ }
+ order=[];index=target;render();
+}
 function save(){try{localStorage.setItem(key,JSON.stringify({index:index||resume,answers,builds,attempts,heard,recorded,seen}))}catch{}}
 function markAudioFailure(){const v=views[index];if(v.type==='listen'){failedAudio[v.i]=true;next.disabled=false;msg('Не удалось загрузить запись. Задание можно пропустить; результат не засчитывается.')}else msg('Не удалось загрузить запись.')}
 function render(keepScroll=false){const scroll=keepScroll?area.scrollTop:0,v=views[index];stopVoice();clearRecord();if(v.type==='phrase'||v.type==='dialogue')seen[v.type+':'+v.i]=true;area.dataset.stage=v.type;area.dataset.item=String(v.i??0);area.innerHTML=v.render();$('app').classList.toggle('street-cover-visible',v.type==='cover');area.scrollTop=scroll;$('pg-counter').textContent=String(index+1).padStart(2,'0')+' / '+views.length;$('pg-progress').setAttribute('aria-valuemax',views.length);$('pg-progress').setAttribute('aria-valuenow',index+1);$('pg-progress-fill').style.width=100*(index+1)/views.length+'%';prev.disabled=index===0;next.hidden=v.type==='ai';next.textContent=v.type==='cover'?'Начать урок →':v.type==='finish'?'К Panda Street AI →':'Дальше →';next.disabled=(v.type==='build'&&!builds[v.i])||(v.type==='listen'&&hasAudio(words[d.listen[v.i]][0])&&answers[v.i]!==d.listen[v.i]&&!failedAudio[v.i]);save()}
 function play(zh){stopVoice();const clip=clipFor(zh);if(!clip){msg('Для этой фразы нужна утверждённая запись.');return}const token=voiceSeq;const a=new Audio(clip.src);voice=a;a.playbackRate=speed;a.preload='auto';a.preservesPitch=true;const fail=()=>{if(token===voiceSeq&&voice===a)markAudioFailure()};a.addEventListener('error',fail,{once:true});try{a.play()?.catch(fail)}catch(_){fail()}}
 
-next.onclick=()=>{if(!next.disabled&&index<views.length-1){order=[];index++;render()}};prev.onclick=()=>{if(index>0){order=[];index--;render()}};
+next.onclick=()=>{if(!next.disabled&&index<views.length-1)goTo(index+1)};prev.onclick=()=>{if(index>0){order=[];index--;render()}};
 area.addEventListener('change',e=>{if(e.target.id==='street-speed'){speed=Number(e.target.value);if(voice)voice.playbackRate=speed}});
 area.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=views[index],i=v.i;
 if(v.type==='cover'&&(b.hasAttribute('data-start')||b.dataset.stageJump)){
  const target=b.hasAttribute('data-start')?(resume||1):views.findIndex(view=>view.type===b.dataset.stageJump);
- if(target>0){index=target;order=[];render()}
+ if(target>0)goTo(target)
  return;
 }
 if(b.hasAttribute('data-street-hint')){area.querySelector('[data-street-model]').hidden=false;return}
