@@ -159,7 +159,7 @@ try{
 }catch{}
 // Starting from the cover replays a finished attempt, but leaves course unlocks and in-progress work intact.
 const coverEntry=new URL(location.href);
-if(isFamily&&coverEntry.searchParams.get('entry')==='cover-start'){
+if((isFamily||lesson===7)&&coverEntry.searchParams.get('entry')==='cover-start'){
  if(state.step===13&&state.done===true){const personal=state.personal;state=defaultState();state.personal=personal;}
  coverEntry.searchParams.delete('entry');
  try{history.replaceState(history.state,'',coverEntry)}catch{}
