@@ -62,7 +62,7 @@ const build=i=>{const [n,tokens]=d.builds[i];return title('Сборка · '+(i+
 const options=i=>{const n=d.listen[i];const a=[(n+3)%12,(n+7)%12];a.splice(i%3,0,n);return a};
 const listen=i=>{const n=d.listen[i],ready=hasAudio(words[n][0]);return title('Аудирование · '+(i+1)+'/5','Что ты услышал?')+'<div class="sheet exercise-card"><p>Послушай и выбери правильную фразу.</p><div class="wave-row">'+red(words[n][0],'Прослушать')+wave()+'</div>'+(ready?'<div class="choices">'+options(i).map(j=>'<button class="choice '+(answers[i]===j?(j===n?'correct':'wrong'):'')+'" data-answer="'+j+'" '+(!heard[i]?'disabled':'')+' aria-pressed="'+(answers[i]===j)+'">'+esc(words[j][0])+'</button>').join('')+'</div><p data-listen-instruction class="status">'+(answers[i]===undefined?(heard[i]?'Теперь выбери фразу.':'Сначала прослушай запись.'):answers[i]===n?'✓ Верно!':'Попробуй ещё раз.')+'</p>':'<p class="note">Запись отсутствует. Задание можно пропустить.</p>')+status()+'</div>'};
 const record=i=>{const w=words[d.records[i]];return title('Произношение · '+(i+1)+'/3','Повтори фразу')+'<div class="sheet record-card"><div class="hanzi" lang="zh-Hans">'+esc(w[0])+'</div><p class="py">'+esc(w[1])+'</p><p class="ru">'+esc(w[2])+'</p>'+audio(w[0])+'<div class="wave-row">'+wave()+'<button id="record-start" class="rec-mic" aria-label="Записать себя">'+mic+'</button><button id="record-stop" class="rec-mic" aria-label="Остановить запись" hidden>■</button>'+wave()+'</div><strong>Нажми и говори</strong><div class="recorder"><button id="record-listen" class="audio" hidden>▶ Послушать себя</button></div><p id="record-status" class="status" role="status">Автоматической оценки тонов пока нет.</p>'+status()+'</div>'};
-const finish=()=>{const rows=[['📖 Фразы',Object.keys(seen).filter(k=>k.startsWith('phrase:')).length,12],['💬 Диалоги',Object.keys(seen).filter(k=>k.startsWith('dialogue:')).length,3],['🎧 Аудирование',d.listen.filter((n,i)=>answers[i]===n).length,5],['🧩 Сборка фразы',Object.values(builds).filter(Boolean).length,3],['🎙 Записи голоса',Object.values(recorded).filter(Boolean).length,3]];return title('Итоги урока','Результаты урока')+'<div class="sheet finish-card"><img class="mascot" src="'+INNER.finish+'" alt="Панда поздравляет"><div class="result">'+rows.map(([n,v,m])=>'<div>'+n+'<b class="'+(v===m?'done':'todo')+'">'+v+'/'+m+(v===m?' ✓':'')+'</b></div>').join('')+'<div>Ошибочные попытки<b>'+Object.values(attempts).reduce((a,b)=>a+b,0)+'</b></div></div>'+(Object.values(attempts).some(n=>n>0)?'<details class="street-review"><summary>Повтори сложные задания</summary><div class="street-review-items">'+Object.keys(attempts).filter(k=>attempts[k]>0).map(k=>'<button class="mini" data-review="'+k+'">'+(k[0]==='l'?'Аудирование ':'Сборка ')+(Number(k.slice(1))+1)+'</button>').join('')+'</div></details>':'')+'<p class="note">'+(rows.every(x=>x[1]===x[2])?'Отлично! Все задания выполнены.':'Можно повторить задания для закрепления.')+'</p><button class="audio" id="repeat-course">↻ Повторить урок</button></div>'};
+const finish=()=>{const rows=[['📖 Фразы',Object.keys(seen).filter(k=>k.startsWith('phrase:')).length,12],['💬 Диалоги',Object.keys(seen).filter(k=>k.startsWith('dialogue:')).length,3],['🎧 Аудирование',d.listen.filter((n,i)=>answers[i]===n).length,5],['🧩 Сборка фразы',Object.values(builds).filter(Boolean).length,3],['🎙 Записи голоса',Object.values(recorded).filter(Boolean).length,3]];return title('Итоги урока','Результаты урока')+'<div class="sheet finish-card"><img class="mascot" src="'+INNER.finish+'" alt="Панда поздравляет"><div class="result">'+rows.map(([n,v,m])=>'<div>'+n+'<b class="'+(v===m?'done':'todo')+'">'+v+'/'+m+(v===m?' ✓':'')+'</b></div>').join('')+'<div>Ошибочные попытки<b>'+Object.values(attempts).reduce((a,b)=>a+b,0)+'</b></div></div>'+(Object.values(attempts).some(n=>n>0)?'<details class="street-review"><summary>Повтори сложные задания</summary><div class="street-review-items">'+Object.keys(attempts).filter(k=>attempts[k]>0).map(k=>'<button class="mini" data-review="'+k+'">'+(k[0]==='l'?'Аудирование ':'Сборка ')+(Number(k.slice(1))+1)+'</button>').join('')+'</div></details>':'')+'<p class="note">'+(rows.every(x=>x[1]===x[2])?'Отлично! Все задания выполнены.':'Можно повторить задания для закрепления.')+'</p><button class="audio" id="repeat-course">↻ Повторить урок</button>'+lessonExit()+'</div>'};
 const guided=course.conversation(lesson,d,esc,audio,status);
 const ai=()=>title('Panda Street AI','Поговори с Пандой')+(lesson===2?'<div class="street-ai-ready"><img class="street-ai-portrait" src="./assets/panda-street-call-incoming-approved.webp" width="673" height="558" decoding="async" alt="Панда в золотых очках">'+guided.render()+'</div>':guided.render());
 area.addEventListener('submit',event=>{
@@ -72,15 +72,50 @@ area.addEventListener('submit',event=>{
  else {area.querySelector('[data-street-model]').hidden=false;msg('Попробуй повторить фразу из подсказки.');$('street-reply').focus();}
 });
 const views=[{type:'cover',render:cover},...pairBlock(0),{type:'dialogue',i:0,render:()=>dialogue(0)},{type:'tone',render:tone},...pairBlock(4),{type:'grammar',render:grammar},...d.builds.map((_,i)=>({type:'build',i,render:()=>build(i)})),...pairBlock(8),... [1,2].map(i=>({type:'dialogue',i,render:()=>dialogue(i)})),...d.listen.map((_,i)=>({type:'listen',i,render:()=>listen(i)})),...d.records.map((_,i)=>({type:'record',i,render:()=>record(i)})),{type:'finish',render:finish},{type:'ai',render:ai}];
-if(lesson!==3){const requestedStage=new URLSearchParams(location.search).get('stage');if(requestedStage&&requestedStage!=='cover'){const target=views.findIndex(v=>v.type===requestedStage);if(target>0){index=target;side=0;}}}
+const params=new URLSearchParams(location.search),requestedStage=params.get('stage');
+if(lesson!==3&&requestedStage&&requestedStage!=='cover'&&requestedStage!=='ai'&&params.get('welcome')!=='1'){
+ const target=views.findIndex(v=>v.type===requestedStage);if(target>0){index=target;side=0;}
+}
 index=Math.max(0,Math.min(views.length-1,index));
 if(lesson===4&&new URLSearchParams(location.search).get('stage')==='one-tone')index=views.findIndex(v=>v.type==='tone');
+const finishIndex=views.findIndex(view=>view.type==='finish');
+const directCall=requestedStage==='ai'&&params.get('welcome')!=='1';
+if(views[index]?.type==='ai'||directCall)index=finishIndex;
+if(views[resume]?.type==='ai')resume=finishIndex;
+let skipNotice='';
+function canSkipAndUnlock(){
+ return d.builds.every((_,i)=>builds[i])&&d.listen.every((n,i)=>!hasAudio(words[n][0])||answers[i]===n||failedAudio[i]);
+}
+function lessonExit(){
+ if(!course.callGatePassed(lesson))return '';
+ return '<a class="street-gold-link" href="'+(lesson<7?course.lessonUrl(lesson+1):course.map)+'">'+(lesson<7?'Следующий урок →':'К карте курса →')+'</a>';
+}
+function skipCall(){
+ if(!course.completed(lesson)&&!course.skipped(lesson)){
+  if(!canSkipAndUnlock()){
+   skipNotice='Звонок можно пропустить. Для следующего урока закончи сборку фраз и аудирование.';
+   render();
+   return;
+  }
+  if(!course.skip(lesson)){skipNotice='Не удалось сохранить выбор. Проверь, разрешено ли сохранение на сайте.';render();return;}
+ }
+ skipNotice='';
+ goTo(finishIndex);
+}
+guided.setSkipHandler(skipCall);
+function goTo(target){
+ if(views[target]?.type==='ai'){
+  stopVoice();clearRecord();
+  if(guided.openCall(null,skipCall))return;
+ }
+ skipNotice=''; side=0; order=[];index=target;render();
+}
 function save(){try{localStorage.setItem(key,JSON.stringify({pairSwipeVersion:1,index,resume,side,resumeSide,answers,builds,attempts,heard,recorded,seen}))}catch{}}
 function markAudioFailure(){const v=views[index];if(v.type==='listen'){failedAudio[v.i]=true;next.disabled=false;msg('Не удалось загрузить запись. Задание можно пропустить; результат не засчитывается.')}else msg('Не удалось загрузить запись.')}
-function render(keepScroll=false){const v=views[index],scroll=keepScroll&&v.type!=='build'?area.scrollTop:0;stopVoice();clearRecord();if(v.type!=='phrase')side=0;if(v.type==='phrase'){seen['phrase:'+v.i]=true;seen['phrase:'+(v.i+1)]=true;if(side===1)seen['examples:'+v.i]=true}else if(v.type==='dialogue')seen[v.type+':'+v.i]=true;$('app').dataset.stage=v.type;area.className=v.type==='cover'?'':'content';area.dataset.stage=v.type;area.dataset.side=v.type==='phrase'?String(side):'0';if(index>0){resume=index;resumeSide=side;}area.dataset.item=String(v.i??0);area.innerHTML=v.render();$('app').classList.toggle('street-cover-visible',v.type==='cover');area.scrollTop=scroll;$('pg-counter').textContent=String(index+1).padStart(2,'0')+' / '+views.length;$('pg-progress').setAttribute('aria-valuemax',views.length);$('pg-progress').setAttribute('aria-valuenow',index+1);$('pg-progress-fill').style.width=100*(index+1)/views.length+'%';prev.disabled=index===0;next.hidden=v.type==='ai';next.textContent=v.type==='cover'?'▶ Начать':v.type==='finish'?'К Panda Street AI →':'Дальше →';next.disabled=(v.type==='build'&&!builds[v.i])||(v.type==='listen'&&hasAudio(words[d.listen[v.i]][0])&&answers[v.i]!==d.listen[v.i]&&!failedAudio[v.i]);save()}
+function render(keepScroll=false){const v=views[index],scroll=keepScroll&&v.type!=='build'?area.scrollTop:0;stopVoice();clearRecord();if(v.type!=='phrase')side=0;if(v.type==='phrase'){seen['phrase:'+v.i]=true;seen['phrase:'+(v.i+1)]=true;if(side===1)seen['examples:'+v.i]=true}else if(v.type==='dialogue')seen[v.type+':'+v.i]=true;$('app').dataset.stage=v.type;area.className=v.type==='cover'?'':'content';area.dataset.stage=v.type;area.dataset.side=v.type==='phrase'?String(side):'0';if(index>0){resume=index;resumeSide=side;}area.dataset.item=String(v.i??0);area.innerHTML=v.render()+(skipNotice?'<p class="note" role="status">'+esc(skipNotice)+'</p>':'');$('app').classList.toggle('street-cover-visible',v.type==='cover');area.scrollTop=scroll;$('pg-counter').textContent=String(index+1).padStart(2,'0')+' / '+views.length;$('pg-progress').setAttribute('aria-valuemax',views.length);$('pg-progress').setAttribute('aria-valuenow',index+1);$('pg-progress-fill').style.width=100*(index+1)/views.length+'%';prev.disabled=index===0;next.hidden=v.type==='ai';next.textContent=v.type==='cover'?'▶ Начать':v.type==='finish'?'К Panda Street AI →':'Дальше →';next.disabled=(v.type==='build'&&!builds[v.i])||(v.type==='listen'&&hasAudio(words[d.listen[v.i]][0])&&answers[v.i]!==d.listen[v.i]&&!failedAudio[v.i]);save()}
 function play(zh){stopVoice();const clip=clipFor(zh);if(!clip){msg('Для этой фразы нужна утверждённая запись.');return}const token=voiceSeq;const a=new Audio(clip.src);voice=a;a.playbackRate=speed;a.preload='auto';a.preservesPitch=true;const fail=()=>{if(token===voiceSeq&&voice===a)markAudioFailure();a.dispatchEvent(new Event('street-playback-failed'))};a.addEventListener('error',fail,{once:true});try{a.play()?.catch(fail)}catch(_){fail()}}
 
-next.onclick=()=>{if(!next.disabled&&index<views.length-1){side=0;order=[];index++;render()}};prev.onclick=()=>{if(index>0){side=0;order=[];index--;render()}};
+next.onclick=()=>{if(!next.disabled&&index<views.length-1)goTo(index+1)};prev.onclick=()=>{if(index>0)goTo(index-1)};
 function flipPair(value){if(views[index].type!=='phrase'||side===value)return false;side=value;render();return true}
 let gesture=null,suppressPairClickUntil=0;
 area.addEventListener('pointerdown',e=>{if(views[index].type!=='phrase'||e.isPrimary===false||e.button>0||e.target.closest('button,a,input,select'))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};});
@@ -93,9 +128,9 @@ area.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
 if(Date.now()<suppressPairClickUntil)return;
 if(b.dataset.pairSide!==undefined){flipPair(Number(b.dataset.pairSide));return}
 if(b.hasAttribute('data-map')){location.href='./panda-street-hsk1-map.html';return}
-if(b.hasAttribute('data-start')){index=resume>0?resume:1;side=resume>0?resumeSide:0;order=[];render();return}
+if(b.hasAttribute('data-start')){const target=resume>0?resume:1; if(views[target].type==='ai')goTo(target);else{skipNotice='';index=target;side=resume>0?resumeSide:0;order=[];render();}return}
 if(b.dataset.dialogue!==undefined){const start=index;for(const n of d.dialogs[Number(b.dataset.dialogue)]){if(index!==start)break;play(words[n][0]);const a=voice;if(!a)break;const token=voiceSeq;await new Promise(resolve=>{if(a.ended){resolve();return}for(const event of ['ended','pause','street-playback-failed'])a.addEventListener(event,resolve,{once:true});if(a.error)resolve()});if(index!==start||voiceSeq!==token)break;}return}
-if(b.dataset.stageJump){const target=views.findIndex(x=>x.type===b.dataset.stageJump);if(target>=0){index=target;side=0;order=[];render()}return}
+if(b.dataset.stageJump){const target=views.findIndex(x=>x.type===b.dataset.stageJump);if(target>=0)goTo(target);return}
 if(b.hasAttribute('data-street-hint')){area.querySelector('[data-street-model]').hidden=false;return}
 if(b.hasAttribute('data-street-save')){if(course.complete(lesson))render();else msg('Не удалось сохранить прогресс.');return}
 if(b.dataset.say){play(b.dataset.say);if(v.type==='listen'){const a=voice;if(a)a.addEventListener('playing',()=>{if(views[index]!==v)return;heard[i]=true;const instruction=area.querySelector('[data-listen-instruction]');if(instruction&&answers[i]===undefined)instruction.textContent='Теперь выбери фразу.';area.querySelectorAll('[data-answer]').forEach(x=>x.disabled=false);save()},{once:true})}return}
@@ -117,4 +152,9 @@ if(b.id==='record-stop'){stopRecord();b.hidden=true;$('record-start').hidden=fal
 if(b.id==='record-listen'&&recordUrl){stopVoice();voice=new Audio(recordUrl);voice.play().catch(()=>msg('Не удалось воспроизвести твою запись.'))}});
 window.addEventListener('pagehide',()=>{stopVoice();clearRecord()});document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice();stopRecord()}});
 render();
+if(directCall){
+ const open=()=>goTo(views.findIndex(view=>view.type==='ai'));
+ if(window.PandaStreetSharedCall)open();
+ else document.addEventListener('DOMContentLoaded',open,{once:true});
+}
 })();

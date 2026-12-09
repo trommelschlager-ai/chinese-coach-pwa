@@ -1,5 +1,6 @@
 (() => {
   const key = 'panda-street-hsk1-completed-dialogues';
+  const skipKey = 'panda-street-hsk1-skipped-dialogues';
   const map = './panda-street-hsk1-map.html';
   const lessonUrl = lesson => './panda-street-slang-lesson' + lesson + '-preview.html?welcome=1';
 
@@ -11,9 +12,22 @@
     }
   }
 
+  function skipped(lesson) {
+    try { return localStorage.getItem(skipKey + ':' + lesson) === '1'; }
+    catch { return false; }
+  }
+
+  function skip(lesson) {
+    if (!unlocked(lesson)) return false;
+    try { localStorage.setItem(skipKey + ':' + lesson, '1'); return skipped(lesson); }
+    catch { return false; }
+  }
+
+  const callGatePassed = lesson => completed(lesson) || skipped(lesson);
+
   function unlocked(lesson) {
     for (let previous = 1; previous < lesson; previous++) {
-      if (!completed(previous)) return false;
+      if (!callGatePassed(previous)) return false;
     }
     return lesson >= 1 && lesson <= 7;
   }
@@ -124,7 +138,7 @@
       return true;
     }
 
-    function openCall(card=null) {
+    function openCall(card=null, onSkip=null) {
       if(!exchanges.length)return false;
       const ui=window.PandaStreetSharedCall;
       if(!ui){if(card)card.outerHTML=render(true);return false}
@@ -156,16 +170,19 @@
         repeat();
       }
       ui.start();
-      ui.mount({phase:'incoming',close,accept:next});
+      ui.mount({phase:'incoming',close,accept:next,skip:onSkip});
       return true;
     }
 
+    let skipByController = null;
+    function setSkipHandler(handler) { skipByController = handler; }
+
     document.addEventListener('click', event => {
       const card=event.target.closest('button[data-street-open-call]')?.closest('.street-conversation');
-      if(card)openCall(card);
+      if(card)openCall(card,skipByController);
     });
-    return { render, answer, openCall };
+    return { render, answer, openCall, setSkipHandler };
   }
 
-  window.PandaStreetCourseProgress = { completed, unlocked, complete, map, lessonUrl, conversation };
+  window.PandaStreetCourseProgress = { completed, skipped, skip, callGatePassed, unlocked, complete, map, lessonUrl, conversation };
 })();

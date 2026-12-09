@@ -34,7 +34,7 @@ const build=i=>{const [n,tokens]=d.builds[i];return title('Сборка · '+(i+
 const options=i=>{const n=d.listen[i];const a=[(n+3)%cardCount,(n+7)%cardCount];a.splice(i%3,0,n);return a};
 const listen=i=>{const n=d.listen[i],ready=hasAudio(words[n][0]);return title('Аудирование · '+(i+1)+'/5','Что ты услышал?',ready?'Слушай и выбери правильную фразу.':'Запись ещё не загружена. Это задание можно пропустить.')+'<div class="sheet">'+audio(words[n][0],'Слушать запись')+status()+(ready?'<div class="street-standard-choices">'+options(i).map(j=>'<button class="secondary" data-answer="'+j+'" '+(!heard[i]?'disabled':'')+' aria-pressed="'+(answers[i]===j)+'">'+esc(words[j][0])+'</button>').join('')+'</div><p data-listen-instruction class="mini-desc">'+(answers[i]===undefined?(heard[i]?'Теперь выбери фразу.':'Сначала прослушай запись.'):answers[i]===n?'✓ Верно!':'Попробуй ещё раз.')+'</p>':'<p class="note">Не засчитывается как выполненное аудирование.</p>')+'</div>'};
 const record=i=>title('Произношение · '+(i+1)+'/3','Запиши свой голос','Повтори фразу три раза и сравни себя с образцом.')+phrase(words[d.records[i]])+'<div class="sheet"><div class="recorder pg-v416-hello-recorder"><button id="record-start">🎙 Записать себя</button><button id="record-stop" hidden>■ Стоп</button><button id="record-listen" hidden>▶ Мой голос</button></div><p id="record-status" role="status">Автоматической оценки тонов пока нет.</p></div>';
-const finish=()=>title('Итоги','Результаты урока')+'<div class="sheet">'+art+'<p class="translation">Фразы просмотрены: '+Object.keys(seen).filter(k=>k.startsWith('phrase:')).length+'/'+cardCount+'</p><p>Диалоги просмотрены: '+Object.keys(seen).filter(k=>k.startsWith('dialogue:')).length+'/3</p><p>Аудирование: '+d.listen.filter((n,i)=>answers[i]===n).length+'/5</p><p>Сборка: '+Object.values(builds).filter(Boolean).length+'/3</p><p>Записи себя: '+Object.values(recorded).filter(Boolean).length+'/3</p><p>Ошибочные попытки: '+Object.values(attempts).reduce((a,b)=>a+b,0)+'</p>'+(Object.keys(attempts).length?'<div class="street-review"><strong>Повтори сложные задания</strong>'+Object.keys(attempts).filter(k=>attempts[k]>0).map(k=>'<button class="secondary" data-review="'+k+'">'+(k[0]==='l'?'Аудирование ':'Сборка ')+(Number(k.slice(1))+1)+'</button>').join('')+'</div>':'')+(lesson===3?'<p class="note">Тоны твоих записей не оценены.</p>':'<p class="note">Не все записи доступны. Тоны не оценены.</p>')+'<button class="pg-end-repeat" id="repeat-course">↻ Повторить урок</button></div>';
+const finish=()=>title('Итоги','Результаты урока')+'<div class="sheet">'+art+'<p class="translation">Фразы просмотрены: '+Object.keys(seen).filter(k=>k.startsWith('phrase:')).length+'/'+cardCount+'</p><p>Диалоги просмотрены: '+Object.keys(seen).filter(k=>k.startsWith('dialogue:')).length+'/3</p><p>Аудирование: '+d.listen.filter((n,i)=>answers[i]===n).length+'/5</p><p>Сборка: '+Object.values(builds).filter(Boolean).length+'/3</p><p>Записи себя: '+Object.values(recorded).filter(Boolean).length+'/3</p><p>Ошибочные попытки: '+Object.values(attempts).reduce((a,b)=>a+b,0)+'</p>'+(Object.keys(attempts).length?'<div class="street-review"><strong>Повтори сложные задания</strong>'+Object.keys(attempts).filter(k=>attempts[k]>0).map(k=>'<button class="secondary" data-review="'+k+'">'+(k[0]==='l'?'Аудирование ':'Сборка ')+(Number(k.slice(1))+1)+'</button>').join('')+'</div>':'')+(lesson===3?'<p class="note">Тоны твоих записей не оценены.</p>':'<p class="note">Не все записи доступны. Тоны не оценены.</p>')+'<button class="pg-end-repeat" id="repeat-course">↻ Повторить урок</button>'+lessonExit()+'</div>';
 const guided=course.conversation(lesson,d,esc,audio,status);
 const ai=()=>title('Panda Street AI','Поговори с Пандой')+guided.render();
 area.addEventListener('submit',event=>{
@@ -46,21 +46,45 @@ area.addEventListener('submit',event=>{
 const views=[{type:'cover',render:cover},...Array.from({length:4},(_,i)=>({type:'phrase',i,render:()=>card(i)})),{type:'dialogue',i:0,render:()=>dialogue(0)},{type:'tone',render:tone},...Array.from({length:4},(_,k)=>({type:'phrase',i:k+4,render:()=>card(k+4)})),{type:'grammar',render:grammar},...d.builds.map((_,i)=>({type:'build',i,render:()=>build(i)})),...Array.from({length:cardCount-8},(_,k)=>({type:'phrase',i:k+8,render:()=>card(k+8)})),... [1,2].map(i=>({type:'dialogue',i,render:()=>dialogue(i)})),...d.listen.map((_,i)=>({type:'listen',i,render:()=>listen(i)})),...d.records.map((_,i)=>({type:'record',i,render:()=>record(i)})),{type:'finish',render:finish},{type:'ai',render:ai}];
 index=Math.max(0,Math.min(views.length-1,index));
 resume=Math.max(0,Math.min(views.length-1,resume));
-// An existing save at the old call-launch page resumes at the lesson results.
-if(lesson===3){if(views[index].type==='ai')index--;if(views[resume].type==='ai')resume--;}
-function goTo(target){
- if(lesson===3&&views[target]?.type==='ai'){
-  stopVoice();clearRecord();
-  if(guided.openCall?.())return;
+const params=new URLSearchParams(location.search),requestedStage=params.get('stage');
+const finishIndex=views.findIndex(view=>view.type==='finish');
+const directCall=requestedStage==='ai'&&params.get('welcome')!=='1';
+if(views[index]?.type==='ai'||directCall)index=finishIndex;
+if(views[resume]?.type==='ai')resume=finishIndex;
+let skipNotice='';
+function canSkipAndUnlock(){
+ return d.builds.every((_,i)=>builds[i])&&d.listen.every((n,i)=>!hasAudio(words[n][0])||answers[i]===n||failedAudio[i]);
+}
+function lessonExit(){
+ if(!course.callGatePassed(lesson))return '';
+ return '<a class="street-gold-link" href="'+(lesson<7?course.lessonUrl(lesson+1):course.map)+'">'+(lesson<7?'Следующий урок →':'К карте курса →')+'</a>';
+}
+function skipCall(){
+ if(!course.completed(lesson)&&!course.skipped(lesson)){
+  if(!canSkipAndUnlock()){
+   skipNotice='Звонок можно пропустить. Для следующего урока закончи сборку фраз и аудирование.';
+   render();
+   return;
+  }
+  if(!course.skip(lesson)){skipNotice='Не удалось сохранить выбор. Проверь, разрешено ли сохранение на сайте.';render();return;}
  }
- order=[];index=target;render();
+ skipNotice='';
+ goTo(finishIndex);
+}
+guided.setSkipHandler(skipCall);
+function goTo(target){
+ if(views[target]?.type==='ai'){
+  stopVoice();clearRecord();
+  if(guided.openCall(null,skipCall))return;
+ }
+ skipNotice=''; order=[];index=target;render();
 }
 function save(){try{localStorage.setItem(key,JSON.stringify({index:index||resume,answers,builds,attempts,heard,recorded,seen}))}catch{}}
 function markAudioFailure(){const v=views[index];if(v.type==='listen'){failedAudio[v.i]=true;next.disabled=false;msg('Не удалось загрузить запись. Задание можно пропустить; результат не засчитывается.')}else msg('Не удалось загрузить запись.')}
-function render(keepScroll=false){const scroll=keepScroll?area.scrollTop:0,v=views[index];stopVoice();clearRecord();if(v.type==='phrase'||v.type==='dialogue')seen[v.type+':'+v.i]=true;area.dataset.stage=v.type;area.dataset.item=String(v.i??0);area.innerHTML=v.render();$('app').classList.toggle('street-cover-visible',v.type==='cover');area.scrollTop=scroll;$('pg-counter').textContent=String(index+1).padStart(2,'0')+' / '+views.length;$('pg-progress').setAttribute('aria-valuemax',views.length);$('pg-progress').setAttribute('aria-valuenow',index+1);$('pg-progress-fill').style.width=100*(index+1)/views.length+'%';prev.disabled=index===0;next.hidden=v.type==='ai';next.textContent=v.type==='cover'?'Начать урок →':v.type==='finish'?'К Panda Street AI →':'Дальше →';next.disabled=(v.type==='build'&&!builds[v.i])||(v.type==='listen'&&hasAudio(words[d.listen[v.i]][0])&&answers[v.i]!==d.listen[v.i]&&!failedAudio[v.i]);save()}
+function render(keepScroll=false){const scroll=keepScroll?area.scrollTop:0,v=views[index];stopVoice();clearRecord();if(v.type==='phrase'||v.type==='dialogue')seen[v.type+':'+v.i]=true;area.dataset.stage=v.type;area.dataset.item=String(v.i??0);area.innerHTML=v.render()+(skipNotice?'<p class="note" role="status">'+esc(skipNotice)+'</p>':'');$('app').classList.toggle('street-cover-visible',v.type==='cover');area.scrollTop=scroll;$('pg-counter').textContent=String(index+1).padStart(2,'0')+' / '+views.length;$('pg-progress').setAttribute('aria-valuemax',views.length);$('pg-progress').setAttribute('aria-valuenow',index+1);$('pg-progress-fill').style.width=100*(index+1)/views.length+'%';prev.disabled=index===0;next.hidden=v.type==='ai';next.textContent=v.type==='cover'?'Начать урок →':v.type==='finish'?'К Panda Street AI →':'Дальше →';next.disabled=(v.type==='build'&&!builds[v.i])||(v.type==='listen'&&hasAudio(words[d.listen[v.i]][0])&&answers[v.i]!==d.listen[v.i]&&!failedAudio[v.i]);save()}
 function play(zh){stopVoice();const clip=clipFor(zh);if(!clip){msg('Для этой фразы нужна утверждённая запись.');return}const token=voiceSeq;const a=new Audio(clip.src);voice=a;a.playbackRate=speed;a.preload='auto';a.preservesPitch=true;const fail=()=>{if(token===voiceSeq&&voice===a)markAudioFailure()};a.addEventListener('error',fail,{once:true});try{a.play()?.catch(fail)}catch(_){fail()}}
 
-next.onclick=()=>{if(!next.disabled&&index<views.length-1)goTo(index+1)};prev.onclick=()=>{if(index>0){order=[];index--;render()}};
+next.onclick=()=>{if(!next.disabled&&index<views.length-1)goTo(index+1)};prev.onclick=()=>{if(index>0)goTo(index-1)};
 area.addEventListener('change',e=>{if(e.target.id==='street-speed'){speed=Number(e.target.value);if(voice)voice.playbackRate=speed}});
 area.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=views[index],i=v.i;
 if(v.type==='cover'&&(b.hasAttribute('data-start')||b.dataset.stageJump)){
@@ -89,4 +113,9 @@ if(b.id==='record-stop'){stopRecord();b.hidden=true;$('record-start').hidden=fal
 if(b.id==='record-listen'&&recordUrl){stopVoice();voice=new Audio(recordUrl);voice.play().catch(()=>msg('Не удалось воспроизвести твою запись.'))}});
 window.addEventListener('pagehide',()=>{stopVoice();clearRecord()});document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice();stopRecord()}});
 render();
+if(directCall){
+ const open=()=>goTo(views.findIndex(view=>view.type==='ai'));
+ if(window.PandaStreetSharedCall)open();
+ else document.addEventListener('DOMContentLoaded',open,{once:true});
+}
 })();
