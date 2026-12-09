@@ -102,12 +102,13 @@ async function mount(){
   const heardKey=replyKey(heard);
   const reviewedReply=heardKey?guidedHsk1Replies.find(item=>replyKey(item.zh)===heardKey):null;
   const target=heard?(callToneTarget(heard)??(reviewedReply&&{zh:reviewedReply.zh,syllables:reviewedReply.syllables.map(s=>({...s,lexical:s.expected}))})):null;
-  const guideOnly=!!target&&result.status!=='off'&&result.status!=='recording'&&!result.syllables?.some(s=>s.shape?.some(Number.isFinite));
+  const auto=bridge()?.callPilot?.automaticTone?.()===true;
+  const guideOnly=!(auto&&['processing','measured'].includes(result.status))&&!!target&&result.status!=='off'&&result.status!=='recording'&&!result.syllables?.some(s=>s.shape?.some(Number.isFinite));
   const pendingVoice=!!busy||!!bridge()?.snapshot()?.active||['recording','processing'].includes(result.status);
-  const key=JSON.stringify([result,target?.zh||'']);
+  const key=JSON.stringify([result,target?.zh||'',auto]);
   if(key===toneKey){const btn=tonePanel.querySelector('.pgc-tone-record-again');if(btn)btn.disabled=pendingVoice;return;}
   toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.dataset.guideOnly=String(guideOnly);
-  tonePanel.hidden=!guideOnly&&(!['measured','unavailable'].includes(result.status)||(result.status==='unavailable'&&!result.manual&&['bridge-unavailable','text-only','cancelled','recognition-only'].includes(result.reason)));
+  tonePanel.hidden=!guideOnly&&(!['measured','unavailable',...(auto?['processing']:[])].includes(result.status)||(result.status==='unavailable'&&!result.manual&&['bridge-unavailable','text-only','cancelled','recognition-only'].includes(result.reason)));
   const footer=tonePanel.closest('.pgc-ref-response');
   if(footer&&!tonePanel.hidden)requestAnimationFrame(()=>{footer.scrollTop=footer.scrollHeight;});
   const stateText=({idle:'ожидаю голосовой ответ',recording:'говори сейчас…',processing:'анализ…',measured:'контуры готовы',off:'выключено'}[result.status]||reasons[result.reason]||'нет надёжного сигнала');
@@ -115,7 +116,7 @@ async function mount(){
   if(guideOnly){
    label.textContent='Тоны образца · '+target.zh;
    const heads=el('div','pgc-tone-guide-head');heads.append(label);
-   const again=el('button','pgc-tone-record-again','Записать тоны');again.type='button';again.disabled=pendingVoice;again.hidden=!!reviewedReply&&!callToneTarget(heard);
+   const again=el('button','pgc-tone-record-again','Записать тоны');again.type='button';again.disabled=pendingVoice;again.hidden=auto||!!reviewedReply&&!callToneTarget(heard);
    again.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active)return;closeComposer();p.recordTone?.(target.zh,true);};
    heads.append(again);tonePanel.append(heads);
    const guide=el('div','pgc-tone-row');guide.dataset.toneCount=String(target.syllables.length);
@@ -141,7 +142,7 @@ async function mount(){
   }
   const addTest=parent=>{const test=el('button','pgc-tone-sample','Отдельный тест: 你好');test.type='button';test.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active){label.textContent='Panda Tone AI · дождись окончания реплики';return;}if(toneDialog.open)toneDialog.close();closeComposer();p.recordTone?.('你好');};parent.append(test)};
   if(result.status==='unavailable'){
-   const actions=el('div','pgc-tone-actions');addTest(actions);if(result.status==='unavailable'){const details=el('button','pgc-tone-sample','Детали');details.type='button';details.onclick=openTone;actions.append(details)}tonePanel.append(actions);
+   const actions=el('div','pgc-tone-actions');if(!auto)addTest(actions);if(result.status==='unavailable'){const details=el('button','pgc-tone-sample','Детали');details.type='button';details.onclick=openTone;actions.append(details)}tonePanel.append(actions);
   }
   if(result.evidencePilot&&result.syllables?.some(s=>s.evidenceState==='review')){
    const notice=()=>el('p','pgc-tone-info','Некоторые контуры нестабильны. Это не ошибка произношения; оценки нет.');

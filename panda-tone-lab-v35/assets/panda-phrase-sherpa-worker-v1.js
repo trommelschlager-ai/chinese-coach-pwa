@@ -2,7 +2,7 @@
 // Official sherpa-onnx v1.12.36 WASM API. Model is in same-origin .data.
 'use strict';
 let recognizer=null;
-const folder=new URL('https://raw.githubusercontent.com/trommelschlager-ai/chinese-coach-pwa/e4dcdd9af7b690b85a991961773daa5f56628e1d/',self.location.href);
+const folder=new URL('./panda-sherpa-v34/',self.location.href);
 var Module={
  locateFile:(path)=>new URL(path,folder).href,
  print:()=>{},printErr:()=>{},

@@ -38,14 +38,16 @@ export async function transcribeBeginnerReserve(blob){
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
  return localTranscript(result.text);
 }
-export function recordBeginnerReserve(){
+export function recordBeginnerReserve({autoStop=false}={}){
  let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,stopping=false,resolve,reject;
  const result=new Promise((ok,no)=>{resolve=ok;reject=no});
- const release=()=>{clearTimeout(stopTimer);stream?.getTracks().forEach(t=>t.stop());};
+ let vadTimer=0,ctx=null,source=null;
+ const release=()=>{clearTimeout(stopTimer);clearInterval(vadTimer);try{source?.disconnect()}catch{};if(ctx)ctx.close().catch(()=>{});ctx=null;stream?.getTracks().forEach(t=>t.stop());};
  const settle=(value,error)=>{if(settled)return;settled=true;chunks=[];release();if(error)reject(error);else resolve(value)};
  const stop=()=>{if(settled||stopping)return;stopping=true;clearTimeout(stopTimer);
   if(!rec){settle(null);return;}
   if(rec.state==='inactive'){settle(null);return;}
+  clearInterval(vadTimer);
   try{rec.stop();stopTimer=setTimeout(()=>settle(null,Error('recorder-stop-timeout')),1800)}catch(e){settle(null,e)}
  };
  const cancel=()=>{settle(null);try{if(rec&&rec.state!=='inactive')rec.stop()}catch{}};
@@ -60,7 +62,12 @@ export function recordBeginnerReserve(){
    rec.ondataavailable=e=>{if(!settled&&e.data?.size)chunks.push(e.data)};
    rec.onerror=()=>settle(null,Error('recorder-error'));
    rec.onstop=()=>settle(new Blob(chunks,{type:rec.mimeType}));
-   rec.start(160);stopTimer=setTimeout(stop,9000);return true;
+   rec.start(160);stopTimer=setTimeout(stop,9000);
+   if(autoStop){try{
+    const C=window.AudioContext||window.webkitAudioContext;ctx=new C();source=ctx.createMediaStreamSource(stream);const analyser=ctx.createAnalyser();analyser.fftSize=1024;source.connect(analyser);const buf=new Float32Array(analyser.fftSize);let voiced=0,lastVoice=0;const started=performance.now();ctx.resume().catch(()=>{});
+    vadTimer=setInterval(()=>{if(settled||stopping)return;analyser.getFloatTimeDomainData(buf);let sum=0;for(const v of buf)sum+=v*v;const rms=Math.sqrt(sum/buf.length),now=performance.now();if(rms>.012){voiced++;lastVoice=now;}if(voiced>=3&&now-started>750&&now-lastVoice>=700)stop();},50);
+   }catch{/* The hard timeout and manual Stop remain available. */}}
+   return true;
   }catch{settle(null);return false;}finally{clearTimeout(timer)}
  })();
  return Object.freeze({ready,result,stop,cancel});

@@ -1,0 +1,64 @@
+name: Panda Tone automatic Android recording preview
+on:
+  push:
+    branches: [experiment/iflytek-call-pilot-20261209]
+    paths:
+      - '.github/workflows/panda-tone-auto-preview.yml'
+      - 'scripts/package-panda-tone-auto.py'
+      - 'tests/panda-tone-auto-browser.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: panda-tone-auto-preview
+  cancel-in-progress: false
+jobs:
+  test-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore original tested package and pinned local model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/panda-phone-artifact
+          gh run download 48372874000 --repo "$GITHUB_REPOSITORY" --name panda-tone-phone-package --dir /tmp/panda-phone-artifact
+          python3 scripts/package-panda-tone-auto.py
+      - run: node --check assets/panda-hsk2-preview-core-v1.mjs && node --check assets/panda-ai-beginner-speech-v1.mjs && node --check assets/panda-ai-call-pilot-v1.mjs
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test a single spoken answer with real local ASR
+        run: |
+          set -euo pipefail
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          test "$(git hash-object assets/lesson1-xiaoxiao-v260/nihao.mp3)" = fe68ba5a7ac0f0b0b8e35f35bcc984c5944503c0
+          ffmpeg -nostdin -v error -i assets/lesson1-xiaoxiao-v260/nihao.mp3 -af 'adelay=400,apad' -t 8 -ar 48000 -ac 1 -c:a pcm_s16le /tmp/panda-auto-mic.wav
+          python3 -m http.server 5175 --bind 127.0.0.1 --directory cloudflare/panda-tone-phone-auto/site >/tmp/panda-auto-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://localhost:5175/ >/dev/null && break; sleep 1; done
+          PANDA_TEST_MIC_WAV=/tmp/panda-auto-mic.wav node tests/panda-tone-auto-browser.mjs
+      - name: Publish separate automatic preview only after test success
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: cloudflare/panda-tone-phone-auto
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          code="$(curl -sS --max-time 20 -o /tmp/panda-auto-existing.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/panda-tone-phone-auto-20261209")"
+          test "$code" = 404
+          npx --yes wrangler@4.50.0 deploy --config wrangler.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-tone-auto-check
+          path: qa/panda-tone-auto/
+          if-no-files-found: warn

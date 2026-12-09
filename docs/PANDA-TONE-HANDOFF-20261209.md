@@ -50,3 +50,5 @@
 - Found repository's existing Cloudflare deployment mechanism; added separate assets-only Worker deployment for pinned verified package. Name panda-tone-phone-ef930f5b, no overwrite of existing services, no iFLYTEK calls or production change. Check actual deployment workflow result before sharing HTTPS URL; phone test remains pending.
 
 - Separate static Worker deployed successfully in 48382471228; 153 assets uploaded. Bulk HTTPS check returned unidentified 404; new read-only HTTPS verification workflow logs exact failing paths and tests actual call origin. No redeploy or production change. Phone test not complete.
+
+- Owner phone screenshots confirm measured contours but Android ordinary speech currently disables parallel capture. Added opt-in toneAuto=1 single recording with pinned local ASR and silence stop, same clip for F0, automatic inline display, unverified text confirmation retained. Separate new Worker only after real local-ASR virtual-mic test. No production changes or vendor calls. Test and deployment pending. Prior HTTPS 153/153 assets passed; three absent routes returned 403 (not 404); both live browser scenarios passed.
