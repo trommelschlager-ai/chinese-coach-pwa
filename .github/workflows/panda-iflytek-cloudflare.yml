@@ -30,6 +30,22 @@ jobs:
           mkdir -p public/pilot public/assets
           cp ../../panda-iflytek-call-pilot/index.html public/pilot/index.html
           cp ../../assets/panda-street-call-{incoming,active}-approved.webp public/assets/
+          mkdir -p public/diagnostic/modules
+          cp ../../panda-iflytek-call-pilot/diagnostic/{index.html,diagnostic.mjs} public/diagnostic/
+          for file in panda-tone-validator-v6 panda-tone-validator-context-v01 panda-tone-validator-bridge-v02 panda-pitch-v5-fusion panda-pitch-v5-hann panda-pitch-v4-harmonic panda-pitch-v5-strict; do
+            cp "../../panda-tone-lab-v35/assets/$file.mjs" "public/diagnostic/modules/$file.mjs"
+          done
+          node --check public/diagnostic/diagnostic.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {analyzePrompt} from './public/diagnostic/modules/panda-tone-validator-v6.mjs';
+          const rate=16000, samples=Float32Array.from({length:rate},(_,i)=>.15*Math.sin(2*Math.PI*180*i/rate));
+          const result=analyzePrompt({sampleRate:rate,getChannelData:()=>samples},['妈']);
+          assert.equal(result.grade,null);
+          assert(result.points.length>10);
+          assert(result.points.every(p=>Number.isFinite(p.hz)&&p.hz>0));
+          console.log('LOCAL_F0_MODULE_OK no vendor requests');
+          JS
           node --check worker.mjs
           node --input-type=module <<'JS'
           import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
@@ -83,6 +99,11 @@ jobs:
             sleep 5
           done
           test "$page_ready" = 1
+          curl -fsSL --retry 4 --retry-all-errors --max-time 15 https://panda-iflytek.anton-tuchinn.workers.dev/diagnostic/index.html -o /tmp/panda-diagnostic.html
+          grep -q 'локальная диагностика v1' /tmp/panda-diagnostic.html
+          curl -fsS --max-time 15 https://panda-iflytek.anton-tuchinn.workers.dev/diagnostic/diagnostic.mjs -o /tmp/panda-diagnostic.mjs
+          cmp /tmp/panda-diagnostic.mjs public/diagnostic/diagnostic.mjs
+          echo LOCAL_DIAGNOSTIC_DEPLOYED
           for name in incoming active; do
             curl -fsS --max-time 15 "https://panda-iflytek.anton-tuchinn.workers.dev/assets/panda-street-call-${name}-approved.webp" -o "/tmp/panda-${name}.webp"
             cmp "/tmp/panda-${name}.webp" "public/assets/panda-street-call-${name}-approved.webp"
