@@ -19,3 +19,11 @@
 4. Без надёжных меток ошибок ученика и проверки текста не включать красные отметки/автоматическую оценку. При недостаточной достоверности показывать только контур, не штрафовать прогресс. Утверждённые голоса Yunjian и остальные аудио, дизайн, уроки не менять.
 ## Что не закончено
 Достоверное распознавание ошибок тонов в связной речи, независимая разметка слогов ученика и интеграция в Panda AI/Street. Нет фоновой работы ChatGPT; статус Actions проверять непосредственно. Изменения сделаны только в исследовательской ветке.
+
+
+## Continuation after the original handoff (2026-12-09)
+- Frozen baseline archived in qa/panda-tone-frozen-20261209 and docs/panda-tone-frozen-baseline-20261209.md.
+- Fixed-boundary diagnostic run 48253249115 success: V6 proxy 18/36 false accepts for each boundary, V7/V7.1 abstained. See docs/panda-tone-fixed-boundary-results-20261209.md.
+- Reference interval audit run 48254448688 success: full isolated references reduced false accepts 18/36 to 3/36 on dependent fixture slots, with 36/48 abstentions. No production readiness. See docs/panda-tone-reference-interval-results-20261209.md.
+- Cross-source run 48255004605 failed due to missing ffmpeg; workflow fixed at 9af7834dc8d5d950d1ab370d696baf6906836ebb; retry 48256625836 in progress when recorded. Verify actual result before conclusions.
+- Added separate research context contract test and docs/panda-tone-context-contract-20261209.md. Tests are not acoustic validation. Next: read cross-source and context run results, then validate contextual acoustic evidence and independent learner errors before any grading. No production changes or new iFLYTEK calls.

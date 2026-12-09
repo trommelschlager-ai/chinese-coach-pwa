@@ -1,0 +1,24 @@
+name: Panda Tone context contract
+on:
+  push:
+    branches: [experiment/iflytek-call-pilot-20261209]
+    paths:
+      - 'scripts/test-panda-context-contract.mjs'
+      - '.github/workflows/panda-tone-context-contract.yml'
+      - 'panda-tone-lab-v35/assets/panda-tone-validator-context-v01.mjs'
+      - 'panda-tone-lab-v35/assets/panda-tone-validator-bridge-v02.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-panda-context-contract.mjs
