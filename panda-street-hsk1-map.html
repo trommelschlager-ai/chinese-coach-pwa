@@ -31,7 +31,7 @@ body{font-family:system-ui,sans-serif;color:#2b103f}
     <a class="cover-hit" id="street-home-start" href="./panda-street-slang-lesson1-preview.html?welcome=1" aria-label="Начать" style="--x:3.35648%;--y:84.24479%;--w:93.40278%;--h:6.96615%;--radius:999px"></a>
   </nav>
 </main>
-<script src="./assets/panda-street-course-progress.js"></script>
+<script src="./assets/panda-street-course-progress.js?v=street-call-direct-v2"></script>
 <script>
 (()=>{'use strict';
 const lesson1='./panda-street-slang-lesson1-preview.html',lesson2='./panda-street-slang-lesson2-preview.html';
@@ -41,7 +41,7 @@ function showLessons(heading, opener) {
   const rows=pages.map(([num,title,href])=>({
     title,href,locked:!window.PandaStreetCourseProgress.unlocked(Number(num))
   }));
-  popup.open(heading,rows,rows.some(row=>row.locked)?'Следующий урок откроется после разговора с Пандой.':'',opener);
+  popup.open(heading,rows,rows.some(row=>row.locked)?'Чтобы открыть следующий урок, выполни задания. Звонок можно пропустить.':'',opener);
 }
 document.querySelectorAll('[data-lessons]').forEach(button=>button.addEventListener('click',()=>showLessons(button.dataset.lessons,button)));
 const fullList=document.getElementById('fullstreet-list');
@@ -51,7 +51,7 @@ try {
  for(let n=7;n>=1;n--){
   if(!window.PandaStreetCourseProgress.unlocked(n))continue;
   const progress=JSON.parse(localStorage.getItem('panda-street-sakura-lesson-'+n+'-v1')||'null');
-  if(Number(progress?.resume||progress?.index)>0||n===1||window.PandaStreetCourseProgress.completed(n-1)){
+  if(Number(progress?.resume||progress?.index)>0||n===1||window.PandaStreetCourseProgress.callGatePassed(n-1)){
    start.href=pages[n-1][2];
    start.ariaLabel=Number(progress?.resume||progress?.index)>0?'Продолжить урок '+n:'Начать урок '+n;
    break;
