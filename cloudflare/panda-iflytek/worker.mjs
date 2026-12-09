@@ -1,5 +1,5 @@
 // Isolated research bridge. Public assessment remains disabled.
-const VERSION="cf-pilot-20261209-9";
+const VERSION="cf-pilot-20261209-10";
 const HOST="ise-api-sg.xf-yun.com",PATH="/v2/ise";
 const enc=new TextEncoder();
 const headers={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
@@ -97,6 +97,11 @@ export default {async fetch(request,env={}){
   return r;
  }
  if(request.method==="GET"&&["/assets/panda-street-call-incoming-approved.webp","/assets/panda-street-call-active-approved.webp"].includes(u.pathname)&&env.ASSETS)return env.ASSETS.fetch(request);
+ if(request.method==="GET"&&(u.pathname==="/diagnostic"||u.pathname==="/diagnostic/"||u.pathname==="/diagnostic/index.html"||u.pathname==="/diagnostic/diagnostic.mjs"||/^\/diagnostic\/modules\/panda-[a-z0-9-]+\.mjs$/.test(u.pathname))){
+  if(!env.ASSETS)return json({error:"ASSETS_NOT_CONFIGURED"},503);
+  const path=u.pathname==="/diagnostic"||u.pathname==="/diagnostic/"?"/diagnostic/index.html":u.pathname;
+  return env.ASSETS.fetch(new Request(new URL(path,u.origin),{method:"GET"}));
+ }
  if(request.method==="GET"&&(u.pathname==="/"||u.pathname==="/health"))return json({service:"panda-iflytek",version:VERSION,status:"ok",assessmentEnabled:false,ownerPilotConfigured:configured(env)});
  if(u.pathname!=="/pilot/status"&&u.pathname!=="/pilot/assess")return json({error:"PILOT_DISABLED",assessmentEnabled:false},503);
  if(!configured(env))return json({error:"PILOT_DISABLED"},503);

@@ -71,6 +71,11 @@ jobs:
           const health=await (await fetch(base+'/health')).json();assert.equal(health.ownerPilotConfigured,true);
           const page=await fetch(base+'/pilot/');assert.equal(page.status,200);assert((await page.text()).includes('Код доступа владельца'));
           for(const name of ['incoming','active']){const r=await fetch(base+'/assets/panda-street-call-'+name+'-approved.webp');assert.equal(r.status,200);assert(r.headers.get('content-type').includes('image/webp'))}
+          for(const path of ['/diagnostic/index.html','/diagnostic/diagnostic.mjs','/diagnostic/modules/panda-tone-validator-v6.mjs','/diagnostic/modules/panda-tone-validator-context-v01.mjs','/diagnostic/modules/panda-tone-validator-bridge-v02.mjs','/diagnostic/modules/panda-pitch-v5-fusion.mjs','/diagnostic/modules/panda-pitch-v5-hann.mjs','/diagnostic/modules/panda-pitch-v4-harmonic.mjs','/diagnostic/modules/panda-pitch-v5-strict.mjs']){
+            const r=await fetch(base+path);assert.equal(r.status,200,path);assert((await r.text()).length>100,path);
+            if(path.endsWith('.mjs'))assert.match(r.headers.get('content-type'),/javascript|ecmascript/i,path);
+          }
+          console.log('LOCAL_DIAGNOSTIC_ROUTES_OK');
           assert.equal((await fetch(base+'/pilot/status')).status,403);
           assert.equal((await fetch(base+'/pilot/assess?promptId=0',{method:'POST',headers:auth})).status,400);
           const pcm=new Uint8Array(3200);new DataView(pcm.buffer).setInt16(0,1500,true);
@@ -89,7 +94,7 @@ jobs:
           npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars --var PILOT_ENABLED:false
           ready=0
           for attempt in $(seq 1 12); do
-            if curl -fsS --max-time 10 "https://panda-iflytek.anton-tuchinn.workers.dev/health?probe=$attempt" | node --input-type=module -e 'let s="";for await(const c of process.stdin)s+=c;try{const j=JSON.parse(s);if(j.version!=="cf-pilot-20261209-9"||j.ownerPilotConfigured!==false)process.exit(1)}catch{process.exit(1)}'; then ready=1; break; fi
+            if curl -fsS --max-time 10 "https://panda-iflytek.anton-tuchinn.workers.dev/health?probe=$attempt" | node --input-type=module -e 'let s="";for await(const c of process.stdin)s+=c;try{const j=JSON.parse(s);if(j.version!=="cf-pilot-20261209-10"||j.ownerPilotConfigured!==false)process.exit(1)}catch{process.exit(1)}'; then ready=1; break; fi
             sleep 5
           done
           test "$ready" = 1
@@ -99,10 +104,17 @@ jobs:
             sleep 5
           done
           test "$page_ready" = 1
-          curl -fsSL --retry 4 --retry-all-errors --max-time 15 https://panda-iflytek.anton-tuchinn.workers.dev/diagnostic/index.html -o /tmp/panda-diagnostic.html
-          grep -q 'локальная диагностика v1' /tmp/panda-diagnostic.html
-          curl -fsS --max-time 15 https://panda-iflytek.anton-tuchinn.workers.dev/diagnostic/diagnostic.mjs -o /tmp/panda-diagnostic.mjs
-          cmp /tmp/panda-diagnostic.mjs public/diagnostic/diagnostic.mjs
+          for file in public/diagnostic/index.html public/diagnostic/diagnostic.mjs public/diagnostic/modules/*.mjs; do
+            asset_path="${file#public}"
+            ok=0
+            for attempt in $(seq 1 12); do
+              code="$(curl -sS --max-time 15 -o /tmp/diagnostic-asset -w '%{http_code}' "https://panda-iflytek.anton-tuchinn.workers.dev${asset_path}?probe=$attempt")"
+              if [ "$code" = 200 ] && cmp -s /tmp/diagnostic-asset "$file"; then ok=1; break; fi
+              echo "DIAGNOSTIC_ASSET_CHECK $asset_path $code"
+              sleep 5
+            done
+            test "$ok" = 1
+          done
           echo LOCAL_DIAGNOSTIC_DEPLOYED
           for name in incoming active; do
             curl -fsS --max-time 15 "https://panda-iflytek.anton-tuchinn.workers.dev/assets/panda-street-call-${name}-approved.webp" -o "/tmp/panda-${name}.webp"
