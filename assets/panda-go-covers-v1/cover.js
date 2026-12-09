@@ -52,6 +52,7 @@ function hsk2Done(){
   }).length;
 }
 function render(){
+  if(level==='1'&&number===1&&$('go-first-approved'))return;
   const locked=selected&&level==='1'&&number>hsk1Done()+1;
   $('cover').hidden=!selected||locked;
   $('unavailable').hidden=!!selected&&!locked;
