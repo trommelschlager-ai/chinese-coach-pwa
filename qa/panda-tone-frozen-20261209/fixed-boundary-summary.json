@@ -1,0 +1,132 @@
+{
+  "scope": "Diagnostic hybrid of full-fixture boundary features and fixed known-join neural evidence; not independent learner validation or the original end-to-end pipeline.",
+  "fixture_slots": 12,
+  "distinct_source_characters": 4,
+  "pairs_per_boundary": 48,
+  "rows": 144,
+  "vendor_requests": 0,
+  "reference_hashes": {
+    "妈": "f6c30362d375f2e9bb618c48558640a6b85c351fd0377c652a63cf397f0b8194",
+    "麻": "da630041135bafa520c9968c3ebb3e4eef6beab8e36d89c5132ef03e61c22d3f",
+    "马": "6b019f4f80b9c6c2b2752a738b5d68af11b244ad5e579b04f2bcb5cea255a952",
+    "骂": "926f4e6758bb67d147f894c87025faa8d3d2cae23b3102080c00b8084d35a225"
+  },
+  "metrics": {
+    "join": {
+      "v6_proxy": {
+        "true_accept": 6,
+        "false_accept": 18,
+        "true_reject": 0,
+        "false_reject": 0,
+        "positive_abstain": 6,
+        "negative_abstain": 18
+      },
+      "v7": {
+        "true_accept": 0,
+        "false_accept": 0,
+        "true_reject": 0,
+        "false_reject": 0,
+        "positive_abstain": 12,
+        "negative_abstain": 36
+      },
+      "v71_counterfactual": {
+        "true_accept": 0,
+        "false_accept": 0,
+        "true_reject": 0,
+        "false_reject": 0,
+        "positive_abstain": 12,
+        "negative_abstain": 36
+      },
+      "v71_original_gate": {
+        "true_accept": 0,
+        "false_accept": 0,
+        "true_reject": 0,
+        "false_reject": 0,
+        "positive_abstain": 12,
+        "negative_abstain": 36
+      }
+    },
+    "mfa": {
+      "v6_proxy": {
+        "true_accept": 6,
+        "false_accept": 18,
+        "true_reject": 0,
+        "false_reject": 0,
+        "positive_abstain": 6,
+        "negative_abstain": 18
+      },
+      "v7": {
+        "true_accept": 0,
+        "false_accept": 0,
+        "true_reject": 0,
+        "false_reject": 0,
+        "positive_abstain": 12,
+        "negative_abstain": 36
+      },
+      "v71_counterfactual": {
+        "true_accept": 0,
+        "false_accept": 0,
+        "true_reject": 0,
+        "false_reject": 0,
+        "positive_abstain": 12,
+        "negative_abstain": 36
+      },
+      "v71_original_gate": {
+        "true_accept": 0,
+        "false_accept": 0,
+        "true_reject": 0,
+        "false_reject": 0,
+        "positive_abstain": 12,
+        "negative_abstain": 36
+      }
+    },
+    "energy": {
+      "v6_proxy": {
+        "true_accept": 6,
+        "false_accept": 18,
+        "true_reject": 0,
+        "false_reject": 0,
+        "positive_abstain": 6,
+        "negative_abstain": 18
+      },
+      "v7": {
+        "true_accept": 0,
+        "false_accept": 0,
+        "true_reject": 0,
+        "false_reject": 0,
+        "positive_abstain": 12,
+        "negative_abstain": 36
+      },
+      "v71_counterfactual": {
+        "true_accept": 0,
+        "false_accept": 0,
+        "true_reject": 0,
+        "false_reject": 0,
+        "positive_abstain": 12,
+        "negative_abstain": 36
+      },
+      "v71_original_gate": {
+        "true_accept": 0,
+        "false_accept": 0,
+        "true_reject": 0,
+        "false_reject": 0,
+        "positive_abstain": 12,
+        "negative_abstain": 36
+      }
+    }
+  },
+  "changes_vs_join": {
+    "mfa": {
+      "v6_proxy": 0,
+      "v7": 0,
+      "v71_counterfactual": 0,
+      "v71_original_gate": 0
+    },
+    "energy": {
+      "v6_proxy": 0,
+      "v7": 0,
+      "v71_counterfactual": 0,
+      "v71_original_gate": 0
+    }
+  }
+}
