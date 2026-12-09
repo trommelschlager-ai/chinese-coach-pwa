@@ -41,3 +41,17 @@
   #go-second-approved .gf-call-note{margin-top:3px}
   #go-second-approved .gf-start{min-height:clamp(44px,6dvh,53px)}
 }
+
+body #go-second-approved .gf-plan{padding:7px 11px 8px}
+body #go-second-approved .gf-plan h2{font-size:15px;margin:0 0 5px}
+body #go-second-approved .gf-plan li{font-size:13px;line-height:1.22}
+body #go-second-approved .gf-workflow,body #go-second-approved .gf-call-note{font-size:13px;line-height:1.2}
+@media(max-width:340px){
+ body #go-second-approved .gf-plan{padding-inline:7px}
+ body #go-second-approved .gf-plan li,body #go-second-approved .gf-workflow,body #go-second-approved .gf-call-note{font-size:12px}
+}
+body #go-second-approved:not([hidden]){grid-template-columns:minmax(0,1fr)}
+body #go-second-approved .gf-plan ul{grid-template-columns:1fr;row-gap:2px}
+body #go-second-approved .gf-plan li{font-size:14px}
+@media(max-width:340px){body #go-second-approved .gf-plan li{font-size:13px}}
+
