@@ -103,16 +103,25 @@ async function mount(){
   const reviewedReply=heardKey?guidedHsk1Replies.find(item=>replyKey(item.zh)===heardKey):null;
   const target=heard?(callToneTarget(heard)??(reviewedReply&&{zh:reviewedReply.zh,syllables:reviewedReply.syllables.map(s=>({...s,lexical:s.expected}))})):null;
   const auto=bridge()?.callPilot?.automaticTone?.()===true;
+  const pendingDraft=auto?bridge()?.callPilot?.speechDraft?.():null;
   const guideOnly=!(auto&&['processing','measured'].includes(result.status))&&!!target&&result.status!=='off'&&result.status!=='recording'&&!result.syllables?.some(s=>s.shape?.some(Number.isFinite));
   const pendingVoice=!!busy||!!bridge()?.snapshot()?.active||['recording','processing'].includes(result.status);
-  const key=JSON.stringify([result,target?.zh||'',auto]);
+  const key=JSON.stringify([result,target?.zh||'',auto,pendingDraft?.id,pendingDraft?.text]);
   if(key===toneKey){const btn=tonePanel.querySelector('.pgc-tone-record-again');if(btn)btn.disabled=pendingVoice;return;}
   toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.dataset.guideOnly=String(guideOnly);
-  tonePanel.hidden=!guideOnly&&(!['measured','unavailable',...(auto?['processing']:[])].includes(result.status)||(result.status==='unavailable'&&!result.manual&&['bridge-unavailable','text-only','cancelled','recognition-only'].includes(result.reason)));
+  tonePanel.hidden=!pendingDraft?.text&&!guideOnly&&(!['measured','unavailable',...(auto?['processing']:[])].includes(result.status)||(result.status==='unavailable'&&!result.manual&&['bridge-unavailable','text-only','cancelled','recognition-only'].includes(result.reason)));
   const footer=tonePanel.closest('.pgc-ref-response');
   if(footer&&!tonePanel.hidden)requestAnimationFrame(()=>{footer.scrollTop=footer.scrollHeight;});
   const stateText=({idle:'ожидаю голосовой ответ',recording:'говори сейчас…',processing:'анализ…',measured:'контуры готовы',off:'выключено'}[result.status]||reasons[result.reason]||'нет надёжного сигнала');
   const label=el('span','pgc-tone-label','Panda Tone AI · '+stateText);tonePanel.append(label);
+  const appendDraftActions=()=>{
+   if(!pendingDraft?.text)return;
+   const row=el('div','pgc-auto-confirm');
+   const confirm=el('button','pgc-auto-confirm-text','Подтвердить '+pendingDraft.text);confirm.type='button';
+   confirm.onclick=()=>{const live=bridge()?.callPilot?.speechDraft?.();if(live?.id!==pendingDraft.id||live.text!==pendingDraft.text)return;const form=q('.pgc-text form');form.querySelector('input').value=live.text;form.requestSubmit();};
+   const edit=el('button','pgc-auto-edit-text','Изменить');edit.type='button';edit.onclick=()=>{const live=bridge()?.callPilot?.speechDraft?.();if(live?.id!==pendingDraft.id)return;const field=q('.pgc-text input');field.value=live.text;q('.pgc-text').open=true;field.focus({preventScroll:true});};
+   row.append(confirm,edit);tonePanel.append(row);
+  };
   if(guideOnly){
    label.textContent='Тоны образца · '+target.zh;
    const heads=el('div','pgc-tone-guide-head');heads.append(label);
@@ -128,7 +137,7 @@ async function mount(){
    const legend=el('button','pgc-tone-guide-note',result.pitch?.length?'┄ Учебный образец · голос отдельно':'┄ Учебный образец · без оценки голоса');legend.type='button';legend.onclick=openTone;tonePanel.append(legend);
    toneDetailBody.append(el('p','pgc-tone-phrase',target.zh),el('p','pgc-tone-info',result.pitch?.length?'Есть общая линия голоса, но её не удалось надёжно разделить по слогам.':'По слогам показан учебный образец. Отдельная запись не меняет ответ в уроке.'));
    if(result.pitch?.length)toneDetailBody.append(renderPitch(result.pitch),el('p','pgc-tone-info','Твой голос · общая линия'));
-   return;
+   appendDraftActions();return;
   }
   if(result.status==='measured'){
    label.textContent=result.phrase||'Твой голос';
@@ -158,6 +167,7 @@ async function mount(){
   if(result.signal){toneDetailBody.append(el('p','pgc-tone-info','Запись: '+result.signal.duration+' с · пик '+result.signal.peakDb+' дБFS · RMS '+result.signal.rmsDb+' дБFS · голосовых кадров: '+(result.voicedFrames??0)+' · усиление ×'+Number(result.signal.gain??1).toFixed(1)));if(result.status==='unavailable')toneDetailBody.append(el('p','pgc-tone-info','Повтори отдельно без записи экрана; при возможности открой в Chrome. График ученика отсутствует, если высота голоса не выделена.'));}
   if(result.referenceOnly)toneDetailBody.append(el('p','pgc-tone-info','Содержание записи не проверено. Результат не влияет на диалог.'));
   if(result.phrase&&bridge()?.callPilot?.hintAudio(result.phrase)){const sample=el('button','pgc-tone-sample','▶ Образец фразы');sample.type='button';sample.onclick=()=>{const p=bridge()?.callPilot;if(p&&!p.snapshot().voiceBusy&&!bridge()?.snapshot().active)p.playHint(result.phrase)};toneDetailBody.append(sample)}
+  appendDraftActions();
   if(tonePilot)addTest(toneDetailBody);
   if((result.status==='measured'||result.status==='unavailable')&&result.manual&&expandedToneId!==result.id){expandedToneId=result.id;openTone();}
  }
@@ -235,7 +245,7 @@ async function mount(){
   const statusText=tonePilot?(snap.status||'').replace(/Тоны (?:произношения |по тексту )?не оценивались\.?/g,'').trim():snap.status||'';if(q('.pgc-status').textContent!==statusText)q('.pgc-status').textContent=statusText;if(q('.pgc-feedback').textContent!==(snap.feedback||''))q('.pgc-feedback').textContent=snap.feedback||'';
   const draft=pilot.speechDraft?.(),details=q('.pgc-text');
   if(draft?.text&&draft.id!==draftSeen&&!snap.active){
-   draftSeen=draft.id;details.querySelector('input').value=draft.text;details.open=true;
+   draftSeen=draft.id;details.querySelector('input').value=draft.text;details.open=pilot.automaticTone?.()!==true;
    const submit=details.querySelector('button[type=submit]');submit.textContent='Подтвердить';
    details.dataset.voiceDraft='true';details.querySelector('input').setAttribute('aria-label','Проверь распознанный текст');
   }

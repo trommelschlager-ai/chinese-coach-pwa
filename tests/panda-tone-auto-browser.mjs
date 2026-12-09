@@ -24,8 +24,16 @@ try{
  assert.ok(result.tone.pitch?.length||result.tone.syllables?.some(s=>s.shape?.some(Number.isFinite)));
  assert.match(result.draft?.text||'',/你好/);
  await page.locator('.pgc-tone-summary').waitFor({state:'visible'});
+ assert.equal(await page.locator('.pgc-text').evaluate(e=>e.open),false,'Automatic voice draft must not open overlay');
+ await page.locator('.pgc-auto-confirm-text').waitFor({state:'visible'});
+ assert.match(await page.locator('.pgc-auto-confirm-text').innerText(),/你好/);
  assert.equal(await page.locator('.pgc-tone-summary .pgc-tone-record-again:visible').count(),0);
  await page.screenshot({path:out+'/automatic.png'});
+ await page.locator('.pgc-auto-confirm-text').click();
+ await page.waitForFunction(()=>!window.PandaApprovedBridge337.callPilot.speechDraft());
+ const after=await page.evaluate(()=>window.PandaApprovedBridge337.callPilot.tone());
+ assert.equal(after.id,result.tone.id,'Confirming unchanged transcript must preserve same recording');
+ assert.equal(after.status,'measured');
  await writeFile(out+'/result.json',JSON.stringify({result,errors,blocked},null,2));
  assert.equal(errors.length,0,errors.join('; '));
  console.log('PANDA_AUTO_TONE_OK '+JSON.stringify({phrase:result.draft.text,frames:result.tone.voicedFrames,manual:false,grade:null}));

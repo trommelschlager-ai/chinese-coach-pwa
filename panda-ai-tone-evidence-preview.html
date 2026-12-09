@@ -26,6 +26,10 @@ window.setTimeout(function(){
   max-width: none !important; padding-inline: 10px !important; white-space: nowrap !important;
 }
 #pg-classic-call .pgc-tone-detail > header > strong {min-width:0}
+</style><style>
+#pg-classic-call .pgc-auto-confirm{display:flex;gap:5px;justify-content:center;margin-top:4px}
+#pg-classic-call .pgc-auto-confirm button{min-height:28px;padding:3px 7px;max-width:100%;border:1px solid #b9843a;border-radius:8px;background:#172b35;color:#ffe1a0;font-size:11px;white-space:normal;overflow-wrap:anywhere}
+#pg-classic-call .pgc-auto-confirm .pgc-auto-confirm-text{flex:1;background:#594121}
 </style></head>
 <body><script>if(new URLSearchParams(location.search).get("scenario")==="hsk2-my-day"){const p=document.createElement("script");p.src="./assets/hsk2-lesson1-voice-v459.js?v=459";document.head.append(p)}</script><main>
 <header class="top"><a id="back-link" class="back" href="./panda-lesson1.html">← Назад</a><label class="lesson-picker"><span class="sr-only">Урок</span><select id="lesson-select" aria-label="Выбрать урок"></select></label></header>
@@ -66,5 +70,5 @@ if(new URLSearchParams(location.search).get('from') === 'hsk2-about-me'){
     }
   },{once:true});
 }
-</script><script src="./assets/panda-ai-approved-layout-v547.js?v=547"></script><script type="module" src="./assets/panda-ai-call-pilot-v1.mjs?v=45-auto"></script><script type="module">if(new URLSearchParams(location.search).get('voicePilot')==='1'&&location.protocol==='https:'&&!/(^|\.)github\.io$/i.test(location.hostname)){import('./assets/panda-voice-staging-v1.mjs').then(m=>m.offerStagingVoice()).catch(()=>{});}</script><script type="module" src="./assets/panda-ai-garden-v3.mjs?v=3"></script></body></html>
+</script><script src="./assets/panda-ai-approved-layout-v547.js?v=547"></script><script type="module" src="./assets/panda-ai-call-pilot-v1.mjs?v=46-auto-confirm"></script><script type="module">if(new URLSearchParams(location.search).get('voicePilot')==='1'&&location.protocol==='https:'&&!/(^|\.)github\.io$/i.test(location.hostname)){import('./assets/panda-voice-staging-v1.mjs').then(m=>m.offerStagingVoice()).catch(()=>{});}</script><script type="module" src="./assets/panda-ai-garden-v3.mjs?v=3"></script></body></html>
 
