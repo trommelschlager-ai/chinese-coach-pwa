@@ -222,12 +222,12 @@ function openLiveCall(){
    const a=new Audio('../assets/street-hsk2-l04/audio/'+clip+'.mp3');
    if(!ui.ownAudio(a))return;
    let said=false;
-   const unavailable=()=>{if(said)return;said=true;tell?.('Озвучка реплики пока не подключена. Можно ответить голосом или текстом.')};
+   const unavailable=()=>{if(said)return;said=true;tell?.('Не удалось проиграть реплику. Нажми «Повторить» или ответь текстом.')};
    a.addEventListener('error',unavailable,{once:true});
    a.play().then(()=>{ready=true;tell?.('')}).catch(unavailable);
   };
   ui.mount({phase:'active',question:state.prompt,hint:state.options[0][0],close,repeat,
-   feedback:'Можно ответить голосом или текстом. Озвучка реплик пока не подключена.',
+   feedback:'Можно ответить голосом, текстом или выбрать фразу в подсказке.',
    voiceMatch:value=>matchCall(value)>=0,
    reply(value,tell){
     const i=matchCall(value);

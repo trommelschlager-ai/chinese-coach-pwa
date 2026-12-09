@@ -151,7 +151,7 @@ function showMap() {
       href: './street-hsk2-lesson8-preview/'
     };
     if (index === 8 && new URLSearchParams(location.search).get('legacy') !== '1') return {
-      title: '你怎么了？ · Самочувствие · превью без озвучки',
+      title: '你怎么了？ · Самочувствие',
       href: './street-hsk2-lesson9-preview/'
     };
     if (index === 9 && new URLSearchParams(location.search).get('legacy') !== '1') return {
