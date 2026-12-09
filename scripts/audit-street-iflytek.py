@@ -84,6 +84,65 @@ def assess(row,prompt,category):
 def write(name,obj):
     OUT.mkdir(parents=True,exist_ok=True)
     (OUT/name).write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf-8')
+def native36():
+    # Explicit research-only run; original owner-authorized recordings and licensed human syllables.
+    request=json.loads((ROOT/'qa/iflytek-run-request.json').read_text(encoding='utf-8'))
+    if request.get('suite')!='native36' or request.get('max_requests')!=36:
+        raise ValueError('Native suite requires explicit 36-session authorization')
+    src=(ROOT/'assets/hsk1-human-voice-v183.js').read_text(encoding='utf-8')
+    clips=json.loads(re.search(r'const clips=(\{.*?\});',src,re.S)[1])
+    words=json.loads(re.search(r'const words=(\{.*?\});',src,re.S)[1])
+    chars=list('妈麻马骂')
+    phrases=['我是学生','今天下雨','今天几月几号','今天天气怎么样','今天很冷','今天星期五','今天是星期五','他是老师','你是老师吗','冬天很冷']
+    plan=[]
+    for tone,char in enumerate(chars,1):
+        path=ROOT/'assets/course-human'/('cmn-'+char+'.mp3')
+        if not path.is_file(): raise ValueError('Missing licensed control')
+        row=dict(path=str(path),sha256=sha(path.read_bytes()),text=char,source='course-human; see AUDIO-CREDITS.md')
+        for pt,prompt in enumerate(chars,1):
+            plan.append(dict(row=row,prompt=prompt,category='read_syllable',phase='tone_matrix',expected_tone=tone,prompt_tone=pt))
+    # Decode unchanged MP3 bytes into a temporary directory, never upload the clips as artifacts.
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix='panda-native36-') as tmp:
+        for text in phrases:
+            clip_id=str(words[text]).zfill(2)
+            uri=clips[clip_id]
+            prefix='data:audio/mpeg;base64,'
+            if not uri.startswith(prefix): raise ValueError('Unexpected original audio encoding')
+            raw=base64.b64decode(uri[len(prefix):],validate=True)
+            path=Path(tmp)/(clip_id+'.mp3')
+            path.write_bytes(raw)
+            row=dict(path=str(path),sha256=sha(raw),text=text,source='owner-authorized 2026-11-07 v183 clip '+clip_id)
+            plan.append(dict(row=row,prompt=text,category='read_sentence',phase='sentence'))
+        plan.extend([dict(item,phase='repeat') for item in plan if item['phase']=='sentence'])
+        if len(plan)!=36: raise ValueError('Unexpected native session count')
+        # Validate all audio before spending a live request.
+        for item in plan: pcm(item['row'])
+        results=[]
+        write('native36.json',results)
+        for i,item in enumerate(plan,1):
+            t=time.monotonic()
+            row=item['row']
+            result=assess(row,item['prompt'],item['category'])
+            record=dict(index=i,phase=item['phase'],text=row['text'],sha256=row['sha256'],source=row['source'],prompt=item['prompt'],expected_tone=item.get('expected_tone'),prompt_tone=item.get('prompt_tone'),elapsed_seconds=round(time.monotonic()-t,3),**result)
+            results.append(record)
+            write('native36.json',results)
+            print('Native assessment',i,'/ 36',flush=True)
+        outcomes=[]
+        for tone,char in enumerate(chars,1):
+            group=[r for r in results if r['phase']=='tone_matrix' and r['expected_tone']==tone]
+            match=next(r for r in group if r['prompt_tone']==tone)
+            scores=[r['tone_score'] for r in group]
+            ok=not match['rejected'] and all(v is not None for v in scores) and all(match['tone_score']>r['tone_score'] for r in group if r is not match)
+            outcomes.append(dict(text=char,tone=tone,scores=scores,passed=ok))
+        pairs=[]
+        for text in phrases:
+            a,b=[r for r in results if r['text']==text and r['phase'] in ('sentence','repeat')]
+            pairs.append(dict(text=text,first_rejected=a['rejected'],repeat_rejected=b['rejected'],first_tone_score=a['tone_score'],repeat_tone_score=b['tone_score'],first_seconds=a['elapsed_seconds'],repeat_seconds=b['elapsed_seconds']))
+        write('native36-summary.json',dict(requests=len(results),matrix=outcomes,matched_unique=sum(x['passed'] for x in outcomes),repeats=pairs,limitations=['ma1 speaker differs from other course-human recordings','prompt scores are not independent tone predictions','positive sentences not independently labeled per syllable','research only; no learner scoring']))
+        print('Native matrix unique matches:',sum(x['passed'] for x in outcomes),'/ 4',flush=True)
+        print('Native suite completed:',len(results),'sessions',flush=True)
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--mode',choices=['inventory','controls','batch'],default='inventory')
@@ -94,6 +153,8 @@ def main():
     if args.mode=='inventory': return
     if datetime.now(timezone.utc).date().isoformat()>='2027-03-01': raise ValueError('Pilot quota period expired')
     if not all(os.environ.get(k) for k in ('IFLYTEK_APP_ID','IFLYTEK_API_KEY','IFLYTEK_API_SECRET')): raise ValueError('Missing IFLYTEK secrets')
+    request=json.loads((ROOT/'qa/iflytek-run-request.json').read_text(encoding='utf-8'))
+    if args.mode=='controls' and request.get('suite')=='native36': return native36()
     controls={c['text']:c for c in clips if c['text'] in CONTROLS and c['path'].startswith('assets/panda-street-voice-v20261125/')}
     if set(controls)!=set(CONTROLS): raise ValueError('Missing control files')
     if 16+len(clips)>CAP: raise ValueError('Per-run request cap exceeded')
