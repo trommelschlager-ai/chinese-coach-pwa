@@ -27,3 +27,6 @@
 - Reference interval audit run 48254448688 success: full isolated references reduced false accepts 18/36 to 3/36 on dependent fixture slots, with 36/48 abstentions. No production readiness. See docs/panda-tone-reference-interval-results-20261209.md.
 - Cross-source run 48255004605 failed due to missing ffmpeg; workflow fixed at 9af7834dc8d5d950d1ab370d696baf6906836ebb; retry 48256625836 in progress when recorded. Verify actual result before conclusions.
 - Added separate research context contract test and docs/panda-tone-context-contract-20261209.md. Tests are not acoustic validation. Next: read cross-source and context run results, then validate contextual acoustic evidence and independent learner errors before any grading. No production changes or new iFLYTEK calls.
+
+- Cross-source retry 48256625836 succeeded: full/full 0/12 false accepts, 1/4 false reject (third tone), 9/16 abstentions. Context contract 48256780819 succeeded (39 guard cases). Both summaries preserved. See docs/panda-tone-cross-source-context-results-20261209.md.
+- Next: contextual acoustic audit (Panda/Praat) on 191 frozen segments plus eight isolated recordings; results pending. No grade, no production changes.

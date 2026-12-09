@@ -1,0 +1,298 @@
+{
+  "scope": "Explicit table and no-grade contract only; no acoustic evaluation",
+  "known": [
+    {
+      "text": "你好",
+      "lexical": [
+        3,
+        3
+      ],
+      "expected": [
+        2,
+        3
+      ],
+      "notes": [
+        "sandhi",
+        "third-tone-context-dependent"
+      ],
+      "guard": "pass"
+    },
+    {
+      "text": "一天",
+      "lexical": [
+        1,
+        1
+      ],
+      "expected": [
+        4,
+        1
+      ],
+      "notes": [
+        "sandhi",
+        "lexical"
+      ],
+      "guard": "pass"
+    },
+    {
+      "text": "一个",
+      "lexical": [
+        1,
+        4
+      ],
+      "expected": [
+        2,
+        null
+      ],
+      "notes": [
+        "sandhi",
+        "context-review"
+      ],
+      "guard": "pass"
+    },
+    {
+      "text": "不是",
+      "lexical": [
+        4,
+        4
+      ],
+      "expected": [
+        2,
+        4
+      ],
+      "notes": [
+        "sandhi",
+        "lexical"
+      ],
+      "guard": "pass"
+    },
+    {
+      "text": "不来",
+      "lexical": [
+        4,
+        2
+      ],
+      "expected": [
+        4,
+        2
+      ],
+      "notes": [
+        "lexical",
+        "lexical"
+      ],
+      "guard": "pass"
+    },
+    {
+      "text": "妈妈",
+      "lexical": [
+        1,
+        0
+      ],
+      "expected": [
+        1,
+        0
+      ],
+      "notes": [
+        "lexical",
+        "neutral-context-dependent"
+      ],
+      "guard": "pass"
+    },
+    {
+      "text": "我每天学习中文",
+      "lexical": [
+        3,
+        3,
+        1,
+        2,
+        2,
+        1,
+        2
+      ],
+      "expected": [
+        null,
+        3,
+        1,
+        2,
+        2,
+        1,
+        2
+      ],
+      "notes": [
+        "context-review",
+        "third-tone-context-dependent",
+        "lexical",
+        "lexical",
+        "lexical",
+        "lexical",
+        "lexical"
+      ],
+      "guard": "pass"
+    },
+    {
+      "text": "你来自哪里",
+      "lexical": [
+        3,
+        2,
+        4,
+        3,
+        3
+      ],
+      "expected": [
+        3,
+        2,
+        4,
+        2,
+        3
+      ],
+      "notes": [
+        "third-tone-context-dependent",
+        "lexical",
+        "lexical",
+        "sandhi",
+        "third-tone-context-dependent"
+      ],
+      "guard": "pass"
+    },
+    {
+      "text": "你现在住在哪里",
+      "lexical": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        3,
+        3
+      ],
+      "expected": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        2,
+        3
+      ],
+      "notes": [
+        "third-tone-context-dependent",
+        "lexical",
+        "lexical",
+        "lexical",
+        "lexical",
+        "sandhi",
+        "third-tone-context-dependent"
+      ],
+      "guard": "pass"
+    },
+    {
+      "text": "很烫",
+      "lexical": [
+        3,
+        4
+      ],
+      "expected": [
+        3,
+        4
+      ],
+      "notes": [
+        "third-tone-context-dependent",
+        "lexical"
+      ],
+      "guard": "pass"
+    },
+    {
+      "text": "躺下",
+      "lexical": [
+        3,
+        4
+      ],
+      "expected": [
+        3,
+        4
+      ],
+      "notes": [
+        "third-tone-context-dependent",
+        "lexical"
+      ],
+      "guard": "pass"
+    },
+    {
+      "text": "我的爱好是听音乐",
+      "lexical": [
+        3,
+        0,
+        4,
+        4,
+        4,
+        1,
+        1,
+        4
+      ],
+      "expected": [
+        3,
+        0,
+        4,
+        4,
+        4,
+        1,
+        1,
+        4
+      ],
+      "notes": [
+        "third-tone-context-dependent",
+        "neutral-context-dependent",
+        "lexical",
+        "lexical",
+        "lexical",
+        "lexical",
+        "lexical",
+        "lexical"
+      ],
+      "guard": "pass"
+    },
+    {
+      "text": "你的爱好是什么",
+      "lexical": [
+        3,
+        0,
+        4,
+        4,
+        4,
+        2,
+        0
+      ],
+      "expected": [
+        3,
+        0,
+        4,
+        4,
+        4,
+        2,
+        0
+      ],
+      "notes": [
+        "third-tone-context-dependent",
+        "neutral-context-dependent",
+        "lexical",
+        "lexical",
+        "lexical",
+        "lexical",
+        "neutral-context-dependent"
+      ],
+      "guard": "pass"
+    }
+  ],
+  "unknown": [
+    "不对",
+    "一起",
+    "一看",
+    "一二三",
+    "想买",
+    "我很好",
+    "谢谢",
+    "朋友",
+    "东西"
+  ],
+  "guardCases": 39,
+  "vendorRequests": 0
+}
