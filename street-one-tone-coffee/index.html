@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a101b"><title>Один тон · Panda Street</title>
+<style>
+:root{color-scheme:dark;font:500 15px/1.4 system-ui,sans-serif;background:#090e18;color:#f7efdf;--gold:#ffd891;--line:#745b36;--paper:#141e2d}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}main{min-height:100svh;max-width:520px;margin:auto;padding:max(env(safe-area-inset-top),12px) 14px max(env(safe-area-inset-bottom),14px);display:grid;align-content:start;gap:12px}header{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.pill,.link,button{border:1px solid var(--line);border-radius:16px;color:inherit;background:#172233;padding:10px 13px;font:inherit;text-decoration:none;cursor:pointer}.pill{padding:5px 11px;color:var(--gold);font-size:12px;text-transform:uppercase;letter-spacing:.12em}.link:focus-visible,button:focus-visible{outline:2px solid #ffe1ac;outline-offset:3px}.hero{position:relative;margin:0;border-radius:19px;overflow:hidden;background:#101928;min-height:104px;height:clamp(120px,27svh,234px)}.hero img{display:block;object-fit:cover;width:100%;height:100%;object-position:center 46%}.hero::after{content:"";position:absolute;inset:auto 0 0;height:42%;pointer-events:none;background:linear-gradient(transparent,#09101ac9)}.card{background:var(--paper);border:1px solid #765f3b;border-radius:18px;padding:13px}.title{margin:0;color:var(--gold);font:750 clamp(24px,7vw,34px)/1.05 Georgia,serif}.kicker{font-size:12px;color:var(--gold);letter-spacing:.09em;margin:0 0 5px}.sub,.note{color:#ccd3dd;margin:7px 0;font-size:13px}.wordlist,.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.word{display:grid;text-align:left;background:#101a29}.word b,.han{font-size:21px;color:#ffe5ab}.word small{color:#d1d9e4}.primary{width:100%;background:#a6f0a7;color:#102516;border-color:#a6f0a7;font-weight:750}.stop{background:#e97981;color:#210f16;border-color:#e97981;font-weight:750}.round{border-radius:30px}.roundbar{display:grid;grid-template-columns:1fr 1.18fr;gap:9px}.micro{min-height:44px}.clip{margin-top:8px;min-height:40px}.result{display:grid;gap:8px}.result svg{width:100%;height:36px;display:block;background:#0d1521;border-radius:6px;margin-top:4px}.result strong{font-size:13px}.meter{margin-top:7px}.answer{margin:8px 0 0}.status:empty{display:none}.status{margin:0;color:#ffdfa8;font-size:13px}.preview{font-size:11px;color:#bcc6d4}main:has(#result:not([hidden])) .hero{height:clamp(78px,16svh,145px)}main:has(#result:not([hidden])) #call-card,main:has(#result:not([hidden])) #compare{display:none}.since{font-size:13px;color:var(--gold);margin:auto 0}.links{display:flex;gap:8px;flex-wrap:wrap}.links>*{font-size:13px}.answer span{display:block}.titlewrap{display:grid;gap:5px}@media(max-height:690px){main{gap:8px}.hero{height:clamp(92px,21svh,170px)}.card{padding:10px}.word{padding:6px 10px}.sub,.note{margin:4px 0}.pill{letter-spacing:.05em}}
+</style></head><body>
+<main>
+<header><a class="link" id="back" href="../panda-street-slang-lesson4-preview.html?stage=one-tone">← К уроку</a><span class="pill">Panda Street · HSK1</span></header>
+<figure class="hero"><img src="../assets/panda-street-call-active-approved.webp" alt="Панда Street в золотых очках"></figure>
+<section id="intro" class="titlewrap">
+ <div class="card"><p class="kicker">В кафе · 30–45 секунд</p><h1 class="title">Один тон</h1><p class="sub">Закажи кофе, используя только первый тон. Нажми на слово, чтобы его услышать.</p>
+ <div class="wordlist" aria-label="Слова первого тона">
+  <button class="word" data-audio="today"><b lang="zh-Hans">今天</b><small>jīntiān · сегодня</small></button>
+  <button class="word" data-audio="drink"><b lang="zh-Hans">喝</b><small>hē · пить</small></button>
+  <button class="word" data-audio="iced"><b lang="zh-Hans">冰</b><small>bīng · лёд</small></button>
+  <button class="word" data-audio="coffee"><b lang="zh-Hans">咖啡</b><small>kāfēi · кофе</small></button>
+ </div></div>
+ <button id="begin" class="primary round micro">Начать раунд</button>
+</section>
+<section id="call" class="titlewrap" hidden>
+ <div class="card" id="call-card"><p class="kicker">Раунд · тон 1</p><h1 class="title">Что закажешь?</h1><p class="sub">Послушай Панду и ответь одной фразой. Подсказку можно открыть в любой момент.</p>
+ <div class="links"><button id="repeat" data-audio="question">▶ Вопрос</button><button id="hint" aria-controls="model" aria-expanded="false">Подсказка</button></div>
+ <div id="model" class="answer" hidden><span lang="zh-Hans">今天喝咖啡？</span><span class="note">Jīntiān hē kāfēi? · Сегодня пьём кофе?</span><b class="han" lang="zh-Hans">冰咖啡。</b><span class="note">Bīng kāfēi. · Холодный кофе.</span><button data-audio="answer" class="clip">▶ Образец ответа</button></div>
+ </div>
+ <div class="roundbar"><button id="record" class="primary round micro">🎙 Говорить</button><button id="stop" class="stop round micro" hidden>■ Стоп</button><button id="again" class="round micro">Сначала</button></div>
+ <button id="compare" hidden>Сравнить высоту голоса</button>
+ <div class="card result" id="result" hidden>
+  <div><strong>Образец · 冰咖啡</strong><div id="modelGraph"></div></div>
+  <div><strong>Твой голос</strong><div id="myGraph"></div></div>
+  <div class="links"><button data-audio="answer">▶ Образец</button><button id="listen" disabled>▶ Моя запись</button></div>
+  <p class="note">Линии показывают изменение высоты относительно твоего голоса и голоса образца. Это не оценка тонов. Паузы на линии нормальны.</p>
+ </div>
+</section>
+<p id="status" class="status" role="status"></p>
+<small class="preview">Пробный раунд · учебная синтезированная озвучка. Запись остаётся на устройстве.</small>
+</main>
+<script type="module">
+
+const $=id=>document.getElementById(id),status=t=>{$('status').textContent=t},answer='冰咖啡';
+let playing, stream, rec, timer, clip, lastBlob, revision=0, pending=false;
+const paths={today:'today.mp3',drink:'drink.mp3',iced:'iced.mp3',coffee:'coffee.mp3',question:'question.mp3',answer:'answer.mp3'};
+function play(src){
+ if(!src||rec||pending)return;
+ playing?.pause();const a=playing=new Audio(src);
+ a.play().catch(()=>{if(a===playing)status('Не удалось проиграть аудио. Нажми ещё раз.')});
+}
+function stopTracks(s){s?.getTracks().forEach(t=>t.stop())}
+function clearAudio(){playing?.pause();playing=null;}
+function clearRun(){
+ revision++; pending=false; clearAudio(); clearTimeout(timer); if(rec&&rec.state!=='inactive'){rec.onstop=null;rec.stop()} rec=null;stopTracks(stream);stream=null;
+ if(clip)URL.revokeObjectURL(clip);clip=null;lastBlob=null;
+ $('result').hidden=true;$('compare').hidden=true;$('compare').disabled=false;$('listen').disabled=true;$('record').hidden=false;$('record').disabled=false;$('stop').hidden=true;status('');
+}
+document.querySelectorAll('[data-audio]').forEach(b=>b.addEventListener('click',()=>play(paths[b.dataset.audio])));
+$('begin').onclick=()=>{clearRun();$('intro').hidden=true;$('call').hidden=false;play(paths.question);$('repeat').focus({preventScroll:true})};
+$('again').onclick=()=>{clearRun();$('call').hidden=true;$('intro').hidden=false;$('model').hidden=true;$('hint').setAttribute('aria-expanded','false');$('begin').focus({preventScroll:true})};
+$('hint').onclick=()=>{$('model').hidden=!$('model').hidden;$('hint').setAttribute('aria-expanded',String(!$('model').hidden))};
+$('record').onclick=async()=>{
+ if(pending||rec)return;
+ clearAudio();
+ const gen=++revision;pending=true;$('record').disabled=true;status('Включаю микрофон…');
+ try{
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('unsupported');
+  const s=await navigator.mediaDevices.getUserMedia({audio:true});if(gen!==revision){stopTracks(s);return}
+  stream=s;let parts=[];const local=rec=new MediaRecorder(s);let started=performance.now();
+  local.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+  local.onstop=()=>{
+   stopTracks(s);
+   if(gen!==revision)return;
+   clearTimeout(timer);rec=null;stream=null;$('stop').hidden=true;$('record').hidden=false;$('record').disabled=false;
+   const b=new Blob(parts,{type:local.mimeType||parts[0]?.type||'audio/webm'});
+   if(b.size<100||performance.now()-started<360){status('Запись слишком короткая. Скажи фразу ещё раз.');return}
+   if(clip)URL.revokeObjectURL(clip);clip=URL.createObjectURL(b);lastBlob=b;$('result').hidden=true;$('compare').hidden=false;$('listen').disabled=false;status('Ответ записан. Можешь сравнить линии или повторить.');
+  };
+  local.onerror=()=>{if(gen===revision){clearRun();status('Не удалось записать звук. Попробуй ещё раз.')}};
+  local.start();$('result').hidden=true;$('compare').hidden=true;started=performance.now();$('record').hidden=true;$('stop').hidden=false;status('Слушаю. Скажи фразу и нажми «Стоп».');
+  timer=setTimeout(()=>{if(rec===local&&local.state!=='inactive')local.stop()},7000);
+ }catch{if(gen===revision){stopTracks(stream);stream=null;rec=null;$('record').disabled=false;status('Нет доступа к микрофону. Разреши его в браузере и попробуй снова.')}}
+ finally{if(gen===revision)pending=false}
+};
+$('stop').onclick=()=>{if(rec&&rec.state!=='inactive')rec.stop()};
+$('listen').onclick=()=>play(clip);
+// Local pitch contour, not recognition, syllable alignment or tone scoring.
+async function analyze(blob){
+ const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ if(!Context||!blob?.size)return null;
+ const clip=await new Context(1,1,8000).decodeAudioData(await blob.arrayBuffer());
+ const x=clip.getChannelData(0), rate=clip.sampleRate, windowSize=Math.round(rate*.034);
+ const hop=Math.round(rate*.018), lo=Math.floor(rate/420), hi=Math.floor(rate/72);
+ const result=[];
+ for(let at=0;at+windowSize+hi<x.length;at+=hop){
+  let energy=0,mean=0;
+  for(let j=0;j<windowSize;j++)mean+=x[at+j]/windowSize;
+  for(let j=0;j<windowSize;j++)energy+=(x[at+j]-mean)**2;
+  if(Math.sqrt(energy/windowSize)<.008){result.push(null);continue;}
+  const scores=new Float32Array(hi+1);let best=0;
+  for(let lag=lo;lag<=hi;lag++){
+   let dot=0,a=0,b=0;
+   for(let j=0;j<windowSize;j++){
+    const u=x[at+j]-mean,v=x[at+j+lag]-mean;dot+=u*v;a+=u*u;b+=v*v;
+   }
+   scores[lag]=dot/Math.sqrt(a*b||1);if(scores[lag]>best)best=scores[lag];
+  }
+  let lag=0;
+  if(best>.67)for(let i=lo+1;i<hi;i++)if(scores[i]>=best*.9&&scores[i]>=scores[i-1]&&scores[i]>=scores[i+1]){lag=i;break;}
+  result.push(lag?12*Math.log2(rate/lag):null);
+ }
+ const voiced=result.filter(Number.isFinite).sort((a,b)=>a-b);
+ if(voiced.length<6)return null;
+ const middle=voiced[Math.floor(voiced.length/2)],first=result.findIndex(Number.isFinite),end=result.findLastIndex(Number.isFinite);
+ return {pitch:result.slice(first,end+1).map((v,i)=>Number.isFinite(v)?[i/(end-first),v-middle]:null)};
+}
+function plot(slot,data){
+ const host=$(slot),series=data?.pitch;
+ if(!series||series.filter(x=>Array.isArray(x)&&Number.isFinite(x[1])).length<3){host.textContent='Недостаточно чистого голоса для линии.';return}
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 280 38');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
+ let d='',cont=false,previous=null;
+ for(const x of series){
+  if(!Array.isArray(x)||!Number.isFinite(x[0])||!Number.isFinite(x[1])){cont=false;continue}
+  if(previous!==null&&x[0]-previous>.075)cont=false;
+  d+=(cont?'L':'M')+String(Math.round(4+x[0]*272))+' '+String(Math.round(19-Math.max(-8,Math.min(8,x[1]))*1.9))+' ';cont=true;previous=x[0];
+ }
+ p.setAttribute('d',d.trim());p.setAttribute('fill','none');p.setAttribute('stroke',slot==='modelGraph'?'#a1f3b3':'#ffd186');p.setAttribute('stroke-width','2');svg.append(p);host.replaceChildren(svg);
+}
+$('compare').onclick=async()=>{
+ if(!lastBlob||rec||pending)return;
+ const k=revision,b=lastBlob;$('compare').disabled=true;status('Строю две линии…');
+ try{
+  const src=await fetch(paths.answer);if(!src.ok)throw Error('sample');
+  const [guide,mine]=await Promise.all([analyze(await src.blob()),analyze(b)]);
+  if(k!==revision)return;plot('modelGraph',guide);plot('myGraph',mine);$('result').hidden=false;
+  status(mine?.pitch?.length?'':'Если линия не появилась, попробуй ещё раз в более тихом месте.');
+ }catch{if(k===revision)status('Не удалось сравнить записи. Можно попробовать ещё раз.')}
+ finally{if(k===revision)$('compare').disabled=false}
+};
+window.addEventListener('pagehide',clearRun);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearAudio();if(rec&&rec.state!=='inactive')rec.stop()}});
+</script></body></html>
