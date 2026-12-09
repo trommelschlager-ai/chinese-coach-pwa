@@ -224,7 +224,7 @@ function pronunciation(){
  (recURL?'<audio class="rec8" controls aria-label="Твоя запись" src="'+e(recURL)+'"></audio>':'');
 }
 function conversation(){
- if(call==='ready')return '<div class="call8"><img src="'+ART8.incoming+'" alt="Входящий звонок Panda AI Street"><h3>Panda AI Street</h3>'+btn('pick','Ответить','primary')+'</div>'+draft+note('Разговорный сценарий: выбирай готовые реплики. Реплики Панды пока без озвучки; ответить можно голосом, текстом или готовой фразой.');
+ if(call==='ready')return '<div class="call8"><img src="'+ART8.incoming+'" alt="Входящий звонок Panda AI Street"><h3>Panda AI Street</h3>'+btn('pick','Ответить','primary')+'</div>'+draft+note('Разговорный сценарий: выбирай готовые реплики. Ответить можно голосом, текстом или готовой фразой.');
  if(call==='end')return coverArt()+note('Разговор завершён. Можно попробовать другой вариант.')+btn('callAgain','Ещё раз')+turns.map(p=>card(p)).join('');
  const x=D8.call.nodes[call];
  return '<div class="call8"><img src="'+ART8.active+'" alt="Панда Street в разговоре">'+card(P(x.prompt),showHint)+group(btn('callHint','Подсказка')+btn('hang','Завершить'))+'</div>'+
@@ -304,7 +304,7 @@ function launchUnifiedCall(){
  if(!ui?.launch)return false;
  cleanup();call='ready';turns=[];showHint=false;
  let done=false;
- ui.launch({first:D8.call.start,get(id){const node=D8.call.nodes[id];if(!node||id==='end')return {};return {question:P(node.prompt),audio:null,choices:node.options.map(o=>{const line=o.line||P(o.phrase);return {line,next:o.next,audio:null};})};},chosen(q,a){turns.push(q,a)},complete(id){done=true;call='end'},close(){if(!done){call='ready';turns=[]}render()}});
+ ui.launch({first:D8.call.start,get(id){const node=D8.call.nodes[id];if(!node||id==='end')return {};return {question:P(node.prompt),audio:id==='how'?'./L09-PANDA-C01.mp3':null,choices:node.options.map(o=>{const line=o.line||P(o.phrase);return {line,next:o.next,audio:null};})};},chosen(q,a){turns.push(q,a)},complete(id){done=true;call='end'},close(){if(!done){call='ready';turns=[]}render()}});
  return true;
 }
 window.addEventListener('pagehide',cleanup);
