@@ -15,9 +15,9 @@ await context.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===
 try{
  await page.goto(base+'/panda-ai-tone-evidence-preview.html?call=1&lesson=1&from=hsk1-first&tone=1&toneEvidence=1&toneAuto=1');
  await page.waitForFunction(()=>window.PandaApprovedBridge337?.callPilot);
- await page.evaluate(()=>window.addEventListener('panda-ai-classic-voice-playing',()=>{document.documentElement.dataset.testPandaAudioPlaying='true'},{once:true}));
+ await page.evaluate(()=>window.addEventListener('panda-ai-classic-voice-playing',()=>{const d=document.documentElement.dataset;d.testPandaAudioPlaying=String(Number(d.testPandaAudioPlaying||0)+1)}));
  await page.locator('.pgc-answer').click();
- await page.waitForFunction(()=>document.documentElement.dataset.testPandaAudioPlaying==='true',{}, {timeout:15000});
+ await page.waitForFunction(()=>document.documentElement.dataset.testPandaAudioPlaying==='1',{}, {timeout:15000});
  await page.waitForFunction(()=>window.PandaApprovedBridge337.callPilot.snapshot().connected&&!window.PandaApprovedBridge337.callPilot.snapshot().voiceBusy);
  await page.locator('.pgc-speak').click();
  await page.locator('#speech-dialog').waitFor({state:'visible'});
@@ -45,6 +45,7 @@ try{
  assert.ok(!layout.controls||layout.card.bottom<=layout.controls.top+2,'Tone chart overlaps the call controls');
  await page.screenshot({path:out+`/automatic-${slug}.png`});
  await page.locator('.pgc-auto-confirm-text').click();
+ if(expected==='你好')await page.waitForFunction(()=>Number(document.documentElement.dataset.testPandaAudioPlaying)>=2,{}, {timeout:15000});
  await page.waitForFunction(()=>!window.PandaApprovedBridge337.callPilot.speechDraft());
  let after=await page.evaluate(()=>window.PandaApprovedBridge337.callPilot.tone());
  assert.equal(after.id,result.tone.id,'Confirming unchanged transcript must preserve same recording');

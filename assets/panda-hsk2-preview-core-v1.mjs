@@ -1016,6 +1016,8 @@ async function startLocalCallVoice(){
   // Keep the original transcript visible when offering a known greeting correction.
   const original = text;
   if (automaticToneCall && normalize(text) === '早上很') text = '早上好';
+  else if (automaticToneCall && ['美好','没好','沒好'].includes(normalize(text)) &&
+   (isBeginnerGreeting(current()?.hanzi) || normalize(current()?.hanzi)==='你好吗')) text = '你好';
   else if (automaticToneCall) {
    const candidate = beginnerSpeechCandidate([{transcript:text}], true);
    if (candidate?.recovered && candidate.text === '你好') text = candidate.text;
