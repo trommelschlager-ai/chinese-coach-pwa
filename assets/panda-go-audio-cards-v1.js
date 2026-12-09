@@ -1,5 +1,9 @@
 (() => {
   'use strict';
+  if(/^hsk2-.*\.html$/.test(location.pathname.split('/').pop())){
+    const moduleUrl=new URL('./panda-go-lesson-incoming-v1.mjs?v=1',document.currentScript.src);
+    import(moduleUrl).then(m=>m.mountHsk2()).catch(()=>{});
+  }
   const root = document.querySelector('#app,.pg3-app,main');
   if (!root || !window.MutationObserver) return;
   if (getComputedStyle(document.documentElement).getPropertyValue("--pg-whole-audio-css-ready").trim() !== "1") return;
