@@ -121,6 +121,13 @@ async function mount(){
    const confirm=el('button','pgc-auto-confirm-text','Подтвердить '+pendingDraft.text);confirm.type='button';
    confirm.onclick=()=>{const live=bridge()?.callPilot?.speechDraft?.();if(live?.id!==pendingDraft.id||live.text!==pendingDraft.text)return;const form=q('.pgc-text form');form.querySelector('input').value=live.text;form.requestSubmit();};
    const edit=el('button','pgc-auto-edit-text','Изменить');edit.type='button';edit.onclick=()=>{const live=bridge()?.callPilot?.speechDraft?.();if(live?.id!==pendingDraft.id)return;const field=q('.pgc-text input');field.value=live.text;q('.pgc-text').open=true;field.focus({preventScroll:true});};
+   const prompt = callToneTarget(q('.pgc-zh').textContent);
+   if (prompt && !callToneTarget(pendingDraft.text)) {
+    const usePrompt = el('button','pgc-auto-use-prompt','Я сказал '+prompt.zh);
+    usePrompt.type = 'button';
+    usePrompt.onclick = ()=>{const p=bridge()?.callPilot;if(p?.speechDraft()?.id===pendingDraft.id&&p.correctSpeechDraft(prompt.zh))refresh();};
+    row.append(usePrompt);
+   }
    row.append(confirm,edit);tonePanel.append(row);
   };
   if(guideOnly){
@@ -142,7 +149,7 @@ async function mount(){
   }
   if(result.status==='measured'){
    label.textContent=result.phrase||'Твой голос';
-   if(pendingDraft?.original)label.append(el('small','pgc-tone-asr',' · вариант (услышано '+pendingDraft.original+')'));
+   if(pendingDraft?.original)label.append(el('small','pgc-tone-asr',(pendingDraft.corrected?' · исправлено (услышано ':' · вариант (услышано ')+pendingDraft.original+')'));
    else if(result.referenceOnly)label.append(el('small','pgc-tone-asr',heard&&result.phrase===callToneTarget(heard)?.zh?' · контур приблизительный':' · распознано'));
   }else if(result.status==='unavailable'){
    label.textContent='Не удалось построить график · '+stateText;
@@ -347,7 +354,7 @@ async function mount(){
   const details=q('.pgc-text');details.open=true;details.querySelector('input').focus({preventScroll:true});
  };
  hints.addEventListener('close',()=>{if(previewing)bridge()?.callPilot?.pause();previewing=false;if(!writingFromHints)q('.pgc-speak').focus({preventScroll:true});writingFromHints=false});
- q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';input.blur();q('.pgc-text').open=false;bridge().send(value);const echo=q('.pgc-own-line');echo.textContent='Ты: '+value;echo.hidden=false;refresh()}};
+ q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';input.blur();q('.pgc-text').open=false;if(bridge().callPilot?.correctSpeechDraft?.(value)){refresh();return;}bridge().send(value);const echo=q('.pgc-own-line');echo.textContent='Ты: '+value;echo.hidden=false;refresh()}};
  timer=setInterval(refresh,200);refresh();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ringer.stop();else if(root.dataset.phase==='incoming'&&!ringer.isActive())beginRinging()});
  window.addEventListener('pagehide',()=>{clearInterval(timer);ringer.stop();bridge()?.callPilot?.hangup()},{once:true});

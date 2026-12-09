@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4.50.0 deploy --config wrangler.json --name panda-tone-phone-next-turn-20261210
+          npx --yes wrangler@4.50.0 deploy --config wrangler.json --name panda-tone-phone-recheck-20261210
       - uses: actions/upload-artifact@v4
         if: always()
         with:
