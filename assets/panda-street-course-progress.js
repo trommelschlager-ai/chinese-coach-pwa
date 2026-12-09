@@ -31,6 +31,21 @@
 
   // Reviewed replies for each situation. Match only the current turn; do not
   // use the hint as an ASR result or accept a phrase from another prompt.
+  const shorterPrompts = {
+    '这个怎么用啊': {line:['怎么用啊？','Zěnme yòng a?','Как этим пользоваться?'],src:'./assets/panda-street-call-short/l03-zenme-yong-a.mp3'},
+    '你晚上有什么计划': {line:['你晚上做什么？','Nǐ wǎnshang zuò shénme?','Что будешь делать вечером?']}
+  };
+  // Current-turn alternatives. Keep the original model visible and valid.
+  const shorterHints = {
+    '这个怎么用啊':['我教你。','Wǒ jiāo nǐ.','Я покажу.'],
+    '哎你去哪儿呀':['我回家。','Wǒ huí jiā.','Я иду домой.'],
+    '吃点儿什么':['来碗面。','Lái wǎn miàn.','Мне миску лапши.'],
+    '味道怎么样':['挺好吃。','Tǐng hǎochī.','Довольно вкусно.'],
+    '远不远':['不远。','Bù yuǎn.','Недалеко.'],
+    '几点下班':['六点。','Liù diǎn.','В шесть.'],
+    '累不累':['还行。','Hái xíng.','Нормально.'],
+    '几点见':['七点。','Qī diǎn.','В семь.']
+  };
   const scenarios = {
     1: ['Встретились со знакомым','Спросили, как дела','Попрощались'],
     2: ['Представились','Обменялись контактами'],
@@ -118,13 +133,20 @@
       const close=()=>{if(card){refresh();document.querySelector('.street-conversation button,.street-conversation a')?.focus()}};
       function next(){
         const [cue,response]=exchanges[turn].map(index=>data.words[index]);
+        const key=normalize(cue[0]);
+        const shortened=shorterPrompts[key];
+        const pack=window.PandaStreetVoiceV20261125;
+        const shortClip=shortened?.src ? {src:shortened.src} : shortened && pack?.lookup(shortened.line[0],'male');
+        const spoken=shortClip?shortened.line:cue;
+        const clip=shortClip||pack?.byText(cue[0]);
+        const answerHint=shorterHints[key];
+        const hints=answerHint&&matches(answerHint[0])?[answerHint,response]:response;
         const repeat=(tell)=>{
-          const clip=window.PandaStreetVoiceV20261125?.byText(cue[0]);
           if(!clip){tell?.('Для этой фразы пока нет отдельной записи.');return}
           const recording=new Audio(clip.src);
           if(ui.ownAudio(recording))recording.play().catch(()=>tell?.('Не удалось воспроизвести запись.'));
         };
-        ui.mount({phase:'active',question:cue,hint:response,voiceMatch:matches,close,repeat,
+        ui.mount({phase:'active',question:spoken,hint:hints,voiceMatch:matches,close,repeat,
           reply:(value,tell)=>{
             if(!answer(value)){tell('Не удалось сопоставить ответ с этим вопросом. Попробуй сказать короче или открой подсказку.');return false}
             refresh();
