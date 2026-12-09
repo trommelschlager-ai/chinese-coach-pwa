@@ -499,7 +499,17 @@
 </style><link rel="stylesheet" href="../assets/panda-street-call-standard-v1.css?v=5">
 <script src="../assets/panda-street-call-motion-v1.js?v=4"></script>
 <script type="module" src="../assets/panda-street-call-voice-v1.mjs?v=2"></script>
-</head>
+<style>
+ .app[data-step="9"] .street-hint-sheet:not([open]){display:none!important}
+ .app[data-step="9"] .street-hint-sheet[open]{position:fixed!important;inset:auto 0 max(95px,calc(env(safe-area-inset-bottom) + 85px))!important;margin:0 auto!important;display:flex!important;flex-direction:column;box-sizing:border-box;width:min(calc(100% - 24px),472px);max-width:none;max-height:min(52dvh,420px)!important;padding:0!important;border:1px solid #9e7942;border-radius:17px;background:#121b29;color:#fff2dd;overflow:hidden;box-shadow:0 12px 38px #000b}
+ .app[data-step="9"] .street-hint-sheet::backdrop{background:#05091166}
+ .app[data-step="9"] .street-hint-sheet header{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#1a2432;color:#ffe0a0;text-align:left;flex:none}
+ .app[data-step="9"] .street-hint-sheet .street-hint-dismiss{display:grid;place-items:center;width:34px;height:32px;min-height:0;padding:0;color:#ffe0a0;background:#121a26;border:1px solid #766040;border-radius:9px;font:20px/1 system-ui}
+ .app[data-step="9"] .street-hint-sheet .call-hint-list{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;padding:7px 9px 11px;text-align:left}
+ 
+ .app[data-step="9"] .street-enable-ring[hidden]{display:none!important}
+ .app[data-step="9"] .street-enable-ring{align-self:center;min-height:36px;padding:7px 11px;color:#ffe1a0;background:#17202b;border:1px solid #a98348;border-radius:16px}
+ </style></head>
 <body data-street-hsk2="1">
 <main class="app" data-lesson="street1" data-step="0" aria-label="Panda Street HSK2, урок 1">
 <header class="pg-hsk1-header" data-pg-hsk1-header>
@@ -801,9 +811,28 @@ function messageScreen(){
  '<p class="small">Здесь проверяется смысл текста, не произношение и не тоны.</p>')
 }
 
-let incomingAudio=null,incomingTimer=0,vibrationTimer=0;
-function stopIncomingRing(){clearInterval(incomingTimer);clearInterval(vibrationTimer);incomingTimer=0;vibrationTimer=0;try{navigator.vibrate?.(0)}catch{}try{if(incomingAudio){incomingAudio.osc.forEach(o=>{try{o.stop()}catch{}});incomingAudio.ctx.close()?.catch(()=>{})}}catch{}incomingAudio=null}
-function startIncomingRing(){if(incomingTimer||callPhase!=='idle'||state.step!==9)return;const ring=()=>{if(state.step!==9||callPhase!=='idle'){stopIncomingRing();return}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!incomingAudio)incomingAudio={ctx:new C(),osc:[]};const ctx=incomingAudio.ctx;ctx.resume?.()?.catch(()=>{});const now=ctx.currentTime;[[659,0],[784,.18],[988,.36]].forEach(([hz,offset])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,now+offset);g.gain.exponentialRampToValueAtTime(.05,now+offset+.025);g.gain.exponentialRampToValueAtTime(.0001,now+offset+.24);o.connect(g);g.connect(ctx.destination);o.start(now+offset);o.stop(now+offset+.26);incomingAudio.osc.push(o);o.onended=()=>{const i=incomingAudio?.osc.indexOf(o);if(i>=0)incomingAudio.osc.splice(i,1)}})}catch{}};ring();incomingTimer=setInterval(ring,1900);try{navigator.vibrate?.([220,100,220,900])}catch{}vibrationTimer=setInterval(()=>{try{navigator.vibrate?.([220,100,220,900])}catch{}},1800)}
+const streetRingModule=import('../assets/panda-ai-call-ringer-v1.mjs?v=2').catch(()=>null);
+let streetIncomingRinger=null,streetRingToken=0,streetRingPending=false;
+function stopIncomingRing(){
+ streetRingToken++;streetRingPending=false;
+ const old=streetIncomingRinger;streetIncomingRinger=null;old?.stop();
+}
+function startIncomingRing(force=false){
+ if(callPhase!=='idle'||state.step!==9||document.hidden)return;
+ const activate=stage.querySelector('[data-call-enable-ring]');if(!activate)return;
+ if(!force&&navigator.userActivation&&!navigator.userActivation.hasBeenActive){activate.hidden=false;return}
+ if(!force&&(streetRingPending||streetIncomingRinger?.isActive()))return;
+ stopIncomingRing();const token=streetRingToken;streetRingPending=true;
+ streetRingModule.then(m=>{
+  if(token!==streetRingToken)return;
+  streetRingPending=false;
+  if(!m||state.step!==9||callPhase!=='idle'||document.hidden)return;
+  streetIncomingRinger=m.createCallRinger({onBlocked:blocked=>{
+   if(token===streetRingToken){const control=stage.querySelector('[data-call-enable-ring]');if(control)control.hidden=!blocked}
+  }});activate.hidden=true;streetIncomingRinger.start();
+ });
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopIncomingRing()});
 let conversation=null,callLine=null,callPhase='idle',callFeedback='',callHint=false,callPy=true,callRu=true,callWaiting=false,callEpoch=0,callPlaybackRate=1,callSpeakerOn=true;
 let callReturnStep=8, callStartedAt=0;
 function callClock(){const t=Math.max(0,Math.floor((Date.now()-(callStartedAt||Date.now()))/1000));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
@@ -821,7 +850,7 @@ function revealCallComposer(focus=false){
  box.hidden=false;if(focus)input.focus({preventScroll:true});return input;
 }
 stage.addEventListener('keydown',e=>{
- if(e.key==='Escape'){setCallOptions(false);const box=stage.querySelector('.call-compose');if(box)box.hidden=true;}
+ if(e.key==='Escape'&&!stage.querySelector('.street-hint-sheet[open]')){setCallOptions(false);const box=stage.querySelector('.call-compose');if(box)box.hidden=true;}
  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.id==='street-call-answer'){
   e.preventDefault();stage.querySelector('[data-call-send]')?.click();
  }
@@ -858,7 +887,7 @@ function callScreen(){
  const callBack='<button type="button" class="call-back" data-call-back>← К уроку</button>';
  const declineIcon='<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M5 33C18 16 46 16 59 33l-7 12-11-3-2-9c-5-2-9-2-14 0l-2 9-11 3z"/></svg>';
  const answerIcon='<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M22 10h-8a4 4 0 0 0-4 4c0 22 18 40 40 40a4 4 0 0 0 4-4v-8l-13-5-5 6c-7-3-12-8-15-15l6-5z"/></svg>';
- if(callPhase==='idle')return card('<div class="call-screen incoming-screen">'+callBack+callBrand+'<div class="incoming-art"><img src="'+window.incomingCallArt+'" alt="Panda Street в кожаной куртке и очках"></div><h2>熊猫来电</h2><p class="call-subtitle">Panda Street звонит...</p><p class="call-subtitle">Входящий видеозвонок</p><div class="call-ringing-actions"><button type="button" class="call-action decline" data-call-end aria-label="Отклонить звонок">'+declineIcon+'</button><button type="button" class="call-action answer" data-call-start aria-label="Ответить на звонок">'+answerIcon+'</button><small>Отклонить</small><small>Ответить</small></div></div>');
+ if(callPhase==='idle')return card('<div class="call-screen incoming-screen">'+callBack+callBrand+'<div class="incoming-art"><img src="'+window.incomingCallArt+'" alt="Panda Street в кожаной куртке и очках"></div><h2>熊猫来电</h2><p class="call-subtitle">Panda Street звонит...</p><p class="call-subtitle">Входящий видеозвонок</p><button type="button" class="street-enable-ring" data-call-enable-ring hidden>Включить звук и вибрацию</button><div class="call-ringing-actions"><button type="button" class="call-action decline" data-call-end aria-label="Отклонить звонок">'+declineIcon+'</button><button type="button" class="call-action answer" data-call-start aria-label="Ответить на звонок">'+answerIcon+'</button><small>Отклонить</small><small>Ответить</small></div></div>');
  if(callPhase==='ended')return card('<div class="call-screen ended-screen">'+callBrand+'<div class="call-end-state"><h2>Разговор завершён</h2><p>'+esc(callFeedback)+'</p><div class="call-end-actions"><button type="button" class="soft primary" data-call-continue>Продолжить урок →</button><button type="button" class="soft" data-call-start>Позвонить снова</button><button type="button" class="soft" data-call-cover>На обложку урока</button></div></div></div>');
  const q=callLine;const hints={'最近怎么样？':'还行吧 · 我有点忙 · 我有点累','你在忙什么呢？':'工作很忙 · 在上班','为什么有点累？':'没睡好 · 工作很忙','最近有什么好事吗？':'没什么好事 · 没啥事儿','最近工作怎么样？':'还行 · 工作很忙','你想休息一下吗？':'我想休息一下 · 不想休息'};
  const phrase=callWaiting?'<div class="call-phrase call-connecting"><strong>连接中…</strong><span>Панда отвечает</span></div>':'<div class="call-phrase"><strong>'+esc(q.zh)+'</strong><span data-street-pinyin '+(callPy?'':'hidden')+'>'+esc(q.py)+'</span><span data-street-translation '+(callRu?'':'hidden')+'>'+esc(q.ru)+'</span></div>';
@@ -868,7 +897,7 @@ function callScreen(){
  const footer='<div class="call-bottom-controls"><button class="call-bottom stop" data-call-mic aria-label="Говорить" aria-pressed="false"'+disabled+'><span>Говорить</span></button><button class="call-bottom" data-call-hint aria-label="Подсказка" aria-expanded="'+callHint+'"'+disabled+'><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 23h10m-9 4h8m-6 3h4m-6-10c0-3.1-4-4.1-4-9a8 8 0 1 1 16 0c0 4.9-4 5.9-4 9Z"/></svg><span>Подсказка</span></button><button class="call-bottom end" data-call-end aria-label="Завершить"><span>Завершить</span></button></div>';
  const examples={'最近怎么样？':['还行吧。','Hái xíng ba.','Да нормально.'],'你在忙什么呢？':['我在上班。','Wǒ zài shàngbān.','Я на работе.'],'为什么有点累？':['我没睡好。','Wǒ méi shuì hǎo.','Я плохо спал.'],'最近有什么好事吗？':['没什么好事。','Méi shénme hǎoshì.','Ничего особенного.'],'最近工作怎么样？':['工作很忙。','Gōngzuò hěn máng.','На работе много дел.'],'你想休息一下吗？':['我想休息一下。','Wǒ xiǎng xiūxi yíxià.','Я хочу немного отдохнуть.']};
  const ex=examples[q.zh]||['你呢？','Nǐ ne?','А у тебя?'];
- const cue=callWaiting?'':'<div class="call-cue" '+(callHint?'':'hidden')+'><div><b>Можно ответить: <span lang="zh-Hans">'+esc(ex[0])+'</span></b><small>'+esc(ex[1])+' · '+esc(ex[2])+'</small></div><button type="button" class="soft" data-call-hint-use="'+esc(ex[0])+'">Ответить этим</button><small class="call-more">Ещё варианты: '+esc(hints[q.zh]||'你呢？ · 再说一遍')+'</small></div>';
+ const cue=callWaiting?'':'<dialog class="call-cue street-hint-sheet" aria-label="Варианты ответа"><header><b>Варианты ответа</b><button type="button" class="street-hint-dismiss" data-call-hint-close aria-label="Закрыть подсказку" autofocus>×</button></header><div class="call-hint-list" tabindex="0" aria-label="Список фраз"><div><b>Можно ответить: <span lang="zh-Hans">'+esc(ex[0])+'</span></b><small>'+esc(ex[1])+' · '+esc(ex[2])+'</small></div><button type="button" class="soft" data-call-hint-use="'+esc(ex[0])+'">Ответить этим</button><small class="call-more">Ещё варианты: '+esc(hints[q.zh]||'你呢？ · 再说一遍')+'</small></div></dialog>';
  const middle='<div class="street-call-middle">'+(callWaiting?'':'<button type="button" class="street-call-menu-button" data-call-menu aria-label="Меню звонка" aria-expanded="false" aria-controls="street-call-tools">⋯</button>')+cue+'<p class="call-feedback" role="status">'+esc(callFeedback)+'</p><button class="street-call-local-quick" type="button" data-call-local hidden>Распознать на устройстве (~38 МБ)</button><section class="street-tone-panel" aria-live="polite" hidden></section>'+tools+form+'</div>';
  return card('<div class="call-screen active-screen">'+callBack+callBrand+'<div class="active-art"><img src="'+window.activeCallArt+'" alt="Panda Street"><canvas class="street-call-motion" aria-hidden="true"></canvas></div><div class="active-call-title"><strong>Panda Street</strong><small>Разговор · <time data-street-call-clock>'+callClock()+'</time></small></div>'+phrase+middle+footer+'</div>')}
 
@@ -1129,8 +1158,10 @@ stage.addEventListener('click',e=>{
  if(b.hasAttribute('data-call-mic')){listenToCall();return}
  if(b.hasAttribute('data-call-local')){setCallOptions(false);connectStreetSpeech()?.toggleLocal();return}
  if(b.hasAttribute('data-call-tone-record')){connectStreetSpeech()?.tones();return}
+ if(b.hasAttribute('data-call-enable-ring')){startIncomingRing(true);return}
  if(b.hasAttribute('data-call-start')){cancelCallRecognition();stopIncomingRing();conversation=window.StreetOriginalDialogue.createLessonConversation();callLine=conversation.reset();callPhase='active';callStartedAt=Date.now();callFeedback='';callHint=false;callPy=true;callRu=true;callPlaybackRate=1;callSpeakerOn=true;callWaiting=true;refresh();const id=++callEpoch;setTimeout(()=>{if(id===callEpoch&&state.step===9&&callPhase==='active'){callWaiting=false;refresh();play(callLine.zh)}},1000);return}
  if(b.hasAttribute('data-call-continue')||b.hasAttribute('data-call-cover')){if(state.step!==9||callPhase!=='ended')return;stopIncomingRing();callEpoch++;stopAudio();callWaiting=false;callPhase='idle';state.step=b.hasAttribute('data-call-cover')?0:12;refresh();return}
+ if(b.hasAttribute('data-call-end')&&callPhase==='idle'){stage.querySelector('[data-call-back]')?.click();return}
  if(b.hasAttribute('data-call-end')){cancelCallRecognition();stopIncomingRing();callEpoch++;stopAudio();callWaiting=false;callPhase='ended';callFeedback='Звонок завершён.';refresh();return}
  if(b.hasAttribute('data-call-menu')){setCallOptions(b.getAttribute('aria-expanded')!=='true');return}
  if(b.hasAttribute('data-call-py')){callPy=!callPy;b.setAttribute('aria-pressed',String(callPy));const line=stage.querySelector('[data-street-pinyin]');if(line)line.hidden=!callPy;return}
@@ -1138,7 +1169,14 @@ stage.addEventListener('click',e=>{
  if(b.hasAttribute('data-call-speed')){callPlaybackRate=callPlaybackRate===1?.75:callPlaybackRate===.75?.5:1;if(audio)audio.playbackRate=callPlaybackRate;const label=b.querySelector('[data-street-speed]');label.textContent='Скорость '+callPlaybackRate+'×';return}
  if(b.hasAttribute('data-call-speaker')){callSpeakerOn=!callSpeakerOn;if(audio)audio.volume=callSpeakerOn?1:0;b.setAttribute('aria-pressed',String(callSpeakerOn));return}
  if(b.hasAttribute('data-call-hint-use')){applyStreetReply(b.dataset.callHintUse,false);return}
- if(b.hasAttribute('data-call-hint')){setCallOptions(false);const input=stage.querySelector('.call-compose');if(input)input.hidden=true;callHint=!callHint;b.setAttribute('aria-expanded',String(callHint));const hint=stage.querySelector('.call-cue');if(hint)hint.hidden=!callHint;return}
+ if(b.hasAttribute('data-call-hint-close')){stage.querySelector('.street-hint-sheet')?.close();return}
+ if(b.hasAttribute('data-call-hint')){
+  const hint=stage.querySelector('.street-hint-sheet');if(!hint||hint.open)return;
+  const prior=scroll.scrollTop;
+  hint.addEventListener('close',()=>{if(b.isConnected){b.setAttribute('aria-expanded','false');b.focus({preventScroll:true})}},{once:true});
+  hint.addEventListener('click',e=>{if(e.target!==hint)return;const box=hint.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)hint.close()},{once:false});
+  hint.showModal();b.setAttribute('aria-expanded','true');hint.querySelector('.call-hint-list').scrollTop=0;scroll.scrollTop=prior;return;
+ }
  if(b.hasAttribute('data-call-stop')){stopAudio();callFeedback='';const status=stage.querySelector('.call-feedback');if(status)status.textContent='';return}
  if(b.hasAttribute('data-call-write')){revealCallComposer(true);return}
  if(b.hasAttribute('data-call-send')){applyStreetReply(document.getElementById('street-call-answer')?.value||'');return}
