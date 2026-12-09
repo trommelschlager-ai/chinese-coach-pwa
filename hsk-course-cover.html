@@ -40,6 +40,12 @@ main{
 .percent{position:absolute;right:5.4%;top:65.1%;min-width:12%;background:#042c1e;text-align:right;font-size:3.8cqw;line-height:1.4}
 [data-level="1"] .progress{left:4.6%;top:10.25%;width:91%;height:.9%;border:0;background:#d9b2ec}
 [data-level="1"] .progress span{background:#ff168b}
+/* The HSK1 poster includes a baked-in CTA. Replace its bottom slice
+   with a real link that respects the device's safe area. */
+[data-level="1"] .poster-bottom img{display:none}
+[data-level="1"] .course-start{position:absolute;z-index:2;bottom:clamp(14px,3dvh,26px);left:5%;right:5%;min-height:48px;display:grid;place-items:center;padding:9px 12px;border:2px solid #fff3a3;border-radius:999px;background:linear-gradient(#bb52fd,#840cdb 64%,#6506ac);box-shadow:0 4px 0 #6525a4,0 2px 12px #b345db55;color:#fff;text-decoration:none;font:850 clamp(17px,5vw,25px)/1.2 system-ui,sans-serif}
+[data-level="1"] .course-start:focus-visible{outline:3px solid #4c146d;outline-offset:3px}
+[data-level="1"] .course-start:active{transform:translateY(2px)}
 </style>
 </head>
 <body>
@@ -91,7 +97,14 @@ for (const [index,[label,href,x,y,w,h]] of links.entries()) {
   link.href = href;
   link.setAttribute('aria-label',label);
   for (const [key,value] of Object.entries({x,y,w,h})) link.style.setProperty('--'+key,value+'%');
-  document.getElementById(index === links.length-1 ? 'footer' : 'actions').append(link);
+  const last = index === links.length-1;
+  if (!hsk2 && last) {
+    link.className = 'course-start';
+    link.textContent = 'Начать курс →';
+    cover.append(link);
+  } else {
+    document.getElementById(last ? 'footer' : 'actions').append(link);
+  }
 }
 
 function read(key) {
