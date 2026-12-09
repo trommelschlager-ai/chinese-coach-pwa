@@ -59,10 +59,10 @@ function mount(s){
  root.setAttribute('aria-label','Звонок Panda AI Street');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');
  const baseContent='<button type="button" class="call-back" data-ui="close">← К уроку</button><div class="call-brand"><strong>Panda AI Street</strong></div>';
  if(s.phase==='incoming'){
-  const incomingImage=images[1];
+  const incomingImage=images[0];
   root.innerHTML='<div class="call-screen incoming-screen">'+baseContent+'<div class="incoming-art"><img alt="Panda Street" src="'+incomingImage+'"></div><h2 lang="zh-Hans">熊猫来电</h2><p>Panda Street звонит...</p><p>Входящий видеозвонок</p><div class="call-ringing-actions"><button type="button" class="call-action decline" data-ui="close" aria-label="Отклонить звонок">'+hang+'</button><button type="button" class="call-action answer" data-ui="accept" aria-label="Ответить на звонок">'+answer+'</button><small>Отклонить</small><small>Ответить</small></div></div>';
  }else if(s.phase==='ended'){
-  root.innerHTML='<div class="call-screen ended-screen">'+baseContent+'<div class="call-end-state"><h2>Разговор завершён</h2><p>'+esc(s.feedback)+'</p><section class="street-tone-panel" aria-live="polite" hidden></section><button type="button" data-ui="close">Продолжить урок →</button></div></div>';
+  root.innerHTML='<div class="call-screen ended-screen">'+baseContent+'<div class="call-end-state"><h2>Разговор завершён</h2><p>'+esc(s.feedback)+'</p>'+(s.ending?.length?'<div class="call-phrase"><strong lang="zh-Hans">'+esc(s.ending[0])+'</strong><span>'+esc(s.ending[1])+'</span><span>'+esc(s.ending[2])+'</span></div>':'')+'<section class="street-tone-panel" aria-live="polite" hidden></section><button type="button" data-ui="close">Продолжить урок →</button></div></div>';
  }else{
   const q=s.question??[];const h=hintRows;
   const previous=s.reciprocal?('<div class="call-phrase street-previous-line"><strong lang="zh-Hans">'+esc(s.reciprocal[0])+'</strong><span data-copy="py" '+(settings.py?'':'hidden')+'>'+esc(s.reciprocal[1])+'</span><span data-copy="ru" '+(settings.ru?'':'hidden')+'>'+esc(s.reciprocal[2])+'</span></div>'):'';
@@ -83,7 +83,7 @@ function mount(s){
   settings.lastText=text;
   const last=$('.call-own-line');last.textContent='Ты: '+text;last.hidden=false;
   $('form').hidden=true;$('.call-cue').hidden=true;$('[data-ui=hint]').setAttribute('aria-expanded','false');
-  if(s.voiceMatch?.(text))setTone(text,toneHint(text));
+  if(s.showTones!==false&&s.voiceMatch?.(text))setTone(text,toneHint(text));
   s.reply?.(text,tell);
  };
  if(s.phase==='active'&&settings.lastText){
@@ -98,8 +98,10 @@ function mount(s){
   if(!/[\u3400-\u9fff]/u.test(key)){offer('Не разобрал китайские слова. Можно повторить или включить распознавание на устройстве.');return}
   const known=s.voiceMatch?s.voiceMatch(value):hintRows.some(row=>key===normalize(row[0]));
   const sure=final&&known;
-  if(blob||sure)setTone(value,toneHint(value),blob);
-  else if(hintRows[0])setTone(hintRows[0][0],hintRows[0]);
+  if(s.showTones!==false){
+   if(blob||sure)setTone(value,toneHint(value),blob);
+   else if(hintRows[0])setTone(hintRows[0][0],hintRows[0]);
+  }
   if(sure&&s.reply?.(value,tell)===true)return;
   showWrite().value=value;
   offer('Панда услышала неуверенно. Повтори или проверь текст перед отправкой.');
