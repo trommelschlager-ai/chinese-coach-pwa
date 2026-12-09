@@ -17,6 +17,7 @@ if(route)mount();
 async function mount(){
  const art='./assets/panda-ai-call-art-20261203/';
  const back=route.back;
+ const embedded=params.get('embed')==='go-lesson-step'&&window.parent!==window;
  const root=document.createElement('section');root.id='pg-classic-call';root.dataset.phase='incoming';root.dataset.tonePilot=String(tonePilot);
  if(hsk1)root.setAttribute('data-course-tone-layout','');
  root.setAttribute('aria-label','Разговорный звонок Panda AI');
@@ -62,11 +63,24 @@ async function mount(){
   ringStarted=true;root.dataset.ringing='true';ringSound='pending';ringVibration='pending';
   q('.pgc-enable-ring').hidden=true;ringer.start();root.dataset.ringing='true';showRingStatus();refresh();
  }
- const ret=()=>{clearTimeout(acceptTimer);acceptTimer=0;ringer.stop();bridge()?.callPilot?.hangup();location.assign(back)};
+ const signal=action=>parent.postMessage({type:'panda-go-lesson-call',action},location.origin);
+ const ret=action=>{clearTimeout(acceptTimer);acceptTimer=0;ringer.stop();bridge()?.callPilot?.hangup();if(embedded)signal(action);else location.assign(back)};
  root.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;q('.pgc-art-warning').hidden=false;}));
  document.body.append(root);document.documentElement.dataset.classicCall='true';
  applyApprovedCallLayout(root);
- q('.pgc-back').onclick=ret;q('.pgc-decline').onclick=ret;q('.pgc-hangup').onclick=ret;
+ q('.pgc-back').onclick=()=>ret('back');q('.pgc-decline').onclick=()=>ret(embedded?'back':'skip');q('.pgc-hangup').onclick=()=>ret('hangup');
+ if(embedded){
+  const goBack=document.createElement('button');
+  goBack.type='button';goBack.className='pgc-go-back';goBack.textContent='← К уроку';
+  goBack.style.cssText='position:absolute;top:max(8px,env(safe-area-inset-top));left:10px;z-index:12;min-height:40px;padding:4px 12px;border:1px solid #b89458;border-radius:20px;background:#141a26;color:#fff3d9;font:600 13px system-ui;';
+  goBack.onclick=()=>ret('back');q('.pgc-incoming').append(goBack);
+  const skip=document.createElement('button');
+  skip.type='button';skip.className='pgc-go-skip';skip.textContent='Пропустить и продолжить';
+  skip.style.cssText='position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:12;min-height:40px;min-width:190px;padding:4px 10px;border:0;border-radius:12px;background:#141a26;color:#fff3d9;font:600 13px system-ui;';
+  skip.onclick=()=>ret('skip');q('.pgc-incoming').append(skip);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.querySelector('dialog[open]'))ret('back')});
+  signal('ready');
+ }
  const options=q('.pgc-options'),hints=q('.pgc-hints');
  const tonePanel=q('.pgc-tone-summary');let toneKey='',expandedToneId=null;
  const toneDialog=document.createElement('dialog');toneDialog.className='pgc-tone-detail';toneDialog.setAttribute('aria-label','Графики тонов');root.append(toneDialog);
