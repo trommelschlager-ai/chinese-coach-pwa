@@ -18,7 +18,7 @@ header small{display:block;letter-spacing:.08em;font-weight:700;margin-top:6px}
 h1{font:700 clamp(26px,8vw,39px)/1 Georgia,serif;margin:0}
 .heading span{border:1px solid #bba36f;border-radius:999px;padding:5px 10px;white-space:nowrap}
 #lessons{display:grid;gap:6px}
-.lesson{display:grid;grid-template-columns:clamp(43px,13vw,67px) minmax(0,1fr) 36px;align-items:center;gap:9px;padding:7px 8px;border:1px solid #d0b583;border-radius:16px;background:linear-gradient(#fff9ef,#f2e7d0);color:#143e32;text-decoration:none;min-height:85px}
+.lesson{display:grid;grid-template-columns:clamp(61px,22vw,102px) minmax(0,1fr) 36px;align-items:center;gap:9px;padding:7px 8px;border:1px solid #d0b583;border-radius:16px;background:linear-gradient(#fff9ef,#f2e7d0);color:#143e32;text-decoration:none;min-height:85px}
 .lesson img{display:block;width:100%;height:70px;object-fit:cover;border-radius:10px}
 .lesson b{display:block;font:700 clamp(15px,4.6vw,24px)/1.04 Georgia,serif}
 .lesson small{display:block;letter-spacing:.06em;font-size:10px;font-weight:750}
@@ -38,7 +38,7 @@ header a,footer a{border-color:#ddbee8;background:#fff9ff;color:#552576;min-heig
 h1,.lesson b{font-family:system-ui,sans-serif;letter-spacing:-.02em}
 .lesson{border-color:#e0c7eb;background:linear-gradient(#fffaff,#f9ecff);color:#451c63;box-shadow:0 2px 4px #783e9a19}
 .lesson:active{box-shadow:inset 0 2px 4px #783e9a30}
-.lesson img{height:62px}
+.lesson img{height:auto;aspect-ratio:4/3;object-fit:contain;background:#eedcf6}
 .gate{background:linear-gradient(#c642c5,#8620b2);color:#fff}
 .lesson[aria-disabled="true"] .gate{background:#e4d3ed;color:#513764}
 a:focus-visible,button:focus-visible{outline-color:#8b32bd}
@@ -66,13 +66,13 @@ a:focus-visible,button:focus-visible{outline-color:#8b32bd}
 </main>
 <script>
 const lessons=[
- ['Знакомство','你好','Научись здороваться и представляться','hsk1-map-cartoon-v1-1.webp','hsk1-first-v189.html'],
- ['Местоимения','代词','Научись говорить о себе и других','hsk1-map-cartoon-v1-2.webp','hsk1-second-v203.html'],
- ['Числа','数字','Научись считать по-китайски','hsk1-map-cartoon-v1-3.webp','hsk1-third-v212.html'],
- ['Дни недели','星期','Назови любой день недели','hsk1-map-cartoon-v1-4.webp','hsk1-fourth-v214.html'],
- ['Месяцы и даты','日期','Скажи, какое сегодня число','hsk1-map-cartoon-v1-5.webp','hsk1-fifth-v227.html'],
- ['Моя семья','家人','Расскажи о своей семье','family-cover-v235.webp','hsk1-family-v231.html'],
- ['Погода','天气','Поговори о погоде','hsk1-map-cartoon-v1-7.webp','hsk1-weather-v231.html']
+ ['Первые шаги','你好','Научись здороваться и представляться','go-first-approved/lesson-1.webp','hsk1-first-v189.html'],
+ ['Местоимения','代词','Научись говорить о себе и других','go-first-approved/panda-lesson2.webp','hsk1-second-v203.html'],
+ ['Числа','数字','Научись считать по-китайски','go-first-approved/lesson-3.webp','hsk1-third-v212.html'],
+ ['Дни недели','星期','Назови любой день недели','go-first-approved/lesson-4.webp','hsk1-fourth-v214.html'],
+ ['Месяцы и даты','日期','Скажи, какое сегодня число','go-first-approved/lesson-5.webp','hsk1-fifth-v227.html'],
+ ['Моя семья','家人','Расскажи о своей семье','go-first-approved/lesson-6.webp','hsk1-family-v231.html'],
+ ['Погода','天气','Поговори о погоде','go-first-approved/lesson-7.webp','hsk1-weather-v231.html']
 ];
 let completed=0,timer;
 const list=document.getElementById('lessons');
@@ -89,7 +89,7 @@ function render(){
  list.innerHTML=lessons.map(([title,zh,description,art],index)=>{
   const locked=index>completed;
   return `<a class="lesson" href="${lessonURL(index)}" data-index="${index}" aria-disabled="${locked}">
-  <img src="./assets/${art}" alt=""><span><small>УРОК ${index+1}</small><b>${title}</b><span class="cn" lang="zh-Hans">${zh}</span><em>${description}</em></span>
+  <img src="./assets/${art}" alt="" decoding="async" loading="${index<3?'eager':'lazy'}"><span><small>УРОК ${index+1}</small><b>${title}</b><span class="cn" lang="zh-Hans">${zh}</span><em>${description}</em></span>
   <span class="gate" aria-label="${locked?'Закрыт':index<completed?'Пройден':'Открыть'}">${locked?'🔒':index<completed?'✓':'▶'}</span></a>`;
  }).join('');
 }
