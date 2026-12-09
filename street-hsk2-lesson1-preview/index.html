@@ -917,7 +917,7 @@ function summary(){
  return finalQuizCard()
   +card('<details class="street-review-details"><summary>Повторить 8 слов</summary><div class="street-review">'+review+'</div><p class="small">Ошибки итогового теста: '+Object.keys(state.finalErrors).length+'. '+(Object.keys(state.finalErrors).length?'Повтори вопросы, где ошибся.':'Продолжай практиковать свободные ответы.')+'</p><button class="soft" data-extra-writing>✍ Пропись (по желанию)</button></details>')
   +card('<details class="street-story-details"><summary>Твоя история</summary>'+history+'<p class="small">Аудирование: '+Math.max(0,state.listen-Object.keys(state.audioReadFallbacks||{}).length)+' из '+listening.length+' на слух; конструктор: '+state.built+' из '+builds.length+'.</p></details>')
-  +(state.done?card('<div class="buttons"><button class="soft primary" data-restart-lesson>↻ Повторить урок</button></div>'):'')
+  +(state.done?card('<div class="buttons"><button class="soft" data-restart-lesson>↻ Повторить урок</button><button class="soft" data-finish-cover>На обложку</button></div>'):'')
 }
 const screens=[cover,()=>vocab([0,4]),()=>vocab([4,8]),examples,()=>rule([0,3]),listen,tone,dialogue,messageScreen,callScreen,builder,writing,speaking,summary];
 function stopWriter(){try{writer?.cancelQuiz?.();writer?.pauseAnimation?.()}catch{}writer=null}
@@ -987,7 +987,7 @@ function refresh(){
  const scene=streetScene(n);stage.innerHTML=([1,2,3,5,8,12].includes(n)?scene:'')+screens[n]()+([4,6,7,10,11,13].includes(n)?scene:'');say('');
  prev.disabled=n===0;
  next.disabled=(n===2&&wordQuizOpen&&state.wordQuiz<8)||(n===4&&!grammarComplete())||(n===5&&state.listen<listening.length)||(n===10&&state.built<builds.length)||(n===13&&!state.quizPassed);
- next.textContent=n===2&&!wordQuizOpen&&state.wordQuiz<8?'Проверить 8 слов →':n===0?'Начать урок →':n===13?(state.done?'На обложку →':'✓ Завершить урок'):n===11?'Вернуться к уроку →':'Дальше →';
+ next.textContent=n===2&&!wordQuizOpen&&state.wordQuiz<8?'Проверить 8 слов →':n===0?'Начать урок →':n===13?(state.done?'Следующий урок →':'✓ Завершить урок'):n===11?'Вернуться к уроку →':'Дальше →';
  if(n===9){window.PandaStreetCallVisual?.mount(stage.querySelector('.active-art'),callStartedAt,!callWaiting);connectStreetSpeech();}
  scroll.scrollTop=0;if(n===12){const log=stage.querySelector('.street-challenge-log');if(log)log.scrollTop=log.scrollHeight}save();recorderButtons();if(n===9&&callPhase==='idle')startIncomingRing();else stopIncomingRing();
  if(n===11)prepareWriter();if(n===6){drawStreetPitch();loadStreetReference()}if(n===12)resetChallengeEngine();
@@ -995,7 +995,7 @@ function refresh(){
 function advance(dir){
  if(dir===1&&(next.disabled||(state.step===4&&!grammarComplete())))return;
  if(dir<0&&state.step===0)return;
- if(dir===1&&state.step===13){if(state.done){state.step=0;refresh();return}done();refresh();say('✓ Урок завершён!','good');return}
+ if(dir===1&&state.step===13){if(state.done){location.assign('../panda-street-hsk2-lesson2.html');return}done();refresh();say('✓ Урок завершён!','good');return}
  if(state.step===11){state.step=writingReturn;refresh();return}if(state.step===2&&dir<0&&wordQuizOpen){wordQuizOpen=false;refresh();return}if(state.step===4&&dir<0&&grammarPage>0){grammarPage--;refresh();return}if(state.step===2&&dir===1&&!wordQuizOpen&&state.wordQuiz<8){wordQuizOpen=true;refresh();return}const index=route.indexOf(state.step), dest=route[Math.max(0,Math.min(route.length-1,index+dir))];if(dest===9)callReturnStep=state.step;state.step=dest;refresh();
 }
 
@@ -1256,6 +1256,7 @@ stage.addEventListener('click',e=>{
  if(b.hasAttribute('data-replay')&&micUrl){
   stopAudio();try{audio=new Audio(micUrl);audio.play().catch(()=>say('Не удалось воспроизвести запись.','bad'))}catch{}return;
  }
+ if(b.hasAttribute('data-finish-cover')){if(state.step===13&&state.done){state.step=0;refresh()}return}
  if(b.hasAttribute('data-final-retry')){
   state.quizPassed=false;state.finalStep=0;state.finalFirstTry=0;state.finalErrors={};state.finalLegacy=false;
   save();refresh();return;
