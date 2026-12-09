@@ -137,3 +137,5 @@ jobs:
           test "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -X POST "$base/assess")" = 503
           armed=0
           echo OWNER_PILOT_ENABLED_NO_VENDOR_CALLS
+
+# Owner reported private access secret configured; fresh run reads repository secrets.
