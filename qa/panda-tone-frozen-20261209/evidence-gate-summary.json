@@ -1,0 +1,31 @@
+{
+  "scope": "Evidence flags only, not tone classification or grade. Existing lab V6 and existing register guard; adjacent octave discontinuities flag review. No ground truth for flags.",
+  "vendorRequests": 0,
+  "natural": {
+    "n": 167,
+    "rawContours": 160,
+    "contourOnly": 155,
+    "review": 5,
+    "insufficient": 7,
+    "flaggedFrames": 34,
+    "jumps": 2
+  },
+  "fixture": {
+    "n": 24,
+    "rawContours": 24,
+    "contourOnly": 24,
+    "review": 0,
+    "insufficient": 0,
+    "flaggedFrames": 0,
+    "jumps": 0
+  },
+  "dictionaryThird": {
+    "n": 27,
+    "rawContours": 26,
+    "contourOnly": 23,
+    "review": 3,
+    "insufficient": 1,
+    "flaggedFrames": 30,
+    "jumps": 2
+  }
+}

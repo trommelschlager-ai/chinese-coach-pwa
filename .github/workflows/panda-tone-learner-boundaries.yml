@@ -1,0 +1,55 @@
+name: Panda Tone learner boundary replay
+on:
+  push:
+    branches: [experiment/iflytek-call-pilot-20261209]
+    paths:
+      - 'scripts/audit-panda-learner-boundaries.py'
+      - '.github/workflows/panda-tone-learner-boundaries.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Frozen model and corpus
+        run: |
+          set -euo pipefail
+          git worktree add --detach /tmp/panda-v7 d7fbe61183e55f52aea7cfa6e1529b93ae52a478
+          test "$(git -C /tmp/panda-v7 hash-object assets/panda-tone-validator-v6.mjs)" = 7c59d44d406bb8bd3bbad9adc9a2c2463d0daf34
+          git clone --quiet https://github.com/phantomhsieh/OMPAL-corpus.git /tmp/panda-ompal
+          git -C /tmp/panda-ompal checkout --quiet 98df343ab6e0b1523c45720f8bcec512e689e35b
+      - name: Retrieve original learner replay rows
+        uses: actions/download-artifact@v4
+        with:
+          name: panda-tone-v71-adaptive-report
+          run-id: 46338229915
+          github-token: ${{ github.token }}
+          path: /tmp/panda-v71-rows
+      - name: Install frozen inference dependencies
+        run: python -m pip install numpy==1.26.4 'pronunciada[zh]==1.1.3' imageio-ffmpeg==0.6.0 praat-parselmouth==0.4.7
+      - name: Compare learner and reference boundary methods
+        run: |
+          python -m py_compile scripts/audit-panda-learner-boundaries.py
+          python -u scripts/audit-panda-learner-boundaries.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-tone-learner-boundaries
+          path: qa/panda-tone-learner-boundaries/
+          retention-days: 30
+          if-no-files-found: warn
