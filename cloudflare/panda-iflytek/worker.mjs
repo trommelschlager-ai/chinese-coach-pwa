@@ -1,5 +1,5 @@
 // Isolated research bridge. Public assessment remains disabled.
-const VERSION="cf-pilot-20261209-5";
+const VERSION="cf-pilot-20261209-6";
 const HOST="ise-api-sg.xf-yun.com",PATH="/v2/ise";
 const enc=new TextEncoder();
 const headers={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
@@ -62,6 +62,8 @@ export default {async fetch(request,env={}){
  if(offset!==size||!Array.isArray(hashes)||hashes.length!==4||!hashes.every(h=>typeof h==="string"&&/^[a-f0-9]{64}$/.test(h)))return json({error:"INVALID_AUDIO"},400);
  const digest=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",pcm)));
  if(!hashes.some(h=>equal(digest,h)))return json({error:"INVALID_AUDIO"},400);
+ // Authenticated, validated dry-run: never opens an ISE connection.
+ if(u.searchParams.get("mode")==="ready")return json({mode:"ready",version:VERSION,hashVerified:true,vendorRequests:0});
  const start=Date.now();
  try {
   const evidence=await assess(env,pcm,prompt);
