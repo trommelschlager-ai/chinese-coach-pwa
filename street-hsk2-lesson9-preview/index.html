@@ -178,7 +178,7 @@ const voc=[D8.new,D8.review,D8.extra],vc=['Слова урока','Повтор�
 const draft='<p class="draft8">Макет · аудио урока не подключено.</p>';
 function store(){try{localStorage.setItem(KEY8,JSON.stringify([...done]))}catch{}}
 function cleanup(){mediaEpoch++;if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());stream=null;rec=null;if(recURL)URL.revokeObjectURL(recURL);recURL=''}
-function go(i){cleanup();stage=Math.max(-1,Math.min(7,i));feedback='';correct=false;render(false);root.querySelector('h1,h2')?.focus({preventScroll:true})}
+function go(i){const origin=stage;cleanup();stage=Math.max(-1,Math.min(7,i));feedback='';correct=false;if(stage===4&&origin!==4&&launchUnifiedCall(origin))return;render(false);root.querySelector('h1,h2')?.focus({preventScroll:true})}
 function vocab(){return coverArt()+group(vc.map((x,i)=>btn('v:'+i,e(x),sel(i===vtab))).join(''))+'<div class="tiles8">'+voc[vtab].map((p,i)=>btn('word:'+i,line(p,vshow===i)+(vshow===i&&D8.editorialNotes.loanwords[p[0]]?'<span class="count8">'+e(''+D8.editorialNotes.loanwords[p[0]])+'</span>':'')+(vshow===i&&D8.editorialNotes.register[p[0]]?'<span class="count8">'+e(D8.editorialNotes.register[p[0]])+'</span>':''),'card','aria-expanded="'+(vshow===i)+'"')).join('')+'</div>'}
 function phrases(){
  const subset=grammar>=0?D8.grammar[grammar].examples:Array.from({length:5},(_,i)=>phrasePage*5+i+1).filter(n=>n<=D8.phrases.length);
@@ -224,7 +224,7 @@ function pronunciation(){
  (recURL?'<audio class="rec8" controls aria-label="Твоя запись" src="'+e(recURL)+'"></audio>':'');
 }
 function conversation(){
- if(call==='ready')return '<div class="call8"><img src="'+ART8.incoming+'" alt="Входящий звонок Panda AI Street"><h3>Panda AI Street</h3>'+btn('pick','Ответить','primary')+'</div>'+draft+note('Разговорный сценарий: выбирай готовые реплики. Ответить можно голосом, текстом или готовой фразой.');
+ if(call==='ready')return note('Если экран звонка не открылся, попробуй снова или выбери готовые реплики.')+btn('pick','Открыть звонок','primary');
  if(call==='end')return coverArt()+note('Разговор завершён. Можно попробовать другой вариант.')+btn('callAgain','Ещё раз')+turns.map(p=>card(p)).join('');
  const x=D8.call.nodes[call];
  return '<div class="call8"><img src="'+ART8.active+'" alt="Панда Street в разговоре">'+card(l09CallQuestion(call,x),showHint)+group(btn('callHint','Подсказка')+btn('hang','Завершить'))+'</div>'+
@@ -301,12 +301,12 @@ root.addEventListener('click',event=>{
 });
 const L09_SHORT_CALL={day:['要不改天见？','Yàobù gǎitiān jiàn?','Может, встретимся в другой день?'],later:['要不晚点儿见？','Yàobù wǎn diǎnr jiàn?','Может, встретимся чуть позже?']};
 const l09CallQuestion=(id,node)=>L09_SHORT_CALL[id]||P(node.prompt);
-function launchUnifiedCall(){
+function launchUnifiedCall(origin=4){
  const ui=window.PandaStreetSharedCall;
  if(!ui?.launch)return false;
  cleanup();call='ready';turns=[];showHint=false;
  let done=false;
- ui.launch({first:D8.call.start,get(id){const node=D8.call.nodes[id];if(!node||id==='end')return {};return {question:l09CallQuestion(id,node),audio:({how:'./L09-PANDA-C01.mp3',day:'./L09-PANDA-C02-short.mp3',later:'./L09-PANDA-C03-short.mp3',agree:'./L09-PANDA-C04.mp3',agree_day:'./L09-PANDA-C05.mp3'})[id],choices:node.options.map(o=>{const line=o.line||P(o.phrase);return {line,next:o.next,audio:null};})};},chosen(q,a){turns.push(q,a)},complete(id){done=true;call='end'},close(){if(!done){call='ready';turns=[]}render()}});
+ ui.launch({first:D8.call.start,get(id){const node=D8.call.nodes[id];if(!node||id==='end')return {};return {question:l09CallQuestion(id,node),audio:({how:'./L09-PANDA-C01.mp3',day:'./L09-PANDA-C02-short.mp3',later:'./L09-PANDA-C03-short.mp3',agree:'./L09-PANDA-C04.mp3',agree_day:'./L09-PANDA-C05.mp3'})[id],choices:node.options.map(o=>{const line=o.line||P(o.phrase);return {line,next:o.next,audio:null};})};},chosen(q,a){turns.push(q,a)},complete(id){done=true;call='end'},close(){if(!done){call='ready';turns=[];if(origin!==4){go(origin);return}}render()}});
  return true;
 }
 window.addEventListener('pagehide',cleanup);
