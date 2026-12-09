@@ -82,7 +82,7 @@ async function mount(){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 48');svg.setAttribute('aria-label',(s.shape?.some(Number.isFinite)?'Учебная модель и измеренный контур ':'Учебный образец, без измерения голоса: ')+s.han);
   const addPath=(values,color,dashed)=>{let d='',pen=false;for(const [i,v] of (values||[]).entries()){if(!Number.isFinite(v)){pen=false;continue}d+=(pen?' L':' M')+(6+i*22)+' '+(24-Math.max(-20,Math.min(20,v*3.2)));pen=true}if(!d)return;const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width',dashed?'2.4':'3.4');path.setAttribute('stroke-linecap','round');if(dashed)path.setAttribute('stroke-dasharray','4 2.5');svg.append(path);};
   const grid=document.createElementNS(svg.namespaceURI,'path');grid.setAttribute('d','M4 8H96M4 24H96M4 40H96');grid.setAttribute('fill','none');grid.setAttribute('stroke','#3b4d58');grid.setAttribute('stroke-width','.7');grid.setAttribute('opacity','.8');svg.append(grid);addPath(s.guide,'#e5b84f',true);addPath(s.shape,'#21e6d0',false);cell.append(svg);
-  if(large||s.evidenceState==='review')cell.append(el('small','pgc-tone-verdict',s.evidenceState==='review'?'Нестабильное измерение':s.evidenceState==='insufficient'?'Недостаточно данных':s.shape?.some(Number.isFinite)?'Контур измерен':'Нет данных'));
+  if(large||s.evidenceState==='review'||!s.shape?.some(Number.isFinite))cell.append(el('small','pgc-tone-verdict',s.evidenceState==='review'?'Нестабильное измерение':!s.shape?.some(Number.isFinite)?'Голос не выделен':s.shape?.some(Number.isFinite)?'Контур измерен':'Нет данных'));
   return cell;
  }
  function renderPitch(points){
@@ -142,14 +142,11 @@ async function mount(){
   }
   if(result.status==='measured'){
    label.textContent=result.phrase||'Твой голос';
-   if(result.referenceOnly)label.append(el('small','pgc-tone-asr',heard&&result.phrase===callToneTarget(heard)?.zh?' · контур приблизительный':' · текст не подтверждён'));
+   if(result.referenceOnly)label.append(el('small','pgc-tone-asr',heard&&result.phrase===callToneTarget(heard)?.zh?' · контур приблизительный':' · распознано'));
   }else if(result.status==='unavailable'){
    label.textContent='Не удалось построить график · '+stateText;
   }
-  if(result.status==='measured'&&result.pitch?.length){
-   tonePanel.append(renderPitch(result.pitch),el('p','pgc-tone-legend-line','Твой голос · без разбора по слогам'));
-   toneDetailBody.append(renderPitch(result.pitch));
-  }
+  
   const addTest=parent=>{const test=el('button','pgc-tone-sample','Отдельный тест: 你好');test.type='button';test.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active){label.textContent='Panda Tone AI · дождись окончания реплики';return;}if(toneDialog.open)toneDialog.close();closeComposer();p.recordTone?.('你好');};parent.append(test)};
   if(result.status==='unavailable'){
    const actions=el('div','pgc-tone-actions');if(!auto)addTest(actions);if(result.status==='unavailable'){const details=el('button','pgc-tone-sample','Детали');details.type='button';details.onclick=openTone;actions.append(details)}tonePanel.append(actions);
@@ -163,6 +160,11 @@ async function mount(){
    toneDetailBody.append(el('p','pgc-tone-phrase',result.phrase||''));
    const largeRow=el('div','pgc-tone-row');for(const s of result.syllables)largeRow.append(makeCurve(s,true));toneDetailBody.append(largeRow);
    toneDetailBody.append(el('p','pgc-tone-legend','Пунктир — учебный образец · Сплошная — твой голос'));
+  }
+  if(result.status==='measured'&&result.pitch?.length){
+   const caption='Твой голос · вся фраза';
+   tonePanel.append(el('p','pgc-tone-legend-line',caption),renderPitch(result.pitch));
+   toneDetailBody.append(el('p','pgc-tone-info',caption),renderPitch(result.pitch));
   }
   toneDetailBody.append(el('p','pgc-tone-info',result.status==='measured'?'Оценки правильности тона нет. Границы слогов, если показаны, приблизительные.':stateText+(result.evidencePilot?' · Тоны не оценивались.':'')));
   if(result.signal){toneDetailBody.append(el('p','pgc-tone-info','Запись: '+result.signal.duration+' с · пик '+result.signal.peakDb+' дБFS · RMS '+result.signal.rmsDb+' дБFS · голосовых кадров: '+(result.voicedFrames??0)+' · усиление ×'+Number(result.signal.gain??1).toFixed(1)));if(result.status==='unavailable')toneDetailBody.append(el('p','pgc-tone-info','Повтори отдельно без записи экрана; при возможности открой в Chrome. График ученика отсутствует, если высота голоса не выделена.'));}

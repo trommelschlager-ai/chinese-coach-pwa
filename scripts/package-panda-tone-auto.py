@@ -6,7 +6,7 @@ with zipfile.ZipFile(z) as f:
  for name in f.namelist():
   p=pathlib.PurePosixPath(name);assert not p.is_absolute() and '..' not in p.parts
   dest=S/p;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(f.read(name))
-for name in ['assets/panda-hsk2-preview-core-v1.mjs','assets/panda-ai-beginner-speech-v1.mjs','assets/panda-ai-call-pilot-v1.mjs','assets/panda-ai-call-tone-capture-v1.mjs','assets/panda-ai-call-tone-targets-v1.mjs','assets/panda-ai-call-reference-v3.mjs','assets/panda-ai-call-reference-v3.css','panda-ai-tone-evidence-preview.html','panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs','panda-tone-lab-v35/assets/panda-phrase-sherpa-worker-v1.js']:
+for name in ['assets/panda-hsk2-preview-core-v1.mjs','assets/panda-ai-beginner-speech-v1.mjs','assets/panda-ai-call-pilot-v1.mjs','assets/panda-ai-call-tone-capture-v1.mjs','assets/panda-ai-call-tone-worker-v1.mjs','assets/panda-ai-call-tone-targets-v1.mjs','assets/panda-ai-call-reference-v3.mjs','assets/panda-ai-call-reference-v3.css','panda-ai-tone-evidence-preview.html','panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs','panda-tone-lab-v35/assets/panda-phrase-sherpa-worker-v1.js']:
  p=S/name;p.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(R/name,p)
 p=S/'assets/panda-hsk2-preview-core-v1.mjs';s=p.read_text();old="if('serviceWorker' in navigator && !['localhost','127.0.0.1','terminal.local'].includes(location.hostname))";assert s.count(old)==1;p.write_text(s.replace(old,"if(false && 'serviceWorker' in navigator && !['localhost','127.0.0.1','terminal.local'].includes(location.hostname))"))
 # The local worker uses same-origin copies of the original frozen model. Git blob

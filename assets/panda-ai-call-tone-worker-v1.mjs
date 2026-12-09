@@ -23,9 +23,9 @@ self.onmessage=({data})=>{
    result.syllables=result.syllables.map((s,i)=>({...s,evidenceState:matched?evidence.syllables[i].state:'insufficient',grade:null}));
    result.evidencePilot=true;
   }
-  if(result.status!=='measured'){
+  if(result.status!=='measured'||result.syllables.some(s=>!s.shape?.some(Number.isFinite))){
    const pitch=rawPitch(analysis.points);
-   if(pitch.length){self.postMessage({...result,status:'measured',syllables:[],pitch,gain:prepared.gain});return;}
+   if(pitch.length){self.postMessage({...result,status:'measured',syllables:result.syllables,pitch,gain:prepared.gain});return;}
   }
   self.postMessage({...result,gain:prepared.gain});
  }catch{self.postMessage({status:'unavailable',reason:'worker-error',...noGrade});}
