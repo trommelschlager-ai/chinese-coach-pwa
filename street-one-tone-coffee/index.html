@@ -3,6 +3,7 @@
 <style>
 :root{color-scheme:dark;font:500 15px/1.4 system-ui,sans-serif;background:#090e18;color:#f7efdf;--gold:#ffd891;--line:#745b36;--paper:#141e2d}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}main{min-height:100svh;max-width:520px;margin:auto;padding:max(env(safe-area-inset-top),12px) 14px max(env(safe-area-inset-bottom),14px);display:grid;align-content:start;gap:12px}header{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.pill,.link,button{border:1px solid var(--line);border-radius:16px;color:inherit;background:#172233;padding:10px 13px;font:inherit;text-decoration:none;cursor:pointer}.pill{padding:5px 11px;color:var(--gold);font-size:12px;text-transform:uppercase;letter-spacing:.12em}.link:focus-visible,button:focus-visible{outline:2px solid #ffe1ac;outline-offset:3px}.hero{position:relative;margin:0;border-radius:19px;overflow:hidden;background:#101928;min-height:104px;height:clamp(120px,27svh,234px)}.hero img{display:block;object-fit:cover;width:100%;height:100%;object-position:center 46%}.hero::after{content:"";position:absolute;inset:auto 0 0;height:42%;pointer-events:none;background:linear-gradient(transparent,#09101ac9)}.card{background:var(--paper);border:1px solid #765f3b;border-radius:18px;padding:13px}.title{margin:0;color:var(--gold);font:750 clamp(24px,7vw,34px)/1.05 Georgia,serif}.kicker{font-size:12px;color:var(--gold);letter-spacing:.09em;margin:0 0 5px}.sub,.note{color:#ccd3dd;margin:7px 0;font-size:13px}.wordlist,.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.word{display:grid;text-align:left;background:#101a29}.word b,.han{font-size:21px;color:#ffe5ab}.word small{color:#d1d9e4}.primary{width:100%;background:#a6f0a7;color:#102516;border-color:#a6f0a7;font-weight:750}.stop{background:#e97981;color:#210f16;border-color:#e97981;font-weight:750}.round{border-radius:30px}.roundbar{display:grid;grid-template-columns:1fr 1.18fr;gap:9px}.micro{min-height:44px}.clip{margin-top:8px;min-height:40px}.result{display:grid;gap:8px}.result svg{width:100%;height:36px;display:block;background:#0d1521;border-radius:6px;margin-top:4px}.result strong{font-size:13px}.meter{margin-top:7px}.answer{margin:8px 0 0}.status:empty{display:none}.status{margin:0;color:#ffdfa8;font-size:13px}.preview{font-size:11px;color:#bcc6d4}main:has(#result:not([hidden])) .hero{height:clamp(78px,16svh,145px)}main:has(#result:not([hidden])) #call-card,main:has(#result:not([hidden])) #compare{display:none}.since{font-size:13px;color:var(--gold);margin:auto 0}.links{display:flex;gap:8px;flex-wrap:wrap}.links>*{font-size:13px}.answer span{display:block}.titlewrap{display:grid;gap:5px}@media(max-height:690px){main{gap:8px}.hero{height:clamp(92px,21svh,170px)}.card{padding:10px}.word{padding:6px 10px}.sub,.note{margin:4px 0}.pill{letter-spacing:.05em}}
 .say-line{display:none;gap:2px;align-items:baseline;flex-wrap:wrap;margin:0;padding:7px 10px;border-inline-start:2px solid var(--line);color:#ccd3dd;font-size:13px}.say-line .han{line-height:1.15;margin-inline:4px}#call:has(#stop:not([hidden])) .say-line{display:flex}
+.switch-round{font-size:13px;color:var(--gold);text-align:center;justify-self:start}.wordlist:has(.word:nth-child(2)[hidden]){grid-template-columns:1fr}
 </style></head><body>
 <main>
 <header><a class="link" id="back" href="../panda-street-slang-lesson4-preview.html?stage=one-tone">← К уроку</a><span class="pill">Panda Street · HSK1</span></header>
@@ -15,6 +16,7 @@
   <button class="word" data-audio="drink" style="grid-column:1/-1"><b lang="zh-Hans">喝咖啡</b><small>hē kāfēi · пить кофе</small></button>
  </div></div>
  <button id="begin" class="primary round micro">Начать раунд</button>
+ <a class="link switch-round" id="to-coffee" href="./" hidden>← Раунд 1 · Кофе</a>
 </section>
 <section id="call" class="titlewrap" hidden>
  <div class="card" id="call-card"><p class="kicker">Раунд · тон 1</p><h1 class="title">Что закажешь?</h1><p class="sub">Послушай Панду и ответь одной фразой. Подсказку можно открыть в любой момент.</p>
@@ -29,6 +31,7 @@
   <div><strong>Твой голос</strong><div id="myGraph"></div></div>
   <div class="links"><button data-audio="answer">▶ Образец</button><button id="listen" disabled>▶ Моя запись</button></div>
   <p class="note">Примерное сравнение высоты голоса. Паузы на линиях нормальны.</p>
+  <a class="link switch-round" id="to-tea" href="?round=tea">Раунд 2 · Чёрный чай →</a>
  </div>
 </section>
 <p id="status" class="status" role="status"></p>
@@ -36,9 +39,30 @@
 </main>
 <script type="module">
 
-const $=id=>document.getElementById(id),status=t=>{$('status').textContent=t},answer='冰咖啡';
+const $=id=>document.getElementById(id),status=t=>{$('status').textContent=t},isTea=new URLSearchParams(location.search).get('round')==='tea';
 let playing, stream, rec, timer, clip, lastBlob, revision=0, pending=false;
-const paths={today:'voice-v1-today.mp3',drink:'voice-v1-drink.mp3',iced:'voice-v1-iced.mp3',question:'voice-v1-question.mp3',answer:'voice-v1-answer.mp3'};
+const paths=isTea?{today:'voice-v1-tea-answer.mp3',question:'voice-v1-tea-question.mp3',answer:'voice-v1-tea-answer.mp3'}:{today:'voice-v1-today.mp3',drink:'voice-v1-drink.mp3',iced:'voice-v1-iced.mp3',question:'voice-v1-question.mp3',answer:'voice-v1-answer.mp3'};
+if(isTea){
+ const intro=$('intro'),call=$('call'),model=$('model'),say=document.querySelector('.say-line');
+ document.querySelector('.wordlist').setAttribute('aria-label','Фраза со вторым тоном');
+ const wordCards=intro.querySelectorAll('.word');
+ wordCards[0].querySelector('b').textContent='红茶，行。';
+ wordCards[0].querySelector('small').textContent='hóngchá, xíng · чёрный чай подойдёт';
+ wordCards[1].hidden=wordCards[2].hidden=true;
+ intro.querySelector('.kicker').textContent='В кафе · Раунд 2';
+ intro.querySelector('.sub').textContent='Закажи чёрный чай. В ответе три слога второго тона. Подними голос на каждом: hóng, chá, xíng.';
+ call.querySelector('.kicker').textContent='Раунд · тон 2';
+ model.querySelector('[lang="zh-Hans"]').textContent='红茶？';
+ model.querySelector('span.note').textContent='Hóngchá? · Чёрный чай?';
+ model.querySelector('b').textContent='红茶，行。';
+ model.querySelectorAll('span.note')[1].textContent='Hóngchá, xíng. · Чёрный чай подойдёт.';
+ say.querySelector('b').textContent='红茶，行。';
+ say.querySelector('span').textContent='Hóngchá, xíng. · Чёрный чай подойдёт.';
+ $('result').querySelector('strong').textContent='Образец · 红茶，行。';
+ document.querySelector('.preview').textContent='Второй тон · запись остаётся на устройстве.';
+ $('to-tea').hidden=true;
+ $('to-coffee').hidden=false;
+}
 function play(src){
  if(!src||rec||pending)return;
  playing?.pause();const a=playing=new Audio(src);
