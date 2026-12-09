@@ -171,6 +171,7 @@ const coverArt=(key='cover')=>'<img class="scene" src="'+ART8[key]+'" alt="'+(ke
 const group=s=>'<div class="chips8">'+s+'</div>', sel=(cond)=>'chip'+(cond?' is-selected':'');
 const norm=s=>String(s).normalize('NFKC').replace(/[\p{P}\s]/gu,'');
 const KEY8='street-hsk2-l09-design-v1';
+const callTransitionPreview=new URLSearchParams(location.search).get('preview')==='before-call';
 let done=new Set(),stage=-1,vtab=0,vshow=-1,phrasePage=0,pshow=-1,grammar=-1,dial=0,transcript=false,quiz=0,pron=0,showPron=true,practiced=new Set(),call='ready',turns=[],showHint=false,bi=0,parts=[],challenge=0,feedback='',correct=false,story='',storyChecked=false,rec=null,stream=null,recURL='',mediaEpoch=0;
 try{done=new Set(JSON.parse(localStorage.getItem(KEY8)||'[]').filter(v=>Number.isInteger(v)&&v>=0&&v<8))}catch{}
 const labels=['Новые слова','Разговорные фразы','Аудирование','Произношение и тоны','Диалог с пандой','Конструктор предложений','Street Challenge','Моя история и итоги'];
@@ -250,7 +251,7 @@ function ending(){
  '<p class="count8">Отмечено этапов: '+done.size+' из 8</p>';
 }
 const screens=[vocab,phrases,listening,pronunciation,conversation,builder,street,ending];
-function locked(){return (stage===2&&quiz<D8.dialogues[dial].quiz.length)||(stage===3&&practiced.size<3)||(stage===5&&bi<D8.builder.length)||(stage===6&&challenge<D8.challenge.length)||(stage===7&&!storyChecked)}
+function locked(){return (stage===2&&quiz<D8.dialogues[dial].quiz.length)||(stage===3&&!callTransitionPreview&&practiced.size<3)||(stage===5&&bi<D8.builder.length)||(stage===6&&challenge<D8.challenge.length)||(stage===7&&!storyChecked)}
 function render(keep=true){
  const prev=root.querySelector('.stage')?.scrollTop||0;
  if(stage<0){root.className='pc-host';root.innerHTML=PandaStreetUnifiedCover.render(9,done.size*12.5);return}
@@ -281,7 +282,7 @@ root.addEventListener('click',event=>{
  const [action,arg]=el.dataset.action.split(':'),i=Number(arg);feedback='';
  switch(action){
   case'go':return go(i);case'back':return go(stage-1);case'cover':return go(-1);
-  case'next':if(!locked()){done.add(stage);store();return go(stage===7?-1:stage+1)}return;
+  case'next':if(!locked()){if(!callTransitionPreview){done.add(stage);store()}return go(stage===7?-1:stage+1)}return;
   case'v':vtab=i;vshow=-1;break;case'word':vshow=i===vshow?-1:i;break;
   case'phraseBack':phrasePage=Math.max(0,phrasePage-1);pshow=-1;break;case'phraseNext':phrasePage=Math.min(Math.ceil(D8.phrases.length/5)-1,phrasePage+1);pshow=-1;break;
   case'grammar':grammar=i===grammar?-1:i;pshow=-1;break;case'phrase':pshow=i===pshow?-1:i;break;
@@ -310,5 +311,5 @@ function launchUnifiedCall(origin=4){
  return true;
 }
 window.addEventListener('pagehide',cleanup);
-go(-1);
+go(callTransitionPreview?3:-1);
 </script></body></html>
