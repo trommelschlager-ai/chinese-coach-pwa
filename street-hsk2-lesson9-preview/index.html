@@ -304,7 +304,7 @@ function launchUnifiedCall(){
  if(!ui?.launch)return false;
  cleanup();call='ready';turns=[];showHint=false;
  let done=false;
- ui.launch({first:D8.call.start,get(id){const node=D8.call.nodes[id];if(!node||id==='end')return {};return {question:P(node.prompt),audio:id==='how'?'./L09-PANDA-C01.mp3':null,choices:node.options.map(o=>{const line=o.line||P(o.phrase);return {line,next:o.next,audio:null};})};},chosen(q,a){turns.push(q,a)},complete(id){done=true;call='end'},close(){if(!done){call='ready';turns=[]}render()}});
+ ui.launch({first:D8.call.start,get(id){const node=D8.call.nodes[id];if(!node||id==='end')return {};return {question:P(node.prompt),audio:({how:'./L09-PANDA-C01.mp3',day:'./L09-PANDA-C02.mp3',later:'./L09-PANDA-C03.mp3',agree:'./L09-PANDA-C04.mp3',agree_day:'./L09-PANDA-C05.mp3'})[id],choices:node.options.map(o=>{const line=o.line||P(o.phrase);return {line,next:o.next,audio:null};})};},chosen(q,a){turns.push(q,a)},complete(id){done=true;call='end'},close(){if(!done){call='ready';turns=[]}render()}});
  return true;
 }
 window.addEventListener('pagehide',cleanup);

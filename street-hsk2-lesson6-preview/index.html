@@ -327,7 +327,7 @@ function launchUnifiedCall(){
  if(!ui?.launch)return false;
  stopSay();call='ready';callPath=[];showHint=false;
  let done=false;
- ui.launch({first:'start',get(id){const node=C[id];if(!node||node.end)return {end:node?.end};return {question:node.prompt,audio:L06_AUDIO[clipFor(node.prompt,'male')],choices:node.options.map(([line,next])=>({line,next,audio:L06_AUDIO[clipFor(line)]}))};},chosen(q,a){callPath.push(q,a)},complete(id){done=true;call=id;finish(4)},close(){if(!done){call='ready';callPath=[]}render()}});
+ ui.launch({first:'start',get(id){const node=C[id];if(!node||node.end)return {end:node?.end};return {question:node.prompt,audio:id==='home'?'./L06-PANDA-C04.mp3':L06_AUDIO[clipFor(node.prompt,'male')],choices:node.options.map(([line,next])=>({line,next,audio:L06_AUDIO[clipFor(line)]}))};},chosen(q,a){callPath.push(q,a)},complete(id){done=true;call=id;finish(4)},close(){if(!done){call='ready';callPath=[]}render()}});
  return true;
 }
 window.addEventListener('pagehide',cleanup);
