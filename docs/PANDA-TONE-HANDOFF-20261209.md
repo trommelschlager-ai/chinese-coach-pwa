@@ -46,3 +46,5 @@
 - Final browser regression 48266850417 SUCCESS incl. close button. Both virtual microphone scenarios pass (4 insufficient / 149 measured frames), grade null. Packaging isolated HSK1 diagnostic phone preview with allowlisted assets and separate origin replay; no existing hosting changes. New package verification pending. Do not claim live URL before actual deployment or tone accuracy before independent validation.
 
 - Standalone package 48372874000 SUCCESS. 154 files, 4,032,756-byte ZIP; all hashes verified after download. Artifact 16318388677 (expires 2027-01-08), see phone-package-summary.json. Browser tests on package pass. Remaining blocker is independent HTTPS hosting access and real phone test; no automatic grades, no main changes.
+
+- Found repository's existing Cloudflare deployment mechanism; added separate assets-only Worker deployment for pinned verified package. Name panda-tone-phone-ef930f5b, no overwrite of existing services, no iFLYTEK calls or production change. Check actual deployment workflow result before sharing HTTPS URL; phone test remains pending.

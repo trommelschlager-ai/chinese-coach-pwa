@@ -1,0 +1,101 @@
+name: Panda Tone isolated HTTPS phone preview
+on:
+  push:
+    branches: [experiment/iflytek-call-pilot-20261209]
+    paths:
+      - '.github/workflows/panda-tone-phone-deploy.yml'
+      - 'cloudflare/panda-tone-phone/wrangler.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: panda-tone-phone-ef930f5b
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact verified static package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/panda-phone-artifact
+          gh run download 48372874000 --repo "$GITHUB_REPOSITORY" --name panda-tone-phone-package --dir /tmp/panda-phone-artifact
+          cd /tmp/panda-phone-artifact
+          echo 'ef930f5bf13f4af04ad800b368340c6a61bbbbebe8471ca68041df331da5835f  panda-tone-phone-preview.zip' | sha256sum -c -
+          python - <<'PY'
+          import pathlib,zipfile,json,hashlib,os
+          target=pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'cloudflare/panda-tone-phone/site'
+          assert not target.exists()
+          target.mkdir()
+          manifest=json.loads(pathlib.Path('manifest.json').read_text())['sha256']
+          with zipfile.ZipFile('panda-tone-phone-preview.zip') as z:
+              names=z.namelist()
+              assert len(names)==len(set(names))==len(manifest)==154
+              assert set(names)==set(manifest)
+              for name in names:
+                  p=pathlib.PurePosixPath(name)
+                  assert not p.is_absolute() and '..' not in p.parts and not any(x.startswith('.') for x in p.parts)
+                  assert name in ('_headers','index.html','hsk1-first-v189.html','panda-ai-tone-evidence-preview.html') or name.startswith('assets/')
+                  assert hashlib.sha256(z.read(name)).hexdigest()==manifest[name]
+                  file=target/name
+                  file.parent.mkdir(parents=True,exist_ok=True)
+                  file.write_bytes(z.read(name))
+          print('PINNED_STATIC_PACKAGE_OK 154')
+          PY
+      - name: Confirm new worker name and deploy assets only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: cloudflare/panda-tone-phone
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          # Never replace an existing service. A unique name is derived from the verified ZIP hash.
+          code="$(curl -sS --max-time 20 -o /tmp/panda-phone-existing.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/panda-tone-phone-ef930f5b")"
+          echo "NEW_WORKER_CHECK HTTP $code"
+          test "$code" = 404
+          npx --yes wrangler@4.50.0 deploy --config wrangler.json
+      - name: Verify deployed HTTPS assets and absence of API
+        working-directory: cloudflare/panda-tone-phone
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import urllib.request,urllib.error,time,pathlib,hashlib,concurrent.futures
+          base='https://panda-tone-phone-ef930f5b.anton-tuchinn.workers.dev'
+          root=pathlib.Path('site')
+          paths=sorted(p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p.name!='_headers')
+          def fetch(path):
+              req=urllib.request.Request(base+'/'+urllib.parse.quote(path),headers={'User-Agent':'Panda-Tone-Preview-Verification','Cache-Control':'no-cache'})
+              with urllib.request.urlopen(req,timeout=20) as r:
+                  assert r.status==200 and r.geturl().startswith(base+'/'),path
+                  body=r.read()
+                  if path.endswith(('.js','.mjs')): assert 'javascript' in r.headers.get('Content-Type','') or 'ecmascript' in r.headers.get('Content-Type',''),path
+                  assert hashlib.sha256(body).digest()==hashlib.sha256((root/path).read_bytes()).digest(),path
+          for attempt in range(12):
+              try:
+                  fetch('index.html')
+                  break
+              except Exception:
+                  if attempt==11:raise
+                  time.sleep(5)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+              list(pool.map(fetch,paths))
+          for path in ('/assess','/pilot/status','/sw.js'):
+              try:
+                  urllib.request.urlopen(base+path,timeout=15)
+              except urllib.error.HTTPError as e:
+                  assert e.code==404,(path,e.code)
+              else:
+                  raise AssertionError('unexpected endpoint '+path)
+          print('PANDA_PHONE_HTTPS_VERIFIED files='+str(len(paths))+' base='+base)
+          PY
