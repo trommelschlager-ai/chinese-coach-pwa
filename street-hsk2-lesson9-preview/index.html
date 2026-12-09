@@ -174,18 +174,51 @@ const KEY8='street-hsk2-l09-design-v1';
 const callTransitionPreview=new URLSearchParams(location.search).get('preview')==='before-call';
 let done=new Set(),stage=-1,vtab=0,vshow=-1,phrasePage=0,pshow=-1,grammar=-1,dial=0,transcript=false,quiz=0,pron=0,showPron=true,practiced=new Set(),call='ready',turns=[],showHint=false,bi=0,parts=[],challenge=0,feedback='',correct=false,story='',storyChecked=false,rec=null,stream=null,recURL='',mediaEpoch=0;
 try{done=new Set(JSON.parse(localStorage.getItem(KEY8)||'[]').filter(v=>Number.isInteger(v)&&v>=0&&v<8))}catch{}
+const cardAudio9=Object.freeze({
+ "头疼": "../assets/hsk2-lesson9-voice/l9_04.mp3",
+ "休息": "../assets/hsk2-lesson9-voice/l9_07.mp3",
+ "见面": "../assets/hsk2-lesson5-voice/l5_02.mp3",
+ "你怎么了？": "./L09-PANDA-C01.mp3",
+ "我昨晚没睡好。": "./L09-XIAOLIN-L02.mp3",
+ "我有点儿头疼。": "./L09-XIAOLIN-L03.mp3",
+ "要不咱们改天见？": "./L09-PANDA-C02.mp3",
+ "行，你先休息吧。": "./L09-ANDONG-L05.mp3",
+ "要不咱们晚点儿见？": "./L09-PANDA-C03.mp3",
+ "行，晚点儿见。": "./L09-PANDA-C04.mp3",
+ "好啊，改天见！": "./L09-PANDA-C05.mp3"
+});
+let cardPlayer9=null;
+function stopCardAudio9(){
+ const player=cardPlayer9;cardPlayer9=null;
+ if(player){player.pause();player.removeAttribute('src');player.load()}
+}
+function playCardAudio9(text){
+ stopCardAudio9();
+ const url=cardAudio9[text];if(!url)return;
+ const player=new Audio(url);cardPlayer9=player;
+ const finish=(failed)=>{
+  if(cardPlayer9!==player)return;
+  stopCardAudio9();
+  if(failed){const status=root.querySelector('[data-card-audio-status]');if(status)status.textContent='Не удалось воспроизвести запись. Нажми на карточку ещё раз.';}
+ };
+ player.addEventListener('ended',()=>finish(false),{once:true});
+ player.addEventListener('error',()=>finish(true),{once:true});
+ try{player.play()?.catch(()=>finish(true))}catch{finish(true)}
+}
+const cardDetails9=(p,expanded)=>'aria-expanded="'+expanded+'"';
+const cardNote9=(p,expanded)=>expanded&&!cardAudio9[p[0]]?'<span class="count8">Пример без записи</span>':'';
 const labels=['Новые слова','Разговорные фразы','Аудирование','Произношение и тоны','Диалог с пандой','Конструктор предложений','Street Challenge','Моя история и итоги'];
 const voc=[D8.new,D8.review,D8.extra],vc=['Слова урока','Повторение','Street Extra'],targets=[3,4,13];
 const draft='<p class="draft8">Макет · аудио урока не подключено.</p>';
 function store(){try{localStorage.setItem(KEY8,JSON.stringify([...done]))}catch{}}
-function cleanup(){mediaEpoch++;if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());stream=null;rec=null;if(recURL)URL.revokeObjectURL(recURL);recURL=''}
+function cleanup(){stopCardAudio9();mediaEpoch++;if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());stream=null;rec=null;if(recURL)URL.revokeObjectURL(recURL);recURL=''}
 function go(i){const origin=stage;cleanup();stage=Math.max(-1,Math.min(7,i));feedback='';correct=false;if(stage===4&&origin!==4&&launchUnifiedCall(origin))return;render(false);root.querySelector('h1,h2')?.focus({preventScroll:true})}
-function vocab(){return coverArt()+group(vc.map((x,i)=>btn('v:'+i,e(x),sel(i===vtab))).join(''))+'<div class="tiles8">'+voc[vtab].map((p,i)=>btn('word:'+i,line(p,vshow===i)+(vshow===i&&D8.editorialNotes.loanwords[p[0]]?'<span class="count8">'+e(''+D8.editorialNotes.loanwords[p[0]])+'</span>':'')+(vshow===i&&D8.editorialNotes.register[p[0]]?'<span class="count8">'+e(D8.editorialNotes.register[p[0]])+'</span>':''),'card','aria-expanded="'+(vshow===i)+'"')).join('')+'</div>'}
+function vocab(){return coverArt()+group(vc.map((x,i)=>btn('v:'+i,e(x),sel(i===vtab))).join(''))+'<div class="tiles8">'+voc[vtab].map((p,i)=>btn('word:'+i,line(p,vshow===i)+cardNote9(p,vshow===i)+(vshow===i&&D8.editorialNotes.loanwords[p[0]]?'<span class="count8">'+e(''+D8.editorialNotes.loanwords[p[0]])+'</span>':'')+(vshow===i&&D8.editorialNotes.register[p[0]]?'<span class="count8">'+e(D8.editorialNotes.register[p[0]])+'</span>':''),'card',cardDetails9(p,vshow===i))).join('')+'</div>'}
 function phrases(){
  const subset=grammar>=0?D8.grammar[grammar].examples:Array.from({length:5},(_,i)=>phrasePage*5+i+1).filter(n=>n<=D8.phrases.length);
  return coverArt('phone')+group(D8.grammar.map((g,i)=>btn('grammar:'+i,e(g.pattern),sel(grammar===i))).join(''))+
  (grammar>=0?note(D8.grammar[grammar].explanation):group(btn('phraseBack','‹','chip',phrasePage===0?'disabled':'')+'<span class="chip">'+(phrasePage+1)+'/'+Math.ceil(D8.phrases.length/5)+'</span>'+btn('phraseNext','›','chip',phrasePage===Math.ceil(D8.phrases.length/5)-1?'disabled':'')))+
- subset.map(n=>btn('phrase:'+n,line(P(n),pshow===n),'card','aria-expanded="'+(pshow===n)+'"')).join('');
+ subset.map(n=>btn('phrase:'+n,line(P(n),pshow===n)+cardNote9(P(n),pshow===n),'card',cardDetails9(P(n),pshow===n))).join('');
 }
 function question(q,items=q.options.map(e)){
  return '<h3>'+e(q.question||q.prompt)+'</h3>'+items.map((s,i)=>btn('answer:'+i,s,'card',correct?'disabled':'')).join('')+
@@ -257,7 +290,7 @@ function render(keep=true){
  if(stage<0){root.className='pc-host';root.innerHTML=PandaStreetUnifiedCover.render(9,done.size*12.5);return}
  const savedVideo=stage===2&&dial===0?root.querySelector('#listen9'):null;
  root.className='shell s8';
- root.innerHTML='<header class="top">'+btn('cover','‹','round','aria-label="На обложку"')+'<div><b>Panda Street <span class="accent">· HSK2</span></b><div class="subbar"><i style="width:'+((stage+1)*12.5)+'%"></i></div></div><span class="step">'+(stage+1)+'/8</span></header><section class="stage" data-stage="'+stage+'"><h2 tabindex="-1">'+e(labels[stage])+'</h2>'+screens[stage]()+ (feedback?'<p class="explain8" role="status">'+e(feedback)+'</p>':'')+'</section><footer class="nav">'+(stage>0?btn('back','Назад','muted'):'')+btn('next',stage===7?(done.has(7)?'Следующий урок →':'Завершить урок'):'Дальше →','primary',locked()?'disabled':'')+'</footer>';
+ root.innerHTML='<header class="top">'+btn('cover','‹','round','aria-label="На обложку"')+'<div><b>Panda Street <span class="accent">· HSK2</span></b><div class="subbar"><i style="width:'+((stage+1)*12.5)+'%"></i></div></div><span class="step">'+(stage+1)+'/8</span></header><section class="stage" data-stage="'+stage+'"><h2 tabindex="-1">'+e(labels[stage])+'</h2>'+screens[stage]()+ (stage<2?'<span role="status" class="count8" data-card-audio-status></span>':'')+ (feedback?'<p class="explain8" role="status">'+e(feedback)+'</p>':'')+'</section><footer class="nav">'+(stage>0?btn('back','Назад','muted'):'')+btn('next',stage===7?(done.has(7)?'Следующий урок →':'Завершить урок'):'Дальше →','primary',locked()?'disabled':'')+'</footer>';
  if(savedVideo)root.querySelector('#listen9')?.replaceWith(savedVideo);
  updateCaptions9();
  if(keep)root.querySelector('.stage').scrollTop=prev;
@@ -283,9 +316,9 @@ root.addEventListener('click',event=>{
  switch(action){
   case'go':return go(i);case'back':return go(stage-1);case'cover':return go(-1);
   case'next':if(locked())return;if(stage===7){if(done.has(7)){location.assign('../street-hsk2-lesson10-preview/');return}if(!callTransitionPreview){done.add(7);store()}else{return go(-1)}render();root.querySelector('[data-action=next]')?.focus({preventScroll:true});return;}if(!callTransitionPreview&&(stage!==4||call==='end')){done.add(stage);store()}return go(stage+1);
-  case'v':vtab=i;vshow=-1;break;case'word':vshow=i===vshow?-1:i;break;
-  case'phraseBack':phrasePage=Math.max(0,phrasePage-1);pshow=-1;break;case'phraseNext':phrasePage=Math.min(Math.ceil(D8.phrases.length/5)-1,phrasePage+1);pshow=-1;break;
-  case'grammar':grammar=i===grammar?-1:i;pshow=-1;break;case'phrase':pshow=i===pshow?-1:i;break;
+  case'v':stopCardAudio9();vtab=i;vshow=-1;break;case'word':vshow=i===vshow?-1:i;playCardAudio9(voc[vtab][i][0]);break;
+  case'phraseBack':stopCardAudio9();phrasePage=Math.max(0,phrasePage-1);pshow=-1;break;case'phraseNext':stopCardAudio9();phrasePage=Math.min(Math.ceil(D8.phrases.length/5)-1,phrasePage+1);pshow=-1;break;
+  case'grammar':stopCardAudio9();grammar=i===grammar?-1:i;pshow=-1;break;case'phrase':pshow=i===pshow?-1:i;playCardAudio9(P(i)[0]);break;
   case'dial':dial=i;quiz=0;correct=false;transcript=false;break;case'transcript':transcript=!transcript;break;
   case'answer':{const q=stage===2?D8.dialogues[dial].quiz[quiz]:D8.challenge[challenge];correct=!!q&&q.correct===i;feedback=correct?'Верно.':'Попробуй ещё раз.';break}
   case'questionNext':if(correct){if(stage===2)quiz++;else if(stage===6)challenge++;correct=false}break;
@@ -299,6 +332,7 @@ root.addEventListener('click',event=>{
   default:return;
  }
  render();
+ if(action==='word'||action==='phrase')root.querySelector('button[data-action="'+el.dataset.action+'"]')?.focus({preventScroll:true});
 });
 const L09_SHORT_CALL={day:['要不改天见？','Yàobù gǎitiān jiàn?','Может, встретимся в другой день?'],later:['要不晚点儿见？','Yàobù wǎn diǎnr jiàn?','Может, встретимся чуть позже?']};
 const l09CallQuestion=(id,node)=>L09_SHORT_CALL[id]||P(node.prompt);
