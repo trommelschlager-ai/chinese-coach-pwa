@@ -68,3 +68,6 @@ body:has(.street-shared-call){overflow:hidden}
  .street-shared-call.app[data-call-phase="active"] .active-screen:has(.street-tone-panel:not([hidden])) .active-art{min-height:44px}
  .street-shared-call.app[data-call-phase="active"] .active-screen .active-call-title strong{font-size:19px}
 }
+
+.street-shared-call .incoming-screen .street-call-skip{flex:none;align-self:center;min-height:42px;padding:7px 14px;border:1px solid #b18c50;border-radius:24px;background:#151924;color:#fff0cb;margin-top:4px;font-weight:700}
+@media(max-height:610px){.street-shared-call .incoming-screen:has(.street-call-skip) .incoming-art{width:min(100%,47dvh)}}
