@@ -1,0 +1,107 @@
+/* Shared geometry; the active course keeps its own palette. */
+:root {
+  --panda-target-min:44px;
+  --panda-control-radius:14px;
+  --panda-page-gutter:clamp(12px,3.5vw,18px);
+}
+/* The cross-course link is plain text plus a chevron, not icon/text/chevron. */
+body.hsk2-jade-map #app #pg433.pgc-catalog:not(.pgc-grammar-page) .pgc-grammar-link {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 12px;
+  gap:12px;
+  min-height:var(--panda-target-min);
+  margin-block:12px;
+  padding:10px 14px;
+  border-radius:var(--panda-control-radius);
+  font:700 clamp(14px,3.8vw,17px)/1.25 system-ui,sans-serif;
+  overflow-wrap:normal;
+}
+body.hsk2-jade-map #app #pg433.pgc-catalog:not(.pgc-grammar-page) .pgc-grammar-link::after {justify-self:center}
+body.hsk2-jade-map #app #pg433.pgc-catalog:not(.pgc-grammar-page) .pgc-grammar-link:focus-visible {
+  outline:3px solid #ffe0a1;outline-offset:3px;
+}
+/* An opt-in cover, using the same component as Go HSK2 lessons 2–10.
+   Scope it to the welcome screen; exercises and the wide pilot are separate. */
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"],
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433,
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 :is(.pg433-header,.pg433-topline,.pg433-content,.pg433-footer) {
+  background:#102f26!important;color:#f6ebd6!important;border-color:#547568!important;box-shadow:none!important;text-shadow:none!important;
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 :is(.pg433-title,.pg433-title strong,.pg433-title small) {
+  color:#f6ebd6!important;text-shadow:none!important;
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 #workspace {
+  padding:var(--panda-page-gutter)!important;padding-top:9px!important;
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] .jade-cover-art img {object-position:center 49%}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] .jade-cover-title {max-width:62%}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] .jade-cover-art::before {
+  background:linear-gradient(90deg,#102f26f0 2%,#102f26ae 29%,#102f2622 63%,transparent 82%);
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 #workspace .jade-cover {width:100%;min-height:0}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 #workspace .jade-cover-art {
+  height:clamp(158px,40dvh,315px)!important;min-height:0!important;max-height:none!important;
+  display:grid!important;position:relative;isolation:isolate;place-items:center start;border-radius:12px;overflow:hidden;
+  background:#18392f;aspect-ratio:auto!important;
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 #workspace .jade-cover-art img {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;
+}
+html.course-layout[data-course-standard] .jade-cover-art::before {content:"";position:absolute;inset:0;z-index:-1}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 .jade-cover-title {
+  position:static!important;inset:auto!important;padding:14px;color:#f6ebd6;text-align:left;
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 .jade-cover-title h1 {
+  font:700 clamp(28px,8vw,45px)/1.03 Georgia,serif!important;color:#fff4dc!important;margin:7px 0!important;
+}
+html.course-layout[data-course-standard] .jade-cover-title small {color:#ffe0a1;font-weight:750}
+html.course-layout[data-course-standard] .jade-cover-title p {color:#fff2d7;font-size:18px;font-weight:700}
+html.course-layout[data-course-standard] #workspace .jade-progress {
+  display:grid;grid-template-columns:1fr auto;gap:4px;margin:9px 1px;color:#f6ebd6;font-size:14px;
+}
+html.course-layout[data-course-standard] #workspace .jade-progress progress {grid-column:1/-1;height:7px;margin:0;border:0;border-radius:99px;background:#3c5a4d}
+html.course-layout[data-course-standard] #workspace .jade-progress progress::-webkit-progress-bar {background:#3c5a4d}
+html.course-layout[data-course-standard] #workspace .jade-progress progress::-webkit-progress-value {background:#e1ba79}
+html.course-layout[data-course-standard] #workspace .jade-plan {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;
+  padding:7px 3px;margin:0;background:#f6ebd6;border:1px solid #c6aa76;border-radius:12px;
+  color:#173b30;text-align:center;
+}
+html.course-layout[data-course-standard] #workspace .jade-plan li {
+  margin:0;display:grid;grid-template-rows:15px minmax(29px,auto);align-items:start;min-width:0;padding:0 2px;
+  font:700 clamp(10px,2.65vw,14px)/1.2 system-ui,sans-serif;overflow-wrap:anywhere;
+}
+html.course-layout[data-course-standard] #workspace .jade-plan li+li {border-left:1px solid #d7c6a9}
+html.course-layout[data-course-standard] #workspace .jade-plan b {grid-row:2;color:#173b30}
+html.course-layout[data-course-standard] #workspace .jade-plan span {grid-row:1;color:#347056;font-weight:800}
+@media(max-height:620px){
+  html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 #workspace .jade-cover-art {height:clamp(145px,33dvh,205px)!important}
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 #workspace {
+  background:linear-gradient(#102f26 40%,#104235)!important;border:0!important;box-shadow:none!important;
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 #workspace .jade-cover-title small,
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 .pg433-title * {color:#f6ebd6!important;text-shadow:none!important}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 .pg433-back {
+  color:#f6ebd6!important;background:#214b3e!important;border:1px solid #c6aa76!important;box-shadow:none!important;
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 .pg433-tabs {
+  background:#3c6053!important;box-shadow:none!important;
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 .pg433-topline :is(.pg433-title,.pg433-title *) {
+  color:#f6ebd6!important;-webkit-text-fill-color:#f6ebd6!important;
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 #detail-back {
+  background:#214b3e!important;color:#f6ebd6!important;-webkit-text-fill-color:#f6ebd6!important;
+  border:1px solid #c6aa76!important;box-shadow:none!important;
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 .pg433-header::after {
+  background:linear-gradient(90deg,#dfbd83 var(--pg2-progress,20%),#315347 var(--pg2-progress,20%))!important;
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 #detail-back {
+  display:grid!important;place-items:center!important;font-size:0!important;
+}
+html.course-layout[data-course-standard] body #app#app.app[data-view="1"] #pg433#pg433 #detail-back::before {
+  content:""!important;display:block!important;position:static!important;width:8px;height:8px;
+  border:solid #fff2d7;border-width:0 0 2px 2px;transform:rotate(45deg)!important;
+}
