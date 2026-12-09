@@ -2,6 +2,29 @@
 (()=>{
 'use strict';
 const base=new URL('./',document.currentScript.src);
+const ringModule=import(new URL('panda-ai-call-ringer-v1.mjs?v=2',base).href).catch(()=>null);
+let incomingRinger=null,ringGeneration=0;
+function stopIncomingRing(){
+ ringGeneration++;
+ const old=incomingRinger;incomingRinger=null;old?.stop();
+}
+function beginIncomingRing(screen,byGesture=false){
+ if(screen!==node||screen.dataset.callPhase!=='incoming'||document.hidden)return;
+ const activate=screen.querySelector('[data-ui=enableRing]');
+ if(!byGesture&&navigator.userActivation&&!navigator.userActivation.hasBeenActive){activate.hidden=false;return}
+ const generation=++ringGeneration;
+ if(incomingRinger?.isActive())incomingRinger.stop();
+ ringModule.then(m=>{
+  if(generation!==ringGeneration||screen!==node||!screen.isConnected||document.hidden)return;
+  if(!m)return;
+  incomingRinger=m.createCallRinger({
+   onBlocked:blocked=>{if(generation===ringGeneration)activate.hidden=!blocked},
+  });
+  activate.hidden=true;
+  incomingRinger.start();
+ });
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&node?.dataset.callPhase==='incoming')stopIncomingRing()});
 const images=['panda-street-call-incoming-approved.webp','panda-street-call-active-approved.webp'].map(p=>new URL(p,base).href);
 const icon=(d,view='0 0 64 64',fill='currentColor')=>'<svg aria-hidden="true" viewBox="'+view+'" fill="'+fill+'"><path '+(fill==='none'?'stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" ':'')+'d="'+d+'"/></svg>';
 const hang=icon('M5 33C18 16 46 16 59 33l-7 12-11-3-2-9c-5-2-9-2-14 0l-2 9-11 3z');
@@ -37,7 +60,7 @@ function setTone(text,hint,blob=null){
 const reserve=()=>localModule??=import(new URL('panda-ai-beginner-speech-v1.mjs?v=2',base).href).catch(e=>{localModule=null;throw e;});
 function cancelMic(){clearTimeout(speechTimer);const old=rec;rec=null;try{old?.abort()}catch{}const t=capture;capture=null;clearTimeout(t?.timer);t?.r?.cancel();loading=false}
 function silence(){if(playing){playing.pause();playing=null}window.PandaStreetCallVisual?.stop()}
-function dispose(){toneState=null;cancelMic();silence();clearInterval(clockId);if(node){window.PandaStreetCallVisual?.mount(null);node.remove();node=null}if(behind){behind.inert=false;behind=null}if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null}
+function dispose(){stopIncomingRing();toneState=null;cancelMic();silence();clearInterval(clockId);if(node){window.PandaStreetCallVisual?.mount(null);node.remove();node=null}if(behind){behind.inert=false;behind=null}if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null}
 function start(){dispose();localOn=false;session=Date.now();settings={py:true,ru:true,rate:1,sound:true}}
 function ownAudio(a){if(!settings?.sound)return false;silence();playing=a;a.playbackRate=settings.rate;window.PandaStreetCallVisual?.track(a);return true}
 const option=(id,label,mark,pressed='')=>'<button type="button" class="call-tool" data-ui="'+id+'" '+pressed+'><span class="tool-icon">'+mark+'</span><span>'+label+'</span></button>';
@@ -53,7 +76,7 @@ function mount(s){
  const toneHint=text=>hintRows.find(row=>normalize(row[0])===normalize(text))??hintRows[0];
  if(!settings)start();
  const previousScroll=s.phase==='active'&&node?.dataset.callPhase==='active'?node.scrollTop:0;
- cancelMic();silence();clearInterval(clockId);node?.remove();
+ stopIncomingRing();cancelMic();silence();clearInterval(clockId);node?.remove();
  const root=node=document.createElement('section');
  root.className='app street-shared-call';
  root.dataset.step='9';root.dataset.callPhase=s.phase;
@@ -61,7 +84,7 @@ function mount(s){
  const baseContent='<button type="button" class="call-back" data-ui="close">← К уроку</button><div class="call-brand"><strong>Panda AI Street</strong></div>';
  if(s.phase==='incoming'){
   const incomingImage=images[0];
-  root.innerHTML='<div class="call-screen incoming-screen">'+baseContent+'<div class="incoming-art"><img alt="Panda Street" src="'+incomingImage+'"></div><h2 lang="zh-Hans">熊猫来电</h2><p>Panda Street звонит...</p><p>Входящий видеозвонок</p><div class="call-ringing-actions"><button type="button" class="call-action decline" data-ui="close" aria-label="Отклонить звонок">'+hang+'</button><button type="button" class="call-action answer" data-ui="accept" aria-label="Ответить на звонок">'+answer+'</button><small>Отклонить</small><small>Ответить</small></div></div>';
+  root.innerHTML='<div class="call-screen incoming-screen">'+baseContent+'<div class="incoming-art"><img alt="Panda Street" src="'+incomingImage+'"></div><h2 lang="zh-Hans">熊猫来电</h2><p>Panda Street звонит...</p><p>Входящий видеозвонок</p><button type="button" class="street-enable-ring" data-ui="enableRing" hidden>Включить звук и вибрацию</button><div class="call-ringing-actions"><button type="button" class="call-action decline" data-ui="close" aria-label="Отклонить звонок">'+hang+'</button><button type="button" class="call-action answer" data-ui="accept" aria-label="Ответить на звонок">'+answer+'</button><small>Отклонить</small><small>Ответить</small></div></div>';
  }else if(s.phase==='ended'){
   root.innerHTML='<div class="call-screen ended-screen">'+baseContent+'<div class="call-end-state"><h2>Разговор завершён</h2><p>'+esc(s.feedback)+'</p>'+(s.ending?.length?'<div class="call-phrase"><strong lang="zh-Hans">'+esc(s.ending[0])+'</strong><span>'+esc(s.ending[1])+'</span><span>'+esc(s.ending[2])+'</span></div>':'')+'<section class="street-tone-panel" aria-live="polite" hidden></section><button type="button" data-ui="close">Продолжить урок →</button></div></div>';
  }else{
@@ -80,7 +103,9 @@ function mount(s){
  .street-shared-call .street-hint-sheet .street-hint-dismiss{display:grid;place-items:center;width:34px;height:32px;min-height:0;padding:0;color:#ffe0a0;background:#121a26;border:1px solid #766040;border-radius:9px;font:20px/1 system-ui}
  .street-shared-call .street-hint-sheet .call-hint-list{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;padding:7px 9px 11px;text-align:left}
  `;
+ css.textContent+='.street-shared-call .street-enable-ring[hidden]{display:none!important}.street-shared-call .street-enable-ring:not([hidden]){display:inline-flex;align-self:center;align-items:center;justify-content:center;padding:7px 11px;min-height:36px;border:1px solid #a98348;border-radius:16px;background:#17202b;color:#ffe1a0;font:600 12px system-ui}';
  root.append(css);document.body.append(root);root.scrollTop=previousScroll;
+ if(s.phase==='incoming')beginIncomingRing(root);
  drawTone();
  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.querySelector('.street-hint-sheet[open]')){e.preventDefault();dispose();s.close()}});
  root.querySelector('[data-ui=accept], [data-ui=close]')?.focus({preventScroll:true});
@@ -183,7 +208,8 @@ function mount(s){
   const b=e.target.closest('button[data-ui]');if(!b)return;
   switch(b.dataset.ui){
    case 'close': dispose();s.close();break;
-   case 'accept': s.accept();break;
+   case 'enableRing':beginIncomingRing(root,true);break;
+   case 'accept':stopIncomingRing();s.accept();break;
    case 'hint':{
     if(!hintDialog.open){
      const prior=root.scrollTop;restoreHintFocus=true;hintDialog.showModal();b.setAttribute('aria-expanded','true');
