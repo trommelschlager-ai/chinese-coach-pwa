@@ -372,8 +372,8 @@ const vocabComplete=()=>PandaStreetEngine.completed(vocabPractice,progress.vocab
 const grammarComplete=()=>PandaStreetEngine.completed(grammarPractice,progress.grammar,i=>i);
 const toneComplete=()=>PandaStreetEngine.completed(toneRows,progress.tones,i=>i);
 function missingLesson(){return PandaStreetEngine.missing([[vocabComplete(),0,'Проверка слов'],[grammarComplete(),1,'Грамматика'],[listeningComplete(),2,'Аудирование'],[toneComplete()||progress.toneDeferred===true,3,'Практика произношения'],[builderComplete(),5,'Конструктор'],[challengeDone(),6,'Street Challenge'],[progress.exam?.passed===true,7,'Итоговый экзамен']]);}
-function stageBlocked(){return (st===0&&!vocabComplete())||(st===1&&!grammarComplete())||(st===2&&!listeningComplete())||(st===3&&!toneComplete()&&!progress.toneDeferred)||(st===5&&!builderComplete())||(st===6&&!challengeDone())||(st===7&&missingLesson().length>0);}
-function nextLessonButton(){return b(st===7?'Завершить урок':'Далее →',st===7?'finish':'next','primary',st+1,stageBlocked());}
+function stageBlocked(){return (st===0&&!vocabComplete())||(st===1&&!grammarComplete())||(st===2&&!listeningComplete())||(st===3&&!toneComplete()&&!progress.toneDeferred)||(st===5&&!builderComplete())||(st===6&&!challengeDone())||(st===7&&!progress.finished&&missingLesson().length>0);}
+function nextLessonButton(){return b(st===7?(progress.finished?'Следующий урок →':'Завершить урок'):'Далее →',st===7?'finish':'next','primary',st+1,stageBlocked());}
 function syncNext(){const el=A.querySelector('[data-action="next"],[data-action="finish"]');if(el)el.disabled=stageBlocked();}
 const hints=[
  [
@@ -502,7 +502,7 @@ A.addEventListener('click',e=>{const t=e.target.closest('button[data-action]');i
  case 'challenge':{const raw=clean($('#answer').value),reciprocal=reciprocalPattern.test(raw),answer=raw.replace(reciprocalPattern,''),ok=accepted(answer,page);if(ok&&reciprocal){progress.challengeTopics=progress.challengeTopics||{};progress.challengeTopics[page]=true;progress.challenge=challengeDone();save();status='Принято: ответ и встречный вопрос.';render()}else msg(ok?'Добавь встречный вопрос: 你呢？':'Ответь по теме или вежливо откажись. Другие естественные варианты могут не распознаться.');break}
  case 'challengeHint':msg('Например: '+challengeHints[page]);break;
  case 'story':progress.story=$('#story').value.trim();save();msg('История сохранена на этом устройстве.');break;
- case 'finish':if(st===7&&(progress.finished||!missingLesson().length)){progress.finished=true;save();go(-1)}else msg('Выполни обязательные задания.');break;
+ case 'finish':if(st===7&&progress.finished){location.assign('./street-hsk2-lesson3-preview/');return}if(st===7&&!missingLesson().length){progress.finished=true;save();render();A.querySelector('[data-action=finish]')?.focus({preventScroll:true});return}msg('Выполни обязательные задания.');break;
  }
 });
 window.addEventListener('pagehide',cancelExamMedia);

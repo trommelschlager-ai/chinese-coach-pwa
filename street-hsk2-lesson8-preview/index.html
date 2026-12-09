@@ -297,13 +297,13 @@ function ending(){
  '<p class="count8">Отмечено этапов: '+done.size+' из 8</p>';
 }
 const screens=[vocab,phrases,listening,pronunciation,conversation,builder,street,ending];
-function locked(){return (stage===2&&quiz<D8.dialogues[dial].quiz.length)||(stage===3&&practiced.size<3)||(stage===5&&bi<D8.builder.length)||(stage===6&&challenge<D8.challenge.length)||(stage===7&&!storyChecked)}
+function locked(){return (stage===2&&quiz<D8.dialogues[dial].quiz.length)||(stage===3&&practiced.size<3)||(stage===5&&bi<D8.builder.length)||(stage===6&&challenge<D8.challenge.length)||(stage===7&&!done.has(7)&&!storyChecked)}
 function render(keep=true){
  const keptVideo=stage===2&&dial===1?root.querySelector('#filmVideo8'):null;
  const prev=root.querySelector('.stage')?.scrollTop||0;
  if(stage<0){root.className='pc-host';root.innerHTML=PandaStreetUnifiedCover.render(8,done.size*12.5);return}
  root.className='shell s8';
- root.innerHTML='<header class="top">'+btn('cover','‹','round','aria-label="На обложку"')+'<div><b>Panda Street <span class="accent">· HSK2</span></b><div class="subbar"><i style="width:'+((stage+1)*12.5)+'%"></i></div></div><span class="step">'+(stage+1)+'/8</span></header><section class="stage" data-stage="'+stage+'"><h2 tabindex="-1">'+e(labels[stage])+'</h2>'+screens[stage]()+ (feedback?'<p class="explain8" role="status">'+e(feedback)+'</p>':'')+'</section><footer class="nav">'+(stage>0?btn('back','Назад','muted'):'')+btn('next',stage===7?'Завершить урок':'Дальше →','primary',locked()?'disabled':'')+'</footer>';
+ root.innerHTML='<header class="top">'+btn('cover','‹','round','aria-label="На обложку"')+'<div><b>Panda Street <span class="accent">· HSK2</span></b><div class="subbar"><i style="width:'+((stage+1)*12.5)+'%"></i></div></div><span class="step">'+(stage+1)+'/8</span></header><section class="stage" data-stage="'+stage+'"><h2 tabindex="-1">'+e(labels[stage])+'</h2>'+screens[stage]()+ (feedback?'<p class="explain8" role="status">'+e(feedback)+'</p>':'')+'</section><footer class="nav">'+(stage>0?btn('back','Назад','muted'):'')+btn('next',stage===7?(done.has(7)?'Следующий урок →':'Завершить урок'):'Дальше →','primary',locked()?'disabled':'')+'</footer>';
  if(keptVideo){const fresh=root.querySelector('#filmVideo8');if(fresh){fresh.replaceWith(keptVideo);if(videoRun8&&keptVideo.paused&&!keptVideo.ended)keptVideo.play().catch(()=>{videoRun8=false;paintFilm8()})}}
  const film=root.querySelector('#filmVideo8');if(film){attachFilmCrop8(film);film.onerror=()=>{pauseVideo8();feedback='Не удалось загрузить видео. Можно прослушать диалог отдельно.';const status=root.querySelector('.filmcaption8');if(status)status.textContent=feedback}}
  paintFilm8();
@@ -323,13 +323,13 @@ async function record(){
   setTimeout(()=>{if(epoch===mediaEpoch&&rec?.state==='recording')rec.stop()},12000);
  }catch{if(epoch===mediaEpoch){stream?.getTracks().forEach(t=>t.stop());stream=null;rec=null;feedback='Не удалось включить микрофон. Можно повторить фразу без записи.';render()}}
 }
-root.addEventListener('input',event=>{if(event.target.id==='story8'){story=event.target.value;storyChecked=false;const n=root.querySelector('[data-action=next]');if(n)n.disabled=true}});
+root.addEventListener('input',event=>{if(event.target.id==='story8'){story=event.target.value;storyChecked=false;const n=root.querySelector('[data-action=next]');if(n&&!done.has(7))n.disabled=true}});
 root.addEventListener('click',event=>{
  const el=event.target.closest('button[data-action]');if(!el||el.disabled)return;
  const [action,arg]=el.dataset.action.split(':'),i=Number(arg);feedback='';
  switch(action){
   case'go':return go(i);case'back':return go(stage-1);case'cover':return go(-1);
-  case'next':if(!locked()){if(stage!==4||call==='end'){done.add(stage);store()}return go(stage===7?-1:stage+1)}return;
+  case'next':if(locked())return;if(stage===7){if(done.has(7)){location.assign('../street-hsk2-lesson9-preview/');return}done.add(7);store();render();root.querySelector('[data-action=next]')?.focus({preventScroll:true});return;}if(stage!==4||call==='end'){done.add(stage);store()}return go(stage+1);
   case'v':vtab=i;vshow=-1;break;case'word':vshow=i===vshow?-1:i;playText8(voc[vtab][i][0]);break;
   case'phraseBack':phrasePage=Math.max(0,phrasePage-1);pshow=-1;break;case'phraseNext':phrasePage=Math.min(7,phrasePage+1);pshow=-1;break;
   case'grammar':grammar=i===grammar?-1:i;pshow=-1;break;case'phrase':pshow=i===pshow?-1:i;play8([phraseAudio8[i]]);break;
