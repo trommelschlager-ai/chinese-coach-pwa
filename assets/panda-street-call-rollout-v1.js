@@ -52,6 +52,7 @@ function mount(s){
  const hintRows=normalizeHintRows(s.hint);
  const toneHint=text=>hintRows.find(row=>normalize(row[0])===normalize(text))??hintRows[0];
  if(!settings)start();
+ const previousScroll=s.phase==='active'&&node?.dataset.callPhase==='active'?node.scrollTop:0;
  cancelMic();silence();clearInterval(clockId);node?.remove();
  const root=node=document.createElement('section');
  root.className='app street-shared-call';
@@ -66,23 +67,42 @@ function mount(s){
  }else{
   const q=s.question??[];const h=hintRows;
   const previous=s.reciprocal?('<div class="call-phrase street-previous-line"><strong lang="zh-Hans">'+esc(s.reciprocal[0])+'</strong><span data-copy="py" '+(settings.py?'':'hidden')+'>'+esc(s.reciprocal[1])+'</span><span data-copy="ru" '+(settings.ru?'':'hidden')+'>'+esc(s.reciprocal[2])+'</span></div>'):'';
-  root.innerHTML='<div class="call-screen active-screen">'+baseContent+'<div class="active-art"><img alt="Panda Street" src="'+images[1]+'"><canvas class="street-call-motion" aria-hidden="true"></canvas></div><div class="active-call-title"><strong>Panda Street</strong><small>Разговор · <time></time></small></div>'+previous+'<div class="call-phrase"><strong lang="zh-Hans">'+esc(q[0])+'</strong><span data-copy="py" '+(settings.py?'':'hidden')+'>'+esc(q[1])+'</span><span data-copy="ru" '+(settings.ru?'':'hidden')+'>'+esc(q[2])+'</span></div><div class="street-call-middle"><button type="button" class="street-call-menu-button" data-ui="menu" aria-label="Меню звонка" aria-expanded="false">⋯</button><div class="street-call-tool-pane" hidden><div class="call-tools">'+option('py','Пиньинь','ā','aria-pressed="'+settings.py+'"')+option('ru','Перевод','文','aria-pressed="'+settings.ru+'"')+option('write','Написать','✎')+option('speed','Скорость '+settings.rate+'×','◷')+option('repeat','Повторить','⟳')+option('sound','Звук','♪','aria-pressed="'+settings.sound+'"')+'</div><button type="button" class="street-call-local-option" data-ui="local">'+(localOn?'Вернуться к браузерному вводу':'Распознать на устройстве (~38 МБ)')+'</button></div><div class="call-cue" hidden><b>Варианты ответа</b><div class="call-hint-list">'+h.map((x,i)=>'<div class="call-hint-row"><div><strong lang="zh-Hans">'+esc(x[0])+'</strong><small class="call-hint-pinyin">'+esc(x[1])+'</small><small class="call-hint-translation">'+esc(x[2])+'</small></div>'+'<button type="button" class="call-hint-use" data-ui="hintUse" data-index="'+i+'">Ответить этим</button>'+(x[3]&&typeof s.playHint==='function'?'<button type="button" class="call-hint-audio" data-ui="hintAudio" data-index="'+i+'" aria-label="Прослушать вариант '+(i+1)+'">🔊</button>':'')+'</div>').join('')+'</div></div><form class="call-compose" hidden><label class="call-answer-label"><textarea rows="1" autocomplete="off" placeholder="Напиши по-китайски…" aria-label="Ответ панде"></textarea></label><button class="call-send" type="submit">Отправить</button><button class="call-close-compose" type="button" data-ui="dismissWrite" aria-label="Закрыть поле ввода">×</button></form><p class="call-own-line" aria-live="polite" hidden></p><p class="call-feedback" id="street-shared-feedback" role="status">'+esc(s.feedback)+'</p><button type="button" class="street-call-local-quick" data-ui="local" hidden>Распознать на устройстве (~38 МБ)</button></div><section class="street-tone-panel" aria-live="polite" hidden></section><div class="call-bottom-controls"><button type="button" class="call-bottom" data-call-mic data-ui="mic" aria-pressed="false" aria-label="Говорить"><span>Говорить</span></button><button type="button" class="call-bottom" data-call-hint data-ui="hint" aria-expanded="false">'+hintIcon+'<span>Подсказка</span></button><button type="button" class="call-bottom" data-call-end data-ui="close"><span>Завершить</span></button></div></div>';
+  root.innerHTML='<div class="call-screen active-screen">'+baseContent+'<div class="active-art"><img alt="Panda Street" src="'+images[1]+'"><canvas class="street-call-motion" aria-hidden="true"></canvas></div><div class="active-call-title"><strong>Panda Street</strong><small>Разговор · <time></time></small></div>'+previous+'<div class="call-phrase"><strong lang="zh-Hans">'+esc(q[0])+'</strong><span data-copy="py" '+(settings.py?'':'hidden')+'>'+esc(q[1])+'</span><span data-copy="ru" '+(settings.ru?'':'hidden')+'>'+esc(q[2])+'</span></div><div class="street-call-middle"><button type="button" class="street-call-menu-button" data-ui="menu" aria-label="Меню звонка" aria-expanded="false">⋯</button><div class="street-call-tool-pane" hidden><div class="call-tools">'+option('py','Пиньинь','ā','aria-pressed="'+settings.py+'"')+option('ru','Перевод','文','aria-pressed="'+settings.ru+'"')+option('write','Написать','✎')+option('speed','Скорость '+settings.rate+'×','◷')+option('repeat','Повторить','⟳')+option('sound','Звук','♪','aria-pressed="'+settings.sound+'"')+'</div><button type="button" class="street-call-local-option" data-ui="local">'+(localOn?'Вернуться к браузерному вводу':'Распознать на устройстве (~38 МБ)')+'</button></div><dialog class="call-cue street-hint-sheet" aria-label="Варианты ответа"><header><b>Варианты ответа</b><button type="button" class="street-hint-dismiss" data-ui="hintClose" aria-label="Закрыть подсказку" autofocus>×</button></header><div class="call-hint-list" tabindex="0" aria-label="Список фраз">'+h.map((x,i)=>'<div class="call-hint-row"><div><strong lang="zh-Hans">'+esc(x[0])+'</strong><small class="call-hint-pinyin">'+esc(x[1])+'</small><small class="call-hint-translation">'+esc(x[2])+'</small></div>'+'<button type="button" class="call-hint-use" data-ui="hintUse" data-index="'+i+'">Ответить этим</button>'+(x[3]&&typeof s.playHint==='function'?'<button type="button" class="call-hint-audio" data-ui="hintAudio" data-index="'+i+'" aria-label="Прослушать вариант '+(i+1)+'">🔊</button>':'')+'</div>') .join('')+'</div></dialog><form class="call-compose" hidden><label class="call-answer-label"><textarea rows="1" autocomplete="off" placeholder="Напиши по-китайски…" aria-label="Ответ панде"></textarea></label><button class="call-send" type="submit">Отправить</button><button class="call-close-compose" type="button" data-ui="dismissWrite" aria-label="Закрыть поле ввода">×</button></form><p class="call-own-line" aria-live="polite" hidden></p><p class="call-feedback" id="street-shared-feedback" role="status">'+esc(s.feedback)+'</p><button type="button" class="street-call-local-quick" data-ui="local" hidden>Распознать на устройстве (~38 МБ)</button></div><section class="street-tone-panel" aria-live="polite" hidden></section><div class="call-bottom-controls"><button type="button" class="call-bottom" data-call-mic data-ui="mic" aria-pressed="false" aria-label="Говорить"><span>Говорить</span></button><button type="button" class="call-bottom" data-call-hint data-ui="hint" aria-expanded="false">'+hintIcon+'<span>Подсказка</span></button><button type="button" class="call-bottom" data-call-end data-ui="close"><span>Завершить</span></button></div></div>';
  }
  if(!behind){const main=document.querySelector('main');if(main&&!main.inert){returnFocus=document.activeElement;behind=main;main.inert=true}}
  const css=document.createElement('style');
  css.textContent='.street-shared-call .call-hint-use,.street-shared-call .call-close-compose{border:1px solid #b69457;border-radius:8px;background:#17202b;color:#ffe2a3;padding:6px;font:600 12px system-ui}.street-shared-call .call-hint-row{flex-wrap:wrap}.street-shared-call .call-own-line{font-size:13px;color:#c4d8e4;margin:4px 8px;overflow-wrap:anywhere}';
- root.append(css);document.body.append(root);
+ css.textContent+=`
+ .street-shared-call .street-hint-sheet:not([open]){display:none!important}
+ .street-shared-call .street-hint-sheet[open]{position:fixed!important;inset:auto 0 max(95px,calc(env(safe-area-inset-bottom) + 85px))!important;margin:0 auto!important;display:flex!important;flex-direction:column;box-sizing:border-box;width:min(calc(100% - 24px),472px);max-width:none;max-height:min(52dvh,420px)!important;padding:0!important;border:1px solid #9e7942;border-radius:17px;background:#121b29;color:#fff2dd;overflow:hidden;box-shadow:0 12px 38px #000b}
+ .street-shared-call .street-hint-sheet::backdrop{background:#05091166}
+ .street-shared-call .street-hint-sheet header{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#1a2432;color:#ffe0a0;text-align:left;flex:none}
+ .street-shared-call .street-hint-sheet .street-hint-dismiss{display:grid;place-items:center;width:34px;height:32px;min-height:0;padding:0;color:#ffe0a0;background:#121a26;border:1px solid #766040;border-radius:9px;font:20px/1 system-ui}
+ .street-shared-call .street-hint-sheet .call-hint-list{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;padding:7px 9px 11px;text-align:left}
+ `;
+ root.append(css);document.body.append(root);root.scrollTop=previousScroll;
  drawTone();
- root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dispose();s.close()}});
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.querySelector('.street-hint-sheet[open]')){e.preventDefault();dispose();s.close()}});
  root.querySelector('[data-ui=accept], [data-ui=close]')?.focus({preventScroll:true});
  const $=sel=>root.querySelector(sel);
+ const hintDialog=$('.street-hint-sheet'),hintToggle=$('[data-ui=hint]');
+ let restoreHintFocus=true;
+ function closeHint(restore=true){restoreHintFocus=restore;if(hintDialog?.open)hintDialog.close();hintToggle?.setAttribute('aria-expanded','false')}
+ if(hintDialog){
+  hintDialog.addEventListener('close',()=>{hintToggle.setAttribute('aria-expanded','false');if(restoreHintFocus&&root===node)hintToggle.focus({preventScroll:true})});
+  hintDialog.addEventListener('click',e=>{
+   if(e.target!==hintDialog)return;
+   const b=hintDialog.getBoundingClientRect();
+   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeHint();
+  });
+ }
  const tell=text=>{const el=$('[role=status]');if(el)el.textContent=text};
  const showWrite=()=>{const f=$('form');f.hidden=false;$('.street-call-tool-pane').hidden=true;$('[data-ui=menu]').setAttribute('aria-expanded','false');return f.elements[0]};
  const sendText=text=>{
   if(!text){tell('Сначала введи ответ.');return}
   settings.lastText=text;
   const last=$('.call-own-line');last.textContent='Ты: '+text;last.hidden=false;
-  $('form').hidden=true;$('.call-cue').hidden=true;$('[data-ui=hint]').setAttribute('aria-expanded','false');
+  $('form').hidden=true;closeHint(false);
   if(s.showTones!==false&&s.voiceMatch?.(text))setTone(text,toneHint(text));
   s.reply?.(text,tell);
  };
@@ -164,7 +184,14 @@ function mount(s){
   switch(b.dataset.ui){
    case 'close': dispose();s.close();break;
    case 'accept': s.accept();break;
-   case 'hint': {const c=$('.call-cue');c.hidden=!c.hidden;b.setAttribute('aria-expanded',!c.hidden);break}
+   case 'hint':{
+    if(!hintDialog.open){
+     const prior=root.scrollTop;restoreHintFocus=true;hintDialog.showModal();b.setAttribute('aria-expanded','true');
+     hintDialog.querySelector('.call-hint-list').scrollTop=0;root.scrollTop=prior;
+    }
+    break;
+   }
+   case 'hintClose':closeHint();break;
    case 'hintAudio': {const item=hintRows[Number(b.dataset.index)];if(item?.[3])s.playHint?.(item[0]);break}
    case 'menu':{const c=$('.street-call-tool-pane');c.hidden=!c.hidden;b.setAttribute('aria-expanded',!c.hidden);break}
    case 'write':showWrite().focus({preventScroll:true});break;
