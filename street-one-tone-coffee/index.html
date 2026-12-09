@@ -33,6 +33,7 @@
   <div class="links"><button data-audio="answer">▶ Образец</button><button id="listen" disabled>▶ Моя запись</button></div>
   <p class="note" id="pitch-note">Примерное сравнение высоты голоса. Паузы на линиях нормальны.</p>
   <a class="link switch-round" id="to-tea" href="?round=tea">Раунд 2 · Чёрный чай →</a>
+  <a class="link switch-round" id="to-water" href="?round=water" hidden>Раунд 3 · Вода →</a>
  </div>
 </section>
 <p id="status" class="status" role="status"></p>
@@ -40,9 +41,9 @@
 </main>
 <script type="module">
 
-const $=id=>document.getElementById(id),status=t=>{$('status').textContent=t},isTea=new URLSearchParams(location.search).get('round')==='tea';
+const $=id=>document.getElementById(id),status=t=>{$('status').textContent=t},round=new URLSearchParams(location.search).get('round'),isTea=round==='tea',isWater=round==='water';
 let playing, stream, rec, timer, clip, lastBlob, revision=0, pending=false;
-const paths=isTea?{today:'voice-v1-tea-answer.mp3',question:'voice-v1-tea-question.mp3',answer:'voice-v1-tea-answer.mp3'}:{today:'voice-v1-today.mp3',drink:'voice-v1-drink.mp3',iced:'voice-v1-iced.mp3',question:'voice-v1-question.mp3',answer:'voice-v1-answer.mp3'};
+const paths=isWater?{today:'voice-v1-water-answer.mp3',question:'voice-v1-water-question.mp3',answer:'voice-v1-water-answer.mp3'}:isTea?{today:'voice-v1-tea-answer.mp3',question:'voice-v1-tea-question.mp3',answer:'voice-v1-tea-answer.mp3'}:{today:'voice-v1-today.mp3',drink:'voice-v1-drink.mp3',iced:'voice-v1-iced.mp3',question:'voice-v1-question.mp3',answer:'voice-v1-answer.mp3'};
 // Measured on voice-v1-tea-answer.mp3 (Praat, 10 ms hop, 75–350 Hz);
  // voiced intervals checked against the exact recording and expressed relative to its median pitch.
 const teaGuide={"pitch":[[0,-1.91],[0.009,-1.68],[0.018,-1.08],[0.027,0],[0.036,1.29],[0.045,2.62],[0.054,2.89],[0.063,2.86],[0.071,2.75],[0.08,2.82],[0.089,2.99],[0.098,3.03],[0.107,2.95],[0.116,2.69],[0.125,2.51],[0.134,2.31],null,[0.268,-4.15],[0.277,-4.05],[0.286,-3.99],[0.295,-3.75],[0.304,-3.1],[0.312,-2.42],[0.321,-1.76],[0.33,-1.14],[0.339,-0.94],[0.348,-0.53],[0.357,-0.01],[0.366,0.29],[0.375,0.19],[0.384,0.57],[0.393,0.61],null,[0.911,-4.75],[0.92,-4.65],[0.929,-4.21],[0.937,-4.16],[0.946,-3.03],[0.955,-2.92],[0.973,2.63],[0.982,3.62],[0.991,4.21],[1,5.71]],"labels":[["hóng",0.067],["chá",0.331],["xíng",0.956]]};
@@ -66,7 +67,30 @@ if(isTea){
  document.querySelector('.preview').textContent='Второй тон · запись остаётся на устройстве.';
  $('pitch-note').textContent='Верхняя линия размечена по слогам. Внизу — высота твоего голоса без оценки. Паузы нормальны.';
  $('to-tea').hidden=true;
+ $('to-water').hidden=false;
  $('to-coffee').hidden=false;
+}
+if(isWater){
+ const intro=$('intro'),call=$('call'),model=$('model'),say=document.querySelector('.say-line');
+ document.querySelector('.wordlist').setAttribute('aria-label','Слово с третьим тоном');
+ const cards=intro.querySelectorAll('.word');
+ cards[0].querySelector('b').textContent='水';
+ cards[0].querySelector('small').textContent='shuǐ · вода';
+ cards[1].hidden=cards[2].hidden=true;
+ intro.querySelector('.kicker').textContent='В кафе · Раунд 3';
+ intro.querySelector('.sub').textContent='Закажи воду одним словом: 水 (shuǐ). Опусти голос, а в конце этого отдельного слова мягко подними его.';
+ call.querySelector('.kicker').textContent='Раунд · тон 3';
+ call.querySelector('.sub').textContent='Послушай Панду и ответь одним словом. Подсказка доступна в любой момент.';
+ model.querySelector('[lang="zh-Hans"]').textContent='水？';
+ model.querySelector('span.note').textContent='Shuǐ? · Воды?';
+ model.querySelector('b').textContent='水。';
+ model.querySelectorAll('span.note')[1].textContent='Shuǐ. · Воду.';
+ say.querySelector('b').textContent='水。';
+ say.querySelector('span').textContent='Shuǐ. · Воду.';
+ $('result').querySelector('strong').textContent='Образец · 水';
+ document.querySelector('.preview').textContent='Третий тон · запись остаётся на устройстве.';
+ $('to-tea').hidden=true;
+ const back=$('to-coffee');back.href='?round=tea';back.textContent='← Раунд 2 · Чёрный чай';back.hidden=false;
 }
 function play(src){
  if(!src||rec||pending)return;
@@ -166,7 +190,7 @@ $('compare').onclick=async()=>{
  if(!lastBlob||rec||pending)return;
  const k=revision,b=lastBlob;$('compare').disabled=true;status('Строю две линии…');
  try{
-  const [guide,mine]=await Promise.all([isTea?teaGuide:(async()=>{const src=await fetch(paths.answer);if(!src.ok)throw Error('sample');return analyze(await src.blob())})(),analyze(b,isTea)]);
+  const [guide,mine]=await Promise.all([isTea?teaGuide:(async()=>{const src=await fetch(paths.answer);if(!src.ok)throw Error('sample');return analyze(await src.blob())})(),analyze(b,isTea||isWater)]);
   if(k!==revision)return;plot('modelGraph',guide);plot('myGraph',mine);$('result').hidden=false;
   status(mine?.pitch?.length?'':'Если линия не появилась, попробуй ещё раз в более тихом месте.');
  }catch{if(k===revision)status('Не удалось сравнить записи. Можно попробовать ещё раз.')}
