@@ -198,9 +198,9 @@ html,body,#app{color:var(--street-ink);background:var(--street-bg)}
 @media(max-height:760px){.page[data-stage="4"] .street-lesson-panda img{height:clamp(86px,16dvh,124px)}.page[data-stage="4"]>.content>.say{padding-block:6px}}
 </style>
 <link rel="stylesheet" href="./assets/panda-street-call-standard-v1.css?v=6">
-<link rel="stylesheet" href="./assets/panda-street-call-rollout-v1.css?v=3">
+<link rel="stylesheet" href="./assets/panda-street-call-rollout-v1.css?v=street-call-direct-v2">
 <script defer src="./assets/panda-street-call-motion-v1.js?v=6"></script>
-<script defer src="./assets/panda-street-call-rollout-v1.js?v=street-all-1"></script>
+<script defer src="./assets/panda-street-call-rollout-v1.js?v=street-call-direct-v2"></script>
 <main id="app"></main><script src="./assets/street-hsk2-content/lesson-2.js"></script><script>
 const lessonData=PandaStreetLessons[2],L=lessonData.legacy.L;
 L.builder.tasks.push({line:['我还没结婚。','Wǒ hái méi jiéhūn.','Я ещё не женат / не замужем.'],tokens:['结婚','我','没','还'],target:['我','还','没','结婚'],hint:'还没 — ещё не.'},{line:['这个不太方便说。','Zhège bú tài fāngbiàn shuō.','Об этом не очень удобно говорить.'],tokens:['说','方便','这个','不太'],target:['这个','不太','方便','说'],hint:'不太 + прилагательное — не очень.'});
@@ -309,7 +309,8 @@ const pageNav=(index,count)=>'<div class="actions">'+b('‹','pager','',-1,index
 const msg=s=>{status=s;const t=document.querySelector('#street-shared-feedback')||$('#status');if(t)t.textContent=s};
 function stop(){run++;heardPage=-1;clearTimeout(timer);if(audioPlayer){audioPlayer.pause();audioPlayer=null}if(recognizer){try{recognizer.abort()}catch{}recognizer=null}if(ring){try{ring.close()}catch{}ring=null}navigator.vibrate?.(0)}
 function playSeq(lines,onComplete=null){if(audioPlayer)audioPlayer.pause();const id=++run;const files=lines.map(clip);if(!files.length||files.some(x=>!x)){msg('Для этой реплики нет отдельной записи.');onComplete?.(false);return}const play=i=>{if(id!==run)return;if(i>=files.length){audioPlayer=null;onComplete?.(true);return}const a=audioPlayer=new Audio('data:audio/mpeg;base64,'+files[i]);if(mode==='active'&&st===4&&window.PandaStreetSharedCall.running()&&!window.PandaStreetSharedCall.ownAudio(a)){audioPlayer=null;onComplete?.(true);return}const fail=()=>{if(id===run){msg('Не удалось воспроизвести запись.');onComplete?.(false)}};a.onended=()=>play(i+1);a.onerror=fail;a.play().catch(fail)};play(0)}
-function go(n){window.PandaStreetSharedCall?.dispose();cancelExamMedia();stop();st=n;page=0;mode='';selected=[];call=null;callReciprocal=null;status='';render();window.scrollTo(0,0)}
+let callOrigin=4;
+function go(n){const origin=st;window.PandaStreetSharedCall?.dispose();cancelExamMedia();stop();st=n;page=0;mode='';selected=[];call=null;callReciprocal=null;status='';if(n===4&&origin!==4&&window.PandaStreetSharedCall){callOrigin=origin;window.PandaStreetSharedCall.start();mode='incoming';}render();window.scrollTo(0,0)}
 // Matches the approved Lesson 1 atlas (941×1672). Percent coordinates are [x,y,width,height].
 const streetCoverStandard=Object.freeze({ratio:[941,1672],tiles:[[2.9,52.4,45.8,8.5],[50.8,52.4,46.6,8.5],[2.9,61.7,45.8,8.4],[50.8,61.7,46.6,8.4],[2.9,70.8,45.8,8.5],[50.8,70.8,46.6,8.5],[2.9,80,45.8,8.5],[50.8,80,46.6,8.5]],start:[4.0,90.3,92.0,8.0]});
 const coverBox=([x,y,w,h])=>'--cover-x:'+x+'%;--cover-y:'+((y*1672+9600)/1768)+'%;--cover-w:'+w+'%;--cover-h:'+(h*1672/1768)+'%';
@@ -453,7 +454,7 @@ function renderStreetCall(){
  shared.mount({phase:mode,callKey:call,showReflection:mode==='active',question:callLine&&[callLine.zh,callLine.py,callLine.ru],hint: hints[Math.min(2,call?.getState().turns??0)],reciprocal:callReciprocal&&[callReciprocal.zh,callReciprocal.py,callReciprocal.ru],feedback:status,
   voiceMatch:value=>call?.canReply(value)===true,
   playHint:text=>{if(clip(text))playSeq([text])},
-  close:()=>go(4),
+  close:()=>go(mode==='incoming'||mode==='active'?callOrigin:4),skip:()=>go(5),
   accept:()=>{stop();mode='active';call=createLessonConversation();callReciprocal=null;callLine=call.getState().prompt;render();if(callLine)playSeq([callLine.zh])},
   repeat:()=>{clearTimeout(timer);if(callLine)playSeq([...(callReciprocal?[callReciprocal.zh]:[]),callLine.zh])},
   reply:(value,tell)=>{const r=call.reply(value);if(!r.accepted){tell(r.message);return false}
@@ -492,7 +493,7 @@ A.addEventListener('click',e=>{const t=e.target.closest('button[data-action]');i
  case 'listenModel':playSeq(STREET_DIALOGUE.map(x=>x[0]));break;
  case 'listen':{const i=page;heardPage=-1;A.querySelectorAll('[data-action="listenAnswer"]').forEach(el=>el.disabled=true);playSeq(L.listeningExercises[i].lines.map(x=>x[0]),ok=>{if(ok&&st===2&&page===i){heardPage=i;A.querySelectorAll('[data-action="listenAnswer"]').forEach(el=>el.disabled=false);msg('Выбери ответ.')}});break}
  case 'listenAnswer':{if(st!==2||heardPage!==page)break;const q=L.listeningExercises[page],ok=q.choices[n]===q.answer[2];if(ok){progress.listening[listenKey(page)]=true;save();syncNext()}msg(ok?'Верно!':'Не совсем. Послушай ещё раз.');break}
- case 'incoming':stop();window.PandaStreetSharedCall.start();mode='incoming';status='';render();break;
+ case 'incoming':stop();callOrigin=4;window.PandaStreetSharedCall.start();mode='incoming';status='';render();break;
  case 'pick':if(st===5&&Number.isInteger(n)&&n>=0&&n<L.builder.tasks[page].tokens.length&&!selected.includes(n)&&selected.length<L.builder.tasks[page].target.length){selected.push(n);status='';render()}break;
  case 'clear':selected=[];status='';render();break;
  case 'builder':{const x=L.builder.tasks[page];if(PandaStreetEngine.matchTokens(x.tokens,selected,x.target)){progress.builder[builderKey(page)]=true;save();status='Верно!';render()}else msg('Порядок слов пока не совпадает.');break}

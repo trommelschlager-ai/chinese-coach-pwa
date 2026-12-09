@@ -133,7 +133,7 @@ function mount(s){
  const baseContent='<button type="button" class="call-back" data-ui="close">← К уроку</button><div class="call-brand"><strong>Panda AI Street</strong></div>';
  if(s.phase==='incoming'){
   const incomingImage=images[0];
-  root.innerHTML='<div class="call-screen incoming-screen">'+baseContent+'<div class="incoming-art"><img alt="Panda Street" src="'+incomingImage+'"></div><h2 lang="zh-Hans">熊猫来电</h2><p>Panda Street звонит...</p><p>Входящий видеозвонок</p><button type="button" class="street-enable-ring" data-ui="enableRing" hidden>Включить звук и вибрацию</button><div class="call-ringing-actions"><button type="button" class="call-action decline" data-ui="close" aria-label="Отклонить звонок">'+hang+'</button><button type="button" class="call-action answer" data-ui="accept" aria-label="Ответить на звонок">'+answer+'</button><small>Отклонить</small><small>Ответить</small></div></div>';
+  root.innerHTML='<div class="call-screen incoming-screen">'+baseContent+'<div class="incoming-art"><img alt="Panda Street" src="'+incomingImage+'"></div><h2 lang="zh-Hans">熊猫来电</h2><p>Panda Street звонит...</p><p>Входящий видеозвонок</p><button type="button" class="street-enable-ring" data-ui="enableRing" hidden>Включить звук и вибрацию</button><div class="call-ringing-actions"><button type="button" class="call-action decline" data-ui="close" aria-label="Отклонить звонок">'+hang+'</button><button type="button" class="call-action answer" data-ui="accept" aria-label="Ответить на звонок">'+answer+'</button><small>Отклонить</small><small>Ответить</small></div>'+(typeof s.skip==='function'?'<button type="button" class="street-call-skip" data-ui="skip">Пропустить и продолжить</button>':'')+'</div>';
  }else if(s.phase==='ended'){
   root.innerHTML='<div class="call-screen ended-screen">'+baseContent+'<div class="call-end-state"><h2>Разговор завершён</h2><p>'+esc(s.feedback)+'</p>'+(s.ending?.length?'<div class="call-phrase"><strong lang="zh-Hans">'+esc(s.ending[0])+'</strong><span>'+esc(s.ending[1])+'</span><span>'+esc(s.ending[2])+'</span></div>':'')+'<section class="street-tone-panel" aria-live="polite" hidden></section><button type="button" data-ui="close">Продолжить урок →</button></div></div>';
  }else{
@@ -257,6 +257,7 @@ function mount(s){
   const b=e.target.closest('button[data-ui]');if(!b)return;
   switch(b.dataset.ui){
    case 'close': dispose();s.close();break;
+   case 'skip':if(s.phase==='incoming'&&typeof s.skip==='function'){dispose();s.skip();}break;
    case 'enableRing':beginIncomingRing(root,true);break;
    case 'accept':stopIncomingRing();s.accept();break;
    case 'hint':{
@@ -359,7 +360,7 @@ function launch(config){
   });
   if(state.audio)repeat(msg=>{if(revision===rev){const el=node?.querySelector('[role=status]');if(el)el.textContent=msg}});
  }
- start();mount({phase:'incoming',close,accept:show});
+ start();mount({phase:'incoming',close,accept:show,skip:typeof config.skip==='function'?()=>{revision++;config.skip();}:undefined});
 }
 window.addEventListener('pagehide',dispose);
 window.PandaStreetSharedCall=Object.freeze({launch,mount,start,dispose,ownAudio,running:()=>!!node});

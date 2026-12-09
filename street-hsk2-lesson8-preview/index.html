@@ -121,7 +121,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #8636ac;outline-offset:2p
 .filmcaption8 strong{display:block;font-family:PandaHan,system-ui,sans-serif;font-size:clamp(22px,6.2vw,32px);font-weight:800;overflow-wrap:anywhere}
 .filmcaption8 span{display:block;font-size:clamp(13px,3.6vw,18px);color:#fff;line-height:1.25;margin-top:3px}
 .filmcaption8 .filmru8{font-size:clamp(12px,3.2vw,16px);color:#f5e2f4}
-</style><link rel="stylesheet" href="../assets/panda-street-call-standard-v1.css?v=7"><link rel="stylesheet" href="../assets/panda-street-call-rollout-v1.css?v=3"><script defer src="../assets/panda-street-call-motion-v1.js?v=6"></script><script defer src="../assets/panda-street-call-rollout-v1.js?v=street-all-1"></script></head><body><main id="app"></main><script>
+</style><link rel="stylesheet" href="../assets/panda-street-call-standard-v1.css?v=7"><link rel="stylesheet" href="../assets/panda-street-call-rollout-v1.css?v=street-call-direct-v2"><script defer src="../assets/panda-street-call-motion-v1.js?v=6"></script><script defer src="../assets/panda-street-call-rollout-v1.js?v=street-call-direct-v2"></script></head><body><main id="app"></main><script>
 (()=>{'use strict';
 const images={"brand":"../street-hsk2-lesson7-preview/media/8be55dcbc349425.webp","start":"../street-hsk2-lesson7-preview/media/43725e7506e0cf2.webp","tile0":"../street-hsk2-lesson7-preview/media/6cf95f468c02e0b.webp","tile1":"../street-hsk2-lesson7-preview/media/bfe6f46779660c5.webp","tile2":"../street-hsk2-lesson7-preview/media/7e66b926bf9e5fb.webp","tile3":"../street-hsk2-lesson7-preview/media/a0a2095db3143e8.webp","tile4":"../street-hsk2-lesson7-preview/media/ad8120c7ecb231c.png","tile5":"../street-hsk2-lesson7-preview/media/a9c06574d46f41b.webp","tile6":"../street-hsk2-lesson7-preview/media/88248ee94005a21.webp","tile7":"../street-hsk2-lesson7-preview/media/59022404aafee51.webp","hero8":"./cover.webp"};
 const x={"info":[["最近怎么样？","Zuìjìn zěnmeyàng?","Как дела в последнее время?","50% 50%"],["聊聊个人生活","Liáoliao gèrén shēnghuó","Личные вопросы","50% 75%"],["开口就聊！","Kāikǒu jiù liáo!","Начни говорить!","50% 63%"],["周末一起去吗？","Zhōumò yìqǐ qù ma?","Пойдём вместе на выходных?","50% 57%"],["在哪儿见？","Zài nǎr jiàn?","Где встретимся?","50% 64%"],["昨天干嘛了？","Zuótiān gànmá le?","Что было вчера?","50% 45%"],["明天有什么安排？","Míngtiān yǒu shénme ānpái?","Какие планы на завтра?","50% 53%"],["聊点儿有意思的！","Liáo diǎnr yǒuyìsi de!","Реакции и заимствования","50% 61%"]],"labels":["Новые слова","Разговорные фразы","Аудирование","Произношение и тоны","Диалог с пандой","Конструктор предложений","Street Challenge","Моя история и итоги"],"grammar":[["又……又……","И… и…"],["动词 + 得","Как выполняется действие"],["一边……一边……","Одновременно"],["一……就……","Как только… сразу…"],["虽然……但是……","Хотя… но…"],["Ответь панде","Разговор"]],"coords":[[2.9,52.4,45.8,8.5],[50.8,52.4,46.6,8.5],[2.9,61.7,45.8,8.4],[50.8,61.7,46.6,8.4],[2.9,70.8,45.8,8.5],[50.8,70.8,46.6,8.5],[2.9,80,45.8,8.5],[50.8,80,46.6,8.5]]};
@@ -243,7 +243,7 @@ const playText8=zh=>play8([textAudio8[zh]]);
 
 function store(){try{localStorage.setItem(KEY8,JSON.stringify([...done]))}catch{}}
 function cleanup(){stop8();mediaEpoch++;if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());stream=null;rec=null;if(recURL)URL.revokeObjectURL(recURL);recURL=''}
-function go(i){cleanup();stage=Math.max(-1,Math.min(7,i));feedback='';correct=false;render(false);root.querySelector('h1,h2')?.focus({preventScroll:true})}
+function go(i){const origin=stage;cleanup();stage=Math.max(-1,Math.min(7,i));feedback='';correct=false;if(stage===4&&origin!==4&&launchUnifiedCall(origin))return;render(false);root.querySelector('h1,h2')?.focus({preventScroll:true})}
 function vocab(){return coverArt()+group(vc.map((x,i)=>btn('v:'+i,e(x),sel(i===vtab))).join(''))+'<div class="tiles8">'+voc[vtab].map((p,i)=>btn('word:'+i,line(p,vshow===i)+(vshow===i&&D8.editorialNotes.loanwords[p[0]]?'<span class="count8">'+e('Англ.: '+D8.editorialNotes.loanwords[p[0]])+'</span>':'')+(vshow===i&&D8.editorialNotes.register[p[0]]?'<span class="count8">'+e(D8.editorialNotes.register[p[0]])+'</span>':''),'card','aria-expanded="'+(vshow===i)+'"')).join('')+'</div>'}
 function phrases(){
  const subset=grammar>=0?D8.grammar[grammar].examples:Array.from({length:5},(_,i)=>phrasePage*5+i+1);
@@ -329,7 +329,7 @@ root.addEventListener('click',event=>{
  const [action,arg]=el.dataset.action.split(':'),i=Number(arg);feedback='';
  switch(action){
   case'go':return go(i);case'back':return go(stage-1);case'cover':return go(-1);
-  case'next':if(!locked()){done.add(stage);store();return go(stage===7?-1:stage+1)}return;
+  case'next':if(!locked()){if(stage!==4||call==='end'){done.add(stage);store()}return go(stage===7?-1:stage+1)}return;
   case'v':vtab=i;vshow=-1;break;case'word':vshow=i===vshow?-1:i;playText8(voc[vtab][i][0]);break;
   case'phraseBack':phrasePage=Math.max(0,phrasePage-1);pshow=-1;break;case'phraseNext':phrasePage=Math.min(7,phrasePage+1);pshow=-1;break;
   case'grammar':grammar=i===grammar?-1:i;pshow=-1;break;case'phrase':pshow=i===pshow?-1:i;play8([phraseAudio8[i]]);break;
@@ -347,12 +347,12 @@ root.addEventListener('click',event=>{
  }
  render();
 });
-function launchUnifiedCall(){
+function launchUnifiedCall(origin=4){
  const ui=window.PandaStreetSharedCall;
  if(!ui?.launch)return false;
  stop8();call='ready';turns=[];showHint=false;
  let done=false;
- ui.launch({first:D8.call.start,get(id){const node=D8.call.nodes[id];if(!node||id==='end')return {};return {question:P(node.prompt),audio:audioFiles8[pandaAudio8[id]],choices:node.options.map(o=>{const line=o.line||P(o.phrase);return {line,next:o.next,audio:audioFiles8[textAudio8[line[0]]]};})};},chosen(q,a){turns.push(q,a)},complete(id){done=true;call='end'},close(){if(!done){call='ready';turns=[]}render()}});
+ ui.launch({first:D8.call.start,get(id){const node=D8.call.nodes[id];if(!node||id==='end')return {};return {question:P(node.prompt),audio:audioFiles8[pandaAudio8[id]],choices:node.options.map(o=>{const line=o.line||P(o.phrase);return {line,next:o.next,audio:audioFiles8[textAudio8[line[0]]]};})};},chosen(q,a){turns.push(q,a)},complete(id){done=true;call='end'},skip:()=>go(5),close(){if(!done){call='ready';turns=[];if(origin!==4){go(origin);return}}render()}});
  return true;
 }
 window.addEventListener('pagehide',cleanup);
