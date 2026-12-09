@@ -5,7 +5,7 @@ Continuation of [handoff](PANDA-TONE-HANDOFF-20261209.md), not a new experiment 
 Both original Actions ZIPs were downloaded, inspected and archived byte-for-byte; each contains only segments.json and summary.json, no audio. 191 unique (id, index, char) keys in each, exact join.
 - qa/panda-tone-frozen-20261209/panda-mfa-47614219007.zip (artifact 15972782450; SHA-256 897b81f0f9b6c97d499f14f3be88f79f63694e7cbfdfe612aa782533fec8bfc1)
 - qa/panda-tone-frozen-20261209/panda-native-replay-48246179750.zip (artifact 16257057404; SHA-256 d5435eaccf4d5773ff4416326a840096dabd44d627f3b433d768e2be65d78eca)
-Reproduce with Python 3 standard library: python3 scripts/audit-panda-frozen-tones.py . The optional argument is an archive directory, not a dataset to tune against.
+Reproduce with Python 3 standard library: `python3 scripts/audit-panda-frozen-tones.py`. The optional argument is an archive directory, not a dataset to tune against.
 
 ## Old MFA-boundary classification baseline
 This is a fresh tabulation of existing predictions, not a fresh acoustic classification or a V6/V7 comparison. Six synthetic joins, 24 control syllables; repeated clips are dependent.
