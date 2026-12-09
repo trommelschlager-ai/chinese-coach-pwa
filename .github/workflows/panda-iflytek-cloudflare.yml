@@ -1,10 +1,11 @@
-name: Panda iFLYTEK Cloudflare isolated deploy
+name: Panda iFLYTEK isolated owner pilot
 on:
   push:
     branches: [experiment/iflytek-call-pilot-20261209]
     paths:
       - '.github/workflows/panda-iflytek-cloudflare.yml'
       - 'cloudflare/panda-iflytek/**'
+      - 'panda-iflytek-call-pilot/**'
 permissions:
   contents: read
 concurrency:
@@ -12,9 +13,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   smoke:
-    if: github.ref == 'refs/heads/experiment/iflytek-call-pilot-20261209'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cloudflare/panda-iflytek
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,168 +25,57 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check disabled endpoint locally
-        working-directory: cloudflare/panda-iflytek
+      - name: Build isolated call page from existing approved assets
         run: |
+          mkdir -p public/pilot public/assets
+          cp ../../panda-iflytek-call-pilot/index.html public/pilot/index.html
+          cp ../../assets/panda-street-call-{incoming,active}-approved.webp public/assets/
           node --check worker.mjs
           node --input-type=module <<'JS'
-          import assert from 'node:assert/strict';
-          import worker from './worker.mjs';
-          const r=await worker.fetch(new Request('https://example.test/health'));
-          assert.equal(r.status,200);
-          assert.equal((await r.json()).assessmentEnabled,false);
-          const p=await worker.fetch(new Request('https://example.test/assess',{method:'POST'}));
-          assert.equal(p.status,503);
-          console.log('LOCAL_HEALTH_OK; assessment disabled');
+          import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+          const h=fs.readFileSync('public/pilot/index.html','utf8');
+          assert(!h.includes('supabase.co'));
+          new vm.Script(h.match(/<script>([\s\S]*?)<\/script>/)[1]);
           JS
-      - name: Publish only the dedicated disabled Worker
-        working-directory: cloudflare/panda-iflytek
+      - name: Verify local quota with concurrent requests (no ISE calls)
+        run: |
+          set -euo pipefail
+          export QA_CODE="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')"
+          echo "::add-mask::$QA_CODE"
+          npx --yes wrangler@4.50.0 dev --local --port 8787 --var "OWNER_ACCESS_CODE:$QA_CODE" --var PILOT_ENABLED:true --var PILOT_TEST_MODE:local-no-vendor --var IFLYTEK_APP_ID:dummy --var IFLYTEK_API_KEY:dummy --var IFLYTEK_API_SECRET:dummy > /tmp/panda-dev.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8787/health >/dev/null; then break; fi
+            sleep 2
+          done
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const base='http://127.0.0.1:8787', auth={authorization:'Bearer '+process.env.QA_CODE};
+          const health=await (await fetch(base+'/health')).json();assert.equal(health.ownerPilotConfigured,true);
+          assert.equal((await fetch(base+'/pilot/status')).status,403);
+          assert.equal((await fetch(base+'/pilot/assess?promptId=0',{method:'POST',headers:auth})).status,400);
+          const pcm=new Uint8Array(3200);new DataView(pcm.buffer).setInt16(0,1500,true);
+          const send=()=>fetch(base+'/pilot/assess?promptId=0',{method:'POST',headers:{...auth,'content-type':'application/octet-stream','x-panda-consent':'yes'},body:pcm});
+          const rows=await Promise.all(Array.from({length:40},send));
+          assert.equal(rows.filter(r=>r.status===200).length,36);assert.equal(rows.filter(r=>r.status===429).length,4);
+          for(const r of rows.filter(r=>r.ok)){const d=await r.json();assert.equal(d.mode,'dry-run');assert.equal(d.vendorRequests,0)}
+          assert.equal((await (await fetch(base+'/pilot/status',{headers:auth})).json()).remaining,0);
+          console.log('ATOMIC_QUOTA_OK 36 accepted, 4 blocked; zero vendor requests');
+          JS
+      - name: Deploy locked pilot and quota binding
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::notice::Cloudflare deployment credentials are not configured in GitHub Actions."
-            echo "CF_DEPLOY_BLOCKED"
-            exit 1
-          fi
-          if ! [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]; then
-            echo "::error::Account ID must be a 32-character hexadecimal identifier."
-            exit 1
-          fi
-          npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars
+          npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars --var PILOT_ENABLED:false
           ready=0
           for attempt in $(seq 1 12); do
-            if curl --silent --show-error --fail --max-time 10 "https://panda-iflytek.anton-tuchinn.workers.dev/health?probe=${GITHUB_RUN_ID}-${attempt}" | node --input-type=module -e 'let s="";for await(const c of process.stdin)s+=c;try{const j=JSON.parse(s);if(j.version!=="cf-pilot-20261209-7"||j.assessmentEnabled!==false)process.exit(1)}catch{process.exit(1)}'; then
-              ready=1
-              echo REMOTE_HEALTH_OK
-              break
-            fi
+            if curl -fsS --max-time 10 "https://panda-iflytek.anton-tuchinn.workers.dev/health?probe=$attempt" | node --input-type=module -e 'let s="";for await(const c of process.stdin)s+=c;try{const j=JSON.parse(s);if(j.version!=="cf-pilot-20261209-8"||j.ownerPilotConfigured!==false)process.exit(1)}catch{process.exit(1)}'; then ready=1; break; fi
             sleep 5
           done
           test "$ready" = 1
-      - name: Install audio conversion dependency
-        if: contains(github.event.head_commit.message, '[ise-sentences-once]') && github.run_attempt == 1
-        run: |
-          if ! command -v ffmpeg >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends ffmpeg
-          fi
-          ffmpeg -version | head -n 1
-      - name: Three native sentence assessments (3 vendor requests)
-        if: contains(github.event.head_commit.message, '[ise-sentences-once]') && github.run_attempt == 1
-        working-directory: cloudflare/panda-iflytek
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          IFLYTEK_APP_ID: ${{ secrets.IFLYTEK_APP_ID }}
-          IFLYTEK_API_KEY: ${{ secrets.IFLYTEK_API_KEY }}
-          IFLYTEK_API_SECRET: ${{ secrets.IFLYTEK_API_SECRET }}
-          WRANGLER_SEND_METRICS: 'false'
-        run: |
-          set -euo pipefail
-          umask 077
-          export PILOT_TMP="$(mktemp -d)"
-          cleanup() {
-            if [ -f "$PILOT_TMP/configured" ]; then
-              printf '{"PILOT_AUTH":"disabled","PILOT_EXPIRES":"0"}' | npx --yes wrangler@4.50.0 secret bulk --config wrangler.jsonc  >/dev/null && echo SMOKE_AUTH_DISABLED || echo "::warning::Smoke credentials expire automatically; explicit close not confirmed."
-            fi
-            rm -rf "$PILOT_TMP"
-          }
-          trap cleanup EXIT
-          test -n "$IFLYTEK_APP_ID" && test -n "$IFLYTEK_API_KEY" && test -n "$IFLYTEK_API_SECRET"
-          python - <<'PY'
-          import os,json,hashlib,secrets,time,pathlib,re,base64,subprocess
-          p=pathlib.Path(os.environ['PILOT_TMP'])
-          source=pathlib.Path('../../assets/hsk1-human-voice-v183.js').read_text(encoding='utf-8')
-          words=json.loads(re.search(r'const words=(\{.*?\});',source,re.S)[1])
-          clips=json.loads(re.search(r'const clips=(\{.*?\});',source,re.S)[1])
-          prompts=['我是学生','今天下雨','你是老师吗']
-          hashes=[]
-          for i,prompt in enumerate(prompts):
-              uri=clips[str(words[prompt]).zfill(2)]
-              assert uri.startswith('data:audio/mpeg;base64,')
-              mp3=p/(str(i)+'.mp3')
-              mp3.write_bytes(base64.b64decode(uri.split(',',1)[1],validate=True))
-              out=p/(str(i)+'.pcm')
-              subprocess.run(['ffmpeg','-nostdin','-v','error','-i',str(mp3),'-ac','1','-ar','16000','-f','s16le',str(out)],check=True)
-              pcm=out.read_bytes()
-              assert 3200<=len(pcm)<=256000 and len(pcm)%2==0
-              hashes.append(hashlib.sha256(pcm).hexdigest())
-          assert len(set(hashes))==3
-          d={k:os.environ[k] for k in ('IFLYTEK_APP_ID','IFLYTEK_API_KEY','IFLYTEK_API_SECRET')}
-          d.update(PILOT_AUTH=secrets.token_hex(32),PILOT_EXPIRES=str(int(time.time()*1000)+540000),PILOT_PCM_MATRIX=json.dumps(hashes))
-          print('::add-mask::'+d['PILOT_AUTH'],flush=True)
-          (p/'secrets.json').write_text(json.dumps(d))
-          PY
-          touch "$PILOT_TMP/configured"
-          npx --yes wrangler@4.50.0 secret bulk "$PILOT_TMP/secrets.json" --config wrangler.jsonc
-          python - <<'PY'
-          import os,json,pathlib,urllib.request,urllib.error
-          p=pathlib.Path(os.environ['PILOT_TMP']); s=json.loads((p/'secrets.json').read_text())
-          endpoint='https://panda-iflytek.anton-tuchinn.workers.dev/internal/ise-sentences'
-          import time,subprocess,urllib.parse
-          def request(data, token=None, prompt='我是学生', mode='live'):
-              # Use the same client as the verified health check.
-              (p/'request.bin').write_bytes(data)
-              (p/'headers.txt').write_text('Content-Type: application/octet-stream\n'+(('Authorization: Bearer '+token+'\n') if token else ''))
-              result=subprocess.run(['curl','--silent','--show-error','--max-time','55','--request','POST','--header','@'+str(p/'headers.txt'),'--data-binary','@'+str(p/'request.bin'),'--output',str(p/'response.bin'),'--write-out','%{http_code} %{content_type}',endpoint+'?'+urllib.parse.urlencode({'prompt':prompt,'mode':mode})],capture_output=True,text=True,check=True)
-              status,_,ctype=result.stdout.partition(' ')
-              raw=(p/'response.bin').read_bytes()
-              try: payload=json.loads(raw)
-              except (ValueError,UnicodeError): payload=None
-              code=payload.get('error','NONE') if isinstance(payload,dict) else 'NON_JSON'
-              if not isinstance(code,str) or not code.replace('_','').isalnum(): code='UNKNOWN'
-              print('PROBE_HTTP',status,ctype,code,flush=True)
-              if payload is None:
-                  lower=raw[:4096].lower()
-                  print('PROBE_EDGE_HINT', 'CLOUDFLARE_1010' if b'1010' in lower else 'CLOUDFLARE_1020' if b'1020' in lower else 'ACCESS_DENIED' if b'access denied' in lower or b'forbidden' in lower else 'UNCLASSIFIED',flush=True)
-              return int(status),payload
-          def pre_vendor_disabled(status,body):
-              return status==503 and isinstance(body,dict) and body.get('error') in ('SMOKE_DISABLED','NOT_CONFIGURED')
-          for attempt in range(12):
-              status,body=request(b'x',mode='ready')
-              if status==403 and isinstance(body,dict) and body.get('error')=='UNAUTHORIZED':
-                  print('UNAUTHORIZED_BLOCKED_BY_WORKER',flush=True)
-                  break
-              time.sleep(5)
-          else: raise SystemExit('No confirmed application-level authorization response')
-          # Verify exact authenticated PCM path several times, allowing edge propagation.
-          audio=(p/'0.pcm').read_bytes()
-          consecutive=0
-          for attempt in range(18):
-              status,body=request(audio,s['PILOT_AUTH'],mode='ready')
-              if status==200 and isinstance(body,dict) and body.get('mode')=='ready' and body.get('version')=='cf-pilot-20261209-7' and body.get('hashVerified') is True and body.get('vendorRequests')==0:
-                  consecutive+=1
-                  if consecutive>=3:
-                      print('AUTHENTICATED_READINESS_OK',flush=True)
-                      break
-              elif pre_vendor_disabled(status,body):
-                  consecutive=0
-              else:
-                  raise SystemExit('Unexpected readiness response; no live request sent')
-              time.sleep(5)
-          else: raise SystemExit('Authorization did not stabilize; no live request sent')
-          prompts=['我是学生','今天下雨','你是老师吗']
-          rows=[]
-          for i,prompt in enumerate(prompts):
-              audio=(p/(str(i)+'.pcm')).read_bytes()
-              for attempt in range(6):
-                  status,body=request(audio,s['PILOT_AUTH'],prompt)
-                  if not pre_vendor_disabled(status,body): break
-                  print('PRE_VENDOR_DISABLED_RETRY',i+1,flush=True)
-                  time.sleep(5)
-              assert status==200 and isinstance(body,dict), 'Live ISE request failed; no automatic vendor retry'
-              assert body.get('mode')=='research' and body.get('prompt')==prompt and body.get('canAffectProgress') is False
-              assert isinstance(body.get('toneScore'),(int,float)) and 0<=body['toneScore']<=100
-              assert isinstance(body.get('evidence'),list) and any(x.get('tag') in ('word','syll') for x in body['evidence'])
-              rows.append(body)
-              print('ISE_SENTENCE_RESULT '+json.dumps(body,ensure_ascii=False),flush=True)
-          print('ISE_SENTENCE_SUMMARY '+json.dumps({'requests':3,'scores':[x['toneScore'] for x in rows],'rejected':[x['rejected'] for x in rows],'elapsedMs':[x['elapsedMs'] for x in rows]},ensure_ascii=False),flush=True)
-          PY
-      - name: Confirm public assessment stays disabled
-        if: always()
-        run: |
-          code="$(curl --silent --show-error --max-time 15 -o /dev/null -w '%{http_code}' -X POST https://panda-iflytek.anton-tuchinn.workers.dev/assess)"
-          test "$code" = 503
-          echo PUBLIC_ASSESSMENT_DISABLED
+          curl -fsSL https://panda-iflytek.anton-tuchinn.workers.dev/pilot/ -o /tmp/panda-pilot.html
+          grep -q 'Код доступа владельца' /tmp/panda-pilot.html
+          test "$(curl -sS -o /dev/null -w '%{http_code}' https://panda-iflytek.anton-tuchinn.workers.dev/pilot/status)" = 503
+          echo LOCKED_PILOT_DEPLOYED

@@ -1,5 +1,5 @@
 // Isolated research bridge. Public assessment remains disabled.
-const VERSION="cf-pilot-20261209-7";
+const VERSION="cf-pilot-20261209-8";
 const HOST="ise-api-sg.xf-yun.com",PATH="/v2/ise";
 const enc=new TextEncoder();
 const headers={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
@@ -57,32 +57,59 @@ async function assess(env,pcm,prompt){
  }catch{finish(Error("SEND_FAILED"))}})();
  });
 }
+
+// Persisted single global cap for the owner pilot. A reserved request is never refunded.
+const LIMIT=36, PROMPTS=["刚看到","我现在不太方便","好，我这就发"];
+export class PilotQuota {
+ constructor(state){this.sql=state.storage.sql;this.sql.exec("CREATE TABLE IF NOT EXISTS quota (id INTEGER PRIMARY KEY, used INTEGER NOT NULL)");this.sql.exec("INSERT OR IGNORE INTO quota(id,used) VALUES(1,0)")}
+ async fetch(request){
+  const path=new URL(request.url).pathname;
+  if(request.method==="POST"&&path==="/reserve"){
+   const rows=this.sql.exec("UPDATE quota SET used=used+1 WHERE id=1 AND used<36 RETURNING used").toArray();
+   return rows.length?json({used:rows[0].used,remaining:LIMIT-rows[0].used}):json({error:"PILOT_LIMIT",remaining:0},429);
+  }
+  if(request.method==="GET"&&path==="/status"){const used=this.sql.exec("SELECT used FROM quota WHERE id=1").one().used;return json({used,remaining:LIMIT-used})}
+  return json({error:"METHOD"},405);
+ }
+}
+function configured(env){return typeof env.OWNER_ACCESS_CODE==="string"&&env.OWNER_ACCESS_CODE.length>=32&&env.PILOT_ENABLED==="true"&&Date.now()<Date.parse("2027-03-01T00:00:00Z")&&!!env.QUOTA&&!!env.IFLYTEK_APP_ID&&!!env.IFLYTEK_API_KEY&&!!env.IFLYTEK_API_SECRET}
+async function boundedPCM(request){
+ const size=Number(request.headers.get("content-length"));
+ if(!Number.isInteger(size)||size<3200||size>256000||size%2||!request.body)return null;
+ const rd=request.body.getReader(),pcm=new Uint8Array(size);let offset=0;
+ try{for(;;){const {done,value}=await rd.read();if(done)break;if(offset+value.byteLength>size){await rd.cancel();return null}pcm.set(value,offset);offset+=value.byteLength}}catch{return null}
+ if(offset!==size)return null;
+ let peak=0;const dv=new DataView(pcm.buffer);
+ for(let i=0;i<size;i+=2)peak=Math.max(peak,Math.abs(dv.getInt16(i,true)));
+ return peak>=100?pcm:null;
+}
 export default {async fetch(request,env={}){
  const u=new URL(request.url);
- if(request.method==="GET"&&(u.pathname==="/"||u.pathname==="/health"))return json({service:"panda-iflytek",version:VERSION,status:"ok",assessmentEnabled:false});
- if(u.pathname!=="/internal/ise-sentences"||request.method!=="POST")return json({error:"PILOT_DISABLED",assessmentEnabled:false},503);
- const expiry=Number(env.PILOT_EXPIRES);
- if(!env.PILOT_AUTH||!Number.isFinite(expiry)||Date.now()>=expiry||expiry-Date.now()>600000||Date.now()>=Date.parse("2027-03-01T00:00:00Z"))return json({error:"SMOKE_DISABLED"},503);
- if(!equal(request.headers.get("authorization"),"Bearer "+env.PILOT_AUTH))return json({error:"UNAUTHORIZED"},403);
- if(!env.IFLYTEK_APP_ID||!env.IFLYTEK_API_KEY||!env.IFLYTEK_API_SECRET||!env.PILOT_PCM_MATRIX)return json({error:"NOT_CONFIGURED"},503);
- const size=Number(request.headers.get("content-length"));
- if(!Number.isInteger(size)||size<3200||size>256000||size%2||!request.body)return json({error:"INVALID_AUDIO"},400);
- const rd=request.body.getReader();let offset=0;const pcm=new Uint8Array(size);
- try{for(;;){const {done,value}=await rd.read();if(done)break;if(offset+value.byteLength>size){await rd.cancel();return json({error:"INVALID_AUDIO"},400)}pcm.set(value,offset);offset+=value.byteLength}}catch{return json({error:"INVALID_AUDIO"},400)}
- const prompt=u.searchParams.get("prompt"),chars=["我是学生","今天下雨","你是老师吗"];
- if(!chars.includes(prompt))return json({error:"INVALID_PROMPT"},400);
- let hashes;try{hashes=JSON.parse(env.PILOT_PCM_MATRIX)}catch{return json({error:"NOT_CONFIGURED"},503)}
- if(offset!==size||!Array.isArray(hashes)||hashes.length!==3||!hashes.every(h=>typeof h==="string"&&/^[a-f0-9]{64}$/.test(h)))return json({error:"INVALID_AUDIO"},400);
- const digest=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",pcm)));
- if(!equal(digest,hashes[chars.indexOf(prompt)]))return json({error:"INVALID_AUDIO"},400);
- // Authenticated, validated dry-run: never opens an ISE connection.
- if(u.searchParams.get("mode")==="ready")return json({mode:"ready",version:VERSION,hashVerified:true,vendorRequests:0});
- const start=Date.now();
- try {
-  const evidence=await assess(env,pcm,prompt);
-  return json({mode:"research",prompt,...evidence,elapsedMs:Date.now()-start,canAffectProgress:false});
- }catch(e){
-  const code=String(e?.message||"");
-  return json({error:/^(UPGRADE_FAILED|SOCKET_ERROR|SOCKET_CLOSED|SOCKET_ACCEPT|TIMEOUT|SEND_FAILED|BAD_VENDOR_RESPONSE|VENDOR_[0-9]+)$/.test(code)?code:"ASSESSMENT_UNAVAILABLE"},502);
- }
+ if(request.method==="GET"&&(u.pathname==="/"||u.pathname==="/health"))return json({service:"panda-iflytek",version:VERSION,status:"ok",assessmentEnabled:false,ownerPilotConfigured:configured(env)});
+ if(u.pathname!=="/pilot/status"&&u.pathname!=="/pilot/assess")return json({error:"PILOT_DISABLED",assessmentEnabled:false},503);
+ if(!configured(env))return json({error:"PILOT_DISABLED"},503);
+ if(request.headers.get("origin")!==null&&request.headers.get("origin")!==u.origin)return json({error:"ORIGIN"},403);
+ if(!equal(request.headers.get("authorization"),"Bearer "+env.OWNER_ACCESS_CODE))return json({error:"UNAUTHORIZED"},403);
+ const quota=env.QUOTA.get(env.QUOTA.idFromName("owner-pilot-v1-global"));
+ try{
+  if(u.pathname==="/pilot/status"&&request.method==="GET"){
+   const r=await quota.fetch("https://quota.internal/status");if(!r.ok)return json({error:"QUOTA_UNAVAILABLE"},503);
+   return json({mode:"research",remaining:(await r.json()).remaining,canAffectProgress:false});
+  }
+  if(u.pathname!=="/pilot/assess"||request.method!=="POST")return json({error:"METHOD"},405);
+  const id=u.searchParams.get("promptId");
+  if(!/^[012]$/.test(id||"")||request.headers.get("x-panda-consent")!=="yes"||request.headers.get("content-type")!=="application/octet-stream")return json({error:"INVALID_REQUEST"},400);
+  const pcm=await boundedPCM(request);if(!pcm)return json({error:"INVALID_AUDIO"},400);
+  const r=await quota.fetch("https://quota.internal/reserve",{method:"POST"});
+  if(r.status===429)return json({error:"PILOT_LIMIT",remaining:0},429);
+  if(!r.ok)return json({error:"QUOTA_UNAVAILABLE"},503);
+  const q=await r.json();if(!Number.isInteger(q.used)||q.used<1||q.used>LIMIT)return json({error:"QUOTA_UNAVAILABLE"},503);
+  // Only set by local test command. Deployment explicitly leaves this variable absent.
+  if(env.PILOT_TEST_MODE==="local-no-vendor")return json({mode:"dry-run",remaining:q.remaining,vendorRequests:0,canAffectProgress:false});
+  const start=Date.now();
+  try{
+   const evidence=await assess(env,pcm,PROMPTS[Number(id)]);
+   return json({mode:"research",prompt:PROMPTS[Number(id)],...evidence,remaining:q.remaining,elapsedMs:Date.now()-start,canAffectProgress:false});
+  }catch{return json({error:"ASSESSMENT_UNAVAILABLE",remaining:q.remaining},502)}
+ }catch{return json({error:"QUOTA_UNAVAILABLE"},503)}
 }};
