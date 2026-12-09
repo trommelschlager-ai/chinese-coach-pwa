@@ -1,0 +1,48 @@
+/* Leave room for full-width, uncropped art in short mobile browser windows. */
+@media (max-width:620px) and (max-height:820px){
+  .go-more-page.go-first-page:not([hidden]){
+    gap:4px;
+    padding-top:max(8px,env(safe-area-inset-top));
+    padding-bottom:max(8px,env(safe-area-inset-bottom));
+  }
+  .go-more-page.go-first-page .gf-title{padding-inline:16px}
+  .go-more-page.go-first-page .gf-title h1{font-size:clamp(23px,6.8vw,39px);margin-block:.22em .14em}
+  .go-more-page.go-first-page .gf-title p{max-width:none;font-size:clamp(11px,3.4vw,16px)}
+  .go-more-page.go-first-page .gf-kicker{padding-block:3px}
+  .go-more-page.go-first-page .gf-examples h2{font-size:clamp(12px,3.3vw,16px);margin-bottom:4px}
+  .go-more-page.go-first-page .gf-card{min-height:clamp(48px,7.5dvh,62px)}
+  .go-more-page.go-first-page .gf-plan{padding-block:6px}
+  .go-more-page.go-first-page .gf-plan h2{margin-bottom:4px;font-size:clamp(12px,3.5vw,17px)}
+  .go-more-page.go-first-page .gf-plan li{font-size:clamp(10px,2.78vw,14px)}
+  .go-more-page.go-first-page .gf-plan ul{row-gap:3px}
+  .go-more-page.go-first-page .gf-workflow{margin-top:4px;padding-top:4px}
+  .go-more-page.go-first-page .gf-call-note{margin-top:3px}
+  .go-more-page.go-first-page .gf-start{min-height:clamp(44px,6dvh,53px)}
+}
+
+body .go-more-page.go-first-page .gf-plan{padding:7px 11px 8px}
+body .go-more-page.go-first-page .gf-plan h2{font-size:15px;margin:0 0 5px}
+body .go-more-page.go-first-page .gf-plan li{font-size:13px;line-height:1.22}
+body .go-more-page.go-first-page .gf-workflow,body .go-more-page.go-first-page .gf-call-note{font-size:13px;line-height:1.2}
+@media(max-width:340px){
+ body .go-more-page.go-first-page .gf-plan{padding-inline:7px}
+ body .go-more-page.go-first-page .gf-plan li,body .go-more-page.go-first-page .gf-workflow,body .go-more-page.go-first-page .gf-call-note{font-size:12px}
+}
+body .go-more-page.go-first-page:not([hidden]){grid-template-columns:minmax(0,1fr)}
+body .go-more-page.go-first-page .gf-plan ul{grid-template-columns:1fr;row-gap:2px}
+body .go-more-page.go-first-page .gf-plan li{font-size:14px}
+@media(max-width:340px){body .go-more-page.go-first-page .gf-plan li{font-size:13px}}
+
+
+/* Leave the lesson title clear; blossoms inside the illustration stay. */
+.go-more-page.go-first-page .gf-title::before,.go-more-page.go-first-page .gf-title::after{content:none}
+
+/* A touch more lilac, keeping the approved artwork and pink action intact. */
+body.go-more{background:#f2e8fa}
+.go-more-page.go-first-page{background:linear-gradient(160deg,#f6edf9 0%,#f0e4f9 66%,#eee1f8 100%)}
+.go-more-page.go-first-page .gf-kicker{background:#f1e4fa;border-color:#dbc2eb}
+.go-more-page.go-first-page .gf-card{background:linear-gradient(#fcf8ff,#f1e6fc);border-color:#dac2ed}
+.go-more-page.go-first-page .gf-plan{background:#f6eefc;border-color:#dfc9f0}
+.go-more-page.go-first-page .gf-progress{background:#dfc9ef}
+
+.go-more-page .gf-card b{font-size:clamp(20px,6.1vw,38px)} .go-more-page .gf-title p{max-width:36ch}

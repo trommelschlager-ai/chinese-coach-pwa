@@ -157,6 +157,13 @@ try{
   if(completed||prior?.completed===true){state.done=true;state.quizPassed=true;state.finalStep=finalChecks.length;state.finalLegacy=true}
  }
 }catch{}
+// Starting from the cover replays a finished attempt, but leaves course unlocks and in-progress work intact.
+const coverEntry=new URL(location.href);
+if(isFamily&&coverEntry.searchParams.get('entry')==='cover-start'){
+ if(state.step===13&&state.done===true){const personal=state.personal;state=defaultState();state.personal=personal;}
+ coverEntry.searchParams.delete('entry');
+ try{history.replaceState(history.state,'',coverEntry)}catch{}
+}
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let audio=null,serial=0,writer=null,media=null,stream=null,micUrl=null,chunks=[],listenReady=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}

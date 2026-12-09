@@ -121,6 +121,13 @@ try{
   state.audioReadFallbacks=raw.audioReadFallbacks&&typeof raw.audioReadFallbacks==='object'?raw.audioReadFallbacks:{};
  }
 }catch{}
+// Starting from the cover replays a finished attempt, but leaves course unlocks and in-progress work intact.
+const coverEntry=new URL(location.href);
+if(coverEntry.searchParams.get('entry')==='cover-start'){
+ if(state.step===13&&state.done===true){const personal=state.personal;state=defaultState();state.personal=personal;}
+ coverEntry.searchParams.delete('entry');
+ try{history.replaceState(history.state,'',coverEntry)}catch{}
+}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let audio=null,playId=0,writer=null,writerId=0,stream=null,recorder=null,micUrl=null,recordParts=[],listenReady=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
