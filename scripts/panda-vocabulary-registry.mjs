@@ -72,7 +72,20 @@ const s2b='assets/street-hsk2-content/lesson-2.js';
 capture(S2,2,s2b,()=>{const t=literal(read(s2b),/root\.PandaStreetLessons\[2\]\s*=\s*/);add(t.words,S2,2,s2b);add(t.phrases,S2,2,s2b,'phrase')});
 capture(S2,3,street(3),()=>{const p=street(3),t=literal(read(p),/globalThis\.PandaStreetGrammarAudio3\s*=\s*/);add(t.items.filter(x=>x.usedIn?.some(y=>y.kind==='word')),S2,3,p);add(t.items.filter(x=>x.usedIn?.some(y=>y.kind==='example')),S2,3,p,'phrase')},'Explicit word/example tags, not arbitrary audio filenames.');
 function streetGrouped(n){
- const p=street(n),w=arr(p,'W');
+ const p=street(n),src=read(p);
+ // Lessons 8–10 use the embedded D8 object, even when the lesson number is not 8.
+ // Read the actual lesson data, not the archived editorial draft or audio strings.
+ if(/\bconst\s+D8\s*=\s*\{/.test(src)){
+  const d=arr(p,'D8');
+  assert(d.lesson===undefined||d.lesson===n,'D8 lesson number mismatch: '+p);
+  for(const k of ['new','review','extra']){
+   assert(Array.isArray(d[k]),'Missing D8 category '+k+' in '+p);
+   if(d[k].length)add(d[k],S2,n,p,'word',k);
+  }
+  add(d.phrases,S2,n,p,'phrase');
+  return;
+ }
+ const w=arr(p,'W');
  if(/\bconst\s+VOCAB_GROUPS\s*=/.test(read(p))){
   const groups=arr(p,'VOCAB_GROUPS');assert.equal(groups.length,3);
   const ids=groups.flat();assert.equal(ids.length,w.length);assert.equal(new Set(ids).size,w.length);assert(ids.every(i=>Number.isInteger(i)&&i>=0&&i<w.length));
