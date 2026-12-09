@@ -33,8 +33,21 @@ jobs:
           set -euo pipefail
           mkdir -p "$NATIVE_MFA_WORK" /tmp/panda-mfa-artifact
           gh run download 47614219007 --repo "$GITHUB_REPOSITORY" -n street-tone-native-mfa --dir /tmp/panda-mfa-artifact
-          test -f /tmp/panda-mfa-artifact/segments.json
-          test -f /tmp/panda-mfa-artifact/summary.json
+          find /tmp/panda-mfa-artifact -type f -printf '%P\n'
+          python - <<'PY'
+          import pathlib, shutil, json
+          root=pathlib.Path('/tmp/panda-mfa-artifact')
+          matches=list(root.rglob('segments.json'))
+          assert len(matches)==1, f'Expected one segments.json, found {len(matches)}'
+          src=matches[0].parent
+          assert (src/'summary.json').is_file()
+          for name in ('segments.json','summary.json'):
+              p=src/name
+              json.loads(p.read_text())
+              if p != root/name:
+                  shutil.copyfile(p,root/name)
+          print('MFA_ARTIFACT_READY')
+          PY
           git cat-file -e a4ba20409fb560e0403c58d251d1e9de7491254c || git fetch --no-tags origin a4ba20409fb560e0403c58d251d1e9de7491254c
           git cat-file -e d89a24678dc48abbaebafde83e72f5f7ed705357 || git fetch --no-tags origin d89a24678dc48abbaebafde83e72f5f7ed705357
           git show d89a24678dc48abbaebafde83e72f5f7ed705357:scripts/qa-street-tone-native-mfa.py > /tmp/panda-native-prepare.py
