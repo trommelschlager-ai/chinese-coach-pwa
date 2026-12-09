@@ -14,7 +14,7 @@ jobs:
   smoke:
     if: github.ref == 'refs/heads/experiment/iflytek-call-pilot-20261209'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,4 +52,69 @@ jobs:
             exit 1
           fi
           npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars
-          curl --silent --show-error --fail --max-time 20 https://panda-iflytek.anton-tuchinn.workers.dev/health | node --input-type=module -e 'import assert from "node:assert/strict";let s="";for await(const c of process.stdin)s+=c;const j=JSON.parse(s);assert.equal(j.version,"cf-pilot-20261209-1");assert.equal(j.assessmentEnabled,false);console.log("REMOTE_HEALTH_OK")'
+          curl --silent --show-error --fail --max-time 20 https://panda-iflytek.anton-tuchinn.workers.dev/health | node --input-type=module -e 'import assert from "node:assert/strict";let s="";for await(const c of process.stdin)s+=c;const j=JSON.parse(s);assert.equal(j.version,"cf-pilot-20261209-2");assert.equal(j.assessmentEnabled,false);console.log("REMOTE_HEALTH_OK")'
+      - name: One authorized fixed-reference ISE smoke
+        if: contains(github.event.head_commit.message, '[ise-smoke-once]') && github.run_attempt == 1
+        working-directory: cloudflare/panda-iflytek
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          IFLYTEK_APP_ID: ${{ secrets.IFLYTEK_APP_ID }}
+          IFLYTEK_API_KEY: ${{ secrets.IFLYTEK_API_KEY }}
+          IFLYTEK_API_SECRET: ${{ secrets.IFLYTEK_API_SECRET }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          umask 077
+          export PILOT_TMP="$(mktemp -d)"
+          cleanup() {
+            if [ -f "$PILOT_TMP/configured" ]; then
+              printf '{"PILOT_AUTH":"disabled","PILOT_EXPIRES":"0"}' | npx --yes wrangler@4.50.0 secret bulk --config wrangler.jsonc >/dev/null || echo "::warning::Smoke credentials expire automatically; explicit close not confirmed."
+            fi
+            rm -rf "$PILOT_TMP"
+          }
+          trap cleanup EXIT
+          test -n "$IFLYTEK_APP_ID" && test -n "$IFLYTEK_API_KEY" && test -n "$IFLYTEK_API_SECRET"
+          printf '%s  %s\n' '6a3194446f891fceb224d2a2497c284203566a2859cc7e0ac2fe4060be69ec3f' '../../assets/course-human/cmn-妈.mp3' | sha256sum --check
+          ffmpeg -nostdin -v error -i '../../assets/course-human/cmn-妈.mp3' -ac 1 -ar 16000 -f s16le "$PILOT_TMP/control.pcm"
+          python - <<'PY'
+          import os,json,hashlib,secrets,time,pathlib
+          p=pathlib.Path(os.environ['PILOT_TMP'])
+          audio=(p/'control.pcm').read_bytes()
+          assert 3200<=len(audio)<=128000 and len(audio)%2==0
+          d={k:os.environ[k] for k in ('IFLYTEK_APP_ID','IFLYTEK_API_KEY','IFLYTEK_API_SECRET')}
+          d.update(PILOT_AUTH=secrets.token_hex(32),PILOT_EXPIRES=str(int(time.time()*1000)+300000),PILOT_PCM_SHA=hashlib.sha256(audio).hexdigest())
+          print('::add-mask::'+d['PILOT_AUTH'],flush=True)
+          (p/'secrets.json').write_text(json.dumps(d))
+          PY
+          touch "$PILOT_TMP/configured"
+          npx --yes wrangler@4.50.0 secret bulk "$PILOT_TMP/secrets.json" --config wrangler.jsonc
+          python - <<'PY'
+          import os,json,pathlib,urllib.request,urllib.error
+          p=pathlib.Path(os.environ['PILOT_TMP']); s=json.loads((p/'secrets.json').read_text())
+          endpoint='https://panda-iflytek.anton-tuchinn.workers.dev/internal/ise-smoke'
+          req=urllib.request.Request(endpoint,data=b'x',method='POST')
+          try:
+              urllib.request.urlopen(req,timeout=10)
+              raise AssertionError('Unauthenticated endpoint unexpectedly succeeded')
+          except urllib.error.HTTPError as e:
+              assert e.code==403
+          print('UNAUTHORIZED_BLOCKED',flush=True)
+          req=urllib.request.Request(endpoint,data=(p/'control.pcm').read_bytes(),headers={'Authorization':'Bearer '+s['PILOT_AUTH'],'Content-Type':'application/octet-stream'},method='POST')
+          try:
+              with urllib.request.urlopen(req,timeout=50) as response:
+                  d=json.load(response)
+          except urllib.error.HTTPError as e:
+              d=json.load(e)
+              print('ISE_SMOKE_HTTP',e.code,d.get('error','UNKNOWN'),flush=True)
+              raise SystemExit(1)
+          assert d.get('mode')=='research' and d.get('prompt')=='妈' and d.get('canAffectProgress') is False
+          print('ISE_SMOKE_RESULT '+json.dumps(d,ensure_ascii=False),flush=True)
+          assert d.get('toneScore')==100 and d.get('rejected') is False
+          PY
+      - name: Confirm public assessment stays disabled
+        if: always()
+        run: |
+          code="$(curl --silent --show-error --max-time 15 -o /dev/null -w '%{http_code}' -X POST https://panda-iflytek.anton-tuchinn.workers.dev/assess)"
+          test "$code" = 503
+          echo PUBLIC_ASSESSMENT_DISABLED
