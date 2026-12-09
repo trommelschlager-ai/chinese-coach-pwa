@@ -376,10 +376,13 @@ function ending(){
 /* Voice practice for lesson 10. Scripted responses, not a free-form assistant. */
 const L10_ROUNDS=[
  {prompt:1,examples:[2,3,21],accept:['看到了','我看到了','刚看到','我刚看到','刚刚看到','还没看到','我还没看到','还没看','没看见','我没看见','刚才没看手机','收到了','我收到了']},
- {prompt:7,examples:[23,8,9],accept:['方便','方便啊','我方便','现在方便','我现在方便','有空','现在可以','可以','可以啊','不方便','现在不方便','我不方便','不太方便','我不太方便','没空','等会儿再聊','等一下']},
+ {prompt:7,examples:[23,8,9],accept:['方便','方便啊','我方便','现在方便','我现在方便','有空','现在可以','可以','可以啊','不方便','现在不方便','我不方便','我现在不方便','不太方便','现在不太方便','我不太方便','我现在不太方便','没空','现在没空','我没空','我现在没空','等会儿再聊','等一下']},
  {prompt:10,examples:[22,18,24],accept:['好','好啊','好的','行','行啊','我现在发','我给你发','我马上发','我这就发','我发个语音','我发给你','我给你发个语音','我马上给你发','我再发一个']}
 ];
 const L10_FINAL=19;
+const L10_NOT_NOW=new Set(['不方便','现在不方便','我不方便','我现在不方便','不太方便','现在不太方便','我不太方便','我现在不太方便','没空','现在没空','我没空','我现在没空','等会儿再聊','我等会儿给你打电话']);
+const isL10NotNow=t=>L10_NOT_NOW.has(voiceNorm(t).replace(/^嗯/,'').replace(/[呀啊啦呢]$/,''));
+function advanceL10(t){call10.i=call10.i===1&&isL10NotNow(t)?L10_ROUNDS.length:call10.i+1;}
 const voiceNorm=s=>String(s??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'').replace(/[剛沒語發現點電個會兒樣嗎給見話聽傳嗎後這說][\uFE00-\uFE0F]?/gu,c=>({'剛':'刚','沒':'没','語':'语','發':'发','現':'现','點':'点','電':'电','個':'个','會':'会','兒':'儿','樣':'样','嗎':'吗','給':'给','見':'见','話':'话','聽':'听','傳':'传','後':'后','這':'这','說':'说'}[c[0]]||c));
 const call10={menu:false,phase:'off',i:0,stamp:0,time:0,clock:null,speech:null,speechTimer:null,promptTimer:null,hint:false,compose:false,seen:'',typed:'',note:'',busy:false,completed:false};
 function voiceStatus(value){call10.note=value;const node=root.querySelector('.l10-status');if(node)node.textContent=value;}
@@ -427,7 +430,7 @@ function openApprovedCall10(){
    playHint:zh=>{const n=round.examples.find(id=>P(id)[0]===zh);if(n)play(n,tell)},
    reply(value,status){
     if(!acceptedVoiceReply(value)){status('Фраза не подошла к вопросу. Можно выбрать ответ в подсказке.');return false}
-    call10.i++;turn();return true;
+    advanceL10(value);turn();return true;
    }
   });
   play(round.prompt,tell);
@@ -495,7 +498,7 @@ function processVoiceReply(t,source){
   voiceStatus(text?'Фраза не подошла к этому вопросу. Попробуй ещё раз или выбери из подсказки.':'Не расслышал. Можно повторить или выбрать фразу.');
   render();return;
  }
- call10.i++;call10.hint=false;call10.compose=false;call10.typed='';
+ advanceL10(text);call10.hint=false;call10.compose=false;call10.typed='';
  if(call10.i>=L10_ROUNDS.length)call10.completed=true;
  render();voicePlayPrompt();
 }
