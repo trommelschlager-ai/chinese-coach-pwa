@@ -62,3 +62,8 @@
 - The existing automatic, one-recording ASR + tone path is retained. Mobile tone cards now use 34–36 px charts, full row width, subtle horizontal guides, and distinct dashed gold pedagogical curves plus solid turquoise measured curves. Neutral tone is a short context-dependent pedagogical guide, not a native-speaker recording. No score is added.
 - Added a contextual reference for 谢谢 (xiè xie: lexical 4–4, neutral second syllable) and contract checks for the seven requested phrases, including third-tone sandhi.
 - Updated the isolated Worker workflow to use a new service name, leaving the current preview untouched. Browser checks for 你好, repeated responses/model reuse, and an approved Xiaoxiao source clip for 早上好 are queued. Test and HTTPS deployment results are pending; open the URL and verify Actions before claiming completion.
+
+### Mobile browser verification, 2026-12-10 (Moscow)
+
+- Chromium 393 × 873 with a virtual microphone confirmed 你好 twice in one call. The chart used 36 px SVGs (previously 11 px), both colors, no page scroll or control overlap, and the same capture survived text confirmation. The local model was reused. Evidence: [run 48412517553](https://github.com/trommelschlager-ai/chinese-coach-pwa/actions/runs/48412517553).
+- The same run recognized 早上好 and displayed three syllable cards, but the cropped approved fixture left the contour for 好 unmeasurable. The next run uses a slightly longer audio excerpt. Cloudflare deployment remains gated on browser tests. All seven phrase targets passed unit checks. Live microphone testing on a physical phone remains pending.
