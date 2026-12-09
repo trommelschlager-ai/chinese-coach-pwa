@@ -104,6 +104,7 @@ async function mount(){
   const target=heard?(callToneTarget(heard)??(reviewedReply&&{zh:reviewedReply.zh,syllables:reviewedReply.syllables.map(s=>({...s,lexical:s.expected}))})):null;
   const auto=bridge()?.callPilot?.automaticTone?.()===true;
   const pendingDraft=auto?bridge()?.callPilot?.speechDraft?.():null;
+  if(auto&&pendingDraft?.text){const own=q('.pgc-own-line');own.textContent='Ты: '+pendingDraft.text;own.hidden=false;}
   const guideOnly=!(auto&&['processing','measured'].includes(result.status))&&!!target&&result.status!=='off'&&result.status!=='recording'&&!result.syllables?.some(s=>s.shape?.some(Number.isFinite));
   const pendingVoice=!!busy||!!bridge()?.snapshot()?.active||['recording','processing'].includes(result.status);
   const key=JSON.stringify([result,target?.zh||'',auto,pendingDraft?.id,pendingDraft?.text]);
