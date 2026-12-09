@@ -55,3 +55,35 @@ body.go-first {margin:0;background:#f7eafb}
 @media(max-height:675px){.gf-art{max-height:26dvh}.gf-examples h2{margin-bottom:3px}}
 @media(min-width:781px) and (orientation:landscape){.gf-art{max-height:32dvh}}
 @media(min-height:676px){.go-first-page{gap:8px}}
+
+/* Fit the available viewport, including the shorter Android in-app browser.
+   Only the artwork gives up space; the plan and CTA remain normal content. */
+.go-first-page:not([hidden]){
+  height:100dvh;
+  min-height:min-content;
+  padding-top:max(clamp(8px,1.65dvh,18px),env(safe-area-inset-top));
+  padding-bottom:max(clamp(8px,1.65dvh,18px),env(safe-area-inset-bottom));
+  display:grid;
+  grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;
+  align-items:center;
+}
+.go-first-page .gf-art{height:100%;min-height:0;max-height:none}
+.gf-control{width:clamp(34px,9vw,47px);height:clamp(34px,9vw,47px)}
+@media (max-height:735px){
+  .go-first-page{gap:6px}
+  .gf-card{min-height:clamp(48px,8.8dvh,67px)}
+  .gf-title h1{margin-block:.26em .14em}
+  .gf-examples h2{margin-bottom:4px}
+}
+@media (max-height:600px){
+  .go-first-page{gap:4px}
+}
+.go-first-page{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-height:540px){
+  .go-first-page:not([hidden]){padding-block:5px;gap:3px}
+  .gf-progress{height:5px}
+  .gf-kicker{padding-block:3px}
+  .gf-title h1{font-size:22px}
+  .gf-card{padding-block:2px;min-height:45px}
+  .gf-plan h2{font-size:12px}
+}
