@@ -1,0 +1,56 @@
+name: Panda native boundary replay
+on:
+  push:
+    branches: [experiment/iflytek-call-pilot-20261209]
+    paths:
+      - 'scripts/replay-panda-native-boundaries.mjs'
+      - '.github/workflows/panda-native-boundary-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NATIVE_MFA_WORK: /tmp/panda-native-replay
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recover frozen MFA numerical artifact and original native archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$NATIVE_MFA_WORK" /tmp/panda-mfa-artifact
+          gh run download 47614219007 --repo "$GITHUB_REPOSITORY" -n street-tone-native-mfa --dir /tmp/panda-mfa-artifact
+          test -f /tmp/panda-mfa-artifact/segments.json
+          test -f /tmp/panda-mfa-artifact/summary.json
+          git cat-file -e a4ba20409fb560e0403c58d251d1e9de7491254c || git fetch --no-tags origin a4ba20409fb560e0403c58d251d1e9de7491254c
+          git cat-file -e d89a24678dc48abbaebafde83e72f5f7ed705357 || git fetch --no-tags origin d89a24678dc48abbaebafde83e72f5f7ed705357
+          git show d89a24678dc48abbaebafde83e72f5f7ed705357:scripts/qa-street-tone-native-mfa.py > /tmp/panda-native-prepare.py
+          curl -fL --retry 3 -o "$NATIVE_MFA_WORK/mandarin_china_mfa.dict" https://github.com/MontrealCorpusTools/mfa-models/releases/download/dictionary-mandarin_china_mfa-v3.0.0/mandarin_china_mfa.dict
+          echo "0881d4e338e26509d022992cb5b897ead24a176448f534481238cb3a7fe949f0  $NATIVE_MFA_WORK/mandarin_china_mfa.dict" | sha256sum -c -
+          command -v ffmpeg
+          python -m pip install librosa==0.11.0 numpy==1.26.4 praatio==6.2.2 pypinyin==0.55.0
+          python /tmp/panda-native-prepare.py prepare
+      - name: Run exact browser modules on identical audio
+        run: |
+          node scripts/test-panda-pitch-quality.mjs
+          node scripts/replay-panda-native-boundaries.mjs "$NATIVE_MFA_WORK" /tmp/panda-mfa-artifact qa/panda-native-boundary-replay
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-native-boundary-replay
+          path: qa/panda-native-boundary-replay/
+          retention-days: 14
+          if-no-files-found: warn
