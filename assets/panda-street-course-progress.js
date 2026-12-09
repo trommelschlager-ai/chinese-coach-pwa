@@ -109,15 +109,13 @@
       return true;
     }
 
-    document.addEventListener('click', event => {
-      const control = event.target.closest('button[data-street-open-call]');
-      const card = control?.closest('.street-conversation');
-      if(!card||!exchanges.length)return;
+    function openCall(card=null) {
+      if(!exchanges.length)return false;
       const ui=window.PandaStreetSharedCall;
-      if(!ui){card.outerHTML=render(true);return}
+      if(!ui){if(card)card.outerHTML=render(true);return false}
       if(turn>=exchanges.length)turn=0;
-      const refresh=()=>{const current=document.querySelector('.street-conversation');if(current)current.outerHTML=render()};
-      const close=()=>{refresh();document.querySelector('.street-conversation button,.street-conversation a')?.focus()};
+      const refresh=()=>{if(card){const current=document.querySelector('.street-conversation');if(current)current.outerHTML=render()}};
+      const close=()=>{if(card){refresh();document.querySelector('.street-conversation button,.street-conversation a')?.focus()}};
       function next(){
         const [cue,response]=exchanges[turn].map(index=>data.words[index]);
         const repeat=(tell)=>{
@@ -137,8 +135,14 @@
       }
       ui.start();
       ui.mount({phase:'incoming',close,accept:next});
+      return true;
+    }
+
+    document.addEventListener('click', event => {
+      const card=event.target.closest('button[data-street-open-call]')?.closest('.street-conversation');
+      if(card)openCall(card);
     });
-    return { render, answer };
+    return { render, answer, openCall };
   }
 
   window.PandaStreetCourseProgress = { completed, unlocked, complete, map, lessonUrl, conversation };
