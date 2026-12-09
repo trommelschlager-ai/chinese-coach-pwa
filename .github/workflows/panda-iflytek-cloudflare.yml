@@ -54,7 +54,7 @@ jobs:
           npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars
           ready=0
           for attempt in $(seq 1 12); do
-            if curl --silent --show-error --fail --max-time 10 "https://panda-iflytek.anton-tuchinn.workers.dev/health?probe=${GITHUB_RUN_ID}-${attempt}" | node --input-type=module -e 'let s="";for await(const c of process.stdin)s+=c;try{const j=JSON.parse(s);if(j.version!=="cf-pilot-20261209-6"||j.assessmentEnabled!==false)process.exit(1)}catch{process.exit(1)}'; then
+            if curl --silent --show-error --fail --max-time 10 "https://panda-iflytek.anton-tuchinn.workers.dev/health?probe=${GITHUB_RUN_ID}-${attempt}" | node --input-type=module -e 'let s="";for await(const c of process.stdin)s+=c;try{const j=JSON.parse(s);if(j.version!=="cf-pilot-20261209-7"||j.assessmentEnabled!==false)process.exit(1)}catch{process.exit(1)}'; then
               ready=1
               echo REMOTE_HEALTH_OK
               break
@@ -63,15 +63,15 @@ jobs:
           done
           test "$ready" = 1
       - name: Install audio conversion dependency
-        if: contains(github.event.head_commit.message, '[ise-matrix-once]') && github.run_attempt == 1
+        if: contains(github.event.head_commit.message, '[ise-sentences-once]') && github.run_attempt == 1
         run: |
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
           ffmpeg -version | head -n 1
-      - name: Four-tone fixed-reference matrix (16 vendor requests, readiness retries only)
-        if: contains(github.event.head_commit.message, '[ise-matrix-once]') && github.run_attempt == 1
+      - name: Three native sentence assessments (3 vendor requests)
+        if: contains(github.event.head_commit.message, '[ise-sentences-once]') && github.run_attempt == 1
         working-directory: cloudflare/panda-iflytek
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -92,16 +92,25 @@ jobs:
           }
           trap cleanup EXIT
           test -n "$IFLYTEK_APP_ID" && test -n "$IFLYTEK_API_KEY" && test -n "$IFLYTEK_API_SECRET"
-          for char in 妈 麻 马 骂; do
-            ffmpeg -nostdin -v error -i "../../assets/course-human/cmn-${char}.mp3" -ac 1 -ar 16000 -f s16le "$PILOT_TMP/${char}.pcm"
-          done
           python - <<'PY'
-          import os,json,hashlib,secrets,time,pathlib
+          import os,json,hashlib,secrets,time,pathlib,re,base64,subprocess
           p=pathlib.Path(os.environ['PILOT_TMP'])
-          clips=[(p/(char+'.pcm')).read_bytes() for char in '妈麻马骂']
-          assert all(3200<=len(a)<=128000 and len(a)%2==0 for a in clips)
-          hashes=[hashlib.sha256(a).hexdigest() for a in clips]
-          assert len(set(hashes))==4
+          source=pathlib.Path('../../assets/hsk1-human-voice-v183.js').read_text(encoding='utf-8')
+          words=json.loads(re.search(r'const words=(\{.*?\});',source,re.S)[1])
+          clips=json.loads(re.search(r'const clips=(\{.*?\});',source,re.S)[1])
+          prompts=['我是学生','今天下雨','你是老师吗']
+          hashes=[]
+          for i,prompt in enumerate(prompts):
+              uri=clips[str(words[prompt]).zfill(2)]
+              assert uri.startswith('data:audio/mpeg;base64,')
+              mp3=p/(str(i)+'.mp3')
+              mp3.write_bytes(base64.b64decode(uri.split(',',1)[1],validate=True))
+              out=p/(str(i)+'.pcm')
+              subprocess.run(['ffmpeg','-nostdin','-v','error','-i',str(mp3),'-ac','1','-ar','16000','-f','s16le',str(out)],check=True)
+              pcm=out.read_bytes()
+              assert 3200<=len(pcm)<=256000 and len(pcm)%2==0
+              hashes.append(hashlib.sha256(pcm).hexdigest())
+          assert len(set(hashes))==3
           d={k:os.environ[k] for k in ('IFLYTEK_APP_ID','IFLYTEK_API_KEY','IFLYTEK_API_SECRET')}
           d.update(PILOT_AUTH=secrets.token_hex(32),PILOT_EXPIRES=str(int(time.time()*1000)+540000),PILOT_PCM_MATRIX=json.dumps(hashes))
           print('::add-mask::'+d['PILOT_AUTH'],flush=True)
@@ -112,9 +121,9 @@ jobs:
           python - <<'PY'
           import os,json,pathlib,urllib.request,urllib.error
           p=pathlib.Path(os.environ['PILOT_TMP']); s=json.loads((p/'secrets.json').read_text())
-          endpoint='https://panda-iflytek.anton-tuchinn.workers.dev/internal/ise-matrix'
+          endpoint='https://panda-iflytek.anton-tuchinn.workers.dev/internal/ise-sentences'
           import time,subprocess,urllib.parse
-          def request(data, token=None, prompt='妈', mode='live'):
+          def request(data, token=None, prompt='我是学生', mode='live'):
               # Use the same client as the verified health check.
               (p/'request.bin').write_bytes(data)
               (p/'headers.txt').write_text('Content-Type: application/octet-stream\n'+(('Authorization: Bearer '+token+'\n') if token else ''))
@@ -140,11 +149,11 @@ jobs:
               time.sleep(5)
           else: raise SystemExit('No confirmed application-level authorization response')
           # Verify exact authenticated PCM path several times, allowing edge propagation.
-          audio=(p/'妈.pcm').read_bytes()
+          audio=(p/'0.pcm').read_bytes()
           consecutive=0
           for attempt in range(18):
               status,body=request(audio,s['PILOT_AUTH'],mode='ready')
-              if status==200 and isinstance(body,dict) and body.get('mode')=='ready' and body.get('version')=='cf-pilot-20261209-6' and body.get('hashVerified') is True and body.get('vendorRequests')==0:
+              if status==200 and isinstance(body,dict) and body.get('mode')=='ready' and body.get('version')=='cf-pilot-20261209-7' and body.get('hashVerified') is True and body.get('vendorRequests')==0:
                   consecutive+=1
                   if consecutive>=3:
                       print('AUTHENTICATED_READINESS_OK',flush=True)
@@ -155,28 +164,22 @@ jobs:
                   raise SystemExit('Unexpected readiness response; no live request sent')
               time.sleep(5)
           else: raise SystemExit('Authorization did not stabilize; no live request sent')
-          chars='妈麻马骂'
+          prompts=['我是学生','今天下雨','你是老师吗']
           rows=[]
-          for i,source in enumerate(chars):
-              scores=[]
-              audio=(p/(source+'.pcm')).read_bytes()
-              for j,prompt in enumerate(chars):
-                  # Only exact application responses produced before assess() may retry.
-                  # Never retry a timeout, non-JSON response, 502 or vendor failure.
-                  for attempt in range(6):
-                      status,body=request(audio,s['PILOT_AUTH'],prompt)
-                      if not pre_vendor_disabled(status,body): break
-                      print('PRE_VENDOR_DISABLED_RETRY',i+1,j+1,flush=True)
-                      time.sleep(5)
-                  assert status==200 and isinstance(body,dict), 'Live ISE request failed; no automatic retry'
-                  assert body.get('mode')=='research' and body.get('prompt')==prompt and body.get('canAffectProgress') is False
-                  assert isinstance(body.get('toneScore'),(int,float)) and 0<=body['toneScore']<=100
-                  scores.append(body)
-                  print('ISE_MATRIX_PAIR '+json.dumps({'source':source,'sourceTone':i+1,'promptTone':j+1,**body},ensure_ascii=False),flush=True)
-              rows.append(scores)
-          correct=sum(not row[i]['rejected'] and all(row[i]['toneScore']>v['toneScore'] for j,v in enumerate(row) if j!=i) for i,row in enumerate(rows))
-          print('ISE_MATRIX_SUMMARY '+json.dumps({'requests':16,'matchedUnique':correct,'scores':[[v['toneScore'] for v in row] for row in rows],'elapsedMs':[[v['elapsedMs'] for v in row] for row in rows]},ensure_ascii=False),flush=True)
-          assert correct==4
+          for i,prompt in enumerate(prompts):
+              audio=(p/(str(i)+'.pcm')).read_bytes()
+              for attempt in range(6):
+                  status,body=request(audio,s['PILOT_AUTH'],prompt)
+                  if not pre_vendor_disabled(status,body): break
+                  print('PRE_VENDOR_DISABLED_RETRY',i+1,flush=True)
+                  time.sleep(5)
+              assert status==200 and isinstance(body,dict), 'Live ISE request failed; no automatic vendor retry'
+              assert body.get('mode')=='research' and body.get('prompt')==prompt and body.get('canAffectProgress') is False
+              assert isinstance(body.get('toneScore'),(int,float)) and 0<=body['toneScore']<=100
+              assert isinstance(body.get('evidence'),list) and any(x.get('tag') in ('word','syll') for x in body['evidence'])
+              rows.append(body)
+              print('ISE_SENTENCE_RESULT '+json.dumps(body,ensure_ascii=False),flush=True)
+          print('ISE_SENTENCE_SUMMARY '+json.dumps({'requests':3,'scores':[x['toneScore'] for x in rows],'rejected':[x['rejected'] for x in rows],'elapsedMs':[x['elapsedMs'] for x in rows]},ensure_ascii=False),flush=True)
           PY
       - name: Confirm public assessment stays disabled
         if: always()
