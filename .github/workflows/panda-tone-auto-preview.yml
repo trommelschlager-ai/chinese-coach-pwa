@@ -7,6 +7,9 @@ on:
       - 'scripts/package-panda-tone-auto.py'
       - 'tests/panda-tone-auto-browser.mjs'
       - 'tests/panda-tone-call-evidence.test.mjs'
+      - 'assets/panda-ai-call-pilot-v1.mjs'
+      - 'assets/panda-ai-call-reference-v3.css'
+      - 'assets/panda-ai-call-tone-targets-v1.mjs'
   workflow_dispatch:
 permissions:
   contents: read
