@@ -55,3 +55,6 @@ body #go-second-approved .gf-plan ul{grid-template-columns:1fr;row-gap:2px}
 body #go-second-approved .gf-plan li{font-size:14px}
 @media(max-width:340px){body #go-second-approved .gf-plan li{font-size:13px}}
 
+
+/* Leave the lesson title clear; blossoms inside the illustration stay. */
+#go-second-approved .gf-title::before,#go-second-approved .gf-title::after{content:none}
