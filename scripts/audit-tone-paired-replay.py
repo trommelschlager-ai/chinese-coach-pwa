@@ -18,6 +18,13 @@ for i,char in enumerate('妈麻马骂',1):add(native/f'ma{i}_FV1.mp3','ma',i,'FV
 for sp in ('FV1','MV1'):
     for i,char in enumerate('十始是',2):add(native/f'shi{i}_{sp}.mp3','shi',i,sp,char,'native')
 assert len(cases)==14
+# Four exact clips from the completed ISE native36 run, independent of the reference bank.
+ise_hashes={"妈":"6a3194446f891fceb224d2a2497c284203566a2859cc7e0ac2fe4060be69ec3f","麻":"6d4b7c152e7ec45401671720b5a5c3108d86bd236ba6b2620f9030844837ad6a","马":"4cdae1bfc1b997396fd0d4944a1298268c95bb10f5bc9519b93e343e9d0d3961","骂":"24d86eca4f0d42b776c3b786dbb2ce65ef3f0238018099deb895197afc86f892"}
+for i,char in enumerate('妈麻马骂',1):
+    path=audit/'assets/course-human'/('cmn-'+char+'.mp3')
+    assert hashlib.sha256(path.read_bytes()).hexdigest()==ise_hashes[char], 'ISE source hash mismatch'
+    add(path,'ma',i,'course-human',''+char,'ise_native36')
+assert len(cases)==18
 scorer=pronunciada.Scorer('zh')
 decoded={}
 for c in cases:
@@ -122,7 +129,7 @@ try:
                 decision='reject' if score<=rule['lo'] else 'accept' if score>=rule['hi'] else 'uncertain'
             rows.append(dict(file=c['id'],sha256=c['sha256'],source=c['source'],intended=c['tone'],
                 reference=ref['id'],reference_sha256=ref['sha256'],prompt=ref['char'],prompt_tone=ref['tone'],
-                same_intended_tone=c['tone']==ref['tone'],native_label=(int(c['tone']==ref['tone']) if c['source']=='native' else None),
+                same_intended_tone=c['tone']==ref['tone'],native_label=(int(c['tone']==ref['tone']) if c['source'] in ('native','ise_native36') else None),
                 alignment=aligned,expected_consistent=expected_ok,v6_distance=d,v6_proxy=v6,v7=v7_dec,v71=decision,v71_score=score,
                 v7_features=a,v71_features=b))
 finally:
@@ -160,5 +167,28 @@ for key,feature in [('v7','v7_features'),('v71','v71_features')]:
 diagnostic_report=dict(pairs=len(rows),counts_overlap=True,versions=diagnostics)
 (out/'diagnostics.json').write_text(json.dumps(diagnostic_report,indent=2))
 print('DIAGNOSTIC_SUMMARY '+json.dumps(diagnostic_report))
+# Compare only the identical audio/prompt pairs from ISE native36.
+# Independent corpus recordings are used as acoustic references, not the query itself.
+ise_rows=[r for r in rows if r['source']=='ise_native36']
+assert len(ise_rows)==16
+for r in ise_rows:
+    r['ise_score']=100 if r['same_intended_tone'] else 0
+    r['ise_decision']='accept' if r['ise_score']==100 else 'reject'
+def common_stats(group,key):
+    yes=[r for r in group if r[key]=='accept']
+    no=[r for r in group if r[key]=='reject']
+    return dict(pairs=len(group),accepted=len(yes),rejected=len(no),
+                uncertain=len(group)-len(yes)-len(no),
+                true_accept=sum(r['native_label']==1 for r in yes),
+                false_accept=sum(r['native_label']==0 for r in yes),
+                true_reject=sum(r['native_label']==0 for r in no),
+                false_reject=sum(r['native_label']==1 for r in no))
+ise_report=dict(clips=4,pairs=16,expected_positive=4,expected_negative=12,
+                source_run=48195742784,source_artifact=16233358013,hashes=ise_hashes,
+                metrics={k:common_stats(ise_rows,k) for k in ('ise_decision','v6_proxy','v7','v71')},
+                rows=[{k:r[k] for k in ('file','sha256','prompt','prompt_tone','reference','reference_sha256','native_label','ise_score','ise_decision','alignment','v6_distance','v6_proxy','v7','v71')} for r in ise_rows],
+                limitations=['four fixed clips, dependent comparisons; corpus labels, not new human review','ISE scores transcribed from verified native36 artifact; no live requests','V6 proxy is not a full independent ASR-verified grade','Different reference recordings used by local engines; first query tone uses a different speaker','No independently recorded learner errors; no general accuracy claim'])
+(out/'ise-native36-paired.json').write_text(json.dumps(ise_report,ensure_ascii=False,indent=2))
+print('ISE_NATIVE36_PAIRED '+json.dumps(ise_report,ensure_ascii=False),flush=True)
 (out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2,allow_nan=False))
 print('PAIRED_SUMMARY '+json.dumps(summary,ensure_ascii=False,allow_nan=False))
