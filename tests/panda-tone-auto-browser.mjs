@@ -6,7 +6,7 @@ const expected=(process.env.PANDA_TEST_EXPECTED_TEXT||'你好').normalize('NFC')
 const slug=expected==='早上好'?'zaoshanghao':expected==='你好'?'nihao':expected.replace(/[^\p{L}\p{N}]+/gu,'-').toLowerCase();
 const repeat=Number(process.env.PANDA_TEST_REPEAT||0);
 const out='qa/panda-tone-auto';await mkdir(out,{recursive:true});
-const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+process.env.PANDA_TEST_MIC_WAV]});
+const browser=await chromium.launch({headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+process.env.PANDA_TEST_MIC_WAV]});
 const context=await browser.newContext({viewport:{width:393,height:873},isMobile:true,hasTouch:true,permissions:['microphone'],userAgent:'Mozilla/5.0 (Linux; Android 15; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Mobile Safari/537.36'});
 const page=await context.newPage();const errors=[],blocked=[],modelRequests=[];
 page.on('request',r=>{if(/panda-sherpa-v34/.test(r.url()))modelRequests.push(r.url())});
@@ -15,7 +15,9 @@ await context.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===
 try{
  await page.goto(base+'/panda-ai-tone-evidence-preview.html?call=1&lesson=1&from=hsk1-first&tone=1&toneEvidence=1&toneAuto=1');
  await page.waitForFunction(()=>window.PandaApprovedBridge337?.callPilot);
+ await page.evaluate(()=>window.addEventListener('panda-ai-classic-voice-playing',()=>{document.documentElement.dataset.testPandaAudioPlaying='true'},{once:true}));
  await page.locator('.pgc-answer').click();
+ await page.waitForFunction(()=>document.documentElement.dataset.testPandaAudioPlaying==='true',{}, {timeout:15000});
  await page.waitForFunction(()=>window.PandaApprovedBridge337.callPilot.snapshot().connected&&!window.PandaApprovedBridge337.callPilot.snapshot().voiceBusy);
  await page.locator('.pgc-speak').click();
  await page.locator('#speech-dialog').waitFor({state:'visible'});
