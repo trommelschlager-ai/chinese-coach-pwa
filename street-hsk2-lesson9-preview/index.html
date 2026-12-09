@@ -227,7 +227,7 @@ function conversation(){
  if(call==='ready')return '<div class="call8"><img src="'+ART8.incoming+'" alt="Входящий звонок Panda AI Street"><h3>Panda AI Street</h3>'+btn('pick','Ответить','primary')+'</div>'+draft+note('Разговорный сценарий: выбирай готовые реплики. Ответить можно голосом, текстом или готовой фразой.');
  if(call==='end')return coverArt()+note('Разговор завершён. Можно попробовать другой вариант.')+btn('callAgain','Ещё раз')+turns.map(p=>card(p)).join('');
  const x=D8.call.nodes[call];
- return '<div class="call8"><img src="'+ART8.active+'" alt="Панда Street в разговоре">'+card(P(x.prompt),showHint)+group(btn('callHint','Подсказка')+btn('hang','Завершить'))+'</div>'+
+ return '<div class="call8"><img src="'+ART8.active+'" alt="Панда Street в разговоре">'+card(l09CallQuestion(call,x),showHint)+group(btn('callHint','Подсказка')+btn('hang','Завершить'))+'</div>'+
  x.options.map((v,i)=>btn('reply:'+i,line(v.line||P(v.phrase),showHint),'card')).join('');
 }
 function orderFor(n,k){const r=Array.from({length:n},(_,i)=>i);for(let i=r.length-1;i>0;i--){const j=(k*3+i*7+2)%(i+1);[r[i],r[j]]=[r[j],r[i]]}if(r.every((v,i)=>i===v))r.reverse();return r}
@@ -290,7 +290,7 @@ root.addEventListener('click',event=>{
   case'questionNext':if(correct){if(stage===2)quiz++;else if(stage===6)challenge++;correct=false}break;
   case'pron':pron=i;break;case'pronShow':showPron=!showPron;break;case'record':return record();case'practiced':practiced.add(pron);break;
   case'pick':case'callAgain':if(launchUnifiedCall())return;call=D8.call.start;turns=[];showHint=false;break;case'callHint':showHint=!showHint;break;case'hang':call='end';break;
-  case'reply':{const n=D8.call.nodes[call],o=n?.options?.[i];if(o){turns.push(P(n.prompt),o.line||P(o.phrase));call=o.next;showHint=false;}break}
+  case'reply':{const n=D8.call.nodes[call],o=n?.options?.[i];if(o){turns.push(l09CallQuestion(call,n),o.line||P(o.phrase));call=o.next;showHint=false;}break}
   case'part':if(!parts.includes(i))parts.push(i);correct=false;break;case'undo':parts.pop();correct=false;break;case'clear':parts=[];correct=false;break;
   case'checkBuild':{const b=D8.builder[bi];correct=!!b&&norm(parts.map(n=>b.parts[n]).join(''))===norm(P(b.phrase)[0]);feedback=correct?'Верно.':'Порядок слов пока не совпадает. Проверь и попробуй снова.';break}
   case'nextBuild':if(correct){bi++;parts=[];correct=false}break;
@@ -299,12 +299,14 @@ root.addEventListener('click',event=>{
  }
  render();
 });
+const L09_SHORT_CALL={day:['要不改天见？','Yàobù gǎitiān jiàn?','Может, встретимся в другой день?'],later:['要不晚点儿见？','Yàobù wǎn diǎnr jiàn?','Может, встретимся чуть позже?']};
+const l09CallQuestion=(id,node)=>L09_SHORT_CALL[id]||P(node.prompt);
 function launchUnifiedCall(){
  const ui=window.PandaStreetSharedCall;
  if(!ui?.launch)return false;
  cleanup();call='ready';turns=[];showHint=false;
  let done=false;
- ui.launch({first:D8.call.start,get(id){const node=D8.call.nodes[id];if(!node||id==='end')return {};return {question:P(node.prompt),audio:({how:'./L09-PANDA-C01.mp3',day:'./L09-PANDA-C02.mp3',later:'./L09-PANDA-C03.mp3',agree:'./L09-PANDA-C04.mp3',agree_day:'./L09-PANDA-C05.mp3'})[id],choices:node.options.map(o=>{const line=o.line||P(o.phrase);return {line,next:o.next,audio:null};})};},chosen(q,a){turns.push(q,a)},complete(id){done=true;call='end'},close(){if(!done){call='ready';turns=[]}render()}});
+ ui.launch({first:D8.call.start,get(id){const node=D8.call.nodes[id];if(!node||id==='end')return {};return {question:l09CallQuestion(id,node),audio:({how:'./L09-PANDA-C01.mp3',day:'./L09-PANDA-C02-short.mp3',later:'./L09-PANDA-C03-short.mp3',agree:'./L09-PANDA-C04.mp3',agree_day:'./L09-PANDA-C05.mp3'})[id],choices:node.options.map(o=>{const line=o.line||P(o.phrase);return {line,next:o.next,audio:null};})};},chosen(q,a){turns.push(q,a)},complete(id){done=true;call='end'},close(){if(!done){call='ready';turns=[]}render()}});
  return true;
 }
 window.addEventListener('pagehide',cleanup);
