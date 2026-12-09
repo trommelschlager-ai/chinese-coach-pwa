@@ -1,8 +1,9 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-const out='qa/panda-tone-call-preview';await mkdir(out,{recursive:true});
-const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+const fixture=process.env.PANDA_TEST_MIC_WAV;
+const out='qa/panda-tone-call-preview/'+(fixture?'approved-audio':'default-mic');await mkdir(out,{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',...(fixture?['--use-file-for-fake-audio-capture='+fixture]:[])]});
 let page=null;
 try{
  const context=await browser.newContext({viewport:{width:393,height:873},isMobile:true,hasTouch:true,permissions:['microphone']});
@@ -32,16 +33,20 @@ try{
  assert.equal(result.grade,null);assert.equal(result.canAffectProgress,false);
  assert.equal(result.phrase,'你好');
  assert.equal(result.manual,true);
+ assert.ok(result.signal?.duration>=.12,'Decoded recording must exist');
+ if(fixture)assert.equal(result.status,'measured','Approved voice fixture must produce a measured contour');
  if(result.status==='measured'){
   assert.ok(result.pitch?.length||result.syllables?.some(s=>s.shape?.some(Number.isFinite)),'Measured result must contain real contour data');
   if(result.syllables?.length)assert.equal(result.evidencePilot,true);
  }else assert.ok(!['empty-recording','capture-unavailable','worker-error','decode-or-worker','worker-timeout','capture-timeout'].includes(result.reason),'Recording pipeline failed: '+result.reason);
  await page.locator('.pgc-tone-detail').waitFor({state:'visible'});
- assert.match(await page.locator('.pgc-tone-detail').innerText(),/оцен|Оцен/i);
+ assert.match(await page.locator('.pgc-tone-detail').innerText(),/оценки правильности тона нет|тоны не оценивались/i);
+ assert.equal(await page.locator('.pgc-tone-detail').getByText(/неправильный тон|ошибка произношения/i).count(),0);
  // Fake microphone is not Chinese; this is lifecycle testing, not tone accuracy.
  await page.screenshot({path:out+'/call.png'});
- await writeFile(out+'/result.json',JSON.stringify({scope:'Fake microphone, actual call route, no external services; not a physical phone test',result,errors},null,2));
+ await writeFile(out+'/result.json',JSON.stringify({scope:fixture?'Approved existing Xiaoxiao audio via virtual microphone; contour/lifecycle only, not accuracy':'Default virtual microphone; insufficient-signal/lifecycle check, not a physical phone test',result,errors},null,2));
  assert.equal(errors.length,0,errors.join('; '));
+ console.log('PANDA_CALL_BROWSER_OK '+JSON.stringify({fixture:!!fixture,status:result.status,frames:result.voicedFrames,signal:result.signal,grade:result.grade,canAffectProgress:result.canAffectProgress}));
 }catch(e){
  if(page){await page.screenshot({path:out+'/failure.png'}).catch(()=>{});const details=await page.evaluate(()=>({status:window.PandaApprovedBridge337?.snapshot?.(),tone:window.PandaApprovedBridge337?.callPilot?.tone?.()})).catch(()=>null);await writeFile(out+'/failure.json',JSON.stringify({error:String(e),details},null,2));}
  throw e;

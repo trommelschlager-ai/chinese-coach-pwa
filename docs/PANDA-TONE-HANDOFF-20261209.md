@@ -38,3 +38,5 @@
 - Final learner replay 48258786809 completed successfully; diagnostic-only call integration in separate preview, toneEvidence=1. See docs/panda-tone-call-integration-20261209.md. No threshold fitting; tests and physical smartphone validation pending.
 
 - Call smoke 48264028271: worker unit passed; browser stopped at app consent guard. Retry test now follows actual consent dialog. Separate pre-existing offline cache mismatch v285/v587 blocks release. Keep main untouched.
+
+- Browser 48264964824 captured 3.5 s, decoded, auto-opened tone dialog and returned no grade; failure was missing explicit no-grade wording for insufficient signal. UI wording fixed for evidence pilot; retry includes approved Xiaoxiao clip via virtual mic. No main/production changes.

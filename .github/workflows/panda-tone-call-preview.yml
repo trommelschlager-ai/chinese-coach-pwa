@@ -5,6 +5,8 @@ on:
     paths:
       - 'assets/panda-ai-call-tone-*.mjs'
       - 'assets/panda-tone-evidence-gate-v1.mjs'
+      - 'assets/panda-ai-call-pilot-v1.mjs'
+      - 'assets/panda-hsk2-preview-core-v1.mjs'
       - 'panda-ai-tone-evidence-preview.html'
       - 'tests/panda-tone-call-*.mjs'
       - '.github/workflows/panda-tone-call-preview.yml'
@@ -36,6 +38,10 @@ jobs:
             sleep 1
           done
           node tests/panda-tone-call-browser.mjs
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          test "$(git hash-object assets/lesson1-xiaoxiao-v260/nihao.mp3)" = fe68ba5a7ac0f0b0b8e35f35bcc984c5944503c0
+          ffmpeg -nostdin -v error -stream_loop -1 -i assets/lesson1-xiaoxiao-v260/nihao.mp3 -t 10 -ac 1 -ar 48000 -c:a pcm_s16le /tmp/panda-tone-approved-mic.wav
+          PANDA_TEST_MIC_WAV=/tmp/panda-tone-approved-mic.wav node tests/panda-tone-call-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

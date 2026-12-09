@@ -4,3 +4,7 @@ Opt-in test page: panda-ai-tone-evidence-preview.html?call=1&lesson=1&from=hsk1-
 
 ## Browser follow-up
 Run 48264028271: worker unit test passed, browser smoke stopped at explicit app speech-consent guard (recordTone returned false). Correct the test to follow the actual consent dialog, verify no capture before consent, stop ordinary recognition before diagnostic capture, and preserve failure evidence. No consent bypass. Additional Android release gate 48264028209 failed on pre-existing branch cache mismatch (sw.js v285 vs offline manifest v587, both identical at parent d55cc23); not changed by tone integration. Do not merge or publish this branch as a release. Retry browser and verify actual result before offering phone preview.
+
+
+## Second browser run
+48264964824: unit test passed; actual consent, recording (3.5 s), decoding and auto-open detail dialog succeeded. Default fake microphone produced 4 voiced frames and insufficient-pitch, correctly no grade. Assertion failed because detail panel omitted an explicit no-grade message in this case. Added explicit wording for the evidence pilot and a second browser scenario with the unchanged approved Xiaoxiao 你好 clip as a looping virtual microphone fixture. Synthetic capture verifies measured data, not ASR or tone correctness; no new user recordings. Physical phone and public preview remain unverified.
