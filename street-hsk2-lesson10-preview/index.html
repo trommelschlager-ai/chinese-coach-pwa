@@ -236,7 +236,7 @@ html[data-street-theme="dark"] :is(.street-theme-panel,.street-theme-option,.str
 }
 html[data-street-theme="dark"] .street-theme-option[aria-pressed="true"] {background:#603650;color:#fff1fa;border-color:#ed7dbd}
 
-</style></head><body><main id="app"></main><script>
+</style><link rel="stylesheet" href="../assets/panda-street-call-standard-v1.css?v=7"><link rel="stylesheet" href="../assets/panda-street-call-rollout-v1.css?v=3"><script defer src="../assets/panda-street-call-motion-v1.js?v=6"></script><script defer src="../assets/panda-street-call-rollout-v1.js?v=approved2"></script></head><body><main id="app"></main><script>
 (()=>{'use strict';
 const images={"brand":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/8be55dcbc349425.webp","start":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/43725e7506e0cf2.webp","tile0":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/6cf95f468c02e0b.webp","tile1":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/bfe6f46779660c5.webp","tile2":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/7e66b926bf9e5fb.webp","tile3":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/a0a2095db3143e8.webp","tile4":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/ad8120c7ecb231c.png","tile5":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/a9c06574d46f41b.webp","tile6":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/88248ee94005a21.webp","tile7":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/59022404aafee51.webp","hero10":"/chinese-coach-pwa/street-hsk2-lesson10-preview/cover.webp"};
 const x={"info":[["最近怎么样？","Zuìjìn zěnmeyàng?","Как дела в последнее время?","50% 50%"],["聊聊个人生活","Liáoliao gèrén shēnghuó","Личные вопросы","50% 75%"],["开口就聊！","Kāikǒu jiù liáo!","Начни говорить!","50% 63%"],["周末一起去吗？","Zhōumò yìqǐ qù ma?","Пойдём вместе на выходных?","50% 57%"],["在哪儿见？","Zài nǎr jiàn?","Где встретимся?","50% 64%"],["昨天干嘛了？","Zuótiān gànmá le?","Что было вчера?","50% 45%"],["明天有什么安排？","Míngtiān yǒu shénme ānpái?","Какие планы на завтра?","50% 53%"],["","","","50% 60%"],["你怎么了？","Nǐ zěnme le?","Самочувствие","50% 42%"],["你看到我的消息了吗？","Nǐ kàndào wǒ de xiāoxi le ma?","Ты видел моё сообщение?","50% 41%"]],"labels":["Новые слова","Разговорные фразы","Аудирование","Произношение и тоны","Диалог с пандой","Конструктор предложений","Street Challenge","Моя история и итоги"],"grammar":[["又……又……","И… и…"],["动词 + 得","Как выполняется действие"],["一边……一边……","Одновременно"],["一……就……","Как только… сразу…"],["虽然……但是……","Хотя… но…"],["Ответь панде","Разговор"]],"coords":[[2.9,52.4,45.8,8.5],[50.8,52.4,46.6,8.5],[2.9,61.7,45.8,8.4],[50.8,61.7,46.6,8.4],[2.9,70.8,45.8,8.5],[50.8,70.8,46.6,8.5],[2.9,80,45.8,8.5],[50.8,80,46.6,8.5]]};
@@ -315,8 +315,15 @@ const labels=['Новые слова','Разговорные фразы','Ау�
 const voc=[D8.new,D8.review,D8.extra],vc=['Новые слова','Повторение','Street Extra'],targets=[5,13,20];
 const draft='<p class="draft8">Черновик для проверки · запись не опубликована.</p>';
 function store(){try{localStorage.setItem(KEY8,JSON.stringify([...done]))}catch{}}
-function cleanup(){clearVoiceCall();stopLessonAudio();mediaEpoch++;if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());stream=null;rec=null;if(recURL)URL.revokeObjectURL(recURL);recURL=''}
-function go(i){cleanup();stage=Math.max(-1,Math.min(7,i));feedback='';correct=false;render(false);root.querySelector('h1,h2')?.focus({preventScroll:true})}
+function cleanup(){window.PandaStreetSharedCall?.dispose();clearVoiceCall();stopLessonAudio();mediaEpoch++;if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());stream=null;rec=null;if(recURL)URL.revokeObjectURL(recURL);recURL=''}
+function go(i){
+ cleanup();stage=Math.max(-1,Math.min(7,i));feedback='';correct=false;render(false);
+ if(stage===4){
+  if(window.PandaStreetSharedCall)openApprovedCall10();
+  else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{if(stage===4)openApprovedCall10()},{once:true});
+  else openApprovedCall10();
+ }else root.querySelector('h1,h2')?.focus({preventScroll:true});
+}
 function vocab(){return coverArt()+group(vc.map((x,i)=>btn('v:'+i,e(x),sel(i===vtab))).join(''))+'<div class="tiles8">'+voc[vtab].map((p,i)=>btn('word:'+i,line(p,vshow===i)+(vshow===i&&D8.editorialNotes.loanwords[p[0]]?'<span class="count8">'+e(''+D8.editorialNotes.loanwords[p[0]])+'</span>':'')+(vshow===i&&D8.editorialNotes.register[p[0]]?'<span class="count8">'+e(D8.editorialNotes.register[p[0]])+'</span>':''),'card','aria-expanded="'+(vshow===i)+'"')).join('')+'</div>'}
 function phrases(){
  const subset=grammar>=0?D8.grammar[grammar].examples:Array.from({length:5},(_,i)=>phrasePage*5+i+1).filter(n=>n<=D8.phrases.length);
@@ -345,13 +352,7 @@ function pronunciation(){
 }
 function conversation(){
  if(call10.phase!=='off')return renderVoiceCall();
- if(call==='ready')return coverArt()+note('Друг написал тебе. Как ответишь?')+
- group(btn('callVoice','Позвонить Panda AI Street','primary'))+
- note(call10.completed?'Звонок завершён. Можно продолжить урок или позвонить ещё раз.':'Переписка с готовыми ответами или голосовой звонок по теме урока.');
- if(call==='end')return coverArt()+note('Разговор завершён. Можно попробовать другой вариант.')+btn('callAgain','Ещё раз')+turns.map(p=>card(p)).join('');
- const x=D8.call.nodes[call];
- return '<div class="call8"><img src="'+(callMode==='text'?ART8.chat:ART8.call)+'" alt="Panda Street"><h3>'+(callMode==='text'?'Переписка':'Звонок')+'</h3>'+card(P(x.prompt),showHint)+group(btn('callHint','Подсказка')+btn('hang','Завершить'))+'</div>'+
- x.options.map((v,i)=>btn('reply:'+i,line(v.line||P(v.phrase),showHint),'card')).join('');
+ return group(btn('callVoice','Позвонить Panda AI Street','primary'));
 }
 function orderFor(n,k){const r=Array.from({length:n},(_,i)=>i);for(let i=r.length-1;i>0;i--){const j=(k*3+i*7+2)%(i+1);[r[i],r[j]]=[r[j],r[i]]}if(r.every((v,i)=>i===v))r.reverse();return r}
 function builder(){
@@ -395,6 +396,44 @@ function clearVoiceCall(){
  cancelVoicePrompt();
  call10.stamp++;clearInterval(call10.clock);call10.clock=null;
  stopVoiceMic();call10.phase='off';call10.busy=false;
+}
+function openApprovedCall10(){
+ const ui=window.PandaStreetSharedCall;
+ if(!ui){openVoiceCall();return}
+ cleanup();call10.i=0;call10.completed=false;
+ const back=()=>go(3);
+ const next=()=>{done.add(4);store();go(5)};
+ let turnSerial=0;
+ function play(n,tell){
+  const current=turnSerial,clip=A10[clipId('P',n)];
+  if(!clip)return;
+  const audio=new Audio(clip);
+  if(!ui.ownAudio(audio))return;
+  const error=()=>{if(current===turnSerial&&ui.running()&&stage===4)tell?.('Не удалось проиграть реплику. Нажми «Повторить».')};
+  try{Promise.resolve(audio.play()).catch(error)}catch{error()}
+ }
+ const tell=message=>{const status=document.querySelector('.street-shared-call [role=status]');if(status)status.textContent=message};
+ function turn(){
+  const round=L10_ROUNDS[call10.i];turnSerial++;
+  if(!round){
+   call10.completed=true;done.add(4);store();
+   ui.mount({phase:'ended',feedback:'Разговор завершён.',ending:P(L10_FINAL),close:next});
+   play(L10_FINAL);return;
+  }
+  const examples=round.examples.map(n=>[...P(n).slice(0,3),!!A10[clipId('P',n)]]);
+  ui.mount({phase:'active',showTones:false,question:P(round.prompt),hint:examples,close:next,
+   feedback:'Говори, напиши ответ или выбери фразу в подсказке.',
+   repeat:status=>play(round.prompt,status),voiceMatch:acceptedVoiceReply,
+   playHint:zh=>{const n=round.examples.find(id=>P(id)[0]===zh);if(n)play(n,tell)},
+   reply(value,status){
+    if(!acceptedVoiceReply(value)){status('Фраза не подошла к вопросу. Можно выбрать ответ в подсказке.');return false}
+    call10.i++;turn();return true;
+   }
+  });
+  play(round.prompt,tell);
+ }
+ ui.start();
+ ui.mount({phase:'incoming',close:back,accept:turn});
 }
 function openVoiceCall(){
  stopLessonAudio();clearVoiceCall();
@@ -556,7 +595,7 @@ root.addEventListener('click',event=>{
   case'questionNext':if(correct){if(stage===2)quiz++;else if(stage===6)challenge++;correct=false}break;
   case'pron':stopLessonAudio();pron=i;break;case'pronShow':showPron=!showPron;break;case'record':stopLessonAudio();return record();case'practiced':practiced.add(pron);break;
   case'callText':callMode='text';call=D8.call.start;turns=[];showHint=false;break;
-  case'callVoice':return openVoiceCall();
+  case'callVoice':return openApprovedCall10();
   case'voiceAccept':return startVoiceCall();
   case'voiceDecline':return finishVoiceCall(false);
   case'voiceHang':return finishVoiceCall(call10.completed);
