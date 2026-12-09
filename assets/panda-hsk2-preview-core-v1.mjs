@@ -1013,13 +1013,16 @@ async function startLocalCallVoice(){
   let text='';try{text=await transcribeBeginnerReserve(blob)}catch{if(!automaticToneCall)throw Error('local-decode');}
   if(localCallTask!==session)return;
   localCallTask=null;
+  // Keep the original transcript visible when offering a known greeting correction.
+  const original = text;
+  if (automaticToneCall && normalize(text) === '早上很') text = '早上好';
   if(automaticToneCall&&blob?.size)callTone?.fromRecording(blob,text);
   if(!text){showMicRecovery('Не удалось распознать слова. Если голос записан, появится общий контур без оценки.');return;}
   if(!automaticToneCall)callTone?.fromRecording(blob,text);
   state.confidence=null;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
   $('message').value=text;
-  callSpeechDraft={id:++callSpeechDraftId,text};
+  callSpeechDraft={id:++callSpeechDraftId,text,...(text!==original?{original}:{})};
   note('Проверь, что услышала панда, и нажми «Подтвердить».');
  }catch{
   if(localCallTask!==session)return;

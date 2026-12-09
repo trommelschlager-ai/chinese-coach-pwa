@@ -107,7 +107,7 @@ async function mount(){
   if(auto&&pendingDraft?.text){const own=q('.pgc-own-line');own.textContent='Ты: '+pendingDraft.text;own.hidden=false;}
   const guideOnly=!(auto&&['processing','measured'].includes(result.status))&&!!target&&result.status!=='off'&&result.status!=='recording'&&!result.syllables?.some(s=>s.shape?.some(Number.isFinite));
   const pendingVoice=!!busy||!!bridge()?.snapshot()?.active||['recording','processing'].includes(result.status);
-  const key=JSON.stringify([result,target?.zh||'',auto,pendingDraft?.id,pendingDraft?.text]);
+  const key=JSON.stringify([result,target?.zh||'',auto,pendingDraft?.id,pendingDraft?.text,pendingDraft?.original]);
   if(key===toneKey){const btn=tonePanel.querySelector('.pgc-tone-record-again');if(btn)btn.disabled=pendingVoice;return;}
   toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.dataset.guideOnly=String(guideOnly);
   tonePanel.hidden=!pendingDraft?.text&&!guideOnly&&(!['measured','unavailable',...(auto?['processing']:[])].includes(result.status)||(result.status==='unavailable'&&!result.manual&&['bridge-unavailable','text-only','cancelled','recognition-only'].includes(result.reason)));
@@ -142,7 +142,8 @@ async function mount(){
   }
   if(result.status==='measured'){
    label.textContent=result.phrase||'Твой голос';
-   if(result.referenceOnly)label.append(el('small','pgc-tone-asr',heard&&result.phrase===callToneTarget(heard)?.zh?' · контур приблизительный':' · распознано'));
+   if(pendingDraft?.original)label.append(el('small','pgc-tone-asr',' · вариант (услышано '+pendingDraft.original+')'));
+   else if(result.referenceOnly)label.append(el('small','pgc-tone-asr',heard&&result.phrase===callToneTarget(heard)?.zh?' · контур приблизительный':' · распознано'));
   }else if(result.status==='unavailable'){
    label.textContent='Не удалось построить график · '+stateText;
   }
@@ -163,7 +164,8 @@ async function mount(){
   }
   if(result.status==='measured'&&result.pitch?.length){
    const caption='Твой голос · вся фраза';
-   tonePanel.append(el('p','pgc-tone-legend-line',caption),renderPitch(result.pitch));
+   if(!result.syllables?.length)tonePanel.append(el('p','pgc-tone-legend-line','Нет образца для сравнения · проверь текст'),el('button','pgc-tone-sample','График записи'));
+   if(!result.syllables?.length)tonePanel.querySelector('.pgc-tone-sample').onclick=openTone;
    toneDetailBody.append(el('p','pgc-tone-info',caption),renderPitch(result.pitch));
   }
   toneDetailBody.append(el('p','pgc-tone-info',result.status==='measured'?'Оценки правильности тона нет. Границы слогов, если показаны, приблизительные.':stateText+(result.evidencePilot?' · Тоны не оценивались.':'')));
