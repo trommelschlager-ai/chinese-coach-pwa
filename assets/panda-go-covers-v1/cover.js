@@ -54,8 +54,13 @@ function hsk2Done(){
 function render(){
   if(level==='1'&&number===1&&$('go-first-approved'))return;
   const locked=selected&&level==='1'&&number>hsk1Done()+1;
-  $('cover').hidden=!selected||locked;
+  const second=$('go-second-approved');
+  const useSecond=!!second&&level==='1'&&number===2&&!locked;
+  if(second)second.hidden=!useSecond;
+  if(level==='1'&&number===2)document.body.classList.toggle('go-first',useSecond);
+  $('cover').hidden=!selected||locked||useSecond;
   $('unavailable').hidden=!!selected&&!locked;
+  if(useSecond){document.title='Panda Go · HSK 1 · Местоимения';return;}
   if(!selected||locked){
     $('unavailable-back').href=map[level]||'./panda-go-levels.html';
     if(locked){$('unavailable-title').textContent='Урок пока закрыт';$('unavailable-text').textContent='Сначала заверши урок '+(number-1)+'.'}

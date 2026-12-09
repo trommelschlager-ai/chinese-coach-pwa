@@ -84,6 +84,14 @@ try{
   state.heard=raw.heard===true;state.spoken=raw.spoken===true;state.completed=raw.completed===true;
  }
 }catch{}
+// A completed attempt may be replayed from the cover without reopening the
+// recap call. An unfinished attempt resumes; course unlocks stay intact.
+const coverEntry=new URL(location.href);
+if(coverEntry.searchParams.get('entry')==='cover-start'){
+ if(state.completed)state=defaults();
+ coverEntry.searchParams.delete('entry');
+ try{history.replaceState(history.state,'',coverEntry)}catch{}
+}
 let audio=null,recorder=null,stream=null,recUrl=null,micBusy=false,recordChunks=[],micEpoch=0;
 let reviewEpoch=0,reviewDelay=0,reviewResume=null,reviewAudioComplete=null;
 const index=s=>Math.max(0,Math.min(50,Number(state.index[s])||0));
