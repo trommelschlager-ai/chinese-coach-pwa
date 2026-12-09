@@ -24,3 +24,7 @@ Run 48372874000 / job 148549582137 SUCCESS. 154 files, 5,255,953 uncompressed by
 
 ## Isolated HTTPS deployment attempt
 Found existing repository-authorized Cloudflare Workers deployment workflow. New assets-only Worker name panda-tone-phone-ef930f5b, separate from panda-iflytek and production Pages. Restore exact artifact 16318388677 via Actions, verify ZIP and every manifest hash, refuse overwrite of any existing Worker of the same name, no bindings or secrets in site; only deployment job receives existing Cloudflare credentials. Verify all served assets and 404 for assessment endpoints and SW. Actual publication and phone test pending until deployment run succeeds. Browser ASR after consent remains separate from local tone diagnostics. Public preview, no automatic scores. No Vercel/TinyFish.
+
+
+## HTTPS publication status
+Run 48382471228 / job 148584149721: pinned ZIP restored and verified, new Worker name check 404, 153 static assets uploaded successfully, deployment returned https://panda-tone-phone-ef930f5b.anton-tuchinn.workers.dev. Initial index.html check succeeded; subsequent bulk asset check failed with HTTP 404 without logging the path. No verified full live call yet. Added a separate read-only verification workflow with per-path retries and exact hash comparison and two actual HTTPS browser tests. It does not redeploy, read Cloudflare secrets, alter production or call iFLYTEK. Explicit entry URL includes call route parameters. Do not consider automatic scoring or real phone testing complete.

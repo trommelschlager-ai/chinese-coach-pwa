@@ -12,7 +12,7 @@ try{
  context.on('response',r=>{const u=new URL(r.url());if(u.origin===new URL(base).origin){if(r.status()>=200&&r.status()<300)resources.add(decodeURIComponent(u.pathname));else if(r.status()===404)missing.add(decodeURIComponent(u.pathname));}});
  page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  // No external speech/TTS services in this browser smoke test.
- await page.route('**/*',r=>{const u=new URL(r.request().url());return ['localhost','127.0.0.1'].includes(u.hostname)||['blob:','data:'].includes(u.protocol)?r.continue():r.abort()});
+ await page.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===new URL(base).origin||['blob:','data:'].includes(u.protocol)?r.continue():r.abort()});
  await page.goto(base+(process.env.PANDA_TEST_PACKAGE==='1'?'/':'/panda-ai-tone-evidence-preview.html?call=1&lesson=1&from=hsk1-first&tone=1&toneEvidence=1'));
  await page.waitForFunction(()=>window.PandaApprovedBridge337?.callPilot,{},{timeout:30000});
  await page.locator('.pgc-answer').click();

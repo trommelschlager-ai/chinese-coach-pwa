@@ -1,0 +1,73 @@
+name: Panda Tone published preview verification
+on:
+  push:
+    branches: [experiment/iflytek-call-pilot-20261209]
+    paths:
+      - '.github/workflows/panda-tone-phone-verify.yml'
+      - 'tests/panda-tone-phone-https.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact verified static package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/panda-phone-artifact
+          gh run download 48372874000 --repo "$GITHUB_REPOSITORY" --name panda-tone-phone-package --dir /tmp/panda-phone-artifact
+          cd /tmp/panda-phone-artifact
+          echo 'ef930f5bf13f4af04ad800b368340c6a61bbbbebe8471ca68041df331da5835f  panda-tone-phone-preview.zip' | sha256sum -c -
+          python - <<'PY'
+          import pathlib,zipfile,json,hashlib,os
+          target=pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'cloudflare/panda-tone-phone/site'
+          assert not target.exists()
+          target.mkdir()
+          manifest=json.loads(pathlib.Path('manifest.json').read_text())['sha256']
+          with zipfile.ZipFile('panda-tone-phone-preview.zip') as z:
+              names=z.namelist()
+              assert len(names)==len(set(names))==len(manifest)==154
+              assert set(names)==set(manifest)
+              for name in names:
+                  p=pathlib.PurePosixPath(name)
+                  assert not p.is_absolute() and '..' not in p.parts and not any(x.startswith('.') for x in p.parts)
+                  assert name in ('_headers','index.html','hsk1-first-v189.html','panda-ai-tone-evidence-preview.html') or name.startswith('assets/')
+                  assert hashlib.sha256(z.read(name)).hexdigest()==manifest[name]
+                  file=target/name
+                  file.parent.mkdir(parents=True,exist_ok=True)
+                  file.write_bytes(z.read(name))
+          print('PINNED_STATIC_PACKAGE_OK 154')
+          PY
+      - name: Verify published asset bytes with path-specific results
+        run: python3 tests/panda-tone-phone-https.py
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Browser test on actual HTTPS origin
+        run: |
+          set -euo pipefail
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          test "$(git hash-object assets/lesson1-xiaoxiao-v260/nihao.mp3)" = fe68ba5a7ac0f0b0b8e35f35bcc984c5944503c0
+          ffmpeg -nostdin -v error -stream_loop -1 -i assets/lesson1-xiaoxiao-v260/nihao.mp3 -t 10 -ac 1 -ar 48000 -c:a pcm_s16le /tmp/panda-tone-approved-mic.wav
+          export PANDA_TEST_BASE=https://panda-tone-phone-ef930f5b.anton-tuchinn.workers.dev PANDA_TEST_OUT=qa/panda-tone-https
+          node tests/panda-tone-call-browser.mjs
+          PANDA_TEST_MIC_WAV=/tmp/panda-tone-approved-mic.wav node tests/panda-tone-call-browser.mjs
+      - name: Require all asset checks to pass
+        run: python3 -c 'import json; d=json.load(open("qa/panda-tone-https/assets.json")); assert not d["failures"], d["failures"]'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-tone-https-verification
+          path: qa/panda-tone-https/
+          retention-days: 14
+          if-no-files-found: warn
