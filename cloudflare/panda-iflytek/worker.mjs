@@ -1,5 +1,5 @@
 // Isolated research bridge. Public assessment remains disabled.
-const VERSION="cf-pilot-20261209-3";
+const VERSION="cf-pilot-20261209-4";
 const HOST="ise-api-sg.xf-yun.com",PATH="/v2/ise";
 const enc=new TextEncoder();
 const headers={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
@@ -47,7 +47,7 @@ async function assess(env,pcm){
 export default {async fetch(request,env={}){
  const u=new URL(request.url);
  if(request.method==="GET"&&(u.pathname==="/"||u.pathname==="/health"))return json({service:"panda-iflytek",version:VERSION,status:"ok",assessmentEnabled:false});
- if(u.pathname!=="/internal/ise-probe"||request.method!=="POST")return json({error:"PILOT_DISABLED",assessmentEnabled:false},503);
+ if(u.pathname!=="/internal/ise-smoke"||request.method!=="POST")return json({error:"PILOT_DISABLED",assessmentEnabled:false},503);
  const expiry=Number(env.PILOT_EXPIRES);
  if(!env.PILOT_AUTH||!Number.isFinite(expiry)||Date.now()>=expiry||expiry-Date.now()>600000||Date.now()>=Date.parse("2027-03-01T00:00:00Z"))return json({error:"SMOKE_DISABLED"},503);
  if(!equal(request.headers.get("authorization"),"Bearer "+env.PILOT_AUTH))return json({error:"UNAUTHORIZED"},403);
@@ -57,10 +57,12 @@ export default {async fetch(request,env={}){
  const rd=request.body.getReader();let offset=0;const pcm=new Uint8Array(size);
  try{for(;;){const {done,value}=await rd.read();if(done)break;if(offset+value.byteLength>size){await rd.cancel();return json({error:"INVALID_AUDIO"},400)}pcm.set(value,offset);offset+=value.byteLength}}catch{return json({error:"INVALID_AUDIO"},400)}
  if(offset!==size||!equal(hex(new Uint8Array(await crypto.subtle.digest("SHA-256",pcm))),env.PILOT_PCM_SHA))return json({error:"INVALID_AUDIO"},400);
- // Deliberately offline: verify signing locally, never open the vendor socket.
+ const start=Date.now();
  try {
-  const signed=new URL(await url(env));
-  if(signed.hostname!==HOST||signed.pathname!==PATH||!signed.searchParams.get("authorization"))throw Error("SIGN_FAILED");
-  return json({mode:"probe",audioBytes:offset,hashVerified:true,signingReady:true,vendorRequests:0,canAffectProgress:false});
- }catch{return json({error:"SIGN_FAILED"},502)}
+  const evidence=await assess(env,pcm);
+  return json({mode:"research",prompt:"妈",...evidence,elapsedMs:Date.now()-start,canAffectProgress:false});
+ }catch(e){
+  const code=String(e?.message||"");
+  return json({error:/^(UPGRADE_FAILED|SOCKET_ERROR|SOCKET_CLOSED|SOCKET_ACCEPT|TIMEOUT|SEND_FAILED|BAD_VENDOR_RESPONSE|VENDOR_[0-9]+)$/.test(code)?code:"ASSESSMENT_UNAVAILABLE"},502);
+ }
 }};

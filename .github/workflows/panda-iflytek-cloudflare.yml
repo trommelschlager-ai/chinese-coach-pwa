@@ -54,7 +54,7 @@ jobs:
           npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars
           ready=0
           for attempt in $(seq 1 12); do
-            if curl --silent --show-error --fail --max-time 10 "https://panda-iflytek.anton-tuchinn.workers.dev/health?probe=${GITHUB_RUN_ID}-${attempt}" | node --input-type=module -e 'let s="";for await(const c of process.stdin)s+=c;try{const j=JSON.parse(s);if(j.version!=="cf-pilot-20261209-3"||j.assessmentEnabled!==false)process.exit(1)}catch{process.exit(1)}'; then
+            if curl --silent --show-error --fail --max-time 10 "https://panda-iflytek.anton-tuchinn.workers.dev/health?probe=${GITHUB_RUN_ID}-${attempt}" | node --input-type=module -e 'let s="";for await(const c of process.stdin)s+=c;try{const j=JSON.parse(s);if(j.version!=="cf-pilot-20261209-4"||j.assessmentEnabled!==false)process.exit(1)}catch{process.exit(1)}'; then
               ready=1
               echo REMOTE_HEALTH_OK
               break
@@ -63,15 +63,15 @@ jobs:
           done
           test "$ready" = 1
       - name: Install audio conversion dependency
-        if: contains(github.event.head_commit.message, '[ise-probe-once]') && github.run_attempt == 1
+        if: contains(github.event.head_commit.message, '[ise-smoke-once]') && github.run_attempt == 1
         run: |
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
           ffmpeg -version | head -n 1
-      - name: Authenticated audio transport and signing probe (zero ISE requests)
-        if: contains(github.event.head_commit.message, '[ise-probe-once]') && github.run_attempt == 1
+      - name: One fixed-reference live ISE smoke
+        if: contains(github.event.head_commit.message, '[ise-smoke-once]') && github.run_attempt == 1
         working-directory: cloudflare/panda-iflytek
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -86,7 +86,7 @@ jobs:
           export PILOT_TMP="$(mktemp -d)"
           cleanup() {
             if [ -f "$PILOT_TMP/configured" ]; then
-              printf '{"PILOT_AUTH":"disabled","PILOT_EXPIRES":"0"}' | npx --yes wrangler@4.50.0 secret bulk --config wrangler.jsonc >/dev/null || echo "::warning::Smoke credentials expire automatically; explicit close not confirmed."
+              printf '{"PILOT_AUTH":"disabled","PILOT_EXPIRES":"0"}' | npx --yes wrangler@4.50.0 secret bulk --config wrangler.jsonc  >/dev/null && echo SMOKE_AUTH_DISABLED || echo "::warning::Smoke credentials expire automatically; explicit close not confirmed."
             fi
             rm -rf "$PILOT_TMP"
           }
@@ -109,13 +109,13 @@ jobs:
           python - <<'PY'
           import os,json,pathlib,urllib.request,urllib.error
           p=pathlib.Path(os.environ['PILOT_TMP']); s=json.loads((p/'secrets.json').read_text())
-          endpoint='https://panda-iflytek.anton-tuchinn.workers.dev/internal/ise-probe'
+          endpoint='https://panda-iflytek.anton-tuchinn.workers.dev/internal/ise-smoke'
           import time,subprocess
           def request(data, token=None):
               # Use the same client as the verified health check.
               (p/'request.bin').write_bytes(data)
               (p/'headers.txt').write_text('Content-Type: application/octet-stream\n'+(('Authorization: Bearer '+token+'\n') if token else ''))
-              result=subprocess.run(['curl','--silent','--show-error','--max-time','20','--request','POST','--header','@'+str(p/'headers.txt'),'--data-binary','@'+str(p/'request.bin'),'--output',str(p/'response.bin'),'--write-out','%{http_code} %{content_type}',endpoint],capture_output=True,text=True,check=True)
+              result=subprocess.run(['curl','--silent','--show-error','--max-time','55','--request','POST','--header','@'+str(p/'headers.txt'),'--data-binary','@'+str(p/'request.bin'),'--output',str(p/'response.bin'),'--write-out','%{http_code} %{content_type}',endpoint],capture_output=True,text=True,check=True)
               status,_,ctype=result.stdout.partition(' ')
               raw=(p/'response.bin').read_bytes()
               try: payload=json.loads(raw)
@@ -136,10 +136,10 @@ jobs:
           else: raise SystemExit('No confirmed application-level authorization response')
           audio=(p/'control.pcm').read_bytes()
           status,body=request(audio,s['PILOT_AUTH'])
-          assert status==200 and isinstance(body,dict), 'Audio transport failed'
-          assert body.get('mode')=='probe' and body.get('audioBytes')==len(audio)
-          assert body.get('hashVerified') is True and body.get('signingReady') is True and body.get('vendorRequests')==0
-          print('ISE_OFFLINE_PROBE_OK '+json.dumps(body),flush=True)
+          assert status==200 and isinstance(body,dict), 'Live ISE request failed; no automatic retry'
+          assert body.get('mode')=='research' and body.get('prompt')=='妈' and body.get('canAffectProgress') is False
+          print('ISE_SMOKE_RESULT '+json.dumps(body,ensure_ascii=False),flush=True)
+          assert body.get('toneScore')==100 and body.get('rejected') is False
           PY
       - name: Confirm public assessment stays disabled
         if: always()
