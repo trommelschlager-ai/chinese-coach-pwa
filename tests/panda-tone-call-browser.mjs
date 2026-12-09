@@ -2,15 +2,18 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 const fixture=process.env.PANDA_TEST_MIC_WAV;
-const out='qa/panda-tone-call-preview/'+(fixture?'approved-audio':'default-mic');await mkdir(out,{recursive:true});
+const base=process.env.PANDA_TEST_BASE||'http://localhost:5173';
+const out=(process.env.PANDA_TEST_OUT||'qa/panda-tone-call-preview')+'/'+(fixture?'approved-audio':'default-mic');await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',...(fixture?['--use-file-for-fake-audio-capture='+fixture]:[])]});
 let page=null;
 try{
  const context=await browser.newContext({viewport:{width:393,height:873},isMobile:true,hasTouch:true,permissions:['microphone']});
+ const resources=new Set(),missing=new Set();
+ context.on('response',r=>{const u=new URL(r.url());if(u.origin===new URL(base).origin){if(r.status()>=200&&r.status()<300)resources.add(decodeURIComponent(u.pathname));else if(r.status()===404)missing.add(decodeURIComponent(u.pathname));}});
  page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  // No external speech/TTS services in this browser smoke test.
  await page.route('**/*',r=>{const u=new URL(r.request().url());return ['localhost','127.0.0.1'].includes(u.hostname)||['blob:','data:'].includes(u.protocol)?r.continue():r.abort()});
- await page.goto('http://localhost:5173/panda-ai-tone-evidence-preview.html?call=1&lesson=1&from=hsk1-first&tone=1&toneEvidence=1');
+ await page.goto(base+(process.env.PANDA_TEST_PACKAGE==='1'?'/':'/panda-ai-tone-evidence-preview.html?call=1&lesson=1&from=hsk1-first&tone=1&toneEvidence=1'));
  await page.waitForFunction(()=>window.PandaApprovedBridge337?.callPilot,{},{timeout:30000});
  await page.locator('.pgc-answer').click();
  await page.waitForFunction(()=>window.PandaApprovedBridge337.callPilot.snapshot().connected);
@@ -52,6 +55,7 @@ try{
  assert.equal(await page.locator('.pgc-tone-detail').isVisible(),false,'Close must dismiss diagnostic dialog');
 
  await writeFile(out+'/result.json',JSON.stringify({scope:fixture?'Approved existing Xiaoxiao audio via virtual microphone; contour/lifecycle only, not accuracy':'Default virtual microphone; insufficient-signal/lifecycle check, not a physical phone test',result,errors},null,2));
+ await writeFile(out+'/resources.json',JSON.stringify({loaded:[...resources].sort(),missing:[...missing].sort()},null,2));
  assert.equal(errors.length,0,errors.join('; '));
  console.log('PANDA_CALL_BROWSER_OK '+JSON.stringify({fixture:!!fixture,status:result.status,frames:result.voicedFrames,signal:result.signal,grade:result.grade,canAffectProgress:result.canAffectProgress}));
 }catch(e){

@@ -1,0 +1,67 @@
+name: Panda Tone isolated phone package
+on:
+  push:
+    branches: [experiment/iflytek-call-pilot-20261209]
+    paths:
+      - 'scripts/package-panda-tone-phone.py'
+      - '.github/workflows/panda-tone-phone-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/panda-tone-call-evidence.test.mjs
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Collect tested assets and verify isolated package
+        run: |
+          set -euo pipefail
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          test "$(git hash-object assets/lesson1-xiaoxiao-v260/nihao.mp3)" = fe68ba5a7ac0f0b0b8e35f35bcc984c5944503c0
+          ffmpeg -nostdin -v error -stream_loop -1 -i assets/lesson1-xiaoxiao-v260/nihao.mp3 -t 10 -ac 1 -ar 48000 -c:a pcm_s16le /tmp/panda-tone-approved-mic.wav
+          python3 -m http.server 5173 --bind 127.0.0.1 >/tmp/panda-tone-source.log 2>&1 &
+          source=$!
+          trap 'kill "$source" "${isolated:-}" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://localhost:5173/panda-ai-tone-evidence-preview.html >/dev/null; then break; fi
+            sleep 1
+          done
+          PANDA_TEST_OUT=qa/panda-tone-package-source node tests/panda-tone-call-browser.mjs
+          PANDA_TEST_OUT=qa/panda-tone-package-source PANDA_TEST_MIC_WAV=/tmp/panda-tone-approved-mic.wav node tests/panda-tone-call-browser.mjs
+          python3 scripts/package-panda-tone-phone.py build
+          python3 -m http.server 5174 --bind 127.0.0.1 --directory qa/panda-tone-phone-package/site >/tmp/panda-tone-isolated.log 2>&1 &
+          isolated=$!
+          for i in {1..20}; do
+            if curl -fsS http://localhost:5174/ >/dev/null; then break; fi
+            sleep 1
+          done
+          export PANDA_TEST_BASE=http://localhost:5174 PANDA_TEST_PACKAGE=1 PANDA_TEST_OUT=qa/panda-tone-package-check
+          node tests/panda-tone-call-browser.mjs
+          PANDA_TEST_MIC_WAV=/tmp/panda-tone-approved-mic.wav node tests/panda-tone-call-browser.mjs
+          python3 scripts/package-panda-tone-phone.py finalize
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: panda-tone-phone-package
+          path: |
+            qa/panda-tone-phone-package/panda-tone-phone-preview.zip
+            qa/panda-tone-phone-package/manifest.json
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-tone-phone-check
+          path: |
+            qa/panda-tone-package-source/
+            qa/panda-tone-package-check/
+          if-no-files-found: warn
+          retention-days: 14

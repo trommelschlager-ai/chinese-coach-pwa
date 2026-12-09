@@ -1,0 +1,36 @@
+{
+  "run": 48266850417,
+  "job": 148174357048,
+  "commit": "8cb366a730d96faa854f5d9cf6d1ab38e2d4bcb4",
+  "artifact": 16264193677,
+  "closeButton": "passed",
+  "browser": "passed",
+  "results": [
+    {
+      "fixture": false,
+      "status": "unavailable",
+      "frames": 4,
+      "signal": {
+        "duration": 3.5,
+        "peakDb": 0,
+        "rmsDb": -21,
+        "gain": 1
+      },
+      "grade": null,
+      "canAffectProgress": false
+    },
+    {
+      "fixture": true,
+      "status": "measured",
+      "frames": 149,
+      "signal": {
+        "duration": 3.5,
+        "peakDb": 0,
+        "rmsDb": -14,
+        "gain": 1
+      },
+      "grade": null,
+      "canAffectProgress": false
+    }
+  ]
+}
