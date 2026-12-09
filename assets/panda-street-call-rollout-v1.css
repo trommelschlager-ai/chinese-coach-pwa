@@ -62,3 +62,9 @@ body:has(.street-shared-call){overflow:hidden}
  .street-shared-call.app[data-call-phase="active"] .call-phrase strong{line-height:1.08}
  .street-shared-call.app[data-call-phase="active"] .street-call-middle{gap:3px}
 }
+@media(max-height:650px){
+ .street-shared-call.app[data-call-phase="active"] .active-screen .call-back{position:absolute;top:3px;left:clamp(9px,4vw,18px);z-index:1}
+ .street-shared-call.app[data-call-phase="active"] .active-screen .call-brand{min-height:31px;display:grid;place-items:center;padding-inline:94px 0}
+ .street-shared-call.app[data-call-phase="active"] .active-screen:has(.street-tone-panel:not([hidden])) .active-art{min-height:44px}
+ .street-shared-call.app[data-call-phase="active"] .active-screen .active-call-title strong{font-size:19px}
+}
