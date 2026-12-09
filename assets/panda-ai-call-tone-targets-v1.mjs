@@ -1,5 +1,5 @@
 // HSK1 call research targets. Expected tones are pedagogical, not grades.
-const rows=[["早上好",["zǎo","shang","hǎo"],[3,0,3],[3,0,3]],["中午好",["zhōng","wǔ","hǎo"],[1,3,3],[1,2,3]],["下午好",["xià","wǔ","hǎo"],[4,3,3],[4,2,3]],["晚上好",["wǎn","shang","hǎo"],[3,0,3],[3,0,3]],["你好",["nǐ","hǎo"],[3,3],[2,3]],["我很好",["wǒ","hěn","hǎo"],[3,3,3],[null,2,3]],["我是学生",["wǒ","shì","xué","sheng"],[3,4,2,0],[3,4,2,0]]];
+const rows=[["早上好",["zǎo","shang","hǎo"],[3,0,3],[3,0,3]],["中午好",["zhōng","wǔ","hǎo"],[1,3,3],[1,2,3]],["下午好",["xià","wǔ","hǎo"],[4,3,3],[4,2,3]],["晚上好",["wǎn","shang","hǎo"],[3,0,3],[3,0,3]],["你好",["nǐ","hǎo"],[3,3],[2,3]],["我很好",["wǒ","hěn","hǎo"],[3,3,3],[null,2,3]],["谢谢",["xiè","xie"],[4,4],[4,0]],["我是学生",["wǒ","shì","xué","sheng"],[3,4,2,0],[3,4,2,0]]];
 // Fixed lesson phrases include only manually reviewed readings; other phrases fall back
 // to the actual voice contour without any invented target tones or boundaries.
 const dayRows=[
@@ -18,9 +18,11 @@ export function callToneTarget(text,{fallback=false}={}){
  if(!row)return fallback&&zh.length<=72?{zh,syllables:[],rawOnly:true}:null;
  return {zh,syllables:Array.from(zh,(han,i)=>({han,py:row[1][i],lexical:row[2][i],expected:row[3][i]}))};
 }
-// Pedagogical shapes, not measured native speaker pitch or a classifier.
+// Pedagogical shapes only; not measured native-speaker contours or a classifier.
 // A non-final third tone is usually low/falling; final third tone can dip and rise.
+// Neutral tone is a short, low relative guide; its real pitch depends on context.
 export function callToneGuide(s,index,count){
+ if(s.expected===0)return [-1,-1,-2,-2,-2];
  if(s.expected===1)return [3,3,3,3,3];
  if(s.expected===2)return [-3,-2,0,2,3];
  if(s.expected===3)return index===count-1?[1,-2,-3,-1,2]:[0,-1,-2,-3,-3];

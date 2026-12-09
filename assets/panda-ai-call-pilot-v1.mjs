@@ -79,9 +79,9 @@ async function mount(){
  q('.pgc-tone-enabled').onchange=e=>{bridge()?.callPilot?.setToneEnabled(e.target.checked);toneKey='';renderTone(bridge()?.callPilot?.tone?.());};
  function makeCurve(s,large=false){
   const cell=el('span','pgc-tone-cell');cell.append(el('b','',s.han+' '+s.py),el('small','pgc-tone-number',s.expected===null?'контекст':s.expected===0?'нейтр.':s.lexical!==s.expected?s.lexical+' → '+s.expected:String(s.expected)));
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 48');svg.setAttribute('aria-label',(s.shape?.some(Number.isFinite)?'Учебная форма и измеренный контур ':'Учебный образец, без измерения голоса: ')+s.han);
-  const addPath=(values,color,dashed)=>{let d='',pen=false;for(const [i,v] of (values||[]).entries()){if(!Number.isFinite(v)){pen=false;continue}d+=(pen?' L':' M')+(6+i*22)+' '+(24-Math.max(-20,Math.min(20,v*3.2)));pen=true}if(!d)return;const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width',dashed?'1.7':'2.6');path.setAttribute('stroke-linecap','round');if(dashed)path.setAttribute('stroke-dasharray','4 3');svg.append(path);};
-  addPath(s.guide,'#d7e2ee',true);addPath(s.shape,'#63e3e1',false);cell.append(svg);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 48');svg.setAttribute('aria-label',(s.shape?.some(Number.isFinite)?'Учебная модель и измеренный контур ':'Учебный образец, без измерения голоса: ')+s.han);
+  const addPath=(values,color,dashed)=>{let d='',pen=false;for(const [i,v] of (values||[]).entries()){if(!Number.isFinite(v)){pen=false;continue}d+=(pen?' L':' M')+(6+i*22)+' '+(24-Math.max(-20,Math.min(20,v*3.2)));pen=true}if(!d)return;const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width',dashed?'2.4':'3.4');path.setAttribute('stroke-linecap','round');if(dashed)path.setAttribute('stroke-dasharray','4 2.5');svg.append(path);};
+  const grid=document.createElementNS(svg.namespaceURI,'path');grid.setAttribute('d','M4 8H96M4 24H96M4 40H96');grid.setAttribute('fill','none');grid.setAttribute('stroke','#3b4d58');grid.setAttribute('stroke-width','.7');grid.setAttribute('opacity','.8');svg.append(grid);addPath(s.guide,'#e5b84f',true);addPath(s.shape,'#21e6d0',false);cell.append(svg);
   if(large||s.evidenceState==='review')cell.append(el('small','pgc-tone-verdict',s.evidenceState==='review'?'Нестабильное измерение':s.evidenceState==='insufficient'?'Недостаточно данных':s.shape?.some(Number.isFinite)?'Контур измерен':'Нет данных'));
   return cell;
  }
@@ -158,10 +158,10 @@ async function mount(){
    tonePanel.append(notice());toneDetailBody.append(notice());
   }
   if(result.syllables?.length){
-   const row=el('div','pgc-tone-row');row.dataset.toneCount=String(result.syllables.length);for(const s of result.syllables)row.append(makeCurve(s));if(result.status==='measured'){tonePanel.append(row,el('p','pgc-tone-legend-line','┄ Учебный образец · ━ Твой голос'));row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Увеличить графики тонов');row.onclick=openTone;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTone()}}}
+   const row=el('div','pgc-tone-row');row.dataset.toneCount=String(result.syllables.length);for(const s of result.syllables)row.append(makeCurve(s));if(result.status==='measured'){tonePanel.append(row,el('p','pgc-tone-legend-line','Пунктир — учебный образец · Сплошная — твой голос'));row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Увеличить графики тонов');row.onclick=openTone;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTone()}}}
    toneDetailBody.append(el('p','pgc-tone-phrase',result.phrase||''));
    const largeRow=el('div','pgc-tone-row');for(const s of result.syllables)largeRow.append(makeCurve(s,true));toneDetailBody.append(largeRow);
-   toneDetailBody.append(el('p','pgc-tone-legend','┄ Учебная форма · ━ Твой голос'));
+   toneDetailBody.append(el('p','pgc-tone-legend','Пунктир — учебный образец · Сплошная — твой голос'));
   }
   toneDetailBody.append(el('p','pgc-tone-info',result.status==='measured'?'Оценки правильности тона нет. Границы слогов, если показаны, приблизительные.':stateText+(result.evidencePilot?' · Тоны не оценивались.':'')));
   if(result.signal){toneDetailBody.append(el('p','pgc-tone-info','Запись: '+result.signal.duration+' с · пик '+result.signal.peakDb+' дБFS · RMS '+result.signal.rmsDb+' дБFS · голосовых кадров: '+(result.voicedFrames??0)+' · усиление ×'+Number(result.signal.gain??1).toFixed(1)));if(result.status==='unavailable')toneDetailBody.append(el('p','pgc-tone-info','Повтори отдельно без записи экрана; при возможности открой в Chrome. График ученика отсутствует, если высота голоса не выделена.'));}

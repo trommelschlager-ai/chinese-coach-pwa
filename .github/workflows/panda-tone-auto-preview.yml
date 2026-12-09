@@ -6,6 +6,7 @@ on:
       - '.github/workflows/panda-tone-auto-preview.yml'
       - 'scripts/package-panda-tone-auto.py'
       - 'tests/panda-tone-auto-browser.mjs'
+      - 'tests/panda-tone-call-evidence.test.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,10 +32,11 @@ jobs:
           mkdir -p /tmp/panda-phone-artifact
           gh run download 48372874000 --repo "$GITHUB_REPOSITORY" --name panda-tone-phone-package --dir /tmp/panda-phone-artifact
           python3 scripts/package-panda-tone-auto.py
-      - run: node --check assets/panda-hsk2-preview-core-v1.mjs && node --check assets/panda-ai-beginner-speech-v1.mjs && node --check assets/panda-ai-call-pilot-v1.mjs
+      - run: node --check assets/panda-hsk2-preview-core-v1.mjs && node --check assets/panda-ai-beginner-speech-v1.mjs && node --check assets/panda-ai-call-pilot-v1.mjs && node --check assets/panda-ai-call-reference-v3.mjs && node --check assets/panda-ai-call-tone-targets-v1.mjs
+      - run: node tests/panda-tone-call-evidence.test.mjs
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
-      - name: Test a single spoken answer with real local ASR
+      - name: Test automatic tone diagrams and sequential call replies
         run: |
           set -euo pipefail
           command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
@@ -44,7 +46,10 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..20}; do curl -fsS http://localhost:5175/ >/dev/null && break; sleep 1; done
-          PANDA_TEST_MIC_WAV=/tmp/panda-auto-mic.wav node tests/panda-tone-auto-browser.mjs
+          PANDA_TEST_MIC_WAV=/tmp/panda-auto-mic.wav PANDA_TEST_EXPECTED_TEXT=你好 PANDA_TEST_REPEAT=1 node tests/panda-tone-auto-browser.mjs
+          test "$(git hash-object assets/panda-ai-call-hint-voice-20261204/CH-026.mp3)" = "e78f9719c479b1e85916371e7c70ba5424eebc8a"
+          ffmpeg -nostdin -v error -i assets/panda-ai-call-hint-voice-20261204/CH-026.mp3 -af 'atrim=duration=1.05,adelay=200,apad=pad_dur=8' -t 8 -ar 48000 -ac 1 -c:a pcm_s16le /tmp/panda-auto-zao-mic.wav
+          PANDA_TEST_MIC_WAV=/tmp/panda-auto-zao-mic.wav PANDA_TEST_EXPECTED_TEXT=早上好 node tests/panda-tone-auto-browser.mjs
       - name: Publish separate automatic preview only after test success
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -53,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          code="$(curl -sS --max-time 20 -o /tmp/panda-auto-existing.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/panda-tone-phone-auto-20261209")"
+          code="$(curl -sS --max-time 20 -o /tmp/panda-auto-existing.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/panda-tone-phone-auto-final-20261210")"
           test "$code" = 404
           npx --yes wrangler@4.50.0 deploy --config wrangler.json
       - uses: actions/upload-artifact@v4
