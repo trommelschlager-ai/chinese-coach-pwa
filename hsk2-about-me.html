@@ -2408,6 +2408,9 @@ html.course-layout body #app#app #pg433 .pg433-title small{color:#24152d!importa
 <link rel="stylesheet" href="./assets/panda-go-audio-cards-v1.css?v=1">
 <script defer src="./assets/panda-go-audio-cards-v1.js?v=1"></script>
 <script>if(new URLSearchParams(location.search).get('layout')==='wide-pilot')document.documentElement.setAttribute('data-go-wide','');</script>
+<script>if(new URLSearchParams(location.search).get('layout')==='course-standard')document.documentElement.setAttribute('data-course-standard','');</script>
+
+
 <style id="go-wide-pilot">
 /* Opt-in: this pilot never changes the normal route or a phone's layout. */
 @media(min-width:760px) {
@@ -2463,6 +2466,7 @@ html.course-layout body #app#app #pg433 .pg433-title small{color:#24152d!importa
  html.course-layout[data-go-wide] body #app#app[data-view] #pg433#pg433 .pg433-footer {padding-inline:25px!important}
 }
 </style>
+<link rel="stylesheet" href="./assets/panda-course-standard-v1.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -3013,6 +3017,11 @@ function render(resetScroll = false) {
 }
 function intro() {
   const count=courseSections.filter((_,i)=>sectionComplete(i)).length;
+  if (document.documentElement.hasAttribute('data-course-standard')) {
+    const completed = courseSections.map((_, i) => sectionComplete(i));
+    const cover = window.PandaGoJadeCover?.({number:1,title:'О себе',chinese:'自我介绍',scene:'cover-panda',completed});
+    if (cover) return cover.replace('./assets/hsk2-premium/cover-panda.webp','./assets/panda-go-about-me-laptop-v1.webp');
+  }
   return '<section class="premium-cover" aria-label="HSK 2. Урок 1. О себе">'+
     '<img class="premium-cover-hero" src="./assets/hsk2-premium/approved-cover.webp" width="864" height="566" alt="О себе · 自我介绍. Научись рассказывать о себе на китайском языке." fetchpriority="high">' +
     (document.documentElement.hasAttribute('data-go-wide') ? '<div class="go-wide-art" hidden><p>PANDA GO · HSK 2 · УРОК 1</p><h1>О себе</h1><span lang="zh-Hans">自我介绍</span></div>' : '') +
