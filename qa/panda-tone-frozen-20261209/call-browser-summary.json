@@ -1,0 +1,39 @@
+{
+  "run": 48266024299,
+  "job": 148171556361,
+  "commit": "f7b71a5794f0465dc8e60e0dc011956f3c74dcb9",
+  "artifact": 16265381778,
+  "artifactSHA256": "740be0be976fa4fbb9d567dc360430fb5524babc8fe5f254c23a438c18006be3",
+  "unit": "passed",
+  "browser": "passed",
+  "vendorRequests": 0,
+  "scope": "Virtual microphone, not actual phone or tone accuracy",
+  "results": [
+    {
+      "fixture": false,
+      "status": "unavailable",
+      "frames": 4,
+      "signal": {
+        "duration": 3.5,
+        "peakDb": 0,
+        "rmsDb": -21,
+        "gain": 1
+      },
+      "grade": null,
+      "canAffectProgress": false
+    },
+    {
+      "fixture": true,
+      "status": "measured",
+      "frames": 149,
+      "signal": {
+        "duration": 3.5,
+        "peakDb": 0,
+        "rmsDb": -14,
+        "gain": 1
+      },
+      "grade": null,
+      "canAffectProgress": false
+    }
+  ]
+}

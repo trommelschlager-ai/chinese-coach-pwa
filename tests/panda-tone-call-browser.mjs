@@ -43,7 +43,14 @@ try{
  assert.match(await page.locator('.pgc-tone-detail').innerText(),/оценки правильности тона нет|тоны не оценивались/i);
  assert.equal(await page.locator('.pgc-tone-detail').getByText(/неправильный тон|ошибка произношения/i).count(),0);
  // Fake microphone is not Chinese; this is lifecycle testing, not tone accuracy.
+ const close=page.locator('.pgc-tone-detail > header > button');
+ assert.equal(await close.count(),1);
+ const fit=await close.evaluate(b=>({client:b.clientWidth,scroll:b.scrollWidth}));
+ assert.ok(fit.scroll<=fit.client+1,'Close label is clipped: '+JSON.stringify(fit));
  await page.screenshot({path:out+'/call.png'});
+ await close.click();
+ assert.equal(await page.locator('.pgc-tone-detail').isVisible(),false,'Close must dismiss diagnostic dialog');
+
  await writeFile(out+'/result.json',JSON.stringify({scope:fixture?'Approved existing Xiaoxiao audio via virtual microphone; contour/lifecycle only, not accuracy':'Default virtual microphone; insufficient-signal/lifecycle check, not a physical phone test',result,errors},null,2));
  assert.equal(errors.length,0,errors.join('; '));
  console.log('PANDA_CALL_BROWSER_OK '+JSON.stringify({fixture:!!fixture,status:result.status,frames:result.voicedFrames,signal:result.signal,grade:result.grade,canAffectProgress:result.canAffectProgress}));

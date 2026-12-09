@@ -40,3 +40,5 @@
 - Call smoke 48264028271: worker unit passed; browser stopped at app consent guard. Retry test now follows actual consent dialog. Separate pre-existing offline cache mismatch v285/v587 blocks release. Keep main untouched.
 
 - Browser 48264964824 captured 3.5 s, decoded, auto-opened tone dialog and returned no grade; failure was missing explicit no-grade wording for insufficient signal. UI wording fixed for evidence pilot; retry includes approved Xiaoxiao clip via virtual mic. No main/production changes.
+
+- Diagnostic browser milestone 48266024299 SUCCESS, both scenarios. 4 voiced frames insufficient, 149 voiced frames measured with approved Xiaoxiao virtual mic, both no grade. See docs/panda-tone-call-integration-20261209.md and qa/panda-tone-frozen-20261209/call-browser-summary.json. Preview-only close-button fit follow-up pending. No automatic grading or main deployment. Next practical milestone: verify follow-up browser run, then authorized isolated HTTPS preview + physical phone check. Existing cache mismatch is a separate release blocker. No need for new research versions.
