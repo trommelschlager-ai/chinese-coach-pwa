@@ -29,6 +29,34 @@ export function callYinPitch(buffer){
 }
 
 import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=4';
+
+// Conservative call-only evidence gate: a guessed partition is not acoustic alignment.
+// A local energy valley supports a possible boundary, never proves syllable identity.
+export function guardCallBoundaries(buffer,analysis){
+ const segments=analysis?.syllables;
+ if(analysis?.status!=='candidate'||!Array.isArray(segments)||segments.length<2)return analysis;
+ const samples=buffer.getChannelData(0),rate=buffer.sampleRate;
+ function rms(t){
+  const a=Math.max(0,Math.round((t-.005)*rate)),b=Math.min(samples.length,Math.round((t+.005)*rate));
+  if(b<=a)return 0;
+  let sum=0;for(let i=a;i<b;i++)sum+=samples[i]*samples[i];
+  return Math.sqrt(sum/(b-a));
+ }
+ const points=analysis.points||[];
+ const adequate=segments.every(s=>points.filter(p=>p.t>=s.start&&p.t<s.end&&Number.isFinite(p.hz)&&p.hz>0).length>=4);
+ const supported=adequate&&segments.slice(0,-1).every((s,i)=>{
+  const t=s.end,next=segments[i+1];
+  if(!Number.isFinite(t)||Math.abs(t-next.start)>.011)return false;
+  const left=[.035,.045,.055,.065,.075].filter(d=>t-d>=s.start+.005).map(d=>rms(t-d));
+  const right=[.035,.045,.055,.065,.075].filter(d=>t+d<=next.end-.005).map(d=>rms(t+d));
+  if(!left.length||!right.length)return false;
+  const shoulder=Math.min(Math.max(...left),Math.max(...right));
+  const valley=Math.min(...[-.02,-.01,0,.01,.02].map(d=>rms(t+d)));
+  return shoulder>.001&&valley<=shoulder*.60;
+ });
+ return supported?analysis:{...analysis,status:'insufficient-boundary-evidence',syllables:[],grade:null};
+}
+
 const noGrade={grade:null,canAffectProgress:false};
 function rawPitch(points){
  const p=points?.filter(x=>Number.isFinite(x.t)&&Number.isFinite(x.hz)&&x.hz>0)||[];
@@ -43,7 +71,7 @@ if(typeof self!=='undefined')self.onmessage=({data})=>{
   if(!target||!Number.isFinite(data.sampleRate)||!(data.samples instanceof Float32Array))throw Error('unsupported-input');
   const prepared=prepareCallToneAudio(data.samples);
   const buffer={sampleRate:data.sampleRate,getChannelData:()=>prepared.samples};
-  const analysis=analyzePrompt(buffer,target.rawOnly?['声']:target.syllables.map(s=>s.han),callYinPitch);
+  const analysis=guardCallBoundaries(buffer,analyzePrompt(buffer,target.rawOnly?['声']:target.syllables.map(s=>s.han),callYinPitch));
   const result=target.rawOnly?{status:'unavailable',reason:analysis.status,syllables:[],voicedFrames:analysis.points?.length??0,...noGrade}:callToneResult(target,analysis);
   if(result.status!=='measured'||result.syllables?.some(s=>!s.curve?.length)){
    const pitch=rawPitch(analysis.points);
