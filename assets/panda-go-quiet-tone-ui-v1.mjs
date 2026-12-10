@@ -234,7 +234,7 @@ async function mount(){
    const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 100 44');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('role','img');svg.setAttribute('aria-label',title);svg.style.cssText='display:block;width:100%;height:27px';
    draw(svg,wholePitch.map(([x,y])=>[x,Math.max(-8,Math.min(8,y))]),'pgc-tone-compare-voice',22);trace.append(svg);tonePanel.append(trace);
   }
-  const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':wholePitch.length>=3?'Контур приблизительный, без оценки тонов.':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
+  const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':wholePitch.length>=3?'Контур приблизительный, без оценки тонов.':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?(result.reason==='worker-error'||result.reason==='worker-timeout'?'Модуль анализа голоса не ответил.':result.reason==='decode-or-worker'?'Не удалось прочитать запись для графика.':result.reason==='empty-recording'?'Нет звуковой дорожки для графика.':'Не удалось выделить высоту голоса для этой записи.'):'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   tonePanel.append(el('small','pgc-tone-inline-note',status));
 
  }

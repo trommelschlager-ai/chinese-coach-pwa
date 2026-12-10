@@ -45,15 +45,24 @@ export function createQuietVoiceGate(){
   return voice&&now-last>endSilenceMs;
  };
 }
-export async function transcribeBeginnerReserve(blob){
- if(!engine||!blob?.size)return '';
- const X=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!X)throw Error('offline-audio-unavailable');
+export async function decodeBeginnerRecording(blob){
+ if(!blob?.size)return null;
+ const X=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ if(!X)throw Error('offline-audio-unavailable');
  const decoded=await new X(1,1,16000).decodeAudioData(await blob.arrayBuffer());
- if(decoded.duration<.18||decoded.duration>12)return '';
- const samples=prepareQuietRecognition(Float32Array.from(decoded.getChannelData(0)));
+ if(decoded.duration<.12||decoded.duration>18)return null;
+ return {samples:Float32Array.from(decoded.getChannelData(0)),sampleRate:decoded.sampleRate,duration:decoded.duration};
+}
+export async function transcribeBeginnerSamples(recording){
+ if(!engine||!recording||recording.duration<.18||recording.duration>12)return '';
+ const samples=prepareQuietRecognition(recording.samples);
  if(!samples)return '';
- const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
+ const result=await engine.transcribeLocalChinese(samples,recording.sampleRate);
  return localTranscript(result.text);
+}
+export async function transcribeBeginnerReserve(blob){
+ if(!engine)return '';
+ return transcribeBeginnerSamples(await decodeBeginnerRecording(blob));
 }
 export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
  let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,stopping=false,resolve,reject;

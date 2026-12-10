@@ -3,7 +3,7 @@ import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-begi
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-quiet-trial-v1.mjs?v=1';
+import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve,decodeBeginnerRecording,transcribeBeginnerSamples} from './panda-ai-beginner-speech-quiet-trial-v1.mjs?v=2';
 import {callToneTarget} from './panda-ai-call-tone-targets-quiet-trial-v1.mjs?v=1';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
@@ -15,7 +15,7 @@ import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-quiet-trial-v1.mjs?v=2';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-quiet-trial-v1.mjs?v=3';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=go-learned-hints-v2';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
@@ -1035,7 +1035,6 @@ async function startLocalCallVoice(auto=false){
  callTone?.unavailable('recognition-only');
  hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
  const session={ready:false,capture:recordBeginnerReserve({autoStop:auto,endSilenceMs:auto?1100:1400})};localCallTask=session;
- const wasWarm=reserveLoaded;
  const model=auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;return true;},()=>false):Promise.resolve(true);
  try{
   const ready=await session.capture.ready;if(localCallTask!==session)return;
@@ -1044,19 +1043,27 @@ async function startLocalCallVoice(auto=false){
   pose('listening');note(auto?'Скажи фразу. Можно нажать «Стоп» или просто закончить говорить.':'Резерв слушает. Скажи фразу и нажми «Стоп».');
   const blob=await session.capture.result;if(localCallTask!==session)return;
   state.active=false;pose('idle');updateMic();note('Разбираю запись на устройстве…');
-  if(auto&&!wasWarm&&blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});
+  let recording=null;
+  if(auto){
+   let decodeTimer;
+   try{recording=await Promise.race([decodeBeginnerRecording(blob),new Promise((_,reject)=>{decodeTimer=setTimeout(()=>reject(new Error('decode-timeout')),8000)})]);}
+   catch{if(localCallTask!==session)return;callTone?.unavailable('decode-or-worker');note('Не удалось прочитать запись.');localCallTask=null;return;}
+   finally{clearTimeout(decodeTimer);}
+   if(localCallTask!==session)return;
+   callTone?.fromSamples(recording);
+  }
    let text='',timer;
    try{
-    text=await Promise.race([model.then(ok=>ok?transcribeBeginnerReserve(blob):''),new Promise(resolve=>{timer=setTimeout(()=>resolve(''),18000)})]);
+    text=await Promise.race([model.then(ok=>ok?(auto?transcribeBeginnerSamples(recording):transcribeBeginnerReserve(blob)):''),new Promise(resolve=>{timer=setTimeout(()=>resolve(''),18000)})]);
    }catch{}finally{clearTimeout(timer)}
    if(localCallTask!==session)return;
    localCallTask=null;
    if(!text){
-    if(auto){if(wasWarm||!blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});note('Слова не разобрались. Можно повторить или написать ответ.');}
+    if(auto){note('Слова не разобрались. Можно повторить или написать ответ.');}
     else showMicRecovery('Резерв не распознал слова. Попробуй ещё раз или выбери «Написать».');
     return;
    }
-   if(!auto||wasWarm||callToneTarget(text))callTone?.fromRecording(blob,text);
+   if(!auto)callTone?.fromRecording(blob,text);
   state.confidence=null;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
   $('message').value=text;

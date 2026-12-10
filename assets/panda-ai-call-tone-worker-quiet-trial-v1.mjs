@@ -15,7 +15,9 @@ self.onmessage=({data})=>{
   if(!target||!Number.isFinite(data.sampleRate)||!(data.samples instanceof Float32Array))throw Error('unsupported-input');
   const prepared=prepareCallToneAudio(data.samples);
   const buffer={sampleRate:data.sampleRate,getChannelData:()=>prepared.samples};
-  const analysis=analyzePrompt(buffer,target.rawOnly?['声']:target.syllables.map(s=>s.han));
+  let analysis;
+  try{analysis=analyzePrompt(buffer,target.rawOnly?['声']:target.syllables.map(s=>s.han));}
+  catch{analysis={status:'insufficient-pitch',points:[]};}
   const result=target.rawOnly?{status:'unavailable',reason:analysis.status,syllables:[],voicedFrames:analysis.points?.length??0,...noGrade}:callToneResult(target,analysis,{gradeEligible:data.gradeEligible===true});
   if(result.status!=='measured'){
    // Display-only rescue: independent YIN contour when strict consensus fails.

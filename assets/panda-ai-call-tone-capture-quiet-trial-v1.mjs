@@ -43,18 +43,31 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
    const decoded=await context.decodeAudioData(await blob.arrayBuffer());
    if(id!==seq||!enabled)return;
    if(decoded.duration>18||decoded.duration<.12)throw Error('unsupported-duration');
-   const samples=Float32Array.from(decoded.getChannelData(0));
+   analyzeSamples(Float32Array.from(decoded.getChannelData(0)),decoded.sampleRate,decoded.duration,id,target,referenceOnly,manual,gradeEligible);
+  }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target.zh,reason:'decode-or-worker',manual,referenceOnly})}
+  finally{if(context)try{await context.close()}catch{}}
+ }
+ function analyzeSamples(samples,sampleRate,duration,id,target,referenceOnly,manual,gradeEligible){
+  if(id!==seq||!enabled)return;
+  try{
    // Record actual signal characteristics for diagnosis only. No grade from volume.
    let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
-   const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
-   worker=new Worker(new URL('./panda-ai-call-tone-worker-quiet-trial-v1.mjs?v=2',import.meta.url),{type:'module'});
+   const signal={duration:Math.round(duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
+   worker=new Worker(new URL('./panda-ai-call-tone-worker-quiet-trial-v1.mjs?v=3',import.meta.url),{type:'module'});
    const job=worker;
    const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch:Array.isArray(data?.pitch)?data.pitch:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual})};
    job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
    workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),20000);
-   job.postMessage({text:target.zh,rawOnly:target.rawOnly===true,gradeEligible,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
-  }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target.zh,reason:'decode-or-worker',manual,referenceOnly})}
-  finally{if(context)try{await context.close()}catch{}}
+   job.postMessage({text:target.zh,rawOnly:target.rawOnly===true,gradeEligible,sampleRate:sampleRate,samples},[samples.buffer]);
+  }catch{terminateWorker();if(id===seq&&enabled)publish('unavailable',{reason:'worker-error',referenceOnly,manual});}
+ }
+ function fromSamples(recording){
+  if(!enabled)return;
+  reset();
+  if(!recording?.samples?.length){publish('unavailable',{reason:'empty-recording'});return;}
+  publish('processing',{referenceOnly:true,manual:false});
+  // Transfer a copy: ASR and pitch own independent buffers of the same decoded signal.
+  analyzeSamples(recording.samples.slice(),recording.sampleRate,recording.duration,seq,{zh:'',rawOnly:true},true,false,false);
  }
  function finish(text,confidence,referenceOnly=false,manual=referenceOnly){
   const s=active;active=null;
@@ -82,5 +95,5 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
   return analyze(blob,seq,target,true,false);
  }
  function unavailable(reason){if(!enabled)return;cancelCapture();terminateWorker();seq++;publish('unavailable',{reason});}
- return Object.freeze({begin,finish,fromRecording,cancelCapture,reset,setEnabled,unavailable,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
+ return Object.freeze({begin,finish,fromRecording,fromSamples,cancelCapture,reset,setEnabled,unavailable,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
 }
