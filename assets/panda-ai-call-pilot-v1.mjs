@@ -18,6 +18,7 @@ async function mount(){
  const art='./assets/panda-ai-call-art-20261203/';
  const back=route.back;
  const embedded=params.get('embed')==='go-lesson-step'&&window.parent!==window;
+ const manualEntry=embedded&&hsk2&&params.get('from')==='hsk2-about-me'&&params.get('start')==='manual';
  const root=document.createElement('section');root.id='pg-classic-call';root.dataset.phase='incoming';root.dataset.tonePilot=String(tonePilot);
  if(hsk1)root.setAttribute('data-course-tone-layout','');
  root.setAttribute('aria-label','Разговорный звонок Panda AI');
@@ -61,6 +62,7 @@ async function mount(){
   onStop:()=>{root.dataset.ringing='false'}
  });
  function beginRinging(){
+  if(manualEntry)return;
   ringStarted=true;root.dataset.ringing='true';ringSound='pending';ringVibration='pending';
   q('.pgc-enable-ring').hidden=true;ringer.start();root.dataset.ringing='true';showRingStatus();refresh();
  }
@@ -68,6 +70,16 @@ async function mount(){
  const ret=action=>{clearTimeout(acceptTimer);acceptTimer=0;ringer.stop();bridge()?.callPilot?.hangup();if(embedded)signal(action);else location.assign(back)};
  root.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;q('.pgc-art-warning').hidden=false;}));
  document.body.append(root);document.documentElement.dataset.classicCall='true';
+ if(manualEntry){
+  root.dataset.phase='active';
+  root.dataset.manualReady='true';
+  q('.pgc-incoming').hidden=true;
+  q('.pgc-active').hidden=false;
+  q('.pgc-speak').disabled=true;
+  q('.pgc-phase').textContent='Разговор ещё не начался';
+  q('.pgc-ru').textContent='Нажми «Говорить», чтобы начать';
+  q('.pgc-status').textContent='';
+ }
  applyApprovedCallLayout(root);
  q('.pgc-back').onclick=()=>ret('back');q('.pgc-decline').onclick=()=>ret(embedded&&params.get('from')!=='hsk2-about-me'?'back':'skip');q('.pgc-hangup').onclick=()=>ret('hangup');
  if(embedded&&params.get('from')!=='hsk2-about-me'){
@@ -278,11 +290,11 @@ async function mount(){
  function refresh(){
   const b=bridge(),pilot=b?.callPilot;
   if(!pilot){
-   if(Date.now()-readySince>15000)q('.pgc-ready').textContent='Тренажёр не загрузился. Вернись в урок и попробуй снова.';
+   if(Date.now()-readySince>15000)q(manualEntry?'.pgc-ru':'.pgc-ready').textContent='Тренажёр не загрузился. Вернись в урок и попробуй снова.';
    return;
   }
   q('.pgc-ready').textContent='';q('.pgc-answer').disabled=false;
-  if(!started)return;
+  if(!started){if(manualEntry)q('.pgc-speak').disabled=false;return;}
   if(!accepted){q('.pgc-phase').textContent='Подключаемся…';renderTone(pilot.tone?.());return;}
   if(reserveButton){
    const state=pilot.reserve?.()||'off';
@@ -338,9 +350,13 @@ async function mount(){
   const source=document.getElementById('message');if(source?.value&&snap.status!==last&&/неуверенно/i.test(snap.status||'')&&document.activeElement!==q('.pgc-text input'))q('.pgc-text input').value=source.value;
   last=snap.status;
  }
- q('.pgc-answer').onclick=()=>{const p=bridge()?.callPilot;if(!p)return;ringer.stop();clearTimeout(acceptTimer);accepted=false;started=Date.now();root.dataset.phase='active';showRingStatus();q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;q('.pgc-zh').textContent='';q('.pgc-py').textContent='';q('.pgc-ru').textContent='';q('.pgc-phase').textContent='Подключаемся…';p.rate(rate);refresh();acceptTimer=setTimeout(()=>{if(root.dataset.phase!=='active')return;accepted=true;p.accept();refresh()},1000)};
+ function startConversation(){
+  const p=bridge()?.callPilot;
+  if(!p||started)return;
+  if(manualEntry){delete root.dataset.manualReady;q('.pgc-speak').disabled=true;}ringer.stop();clearTimeout(acceptTimer);accepted=false;started=Date.now();root.dataset.phase='active';showRingStatus();q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;q('.pgc-zh').textContent='';q('.pgc-py').textContent='';q('.pgc-ru').textContent='';q('.pgc-phase').textContent='Подключаемся…';p.rate(rate);refresh();acceptTimer=setTimeout(()=>{if(root.dataset.phase!=='active')return;accepted=true;p.accept();refresh()},1000)}
+ q('.pgc-answer').onclick=startConversation;
  function closeComposer(){const details=q('.pgc-text');details.querySelector('input').blur();details.open=false;}
- q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>{closeComposer();bridge()?.mic();};
+ q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>{if(manualEntry&&!started){startConversation();return;}if(manualEntry&&!accepted)return;closeComposer();bridge()?.mic();};
  q('.pgc-text summary').addEventListener('click',e=>{if(bridge()?.snapshot().active||bridge()?.callPilot?.tone?.()?.status==='recording'){e.preventDefault();}});
  q('.pgc-speaker').onclick=async()=>{const p=bridge()?.callPilot;if(!p)return;const enabling=p.isMuted();const muted=p.mute(!enabling);q('.pgc-speaker').setAttribute('aria-pressed',String(!muted));q('.pgc-speaker').setAttribute('aria-label',muted?'Включить громкую связь':'Выключить громкую связь');q('.pgc-speaker-disk').textContent=muted?'🔇':'🔊';if(enabling&&p.canSelectAudioOutput?.()){try{const selected=await p.selectAudioOutput();if(selected)q('.pgc-ring-status').textContent='Аудиовыход изменён.'}catch{q('.pgc-ring-status').textContent='Выбор аудиовыхода отменён; используется системный звук.'}}};
  q('.pgc-speed').onclick=()=>{const speeds=[.6,.8,1,1.2];rate=speeds[(speeds.indexOf(rate)+1)%speeds.length];bridge()?.callPilot?.rate(rate);refresh()};
