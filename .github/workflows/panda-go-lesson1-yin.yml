@@ -19,6 +19,7 @@ jobs:
         with:
           node-version: '22'
       - run: |
+          ffmpeg -version
           node --check assets/hsk1-first-v189.js
           node --check assets/panda-go-tone-compare-yin-v1.mjs
           node --test tests/panda-go-lesson1-yin.test.mjs
