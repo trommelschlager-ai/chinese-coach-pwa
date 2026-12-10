@@ -52,9 +52,15 @@ try{
  assert.equal(dbStatus.find(x=>x.status==='offline-ready').hasAudio,true,'Approved Xiaoxiao MP3 must be saved');
 
  // A genuinely unrecognized submitted utterance must survive a fallback reply.
- const novel='我想研究量子纠缠。';
+ // Avoid generic known templates such as 我想…, which the engine may understand.
+ const novel='量子纠缠遵循非经典关联。';
  await page.evaluate(text=>window.PandaApprovedBridge337.send(text),novel);
- await page.waitForFunction(text=>window.PandaApprovedBridge337.snapshot().history.some(e=>e.who==='you'&&e.hanzi===text&&e.analysis?.known===false),novel,{timeout:10000});
+ const normalized=text=>text.replace(/[\p{P}\s]/gu,'');
+ const snapshot=await page.evaluate(()=>window.PandaApprovedBridge337.snapshot());
+ const learner=[...snapshot.history].reverse().find(e=>e.who==='you');
+ console.log('Unknown test fixture decision',JSON.stringify({hanzi:learner?.hanzi,known:learner?.analysis?.known,kind:learner?.analysis?.kind,uncertain:learner?.analysis?.uncertain,confidence:learner?.confidence}));
+ assert.equal(normalized(learner?.hanzi||''),normalized(novel));
+ assert.equal(learner?.analysis?.known,false,'Fixture must actually be unknown to Panda');
  await page.waitForFunction(()=>document.querySelector('#pml-count')?.textContent.includes('ждут проверки: 2'),null,{timeout:10000});
  const unknown=await page.evaluate(async text=>{
   const {createPandaMemoryStore}=await import('./assets/panda-offline-memory-v1.mjs');
