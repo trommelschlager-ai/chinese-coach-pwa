@@ -119,7 +119,7 @@ function mount(s){
  // Keep original cards (and their audio). Show a single short answer first;
  // the others are accepted without making the hint sheet longer.
  const preferred=shortRows.find(line=>aliases.get(normalize(line[0]))===originalRows[0]?.[0]);
- const hintRows=preferred?[preferred,...originalRows]:originalRows;
+ const hintRows=preferred&&!s.hintTapAudio?[preferred,...originalRows]:originalRows;
  const toneRows=[...originalRows,...shortRows];
  const knownReply=text=>Boolean(s.voiceMatch?.(text)||aliases.has(normalize(text)));
  const replyValue=text=>s.voiceMatch?.(text)?text:(aliases.get(normalize(text))??text);
@@ -145,7 +145,7 @@ function mount(s){
    const canPlay=x[3]&&typeof s.playHint==='function';
    const tap=s.hintTapAudio&&canPlay;
    return '<div class="call-hint-row'+(tap?' call-hint-row-tap':'')+'">'+
-    (tap?'<button type="button" class="call-hint-sample" data-ui="hintAudio" data-index="'+i+'" aria-label="Слушать '+esc(x[0])+'">'+copy+'</button>':'<div>'+copy+'</div>')+
+    (tap?'<button type="button" class="call-hint-sample" data-ui="hintAudio" data-index="'+i+'" aria-label="Слушать '+esc(x[0])+'">'+copy+'</button>':'<div>'+copy+(canPlay?'':'<small class="call-hint-translation">Без записи</small>')+'</div>')+
     '<button type="button" class="call-hint-use" data-ui="hintUse" data-index="'+i+'">Ответить этим</button>'+
     (canPlay&&!tap?'<button type="button" class="call-hint-audio" data-ui="hintAudio" data-index="'+i+'" aria-label="Прослушать вариант '+(i+1)+'">🔊</button>':'')+'</div>';
   }) .join('')+'</div></dialog><form class="call-compose" hidden><label class="call-answer-label"><textarea rows="1" autocomplete="off" placeholder="Напиши по-китайски…" aria-label="Ответ панде"></textarea></label><button class="call-send" type="submit">Отправить</button><button class="call-close-compose" type="button" data-ui="dismissWrite" aria-label="Закрыть поле ввода">×</button></form><p class="call-own-line" aria-live="polite" hidden></p><p class="call-feedback" id="street-shared-feedback" role="status">'+esc(s.feedback)+'</p><button type="button" class="street-call-local-quick" data-ui="local" hidden>Распознать на устройстве (~38 МБ)</button></div><section class="street-tone-panel" aria-live="polite" hidden></section><div class="call-bottom-controls"><button type="button" class="call-bottom" data-call-mic data-ui="mic" aria-pressed="false" aria-label="Говорить"><span>Говорить</span></button><button type="button" class="call-bottom" data-call-hint data-ui="hint" aria-expanded="false">'+hintIcon+'<span>Подсказка</span></button><button type="button" class="call-bottom" data-call-end data-ui="close"><span>Завершить</span></button></div></div>';
