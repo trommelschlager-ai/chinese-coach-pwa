@@ -146,3 +146,15 @@ test('unconfirmed local and browser voice are not divided into transcript syllab
  assert.match(read('assets/panda-ai-call-tone-capture-v1.mjs'),/const target=rawOnly\?\{zh:'',rawOnly:true\}/);
  assert.match(read('assets/panda-ai-call-pilot-v1.mjs'),/Текст ещё не подтверждён/);
 });
+
+test('Android uses browser speech by default; enabling tones alone never forces local ASR',()=>{
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const core=read('assets/panda-hsk2-preview-core-v1.mjs');
+ const ui=read('assets/panda-ai-call-pilot-v1.mjs');
+ assert.match(core,/let reserveState='off'/);
+ assert.match(core,/const autoTones=singleBrowserMic&&reserveState==='on'&&!!callTone\?\.isEnabled\(\)/);
+ assert.match(core,/if\(singleBrowserMic&&reserveState==='on'&&callTone\?\.isEnabled\(\)\)/);
+ assert.match(core,/activeLesson&&!compatible\(text\)&&!expected&&!selected\.exactGreeting/);
+ assert.match(ui,/Переключить на распознавание Chrome/);
+ assert.match(ui,/Записать тоны отдельно/);
+});
