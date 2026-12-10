@@ -42,3 +42,44 @@ try{
   }finally{await context.close()}
  }
 }finally{await browser.close()}
+
+
+/* Real first lesson route, actual getUserMedia -> MediaRecorder -> decoder ->
+   worker -> rendered comparison, using Chromium's simulated microphone. */
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const dir=mkdtempSync(join(tmpdir(),'panda-mic-')),wav=join(dir,'nihao.wav');
+try{
+ execFileSync('ffmpeg',['-nostdin','-v','error','-i','assets/lesson1-xiaoxiao-v260/nihao.mp3','-ac','1','-ar','48000','-c:a','pcm_s16le','-af','apad=pad_dur=0.8',wav]);
+ const micBrowser=await chromium.launch({headless:true,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+wav]});
+ try{
+  const ctx=await micBrowser.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,permissions:['microphone'],serviceWorkers:'block'});
+  try{
+   const page=await ctx.newPage(),errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.goto(base+'/hsk1-first-v189.html',{waitUntil:'domcontentloaded'});
+   const start=page.locator('#record-start'),stop=page.locator('#record-stop'),panel=page.locator('#go-tone-comparison');
+   await start.waitFor({state:'visible',timeout:15000});
+   for(let n=0;n<2;n++){
+    await start.click();
+    await stop.waitFor({state:'visible',timeout:10000});
+    await page.waitForTimeout(2000);
+    await stop.click();
+    await panel.locator('.pg-tone-voice').first().waitFor({state:'visible',timeout:15000});
+    assert.equal(await panel.getAttribute('data-voice'),'measured');
+    assert.equal(await panel.locator('.pg-tone-guide').first().evaluate(e=>getComputedStyle(e).stroke),'rgb(34, 197, 94)');
+    assert.equal(await panel.locator('.pg-tone-voice').first().evaluate(e=>getComputedStyle(e).stroke),'rgb(96, 165, 250)');
+    assert.equal(await panel.locator('.pg-tone-error').count(),0);
+    await page.locator('#record-listen').waitFor({state:'visible',timeout:10000});
+   }
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   await page.locator('#pg-next').click();
+   await page.waitForFunction(()=>document.querySelector('#pg-counter')?.textContent.startsWith('02'),null,{timeout:10000});
+   assert.equal(await page.locator('#go-tone-comparison').isVisible(),false);
+   assert.deepEqual(errors,[]);
+   console.log('PASS: actual lesson 1, simulated microphone, repeat recording, green/blue, next step, no stale contour');
+  }finally{await ctx.close();}
+ }finally{await micBrowser.close();}
+}finally{rmSync(dir,{recursive:true,force:true});}
