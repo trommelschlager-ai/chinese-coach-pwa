@@ -26,15 +26,32 @@ export async function prepareBeginnerReserve(){
  })().catch(e=>{preparation=null;throw e;});
  return preparation;
 }
+// Bounded digital gain for analysis only. Do not treat silence as speech.
+export function prepareQuietRecognition(samples){
+ let energy=0,peak=0;
+ for(const x of samples){if(!Number.isFinite(x))return null;energy+=x*x;peak=Math.max(peak,Math.abs(x))}
+ const rms=Math.sqrt(energy/Math.max(1,samples.length));
+ if(rms<.00012||peak<.0006)return null;
+ const gain=Math.max(1,Math.min(48,.65/peak,.035/rms));
+ return gain===1?samples:Float32Array.from(samples,x=>x*gain);
+}
+// Quiet-room VAD with a conservative adaptive background floor.
+export function createQuietVoiceGate(){
+ let floor=.0005,run=0,voice=false,last=0;
+ return (rms,now,endSilenceMs)=>{
+  const threshold=Math.max(.0012,Math.min(.012,floor*3));
+  if(rms>threshold){last=now;if(++run>=2)voice=true;}
+  else{run=0;floor=.95*floor+.05*Math.min(rms,.004);}
+  return voice&&now-last>endSilenceMs;
+ };
+}
 export async function transcribeBeginnerReserve(blob){
  if(!engine||!blob?.size)return '';
  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!X)throw Error('offline-audio-unavailable');
  const decoded=await new X(1,1,16000).decodeAudioData(await blob.arrayBuffer());
  if(decoded.duration<.18||decoded.duration>12)return '';
- const samples=Float32Array.from(decoded.getChannelData(0));let energy=0,peak=0;
- for(const x of samples){energy+=x*x;peak=Math.max(peak,Math.abs(x))}
- // Reject digital silence and severely attenuated noise, not low-confidence pronunciation.
- if(Math.sqrt(energy/samples.length)<.0014||peak<.008)return '';
+ const samples=prepareQuietRecognition(Float32Array.from(decoded.getChannelData(0)));
+ if(!samples)return '';
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
  return localTranscript(result.text);
 }
@@ -50,7 +67,7 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
  };
  const cancel=()=>{settle(null);try{if(rec&&rec.state!=='inactive')rec.stop()}catch{}};
  const ready=(async()=>{
-  const p=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const p=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:false},autoGainControl:{ideal:true},channelCount:{ideal:1}}});
   p.then(x=>{if(settled)x.getTracks().forEach(t=>t.stop())}).catch(()=>{});
   let timer=0;
   try{
@@ -66,12 +83,11 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
     if(C){
      ctx=new C();const input=ctx.createMediaStreamSource(stream),meter=ctx.createAnalyser();
      meter.fftSize=1024;input.connect(meter);ctx.resume().catch(()=>{});
-     const values=new Float32Array(meter.fftSize);let run=0,voice=false,last=0;
+     const values=new Float32Array(meter.fftSize);const gate=createQuietVoiceGate();
      vadTimer=setInterval(()=>{
       meter.getFloatTimeDomainData(values);let energy=0;for(const v of values)energy+=v*v;
       const now=performance.now();
-      if(Math.sqrt(energy/values.length)>.007){last=now;if(++run>=2)voice=true;}
-      else{run=0;if(voice&&now-last>endSilenceMs)stop();}
+      if(gate(Math.sqrt(energy/values.length),now,endSilenceMs))stop();
      },55);
     }
    }catch{} // The manual stop and hard limit remain available.
