@@ -92,7 +92,7 @@ if(coverEntry.searchParams.get('entry')==='cover-start'){
  coverEntry.searchParams.delete('entry');
  try{history.replaceState(history.state,'',coverEntry)}catch{}
 }
-let audio=null,recorder=null,stream=null,recUrl=null,micBusy=false,recordChunks=[],micEpoch=0;
+let audio=null,recorder=null,stream=null,recUrl=null,micBusy=false,recordChunks=[],micEpoch=0,toneBlob=null,renderedStep=-1;
 let reviewEpoch=0,reviewDelay=0,reviewResume=null,reviewAudioComplete=null;
 const index=s=>Math.max(0,Math.min(50,Number(state.index[s])||0));
 const audioMap=window.PANDA_HSK1_NATIVE_HUMAN_V167||{};
@@ -368,13 +368,23 @@ function render(){
  stopReview();
  window.PG2_EXTRAS?.beforeRender?.();
  stopAudio();
- if(state.step!==10&&micBusy)safeStopMic();
+ if(state.step!==10&&renderedStep===10){
+  ++micEpoch;safeStopMic();toneBlob=null;
+  if(recUrl){URL.revokeObjectURL(recUrl);recUrl=null;}
+ }
+ renderedStep=state.step;
  const p=state.step;
  counter.textContent=String(p+1).padStart(2,'0')+' / 12';
  progress.setAttribute('aria-valuemax','12');
  progress.setAttribute('aria-valuenow',String(p+1));
  fill.style.width=(100*(p+1)/TOTAL)+'%';
  area.innerHTML=screens[p]();
+ if(p===10 && toneBlob && !micBusy){
+  const panel=document.createElement('div');
+  panel.className='pg-tone-compare';panel.hidden=true;panel.setAttribute('aria-live','polite');
+  area.querySelector('.pg3-recorder')?.insertAdjacentElement('afterend',panel);
+  import('./panda-go-tone-compare-v1.mjs').then(m=>m.showToneComparison(panel,'你是老师吗',toneBlob)).catch(()=>{if(panel.isConnected){panel.hidden=false;panel.textContent='Шкала тонов пока недоступна. Запись можно прослушать.';}});
+ }
  window.PG2_EXTRAS?.afterRender?.(p,area);
  if(p===11&&state.completed)window.PG2_SPEAKING?.afterRender?.();
  area.scrollTop=0;
@@ -504,11 +514,13 @@ area.addEventListener('click',async ev=>{
    feedback('Микрофон недоступен. Повтори вслух и нажми «Я произнёс фразу».');return;
   }
   try{
-   safeStopMic();const take=++micEpoch;
+   safeStopMic();const take=++micEpoch;toneBlob=null;
    stopAudio();
    await new Promise(resolve=>setTimeout(resolve,180));
    if(state.step!==10||take!==micEpoch)return;
-   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}});
+   const requestStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}});
+   if(take!==micEpoch||state.step!==10){requestStream.getTracks().forEach(t=>t.stop());return;}
+   stream=requestStream;
    const formats=['audio/webm;codecs=opus','audio/mp4','audio/webm'];
    const mime=formats.find(m=>MediaRecorder.isTypeSupported(m));
    recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
@@ -517,7 +529,7 @@ area.addEventListener('click',async ev=>{
    recorder.onstop=()=>{
     if(take!==micEpoch)return;
     const parts=recordChunks.slice();
-    if(parts.length){if(recUrl)URL.revokeObjectURL(recUrl);const raw=new Blob(parts,{type});recUrl=URL.createObjectURL(raw);window.PANDA_MIC_V236?.enhance?.(raw,recUrl,()=>recUrl,url=>{recUrl=url})}
+    if(parts.length){if(recUrl)URL.revokeObjectURL(recUrl);const raw=new Blob(parts,{type});toneBlob=raw;recUrl=URL.createObjectURL(raw);window.PANDA_MIC_V236?.enhance?.(raw,recUrl,()=>recUrl,url=>{recUrl=url})}
     if(stream){for(const track of stream.getTracks())track.stop();stream=null}
     recorder=null;micBusy=false;render();
    };

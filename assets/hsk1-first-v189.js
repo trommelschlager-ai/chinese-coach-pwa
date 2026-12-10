@@ -514,7 +514,34 @@
    return false;
   }
  }
- function render(){releaseHaoTrace();stopSound();counter.textContent=String(step+1).padStart(2,'0')+' / '+STEPS;progress.setAttribute('aria-valuenow',String(step+1));fill.style.width=(100*(step+1)/STEPS)+'%';area.innerHTML=views[step]();area.scrollTop=0;prev.disabled=step===0;next.hidden=step===STEPS-1;next.textContent=step===STEPS-2?'Завершить урок ✓':!FIRST4_PREVIEW&&step===3?'К первым словам →':'Дальше →';next.disabled=FIRST4_PREVIEW?((step===10&&!verified)||(step===12&&!!listenTarget&&!listenPassed)):((step===9&&!verified)||(step===14&&!!listenTarget&&!listenPassed));if(step===STEPS-1){if(!PREVIEW_KIND)markComplete();prev.textContent='← Назад'}save()}
+ const goToneTargets={0:'你好',1:'你',2:'好',6:'我',7:'是',8:'学生',13:'我是学生'};
+ let toneSheetStep=-1, toneBlob=null;
+ function refreshToneStep(){
+  if(PREVIEW_KIND)return;
+  const target=goToneTargets[step];
+  if(!target)return;
+  let record=area.querySelector('#record-start');
+  if(!record){
+   const sheet=area.querySelector('.sheet');
+   if(!sheet)return;
+   const mount=document.createElement('div');mount.className='pg-tone-word-recording';
+   mount.innerHTML='<div class="recorder"><button type="button" id="record-start">🎙 Повтори вслух</button><button type="button" id="record-stop" hidden>■ Стоп</button><button type="button" id="record-listen" hidden>▶ Мой голос</button></div><p class="sr-only" id="record-status" role="status"></p>';
+   sheet.append(mount);record=mount.querySelector('#record-start');
+  }
+  const panel=document.createElement('div');
+  panel.id='go-tone-comparison';panel.className='pg-tone-compare';panel.hidden=true;
+  panel.setAttribute('aria-live','polite');
+  record.closest('.recorder').insertAdjacentElement('afterend',panel);
+  if(toneBlob){
+   const replay=area.querySelector('#record-listen');if(replay&&recordUrl)replay.hidden=false;
+   showGoTones(toneBlob,target,panel);
+  }
+ }
+ function showGoTones(blob,target,panel){
+  if(!panel||!target)return;
+  import('./panda-go-tone-compare-v1.mjs').then(m=>m.showToneComparison(panel,target,blob)).catch(()=>{if(panel.isConnected){panel.hidden=false;panel.textContent='Шкала тонов пока недоступна. Запись можно прослушать.';}});
+ }
+ function render(){if(!PREVIEW_KIND && toneSheetStep!==step){if(toneSheetStep>=0)cleanupRecord();toneBlob=null;toneSheetStep=step;}releaseHaoTrace();stopSound();counter.textContent=String(step+1).padStart(2,'0')+' / '+STEPS;progress.setAttribute('aria-valuenow',String(step+1));fill.style.width=(100*(step+1)/STEPS)+'%';area.innerHTML=views[step]();refreshToneStep();area.scrollTop=0;prev.disabled=step===0;next.hidden=step===STEPS-1;next.textContent=step===STEPS-2?'Завершить урок ✓':!FIRST4_PREVIEW&&step===3?'К первым словам →':'Дальше →';next.disabled=FIRST4_PREVIEW?((step===10&&!verified)||(step===12&&!!listenTarget&&!listenPassed)):((step===9&&!verified)||(step===14&&!!listenTarget&&!listenPassed));if(step===STEPS-1){if(!PREVIEW_KIND)markComplete();prev.textContent='← Назад'}save()}
  function advance(){if(FIRST4_PREVIEW){if((step===10&&!verified)||(step===12&&listenTarget&&!listenPassed))return}else{if(step===9&&!verified)return;if(step===14&&listenTarget&&!listenPassed)return}if(step<STEPS-1){if(FIRST4_PREVIEW&&step===0)cleanupRecord();else if(step===13)stopRecord();step++;render()}}
  prev.addEventListener('click',()=>{if(step>0){if(step===13)stopRecord();step--;render()}});
  next.addEventListener('click',advance);
@@ -578,19 +605,28 @@
    if(FIRST4_PREVIEW)btn.disabled=true;
    try{
     cleanupRecord();
-    try{stream=await navigator.mediaDevices.getUserMedia({audio:{
+    stopSound();
+    toneBlob=null;
+    const panel=area.querySelector('#go-tone-comparison');
+    if(panel){panel.replaceChildren();panel.hidden=true;}
+    const attempt=recordEpoch, target=goToneTargets[step];
+    let requestStream;
+    try{requestStream=await navigator.mediaDevices.getUserMedia({audio:{
      echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1
-    }})}catch{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+    }})}catch{requestStream=await navigator.mediaDevices.getUserMedia({audio:true})}
+    if(attempt!==recordEpoch||!btn.isConnected){requestStream.getTracks().forEach(t=>t.stop());return;}
+    stream=requestStream;
     const types=['audio/webm;codecs=opus','audio/mp4','audio/webm'];
     const mime=types.find(type=>MediaRecorder.isTypeSupported?.(type));
     recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
-    const chunks=[],epoch=recordEpoch;
+    const chunks=[],epoch=recordEpoch, mimeType=recorder.mimeType;
     recorder.ondataavailable=ev=>{if(ev.data.size)chunks.push(ev.data)};
     recorder.onstop=async()=>{
      if(!chunks.length||epoch!==recordEpoch)return;
      const status=document.querySelector('#record-status');
      if(status)status.textContent='Выравниваю громкость записи';
-     const raw=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+     const raw=new Blob(chunks,{type:mimeType||'audio/webm'});
+     if(panel?.isConnected&&target){toneBlob=raw;showGoTones(raw,target,panel);}
      const processed=await levelRecording(raw);
      if(epoch!==recordEpoch)return;
      if(recordUrl)URL.revokeObjectURL(recordUrl);
