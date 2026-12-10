@@ -1,0 +1,25 @@
+/* Keep the entire HSK1 cover within the actually visible Android viewport. */
+@media (max-width:620px) and (min-height:430px) {
+  html.go-hsk1-viewport:has(.go-first-page:not([hidden])),
+  html.go-hsk1-viewport body:has(.go-first-page:not([hidden])) {
+    overflow:clip;
+    overscroll-behavior:none;
+  }
+  html.go-hsk1-viewport .go-first-page:not([hidden]) {
+    height:var(--go-cover-visible-height,100svh);
+    min-height:0;
+    grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;
+    padding-top:max(8px,env(safe-area-inset-top));
+    padding-bottom:max(10px,env(safe-area-inset-bottom));
+    gap:clamp(4px,.9svh,8px);
+  }
+  html.go-hsk1-viewport.go-hsk1-compact .go-first-page:not([hidden]) {
+    gap:4px;
+    padding-inline:clamp(10px,4vw,24px);
+  }
+  html.go-hsk1-viewport.go-hsk1-compact .go-first-page .gf-head {gap:5px}
+  html.go-hsk1-viewport.go-hsk1-compact .go-first-page .gf-control {width:34px;height:34px}
+  html.go-hsk1-viewport.go-hsk1-compact .go-first-page .gf-progress {height:6px}
+  html.go-hsk1-viewport.go-hsk1-compact .go-first-page .gf-start {min-height:44px}
+  html.go-hsk1-viewport.go-hsk1-compact .go-first-page .gf-plan {padding-block:5px}
+}
