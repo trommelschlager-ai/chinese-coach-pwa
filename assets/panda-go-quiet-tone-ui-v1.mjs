@@ -181,6 +181,13 @@ async function mount(){
   const wrap=el('div','pgc-phrase-pitch');wrap.append(svg);return wrap;
  }
 
+ function comparisonTarget(text){
+  if(!text)return null;
+  const exact=callToneTarget(text);
+  if(exact)return exact;
+  const item=guidedHsk1Replies.find(item=>replyKey(item.zh)===replyKey(text));
+  return item?.syllables?.length?{zh:item.zh,syllables:item.syllables.map(x=>({...x,lexical:x.expected}))}:null;
+ }
  function renderFirstLessonToneComparison(result,prompt,heard,active){
   const examples=guidedHsk1HintsFor(prompt||'');
   const hint=examples[0]||classicHintsFor(prompt||'').find(item=>item.syllables?.length||callToneTarget(item.zh));
