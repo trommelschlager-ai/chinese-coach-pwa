@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {prepareCallToneAudio} from '../assets/panda-ai-call-tone-targets-v1.mjs';
-import {prepareQuietRecognition,createQuietVoiceGate,beginnerSpeechCandidate,createHandsFreeCallGate} from '../assets/panda-ai-beginner-speech-v1.mjs';
+import {prepareQuietRecognition,createQuietVoiceGate,beginnerSpeechCandidate,createHandsFreeCallGate,familySizeSpeechCandidate} from '../assets/panda-ai-beginner-speech-v1.mjs';
 const rate=16000;
 const tone=(amp)=>Float32Array.from({length:rate},(_,i)=>amp*Math.sin(2*Math.PI*(185*i/rate+22*(i/rate)**2)));
 test('quiet voice gets bounded digital gain for pitch and recognition',()=>{
@@ -130,4 +130,19 @@ test('Street quiet voice contour is measured without awarding a grade',async()=>
   self.onmessage({data:{text:'你好',sampleRate:rate,samples:new Float32Array(rate)}});
   assert.equal(messages.at(-1).status,'unavailable');
  }finally{delete globalThis.self}
+});
+
+test('family answer uses a genuine ASR alternative, never an assumed number',()=>{
+ const q='你家有几口人？',bad={transcript:'第二个狗身',confidence:.42},good={transcript:'三口人',confidence:.4};
+ assert.equal(familySizeSpeechCandidate([bad,good],q).text,'三口人');
+ assert.equal(familySizeSpeechCandidate([bad,good],q).recovered,true);
+ assert.equal(familySizeSpeechCandidate([bad],q),null);
+ assert.equal(familySizeSpeechCandidate([bad,good],'你好吗？'),null);
+ assert.equal(familySizeSpeechCandidate([{transcript:'四口人',confidence:.4},good],q),null);
+});
+test('unconfirmed local and browser voice are not divided into transcript syllables',()=>{
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ assert.match(read('assets/panda-hsk2-preview-core-v1.mjs'),/retainDraftAudio\(blob\);\s*if\(!auto\|\|wasWarm\)callTone\?\.fromRecording\(blob,'',\{rawOnly:true\}\)/);
+ assert.match(read('assets/panda-ai-call-tone-capture-v1.mjs'),/const target=rawOnly\?\{zh:'',rawOnly:true\}/);
+ assert.match(read('assets/panda-ai-call-pilot-v1.mjs'),/Текст ещё не подтверждён/);
 });
