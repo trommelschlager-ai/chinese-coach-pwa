@@ -149,7 +149,7 @@ if(b.dataset.xiTone!==undefined){
  const toneIndex=Number(b.dataset.xiTone);
  if(lesson!==1||!Number.isInteger(toneIndex)||toneIndex<0||toneIndex>3)return;
  stopVoice();const requested=voiceSeq;
- try{const {xiAudio}=await import('./panda-street-xi-yunjian-v1.mjs');if(b.isConnected&&requested===voiceSeq)play('',xiAudio[toneIndex]);}
+ try{const {xiAudio}=await import('./panda-street-xi-yunjian-v1.mjs?v=checked-takes-v2');if(b.isConnected&&requested===voiceSeq)play('',xiAudio[toneIndex]);}
  catch(_){if(b.isConnected&&requested===voiceSeq)msg('Не удалось включить образец. Нажми ещё раз.');}
  return;
 }
