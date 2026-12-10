@@ -18,6 +18,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install independent Praat reference
+        run: python -m pip install 'numpy==2.2.6' 'praat-parselmouth==0.4.6'
       - name: Install audio decoder if missing
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
@@ -28,4 +33,4 @@ jobs:
       - run: |
           node --check assets/hsk1-first-v189.js
           node --check assets/panda-go-tone-compare-yin-v1.mjs
-          node --test tests/panda-go-lesson1-yin.test.mjs
+          PANDA_PRAAT_REPLAY=1 node --test tests/panda-go-lesson1-yin.test.mjs
