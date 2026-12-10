@@ -56,10 +56,10 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
   }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target.zh,reason:'decode-or-worker',manual,referenceOnly})}
   finally{if(context)try{await context.close()}catch{}}
  }
- function finish(text,confidence,referenceOnly=false,manual=referenceOnly){
+ function finish(text,confidence,referenceOnly=false,manual=referenceOnly,rawOnly=false){
   const s=active;active=null;
   if(!s){if(enabled&&result.status!=='unavailable')publish('unavailable',{reason:'empty-recording'});return;}
-  const target=callToneTarget(text,{fallback:!referenceOnly});
+  const target=rawOnly?{zh:'',rawOnly:true}:callToneTarget(text,{fallback:!referenceOnly});
   // Preserve the measured audio even when ASR is uncertain; do not claim its text is verified.
   referenceOnly=referenceOnly||!Number.isFinite(confidence)||confidence<.85;
   if(!target){s.discard=true;release(s);publish('unavailable',{reason:'unsupported-phrase'});return}
