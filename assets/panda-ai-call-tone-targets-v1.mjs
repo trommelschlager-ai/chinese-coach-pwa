@@ -41,10 +41,26 @@ export function callToneGuide(s,index,count){
  if(s.expected===4)return [3,2,0,-2,-3];
  return null;
 }
+// Full-resolution measured points. All syllables share the same utterance baseline.
+export function callMeasuredCurve(points,start,end,baseline){
+ if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||!(baseline>0))return [];
+ const voiced=points.filter(p=>Number.isFinite(p.t)&&p.t>=start&&p.t<end&&Number.isFinite(p.hz)&&p.hz>0);
+ if(voiced.length<4||voiced.at(-1).t-voiced[0].t<.025)return [];
+ return voiced.map((p,i)=>[(p.t-start)/(end-start),12*Math.log2(p.hz/baseline),i===0||!!p.break||p.t-voiced[i-1].t>.025]);
+}
 export function callToneResult(target,analysis){
  const measured=analysis?.status==='candidate'&&analysis.syllables?.length===target.syllables.length&&analysis.syllables.every((x,i)=>x.token===target.syllables[i].han);
- const syllables=target.syllables.map((s,i)=>({...s,guide:callToneGuide(s,i,target.syllables.length),grade:null,shape:measured&&Array.isArray(analysis.syllables[i].contour?.shape)?analysis.syllables[i].contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null}));
- return {status:syllables.some(s=>s.shape?.some(Number.isFinite))?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:'estimated',canAffectProgress:false};
+ const points=Array.isArray(analysis?.points)?analysis.points:[];
+ const hz=points.filter(p=>Number.isFinite(p.hz)&&p.hz>0).map(p=>p.hz).sort((a,b)=>a-b);
+ const baseline=hz.length?Math.sqrt(hz[Math.floor((hz.length-1)/2)]*hz[Math.floor(hz.length/2)]):0;
+ const syllables=target.syllables.map((s,i)=>{
+  const a=measured?analysis.syllables[i]:null;
+  const curve=a?callMeasuredCurve(points,a.start,a.end,baseline):[];
+  return {...s,guide:callToneGuide(s,i,target.syllables.length),grade:null,
+   curve,voicedFrames:curve.length,
+   shape:a&&Array.isArray(a.contour?.shape)?a.contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null};
+ });
+ return {status:syllables.some(s=>s.curve.length)?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:'estimated',canAffectProgress:false};
 }
 
 // Compensate for quiet device gain, not pitch. Keep raw diagnostic level separate.
