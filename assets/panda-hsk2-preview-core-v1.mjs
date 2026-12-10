@@ -1,3 +1,4 @@
+import {createBrowserChatIntegration} from '../experiments/panda-brain-v3/chat-integration.mjs';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
@@ -62,8 +63,9 @@ function playCallLine(line,kind){
 // Standard home entry uses reviewed free chat; semantic=0 is an explicit rollback route.
 const semanticRequested=dayParams.get('semantic')!=='0'&&!['practice','scenario','from','topic','lesson'].some(k=>dayParams.has(k));
 let semanticPilot=null,semanticMetadata=null,semanticContinues=false,expressionSequence=0;
+const brainChat=createBrowserChatIntegration();
 const semanticFreeChat=()=>!!semanticPilot&&!state.dayMode&&entry.beginnerGreeting&&hsk2?.id===101&&hsk2.openChat===true&&state.mode==='nonstop';
-function resetSemanticPilot(){semanticPilot?.reset();semanticContinues=false;state.fullAnswer=null;}
+function resetSemanticPilot(){brainChat?.cancel();semanticPilot?.reset();semanticContinues=false;state.fullAnswer=null;}
 function observeSemanticPanda(line,owned=line?.analysis?.semanticPilot===true){
  if(semanticFreeChat())semanticPilot.observePanda({hanzi:line.hanzi||line.panda,pinyin:line.pinyin,ru:line.ru},{continuesLearnerTurn:semanticContinues,legacyFamily:!owned});
  semanticContinues=false;
@@ -387,7 +389,7 @@ function respondIndependentNatural(input){
  note(natural.message);
  return true;
 }
-function submitHSK2(input){
+function submitHSK2(input,source='speech'){
  // "Своя фраза" is conversation, not a scored HSK2 quiz.
  if(hsk2.openChat){
   const out=replyHSK2(input,hsk2.id,hsk2.index,true,hsk2.context);
@@ -396,6 +398,7 @@ function submitHSK2(input){
   if(out.kind==='unknown')fallback=answerLive(input,{allowed:state.allowed,topic:conversation.id,prompt:null,curriculum,date:new Date(),turn:state.turns,profile:state.profile});
   const known=out.spoken||knownHSK2(input);
   const spoken=fallback?.spoken?.known?fallback.spoken:known?{known:true,pinyin:known.pinyin||null,translation:known.ru||known.translation||null}:null;
+  const finishLocal=()=>{
   learner(input,spoken);
   state.turns=(state.turns||0)+1;
   let reply=fallback?.reply||(['example','variant'].includes(out.kind)?
@@ -412,7 +415,19 @@ function submitHSK2(input){
   note(out.kind==='unknown'&&!fallback?.reply?
    'Пока нет проверенного ответа на эту формулировку. Попробуй проще или другое выражение. Тоны не проверялись.':
    'Продолжай разговор своими словами. Тоны произношения не оценивались.');
-  return;
+  };
+  if(brainChat&&!callPilot&&!state.dayMode&&out.kind==='unknown'&&!fallback?.reply&&!spoken?.known){
+   const topic=hsk2,previous=state.history.at(-1),turn=state.turns,requestEpoch=epoch;
+   const isCurrent=()=>!document.hidden&&hsk2===topic&&hsk2.openChat&&state.mode==='nonstop'&&state.history.at(-1)===previous&&state.turns===turn&&epoch===requestEpoch;
+   if(brainChat.start({unsupported:true,mode:'free-chat',source,confidence:state.confidence,text:input,history:state.history,isCurrent,
+    loading:()=>note('Проверяем новую фразу…'),fallback:finishLocal,apply:({answer})=>{
+     learner(input,{known:true,pinyin:answer.learner.pinyin,translation:answer.learner.ru,uncertain:true,toneVerified:false});
+     state.turns++;state.awaitQuestion=true;
+     say(answer.reply,false,{kind:'model-pilot',toneVerified:false});
+     note('Ответ ИИ · не проверен редактором. '+(answer.corrected?'Возможный вариант: '+answer.corrected.hanzi+' · ':'')+answer.explanationRu);
+    }}))return;
+  }
+  finishLocal();return;
  }
  const t=getTopic(hsk2.id),q=t.questions[hsk2.index],prior=state.display,out=replyHSK2(input,hsk2.id,hsk2.index,hsk2.done,hsk2.context);
  // Origin-question wildcard used to accept any 我是… as a nationality.
@@ -451,7 +466,8 @@ function continueMovie(line){
  say(hsk2Line(line));
  note('Продолжаем разговор. Тоны не оценивались.');
 }
-function submit(raw){
+function submit(raw,source='speech'){
+ brainChat?.cancel();
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
  const pending=state.fullAnswer;
@@ -726,7 +742,7 @@ function submit(raw){
    }
   }
  }
- if(hsk2){submitHSK2(input);return;}
+ if(hsk2){submitHSK2(input,source);return;}
  if(state.dayMode){
   if(state.dayDone){note('Тренировка завершена. Вернись к уроку или выбери обычные диалоги.');return;}
   // Keep reviewed grammar corrections available inside the HSK2 day dialogue.
@@ -1093,7 +1109,7 @@ function openAskPandaGuide(){
 }
 $('ask-panda-open').addEventListener('click',openAskPandaGuide);
 
-$('message-form').addEventListener('submit',e=>{e.preventDefault();callTone?.unavailable('text-only');state.confidence=null;submit($('message').value)});
+$('message-form').addEventListener('submit',e=>{e.preventDefault();callTone?.unavailable('text-only');state.confidence=null;submit($('message').value,'typed')});
 $('mic').addEventListener('click',startRecognition);$('speech-allow').addEventListener('click',()=>{state.speechConsent=true;$('speech-dialog').close();startRecognition()});
 $('hear').addEventListener('click',()=>play());$('speed-toggle').addEventListener('click',()=>{state.slow=!state.slow;$('speed-toggle').textContent=state.slow?'🐢 0,8×':'▶ 1×';$('speed-toggle').setAttribute('aria-pressed',String(state.slow));if(audio)audio.playbackRate=state.slow?.8:1});
 $('mode-short').addEventListener('click',()=>setMode('short'));$('mode-nonstop').addEventListener('click',()=>setMode('nonstop'));
@@ -1181,7 +1197,7 @@ window.PandaApprovedBridge337={
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
  setMode:mode=>{if(mode==='short'||mode==='nonstop')setMode(mode)},
- send:value=>{callTone?.unavailable('text-only');return submit(value)},mic:()=>startRecognition(),note:text=>note(text)
+ send:value=>{callTone?.unavailable('text-only');return submit(value,'typed')},mic:()=>startRecognition(),note:text=>note(text)
 };
 
 const opening={hanzi:'你好！',pinyin:'Nǐ hǎo!',ru:'Привет!',audioKey:'你好'};
