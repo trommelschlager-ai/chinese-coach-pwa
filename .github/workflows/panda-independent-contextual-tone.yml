@@ -1,0 +1,28 @@
+name: Panda independent contextual tone diagnostic
+on:
+  push:
+    paths:
+      - 'experiments/panda-single-tone-red-gate/yali-independent.py'
+      - 'experiments/panda-single-tone-red-gate/replay-yali.mjs'
+      - '.github/workflows/panda-independent-contextual-tone.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent-context:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned analysis dependencies
+        run: python -m pip install numpy==2.2.6 praat-parselmouth==0.4.6 huggingface_hub==0.34.4
+      - name: Independent contextual tone evaluation, no audio publication
+        run: |
+          python experiments/panda-single-tone-red-gate/yali-independent.py "$RUNNER_TEMP/yali-tracks.json" "$RUNNER_TEMP/yali-cache"
+          node experiments/panda-single-tone-red-gate/replay-yali.mjs "$RUNNER_TEMP/yali-tracks.json"
