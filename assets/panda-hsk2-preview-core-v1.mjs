@@ -78,7 +78,7 @@ let reserveAction=false;
 let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0,skipCallToneOnce=false,callSpeechDraft=null,callSpeechDraftId=0,callSpeechLast="";
 const callTone=callPilot&&dayParams.get('tone')!=='0'?createCallToneCapture({gradeEnabled:lessonCall.level===1&&lessonCall.lesson===1}):null;
 if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent='На Android с включёнными тонами одна запись используется и для графика, и для распознавания на устройстве (первая загрузка около 38 МБ). В обычном режиме браузер может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
-let callConnected=false,callSeq=0,callRate=1,callSinkId='';
+let callConnected=false,callSeq=0,callRate=1,callSinkId='',callSubmittedTurns=0;
 let callVoice=null,callHints=null,callUtterance=null;
 if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2')}catch{}}
 if(callPilot){try{const {createClassicCallVoice}=await import('./panda-ai-call-voice-v1.mjs?v=3');callVoice=createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onUtterance:line=>{callUtterance=line},onState:kind=>{document.documentElement.dataset.callVoice=kind}})}catch{document.documentElement.dataset.callVoice='unavailable'}}
@@ -500,6 +500,7 @@ function isExpectedNoviceReply(text){
 }
 function submit(raw){
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
+ if(callPilot)callSubmittedTurns++;
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
  if(lessonRound){submitLessonRound(input);return;}
  // Explicitly enabled private memory may answer exact reviewed inputs in free
@@ -1069,7 +1070,7 @@ async function startLocalCallVoice(auto=false){
  }
 }
 function cancelStandaloneTone(){clearTimeout(standaloneToneTimer);standaloneToneTimer=0;}
-async function startRecognition(skipTone=false){
+async function startRecognition(skipTone=false,handsFree=false){
  cancelStandaloneTone();
  if(callPilot&&!callConnected)return;
  if(localCallTask){if(state.active){if(localCallTask.ready)localCallTask.capture.stop();}else note('Разбираю запись на устройстве…');return;}
@@ -1077,7 +1078,7 @@ async function startRecognition(skipTone=false){
  if(callPilot&&(reserveState==='on'||autoTones)){
   if(!state.speechConsent){$('speech-dialog').showModal();return;}
   if(window.isSecureContext===false){showMicRecovery('Для микрофона нужен HTTPS.');return;}
-  return startLocalCallVoice(autoTones);
+  return startLocalCallVoice(autoTones||handsFree);
  }
  if(state.active){
    if(callPilot&&finalizeSpeech){finalizeSpeech();return;}
@@ -1379,7 +1380,7 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({reserve:()=>reserveState,offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
+ callPilot:callPilot?Object.freeze({submittedTurns:()=>callSubmittedTurns,autoReady:()=>callConnected&&state.speechConsent&&!state.active&&!localCallTask&&!audio&&!callVoice?.isBusy()&&!callSpeechDraft&&!standaloneToneTimer&&!document.hidden&&!document.querySelector('dialog[open]')&&$('speech-recovery').hidden&&!['recording','processing'].includes(callTone?.snapshot()?.status)&&!(state.dayMode?state.dayDone:state.done),autoMic:()=>startRecognition(false,true),reserve:()=>reserveState,offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
  if(callConnected)return;
  callConnected=true;
  if(singleBrowserMic&&callTone?.isEnabled()){
