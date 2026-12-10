@@ -38,3 +38,7 @@ jobs:
         run: |
           python experiments/panda-single-tone-red-gate/praat-tracks.py "$RUNNER_TEMP/tone-perfect" "$RUNNER_TEMP/praat-tracks.json"
           node experiments/panda-single-tone-red-gate/replay-praat.mjs "$RUNNER_TEMP/praat-tracks.json"
+      - name: Compare calibrated and fixed pitch ranges on disjoint clips
+        run: |
+          python experiments/panda-single-tone-red-gate/calibrated-tracks.py "$RUNNER_TEMP/tone-perfect" "$RUNNER_TEMP/praat-tracks.json" "$RUNNER_TEMP/calibrated-tracks.json"
+          node experiments/panda-single-tone-red-gate/replay-calibrated.mjs "$RUNNER_TEMP/calibrated-tracks.json"
