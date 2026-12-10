@@ -230,13 +230,13 @@ function word(hz){
  '<span class="pg3-py">'+escapeHtml(py)+'</span><span class="pg3-ru">'+escapeHtml(ru)+'</span>'+
  audioButton(hz,'▶ Слушать')+'</article>';
 }
-function questionBlock(step){
+function questionBlock(step, includeAudio=true){
  const seq=prompts[step],pos=index(step);
  if(pos>=seq.length)return '';
  const q=seq[pos];
  return '<div class="pg3-question"><p class="pg3-small">Задание '+(pos+1)+' из '+seq.length+'</p>'+
  '<h2>'+escapeHtml(q.q)+'</h2>'+
- (q.sound?audioButton(q.sound,'▶ Послушать запись',q.role||'female'):'')+
+ (includeAudio&&q.sound?audioButton(q.sound,'▶ Послушать запись',q.role||'female'):'')+
  '<div class="pg3-answers">'+q.a.map((answer,i)=>
  '<button type="button" data-answer="'+i+'"'+(step===4&&listenUnlockedKey!==step+'-'+pos?' disabled':'')+'>'+escapeHtml(answer)+'</button>').join('')+'</div>'+
  '<p class="pg3-feedback" data-feedback role="status"></p></div>';
@@ -327,7 +327,7 @@ const screens=[
   '<p class="pinyin">Wǒ shì lǎoshī.</p><p class="translation">Я учитель.</p>'+
   audioButton('我是老师。','▶ Слушать предложение')+
   '<div class="pg3-note">我 — я · 是 — являюсь · 老师 — учитель</div>'+
-  questionBlock(5)+'</div>',
+  questionBlock(5,false)+'</div>',
  ()=>head('ПРАКТИКА','Собери утверждение','Три предложения из уже знакомых слов.')+
   buildSheet(6),
  ()=>head('НОВОЕ СЛОВО · 4/4','Как задать вопрос?','Новая частица 吗 (ma).')+
