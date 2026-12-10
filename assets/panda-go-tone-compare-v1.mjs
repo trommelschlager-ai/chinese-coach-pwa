@@ -48,7 +48,7 @@ function render(panel,text,result){
   } else if(hasVoice){
     panel.append(cell(result.pitch,false),make('p','pg-tone-note','Общая линия записи: слоги не удалось надёжно разделить. Без оценки.'));
   } else {
-    panel.append(make('p','pg-tone-note','Не удалось выделить голос. Попробуй говорить ближе к микрофону и запиши ещё раз.'));
+    panel.append(make('p','pg-tone-note',result.reason==='duration'?'Для графика нужна короткая запись: одно слово или фраза до 12 секунд.':'Не удалось выделить голос. Попробуй говорить ближе к микрофону и запиши ещё раз.'));
   }
 }
 async function analyze(blob,count){
@@ -79,5 +79,16 @@ export async function showToneComparison(panel,text,blob){
       result=await analyses.get(blob);
     }else result={reason:'quiet'};
   }catch{result={reason:'analysis'};}
-  if(panel.isConnected&&takes.get(panel)===take)render(panel,text,result);
+  if(panel.isConnected&&takes.get(panel)===take){
+    render(panel,text,result);
+    // Reveal a new comparison without scrolling the page or moving the navigation bar.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(!panel.isConnected||takes.get(panel)!==take)return;
+      const stage=panel.closest('#pg-content');
+      if(!stage||getComputedStyle(stage).overflowY==='clip')return;
+      const frame=stage.getBoundingClientRect(),box=panel.getBoundingClientRect();
+      const gap=box.bottom-frame.bottom+9;
+      if(gap>0)stage.scrollTop+=box.height<=frame.height-18?gap:Math.max(0,box.top-frame.top-7);
+    }));
+  }
 }
