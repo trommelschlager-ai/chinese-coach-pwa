@@ -1,4 +1,4 @@
-import {dedicatedCourseHintAudio} from './panda-go-call-hints-v1.mjs?v=20261210';
+import {dedicatedCourseHintAudio} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 // User-supplied Xiaoxiao recordings, 2026-12-04; classic-call examples only.
 export const CLASSIC_HINT_AUDIO=Object.freeze([
   {

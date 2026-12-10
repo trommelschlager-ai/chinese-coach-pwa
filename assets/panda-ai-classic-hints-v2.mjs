@@ -1,4 +1,4 @@
-import {matchCourseHint,courseHintsFor} from './panda-go-call-hints-v1.mjs?v=20261210';
+import {matchCourseHint,courseHintsFor} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 // Reviewed, exact question-specific suggestions for the two classic call pilots.
 // Pinyin is dictionary-style with lexical tones; common 一/不 sandhi where shown.
 // Difficulty labels are relative to the question, not formal CEFR certification.

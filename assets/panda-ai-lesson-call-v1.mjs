@@ -1,4 +1,4 @@
-import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=20261210';
+import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 // Canonical ordinary Panda Go lessons only. No arbitrary redirect URLs or Street route.
 const HSK1=['hsk1-first-v189.html','hsk1-second-v203.html','hsk1-third-v212.html','hsk1-fourth-v214.html','hsk1-fifth-v227.html','hsk1-family-v231.html','hsk1-weather-v231.html'];
 const THEMES=['Мой распорядок дня','Работа и учёба','Хобби','В городе','Транспорт','В кафе','Покупки','Друзья и встречи','Вчера и опыт','Планы'];
