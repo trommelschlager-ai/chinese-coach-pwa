@@ -1,0 +1,29 @@
+/* Decorative changes only, limited to the seven classic Panda Go HSK1 covers. */
+body :is(#go-first-approved,#go-second-approved,.go-more-page[data-cover-lesson]) .gf-plan h2 {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+body :is(#go-first-approved,#go-second-approved,.go-more-page[data-cover-lesson]) .gf-plan h2::after {
+  content:"";
+  flex:0 0 clamp(25px,7vw,35px);
+  aspect-ratio:1;
+  background:url('./summary-clipboard.svg') center / contain no-repeat;
+}
+body :is(#go-first-approved,#go-second-approved,.go-more-page[data-cover-lesson]) .gf-plan li::before {
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 15px;
+  width:15px;
+  height:15px;
+  box-sizing:border-box;
+  border-radius:50%;
+  background:linear-gradient(145deg,#be69f3,#8533d8);
+  color:#fff;
+  font-size:10px;
+  line-height:1;
+  box-shadow:0 1px 3px #8840d243;
+  align-self:flex-start;
+  margin-top:1px;
+}
