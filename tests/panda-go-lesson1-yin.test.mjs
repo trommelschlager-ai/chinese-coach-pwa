@@ -144,3 +144,16 @@ test('same-syllable course tone contrast diagnostic; no grading',t=>{
  assert.equal(contourDistance(null,Array(21).fill(0)),null);
  assert.equal(contourDistance(Array(21).fill(null),Array(21).fill(0)),null);
 });
+
+
+import {readFileSync} from 'node:fs';
+test('YIN pilot palette is scoped and never claims a pronunciation error',()=>{
+ const moduleText=readFileSync(new URL('../assets/panda-go-tone-compare-yin-v1.mjs',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../assets/panda-go-tone-compare-v1.css',import.meta.url),'utf8');
+ assert.match(moduleText,/dataset\.tonePalette='yin'/);
+ assert.match(moduleText,/Образец · схема тона/);
+ assert.match(moduleText,/Твой голос · запись/);
+ assert.match(css,/\[data-tone-palette="yin"\] \.pg-tone-guide\{stroke:#22c55e/);
+ assert.match(css,/\[data-tone-palette="yin"\] \.pg-tone-voice\{stroke:#60a5fa/);
+ assert.doesNotMatch(moduleText,/classifyCallTone|gradeEligible|pg-tone-error/);
+});
