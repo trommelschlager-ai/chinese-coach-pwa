@@ -1175,7 +1175,7 @@ async function startRecognition(skipTone=false){
   }
   clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);
    const freeConversation=!state.dayMode&&(!hsk2||hsk2.openChat||(entry.beginnerGreeting&&hsk2.id===101));
-   const greetingContext=noviceCall&&!lessonRound&&(state.step===0||isBeginnerGreeting(current()?.hanzi||current()?.panda));
+   const greetingContext=callPilot&&!lessonRound&&((noviceCall&&state.step===0)||isBeginnerGreeting(current()?.hanzi||current()?.panda));
    const activeLesson=lessonQuestion(), top=result?.[0]?.transcript||'';
    // Use a real browser alternative only. Prefer the primary if it is a
    // valid reply, and ask for confirmation on any recovered alternative.
