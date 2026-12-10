@@ -6,6 +6,8 @@ on:
       - 'assets/hsk1-first-v189.js'
       - 'hsk1-first-v189.html'
       - 'tests/panda-go-lesson1-yin.test.mjs'
+      - 'assets/panda-go-tone-compare-v1.css'
+      - 'scripts/qa-panda-go-yin-palette.mjs'
       - '.github/workflows/panda-go-lesson1-yin.yml'
   workflow_dispatch:
 permissions:
@@ -34,3 +36,22 @@ jobs:
           node --check assets/hsk1-first-v189.js
           node --check assets/panda-go-tone-compare-yin-v1.mjs
           PANDA_PRAAT_REPLAY=1 node --test tests/panda-go-lesson1-yin.test.mjs
+
+  mobile-renderer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/panda-yin-http.log 2>&1 &
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:4173/assets/panda-go-tone-compare-yin-v1.mjs >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/qa-panda-go-yin-palette.mjs
