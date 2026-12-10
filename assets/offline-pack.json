@@ -4290,6 +4290,18 @@
     "./assets/panda-ai-call-tone-targets-v1.mjs?v=5",
     "./assets/panda-ai-call-tone-worker-v1.mjs?v=6",
     "./assets/panda-ai-garden-v2.css?v=2",
-    "./assets/panda-hsk2-preview-ui-v1.mjs?v=548"
+    "./assets/panda-hsk2-preview-ui-v1.mjs?v=548",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=go-learned-hints-v2",
+    "./assets/panda-ai-garden-v3.mjs?v=3",
+    "./assets/panda-go-call-hints-v1.mjs?v=go-learned-hints-v2",
+    "./assets/panda-call-beginner-replies-v1.mjs",
+    "./assets/panda-call-mic-recovery-v1.mjs",
+    "./assets/panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2",
+    "./assets/panda-ai-call-tone-targets-v1.mjs?v=3",
+    "./assets/panda-ai-call-hint-audio-v1.mjs?v=go-learned-hints-v2",
+    "./assets/panda-cross-character-memory-v1.mjs",
+    "./assets/panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2",
+    "./assets/panda-ai-call-voice-v1.mjs?v=3",
+    "./assets/panda-ai-call-tone-targets-v1.mjs?v=4"
   ]
 }
