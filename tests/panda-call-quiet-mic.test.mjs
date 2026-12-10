@@ -104,3 +104,15 @@ test('Panda Go call wires hands-free consent, draft, playback and visibility gua
  assert.match(ui,/handsFree\.next\(.*!details\.open.*!draft\?\.text.*autoReady/);
  assert.match(ui,/if\(document\.hidden\)\{handsFree\.disarm\(\)/);
 });
+
+test('Street shared call uses quiet capture and one-shot hands-free handoff',()=>{
+ const ui=readFileSync(new URL('../assets/panda-street-call-rollout-v1.js',import.meta.url),'utf8');
+ assert.match(ui,/panda-ai-beginner-speech-v1\.mjs\?v=7/);
+ assert.match(ui,/recordBeginnerReserve\(\{autoStop:settings\.handsFree&&settings\.handsArmed,endSilenceMs:1100\}\)/);
+ assert.match(ui,/current\.nextMic=!!\(current\.handsFree&&current\.handsArmed\)/);
+ assert.match(ui,/if\(!accepted\|\|root===node\)current\.nextMic=false/);
+ assert.match(ui,/if\(settings\.nextMic\)\{\s*settings\.nextMic=false/);
+ assert.match(ui,/!rec&&!capture&&!loading&&\(!playing\|\|playing\.ended\)&&!hintDialog\.open/);
+ assert.match(ui,/clearInterval\(autoTimer\);\$\('\[data-ui=mic\]'\)\.click\(\)/);
+ assert.match(ui,/document\.hidden&&node\?\.dataset\.callPhase==='active'.*cancelMic\(\)/);
+});
