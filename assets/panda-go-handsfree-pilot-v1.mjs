@@ -13,6 +13,9 @@ const guidedHsk1Questions=hsk1&&route.kind==='guided'?lessonCallQuestions(route)
 const acceptedGuidedHints=question=>guidedHsk1HintsFor(question.hanzi).filter(item=>acceptsLessonReply(question,item.zh));
 const guidedHsk1Replies=guidedHsk1Questions.flatMap(acceptedGuidedHints);
 const replyKey=value=>String(value??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+function openingGreetingSuggestion(level,lesson,current,heard){
+ return level===1&&Number(lesson)===1&&replyKey(current)==='你好'&&/^(?:到时候好|到時候好)$/.test(replyKey(heard))?'早上好':'';
+}
 const tonePilot=!!route&&params.get('tone')!=='0';
 if(route)mount();
 async function mount(){
@@ -126,8 +129,10 @@ async function mount(){
  `;
  document.head.append(draftCss);
  confirmVoice.onclick=()=>{
-  const b=bridge(),value=b?.callPilot?.speechDraft?.()?.text;
-  if(!value||b.snapshot().active)return;
+  const b=bridge(),raw=b?.callPilot?.speechDraft?.()?.text;
+  if(!raw||b.snapshot().active)return;
+  const current=b.snapshot().current;
+  const value=openingGreetingSuggestion(route.level,route.lesson,current?.hanzi||current?.panda,raw)||raw;
   closeComposer();draftRow.hidden=true;b.send(value);afterAnswer();refresh();
  };
  editVoice.onclick=()=>{
@@ -337,7 +342,7 @@ async function mount(){
  const outputButton=q('.pgc-output-select');
  outputButton.hidden=!bridge()?.callPilot?.canSelectAudioOutput?.();
  outputButton.onclick=async()=>{try{const selected=await bridge()?.callPilot?.selectAudioOutput?.();q('.pgc-ring-status').textContent=selected?'Аудиовыход изменён.':''}catch{q('.pgc-ring-status').textContent='Браузер не разрешил выбрать аудиовыход.'}};
- let started=0,rate=1,last='',draftSeen=0,readySince=Date.now(),timer=0;
+ let started=0,rate=1,last='',readySince=Date.now(),timer=0;
  const autoSetting=q('.pgc-auto-listen');
  let autoArmed=false,autoQueued=false,autoIdleSince=0,lastSignal=0;
  function suspendAuto(disable=false){
@@ -390,7 +395,11 @@ async function mount(){
    inlineReserve.disabled=state==='loading';
    inlineReserve.textContent=state==='loading'?'Загружаю распознавание…':state==='error'?'Повторить загрузку (~38 МБ)':'Распознать на устройстве (~38 МБ)';
   }
-  const line=cs.voiceLine||snap.current||{};if(snap.active&&q('.pgc-text').open)closeComposer();renderTone(pilot.tone?.(),cs.voiceBusy,pilot.speechLast?.()||'',line.hanzi||line.panda||'',snap.active);
+  const line=cs.voiceLine||snap.current||{};
+  const draft=pilot.speechDraft?.(),details=q('.pgc-text');
+  const greetingSuggestion=openingGreetingSuggestion(route.level,route.lesson,snap.current?.hanzi||snap.current?.panda,draft?.text);
+  if(snap.active&&details.open)closeComposer();
+  renderTone(greetingSuggestion?{status:'off'}:pilot.tone?.(),cs.voiceBusy,greetingSuggestion?'':pilot.speechLast?.()||'',line.hanzi||line.panda||'',snap.active);
   q('.pgc-zh').textContent=line.hanzi||line.panda||'';q('.pgc-py').textContent=line.pinyin||'';q('.pgc-ru').textContent=line.ru||'';
   q('.pgc-missing').hidden=!!snap.audioAvailable||!!cs.voiceLine||!!cs.dynamicVoice;
   const elapsed=Math.max(0,Math.floor((Date.now()-started)/1000));
@@ -408,11 +417,11 @@ async function mount(){
   const heardLine=heard&&!(contour?.status==='measured'&&contour.phrase)&&tonePanel.dataset.guideOnly!=='true'?'Панда услышала: '+heard:'';
   if(voice.textContent!==heardLine)voice.textContent=heardLine;
   const statusText=tonePilot?(snap.status||'').replace(/Тоны (?:произношения |по тексту )?не оценивались\.?/g,'').trim():snap.status||'';if(q('.pgc-status').textContent!==statusText)q('.pgc-status').textContent=statusText;if(q('.pgc-feedback').textContent!==(snap.feedback||''))q('.pgc-feedback').textContent=snap.feedback||'';
-  const draft=pilot.speechDraft?.(),details=q('.pgc-text');
   advanceAuto(b,pilot,snap,cs,draft);
   draftRow.hidden=!draft?.text||snap.active;
-  if(draft?.text&&draft.id!==draftSeen&&!snap.active){
-   draftSeen=draft.id;confirmVoice.textContent='Подтвердить '+draft.text;
+  if(draft?.text&&!snap.active){
+   confirmVoice.textContent=greetingSuggestion?'Ты сказал(а) '+greetingSuggestion+'?':'Подтвердить '+draft.text;
+   confirmVoice.title=greetingSuggestion?'Распознано неточно: '+draft.text+'. Подтверди только если сказал(а) '+greetingSuggestion+'.':'';
 
   }
   if(!draftRow.hidden&&!draftRow.closest('.pgc-response-toolbar')){
