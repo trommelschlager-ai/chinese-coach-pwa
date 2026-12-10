@@ -257,7 +257,7 @@ html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!i
 
 /* HSK1 lesson 1: always-visible two-lane tone cards inside the approved call UI. */
 #pg-classic-call[data-first-lesson-tone-pilot] .pgc-tone-setting{display:none}
-#pg-classic-call[data-first-lesson-tone-pilot] .pgc-tone-summary{display:block;width:calc(100% + 40px);box-sizing:border-box;margin:5px -20px 2px;padding:5px 3px;border:1px solid #ffffff26;border-radius:12px;background:#101d31bd;color:#fff}
+#pg-classic-call[data-first-lesson-tone-pilot] .pgc-tone-summary{display:block;width:calc(100% + 12px)!important;box-sizing:border-box;margin:5px -6px 2px!important;padding:5px 3px;border:1px solid #ffffff26;border-radius:12px;background:#101d31bd;color:#fff}
 #pg-classic-call[data-first-lesson-tone-pilot] .pgc-tone-summary[hidden]{display:none}
 #pg-classic-call[data-first-lesson-tone-pilot] .pgc-tone-label{display:block;font-size:12px;font-weight:800}
 #pg-classic-call[data-first-lesson-tone-pilot] .pgc-tone-inline-legend{display:flex;gap:12px;align-items:center;margin:3px 0;font-size:10px;color:#e9edf5}
