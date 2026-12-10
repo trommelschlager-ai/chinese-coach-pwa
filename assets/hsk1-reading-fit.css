@@ -1,0 +1,108 @@
+/* Panda Go HSK1 lessons 1 and 2 only. Do not clip longer reading/recap screens. */
+body:is([data-pg-hsk1="1"],[data-pg-hsk1="2"]) #app[data-pg-readable] #pg-content.pg-screen-fits {
+  overflow-y: clip;
+  overscroll-behavior-y: none;
+}
+#app[data-pg-readable] #pg-content .pg-readable-hanzi-choice {
+  font-size: clamp(22px, 6.6vw, 31px);
+  line-height: 1.2;
+  word-break: normal;
+  font-family: 'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+  font-weight: 750;
+}
+#app[data-pg-readable] #pg-content .pg-readable-short-choice {
+  font-size: clamp(32px, 9vw, 43px);
+}
+#app[data-pg-readable] #pg-content .pg3-token {
+  font-size: clamp(29px, 8vw, 37px);
+  line-height:1.15;
+}
+#app[data-pg-readable] #pg-content :is(.pg3-small, .sentence-word small, .pg-v414-bubble .pg-v414-py) {
+  font-size: 14px;
+}
+#app[data-pg-readable] #pg-content :is(.pg3-note, .pg-intro-info, .pg-v414-word-foot, .pg-v414-last-note, .pg-v415-smallnote) {
+  font-size: max(14px, 0.9rem);
+  line-height: 1.4;
+}
+#app[data-pg-readable] #pg-content .pg-v415-success-list b[lang="zh-Hans"] {
+  font-size:18px;
+}
+body[data-pg-hsk1="1"] #app #pg-content[data-pg-stage="11"] :is(.gold-caption,.sentence-row) {
+  margin-block:5px;
+}
+body[data-pg-hsk1="1"] #app #pg-content[data-pg-stage="11"] .answer-space {
+  min-height:65px;
+  padding-block:6px;
+}
+body[data-pg-hsk1="1"] #app #pg-content[data-pg-stage="11"] .sheet {padding-block:12px}
+body[data-pg-hsk1="1"] #app #pg-content[data-pg-stage="11"] .sentence-word {
+  min-width:58px;
+  padding:6px 7px;
+  line-height:1.14;
+}
+body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="3"],[data-pg-stage="5"],[data-pg-stage="8"]) {
+  padding-top:6px;
+  padding-bottom:8px;
+}
+body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="3"],[data-pg-stage="5"],[data-pg-stage="8"]) .screen-sub {margin-bottom:10px}
+body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="3"],[data-pg-stage="5"],[data-pg-stage="8"]) > .sheet {
+  padding:12px;
+  margin-bottom:8px;
+}
+body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="3"],[data-pg-stage="5"],[data-pg-stage="8"]) .pg3-question {padding:2px 0 4px}
+body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="3"],[data-pg-stage="5"],[data-pg-stage="8"]) .pg3-question h2 {
+  margin:5px 0 9px;
+  line-height:1.23;
+}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] .pg3-grid {margin:4px 0;grid-template-columns:1fr}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] .pg3-word {
+  display:grid;
+  grid-template-columns:auto auto minmax(0,1fr);
+  justify-content:initial;
+  gap:8px;
+  min-height:54px;
+  padding:4px 9px;
+}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] .pg3-word strong {line-height:1.12}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] .pg3-note {margin:5px 0 0;padding:6px 8px}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] .pg3-sentence {margin:0 0 1px;line-height:1.17}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] :is(.pinyin,.translation) {margin:3px 0;line-height:1.22}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] .pg3-audio {margin:5px auto 3px;min-height:44px;padding-block:6px}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] .pg3-answers {
+  gap:6px;
+  grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,.8fr);
+}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] .pg3-answers button {
+  grid-column:auto;
+  min-height:48px;
+  padding:5px 4px;
+  font-size:14px;
+  overflow-wrap:normal;
+}
+@media(max-height:635px) {
+  #app[data-pg-readable] #pg-content .screen-title {margin-bottom:5px}
+  #app[data-pg-readable] #pg-content .screen-sub {margin-bottom:9px}
+  #app[data-pg-readable] #pg-content[data-pg-stage="4"] .pg-v414-line {margin-block:5px}
+  #app[data-pg-readable] #pg-content[data-pg-stage="4"] .pg-v414-bubble {padding-block:7px}
+}
+/* The screen eyebrow already labels the item as new; don't spend a line on it twice. */
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] > .sheet {padding-block:7px;margin-bottom:5px}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] .sheet.soft .sheet-label {display:none}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] .screen-eyebrow {margin-bottom:5px}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] .pg3-question h2 {
+  font-size:clamp(17px,4.6vw,19px);
+  margin-block:4px 7px;
+}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="8"] .pg3-small {margin-bottom:5px}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="5"] .pg3-answers button {padding-block:8px}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="11"] > .sheet {padding-block:11px;margin-bottom:7px}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="11"] .pg3-sentence {margin-top:7px}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="11"] .pg3-recorder {margin-block:8px}
+body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="11"] .pg3-main {margin-top:9px}
+@media(max-height:635px) {
+  body[data-pg-hsk1="1"] #app #pg-content[data-pg-stage="13"] .sheet {padding-block:8px;margin-bottom:5px}
+  body[data-pg-hsk1="1"] #app #pg-content[data-pg-stage="13"] .audio {margin-block:7px}
+  body[data-pg-hsk1="1"] #app #pg-content[data-pg-stage="13"] .listening-choice {min-height:59px}
+  body[data-pg-hsk1="1"] #app #pg-content[data-pg-stage="13"] .listening-choices {margin-block:6px}
+  body[data-pg-hsk1="1"] #app #pg-content:is([data-pg-stage="7"],[data-pg-stage="8"]) .sheet {margin-bottom:5px;padding-block:10px}
+}
