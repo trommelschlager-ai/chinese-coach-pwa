@@ -64,10 +64,10 @@
  }
  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const intro=(n,title,sub)=>`${n?`<p class="screen-eyebrow">${esc(n)}</p>`:""}<h1 class="screen-title">${esc(title)}</h1>${sub?`<p class="screen-sub">${sub}</p>`:""}`;
- // Use the archived full third tone for isolated 我; keep the other Xiaoxiao clips.
+ // Isolated 我 is the approved Xiaoxiao excerpt from 是我。; phrase clips are unchanged.
  // If a clip is unavailable, show an error instead of silently mixing other voices.
  const XIAOXIAO_LESSON1=Object.freeze({
-  "我":'./assets/owner-clean-v237/dd11a8f5911624cd.mp3',
+  "我":'./assets/lesson1-xiaoxiao-v260/wo-context-rate12-v1.mp3',
   "是":'./assets/lesson1-xiaoxiao-v260/shi.mp3',
   "学生":'./assets/lesson1-xiaoxiao-v260/xuesheng.mp3',
   "你":'./assets/lesson1-xiaoxiao-v260/ni.mp3',
