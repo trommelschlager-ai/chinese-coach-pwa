@@ -26,7 +26,7 @@ test('known phrase retains independent guides and measured frames',()=>{
  assert(silent.syllables.every(s=>s.curve.length===0));
 });
 
-import {callYinPitch} from '../assets/panda-ai-call-tone-worker-v1.mjs';
+import {callYinPitch,guardCallBoundaries} from '../assets/panda-ai-call-tone-worker-v1.mjs';
 import {analyzePrompt} from '../assets/panda-tone-validator-v6.mjs';
 function synthetic(rate,curve,duration=.8){
  const samples=new Float32Array(Math.floor(rate*duration));let phase=0;
@@ -91,4 +91,26 @@ test('silence inside a recording creates a break rather than a fabricated pitch 
  assert(after>0&&points[after].break);
  const curve=callMeasuredCurve(points,0,.8,180);
  assert(curve.some((p,i)=>i>0&&p[2]&&p[0]-curve[i-1][0]>.1));
+});
+
+test('call boundary gate preserves raw pitch but rejects arbitrary splits in continuous voicing',()=>{
+ const buffer=synthetic(16000,()=>180);
+ const points=callYinPitch(buffer);
+ const analysis={status:'candidate',points,grade:null,syllables:[{token:'你',start:0,end:.4},{token:'好',start:.4,end:.8}]};
+ const guarded=guardCallBoundaries(buffer,analysis);
+ assert.equal(guarded.status,'insufficient-boundary-evidence');
+ assert.deepEqual(guarded.syllables,[]);
+ assert.strictEqual(guarded.points,points);
+ const result=callToneResult(callToneTarget('你好'),guarded);
+ assert(result.syllables.every(s=>s.curve.length===0));
+ assert.equal(result.grade,null);
+});
+test('call boundary gate retains candidate only with local valley and voiced support on both sides',()=>{
+ const buffer=synthetic(16000,()=>180);
+ buffer.getChannelData(0).fill(0,Math.floor(.365*16000),Math.floor(.435*16000));
+ const points=callYinPitch(buffer);
+ const analysis={status:'candidate',points,syllables:[{token:'你',start:0,end:.4},{token:'好',start:.4,end:.8}],grade:null};
+ assert.strictEqual(guardCallBoundaries(buffer,analysis),analysis);
+ const missing={...analysis,points:points.filter(p=>p.t<.4)};
+ assert.equal(guardCallBoundaries(buffer,missing).status,'insufficient-boundary-evidence');
 });
