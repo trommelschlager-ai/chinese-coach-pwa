@@ -14,7 +14,7 @@ import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=call-input-2';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=call-input-3';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=20261204-student';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
@@ -1015,7 +1015,8 @@ async function startLocalCallVoice(auto=false){
  callTone?.unavailable('recognition-only');
  hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
  const session={capture:recordBeginnerReserve({autoStop:auto})};localCallTask=session;
- const wasWarm=reserveLoaded;
+ const greeting=String(callUtterance?.hanzi||current()?.hanzi||current()?.panda||'').replace(/[\p{P}\s]/gu,'');
+ const expectedGreeting=/^(你好|早上好|中午好|下午好|晚上好)$/.test(greeting)?greeting:'';
  const model=auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;return true;},()=>false):Promise.resolve(true);
  try{
   const ready=await session.capture.ready;if(localCallTask!==session)return;
@@ -1023,7 +1024,7 @@ async function startLocalCallVoice(auto=false){
   pose('listening');note(auto?'Скажи фразу. Можно нажать «Стоп» или просто закончить говорить.':'Резерв слушает. Скажи фразу и нажми «Стоп».');
   const blob=await session.capture.result;if(localCallTask!==session)return;
   state.active=false;pose('idle');updateMic();note('Разбираю запись на устройстве…');
-  if(auto&&!wasWarm&&blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});
+  if(blob?.size)callTone?.fromRecording(blob,expectedGreeting,{rawOnly:!expectedGreeting});
    let text='',timer;
    try{
     text=await Promise.race([model.then(ok=>ok?transcribeBeginnerReserve(blob):''),new Promise(resolve=>{timer=setTimeout(()=>resolve(''),18000)})]);
@@ -1031,11 +1032,11 @@ async function startLocalCallVoice(auto=false){
    if(localCallTask!==session)return;
    localCallTask=null;
    if(!text){
-    if(auto){if(wasWarm||!blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});note('Слова не разобрались. Можно повторить или написать ответ.');}
+    if(auto){note('Слова не разобрались. Можно повторить или написать ответ.');}
     else showMicRecovery('Резерв не распознал слова. Попробуй ещё раз или выбери «Написать».');
     return;
    }
-   if(!auto||wasWarm||callToneTarget(text))callTone?.fromRecording(blob,text);
+   if(!expectedGreeting||normalize(text)!==normalize(expectedGreeting))callTone?.fromRecording(blob,text);
   state.confidence=null;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
   $('message').value=text;

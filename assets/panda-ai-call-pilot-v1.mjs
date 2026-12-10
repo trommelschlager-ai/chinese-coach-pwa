@@ -149,7 +149,8 @@ async function mount(){
   const examples=guidedHsk1HintsFor(prompt||'');
   const hint=examples[0]||classicHintsFor(prompt||'').find(item=>item.syllables?.length||callToneTarget(item.zh));
   const fallback=/^你好吗/.test(replyKey(prompt))?'我很好':/^你是学生吗/.test(replyKey(prompt))?'我是学生':'';
-  const seed=hint?.zh||fallback||prompt;
+  const exactGreeting=/^(你好|早上好|中午好|下午好|晚上好)$/.test(replyKey(prompt));
+  const seed=exactGreeting?prompt:hint?.zh||fallback||prompt;
   const built=comparisonTarget(seed)||(hint?.syllables?.length?{zh:hint.zh,syllables:hint.syllables.map(x=>({...x,lexical:x.expected}))}:null);
   const measured=result.status==='measured'&&!active;
   const own=result.phrase&&comparisonTarget(result.phrase);
@@ -174,14 +175,14 @@ async function mount(){
    const title=el('strong','pgc-tone-label','Образец · '+sample.zh);tonePanel.append(title,makeRow(sample.syllables,false));
   }
   if(matching||measured&&result.pitch?.length){
-   tonePanel.append(el('strong','pgc-tone-label',matching?'Твой голос · '+result.phrase:'Твой голос · без разбивки по слогам'));
-   if(matching)tonePanel.append(makeRow(result.syllables,true));
+   tonePanel.append(el('strong','pgc-tone-label',matching?'Твой голос · '+result.phrase+(result.referenceOnly?' · текст не проверен':''):'Твой голос · без разбивки по слогам'));
+   if(matching){tonePanel.append(makeRow(result.syllables,true));if(result.pitch?.length)tonePanel.append(renderPitch(result.pitch),el('small','pgc-tone-label','Общий контур голоса'));}
    else tonePanel.append(renderPitch(result.pitch));
   }else{
    const msg=active?'Записываю голос…':result.status==='processing'?'Строю твою линию…':result.status==='unavailable'&&!['recognition-only','cancelled','text-only','new-turn'].includes(result.reason)?'Линию голоса не удалось построить':'Твоя линия появится после ответа';
    tonePanel.append(el('small','pgc-tone-label',msg));
   }
-  if(measured)toneDetailBody.append(...Array.from(tonePanel.children,n=>n.cloneNode(true)),el('p','pgc-tone-info','Примерная оценка тонов: границы слогов приблизительные. На прохождение диалога не влияет.'));
+  if(measured)toneDetailBody.append(...Array.from(tonePanel.children,n=>n.cloneNode(true)),el('p','pgc-tone-info','Границы слогов приблизительные. Тоны не оцениваются.'));
  }
  function renderTone(result,busy,heard='',prompt='',active=false){
   if(!tonePilot){tonePanel.hidden=true;toneKey='';return;}
