@@ -51,7 +51,42 @@ function hsk2Done(){
     return Array.isArray(q)&&q.length===8&&q.every(Boolean)&&s.grammarDone===true&&Array.isArray(s.chat)&&s.chat.length===3;
   }).length;
 }
+function hsk2EntryTarget(lesson){
+  const target=new URL(lesson,location.href);
+  const keys=['about-me-v1','lesson1-word-flow-review-v1','lesson3-standard-v1','hobby-v1','friends-v2',
+    'yesterday-lesson6-v1','future-lesson7-v1','shop-lesson8-v1','health-lesson9-v1','relationships-lesson10-v1'];
+  const resume=parse('panda-go-hsk2-'+keys[number-1])?.step;
+  // This entry page is already the cover. Keep the saved step, or open words.
+  if(!Number.isInteger(resume)||resume<2||resume>8)target.searchParams.set('step','2');
+  return target;
+}
+function renderFinalHsk2(){
+  if(level!=='2'||number<2||!selected||typeof window.PandaGoJadeCover!=='function')return false;
+  const [, ,title, ,lesson]=selected;
+  const scenes=['about','day','work','hobby','friends','yesterday','future','shop','health','relationships'];
+  const target=hsk2EntryTarget(lesson);
+  const existing=document.querySelector('#panda-hsk2-final-entry .pg-go-final-cover');
+  if(existing){existing.querySelector('.cta').href=target;return true;}
+  const entry=document.createElement('main');
+  entry.id='panda-hsk2-final-entry';
+  entry.innerHTML=window.PandaGoJadeCover({number,title,scene:scenes[number-1],completed:[]});
+  const layout=entry.querySelector('.pg-go-final-cover');
+  if(!layout)return false;
+  const button=layout.querySelector('button.cta');
+  const start=document.createElement('a');
+  start.className='cta';start.href=target;start.textContent=button.textContent;
+  button.replaceWith(start);
+  document.title='Panda Go · HSK 2 · '+title;
+  document.body.classList.add('panda-hsk2-final-entry-page');
+  const style=document.createElement('style');
+  style.textContent='body.panda-hsk2-final-entry-page{margin:0;background:#f7f0fb} #panda-hsk2-final-entry{width:100%;max-width:none;margin:0;padding:0;background:#f7f0fb;display:grid;place-items:start center} #panda-hsk2-final-entry a.cta{text-decoration:none;width:100%;color:#fff} #panda-hsk2-final-entry .back{text-decoration:none} #panda-hsk2-final-entry .brand{display:block!important;text-align:left!important;color:#160852!important;gap:0!important} #panda-hsk2-final-entry .brand b{display:flex!important} #panda-hsk2-final-entry .brand small{display:block!important;margin-top:.45svh!important} #panda-hsk2-final-entry .pg-go-final-cover :is(h1,h2,p,.brand b,.brand small,.steps){font-family:system-ui,sans-serif!important;color:#160852!important} #panda-hsk2-final-entry .title{border:0!important;background:none!important;box-shadow:none!important} #panda-hsk2-final-entry .art{border-radius:0!important;border:0!important;box-shadow:none!important}';
+  document.head.append(style);
+  $('cover').hidden=true;$('unavailable').hidden=true;
+  $('cover').after(entry);
+  return true;
+}
 function render(){
+  if(renderFinalHsk2())return;
   if(level==='1'&&number===1&&$('go-first-approved'))return;
   const locked=selected&&level==='1'&&number>hsk1Done()+1;
   const second=$('go-second-approved');
@@ -80,13 +115,7 @@ function render(){
   $('art').alt='Иллюстрация к уроку «'+title+'»';
   const target=new URL(lesson,location.href);
   if(level==='1'&&number>=3)target.searchParams.set('from','go-cover');
-  if(level==='2'){
-    const keys=['about-me-v1','lesson1-word-flow-review-v1','lesson3-standard-v1','hobby-v1','friends-v2',
-      'yesterday-lesson6-v1','future-lesson7-v1','shop-lesson8-v1','health-lesson9-v1','relationships-lesson10-v1'];
-    const resume=parse('panda-go-hsk2-'+keys[number-1])?.step;
-    // Skip only the original welcome panel; don't skip an exercise or reset a saved step.
-    if(!Number.isInteger(resume)||resume<2||resume>8)target.searchParams.set('step','2');
-  }
+  if(level==='2')target.href=hsk2EntryTarget(lesson).href;
   $('start').href=target;
   if(!$('tiles').children.length){
     const info=[
