@@ -85,3 +85,43 @@ test('live benchmark validates limit and credentials before network use',async()
  assert.throws(()=>cloudflareRunner({account:'invalid',token:'mock'}));
  await assert.rejects(runBenchmark({cases:[],run:async()=>{},limit:30}));
 });
+
+import {createPendingPhraseQueue,createReviewedLookup} from './phrase-memory.mjs';
+import {PANDA_MEMORY_SAMPLES_V1} from '../../assets/panda-memory-reviewed-samples-v1.mjs';
+const localStorageFixture=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
+test('private pending queue preserves learner phrase only and deduplicates',()=>{
+ const storage=localStorageFixture();let consent=false;
+ const q=createPendingPhraseQueue({storage,ownerId:'device-test',hasConsent:()=>consent});
+ const item={learner:good.learner,construction:good.construction,reviewStatus:'pending',reply:good.reply,approved:true};
+ assert.equal(q.stage(item).status,'disabled');consent=true;
+ assert.equal(q.stage(item).status,'pending');
+ assert.equal(q.stage({...item,learner:{...item.learner,hanzi:item.learner.hanzi.replace(/。$/,'')}}).status,'duplicate');
+ assert.equal(q.list().length,1);assert.equal(q.list()[0].reply,undefined);assert.equal(q.list()[0].approved,undefined);
+ const reopened=createPendingPhraseQueue({storage,ownerId:'device-test'});
+ assert.equal(reopened.list().length,1);
+ assert.equal(createPendingPhraseQueue({storage,ownerId:'other-device'}).list().length,0);
+ reopened.clear();assert.equal(q.list().length,0);
+});
+test('queue rejects unapproved status and aborted writes',()=>{
+ const q=createPendingPhraseQueue({storage:localStorageFixture(),ownerId:'device-test',hasConsent:()=>true});
+ assert.equal(q.stage({learner:good.learner,construction:'',reviewStatus:'approved'}).status,'invalid');
+ const c=new AbortController();c.abort();
+ assert.equal(q.stage({learner:good.learner,construction:'',reviewStatus:'pending'},{signal:c.signal}).status,'disabled');
+ assert.equal(q.list().length,0);
+});
+test('reviewed lookup only serves exact context and never calls model offline',async()=>{
+ const lookupReviewed=createReviewedLookup({catalog:PANDA_MEMORY_SAMPLES_V1,topic:'movies'});
+ let calls=0;const b=createUnknownPhraseBridge({lookupReviewed,requestTutor:async()=>{calls++}});
+ const input={text:'我想看喜剧片。',source:'typed',level:2,history:[]};
+ const r=await b.resolve({...turn,input,online:false});
+ assert.equal(r.kind,'reviewed');assert.equal(r.answer.reply.hanzi,'我喜欢喜剧片。');
+ assert.equal((await b.resolve({...turn,input:{...input,history:[{role:'panda',text:'你好吗？'}]},online:false})).kind,'local');
+ assert.equal((await b.resolve({...turn,input:{...input,text:'我想看喜剧片？'},online:false})).kind,'local');
+ assert.equal(calls,0);
+});
+test('unknown phrase bridge persists candidate for later review only',async()=>{
+ const storage=localStorageFixture();const q=createPendingPhraseQueue({storage,ownerId:'device-test',hasConsent:()=>true});
+ const b=createUnknownPhraseBridge({requestTutor:async()=>({ok:true,answer:good}),onCandidate:q.stage});
+ assert.equal((await b.resolve({...turn,saveConsent:true})).kind,'model');assert.equal(q.list().length,1);
+ assert.equal((await b.resolve({...turn,online:false,saveConsent:true})).kind,'local');
+});
