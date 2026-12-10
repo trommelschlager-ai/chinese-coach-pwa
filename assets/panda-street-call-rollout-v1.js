@@ -2,6 +2,7 @@
 (()=>{
 'use strict';
 const base=new URL('./',document.currentScript.src);
+let keyboardDock;import(new URL('panda-street-keyboard-dock-v1.mjs',base).href).then(m=>{keyboardDock=m},()=>{});
 const ringModule=import(new URL('panda-ai-call-ringer-v1.mjs?v=2',base).href).catch(()=>null);
 let incomingRinger=null,ringGeneration=0;
 function stopIncomingRing(){
@@ -60,7 +61,7 @@ function setTone(text,hint,blob=null){
 const reserve=()=>localModule??=import(new URL('panda-ai-beginner-speech-v1.mjs?v=2',base).href).catch(e=>{localModule=null;throw e;});
 function cancelMic(){clearTimeout(speechTimer);const old=rec;rec=null;stopSpeech=null;try{old?.abort()}catch{}const t=capture;capture=null;clearTimeout(t?.timer);t?.r?.cancel();loading=false}
 function silence(){if(playing){playing.pause();playing=null}window.PandaStreetCallVisual?.stop()}
-function dispose(){stopIncomingRing();toneState=null;cancelMic();silence();clearInterval(clockId);if(node){window.PandaStreetCallVisual?.mount(null);node.remove();node=null}if(behind){behind.inert=false;behind=null}if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null}
+function dispose(){keyboardDock?.releaseStreetComposer();stopIncomingRing();toneState=null;cancelMic();silence();clearInterval(clockId);if(node){window.PandaStreetCallVisual?.mount(null);node.remove();node=null}if(behind){behind.inert=false;behind=null}if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null}
 function start(){dispose();localOn=false;session=Date.now();settings={py:true,ru:true,rate:1,sound:true}}
 function ownAudio(a){if(!settings?.sound)return false;silence();playing=a;a.playbackRate=settings.rate;window.PandaStreetCallVisual?.track(a);return true}
 const option=(id,label,mark,pressed='')=>'<button type="button" class="call-tool" data-ui="'+id+'" '+pressed+'><span class="tool-icon">'+mark+'</span><span>'+label+'</span></button>';
@@ -125,7 +126,7 @@ function mount(s){
  const toneHint=text=>toneRows.find(row=>normalize(row[0])===normalize(text))??hintRows[0];
  if(!settings)start();
  const previousScroll=s.phase==='active'&&node?.dataset.callPhase==='active'?node.scrollTop:0;
- stopIncomingRing();cancelMic();silence();clearInterval(clockId);node?.remove();
+ keyboardDock?.releaseStreetComposer();stopIncomingRing();cancelMic();silence();clearInterval(clockId);node?.remove();
  const root=node=document.createElement('section');
  root.className='app street-shared-call';
  root.dataset.step='9';root.dataset.callPhase=s.phase;
@@ -171,7 +172,7 @@ function mount(s){
   });
  }
  const tell=text=>{const el=$('[role=status]');if(el)el.textContent=text};
- const showWrite=()=>{const f=$('form');f.hidden=false;$('.street-call-tool-pane').hidden=true;$('[data-ui=menu]').setAttribute('aria-expanded','false');return f.elements[0]};
+ const showWrite=(reveal=true)=>{const f=$('form');if(reveal)f.hidden=false;$('.street-call-tool-pane').hidden=true;$('[data-ui=menu]').setAttribute('aria-expanded','false');return f.elements[0]};
  const sendText=text=>{
   if(!text){tell('Сначала введи ответ.');return}
   settings.lastText=text;
@@ -270,7 +271,7 @@ function mount(s){
    case 'hintClose':closeHint();break;
    case 'hintAudio': {const item=hintRows[Number(b.dataset.index)];if(item?.[3])s.playHint?.(item[0]);break}
    case 'menu':{const c=$('.street-call-tool-pane');c.hidden=!c.hidden;b.setAttribute('aria-expanded',!c.hidden);break}
-   case 'write':showWrite().focus({preventScroll:true});break;
+   case 'write':if(keyboardDock)keyboardDock.focusStreetComposer(root,showWrite(false));else showWrite().focus({preventScroll:true});break;
    case 'dismissWrite': $('form').hidden=true;$('[data-ui=menu]').focus({preventScroll:true});break;
    case 'hintUse':{const item=hintRows[Number(b.dataset.index)];if(item)sendText(item[0]);break}
    case 'py':case 'ru':{const k=b.dataset.ui;settings[k]=!settings[k];root.querySelectorAll('[data-copy='+k+']').forEach(el=>{el.hidden=!settings[k]});b.setAttribute('aria-pressed',settings[k]);break}

@@ -1,3 +1,4 @@
+import {focusStreetComposer} from './panda-street-keyboard-dock-v1.mjs';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=2';
 
@@ -227,3 +228,12 @@ window.PandaStreetSpeech=Object.freeze({
  tones(){if(canTalk()&&primer&&!localTask&&!native&&localMode!=='loading')startLocal(true);},
  toggleLocal,paint,reset
 });
+
+// Street HSK2 lesson 1 keeps its own scenario and form. Prepare its existing
+// composer in capture phase before the lesson focuses the textarea.
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('button[data-call-write]');
+ const app=button?.closest('.app[data-lesson="street1"][data-call-phase="active"]');
+ const field=app?.querySelector('#street-call-answer');
+ if(field)focusStreetComposer(app,field);
+},{capture:true});
