@@ -43,7 +43,7 @@ async function mount(){
  <dialog class="pgc-options"><h2>Настройки разговора</h2><label><input type="checkbox" class="pgc-ring-enabled" checked> Мелодия звонка</label><label><input type="checkbox" class="pgc-vibrate-enabled" checked> Вибрация</label><button type="button" class="pgc-output-select" hidden>Выбрать аудиовыход устройства</button><p>Пиньинь и перевод включаются отдельно кнопками под репликой.</p><label class="pgc-tone-setting" ${tonePilot?'':'hidden'}><input type="checkbox" class="pgc-tone-enabled" checked> Показывать график голоса</label><p>Контуры голоса измеряются локально. Оценка правильности тонов пока не подтверждена.</p><button type="button" class="pgc-close">Готово</button></dialog>
  <dialog class="pgc-hints" aria-label="Подсказка и примеры"><div class="pgc-sheet-grip" aria-hidden="true"></div><h2>💡 Подсказки и примеры</h2><p class="pgc-hint-body"></p><div class="pgc-hint-switches"><label><input type="checkbox" class="pgc-hint-py" checked> Пиньинь</label><label><input type="checkbox" class="pgc-hint-ru" checked> Перевод</label></div><div class="pgc-hint-levels" role="group" aria-label="Сложность примеров"><button type="button" data-level="all" aria-pressed="true">Все</button><button type="button" data-level="Простой" aria-pressed="false">Простые</button><button type="button" data-level="more" aria-pressed="false">Сложнее</button></div><div class="pgc-examples" tabindex="0" aria-label="Примеры от простого к сложному"></div><p class="pgc-hint-status" role="status"></p><div class="pgc-hint-footer"><button type="button" class="pgc-hint-write">Написать свой ответ</button><button type="button" class="pgc-close">Готов говорить</button></div></dialog>`;
  const compact=document.createElement('style');compact.textContent='#pg-classic-call[data-course-tone-layout] .pgc-tone-student-row .pgc-tone-cell{display:block;padding-block:1px} #pg-classic-call[data-course-tone-layout] .pgc-tone-student-row .pgc-tone-cell svg{height:14px;display:block;width:100%} #pg-classic-call[data-course-tone-layout] .pgc-tone-student-row .pgc-tone-cell [hidden]{display:none!important}';compact.textContent+=' #pg-classic-call[data-course-tone-layout] .pgc-tone-summary .pgc-simple-tone-cell{grid-template-rows:auto auto 27px!important;padding:2px 3px!important} #pg-classic-call[data-course-tone-layout] .pgc-tone-summary .pgc-simple-tone-cell svg{height:27px!important;width:100%;display:block} #pg-classic-call[data-course-tone-layout] .pgc-tone-summary .pgc-simple-tone-voice{font-size:11px;color:#80dfdf;min-height:24px!important} #pg-classic-call .pgc-tone-detail .pgc-simple-tone-cell svg{height:40px;width:100%}';document.head.append(compact);
- const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=13';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./assets/panda-ai-call-pilot-v1.css?v=14';document.head.append(css);
  const q=s=>root.querySelector(s),bridge=()=>window.PandaApprovedBridge337;
  let ringStarted=false,ringSound='pending',ringVibration='pending',acceptTimer=0,accepted=false;
  const showRingStatus=()=>{
@@ -162,6 +162,16 @@ async function mount(){
   const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#63e3e1');path.setAttribute('stroke-width','1.65');path.setAttribute('stroke-linecap','round');svg.append(path);
   const wrap=el('div','pgc-phrase-pitch');wrap.append(svg);return wrap;
  }
+ function splitPitchBySyllable(points,count){
+  if(!Array.isArray(points)||!Number.isInteger(count)||count<1)return [];
+  const valid=points.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])).sort((a,b)=>a[0]-b[0]);
+  return Array.from({length:count},(_,index)=>{
+   const start=index/count,end=(index+1)/count;
+   const segment=valid.filter(([x])=>x>=start&&(x<end||index===count-1&&x<=end));
+   if(segment.length<3)return [];
+   return segment.map(([x,y])=>[(x-start)/(end-start),Math.max(-8,Math.min(8,y*1.2))]);
+  });
+ }
  function comparisonTarget(text){
   if(!text)return null;
   const exact=callToneTarget(text);
@@ -236,6 +246,8 @@ async function mount(){
   const legend=el('div','pgc-tone-inline-legend');
   legend.append(el('span','pgc-tone-inline-guide','Образец'),el('span',hasToneError?'pgc-tone-inline-error':'pgc-tone-inline-voice','Твоё произношение'));
   tonePanel.append(legend);
+  const approximate=!matching&&Array.isArray(result.pitch)&&result.pitch.length?splitPitchBySyllable(result.pitch,sample.syllables.length):[];
+  const showApproximate=approximate.length===sample.syllables.length&&approximate.every(segment=>segment.length>=3);
   const row=el('div','pgc-tone-compare-row');row.style.setProperty('--tone-count',String(sample.syllables.length));
   const svgNS='http://www.w3.org/2000/svg';
   const draw=(svg,values,color,baseline)=>{
@@ -248,25 +260,20 @@ async function mount(){
    const card=el('div','pgc-tone-compare-card');
    const toneLabel=s.expected===0?'нейтр.':s.expected===null?s.lexical+' · контекст':s.lexical!==s.expected?s.lexical+' → '+s.expected:String(s.expected);
    card.append(el('b','pgc-tone-compare-hanzi',s.han));card.append(el('small','pgc-tone-compare-pinyin',s.py+' · '+toneLabel));
-   const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 100 58');svg.setAttribute('role','img');
-   const accessible=matching&&result.syllables[i].grade==='error'?'Ошибка тона, образец зелёный, произношение красное':matching?'Образец зелёный сверху, произношение ученика снизу':'Учебный образец зелёный сверху';svg.setAttribute('aria-label',accessible);
-   const grid=document.createElementNS(svgNS,'path');grid.setAttribute('d','M4 14H96 M4 42H96');grid.setAttribute('class','pgc-tone-compare-grid');svg.append(grid);
+   const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 100 44');svg.setAttribute('role','img');
+   const accessible=matching&&result.syllables[i].grade==='error'?'Ошибка тона, образец зелёный, произношение красное':matching?'Образец и произношение ученика показаны в одной карточке':showApproximate?'Приблизительная линия голоса без оценки':'Учебный образец зелёный';svg.setAttribute('aria-label',accessible);
+   const grid=document.createElementNS(svgNS,'path');grid.setAttribute('d','M4 17H96 M4 32H96');grid.setAttribute('class','pgc-tone-compare-grid');svg.append(grid);
    const guideTone=s.expected===null?s.lexical:s.expected;
    const guide=guideTone===0?[null,0,0,null,null]:callToneGuide({...s,expected:guideTone},i,sample.syllables.length);
-   draw(svg,guide,'pgc-tone-compare-guide',14);
-   if(matching){const grade=result.syllables[i].grade;draw(svg,result.syllables[i].shape,grade==='error'?'pgc-tone-compare-error':'pgc-tone-compare-voice',43);if(grade==='error')card.dataset.toneError='true';}
+   draw(svg,guide,'pgc-tone-compare-guide',17);
+   if(matching){const grade=result.syllables[i].grade;draw(svg,result.syllables[i].shape,grade==='error'?'pgc-tone-compare-error':'pgc-tone-compare-voice',32);if(grade==='error')card.dataset.toneError='true';}
+   else if(showApproximate)draw(svg,approximate[i],'pgc-tone-compare-voice',32);
    card.append(svg);row.append(card);
   });
   tonePanel.append(row);
-  if(!matching&&Array.isArray(result.pitch)&&result.pitch.length){
-   const label=el('small','pgc-tone-inline-note','Голос ученика · общий контур, текст не подтверждён — без оценки');
-   const voice=renderPitch(result.pitch);voice.classList.add('pgc-tone-student-overall');
-   const paths=voice.querySelectorAll('svg path');if(paths.length)paths[paths.length-1].setAttribute('stroke','#54aaff');
-   tonePanel.append(label,voice);
-  }
-  const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):Array.isArray(result.pitch)&&result.pitch.length?'Синяя линия показывает голос целиком: распознавание не подтвердило фразу, поэтому разметки по слогам и оценки нет.':result.status==='unavailable'?'Не удалось измерить высоту голоса. Проверь микрофон и повтори короткую фразу.':'После распознавания появится линия твоего голоса. При ненадёжном измерении ошибка не ставится.';
+  const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':showApproximate?'Распознавание не подтверждено · синие линии приблизительные · оценки нет':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):result.status==='unavailable'?'Не удалось измерить голос · проверь микрофон и повтори короткую фразу':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   tonePanel.append(el('small','pgc-tone-inline-note',status));
-  tonePanel.append(el('small','pgc-tone-inline-note','Третий тон меняется в связной речи; нейтральный тон не оценивается.'));
+  tonePanel.append(el('small','pgc-tone-inline-note','Третий тон меняется в связной речи; нейтральный не оценивается.'));
  }
  function renderTone(result,busy,heard='',prompt='',active=false){
   if(!tonePilot){tonePanel.hidden=true;toneKey='';return;}
