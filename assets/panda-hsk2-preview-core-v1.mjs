@@ -1,4 +1,3 @@
-import {createBrowserChatIntegration} from '../experiments/panda-brain-v3/chat-integration.mjs';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
@@ -63,7 +62,10 @@ function playCallLine(line,kind){
 // Standard home entry uses reviewed free chat; semantic=0 is an explicit rollback route.
 const semanticRequested=dayParams.get('semantic')!=='0'&&!['practice','scenario','from','topic','lesson'].some(k=>dayParams.has(k));
 let semanticPilot=null,semanticMetadata=null,semanticContinues=false,expressionSequence=0;
-const brainChat=createBrowserChatIntegration();
+let brainChat=null;
+if(dayParams.get('brainPilot')==='1'&&location.protocol==='https:'&&!/(^|\.)github\.io$/i.test(location.hostname)){
+ void import('../experiments/panda-brain-v3/chat-integration.mjs').then(m=>{brainChat=m.createBrowserChatIntegration()}).catch(()=>{});
+}
 const semanticFreeChat=()=>!!semanticPilot&&!state.dayMode&&entry.beginnerGreeting&&hsk2?.id===101&&hsk2.openChat===true&&state.mode==='nonstop';
 function resetSemanticPilot(){brainChat?.cancel();semanticPilot?.reset();semanticContinues=false;state.fullAnswer=null;}
 function observeSemanticPanda(line,owned=line?.analysis?.semanticPilot===true){
