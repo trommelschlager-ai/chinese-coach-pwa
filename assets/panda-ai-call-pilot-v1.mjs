@@ -87,11 +87,11 @@ async function mount(){
  const confirmVoice=document.createElement('button'),editVoice=document.createElement('button');
  for(const button of [confirmVoice,editVoice])button.type='button';
  confirmVoice.className='pgc-voice-confirm';editVoice.textContent='Изменить';
- draftRow.append(confirmVoice,editVoice);tonePanel.after(draftRow);
+ draftRow.append(confirmVoice,editVoice);q('.pgc-active').append(draftRow);
  const draftCss=document.createElement('style');draftCss.textContent=`
  .pgc-voice-draft-actions[hidden]{display:none!important}
- .pgc-voice-draft-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;margin:5px 0}
- .pgc-voice-draft-actions button{border:1px solid #ddad5f;border-radius:9px;background:#243044;color:#ffdd97;min-height:38px;padding:5px 8px;font:650 13px/1.23 system-ui,sans-serif;cursor:pointer;overflow-wrap:anywhere}
+ .pgc-voice-draft-actions{position:absolute;z-index:10;left:3%;right:3%;bottom:var(--pgc-draft-bottom,110px);pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:5px;background:#0a1421;border-radius:13px}
+ .pgc-voice-draft-actions button{pointer-events:auto;border:1px solid #ddad5f;border-radius:9px;background:#243044;color:#ffdd97;min-height:38px;padding:5px 8px;font:650 13px/1.23 system-ui,sans-serif;cursor:pointer;overflow-wrap:anywhere}
  .pgc-voice-draft-actions .pgc-voice-confirm{background:#61471f;box-shadow:inset 0 0 9px #cb975852}
  .pgc-voice-draft-actions button:focus-visible{outline:2px solid #fff1c7;outline-offset:2px}`;
  document.head.append(draftCss);
@@ -270,9 +270,9 @@ async function mount(){
   draftRow.hidden=!draft?.text||snap.active;
   if(draft?.text&&draft.id!==draftSeen&&!snap.active){
    draftSeen=draft.id;confirmVoice.textContent='Подтвердить '+draft.text;
-   const response=draftRow.closest('.pgc-ref-response');
-   if(response)requestAnimationFrame(()=>{if(!draftRow.hidden)response.scrollTop=Math.max(0,draftRow.offsetTop+draftRow.offsetHeight-response.clientHeight+4);});
+
   }
+  if(!draftRow.hidden){const stageBottom=q('.pgc-active').getBoundingClientRect().bottom,buttonsTop=q('.pgc-speak').getBoundingClientRect().top;draftRow.style.setProperty('--pgc-draft-bottom',Math.max(0,stageBottom-buttonsTop+5)+'px');}
   if(!draft&&details.dataset.voiceDraft==='true'){
    details.dataset.voiceDraft='false';details.querySelector('button[type=submit]').textContent='Отправить';
    details.querySelector('input').setAttribute('aria-label','Ответ по-китайски');
