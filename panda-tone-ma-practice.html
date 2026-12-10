@@ -41,8 +41,8 @@ h1{font-size:25px;line-height:1.15;margin:11px 0 6px;color:#672e8d}
 .replay{width:100%;margin-top:10px;background:linear-gradient(130deg,#f8edf9,#e5dcff);color:#68358e;border:1px solid #d8bfed;box-shadow:0 3px 10px #7c50aa1c}
 .result{font-size:13px;color:#715384;line-height:1.5;min-height:26px}
 #graph{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #ecdcf3;background:linear-gradient(#fff,#fdf9ff)}
-.template{fill:none;stroke:#c0abd3;stroke-width:5;stroke-linecap:round;stroke-dasharray:9 8}
-.observed{fill:none;stroke:#7851bd;stroke-width:5;stroke-linecap:round}
+.template{fill:none;stroke:#22a550;stroke-width:5;stroke-linecap:round;stroke-dasharray:9 8}
+.observed{fill:none;stroke:#2869d7;stroke-width:5;stroke-linecap:round}
 .gridline{stroke:#eadff1;stroke-dasharray:5 6}
 .legend{font-size:11px;color:#826a91;margin:6px 0 0}
 .warning{font-size:12px;line-height:1.55;color:#77538c;margin:8px 0 0}
@@ -68,16 +68,16 @@ main{width:min(100%,480px);padding:7px 10px max(7px,env(safe-area-inset-bottom))
 <main>
 <div class="top"><strong class="kicker">PANDA GO · HSK 1</strong><span class="tag">🎙 ТОНЫ · ПИЛОТ</span></div>
 <h1>Учимся произносить тоны</h1>
-<p class="desc">Выбери один слог, послушай оригинальную запись, затем говори сам. Можно тренировать все четыре тона подряд без переходов.</p>
-<div class="tones" role="group" aria-label="Четыре тона mā, má, mǎ, mà">
-<button class="tone" type="button" data-tone="1" aria-pressed="true"><strong>妈</strong><em>mā · 1-й тон</em><small>Ровный →</small></button>
-<button class="tone" type="button" data-tone="2" aria-pressed="false"><strong>麻</strong><em>má · 2-й тон</em><small>Восходящий ↗</small></button>
-<button class="tone" type="button" data-tone="3" aria-pressed="false"><strong>马</strong><em>mǎ · 3-й тон</em><small>Низкий / ↘↗</small></button>
-<button class="tone" type="button" data-tone="4" aria-pressed="false"><strong>骂</strong><em>mà · 4-й тон</em><small>Нисходящий ↘</small></button>
+<p class="desc">Выбери один слог, послушай образец Xiaoxiao, затем говори сам. Можно тренировать все четыре тона подряд без переходов.</p>
+<div class="tones" role="group" aria-label="Четыре тона xī, xí, xǐ, xì">
+<button class="tone" type="button" data-tone="1" aria-pressed="true"><strong>西</strong><em>xī · 1-й тон</em><small>Ровный →</small></button>
+<button class="tone" type="button" data-tone="2" aria-pressed="false"><strong>习</strong><em>xí · 2-й тон</em><small>Восходящий ↗</small></button>
+<button class="tone" type="button" data-tone="3" aria-pressed="false"><strong>喜</strong><em>xǐ · 3-й тон</em><small>Низкий / ↘↗</small></button>
+<button class="tone" type="button" data-tone="4" aria-pressed="false"><strong>戏</strong><em>xì · 4-й тон</em><small>Нисходящий ↘</small></button>
 </div>
 <section class="card" id="practice-card" aria-labelledby="practice-title">
 <h2 id="practice-title">1. Послушай и повтори</h2>
-<div class="prompt"><strong id="target-hanzi" lang="zh-Hans">妈</strong><span id="target-pinyin">mā</span></div>
+<div class="prompt"><strong id="target-hanzi" lang="zh-Hans">西</strong><span id="target-pinyin">xī</span></div>
 <div class="row">
 <button id="listen" class="action secondary" type="button">🔊 Образец</button>
 <button id="record" class="action" type="button">🎙 Произнести</button>
@@ -101,7 +101,7 @@ main{width:min(100%,480px);padding:7px 10px max(7px,env(safe-area-inset-bottom))
 <path id="your-path" class="observed" d=""/>
 <text x="8" y="18" fill="#8c739f" font-size="11">Выше ↑</text><text x="8" y="132" fill="#8c739f" font-size="11">Ниже ↓</text>
 </svg>
-<p class="legend">Пунктир — условный образец; сплошная линия — измеренный голос в масштабе времени (0–1,2 с)</p>
+<p class="legend">Зелёная — схема тона; синяя — твой голос в масштабе времени (0–1,2 с)</p>
 <p id="segment-info" class="legend" role="status" aria-live="polite">Новая попытка ещё не записана.</p>
 <p id="result" class="result" aria-live="polite">После произношения здесь появится результат наблюдения.</p>
 
@@ -110,6 +110,6 @@ main{width:min(100%,480px);padding:7px 10px max(7px,env(safe-area-inset-bottom))
 <p class="warning">🎧 Лучше пользоваться в тихом месте. Говори обычным голосом. Не нужно кричать или специально растягивать слог; программа анализирует короткую запись после остановки. Твой голос временно записывается в памяти браузера для воспроизведения, не отправляется на сервер и удаляется при новой записи, смене тона или закрытии тренажёра.</p>
 </details>
 </main>
-<script type="module" src="./assets/panda-tone-ma-pilot-v463.mjs?v=468"></script>
+<script type="module" src="./assets/panda-tone-xi-pilot-v1.mjs?v=xi1"></script>
 </body>
 </html>
