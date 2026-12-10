@@ -1,6 +1,7 @@
 // Research only. Uses isolated-syllable YIN contours, not text recognition.
 // Fixed rules before replay; never imported by production lessons.
-import {measure} from '../../assets/panda-go-tone-compare-yin-v1.worker.mjs';
+import {shapeFeature,classifyCrossVoice} from './cross-voice.mjs';
+import {measure,callYinPitch} from '../../assets/panda-go-tone-compare-yin-v1.worker.mjs';
 import {execFileSync} from 'node:child_process';
 import {readdirSync} from 'node:fs';
 import {join} from 'node:path';
@@ -69,10 +70,11 @@ function run(root){
   const result=measure(samples,16000,1);
   const reason=diagnose(result),tone=Number(m[2]);
   rejections[tone]??={};rejections[tone][reason]=(rejections[tone][reason]||0)+1;
-  rows.push({syllable:m[1],tone,voice:m[3],prediction:isolatedTone(result.parts),candidate:contiguousCandidate(result)});
+  rows.push({syllable:m[1],tone,voice:m[3],prediction:isolatedTone(result.parts),candidate:contiguousCandidate(result),feature:shapeFeature(callYinPitch({sampleRate:16000,getChannelData:()=>samples}))});
  }
  if(rows.length!==262)throw Error('Expected pinned 262 clips; got '+rows.length);
- console.log(JSON.stringify({baseline:evaluate(rows),exploratory:evaluate(rows.map(r=>({...r,prediction:r.candidate}))),diagnosticsByTone:rejections,warning:'Exploratory replay of the same corpus, not independent validation.'},null,2));
+ const classified=rows.map(r=>({...r,...classifyCrossVoice(r,rows)}));
+ console.log(JSON.stringify({crossVoice:evaluate(classified),crossVoiceForced:evaluate(classified.map(r=>({...r,prediction:r.forced}))),crossVoiceReasons:classified.reduce((a,r)=>(a[r.reason]=(a[r.reason]||0)+1,a),{}),baseline:evaluate(rows),exploratory:evaluate(rows.map(r=>({...r,prediction:r.candidate}))),diagnosticsByTone:rejections,warning:'Exploratory replay of the same corpus, not independent validation.'},null,2));
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  if(!process.argv[2])throw Error('Usage: node benchmark.mjs <pinned corpus>');
