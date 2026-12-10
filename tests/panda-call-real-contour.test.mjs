@@ -26,7 +26,7 @@ test('known phrase retains independent guides and measured frames',()=>{
  assert(silent.syllables.every(s=>s.curve.length===0));
 });
 
-import {callYinPitch,guardCallBoundaries} from '../assets/panda-ai-call-tone-worker-v1.mjs';
+import {callYinPitch,guardCallBoundaries,callPitchShape,compareCallPitchShape} from '../assets/panda-ai-call-tone-worker-v1.mjs';
 import {analyzePrompt} from '../assets/panda-tone-validator-v6.mjs';
 function synthetic(rate,curve,duration=.8){
  const samples=new Float32Array(Math.floor(rate*duration));let phase=0;
@@ -113,4 +113,36 @@ test('call boundary gate retains candidate only with local valley and voiced sup
  assert.strictEqual(guardCallBoundaries(buffer,analysis),analysis);
  const missing={...analysis,points:points.filter(p=>p.t<.4)};
  assert.equal(guardCallBoundaries(buffer,missing).status,'insufficient-boundary-evidence');
+});
+
+test('research shape classification distinguishes four synthetic contours across registers',()=>{
+ const shapes=[
+ ['level',t=>180],
+ ['rising',t=>110+130*t],
+ ['dip-rise',t=>110+800*(t-.4)**2],
+ ['falling',t=>240-150*t]
+ ];
+ for(const factor of [.8,1,1.3])for(const [expected,shape] of shapes){
+  const points=callYinPitch(synthetic(16000,t=>factor*shape(t)));
+  const result=callPitchShape(points);
+  assert.equal(result.shape,expected,expected+' at register '+factor);
+  assert.equal(result.grade,null);
+  assert.equal(result.canAffectProgress,false);
+ }
+});
+test('research comparison abstains on unverified boundaries, neutral tones and uncertain signals',()=>{
+ const falling=callYinPitch(synthetic(16000,t=>240-150*t));
+ const rising=callYinPitch(synthetic(16000,t=>110+130*t));
+ const flat=callYinPitch(synthetic(16000,()=>180));
+ assert.equal(compareCallPitchShape(falling,2).comparison,'not-assessed');
+ assert.equal(compareCallPitchShape(falling,0,{alignmentVerified:true}).comparison,'not-assessed');
+ assert.equal(compareCallPitchShape(falling,3,{alignmentVerified:true}).comparison,'shape-compatible');
+ assert.equal(compareCallPitchShape(falling,2,{alignmentVerified:true}).comparison,'review-needed');
+ assert.equal(compareCallPitchShape(rising,2,{alignmentVerified:true}).comparison,'shape-compatible');
+ assert.equal(compareCallPitchShape(flat,1,{alignmentVerified:true}).grade,null);
+ assert.equal(callPitchShape([]).shape,'undetermined');
+ assert.equal(callPitchShape(rising.slice(0,8)).shape,'undetermined');
+ const gap=rising.filter(p=>p.t<.3||p.t>.45);
+ assert.equal(callPitchShape(gap).shape,'undetermined');
+ assert.equal(compareCallPitchShape(gap,2,{alignmentVerified:true}).comparison,'not-assessed');
 });
