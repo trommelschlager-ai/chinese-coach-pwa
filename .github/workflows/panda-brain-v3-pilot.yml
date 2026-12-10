@@ -5,10 +5,12 @@ on:
       - feature/panda-brain-v3-teacher-pilot-20261206
     paths:
       - 'experiments/panda-brain-v3/**'
+      - 'assets/panda-hsk2-preview-core-v1.mjs'
       - '.github/workflows/panda-brain-v3-pilot.yml'
   pull_request:
     paths:
       - 'experiments/panda-brain-v3/**'
+      - 'assets/panda-hsk2-preview-core-v1.mjs'
       - '.github/workflows/panda-brain-v3-pilot.yml'
 permissions:
   contents: read
@@ -22,3 +24,5 @@ jobs:
           node-version: '22'
       - run: node --test experiments/panda-brain-v3/teacher.test.mjs
       - run: node --check experiments/panda-brain-v3/worker.mjs
+
+      - run: node --check assets/panda-hsk2-preview-core-v1.mjs
