@@ -25,6 +25,7 @@ self.onmessage=({data})=>{
    if(!pitch.length&&fallback.length){self.postMessage({...result,...noGrade,status:'measured',syllables:[],pitch:fallback,voicedFrames:fallback.length,gain:prepared.gain});return;}
    if(pitch.length){self.postMessage({...result,status:'measured',syllables:[],pitch,gain:prepared.gain});return;}
   }
-  self.postMessage({...result,gain:prepared.gain});
+  const pitch=result.status==='measured'?(rawPitch(analysis.points).length?rawPitch(analysis.points):rawPitch(callYinPitch(buffer))):[];
+  self.postMessage({...result,pitch,gain:prepared.gain});
  }catch{self.postMessage({status:'unavailable',reason:'worker-error',...noGrade});}
 };
