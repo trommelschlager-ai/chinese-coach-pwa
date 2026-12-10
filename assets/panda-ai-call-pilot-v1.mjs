@@ -278,15 +278,15 @@ async function mount(){
  }
 
  if(tonePilot){const test=el('button','pgc-tone-menu-test','Тест тонов: 你好');test.type='button';options.querySelector('.pgc-close').before(test);test.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active)return;options.close();closeComposer();p.recordTone?.('你好')};}
- const reserveButton=hsk1?el('button','pgc-speech-reserve-toggle','Загрузить резерв речи (~38 МБ)'):null;
- const inlineReserve=hsk1?el('button','pgc-inline-reserve','Распознать на устройстве (~38 МБ)'):null;
+ const reserveButton=route?el('button','pgc-speech-reserve-toggle','Загрузить резерв речи (~38 МБ)'):null;
+ const inlineReserve=route?el('button','pgc-inline-reserve','Распознать на устройстве (~38 МБ)'):null;
  if(inlineReserve){
   inlineReserve.type='button';inlineReserve.hidden=true;
   inlineReserve.style.cssText='align-self:center;max-width:100%;margin:2px 0;padding:5px 10px;border:1px solid #e8c675;border-radius:20px;background:#142e27;color:#fff4cd;font:600 11px/1.2 system-ui;cursor:pointer;pointer-events:auto;';
   inlineReserve.onclick=async()=>{const p=bridge()?.callPilot;if(!p)return;if(await p.toggleReserve?.()==='on'&&root.dataset.phase==='active')bridge()?.note('Распознавание на устройстве включено. Нажми «Говорить», затем «Стоп».');};
   // This node is moved to the visible response panel after the reference layout mounts.
  }
- const reserveNote=hsk1?el('p','pgc-speech-reserve-note','Если браузер не разобрал фразу, резерв распознаёт запись на устройстве. После записи проверь услышанный текст. График голоса строится по той же записи, если её удалось разобрать.'):null;
+ const reserveNote=route?el('p','pgc-speech-reserve-note','Если браузер не разобрал фразу, резерв распознаёт запись на устройстве. После записи проверь услышанный текст. График голоса строится по той же записи, если её удалось разобрать.'):null;
  if(reserveButton){reserveButton.type='button';options.querySelector('.pgc-close').before(reserveNote,reserveButton);reserveButton.onclick=()=>bridge()?.callPilot?.toggleReserve?.();}
  const bindTextToggle=(selector,line)=>{const button=q(selector),target=q(line);button.onclick=()=>{const show=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(show));target.classList.toggle('pgc-text-concealed',!show);target.setAttribute('aria-hidden',String(!show));};};
  bindTextToggle('.pgc-pinyin-toggle','.pgc-py');bindTextToggle('.pgc-translation-toggle','.pgc-ru');
