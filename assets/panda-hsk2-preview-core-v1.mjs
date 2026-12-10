@@ -3,7 +3,7 @@ import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-begi
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=7';
+import {isBeginnerGreeting,beginnerSpeechCandidate,familySizeSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=7';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=3';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
@@ -1189,6 +1189,7 @@ async function startRecognition(skipTone=false,handsFree=false){
     ?chooseReviewedAlternative(result,t=>compatible(t)&&!!matchCourseHint(activeLesson?.hanzi||state.prompt?.line?.hanzi,t,lessonCall.level))
     :null;
     const selected=beginnerSpeechCandidate(result,greetingContext)
+      ||(callPilot?familySizeSpeechCandidate(result,current()?.hanzi||current()?.panda):null)
       ||(noviceCall?chooseReviewedAlternative(result,isExpectedNoviceReply):guidedAlternative)
       ||selectPandaSpeech563(result,freeConversation);
     const text=selected.text;
