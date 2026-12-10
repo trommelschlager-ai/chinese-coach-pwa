@@ -1,6 +1,9 @@
 import {callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=2';
 
 const phrases = {
+  '今天十一月六号': [['jīn',1,1],['tiān',1,1],['shí',2,2],['yī',1,1],['yuè',4,4],['liù',4,4],['hào',4,4]],
+  '我有一个妹妹': [['wǒ',3,2],['yǒu',3,3],['yī',1,2],['ge',0,0],['mèi',4,4],['mei',0,0]],
+  '今天很冷': [['jīn',1,1],['tiān',1,1],['hěn',3,2],['lěng',3,3]],
   '你': [['nǐ',3,3]], '好': [['hǎo',3,3]], '我': [['wǒ',3,3]], '是': [['shì',4,4]],
   '学生': [['xué',2,2],['sheng',0,0]], '你好': [['nǐ',3,2],['hǎo',3,3]],
   '我是学生':[['wǒ',3,3],['shì',4,4],['xué',2,2],['sheng',0,0]],
@@ -91,4 +94,16 @@ export async function showToneComparison(panel,text,blob){
       if(gap>0)stage.scrollTop+=box.height<=frame.height-18?gap:Math.max(0,box.top-frame.top-7);
     }));
   }
+}
+
+// Recording controls already owned by the lesson. No extra microphone,
+// recognition, storage or completion gate. The panel is tied to this DOM take.
+export function mountRecordedTone(anchor,text,blob){
+ if(!anchor?.isConnected||!phrases[normalized(text)]||!blob?.size)return;
+ const parent=anchor.parentElement;
+ parent.querySelector('[data-go-recorded-tone]')?.remove();
+ const panel=make('div','pg-tone-compare');panel.hidden=true;
+ panel.dataset.goRecordedTone='';panel.setAttribute('aria-live','polite');
+ anchor.insertAdjacentElement('afterend',panel);
+ return showToneComparison(panel,text,blob);
 }
