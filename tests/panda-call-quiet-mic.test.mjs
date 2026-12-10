@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {prepareCallToneAudio} from '../assets/panda-ai-call-tone-targets-v1.mjs';
-import {prepareQuietRecognition,createQuietVoiceGate} from '../assets/panda-ai-beginner-speech-v1.mjs';
+import {prepareQuietRecognition,createQuietVoiceGate,beginnerSpeechCandidate} from '../assets/panda-ai-beginner-speech-v1.mjs';
 const rate=16000;
 const tone=(amp)=>Float32Array.from({length:rate},(_,i)=>amp*Math.sin(2*Math.PI*(185*i/rate+22*(i/rate)**2)));
 test('quiet voice gets bounded digital gain for pitch and recognition',()=>{
@@ -56,4 +56,20 @@ test('quiet microphone cache version and exact offline module URLs agree',()=>{
   assert.ok(pack.files.includes('./assets/'+module),'Missing exact offline URL: '+module);
   assert.ok(existsSync(new URL('../assets/'+module.split('?')[0],import.meta.url)),'Missing module: '+module);
  }
+});
+
+test('short greeting ASR alternatives require confirmation and preserve the original',()=>{
+ const result=(transcript,confidence)=>({transcript,confidence});
+ for(const [first,expected] of [['早上号','早上好'],['早上','早上好'],['你号','你好'],['晚上号','晚上好']]){
+  const candidate=beginnerSpeechCandidate([result(first,.45),result(expected,.63)],true);
+  assert.equal(candidate.text,expected);
+  assert.equal(candidate.original,first);
+  assert.equal(candidate.recovered,true);
+  assert.equal(candidate.exactGreeting,false);
+ }
+ assert.equal(beginnerSpeechCandidate([result('早上好',.91)],true).exactGreeting,true);
+ assert.equal(beginnerSpeechCandidate([result('我很好',.91),result('你好',.4)],true),null);
+ assert.equal(beginnerSpeechCandidate([result('早上',.4)],true),null);
+ assert.equal(beginnerSpeechCandidate([result('不好',.4),result('你好',.5)],true),null);
+ assert.equal(beginnerSpeechCandidate([result('早上',.4),result('早上好',.5)],false),null);
 });
