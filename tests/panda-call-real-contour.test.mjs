@@ -55,3 +55,40 @@ test('same synthetic voice stays the same even if text changes',()=>{
  const two=analyzePrompt(buffer,['晚','上','好'],callYinPitch);
  assert.deepEqual(one.points,two.points);
 });
+
+test('all four acoustic shapes remain independent of the displayed third-tone target',()=>{
+ const shapes=[
+  t=>180,
+  t=>110+110*t,
+  t=>110+400*(t-.4)**2,
+  t=>230-130*t
+ ];
+ const target=callToneTarget('你好');
+ const curves=shapes.map(shape=>callYinPitch(synthetic(16000,shape)));
+ const median=points=>{const hz=points.map(p=>p.hz).sort((a,b)=>a-b);return hz[Math.floor(hz.length/2)];};
+ const levels=curves.map(p=>[median(p.filter(x=>x.t<.2)),median(p.filter(x=>x.t>.3&&x.t<.5)),median(p.filter(x=>x.t>.6))]);
+ assert(Math.max(...levels[0])-Math.min(...levels[0])<3);
+ assert(levels[1][2]-levels[1][0]>35);
+ assert(levels[2][0]-levels[2][1]>15&&levels[2][2]-levels[2][1]>15);
+ assert(levels[3][0]-levels[3][2]>40);
+ for(const shape of shapes){
+  const buffer=synthetic(16000,shape);
+  const analysis=analyzePrompt(buffer,target.syllables.map(s=>s.han),callYinPitch);
+  const result=callToneResult(target,analysis);
+  assert.deepEqual(result.syllables.map(s=>s.expected),[2,3]);
+  assert.equal(result.grade,null);
+  assert.equal(result.canAffectProgress,false);
+ }
+});
+test('silence inside a recording creates a break rather than a fabricated pitch bridge',()=>{
+ const buffer=synthetic(16000,()=>180);
+ const samples=buffer.getChannelData(0);
+ samples.fill(0,Math.floor(.29*16000),Math.floor(.51*16000));
+ const points=callYinPitch(buffer);
+ assert(points.some(p=>p.t<.25)&&points.some(p=>p.t>.55));
+ assert(!points.some(p=>p.t>.35&&p.t<.45));
+ const after=points.findIndex(p=>p.t>.45);
+ assert(after>0&&points[after].break);
+ const curve=callMeasuredCurve(points,0,.8,180);
+ assert(curve.some((p,i)=>i>0&&p[2]&&p[0]-curve[i-1][0]>.1));
+});
