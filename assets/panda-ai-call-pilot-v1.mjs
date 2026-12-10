@@ -3,7 +3,7 @@ import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=4';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout} from './panda-ai-call-reference-v3.mjs?v=11';
+import {applyApprovedCallLayout} from './panda-ai-call-reference-v3.mjs?v=12';
 const params=new URLSearchParams(location.search);
 const route=resolveLessonCall(location.search);
 const hsk2=route?.level===2;
@@ -101,7 +101,8 @@ async function mount(){
  const confirmVoice=document.createElement('button'),editVoice=document.createElement('button');
  for(const button of [confirmVoice,editVoice])button.type='button';
  confirmVoice.className='pgc-voice-confirm';editVoice.textContent='Изменить';
- draftRow.append(confirmVoice,editVoice);q('.pgc-active').append(draftRow);
+ draftRow.append(confirmVoice,editVoice);
+ (q('.pgc-response-toolbar')||q('.pgc-active')).append(draftRow);
  const draftCss=document.createElement('style');draftCss.textContent=`
  .pgc-voice-draft-actions[hidden]{display:none!important}
  .pgc-voice-draft-actions{position:absolute;z-index:10;left:3%;right:3%;bottom:var(--pgc-draft-bottom,110px);pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:5px;background:#0a1421;border-radius:13px}
@@ -111,6 +112,17 @@ async function mount(){
  #pg-classic-call[data-course-tone-layout] .pgc-active:has(.pgc-tone-summary:not([hidden])) .pgc-voice-draft-actions{left:max(54px,14%);top:var(--pgc-draft-top);bottom:auto;padding:2px}
  #pg-classic-call[data-course-tone-layout] .pgc-active:has(.pgc-voice-draft-actions:not([hidden])) .pgc-ref-response:has(.pgc-tone-summary:not([hidden]) :is(.pgc-tone-row,.pgc-phrase-pitch)){top:max(var(--pgc-tone-top),var(--pgc-draft-end,0px))!important;padding-top:0}
  #pg-classic-call[data-course-tone-layout] .pgc-active:has(.pgc-voice-draft-actions:not([hidden])) .pgc-status{display:none}`;
+ draftCss.textContent+=`
+ #pg-classic-call[data-first-lesson-tone-pilot] .pgc-ref-response.pgc-unified-response{box-sizing:border-box;width:auto!important;left:10px!important;right:10px!important;padding:0!important;display:flex;flex-direction:column;gap:4px;justify-content:flex-start;overscroll-behavior:contain}
+ #pg-classic-call .pgc-response-toolbar{display:flex;align-items:center;gap:5px;flex:none;min-height:37px;order:-1;pointer-events:auto}
+ #pg-classic-call[data-first-lesson-tone-pilot] .pgc-response-toolbar .pgc-settings{position:relative!important;inset:auto!important;flex:0 0 37px;width:37px!important;height:35px!important}
+ #pg-classic-call[data-first-lesson-tone-pilot] .pgc-response-toolbar .pgc-voice-draft-actions{position:static!important;min-width:0;flex:1;padding:0;background:transparent}
+ #pg-classic-call .pgc-response-toolbar .pgc-voice-draft-actions button{min-height:36px;border-color:#ddad5f}
+ #pg-classic-call .pgc-response-toolbar .pgc-voice-confirm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #pg-classic-call[data-first-lesson-tone-pilot] .pgc-unified-response .pgc-tone-summary{width:100%!important;margin:0!important;padding:4px!important}
+ #pg-classic-call[data-first-lesson-tone-pilot] .pgc-unified-response:has(.pgc-voice-draft-actions:not([hidden])) .pgc-voice-transcript{display:none!important}
+ #pg-classic-call .pgc-unified-response > :is(.pgc-status,.pgc-feedback,.pgc-voice-transcript):empty{display:none!important}
+ `;
  document.head.append(draftCss);
  confirmVoice.onclick=()=>{
   const b=bridge(),value=b?.callPilot?.speechDraft?.()?.text;
@@ -417,7 +429,7 @@ async function mount(){
    draftSeen=draft.id;confirmVoice.textContent='Подтвердить '+draft.text;
 
   }
-  if(!draftRow.hidden){
+  if(!draftRow.hidden&&!draftRow.closest('.pgc-response-toolbar')){
    const active=q('.pgc-active'),stage=active.getBoundingClientRect(),buttonsTop=q('.pgc-speak').getBoundingClientRect().top;
    draftRow.style.setProperty('--pgc-draft-bottom',Math.max(0,stage.bottom-buttonsTop+5)+'px');
    if(hsk1&&!tonePanel.hidden){
