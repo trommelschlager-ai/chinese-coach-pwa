@@ -194,6 +194,15 @@ async function mount(){
   return item?.syllables?.length?{zh:item.zh,syllables:item.syllables.map(x=>({...x,lexical:x.expected}))}:null;
  }
  function renderFirstLessonToneComparison(result,prompt,heard,active){
+  if(!active&&bridge()?.callPilot?.speechDraft?.()?.text&&result.status!=='off'){
+   const key=JSON.stringify(['unconfirmed',result]);
+   if(key===toneKey)return;
+   toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.hidden=false;tonePanel.dataset.guideOnly='false';
+   tonePanel.append(el('strong','pgc-tone-label','Текст ещё не подтверждён'));
+   if(result.pitch?.length)tonePanel.append(renderPitch(result.pitch));
+   tonePanel.append(el('small','pgc-tone-inline-note',result.status==='processing'?'Строю общую линию голоса…':'Подтверди или исправь услышанное. До этого тоны по иероглифам не сравниваются.'));
+   return;
+  }
   const examples=guidedHsk1HintsFor(prompt||'');
   const hint=examples[0]||classicHintsFor(prompt||'').find(item=>item.syllables?.length||callToneTarget(item.zh));
   const fallback=/^你好吗/.test(replyKey(prompt))?'我很好':/^你是学生吗/.test(replyKey(prompt))?'我是学生':'';
