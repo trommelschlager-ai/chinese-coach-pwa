@@ -4,7 +4,7 @@ import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=course-hints-1';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout} from './panda-ai-call-reference-v3.mjs?v=10';
+import {applyApprovedCallLayout,focusCallComposer} from './panda-ai-call-reference-v3.mjs?v=compose-anchor1';
 const params=new URLSearchParams(location.search);
 const route=resolveLessonCall(location.search);
 const hsk2=route?.level===2;
@@ -120,9 +120,9 @@ async function mount(){
  editVoice.onclick=()=>{
   const draft=bridge()?.callPilot?.speechDraft?.(),details=q('.pgc-text'),input=details.querySelector('input');
   if(!draft?.text)return;
-  input.value=draft.text;details.dataset.voiceDraft='true';details.open=true;
+  input.value=draft.text;details.dataset.voiceDraft='true';
   details.querySelector('button[type=submit]').textContent='Подтвердить';
-  input.setAttribute('aria-label','Проверь распознанный текст');input.focus({preventScroll:true});
+  input.setAttribute('aria-label','Проверь распознанный текст');focusCallComposer(details);
  };
  const toneDialog=document.createElement('dialog');toneDialog.className='pgc-tone-detail';toneDialog.setAttribute('aria-label','Графики тонов');root.append(toneDialog);
  const toneHeading=document.createElement('header'),toneTitle=document.createElement('strong'),toneClose=document.createElement('button');
@@ -460,7 +460,7 @@ async function mount(){
   const live=bridge();if(root.dataset.phase!=='active'||!live?.callPilot?.snapshot().connected||live.snapshot().active)return;
   if(previewing)live.callPilot.pause();
   previewing=false;writingFromHints=true;hints.close();
-  const details=q('.pgc-text');details.open=true;details.querySelector('input').focus({preventScroll:true});
+  focusCallComposer(q('.pgc-text'));
  };
  hints.addEventListener('close',()=>{if(previewing)bridge()?.callPilot?.pause();previewing=false;if(!writingFromHints)q('.pgc-speak').focus({preventScroll:true});writingFromHints=false});
  q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';input.blur();q('.pgc-text').open=false;bridge().send(value);const echo=q('.pgc-own-line');echo.textContent='Ты: '+value;echo.hidden=false;refresh()}};
