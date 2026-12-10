@@ -64,10 +64,10 @@
  }
  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const intro=(n,title,sub)=>`${n?`<p class="screen-eyebrow">${esc(n)}</p>`:""}<h1 class="screen-title">${esc(title)}</h1>${sub?`<p class="screen-sub">${sub}</p>`:""}`;
- // Use one consistent Xiaoxiao voice for all 10 playable strings in Lesson 1.
+ // Use the archived full third tone for isolated 我; keep the other Xiaoxiao clips.
  // If a clip is unavailable, show an error instead of silently mixing other voices.
  const XIAOXIAO_LESSON1=Object.freeze({
-  "我":'./assets/lesson1-xiaoxiao-v260/wo.mp3',
+  "我":'./assets/owner-clean-v237/dd11a8f5911624cd.mp3',
   "是":'./assets/lesson1-xiaoxiao-v260/shi.mp3',
   "学生":'./assets/lesson1-xiaoxiao-v260/xuesheng.mp3',
   "你":'./assets/lesson1-xiaoxiao-v260/ni.mp3',
@@ -112,8 +112,8 @@
  };
  const getClip=(key,role='female')=>clipCandidates(key,role)[0]||null;
  const listeningWords=['我','是','学生'];
- const nativeSamples=listeningWords.filter(key=>{const clip=String(getClip(key)||'');return clip.startsWith('data:audio/mpeg;base64,')||clip.startsWith('./assets/native-owner-v200/')||clip.startsWith('./assets/owner-clean-v237/');});
- const validSamples=nativeSamples.length?nativeSamples:listeningWords.filter(key=>!!getClip(key));
+ // Keep all three words in the listening pool even when their recordings have different origins.
+ const validSamples=listeningWords.filter(key=>!!getClip(key));
  const listenTarget=(savedListenTarget&&validSamples.includes(savedListenTarget))?savedListenTarget:(validSamples.length?validSamples[Math.floor(Math.random()*validSamples.length)]:null);
  const listenMarkup=()=>'<div class="sheet pg-listening"><span class="sheet-label">СЛУШАЙ И УЗНАВАЙ</span>'+
   '<h2 class="result-title">Какое слово ты слышишь?</h2>'+
