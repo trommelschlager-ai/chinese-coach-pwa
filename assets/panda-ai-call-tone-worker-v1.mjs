@@ -80,3 +80,38 @@ if(typeof self!=='undefined')self.onmessage=({data})=>{
   self.postMessage({...result,gain:prepared.gain});
  }catch{self.postMessage({status:'unavailable',reason:'worker-error',...noGrade});}
 };
+
+
+// Research-only acoustic shape classifier, deliberately not connected to grading.
+// Pitch shape is independent of the expected text; a flat shape alone cannot
+// distinguish a high first tone from a low or neutral realization.
+export function callPitchShape(points){
+ const unknown=()=>({shape:'undetermined',grade:null,canAffectProgress:false});
+ if(!Array.isArray(points)||points.length<20||points.some((p,i)=>!Number.isFinite(p.t)||!Number.isFinite(p.hz)||p.hz<=0||(i>0&&(p.t<=points[i-1].t||p.t-points[i-1].t>.035||p.break))))return unknown();
+ const start=points[0].t,span=points.at(-1).t-start;
+ if(span<.19)return unknown();
+ const bins=Array.from({length:5},()=>[]);
+ for(const p of points)bins[Math.min(4,Math.floor(5*(p.t-start)/span))].push(12*Math.log2(p.hz));
+ if(bins.some(b=>b.length<3))return unknown();
+ const mid=b=>{const a=[...b].sort((x,y)=>x-y);return (a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2};
+ const levels=bins.map(mid),relative=levels.map(x=>x-levels[0]);
+ const delta=relative.at(-1),range=Math.max(...levels)-Math.min(...levels);
+ const steps=levels.slice(1).map((v,i)=>v-levels[i]);
+ const down=steps.reduce((s,v)=>s+Math.max(0,-v),0),up=steps.reduce((s,v)=>s+Math.max(0,v),0);
+ const low=levels.indexOf(Math.min(...levels));
+ let shape='undetermined';
+ if(range<=1.4)shape='level';
+ else if(low>0&&low<4&&levels[0]-levels[low]>=2.5&&levels[4]-levels[low]>=2.5)shape='dip-rise';
+ else if(delta>=3&&down<=1.5)shape='rising';
+ else if(delta<=-3&&up<=1.5)shape='falling';
+ return {shape,levels:relative,grade:null,canAffectProgress:false};
+}
+// A diagnostic comparison only, and only for independently reviewed alignment.
+// Neutral tones and falling third tones are never declared incorrect by shape.
+export function compareCallPitchShape(points,expected,{alignmentVerified=false}={}){
+ const measured=callPitchShape(points);
+ const base={...measured,expected,comparison:'not-assessed'};
+ if(!alignmentVerified||![1,2,3,4].includes(expected)||measured.shape==='undetermined')return base;
+ const compatible={1:['level'],2:['rising'],3:['dip-rise','falling','level'],4:['falling']}[expected];
+ return {...base,comparison:compatible.includes(measured.shape)?'shape-compatible':'review-needed'};
+}
