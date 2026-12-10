@@ -145,13 +145,18 @@ function applyNew(root){
    const tileSource=phase==='active'?URLS.clean:URLS[phase];
    Object.assign(el.style,{left:`${padX+x*s-l}px`,top:`${top-t}px`,width:`${rw*s+l+r}px`,height:`${height+t+b}px`,backgroundImage:`url("${tileSource}")`,backgroundSize:`${def.width*sx}px ${G.sourceHeight*sy}px`,backgroundPosition:`${-x*sx+l}px ${-(y+def.offsetY)*sy+t}px`});
   }
-  const sharedEnd=805*s+delta*120/346-(h<710?13:0);
+  let sharedEnd=805*s+delta*120/346-(h<710?13:0);
+  const footerSize=Math.min(106,Math.max(75,Math.min(w/3-6,h*.126)));
+  const safe=Math.max(7,Number.parseFloat(getComputedStyle(screen).getPropertyValue('--pgc-safe-bottom'))||0);
+  const footerY=h-footerSize-safe,questionH=Math.min(94,Math.max(70,h*.115));
+  if(phase==='active'&&root.hasAttribute('data-first-lesson-tone-pilot')){
+   // Leave room for the confirmation buttons, the tone cards and their status.
+   sharedEnd=Math.min(sharedEnd,footerY-questionH-185);
+  }
   const photoScale=w/694,photoHeight=685*photoScale,photoY=sharedEnd-photoHeight;
   const sky=fullSkies[phase],skyStart=sharedEnd-805*photoScale;
   Object.assign(sky.style,{height:Math.max(0,photoY+1)+'px',backgroundImage:`url("${URLS.incoming}")`,backgroundSize:w+'px '+1536*photoScale+'px',backgroundPosition:'0 '+skyStart+'px'});
-  const footerSize=Math.min(106,Math.max(75,Math.min(w/3-6,h*.126)));
-  const safe=Math.max(7,Number.parseFloat(getComputedStyle(screen).getPropertyValue('--pgc-safe-bottom'))||0);
-  const footerY=h-footerSize-safe,questionY=sharedEnd+5,questionH=Math.min(94,Math.max(70,h*.115));
+  const questionY=sharedEnd+5;
   const box=(el,left,top,width,height)=>{Object.assign(el.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});return {w:width,h:height};};
   const activeBox=(el,name,rect)=>{
     if(name==='hero')return box(el,0,photoY,w,photoHeight);
