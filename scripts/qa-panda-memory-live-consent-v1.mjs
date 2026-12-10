@@ -106,6 +106,17 @@ try{
  assert.equal(unknown.recalled,null);
  assert.equal(unknown.refused,true);
 
+ // Revocation must immediately disable live reuse, without deleting existing cards.
+ await page.locator('#pg346-history').click();
+ await page.locator('#pml-consent').uncheck();
+ assert.equal(await page.locator('#pml-auto').isChecked(),false);
+ assert.equal(await page.evaluate(()=>window.PandaReviewedMemoryReply?.('我想看喜剧片。')),null);
+ await page.locator('#history-dialog').evaluate(dialog=>dialog.close());
+ await page.evaluate(()=>window.PandaApprovedBridge337.send('我想看喜剧片。'));
+ await page.waitForFunction(()=>window.PandaApprovedBridge337.snapshot().history.at(-2)?.hanzi==='我想看喜剧片。',null,{timeout:7000});
+ assert.notEqual(await page.evaluate(()=>window.PandaApprovedBridge337.snapshot().history.at(-1)?.analysis?.kind),'reviewed-memory');
+ console.log('PASS: revoking consent disables private-memory routing immediately');
+
  await page.reload({waitUntil:'domcontentloaded'});
  await page.locator('#panda-memory-live-controls').waitFor({state:'attached',timeout:15000});
  assert.equal(await page.locator('#pml-auto').isChecked(),false,'Auto consent must not persist silently');
