@@ -85,6 +85,19 @@ export async function saveLivePandaPair(pair,{store,owner,baseUrl,consent,fetche
 
 // Resolve only exact matches against the source-controlled reviewed catalog.
 // Never turn a learner's own unverified text or a generated reply into approval.
+// Read only exact editor-approved pairs; conflicting or pending cards cannot
+// answer a conversation. No fuzzy matching, raw-text reuse or network requests.
+export async function recallReviewedPandaReply(input,{store,owner,consent=false}={}){
+ if(consent!==true||typeof input!=='string'||!input.trim())return null;
+ const matches=APPROVED.filter(x=>normalizePandaChinese(x.trigger)===normalizePandaChinese(input));
+ if(matches.length!==1)return null;
+ const ref=matches[0];
+ const ready=await store.recall({ownerId:owner,topic:ref.topic,trigger:ref.trigger});
+ if(!ready||ready.answer!==ref.answer||ready.pinyin!==ref.pinyin||ready.ru!==ref.ru||
+    ready.voiceId!==ref.voiceId||!(ready.audioBlob instanceof Blob)||!ready.audioBlob.size)return null;
+ return {hanzi:ref.answer,pinyin:ref.pinyin,ru:ref.ru,audioBlob:ready.audioBlob,voiceId:ref.voiceId};
+}
+
 export async function resolveUnknownPandaQueue({store,owner,baseUrl,consent,fetcher,isActive=()=>true}={}){
  if(consent!==true)throw new Error('MEMORY_CONSENT_REQUIRED');
  const cards=(await store.list(owner)).filter(c=>c.status==='pending-phrase-review'&&c.topic==='unknown-phrase');
