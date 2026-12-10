@@ -38,12 +38,12 @@ export async function transcribeBeginnerReserve(blob){
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
  return localTranscript(result.text);
 }
-export function recordBeginnerReserve(){
- let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,stopping=false,resolve,reject;
+export function recordBeginnerReserve({autoStop=false}={}){
+ let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,stopping=false,resolve,reject;
  const result=new Promise((ok,no)=>{resolve=ok;reject=no});
- const release=()=>{clearTimeout(stopTimer);stream?.getTracks().forEach(t=>t.stop());};
+ const release=()=>{clearTimeout(stopTimer);clearInterval(vadTimer);ctx?.close().catch(()=>{});stream?.getTracks().forEach(t=>t.stop());};
  const settle=(value,error)=>{if(settled)return;settled=true;chunks=[];release();if(error)reject(error);else resolve(value)};
- const stop=()=>{if(settled||stopping)return;stopping=true;clearTimeout(stopTimer);
+ const stop=()=>{if(settled||stopping)return;stopping=true;clearTimeout(stopTimer);clearInterval(vadTimer);
   if(!rec){settle(null);return;}
   if(rec.state==='inactive'){settle(null);return;}
   try{rec.stop();stopTimer=setTimeout(()=>settle(null,Error('recorder-stop-timeout')),1800)}catch(e){settle(null,e)}
@@ -60,7 +60,22 @@ export function recordBeginnerReserve(){
    rec.ondataavailable=e=>{if(!settled&&e.data?.size)chunks.push(e.data)};
    rec.onerror=()=>settle(null,Error('recorder-error'));
    rec.onstop=()=>settle(new Blob(chunks,{type:rec.mimeType}));
-   rec.start(160);stopTimer=setTimeout(stop,9000);return true;
+   rec.start(160);stopTimer=setTimeout(stop,9000);
+   if(autoStop)try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(C){
+     ctx=new C();const input=ctx.createMediaStreamSource(stream),meter=ctx.createAnalyser();
+     meter.fftSize=1024;input.connect(meter);ctx.resume().catch(()=>{});
+     const values=new Float32Array(meter.fftSize);let run=0,voice=false,last=0;
+     vadTimer=setInterval(()=>{
+      meter.getFloatTimeDomainData(values);let energy=0;for(const v of values)energy+=v*v;
+      const now=performance.now();
+      if(Math.sqrt(energy/values.length)>.012){last=now;if(++run>=3)voice=true;}
+      else{run=0;if(voice&&now-last>900)stop();}
+     },55);
+    }
+   }catch{} // The manual stop and hard limit remain available.
+   return true;
   }catch{settle(null);return false;}finally{clearTimeout(timer)}
  })();
  return Object.freeze({ready,result,stop,cancel});
