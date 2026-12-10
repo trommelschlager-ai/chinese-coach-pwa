@@ -1065,7 +1065,7 @@ async function startLocalCallVoice(auto=false){
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
   $('message').value=text;
   callSpeechLast=text;callSpeechDraft={id:++callSpeechDraftId,text};
-  note('Проверь услышанную фразу.');
+  note('Распознавание на устройстве: проверь услышанную фразу.');
  }catch{
   if(localCallTask!==session)return;
   session.capture.cancel();localCallTask=null;state.active=false;pose('idle');updateMic();
@@ -1077,7 +1077,9 @@ async function startRecognition(skipTone=false,handsFree=false){
  cancelStandaloneTone();
  if(callPilot&&!callConnected)return;
  if(localCallTask){if(state.active){if(localCallTask.ready)localCallTask.capture.stop();}else note('Разбираю запись на устройстве…');return;}
- const autoTones=singleBrowserMic&&!!callTone?.isEnabled();
+ // On Android the tone toggle must not silently force the local recognizer.
+ // Start with browser recognition; local speech+pitch is an explicit choice.
+ const autoTones=singleBrowserMic&&reserveState==='on'&&!!callTone?.isEnabled();
  if(callPilot&&(reserveState==='on'||autoTones)){
   if(!state.speechConsent){$('speech-dialog').showModal();return;}
   if(window.isSecureContext===false){showMicRecovery('Для микрофона нужен HTTPS.');return;}
@@ -1197,7 +1199,7 @@ async function startRecognition(skipTone=false,handsFree=false){
   if(!text){fail('Браузер вернул пустой ответ. Попробуй ещё раз в Chrome или напиши фразу.');return}
   const confidence=selected.confidence;
   if(callPilot&&!expected&&!selected.exactGreeting&&!compatible(text))reserveAction=true;
-  if(callPilot&&(selected.recovered||(confidence===null&&!selected.exactGreeting&&!expected&&!acceptsLessonReply(lessonQuestion(),text))||(confidence!==null&&confidence<.65))){offerDraft(text,confidence,selected.original);return;}
+  if(callPilot&&(selected.recovered||(activeLesson&&!compatible(text)&&!expected&&!selected.exactGreeting)||(confidence===null&&!selected.exactGreeting&&!expected&&!acceptsLessonReply(lessonQuestion(),text))||(confidence!==null&&confidence<.65))){offerDraft(text,confidence,selected.original);return;}
   heard=true;
   // A final ASR transcript must cancel all watchdogs and finish mic capture.
   // Otherwise Android can later say 'speech not recognized' after Panda replied.
@@ -1387,7 +1389,7 @@ window.PandaApprovedBridge337={
  callPilot:callPilot?Object.freeze({submittedTurns:()=>callSubmittedTurns,autoReady:()=>callConnected&&state.speechConsent&&!state.active&&!localCallTask&&!audio&&!callVoice?.isBusy()&&!callSpeechDraft&&!standaloneToneTimer&&!document.hidden&&!document.querySelector('dialog[open]')&&$('speech-recovery').hidden&&!['recording','processing'].includes(callTone?.snapshot()?.status)&&!(state.dayMode?state.dayDone:state.done),autoMic:()=>startRecognition(false,true),reserve:()=>reserveState,offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
  if(callConnected)return;
  callConnected=true;
- if(singleBrowserMic&&callTone?.isEnabled()){
+ if(singleBrowserMic&&reserveState==='on'&&callTone?.isEnabled()){
   void prepareBeginnerReserve().then(()=>{reserveLoaded=true;},()=>{});
  }
  play();
