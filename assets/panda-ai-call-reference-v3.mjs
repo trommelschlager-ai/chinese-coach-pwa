@@ -23,6 +23,13 @@ function partition(phase){
  return tiles;
 }
 function texture(el,src,rect,sourceW,sourceH,w,h){const [x,y,rw,rh]=rect;const sx=w/rw,sy=h/rh;el.style.backgroundImage=`url("${src}")`;el.style.backgroundSize=`${sourceW*sx}px ${sourceH*sy}px`;el.style.backgroundPosition=`${-x*sx}px ${-y*sy}px`;}
+// Move the field before giving it focus, so Android does not pan to its
+// normal position near the bottom of the full-height call scene.
+export function focusCallComposer(details){
+ details.open=true;
+ details.dispatchEvent(new Event('pgc-prepare-composer'));
+ details.querySelector('input').focus({preventScroll:true});
+}
 export function applyApprovedCallLayout(root){
  if(!root)return;
  Promise.all([load(URLS.incoming),load(URLS.active),load(URLS.patch),load(URLS.clean),load(PORTRAIT)]).then(([a,b,c,d])=>{
@@ -67,8 +74,7 @@ function applyNew(root){
   const bridge=window.PandaApprovedBridge337;
   if(!bridge||bridge.snapshot().active||bridge.callPilot?.tone?.()?.status==='recording')return;
   setPane(false);
-  const composer=q('.pgc-text');composer.open=true;
-  composer.querySelector('input').focus({preventScroll:true});
+  focusCallComposer(q('.pgc-text'));
  };
  const lightDismiss=e=>{if(!pane.hidden&&!pane.contains(e.target)&&e.target!==trigger)setPane(false)};
  const closeKey=e=>{if(e.key==='Escape'&&!pane.hidden){e.preventDefault();setPane(false,true)}};
@@ -79,7 +85,7 @@ function applyNew(root){
  for(const k of ['badge-level','badge-lesson']){q(SEL.active[k]).classList.add('pgc-call-sr-only');}
  q('.pgc-text summary').hidden=true;
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=8',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=compose-anchor1',import.meta.url).href;document.head.append(style);
  // A very small, unit-sum detail filter: no second photo, no added lights.
  const defs=document.createElementNS('http://www.w3.org/2000/svg','svg');
  defs.setAttribute('width','0');defs.setAttribute('height','0');defs.setAttribute('aria-hidden','true');
@@ -124,10 +130,64 @@ function applyNew(root){
   responsePanel.prepend(toolbar);responsePanel.classList.add('pgc-unified-response');
  }
  const input=form.querySelector('input');let lockedHeight=0,lockedWidth=0,footerTop=0,responseTop=0;
- function pinScene(){if(lockedHeight)return;lockedHeight=root.clientHeight;lockedWidth=root.clientWidth;if(!lockedHeight)return;root.style.height=lockedHeight+'px';root.style.bottom='auto';}
- function placeComposer(){if(!footerTop)return;const vv=window.visualViewport;const visibleBottom=Math.min(root.clientHeight,(vv?vv.offsetTop+vv.height:window.innerHeight)-screen.getBoundingClientRect().top);const keyboard=lockedHeight>0&&visibleBottom<lockedHeight-90;root.dataset.keyboardOpen=String(keyboard);const panelH=details.open?Math.max(46,textPanel.offsetHeight):46;const y=keyboard?Math.max(6,Math.min(responseTop,visibleBottom-panelH-8)):Math.max(responseTop,footerTop-panelH-4);textPanel.style.top=y+'px';responsePanel.style.top=responseTop+'px';responsePanel.style.height=Math.max(0,footerTop-responseTop-5)+'px';}
- function viewportChanged(){if(lockedHeight){const vv=window.visualViewport;const nowH=vv?.height??window.innerHeight;const widthChanged=Math.abs(root.clientWidth-lockedWidth)>20;const restored=nowH>=lockedHeight-45;if(widthChanged||(document.activeElement!==input&&restored)){lockedHeight=0;lockedWidth=0;root.style.height='';root.style.bottom='';}}render();placeComposer();}
- input.addEventListener('focus',()=>{pinScene();placeComposer()});input.addEventListener('blur',()=>{requestAnimationFrame(viewportChanged)});details.addEventListener('toggle',placeComposer);window.addEventListener('resize',viewportChanged);window.visualViewport?.addEventListener('resize',viewportChanged);window.visualViewport?.addEventListener('scroll',placeComposer);
+ let openingUntil=0,settleTimer=0;
+ const touchKeyboard=window.matchMedia('(pointer:coarse)').matches;
+ let outerViewport=null,hostFrame=null;
+ try{if(window.parent!==window&&window.frameElement){hostFrame=window.frameElement;outerViewport=window.parent.visualViewport;}}catch{}
+ function unpinScene(){
+  lockedHeight=lockedWidth=openingUntil=0;delete root.dataset.composeScene;
+  root.style.height='';root.style.bottom='';
+ }
+ function pinScene(){
+  if(lockedHeight||!root.clientHeight||!footerTop)return;
+  lockedHeight=root.clientHeight;lockedWidth=root.clientWidth;
+  root.dataset.composeScene='true';root.style.height=lockedHeight+'px';root.style.bottom='auto';
+  root.scrollTop=0;
+ }
+ function visibleSceneBottom(){
+  const local=window.visualViewport;
+  const top=screen.getBoundingClientRect().top;
+  let bottom=(local?local.offsetTop+local.height:window.innerHeight)-top;
+  // In an iframe the child's visual viewport can still report its full
+  // height while the parent's Android keyboard covers part of that iframe.
+  if(outerViewport&&hostFrame){
+   const hostTop=hostFrame.getBoundingClientRect().top;
+   bottom=Math.min(bottom,outerViewport.offsetTop+outerViewport.height-hostTop-top);
+  }
+  return Math.max(0,Math.min(root.clientHeight,bottom));
+ }
+ function placeComposer(){
+  if(!footerTop)return;
+  const visible=visibleSceneBottom();
+  const keyboard=lockedHeight>0&&visible<lockedHeight-80;
+  root.dataset.keyboardOpen=String(keyboard);
+  const ph=details.open?Math.max(46,textPanel.offsetHeight):46;
+  const normal=Math.max(responseTop,footerTop-ph-4);
+  const opening=details.open&&touchKeyboard&&openingUntil>performance.now();
+  const y=keyboard?Math.max(6,visible-ph-8):opening?Math.min(normal,Math.max(6,lockedHeight*.40-ph)):normal;
+  textPanel.style.top=y+'px';responsePanel.style.top=responseTop+'px';responsePanel.style.height=Math.max(0,footerTop-responseTop-5)+'px';
+ }
+ function viewportChanged(){
+  if(lockedHeight){
+   const widthChanged=Math.abs(root.clientWidth-lockedWidth)>20;
+   if(widthChanged||(!details.open&&document.activeElement!==input&&visibleSceneBottom()>=lockedHeight-32))unpinScene();
+  }
+  render();placeComposer();
+ }
+ function prepareComposer(){
+  pinScene();openingUntil=lockedHeight&&touchKeyboard?performance.now()+750:0;
+  clearTimeout(settleTimer);if(openingUntil)settleTimer=setTimeout(placeComposer,770);
+  placeComposer();
+ }
+ details.addEventListener('pgc-prepare-composer',prepareComposer);
+ input.addEventListener('focus',()=>{if(!lockedHeight)prepareComposer();placeComposer()});
+ input.addEventListener('blur',()=>{openingUntil=0;requestAnimationFrame(viewportChanged)});
+ details.addEventListener('toggle',viewportChanged);
+ window.addEventListener('resize',viewportChanged);
+ for(const viewport of [window.visualViewport,outerViewport]){
+  viewport?.addEventListener('resize',viewportChanged);
+  viewport?.addEventListener('scroll',viewportChanged);
+ }
  const question=q('.pgc-question');
  const fitQuestion=()=>{const zh=q('.pgc-zh').textContent.trim(),py=q('.pgc-py').textContent.trim(),ru=q('.pgc-ru').textContent.trim();question.style.setProperty('--zh-ref-size',String(Math.max(26,Math.min(60,540/Math.max(1,Array.from(zh).length)))));question.style.setProperty('--py-ref-size',String(Math.max(19,Math.min(34,920/Math.max(1,py.length)))));question.style.setProperty('--ru-ref-size',String(Math.max(20,Math.min(40,980/Math.max(1,ru.length)))))};
  new MutationObserver(fitQuestion).observe(question,{subtree:true,characterData:true,childList:true});fitQuestion();
@@ -214,5 +274,5 @@ function applyNew(root){
   if(a.naturalWidth!==G.phases.incoming.width||b.naturalWidth!==696||a.naturalHeight!==G.sourceHeight||b.naturalHeight!==G.sourceHeight||c.naturalWidth!==G.patchWidth||c.naturalHeight!==G.patchHeight||d.naturalWidth!==696||d.naturalHeight!==G.sourceHeight)throw Error('Approved reference dimensions changed');
   ready=true;root.dataset.referenceArt='ready';notice.hidden=true;render();
  }).catch(()=>{root.dataset.referenceArt='error';notice.textContent='Не удалось загрузить утверждённые изображения. Вернись в урок и попробуй снова.'});
- window.addEventListener('pagehide',()=>{ro.disconnect();window.removeEventListener('resize',viewportChanged);window.visualViewport?.removeEventListener('resize',viewportChanged);window.visualViewport?.removeEventListener('scroll',placeComposer)},{once:true});
+ window.addEventListener('pagehide',()=>{ro.disconnect();window.removeEventListener('resize',viewportChanged);clearTimeout(settleTimer);for(const viewport of [window.visualViewport,outerViewport]){viewport?.removeEventListener('resize',viewportChanged);viewport?.removeEventListener('scroll',viewportChanged)}},{once:true});
 }
