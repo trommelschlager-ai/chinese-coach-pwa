@@ -77,3 +77,17 @@ test('Even if words match, wrong translation never silently inherits approved MP
  assert.equal(result.status,'pending-review');
  assert.equal(media,0);
 });
+
+
+import {eligibleUnknownPandaPhrase} from '../assets/panda-memory-live-connector-v1.mjs';
+test('Unknown learner phrase is staged only as unverified submitted text',()=>{
+ const phrase='我想研究量子纠缠。';
+ const entry={who:'you',hanzi:phrase,analysis:{known:false},confidence:null};
+ assert.equal(eligibleUnknownPandaPhrase([entry]),phrase);
+ assert.equal(eligibleUnknownPandaPhrase([{...entry,confidence:.9}]),phrase);
+ for(const bad of [{...entry,confidence:.5},{...entry,analysis:{known:false,uncertain:true}},
+  {...entry,analysis:{known:true}},{...entry,who:'panda'},{...entry,hanzi:'hello 你好'},
+  {...entry,hanzi:'你'},{...entry,hanzi:'你'.repeat(161)}]){
+  assert.equal(eligibleUnknownPandaPhrase([bad]),null);
+ }
+});
