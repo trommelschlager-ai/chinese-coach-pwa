@@ -85,11 +85,12 @@ export async function saveLivePandaPair(pair,{store,owner,baseUrl,consent,fetche
 
 // Resolve only exact matches against the source-controlled reviewed catalog.
 // Never turn a learner's own unverified text or a generated reply into approval.
-export async function resolveUnknownPandaQueue({store,owner,baseUrl,consent,fetcher}={}){
+export async function resolveUnknownPandaQueue({store,owner,baseUrl,consent,fetcher,isActive=()=>true}={}){
  if(consent!==true)throw new Error('MEMORY_CONSENT_REQUIRED');
  const cards=(await store.list(owner)).filter(c=>c.status==='pending-phrase-review'&&c.topic==='unknown-phrase');
  const result={checked:cards.length,resolved:0,pending:0,failed:0};
  for(const card of cards){
+  if(!isActive()){result.pending++;continue;}
   const matches=APPROVED.filter(x=>normalizePandaChinese(x.trigger)===normalizePandaChinese(card.trigger));
   if(matches.length!==1){result.pending++;continue;}
   const reviewed=matches[0];
@@ -218,6 +219,7 @@ export function mountPandaLiveMemory({
  });
  auto.addEventListener('change',()=>{
   consentEpoch++;lastUnknownSeen=latestUnknown();lastSeen=signature(latest());note(auto.checked?'Новые подходящие пары будут сохраняться на устройстве.':'Автосохранение выключено.');
+  if(auto.checked&&consent.checked)void reviewQueue(false);
  });
  $('pml-save').addEventListener('click',()=>save(latest(),true));
  $('pml-clear').addEventListener('click',async()=>{
@@ -226,17 +228,19 @@ export function mountPandaLiveMemory({
   try{stopSavedPlayer();await store.clearOwner(owner);queuedUnknown.clear();note('Личная память этого браузера очищена. Общая память не изменена.');await counts()}
   catch(e){note('Не удалось очистить память: '+e.message)}
  });
- $('pml-review').addEventListener('click',async()=>{
+ async function reviewQueue(manual=true){
   if(!consent.checked){note('Сначала подтверди согласие на сохранение.');return;}
   if(writing||unknownBusy||reviewing)return;
   reviewing=true;$('pml-review').disabled=true;
   try{
-   const result=await resolveUnknownPandaQueue({store,owner,baseUrl,consent:true});
+   const epoch=consentEpoch;
+   const result=await resolveUnknownPandaQueue({store,owner,baseUrl,consent:true,isActive:()=>consent.checked&&epoch===consentEpoch});
    await counts();
-   note('Сверено: '+result.checked+' · готово: '+result.resolved+' · ждут проверки: '+result.pending+' · ошибки загрузки: '+result.failed);
+   if(manual||result.checked)note('Сверено: '+result.checked+' · готово: '+result.resolved+' · ждут проверки: '+result.pending+' · ошибки загрузки: '+result.failed);
   }catch(e){note('Не удалось сверить новые фразы: '+e.message);}
   finally{reviewing=false;$('pml-review').disabled=false;}
- });
+ }
+ $('pml-review').addEventListener('click',()=>reviewQueue(true));
  $('pml-check').addEventListener('click',async()=>{
   const pair=latest();
   if(!pair){note('Нет подходящей последней пары реплик.');return}
