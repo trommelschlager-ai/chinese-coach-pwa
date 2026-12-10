@@ -108,6 +108,27 @@ main.cover .cover-goals{gap:.31em}
 #app:has(main.cover) .bar{margin-top:4px}
 }
 
+/* Reclaim room from chrome and the checklist on short mobile webviews.
+   The panda stays uncropped; its scene scales proportionally. */
+main.cover .summary .clipboard{mix-blend-mode:normal}
+@media (max-width:600px) and (min-height:675px) and (max-height:860px){
+#app:has(main.cover) header{padding-block:4px 2px;gap:10px}
+#app:has(main.cover) .brand small{margin-top:2px}
+#app:has(main.cover) .back{width:37px;height:37px}
+#app:has(main.cover) .bar{margin-top:3px;height:7px}
+main.cover{padding-top:clamp(9px,1.35dvh,14px)}
+main.cover h1{font-size:clamp(25px,8.05vw,39px);line-height:1.08}
+main.cover .badge{margin-top:clamp(6px,1.15dvh,10px);padding:.30em .74em}
+main.cover>.art{margin-top:2px}
+main.cover .summary{padding:clamp(8px,1.16dvh,12px) clamp(12px,3.85vw,18px);margin-bottom:4px}
+main.cover .summary h2{margin-bottom:.27em;line-height:1.03}
+main.cover .summary .cover-intro,main.cover .cover-goals{font-size:clamp(13px,3.8vw,17px);line-height:1.11;letter-spacing:-.015em}
+main.cover .summary .cover-intro{margin-bottom:.42em}
+main.cover .cover-goals{gap:.33em}
+main.cover .cover-goals li{gap:.51em}
+#app:has(main.cover) footer{padding-top:4px;padding-bottom:10px}
+#app:has(main.cover) footer .primary{min-height:clamp(41px,5.6dvh,53px)}
+}
 </style></head><body><div id="app"><header><button class="back" id="back" aria-label="Назад">‹</button><div class="brand">🐼 Panda Go · HSK2<small>Урок 1 · О себе</small></div><span class="step" id="step"></span></header><div class="bar"><i id="bar"></i></div><main id="main"></main><footer><div class="footerline"><span id="phase"></span><span id="count"></span></div><button id="next" class="primary"></button></footer></div><script>
 'use strict';
 const base=new URL('./',location.href).href;
@@ -124,7 +145,7 @@ function stageNumber(t){return ({cover:1,word:2,rule:3,build:3,grammarChoice:3,l
 function recordCompletion(){try{const k='pg-hsk2-about-me-preview-v1';const prior=JSON.parse(localStorage.getItem(k)||'{}')||{};localStorage.setItem(k,JSON.stringify({...prior,completed:[...new Set([...(Array.isArray(prior.completed)?prior.completed:[]),0])]}));}catch{}}
 let audio=null,rec=null,listenReady=false,built=[],generation=0,selected=null;
 const $=s=>document.querySelector(s);const m=$('#main'),n=$('#next');function persist(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}function isDone(){return !!state.done[state.index]}function mark(method='ok'){state.done[state.index]=method;persist();n.disabled=false}function stop(){generation++;if(audio){audio.pause();audio=null}if(rec){try{rec.abort()}catch{}rec=null}}function move(i){stop();state.index=Math.max(0,Math.min(pages.length-1,i));persist();render()};function feedback(msg,kind=''){const f=$('#feedback');if(f){f.textContent=msg;f.className='feedback '+kind}}function btn(text,attrs=''){return `<button class="audio" ${attrs}>${text}</button>`}function head(k,t){return `<div class="kicker center">${k}</div><h1 class="center">${t}</h1>`}function example(p){return `<div class="panel center"><div class="phrase" lang="zh-Hans">${p[0]}</div><div class="py" style="font-size:16px">${p[1]}</div><p>${p[2]}</p><div class="actions" style="margin-top:12px">${btn('🔊 Послушать',`data-play="${p[3]}"`)}</div></div>`}function tones(arr){const paths=['','M3 9 H37','M3 23 L37 4','M3 7 Q20 40 37 7','M3 4 L37 24'];return `<div class="tones">${arr.map(v=>`<div class="tone"><svg viewBox="0 0 40 28" aria-hidden="true">${v?`<path d="${paths[v]}" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>`:'<circle cx="20" cy="13" r="3" fill="currentColor"/>'}</svg>${v===0?'Нейтральный':v+'-й тон'}</div>`).join('')}</div>`}function choices(arr,correct){return `<div class="choices">${arr.map((x,i)=>`<button class="choice" data-choice="${i}" data-correct="${i===correct}">${x}</button>`).join('')}</div>`}function status(){return '<div id="feedback" class="feedback" role="status" aria-live="polite"></div>'}
-function render(){const p=pages[state.index],i=p.i,w=words[i];m.className=p.t==='cover'?'cover':'';m.scrollTop=0;listenReady=false;built=[];selected=null;const phase=stageNumber(p.t);$('#step').textContent=(state.index+1)+' / '+pages.length;$('#step').setAttribute('aria-label',stageNames[phase-1]+', экран '+(state.index+1)+' из '+pages.length);$('#bar').style.width=(state.index+1)/pages.length*100+'%';$('#back').setAttribute('aria-label',state.index===0?'К списку уроков':'Назад');let stage='',count='',html='';n.textContent='Дальше →';n.disabled=!isDone();switch(p.t){case'cover':stage='';html=`<div class="center"><h1>Урок 1 · О себе</h1><span class="badge" lang="zh-Hans">自我介绍 · zìwǒ jièshào</span></div><img class="art" src="${coverArt}" alt="Наша панда смотрит прямо и приветствует ученика"><section class="panel summary"><h2><img class="book" src="./assets/hsk2-go-final/book.png" alt="">Краткое содержание урока</h2><img class="clipboard" src="./assets/hsk2-go-final/clipboard.png" alt=""><p class="cover-intro">На этом уроке ты научишься рассказывать о себе по-китайски:</p><ul class="cover-goals">${[
+function render(){const p=pages[state.index],i=p.i,w=words[i];m.className=p.t==='cover'?'cover':'';m.scrollTop=0;listenReady=false;built=[];selected=null;const phase=stageNumber(p.t);$('#step').textContent=(state.index+1)+' / '+pages.length;$('#step').setAttribute('aria-label',stageNames[phase-1]+', экран '+(state.index+1)+' из '+pages.length);$('#bar').style.width=(state.index+1)/pages.length*100+'%';$('#back').setAttribute('aria-label',state.index===0?'К списку уроков':'Назад');let stage='',count='',html='';n.textContent='Дальше →';n.disabled=!isDone();switch(p.t){case'cover':stage='';html=`<div class="center"><h1>Урок 1 · О себе</h1><span class="badge" lang="zh-Hans">自我介绍 · zìwǒ jièshào</span></div><img class="art" src="${coverArt}" alt="Наша панда смотрит прямо и приветствует ученика"><section class="panel summary"><h2><img class="book" src="./assets/hsk2-go-final/book.png" alt="">Краткое содержание урока</h2><img class="clipboard" src="./assets/hsk2-go-final/clipboard-cutout.png" alt=""><p class="cover-intro">На этом уроке ты научишься рассказывать о себе по-китайски:</p><ul class="cover-goals">${[
 ['Познакомишься с ключевыми фразами:', 'как представиться, сказать, откуда ты и чем занимаешься.'],
 ['Выучишь базовые слова', 'и новые выражения.'],
 ['Потренируешь', 'произношение и тоны.'],
