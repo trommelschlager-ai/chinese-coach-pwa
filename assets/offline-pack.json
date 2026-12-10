@@ -4289,6 +4289,7 @@
     "./assets/panda-ai-call-tone-capture-v1.mjs?v=quiet-mic-1",
     "./assets/panda-ai-call-tone-targets-v1.mjs?v=5",
     "./assets/panda-ai-call-tone-worker-v1.mjs?v=6",
-    "./assets/panda-ai-garden-v2.css?v=2"
+    "./assets/panda-ai-garden-v2.css?v=2",
+    "./assets/panda-hsk2-preview-ui-v1.mjs?v=548"
   ]
 }
