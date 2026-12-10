@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
 import {prepareCallToneAudio} from '../assets/panda-ai-call-tone-targets-v1.mjs';
 import {prepareQuietRecognition,createQuietVoiceGate} from '../assets/panda-ai-beginner-speech-v1.mjs';
 const rate=16000;
@@ -41,4 +42,18 @@ test('call worker renders measured quiet voice without grading and refuses digit
   self.onmessage({data:{text:'',rawOnly:true,gradeEligible:false,sampleRate:rate,samples:new Float32Array(rate)}});
   assert.equal(messages.at(-1).status,'unavailable');
  }finally{delete globalThis.self;}
+});
+
+test('quiet microphone cache version and exact offline module URLs agree',()=>{
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const pack=JSON.parse(read('assets/offline-pack.json'));
+ const sw=read('sw.js');
+ const version=Number(sw.match(/^const CACHE='chinese-coach-pwa-v(\d+)-/m)?.[1]);
+ assert.ok(Number.isInteger(version));
+ assert.equal(pack.version,version);
+ const modules=["panda-hsk2-preview-core-v1.mjs?v=go-learned-hints-v2&micRecovery=1","panda-ai-beginner-speech-v1.mjs?v=7","panda-ai-call-tone-capture-v1.mjs?v=quiet-mic-1","panda-ai-call-tone-targets-v1.mjs?v=5","panda-ai-call-tone-worker-v1.mjs?v=6","panda-go-tone-compare-yin-v1.worker.mjs"];
+ for(const module of modules){
+  assert.ok(pack.files.includes('./assets/'+module),'Missing exact offline URL: '+module);
+  assert.ok(existsSync(new URL('../assets/'+module.split('?')[0],import.meta.url)),'Missing module: '+module);
+ }
 });
