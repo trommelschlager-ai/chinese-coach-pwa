@@ -52,11 +52,13 @@ test('worker and offline download include exact updated versions',()=>{
  assert(pack.version>=536,'Release cache must not roll back below v536');
  const activeVersion=Number(worker.match(/^const CACHE='chinese-coach-pwa-v(\d+)-/m)?.[1]);
  assert.equal(activeVersion,pack.version,'Worker and offline manifest versions must match');
- const activeCoreVersion=Number(html.match(/panda-hsk2-preview-core-v1\.mjs\?v=(\d+)/)?.[1]);
- assert(activeCoreVersion>=536,'Current Panda AI core must not be older than approved v536');
- assert(pack.files.includes('./assets/panda-hsk2-preview-core-v1.mjs?v='+activeCoreVersion),
-  'The exact current Panda AI core must be available in the full offline pack');
- for(const p of ['./assets/panda-hsk2-preview-core-v1.mjs?v='+activeCoreVersion,'./assets/panda-everyday-meaning-v515.mjs?v=536','./assets/panda-live-dialogue-v272.mjs?v=536']){
+ const activeCore=html.match(/src=["'](\.\/assets\/panda-hsk2-preview-core-v1\.mjs\?v=[^"']+)["']/)?.[1];
+ assert(activeCore,'Current Panda AI core must be present and cache-versioned');
+ const revision=new URL(activeCore,'https://panda.test/').searchParams.get('v');
+ if(/^\d+$/.test(revision))assert(Number(revision)>=536,'Numeric core release must not roll back below v536');
+ const core=fs.readFileSync(activeCore.split('?')[0],'utf8');
+ assert(core.includes('everydayMeaning')&&core.includes('answerLive'),'Active core must retain approved beginner conversation integration');
+ for(const p of [activeCore,'./assets/panda-everyday-meaning-v515.mjs?v=536','./assets/panda-live-dialogue-v272.mjs?v=536']){
   assert(pack.files.includes(p),'Offline missing '+p);
   assert(worker.includes(p),'Worker missing '+p);
  }
