@@ -258,3 +258,8 @@
 #pg-classic-call[data-course-tone-layout] .pgc-ref-response .pgc-tone-summary .pgc-tone-row:is([data-tone-count="9"],[data-tone-count="10"]){
  grid-template-columns:repeat(5,minmax(0,1fr));
 }
+
+/* Do not vertically center a keyboard-shortened screen in the pinned scene.
+ * Keep the approved art and header fixed; only the composer is repositioned. */
+#pg-classic-call.pgc-reference-20261204[data-compose-scene=true]{align-items:flex-start;overflow:hidden!important}
+#pg-classic-call.pgc-reference-20261204[data-compose-scene=true] .pgc-screen{max-height:none!important}
