@@ -387,7 +387,7 @@ function render(){
   const panel=document.createElement('div');
   panel.className='pg-tone-compare';panel.hidden=true;panel.setAttribute('aria-live','polite');
   area.querySelector('.pg3-recorder')?.insertAdjacentElement('afterend',panel);
-  import('./panda-go-tone-compare-v1.mjs').then(m=>m.showToneComparison(panel,'你是老师吗',toneBlob)).catch(()=>{if(panel.isConnected){panel.hidden=false;panel.textContent='Шкала тонов пока недоступна. Запись можно прослушать.';}});
+  import('./panda-go-tone-compare-yin-v1.mjs').then(m=>m.showToneComparison(panel,'你是老师吗',toneBlob)).catch(()=>{if(panel.isConnected){panel.hidden=false;panel.textContent='Шкала тонов пока недоступна. Запись можно прослушать.';}});
  }
  window.PG2_EXTRAS?.afterRender?.(p,area);
  if(p===11&&state.completed)window.PG2_SPEAKING?.afterRender?.();
