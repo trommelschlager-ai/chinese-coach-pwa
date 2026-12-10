@@ -51,11 +51,31 @@ try{
  assert.equal(dbStatus.find(x=>x.status==='pending-review').hasAudio,false,'Never approve a newly generated text');
  assert.equal(dbStatus.find(x=>x.status==='offline-ready').hasAudio,true,'Approved Xiaoxiao MP3 must be saved');
 
+ // A genuinely unrecognized submitted utterance must survive a fallback reply.
+ const novel='我想研究量子纠缠。';
+ await page.evaluate(text=>window.PandaApprovedBridge337.send(text),novel);
+ await page.waitForFunction(text=>window.PandaApprovedBridge337.snapshot().history.some(e=>e.who==='you'&&e.hanzi===text&&e.analysis?.known===false),novel,{timeout:10000});
+ await page.waitForFunction(()=>document.querySelector('#pml-count')?.textContent.includes('ждут проверки: 2'),null,{timeout:10000});
+ const unknown=await page.evaluate(async text=>{
+  const {createPandaMemoryStore}=await import('./assets/panda-offline-memory-v1.mjs');
+  const store=createPandaMemoryStore(),ownerId=localStorage.getItem('panda-memory-device-owner-v1');
+  await store.stageUnknown({ownerId,trigger:text.replace('。','！'),consent:true});
+  let refused=false;try{await store.stageUnknown({ownerId,trigger:'另一个句子',consent:false})}catch{refused=true}
+  return {cards:(await store.list(ownerId)).filter(x=>x.topic==='unknown-phrase'),refused,
+   recalled:await store.recall({ownerId,topic:'unknown-phrase',trigger:text})};
+ },novel);
+ assert.equal(unknown.cards.length,1,'Punctuation variants must not duplicate');
+ assert.equal(unknown.cards[0].status,'pending-phrase-review');
+ assert.equal(unknown.cards[0].answer,null);
+ assert.equal(unknown.cards[0].hasAudio,false);
+ assert.equal(unknown.recalled,null);
+ assert.equal(unknown.refused,true);
+
  await page.reload({waitUntil:'domcontentloaded'});
  await page.locator('#panda-memory-live-controls').waitFor({state:'attached',timeout:15000});
  assert.equal(await page.locator('#pml-auto').isChecked(),false,'Auto consent must not persist silently');
  assert.equal(await page.locator('#pml-consent').isChecked(),false,'Consent must default off every session');
- await page.waitForFunction(()=>document.querySelector('#pml-count')?.textContent.includes('На устройстве: 2'),null,{timeout:7000});
+ await page.waitForFunction(()=>document.querySelector('#pml-count')?.textContent.includes('На устройстве: 3'),null,{timeout:7000});
  await context.setOffline(true);
  const savedOffline=await page.evaluate(async()=>{
   const {createPandaMemoryStore}=await import('./assets/panda-offline-memory-v1.mjs');
@@ -77,7 +97,7 @@ try{
   'Saved offline content must carry an MP3 signature'
  );
  await page.locator('#pg346-history').click();
- await page.waitForFunction(()=>document.querySelectorAll('#pml-saved [role="listitem"]').length===2,null,{timeout:7000});
+ await page.waitForFunction(()=>document.querySelectorAll('#pml-saved [role="listitem"]').length===3,null,{timeout:7000});
  assert.equal(await page.locator('#pml-saved .pml-play').count(),1,'Only approved Xiaoxiao replies get offline play');
  await page.locator('#pml-saved .pml-play').click();
  await page.waitForFunction(()=>document.querySelector('#pml-status')?.textContent.includes('Воспроизводится сохранённый MP3 Xiaoxiao'),null,{timeout:7000});
