@@ -3,9 +3,8 @@
 <head>
 <script>
 {const p=new URLSearchParams(location.search);
-if(navigator.onLine!==false&&!location.hash&&!p.has('classic')&&!p.has('step')&&!p.has('preview')){
- location.replace('./panda-go-hsk2-about.html');
-}}
+location.replace('./panda-go-hsk2-about.html'+(p.get('step')==='1'?'?review=1':''));
+}
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">

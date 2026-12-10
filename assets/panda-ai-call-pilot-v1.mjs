@@ -69,8 +69,8 @@ async function mount(){
  root.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;q('.pgc-art-warning').hidden=false;}));
  document.body.append(root);document.documentElement.dataset.classicCall='true';
  applyApprovedCallLayout(root);
- q('.pgc-back').onclick=()=>ret('back');q('.pgc-decline').onclick=()=>ret(embedded?'back':'skip');q('.pgc-hangup').onclick=()=>ret('hangup');
- if(embedded){
+ q('.pgc-back').onclick=()=>ret('back');q('.pgc-decline').onclick=()=>ret(embedded&&params.get('from')!=='hsk2-about-me'?'back':'skip');q('.pgc-hangup').onclick=()=>ret('hangup');
+ if(embedded&&params.get('from')!=='hsk2-about-me'){
   const goBack=document.createElement('button');
   goBack.type='button';goBack.className='pgc-go-back';goBack.textContent='← К уроку';
   goBack.style.cssText='position:absolute;top:max(8px,env(safe-area-inset-top));left:10px;z-index:12;min-height:40px;padding:4px 12px;border:1px solid #b89458;border-radius:20px;background:#141a26;color:#fff3d9;font:600 13px system-ui;';
@@ -80,8 +80,8 @@ async function mount(){
   skip.style.cssText='position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:12;min-height:40px;min-width:190px;padding:4px 10px;border:0;border-radius:12px;background:#141a26;color:#fff3d9;font:600 13px system-ui;';
   skip.onclick=()=>ret('skip');q('.pgc-incoming').append(skip);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.querySelector('dialog[open]'))ret('back')});
-  signal('ready');
  }
+ if(embedded)signal('ready');
  const options=q('.pgc-options'),hints=q('.pgc-hints');
  const tonePanel=q('.pgc-tone-summary');let toneKey='',expandedToneId=null;
  const draftRow=document.createElement('div');draftRow.className='pgc-voice-draft-actions';draftRow.hidden=true;

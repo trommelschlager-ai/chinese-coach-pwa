@@ -479,7 +479,7 @@ function openMergedDay(step){
  window.location.assign('./hsk2-lesson1.html?step='+step);
 }
 function openFirstLesson(step){
- window.location.assign('./hsk2-about-me.html'+(step?'?step='+step:''));
+ window.location.assign('./panda-go-hsk2-about.html'+(step===1?'?review=1':''));
 }
 document.addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b)return;

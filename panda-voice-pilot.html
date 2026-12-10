@@ -53,10 +53,10 @@ window.setTimeout(function(){
 if(new URLSearchParams(location.search).get('from') === 'hsk2-about-me'){
   document.addEventListener('DOMContentLoaded',function(){
     for(const link of document.querySelectorAll('#back-link, #pg346 .pg346-back')){
-      link.href=new URLSearchParams(location.search).get('back')==='panda-go-hsk2-about.html' ? './panda-go-hsk2-about.html' : './hsk2-about-me.html?step=7';
+      link.href='./panda-go-hsk2-about.html';
       link.textContent='← К уроку «О себе»';
       link.setAttribute('aria-label','Вернуться в урок HSK 2 «О себе»');
     }
   },{once:true});
 }
-</script><script src="./assets/panda-ai-approved-layout-v547.js?v=547"></script><script type="module" src="./assets/panda-ai-call-pilot-v1.mjs?v=44"></script><script type="module">if(new URLSearchParams(location.search).get('voicePilot')==='1'&&location.protocol==='https:'&&!/(^|\.)github\.io$/i.test(location.hostname)){import('./assets/panda-voice-staging-v1.mjs').then(m=>m.offerStagingVoice()).catch(()=>{});}</script><script type="module" src="./assets/panda-ai-garden-v3.mjs?v=3"></script></body></html>
+</script><script src="./assets/panda-ai-approved-layout-v547.js?v=547"></script><script type="module" src="./assets/panda-ai-call-pilot-v1.mjs?v=about-embedded-call"></script><script type="module">if(new URLSearchParams(location.search).get('voicePilot')==='1'&&location.protocol==='https:'&&!/(^|\.)github\.io$/i.test(location.hostname)){import('./assets/panda-voice-staging-v1.mjs').then(m=>m.offerStagingVoice()).catch(()=>{});}</script><script type="module" src="./assets/panda-ai-garden-v3.mjs?v=3"></script></body></html>

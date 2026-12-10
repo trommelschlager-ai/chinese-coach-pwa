@@ -53,8 +53,40 @@
 <link rel="stylesheet" href="./assets/panda-course-standard-v1.css">
 <link rel="stylesheet" href="./assets/panda-go-audio-cards-v1.css?v=1">
 <script defer src="./assets/panda-go-audio-cards-v1.js?v=1"></script>
+<style id="panda-go-lilac-map">
+/* Match the approved lilac and pink lesson covers; keep the course map scrollable. */
+html body.hsk2-jade-map.hsk2-go-lilac #app#app,
+html body.hsk2-jade-map.hsk2-go-lilac #app#app #pg433#pg433.pgc-catalog,
+html body.hsk2-jade-map.hsk2-go-lilac #app#app #pg433#pg433.pgc-catalog :is(.pg433-header,.pg433-content,.pg433-footer){
+  color:#180a60!important;background:#f7efff!important;border-color:#e7d5f5!important;
+}
+html body.hsk2-go-lilac #app#app #pg433#pg433.pgc-catalog :is(.pg433-title strong,.pgc-feature-text strong,.pgc-hero-copy h2){
+  color:#180a60!important;font-family:system-ui,sans-serif!important;text-shadow:none!important;
+}
+html body.hsk2-go-lilac #app#app #pg433#pg433.pgc-catalog :is(.pg433-title small,.pgc-endnote,.pgc-feature-tag,.pgc-feature-cn,.pgc-feature-text small){color:#56337a!important}
+html body.hsk2-go-lilac #app#app #pg433#pg433.pgc-catalog :is(.pg433-pill,.pgc-main-menu,.pgc-grammar-link,.pgc-grammar-lesson,.pgc-topic-card,.pgc-mini-panel,.pgc-mini-card,.pg433-secondary){
+  color:#42176b!important;background:#f1e6fc!important;border-color:#dbc5f2!important;text-shadow:none!important;box-shadow:none!important;
+}
+html body.hsk2-go-lilac #app#app #pg433#pg433.pgc-catalog .pgc-grammar-link:after{border-color:#7e49b2}
+html body.hsk2-go-lilac #app#app #pg433#pg433.pgc-catalog .pgc-hero{
+  padding:14px 42% 14px 14px;min-height:122px!important;border-color:#e0c6f4!important;border-radius:19px!important;
+  background:linear-gradient(90deg,#f1e3ff 1%,#f1e3ff 36%,#f1e3ffdb 47%,#f1e3ff00 80%),url('./assets/hsk2-go-final/about-photo2.webp') right 44%/68% auto no-repeat,#f1e3ff!important;
+  box-shadow:0 3px 8px #9575b839!important;
+}
+html body.hsk2-go-lilac #app#app #pg433#pg433.pgc-catalog .pgc-hero-copy h2{font-size:clamp(20px,5.8vw,29px)!important;line-height:1.10!important;max-width:12ch;letter-spacing:-.025em}
+html body.hsk2-go-lilac #app#app #pg433#pg433.pgc-catalog .pgc-feature-card{
+  background:linear-gradient(135deg,#fff,#faf2ff)!important;border-color:#e5d3f5!important;border-radius:17px!important;box-shadow:0 3px 8px #9476b835!important;color:#180a60!important;
+}
+html body.hsk2-go-lilac #app#app #pg433#pg433.pgc-catalog :is(.pgc-feature-art,.pgc-feature-action){border-color:#e9d6fa!important}
+html body.hsk2-go-lilac #app#app #pg433#pg433.pgc-catalog .pgc-feature-action{background:linear-gradient(#b672ec,#8c3ad6)!important;color:#fff!important;box-shadow:0 3px 6px #8b3dd85e!important}
+html body.hsk2-jade-map.hsk2-go-lilac #app#app #pg433#pg433.pgc-catalog .pg433-footer [data-start]{
+  border:1px solid #ff82ee!important;background:linear-gradient(#ff7cdc,#ff02bc 82%)!important;
+  box-shadow:0 4px 0 #a10a79,0 7px 15px #e7359b50!important;color:#fff!important;text-shadow:none!important;
+  font:850 clamp(18px,5.35vw,24px)/1.1 system-ui,sans-serif!important;
+}
+</style>
 </head>
-<body class="hsk2-jade-map">
+<body class="hsk2-jade-map hsk2-go-lilac">
 <div class="app" id="app">
 <header class="header">
 <a href="./hsk2-start.html#map" aria-label="Вернуться на карту HSK 2">‹</a>
@@ -88,7 +120,7 @@
 <script src="./assets/hsk2-storyboard-v439.js?v=panda-go-about-photo2"></script>
 <script src="./assets/hsk2-day-upgrades-v441.js?v=443"></script>
 <script src="./assets/hsk2-lesson1-voice-v459.js?v=459"></script>
-<script src="./assets/hsk2-life-course-app-v1.js?v=554"></script>
+<script src="./assets/hsk2-life-course-app-v1.js?v=about-unified"></script>
 <script src="./assets/hsk2-day-inline-ai-v414.js?v=415"></script>
 <script src="./assets/pandago-art-touch-feedback-v395.js?v=417"></script>
 <script src="./assets/hsk2-home-v445.js?v=446"></script>
