@@ -32,7 +32,7 @@ const hang=icon('M5 33C18 16 46 16 59 33l-7 12-11-3-2-9c-5-2-9-2-14 0l-2 9-11 3z
 const answer=icon('M22 8h-9a5 5 0 0 0-5 5c0 23 19 43 43 43a5 5 0 0 0 5-5v-9l-14-6-5 6c-7-3-12-8-15-15l6-5z');
 const hintIcon=icon('M11 23h10m-9 4h8m-6 3h4m-6-10c0-3.1-4-4.1-4-9a8 8 0 1 1 16 0c0 4.9-4 5.9-4 9Z','0 0 32 32','none');
 const esc=s=>String(s??'').replace(/[<>&"']/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[x]));
-let node, clockId, rec, speechTimer, stopSpeech, capture, loading=false, localOn=false, session=0, settings, playing, behind, returnFocus;
+let node, clockId, rec, speechTimer, stopSpeech, capture, autoTimer, loading=false, localOn=false, session=0, settings, playing, behind, returnFocus;
 const normalize=s=>String(s??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
 let localModule;
 let toneState=null,toneApi=null,toneImport;
@@ -58,11 +58,11 @@ function setTone(text,hint,blob=null){
  }).catch(()=>{});
 }
 
-const reserve=()=>localModule??=import(new URL('panda-ai-beginner-speech-v1.mjs?v=2',base).href).catch(e=>{localModule=null;throw e;});
+const reserve=()=>localModule??=import(new URL('panda-ai-beginner-speech-v1.mjs?v=7',base).href).catch(e=>{localModule=null;throw e;});
 function cancelMic(){clearTimeout(speechTimer);const old=rec;rec=null;stopSpeech=null;try{old?.abort()}catch{}const t=capture;capture=null;clearTimeout(t?.timer);t?.r?.cancel();loading=false}
 function silence(){if(playing){playing.pause();playing=null}window.PandaStreetCallVisual?.stop()}
-function dispose(){keyboardDock?.releaseStreetComposer();stopIncomingRing();toneState=null;cancelMic();silence();clearInterval(clockId);if(node){window.PandaStreetCallVisual?.mount(null);node.remove();node=null}if(behind){behind.inert=false;behind=null}if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null}
-function start(){dispose();localOn=false;session=Date.now();settings={py:true,ru:true,rate:1,sound:true}}
+function dispose(){clearInterval(autoTimer);if(settings){settings.handsArmed=false;settings.nextMic=false;}keyboardDock?.releaseStreetComposer();stopIncomingRing();toneState=null;cancelMic();silence();clearInterval(clockId);if(node){window.PandaStreetCallVisual?.mount(null);node.remove();node=null}if(behind){behind.inert=false;behind=null}if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null}
+function start(){dispose();localOn=false;session=Date.now();settings={py:true,ru:true,rate:1,sound:true,handsFree:true,handsArmed:false,nextMic:false}}
 function ownAudio(a,animate=true){if(!settings?.sound)return false;silence();playing=a;a.playbackRate=settings.rate;if(animate)window.PandaStreetCallVisual?.track(a);return true}
 const option=(id,label,mark,pressed='')=>'<button type="button" class="call-tool" data-ui="'+id+'" '+pressed+'><span class="tool-icon">'+mark+'</span><span>'+label+'</span></button>';
 // Older HSK1 lessons pass one [hanzi, pinyin, translation, usage] tuple;
@@ -125,6 +125,7 @@ function mount(s){
  const replyValue=text=>s.voiceMatch?.(text)?text:(aliases.get(normalize(text))??text);
  const toneHint=text=>toneRows.find(row=>normalize(row[0])===normalize(text))??hintRows[0];
  if(!settings)start();
+ clearInterval(autoTimer);
  const previousScroll=s.phase==='active'&&node?.dataset.callPhase==='active'?node.scrollTop:0;
  keyboardDock?.releaseStreetComposer();stopIncomingRing();cancelMic();silence();clearInterval(clockId);node?.remove();
  const root=node=document.createElement('section');
@@ -140,7 +141,7 @@ function mount(s){
  }else{
   const q=s.question??[];const h=hintRows;
   const previous=s.reciprocal?('<div class="call-phrase street-previous-line"><strong lang="zh-Hans">'+esc(s.reciprocal[0])+'</strong><span data-copy="py" '+(settings.py?'':'hidden')+'>'+esc(s.reciprocal[1])+'</span><span data-copy="ru" '+(settings.ru?'':'hidden')+'>'+esc(s.reciprocal[2])+'</span></div>'):'';
-  root.innerHTML='<div class="call-screen active-screen">'+baseContent+'<div class="active-art"><img alt="Panda Street" src="'+images[1]+'"><canvas class="street-call-motion" aria-hidden="true"></canvas></div><div class="active-call-title"><strong>Panda Street</strong><small>Разговор · <time></time></small></div>'+previous+'<div class="call-phrase"><strong lang="zh-Hans">'+esc(q[0])+'</strong><span data-copy="py" '+(settings.py?'':'hidden')+'>'+esc(q[1])+'</span><span data-copy="ru" '+(settings.ru?'':'hidden')+'>'+esc(q[2])+'</span></div><div class="street-call-middle"><button type="button" class="street-call-menu-button" data-ui="menu" aria-label="Меню звонка" aria-expanded="false">⋯</button><div class="street-call-tool-pane" hidden><div class="call-tools">'+option('py','Пиньинь','ā','aria-pressed="'+settings.py+'"')+option('ru','Перевод','文','aria-pressed="'+settings.ru+'"')+option('write','Написать','✎')+option('speed','Скорость '+settings.rate+'×','◷')+option('repeat','Повторить','⟳')+option('sound','Звук','♪','aria-pressed="'+settings.sound+'"')+'</div><button type="button" class="street-call-local-option" data-ui="local">'+(localOn?'Вернуться к браузерному вводу':'Распознать на устройстве (~38 МБ)')+'</button></div><dialog class="call-cue street-hint-sheet" aria-label="Варианты ответа"><header><b>Варианты ответа</b><button type="button" class="street-hint-dismiss" data-ui="hintClose" aria-label="Закрыть подсказку" autofocus>×</button></header><div class="call-hint-list" tabindex="0" aria-label="Список фраз">'+h.map((x,i)=>{
+  root.innerHTML='<div class="call-screen active-screen">'+baseContent+'<div class="active-art"><img alt="Panda Street" src="'+images[1]+'"><canvas class="street-call-motion" aria-hidden="true"></canvas></div><div class="active-call-title"><strong>Panda Street</strong><small>Разговор · <time></time></small></div>'+previous+'<div class="call-phrase"><strong lang="zh-Hans">'+esc(q[0])+'</strong><span data-copy="py" '+(settings.py?'':'hidden')+'>'+esc(q[1])+'</span><span data-copy="ru" '+(settings.ru?'':'hidden')+'>'+esc(q[2])+'</span></div><div class="street-call-middle"><button type="button" class="street-call-menu-button" data-ui="menu" aria-label="Меню звонка" aria-expanded="false">⋯</button><div class="street-call-tool-pane" hidden><div class="call-tools">'+option('py','Пиньинь','ā','aria-pressed="'+settings.py+'"')+option('ru','Перевод','文','aria-pressed="'+settings.ru+'"')+option('write','Написать','✎')+option('speed','Скорость '+settings.rate+'×','◷')+option('repeat','Повторить','⟳') +option('sound','Звук','♪','aria-pressed="'+settings.sound+'"')+option('handsfree','Non-Stop','∞','aria-pressed="'+settings.handsFree+'"')+'</div><button type="button" class="street-call-local-option" data-ui="local">'+(localOn?'Вернуться к браузерному вводу':'Распознать на устройстве (~38 МБ)')+'</button></div><dialog class="call-cue street-hint-sheet" aria-label="Варианты ответа"><header><b>Варианты ответа</b><button type="button" class="street-hint-dismiss" data-ui="hintClose" aria-label="Закрыть подсказку" autofocus>×</button></header><div class="call-hint-list" tabindex="0" aria-label="Список фраз">'+h.map((x,i)=>{
    const copy='<strong lang="zh-Hans">'+esc(x[0])+'</strong><small class="call-hint-pinyin">'+esc(x[1])+'</small><small class="call-hint-translation">'+esc(x[2])+'</small>';
    const canPlay=x[3]&&typeof s.playHint==='function';
    const tap=s.hintTapAudio&&canPlay;
@@ -187,11 +188,18 @@ function mount(s){
   const last=$('.call-own-line');last.textContent='Ты: '+text;last.hidden=false;
   $('form').hidden=true;closeHint(false);
   if(s.showTones!==false&&knownReply(text))setTone(text,toneHint(text));
-  s.reply?.(replyValue(text),tell);
+  submitReply(replyValue(text));
  };
  if(s.phase==='active'&&settings.lastText){
   const last=$('.call-own-line');last.textContent='Ты: '+settings.lastText;last.hidden=false;
  }
+ const submitReply=value=>{
+  const current=settings;
+  current.nextMic=!!(current.handsFree&&current.handsArmed);
+  const accepted=s.reply?.(value,tell)===true;
+  if(!accepted||root===node)current.nextMic=false;
+  return accepted;
+ };
  const live=()=>root===node&&root.isConnected&&s.phase==='active';
  const mic=(on)=>{const b=$('[data-ui=mic]');const label=on?'Стоп':'Говорить';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',label);b.firstElementChild.textContent=label};
  const offer=(message)=>{tell(message);if(!localOn)$('.street-call-local-quick').hidden=false};
@@ -200,12 +208,12 @@ function mount(s){
   const value=String(text??'').trim().slice(0,120),key=normalize(value);
   if(!/[\u3400-\u9fff]/u.test(key)){offer('Не разобрал китайские слова. Можно повторить или включить распознавание на устройстве.');return}
   const known=knownReply(value)||(!s.voiceMatch&&originalKeys.has(key));
-  const sure=final&&known;
+  const sure=final&&known&&(confidence===null||confidence>=.65);
   if(s.showTones!==false){
    if(blob||sure)setTone(value,toneHint(value),blob);
    else if(hintRows[0])setTone(hintRows[0][0],hintRows[0]);
   }
-  if(sure&&s.reply?.(replyValue(value),tell)===true)return;
+  if(sure&&submitReply(replyValue(value)))return;
   showWrite().value=value;
   offer('Панда услышала неуверенно. Повтори или проверь текст перед отправкой.');
  };
@@ -227,10 +235,10 @@ function mount(s){
   const t={r:null};capture=t;
   try{
    const m=await reserve();if(!live()||capture!==t)return;
-   t.r=m.recordBeginnerReserve();
+   t.r=m.recordBeginnerReserve({autoStop:settings.handsFree&&settings.handsArmed,endSilenceMs:1100});
    if(!await t.r.ready){if(live()&&capture===t)tell('Нет доступа к микрофону. Проверь разрешение в Chrome.');return}
    if(!live()||capture!==t)return;
-   mic(true);tell('Слушаю. Скажи фразу и нажми «Стоп».');
+   mic(true);tell(settings.handsFree&&settings.handsArmed?'Слушаю. Закончи фразу или нажми «Стоп».':'Слушаю. Скажи фразу и нажми «Стоп».');
    const blob=await t.r.result;if(!live()||capture!==t)return;
    mic(false);tell('Разбираю запись на устройстве…');
    const text=await m.transcribeBeginnerReserve(blob);if(live()&&capture===t)result(text,null,true,blob);
@@ -261,6 +269,19 @@ function mount(s){
   clock();clockId=setInterval(clock,1000);
   window.PandaStreetCallVisual?.mount($('.active-art'),session,true);
   $('form').onsubmit=e=>{e.preventDefault();sendText(e.target.elements[0].value.trim())};
+  if(settings.nextMic){
+   settings.nextMic=false;
+   let readyAt=null;
+   const until=performance.now()+20000;
+   autoTimer=setInterval(()=>{
+    if(!live()||!settings.handsFree||!settings.handsArmed||document.hidden||performance.now()>until){clearInterval(autoTimer);return;}
+    const ready=!rec&&!capture&&!loading&&(!playing||playing.ended)&&!hintDialog.open&&$('form').hidden&&$('.street-call-tool-pane').hidden&&toneState?.phase!=='processing';
+    if(!ready){readyAt=null;return;}
+    if(readyAt===null)readyAt=performance.now();
+    if(performance.now()-readyAt<600)return;
+    clearInterval(autoTimer);$('[data-ui=mic]').click();
+   },150);
+  }
  }else window.PandaStreetCallVisual?.mount(null);
  root.addEventListener('click',e=>{
   const b=e.target.closest('button[data-ui]');if(!b)return;
@@ -286,10 +307,13 @@ function mount(s){
    case 'repeat':s.repeat?.(tell);break;
    case 'speed':{const opts=[1,.85,1.15];settings.rate=opts[(opts.indexOf(settings.rate)+1)%opts.length];b.lastElementChild.textContent='Скорость '+settings.rate+'×';if(playing)playing.playbackRate=settings.rate;break}
    case 'sound':settings.sound=!settings.sound;b.setAttribute('aria-pressed',settings.sound);if(!settings.sound)silence();break;
+   case 'handsfree':settings.handsFree=!settings.handsFree;b.setAttribute('aria-pressed',String(settings.handsFree));if(!settings.handsFree){settings.handsArmed=false;settings.nextMic=false;clearInterval(autoTimer);}break;
    case 'local':toggleLocal();break;
    case 'tone':toneOnly();break;
    case 'mic':{
+    clearInterval(autoTimer);
     if(loading)break;
+    if(!capture&&!rec&&settings.handsFree)settings.handsArmed=true;
     if(capture?.tones){capture.r?.stop();break}
     if(localOn){startLocal();break}
     if(rec){stopSpeech?.();break}
@@ -371,6 +395,7 @@ function launch(config){
  }
  start();mount({phase:'incoming',close,accept:show,skip:typeof config.skip==='function'?()=>{revision++;config.skip();}:undefined});
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&node?.dataset.callPhase==='active'){clearInterval(autoTimer);if(settings){settings.handsArmed=false;settings.nextMic=false;}cancelMic();silence();const b=node.querySelector('[data-ui=mic]');if(b){b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Говорить');b.firstElementChild.textContent='Говорить';}}});
 window.addEventListener('pagehide',dispose);
 window.PandaStreetSharedCall=Object.freeze({launch,mount,start,dispose,ownAudio,running:()=>!!node});
 })();
