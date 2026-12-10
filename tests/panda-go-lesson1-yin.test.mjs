@@ -90,3 +90,57 @@ test('independent Praat F0 comparison on course recordings',{skip:process.env.PA
  t.diagnostic(JSON.stringify({summary:'Praat vs YIN; acoustic only',totalRef,totalYin,totalMatched,totalWithin,totalGross,
    coverage:rounded(totalMatched/totalRef),withinOneSemitone:rounded(totalWithin/totalMatched)}));
 });
+
+
+/* Exploratory same-syllable contrast: distances only, no classifier or release
+   threshold. Existing clean ma2/ma3 files are a second voice, not a held-out
+   learner corpus. Do not treat wrong-reference pairs as actual learner errors. */
+function decodeOtherClip(relative){
+ const bytes=execFileSync('ffmpeg',['-nostdin','-v','error','-i',decodeURIComponent(new URL(relative,import.meta.url).pathname),'-ac','1','-ar','16000','-f','f32le','pipe:1'],{maxBuffer:4*1024*1024});
+ assert.equal(bytes.length%4,0);
+ const x=new Float32Array(bytes.length/4);
+ for(let i=0;i<x.length;i++)x[i]=bytes.readFloatLE(i*4);
+ return x;
+}
+function comparableShape(x){
+ const result=measure(x,rate,1);
+ if(!result.pitch?.length)return null;
+ const points=result.pitch;
+ const shape=Array.from({length:21},(_,i)=>{
+  const t=.1+.8*i/20;
+  let right=points.findIndex(p=>p[0]>=t);
+  if(right<=0)return null;
+  const a=points[right-1],b=points[right];
+  if(b[2]||b[0]-a[0]>.12)return null;
+  return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]);
+ });
+ return shape;
+}
+function contourDistance(a,b){
+ if(!a||!b)return null;
+ const pairs=a.flatMap((v,i)=>Number.isFinite(v)&&Number.isFinite(b[i])?[[v,b[i]]]:[]);
+ if(pairs.length<15)return null;
+ const center=col=>{const sorted=pairs.map(p=>p[col]).sort((x,y)=>x-y);return sorted[Math.floor(sorted.length/2)];};
+ const ca=center(0),cb=center(1);
+ return rounded(Math.sqrt(pairs.reduce((sum,[x,y])=>sum+(x-ca-y+cb)**2,0)/pairs.length));
+}
+test('same-syllable course tone contrast diagnostic; no grading',t=>{
+ const examples=[1,2,3,4].map(tone=>({tone,voice:'course',samples:decodeCourseClip('ma'+tone+'.mp3')}));
+ for(const tone of [2,3])examples.push({tone,voice:'alternate',samples:decodeOtherClip('../assets/hsk1-tone-clean-v202/ma'+tone+'.mp3')});
+ for(const e of examples)e.shape=comparableShape(e.samples);
+ const refs=examples.slice(0,4);
+ for(const e of examples){
+  const distances=refs.map(r=>contourDistance(e.shape,r.shape));
+  const finite=distances.map((d,i)=>({tone:i+1,d})).filter(p=>Number.isFinite(p.d)).sort((a,b)=>a.d-b.d);
+  const nearest=finite.length===4&&finite[0].d<finite[1].d?finite[0].tone:null;
+  const quieter=comparableShape(Float32Array.from(e.samples,v=>v*.5));
+  const amplitudeDistance=contourDistance(e.shape,quieter);
+  if(amplitudeDistance!==null)assert(amplitudeDistance<.25,'Volume invariance: '+e.voice+' '+e.tone);
+  t.diagnostic(JSON.stringify({toneContrast:e.voice,expectedTone:e.tone,distances,nearest,amplitudeDistance}));
+ }
+ // Exact identical curves have zero distance. Missing/fragmented measurements
+ // cannot be used to create a red error label.
+ assert.equal(contourDistance(Array(21).fill(0),Array(21).fill(0)),0);
+ assert.equal(contourDistance(null,Array(21).fill(0)),null);
+ assert.equal(contourDistance(Array(21).fill(null),Array(21).fill(0)),null);
+});
