@@ -3,7 +3,7 @@ export const QUEUE_KEY='panda-brain-v3-pending-phrases';
 const MAX=200;
 const text=(v,max)=>typeof v==='string'&&v.trim()&&v.length<=max&&!/[<>]|https?:\/\//i.test(v);
 const han=/\p{Script=Han}/u,ru=/[А-Яа-яЁё]/u;
-const key=s=>s.normalize('NFC').trim().replace(/[。！？!?]+$/u,'');
+const key=s=>s.normalize('NFC').trim().replace(/。+$/u,'');
 function candidate(value){
  const l=value?.learner;
  if(value?.reviewStatus!=='pending'||!text(l?.hanzi,200)||!han.test(l.hanzi)||!text(l.pinyin,500)||han.test(l.pinyin)||!text(l.ru,500)||!ru.test(l.ru))return null;
