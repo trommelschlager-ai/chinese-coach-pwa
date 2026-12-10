@@ -38,7 +38,7 @@ export async function transcribeBeginnerReserve(blob){
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
  return localTranscript(result.text);
 }
-export function recordBeginnerReserve({autoStop=false}={}){
+export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
  let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,stopping=false,resolve,reject;
  const result=new Promise((ok,no)=>{resolve=ok;reject=no});
  const release=()=>{clearTimeout(stopTimer);clearInterval(vadTimer);ctx?.close().catch(()=>{});stream?.getTracks().forEach(t=>t.stop());};
@@ -71,7 +71,7 @@ export function recordBeginnerReserve({autoStop=false}={}){
       meter.getFloatTimeDomainData(values);let energy=0;for(const v of values)energy+=v*v;
       const now=performance.now();
       if(Math.sqrt(energy/values.length)>.007){last=now;if(++run>=2)voice=true;}
-      else{run=0;if(voice&&now-last>1400)stop();}
+      else{run=0;if(voice&&now-last>endSilenceMs)stop();}
      },55);
     }
    }catch{} // The manual stop and hard limit remain available.
