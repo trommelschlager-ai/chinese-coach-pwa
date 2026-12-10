@@ -126,24 +126,28 @@
   return `<button type="button" class="audio" data-say="${esc(key)}" ${has?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM15 9c1 2 1 4 0 6m3-9c3 4 3 8 0 12"/></svg>${has?txt:'Запись недоступна'}</button><p class="audio-error" id="audio-error" role="status"></p>`;
  };
  const word=(hz,py,ru,extra='')=>`<div class="sheet soft"><span class="sheet-label">НОВОЕ СЛОВО</span><strong lang="zh-Hans" class="big-hanzi">${esc(hz)}</strong><p class="pinyin">${esc(py)}</p><div class="translation">${esc(ru)}</div>${playBtn(hz)}${extra}</div>`;
- // Denoised copies of the SAME original licensed human voice, used only for má and mǎ.
- const CLEAN_MA_TONES=Object.freeze({'麻':'./assets/hsk1-tone-clean-v202/ma2.mp3','马':'./assets/hsk1-tone-clean-v202/ma3.mp3'});
- const toneCards=()=>[
-  {hz:'妈',py:'mā',name:'1-й тон',label:'ровный',curve:'M11 16 H85 M77 8 L85 16 L77 24'},
-  {hz:'麻',py:'má',name:'2-й тон',label:'восходящий',curve:'M12 43 L84 12 M73 12 L84 12 L83 24'},
-  {hz:'马',py:'mǎ',name:'3-й тон',label:'вниз и вверх',curve:'M11 18 Q43 58 84 17 M72 19 L84 17 L80 29'},
-  {hz:'骂',py:'mà',name:'4-й тон',label:'нисходящий',curve:'M12 12 L84 44 M75 32 L84 44 L71 44'}
+ // Keep the lesson’s four tone cards on the same approved Xiaoxiao samples as the trainer.
+ const XI_TONE_KEYS=Object.freeze(['西','习','喜','戏']);
+ let xiToneAudio=null;
+ const toneCards=()=>{
+  if(!xiToneAudio)import('./panda-tone-xi-audio-v1.mjs').then(m=>{xiToneAudio=m.xiAudio;}).catch(()=>{});
+  return [
+  {hz:'西',py:'xī',name:'1-й тон',label:'ровный',curve:'M11 16 H85 M77 8 L85 16 L77 24'},
+  {hz:'习',py:'xí',name:'2-й тон',label:'восходящий',curve:'M12 43 L84 12 M73 12 L84 12 L83 24'},
+  {hz:'喜',py:'xǐ',name:'3-й тон',label:'вниз и вверх',curve:'M11 18 Q43 58 84 17 M72 19 L84 17 L80 29'},
+  {hz:'戏',py:'xì',name:'4-й тон',label:'нисходящий',curve:'M12 12 L84 44 M75 32 L84 44 L71 44'}
  ].map((t,i)=>{
-  const source=getClip(t.hz);
+  
   return `<div class="tone-item">
     <div class="tone-choice">
-      <b>${t.py}</b>
+      <b>${t.hz} · ${t.py}</b>
       <svg class="tone-curve" viewBox="0 0 96 58" role="img" aria-label="${t.name}: ${t.label}"><path d="${t.curve}"/></svg>
       <span>${t.name}<small>${t.label}</small></span>
     </div>
-    <button type="button" class="tone-play" data-tone-play="${esc(t.hz)}" ${source?'':'disabled'} aria-label="Слушать ${esc(t.py)}">▶ Слушать</button>
+    <button type="button" class="tone-play" data-tone-play="${esc(t.hz)}" aria-label="Слушать ${esc(t.py)}">▶ Слушать</button>
   </div>`;
  }).join('');
+ };
  const radicalMarkup=()=>{const cur=radicals[radical];return `<div class="sheet"><span class="sheet-label">ЧАСТИ ИЕРОГЛИФА 好</span><div class="radical-tabs">${radicals.map((r,i)=>`<button type="button" class="radical-tab" data-radical="${i}" aria-pressed="${radical===i}">${r.hz}<small>${r.target}${''}</small></button>`).join('')}</div><div class="radical-selected"><span class="hz">${cur.hz}</span><div><div class="meaning">${cur.ru}</div><div class="read">${cur.py}</div><p class="helper">${cur.count}. ${cur.fact}</p></div></div><div class="radical-link"><span>Часть</span><b>${cur.hz}</b><span>в иероглифе</span><b>${cur.target}</b></div><p class="radical-hint">${cur.hz==="女"?"女 — ключ 好.":"子 — второй компонент 好."}</p></div>`+(window.PANDA_HSK1_LESSON1_EXTRAS_V295?.catalogMarkup?.()||'')};
  const buildAnswer=()=>order.map(i=>['我','是','学生'][i]).join('');
  const buildMarkup=()=>{
@@ -594,7 +598,18 @@
    return;
   }
   if(btn.hasAttribute('data-say')){play(clipCandidates(btn.dataset.say,btn.dataset.role||'female'),btn.dataset.say);return}
-  if(btn.hasAttribute('data-tone-play')){play(clipCandidates(btn.dataset.tonePlay),btn.dataset.tonePlay,'tone');return}
+  if(btn.hasAttribute('data-tone-play')){
+   const index=XI_TONE_KEYS.indexOf(btn.dataset.tonePlay);
+   if(index<0)return;
+   stopSound();
+   const request=playbackEpoch;
+   const playSelected=clips=>{if(btn.isConnected&&request===playbackEpoch)play(clips[index]);};
+   if(xiToneAudio)playSelected(xiToneAudio);
+   else import('./panda-tone-xi-audio-v1.mjs').then(({xiAudio})=>{xiToneAudio=xiAudio;playSelected(xiAudio);}).catch(()=>{
+    if(btn.isConnected&&request===playbackEpoch)showMessage('Запись недоступна. Нажми «Слушать» ещё раз.');
+   });
+   return;
+  }
   if(btn.hasAttribute('data-listen-answer')){listenSelected=btn.dataset.listenAnswer;if(!listenTarget){listenPassed=true;render();return}listenPassed=listenSelected===listenTarget;render();if(!listenPassed)showMessage('Послушай ещё раз.');return}
   if(btn.hasAttribute('data-add')){const i=Number(btn.dataset.add);if(!order.includes(i)){order.push(i);verified=false;render()}return}
   if(btn.hasAttribute('data-remove')){order.splice(Number(btn.dataset.remove),1);verified=false;render();return}
