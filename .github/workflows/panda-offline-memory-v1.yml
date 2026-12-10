@@ -10,6 +10,7 @@ on:
       - 'assets/panda-memory-reviewed-samples-v1.mjs'
       - 'assets/panda-shared-library-v1.mjs'
       - 'assets/panda-memory-live-connector-v1.mjs'
+      - 'assets/panda-hsk2-preview-core-v1.mjs'
       - 'tests/panda-memory-live-connector-v1.test.mjs'
       - 'scripts/qa-panda-memory-live-consent-v1.mjs'
       - 'panda-voice-pilot.html'
