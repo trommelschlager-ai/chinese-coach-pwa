@@ -115,6 +115,11 @@ function applyNew(root){
  closeField.onclick=()=>{input.blur();details.open=false;trigger.focus({preventScroll:true})};
  form.append(closeField);
  const responsePanel=document.createElement('div');responsePanel.className='pgc-ref-response';const toneSummary=q('.pgc-tone-summary');responsePanel.append(q('.pgc-own-line'),q('.pgc-voice-transcript'),toneSummary,status,feedback);q('.pgc-active').append(responsePanel);
+ const unifiedResponse=root.hasAttribute('data-first-lesson-tone-pilot');
+ if(unifiedResponse){
+  const toolbar=document.createElement('div');toolbar.className='pgc-response-toolbar';
+  toolbar.append(trigger);responsePanel.prepend(toolbar);responsePanel.classList.add('pgc-unified-response');
+ }
  const input=form.querySelector('input');let lockedHeight=0,lockedWidth=0,footerTop=0,responseTop=0;
  function pinScene(){if(lockedHeight)return;lockedHeight=root.clientHeight;lockedWidth=root.clientWidth;if(!lockedHeight)return;root.style.height=lockedHeight+'px';root.style.bottom='auto';}
  function placeComposer(){if(!footerTop)return;const vv=window.visualViewport;const visibleBottom=Math.min(root.clientHeight,(vv?vv.offsetTop+vv.height:window.innerHeight)-screen.getBoundingClientRect().top);const keyboard=lockedHeight>0&&visibleBottom<lockedHeight-90;root.dataset.keyboardOpen=String(keyboard);const panelH=details.open?Math.max(46,textPanel.offsetHeight):46;const y=keyboard?Math.max(6,Math.min(responseTop,visibleBottom-panelH-8)):Math.max(responseTop,footerTop-panelH-4);textPanel.style.top=y+'px';responsePanel.style.top=responseTop+'px';responsePanel.style.height=Math.max(0,footerTop-responseTop-5)+'px';}
@@ -151,7 +156,7 @@ function applyNew(root){
   const footerY=h-footerSize-safe,questionH=Math.min(94,Math.max(70,h*.115));
   if(phase==='active'&&root.hasAttribute('data-first-lesson-tone-pilot')){
    // Leave room for the confirmation buttons, the tone cards and their status.
-   sharedEnd=Math.min(sharedEnd,footerY-questionH-185);
+   sharedEnd=Math.min(sharedEnd,footerY-questionH-195);
   }
   const photoScale=w/694,photoHeight=685*photoScale,photoY=sharedEnd-photoHeight;
   const sky=fullSkies[phase],skyStart=sharedEnd-805*photoScale;
@@ -191,7 +196,7 @@ function applyNew(root){
   if(phase==='active'){
    const quickY=questionY+questionH+5;
    Object.assign(pane.style,{top:quickY+'px',left:'11px',width:(w-22)+'px',maxHeight:Math.max(80,footerY-quickY-3)+'px'});
-   responseTop=quickY+42;footerTop=footerY;
+   responseTop=unifiedResponse?quickY:quickY+42;footerTop=footerY;
    responsePanel.style.setProperty('--pgc-tone-top',quickY+'px');
    responsePanel.style.setProperty('--pgc-tone-bottom',(h-footerY+5)+'px');
    placeComposer();
