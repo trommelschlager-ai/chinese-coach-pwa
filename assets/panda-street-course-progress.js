@@ -79,7 +79,7 @@
     '哎你去哪儿呀': ['我要回家','我要回家啦','我回家','我去上班','我去公司','我去买东西','我去吃饭','我去地铁站'],
     '你吃饭了吗': ['吃了','我吃了','吃过了','我吃过了','还没','还没呢','没吃','我还没吃','我还没吃饭','我刚吃完','刚吃完'],
     '吃点儿什么': ['来碗面吧','来碗面','来一碗面','我要一碗面','我想吃面','我想吃米饭','来份米饭','来个包子','来杯茶','我要一杯茶','我先看看'],
-    '味道怎么样': ['挺好吃的','挺好吃','好吃','很好吃','不错','还不错','还行','一般','有点儿咸','有点咸','太辣了','有点辣','不太好吃'],
+    '味道怎么样': ['挺好吃的','挺好吃','好吃','很好吃','不错','还不错','还行','一般','一般吧','有点儿咸','有点咸','太辣了','有点辣','不太好吃'],
     '地铁站在哪儿': ['就在前面','在前面','在那边','在这边','在左边','在右边','就在路口','就在对面','在对面','我不知道','不好意思我不知道'],
     '怎么走': ['一直走','往前走','往左走','往右走','左转','右转','一直走然后左转','一直走然后右转','过马路','过马路就到了'],
     '远不远': ['不远','不太远','挺近的','很近','有点远','有点儿远','很远','不远五分钟','走路五分钟','走五分钟','走路十分钟'],
@@ -154,13 +154,30 @@
         const spoken=shortClip?shortened.line:cue;
         const clip=shortClip||pack?.byText(cue[0]);
         const answerHint=shorterHints[key];
-        const hints=answerHint&&matches(answerHint[0])?[answerHint,response]:response;
+        let hints=answerHint&&matches(answerHint[0])?[answerHint,response]:response;
+        const tasteAudio=lesson===4&&key==='味道怎么样'?window.PandaStreetCafeTasteClips:null;
+        const tasteHints=[
+          [response[0],response[1],response[2],pack?.lookup(response[0],'male')?.src],
+          ['还不错。','Hái búcuò.','Неплохо.',tasteAudio?.['还不错。']],
+          ['一般吧。','Yìbān ba.','Так себе.',tasteAudio?.['一般吧。']],
+          ['有点儿咸。','Yǒudiǎnr xián.','Солоновато.',tasteAudio?.['有点儿咸。']],
+          ['太辣了。','Tài là le.','Слишком остро.',tasteAudio?.['太辣了。']]
+        ];
+        const tasteReady=Boolean(tasteAudio)&&tasteHints.every(row=>row[3]&&matches(row[0]));
+        if(tasteReady)hints=tasteHints;
+        const playTasteHint=(value)=>{
+          const src=tasteHints.find(row=>row[0]===value)?.[3];
+          if(!tasteReady||!src)return;
+          const recording=new Audio(src);
+          if(ui.ownAudio(recording,false))recording.play().catch(()=>{});
+        };
         const repeat=(tell)=>{
           if(!clip){tell?.('Для этой фразы пока нет отдельной записи.');return}
           const recording=new Audio(clip.src);
           if(ui.ownAudio(recording))recording.play().catch(()=>tell?.('Не удалось воспроизвести запись.'));
         };
         ui.mount({phase:'active',question:spoken,hint:hints,voiceMatch:matches,close,repeat,
+          ...(tasteReady?{hintTapAudio:true,playHint:playTasteHint}:{}),
           reply:(value,tell)=>{
             if(!answer(value)){tell('Не удалось сопоставить ответ с этим вопросом. Попробуй сказать короче или открой подсказку.');return false}
             refresh();
