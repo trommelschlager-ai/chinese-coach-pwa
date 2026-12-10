@@ -104,7 +104,7 @@ function readAudio(buffer, tokens) {
   return {rate, samples};
 }
 
-export function analyzePrompt(buffer, tokens) {
+export function analyzePrompt(buffer, tokens, pitchExtractor=wordPitch) {
   const unavailable = status => ({status, syllables: [], points: [], grade: null});
   const audio = readAudio(buffer, tokens);
   if (!audio) return unavailable('unsupported-input');
@@ -113,7 +113,7 @@ export function analyzePrompt(buffer, tokens) {
   const region = speechRegion(frames);
   if (!region) return unavailable('insufficient-signal');
   const intervals = partition(frames, region, step, tokens.length);
-  const points = wordPitch(buffer);
+  const points = pitchExtractor(buffer);
   if (!intervals) return {...unavailable('insufficient-boundary-evidence'), points};
   return measureSyllables(points, tokens, intervals, 'energy');
 }

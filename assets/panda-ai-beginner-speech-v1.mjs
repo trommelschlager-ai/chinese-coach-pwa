@@ -1,3 +1,4 @@
+import {openCallPCM,callPCMConstraints} from './panda-call-pcm-v1.mjs';
 const strip=s=>String(s??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'').replace(/妳/g,'你');
 const greetings=new Set(['你好','您好','你好啊','你好呀','您好啊','您好呀','早上好','早上好呀','早上好啊','早安','中午好','下午好','晚上好','晚上好呀','晚上好啊','哈喽','嗨']);
 const slips=new Map([['泥好','你好'],['拟好','你好'],['妮好','你好'],['你号','你好'],['你豪','你好'],['nihao','你好'],['ninhao','您好']]);
@@ -38,29 +39,32 @@ export async function transcribeBeginnerReserve(blob){
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
  return localTranscript(result.text);
 }
-export function recordBeginnerReserve({autoStop=false}={}){
- let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,stopping=false,resolve,reject;
+export function recordBeginnerReserve({autoStop=false,preferPCM=false}={}){
+ let stream=null,rec=null,pcm=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,stopping=false,resolve,reject;
  const result=new Promise((ok,no)=>{resolve=ok;reject=no});
- const release=()=>{clearTimeout(stopTimer);clearInterval(vadTimer);ctx?.close().catch(()=>{});stream?.getTracks().forEach(t=>t.stop());};
+ const release=()=>{pcm?.cancel();clearTimeout(stopTimer);clearInterval(vadTimer);ctx?.close().catch(()=>{});stream?.getTracks().forEach(t=>t.stop());};
  const settle=(value,error)=>{if(settled)return;settled=true;chunks=[];release();if(error)reject(error);else resolve(value)};
  const stop=()=>{if(settled||stopping)return;stopping=true;clearTimeout(stopTimer);clearInterval(vadTimer);
+  if(pcm){pcm.stop().then(blob=>settle(blob),e=>settle(null,e));return;}
   if(!rec){settle(null);return;}
   if(rec.state==='inactive'){settle(null);return;}
   try{rec.stop();stopTimer=setTimeout(()=>settle(null,Error('recorder-stop-timeout')),1800)}catch(e){settle(null,e)}
  };
  const cancel=()=>{settle(null);try{if(rec&&rec.state!=='inactive')rec.stop()}catch{}};
  const ready=(async()=>{
-  const p=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const p=navigator.mediaDevices.getUserMedia({audio:preferPCM?callPCMConstraints:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   p.then(x=>{if(settled)x.getTracks().forEach(t=>t.stop())}).catch(()=>{});
   let timer=0;
   try{
    stream=await Promise.race([p,new Promise((_,no)=>{timer=setTimeout(()=>no(Error('mic-timeout')),6500)})]);
    if(settled){release();return false;}
-   rec=new MediaRecorder(stream);
+   if(preferPCM)try{pcm=await openCallPCM(stream)}catch{}
+   if(settled){release();return false;}
+   if(!pcm){rec=new MediaRecorder(stream);
    rec.ondataavailable=e=>{if(!settled&&e.data?.size)chunks.push(e.data)};
    rec.onerror=()=>settle(null,Error('recorder-error'));
    rec.onstop=()=>settle(new Blob(chunks,{type:rec.mimeType}));
-   rec.start(160);stopTimer=setTimeout(stop,9000);
+   rec.start(160);}stopTimer=setTimeout(stop,9000);
    if(autoStop)try{
     const C=window.AudioContext||window.webkitAudioContext;
     if(C){

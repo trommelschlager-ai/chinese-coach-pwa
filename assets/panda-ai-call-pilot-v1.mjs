@@ -1,9 +1,9 @@
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=2';
-import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=3';
+import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=4';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=4';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout} from './panda-ai-call-reference-v3.mjs?v=10';
+import {applyApprovedCallLayout} from './panda-ai-call-reference-v3.mjs?v=11';
 const params=new URLSearchParams(location.search);
 const route=resolveLessonCall(location.search);
 const hsk2=route?.level===2;
@@ -119,12 +119,13 @@ async function mount(){
  const openTone=()=>{if(!toneDialog.open)toneDialog.showModal()};
  const reasons={'unsupported-phrase':'фраза вне пилота','uncertain-text':'текст распознан неуверенно','unsupported-device':'устройство не поддерживает запись','capture-unavailable':'нет доступа к записи','microphone-conflict':'возможен конфликт микрофона; используй отдельный тест','recognition-only':'распознавание без отдельной записи звука','capture-error':'ошибка записи','empty-recording':'нет записи','capture-timeout':'запись не завершилась','capture-too-long':'запись слишком длинная','decode-or-worker':'не удалось декодировать запись','worker-error':'ошибка модуля анализа','worker-timeout':'анализ не завершился','bridge-unavailable':'модуль не подключён','text-only':'введён текст, не голос','cancelled':'запись отменена','insufficient-signal':'не обнаружена речь','insufficient-pitch':'не удалось выделить высоту голоса','insufficient-boundary-evidence':'не удалось разделить слоги','unsupported-input':'неподдерживаемая запись'};
  q('.pgc-tone-enabled').onchange=e=>{bridge()?.callPilot?.setToneEnabled(e.target.checked);toneKey='';renderTone(bridge()?.callPilot?.tone?.());};
+ const hasVoice=s=>!!s?.curve?.length;
  function makeCurve(s,large=false){
   const cell=el('span','pgc-tone-cell');cell.append(el('b','',s.han+' '+s.py),el('small','pgc-tone-number',s.expected===null?'контекст':s.expected===0?'нейтр.':s.lexical!==s.expected?s.lexical+' → '+s.expected:String(s.expected)));
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 48');svg.setAttribute('aria-label',(s.shape?.some(Number.isFinite)?'Учебная форма и измеренный контур ':'Учебный образец, без измерения голоса: ')+s.han);
-  const addPath=(values,color,dashed)=>{let d='',pen=false;for(const [i,v] of (values||[]).entries()){if(!Number.isFinite(v)){pen=false;continue}d+=(pen?' L':' M')+(6+i*22)+' '+(24-Math.max(-20,Math.min(20,v*3.2)));pen=true}if(!d)return;const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width',dashed?'1.7':'2.6');path.setAttribute('stroke-linecap','round');if(dashed)path.setAttribute('stroke-dasharray','4 3');svg.append(path);};
-  addPath(s.guide,'#d7e2ee',true);addPath(s.shape,'#63e3e1',false);cell.append(svg);
-  if(large)cell.append(el('small','pgc-tone-verdict',s.shape?.some(Number.isFinite)?'Контур измерен':'Нет данных'));
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 48');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-label',(hasVoice(s)?'Учебная форма и измеренный контур ':'Учебный образец, без измерения голоса: ')+s.han);
+  const addPath=(values,color,dashed)=>{let d='',pen=false;for(const [i,v] of (values||[]).entries()){const pair=Array.isArray(v),x=pair?v[0]:i/Math.max(1,values.length-1),y=pair?v[1]:v;if(!Number.isFinite(x)||!Number.isFinite(y)){pen=false;continue}d+=(pen&&!(pair&&v[2])?' L':' M')+(6+88*x)+' '+(24-Math.max(-20,Math.min(20,y*2.5)));pen=true}if(!d)return;const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width',dashed?'1.7':'2.6');path.setAttribute('stroke-linecap','round');if(dashed)path.setAttribute('stroke-dasharray','4 3');svg.append(path);};
+  addPath(s.guide,'#d7e2ee',true);addPath(s.curve,'#63e3e1',false);cell.append(svg);
+  if(large)cell.append(el('small','pgc-tone-verdict',hasVoice(s)?'Контур измерен':'Нет данных'));
   return cell;
  }
  function renderPitch(points){
@@ -132,7 +133,7 @@ async function mount(){
   svg.setAttribute('viewBox','0 0 200 44');svg.setAttribute('preserveAspectRatio','none');
   svg.setAttribute('role','img');svg.setAttribute('aria-label','Высота голоса во времени, без разметки по слогам');
   let d='',prev=null;
-  for(const [x,y] of points){d+=(prev!==null&&x-prev<.085?' L':' M')+(3+x*194)+' '+(22-Math.max(-19,Math.min(19,y*2)));prev=x}
+  for(const [x,y,gap] of points){d+=(prev!==null&&!gap&&x-prev<.085?' L':' M')+(3+x*194)+' '+(22-Math.max(-19,Math.min(19,y*2)));prev=x}
   const bands=document.createElementNS(svg.namespaceURI,'path');bands.setAttribute('d','M0 5H200M0 22H200M0 39H200');bands.setAttribute('stroke','#435064');svg.append(bands);
   const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#63e3e1');path.setAttribute('stroke-width','1.65');path.setAttribute('stroke-linecap','round');svg.append(path);
   const wrap=el('div','pgc-phrase-pitch');wrap.append(svg);return wrap;
@@ -148,12 +149,13 @@ async function mount(){
   const examples=guidedHsk1HintsFor(prompt||'');
   const hint=examples[0]||classicHintsFor(prompt||'').find(item=>item.syllables?.length||callToneTarget(item.zh));
   const fallback=/^你好吗/.test(replyKey(prompt))?'我很好':/^你是学生吗/.test(replyKey(prompt))?'我是学生':'';
-  const seed=hint?.zh||fallback||prompt;
+  const exactGreeting=/^(你好|早上好|中午好|下午好|晚上好)$/.test(replyKey(prompt));
+  const seed=exactGreeting?prompt:hint?.zh||fallback||prompt;
   const built=comparisonTarget(seed)||(hint?.syllables?.length?{zh:hint.zh,syllables:hint.syllables.map(x=>({...x,lexical:x.expected}))}:null);
   const measured=result.status==='measured'&&!active;
   const own=result.phrase&&comparisonTarget(result.phrase);
   const sample=(!active&&(own||comparisonTarget(heard)))||built;
-  const matching=measured&&result.syllables?.some(x=>x.shape?.some(Number.isFinite));
+  const matching=measured&&result.syllables?.some(hasVoice);
   const key=JSON.stringify([result,sample?.zh,active,heard]);
   if(key===toneKey)return;
   toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.dataset.guideOnly='false';
@@ -163,7 +165,7 @@ async function mount(){
    const row=el('div','pgc-tone-row '+(voice?'pgc-tone-student-row':'pgc-tone-reference-row'));
    row.dataset.toneCount=String(data.length);
    for(const [i,value] of data.entries()){
-    const cell=makeCurve({...value,guide:voice?null:callToneGuide(value,i,data.length),shape:voice?value.shape:null});
+    const cell=makeCurve({...value,guide:voice?null:callToneGuide(value,i,data.length),curve:voice?value.curve:null});
     if(voice){cell.querySelector('b').hidden=true;cell.querySelector('small').hidden=true;}
     row.append(cell);
    }
@@ -173,14 +175,14 @@ async function mount(){
    const title=el('strong','pgc-tone-label','Образец · '+sample.zh);tonePanel.append(title,makeRow(sample.syllables,false));
   }
   if(matching||measured&&result.pitch?.length){
-   tonePanel.append(el('strong','pgc-tone-label',matching?'Твой голос · '+result.phrase:'Твой голос · без разбивки по слогам'));
-   if(matching)tonePanel.append(makeRow(result.syllables,true));
+   tonePanel.append(el('strong','pgc-tone-label',matching?'Твой голос · '+result.phrase+(result.referenceOnly?' · текст не проверен':''):'Твой голос · без разбивки по слогам'));
+   if(matching){tonePanel.append(makeRow(result.syllables,true));if(result.pitch?.length)tonePanel.append(renderPitch(result.pitch),el('small','pgc-tone-label','Общий контур голоса'));}
    else tonePanel.append(renderPitch(result.pitch));
   }else{
    const msg=active?'Записываю голос…':result.status==='processing'?'Строю твою линию…':result.status==='unavailable'&&!['recognition-only','cancelled','text-only','new-turn'].includes(result.reason)?'Линию голоса не удалось построить':'Твоя линия появится после ответа';
    tonePanel.append(el('small','pgc-tone-label',msg));
   }
-  if(measured)toneDetailBody.append(...Array.from(tonePanel.children,n=>n.cloneNode(true)),el('p','pgc-tone-info','Примерная оценка тонов: границы слогов приблизительные. На прохождение диалога не влияет.'));
+  if(measured)toneDetailBody.append(...Array.from(tonePanel.children,n=>n.cloneNode(true)),el('p','pgc-tone-info','Границы слогов приблизительные. Тоны не оцениваются.'));
  }
  function renderTone(result,busy,heard='',prompt='',active=false){
   if(!tonePilot){tonePanel.hidden=true;toneKey='';return;}
@@ -189,8 +191,8 @@ async function mount(){
   if(hsk1&&!result.manual){renderHsk1Comparison(result,prompt,heard,active);return;}
   const heardKey=replyKey(heard);
   const reviewedReply=heardKey?guidedHsk1Replies.find(item=>replyKey(item.zh)===heardKey):null;
-  const target=heard?(callToneTarget(heard)??(reviewedReply&&{zh:reviewedReply.zh,syllables:reviewedReply.syllables.map(s=>({...s,lexical:s.expected}))})):null;
-  const guideOnly=!!target&&result.status!=='off'&&result.status!=='recording'&&!result.syllables?.some(s=>s.shape?.some(Number.isFinite));
+  const target=callToneTarget(result.phrase)||callToneTarget(heard)||(reviewedReply&&{zh:reviewedReply.zh,syllables:reviewedReply.syllables.map(s=>({...s,lexical:s.expected}))})||comparisonTarget(prompt);
+  const guideOnly=!!target&&result.status!=='off'&&!result.syllables?.some(hasVoice);
   const pendingVoice=!!busy||!!bridge()?.snapshot()?.active||['recording','processing'].includes(result.status);
   const key=JSON.stringify([result,target?.zh||'']);
   if(key===toneKey){const btn=tonePanel.querySelector('.pgc-tone-record-again');if(btn)btn.disabled=pendingVoice;return;}
@@ -201,7 +203,7 @@ async function mount(){
   const stateText=({idle:'ожидаю голосовой ответ',recording:'говори сейчас…',processing:'анализ…',measured:'контуры готовы',off:'выключено'}[result.status]||reasons[result.reason]||'нет надёжного сигнала');
   const label=el('span','pgc-tone-label','Panda Tone AI · '+stateText);tonePanel.append(label);
   if(guideOnly){
-   label.textContent='Тоны образца · '+target.zh;
+   label.textContent='Тоны образца · '+target.zh+(result.status==='recording'?' · слушаю…':result.status==='processing'?' · анализ…':'');
    const heads=el('div','pgc-tone-guide-head');heads.append(label);
    const again=el('button','pgc-tone-record-again','Записать тоны');again.type='button';again.disabled=pendingVoice;again.hidden=!!reviewedReply&&!callToneTarget(heard);
    again.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active)return;closeComposer();p.recordTone?.(target.zh,true);};
@@ -214,7 +216,7 @@ async function mount(){
    tonePanel.append(guide);
    const legend=el('button','pgc-tone-guide-note',result.pitch?.length?'┄ Учебный образец · голос отдельно':'┄ Учебный образец · без оценки голоса');legend.type='button';legend.onclick=openTone;tonePanel.append(legend);
    toneDetailBody.append(el('p','pgc-tone-phrase',target.zh),el('p','pgc-tone-info',result.pitch?.length?'Есть общая линия голоса, но её не удалось надёжно разделить по слогам.':'По слогам показан учебный образец. Отдельная запись не меняет ответ в уроке.'));
-   if(result.pitch?.length)toneDetailBody.append(renderPitch(result.pitch),el('p','pgc-tone-info','Твой голос · общая линия'));
+   if(result.pitch?.length){tonePanel.append(renderPitch(result.pitch),el('p','pgc-tone-info','Твой голос · общая линия'));toneDetailBody.append(renderPitch(result.pitch),el('p','pgc-tone-info','Твой голос · общая линия'));}
    return;
   }
   if(result.status==='measured'){
