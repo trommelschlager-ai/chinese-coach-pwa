@@ -13,6 +13,11 @@
     `<img class="${cssClass} jade-lesson-art" src="./assets/hsk2-premium/${scene}.webp" alt="" loading="lazy" decoding="async">`;
 
 const rows={
+1:['О себе','自我介绍','zìwǒ jièshào','рассказывать о себе',[
+['Познакомишься с ключевыми фразами:','как представиться, сказать, откуда ты и чем занимаешься.'],
+['Выучишь базовые слова','и новые выражения.'],
+['Потренируешь','произношение и тоны.'],
+['Соберёшь','простые предложения и мини-диалог.']]],
 2:['Мой день','我的一天','wǒ de yì tiān','рассказывать о своём распорядке дня',[
 ['Выучишь 6 слов и выражений','о повседневных делах.'],['Спросишь, во сколько','собеседник встаёт.'],['Расскажешь, что делаешь','утром, после подъёма и вечером.'],['Составишь короткий рассказ','о своём обычном дне.']]],
 3:['Работа и учёба','工作和学习','gōngzuò hé xuéxí','говорить о работе и учёбе',[
@@ -35,7 +40,7 @@ const rows={
 
   // Approved portrait template for Go 2–10 only. The rest of the lesson state
   // and delegated step controls are intentionally unchanged.
-  function finalGoCover(number, scene) {
+  function finalGoCover(number, scene, artwork) {
     const [title,zh,py,intro,list]=rows[number];
     const num=String(number).padStart(2,'0');
     const icons='./assets/hsk2-go-final/';
@@ -54,6 +59,8 @@ const rows={
         }
       },true);
     }
+    const art=artwork || `${icons}art${num}.webp`;
+    const fallback=artwork ? '' : ` data-cover-fallback="./assets/hsk2-premium/${scene}.webp"`;
     const headingClass=([7,9,10].includes(number)||title.length>21)?'long':title.length>15?'medium':'';
     return `<section class="pg-go-final-cover" data-cover-lesson="${number}" aria-labelledby="jade-title">
       <div class="head"><a class="back" href="./hsk2-life-course.html?view=map" aria-label="К списку уроков HSK 2">
@@ -62,15 +69,15 @@ const rows={
         <strong class="steps">1 / 8</strong><div class="bar" aria-hidden="true"></div>
       </div>
       <div class="title"><h1 id="jade-title" class="${headingClass}">Урок ${number} · ${title}</h1><div class="chip ${py.length>24?'compact':''}"><span lang="zh-Hans">${zh}</span> · <span lang="zh-Latn">${py}</span></div></div>
-      <div class="art" style="--cover-scene:url(${icons}art${num}.webp)"><img src="${icons}art${num}.webp" alt="" fetchpriority="high" data-cover-fallback="./assets/hsk2-premium/${scene}.webp"></div>
+      <div class="art" style="--cover-scene:url(${art})"><img src="${art}" alt="" fetchpriority="high"${fallback}></div>
       <section class="summary"><h2><img class="book" src="${icons}book.png" alt="">Краткое содержание урока</h2>
         <img class="clipboard" src="${icons}clipboard-cutout.png" alt=""><p class="intro">На этом уроке ты научишься ${intro} по-китайски:</p>
         <ul>${list.map(([lead,tail])=>'<li><img src="'+icons+'tick.png" alt=""><span><strong>'+lead+'</strong> '+tail+'</span></li>').join('')}</ul>
       </section><footer><button class="cta" type="button" data-step="2">Начать урок →</button></footer>
     </section>`;
   }
-  window.PandaGoJadeCover = ({ number, title, chinese, scene, completed }) => {
-    if (Object.hasOwn(rows, number)) return finalGoCover(number, scene);
+  window.PandaGoJadeCover = ({ number, title, chinese, scene, completed, artwork }) => {
+    if (Object.hasOwn(rows, number)) return finalGoCover(number, scene, artwork);
     const percent = Math.round(completed.filter(Boolean).length * 100 / sections.length);
     return `<section class="jade-cover" aria-labelledby="jade-title">
       <div class="jade-cover-art">
