@@ -1,7 +1,8 @@
-import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=3';
-// Only temporary local audio, after existing speech consent. Never upload,
-// persist, or use these measurements to decide if an answer is correct.
-export function createCallToneCapture({onChange=()=>{}}={}){
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=4';
+// Only temporary local audio, after existing speech consent. Never upload or
+// persist it. Tone hints are display-only and never decide whether an answer passes.
+export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
+ gradeEnabled=!!gradeEnabled;
  let enabled=true,active=null,seq=0,worker=null,workerTimer=0;
  let result={id:0,status:'idle',grade:null,canAffectProgress:false};
  const publish=(status,extra={})=>{result={...extra,id:seq,status,grade:null,canAffectProgress:false};onChange(result)};
@@ -33,7 +34,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    publish('recording');return true;
   }catch{clearTimeout(timeout);if(active===s){cancelCapture();publish('unavailable',{reason:'capture-unavailable'})}return false}
  }
- async function analyze(blob,id,target,referenceOnly=false,manual=false){
+ async function analyze(blob,id,target,referenceOnly=false,manual=false,gradeEligible=false){
   let context=null;
   try{
    if(!blob.size)throw Error('empty-recording');
@@ -46,12 +47,12 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    // Record actual signal characteristics for diagnosis only. No grade from volume.
    let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
    const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
-   worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=4',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=5',import.meta.url),{type:'module'});
    const job=worker;
    const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch:Array.isArray(data?.pitch)?data.pitch:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual})};
    job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
    workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),20000);
-   job.postMessage({text:target.zh,rawOnly:target.rawOnly===true,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
+   job.postMessage({text:target.zh,rawOnly:target.rawOnly===true,gradeEligible,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
   }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target.zh,reason:'decode-or-worker',manual,referenceOnly})}
   finally{if(context)try{await context.close()}catch{}}
  }
@@ -66,7 +67,8 @@ export function createCallToneCapture({onChange=()=>{}}={}){
   const rec=s.recorder;
   if(!rec||rec.state==='inactive'){s.discard=true;release(s);publish('unavailable',{reason:'empty-recording',manual,referenceOnly,phrase:target.zh});return}
   let stopTimer=setTimeout(()=>{s.discard=true;s.chunks=[];if(seq===s.id&&enabled)publish('unavailable',{reason:'capture-timeout',manual,referenceOnly,phrase:target.zh})},3000);
-  rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target,referenceOnly,manual)};
+  const gradeEligible=gradeEnabled&&!referenceOnly&&!manual;
+  rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target,referenceOnly,manual,gradeEligible)};
   release(s);
  }
  function fromRecording(blob,text,{rawOnly=false}={}){
