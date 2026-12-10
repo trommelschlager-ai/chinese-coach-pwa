@@ -1,0 +1,105 @@
+name: Mandarin ASR candidate comparison (isolated)
+on:
+  push:
+    branches: [experiment/mandarin-asr-benchmark-20261211]
+    paths: ['.github/workflows/mandarin-asr-benchmark-20261211.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU inference dependencies
+        run: |
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install funasr==1.4.29 modelscope huggingface_hub
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python -m pip freeze > /tmp/asr-versions.txt
+      - name: Decode identical approved course clips without answer hints
+        env:
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+        run: |
+          mkdir -p asr-benchmark-report
+          cp /tmp/asr-versions.txt asr-benchmark-report/dependencies.txt
+          python - <<'PY'
+          import re, json, time, subprocess, traceback, unicodedata
+          from pathlib import Path
+          from funasr import AutoModel
+          samples=[
+              ('你好','assets/panda-live-voice-v2/hello.mp3'),
+              ('三口人','assets/panda-go-call-hint-voice-20261210/b1-25.mp3'),
+              ('我家有三口人','assets/panda-go-call-hint-voice-20261210/b2-03.mp3'),
+          ]
+          def clean(s):
+              s=re.sub(r'<\|.*?\|>','',s)
+              return ''.join(c for c in unicodedata.normalize('NFKC',s) if not c.isspace() and not unicodedata.category(c).startswith('P'))
+          def edits(a,b):
+              row=list(range(len(b)+1))
+              for i,x in enumerate(a,1):
+                  nxt=[i]
+                  for j,y in enumerate(b,1):
+                      nxt.append(min(row[j]+1,nxt[-1]+1,row[j-1]+(x!=y)))
+                  row=nxt
+              return row[-1]
+          root=Path('asr-benchmark-report')
+          clips=[]
+          for i,(expected,src) in enumerate(samples):
+              assert Path(src).is_file(), src
+              for level,filter_ in [('original','anull'),('quiet','volume=-20dB')]:
+                  out=f'/tmp/asr-sample-{i}-{level}.wav'
+                  subprocess.run(['ffmpeg','-y','-v','error','-i',src,'-af',filter_,'-ac','1','-ar','16000','-c:a','pcm_s16le',out],check=True)
+                  clips.append((expected,src,level,out))
+          report=[]
+          for label,model_id in [('SenseVoice','FunAudioLLM/SenseVoiceSmall'),('Paraformer','funasr/paraformer-zh')]:
+              try:
+                  t=time.monotonic()
+                  model=AutoModel(model=model_id,hub='hf',device='cpu',disable_update=True,trust_remote_code=False)
+                  load_ms=round((time.monotonic()-t)*1000)
+                  rows=[]
+                  for expected,src,level,out in clips:
+                      try:
+                          t=time.monotonic()
+                          kw={'language':'zh','use_itn':False} if label=='SenseVoice' else {}
+                          result=model.generate(input=out,**kw)
+                          elapsed=round((time.monotonic()-t)*1000)
+                          heard=str(result[0]['text'])
+                          distance=edits(clean(expected),clean(heard))
+                          rows.append(dict(expected=expected,heard=heard,source=src,level=level,decode_ms=elapsed,errors=distance,characters=len(clean(expected)),exact=distance==0))
+                      except Exception as e:
+                          rows.append(dict(expected=expected,source=src,level=level,error=str(e)))
+                  report.append(dict(engine=label,model=model_id,load_ms=load_ms,rows=rows))
+                  del model
+              except Exception as e:
+                  traceback.print_exc()
+                  report.append(dict(engine=label,model=model_id,error=str(e)))
+              (root/'results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          with open(root/'summary.md','w') as f:
+              f.write('# Mandarin ASR comparison\n\nCourse reference clips only; not a test of learner accent or Android latency.\n\n')
+              for engine in report:
+                  rows=engine.get('rows',[])
+                  valid=[r for r in rows if 'errors' in r]
+                  f.write(f"## {engine['engine']}\n\n")
+                  if len(valid)!=len(clips):
+                      f.write(f"Incomplete: {len(valid)}/{len(clips)} decoded. {engine.get('error','')}\n\n")
+                  if valid:
+                      f.write(f"Exact: {sum(r['exact'] for r in valid)}/{len(valid)}; CER: {sum(r['errors'] for r in valid)/sum(r['characters'] for r in valid):.2%}\n\n")
+                  for row in rows:
+                      f.write(f"- {row['level']}: {row['expected']} → {row.get('heard',row.get('error',''))}\n")
+          assert all(len(x.get('rows',[]))==len(clips) and all('errors' in row for row in x['rows']) for x in report), 'Incomplete comparison; no winner inferred'
+          PY
+          cat asr-benchmark-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mandarin-asr-comparison
+          path: asr-benchmark-report
