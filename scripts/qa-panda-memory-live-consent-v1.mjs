@@ -33,8 +33,25 @@ try{
  await page.waitForFunction(()=>document.querySelector('#pml-status')?.textContent.includes('Сохранён ответ'),null,{timeout:7000});
  assert.match(await page.locator('#pml-status').textContent(),/我喜欢喜剧片/);
 
- // Enable "save next pairs" explicitly. This must be false after reload.
+ // Simulate a phrase that had been queued before an editorial catalog update.
+ // The original approved MP3 is already stored. Actual IndexedDB reconciliation
+ // must retain that approved card and remove only the matching pending record.
+ await page.evaluate(async()=>{
+  const {createPandaMemoryStore}=await import('./assets/panda-offline-memory-v1.mjs');
+  await createPandaMemoryStore().stageUnknown({ownerId:localStorage.getItem('panda-memory-device-owner-v1'),
+   trigger:'我想看喜剧片！',consent:true});
+ });
+ // Enable "save next pairs" explicitly. This also checks existing pending items.
  await page.locator('#pml-auto').check();
+ await page.waitForFunction(()=>document.querySelector('#pml-status')?.textContent.includes('Сверено: 1 · готово: 1'),null,{timeout:10000});
+ const resolved=await page.evaluate(async()=>{
+  const {createPandaMemoryStore}=await import('./assets/panda-offline-memory-v1.mjs');
+  return createPandaMemoryStore().list(localStorage.getItem('panda-memory-device-owner-v1'));
+ });
+ assert.equal(resolved.length,1);
+ assert.equal(resolved[0].status,'offline-ready');
+ assert.equal(resolved[0].hasAudio,true);
+ console.log('PASS: automatic reviewed-catalog reconciliation on explicit opt-in');
  await page.locator('#history-dialog').evaluate(dialog=>dialog.close());
  await page.locator('#pg346-send').click();
  await page.locator('#pg346-input').fill('我想看电影。');
