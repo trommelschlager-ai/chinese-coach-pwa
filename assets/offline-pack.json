@@ -4302,6 +4302,7 @@
     "./assets/panda-cross-character-memory-v1.mjs",
     "./assets/panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2",
     "./assets/panda-ai-call-voice-v1.mjs?v=3",
-    "./assets/panda-ai-call-tone-targets-v1.mjs?v=4"
+    "./assets/panda-ai-call-tone-targets-v1.mjs?v=4",
+    "./assets/panda-ai-call-reactions-v1.mjs?v=2"
   ]
 }
