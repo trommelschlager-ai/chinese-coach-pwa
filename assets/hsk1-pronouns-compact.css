@@ -1,0 +1,81 @@
+/* Lesson 2 screens 1 and 6: the shorter phone layout keeps every control in flow. */
+@media (max-width:620px) {
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) {
+    padding-block:5px 6px;
+  }
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .screen-eyebrow {margin:0 0 4px}
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .screen-title {margin-bottom:4px}
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .screen-sub {margin-bottom:7px;line-height:1.28}
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) > .sheet {
+    padding:7px 10px;
+    margin-bottom:6px;
+  }
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .sheet-label {display:none}
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .pg3-grid {gap:7px;margin:0}
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .pg3-word {padding:5px 7px;gap:3px}
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .pg3-word strong {line-height:1.1}
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .pg3-note {
+    margin:4px 0 0;
+    padding:5px 7px;
+    line-height:1.28;
+  }
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .pg3-question {padding:0}
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .pg3-small {margin:4px 0 3px}
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .pg3-question h2 {
+    margin:3px 0 6px;
+    line-height:1.22;
+    font-size:clamp(17px,4.8vw,20px);
+  }
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .pg3-answers {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:5px;
+  }
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .pg3-answers button {
+    grid-column:auto;
+    min-height:45px;
+    padding:5px 3px;
+    font-size:clamp(14px,3.9vw,17px);
+    line-height:1.15;
+    overflow-wrap:normal;
+  }
+  body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="1"] .pg3-replay :is(p,button) {margin-block:4px}
+  body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="6"] .pg3-grid {grid-template-columns:1fr}
+  body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="6"] .pg3-word {
+    display:grid;
+    grid-template-columns:auto auto minmax(0,1fr);
+    justify-content:initial;
+    gap:8px;
+    min-height:53px;
+    padding:4px 9px;
+  }
+  body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="6"] .pg3-sentence {
+    margin:1px 0;
+    line-height:1.12;
+  }
+  body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="6"] :is(.pinyin,.translation) {margin:2px 0;line-height:1.16}
+  body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="6"] .pg3-audio {
+    margin:4px auto 1px;
+    padding-block:5px;
+    min-height:44px;
+  }
+  body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="6"] .pg3-feedback {margin:4px 0 0}
+}
+@media (max-width:620px) and (max-height:680px) {
+  body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="1"] .pg3-word {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-areas:"char py" "char ru";
+    justify-content:initial;
+    align-content:center;
+    gap:0 5px;
+    min-height:50px;
+  }
+  body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="1"] .pg3-word strong {grid-area:char}
+  body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="1"] .pg3-py {grid-area:py}
+  body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="1"] .pg3-ru {grid-area:ru;min-height:0}
+  /* A single visible question doesn't need a duplicate “1 of 1” header. */
+  body[data-pg-hsk1="2"] #app #pg-content:is([data-pg-stage="1"],[data-pg-stage="6"]) .pg3-small {display:none}
+  body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="6"] > .sheet {padding-block:5px;margin-bottom:4px}
+  body[data-pg-hsk1="2"] #app #pg-content[data-pg-stage="6"] .pg3-note {padding-block:3px}
+}
