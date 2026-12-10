@@ -31,7 +31,7 @@ function render(panel,text,result){
   const extent=hasVoice?Math.max(6,Math.ceil(Math.max(...result.pitch.map(x=>Math.abs(x[1]))))):6;
   const grid=()=>{const g=make('div','pg-tone-slots');g.style.setProperty('--tone-count',spec.length);return g;};
   const cell=(data,guide,empty='—')=>{const c=make('div','pg-tone-cell');c.append(data?.length?spark(data,extent,guide):make('span','pg-tone-empty',empty));return c;};
-  panel.append(make('p','pg-tone-caption','Эталон · пунктир'));
+  panel.append(make('p','pg-tone-caption','Образец · схема тона'));
   const top=grid();
   spec.forEach(([py,lexical,expected],i)=>{
     const wrap=make('div','pg-tone-syllable');
@@ -41,7 +41,7 @@ function render(panel,text,result){
     wrap.append(label,tone,cell(y?.map((v,j)=>[j/(y.length-1),v]),true,expected===0?'нейтр.':'—'));
     top.append(wrap);
   });
-  panel.append(top,make('p','pg-tone-caption pg-tone-caption-voice','Твой голос · сплошная линия'));
+  panel.append(top,make('p','pg-tone-caption pg-tone-caption-voice','Твой голос · запись'));
   if(hasVoice && result.parts?.length===spec.length){
     const bottom=grid();result.parts.forEach(part=>bottom.append(cell(part,false)));
     panel.append(bottom,make('p','pg-tone-note',spec.length===1?'Относительная высота голоса. Это не оценка.':'Границы слогов приблизительные. Это не оценка.'));
@@ -70,7 +70,7 @@ export async function showToneComparison(panel,text,blob){
   if(!panel?.isConnected||!phrases[normalized(text)])return;
   const take={};
   takes.set(panel,take);
-  panel.hidden=false;panel.dataset.voice='processing';
+  panel.hidden=false;panel.dataset.voice='processing';panel.dataset.tonePalette='yin';
   panel.replaceChildren(make('p','pg-tone-caption','Строю линию твоего голоса…'));
   let result;
   try{
