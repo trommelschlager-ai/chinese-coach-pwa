@@ -125,3 +125,29 @@ test('unknown phrase bridge persists candidate for later review only',async()=>{
  assert.equal((await b.resolve({...turn,saveConsent:true})).kind,'model');assert.equal(q.list().length,1);
  assert.equal((await b.resolve({...turn,online:false,saveConsent:true})).kind,'local');
 });
+
+import {createChatIntegration} from './chat-integration.mjs';
+const flushPilot=()=>new Promise(r=>setTimeout(r,10));
+test('private chat adapter does not intercept known, scored or uncertain speech',()=>{
+ let asks=0;const c=createChatIntegration({enabled:true,askOnline:()=>{asks++;return true}});
+ const x={text:request.text,source:'typed',mode:'free-chat',unsupported:true};
+ assert.equal(c.start({...x,unsupported:false}),false);
+ assert.equal(c.start({...x,mode:'lesson'}),false);
+ assert.equal(c.start({...x,source:'speech',confidence:null}),false);
+ assert.equal(asks,0);
+});
+test('private chat adapter applies actual structured result once and asks consent once',async()=>{
+ let asks=0,applied=0,fallbacks=0;const c=createChatIntegration({enabled:true,askOnline:()=>{asks++;return true},requestTutor:async()=>({ok:true,answer:good})});
+ const x={text:request.text,source:'typed',mode:'free-chat',unsupported:true,isCurrent:()=>true,apply:()=>{applied++},fallback:()=>{fallbacks++}};
+ assert.equal(c.start(x),true);await flushPilot();assert.equal(applied,1);
+ assert.equal(c.start(x),true);await flushPilot();assert.equal(applied,2);assert.equal(asks,1);assert.equal(fallbacks,0);
+});
+test('private chat adapter preserves local path on denied consent, failure and stale response',async()=>{
+ const x={text:request.text,source:'typed',mode:'free-chat',unsupported:true,isCurrent:()=>true,apply:()=>assert.fail('Unexpected response'),fallback:()=>{}};
+ assert.equal(createChatIntegration({enabled:false}).start(x),false);
+ assert.equal(createChatIntegration({enabled:true,askOnline:()=>false}).start(x),false);
+ let fallback=0;const c=createChatIntegration({enabled:true,askOnline:()=>true,requestTutor:async()=>({ok:false})});
+ c.start({...x,fallback:()=>fallback++});await flushPilot();assert.equal(fallback,1);
+ const d=createChatIntegration({enabled:true,askOnline:()=>true,requestTutor:async()=>({ok:true,answer:good})});
+ d.start({...x,isCurrent:()=>false,fallback:()=>assert.fail('Stale fallback')});await flushPilot();
+});
