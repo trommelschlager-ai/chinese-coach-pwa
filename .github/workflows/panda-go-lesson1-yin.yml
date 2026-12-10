@@ -18,8 +18,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: |
+      - name: Install audio decoder if missing
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
           ffmpeg -version
+      - run: |
           node --check assets/hsk1-first-v189.js
           node --check assets/panda-go-tone-compare-yin-v1.mjs
           node --test tests/panda-go-lesson1-yin.test.mjs
