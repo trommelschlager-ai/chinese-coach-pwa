@@ -432,7 +432,7 @@ function submitHSK2(input){
   if(out.kind==='unknown')fallback=answerLive(input,{allowed:state.allowed,topic:conversation.id,prompt:null,curriculum,date:new Date(),turn:state.turns,profile:state.profile});
   const known=out.spoken||knownHSK2(input);
   const spoken=fallback?.spoken?.known?fallback.spoken:known?{known:true,pinyin:known.pinyin||null,translation:known.ru||known.translation||null}:null;
-  learner(input,spoken);
+  learner(input,spoken??(out.kind==='unknown'?{known:false,kind:'unknown',toneVerified:false}:null));
   state.turns=(state.turns||0)+1;
   let reply=fallback?.reply||(['example','variant'].includes(out.kind)?
    {hanzi:'我明白了。你还想说什么？',pinyin:'Wǒ míngbai le. Nǐ hái xiǎng shuō shénme?',ru:'Понятно. Что ещё хочешь рассказать?'}:
