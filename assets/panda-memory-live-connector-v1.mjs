@@ -130,7 +130,7 @@ export function mountPandaLiveMemory({
  const $=id=>controls.querySelector('#'+id),consent=$('pml-consent'),auto=$('pml-auto');
  const note=text=>{$('pml-status').textContent=text};
  let lastSeen='',writing=false,savedPlayer=null,savedObjectURL=null;
- let unknownQueue=Promise.resolve(),unknownBusy=0,consentEpoch=0;
+ let unknownQueue=Promise.resolve(),unknownBusy=0,consentEpoch=0,lastUnknownSeen=null;
  const queuedUnknown=new Set();
  function stopSavedPlayer(){
   if(savedPlayer){savedPlayer.onended=null;savedPlayer.onerror=null;savedPlayer.pause();savedPlayer.removeAttribute('src');savedPlayer.load();savedPlayer=null}
@@ -150,6 +150,7 @@ export function mountPandaLiveMemory({
   }catch(e){stopSavedPlayer();note('Не удалось воспроизвести запись: '+e.message)}
  }
  const latest=()=>eligibleLivePandaPair(bridge.snapshot().history);
+ const latestUnknown=()=>{const entry=[...bridge.snapshot().history].reverse().find(e=>e.who==='you');return eligibleUnknownPandaPhrase(entry?[entry]:[]);};
  const signature=pair=>pair?.trigger+'|'+pair?.answer+'|'+pair?.pinyin;
  async function counts(){
   try{
@@ -187,13 +188,13 @@ export function mountPandaLiveMemory({
   }finally{writing=false;$('pml-save').disabled=false}
  }
  consent.addEventListener('change',()=>{
-  consentEpoch++;auto.disabled=!consent.checked;
+  consentEpoch++;lastUnknownSeen=latestUnknown();auto.disabled=!consent.checked;
   if(!consent.checked){auto.checked=false;note('Сохранение новых фраз отключено. Ранее сохранённые записи остаются локально.')}
   else note('Согласие включено только в этой вкладке. Можно сохранить последнюю пару.');
   lastSeen=signature(latest());
  });
  auto.addEventListener('change',()=>{
-  consentEpoch++;lastSeen=signature(latest());note(auto.checked?'Новые подходящие пары будут сохраняться на устройстве.':'Автосохранение выключено.');
+  consentEpoch++;lastUnknownSeen=latestUnknown();lastSeen=signature(latest());note(auto.checked?'Новые подходящие пары будут сохраняться на устройстве.':'Автосохранение выключено.');
  });
  $('pml-save').addEventListener('click',()=>save(latest(),true));
  $('pml-clear').addEventListener('click',async()=>{
@@ -214,11 +215,10 @@ export function mountPandaLiveMemory({
   if(!auto.checked||!consent.checked)return;
   // The bridge exposes the last three actual turns. A learner message may
   // be immediately followed by a fallback; do not depend on a valid Panda reply.
-  const history=bridge.snapshot().history;
-  const lastLearner=[...history].reverse().find(e=>e.who==='you');
-  const unknown=eligibleUnknownPandaPhrase(lastLearner?[lastLearner]:[]);
+  const unknown=latestUnknown(),freshUnknown=unknown!==lastUnknownSeen;
+  lastUnknownSeen=unknown;
   const unknownKey=unknown&&normalizePandaChinese(unknown);
-  if(unknownKey&&!queuedUnknown.has(unknownKey)){
+  if(freshUnknown&&unknownKey&&!queuedUnknown.has(unknownKey)){
    queuedUnknown.add(unknownKey);unknownBusy++;const epoch=consentEpoch;
    unknownQueue=unknownQueue.then(async()=>{
     if(epoch!==consentEpoch||!consent.checked||!auto.checked){queuedUnknown.delete(unknownKey);return;}
