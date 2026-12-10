@@ -4260,6 +4260,7 @@
     "./assets/panda-go-tone-compare-yin-v1.worker.mjs",
     "./assets/hsk1-first-v189.js?v=tone-yin-pilot-1",
     "./assets/panda-ai-call-tone-targets-v1.mjs?v=2",
-    "./assets/panda-go-tone-compare-v1.css"
+    "./assets/panda-go-tone-compare-v1.css",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=simple-tones-1"
   ]
 }
