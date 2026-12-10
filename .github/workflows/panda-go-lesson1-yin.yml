@@ -1,0 +1,24 @@
+name: Panda Go lesson 1 YIN pilot
+on:
+  pull_request:
+    paths:
+      - 'assets/panda-go-tone-compare-yin-v1*'
+      - 'assets/hsk1-first-v189.js'
+      - 'hsk1-first-v189.html'
+      - 'tests/panda-go-lesson1-yin.test.mjs'
+      - '.github/workflows/panda-go-lesson1-yin.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lesson-tone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check assets/hsk1-first-v189.js
+          node --check assets/panda-go-tone-compare-yin-v1.mjs
+          node --test tests/panda-go-lesson1-yin.test.mjs
