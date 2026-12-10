@@ -83,6 +83,26 @@ export async function saveLivePandaPair(pair,{store,owner,baseUrl,consent,fetche
   return {status:'offline-ready',offlineReady:true,bytes:audioBlob.size};
 }
 
+// Resolve only exact matches against the source-controlled reviewed catalog.
+// Never turn a learner's own unverified text or a generated reply into approval.
+export async function resolveUnknownPandaQueue({store,owner,baseUrl,consent,fetcher}={}){
+ if(consent!==true)throw new Error('MEMORY_CONSENT_REQUIRED');
+ const cards=(await store.list(owner)).filter(c=>c.status==='pending-phrase-review'&&c.topic==='unknown-phrase');
+ const result={checked:cards.length,resolved:0,pending:0,failed:0};
+ for(const card of cards){
+  const matches=APPROVED.filter(x=>normalizePandaChinese(x.trigger)===normalizePandaChinese(card.trigger));
+  if(matches.length!==1){result.pending++;continue;}
+  const reviewed=matches[0];
+  try{
+   const saved=await saveLivePandaPair({...reviewed,reviewed},{store,owner,baseUrl,consent,fetcher});
+   if(!saved.offlineReady){result.pending++;continue;}
+   await store.delete({ownerId:owner,topic:'unknown-phrase',trigger:card.trigger});
+   result.resolved++;
+  }catch{result.failed++;}
+ }
+ return result;
+}
+
 export function mountPandaLiveMemory({
  bridge=globalThis.PandaApprovedBridge337,historyRoot=document.getElementById('history'),
  historyDialog=document.getElementById('history-dialog'),storage=localStorage,
@@ -99,7 +119,7 @@ export function mountPandaLiveMemory({
  <p>Сохраняем полезные фразы из текущего диалога. Только на этом устройстве, не для всех учеников.</p>
  <label class="pml-consent"><input type="checkbox" id="pml-consent"> Разрешаю сохранять мои сообщения и ответы Панды на этом устройстве.</label>
  <label class="pml-consent"><input type="checkbox" id="pml-auto" disabled> Автоматически сохранять новые фразы и подходящие пары реплик в этой вкладке.</label>
- <div class="pml-actions"><button type="button" id="pml-save">💾 Сохранить последнюю пару</button><button type="button" id="pml-check">🔎 Проверить память</button></div>
+ <div class="pml-actions"><button type="button" id="pml-save">💾 Сохранить последнюю пару</button><button type="button" id="pml-check">🔎 Проверить память</button><button type="button" id="pml-review">Сверить новые фразы с каталогом</button></div>
  <p id="pml-status" role="status" aria-live="polite">Сначала отметь согласие, затем говори с Пандой.</p>
  <p id="pml-count">Сохранённые фразы: проверяю…</p>
  <div id="pml-saved" role="list" aria-label="Последние сохранённые китайские фразы"></div>
@@ -130,7 +150,7 @@ export function mountPandaLiveMemory({
  const $=id=>controls.querySelector('#'+id),consent=$('pml-consent'),auto=$('pml-auto');
  const note=text=>{$('pml-status').textContent=text};
  let lastSeen='',writing=false,savedPlayer=null,savedObjectURL=null;
- let unknownQueue=Promise.resolve(),unknownBusy=0,consentEpoch=0,lastUnknownSeen=null;
+ let unknownQueue=Promise.resolve(),unknownBusy=0,consentEpoch=0,lastUnknownSeen=null,reviewing=false;
  const queuedUnknown=new Set();
  function stopSavedPlayer(){
   if(savedPlayer){savedPlayer.onended=null;savedPlayer.onerror=null;savedPlayer.pause();savedPlayer.removeAttribute('src');savedPlayer.load();savedPlayer=null}
@@ -198,10 +218,21 @@ export function mountPandaLiveMemory({
  });
  $('pml-save').addEventListener('click',()=>save(latest(),true));
  $('pml-clear').addEventListener('click',async()=>{
-  if(writing||unknownBusy){note('Сначала дождись завершения текущего сохранения.');return;}
+  if(writing||unknownBusy||reviewing){note('Сначала дождись завершения текущего сохранения.');return;}
   if(!window.confirm('Удалить ВСЕ сохранённые фразы личной памяти этого браузера? Общая библиотека Panda Go останется.'))return;
   try{stopSavedPlayer();await store.clearOwner(owner);queuedUnknown.clear();note('Личная память этого браузера очищена. Общая память не изменена.');await counts()}
   catch(e){note('Не удалось очистить память: '+e.message)}
+ });
+ $('pml-review').addEventListener('click',async()=>{
+  if(!consent.checked){note('Сначала подтверди согласие на сохранение.');return;}
+  if(writing||unknownBusy||reviewing)return;
+  reviewing=true;$('pml-review').disabled=true;
+  try{
+   const result=await resolveUnknownPandaQueue({store,owner,baseUrl,consent:true});
+   await counts();
+   note('Сверено: '+result.checked+' · готово: '+result.resolved+' · ждут проверки: '+result.pending+' · ошибки загрузки: '+result.failed);
+  }catch(e){note('Не удалось сверить новые фразы: '+e.message);}
+  finally{reviewing=false;$('pml-review').disabled=false;}
  });
  $('pml-check').addEventListener('click',async()=>{
   const pair=latest();
