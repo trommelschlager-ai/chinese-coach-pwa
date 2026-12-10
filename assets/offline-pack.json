@@ -4303,6 +4303,9 @@
     "./assets/panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2",
     "./assets/panda-ai-call-voice-v1.mjs?v=3",
     "./assets/panda-ai-call-tone-targets-v1.mjs?v=4",
-    "./assets/panda-ai-call-reactions-v1.mjs?v=2"
+    "./assets/panda-ai-call-reactions-v1.mjs?v=2",
+    "./assets/hsk1-first-v189.js?v=xi-four-tones-v1&recap=1",
+    "./assets/hsk2-storyboard-v439.js?v=go-2-to-10",
+    "./assets/hsk2-life-course-app-v1.js?v=go-2-to-10"
   ]
 }
