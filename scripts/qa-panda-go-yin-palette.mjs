@@ -118,3 +118,41 @@ try{
   }finally{await ctx.close()}
  }finally{await b2.close()}
 }finally{rmSync(dir2,{recursive:true,force:true})}
+
+
+/* Lessons 5–7: existing speaking screen, original native sample via simulated mic. */
+for(const [lesson,url,key,file,startSel,stopSel] of [
+ [5,'hsk1-fifth-v227.html','pg-hsk1-l5-v227','lesson5-xiaoxiao-v272/016.mp3','[data-record-start]','[data-record-stop]'],
+ [6,'hsk1-family-v231.html','pg-hsk1-l6-v231','lesson6-xiaoxiao-v274/011.mp3','[data-record]','[data-stop]'],
+ [7,'hsk1-weather-v231.html','pg-hsk1-l7-v231','lesson7-xiaoxiao-v277/014.mp3','[data-record]','[data-stop]']
+]){
+ const tmp=mkdtempSync(join(tmpdir(),'panda-mic-l'+lesson+'-')),wavFile=join(tmp,'speech.wav');
+ try{
+  execFileSync('ffmpeg',['-nostdin','-v','error','-i','assets/'+file,'-ac','1','-ar','48000','-c:a','pcm_s16le','-af','apad=pad_dur=0.8',wavFile]);
+  const br=await chromium.launch({headless:true,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+wavFile]});
+  try{
+   const ctx=await br.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,permissions:['microphone'],serviceWorkers:'block'});
+   try{
+    await ctx.addInitScript(k=>localStorage.setItem(k,JSON.stringify({step:12,maxStep:12})),key);
+    const page=await ctx.newPage();
+    await page.goto(base+'/'+url,{waitUntil:'domcontentloaded'});
+    const start=page.locator(startSel),stop=page.locator(stopSel),panel=page.locator('[data-go-recorded-tone]');
+    for(let take=0;take<2;take++){
+     await start.click({timeout:15000});
+     await page.waitForFunction(s=>document.querySelector(s)&&!document.querySelector(s).disabled,stopSel);
+     await page.waitForTimeout(4000);
+     await stop.click();
+     await panel.locator('.pg-tone-voice').first().waitFor({state:'visible',timeout:15000});
+     assert.equal(await panel.getAttribute('data-voice'),'measured');
+     assert.equal(await panel.getAttribute('data-tone-palette'),'yin');
+     assert.equal(await panel.locator('.pg-tone-guide').first().evaluate(e=>getComputedStyle(e).stroke),'rgb(34, 197, 94)');
+     assert.equal(await panel.locator('.pg-tone-voice').first().evaluate(e=>getComputedStyle(e).stroke),'rgb(96, 165, 250)');
+     assert.equal(await panel.locator('.pg-tone-error').count(),0);
+     assert.equal(await panel.count(),1);
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    console.log('PASS: lesson '+lesson+' native sample through simulated mic, repeat, green/blue, no red');
+   }finally{await ctx.close()}
+  }finally{await br.close()}
+ }finally{rmSync(tmp,{recursive:true,force:true})}
+}
