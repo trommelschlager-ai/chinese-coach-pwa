@@ -29,3 +29,13 @@ From this directory, authenticate Wrangler, create the secret PANDA_PILOT_TOKEN 
 - Publish to the main PWA only after real model quality and Android tests pass.
 
 Documentation: https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/ and https://developers.cloudflare.com/workers-ai/platform/pricing/ .
+
+## Unknown-phrase bridge (2026-12-10)
+
+`unknown-phrase-bridge.mjs` implements the isolated orchestration contract, not yet a live PWA hookup. Host integration must explicitly distinguish unsupported free-chat utterances from handled replies, low-confidence recognition and scored exercises. The bridge prefers an editor-reviewed, context-compatible catalog hit even offline, then uses the external tutor only with online consent. It returns model output marked unreviewed, times out after 5 seconds by default, cancels a stale turn, and preserves the local result on failure. The host must discard cancelled results and check the active turn before rendering. No new audio assets, lesson grades or automatic shared publication.
+
+The optional candidate callback receives a pending learner phrase only with separate saving consent. Do not persist raw learner text in a common catalog: first remove personal information, independently review the Mandarin/pinyin/Russian and publish a curated example separately. No storage implementation is included in this bridge. Never reuse context-dependent replies based solely on an exact phrase.
+
+The same-origin transport expects an authenticated `/api/panda/tutor` proxy; the existing private Worker cannot safely be called directly from static GitHub Pages. Implement and test the proxy and its rate limits, consent UI, catalog lookup, and render adapter before production. No secret in frontend. Keep the production engine untouched until the live benchmark and Android checks pass.
+
+New focused tests are included in the existing teacher.test.mjs CI command: local bypass, consent, low confidence, offline reviewed reuse, pending-review staging, timeout, stale cancellation, and same-origin transport.
