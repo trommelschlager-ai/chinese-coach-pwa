@@ -74,6 +74,7 @@ export function callToneResult(target,analysis,{gradeEligible=false}={}){
 // Never amplify digital silence; low-quality audio still goes through V6 voicing checks.
 export function prepareCallToneAudio(samples){
  let peak=0;for(const value of samples){if(!Number.isFinite(value))return {samples,gain:1};peak=Math.max(peak,Math.abs(value))}
- const gain=peak>=.001&&peak<.12?Math.min(16,.12/peak):1;
+ // Offline analysis only: bounded gain, no hardware volume changes.
+ const gain=peak>=.0001&&peak<.12?Math.min(64,.12/peak):1;
  return {samples:gain===1?samples:Float32Array.from(samples,v=>v*gain),gain};
 }
