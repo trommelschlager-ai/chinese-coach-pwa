@@ -383,6 +383,8 @@ window.PandaStreetSharedCall=Object.freeze({launch,mount,start,dispose,ownAudio,
     .street-whole-audio-card:active{box-shadow:0 3px 14px #8c3b8366!important}
     #pg-content .dialogue-line .bubble.street-whole-audio-layout,
     #app .say.street-whole-audio-layout,#app .word.street-whole-audio-layout{grid-template-columns:minmax(0,1fr)!important}
+    #pg-content .example-row.street-whole-audio-layout{grid-template-columns:minmax(0,1fr)!important}
+    #pg-content .grammar-card .rule.street-whole-audio-layout{grid-template-columns:minmax(37px,17%) minmax(0,1fr)!important}
     .street-example-target{margin-block:6px;padding:8px;border-radius:12px}
     #pg-content .street-listen-target{width:100%;height:auto;min-height:48px;display:flex;justify-content:center;align-items:center;gap:10px;border-radius:12px;white-space:normal}
     .street-whole-audio-empty{font-size:.8em;opacity:.78}
@@ -393,7 +395,7 @@ window.PandaStreetSharedCall=Object.freeze({launch,mount,start,dispose,ownAudio,
     if(!card||!source||source.classList.contains('street-whole-audio-source')||
        card.matches('button,a,[role=button]')||
        [...card.querySelectorAll('a,input,textarea,select,button:not(.street-whole-audio-source)')].some(el=>el!==source))return;
-    const label=card.querySelector('[lang=zh-Hans],.zh,.hanzi,.big-hanzi')?.textContent?.trim();
+    const label=source.dataset.say||source.dataset.val||card.querySelector('[lang=zh-Hans],.zh,.hanzi,.big-hanzi')?.textContent?.trim();
     card.classList.add('street-whole-audio-layout');
     source.classList.add('street-whole-audio-source');
     if(source.disabled){
@@ -432,7 +434,7 @@ window.PandaStreetSharedCall=Object.freeze({launch,mount,start,dispose,ownAudio,
     if(!root)return;
     const update=()=>{
       if(h1){
-        for(const b of root.querySelectorAll('.dialogue-line .bubble > button[data-say],.pg-v414-bubble > button[data-say],.street-phrase > button[data-say],.street-rule > button[data-say]')){
+        for(const b of root.querySelectorAll('.dialogue-line .bubble > button[data-say],.pg-v414-bubble > button[data-say],.street-phrase > button[data-say],.street-rule > button[data-say],.pair-word > button[data-say],.example-row > button[data-say],.grammar-card .rule > button[data-say]')){
           promote(b.parentElement,b);
         }
         for(const b of root.querySelectorAll('.record-card > button[data-say]:not(.street-whole-audio-source), .exercise-card > button[data-say]:not(.street-whole-audio-source)')){
