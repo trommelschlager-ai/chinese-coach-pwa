@@ -21,7 +21,7 @@ let engine=null,preparation=null;
 export async function prepareBeginnerReserve(){
  if(engine)return engine;
  if(!preparation)preparation=(async()=>{
-  const module=await import('../panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs');
+  const module=await import('../panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs?v=2');
   await module.loadLocalChinese();engine=module;return module;
  })().catch(e=>{preparation=null;throw e;});
  return preparation;
