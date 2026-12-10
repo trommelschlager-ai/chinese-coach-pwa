@@ -1,9 +1,7 @@
 name: Panda isolated tone contrast research
 on:
-  push:
-    paths:
-      - 'experiments/panda-single-tone-red-gate/**'
-      - '.github/workflows/panda-single-tone-red-gate.yml'
+  # Historical Tone Perfect replay: noncommercial research terms.
+  # Do not run automatically for product development without permission.
   workflow_dispatch:
 permissions:
   contents: read
