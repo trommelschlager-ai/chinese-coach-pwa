@@ -4283,6 +4283,12 @@
     "./assets/panda-hsk2-preview-core-v1.mjs?v=course-tones-1&micRecovery=1",
     "./assets/panda-ai-call-reference-v3.mjs?v=course-tones-1",
     "./assets/panda-ai-beginner-speech-v1.mjs?v=6",
-    "./assets/panda-ai-call-pilot-v1.css?v=15"
+    "./assets/panda-ai-call-pilot-v1.css?v=15",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=go-learned-hints-v2&micRecovery=1",
+    "./assets/panda-ai-beginner-speech-v1.mjs?v=7",
+    "./assets/panda-ai-call-tone-capture-v1.mjs?v=quiet-mic-1",
+    "./assets/panda-ai-call-tone-targets-v1.mjs?v=5",
+    "./assets/panda-ai-call-tone-worker-v1.mjs?v=6",
+    "./assets/panda-ai-garden-v2.css?v=2"
   ]
 }
