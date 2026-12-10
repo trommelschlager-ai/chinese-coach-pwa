@@ -1,7 +1,8 @@
-import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=2';
+import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=20261210';
+import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=course-hints-1';
 import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=3';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
-import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=4';
+import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=course-hints-1';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
 import {applyApprovedCallLayout} from './panda-ai-call-reference-v3.mjs?v=10';
 const params=new URLSearchParams(location.search);
@@ -388,14 +389,17 @@ async function mount(){
  function filterHints(level){for(const btn of hints.querySelectorAll('[data-level]'))btn.setAttribute('aria-pressed',String(btn.dataset.level===level));for(const card of hints.querySelectorAll('.pgc-example'))card.hidden=!(level==='all'||(level==='more'?card.dataset.difficulty!=='Простой':card.dataset.difficulty===level));q('.pgc-examples').scrollTop=0;}
  for(const btn of hints.querySelectorAll('[data-level]'))btn.onclick=()=>filterHints(btn.dataset.level);
  q('.pgc-hint').onclick=()=>{
-  const b=bridge();if(!b||hints.open)return;
+  const b=bridge();if(!b?.callPilot?.snapshot().connected||!accepted||hints.open)return;
   b.callPilot?.pause();
   const line=b.snapshot().current||{},text=line.hanzi||line.panda;
   const guided=b.callPilot?.lessonHint?.(text);
   const activeQuestion=guidedHsk1Questions.find(question=>isLessonCallQuestion(question,text));
   const reviewed=activeQuestion?acceptedGuidedHints(activeQuestion):[];
-  const examples=reviewed.length?reviewed:guided?[guided]:classicHintsFor(text);
-  const withToneCards=reviewed.length>0;
+  const curated=courseHintsFor(text,route.level);
+  const fallback=hsk1&&route.kind==='original'?classicHintsFor(text).map((item,i)=>({...item,level:i<3?'Простой':'Средний'})):classicHintsFor(text);
+  const examples=curated.length?curated:reviewed.length?reviewed:guided?[guided]:fallback;
+  q('[data-level="more"]').textContent=(curated.length||hsk1&&route.kind==='original')?'Средние':'Сложнее';
+  const withToneCards=examples.some(item=>item.syllables?.length);
   hints.classList.toggle('pgc-hints-reviewed',withToneCards);
   const target=q('.pgc-examples');target.replaceChildren();q('.pgc-hint-status').textContent='';let unavailableAudio=0;
   const selectable=!!replyKey(text)&&!b.callPilot?.snapshot().done;
@@ -448,7 +452,7 @@ async function mount(){
    }
    target.append(card);
   }
-  q('.pgc-hint-status').textContent=withToneCards?(unavailableAudio<examples.length?'▶ — есть запись. Остальные примеры можно произнести самому.':'Примеры без записи: прочитай их вслух.'):(unavailableAudio?`Точная озвучка Xiaoxiao есть для ${examples.length-unavailableAudio} из ${examples.length} фраз.`:'Для всех примеров есть точная озвучка Xiaoxiao.');
+  q('.pgc-hint-status').textContent=!examples.length?'':unavailableAudio?`Озвучено: ${examples.length-unavailableAudio} из ${examples.length} фраз.`:`Озвучены все ${examples.length} примеров.`;
   updateHints();filterHints('all');hints.showModal();target.scrollTop=0;requestAnimationFrame(()=>{target.scrollTop=0});
  };
  let writingFromHints=false;

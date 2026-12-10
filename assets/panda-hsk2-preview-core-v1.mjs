@@ -1,7 +1,8 @@
+import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=20261210';
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
-import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=1';
+import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=course-hints-1';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=3';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=3';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
@@ -15,7 +16,7 @@ import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
 import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=call-input-2';
-import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=20261204-student';
+import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=course-hints-1';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
 import {PILOT_LINES,verifyAnswerFor,normalize} from './panda-voice-pilot-engine.mjs?v=live6';
@@ -65,7 +66,7 @@ function showLessonQuestion(kind=null){
 function submitLessonRound(input){
  const q=lessonQuestion();if(!q)return;
  const ok=acceptsLessonReply(q,input);
- const ex=q.example;
+ const ex=matchCourseHint(q.hanzi,input,q.level)||q.example;
  learner(input,normalize(input)===normalize(ex.zh)?{known:true,pinyin:ex.py,translation:ex.ru}:null);
  if(ok){lessonRoundIndex++;happy();showLessonQuestion('correct');}
  else{note('Не получилось сопоставить ответ с вопросом. Открой «Подсказку» или попробуй другую фразу.');pose('retry');}
@@ -78,7 +79,7 @@ const callTone=callPilot&&dayParams.get('tone')!=='0'?createCallToneCapture():nu
 if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent='На Android с включёнными тонами одна запись используется и для графика, и для распознавания на устройстве (первая загрузка около 38 МБ). В обычном режиме браузер может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
 let callConnected=false,callSeq=0,callRate=1,callSinkId='';
 let callVoice=null,callHints=null,callUtterance=null;
-if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=3')}catch{}}
+if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=course-hints-1')}catch{}}
 if(callPilot){try{const {createClassicCallVoice}=await import('./panda-ai-call-voice-v1.mjs?v=3');callVoice=createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onUtterance:line=>{callUtterance=line},onState:kind=>{document.documentElement.dataset.callVoice=kind}})}catch{document.documentElement.dataset.callVoice='unavailable'}}
 function playCallLine(line,kind){
  if(!callPilot||!callConnected||!kind||!callVoice){if(line)play(line);return;}

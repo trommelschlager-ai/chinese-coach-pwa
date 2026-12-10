@@ -1,3 +1,4 @@
+import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=20261210';
 // Canonical ordinary Panda Go lessons only. No arbitrary redirect URLs or Street route.
 const HSK1=['hsk1-first-v189.html','hsk1-second-v203.html','hsk1-third-v212.html','hsk1-fourth-v214.html','hsk1-fifth-v227.html','hsk1-family-v231.html','hsk1-weather-v231.html'];
 const THEMES=['Мой распорядок дня','Работа и учёба','Хобби','В городе','Транспорт','В кафе','Покупки','Друзья и встречи','Вчера и опыт','Планы'];
@@ -125,8 +126,8 @@ export function lessonCallQuestions(route){
  const list=route?.about?about:route?.level===1?groups1[route.lesson]:groups2[route?.group??route?.lesson];
  if(!list)return [];
  const selected=route.level===2&&Number.isInteger(route.mini)?[list[route.mini],list[(route.mini+1)%list.length]]:list;
- return selected.map(([hanzi,pinyin,ru,zh,py,exampleRu,accept])=>({hanzi,pinyin,ru,audioKey:hanzi,example:{zh,py,ru:exampleRu,level:'Простой'},accept}));
+ return selected.map(([hanzi,pinyin,ru,zh,py,exampleRu,accept])=>({hanzi,pinyin,ru,level:route.level,audioKey:hanzi,example:{zh,py,ru:exampleRu,level:'Простой'},accept}));
 }
-export const acceptsLessonReply=(question,input)=>!!question&&(key(input)===key(question.example.zh)||question.accept.test(key(input)));
+export const acceptsLessonReply=(question,input)=>!!question&&(key(input)===key(question.example.zh)||question.accept.test(key(input))||!!matchCourseHint(question.hanzi,input,question.level));
 export const isLessonCallQuestion=(prompt,speech)=>key(prompt?.hanzi)===key(speech);
 
