@@ -67,7 +67,7 @@
  // Use the archived full third tone for isolated 我; keep the other Xiaoxiao clips.
  // If a clip is unavailable, show an error instead of silently mixing other voices.
  const XIAOXIAO_LESSON1=Object.freeze({
-  "我":'./assets/owner-clean-v237/wo-lesson1-pitch-v1.mp3',
+  "我":'./assets/owner-clean-v237/dd11a8f5911624cd.mp3',
   "是":'./assets/lesson1-xiaoxiao-v260/shi.mp3',
   "学生":'./assets/lesson1-xiaoxiao-v260/xuesheng.mp3',
   "你":'./assets/lesson1-xiaoxiao-v260/ni.mp3',
