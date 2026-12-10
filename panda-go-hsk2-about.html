@@ -37,6 +37,29 @@ main:not(.cover) .actions[style]{margin-top:7px!important}
 .feedback:empty{display:none}
 #app:has(.more) .art{height:clamp(65px,22dvh,180px)}
 }
+main:has(.more) .art{height:clamp(64px,24dvh,220px)}
+@media(max-height:650px){
+header{padding:5px 13px 3px}.back{width:38px;height:38px}
+main:not(.cover){padding-block:6px;gap:5px}
+main:not(.cover) h1{font-size:20px}
+main:not(.cover) .panel{padding:7px 9px;border-radius:15px}
+main:not(.cover) .cn{font-size:31px}
+main:not(.cover) .phrase{font-size:18px;line-height:1.26}
+main:not(.cover) .py{font-size:16px;margin:2px 0}
+main:not(.cover) .ru,main:not(.cover) .panel p{font-size:14px;line-height:1.23}
+main:not(.cover) .tone{padding:3px 9px;font-size:12px}
+main:not(.cover) .tone svg{height:20px}
+main:not(.cover) .audio,main:not(.cover) .soft,main:not(.cover) .choice{min-height:38px;padding:5px 9px;font-size:14px}
+main:not(.cover) .actions[style]{margin-top:4px!important}
+main:not(.cover) .mic{margin:3px auto;width:46px;height:46px;box-shadow:0 0 0 3px #eed9f6}
+main:not(.cover) .mic svg{width:25px;height:25px}
+main:not(.cover) .muted,main:not(.cover) .feedback{font-size:12px;line-height:1.23}
+main:not(.cover) .result{padding:5px 0;font-size:14px}
+main:not(.cover) .art{height:clamp(54px,22dvh,140px)}
+main:has(.more) .art{height:clamp(54px,19dvh,120px)}
+footer{padding:6px 14px 10px;gap:4px}
+footer .primary{min-height:46px;padding:8px 9px;font-size:16px}
+}
 @media(min-width:800px){#app{max-width:600px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style></head><body><div id="app"><header><button class="back" id="back" aria-label="Назад">‹</button><div class="brand">🐼 Panda Go · HSK2<small>Урок 1 · О себе</small></div><span class="step" id="step"></span></header><div class="bar"><i id="bar"></i></div><main id="main"></main><footer><div class="footerline"><span id="phase"></span><span id="count"></span></div><button id="next" class="primary"></button></footer></div><script>
