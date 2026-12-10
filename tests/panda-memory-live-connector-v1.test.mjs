@@ -111,3 +111,20 @@ test('Unknown queue resolves only exact, already reviewed catalog answers',async
  assert.deepEqual(await resolveUnknownPandaQueue(args),{checked:2,resolved:0,pending:2,failed:0});
  assert.equal(deleted.length,0);
 });
+
+
+import {recallReviewedPandaReply} from '../assets/panda-memory-live-connector-v1.mjs';
+test('Live memory lookup requires consent, exact catalog match, approved metadata and real local Blob',async()=>{
+ const owner='device-test-owner00001';
+ let reads=0,card={answer:'我喜欢喜剧片。',pinyin:'Wǒ xǐhuan xǐjùpiàn.',ru:'Я люблю комедии.',voiceId:'voice-093',audioBlob:new Blob(['fixture'],{type:'audio/mpeg'})};
+ const store={recall:async()=>{reads++;return card}};
+ const args={store,owner,consent:true};
+ assert.equal(await recallReviewedPandaReply('我想看喜剧片。',{...args,consent:false}),null);
+ assert.equal(await recallReviewedPandaReply('量子纠缠遵循非经典关联。',args),null);
+ assert.equal(reads,0);
+ const ready=await recallReviewedPandaReply('我想看喜剧片！',args);
+ assert.equal(ready.hanzi,card.answer);assert.equal(ready.audioBlob,card.audioBlob);
+ card={...card,voiceId:'other'};assert.equal(await recallReviewedPandaReply('我想看喜剧片。',args),null);
+ card={...card,voiceId:'voice-093',audioBlob:null};assert.equal(await recallReviewedPandaReply('我想看喜剧片。',args),null);
+ card=null;assert.equal(await recallReviewedPandaReply('我想看喜剧片。',args),null);
+});
