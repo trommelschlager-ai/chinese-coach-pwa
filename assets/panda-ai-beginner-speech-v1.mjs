@@ -118,3 +118,14 @@ export function createHandsFreeCallGate(delay=600){
   }
  });
 }
+
+ // Family size is a constrained answer, not permission to invent a number.
+export function familySizeSpeechCandidate(result,question){
+ if(strip(question)!=='你家有几口人')return null;
+ const items=Array.from(result||[]).map(a=>({text:String(a?.transcript||'').trim(),confidence:typeof a?.confidence==='number'&&a.confidence>0?a.confidence:null})).filter(a=>a.text);
+ const valid=text=>/^(?:我?家(?:有)?|有)?[一二两三四五六七八九十]{1,3}(?:口|个)人$/u.test(strip(text));
+ const first=items[0];
+ if(!first||valid(first.text)||first.confidence>=.85)return null;
+ const alt=items.slice(1,5).find(a=>valid(a.text)&&(a.confidence===null||a.confidence>=.34));
+ return alt?{...alt,original:first.text,recovered:true}:null;
+}
