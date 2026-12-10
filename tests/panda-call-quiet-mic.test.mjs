@@ -116,3 +116,18 @@ test('Street shared call uses quiet capture and one-shot hands-free handoff',()=
  assert.match(ui,/clearInterval\(autoTimer\);\$\('\[data-ui=mic\]'\)\.click\(\)/);
  assert.match(ui,/document\.hidden&&node\?\.dataset\.callPhase==='active'.*cancelMic\(\)/);
 });
+
+test('Street quiet voice contour is measured without awarding a grade',async()=>{
+ const messages=[];
+ globalThis.self={postMessage:v=>messages.push(v)};
+ try{
+  await import('../assets/panda-street-call-tone-worker-v1.mjs');
+  self.onmessage({data:{text:'我是老师',sampleRate:rate,samples:tone(.0008)}});
+  assert.equal(messages.at(-1).status,'measured');
+  assert.ok(messages.at(-1).pitch.length>=10);
+  assert.equal(messages.at(-1).grade,null);
+  assert.equal(messages.at(-1).canAffectProgress,false);
+  self.onmessage({data:{text:'你好',sampleRate:rate,samples:new Float32Array(rate)}});
+  assert.equal(messages.at(-1).status,'unavailable');
+ }finally{delete globalThis.self}
+});
