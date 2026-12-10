@@ -1,3 +1,4 @@
+import {openCallPCM,callPCMData,callPCMConstraints} from './panda-call-pcm-v1.mjs';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=3';
 // Only temporary local audio, after existing speech consent. Never upload,
 // persist, or use these measurements to decide if an answer is correct.
@@ -7,6 +8,7 @@ export function createCallToneCapture({onChange=()=>{}}={}){
  const publish=(status,extra={})=>{result={...extra,id:seq,status,grade:null,canAffectProgress:false};onChange(result)};
  function release(session){
   clearTimeout(session.timer);
+  session.pcm?.cancel();
   try{if(session.recorder?.state!=='inactive')session.recorder?.stop()}catch{}
   session.stream?.getTracks().forEach(t=>t.stop());
  }
@@ -16,17 +18,21 @@ export function createCallToneCapture({onChange=()=>{}}={}){
  function setEnabled(value){enabled=!!value;reset();return enabled}
  async function begin(){
   reset();if(!enabled)return false;
-  if(!globalThis.MediaRecorder||!globalThis.Worker||!navigator.mediaDevices?.getUserMedia||!(globalThis.AudioContext||globalThis.webkitAudioContext)){publish('unavailable',{reason:'unsupported-device'});return false}
+  if((!globalThis.MediaRecorder&&!globalThis.AudioWorkletNode)||!globalThis.Worker||!navigator.mediaDevices?.getUserMedia||!(globalThis.AudioContext||globalThis.webkitAudioContext)){publish('unavailable',{reason:'unsupported-device'});return false}
   const s={id:seq,discard:false,chunks:[],recorder:null,stream:null,timer:0};active=s;
   let timeout=0;
   try{
-   const request=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   const request=navigator.mediaDevices.getUserMedia({audio:callPCMConstraints});
    // If permission resolves after a timeout or cancel, release those tracks.
    request.then(stream=>{if(active!==s||s.discard)stream.getTracks().forEach(t=>t.stop())}).catch(()=>{});
    const stream=await Promise.race([request,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('microphone-timeout')),5000)})]);
    clearTimeout(timeout);
    if(active!==s||s.discard){stream.getTracks().forEach(t=>t.stop());return false}
-   s.stream=stream;s.recorder=new MediaRecorder(stream);
+   s.stream=stream;
+   try{s.pcm=await openCallPCM(stream)}catch{}
+   if(active!==s||s.discard){release(s);return false;}
+   if(s.pcm){s.timer=setTimeout(()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-too-long'})}},17500);publish('recording');return true;}
+   s.recorder=new MediaRecorder(stream);
    s.recorder.ondataavailable=e=>{if(!s.discard&&e.data?.size)s.chunks.push(e.data)};
    s.recorder.onerror=()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-error'})}};
    s.recorder.start(250);s.timer=setTimeout(()=>{if(active===s){cancelCapture();publish('unavailable',{reason:'capture-too-long'})}},17500);
@@ -37,15 +43,16 @@ export function createCallToneCapture({onChange=()=>{}}={}){
   let context=null;
   try{
    if(!blob.size)throw Error('empty-recording');
-   const C=globalThis.AudioContext||globalThis.webkitAudioContext;
-   context=new C({sampleRate:16000});
-   const decoded=await context.decodeAudioData(await blob.arrayBuffer());
+   const pcm=callPCMData(blob);
+   let decoded;
+   if(pcm){decoded={sampleRate:pcm.sampleRate,duration:pcm.samples.length/pcm.sampleRate,getChannelData:()=>pcm.samples};}
+   else{const C=globalThis.AudioContext||globalThis.webkitAudioContext;context=new C({sampleRate:16000});decoded=await context.decodeAudioData(await blob.arrayBuffer());}
    if(id!==seq||!enabled)return;
    if(decoded.duration>18||decoded.duration<.12)throw Error('unsupported-duration');
    const samples=Float32Array.from(decoded.getChannelData(0));
    // Record actual signal characteristics for diagnosis only. No grade from volume.
    let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
-   const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
+   const signal={capture:pcm?'worklet-pcm':'media-recorder',sampleRate:decoded.sampleRate,sampleCount:samples.length,settings:pcm?.settings,duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
    worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=6',import.meta.url),{type:'module'});
    const job=worker;
    const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch:Array.isArray(data?.pitch)?data.pitch:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual})};
@@ -58,11 +65,12 @@ export function createCallToneCapture({onChange=()=>{}}={}){
  function finish(text,confidence,referenceOnly=false,manual=referenceOnly){
   const s=active;active=null;
   if(!s){if(enabled&&result.status!=='unavailable')publish('unavailable',{reason:'empty-recording'});return;}
-  const target=callToneTarget(text,{fallback:!referenceOnly});
+  const target=callToneTarget(text,{fallback:!referenceOnly})||(!referenceOnly?{zh:'',rawOnly:true}:null);
   // Preserve the measured audio even when ASR is uncertain; do not claim its text is verified.
   referenceOnly=referenceOnly||!Number.isFinite(confidence)||confidence<.85;
   if(!target){s.discard=true;release(s);publish('unavailable',{reason:'unsupported-phrase'});return}
   clearTimeout(s.timer);publish('processing',{phrase:target.zh,referenceOnly,manual});
+  if(s.pcm){const capture=s.pcm;s.pcm=null;capture.stop().then(blob=>{release(s);if(s.id!==seq||!enabled)return;if(blob?.size)analyze(blob,s.id,target,referenceOnly,manual);else publish('unavailable',{reason:'empty-recording',manual,referenceOnly,phrase:target.zh});},()=>{release(s);if(s.id===seq&&enabled)publish('unavailable',{reason:'capture-error'});});return;}
   const rec=s.recorder;
   if(!rec||rec.state==='inactive'){s.discard=true;release(s);publish('unavailable',{reason:'empty-recording',manual,referenceOnly,phrase:target.zh});return}
   let stopTimer=setTimeout(()=>{s.discard=true;s.chunks=[];if(seq===s.id&&enabled)publish('unavailable',{reason:'capture-timeout',manual,referenceOnly,phrase:target.zh})},3000);
