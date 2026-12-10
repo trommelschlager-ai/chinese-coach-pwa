@@ -113,13 +113,13 @@ async function mount(){
  #pg-classic-call[data-course-tone-layout] .pgc-active:has(.pgc-voice-draft-actions:not([hidden])) .pgc-ref-response:has(.pgc-tone-summary:not([hidden]) :is(.pgc-tone-row,.pgc-phrase-pitch)){top:max(var(--pgc-tone-top),var(--pgc-draft-end,0px))!important;padding-top:0}
  #pg-classic-call[data-course-tone-layout] .pgc-active:has(.pgc-voice-draft-actions:not([hidden])) .pgc-status{display:none}`;
  draftCss.textContent+=`
- #pg-classic-call[data-first-lesson-tone-pilot] .pgc-ref-response.pgc-unified-response{box-sizing:border-box;width:auto!important;left:10px!important;right:10px!important;padding:0!important;display:flex;flex-direction:column;gap:4px;justify-content:flex-start;overscroll-behavior:contain}
+ #pg-classic-call[data-first-lesson-tone-pilot] .pgc-ref-response.pgc-unified-response{box-sizing:border-box;width:auto!important;left:10px!important;right:10px!important;padding:4px!important;border:1px solid #b9843a;border-radius:12px;background:#0a1421;display:flex;flex-direction:column;gap:3px;justify-content:flex-start;overscroll-behavior:contain}
  #pg-classic-call .pgc-response-toolbar{display:flex;align-items:center;gap:5px;flex:none;min-height:37px;order:-1;pointer-events:auto}
  #pg-classic-call[data-first-lesson-tone-pilot] .pgc-response-toolbar .pgc-settings{position:relative!important;inset:auto!important;flex:0 0 37px;width:37px!important;height:35px!important}
  #pg-classic-call[data-first-lesson-tone-pilot] .pgc-response-toolbar .pgc-voice-draft-actions{position:static!important;min-width:0;flex:1;padding:0;background:transparent}
  #pg-classic-call .pgc-response-toolbar .pgc-voice-draft-actions button{min-height:36px;border-color:#ddad5f}
  #pg-classic-call .pgc-response-toolbar .pgc-voice-confirm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- #pg-classic-call[data-first-lesson-tone-pilot] .pgc-unified-response .pgc-tone-summary{width:100%!important;margin:0!important;padding:4px!important}
+ #pg-classic-call[data-first-lesson-tone-pilot] .pgc-unified-response .pgc-tone-summary{width:100%!important;margin:0!important;padding:2px!important;border:0!important;background:transparent!important}
  #pg-classic-call[data-first-lesson-tone-pilot] .pgc-unified-response:has(.pgc-voice-draft-actions:not([hidden])) .pgc-voice-transcript{display:none!important}
  #pg-classic-call .pgc-unified-response > :is(.pgc-status,.pgc-feedback,.pgc-voice-transcript):empty{display:none!important}
  `;
