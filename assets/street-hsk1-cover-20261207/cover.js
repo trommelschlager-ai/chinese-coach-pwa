@@ -30,6 +30,17 @@
     const card = ([stage, label], i) =>
       '<button type="button" class="psc-section" data-stage-jump="' + stage + '"><span aria-hidden="true">' +
       String(i + 1).padStart(2, '0') + '</span>' + label + '</button>';
+    if (n === 2 && document.body.classList.contains('street-go-cover')) {
+      return '<article class="psc-cover psc-street-go" aria-labelledby="psc-title">' +
+        '<header class="psc-go-head"><a href="./panda-street-hsk1-map.html" aria-label="Все уроки Panda Street">‹</a>' +
+        '<div><b>🐼 Panda <em>Street</em></b><small>HSK 1 · Урок 2</small></div><strong>02 / 07</strong>' +
+        '<div class="psc-go-meter" aria-hidden="true"><i></i></div></header>' +
+        '<div class="psc-go-title"><h1 id="psc-title">' + title + '</h1><span class="psc-go-chip"><b lang="zh-Hans">' + zh + '</b> · <span lang="zh-Latn">' + py + '</span></span></div>' +
+        '<figure class="psc-hero"><img src="' + art(n) + '" fetchpriority="high" alt="Панда и собеседник знакомятся у моста"></figure>' +
+        '<section class="psc-go-plan"><h2>Краткое содержание урока</h2><p>' + goal + ' по-китайски.</p>' +
+        '<nav class="psc-sections" aria-label="Этапы урока">' + stages.map(card).join('') + '</nav></section>' +
+        '<button type="button" class="psc-start" data-start>' + (resume ? 'Продолжить урок' : 'Начать урок') + ' →</button></article>';
+    }
     return '<article class="psc-cover" aria-labelledby="psc-title">' +
       '<div class="psc-brand"><div>Panda <em>Street</em></div><small>HSK 1 · 0' + n + ' / 07</small></div>' +
       '<p class="psc-legend">Разговорный китайский · Урок ' + n + '</p>' +
