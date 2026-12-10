@@ -52,6 +52,18 @@ try{
  assert.equal(resolved[0].status,'offline-ready');
  assert.equal(resolved[0].hasAudio,true);
  console.log('PASS: automatic reviewed-catalog reconciliation on explicit opt-in');
+ await page.waitForFunction(()=>!!window.PandaReviewedMemoryReply?.('我想看喜剧片。'),null,{timeout:7000});
+ await page.evaluate(()=>{
+  const original=HTMLMediaElement.prototype.play;
+  window.__memoryAudioAttempts=[];
+  HTMLMediaElement.prototype.play=function(...args){window.__memoryAudioAttempts.push(this.src);return original.apply(this,args);};
+  window.PandaApprovedBridge337.send('我想看喜剧片。');
+ });
+ await page.waitForFunction(()=>window.PandaApprovedBridge337.snapshot().history.at(-1)?.analysis?.kind==='reviewed-memory',null,{timeout:7000});
+ assert.equal(await page.evaluate(()=>window.PandaApprovedBridge337.snapshot().history.at(-1).hanzi),'我喜欢喜剧片。');
+ assert.equal(await page.evaluate(()=>window.PandaApprovedBridge337.snapshot().current.memoryAudio instanceof Blob),true);
+ assert.ok(await page.evaluate(()=>window.__memoryAudioAttempts.some(src=>src.startsWith('blob:'))),'Use stored MP3, not network voice');
+ console.log('PASS: approved exact private memory reply reached live free-chat engine with stored Blob playback');
  await page.locator('#history-dialog').evaluate(dialog=>dialog.close());
  await page.locator('#pg346-send').click();
  await page.locator('#pg346-input').fill('我想看电影。');
