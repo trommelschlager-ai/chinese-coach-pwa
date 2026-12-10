@@ -1,0 +1,31 @@
+name: Panda isolated tone contrast research
+on:
+  push:
+    paths:
+      - 'experiments/panda-single-tone-red-gate/**'
+      - '.github/workflows/panda-single-tone-red-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recorded-contrast:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Fetch pinned isolated-tone research corpus
+        run: |
+          git clone --quiet https://github.com/jacqueline-1929/mandarin_tone_trainer.git "$RUNNER_TEMP/tone-perfect"
+          git -C "$RUNNER_TEMP/tone-perfect" checkout --quiet 8477f953d4c2665d2e2d9db95f02da7d178da84a
+          test "$(git -C "$RUNNER_TEMP/tone-perfect" rev-parse HEAD)" = 8477f953d4c2665d2e2d9db95f02da7d178da84a
+      - name: Replay fixed rules on all 262 isolated recordings
+        run: node experiments/panda-single-tone-red-gate/benchmark.mjs "$RUNNER_TEMP/tone-perfect"
