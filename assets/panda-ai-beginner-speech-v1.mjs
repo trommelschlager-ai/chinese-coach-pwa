@@ -70,8 +70,8 @@ export function recordBeginnerReserve({autoStop=false}={}){
      vadTimer=setInterval(()=>{
       meter.getFloatTimeDomainData(values);let energy=0;for(const v of values)energy+=v*v;
       const now=performance.now();
-      if(Math.sqrt(energy/values.length)>.012){last=now;if(++run>=3)voice=true;}
-      else{run=0;if(voice&&now-last>900)stop();}
+      if(Math.sqrt(energy/values.length)>.007){last=now;if(++run>=2)voice=true;}
+      else{run=0;if(voice&&now-last>1400)stop();}
      },55);
     }
    }catch{} // The manual stop and hard limit remain available.
