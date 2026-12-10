@@ -138,6 +138,35 @@ main.cover>.about-cover-hero{position:relative;display:grid;place-items:center;f
 #app:has(.about-call-frame) .about-call-loading[hidden]{display:none}
 #app:has(.about-call-frame) > :is(header,.bar,footer){display:none}
 .back[data-results-back]{width:auto;min-width:64px;padding:0 9px;border-radius:20px;font-size:clamp(12px,3.5vw,15px);font-weight:750;white-space:nowrap}
+
+/* Vocabulary: one contextual Panda illustration beside the word, without pushing the audio controls down. */
+.seq-word-top{display:grid;grid-template-columns:minmax(0,1fr) clamp(76px,24vw,116px);gap:8px;align-items:start}
+.seq-word-copy{min-width:0}
+.seq-word-top .seq-word-art{float:none;display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;margin:0;border-radius:12px;box-shadow:0 2px 8px #6d469326}
+.seq-word-copy .tones{gap:4px;flex-wrap:wrap}
+.seq-word-copy .tone{padding:3px 5px;min-width:42px;font-size:11px;white-space:nowrap}
+.seq-word-copy .tone svg{width:34px;height:20px}
+.seq-word-copy .cn{font-size:clamp(28px,9vw,45px)}
+@media(max-height:660px){.seq-word-top{grid-template-columns:minmax(0,1fr) clamp(64px,22vw,88px);gap:5px}.seq-word-copy .tone{padding:2px 4px}.seq-word-copy .tone svg{height:17px}}
+@media(max-height:800px){
+ main:has(.seq-word){gap:8px;padding-block:8px}
+ main:has(.seq-word) .panel{padding:9px 11px}
+ main:has(.seq-word) .actions[style]{margin-top:6px!important}
+ main:has(.seq-word) .feedback{margin:0;line-height:1.25;min-height:0}
+}
+@media(max-height:620px){
+ main:has(.seq-word){gap:5px;padding-block:5px}
+ main:has(.seq-word) .panel{padding:6px 9px}
+ main:has(.seq-word) .actions[style]{margin-top:4px!important}
+ main:has(.seq-word) .phrase{font-size:clamp(17px,5vw,21px);line-height:1.2}
+ main:has(.seq-word) .panel p{line-height:1.25}
+ main:has(.seq-word) .feedback{font-size:12px}
+}
+@media(max-width:360px){
+ main:not(.cover) .seq-word-copy .tone{padding:2px 3px;min-width:0;max-width:44px;flex:0 1 44px;font-size:10px}
+ main:not(.cover) .seq-word-copy .tone svg{height:17px;width:29px}
+ main:not(.cover) .seq-word-copy .tones{gap:3px}
+}
 </style></head><body><div id="app"><header><button class="back" id="back" aria-label="Назад">‹</button><div class="brand">🐼 Panda Go · HSK2<small>Урок 1 · О себе</small></div><span class="step" id="step"></span></header><div class="bar"><i id="bar"></i></div><main id="main"></main><footer><div class="footerline"><span id="phase"></span><span id="count"></span></div><button id="next" class="primary"></button></footer></div><script>
 'use strict';
 const base=new URL('./',location.href).href;
@@ -160,7 +189,7 @@ function render(){const p=pages[state.index],i=p.i,w=words[i];m.className=p.t===
 ['Потренируешь', 'произношение и тоны.'],
 ['Соберёшь', 'простые предложения и мини-диалог.']
 ].map(([lead,tail])=>`<li><img src="./assets/hsk2-go-final/tick.png" alt=""><span><b>${lead}</b> ${tail}</span></li>`).join('')}</ul></section>`;n.textContent='Начать урок →';n.disabled=false;break;
-case'word':stage='Слова';count=(i+1)+' / 6';html=head('Новые слова','Послушай и запомни')+`<div class="panel center"><div class="cn" lang="zh-Hans">${w[0]}</div><div class="py">${w[1]}</div>${tones(w[3])}<div class="ru">${w[2]}</div><div class="actions" style="margin-top:14px">${btn('🔊 Послушать слово',`data-play="${w[4]}" data-required="word"`)}</div></div>`+example(phrases[w[5]])+status();break;
+case'word':stage='Слова';count=(i+1)+' / 6';html=head('Новые слова','Послушай и запомни')+`<div class="panel center seq-word"><div class="seq-word-top"><div class="seq-word-copy"><div class="cn" lang="zh-Hans">${w[0]}</div><div class="py">${w[1]}</div>${tones(w[3])}</div><img width="240" height="240" class="seq-word-art" alt="" src="./assets/hsk2-go-word-panda/l1-${i+1}.webp"></div><div class="ru">${w[2]}</div><div class="actions" style="margin-top:14px">${btn('🔊 Послушать слово',`data-play="${w[4]}" data-required="word"`)}</div></div>`+example(phrases[w[5]])+status();break;
 case'rule':stage='Грамматика';count='1 / 3';html=head('Грамматика','Как сказать «сейчас»')+`<div class="panel center"><div class="cn" lang="zh-Hans">现在</div><div class="py">xiànzài</div><p>Сейчас, в настоящее время</p></div><div class="rule center">Кто + 现在 + действие</div><p class="muted">现在 обычно ставится перед глаголом, а также может стоять в начале предложения.</p>`+example(phrases[2])+status();n.textContent='Потренируемся →';n.disabled=false;break;
 case'build':stage='Грамматика';count='2 / 3';html=head('Собери фразу','Сейчас я живу в Москве.')+`<div class="panel"><div id="answer" class="answer" lang="zh-Hans"></div><div class="actions" id="tokens" style="margin:16px 0">${['莫斯科','现在','我','住在'].map((x,j)=>`<button class="token" data-token="${j}" lang="zh-Hans">${x}</button>`).join('')}</div><div class="actions"><button class="soft" id="undo">Отменить</button><button class="soft" id="clear">Очистить</button></div><button class="primary" id="checkbuild" style="margin-top:15px;font-size:16px">Проверить</button></div>`+status();break;
 case'grammarChoice':stage='Грамматика';count='3 / 3';html=head('Выбери предложение','Сейчас я работаю в компании.')+choices(['我在现在公司工作。','我现在在公司工作。','现在我公司工作在。'],1)+status();break;

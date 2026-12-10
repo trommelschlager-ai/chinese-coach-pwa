@@ -155,3 +155,32 @@ main.cover>.about-cover-hero{position:relative;display:grid;place-items:center;f
 .seq-main .art{height:clamp(72px,24dvh,210px);object-fit:contain;mix-blend-mode:normal}
 button.audio{touch-action:manipulation}
 @media (max-height:660px){.seq-word-art{width:38px;height:38px}.seq-main .panel{padding:9px}.seq-main .phrase{font-size:19px}.seq-main .actions{gap:5px}.seq-main .tone{padding:3px 8px}.seq-main .tones{gap:4px}.seq-main .audio{padding:5px 9px;min-height:38px}.seq-main .py{font-size:15px}.seq-main .panel h2{font-size:17px}}
+
+/* Vocabulary: one contextual Panda illustration beside the word, without pushing the audio controls down. */
+.seq-word-top{display:grid;grid-template-columns:minmax(0,1fr) clamp(76px,24vw,116px);gap:8px;align-items:start}
+.seq-word-copy{min-width:0}
+.seq-word-top .seq-word-art{float:none;display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;margin:0;border-radius:12px;box-shadow:0 2px 8px #6d469326}
+.seq-word-copy .tones{gap:4px;flex-wrap:wrap}
+.seq-word-copy .tone{padding:3px 5px;min-width:42px;font-size:11px;white-space:nowrap}
+.seq-word-copy .tone svg{width:34px;height:20px}
+.seq-word-copy .cn{font-size:clamp(28px,9vw,45px)}
+@media(max-height:660px){.seq-word-top{grid-template-columns:minmax(0,1fr) clamp(64px,22vw,88px);gap:5px}.seq-word-copy .tone{padding:2px 4px}.seq-word-copy .tone svg{height:17px}}
+@media(max-height:800px){
+ main:has(.seq-word){gap:8px;padding-block:8px}
+ main:has(.seq-word) .panel{padding:9px 11px}
+ main:has(.seq-word) .actions[style]{margin-top:6px!important}
+ main:has(.seq-word) .feedback{margin:0;line-height:1.25;min-height:0}
+}
+@media(max-height:620px){
+ main:has(.seq-word){gap:5px;padding-block:5px}
+ main:has(.seq-word) .panel{padding:6px 9px}
+ main:has(.seq-word) .actions[style]{margin-top:4px!important}
+ main:has(.seq-word) .phrase{font-size:clamp(17px,5vw,21px);line-height:1.2}
+ main:has(.seq-word) .panel p{line-height:1.25}
+ main:has(.seq-word) .feedback{font-size:12px}
+}
+@media(max-width:360px){
+ main:not(.cover) .seq-word-copy .tone{padding:2px 3px;min-width:0;max-width:44px;flex:0 1 44px;font-size:10px}
+ main:not(.cover) .seq-word-copy .tone svg{height:17px;width:29px}
+ main:not(.cover) .seq-word-copy .tones{gap:3px}
+}
