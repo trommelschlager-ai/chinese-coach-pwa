@@ -1,5 +1,7 @@
 name: Panda quiet microphone regression
 on:
+  push:
+    branches: ['fix/panda-call-quiet-mic-20261210']
   pull_request:
     paths:
       - 'assets/panda-ai-call-tone-*.mjs'
