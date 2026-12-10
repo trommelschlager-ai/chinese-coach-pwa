@@ -366,3 +366,117 @@ function launch(config){
 window.addEventListener('pagehide',dispose);
 window.PandaStreetSharedCall=Object.freeze({launch,mount,start,dispose,ownAudio,running:()=>!!node});
 })();
+/* Whole-card playback in Street lessons. Keep each lesson's recording and playback handlers intact. */
+(()=>{
+  'use strict';
+  const path=location.pathname;
+  const h1=path.match(/\/panda-street-slang-lesson([1-7])-preview\.html$/);
+  const h2=path.match(/\/street-hsk2-lesson([1-9]|10)-preview(?:\/index\.html|\/?)$/);
+  const level2=/\/panda-street-hsk2-lesson2\.html$/.test(path)?2:Number(h2?.[1]);
+  if(!h1&&!level2)return;
+
+  const style=document.createElement('style');
+  style.textContent=`
+    .street-whole-audio-source{display:none!important}
+    .street-whole-audio-card{cursor:pointer;touch-action:pan-y}
+    .street-whole-audio-card:focus-visible{outline:2px solid #9b3d92;outline-offset:2px}
+    .street-whole-audio-card:active{box-shadow:0 3px 14px #8c3b8366!important}
+    #pg-content .dialogue-line .bubble.street-whole-audio-layout,
+    #app .say.street-whole-audio-layout,#app .word.street-whole-audio-layout{grid-template-columns:minmax(0,1fr)!important}
+    .street-example-target{margin-block:6px;padding:8px;border-radius:12px}
+    #pg-content .street-listen-target{width:100%;height:auto;min-height:48px;display:flex;justify-content:center;align-items:center;gap:10px;border-radius:12px;white-space:normal}
+    .street-whole-audio-empty{font-size:.8em;opacity:.78}
+  `;
+  document.head.append(style);
+
+  function promote(card,source){
+    if(!card||!source||source.classList.contains('street-whole-audio-source')||
+       card.matches('button,a,[role=button]')||
+       [...card.querySelectorAll('a,input,textarea,select,button:not(.street-whole-audio-source)')].some(el=>el!==source))return;
+    const label=card.querySelector('[lang=zh-Hans],.zh,.hanzi,.big-hanzi')?.textContent?.trim();
+    card.classList.add('street-whole-audio-layout');
+    source.classList.add('street-whole-audio-source');
+    if(source.disabled){
+      const missing=document.createElement('small');
+      missing.className='street-whole-audio-empty';
+      missing.textContent='Без записи';
+      card.append(missing);
+      return;
+    }
+    card.classList.add('street-whole-audio-card');
+    card.setAttribute('role','button');
+    card.tabIndex=0;
+    card.setAttribute('aria-label',label?'Слушать '+label:'Слушать запись');
+    card.addEventListener('click',event=>{
+      if(!event.target.closest('button,a,input,textarea,select')&&!source.disabled)source.click();
+    });
+    card.addEventListener('keydown',event=>{
+      if(event.target!==card||event.repeat||!['Enter',' '].includes(event.key))return;
+      event.preventDefault();
+      if(!source.disabled)source.click();
+    });
+  }
+
+  function extract(source,nodes){
+    if(!nodes.length||nodes.some(el=>el.parentElement!==source.parentElement))return;
+    const group=document.createElement('div');
+    group.className='street-example-target';
+    nodes[0].before(group);
+    group.append(...nodes);
+    // The original playback button stays in its original place for delegated handlers.
+    promote(group,source);
+  }
+
+  function mount(){
+    const root=document.querySelector(h1?'#pg-content':'#app');
+    if(!root)return;
+    const update=()=>{
+      if(h1){
+        for(const b of root.querySelectorAll('.dialogue-line .bubble > button[data-say],.pg-v414-bubble > button[data-say],.street-phrase > button[data-say],.street-rule > button[data-say]')){
+          promote(b.parentElement,b);
+        }
+        for(const b of root.querySelectorAll('.record-card > button[data-say]:not(.street-whole-audio-source), .exercise-card > button[data-say]:not(.street-whole-audio-source)')){
+          const text=b.previousElementSibling,zh=text?.previousElementSibling;
+          if(zh?.classList.contains('hanzi'))extract(b,[zh,text]);
+          else if(text?.classList.contains('ru')&&zh?.classList.contains('py')&&zh.previousElementSibling?.classList.contains('hanzi'))extract(b,[zh.previousElementSibling,zh,text]);
+        }
+        if(h1[1]==='3'&&root.dataset.stage==='tone'){
+          for(const b of root.querySelectorAll('.sheet > button[data-say]:not(.street-listen-target)')){
+            b.classList.add('street-listen-target');
+            if(!b.disabled)b.textContent=b.dataset.say;
+          }
+        }
+        if(h1[1]==='3'&&root.dataset.stage==='listen'){
+          root.querySelector('.sheet > button[data-say]')?.classList.add('street-listen-target');
+        }
+        for(const b of root.querySelectorAll('.wave-row > .redplay[data-say]')){
+          if(b.classList.contains('street-listen-target'))continue;
+          const wave=b.parentElement.querySelector('.wave');
+          b.classList.replace('redplay','street-listen-target');
+          b.textContent=b.disabled?'Запись пока не готова':'▶ Слушать запись';
+          if(wave)b.append(wave);
+        }
+        return;
+      }
+      if(level2===2){
+        for(const b of root.querySelectorAll('.say.card > button.audio[data-action="audio"]'))promote(b.parentElement,b);
+      }else if(level2===3){
+        for(const b of root.querySelectorAll('.say > button.audio,.word > button.audio'))promote(b.parentElement,b);
+      }else if(level2>=5){
+        for(const b of root.querySelectorAll('button[data-action="sayLine"],button[data-action="sayTurn"],button[data-action="sayExample"],button[data-action="sayBuild"],button[data-action="pronPlay"],button[data-action="playPron"],.extra-gloss > button[data-action^="gloss:"]')){
+          const card=b.parentElement.matches('.extra-gloss')?b.parentElement:
+            b.previousElementSibling?.matches('.card:not(button)')?b.previousElementSibling:
+            b.parentElement.matches('.group,.chips8')&&b.parentElement.previousElementSibling?.matches('.card:not(button)')?b.parentElement.previousElementSibling:null;
+          promote(card,b);
+        }
+      }
+    };
+    const observer=new MutationObserver(records=>{
+      if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1)))update();
+    });
+    observer.observe(root,{childList:true,subtree:true});
+    update();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
+  else mount();
+})();
