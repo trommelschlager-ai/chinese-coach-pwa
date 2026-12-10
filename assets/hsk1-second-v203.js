@@ -270,6 +270,10 @@ function sample(title,items,extra=''){
 }
 function renderFinal(){
  if(state.completed){
+  if(window.PandaGoHsk1Recap)return window.PandaGoHsk1Recap.render(2,{score:state.finalFirstTry,total:5,extra:
+   '<div class="pg-go-recap-practice-links"><a href="./hsk1-second-practice.html?mode=quick">🎤 Быстрая практика · 6 слов</a>'+
+   '<a href="./hsk1-second-practice.html?mode=listen">🎧 Словарь и прослушивание</a>'+
+   '<a href="./hsk1-second-practice.html?mode=full">🗣 Полная тренировка · 16 пунктов</a></div>'});
   return head('УРОК 2 · ПРОЙДЕН','Ты уже говоришь по-китайски! 🐼','Теперь ты умеешь использовать местоимения, говорить о профессии и задавать простые вопросы.')+
    '<div class="sheet pg11-final-sheet">'+
    '<div class="pg11-result">🏆 <strong>'+state.finalFirstTry+' из 5</strong><span>правильно с первой попытки</span></div>'+

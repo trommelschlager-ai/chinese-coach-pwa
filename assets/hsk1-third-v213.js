@@ -316,6 +316,10 @@ function exam(){
 }
 function summary(){
  const score=Number(state.firstTry)||0,errors=Object.keys(state.wrong).filter(k=>k.startsWith('exam-'));
+ if(window.PandaGoHsk1Recap)return window.PandaGoHsk1Recap.render(3,{score,total:EXAM.length,extra:
+  (errors.length?'<p class="pg3-muted">Повторить стоит: '+errors.map(k=>chinese(EXAM[Number(k.split('-')[1])]?.n)).join(', ')+'.</p>':'')+
+  mainCard(heading('🎧 Слушай числа и повторяй')+'<div class="pg13-recap">'+ITEMS.map(x=>'<button type="button" data-audio="'+x.n+'">'+x.z+'<small>'+x.py+'</small></button>').join('')+'</div>')+
+  mainCard(heading('Проверим произвольное число')+generator())});
  return '<div class="pg13-congrats"><img src="./assets/lesson-success-v233.webp" alt="Панда поздравляет с завершением урока">'+
   '<h2>🎉 Урок 3 пройден!</h2><p>Теперь ты знаешь, как образуются любые целые числа от 0 до 100.</p></div>'+
   mainCard('<div class="pg13-score"><strong>'+score+' / '+EXAM.length+'</strong><span>правильно с первой попытки</span></div>'+

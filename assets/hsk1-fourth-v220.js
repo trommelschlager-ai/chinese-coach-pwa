@@ -357,6 +357,27 @@ function final(){
  const hard=new Set(Object.keys(state.wrong).filter(k=>k.startsWith('4-')).map(k=>LISTEN[Number(k.split('-')[1])]?.audio));
  missed.forEach(x=>hard.add(x.audio||x.right));
  const hardWords=allWords.filter(w=>hard.has(w.zh));
+ if(window.PandaGoHsk1Recap){
+  // Keep the existing mistake review, dictionary, cards and repeat exercises.
+  const extra=card( (state.legacyScore!==null?'<p class="pg4-info">Прошлый результат версии v214: '+state.legacyScore+' из 7 сохранён в истории.</p>':'')+
+ (missed.length?'<div class="pg4-mistakes"><h3>Что повторить: '+missed.length+'</h3>'+
+ missed.map(x=>'<div><strong>'+(x.index+1)+'. '+esc(x.q)+'</strong>'+
+ '<small>Твой ответ: '+esc(x.record.given)+'</small><small>Правильно: '+esc(x.right)+'</small></div>').join('')+
+ '<button type="button" data-review-mistakes>↺ Повторить мои ошибки</button></div>':
+ '<p class="pg4-success">✓ Все ответы с первой попытки. Отлично!</p>')+
+ '<a class="pg4-review-link" href="./hsk1-l4-cards.html">🎴 Повторить карточки урока 4 →</a>')+
+ (hardWords.length?card(h('Трудные слова — повтори ещё раз')+hardWords.map(x=>'<div class="pg4-dict-line"><div><strong lang="zh-Hans">'+x.zh+'</strong><span>'+x.py+'</span><small>'+x.ru+'</small></div>'+audioButton(x.zh)+'</div>').join('')):'')+
+ card('<details class="pg4-dictionary"><summary>🎧 Весь словарь — '+allWords.length+' слов и фраз</summary>'+
+ ''+
+ allWords.map(x=>'<div class="pg4-dict-line"><div><strong lang="zh-Hans">'+esc(x.zh)+'</strong><span>'+esc(x.py)+'</span><small>'+esc(x.ru)+'</small></div>'+
+ audioButton(x.zh,'▶')+'</div>').join('')+'</details>')+
+ '<details class="pg4-repeat-tools"><summary>Повторить упражнения</summary><div>'+
+ '<button type="button" data-repeat="4">Повторить аудирование</button>'+
+ '<button type="button" data-repeat="7">Повторить календарь</button>'+
+ '<button type="button" data-repeat="10">Собрать фразы заново</button>'+
+ '<button type="button" data-repeat="11">Повторить вопросы</button></div></details>';
+  return window.PandaGoHsk1Recap.render(4,{score:Object.keys(state.examAnswers).length?score():undefined,total:EXAM.length,legacy:state.legacyDone,extra:extra+audioCredits});
+ }
  return '<div class="pg4-final-top"><img src="./assets/lesson4-v269/celebrate.webp" width="960" height="720" loading="lazy" decoding="async" alt="Панда Panda Go поздравляет">'+
  '<div>'+
  '<p>Ты изучил дни недели и вопросы о вчера, сегодня и завтра.</p></div></div>'+
