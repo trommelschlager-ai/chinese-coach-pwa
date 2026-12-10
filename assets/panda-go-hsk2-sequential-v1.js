@@ -101,7 +101,7 @@
     if(p.t==='word'){
       stage='Слова';index=(i+1)+' / '+count;
       html=label('Новые слова','Послушай и запомни')+
-       '<div class="panel center seq-word">'+(w.art?'<span class="seq-word-art" aria-hidden="true">'+w.art+'</span>':'')+'<div class="cn" lang="zh-Hans">'+esc(w.zh)+'</div><div class="py">'+esc(w.py)+'</div>'+tones(w.tones)+'<div class="ru">'+esc(w.ru)+'</div><div class="actions" style="margin-top:12px">'+audio(w.zh,'Послушать слово','word')+'</div></div>'+example(w.example)+status();
+       '<div class="panel center seq-word">'+'<div class="seq-word-top"><div class="seq-word-copy"><div class="cn" lang="zh-Hans">'+esc(w.zh)+'</div><div class="py">'+esc(w.py)+'</div>'+tones(w.tones)+'</div><img width="240" height="240" class="seq-word-art" alt="" src="./assets/hsk2-go-word-panda/l'+id+'-'+(p.i+1)+'.webp"></div><div class="ru">'+esc(w.ru)+'</div><div class="actions" style="margin-top:12px">'+audio(w.zh,'Послушать слово','word')+'</div></div>'+example(w.example)+status();
     }else if(p.t==='rule'){
       stage='Грамматика';index='1 / 3';n.textContent='Потренируемся →';n.disabled=false;
       html=label('Грамматика',grammar.title)+'<div class="rule center">'+esc(grammar.formula)+'</div><p class="muted">'+esc(grammar.explain)+'</p>'+example([grammar.tokens.join(''),'',grammar.ru])+status();
