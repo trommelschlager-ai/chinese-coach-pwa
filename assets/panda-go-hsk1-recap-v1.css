@@ -45,3 +45,6 @@
  .pg-go-recap .pg-go-recap-tip{padding-block:5px;margin-bottom:7px}
  .pg-go-recap .pg-lesson-complete-actions{gap:6px!important}
 }
+
+/* Match the approved final progress strip without changing earlier screens. */
+main:has(.pg-go-recap) .pg-hsk1-progress > :is(i,div){background:linear-gradient(90deg,#bb36be,#fb61b3)!important}
