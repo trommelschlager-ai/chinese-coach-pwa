@@ -91,3 +91,23 @@ test('Unknown learner phrase is staged only as unverified submitted text',()=>{
   assert.equal(eligibleUnknownPandaPhrase([bad]),null);
  }
 });
+
+
+import {resolveUnknownPandaQueue} from '../assets/panda-memory-live-connector-v1.mjs';
+test('Unknown queue resolves only exact, already reviewed catalog answers',async()=>{
+ const owner='device-test-owner00001',deleted=[];
+ const entries=[
+  {topic:'unknown-phrase',status:'pending-phrase-review',trigger:'我想看喜剧片！'},
+  {topic:'unknown-phrase',status:'pending-phrase-review',trigger:'量子纠缠遵循非经典关联。'}
+ ];
+ const ready={answer:'我喜欢喜剧片。',pinyin:'Wǒ xǐhuan xǐjùpiàn.',ru:'Я люблю комедии.',voiceId:'voice-093'};
+ const store={list:async()=>entries,recall:async()=>ready,delete:async x=>deleted.push(x)};
+ const args={store,owner,consent:true,fetcher:()=>{throw Error('Already stored; do not download')}};
+ assert.deepEqual(await resolveUnknownPandaQueue(args),{checked:2,resolved:1,pending:1,failed:0});
+ assert.deepEqual(deleted,[{ownerId:owner,topic:'unknown-phrase',trigger:entries[0].trigger}]);
+ await assert.rejects(resolveUnknownPandaQueue({...args,consent:false}),/CONSENT/);
+ deleted.length=0;
+ store.recall=async()=>({...ready,ru:'Несовпадающий перевод'});
+ assert.deepEqual(await resolveUnknownPandaQueue(args),{checked:2,resolved:0,pending:2,failed:0});
+ assert.equal(deleted.length,0);
+});
