@@ -142,8 +142,10 @@ function mapView(topics,completed,expandedTopic=null,mainProgress=[],grammarPage
     {n:10,name:'Любовь и отношения',cn:'恋爱与相处',desc:'Знакомство, чувства и отношения',href:'./hsk2-lesson10-relationships-preview.html',art:'relationships',preview:true,done:!!mainProgress[9]}
   ];
   const cards=coreLessons.map(lesson=>
-    '<a class="pgc-feature-card pgc-feature-'+lesson.art+'" href="'+(navigator.onLine===false?lesson.href:'./panda-go-lesson-cover.html?level=2&lesson='+lesson.n)+'" aria-label="Урок '+lesson.n+': '+esc(lesson.name)+(lesson.done?'. Пройден. Повторить':'. Открыть')+'">'+
-      '<span class="pgc-feature-art pgc-art-'+lesson.art+'" aria-hidden="true"></span>'+
+    '<a class="pgc-feature-card pgc-feature-'+lesson.art+'" href="'+(navigator.onLine===false?lesson.href:'./panda-go-lesson-cover.html?level=2&lesson='+lesson.n+(lesson.n>=2?'&covers=final':''))+'" aria-label="Урок '+lesson.n+': '+esc(lesson.name)+(lesson.done?'. Пройден. Повторить':'. Открыть')+'">'+
+      '<span class="pgc-feature-art pgc-art-'+lesson.art+'"'+
+       (lesson.n>=2?' style="--jade-cover:url('+esc(new URL('./assets/hsk2-go-final/art'+String(lesson.n).padStart(2,'0')+'.webp',document.baseURI).href)+')"':'')+
+       ' aria-hidden="true"></span>'+
       '<span class="pgc-feature-text"><span class="pgc-feature-tag">УРОК '+lesson.n+(lesson.preview?' · ПРЕДПРОСМОТР':lesson.done?' · ✓ ПРОЙДЕН':'')+'</span>'+ 
         '<strong>'+esc(lesson.name)+'</strong><span class="pgc-feature-cn" lang="zh-Hans">'+esc(lesson.cn)+'</span>'+
         '<small>'+esc(lesson.desc)+'</small></span>'+
