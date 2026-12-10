@@ -96,6 +96,9 @@ export async function resolveUnknownPandaQueue({store,owner,baseUrl,consent,fetc
   try{
    const saved=await saveLivePandaPair({...reviewed,reviewed},{store,owner,baseUrl,consent,fetcher});
    if(!saved.offlineReady){result.pending++;continue;}
+   const ready=await store.recall({ownerId:owner,topic:reviewed.topic,trigger:reviewed.trigger});
+   if(!ready||ready.answer!==reviewed.answer||ready.pinyin!==reviewed.pinyin||ready.ru!==reviewed.ru||
+      ready.voiceId!==reviewed.voiceId){result.pending++;continue;}
    await store.delete({ownerId:owner,topic:'unknown-phrase',trigger:card.trigger});
    result.resolved++;
   }catch{result.failed++;}
