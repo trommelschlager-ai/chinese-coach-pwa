@@ -236,13 +236,14 @@ async function mount(){
   const sample=(!active&&(own||comparisonTarget(heard)))||built;
   const matching=!!(measured&&own&&result.syllables?.length===own.syllables.length&&result.syllables.every((x,i)=>x.han===own.syllables[i].han&&Array.isArray(x.shape)&&x.shape.length===5&&x.shape.every(Number.isFinite)));
   const hasToneError=matching&&result.syllables.some(x=>x.grade==='error');
-  const key=JSON.stringify([result,sample?.zh,active,heard,matching]);
+  const key=JSON.stringify([result,sample?.zh,active,heard,prompt,matching]);
   if(key===toneKey)return;
   toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.dataset.guideOnly='false';
   const show=result.status!=='off'&&(!!sample||measured);
   tonePanel.hidden=!show;if(!show)return;
   if(!sample){tonePanel.append(el('small','pgc-tone-label','Для этой фразы нет проверенного разбиения на слоги.'));return;}
-  tonePanel.append(el('strong','pgc-tone-label','Сравнение тонов · '+sample.zh));
+  const lastUtterance=!!(!active&&(own||heard)&&prompt&&sample&&replyKey(sample.zh)!==replyKey(prompt));
+  tonePanel.append(el('strong','pgc-tone-label',(lastUtterance?'Последний ответ · ':'Сравнение тонов · ')+sample.zh));
   const legend=el('div','pgc-tone-inline-legend');
   legend.append(el('span','pgc-tone-inline-guide','Образец'),el('span',hasToneError?'pgc-tone-inline-error':'pgc-tone-inline-voice','Твоё произношение'));
   tonePanel.append(legend);
