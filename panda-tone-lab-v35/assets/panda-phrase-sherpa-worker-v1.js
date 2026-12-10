@@ -9,7 +9,9 @@ var Module={
  onAbort:()=>self.postMessage({type:'fatal',code:'asr-sherpa-abort'}),
  onRuntimeInitialized:()=>{
   try{
-   recognizer=createOnlineRecognizer(Module);
+   const callHotwords=['你好','您好','你好啊','你好呀','早上好','早安','中午好','下午好','晚上好','老师好','你好吗','我很好','我叫安东','谢谢','再见'].join('\n');
+   const callConfig={featConfig:{sampleRate:16000,featureDim:80},modelConfig:{transducer:{encoder:'./encoder.onnx',decoder:'./decoder.onnx',joiner:'./joiner.onnx'},paraformer:{encoder:'',decoder:''},zipformer2Ctc:{model:''},nemoCtc:{model:''},toneCtc:{model:''},tokens:'./tokens.txt',numThreads:1,provider:'cpu',debug:0,modelType:'',modelingUnit:'cjkchar',bpeVocab:''},decodingMethod:'modified_beam_search',maxActivePaths:4,enableEndpoint:1,rule1MinTrailingSilence:2.4,rule2MinTrailingSilence:1.2,rule3MinUtteranceLength:20,hotwordsFile:'',hotwordsScore:1.5,hotwordsBuf:callHotwords,hotwordsBufSize:new TextEncoder().encode(callHotwords).length,ctcFstDecoderConfig:{graph:'',maxActive:3000},ruleFsts:'',ruleFars:''};
+   recognizer=createOnlineRecognizer(Module,callConfig);
    if(!recognizer?.handle)throw Error('recognizer');
    self.postMessage({type:'ready',engine:'sherpa-zipformer-zh-14m'});
   }catch{self.postMessage({type:'fatal',code:'asr-sherpa-init'});}

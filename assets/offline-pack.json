@@ -4276,6 +4276,11 @@
     "./assets/owner-clean-v237/wo-lesson1-pitch-v1.mp3",
     "./assets/panda-ai-call-tone-targets-v1.mjs?v=2",
     "./assets/panda-go-tone-compare-v1.css",
-    "./assets/panda-ai-call-pilot-v1.mjs?v=simple-tones-1"
+    "./assets/panda-ai-call-pilot-v1.mjs?v=simple-tones-1",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=course-tones-1",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=course-tones-1&micRecovery=1",
+    "./assets/panda-ai-call-reference-v3.mjs?v=course-tones-1",
+    "./assets/panda-ai-beginner-speech-v1.mjs?v=6",
+    "./assets/panda-ai-call-pilot-v1.css?v=15"
   ]
 }

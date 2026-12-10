@@ -41,9 +41,32 @@ export function callToneGuide(s,index,count){
  if(s.expected===4)return [3,2,0,-2,-3];
  return null;
 }
-export function callToneResult(target,analysis){
+// Red is reserved for a clear mismatch: all five pitch bins must be present,
+// the contour must be large enough to classify, and an alternate tone must fit
+// substantially better than the context-adjusted target. Neutral tones and
+// unknown surface tones are deliberately never graded.
+export function classifyCallTone(syllable,index,count){
+ const values=syllable?.shape;
+ const expected=syllable?.expected;
+ if(![1,2,3,4].includes(expected)||!Array.isArray(values)||values.length!==5||values.some(v=>!Number.isFinite(v)))return 'uncertain';
+ const amplitude=Math.max(...values)-Math.min(...values);
+ if(amplitude<3)return 'uncertain';
+ const distance=tone=>{
+  const guide=callToneGuide({expected:tone},index,count);
+  if(!guide)return Infinity;
+  const mean=guide.reduce((a,b)=>a+b,0)/guide.length;
+  return Math.sqrt(guide.reduce((sum,value,i)=>sum+(values[i]-(value-mean))**2,0)/guide.length);
+ };
+ const targetDistance=distance(expected);
+ const alternatives=[1,2,3,4].filter(t=>t!==expected).map(distance).sort((a,b)=>a-b);
+ const bestAlternative=alternatives[0];
+ if(targetDistance<=1.15)return 'ok';
+ if(targetDistance>=2.8&&bestAlternative<=1.15&&targetDistance-bestAlternative>=2.1)return 'error';
+ return 'uncertain';
+}
+export function callToneResult(target,analysis,{gradeEligible=false}={}){
  const measured=analysis?.status==='candidate'&&analysis.syllables?.length===target.syllables.length&&analysis.syllables.every((x,i)=>x.token===target.syllables[i].han);
- const syllables=target.syllables.map((s,i)=>({...s,guide:callToneGuide(s,i,target.syllables.length),grade:null,shape:measured&&Array.isArray(analysis.syllables[i].contour?.shape)?analysis.syllables[i].contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null}));
+ const syllables=target.syllables.map((s,i)=>{const shape=measured&&Array.isArray(analysis.syllables[i].contour?.shape)?analysis.syllables[i].contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null;return {...s,guide:callToneGuide(s,i,target.syllables.length),grade:gradeEligible?classifyCallTone({...s,shape},i,target.syllables.length):'uncertain',shape}});
  return {status:syllables.some(s=>s.shape?.some(Number.isFinite))?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:'estimated',canAffectProgress:false};
 }
 
