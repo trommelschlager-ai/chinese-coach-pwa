@@ -349,6 +349,16 @@ function speaking(){
  card('<div class="rule-card">'+esc(z.tip||'Повтори фразу вслух.')+'</div>')+personalPracticeMarkup();
 }
 function summary(){
+ if(state.done&&state.finalStep>=finalChecks.length&&window.PandaGoHsk1Recap){
+  const retry='<div class="buttons"><button type="button" class="soft primary" data-final-retry>↻ Повторить проверку</button></div>';
+  const extra=retry+(isFamily?personalPracticeMarkup()+
+ card('<h2>Повторение</h2><div class="grid two">'+(isFamily?words.slice(0,4):[words[0],words[1],words[5],words[6]]).map(word).join('')+
+ '</div>'+(isFamily?'<h2 class="pg6-grandparents-heading">Бабушки и дедушки</h2>'+
+ '<div class="pg6-grandparent-review">'+grandparents.map(([zh,py,ru,slug])=>
+ '<div><img class="pg6-review-photo" src="'+grandparentPhoto(slug)+'" width="390" height="390" loading="lazy" decoding="async" alt="'+esc(ru)+'">'+
+ '<span class="pg6-review-copy"><b lang="zh-Hans">'+esc(zh)+'</b><small>'+esc(py)+' · '+esc(ru)+'</small></span>'+playBtn(zh)+'</div>').join('')+'</div>':'')):'');
+  return window.PandaGoHsk1Recap.render(lesson,{score:state.finalLegacy?undefined:state.finalFirstTry,total:finalChecks.length,legacy:state.finalLegacy,extra});
+ }
  if(!isFamily){
   if(state.finalStep<finalChecks.length)return finalQuizCard();
   return '<div class="intro pg-weather-finish"><div class="intro-art" role="img" aria-label="Панда поздравляет"></div></div>'+

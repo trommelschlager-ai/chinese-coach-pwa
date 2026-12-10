@@ -1,0 +1,47 @@
+/* Panda Go HSK1 recap, based on the approved Lesson 2 screen. Only completed screens use this layout. */
+#pg3-scroll:has(.pg-go-recap) > :is(#pg3-label,.pg3-title-band),
+#pg5-scroll:has(.pg-go-recap) > :is(#pg5-kicker,#pg5-title,#pg5-subtitle){display:none!important}
+:is(#pg-content,#pg3-scroll,#pg5-scroll):has(.pg-go-recap){min-width:0;overflow-y:auto;overscroll-behavior:contain}
+.pg-go-recap{--recap-ink:#563578;--recap-deep:#603288;box-sizing:border-box;width:min(100%,520px);margin:0 auto;padding:4px 0 8px;color:var(--recap-ink);text-align:center;font-family:inherit}
+.pg-go-recap *, .pg-go-recap *::before,.pg-go-recap *::after{box-sizing:border-box}
+.pg-go-recap .pg-go-recap-kicker{margin:3px 0 7px;color:#934b96;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.pg-go-recap .pg-go-recap-title{margin:0 auto 7px;font-size:clamp(23px,6.6vw,33px);font-weight:850;line-height:1.14;color:var(--recap-ink);text-wrap:balance}
+.pg-go-recap .pg-go-recap-lead{max-width:38ch;margin:0 auto 12px;font-size:clamp(13px,3.5vw,16px);line-height:1.38;color:#705389}
+.pg-go-recap .pg-go-recap-card{padding:12px 14px 14px;border:1px solid #ead1ee;border-radius:24px;background:linear-gradient(145deg,#fff 5%,#fcecfb);box-shadow:0 6px 18px #69257714}
+.pg-go-recap .pg-go-recap-score{display:grid;gap:2px;padding:8px;margin:0 0 9px;border:1px solid #e8c9ec;border-radius:15px;background:linear-gradient(105deg,#f3e5f9,#f9e9f1);color:var(--recap-deep)}
+.pg-go-recap .pg-go-recap-score strong{font-size:clamp(19px,5.6vw,28px);font-weight:850;line-height:1.15}
+.pg-go-recap .pg-go-recap-score span{font-size:12px;color:#705389}
+.pg-go-recap .pg-go-recap-skills{margin:0 0 9px}
+.pg-go-recap .pg-go-recap-skills h2{margin:0 0 5px;color:var(--recap-deep);font-size:clamp(16px,4.8vw,22px);font-weight:850}
+.pg-go-recap .pg-go-recap-skills p{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;margin:0;padding:6px 2px;line-height:1.2;border-bottom:1px solid #e9d3ed}
+.pg-go-recap .pg-go-recap-skills p:last-child{border-bottom:0}
+.pg-go-recap .pg-go-recap-skills strong{font-size:clamp(17px,5vw,25px);color:var(--recap-deep);font-weight:850;overflow-wrap:anywhere}
+.pg-go-recap .pg-go-recap-skills span{font-size:clamp(11px,3vw,14px);color:#705389;text-align:right}
+.pg-go-recap .pg-go-recap-optional{margin:0 0 9px;text-align:left;border:1px solid #e4b6e1;border-radius:14px;background:#f8e8fa;box-shadow:0 2px 0 #c28ac6;overflow:hidden;color:var(--recap-deep)}
+.pg-go-recap .pg-go-recap-optional > summary{display:list-item;padding:10px;font-size:clamp(12px,3.6vw,16px);font-weight:800;cursor:pointer}
+.pg-go-recap .pg-go-recap-extra{padding:0 9px 10px;min-width:0;overflow-wrap:anywhere}
+.pg-go-recap .pg-go-recap-extra > :is(section,div,details){max-width:100%;margin-block:6px}
+.pg-go-recap .pg-go-recap-practice-links{display:grid;gap:6px;margin-block:6px}
+.pg-go-recap .pg-go-recap-practice-links > a{display:block;padding:9px;border-radius:10px;background:#fff7ff;color:var(--recap-deep);text-decoration:none;font-weight:700}
+.pg-go-recap .pg-go-recap-tip{margin:0 0 10px;padding:7px 9px;border-radius:12px;background:#f6eafa;color:#705389;font-size:12px;line-height:1.35}
+.pg-go-recap .pg-lesson-complete-actions{display:grid!important;grid-template-columns:minmax(0,1fr);max-width:none;width:100%;margin:0!important;gap:7px!important}
+.pg-go-recap .pg-lesson-complete-actions > :is(a,button){margin:0!important;width:100%;min-height:44px!important;padding:7px 8px!important;border:1px solid #cbb4e2!important;border-radius:14px!important;box-shadow:0 3px 0 #bfa6d2!important;background:linear-gradient(#faf5ff,#eadcf6)!important;color:#543773!important;font-weight:800!important;font-size:clamp(13px,3.9vw,17px)!important;line-height:1.16!important;text-align:center;text-decoration:none}
+.pg-go-recap .pg-lesson-complete-actions > .pg-end-next{border-color:#d7a43b!important;background:linear-gradient(#fff3b4,#f8cb52)!important;box-shadow:0 3px 0 #bf8f36!important;color:#4c2d6b!important}
+.pg-go-recap :is(a,button,summary):focus-visible{outline:3px solid #7646a1;outline-offset:-3px}
+@media (max-height:740px){.pg-go-recap{padding-top:0}.pg-go-recap .pg-go-recap-title{font-size:22px}.pg-go-recap .pg-go-recap-lead{margin-bottom:8px}.pg-go-recap .pg-go-recap-tip{padding-block:4px;margin-bottom:8px}.pg-go-recap .pg-go-recap-card{padding:9px 10px 11px}.pg-go-recap .pg-go-recap-skills p{padding-block:5px}.pg-go-recap .pg-go-recap-optional > summary{padding-block:8px}}
+
+@media (max-height:900px){
+ :is(#pg-content,#pg3-scroll,#pg5-scroll):has(.pg-go-recap){padding-block:5px 7px!important}
+ .pg-go-recap{padding-block:2px 3px}
+ .pg-go-recap .pg-go-recap-kicker{margin-block:1px 5px}
+ .pg-go-recap .pg-go-recap-title{font-size:clamp(22px,6.25vw,26px);margin-bottom:5px}
+ .pg-go-recap .pg-go-recap-lead{margin-bottom:8px;font-size:13px}
+ .pg-go-recap .pg-go-recap-card{padding:9px 11px 12px}
+ .pg-go-recap .pg-go-recap-score{padding:6px 8px;margin-bottom:7px}
+ .pg-go-recap .pg-go-recap-skills{margin-bottom:6px}
+ .pg-go-recap .pg-go-recap-skills p{padding-block:5px}
+ .pg-go-recap .pg-go-recap-optional{margin-bottom:7px}
+ .pg-go-recap .pg-go-recap-optional > summary{padding:9px;font-size:12px}
+ .pg-go-recap .pg-go-recap-tip{padding-block:5px;margin-bottom:7px}
+ .pg-go-recap .pg-lesson-complete-actions{gap:6px!important}
+}

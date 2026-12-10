@@ -234,6 +234,10 @@ function speaking(){
  card('<p class="center">Скажи также: <b>今天几月几号？</b> — Какое сегодня число?</p>')+
  personalDateMarkup();}
 function summary(){
+ if(state.done&&state.finalStep>=finalChecks.length&&window.PandaGoHsk1Recap)return window.PandaGoHsk1Recap.render(5,{
+  score:state.finalLegacy?undefined:state.finalFirstTry,total:finalChecks.length,legacy:state.finalLegacy,
+  extra:'<div class="buttons"><button type="button" class="soft primary" data-final-retry>↻ Пройти 5 вопросов ещё раз</button></div>'+
+   personalDateMarkup()+card('<h2>Повтори четыре важных слова</h2><div class="grid two">'+keywords.map(word).join('')+'</div>')});
  const q=topic.quiz;
  return '<div class="intro"><div class="intro-copy"><span class="pg5-kicker">УРОК 5 · HSK 1</span><strong>Отлично! 🌸</strong><p>Ты разобрал месяцы, слова 年、月、日、号 и китайский порядок даты.</p></div><div class="intro-art" role="img" aria-label="Панда в фиолетовых наушниках"></div></div>'+
  finalQuizCard()+

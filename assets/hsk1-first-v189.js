@@ -262,7 +262,7 @@
     '<button class="pg-v418-write-toggle" type="button" id="pg-v418-write-toggle" aria-controls="pg-v418-writing-demo" aria-pressed="false">✍️ Написать самому</button>'+
     '<p id="pg-v419-trace-status" class="pg-v419-trace-status" role="status" aria-live="polite">Нажми «Написать самому» и обводи черты 好 по порядку.</p>'+
     (window.PANDA_HSK1_LESSON1_EXTRAS_V295?.catalogMarkup?.()||'').replace('<details class="sheet pg-all-radicals" open>','<details class="sheet pg-all-radicals">'),
-  ()=>intro('','Отлично, урок пройден!','')+
+  ()=>window.PandaGoHsk1Recap?.render(1,{extra:'<div class="pg-go-recap-practice-links"><a href="./hsk1-pronunciation.html">🎧 Повторить произношение и тоны</a><a href="./hanzi-writing.html?lesson=1">✍️ Повторить иероглифы</a></div>'})||intro('','Отлично, урок пройден!','')+
     '<div class="sheet pg-v415-finish"><div class="pg-v415-success">✓</div>'+
     '<p class="result-title">Ты уже умеешь</p>'+
     '<div class="pg-v415-success-list">'+
