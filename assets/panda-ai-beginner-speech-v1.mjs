@@ -101,3 +101,20 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
  })();
  return Object.freeze({ready,result,stop,cancel});
 }
+
+ // One automatic listen per submitted turn; silence and failed recognition
+ // cannot create a new turn. The first microphone use is always manual.
+export function createHandsFreeCallGate(delay=600){
+ let armed=false,seen=0,readySince=null;
+ return Object.freeze({
+  arm(turn){armed=true;seen=turn;readySince=null;},
+  disarm(){armed=false;readySince=null;},
+  isArmed:()=>armed,
+  next({turn,ready,now}){
+   if(!armed||turn===seen||!ready){readySince=null;return false;}
+   if(readySince===null)readySince=now;
+   if(now-readySince<delay)return false;
+   seen=turn;readySince=null;return true;
+  }
+ });
+}
