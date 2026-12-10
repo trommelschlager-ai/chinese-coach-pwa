@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {prepareCallToneAudio} from '../assets/panda-ai-call-tone-targets-v1.mjs';
-import {prepareQuietRecognition,createQuietVoiceGate,beginnerSpeechCandidate} from '../assets/panda-ai-beginner-speech-v1.mjs';
+import {prepareQuietRecognition,createQuietVoiceGate,beginnerSpeechCandidate,createHandsFreeCallGate} from '../assets/panda-ai-beginner-speech-v1.mjs';
 const rate=16000;
 const tone=(amp)=>Float32Array.from({length:rate},(_,i)=>amp*Math.sin(2*Math.PI*(185*i/rate+22*(i/rate)**2)));
 test('quiet voice gets bounded digital gain for pitch and recognition',()=>{
@@ -72,4 +72,35 @@ test('short greeting ASR alternatives require confirmation and preserve the orig
  assert.equal(beginnerSpeechCandidate([result('早上',.4)],true),null);
  assert.equal(beginnerSpeechCandidate([result('不好',.4),result('你好',.5)],true),null);
  assert.equal(beginnerSpeechCandidate([result('早上',.4),result('早上好',.5)],false),null);
+});
+
+test('hands-free microphone waits for a submitted turn and settled playback',()=>{
+ const gate=createHandsFreeCallGate(600);
+ gate.arm(0);
+ const tick=(turn,ready,now)=>gate.next({turn,ready,now});
+ assert.equal(tick(0,true,1000),false);
+ assert.equal(tick(1,false,1200),false);
+ assert.equal(tick(1,true,1400),false);
+ assert.equal(tick(1,false,1800),false);
+ assert.equal(tick(1,true,2000),false);
+ assert.equal(tick(1,true,2599),false);
+ assert.equal(tick(1,true,2600),true);
+ assert.equal(tick(1,true,15000),false);
+ assert.equal(tick(2,true,15100),false);
+ gate.disarm();
+ assert.equal(tick(2,true,16000),false);
+ gate.arm(2);
+ assert.equal(tick(2,true,20000),false);
+ assert.equal(tick(3,true,20200),false);
+ assert.equal(tick(3,true,20800),true);
+});
+test('Panda Go call wires hands-free consent, draft, playback and visibility guards',()=>{
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const core=read('assets/panda-hsk2-preview-core-v1.mjs');
+ const ui=read('assets/panda-ai-call-pilot-v1.mjs');
+ assert.match(core,/autoReady:.*state\.speechConsent.*!localCallTask.*!audio.*!callSpeechDraft.*!document\.hidden/);
+ assert.match(core,/if\(callPilot\)callSubmittedTurns\+\+/);
+ assert.match(ui,/handsFree\.arm\(b\.callPilot\?\.submittedTurns/);
+ assert.match(ui,/handsFree\.next\(.*!details\.open.*!draft\?\.text.*autoReady/);
+ assert.match(ui,/if\(document\.hidden\)\{handsFree\.disarm\(\)/);
 });
