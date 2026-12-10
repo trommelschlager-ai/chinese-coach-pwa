@@ -539,7 +539,7 @@
  }
  function showGoTones(blob,target,panel){
   if(!panel||!target)return;
-  import('./panda-go-tone-compare-v1.mjs').then(m=>m.showToneComparison(panel,target,blob)).catch(()=>{if(panel.isConnected){panel.hidden=false;panel.textContent='Шкала тонов пока недоступна. Запись можно прослушать.';}});
+  import('./panda-go-tone-compare-yin-v1.mjs').then(m=>m.showToneComparison(panel,target,blob)).catch(()=>{if(panel.isConnected){panel.hidden=false;panel.textContent='Шкала тонов пока недоступна. Запись можно прослушать.';}});
  }
  function render(){if(!PREVIEW_KIND && toneSheetStep!==step){if(toneSheetStep>=0)cleanupRecord();toneBlob=null;toneSheetStep=step;}releaseHaoTrace();stopSound();counter.textContent=String(step+1).padStart(2,'0')+' / '+STEPS;progress.setAttribute('aria-valuenow',String(step+1));fill.style.width=(100*(step+1)/STEPS)+'%';area.innerHTML=views[step]();refreshToneStep();area.scrollTop=0;prev.disabled=step===0;next.hidden=step===STEPS-1;next.textContent=step===STEPS-2?'Завершить урок ✓':!FIRST4_PREVIEW&&step===3?'К первым словам →':'Дальше →';next.disabled=FIRST4_PREVIEW?((step===10&&!verified)||(step===12&&!!listenTarget&&!listenPassed)):((step===9&&!verified)||(step===14&&!!listenTarget&&!listenPassed));if(step===STEPS-1){if(!PREVIEW_KIND)markComplete();prev.textContent='← Назад'}save()}
  function advance(){if(FIRST4_PREVIEW){if((step===10&&!verified)||(step===12&&listenTarget&&!listenPassed))return}else{if(step===9&&!verified)return;if(step===14&&listenTarget&&!listenPassed)return}if(step<STEPS-1){if(FIRST4_PREVIEW&&step===0)cleanupRecord();else if(step===13)stopRecord();step++;render()}}

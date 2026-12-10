@@ -4255,6 +4255,11 @@
     "./assets/panda-street-call-motion-v1.js?v=2",
     "./assets/panda-street-call-standard-v1.css?v=2",
     "./assets/panda-go-audio-cards-v1.css?v=1",
-    "./assets/panda-go-audio-cards-v1.js?v=1"
+    "./assets/panda-go-audio-cards-v1.js?v=1",
+    "./assets/panda-go-tone-compare-yin-v1.mjs",
+    "./assets/panda-go-tone-compare-yin-v1.worker.mjs",
+    "./assets/hsk1-first-v189.js?v=tone-yin-pilot-1",
+    "./assets/panda-ai-call-tone-targets-v1.mjs?v=2",
+    "./assets/panda-go-tone-compare-v1.css"
   ]
 }
