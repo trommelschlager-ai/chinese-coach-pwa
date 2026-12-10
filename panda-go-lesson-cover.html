@@ -6,6 +6,8 @@
 if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
  const go=new URL('./panda-go-hsk2-about.html',location.href);
  location.replace(go);
+}else if(p.get('level')==='2'&&/^(?:[2-9]|10)$/.test(p.get('lesson')||'')){
+ location.replace('./panda-go-hsk2-lesson.html?lesson='+p.get('lesson'));
 }}
 </script>
 <meta charset="utf-8">

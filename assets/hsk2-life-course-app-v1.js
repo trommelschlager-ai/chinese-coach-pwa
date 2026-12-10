@@ -245,7 +245,7 @@ function mainLessonProgress(){
     fullEightWordLesson('panda-go-hsk2-shop-lesson8-v1'),
     fullEightWordLesson('panda-go-hsk2-health-lesson9-v1'),
     fullEightWordLesson('panda-go-hsk2-relationships-lesson10-v1')
-  ];
+  ].map((done,i)=>done || read('pg-hsk2-seq-completed-v1')?.[i+1]===true);
 }
 function viewMap(grammarPage=false){
  if(window.PandaGoStoryboardV433)return window.PandaGoStoryboardV433.mapView(topics,state.completed,state.catalogExpanded,mainLessonProgress(),grammarPage);

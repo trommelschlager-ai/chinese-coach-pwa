@@ -18,7 +18,7 @@ async function mount(){
  const art='./assets/panda-ai-call-art-20261203/';
  const back=route.back;
  const embedded=params.get('embed')==='go-lesson-step'&&window.parent!==window;
- const manualEntry=embedded&&hsk2&&params.get('from')==='hsk2-about-me'&&params.get('start')==='manual';
+ const manualEntry=embedded&&hsk2&&(params.get('from')==='hsk2-about-me'||params.get('entry')==='hsk2-sequential')&&params.get('start')==='manual';
  const root=document.createElement('section');root.id='pg-classic-call';root.dataset.phase='incoming';root.dataset.tonePilot=String(tonePilot);
  if(hsk1)root.setAttribute('data-course-tone-layout','');
  root.setAttribute('aria-label','Разговорный звонок Panda AI');
@@ -81,8 +81,8 @@ async function mount(){
   q('.pgc-status').textContent='';
  }
  applyApprovedCallLayout(root);
- q('.pgc-back').onclick=()=>ret('back');q('.pgc-decline').onclick=()=>ret(embedded&&params.get('from')!=='hsk2-about-me'?'back':'skip');q('.pgc-hangup').onclick=()=>ret('hangup');
- if(embedded&&params.get('from')!=='hsk2-about-me'){
+ q('.pgc-back').onclick=()=>ret('back');q('.pgc-decline').onclick=()=>ret(embedded&&!manualEntry&&params.get('from')!=='hsk2-about-me'?'back':'skip');q('.pgc-hangup').onclick=()=>ret('hangup');
+ if(embedded&&!manualEntry&&params.get('from')!=='hsk2-about-me'){
   const goBack=document.createElement('button');
   goBack.type='button';goBack.className='pgc-go-back';goBack.textContent='← К уроку';
   goBack.style.cssText='position:absolute;top:max(8px,env(safe-area-inset-top));left:10px;z-index:12;min-height:40px;padding:4px 12px;border:1px solid #b89458;border-radius:20px;background:#141a26;color:#fff3d9;font:600 13px system-ui;';
