@@ -44,3 +44,49 @@ for(const [text,name,count] of courseClips){
   assert.equal(quieter.grade,undefined);
  });
 }
+
+
+/* Independent acoustic diagnostic against Praat autocorrelation. Matching pitch
+   frames do not establish correct Mandarin tones or syllable boundaries. */
+const praatPython = [
+ 'import sys,json,numpy as np,parselmouth',
+ 'x=np.frombuffer(sys.stdin.buffer.read(),dtype="<f4").astype(np.float64)',
+ 'sound=parselmouth.Sound(x,sampling_frequency=16000)',
+ 'pitch=sound.to_pitch_ac(time_step=0.01,pitch_floor=65,pitch_ceiling=550)',
+ 'print(json.dumps([[float(t),float(f)] for t,f in zip(pitch.xs(),pitch.selected_array["frequency"]) if f>0]))'
+].join('\n');
+test('independent Praat F0 comparison on course recordings',{skip:process.env.PANDA_PRAAT_REPLAY!=='1'},t=>{
+ let totalRef=0,totalYin=0,totalMatched=0,totalWithin=0,totalGross=0;
+ for(const [text,name] of courseClips){
+  const x=decodeCourseClip(name);
+  const ref=JSON.parse(execFileSync('python',['-c',praatPython],{input:Buffer.from(x.buffer,x.byteOffset,x.byteLength),encoding:'utf8',maxBuffer:1024*1024}));
+  const peak=x.reduce((p,v)=>Math.max(p,Math.abs(v)),0);
+  const gain=Math.max(1,Math.min(8,.11/peak));
+  const input=gain===1?x:Float32Array.from(x,v=>v*gain);
+  const yin=callYinPitch({sampleRate:rate,getChannelData:()=>input});
+  assert(ref.length>0,'Praat reference unavailable: '+text);
+  assert(yin.length>0,'YIN unavailable: '+text);
+  // Match each reference frame with at most one YIN frame on the same time axis.
+  const used=new Set(), errors=[];
+  for(const [time,hz] of ref){
+   let best=-1,dist=.006;
+   for(let i=0;i<yin.length;i++){
+    if(used.has(i))continue;
+    const d=Math.abs(yin[i].t-time);
+    if(d<=dist){best=i;dist=d;}
+   }
+   if(best<0)continue;
+   used.add(best);
+   errors.push(Math.abs(12*Math.log2(yin[best].hz/hz)));
+  }
+  assert(errors.length>0,'No overlapping F0 frames: '+text);
+  const within=errors.filter(e=>e<=1).length,gross=errors.filter(e=>e>3).length;
+  const sorted=[...errors].sort((a,b)=>a-b);
+  totalRef+=ref.length;totalYin+=yin.length;totalMatched+=errors.length;totalWithin+=within;totalGross+=gross;
+  t.diagnostic(JSON.stringify({text,referenceFrames:ref.length,yinFrames:yin.length,matched:errors.length,
+   referenceCoverage:rounded(errors.length/ref.length),withinOneSemitone:within,grossOverThreeSemitones:gross,
+   medianAbsSemitones:rounded(sorted[Math.floor(sorted.length/2)])}));
+ }
+ t.diagnostic(JSON.stringify({summary:'Praat vs YIN; acoustic only',totalRef,totalYin,totalMatched,totalWithin,totalGross,
+   coverage:rounded(totalMatched/totalRef),withinOneSemitone:rounded(totalWithin/totalMatched)}));
+});
