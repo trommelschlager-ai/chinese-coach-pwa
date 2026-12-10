@@ -34,7 +34,14 @@ try {
    if(rows.length!==3)return false;
    const box=root.getBoundingClientRect();
    return rows.every(row=>{const b=row.getBoundingClientRect();return b.top>=box.top-1&&b.bottom<=box.bottom+1});
-  },null,{timeout:10000});
+  },null,{timeout:10000}).catch(async error=>{
+   console.error('Dialogue layout diagnostics',JSON.stringify(await page.evaluate(()=>{
+    const root=document.querySelector('#pg346-rows'), stage=document.querySelector('#pg346');
+    const rect=e=>{const b=e.getBoundingClientRect();return {top:b.top,bottom:b.bottom,height:b.height}};
+    return {viewport:{width:innerWidth,height:innerHeight},garden:stage.dataset.garden,history:rect(root),scrollTop:root.scrollTop,scrollHeight:root.scrollHeight,rows:[...root.querySelectorAll('.pg346-row')].map(row=>({text:row.innerText,long:row.classList.contains('pg506-long'),...rect(row)}))};
+   })));
+   throw error;
+  });
   console.log('PASS three complete dialogue cards '+viewport.width+'x'+viewport.height);
  }
  const send=raw=>page.evaluate(text=>window.PandaApprovedBridge337.send(text),raw);
