@@ -22,3 +22,51 @@ test('worker fails closed without secret',async()=>assert.equal((await worker.fe
 test('unauthorized caller rejected before model invocation',async()=>{let calls=0;const r=await worker.fetch(req(request,'wrong'),{...env,AI:{run:async()=>{calls++}}});assert.equal(r.status,401);assert.equal(calls,0)});
 test('authorized worker returns validated response without storage',async()=>{const r=await worker.fetch(req(),env);assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');assert.equal((await r.json()).answer.toneVerified,false)});
 test('invalid input and oversized body never call model',async()=>{let calls=0;const e={...env,AI:{run:async()=>{calls++}}};assert.equal((await worker.fetch(req({text:'x',source:'typed'}),e)).status,400);assert.equal((await worker.fetch(req({text:'猫'.repeat(4000),source:'typed'}),e)).status,413);assert.equal(calls,0)});
+
+import {createUnknownPhraseBridge,createTutorTransport} from './unknown-phrase-bridge.mjs';
+const unsupported={kind:'unsupported'};
+const turn={local:unsupported,input:request,onlineConsent:true};
+test('bridge preserves local replies and scored lessons without external calls',async()=>{
+ let calls=0;const b=createUnknownPhraseBridge({requestTutor:async()=>{calls++;return {ok:true,answer:good}}});
+ assert.equal((await b.resolve({...turn,local:{kind:'handled'}})).kind,'local');
+ assert.equal((await b.resolve({...turn,mode:'lesson'})).kind,'local');assert.equal(calls,0);
+});
+test('bridge requires online consent and reliable transcript',async()=>{
+ let calls=0;const b=createUnknownPhraseBridge({requestTutor:async()=>{calls++;return {ok:true,answer:good}}});
+ assert.equal((await b.resolve({...turn,onlineConsent:false})).reason,'online-unavailable');
+ assert.equal((await b.resolve({...turn,online:false})).reason,'online-unavailable');
+ assert.equal((await b.resolve({...turn,input:{...request,source:'speech',confidence:.4}})).reason,'confirm-transcript');
+ assert.equal(calls,0);
+});
+test('reviewed library works offline and avoids external request',async()=>{
+ let calls=0;const b=createUnknownPhraseBridge({lookupReviewed:async()=>({reviewed:true,answer:good}),requestTutor:async()=>{calls++}});
+ const r=await b.resolve({...turn,online:false,onlineConsent:false});assert.equal(r.kind,'reviewed');assert.equal(r.answer.origin,'reviewed-library');assert.equal(calls,0);
+});
+test('unreviewed entries do not silently enter the reviewed library',async()=>{
+ const b=createUnknownPhraseBridge({lookupReviewed:async()=>({reviewed:false,answer:good})});
+ assert.equal((await b.resolve({...turn,online:false})).kind,'local');
+});
+test('model fallback stages only eligible explicitly consented candidates',async()=>{
+ const candidates=[];const b=createUnknownPhraseBridge({requestTutor:async()=>({ok:true,answer:good}),onCandidate:async(x)=>candidates.push(x)});
+ let r=await b.resolve(turn);assert.equal(r.kind,'model');assert.equal(r.answer.toneVerified,false);assert.equal(candidates.length,0);
+ r=await b.resolve({...turn,saveConsent:true});assert.equal(r.kind,'model');assert.equal(candidates.length,1);assert.equal(candidates[0].reviewStatus,'pending');assert.equal(candidates[0].reply,undefined);
+});
+test('bridge rejects bad answers and handles timeouts',async()=>{
+ const a=createUnknownPhraseBridge({requestTutor:async()=>({ok:true,answer:{...good,learner:{...good.learner,hanzi:'你好'}}})});
+ assert.equal((await a.resolve(turn)).reason,'model-unavailable');
+ const b=createUnknownPhraseBridge({requestTutor:()=>new Promise(()=>{}),timeoutMs:10});
+ assert.equal((await b.resolve(turn)).reason,'timeout');
+});
+test('new chat turn cancels previous pending request',async()=>{
+ let staged=0;const b=createUnknownPhraseBridge({requestTutor:()=>new Promise(resolve=>setTimeout(()=>resolve({ok:true,answer:good}),30)),onCandidate:async()=>{staged++}});
+ const old=b.resolve({...turn,saveConsent:true});await b.resolve({...turn,online:false});
+ assert.equal((await old).reason,'cancelled');await new Promise(r=>setTimeout(r,40));assert.equal(staged,0);
+});
+test('transport uses only same-origin endpoint without pilot bearer token',async()=>{
+ assert.throws(()=>createTutorTransport({path:'https://example.com/tutor'}));
+ const transport=createTutorTransport({fetchImpl:async(path,options)=>{
+  assert.equal(path,'/api/panda/tutor');assert.equal(options.credentials,'same-origin');assert.equal(options.headers.Authorization,undefined);
+  return {ok:true,json:async()=>({ok:true,answer:good})};
+ }});
+ assert.equal((await transport(request)).ok,true);
+});
