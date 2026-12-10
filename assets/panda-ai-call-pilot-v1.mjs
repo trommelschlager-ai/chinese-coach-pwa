@@ -1,5 +1,5 @@
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=2';
-import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=2';
+import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=3';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=4';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
@@ -83,6 +83,30 @@ async function mount(){
  }
  const options=q('.pgc-options'),hints=q('.pgc-hints');
  const tonePanel=q('.pgc-tone-summary');let toneKey='',expandedToneId=null;
+ const draftRow=document.createElement('div');draftRow.className='pgc-voice-draft-actions';draftRow.hidden=true;
+ const confirmVoice=document.createElement('button'),editVoice=document.createElement('button');
+ for(const button of [confirmVoice,editVoice])button.type='button';
+ confirmVoice.className='pgc-voice-confirm';editVoice.textContent='Изменить';
+ draftRow.append(confirmVoice,editVoice);q('.pgc-active').append(draftRow);
+ const draftCss=document.createElement('style');draftCss.textContent=`
+ .pgc-voice-draft-actions[hidden]{display:none!important}
+ .pgc-voice-draft-actions{position:absolute;z-index:10;left:3%;right:3%;bottom:var(--pgc-draft-bottom,110px);pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:5px;background:#0a1421;border-radius:13px}
+ .pgc-voice-draft-actions button{pointer-events:auto;border:1px solid #ddad5f;border-radius:9px;background:#243044;color:#ffdd97;min-height:38px;padding:5px 8px;font:650 13px/1.23 system-ui,sans-serif;cursor:pointer;overflow-wrap:anywhere}
+ .pgc-voice-draft-actions .pgc-voice-confirm{background:#61471f;box-shadow:inset 0 0 9px #cb975852}
+ .pgc-voice-draft-actions button:focus-visible{outline:2px solid #fff1c7;outline-offset:2px}`;
+ document.head.append(draftCss);
+ confirmVoice.onclick=()=>{
+  const b=bridge(),value=b?.callPilot?.speechDraft?.()?.text;
+  if(!value||b.snapshot().active)return;
+  closeComposer();draftRow.hidden=true;b.send(value);refresh();
+ };
+ editVoice.onclick=()=>{
+  const draft=bridge()?.callPilot?.speechDraft?.(),details=q('.pgc-text'),input=details.querySelector('input');
+  if(!draft?.text)return;
+  input.value=draft.text;details.dataset.voiceDraft='true';details.open=true;
+  details.querySelector('button[type=submit]').textContent='Подтвердить';
+  input.setAttribute('aria-label','Проверь распознанный текст');input.focus({preventScroll:true});
+ };
  const toneDialog=document.createElement('dialog');toneDialog.className='pgc-tone-detail';toneDialog.setAttribute('aria-label','Графики тонов');root.append(toneDialog);
  const toneHeading=document.createElement('header'),toneTitle=document.createElement('strong'),toneClose=document.createElement('button');
  toneTitle.textContent='🐼 Panda Tone AI';toneClose.type='button';toneClose.textContent='Закрыть';toneClose.onclick=()=>toneDialog.close();toneHeading.append(toneTitle,toneClose);
@@ -243,11 +267,12 @@ async function mount(){
   if(voice.textContent!==heardLine)voice.textContent=heardLine;
   const statusText=tonePilot?(snap.status||'').replace(/Тоны (?:произношения |по тексту )?не оценивались\.?/g,'').trim():snap.status||'';if(q('.pgc-status').textContent!==statusText)q('.pgc-status').textContent=statusText;if(q('.pgc-feedback').textContent!==(snap.feedback||''))q('.pgc-feedback').textContent=snap.feedback||'';
   const draft=pilot.speechDraft?.(),details=q('.pgc-text');
+  draftRow.hidden=!draft?.text||snap.active;
   if(draft?.text&&draft.id!==draftSeen&&!snap.active){
-   draftSeen=draft.id;details.querySelector('input').value=draft.text;details.open=true;
-   const submit=details.querySelector('button[type=submit]');submit.textContent='Подтвердить';
-   details.dataset.voiceDraft='true';details.querySelector('input').setAttribute('aria-label','Проверь распознанный текст');
+   draftSeen=draft.id;confirmVoice.textContent='Подтвердить '+draft.text;
+
   }
+  if(!draftRow.hidden){const stageBottom=q('.pgc-active').getBoundingClientRect().bottom,buttonsTop=q('.pgc-speak').getBoundingClientRect().top;draftRow.style.setProperty('--pgc-draft-bottom',Math.max(0,stageBottom-buttonsTop+5)+'px');}
   if(!draft&&details.dataset.voiceDraft==='true'){
    details.dataset.voiceDraft='false';details.querySelector('button[type=submit]').textContent='Отправить';
    details.querySelector('input').setAttribute('aria-label','Ответ по-китайски');
@@ -346,4 +371,3 @@ async function mount(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ringer.stop();else if(root.dataset.phase==='incoming'&&!ringer.isActive())beginRinging()});
  window.addEventListener('pagehide',()=>{clearInterval(timer);ringer.stop();bridge()?.callPilot?.hangup()},{once:true});
 }
-

@@ -1,8 +1,9 @@
+import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=1';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=2';
-import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=2';
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=3';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
@@ -13,7 +14,7 @@ import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=4';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=call-input-1';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=20261204-student';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
@@ -482,6 +483,15 @@ function continueMovie(line){
  say(hsk2Line(line));
  note('Продолжаем разговор. Тоны не оценивались.');
 }
+function isExpectedNoviceReply(text){
+ if(!noviceCall||!/[\u3400-\u9fff]/u.test(text))return false;
+ const guided=lessonQuestion();
+ if(guided)return acceptsLessonReply(guided,text);
+ const q=conversation?.lines?.[state.step],visible=current();
+ if(state.done||state.fullAnswer||state.mode!=='short'||!q||normalize(q.panda)!==normalize(visible?.hanzi||visible?.panda))return false;
+ return verifyAnswerFor(conversation.lines,state.step,text).ok||!!callHints?.matchClassicHint(q.panda,text)
+  ||!!reviewedBeginnerReply(q.panda,text)||(state.step===0&&isBeginnerGreeting(q.panda)&&isBeginnerGreeting(text));
+}
 function submit(raw){
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
@@ -492,9 +502,11 @@ function submit(raw){
  if(callPilot&&callConnected&&!state.dayMode&&!hsk2&&state.mode==='short'&&!state.done&&!pending&&callHints){
   const question=conversation.lines[state.step];
   const visible=current();
-  const hint=normalize(question?.panda)===normalize(visible?.hanzi||visible?.panda)?callHints.matchClassicHint(question?.panda,input):null;
-  if(hint){
-   learner(input,{known:true,hanzi:hint.zh,pinyin:hint.py,translation:hint.ru});
+  const same=normalize(question?.panda)===normalize(visible?.hanzi||visible?.panda);
+  const hint=same?(callHints.matchClassicHint(question?.panda,input)||reviewedBeginnerReply(question?.panda,input)):null;
+  const openingGreeting=same&&state.step===0&&isBeginnerGreeting(question?.panda)&&isBeginnerGreeting(input);
+  if(hint||openingGreeting){
+   learner(input,hint?{known:true,hanzi:hint.zh,pinyin:hint.py,translation:hint.ru}:null);
    if(state.reviewStep===state.step){clearReviewedMistake(storage,conversation.id,state.step);state.reviewStep=null}
    state.step++;happy();
    if(state.step>=conversation.lines.length){
@@ -1016,8 +1028,8 @@ async function startLocalCallVoice(){
   state.confidence=null;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
   $('message').value=text;
-  callSpeechDraft={id:++callSpeechDraftId,text};
-  note('Проверь, что услышала панда, и нажми «Подтвердить».');
+  callSpeechLast=text;callSpeechDraft={id:++callSpeechDraftId,text};
+  note('Проверь услышанную фразу.');
  }catch{
   if(localCallTask!==session)return;
   session.capture.cancel();localCallTask=null;state.active=false;pose('idle');updateMic();
@@ -1062,8 +1074,9 @@ async function startRecognition(skipTone=false){
   state.confidence=null;$('message').value=value;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text:value,confidence,contentVerified:false,toneVerified:false};
   if(callPilot){
-   callSpeechDraft={id:++callSpeechDraftId,text:value};
-   note('Проверь, что услышала панда, и нажми «Подтвердить».');
+   callSpeechLast=value;callSpeechDraft={id:++callSpeechDraftId,text:value};
+   if(noviceCall&&!isExpectedNoviceReply(value))reserveAction=true;
+   note('Проверь услышанную фразу.');
   }else{
    note('Распознано неуверенно: '+original+'. Проверь текст и нажми ➤ или повтори через 🎙.');
    $('message').focus();
@@ -1130,18 +1143,14 @@ async function startRecognition(skipTone=false){
   clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);
    const freeConversation=!state.dayMode&&(!hsk2||hsk2.openChat||(entry.beginnerGreeting&&hsk2.id===101));
    const greetingContext=noviceCall&&!lessonRound&&(state.step===0||isBeginnerGreeting(current()?.hanzi||current()?.panda));
-    const selected=beginnerSpeechCandidate(result,greetingContext)||selectPandaSpeech563(result,freeConversation);
+    const selected=beginnerSpeechCandidate(result,greetingContext)
+      ||(noviceCall?chooseReviewedAlternative(result,isExpectedNoviceReply):null)
+      ||selectPandaSpeech563(result,freeConversation);
     const text=selected.text;
-    const prompt=conversation?.lines?.[state.step];
-    const visible=current();
-    // Allow exact recognized answers to the question actually on screen. Never replace
-    // unclear audio or an unrelated transcript with the text of the suggested answer.
-    const expected=noviceCall&&!state.done&&!state.fullAnswer&&state.mode==='short'&&prompt
-      &&normalize(prompt.panda)===normalize(visible?.hanzi||visible?.panda)
-      &&/[\u3400-\u9fff]/u.test(text)
-      &&(verifyAnswerFor(conversation.lines,state.step,text).ok||!!callHints?.matchClassicHint(prompt.panda,text));
+    const expected=isExpectedNoviceReply(text);
   if(!text){fail('Браузер вернул пустой ответ. Попробуй ещё раз в Chrome или напиши фразу.');return}
   const confidence=selected.confidence;
+  if(noviceCall&&!expected&&!selected.exactGreeting)reserveAction=true;
   if(callPilot&&(selected.recovered||(confidence===null&&!selected.exactGreeting&&!expected&&!acceptsLessonReply(lessonQuestion(),text))||(confidence!==null&&confidence<.65))){offerDraft(text,confidence,selected.original);return;}
   heard=true;
   // A final ASR transcript must cancel all watchdogs and finish mic capture.
