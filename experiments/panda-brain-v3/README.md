@@ -39,3 +39,9 @@ The optional candidate callback receives a pending learner phrase only with sepa
 The same-origin transport expects an authenticated `/api/panda/tutor` proxy; the existing private Worker cannot safely be called directly from static GitHub Pages. Implement and test the proxy and its rate limits, consent UI, catalog lookup, and render adapter before production. No secret in frontend. Keep the production engine untouched until the live benchmark and Android checks pass.
 
 New focused tests are included in the existing teacher.test.mjs CI command: local bypass, consent, low confidence, offline reviewed reuse, pending-review staging, timeout, stale cancellation, and same-origin transport.
+
+## Live model benchmark runner
+
+`live-benchmark.mjs` uses the official Cloudflare Workers AI REST endpoint for the already selected Qwen model. It uses only synthetic benchmark.json inputs; no private chat transcripts. Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in a private shell or secret manager (never GitHub source or chat). Verify the account is on Workers Free and has sufficient quota before launching.
+
+Run `node live-benchmark.mjs 3` from this directory for a three-case smoke check. After reviewing it, `node live-benchmark.mjs 29 panda-live-full.private.json` runs the entire existing corpus. Output is created locally without overwriting another report; do not commit it. HTTP errors, timeouts and quota rejection stop the batch without retry. Default is three cases. No provider charges or live calls have been performed in this connector session. The reported contract count measures structure only, not language quality; review every returned answer manually. References: https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/ and https://developers.cloudflare.com/workers-ai/platform/pricing/.
