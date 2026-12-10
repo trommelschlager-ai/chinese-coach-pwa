@@ -38,14 +38,6 @@ main{
 .progress{position:absolute;left:5.15%;top:69.18%;width:89.8%;height:1.56%;border:1px solid #a4bb9c;border-radius:999px;background:#215840;overflow:hidden}
 .progress span{display:block;height:100%;border-radius:inherit;background:#ffd06b;width:var(--progress,0%)}
 .percent{position:absolute;right:5.4%;top:65.1%;min-width:12%;background:#042c1e;text-align:right;font-size:3.8cqw;line-height:1.4}
-[data-level="1"] .progress{left:4.6%;top:10.25%;width:91%;height:.9%;border:0;background:#d9b2ec}
-[data-level="1"] .progress span{background:#ff168b}
-/* The HSK1 poster includes a baked-in CTA. Replace its bottom slice
-   with a real link that respects the device's safe area. */
-[data-level="1"] .poster-bottom img{display:none}
-[data-level="1"] .course-start{position:absolute;z-index:2;bottom:clamp(14px,3dvh,26px);left:5%;right:5%;min-height:48px;display:grid;place-items:center;padding:9px 12px;border:2px solid #fff3a3;border-radius:999px;background:linear-gradient(#bb52fd,#840cdb 64%,#6506ac);box-shadow:0 4px 0 #6525a4,0 2px 12px #b345db55;color:#fff;text-decoration:none;font:850 clamp(17px,5vw,25px)/1.2 system-ui,sans-serif}
-[data-level="1"] .course-start:focus-visible{outline:3px solid #4c146d;outline-offset:3px}
-[data-level="1"] .course-start:active{transform:translateY(2px)}
 </style>
 </head>
 <body>
@@ -61,35 +53,31 @@ main{
 </article>
 </main>
 <script>
-const hsk2 = new URLSearchParams(location.search).get('level') === '2';
-const level = hsk2 ? 2 : 1;
+(() => {
+if (new URLSearchParams(location.search).get('level') !== '2') {
+  // Existing bookmarks open the HSK1 lesson map without adding a back-navigation step.
+  location.replace('./hsk1-map.html');
+  return;
+}
+const level = 2;
 const cover = document.querySelector('.cover');
 const art = document.getElementById('art');
 document.body.dataset.level = level;
 document.title = 'Panda Go · Китайский HSK ' + level;
-document.querySelector('meta[name="theme-color"]').content = hsk2 ? '#03291c' : '#f1dcfa';
-cover.style.setProperty('--ratio', hsk2 ? '865 / 1474' : '864 / 1478');
-cover.style.setProperty('--image-ratio', hsk2 ? '865 / 1536' : '864 / 1536');
-cover.style.setProperty('--trim', hsk2 ? '-4.04%' : '-3.78%');
-art.src = hsk2 ? './assets/hsk2-course-cover-40742.webp' : './assets/hsk1-course-cover-40741.webp';
+document.querySelector('meta[name="theme-color"]').content = '#03291c';
+cover.style.setProperty('--ratio', '865 / 1474');
+cover.style.setProperty('--image-ratio', '865 / 1536');
+cover.style.setProperty('--trim', '-4.04%');
+art.src = './assets/hsk2-course-cover-40742.webp';
 art.alt = 'Panda Go. Китайский HSK ' + level;
 document.getElementById('footer-art').src = art.src;
 
 const home = './index.html#panda/home';
-const map = hsk2 ? './hsk2-life-course.html?view=map' : './hsk1-map.html';
-const links = hsk2 ? [
+const map = './hsk2-life-course.html?view=map';
+const links = [
   ['Выбрать уровень',home,71,6.2,26,5.6],
   ['Все уроки HSK 2',map,2.8,51,30.3,10.2],
   ['Начать курс',navigator.onLine===false?'./hsk2-about-me.html?step=1':'./panda-go-lesson-cover.html?level=2&lesson=1',7.6,75.2,85,9]
-] : [
-  ['Назад к выбору уровня',home,4.9,4.8,9,5.2],
-  ['Все уроки',map,4,57.2,92,8.8],
-  ['Посмотреть программу курса',map,14,66,72,4.7],
-  ['Слова',map,4,71.7,23,12],
-  ['Базовая грамматика',map,27,71.7,23,12],
-  ['Практика','./hsk1-pronunciation.html',50,71.7,24,12],
-  ['Panda AI','./panda-voice-pilot.html',74,71.7,22,12],
-  ['Начать',map+'?start=1',4.5,85.7,91,8.2]
 ];
 for (const [index,[label,href,x,y,w,h]] of links.entries()) {
   const link = document.createElement('a');
@@ -98,20 +86,14 @@ for (const [index,[label,href,x,y,w,h]] of links.entries()) {
   link.setAttribute('aria-label',label);
   for (const [key,value] of Object.entries({x,y,w,h})) link.style.setProperty('--'+key,value+'%');
   const last = index === links.length-1;
-  if (!hsk2 && last) {
-    link.className = 'course-start';
-    link.textContent = 'Начать курс →';
-    cover.append(link);
-  } else {
-    document.getElementById(last ? 'footer' : 'actions').append(link);
-  }
+  document.getElementById(last ? 'footer' : 'actions').append(link);
 }
 
 function read(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
 }
 function updateProgress() {
-  const saved = hsk2 ? [
+  const saved = [
     ['pg-hsk2-about-me-preview-v1','panda-go-hsk2-about-me-v1'],
     ['pg-hsk2-my-day-main-v1','panda-go-hsk2-lesson1-word-flow-review-v1'],
     ['pg-hsk2-lesson3-preview-v1','panda-go-hsk2-lesson3-standard-v1'],
@@ -130,18 +112,18 @@ function updateProgress() {
       lesson.quiz.every(row=>Array.isArray(row)&&row.length===6&&row.every(Boolean)) &&
       Array.isArray(lesson.heardWords) && new Set(lesson.heardWords).size===6 &&
       lesson.dayDone===true && new Set(spoken).size===6;
-  })).length : Number(read('pg-hsk1-path-v371')) || 0;
-  const value = Math.round(Math.max(0,Math.min(100,saved*100/(hsk2?10:7))));
+  })).length;
+  const value = Math.round(Math.max(0,Math.min(100,saved*100/10)));
   const progress=document.getElementById('progress');
   progress.style.setProperty('--progress',value+'%');
   progress.setAttribute('aria-valuenow',value);
   const label=document.getElementById('percent');
-  label.hidden=!hsk2;
   label.textContent=value+'%';
 }
 updateProgress();
 addEventListener('pageshow',updateProgress);
 addEventListener('storage',updateProgress);
+})();
 </script>
 </body>
 </html>

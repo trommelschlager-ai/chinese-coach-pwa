@@ -93,7 +93,7 @@ const homeSixArt='./assets/panda-go-scenic-motion-v3.webp';
 function home(){
  if(globalThis.PandaSplitCourseV1?.markup && getComputedStyle(document.documentElement).getPropertyValue('--panda-split-css').trim()==='1'){frame(globalThis.PandaSplitCourseV1.markup,'psm-slot');return}
  const entries=[
-  ['./hsk-course-cover.html','Начальный уровень HSK 1'],
+  ['./hsk1-map.html','Начальный уровень HSK 1'],
   ['./hsk-course-cover.html?level=2','Продолжающий уровень HSK 2'],
   ['./panda-street-hsk1-map.html','Начальный разговорный уровень HSK 1'],
   ['./panda-street-hsk2-course.html','Продолжающий разговорный уровень HSK 2'],
@@ -128,7 +128,7 @@ function homeFour(){
  frame('<div class="pg-four-stage"><img class="pg-four-art" src="'+homeFourArt+'" width="1024" height="1536" alt="Panda Go — четыре уровня" draggable="false">'+
  '<h1 class="pg-hsk-accessible">Panda Go — выбери уровень</h1>'+
  '<nav aria-label="Выбор уровня китайского языка">'+
- '<a class="pg-four-hit pg-four-hit-1" href="./hsk-course-cover.html" aria-label="Начальный уровень HSK 1"></a>'+
+ '<a class="pg-four-hit pg-four-hit-1" href="./hsk1-map.html" aria-label="Начальный уровень HSK 1"></a>'+
  '<a class="pg-four-hit pg-four-hit-2" href="./hsk2-life-course.html?view=welcome" aria-label="Продолжающий уровень HSK 2"></a>'+
  '<a class="pg-four-hit pg-four-hit-3" href="./panda-street-hsk1-map.html" aria-label="Начальный разговорный уровень, Panda Street HSK 1"></a>'+
  '<a class="pg-four-hit pg-four-hit-4" href="./panda-street-hsk2-course.html" aria-label="Продолжающий разговорный уровень, Panda Street HSK 2"></a>'+
@@ -138,7 +138,7 @@ function homeFour(){
 function homeLegacy(){
  // v319: the approved original is shown unchanged; links are HTML hotspots.
  const levels=[
- {n:1,name:'Начальный уровень',description:'HSK 1 · Китайский с нуля',url:'./hsk-course-cover.html'},
+ {n:1,name:'Начальный уровень',description:'HSK 1 · Китайский с нуля',url:'./hsk1-map.html'},
  {n:2,name:'Продолжающий уровень',description:'HSK 2 · Знакомство и разговор',url:'./hsk2-life-course.html?view=welcome'}
  ];
  const artwork='<div class="pg-photo1-stage"><div class="pg-hsk-backdrop">'+
