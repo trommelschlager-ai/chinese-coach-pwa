@@ -10,7 +10,7 @@ function rawPitch(points){
 }
 self.onmessage=({data})=>{
  try{
-  const target=callToneTarget(data.text,{fallback:true});
+  const target=data.rawOnly?{rawOnly:true}:callToneTarget(data.text,{fallback:true});
   if(!target||!Number.isFinite(data.sampleRate)||!(data.samples instanceof Float32Array))throw Error('unsupported-input');
   const prepared=prepareCallToneAudio(data.samples);
   const buffer={sampleRate:data.sampleRate,getChannelData:()=>prepared.samples};

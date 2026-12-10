@@ -46,12 +46,12 @@ export function createCallToneCapture({onChange=()=>{}}={}){
    // Record actual signal characteristics for diagnosis only. No grade from volume.
    let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
    const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
-   worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=3',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=4',import.meta.url),{type:'module'});
    const job=worker;
    const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch:Array.isArray(data?.pitch)?data.pitch:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual})};
    job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
    workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),20000);
-   job.postMessage({text:target.zh,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
+   job.postMessage({text:target.zh,rawOnly:target.rawOnly===true,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
   }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target.zh,reason:'decode-or-worker',manual,referenceOnly})}
   finally{if(context)try{await context.close()}catch{}}
  }
@@ -69,10 +69,10 @@ export function createCallToneCapture({onChange=()=>{}}={}){
   rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target,referenceOnly,manual)};
   release(s);
  }
- function fromRecording(blob,text){
+ function fromRecording(blob,text,{rawOnly=false}={}){
   if(!enabled)return;
   reset();
-  const target=callToneTarget(text,{fallback:true});
+  const target=rawOnly?{zh:'',rawOnly:true}:callToneTarget(text,{fallback:true});
   if(!target||!blob?.size){publish('unavailable',{reason:'empty-recording'});return;}
   // Use the same clip as local recognition. The transcript still needs confirmation
   // and this visualization is never a pronunciation grade.
