@@ -253,6 +253,9 @@ async function mount(){
   tonePanel.append(row);
   const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':showApproximate?'Синие линии приблизительные · без оценки':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   tonePanel.append(el('small','pgc-tone-inline-note',status));
+  if(!active&&result.reason==='recognition-only'&&heard&&callToneTarget(heard)){
+   const button=el('button','pgc-tone-record-again','Записать тоны отдельно');button.type='button';button.onclick=()=>bridge()?.callPilot?.recordTone?.(heard,true);tonePanel.append(button);
+  }
 
  }
  function renderTone(result,busy,heard='',prompt='',active=false){
@@ -319,7 +322,7 @@ async function mount(){
  }
 
  if(tonePilot){const test=el('button','pgc-tone-menu-test','Тест тонов: 你好');test.type='button';options.querySelector('.pgc-close').before(test);test.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active)return;options.close();closeComposer();p.recordTone?.('你好')};}
- const reserveButton=route?el('button','pgc-speech-reserve-toggle','Загрузить резерв речи (~38 МБ)'):null;
+ const reserveButton=route?el('button','pgc-speech-reserve-toggle','Включить локальное распознавание (~38 МБ)'):null;
  const inlineReserve=route?el('button','pgc-inline-reserve','Распознать на устройстве (~38 МБ)'):null;
  if(inlineReserve){
   inlineReserve.type='button';inlineReserve.hidden=true;
@@ -327,7 +330,7 @@ async function mount(){
   inlineReserve.onclick=async()=>{const p=bridge()?.callPilot;if(!p)return;if(await p.toggleReserve?.()==='on'&&root.dataset.phase==='active')bridge()?.note('Распознавание на устройстве включено. Нажми «Говорить», затем «Стоп».');};
   // This node is moved to the visible response panel after the reference layout mounts.
  }
- const reserveNote=route?el('p','pgc-speech-reserve-note','Если браузер не разобрал фразу, резерв распознаёт запись на устройстве. После записи проверь услышанный текст. График голоса строится по той же записи, если её удалось разобрать.'):null;
+ const reserveNote=route?el('p','pgc-speech-reserve-note','Выбери движок распознавания. На Android Chrome распознаёт слова отдельно от записи тонов. Локальный режим строит график по той же записи.'):null;
  if(reserveButton){reserveButton.type='button';options.querySelector('.pgc-close').before(reserveNote,reserveButton);reserveButton.onclick=()=>bridge()?.callPilot?.toggleReserve?.();}
  const bindTextToggle=(selector,line)=>{const button=q(selector),target=q(line);button.onclick=()=>{const show=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(show));target.classList.toggle('pgc-text-concealed',!show);target.setAttribute('aria-hidden',String(!show));};};
  bindTextToggle('.pgc-pinyin-toggle','.pgc-py');bindTextToggle('.pgc-translation-toggle','.pgc-ru');
@@ -361,9 +364,9 @@ async function mount(){
   if(!accepted){q('.pgc-phase').textContent='Подключаемся…';renderTone(pilot.tone?.());return;}
   if(reserveButton){
    const state=pilot.reserve?.()||'off';
-   reserveButton.textContent=({on:'Вернуться к обычному распознаванию',loading:'Загружаю резерв…',error:'Повторить загрузку резерва (~38 МБ)'})[state]||'Включить резерв речи (~38 МБ при первой загрузке)';
+   reserveButton.textContent=({on:'Переключить на распознавание Chrome',loading:'Загружаю локальную модель…',error:'Повторить загрузку модели (~38 МБ)'})[state]||'Переключить на локальное распознавание (~38 МБ)';
    reserveButton.disabled=state==='loading'||b.snapshot().active;
-   reserveNote.textContent=state==='on'?'Резерв включён. Нажми «Говорить», скажи фразу и нажми «Стоп». Распознавание идёт на устройстве. График голоса строится по той же записи, если её удалось разобрать.':'Резерв помогает, если браузер не разобрал реплику. Загрузка начинается только по кнопке. После записи можно проверить услышанный текст.';
+   reserveNote.textContent=state==='on'?'Активен Sherpa-ONNX: слова и график по одной записи. Если текст неверный, переключись на Chrome.':'Активно распознавание Chrome. На Android график можно записать отдельно. Локальная модель запускается только по кнопке.';
   }
   const snap=b.snapshot(),cs=pilot.snapshot();
   if(inlineReserve){
