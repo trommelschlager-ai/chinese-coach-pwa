@@ -118,7 +118,10 @@ function applyNew(root){
  const unifiedResponse=root.hasAttribute('data-first-lesson-tone-pilot');
  if(unifiedResponse){
   const toolbar=document.createElement('div');toolbar.className='pgc-response-toolbar';
-  toolbar.append(trigger);responsePanel.prepend(toolbar);responsePanel.classList.add('pgc-unified-response');
+  toolbar.append(trigger);
+  const draft=q('.pgc-voice-draft-actions');
+  if(draft)toolbar.append(draft);
+  responsePanel.prepend(toolbar);responsePanel.classList.add('pgc-unified-response');
  }
  const input=form.querySelector('input');let lockedHeight=0,lockedWidth=0,footerTop=0,responseTop=0;
  function pinScene(){if(lockedHeight)return;lockedHeight=root.clientHeight;lockedWidth=root.clientWidth;if(!lockedHeight)return;root.style.height=lockedHeight+'px';root.style.bottom='auto';}
