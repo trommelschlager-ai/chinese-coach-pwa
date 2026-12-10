@@ -8,10 +8,15 @@ export function beginnerSpeechCandidate(result, greetingContext){
  const first=items[0],key=strip(first.text);
  if(isBeginnerGreeting(key))return {text:key,original:first.text,confidence:first.confidence,recovered:false,exactGreeting:true};
  // Never replace a genuinely different phrase or a negation with an expected greeting.
+ if(first.confidence!==null&&first.confidence>=.75)return null;
  const suggested=slips.get(key.toLowerCase());
- if(!suggested||first.confidence!==null&&first.confidence>=.85)return null;
- const alt=items.find(a=>strip(a.text)===suggested);
- return {text:suggested,original:first.text,confidence:alt?.confidence??null,recovered:true,exactGreeting:false};
+ // A real ASR alternative may rescue a short greeting, but never infer one
+ // from arbitrary speech. The caller must ask the learner to confirm it.
+ const alt=items.slice(1,5).find(a=>isBeginnerGreeting(a.text)&&
+  (a.confidence===null||a.confidence>=.34)&&(!suggested||strip(a.text)===suggested));
+ if(alt&&!/^(?:不|没|無|无|别|別)/u.test(key))return {text:strip(alt.text),original:first.text,confidence:alt.confidence,recovered:true,exactGreeting:false};
+ if(!suggested)return null;
+ return {text:suggested,original:first.text,confidence:null,recovered:true,exactGreeting:false};
 }
 export function localTranscript(text){
  const raw=String(text??'').trim();
