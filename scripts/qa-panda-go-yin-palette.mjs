@@ -83,3 +83,38 @@ try{
   }finally{await ctx.close();}
  }finally{await micBrowser.close();}
 }finally{rmSync(dir,{recursive:true,force:true});}
+
+
+/* HSK1 lesson 2: same microphone and renderer, real approved question clip.
+   Seed only test navigation state; use normal recording controls. */
+const dir2=mkdtempSync(join(tmpdir(),'panda-mic-l2-')),wav2=join(dir2,'question.wav');
+try{
+ execFileSync('ffmpeg',['-nostdin','-v','error','-i','assets/panda-lesson2-xiaoxiao-v261/nishilaoshima.mp3','-ac','1','-ar','48000','-c:a','pcm_s16le','-af','apad=pad_dur=0.8',wav2]);
+ const b2=await chromium.launch({headless:true,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+wav2]});
+ try{
+  const ctx=await b2.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,permissions:['microphone'],serviceWorkers:'block'});
+  try{
+   await ctx.addInitScript(()=>localStorage.setItem('pg-hsk1-v203-pronouns',JSON.stringify({step:10,done:Array.from({length:12},(_,i)=>i<10),heard:true})));
+   const page=await ctx.newPage();
+   await page.goto(base+'/hsk1-second-v203.html',{waitUntil:'domcontentloaded'});
+   const start=page.locator('[data-record-start]'),stop=page.locator('[data-record-stop]'),panel=page.locator('.pg-tone-compare');
+   for(let n=0;n<2;n++){
+    await start.click({timeout:15000});
+    await page.waitForFunction(()=>!document.querySelector('[data-record-stop]')?.disabled);
+    await page.waitForTimeout(3000);
+    await stop.click();
+    await panel.locator('.pg-tone-voice').first().waitFor({state:'visible',timeout:15000});
+    assert.equal(await panel.getAttribute('data-voice'),'measured');
+    assert.equal(await panel.getAttribute('data-tone-palette'),'yin');
+    assert.equal(await panel.locator('.pg-tone-guide').first().evaluate(e=>getComputedStyle(e).stroke),'rgb(34, 197, 94)');
+    assert.equal(await panel.locator('.pg-tone-voice').first().evaluate(e=>getComputedStyle(e).stroke),'rgb(96, 165, 250)');
+    assert.equal(await panel.locator('.pg-tone-error').count(),0);
+   }
+   await page.locator('[data-spoken]').click();
+   await page.locator('#pg-next').click();
+   assert.equal(await panel.isVisible(),false);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   console.log('PASS: actual lesson 2 with simulated microphone, repeat recording, green/blue, completion navigation');
+  }finally{await ctx.close()}
+ }finally{await b2.close()}
+}finally{rmSync(dir2,{recursive:true,force:true})}
