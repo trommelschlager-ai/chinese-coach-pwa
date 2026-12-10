@@ -70,3 +70,18 @@ test('transport uses only same-origin endpoint without pilot bearer token',async
  }});
  assert.equal((await transport(request)).ok,true);
 });
+
+import {runBenchmark,cloudflareRunner} from './live-benchmark.mjs';
+test('live benchmark distinguishes schema success from linguistic accuracy',async()=>{
+ const r=await runBenchmark({cases:[{text:request.text,expected:'correct',note:'fixture'}],run:async()=>({response:JSON.stringify(good)})});
+ assert.equal(r.attempted,1);assert.equal(r.contractPassed,1);assert.equal(r.linguisticAccuracy,null);assert.equal(r.rows[0].linguisticReview,'pending');
+});
+test('benchmark stops immediately on provider quota rejection',async()=>{
+ let calls=0;const run=cloudflareRunner({account:'a'.repeat(32),token:'mock',fetchImpl:async()=>{calls++;return {ok:false,status:429}}});
+ const r=await runBenchmark({cases:Array(3).fill({text:request.text,expected:'correct'}),run});
+ assert.equal(calls,1);assert.equal(r.rows[0].failure,'quota');assert.equal(r.contractPassed,0);
+});
+test('live benchmark validates limit and credentials before network use',async()=>{
+ assert.throws(()=>cloudflareRunner({account:'invalid',token:'mock'}));
+ await assert.rejects(runBenchmark({cases:[],run:async()=>{},limit:30}));
+});
