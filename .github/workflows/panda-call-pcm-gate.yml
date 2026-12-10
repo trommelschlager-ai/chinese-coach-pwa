@@ -1,0 +1,33 @@
+name: Panda Call PCM and YIN focused gate
+on:
+  pull_request:
+    paths:
+      - 'assets/panda-call-pcm*'
+      - 'assets/panda-ai-call-tone*'
+      - 'assets/panda-tone-validator-v6.mjs'
+      - 'tests/panda-call-*.test.mjs'
+      - '.github/workflows/panda-call-pcm-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  call-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install audio decoder
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Check call modules
+        run: |
+          node --check assets/panda-call-pcm-v1.mjs
+          node --check assets/panda-call-pcm-processor-v1.js
+          node --check assets/panda-ai-call-tone-capture-v1.mjs
+          node --check assets/panda-ai-beginner-speech-v1.mjs
+          node --check assets/panda-hsk2-preview-core-v1.mjs
+          node --check assets/panda-ai-call-pilot-v1.mjs
+      - name: PCM, YIN and course audio
+        run: node --test tests/panda-call-pcm.test.mjs tests/panda-call-real-contour.test.mjs tests/panda-call-course-audio.test.mjs
