@@ -152,7 +152,7 @@ function mount(s){
  }
  if(!behind){const main=document.querySelector('main');if(main&&!main.inert){returnFocus=document.activeElement;behind=main;main.inert=true}}
  const css=document.createElement('style');
- css.textContent='.street-shared-call .call-hint-use,.street-shared-call .call-close-compose{border:1px solid #b69457;border-radius:8px;background:#17202b;color:#ffe2a3;padding:6px;font:600 12px system-ui}.street-shared-call .call-hint-row{flex-wrap:wrap}.street-shared-call .call-own-line{font-size:13px;color:#c4d8e4;margin:4px 8px;overflow-wrap:anywhere}';
+ css.textContent='.street-shared-call .call-hint-use,.street-shared-call .call-close-compose{border:1px solid #b69457;border-radius:8px;background:#17202b;color:#ffe2a3;padding:6px;font:600 12px system-ui}.street-shared-call .call-hint-row{flex-wrap:wrap}.street-shared-call .call-hint-row.call-hint-row-tap{display:grid;grid-template-columns:minmax(0,1fr) auto}.street-shared-call .call-hint-sample{min-height:44px;width:100%;min-width:0;appearance:none;border:0;border-radius:10px;background:transparent;color:inherit;padding:4px 2px;text-align:left;cursor:pointer}.street-shared-call .call-hint-sample small{display:block}.street-shared-call .call-hint-sample:active{background:#f6cd7120}.street-shared-call .call-hint-sample:focus-visible{outline:2px solid #f8d178}.street-shared-call .call-own-line{font-size:13px;color:#c4d8e4;margin:4px 8px;overflow-wrap:anywhere}';
  css.textContent+=`
  .street-shared-call .street-hint-sheet:not([open]){display:none!important}
  .street-shared-call .street-hint-sheet[open]{position:fixed!important;inset:auto 0 max(95px,calc(env(safe-area-inset-bottom) + 85px))!important;margin:0 auto!important;display:flex!important;flex-direction:column;box-sizing:border-box;width:min(calc(100% - 24px),472px);max-width:none;max-height:min(52dvh,420px)!important;padding:0!important;border:1px solid #9e7942;border-radius:17px;background:#121b29;color:#fff2dd;overflow:hidden;box-shadow:0 12px 38px #000b}
@@ -351,17 +351,17 @@ function launch(config){
   if(!state?.question){config.complete?.(id);mount({phase:'ended',feedback:state?.end||'Разговор завершён.',close});return;}
   question=state;const choices=state.choices.filter(o=>o?.line?.[0]);
   const find=value=>choices.find(o=>normalize(o.line[0])===normalize(value));
-  const play=(src,tell)=>{
+  const play=(src,tell,animate=true)=>{
    if(!src){tell?.('Для этой реплики пока нет утверждённой записи. Можно прочитать вопрос и ответить.');return}
-   const a=new Audio(src);if(!ownAudio(a))return;
+   const a=new Audio(src);if(!ownAudio(a,animate))return;
    try{Promise.resolve(a.play()).catch(()=>{if(revision===rev)tell?.('Не удалось проиграть реплику. Нажми «Повторить».')});}
    catch{if(revision===rev)tell?.('Не удалось проиграть реплику.');}
   };
   const repeat=tell=>play(state.audio,tell);
-  mount({phase:'active',question:state.question,hint:choices.map(o=>[...o.line.slice(0,3),Boolean(o.audio)]),close,repeat,
+  mount({phase:'active',question:state.question,hint:choices.map(o=>[...o.line.slice(0,3),Boolean(o.audio)]),hintTapAudio:true,close,repeat,
    feedback:state.audio?'Ответь голосом, текстом или выбери фразу в подсказке.':'Пока без озвучки вопроса. Можно ответить голосом, текстом или выбрать фразу.',
    voiceMatch:value=>!!find(value),
-   playHint:value=>{const option=find(value);if(option?.audio)play(option.audio)},
+   playHint:value=>{const option=find(value);if(option?.audio)play(option.audio,undefined,false)},
    reply(value,tell){
     const option=find(value);if(!option){tell('Этого ответа нет в сценарии. Выбери фразу в подсказке или повтори её голосом.');return false}
     config.chosen?.(state.question,option.line);id=option.next;show();return true;

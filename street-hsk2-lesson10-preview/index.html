@@ -236,7 +236,7 @@ html[data-street-theme="dark"] :is(.street-theme-panel,.street-theme-option,.str
 }
 html[data-street-theme="dark"] .street-theme-option[aria-pressed="true"] {background:#603650;color:#fff1fa;border-color:#ed7dbd}
 
-</style><link rel="stylesheet" href="../assets/panda-street-call-standard-v1.css?v=7"><link rel="stylesheet" href="../assets/panda-street-call-rollout-v1.css?v=street-call-direct-v2"><script defer src="../assets/panda-street-call-motion-v1.js?v=6"></script><script defer src="../assets/panda-street-call-rollout-v1.js?v=street-call-direct-v2"></script></head><body><main id="app"></main><script>
+</style><link rel="stylesheet" href="../assets/panda-street-call-standard-v1.css?v=7"><link rel="stylesheet" href="../assets/panda-street-call-rollout-v1.css?v=street-call-direct-v2"><script defer src="../assets/panda-street-call-motion-v1.js?v=6"></script><script defer src="../assets/panda-street-call-rollout-v1.js?v=street-learned-hints-v3"></script></head><body><main id="app"></main><script>
 (()=>{'use strict';
 const images={"brand":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/8be55dcbc349425.webp","start":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/43725e7506e0cf2.webp","tile0":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/6cf95f468c02e0b.webp","tile1":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/bfe6f46779660c5.webp","tile2":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/7e66b926bf9e5fb.webp","tile3":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/a0a2095db3143e8.webp","tile4":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/ad8120c7ecb231c.png","tile5":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/a9c06574d46f41b.webp","tile6":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/88248ee94005a21.webp","tile7":"/chinese-coach-pwa/street-hsk2-lesson7-preview/media/59022404aafee51.webp","hero10":"/chinese-coach-pwa/street-hsk2-lesson10-preview/cover.webp"};
 const x={"info":[["最近怎么样？","Zuìjìn zěnmeyàng?","Как дела в последнее время?","50% 50%"],["聊聊个人生活","Liáoliao gèrén shēnghuó","Личные вопросы","50% 75%"],["开口就聊！","Kāikǒu jiù liáo!","Начни говорить!","50% 63%"],["周末一起去吗？","Zhōumò yìqǐ qù ma?","Пойдём вместе на выходных?","50% 57%"],["在哪儿见？","Zài nǎr jiàn?","Где встретимся?","50% 64%"],["昨天干嘛了？","Zuótiān gànmá le?","Что было вчера?","50% 45%"],["明天有什么安排？","Míngtiān yǒu shénme ānpái?","Какие планы на завтра?","50% 53%"],["","","","50% 60%"],["你怎么了？","Nǐ zěnme le?","Самочувствие","50% 42%"],["你看到我的消息了吗？","Nǐ kàndào wǒ de xiāoxi le ma?","Ты видел моё сообщение?","50% 41%"]],"labels":["Новые слова","Разговорные фразы","Аудирование","Произношение и тоны","Диалог с пандой","Конструктор предложений","Street Challenge","Моя история и итоги"],"grammar":[["又……又……","И… и…"],["动词 + 得","Как выполняется действие"],["一边……一边……","Одновременно"],["一……就……","Как только… сразу…"],["虽然……但是……","Хотя… но…"],["Ответь панде","Разговор"]],"coords":[[2.9,52.4,45.8,8.5],[50.8,52.4,46.6,8.5],[2.9,61.7,45.8,8.4],[50.8,61.7,46.6,8.4],[2.9,70.8,45.8,8.5],[50.8,70.8,46.6,8.5],[2.9,80,45.8,8.5],[50.8,80,46.6,8.5]]};
@@ -375,9 +375,9 @@ function ending(){
 }
 /* Voice practice for lesson 10. Scripted responses, not a free-form assistant. */
 const L10_ROUNDS=[
- {prompt:1,examples:[2,3,21],accept:['看到了','我看到了','刚看到','我刚看到','刚刚看到','还没看到','我还没看到','还没看','没看见','我没看见','刚才没看手机','收到了','我收到了']},
+ {prompt:1,examples:[2,3,21,14],accept:['看到了','我看到了','刚看到','我刚看到','刚刚看到','还没看到','我还没看到','还没看','没看见','我没看见','刚才没看手机','收到了','我收到了']},
  {prompt:7,examples:[23,8,9],accept:['方便','方便啊','我方便','现在方便','我现在方便','有空','现在可以','可以','可以啊','不方便','现在不方便','我不方便','我现在不方便','不太方便','现在不太方便','我不太方便','我现在不太方便','没空','现在没空','我没空','我现在没空','等会儿再聊','等一下']},
- {prompt:10,examples:[22,18,24],accept:['好','好啊','好的','行','行啊','我现在发','我给你发','我马上发','我这就发','我发个语音','我发给你','我给你发个语音','我马上给你发','我再发一个']}
+ {prompt:10,examples:[22,18],accept:['好','好啊','好的','行','行啊','我现在发','我给你发','我马上发','我这就发','我发个语音','我发给你','我给你发个语音','我马上给你发','我再发一个']}
 ];
 const L10_FINAL=19;
 const L10_NOT_NOW=new Set(['不方便','现在不方便','我不方便','我现在不方便','不太方便','现在不太方便','我不太方便','我现在不太方便','没空','现在没空','我没空','我现在没空','等会儿再聊','我等会儿给你打电话']);
@@ -424,7 +424,7 @@ function openApprovedCall10(origin=3){
    play(L10_FINAL);return;
   }
   const examples=round.examples.map(n=>[...P(n).slice(0,3),!!A10[clipId('P',n)]]);
-  ui.mount({phase:'active',showTones:false,question:P(round.prompt),hint:examples,close:next,
+  ui.mount({phase:'active',showTones:false,question:P(round.prompt),hint:examples,hintTapAudio:true,close:next,
    feedback:'Говори, напиши ответ или выбери фразу в подсказке.',
    repeat:status=>play(round.prompt,status),voiceMatch:acceptedVoiceReply,
    playHint:zh=>{const n=round.examples.find(id=>P(id)[0]===zh);if(n)play(n,tell)},

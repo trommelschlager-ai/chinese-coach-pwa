@@ -200,7 +200,7 @@ html,body,#app{color:var(--street-ink);background:var(--street-bg)}
 <link rel="stylesheet" href="./assets/panda-street-call-standard-v1.css?v=6">
 <link rel="stylesheet" href="./assets/panda-street-call-rollout-v1.css?v=street-call-direct-v2">
 <script defer src="./assets/panda-street-call-motion-v1.js?v=6"></script>
-<script defer src="./assets/panda-street-call-rollout-v1.js?v=street-call-direct-v2"></script>
+<script defer src="./assets/panda-street-call-rollout-v1.js?v=street-learned-hints-v3"></script>
 <main id="app"></main><script src="./assets/street-hsk2-content/lesson-2.js"></script><script>
 const lessonData=PandaStreetLessons[2],L=lessonData.legacy.L;
 L.builder.tasks.push({line:['我还没结婚。','Wǒ hái méi jiéhūn.','Я ещё не женат / не замужем.'],tokens:['结婚','我','没','还'],target:['我','还','没','结婚'],hint:'还没 — ещё не.'},{line:['这个不太方便说。','Zhège bú tài fāngbiàn shuō.','Об этом не очень удобно говорить.'],tokens:['说','方便','这个','不太'],target:['这个','不太','方便','说'],hint:'不太 + прилагательное — не очень.'});
@@ -375,26 +375,7 @@ function missingLesson(){return PandaStreetEngine.missing([[vocabComplete(),0,'�
 function stageBlocked(){return (st===0&&!vocabComplete())||(st===1&&!grammarComplete())||(st===2&&!listeningComplete())||(st===3&&!toneComplete()&&!progress.toneDeferred)||(st===5&&!builderComplete())||(st===6&&!challengeDone())||(st===7&&!progress.finished&&missingLesson().length>0);}
 function nextLessonButton(){return b(st===7?(progress.finished?'Следующий урок →':'Завершить урок'):'Далее →',st===7?'finish':'next','primary',st+1,stageBlocked());}
 function syncNext(){const el=A.querySelector('[data-action="next"],[data-action="finish"]');if(el)el.disabled=stageBlocked();}
-const hints=[
- [
-  ['我九九年的，你呢？','Wǒ jiǔjiǔ nián de, nǐ ne?','Я 99-го, а ты?'],
-  ['我今年四十四岁，你呢？','Wǒ jīnnián sìshísì suì, nǐ ne?','В этом году мне 44, а тебе?'],
-  ['我是二〇〇二年出生的。','Wǒ shì èr líng líng èr nián chūshēng de.','Я родился в 2002 году.'],
-  ['这个不太方便说。','Zhège bú tài fāngbiàn shuō.','Мне не очень удобно об этом говорить.']
- ],
- [
-  ['我有女朋友了。','Wǒ yǒu nǚpéngyou le.','У меня появилась девушка.'],
-  ['我没有对象。','Wǒ méiyǒu duìxiàng.','У меня нет пары.'],
-  ['我还是单身呢。','Wǒ háishi dānshēn ne.','Я пока один / одна.'],
-  ['这个不太方便说。','Zhège bú tài fāngbiàn shuō.','Мне не очень удобно об этом говорить.']
- ],
- [
-  ['我一个月挣五千块。','Wǒ yí ge yuè zhèng wǔqiān kuài.','Я зарабатываю 5 000 юаней в месяц.'],
-  ['我一个月大概挣八千块。','Wǒ yí ge yuè dàgài zhèng bāqiān kuài.','Я зарабатываю примерно 8 000 юаней в месяц.'],
-  ['我的工资是六千块。','Wǒ de gōngzī shì liùqiān kuài.','Моя зарплата — 6 000 юаней.'],
-  ['这个不太方便说。','Zhège bú tài fāngbiàn shuō.','Мне не очень удобно об этом говорить.']
- ]
-].map(group=>group.map(([zh,py,ru])=>[zh,py,ru,!!clip(zh)]));
+const hints=[[["我九九年的，你呢？","Wǒ jiǔjiǔ nián de, nǐ ne?","Я 99-го, а ты?"],["我零二年的。","Wǒ líng’èr nián de.","Я 2002-го года."],["我九九年的。","Wǒ jiǔjiǔ nián de.","Я 99-го года."],["我二十四岁。","Wǒ èrshísì suì.","Мне 24 года."],["这个不太方便说。","Zhège bú tài fāngbiàn shuō.","Мне не очень удобно об этом говорить."]],[["我没有女朋友。","Wǒ méiyǒu nǚpéngyou.","У меня нет девушки."],["我还没结婚。","Wǒ hái méi jiéhūn.","Я ещё не женат / не замужем."],["我还是单身呢。","Wǒ háishi dānshēn ne.","Я пока один / одна."],["这个不太方便说。","Zhège bú tài fāngbiàn shuō.","Мне не очень удобно об этом говорить."]],[["我一个月挣五千块。","Wǒ yí ge yuè zhèng wǔqiān kuài.","Я зарабатываю 5 000 юаней в месяц."],["不太方便说。","Bú tài fāngbiàn shuō.","Не очень удобно говорить."],["可以不回答吗？","Kěyǐ bù huídá ma?","Можно не отвечать?"],["这个嘛，不太方便说。","Zhège ma, bú tài fāngbiàn shuō.","Ну, об этом не очень удобно говорить."]]].map(group=>group.map(([zh,py,ru])=>[zh,py,ru,!!clip(zh)]));
 const examProfile=PandaStreetUI.makeProfile('lesson2');
 let examHeard=-1,examAudioFailed=-1,examRec=null,examStream=null,examEpoch=0,examPending=false,examUrl=null,examRecognition=null,examFeedback='',examCurve='';
 function cancelExamMedia(){examEpoch++;examHeard=-1;examAudioFailed=-1;examPending=false;if(examRec){try{examRec.onstop=null;examRec.stop()}catch{}examRec=null}examStream?.getTracks().forEach(t=>t.stop());examStream=null;if(examUrl){URL.revokeObjectURL(examUrl);examUrl=null}if(examRecognition){try{examRecognition.abort()}catch{}examRecognition=null}examFeedback='';examCurve='';}
@@ -453,7 +434,7 @@ function renderStreetCall(){
  const shared=window.PandaStreetSharedCall;
  shared.mount({phase:mode,callKey:call,showReflection:mode==='active',question:callLine&&[callLine.zh,callLine.py,callLine.ru],hint: hints[Math.min(2,call?.getState().turns??0)],reciprocal:callReciprocal&&[callReciprocal.zh,callReciprocal.py,callReciprocal.ru],feedback:status,
   voiceMatch:value=>call?.canReply(value)===true,
-  playHint:text=>{if(clip(text))playSeq([text])},
+  hintTapAudio:true,playHint:text=>{if(clip(text))playSeq([text])},
   close:()=>go(mode==='incoming'||mode==='active'?callOrigin:4),skip:()=>go(5),
   accept:()=>{stop();mode='active';call=createLessonConversation();callReciprocal=null;callLine=call.getState().prompt;render();if(callLine)playSeq([callLine.zh])},
   repeat:()=>{clearTimeout(timer);if(callLine)playSeq([...(callReciprocal?[callReciprocal.zh]:[]),callLine.zh])},
