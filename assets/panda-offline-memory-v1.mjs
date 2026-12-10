@@ -132,6 +132,28 @@ async function transact(database, mode, action) {
 
 export function createPandaMemoryStore(database = globalThis.indexedDB) {
   return Object.freeze({
+    async stageUnknown({ownerId,trigger,consent=false}={}) {
+      if(consent!==true)throw new Error('MEMORY_CONSENT_REQUIRED');
+      const topic='unknown-phrase',text=requiredText(trigger,'Chinese trigger',160);
+      if(!/^[\p{Script=Han}\p{P}\s]+$/u.test(text)||Array.from(normalizePandaChinese(text)).length<2)
+        throw new TypeError('Expected a Chinese phrase');
+      const id=scope(ownerId,topic,text);
+      const card={id,ownerId,topic,trigger:text,triggerKey:normalizePandaChinese(text),
+        answer:null,pinyin:null,ru:null,level:'HSK2',status:'pending-phrase-review',
+        reviewRef:null,audioBlob:null,voiceId:null,source:'unverified-learner-text'};
+      const db=await openPandaMemory(database);
+      try{
+        return await new Promise((resolve,reject)=>{
+          let status='pending-phrase-review';
+          const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);
+          const existing=store.get(id);
+          existing.onsuccess=()=>{if(existing.result)status='already-staged';else store.add(card);};
+          tx.oncomplete=()=>resolve({id,status});
+          tx.onerror=()=>reject(tx.error||new Error('Unknown phrase write failed'));
+          tx.onabort=()=>reject(tx.error||new Error('Unknown phrase write aborted'));
+        });
+      }finally{db.close()}
+    },
     async stage(input) {
       const card=preparePandaMemoryCandidate(input);
       // An online re-encounter must NEVER overwrite a reviewed lesson or its MP3.
