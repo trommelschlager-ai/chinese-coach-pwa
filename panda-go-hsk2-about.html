@@ -167,7 +167,12 @@ main.cover>.about-cover-hero{position:relative;display:grid;place-items:center;f
  main:not(.cover) .seq-word-copy .tone svg{height:17px;width:29px}
  main:not(.cover) .seq-word-copy .tones{gap:3px}
 }
-</style><link rel="stylesheet" href="./assets/panda-go-hsk2-frame-v1.css?v=1"><script defer src="./assets/panda-go-hsk2-frame-v1.js?v=1"></script></head><body><div id="app"><header><button class="back" id="back" aria-label="Назад">‹</button><div class="brand">🐼 Panda Go · HSK2<small>Урок 1 · О себе</small></div><span class="step" id="step"></span></header><div class="bar"><i id="bar"></i></div><main id="main"></main><footer><div class="footerline"><span id="phase"></span><span id="count"></span></div><button id="next" class="primary"></button></footer></div><script>
+</style><link rel="stylesheet" href="./assets/panda-go-hsk2-frame-v1.css?v=1"><script defer src="./assets/panda-go-hsk2-frame-v1.js?v=1"></script><style>
+/* Let the cover art reach both edges without stretching the panda. */
+@media (orientation:portrait) and (max-width:700px) {
+ body #app main.cover>.about-cover-hero img{object-fit:cover;object-position:center 23%}
+}
+</style></head><body><div id="app"><header><button class="back" id="back" aria-label="Назад">‹</button><div class="brand">🐼 Panda Go · HSK2<small>Урок 1 · О себе</small></div><span class="step" id="step"></span></header><div class="bar"><i id="bar"></i></div><main id="main"></main><footer><div class="footerline"><span id="phase"></span><span id="count"></span></div><button id="next" class="primary"></button></footer></div><script>
 'use strict';
 const base=new URL('./',location.href).href;
 const map='./hsk2-life-course.html?view=map';
