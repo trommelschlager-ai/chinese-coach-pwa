@@ -1,5 +1,5 @@
 import {analyzePrompt} from './panda-tone-validator-v6.mjs';
-import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=4';
+import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=5';
 import {callYinPitch} from './panda-go-tone-compare-yin-v1.worker.mjs';
 const noGrade={grade:null,canAffectProgress:false};
 function rawPitch(points){
@@ -20,8 +20,8 @@ self.onmessage=({data})=>{
   if(result.status!=='measured'){
    // Display-only rescue: independent YIN contour when strict consensus fails.
    // Never convert this fallback into syllable scores or a verified tone.
-   const fallback=rawPitch(callYinPitch(buffer));
    const pitch=rawPitch(analysis.points);
+   const fallback=pitch.length?[]:rawPitch(callYinPitch(buffer));
    if(!pitch.length&&fallback.length){self.postMessage({...result,...noGrade,status:'measured',syllables:[],pitch:fallback,voicedFrames:fallback.length,gain:prepared.gain});return;}
    if(pitch.length){self.postMessage({...result,status:'measured',syllables:[],pitch,gain:prepared.gain});return;}
   }
