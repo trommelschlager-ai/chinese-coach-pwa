@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install sherpa-onnx==1.12.9 numpy
+      - run: python -m pip install sherpa-onnx==1.12.40 numpy
       - name: Download official small Chinese model
         run: |
           curl -fL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01.tar.bz2 -o /tmp/zipformer.tar.bz2
