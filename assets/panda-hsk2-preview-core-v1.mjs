@@ -76,7 +76,7 @@ const paraPreview=!!lessonCall&&dayParams.get('asr')==='para'&&location.pathname
 let paraSession=null,reserveGeneration=0;
 async function prepareCallReserve(){
  if(!paraPreview)return prepareBeginnerReserve();
- if(!paraSession){const {createPreviewParaformer}=await import('./panda-call-paraformer-preview-v1.mjs?v=1');if(!callConnected)throw Error('Звонок закрыт');paraSession??=createPreviewParaformer(message=>{if(callConnected&&reserveState==='loading')note('Paraformer: '+message);});}
+ if(!paraSession){const generation=reserveGeneration;const {createPreviewParaformer}=await import('./panda-call-paraformer-preview-v1.mjs?v=1');if(!callConnected||generation!==reserveGeneration)throw Error('Звонок закрыт');paraSession??=createPreviewParaformer(message=>{if(callConnected&&reserveState==='loading')note('Paraformer: '+message);});}
  return paraSession.prepare();
 }
 function disposeParaReserve(){if(!paraPreview)return;reserveGeneration++;paraSession?.dispose();paraSession=null;reserveLoaded=false;reserveState='off';}
@@ -1029,7 +1029,7 @@ function selectPandaSpeech563(result, allowProfessionRecovery) {
  return {...first,text:key(first.text).endsWith('吗')?'你是医生吗？':'你是医生？',original:first.text,recovered:true};
 }
 function cancelLocalCallTask(){
- const session=localCallTask;localCallTask=null;session?.capture.cancel();
+ const session=localCallTask;localCallTask=null;session?.capture.cancel();if(session&&paraPreview&&!state.active)disposeParaReserve();
 }
 async function toggleBeginnerReserve(){
  if(!callPilot||!callConnected||state.active||localCallTask||reserveState==='loading')return reserveState;
@@ -1059,11 +1059,12 @@ async function startLocalCallVoice(auto=false){
   if((paraPreview||auto&&!wasWarm)&&blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});
    let text='',timer;
    try{
-    text=await Promise.race([model.then(ok=>ok?transcribeCallReserve(blob):''),new Promise(resolve=>{timer=setTimeout(()=>resolve(''),paraPreview?90000:18000)})]);
+    text=paraPreview?await model.then(ok=>ok?transcribeCallReserve(blob):''):await Promise.race([model.then(ok=>ok?transcribeCallReserve(blob):''),new Promise(resolve=>{timer=setTimeout(()=>resolve(''),18000)})]);
    }catch{}finally{clearTimeout(timer)}
    if(localCallTask!==session)return;
    localCallTask=null;
    if(!text){
+    if(paraPreview&&!paraSession?.isReady()){reserveLoaded=false;reserveState='error';}
     if(auto){if(!paraPreview&&(wasWarm||!blob?.size))callTone?.fromRecording(blob,'',{rawOnly:true});note('Слова не разобрались. Можно повторить или написать ответ.');}
     else showMicRecovery('Резерв не распознал слова. Попробуй ещё раз или выбери «Написать».');
     return;
