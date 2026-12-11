@@ -115,3 +115,28 @@ test('retained route keeps fast core and last-voice snapshot instead of current 
  assert.match(ui,/b\.send\(draft\.text\);afterAnswer\(\)/);
  assert.doesNotMatch(ui,/confirmVoice/);
 });
+
+test('hands-free microphone waits for each Panda reply, consumes queued turn and respects pause',async()=>{
+ const {nextListenTurn}=await import('../assets/panda-call-listen-loop-dec11.mjs');
+ const base={enabled:true,armed:true,queued:true,connected:true,done:false,blocked:false};
+ const step=(state,now,extra={})=>nextListenTurn(state,{...base,now,...extra});
+ let state=step({},0,{blocked:true});assert.equal(state.start,false);
+ state=step(state,1000);assert.equal(state.start,false);
+ state=step(state,1200);assert.equal(state.start,false);
+ state=step(state,1400);assert.equal(state.start,true);
+ for(const extra of [{queued:false},{armed:false},{enabled:false},{connected:false},{done:true},{blocked:true}]){
+  assert.equal(step(state,2000,extra).start,false);
+ }
+ state=step({},3000);assert.equal(state.start,false);
+ state=step(state,3400);assert.equal(state.start,true);
+});
+test('nonstop route enables listening by default and preserves retained voice feedback',()=>{
+ const html=readFileSync(new URL('../panda-go-tone-dec11-nonstop.html',import.meta.url),'utf8');
+ const ui=readFileSync(new URL('../assets/panda-go-tone-ui-dec11-nonstop.mjs',import.meta.url),'utf8');
+ assert.match(html,/panda-hsk2-preview-core-dec11-fast\.mjs\?v=1/);
+ assert.match(ui,/class="pgc-auto-listen" checked/);
+ assert.match(ui,/renderTone\(lastMeasuredVoice\.result/);
+ assert.match(ui,/b\.send\(draft\.text\);afterAnswer\(\)/);
+ assert.match(ui,/autoQueued=false;autoIdleSince=null;\s*b\.mic\(\)/);
+ assert.doesNotMatch(ui,/confirmVoice/);
+});
