@@ -1,0 +1,539 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#fbeaf6"><title>Panda Street HSK2 · Урок 2</title>
+<link rel="stylesheet" href="./assets/street-hsk2-cover-20261207/cover.css"><script src="./assets/street-hsk2-cover-20261207/cover.js"></script>
+
+<style>
+*{box-sizing:border-box}html{background:#faedf9;color:#51105c;font:16px/1.35 system-ui,sans-serif}body{margin:0}button,input,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation;color:inherit}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #6b10ad;outline-offset:2px}button:active{transform:translateY(2px)}button:disabled{opacity:.55;cursor:default}#app{max-width:480px;margin:auto;min-height:100dvh;background:linear-gradient(#fff4fc,#fae8f7);box-shadow:0 0 32px #5b23642b}.cover{min-height:100dvh;padding:0 3% 3%;display:flex;flex-direction:column;justify-content:center;gap:clamp(5px,1.15dvh,12px);overflow:hidden}.cover-top{display:block;width:106.38%;margin:0 -3.19%;height:auto}.pill{margin:0 auto;padding:.21em .95em;border-radius:999px;background:linear-gradient(#ff77c7,#db0787);color:white;box-shadow:inset 0 1px 3px #fff,0 3px 4px #a9166d38;font-weight:850;font-size:clamp(12px,3.8vw,19px)}.topic{text-align:center}.topic h1{font-size:clamp(27px,9vw,45px);line-height:1.04;margin:0;font-weight:950;color:#3e0948}.topic p{margin:3px 0;font-weight:850;font-size:clamp(15px,4.6vw,23px)}.topic em{font-size:clamp(12px,3.6vw,17px)}.cover-art{width:106.38%;margin:0 -3.19%;height:clamp(103px,29dvh,258px);object-fit:cover;object-position:center 45%;display:block;mask-image:linear-gradient(transparent 0,#000 6%,#000 94%,transparent 100%)}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:clamp(3px,.7dvh,8px) 2%;align-items:center}.tile,.start{overflow:hidden;background:none;border:0;padding:0;display:block;width:100%;border-radius:15px}.tile img,.start img{display:block;width:100%;height:auto}.start{margin-top:4px}.start img{width:100%}.page{min-height:100dvh;display:flex;flex-direction:column;gap:8px;padding:8px 10px max(10px,env(safe-area-inset-bottom))}.top{display:flex;align-items:center;gap:7px;justify-content:space-between}.top strong{font-size:clamp(18px,5vw,25px);line-height:1;font-weight:950;color:#3d0843}.top i{font-style:normal;color:white;font-size:12px;padding:3px 6px;border-radius:20px;background:linear-gradient(#ffa530,#ff6800);box-shadow:0 2px 4px #d1553c44}.top .btn{min-height:39px;padding:3px 10px}.bar{height:6px;border-radius:99px;background:#edd0e9;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff51cf,#e808a0)}.headline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;font-size:clamp(18px,5.4vw,25px);line-height:1.12}.count{white-space:nowrap;font-size:12px;color:#77165d;padding:4px 8px;border-radius:100px;background:#ffe0f4}.scene{width:100%;height:clamp(75px,20dvh,192px);object-fit:cover;object-position:center 34%;border-radius:16px;box-shadow:0 4px 9px #7222583b}.content{display:grid;gap:7px}.card,.choice,details,.row{border:1px solid #efd0e9;border-radius:14px;background:linear-gradient(#fff,#fff0fb);box-shadow:0 4px 10px #0000001c,0 2px 4px #0000000e;padding:8px 10px}.say{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}.zh,.pinyin,.ru{display:block}.zh{font-size:clamp(19px,6.6vw,30px);line-height:1.15;color:#481052;font-weight:800}.pinyin{color:#762571;font-size:13px;font-weight:650}.ru{font-size:13px;color:#634263}.word-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.word-grid .row{padding:7px}.word-grid .audio{width:31px;height:31px;min-height:31px;font-size:15px}.row .zh{font-size:clamp(19px,5.4vw,25px)}.row .ru,.row .pinyin{font-size:12px}.btn,.choice{min-height:44px;border:1px solid #d88bc8;border-radius:999px;background:linear-gradient(#fff8fd,#f8c5ea);box-shadow:inset 0 1px 3px #fff,0 3px 5px #7f276342;padding:6px 13px;font-weight:800;text-align:center}.primary{color:white;background:linear-gradient(#ff69c5 0%,#ec229e 52%,#ce087e);border-color:#e130a4;box-shadow:inset 0 1px 3px #ffc8eb,0 3px 6px #96296966}.audio{display:grid;place-items:center;font-size:0!important;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:19px;color:white;background:linear-gradient(#bd68f0,#6715a9);border-color:#912ad0}.audio::before{content:"";width:20px;height:20px;background:#fff;mask:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iY3VycmVudENvbG9yIiBjbGFzcz0iYmkgYmktdm9sdW1lLXVwLWZpbGwiIHZpZXdCb3g9IjAgMCAxNiAxNiI+CiAgPHBhdGggZD0iTTExLjUzNiAxNC4wMUE4LjQ3IDguNDcgMCAwIDAgMTQuMDI2IDhhOC40NyA4LjQ3IDAgMCAwLTIuNDktNi4wMWwtLjcwOC43MDdBNy40OCA3LjQ4IDAgMCAxIDEzLjAyNSA4YzAgMi4wNzEtLjg0IDMuOTQ2LTIuMTk3IDUuMzAzeiIvPgogIDxwYXRoIGQ9Ik0xMC4xMjEgMTIuNTk2QTYuNDggNi40OCAwIDAgMCAxMi4wMjUgOGE2LjQ4IDYuNDggMCAwIDAtMS45MDQtNC41OTZsLS43MDcuNzA3QTUuNDggNS40OCAwIDAgMSAxMS4wMjUgOGE1LjQ4IDUuNDggMCAwIDEtMS42MSAzLjg5eiIvPgogIDxwYXRoIGQ9Ik04LjcwNyAxMS4xODJBNC41IDQuNSAwIDAgMCAxMC4wMjUgOGE0LjUgNC41IDAgMCAwLTEuMzE4LTMuMTgyTDggNS41MjVBMy41IDMuNSAwIDAgMSA5LjAyNSA4IDMuNSAzLjUgMCAwIDEgOCAxMC40NzV6TTYuNzE3IDMuNTVBLjUuNSAwIDAgMSA3IDR2OGEuNS41IDAgMCAxLS44MTIuMzlMMy44MjUgMTAuNUgxLjVBLjUuNSAwIDAgMSAxIDEwVjZhLjUuNSAwIDAgMSAuNS0uNWgyLjMyNWwyLjM2My0xLjg5YS41LjUgMCAwIDEgLjUyOS0uMDYiLz4KPC9zdmc+) center/contain no-repeat}.word-grid .audio::before{width:16px;height:16px}.actions,.nav,.chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.nav{margin-top:auto;justify-content:space-between;padding-top:3px}.nav .btn{flex:1}.status{margin:2px 0;color:#6b1a59;font-weight:750;font-size:13px}.note{margin:0;color:#6b406a;font-size:13px}.choice{text-align:left;border-radius:13px;width:100%;font-size:14px}.slot{min-height:52px;color:#87457b;border:1px dashed #d988bf;border-radius:14px;padding:7px;background:#fff9fd}.chips .btn{min-width:45px;padding:4px 10px}.response{width:100%;padding:8px 10px;border:1px solid #db9cc9;border-radius:12px;background:#fff7fd;color:#45164d;resize:vertical}.call{min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:8px;padding:12px;background:#23191e;color:#fff4ec}.call .scene{height:clamp(130px,43dvh,410px);object-position:center 35%}.call h1,.call p{margin:0;text-align:center}.call .note,.call .status{color:#ffe0c5}.call .card{background:#39292e;border-color:#795c54}.call .card span{color:#fff3ec}.call .actions{justify-content:center}.call .round{border-radius:99px;color:white;min-width:70px;min-height:54px}.accept{background:linear-gradient(#61cc76,#198748);border-color:#5bd575}.hang{background:linear-gradient(#f06f72,#ae272f);border-color:#ee7779}.gold{background:linear-gradient(#e9b367,#9b632d);border-color:#edb777}.call .response{color:#311a22}summary{cursor:pointer;font-weight:850}.story{white-space:pre-wrap}.dots{display:flex;gap:5px;margin-left:auto}.dots i{width:7px;height:7px;background:#e6b9dc;border-radius:99px}.dots .sel{background:#ec168e}button:disabled{transform:none}@media(max-height:710px){.cover{gap:4px}.cover-top{max-height:68px;object-fit:contain}.cover-art{height:clamp(90px,18dvh,137px)}.tiles{gap:2px 2%}.tile img{max-height:55px;object-fit:contain}.start img{max-height:55px;object-fit:contain}.scene{height:90px}}
+/* All screens use an explicit light scheme; call colors are authored separately. */
+:root{color-scheme:only light;background-color:#fbeaf6}
+html,body{background:#fbeaf6}
+#app{background:#fbeaf6;isolation:isolate}
+.cover{height:100dvh;min-height:min(555px,100dvh);display:grid;grid-template-rows:auto minmax(155px,1fr) auto auto;gap:0;padding:0;justify-content:normal;overflow:clip;position:relative;background:linear-gradient(180deg,#fff1fc 0%,#fce9f5 100%);container-type:size}
+.cover-top{width:100%;margin:0;max-height:min(13cqh,84px);object-fit:contain;object-position:center top}
+.cover-hero{position:relative;display:grid;align-content:start;justify-items:center;gap:clamp(4px,1.15cqh,10px);isolation:isolate;padding:4px 8px 0;overflow:hidden}
+.cover-hero .cover-art{position:absolute;inset:0;width:100%;height:100%;margin:0;z-index:-2;object-fit:cover;object-position:center 73%;mask-image:none}
+.cover-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#fff0fb 0%,#fff0fbeb 13%,#fff0fbc9 26%,#fff0fb35 43%,transparent 55%,transparent 91%,#fce9f5 100%)}
+.cover .pill{font-size:clamp(12px,4.4cqw,20px);padding:.24em 1.02em;color:#fff;background:linear-gradient(#ff79d0,#f62aab 45%,#da0784);border:1px solid #ff8ccf;margin:0}
+.cover .topic h1{font-size:clamp(25px,min(10cqw,5.25cqh),48px);letter-spacing:.015em}
+.cover .topic p{font-size:clamp(14px,4.5cqw,23px);line-height:1.13}
+.cover .topic em{font-size:clamp(12px,3.8cqw,18px)}
+.cover .tiles{gap:clamp(2px,.55cqh,6px) 2%;padding:0 2.8%;align-items:stretch}
+.cover .tile{min-height:0;display:grid;place-items:stretch;overflow:visible}
+.cover .tile img{width:100%;height:min(14.8cqw,8.35cqh);max-height:none;object-fit:contain;border-radius:12px}
+.cover .start{width:94.4%;margin:clamp(2px,.5cqh,6px) auto max(2px,env(safe-area-inset-bottom));display:grid;place-items:center}
+.cover .start img{width:100%;height:min(15.6cqw,9.3cqh);max-height:none;object-fit:contain;border-radius:22px}
+.page{position:relative;isolation:isolate;padding:8px 10px max(10px,env(safe-area-inset-bottom));overflow:hidden;background:#fae9f6}
+.page::before{content:"";position:absolute;z-index:-2;inset:54px 0 auto;height:min(100vw,480px);pointer-events:none;background-image:linear-gradient(180deg,#fae9f6 0%,#fae9f6d9 8%,transparent 23%,transparent 49%,#fae9f6ad 68%,#fae9f6 100%),var(--scene);background-size:cover;background-position:center top}
+.page .scene{display:block;width:calc(100% + 20px);margin:0 -10px;height:clamp(105px,26dvh,250px);visibility:hidden}
+.page>.content{margin-top:-10px;position:relative}
+.page[data-stage="0"] .scene{height:clamp(96px,22dvh,218px)}
+.page[data-stage="0"] .card{padding-block:6px}
+.call{position:relative;isolation:isolate;background:#261b22;overflow:hidden}
+.call::before{content:"";position:absolute;inset:52px 0 auto;height:min(107vw,520px);z-index:-1;background-image:linear-gradient(0deg,#261b22 1%,#261b22e8 12%,transparent 34%,transparent 75%,#261b229c 89%,#261b22 100%),var(--scene);background-size:cover;background-position:center top}
+.call .scene{width:calc(100% + 24px);margin:0 -12px;height:clamp(155px,39dvh,420px);visibility:hidden}
+@media(max-height:710px){.page{gap:6px}.page .scene{height:clamp(103px,23dvh,168px)}.page[data-stage="0"] .scene{height:clamp(90px,18dvh,145px)}.cover-hero .topic h1{font-size:clamp(25px,min(9.7cqw,5.1cqh),44px)}}
+.call h1{z-index:1;text-shadow:0 2px 6px #211319}.call .top button{color:#51105c}.call details{background:#39292e;border-color:#795c54;color:#fff4ec}.call .actions .round{font-size:clamp(11px,3.55vw,16px);min-height:48px;min-width:0;padding:5px 10px}.call .top strong{color:#fff4ec}@media(max-height:540px){.cover{height:540px}.cover-top{max-height:58px}}
+.course-return{position:absolute;z-index:3;top:clamp(34px,10.2cqh,98px);left:8px;display:inline-flex;align-items:center;min-height:36px;width:40px;justify-content:center;padding:0;border-radius:20px;background:#fff2fb;color:#61105e;text-decoration:none;font-weight:800;font-size:12px;box-shadow:0 2px 6px #51105c38}
+/* Street HSK2 lesson 1: the approved light rose visual standard. */
+:root{--street-ink:#51105c;--street-muted:#75447b;--street-edge:#edcbe7;--street-bg:#faedf9;--street-surface:linear-gradient(145deg,#fff9fd,#fbedf8);--street-primary:linear-gradient(#ff85ca,#f344ad 55%,#ed2998);--street-soft:linear-gradient(#fff9ff,#f1e4ff);--street-raised:0 3px 6px #b883d54a,inset 0 1px 2px #fff9}
+html,body,#app{color:var(--street-ink);background:var(--street-bg)}
+#app{box-shadow:none}
+.cover{background:#fbe9f5;grid-template-rows:auto minmax(132px,1fr) auto auto}
+.cover .cover-hero{padding-top:5px}
+.cover .topic h1{font-size:clamp(28px,min(10.2cqw,5.25cqh),44px)}
+.cover .pill{background:linear-gradient(#ff85ca,#ed2799);box-shadow:0 3px 5px #d3429b44,inset 0 1px 2px #fff8;border-color:#ffb0dd;font-size:clamp(12px,4cqw,18px)}
+.cover .tiles{gap:clamp(3px,.64cqh,7px) 2%;padding:0 2.25%}
+.cover .tile{border-radius:16px}
+.cover .tile img{display:block;width:100%;height:min(15.7cqw,8.35cqh);object-fit:contain}
+.cover .start{width:96%;margin:4px auto max(8px,calc(env(safe-area-inset-bottom) + 4px))}
+.cover .start img{height:min(16.6cqw,9.3cqh);max-height:70px}
+.cover .tile:active,.cover .start:active{filter:brightness(.95)}
+.course-return,.street-back{display:grid;place-items:center;min-height:36px;width:36px;height:36px;padding:0;border:1px solid #e9c7f4;border-radius:50%;background:#fff6ff;color:#57277c;box-shadow:0 2px 4px #b883d54a;font:25px/1 Arial,sans-serif}
+.cover .course-return{top:clamp(39px,10.6cqh,94px);left:9px}
+.page{background:linear-gradient(145deg,#fff1fb,#f9e9fa);padding:0 15px max(11px,env(safe-area-inset-bottom));gap:7px;overflow:clip}
+.page::before,.call::before{display:none}
+.street-header{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;min-height:56px;padding:6px 10px 4px;margin:0 -15px;background:#faedf9;gap:7px}
+.street-brand{display:flex;align-items:center;gap:5px;min-width:0;font:900 clamp(15px,4.6vw,21px)/1 Arial,sans-serif;letter-spacing:-.7px;color:#542379}
+.street-brand img{width:26px;height:29px;object-fit:contain;display:block;flex:none}
+.street-brand b{white-space:nowrap}
+.street-brand small{display:block;margin-top:3px;font:400 10px/1.15 Arial,sans-serif;letter-spacing:0}
+.street-brand i{display:inline-block;margin-left:4px;font:800 9px/1 system-ui;letter-spacing:0;vertical-align:middle;padding:3px 4px;box-shadow:0 2px 3px #d1553c44}
+.street-header .count{color:#57277c;background:linear-gradient(#fffaff,#f6e5fc);border:1px solid #e8c1f0;box-shadow:0 2px 4px #b883d538;font-size:clamp(10px,2.85vw,12px);padding:5px 7px}
+.page .bar,.call .bar{margin:0 4px;height:7px;background:#e0bee8;flex:none}
+.page .bar i,.call .bar i{background:linear-gradient(90deg,#f562cc,#e831a8)}
+.stage-title{text-align:center}
+.stage-title .pill{display:table;margin:2px auto 5px;padding:5px 16px;font-size:clamp(10px,3.35vw,13px);line-height:1.2;background:linear-gradient(#ff85ca,#ed2799);border:1px solid #ffb0dd;box-shadow:0 3px 5px #d3429b44,inset 0 1px 2px #fff8}
+.stage-title .headline{display:block;margin:0;color:#51105c;font-size:clamp(20px,6.1vw,29px);line-height:1.14;letter-spacing:-.03em}
+.stage-subtitle{color:#724287;font-size:clamp(11px,3.4vw,14px);margin:3px 0 0}
+.page .scene{visibility:visible;width:100%;margin:0 auto;height:clamp(72px,16dvh,140px);object-fit:cover;object-position:center 45%;border:1px solid #edcbe7;border-radius:19px;box-shadow:0 3px 7px #b15a9b25}
+.page[data-stage="0"] .scene{height:clamp(65px,12dvh,108px);object-position:center 43%}
+.page>.content{margin-top:0}
+.card,.choice,details,.row,.word-card{border:1px solid var(--street-edge);background:var(--street-surface);border-radius:20px;box-shadow:0 4px 10px #0000001c,0 2px 4px #0000000e}
+.word-grid{gap:9px}
+.word-card{position:relative;text-align:left;min-width:0;min-height:74px;padding:8px 40px 8px 10px;color:var(--street-ink);width:100%}
+.word-card .zh{font-size:clamp(21px,6vw,28px);overflow-wrap:anywhere}
+.word-card .pinyin,.word-card .ru{color:#542379;overflow-wrap:anywhere;font-weight:500;line-height:1.19}
+.word-card .audio{position:absolute;right:7px;top:8px;pointer-events:none}
+.btn,.choice{border:1px solid #e8c1f0;background:var(--street-soft);color:#542379;box-shadow:var(--street-raised)}
+.btn:not(.audio):active,.word-card:active,.choice:active{filter:brightness(.95)}
+.choice{border-radius:16px;background:var(--street-surface);box-shadow:0 3px 6px #b883d538}
+.primary,.btn.primary{background:var(--street-primary);color:white;border-color:#fda7dc;border-radius:28px;box-shadow:0 3px 6px #ce4c9e45,inset 0 1px 2px #fff9}
+.btn.audio,.word-card .audio{background:#ffebf8;border:1px solid #f3b9dd;color:#b11a79;box-shadow:0 2px 4px #ce4c9e29,inset 0 1px 2px #fff}
+.audio::before{background:#bb237d}
+.nav{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:10px;padding-top:4px;margin-top:auto}
+.nav .btn{min-height:50px;border-radius:28px;font-size:clamp(15px,4.3vw,18px)}
+.note{color:#75447b}
+.status:empty{display:none}
+.response,.slot{border-color:#e8c7e4;background:#fff9fd}
+.call{background:linear-gradient(145deg,#fff1fb,#f9e9fa);color:var(--street-ink);padding:0 15px max(11px,env(safe-area-inset-bottom));min-height:100dvh;justify-content:start;gap:8px}
+.call .stage-title{margin:3px 0 1px}.call h1{color:var(--street-ink);text-shadow:none}
+.call .scene{visibility:visible;display:block;width:100%;margin:0 auto;height:clamp(155px,36dvh,320px);object-fit:cover;object-position:center 41%;border:1px solid #edcbe7;border-radius:21px;box-shadow:0 4px 12px #8254773b}
+.call[data-call-phase=active] .scene{height:clamp(110px,22dvh,198px)}
+.call .card,.call details{background:var(--street-surface);border-color:#edcbe7;color:var(--street-ink)}
+.call .card span,.call .note,.call .status{color:var(--street-ink)}
+.call .actions{margin-top:5px;gap:7px}
+.call .actions .round{min-height:48px;color:#fff;box-shadow:inset 0 1px 2px #fff8,0 3px 6px #98418c34}
+.call .round.accept{background:linear-gradient(#68db89,#28a653);border-color:#45be69;color:#173c25}
+.call .round.hang{background:linear-gradient(#ff827b,#dd3a49);border-color:#e96b70;color:#421323}
+.call .round.gold{background:var(--street-primary);border-color:#fda7dc}
+.call .top strong{color:var(--street-ink)}
+@media(max-height:710px){.street-header{min-height:47px}.page,.call{gap:5px}.page .scene{height:clamp(61px,13dvh,102px)}.page[data-stage="0"] .scene{height:clamp(53px,10dvh,83px)}.stage-title .pill{margin:0 auto 3px;padding:4px 13px}.stage-title .headline{font-size:clamp(19px,5.8vw,25px)}.word-card{min-height:65px;padding-top:6px;padding-bottom:6px}.nav .btn{min-height:46px}.call .scene{height:clamp(110px,30dvh,205px)}.call[data-call-phase=active] .scene{height:clamp(94px,18dvh,124px)}}
+.cover-hero::before{background:linear-gradient(180deg,#fff1fc 0%,#fff1fcef 16%,#fff1fcd9 29%,#fff1fc57 40%,transparent 53%,transparent 89%,#fbe9f5 100%)}
+.cover .cover-art{object-position:center 57%}
+.page[data-stage="0"] .scene{object-position:center 33%}
+.call .scene{object-position:center 24%}
+.cover .cover-art{object-position:center 55%}
+.word-card .speech-example{display:block;color:#542379;font-size:12px;line-height:1.16;font-weight:650;margin-top:3px}
+.word-card--particle{background:linear-gradient(145deg,#fff9fd,#f6e8fe);border-color:#e7c7ec}
+.word-card:active,.word-card.is-playing{background:linear-gradient(145deg,#fff2fb,#f9d5ed);border-color:#e994cd}
+.word-card .audio{pointer-events:none}
+@media(max-height:710px){.page[data-stage="0"] .scene{height:clamp(46px,8.5dvh,69px)}.word-grid{gap:6px}.word-card .speech-example{font-size:11px;margin-top:2px}.word-card--particle .zh{font-size:clamp(18px,5.75vw,24px)}}
+@media(max-height:805px){
+ .page[data-stage="0"][data-vocab-first="1"] .scene{height:clamp(48px,8.5dvh,67px)}
+ .page[data-stage="0"][data-vocab-first="1"] .word-card{padding:6px 36px 6px 8px;min-height:66px}
+ .page[data-stage="0"][data-vocab-first="1"] .word-card .pinyin,.page[data-stage="0"][data-vocab-first="1"] .word-card .ru{font-size:11px}
+ .page[data-stage="0"][data-vocab-first="1"] .word-card .speech-example{font-size:11px;margin-top:2px}
+ .page[data-stage="0"][data-vocab-first="1"] .word-grid{gap:6px}
+}
+@media(max-height:765px){
+ .page[data-stage="0"][data-vocab-first="1"] .scene{display:none}
+}
+@media(max-height:675px){
+ .page[data-stage="0"][data-vocab-first="1"] .scene{display:none}
+ .page[data-stage="0"][data-vocab-first="1"] .word-card{min-height:61px;padding-top:5px;padding-bottom:5px}
+ .page[data-stage="0"][data-vocab-first="1"] .word-card--particle{padding-right:33px}
+ .page[data-stage="0"][data-vocab-first="1"] .word-card--particle .audio{width:24px;height:24px;min-height:24px;right:5px}
+ .page[data-stage="0"][data-vocab-first="1"] .word-card--particle .audio::before{width:13px;height:13px}
+}
+.word-card,.word-card--particle{padding-inline:10px!important}
+.word-card:active,.word-card.is-playing{filter:none;transform:translateY(2px);background:#f9d5ed;border-color:#e994cd;box-shadow:inset 0 2px 3px #a84a9533}
+.word-card .speech-example{overflow-wrap:anywhere}
+.vocab-pager .vocab-jump{margin-left:auto;font-size:12px;padding:4px 11px;background:#fff2fb}
+@media(max-width:350px){.vocab-pager .vocab-jump{padding-inline:7px}.vocab-pager{gap:4px}}
+.cover .cover-art{filter:none}
+.cover-hero::before{background:linear-gradient(180deg,#fff1fc 0%,#fff1fced 15%,#fff1fcac 25%,#fff1fc20 33%,transparent 39%,transparent 97%,#fbe9f5 100%)}
+.page[data-stage="1"] .scene{display:none}
+.talk-lines{display:grid;gap:6px}
+.talk-turn{position:relative;text-align:left;width:100%;padding-top:17px;color:#51105c}
+.talk-turn:nth-child(even){background:#fbe2f4}
+.talk-turn:active,.talk-turn.is-playing{background:#f9d5ed;box-shadow:inset 0 2px 3px #a84a9533;transform:translateY(2px)}
+.talk-role{position:absolute;top:3px;left:11px;color:#794481;font-size:10px;font-weight:750}
+.call[data-call-phase="active"]:has(.call-reciprocal) .scene{height:clamp(74px,17dvh,142px)}
+.call-reciprocal{background:#fff5fc!important}
+@media(max-height:710px){.talk-lines{gap:4px}.talk-turn{padding:14px 8px 4px}.talk-turn .zh{font-size:clamp(17px,5.1vw,22px)}.talk-turn .pinyin,.talk-turn .ru{font-size:11px}.talk-role{top:2px}.call[data-call-phase="active"]:has(.call-reciprocal) .scene{height:82px}}
+/* Shared HSK2 Street cover geometry: the approved Lesson 1 portrait atlas. */
+#app:has(.cover[data-cover-standard]){min-height:100dvh;background:#fbe9f5}
+.cover[data-cover-standard]{width:100%;height:100dvh;min-height:0;padding:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);gap:0;place-items:center;overflow:hidden;background:#fbe9f5;container-type:normal}
+.cover[data-cover-standard] .cover-frame{position:relative;width:min(100%,calc(100dvh * .53224));aspect-ratio:941/1768;max-height:100%;overflow:hidden;container-type:inline-size;isolation:isolate;background:linear-gradient(180deg,#fff1fc 0%,#fff5fb 50%,#fbe9f5 100%)}
+.cover[data-cover-standard] .cover-top{position:absolute;left:0;top:-1.15cqw;width:100%;height:auto;max-height:none;object-fit:contain;display:block;margin:0;z-index:3;filter:url(#street-l02-cover-sharp)}
+.cover[data-cover-standard] .cover-hero{position:absolute;inset:0 0 auto;height:103.30cqw;padding:0;display:block;overflow:hidden;z-index:1;isolation:isolate}
+.cover[data-cover-standard] .cover-hero::before{content:none}
+.cover[data-cover-standard] .cover-hero .cover-art{position:absolute;inset:auto 0 0;width:100%;height:87.8cqw;object-fit:cover;object-position:center;filter:url(#street-l02-cover-sharp);z-index:-2;mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 97%,transparent)}
+.cover[data-cover-standard] .cover-hero .pill{position:absolute;top:15.8cqw;left:50%;transform:translateX(-50%);white-space:nowrap;margin:0;padding:.28em 1.13em;background:linear-gradient(#ff79d0,#f62aab 45%,#da0784);font-size:clamp(10px,4cqw,20px)}
+.cover[data-cover-standard] .topic{position:absolute;inset:23cqw 0 auto;height:22.35cqw;display:grid;align-content:center;justify-items:center;gap:.85cqw;padding:0 6%;background:transparent;text-shadow:0 1px 5px #fff3f9c9}
+.cover[data-cover-standard] .topic h1{font-size:clamp(19px,8cqw,40px);line-height:1.08;letter-spacing:.015em}
+.cover[data-cover-standard] .topic .cover-pinyin{font-size:clamp(11px,3.55cqw,18px);font-weight:550;line-height:1.12;color:#704269}
+.cover[data-cover-standard] .topic p{font-size:clamp(12px,4.3cqw,21px);line-height:1.15;margin:0}
+.cover[data-cover-standard] .course-return{left:2.9%;top:16.4cqw;min-height:0;width:clamp(22px,7cqw,34px);height:clamp(22px,7cqw,34px);font-size:clamp(14px,4.6cqw,22px);z-index:4}
+.cover[data-cover-standard] .tiles{display:contents;padding:0}
+.cover[data-cover-standard] .tile,.cover[data-cover-standard] .start{position:absolute;left:var(--cover-x);top:var(--cover-y);width:var(--cover-w);height:var(--cover-h);padding:0;margin:0;display:grid;place-items:center;z-index:2;isolation:isolate;overflow:clip;box-shadow:0 4px 7px #9f617333;border-radius:clamp(8px,4.1cqw,20px);background:#fff0fa}
+.cover[data-cover-standard] .tile img,.cover[data-cover-standard] .start img{width:100%;height:100%;max-height:none;object-fit:contain;border-radius:0;filter:url(#street-l02-cover-sharp)}
+.cover[data-cover-standard] .cover-menu-art{display:block;position:absolute;top:102.98cqw;width:100%;height:auto;max-width:none;margin:0;pointer-events:none;z-index:1;filter:url(#street-l02-cover-sharp);mask-image:linear-gradient(to bottom,transparent,#000 1%,#000 98.8%,transparent)}
+.cover[data-cover-standard] .tile{background:transparent;overflow:visible;box-shadow:0 4px 7px #9f617333}
+.cover[data-cover-standard] .tile:active{background:#ff84c82a;filter:none;transform:none}
+.cover[data-cover-standard] .start{background:transparent;box-shadow:none;border-radius:999px}
+.cover[data-cover-standard] .start img{object-fit:cover;object-position:center}
+.cover[data-cover-standard] .tile:active,.cover[data-cover-standard] .start:active{transform:translateY(1px);filter:brightness(.96)}
+/* Approved lesson 2 cards: full-card audio, all four phrases visible. */
+.page .scene-frame{position:relative;isolation:isolate;width:100%;height:clamp(72px,16dvh,140px);flex:none;overflow:hidden;border:1px solid #edcbe7;border-radius:19px;box-shadow:0 3px 7px #b15a9b25;background:#f7dff0}
+.page .scene-frame::before{content:"";position:absolute;inset:-12px;background:var(--scene-back) center/cover no-repeat;filter:blur(12px);opacity:.7;z-index:-1}
+.page .scene-frame>.scene{display:block;width:100%;height:100%;margin:0;object-fit:contain;object-position:center;border:0;border-radius:0;box-shadow:none}
+.page[data-stage="0"] .scene-frame{height:clamp(65px,12dvh,108px)}
+.page[data-stage="1"] .scene-frame{display:none}
+.page .tap-line{display:block;width:100%;text-align:left;color:inherit;min-width:0}
+.page .tap-copy{display:grid;min-width:0;gap:1px}
+.page .tap-copy>span{display:block;overflow-wrap:anywhere}
+.page .tap-line:active,.page .tap-line.is-playing,.page .tone-row:active,.page .tone-row.is-playing{background:#f9d5ed;box-shadow:inset 0 2px 3px #a84a9533}
+.page .tone-list{display:grid;gap:7px}
+.page .tone-row{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:9px;padding:8px 10px;text-align:left;color:inherit;min-width:0}
+.page .tone-number{display:grid;place-items:center;aspect-ratio:1;border-radius:9px;color:white;font-size:17px;font-weight:800;background:linear-gradient(#ff79c7,#db0787)}
+.page .tone-row.selected{border-color:#e48cbe}
+.page .tone-row .tap-copy{border-left:2px solid #ecc0df;padding-left:9px}
+.page .tone-row .zh{font-size:clamp(18px,5.7vw,25px);line-height:1.12}
+.page .tone-row .pinyin,.page .tone-row .ru{font-size:clamp(11px,3.3vw,15px);line-height:1.15}
+.page .tone-instruction{margin:4px 0;font-size:12px}
+.page .tone-actions{gap:5px}
+.page .tone-actions .btn{min-height:34px;padding:4px 8px;font-size:12px}
+.page .tone-curve{display:block;width:100%;max-height:90px}
+@media(max-height:710px){.page .scene-frame{height:clamp(61px,13dvh,102px)}.page[data-stage="0"] .scene-frame{height:clamp(46px,8.5dvh,69px)}.page[data-stage="0"][data-vocab-first="1"] .scene-frame{display:none}.page .tone-row{padding:5px 8px;gap:6px}.page .tone-list{gap:4px}.page .tone-row .zh{font-size:clamp(17px,5.1vw,22px)}.page .tone-number{width:25px;font-size:15px}}
+</style><style>
+.page:is([data-stage="1"],[data-stage="3"])>.content{align-content:start;min-width:0}
+.pilot-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.pilot-tabs .btn{min-height:44px;padding:3px 1px;font-size:14px}
+.pilot-tabs .btn[aria-pressed="true"]{color:#fff;background:#a90c6a;border-color:#a90c6a}
+.pilot-pager{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;gap:6px}
+.pilot-pager .btn{font-size:21px;min-height:44px;padding:0}
+.pilot-pager strong{font-size:14px}
+@media(max-height:600px){.page[data-stage="3"]:has(.tone-curve) .tone-instruction{display:none}.page[data-stage="3"]:has(.tone-curve)>.content{gap:5px}}
+.pilot-rules{display:grid;gap:7px}
+.page[data-stage="1"] :is(.tap-line,.talk-turn) .zh,.page[data-stage="3"] .tone-row .zh{font-size:clamp(21px,6vw,27px)}
+.page[data-stage="1"] :is(.tap-line,.talk-turn) :is(.ru,.pinyin),.page[data-stage="3"] .tone-row :is(.ru,.pinyin){font-size:13px}
+.page[data-stage="3"] .tone-actions .btn{min-height:44px}
+.page[data-stage="3"] .tone-curve{max-height:85px}
+.page[data-stage="3"]:has(.tone-curve) .scene-frame{display:none}
+.page[data-stage="3"] details>summary{min-height:26px}
+@media(max-height:710px){
+ .page[data-stage="3"] .scene-frame{display:none}
+ .page:is([data-stage="1"],[data-stage="3"]) .nav .btn{min-height:44px}
+ .page[data-stage="3"] .tone-curve{max-height:73px}
+}
+</style><style>
+/* Compact lesson 2 conversation stage; retain the approved portrait proportions. */
+.page[data-stage="4"]{gap:clamp(4px,1dvh,9px);padding-top:5px}
+.page[data-stage="4"] .street-lesson-panda{display:flex;justify-content:center;align-items:center;width:100%;min-height:0}
+.page[data-stage="4"] .street-lesson-panda img{display:block;width:min(100%,420px);height:clamp(100px,20dvh,170px);object-fit:contain;object-position:center;border-radius:16px}
+.page[data-stage="4"]>.content{display:flex;flex-direction:column;gap:clamp(5px,1dvh,9px);margin-top:0;min-height:0}
+.page[data-stage="4"]>.content>.say{margin:0;padding:clamp(8px,1.4dvh,13px) clamp(10px,3vw,16px);min-height:0}
+.page[data-stage="4"]>.content>.say .zh{font-size:clamp(22px,6vw,31px);line-height:1.08}
+.page[data-stage="4"]>.content>.say .pinyin,.page[data-stage="4"]>.content>.say .ru{font-size:clamp(13px,3.5vw,17px);line-height:1.25}
+.page[data-stage="4"]>.content>p:not(.status){margin:0;font-size:clamp(13px,3.6vw,16px);line-height:1.3}
+@media(max-height:760px){.page[data-stage="4"] .street-lesson-panda img{height:clamp(86px,16dvh,124px)}.page[data-stage="4"]>.content>.say{padding-block:6px}}
+</style>
+<link rel="stylesheet" href="./assets/panda-street-call-standard-v1.css?v=6">
+<link rel="stylesheet" href="./assets/panda-street-call-rollout-v1.css?v=street-call-direct-v2">
+<script defer src="./assets/panda-street-call-motion-v1.js?v=6"></script>
+<script defer src="./assets/panda-street-call-rollout-v1.js?v=street-learned-hints-v3"></script>
+<main id="app"></main><script src="./assets/street-hsk2-content/lesson-2.js"></script><script>
+const lessonData=PandaStreetLessons[2],L=lessonData.legacy.L;
+L.builder.tasks.push({line:['我还没结婚。','Wǒ hái méi jiéhūn.','Я ещё не женат / не замужем.'],tokens:['结婚','我','没','还'],target:['我','还','没','结婚'],hint:'还没 — ещё не.'},{line:['这个不太方便说。','Zhège bú tài fāngbiàn shuō.','Об этом не очень удобно говорить.'],tokens:['说','方便','这个','不太'],target:['这个','不太','方便','说'],hint:'不太 + прилагательное — не очень.'});
+</script><script>window.streetL02={art:{},audio:{}};</script>
+<script src="./assets/panda-street-engine-v1.js"></script>
+<script src="./assets/panda-street-ui-v1.js"></script>
+<script src="./assets/street-hsk2-l02/art-1.js"></script>
+<script src="./assets/street-hsk2-l02/art-2.js"></script>
+<script src="./assets/street-hsk2-l02/art-3.js"></script>
+<script src="./assets/street-hsk2-l02/art-4.js"></script>
+<script src="./assets/street-hsk2-l02/audio-1.js"></script>
+<script src="./assets/street-hsk2-l02/audio-2.js"></script>
+<script src="./assets/street-hsk2-l02/audio-3.js"></script>
+<script src="./assets/street-hsk2-l02/audio-4.js"></script>
+<script>const {art,audio}=window.streetL02;
+const {createLessonConversation,assessChallenge,accepted,clean,reciprocalPattern}=(()=>{
+// Topic-specific dialogue, separate from ordinary Panda AI.
+const line=([zh,py,ru])=>({zh,py,ru});
+const clean=x=>String(x??'').trim().replace(/[\s，。！？、,.?!]/g,'');
+const opening=["对了，你哪年的？","Duì le, nǐ nǎ nián de?","Кстати, ты какого года?"];
+const relationship=['哦！那你有对象吗？','Ò! Nà nǐ yǒu duìxiàng ma?','А, понятно! Ну а у тебя есть пара?'];
+const salary=['那你一个月挣多少钱呢？','Nà nǐ yí ge yuè zhèng duōshao qián ne?','А сколько ты зарабатываешь в месяц?'];
+const OPEN=line(opening);
+const QUESTIONS=[OPEN,line(relationship),line(salary)];
+const transitions=[
+  [line(['好，那你有对象吗？','Hǎo, nà nǐ yǒu duìxiàng ma?','Хорошо, а у тебя есть пара?']),QUESTIONS[1]],
+  [line(['原来如此！那你一个月挣多少钱呢？','Yuánlái rúcǐ! Nà nǐ yí ge yuè zhèng duōshao qián ne?','Вот оно что! А сколько ты зарабатываешь в месяц?']),QUESTIONS[2]],
+];
+const END=line(['好，那下次再聊吧！','Hǎo, nà xiàcì zài liáo ba!','Хорошо, тогда поболтаем в следующий раз!']);
+const PRIVATE_END=line(['好啊，没关系！下次再聊吧。','Hǎo a, méi guānxi! Xiàcì zài liáo ba.','Хорошо, ничего страшного! Поболтаем в следующий раз.']);
+const SKIP_END=line(['好啊，那我们下次聊点别的吧！','Hǎo a, nà wǒmen xiàcì liáo diǎn bié de ba!','Хорошо, тогда в следующий раз поговорим о другом!']);
+const BACK=[line(["我零二年的。","Wǒ líng èr nián de.","Я 2002-го."]),line(['我还是单身呢。','Wǒ háishi dānshēn ne.','Я пока без пары (роль).']),line(['这个嘛，不太方便说。','Zhège ma, bú tài fāngbiàn shuō.','Ну, об этом не очень удобно говорить.'])];
+const normalize=s=>clean(s).replace(/^(?:(?:其实|反正|嗯|哦|哎呀|哎|啊|就是|这个嘛))+/,'').replace(/[啊呀呢嘛]+$/,'');
+const privateAnswer=s=>/^(?:我|这个)?(?:不太方便说|不方便说|不想说|不想回答|可以不回答吗|能不回答吗|不回答|保密|这是秘密)$/.test(s);
+const changeTopic=s=>/^(?:别问了|别问|聊聊别的吧|聊点别的吧|换个话题吧)$/.test(s);
+const reciprocalPattern=/(?:那(?:么)?)?你呢$/;
+const directQuestions=[/^(?:那)?你(?:多大(?:了|呀|啊)?|是哪年出生的|哪年的)$/, /^(?:那)?你有(?:对象|女朋友|男朋友)吗$/, /^(?:那)?你(?:一个月)?(?:挣|赚)多少钱(?:呢|啊)?$|^(?:那)?你工资多少$/];
+function accepted(s,i){
+ const n=normalize(s);
+ if(privateAnswer(n))return true;
+ if(i===0){
+ const age=n.match(/^(?:我)?(?:今年|现在)?(?:已经|才|刚满|刚)?(?:是)?([零〇一二两三四五六七八九十百\d]{1,4})岁(?:了)?$/);
+ if(age){const v=age[1];if(/^\d+$/.test(v))return Number(v)>=1&&Number(v)<=120;return /^(?:[一二两三四五六七八九]|[一二两三四五六七八九]?十[一二三四五六七八九]?|一百(?:零[一二三四五六七八九]|一十[一二三四五六七八九]?|二十)?)$/.test(v);}
+ return /^(?:我)?(?:是)?(?:[零〇一二两三四五六七八九\d]{2}|[零〇一二两三四五六七八九\d]{4})年(?:出生)?(?:的)?$/.test(n);
+ }
+ if(i===1&&/^(?:我)?(?:暂时|目前|现在)?(?:没有对象|没有女朋友|没有男朋友|单身(?:呢)?|已婚|已经结婚了|离婚了|有对象了|有女朋友了|有男朋友了)$/.test(n))return true;
+ if(i===2&&/^(?:我(?:的)?)?(?:每个月|一个月)?(?:大概|差不多|不到|超过)?(?:挣|赚|收入是?|工资是?)(?:大概|差不多|不到|超过)?[零〇一二两三四五六七八九十百千万\d]+(?:块|元)(?:钱)?$/.test(n))return true;
+ 
+ if(i===1)return /^(?:我)?(?:还)?(?:有|没有)(?:对象|女朋友|男朋友)?$|^(?:我)?(?:现在)?(?:还)?是?单身(?:呢)?$|^(?:我)?(?:还)?没结婚$|^(?:我)?结婚了$|^(?:我)?有(?:对象|女朋友|男朋友)不过(?:我|我们)?还没结婚$/.test(n);
+ return /^(?:我(?:的)?)?(?:一个月)?(?:挣|赚|工资是?)[零〇一二两三四五六七八九十百千万\d]+(?:块|元)?$/.test(n);
+}
+function createLessonConversation(){
+ let i=0,prompt=OPEN,ended=false,turns=0,facts=[];
+ return {reset(){i=0;prompt=OPEN;ended=false;turns=0;facts=[];return OPEN},getState(){return {prompt,turns,ended}},summary(){return facts.slice()},
+ canReply(raw){if(ended)return false;let s=clean(raw);if(!s)return false;if(/^(?:再见|拜拜|下次聊)$/.test(s)||changeTopic(normalize(s)))return true;if(/^(?:那(?:么)?)?你呢$/.test(s)||directQuestions.some(re=>re.test(s)))return true;return accepted(s.replace(reciprocalPattern,''),i);},
+ reply(raw){
+ let s=clean(raw);
+ if(ended)return {kind:'ended',message:'Разговор завершён.'};
+ if(!s)return {kind:'empty',message:'Напиши ответ по-китайски.',prompt};
+ if(/^(?:再见|拜拜|下次聊)$/.test(s)||changeTopic(normalize(s))){ended=true;return {kind:'end',panda:SKIP_END,accepted:true};}
+ if(/^(?:那(?:么)?)?你呢$/.test(s))return {kind:'question',panda:BACK[i],prompt,accepted:true,message:'Встречный вопрос принят.'};
+ const questionIndex=directQuestions.findIndex(re=>re.test(s));
+ if(questionIndex>=0)return {kind:'question',panda:BACK[questionIndex],prompt,accepted:true,message:'Встречный вопрос принят.'};
+ const reciprocal=reciprocalPattern.test(s);
+ if(reciprocal)s=s.replace(reciprocalPattern,'');
+ if(!accepted(s,i))return {kind:'clarify',prompt,accepted:false,message:'Не удалось уверенно понять ответ. Используй подсказку или вежливо откажись.'};
+ const back=BACK[i],privateReply=privateAnswer(normalize(s));
+ // Never infer relationship, salary, age or a refusal from an acknowledgement alone.
+ facts.push({zh:s+'。',py:'',ru:privateReply?'Ученик предпочёл не отвечать.':'Подтверждённый ответ ученика'});
+ turns++;
+ if(i===2){ended=true;return {kind:'end',panda:privateReply?PRIVATE_END:END,accepted:true,message:'Ответ принят.',...(reciprocal?{reciprocal:back}:{})}}
+ prompt=transitions[i][i===0?(privateReply?0:1):(privateReply?1:0)];i++;
+ return {kind:'answer',panda:prompt,prompt,accepted:true,message:'Ответ принят.',...(reciprocal?{reciprocal:back}:{})}
+ }};
+}
+function assessChallenge(raw){let s=clean(raw),reciprocal=reciprocalPattern.test(s);if(reciprocal)s=s.replace(reciprocalPattern,'');const mood=accepted(s,0);return {mood,reciprocal,reason:false,unknown:mood?[]:[s],complete:mood&&reciprocal}}
+function recapChallenge(raw){const a=assessChallenge(raw);return a.mood?[{zh:clean(raw).replace(reciprocalPattern,'')+'。',py:'',ru:'Подтверждённый ответ ученика'}]:[];}
+const CALL_LINES=[...QUESTIONS,...transitions.flat(),...BACK,END,PRIVATE_END,SKIP_END].filter((v,i,a)=>a.findIndex(x=>x.zh===v.zh)===i);
+
+return {createLessonConversation,assessChallenge,accepted,clean,reciprocalPattern};})();
+const STREET_DIALOGUE=lessonData.legacy.dialogue;
+const $=(s)=>document.querySelector(s), A=$('#app');
+const esc=s=>String(s??'').replace(/[<>&"']/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[x]);
+const names=['Новые слова','Разговорные фразы','Аудирование','Произношение и тоны','Диалог с пандой','Конструктор предложений','Street Challenge','Моя история и итоги'];
+const normalizeClip=s=>PandaStreetEngine.normalize(s);
+const clip=s=>audio[normalizeClip(s)];
+let st=-1,page=0,mode='',status='',selected=[],audioPlayer=null,recognizer=null,ring=null,timer=null,run=0,call=null,callLine=null,callReciprocal=null,heardPage=-1;
+const examTasks=lessonData.exam;
+const EXAM_VERSION=1;
+const key='panda-street-l02-compact-pilot-v1';let progress={listening:{},builder:{},challenge:false,challengeTopics:{},story:'',finished:false};
+try{progress={...progress,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}
+if(!progress.challengeTopics||typeof progress.challengeTopics!=='object')progress.challengeTopics={};if(progress.challenge===true)progress.challengeTopics[0]=true;
+progress.listening=progress.listening&&typeof progress.listening==='object'?progress.listening:{};progress.builder=progress.builder&&typeof progress.builder==='object'?progress.builder:{};
+progress.exam=PandaStreetEngine.restoreExam(progress.exam,EXAM_VERSION,examTasks);
+for(const k of ['vocab','grammar','tones'])progress[k]=progress[k]&&typeof progress[k]==='object'?progress[k]:{};progress.toneDeferred=progress.toneDeferred===true;
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(progress))}catch{}};
+const recordable=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+const img=(file,alt='',cls='')=>'<img class="'+cls+'" src="'+art[file]+'" alt="'+esc(alt)+'">';
+const b=(label,action,cls='',data='',disabled=false)=>'<button type="button" class="btn '+cls+'" data-action="'+action+'" data-val="'+esc(data)+'"'+(disabled?' disabled':'')+'>'+esc(label)+'</button>';
+const speaker=s=>'<button type="button" class="btn audio" title="Прослушать" aria-label="Прослушать: '+esc(s)+'" data-action="audio" data-val="'+esc(s)+'"'+(clip(s)?'':' disabled')+'>🔊</button>';
+const legacyLine=(x,cls='')=>'<div class="say card '+cls+'"><div><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span></div>'+speaker(x[0])+'</div>';
+const tapLine=(x,cls='')=>'<button type="button" class="say card tap-line '+cls+'" data-action="audio" data-val="'+esc(x[0])+'" aria-label="Прослушать: '+esc(x[0])+'"'+(clip(x[0])?'':' disabled')+'><span class="tap-copy"><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span></span></button>';
+const line=(x,cls='')=>st===4&&mode?legacyLine(x,cls):tapLine(x,cls);
+const p=s=>'<p class="note">'+esc(s)+'</p>';
+const pageNav=(index,count)=>'<div class="actions">'+b('‹','pager','',-1,index===0)+'<strong>'+String(index+1)+' / '+count+'</strong>'+b('›','pager','',1,index===count-1)+'</div>';
+const msg=s=>{status=s;const t=document.querySelector('#street-shared-feedback')||$('#status');if(t)t.textContent=s};
+function stop(){run++;heardPage=-1;clearTimeout(timer);if(audioPlayer){audioPlayer.pause();audioPlayer=null}if(recognizer){try{recognizer.abort()}catch{}recognizer=null}if(ring){try{ring.close()}catch{}ring=null}navigator.vibrate?.(0)}
+function playSeq(lines,onComplete=null){if(audioPlayer)audioPlayer.pause();const id=++run;const files=lines.map(clip);if(!files.length||files.some(x=>!x)){msg('Для этой реплики нет отдельной записи.');onComplete?.(false);return}const play=i=>{if(id!==run)return;if(i>=files.length){audioPlayer=null;onComplete?.(true);return}const a=audioPlayer=new Audio('data:audio/mpeg;base64,'+files[i]);if(mode==='active'&&st===4&&window.PandaStreetSharedCall.running()&&!window.PandaStreetSharedCall.ownAudio(a)){audioPlayer=null;onComplete?.(true);return}const fail=()=>{if(id===run){msg('Не удалось воспроизвести запись.');onComplete?.(false)}};a.onended=()=>play(i+1);a.onerror=fail;a.play().catch(fail)};play(0)}
+let callOrigin=4;
+function go(n){const origin=st;window.PandaStreetSharedCall?.dispose();cancelExamMedia();stop();st=n;page=0;mode='';selected=[];call=null;callReciprocal=null;status='';if(n===4&&origin!==4&&window.PandaStreetSharedCall){callOrigin=origin;window.PandaStreetSharedCall.start();mode='incoming';}render();window.scrollTo(0,0)}
+// Matches the approved Lesson 1 atlas (941×1672). Percent coordinates are [x,y,width,height].
+const streetCoverStandard=Object.freeze({ratio:[941,1672],tiles:[[2.9,52.4,45.8,8.5],[50.8,52.4,46.6,8.5],[2.9,61.7,45.8,8.4],[50.8,61.7,46.6,8.4],[2.9,70.8,45.8,8.5],[50.8,70.8,46.6,8.5],[2.9,80,45.8,8.5],[50.8,80,46.6,8.5]],start:[4.0,90.3,92.0,8.0]});
+const coverBox=([x,y,w,h])=>'--cover-x:'+x+'%;--cover-y:'+((y*1672+9600)/1768)+'%;--cover-w:'+w+'%;--cover-h:'+(h*1672/1768)+'%';
+function cover(){if(globalThis.PandaStreetUnifiedCover)return '<div class="pc-host">'+globalThis.PandaStreetUnifiedCover.render(2)+'</div>';
+ const sharpen='<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="street-l02-cover-sharp" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -0.07 0 -0.07 1.28 -0.07 0 -0.07 0" divisor="1" edgeMode="duplicate" preserveAlpha="true"/></filter></defs></svg>';
+ const header=img('top','Panda Street HSK2. Китайский для общения. Урок 2','cover-top');
+ const hero='<div class="cover-hero"><span class="pill">ЖИВОЙ КИТАЙСКИЙ</span><div class="topic"><h1 lang="zh-Hans">'+L.title[0]+'</h1><span class="cover-pinyin" lang="zh-Latn">'+L.title[1]+'</span><p>'+L.title[2]+'</p></div>'+img('s0','Панда и девушка беседуют за чаем на террасе с видом на горы','cover-art')+'</div>';
+ const menuArt=art.coverTiles;
+ const tiles=(menuArt?img('coverTiles','','cover-menu-art'):'')+'<div class="tiles">'+names.map((x,i)=>'<button type="button" class="tile" data-action="go" data-val="'+i+'" style="'+coverBox(streetCoverStandard.tiles[i])+'" aria-label="'+esc(x)+'">'+(menuArt?'':img('tile'+i))+'</button>').join('')+'</div>';
+ return '<div class="cover" data-cover-standard="street-hsk2-941x1768-v2"><div class="cover-frame">'+sharpen+'<a class="course-return" href="./panda-street-hsk2-course.html?view=map" aria-label="Назад ко всем урокам" title="Все уроки">←</a>'+header+hero+tiles+'<button type="button" class="start" data-action="go" data-val="0" style="'+coverBox(streetCoverStandard.start)+'" aria-label="Начать урок">'+img('start')+'</button></div></div>';
+}
+const sectionTitles=['Личные вопросы','Я 99-го, а ты?','Пойми на слух','Повтори как в разговоре','Разговор с пандой','Собери фразу','Ответь по-китайски','Что запомнилось?'];
+function header(action,data,step){
+ return '<header class="top street-header">'+b('‹',action,'street-back',data).replace('type="button"','type="button" aria-label="Назад"')+'<div class="street-brand"><img src="./street-hsk2-lesson1-preview/assets/lesson-brand-v233.webp" alt=""><div><b>Panda Street<i>HSK2</i></b><small>Китайский для общения</small></div></div><span class="count">Урок 2 · '+step+'/8</span></header>';
+}
+const fill=step=>'<div class="bar" role="progressbar" aria-label="Этап урока" aria-valuenow="'+step+'" aria-valuemax="8"><i style="width:'+(step*12.5)+'%"></i></div>';
+const heading=(name,headline,sub='')=>'<div class="stage-title"><span class="pill">'+esc(name.toUpperCase())+'</span><h1 class="headline">'+esc(headline)+'</h1>'+(sub?'<p class="stage-subtitle">'+esc(sub)+'</p>':'')+'</div>';
+function layout(body){
+  const batch=st===0&&mode!=='vocabCheck'?vocabPages[page]:null;
+ const sub=!batch?'':page>=topicPageCount?'Живая речь · '+(page===topicPageCount?'Частые частицы':speakingGroups[page-topicPageCount-1][0]):'Слова '+(page*4+1)+'–'+(page*4+batch.length)+(page===0?' · Нажми на карточку':'');
+ return '<div class="page" data-stage="'+st+'" data-vocab-first="'+(st===0&&page===0?'1':'0')+'">'+header('go',-1,st+1)+fill(st+1)+heading(names[st],sectionTitles[st],sub)+(st===4?'<div class="street-lesson-panda"><img src="./assets/panda-street-call-active-approved.webp" alt="Панда в чёрной кожаной куртке и золотых очках"></div>':'<div class="scene-frame" style="--scene-back:url(&quot;'+esc(art['s'+(st+1)]||'')+'&quot;)">'+img('s'+(st+1),'','scene')+'</div>')+'<div class="content">'+body+'<p class="status" id="status" role="status">'+esc(status)+'</p></div><nav class="nav" aria-label="Навигация">'+b('← Назад','go','',st-1)+nextLessonButton()+'</nav></div>';
+}
+const spokenBits=[
+ ['那','nà','ну, тогда','那你呢？'],
+ ['啊','a','согласие, удивление','好啊！'],
+ ['呀','ya','смягчает вопрос','你多大呀？'],
+ ['呢','ne','а …? / а дальше?','然后呢？']
+];
+const wordCard=x=>{
+ const example=x[3],source=example||x[0];
+ return '<button type="button" class="word-card'+(example?' word-card--particle':'')+'" data-action="audio" data-val="'+esc(source)+'" aria-label="'+esc((example?'Прослушать пример: ':'Прослушать: ')+source)+'"'+(clip(source)?'':' disabled')+'><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span>'+(example?'<span class="speech-example" lang="zh-Hans">'+esc(example)+'</span>':'')+'</button>';
+};
+const words=[...L.words,...(L.extraWords??[])];
+const speakingGroups=[["Реакции",[["哦","ò","а, понятно","哦，原来如此。"],["嗯","èn","м-м; пауза перед ответом","嗯，不太方便说。"],["哎","āi","эй; привлекает внимание","哎，你有对象吗？"],["哇","wā","ого!","哇，真的啊？"]]],["Частицы в конце",[["吗","ma","делает фразу вопросом","你有对象吗？"],["吧","ba","мягко предлагает","聊聊别的吧。"],["嘛","ma","ну ведь; подчёркивает очевидное","这很正常嘛。"],["呗","bei","ну и ладно (разг.)","那就不说呗。"]]],["Связки в разговоре",[["对了","duìle","кстати","对了，你多大了？"],["然后","ránhòu","потом, затем","然后。"],["那么","nàme","тогда, в таком случае","那么，你多大了？"],["原来如此","yuánlái rúcǐ","вот оно что","原来如此。"]]],["Оттенки смысла",[["其实","qíshí","на самом деле","其实我还是单身。"],["不过","búguò","но, однако","我有对象，不过还没结婚。"],["就是","jiùshì","просто, дело в том, что…","就是不太方便说。"],["反正","fǎnzhèng","всё равно, в любом случае","反正我现在还是单身。"]]]];
+const topicPages=Array.from({length:Math.ceil(words.length/4)},(_,i)=>words.slice(i*4,i*4+4));
+const topicPageCount=topicPages.length;
+const vocabPages=[...topicPages,spokenBits,...speakingGroups.map(([,items])=>items)];
+const vocabNav=()=>'<div class="actions vocab-pager">'+b('‹','pager','',-1,page===0)+'<strong>'+String(page+1)+' / '+vocabPages.length+'</strong>'+b('›','pager','',1,page===vocabPages.length-1)+b(page>=topicPageCount?'← К теме':'Живая речь →','vocabJump','vocab-jump',page>=topicPageCount?0:topicPageCount)+'</div>';
+const phraseRows=L.phrases.slice(4);
+const corePhraseKeys=new Set(['你多大了？','你有女朋友吗？','我没有女朋友。','我还是单身。','你一个月挣多少钱？','不太方便说。','你呢？']);
+const corePhrases=phraseRows.filter(x=>corePhraseKeys.has(x[0]));
+const extraPhrases=phraseRows.filter(x=>!corePhraseKeys.has(x[0]));
+const toneRows=lessonData.tones.map(t=>[t.zh,t.py,t.ru]);
+// Older versions stored the four dialogue lines by index, not by phrase.
+if(progress.toneVersion!==2){progress.tones=progress.tones[0]===true?{0:true}:{};progress.toneVersion=2;save();}
+const vocabPractice=[...lessonData.practice.vocabIndices,...L.words.map((_,i)=>i).filter(i=>!lessonData.practice.vocabIndices.includes(i))].map(i=>L.words[i]),grammarPractice=lessonData.practice.grammar;
+let quizPage=0;
+function practiceOptions(index){return [index,(index+3)%vocabPractice.length,(index+5)%vocabPractice.length].sort((a,b)=>((a*3+index)%vocabPractice.length)-((b*3+index)%vocabPractice.length));}
+function practicePage(kind){const vocab=kind==='vocab',items=vocab?vocabPractice:grammarPractice,records=progress[kind],index=items.findIndex((_,i)=>records[i]!==true);if(index<0)return '<div class="card">'+p('✓ Все '+items.length+' заданий выполнены.')+b('К материалам','practiceBack','primary')+'</div>';quizPage=index;const q=items[index];let opts,body;if(vocab){opts=practiceOptions(index).map(i=>items[i][2]);body='<button type="button" class="say card tap-line" data-action="audio" data-val="'+esc(q[0])+'" aria-label="Прослушать: '+esc(q[0])+'"><span class="zh">'+esc(q[0])+'</span></button>'+p('Выбери перевод.');}else{opts=q.choices;body=p(q.pattern+' · '+q.note)+line(q.example)+p(q.q);}return '<div class="card"><strong>'+ (vocab?'Проверка слов':'Грамматика')+' · '+(index+1)+' / '+items.length+'</strong>'+body+PandaStreetUI.choices(opts,(x,i)=>b(x,'practiceAnswer','choice',i)) +b('К материалам','practiceBack')+'</div>';}
+function practiceCorrect(kind,index,answer){const items=kind==='vocab'?vocabPractice:grammarPractice;if(index<0||index>=items.length)return false;return kind==='vocab'?practiceOptions(index)[answer]===index:answer===items[index].correct;}
+const challengePrompts=[L.question,['你有对象吗？','Nǐ yǒu duìxiàng ma?','У тебя есть пара?'],['你一个月挣多少钱？','Nǐ yí ge yuè zhèng duōshao qián?','Сколько ты зарабатываешь в месяц?']];
+const challengeHints=['我九九年的，你呢？','我还是单身，你呢？','这个不太方便说，你呢？'];
+const challengeDone=()=>[0,1,2].every(i=>progress.challengeTopics?.[i]===true);
+const listenKey=i=>i===0?'birth-chat-v1':String(i);
+const builderKey=i=>i===0?'birth-chat-v1':String(i);
+const listeningComplete=()=>PandaStreetEngine.completed(L.listeningExercises,progress.listening,listenKey);
+const builderComplete=()=>PandaStreetEngine.completed(L.builder.tasks,progress.builder,builderKey);
+const vocabComplete=()=>PandaStreetEngine.completed(vocabPractice,progress.vocab,i=>i);
+const grammarComplete=()=>PandaStreetEngine.completed(grammarPractice,progress.grammar,i=>i);
+const toneComplete=()=>PandaStreetEngine.completed(toneRows,progress.tones,i=>i);
+function missingLesson(){return PandaStreetEngine.missing([[vocabComplete(),0,'Проверка слов'],[grammarComplete(),1,'Грамматика'],[listeningComplete(),2,'Аудирование'],[toneComplete()||progress.toneDeferred===true,3,'Практика произношения'],[builderComplete(),5,'Конструктор'],[challengeDone(),6,'Street Challenge'],[progress.exam?.passed===true,7,'Итоговый экзамен']]);}
+function stageBlocked(){return (st===0&&!vocabComplete())||(st===1&&!grammarComplete())||(st===2&&!listeningComplete())||(st===3&&!toneComplete()&&!progress.toneDeferred)||(st===5&&!builderComplete())||(st===6&&!challengeDone())||(st===7&&!progress.finished&&missingLesson().length>0);}
+function nextLessonButton(){return b(st===7?(progress.finished?'Следующий урок →':'Завершить урок'):'Далее →',st===7?'finish':'next','primary',st+1,stageBlocked());}
+function syncNext(){const el=A.querySelector('[data-action="next"],[data-action="finish"]');if(el)el.disabled=stageBlocked();}
+const hints=[[["我九九年的，你呢？","Wǒ jiǔjiǔ nián de, nǐ ne?","Я 99-го, а ты?"],["我零二年的。","Wǒ líng’èr nián de.","Я 2002-го года."],["我九九年的。","Wǒ jiǔjiǔ nián de.","Я 99-го года."],["我二十四岁。","Wǒ èrshísì suì.","Мне 24 года."],["这个不太方便说。","Zhège bú tài fāngbiàn shuō.","Мне не очень удобно об этом говорить."]],[["我没有女朋友。","Wǒ méiyǒu nǚpéngyou.","У меня нет девушки."],["我还没结婚。","Wǒ hái méi jiéhūn.","Я ещё не женат / не замужем."],["我还是单身呢。","Wǒ háishi dānshēn ne.","Я пока один / одна."],["这个不太方便说。","Zhège bú tài fāngbiàn shuō.","Мне не очень удобно об этом говорить."]],[["我一个月挣五千块。","Wǒ yí ge yuè zhèng wǔqiān kuài.","Я зарабатываю 5 000 юаней в месяц."],["不太方便说。","Bú tài fāngbiàn shuō.","Не очень удобно говорить."],["可以不回答吗？","Kěyǐ bù huídá ma?","Можно не отвечать?"],["这个嘛，不太方便说。","Zhège ma, bú tài fāngbiàn shuō.","Ну, об этом не очень удобно говорить."]]].map(group=>group.map(([zh,py,ru])=>[zh,py,ru,!!clip(zh)]));
+const examProfile=PandaStreetUI.makeProfile('lesson2');
+let examHeard=-1,examAudioFailed=-1,examRec=null,examStream=null,examEpoch=0,examPending=false,examUrl=null,examRecognition=null,examFeedback='',examCurve='';
+function cancelExamMedia(){examEpoch++;examHeard=-1;examAudioFailed=-1;examPending=false;if(examRec){try{examRec.onstop=null;examRec.stop()}catch{}examRec=null}examStream?.getTracks().forEach(t=>t.stop());examStream=null;if(examUrl){URL.revokeObjectURL(examUrl);examUrl=null}if(examRecognition){try{examRecognition.abort()}catch{}examRecognition=null}examFeedback='';examCurve='';}
+function examReport(){return PandaStreetUI.examReport(examTasks,progress.exam.results,examProfile);}
+function examBody(){const e=progress.exam,q=examTasks[e.index];if(!q)return examReport();let out='<div class="card">'+PandaStreetUI.examHeader(q,e.index,examTasks.length,examProfile);
+ if(q.choices)out+=PandaStreetUI.choiceExercise(q,examProfile,{heard:examHeard===e.index,failed:examAudioFailed===e.index});
+ if(q.kind==='build')out+=PandaStreetUI.builderExercise(q,e.pieces,examProfile);
+ if(q.kind==='pronounce')out+='<button type="button" class="say card tap-line" data-action="examModel" aria-label="Прослушать: '+esc(q.zh)+'"><span class="tap-copy"><span class="zh">'+esc(q.zh)+'</span><span class="pinyin">'+esc(q.py)+'</span></span></button><div class="actions">'+b('🎙 Записать','examRecord','primary','',examPending||!!examRec)+b('■ Стоп','examStop','','',!examRec)+b('▶ Себя','examReplay','','',!examUrl)+'</div>'+p(examFeedback||'Запиши фразу. Оценка тонов пока недоступна.')+(examCurve?'<svg viewBox="0 0 320 110" role="img" aria-label="Кривые высоты голоса без оценки тонов">'+examCurve+'</svg>':'')+b('Дальше · запись выполнена','examPractice','primary','',!examCurve)+'<details><summary>Микрофон недоступен</summary>'+b('Пропустить без оценки','examDefer')+'</details>';
+ if(q.kind==='talk')out+='<button type="button" class="say card tap-line" data-action="examModel" aria-label="Прослушать: '+esc(q.zh)+'"><span class="zh">'+esc(q.zh)+'</span></button>'+p('Можно назвать вымышленный год или вежливо отказаться отвечать. Личные данные не нужны.')+'<textarea id="exam-answer" class="response" rows="2" placeholder="Ответ по-китайски"></textarea><div class="actions">'+b('🎙 Говорить','examMic','','',!recordable())+b('Проверить','examTalk','primary')+'</div>'+p('Проверяется смысл ответа, не тоны. Голосовой ввод использует службу распознавания браузера.');
+ return out+'</div>';}
+function examFinish(result){if(!PandaStreetEngine.finishExam(progress.exam,examTasks,result))return;cancelExamMedia();save();status='';render();}
+function examWrong(){progress.exam.errors[progress.exam.index]=true;save();msg('Пока неверно. Попробуй ещё раз.');}
+function examCorrect(){examFinish(PandaStreetEngine.firstResult(progress.exam.errors,progress.exam.index));msg('✓ Ответ принят.');}
+async function examVoice(blob){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const ctx=new AC();try{const buf=await ctx.decodeAudioData(await blob.arrayBuffer());const mod=await import('./street-hsk2-lesson1-preview/assets/panda-street-syllable-feedback-v2.mjs');return {voice:mod.trackVoice(buf),mod}}finally{await ctx.close().catch(()=>{})}}
+async function startExamRecord(){const practice=st===3,recordStage=st,recordPage=page;if(examPending||examRec||(!practice&&(st!==7||examTasks[progress.exam.index]?.kind!=='pronounce')))return;const current=()=>st===recordStage&&(!practice||page===recordPage);stop();const token=++examEpoch;examPending=true;examCurve='';if(examUrl){URL.revokeObjectURL(examUrl);examUrl=null}render();let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(token!==examEpoch||!current()){stream.getTracks().forEach(t=>t.stop());return}examStream=stream;const rec=new MediaRecorder(stream),chunks=[];examRec=rec;examPending=false;rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());if(token!==examEpoch)return;examRec=null;examStream=null;examPending=true;examFeedback='Анализ записи…';render();try{const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'}),user=await examVoice(blob);if(token!==examEpoch||!current())return;if(!user?.voice)throw Error('no voice');const path=(v,y,color)=>{const a=v?.frames?.filter(f=>Number.isFinite(f.st))||[];return a.length>1?'<path d="'+user.mod.contourPath(v.frames,a[0].t,a.at(-1).t,{x:6,width:308,y,scale:2.4,smooth:true})+'" stroke="'+color+'" stroke-width="2.4" fill="none"/>':''};const learner=path(user.voice,85,'#b64e09');if(!learner)throw Error('no contour');let model=null;try{const zh=practice?toneRows[recordPage][0]:examTasks[progress.exam.index].zh,res=await fetch('data:audio/mpeg;base64,'+clip(zh));model=await examVoice(await res.blob())}catch{}if(token!==examEpoch||!current())return;examCurve=path(model?.voice,30,'#8743b3')+learner;examUrl=URL.createObjectURL(blob);examFeedback=model?.voice?'Фиолетовый — образец; оранжевый — твой голос. Тоны не оценены.':'Запись выполнена. Эталонная кривая недоступна.';}catch{if(token===examEpoch)examFeedback='Не удалось выделить голос. Повтори запись.'}finally{if(token===examEpoch){examPending=false;render()}}};rec.start();examFeedback='Запись идёт…';render();setTimeout(()=>{if(examRec===rec&&rec.state==='recording')rec.stop()},8000)}catch{stream?.getTracks().forEach(t=>t.stop());if(token===examEpoch){examRec=null;examPending=false;examFeedback='Микрофон недоступен. Повтори или пропусти без оценки.';render()}}}
+function examMic(){if(examRecognition)return;const R=recordable();if(!R)return;try{const rec=new R(),token=examEpoch;examRecognition=rec;rec.lang='zh-CN';rec.interimResults=false;rec.onresult=e=>{if(examRecognition===rec&&token===examEpoch&&st===7){const a=$('#exam-answer');if(a)a.value=e.results[0][0].transcript;msg('Проверь распознанный текст и отправь.')}};rec.onend=()=>{if(examRecognition===rec)examRecognition=null};rec.onerror=()=>msg('Не удалось распознать речь.');rec.start()}catch{examRecognition=null;msg('Микрофон недоступен.')}}
+function handleExam(a,n){if(st!==7)return;const e=progress.exam,q=examTasks[e.index];
+ if(a==='examRetry'){cancelExamMedia();stop();progress.exam=PandaStreetEngine.newExam(EXAM_VERSION);save();render();return}
+ if(!q)return;
+ if(a==='examAudio'&&q.kind==='listen'){const i=e.index;examHeard=-1;A.querySelectorAll('[data-action="examChoice"]').forEach(x=>x.disabled=true);playSeq([q.audio],ok=>{if(st!==7||progress.exam.index!==i)return;if(ok){examHeard=i;examAudioFailed=-1;render()}else{examAudioFailed=i;render();msg('Аудио недоступно.')}});return}
+ if(a==='examDefer'&&((q.kind==='listen'&&examAudioFailed===e.index)||q.kind==='pronounce')){examFinish('deferred');return}
+ if(a==='examChoice'&&q.choices){if(q.kind==='listen'&&examHeard!==e.index)return;if(n===q.correct)examCorrect();else examWrong();return}
+ if(q.kind==='build'){if(a==='examPick'&&Number.isInteger(n)&&n>=0&&n<q.pieces.length&&!e.pieces.includes(n)&&e.pieces.length<q.target.length){e.pieces.push(n);render()}if(a==='examClear'){e.pieces=[];render()}if(a==='examBuild'){if(PandaStreetEngine.matchTokens(q.pieces,e.pieces,q.target))examCorrect();else examWrong()}return}
+ if(a==='examModel'&&(q.kind==='pronounce'||q.kind==='talk')){if(!examRec&&!examPending)playSeq([q.zh]);return}
+ if(q.kind==='pronounce'){if(a==='examRecord')startExamRecord();if(a==='examStop'&&examRec?.state==='recording')examRec.stop();if(a==='examReplay'&&examUrl&&!examRec&&!examPending){stop();audioPlayer=new Audio(examUrl);audioPlayer.play().catch(()=>msg('Не удалось воспроизвести запись.'))}if(a==='examPractice'&&examCurve)examFinish('practice');return}
+ if(q.kind==='talk'){if(a==='examMic')examMic();if(a==='examTalk'){const t=$('#exam-answer')?.value?.trim();if(!t){msg('Сначала введи ответ.');return}if(examRecognition){try{examRecognition.abort()}catch{}examRecognition=null}if(assessChallenge(t).complete)examCorrect();else examWrong()}}
+}
+
+const pilotPages=[
+ ...Array.from({length:Math.ceil(STREET_DIALOGUE.length/2)},(_,i)=>({label:'Разговор · '+(i+1)+'/'+Math.ceil(STREET_DIALOGUE.length/2),kind:'talk',from:i*2,to:i*2+2})),
+ ...Array.from({length:Math.ceil(corePhrases.length/2)},(_,i)=>({label:'Главные фразы · '+(i+1)+'/'+Math.ceil(corePhrases.length/2),kind:'core',from:i*2,to:i*2+2})),
+ ...Array.from({length:Math.ceil(extraPhrases.length/2)},(_,i)=>({label:'Дополнительные фразы · '+(i+1)+'/'+Math.ceil(extraPhrases.length/2),kind:'extra',from:i*2,to:i*2+2})),
+ {label:'Грамматика',kind:'rules'}
+];
+const pilotPager=(action,i,count,label)=>'<div class="pilot-pager" aria-label="'+esc(label)+'">'+
+ b('‹',action,'',i-1,i===0).replace('type="button"','type="button" aria-label="Предыдущий экран"')+
+ '<strong tabindex="-1" aria-live="polite">'+esc(label)+'</strong>'+
+ b('›',action,'',i+1,i===count-1).replace('type="button"','type="button" aria-label="Следующий экран"')+'</div>';
+function pilotPhrasePage(){
+ const group=pilotPages[page]||pilotPages[0];
+ const tabs='<div class="pilot-tabs" aria-label="Разделы фраз">'+[
+  ['Диалог',0,'talk'],['Главные',pilotPages.findIndex(x=>x.kind==='core'),'core'],['Ещё',pilotPages.findIndex(x=>x.kind==='extra'),'extra'],['Правила',pilotPages.length-1,'rules']
+ ].map(([label,num,k])=>b(label,'phrasePage','',num).replace('type="button"','type="button" aria-pressed="'+String(group.kind===k)+'"')).join('')+'</div>';
+ let inner='';
+ if(group.kind==='talk'){
+  inner='<div class="talk-lines">'+STREET_DIALOGUE.slice(group.from,group.to).map((x,i)=>'<button type="button" class="talk-turn card" data-action="audio" data-val="'+esc(x[0])+'" aria-label="Прослушать: '+esc(x[0])+'"'+(clip(x[0])?'':' disabled')+'><span class="talk-role">'+((group.from+i)%2?'Собеседник':'Панда')+'</span><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span></button>').join('')+'</div>'+b('▶ Слушать весь разговор','listenModel','primary');
+ }else if(group.kind==='rules'){
+  inner='<div class="card pilot-rules">'+p('有 / 没有 — иметь / не иметь. 我没有女朋友。 — У меня нет девушки.')+p('还没 + действие — ещё не. 我还没结婚。 — Я ещё не женат / не замужем.')+p('Вопрос с 哪年 — какого года; 你呢？ — а ты?')+'</div>';
+ }else{inner=(group.kind==='core'?corePhrases:extraPhrases).slice(group.from,group.to).map(x=>line(x)).join('')}
+ return tabs+pilotPager('phrasePage',page,pilotPages.length,group.label)+inner+b(grammarComplete()?'✓ Грамматика пройдена':'Проверить грамматику · 3 задания','grammarCheck');
+}
+
+function render(){
+if(st<0){A.innerHTML=cover();return}
+let body='';
+if(st===0){
+ if(mode==='vocabCheck')body=practicePage('vocab');else{const items=vocabPages[page];body=p(page<topicPageCount?'Основная лексика · обязательная практика':'Дополнительная живая речь · по желанию')+'<div class="word-grid">'+items.map(wordCard).join('')+'</div>'+vocabNav()+'<details><summary>Письмо иероглифов</summary>'+L.writing.map(x=>p(x[0]+' · '+x[1]+' · '+x[2]+' черт')).join('')+'</details>'+b(vocabComplete()?'✓ Проверка слов пройдена':'Проверить 24 слова','vocabCheck','primary');}
+}
+if(st===1){
+  body=mode==='grammarCheck'?practicePage('grammar'):pilotPhrasePage();
+}
+if(st===2){
+ const x=L.listeningExercises[page];body=p('Задание '+(page+1)+' / '+L.listeningExercises.length)+p(x.instruction)+b(x.dialog?'▶ Слушать диалог':'▶ Слушать фразу','listen','primary')+x.choices.map((x,i)=>b(x,'listenAnswer','choice',i,heardPage!==page)).join('')+(progress.listening[listenKey(page)]?p('✓ Задание пройдено'):'')+pageNav(page,L.listeningExercises.length);
+}
+if(st===3){
+ body=pilotPager('tonePage',page,toneRows.length,'Фраза '+(page+1)+' из '+toneRows.length)+'<div class="tone-list">'+toneRows.slice(page,page+1).map((x)=>{const i=page;return '<button type="button" class="say card tone-row'+(page===i?' selected':'')+'" data-action="toneSelect" data-val="'+i+'" aria-pressed="'+(page===i)+'" aria-label="Прослушать: '+esc(x[0])+'"'+(examPending||!!examRec||!clip(x[0])?' disabled':'')+'><span class="tone-number">'+(progress.tones[i]?'✓':i+1)+'</span><span class="tap-copy"><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span></span></button>';}).join('')+'</div><p class="note tone-instruction">Послушай фразу и запиши себя. Сохранено: '+toneRows.filter((_,i)=>progress.tones[i]===true).length+' / '+toneRows.length+'</p><div class="actions tone-actions">'+b('🎙 Записать','toneRecord','primary','',examPending||!!examRec)+b('■ Стоп','toneStop','','',!examRec)+b('▶ Себя','toneReplay','','',!examUrl||examPending||!!examRec)+'</div>'+(examFeedback?p(examFeedback):'')+(examCurve?'<svg class="tone-curve" viewBox="0 0 320 110" role="img" aria-label="Кривые высоты голоса, без оценки тонов">'+examCurve+'</svg>'+b('✓ Сохранить практику','toneSave','primary'):'')+(examCurve?'':'<details><summary>Микрофон недоступен</summary>'+b('Отложить произношение без оценки','toneDefer')+'</details>');
+}
+if(st===4){
+ if(mode){renderStreetCall();return}
+ body=line(STREET_DIALOGUE[0])+line(STREET_DIALOGUE[1])+p('Ответь как в разговоре и спроси в ответ. Можно придумать год или вежливо не отвечать.')+b('☎ Открыть звонок','incoming','primary');
+}
+if(st===5){
+ const x=L.builder.tasks[page],ok=progress.builder[builderKey(page)];body=p(x.line[2])+'<div class="slot" aria-label="Твой ответ">'+(selected.length?selected.map(i=>esc(x.tokens[i])).join(' '):'Собери реплику и скажи её вслух')+'</div><div class="chips">'+x.tokens.map((s,i)=>b(s,'pick','',i,selected.includes(i))).join('')+'</div><div class="actions">'+b('Сначала','clear')+b('Проверить','builder','primary')+b('Подсказка','builderHint')+'</div>'+(ok?line(x.line):'')+pageNav(page,L.builder.tasks.length);
+}
+if(st===6)body=p('Тема '+(page+1)+' / 3 · ответь и задай встречный вопрос. Можно придумать данные или отказаться.')+line(challengePrompts[page])+'<textarea aria-label="Ответ для Street Challenge" class="response" id="answer" rows="2" placeholder="Ответь по-китайски…"></textarea><div class="actions">'+b('🎙 Сказать','speech','', '',!recordable())+b('Проверить','challenge','primary')+b('Подсказка','challengeHint')+'</div>'+(progress.challengeTopics?.[page]?p('✓ Тема пройдена'):'')+pageNav(page,3);
+if(st===7)body=examBody()+(!progress.exam.passed?'':(progress.finished?p('✓ Предыдущее достижение сохранено.'):'')+(!progress.finished&&missingLesson().length?'<div class="card">'+p('Сначала выполни обязательные задания:')+missingLesson().filter(([,step])=>step!==7).map(([,step,name])=>b(name+' →','go','',step)).join('')+'</div>':'')+p('Аудирование: '+L.listeningExercises.filter((_,i)=>progress.listening[listenKey(i)]).length+' / '+L.listeningExercises.length+' · Конструктор: '+L.builder.tasks.filter((_,i)=>progress.builder[builderKey(i)]).length+' / '+L.builder.tasks.length+' · Challenge: '+(challengeDone()?'3/3 темы':'ещё не все темы пройдены'))+'<details><summary>Послушай и расскажи о себе вслух</summary>'+L.storyExample.map(x=>line(x)).join('')+'</details><label for="story">Моя история</label><textarea class="response" id="story" rows="3" placeholder="Ответь как вымышленный персонаж…">'+esc(progress.story)+'</textarea>'+b('Сохранить на этом устройстве','story'));
+A.innerHTML=layout(body)
+}
+function tone(w){const s=w.normalize('NFD');return ['\u0304','\u0301','\u030c','\u0300'].findIndex(x=>s.includes(x))+1 || 5}
+function renderStreetCall(){
+ const shared=window.PandaStreetSharedCall;
+ shared.mount({phase:mode,callKey:call,showReflection:mode==='active',question:callLine&&[callLine.zh,callLine.py,callLine.ru],hint: hints[Math.min(2,call?.getState().turns??0)],reciprocal:callReciprocal&&[callReciprocal.zh,callReciprocal.py,callReciprocal.ru],feedback:status,
+  voiceMatch:value=>call?.canReply(value)===true,
+  hintTapAudio:true,playHint:text=>{if(clip(text))playSeq([text])},
+  close:()=>go(mode==='incoming'||mode==='active'?callOrigin:4),skip:()=>go(5),
+  accept:()=>{stop();mode='active';call=createLessonConversation();callReciprocal=null;callLine=call.getState().prompt;render();if(callLine)playSeq([callLine.zh])},
+  repeat:()=>{clearTimeout(timer);if(callLine)playSeq([...(callReciprocal?[callReciprocal.zh]:[]),callLine.zh])},
+  reply:(value,tell)=>{const r=call.reply(value);if(!r.accepted){tell(r.message);return false}
+   clearTimeout(timer);status=r.message||'Ответ принят.';callReciprocal=r.reciprocal||null;if(r.panda)callLine=r.panda;
+   if(r.kind==='end')mode='ended';
+   render();
+   if(r.panda)playSeq([...(r.reciprocal?[r.reciprocal.zh]:[]),r.panda.zh]);return true;}
+ });
+}
+function ringtone(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ring=new AC();for(const t of [0,.38,1.23,1.61,2.46,2.84]){const o=ring.createOscillator(),g=ring.createGain(),now=ring.currentTime+t;o.frequency.value=620+(t%1>.3?100:0);g.gain.setValueAtTime(.035,now);g.gain.exponentialRampToValueAtTime(.001,now+.20);o.connect(g);g.connect(ring.destination);o.start(now);o.stop(now+.22)}navigator.vibrate?.([140,80,140,600,140])}catch{}}
+A.addEventListener('click',e=>{const t=e.target.closest('button[data-action]');if(!t||t.disabled)return;const a=t.dataset.action,v=t.dataset.val,n=Number(v);
+ if(a.startsWith('exam')){handleExam(a,n);return;}
+ switch(a){
+ case 'go':go(n);break;
+ case 'next':if(!stageBlocked())go(n);break;
+ case 'vocabCheck':if(st===0){mode='vocabCheck';status='';render()}break;
+ case 'grammarCheck':if(st===1){mode='grammarCheck';status='';render()}break;
+ case 'practiceBack':if(st===0||st===1){mode='';status='';render()}break;
+ case 'practiceAnswer':{const k=st===0&&mode==='vocabCheck'?'vocab':st===1&&mode==='grammarCheck'?'grammar':null;if(!k)break;if(practiceCorrect(k,quizPage,n)){progress[k][quizPage]=true;save();status='Верно!';render()}else msg('Пока неверно. Попробуй ещё раз.');break;}
+ case 'audio':
+   if(st===3&&(examRec||examPending)){msg('Останови запись перед прослушиванием.');break;}
+  if(t.matches('.word-card,.talk-turn,.tap-line')){
+   A.querySelectorAll('.word-card.is-playing,.talk-turn.is-playing,.tap-line.is-playing').forEach(el=>el.classList.remove('is-playing'));
+   t.classList.add('is-playing');
+   setTimeout(()=>t.classList.remove('is-playing'),380);
+  }
+  playSeq([v]);break;
+ case 'vocabJump':if(st===0&&(n===0||n===topicPageCount)){stop();page=n;status='';render();window.scrollTo(0,0)}break;
+ case 'pager':if(st===3)cancelExamMedia();stop();page+=n;status='';selected=[];render();break;
+ case 'phrasePage':if(st===1&&!mode&&Number.isInteger(n)&&n>=0&&n<pilotPages.length){stop();page=n;status='';render();window.scrollTo(0,0);A.querySelector('.pilot-pager strong')?.focus({preventScroll:true});}break;
+ case 'tonePage':if(st===3&&!examPending&&!examRec&&Number.isInteger(n)&&n>=0&&n<toneRows.length){cancelExamMedia();stop();page=n;status='';render();window.scrollTo(0,0);A.querySelector('.pilot-pager strong')?.focus({preventScroll:true});}break;
+ case 'toneSelect':if(st===3&&!examRec&&!examPending&&Number.isInteger(n)&&n>=0&&n<toneRows.length){if(page!==n){cancelExamMedia();stop();page=n;status='';render();}const el=A.querySelector('[data-action="toneSelect"][data-val="'+n+'"]');el?.classList.add('is-playing');playSeq([toneRows[n][0]],()=>el?.classList.remove('is-playing'));}break;
+ case 'toneRecord':if(st===3)startExamRecord();break;
+ case 'toneStop':if(st===3&&examRec?.state==='recording')examRec.stop();break;
+ case 'toneReplay':if(st===3&&examUrl&&!examRec&&!examPending){stop();audioPlayer=new Audio(examUrl);audioPlayer.play().catch(()=>msg('Не удалось воспроизвести запись.'))}break;
+ case 'toneSave':if(st===3&&examCurve){progress.tones[page]=true;if(toneComplete())progress.toneDeferred=false;save();status='Практика сохранена ✓';render()}break;
+ case 'toneDefer':if(st===3){cancelExamMedia();progress.toneDeferred=true;save();status='Произношение отложено, без оценки.';render()}break;
+ case 'listenModel':playSeq(STREET_DIALOGUE.map(x=>x[0]));break;
+ case 'listen':{const i=page;heardPage=-1;A.querySelectorAll('[data-action="listenAnswer"]').forEach(el=>el.disabled=true);playSeq(L.listeningExercises[i].lines.map(x=>x[0]),ok=>{if(ok&&st===2&&page===i){heardPage=i;A.querySelectorAll('[data-action="listenAnswer"]').forEach(el=>el.disabled=false);msg('Выбери ответ.')}});break}
+ case 'listenAnswer':{if(st!==2||heardPage!==page)break;const q=L.listeningExercises[page],ok=q.choices[n]===q.answer[2];if(ok){progress.listening[listenKey(page)]=true;save();syncNext()}msg(ok?'Верно!':'Не совсем. Послушай ещё раз.');break}
+ case 'incoming':stop();callOrigin=4;window.PandaStreetSharedCall.start();mode='incoming';status='';render();break;
+ case 'pick':if(st===5&&Number.isInteger(n)&&n>=0&&n<L.builder.tasks[page].tokens.length&&!selected.includes(n)&&selected.length<L.builder.tasks[page].target.length){selected.push(n);status='';render()}break;
+ case 'clear':selected=[];status='';render();break;
+ case 'builder':{const x=L.builder.tasks[page];if(PandaStreetEngine.matchTokens(x.tokens,selected,x.target)){progress.builder[builderKey(page)]=true;save();status='Верно!';render()}else msg('Порядок слов пока не совпадает.');break}
+ case 'builderHint':msg(L.builder.tasks[page].hint);break;
+ case 'speech':{if(st!==6||!recordable())break;const stagePage=page;stop();const R=recordable();try{const rec=recognizer=new R();rec.lang='zh-CN';rec.interimResults=false;rec.onresult=e=>{if(recognizer!==rec||st!==6||page!==stagePage)return;const field=$('#answer');if(field)field.value=e.results[e.resultIndex||0][0].transcript;msg('Проверь распознанный текст и нажми «Проверить».')};rec.onerror=()=>{if(recognizer===rec)msg('Речь не распознана. Можно написать ответ.')};rec.onend=()=>{if(recognizer===rec)recognizer=null};rec.start();msg('Слушаю…')}catch{recognizer=null;msg('Микрофон недоступен. Можно написать ответ.')}break;}
+ case 'challenge':{const raw=clean($('#answer').value),reciprocal=reciprocalPattern.test(raw),answer=raw.replace(reciprocalPattern,''),ok=accepted(answer,page);if(ok&&reciprocal){progress.challengeTopics=progress.challengeTopics||{};progress.challengeTopics[page]=true;progress.challenge=challengeDone();save();status='Принято: ответ и встречный вопрос.';render()}else msg(ok?'Добавь встречный вопрос: 你呢？':'Ответь по теме или вежливо откажись. Другие естественные варианты могут не распознаться.');break}
+ case 'challengeHint':msg('Например: '+challengeHints[page]);break;
+ case 'story':progress.story=$('#story').value.trim();save();msg('История сохранена на этом устройстве.');break;
+ case 'finish':if(st===7&&progress.finished){location.assign('./street-hsk2-lesson3-preview/');return}if(st===7&&!missingLesson().length){progress.finished=true;save();render();A.querySelector('[data-action=finish]')?.focus({preventScroll:true});return}msg('Выполни обязательные задания.');break;
+ }
+});
+window.addEventListener('pagehide',cancelExamMedia);
+render();
+</script></html>
