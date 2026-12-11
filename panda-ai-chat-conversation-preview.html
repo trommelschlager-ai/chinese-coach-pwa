@@ -357,8 +357,9 @@ function consume(text){
   sent.hidden=!heard;
   return false;
  }
- sent.textContent='';sent.hidden=true;
- failures=0;turn++;showTurn();return true;
+ failures=0;turn++;showTurn();
+ sent.textContent=(turn<turns.length?'Предыдущий ответ: ':'Твой ответ: ')+heard;sent.hidden=false;
+ return true;
 }
 function mismatchMessage(text){
  const heard=clean(text);
