@@ -1358,6 +1358,8 @@ body #app[data-view="5"] #pg433 .approved-story-answer {
 <link rel="stylesheet" href="./assets/hsk2-jade-course-v1.css?v=2">
 <link rel="stylesheet" href="./assets/panda-go-audio-cards-v1.css?v=1">
 <script defer src="./assets/panda-go-audio-cards-v1.js?v=1"></script>
+<link rel="stylesheet" href="./assets/panda-go-extra-v1.css">
+<script src="./assets/panda-go-extra-v1.js"></script>
 </head>
 <body class="hsk2-jade-lesson">
 <div class="app" id="app">
@@ -1419,6 +1421,7 @@ const profileSentences = [...phrases];
 
 const layoutParams = new URLSearchParams(location.search);
 const courseMode = true;
+const goExtra = window.PandaGoExtra?.init({"number": 3, "title": "Работа и учёба", "art": "art03.webp", "back": "./panda-go-hsk2-lesson.html?lesson=3", "forward": "К рассказу"});
 const courseSteps = [1,2,4,6,3,5,7,8];
 const courseSections = [
   {name:'Слова',steps:[2]},
@@ -1553,6 +1556,7 @@ if (courseMode) {
   chapter.className = 'pg433-pill';
   chapter.textContent = 'Урок 3 · Работа и учёба';
   top.append(chapter);
+  goExtra?.mount({top, headLabel, chapter});
   nav.innerHTML = courseSections.map(({name,steps},i) =>
     '<button type="button" data-step="' + steps[0] + '"><b>' + (i+1) + '</b><span>' + name + '</span></button>').join('');
   workspace.className = 'pg433-content';
@@ -1680,6 +1684,7 @@ function clearMedia() {
 const sectionForStep = step => step === 1 ? 0 : courseSections.findIndex(section => section.steps.includes(step));
 const unlockedSection = () => Math.max(0,Math.min(courseSections.length - 1,Number(state.unlockedSection) || 0));
 function canOpenStep(target,advance = false) {
+  if(goExtra && [2,3,4,5,6].includes(target)) return true;
   if (!courseMode) return true;
   const targetSection = sectionForStep(target);
   const currentSection = sectionForStep(state.step);
@@ -1735,13 +1740,14 @@ function render(resetScroll = false) {
     counter.textContent = label;
     counter.title = indicator + ' · ' + titles[step-1];
     chapter.textContent = indicator;
+    goExtra?.progress(number,total);
     chapter.setAttribute('aria-label', counter.title);
     nav.style.setProperty('--pg2-progress', (number * 100 / total) + '%');
   } else headLabel.textContent = 'HSK 2 · Урок 3 · Шаг ' + step + ' из 8';
   headBack.disabled = false;
   stepButtons.forEach((button,index) => {
     const active = courseMode ? (index === 0 && step === 1) || courseSections[index].steps.includes(step) : index+1 === step;
-    const locked = courseMode && index > unlockedSection();
+    const locked = !goExtra && courseMode && index > unlockedSection();
     button.setAttribute('aria-current',active ? 'step' : 'false');
     if (courseMode) {
       button.classList.toggle('active',active);
@@ -1766,7 +1772,7 @@ function render(resetScroll = false) {
   back.textContent = canExitQuiz ? '← К тестам' : '← Назад';
   const backLabel = step === 1 ? 'К списку уроков HSK 2' : canExitQuiz ? 'К списку тестов' : 'Предыдущий шаг';
   back.setAttribute('aria-label',backLabel);
-  headBack.setAttribute('aria-label',backLabel);
+  headBack.setAttribute('aria-label',goExtra ? 'Вернуться к уроку' : backLabel);
   if (courseMode) {
     const cursor = state.courseQuizCursor;
     const current = courseQuiz[cursor];
@@ -1821,6 +1827,7 @@ function quiz() {
       (completed < courseQuiz.length ? '<button type="button" class="primary" data-start>К пропущенным заданиям</button>' : '') +
       '<button type="button" class="soft" data-quiz-retry="all">Пройти ещё раз</button></div></section>';
   }
+  if(goExtra) return goExtra.list({tests,testHelp,total:words.length,correctCount,extended:coreQuizDone()});
   return hero('quiz',3,'Проверь слова!',courseMode ? 'Сначала шесть коротких проверок. Ещё 24 задания можно выполнить позже.' :
     '5 интерактивных тестов,<br>чтобы лучше запомнить<br>новые слова.') +
     '<div class="test-list">' + tests.map((title,i) => {
@@ -2561,7 +2568,7 @@ function previousStep() {
 }
 
 back.addEventListener('click',previousStep);
-headBack.addEventListener('click',previousStep);
+headBack.addEventListener('click',goExtra ? goExtra.back : previousStep);
 next.addEventListener('click',() => {
   if (!currentStepComplete()) {
     setStatus('Заверши текущее упражнение, чтобы продолжить.');

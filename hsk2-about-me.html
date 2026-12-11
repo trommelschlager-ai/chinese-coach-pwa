@@ -3,7 +3,7 @@
 <head>
 <script>
 {const p=new URLSearchParams(location.search);
-location.replace('./panda-go-hsk2-about.html'+(p.get('step')==='1'?'?review=1':''));
+if(p.get('practice')!=='extra') location.replace('./panda-go-hsk2-about.html'+(p.get('step')==='1'?'?review=1':''));
 }
 </script>
 <meta charset="utf-8">
@@ -2472,6 +2472,8 @@ html.course-layout body #app#app #pg433 .pg433-title small{color:#24152d!importa
 }
 </style>
 <link rel="stylesheet" href="./assets/panda-course-standard-v1.css">
+<link rel="stylesheet" href="./assets/panda-go-extra-v1.css">
+<script src="./assets/panda-go-extra-v1.js"></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -2545,6 +2547,7 @@ const profileSentences = [...phrases];
 
 const layoutParams = new URLSearchParams(location.search);
 const courseMode = true;
+const goExtra = window.PandaGoExtra?.init({"number": 1, "title": "О себе", "art": "about-intro-club-v1.webp", "back": "./panda-go-hsk2-about.html", "forward": "К рассказу"});
 const courseSteps = [1,2,4,6,3,5,7,8];
 const courseSections = [
   {name:'Слова',steps:[2]},
@@ -2663,6 +2666,7 @@ if (courseMode) {
   chapter.className = 'pg433-pill';
   chapter.textContent = 'Урок 1 · Знакомство';
   top.append(chapter);
+  goExtra?.mount({top, headLabel, chapter});
   nav.innerHTML = courseSections.map(({name,steps},i) =>
     '<button type="button" data-step="' + steps[0] + '"><b>' + (i+1) + '</b><span>' + name + '</span></button>').join('');
   workspace.className = 'pg433-content';
@@ -2788,6 +2792,7 @@ function clearMedia() {
 const sectionForStep = step => step === 1 ? 0 : courseSections.findIndex(section => section.steps.includes(step));
 const unlockedSection = () => Math.max(0,Math.min(courseSections.length - 1,Number(state.unlockedSection) || 0));
 function canOpenStep(target,advance = false) {
+  if(goExtra && [2,3,4,5,6].includes(target)) return true;
   if (!courseMode) return true;
   const targetSection = sectionForStep(target);
   const currentSection = sectionForStep(state.step);
@@ -2870,7 +2875,8 @@ function mountActivePractice(step){
   btn.style.cssText='display:block;margin:4px auto;min-height:38px;max-width:95%;font-size:13px';
   btn.textContent=({2:'Повторить слова',4:'Ещё 5 заданий',6:'Ответь своими словами',3:'Аудирование и перевод',7:'Мой личный рассказ',8:'Итоги дополнительной практики'})[step];
   btn.addEventListener('click',()=>openActivePractice(step));
-  heading.insertAdjacentElement('afterend',btn);
+  const actions=goExtra && step===3 && workspace.querySelector('.pg-extra-actions');
+  if(actions){btn.removeAttribute('style');actions.prepend(btn)}else heading.insertAdjacentElement('afterend',btn);
 }
 function openActivePractice(step){
   if(document.getElementById('pg-active-practice'))return;
@@ -2970,13 +2976,14 @@ function render(resetScroll = false) {
     counter.textContent = label;
     counter.title = indicator + ' · ' + titles[step-1];
     chapter.textContent = indicator;
+    goExtra?.progress(number,total);
     chapter.setAttribute('aria-label', counter.title);
     nav.style.setProperty('--pg2-progress', (number * 100 / total) + '%');
   } else headLabel.textContent = 'HSK 2 · Урок 1 · Шаг ' + step + ' из 8';
   headBack.disabled = !courseMode && step === 1;
   stepButtons.forEach((button,index) => {
     const active = courseMode ? (index === 0 && step === 1) || courseSections[index].steps.includes(step) : index+1 === step;
-    const locked = courseMode && index > unlockedSection();
+    const locked = !goExtra && courseMode && index > unlockedSection();
     button.setAttribute('aria-current',active ? 'step' : 'false');
     if (courseMode) {
       button.classList.toggle('active',active);
@@ -2989,7 +2996,7 @@ function render(resetScroll = false) {
   const speechList = workspace.querySelector('.pg-standard-list');
   const listLabel = speechList?.getAttribute('aria-label');
   const listScroll = speechList?.scrollTop ?? 0;
-  if (courseMode) headLabel.querySelector('small').textContent =
+  if (courseMode && !goExtra) headLabel.querySelector('small').textContent =
     step === 1 ? '🐼 Panda Go · HSK 2 · Урок 1' : '🐼 Panda Go · HSK 2';
   workspace.innerHTML = [intro,newWords,quiz,grammar,day,tones,chat,finish][step-1]();
   mountActivePractice(step);
@@ -3003,7 +3010,7 @@ function render(resetScroll = false) {
   back.textContent = step === 1 ? '← Все уроки' : canExitQuiz ? '← К тестам' : '← Назад';
   const backLabel = step === 1 ? 'К списку уроков HSK 2' : canExitQuiz ? 'К списку тестов' : 'Предыдущий шаг';
   back.setAttribute('aria-label',backLabel);
-  headBack.setAttribute('aria-label',backLabel);
+  headBack.setAttribute('aria-label',goExtra ? 'Вернуться к уроку' : backLabel);
   if (courseMode) {
     const cursor = state.courseQuizCursor;
     const current = courseQuiz[cursor];
@@ -3070,6 +3077,7 @@ function quiz() {
       (completed < courseQuiz.length ? '<button type="button" class="primary" data-start>К пропущенным заданиям</button>' : '') +
       '<button type="button" class="soft" data-quiz-retry="all">Пройти ещё раз</button></div></section>';
   }
+  if(goExtra) return goExtra.list({tests,testHelp,total:words.length,correctCount,extended:coreQuizDone()});
   return hero('quiz',3,'Проверь слова!',courseMode ? 'Сначала шесть коротких проверок. Ещё 24 задания можно выполнить позже.' :
     '5 интерактивных тестов,<br>чтобы лучше запомнить<br>новые слова.') +
     '<div class="test-list">' + tests.map((title,i) => {
@@ -3821,7 +3829,7 @@ function previousStep() {
 }
 
 back.addEventListener('click',previousStep);
-headBack.addEventListener('click',previousStep);
+headBack.addEventListener('click',goExtra ? goExtra.back : previousStep);
 next.addEventListener('click',() => {
   if (!currentStepComplete()) {
     setStatus('Заверши текущее упражнение, чтобы продолжить.');

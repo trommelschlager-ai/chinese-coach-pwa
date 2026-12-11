@@ -11,6 +11,26 @@ const lessons={
  6:['Ты умеешь говорить о семье!','Ты можешь представить близких и сказать, кто у тебя есть.',[['我有一个妹妹。','У меня есть младшая сестра.'],['这是我爷爷。','Это мой дедушка по отцу.'],['没有','Нет / не иметь']],'./hsk1-weather-v231.html'],
  7:['Ты умеешь говорить о погоде!','Ты можешь спросить о погоде и ответить простыми фразами.',[['今天天气怎么样？','Какая сегодня погода?'],['今天很冷。','Сегодня холодно.'],['明天下雨。','Завтра будет дождь.']],null]
 };
+const practiceNames=['','Первые шаги','Местоимения','Числа','Дни недели','Месяцы и даты','Моя семья','Погода'];
+const practiceArt=['','1-garden','2-eye-contact','3','4','5','6','7-umbrella'];
+function practice(n,extra) {
+ return '<button type="button" class="pg-go-recap-optional pg-go-extra-open" data-go-extra-open aria-haspopup="dialog">Дополнительная практика <span aria-hidden="true">›</span></button>'+
+  '<dialog class="pg-go-extra-dialog" aria-labelledby="pg-go-extra-heading"><header class="pg-go-extra-head">'+
+  '<button type="button" class="pg-go-extra-icon" data-go-extra-close aria-label="К итогам урока">‹</button><div><strong>🐼 Panda Go · HSK1</strong><small>Урок '+n+' · '+practiceNames[n]+'</small></div></header>'+
+  '<div class="pg-go-extra-bar" aria-hidden="true"><i></i></div><div class="pg-go-extra-scroll">'+
+  '<section class="pg-go-extra-intro"><div><h1 id="pg-go-extra-heading">Доп. практика</h1><p>Выбери, что хочешь повторить.</p></div>'+
+  '<img src="./assets/go-first-approved/lesson-'+practiceArt[n]+'.webp" alt=""></section>'+
+  '<div class="pg-go-recap-extra">'+extra+'</div></div>'+
+  '<footer class="pg-go-extra-foot"><button type="button" data-go-extra-close>К итогам урока →</button></footer></dialog>';
+}
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-go-extra-open],[data-go-extra-close]');
+ if(!btn) return;
+ const dialog=btn.closest('.pg-go-recap')?.querySelector('.pg-go-extra-dialog');
+ if(!dialog) return;
+ if(btn.hasAttribute('data-go-extra-close')) {if(dialog.open) dialog.close();}
+ else if(!dialog.open) dialog.showModal();
+});
 const restart={1:'id="repeat-course"',2:'data-restart',3:'data-restart',4:'data-restart',5:'data-restart-lesson',6:'data-restart-lesson',7:'data-restart-lesson'};
 function render(n,{score,total,legacy=false,extra=''}={}){
  const [title,lead,skills,next]=lessons[n];
@@ -24,7 +44,7 @@ function render(n,{score,total,legacy=false,extra=''}={}){
   '<p class="pg-go-recap-lead">'+escape(lead)+'</p>'+
   '<div class="pg-go-recap-card"><div class="pg-go-recap-score">'+result+'</div>'+
   '<div class="pg-go-recap-skills"><h2>Что ты уже умеешь</h2>'+skills.map(([zh,ru])=>'<p><strong lang="zh-Hans">'+escape(zh)+'</strong><span>'+escape(ru)+'</span></p>').join('')+'</div>'+
-  (extra?'<details class="pg-go-recap-optional"><summary>🎯 Дополнительные тренировки (по желанию)</summary><div class="pg-go-recap-extra">'+extra+'</div></details>':'')+
+  (extra?practice(n,extra):'')+
   '<p class="pg-go-recap-tip">💡 Завтра повтори слова ещё раз.</p>'+
   '<div class="pg-lesson-complete-actions"><a class="pg-end-back" href="'+call+'">🐼 Звонок с Panda AI</a>'+
   '<button class="pg-end-repeat" type="button" '+restart[n]+'>↻ Повторить урок</button>'+

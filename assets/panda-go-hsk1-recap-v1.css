@@ -48,3 +48,60 @@
 
 /* Match the approved final progress strip without changing earlier screens. */
 main:has(.pg-go-recap) .pg-hsk1-progress > :is(i,div){background:linear-gradient(90deg,#bb36be,#fb61b3)!important}
+
+/* Same Panda Go shell as HSK2 bonus practice, with each HSK1 recap's original activities. */
+.pg-go-recap button.pg-go-extra-open{
+ display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 11px;min-height:39px;
+ background:#f1e5fa;color:#542985;border:1px solid #dfc9ef;border-radius:14px;box-shadow:none;
+ text-align:left;font:750 clamp(12px,3.6vw,15px)/1.15 system-ui,sans-serif;cursor:pointer
+}
+.pg-go-recap .pg-go-extra-open span{font-size:22px}
+.pg-go-recap dialog.pg-go-extra-dialog{
+ box-sizing:border-box;inset:0;margin:auto;width:min(100vw,600px);height:100dvh;max-height:none;max-width:none;
+ background:#f7efff;color:#1b1057;border:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+ text-align:left;font:15px/1.35 system-ui,sans-serif;overflow:hidden
+}
+.pg-go-recap dialog.pg-go-extra-dialog[open]{display:flex;flex-direction:column}
+.pg-go-extra-dialog::backdrop{background:#efe6fa}
+.pg-go-recap .pg-go-extra-head{display:flex;align-items:center;gap:8px;min-height:42px;padding:5px 13px 2px;background:#f7efff;color:#1b1057}
+.pg-go-extra-head strong,.pg-go-extra-head small{display:block;line-height:1.2}
+.pg-go-extra-head strong{font-weight:800;font-size:16px}.pg-go-extra-head small{color:#392667;font-size:12px}
+.pg-go-recap .pg-go-extra-head .pg-go-extra-icon{
+ width:38px;height:38px;min-width:38px;padding:0;display:grid;place-items:center;
+ border:1px solid #dfc9ef;border-radius:50%;background:#f1e5fa;color:#542985;box-shadow:none;cursor:pointer;font:600 24px/1 system-ui,sans-serif
+}
+.pg-go-extra-bar{height:6px;margin:4px 18px 6px;background:#e9d5f4;border-radius:12px;flex:none}
+.pg-go-extra-bar i{display:block;height:100%;background:linear-gradient(90deg,#d94be8,#ff40a5);border-radius:inherit}
+.pg-go-extra-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px 12px}
+.pg-go-recap .pg-go-extra-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:0 0 6px;text-align:left}
+.pg-go-recap .pg-go-extra-intro h1{font:850 clamp(23px,6vw,29px)/1.12 system-ui,sans-serif;color:#1b1057;margin:0 0 4px}
+.pg-go-recap .pg-go-extra-intro p{margin:0;color:#392667;font-size:13px}
+.pg-go-extra-intro img{width:clamp(60px,17vw,80px);aspect-ratio:1;object-fit:cover;border-radius:16px;border:1px solid #e8d7f4}
+.pg-go-recap .pg-go-extra-dialog .pg-go-recap-extra{padding:0;min-width:0}
+.pg-go-recap .pg-go-extra-dialog .pg-go-recap-practice-links a,
+.pg-go-recap .pg-go-extra-dialog :is(.sheet,.card,.pg4-card,.pg4-dictionary,.pg4-repeat-tools,.pg4-review-link){
+ border:1px solid #e7dbf2;background:#fffcff;color:#1b1057;box-shadow:0 2px 6px #684c9410;border-radius:14px
+}
+.pg-go-recap .pg-go-extra-dialog .pg-go-recap-practice-links a{min-height:46px;display:flex;align-items:center;padding:8px 12px;font:750 15px/1.15 system-ui,sans-serif;text-align:left}
+.pg-go-recap footer.pg-go-extra-foot{
+ position:static;display:block;flex:none;background:#f7efff;border-top:1px solid #eadcf2;box-shadow:none;padding:6px 12px 11px;
+}
+.pg-go-recap .pg-go-extra-foot button{
+ display:block;width:100%;min-height:44px;border:0;border-radius:22px;cursor:pointer;background:linear-gradient(#ff6cbe,#e91c91);
+ color:#fff;box-shadow:0 3px 0 #bc1a7c;font:800 15px/1.15 system-ui,sans-serif
+}
+body.pg-go-practice2,body.pg-go-practice2 #app,body.pg-go-practice2 #app :is(.pg-header,.pg-footer,.content){background:#f7efff;color:#1b1057}
+body.pg-go-practice2 #app .pg-header .brand{color:#1b1057;font:800 16px/1.2 system-ui,sans-serif}
+body.pg-go-practice2 #app .pg-header .brand small{color:#392667;font:500 12px/1.2 system-ui,sans-serif}
+body.pg-go-practice2 #app .pg-header .back{background:#f1e5fa;color:#542985;border:1px solid #dfc9ef;box-shadow:none}
+body.pg-go-practice2 #app .progress{background:#e9d5f4}
+body.pg-go-practice2 #app .progress i{background:linear-gradient(90deg,#d94be8,#ff40a5)}
+body.pg-go-practice2 #app .pg-footer a.primary{background:linear-gradient(#ff6cbe,#e91c91);color:white;border:0;box-shadow:0 3px 0 #bc1a7c}
+body.pg-go-practice2 #app .pg-footer a.secondary{background:#f1e5fa;color:#542985;border:1px solid #dfc9ef;box-shadow:none}
+.pg-go-recap dialog.pg-go-extra-dialog:not([open]){display:none}
+body.pg-go-practice2 #app .pg11-mode-selector button{
+ background:#f1e5fa;color:#542985;border:1px solid #dfc9ef;box-shadow:none;
+}
+body.pg-go-practice2 #app .pg11-mode-selector button.active{background:#e7d4f5;color:#1b1057;border-color:#ceb3e8}
+body.pg-go-practice2 #app :is(.screen-title,.pg11-outro){color:#392667;text-shadow:none}
+body.pg-go-practice2 #app :is(.sheet,.pg11-dict-row){background:#fffcff;border-color:#e7dbf2;color:#1b1057}
