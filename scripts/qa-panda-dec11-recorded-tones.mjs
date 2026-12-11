@@ -1,5 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {measuredPitchRuns} from '../assets/panda-tone-dec11-measured-runs.mjs';
 import {performance} from 'node:perf_hooks';
 import {callToneTarget,prepareCallToneAudio} from '../assets/panda-ai-call-tone-targets-dec11-test.mjs';
 import {analyzePrompt as analyzeConsensus} from '../assets/panda-tone-research-dec11-consensus.mjs';
@@ -14,7 +16,12 @@ for(const zh of ['我很好','我很好谢谢']){
 let response;
 globalThis.self={postMessage(value){response=value;}};
 await import('../assets/panda-ai-call-tone-worker-dec11-test.mjs');
-let consensusMeasured=0,consensusPassed=0;
+let consensusMeasured=0,consensusPassed=0,runMeasured=0,runPassed=0;
+// A real gap must remain a gap. No artificial line through silence.
+const synthetic=[...Array.from({length:9},(_,i)=>({t:.02+i*.005,hz:180+i})),...Array.from({length:9},(_,i)=>({t:.14+i*.005,hz:200+i}))];
+assert.equal(measuredPitchRuns(synthetic,0,.2).length,2);
+assert.deepEqual(measuredPitchRuns([],0,.2),[]);
+assert.deepEqual(measuredPitchRuns([{t:.1,hz:200}],0,.2),[]);
 let failed=0,candidatePassed=0,candidateMeasured=0,totalSyllables=0,baselineMeasured=0;
 for(const [zh,file] of fixtures){
  if(!existsSync(file)){console.log(JSON.stringify({zh,file,status:'missing fixture'}));failed++;continue;}
@@ -42,6 +49,10 @@ for(const [zh,file] of fixtures){
  if(consensusCount===expected)consensusPassed++;
  console.log(JSON.stringify({variant:'independent-pitch-agreement',zh,ms:consensusMs,expected,measured:consensusCount,added:consensus.points?.filter(p=>p.source==='independent-agreement').length,syllables:consensus.syllables?.map(s=>({han:s.token,start:s.start,end:s.end,shape:s.contour?.shape??null,frames:s.pitchEvidence?.length,voicedSpan:s.pitchEvidence?.length?s.pitchEvidence.at(-1).t-s.pitchEvidence[0].t:0,added:s.pitchEvidence?.filter(p=>p.source==='independent-agreement').length}))}));
 
+ const runs=consensus.syllables.map(s=>({han:s.token,start:s.start,end:s.end,runs:measuredPitchRuns(s.pitchEvidence,s.start,s.end)}));
+ const runCount=runs.filter(s=>s.runs.length>0).length;
+ runMeasured+=runCount;if(runCount===expected)runPassed++;
+ console.log(JSON.stringify({variant:'measured-gapped-display',zh,expected,measured:runCount,syllables:runs.map(s=>({han:s.han,segments:s.runs.length,points:s.runs.flat().length}))}));
  if(process.env.PANDA_PRAAT_QA==='1'){
   const py=[
    'import sys,json,numpy as np,parselmouth',
@@ -68,5 +79,6 @@ for(const [zh,file] of fixtures){
 console.log('Recorded phrase coverage:',fixtures.length-failed,'/',fixtures.length);
 console.log('Research candidate coverage:',candidatePassed,'/',fixtures.length,'phrases;',candidateMeasured,'/',totalSyllables,'syllables; baseline:',baselineMeasured,'/',totalSyllables);
 console.log('Independent agreement coverage:',consensusPassed,'/',fixtures.length,'phrases;',consensusMeasured,'/',totalSyllables,'syllables');
+console.log('Measured gapped display coverage:',runPassed,'/',fixtures.length,'phrases;',runMeasured,'/',totalSyllables,'syllables');
 // Never publish the candidate based on coverage alone. Baseline release gate is unchanged.
 if(failed)process.exitCode=1;
