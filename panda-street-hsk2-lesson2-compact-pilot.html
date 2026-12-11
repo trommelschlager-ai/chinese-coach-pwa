@@ -218,6 +218,40 @@ html,body,#app{color:var(--street-ink);background:var(--street-bg)}
 .page[data-stage="4"]>.content>p:not(.status){margin:0;font-size:clamp(13px,3.6vw,16px);line-height:1.3}
 @media(max-height:760px){.page[data-stage="4"] .street-lesson-panda img{height:clamp(86px,16dvh,124px)}.page[data-stage="4"]>.content>.say{padding-block:6px}}
 </style>
+<style>
+/* Display the original scene as a sharp, full-width crop. */
+.page .scene-frame::before{content:none}
+.page button.scene-frame{display:block;padding:0;color:white}
+.page[data-stage][data-vocab-first] button.scene-frame>.scene{display:block;width:100%;height:100%;object-fit:cover;object-position:center 39%}
+.page[data-stage="0"] button.scene-frame{height:clamp(66px,15dvh,135px)}
+.page[data-stage="1"] button.scene-frame{display:none}
+.scene-zoom-label{position:absolute;right:8px;bottom:7px;border-radius:16px;padding:4px 9px;background:#342038e8;color:#fff;font-size:12px;font-weight:700}
+.scene-viewer{padding:10px;border:0;border-radius:18px;background:#fff3fc;color:#51105c;width:min(94vw,780px);max-height:92dvh;text-align:center}
+.tiny-scene{display:none}
+.scene-viewer::backdrop{background:#211427db}
+.scene-viewer img{display:block;width:100%;max-height:calc(88dvh - 60px);object-fit:contain;margin:0 auto;border-radius:12px}
+.scene-viewer form{margin-top:8px}
+.scene-viewer button{min-height:44px;border-radius:12px;padding:6px 20px;border:1px solid #e5c1e0;background:white;font-weight:700}
+@media(max-height:710px){
+ .page[data-stage="0"] button.scene-frame{height:clamp(49px,10dvh,71px)}
+ .page[data-stage="0"][data-vocab-first="1"] button.scene-frame{display:block}
+ .page[data-stage="3"] button.scene-frame{display:none}
+}
+
+@media(max-width:350px) and (max-height:610px){
+ .page[data-stage="0"] button.scene-frame{display:none}
+ .page[data-stage="0"][data-vocab-first="1"] button.scene-frame{display:none}
+ .page[data-stage="0"] .stage-title .tiny-scene{display:inline-flex;align-items:center;min-height:40px;margin-left:6px;border:1px solid #e6c0dc;border-radius:18px;padding:4px 9px;background:#fff3fb;color:#60215f;font-weight:700;font-size:12px}
+ .page[data-stage="0"] .word-card{padding-block:4px;min-height:57px}
+ .page[data-stage="0"]>.content{gap:4px}
+ .page[data-stage="0"] .word-grid{gap:4px}
+ .page[data-stage="0"] .word-card .ru,.page[data-stage="0"] .word-card .pinyin{line-height:1.15}
+ .page[data-stage="0"] .word-card .zh{font-size:19px;line-height:1}
+ .page[data-stage="0"] .word-card .speech-example{margin:1px 0}
+ .page[data-stage="0"] .vocab-pager .btn{min-height:35px}
+}
+.page[data-stage="3"]:has(.tone-curve) button.scene-frame{display:none}
+</style>
 <link rel="stylesheet" href="./assets/panda-street-call-standard-v1.css?v=6">
 <link rel="stylesheet" href="./assets/panda-street-call-rollout-v1.css?v=street-call-direct-v2">
 <script defer src="./assets/panda-street-call-motion-v1.js?v=6"></script>
@@ -348,11 +382,11 @@ function header(action,data,step){
  return '<header class="top street-header">'+b('‹',action,'street-back',data).replace('type="button"','type="button" aria-label="Назад"')+'<div class="street-brand"><img src="./street-hsk2-lesson1-preview/assets/lesson-brand-v233.webp" alt=""><div><b>Panda Street<i>HSK2</i></b><small>Китайский для общения</small></div></div><span class="count">Урок 2 · '+step+'/8</span></header>';
 }
 const fill=step=>'<div class="bar" role="progressbar" aria-label="Этап урока" aria-valuenow="'+step+'" aria-valuemax="8"><i style="width:'+(step*12.5)+'%"></i></div>';
-const heading=(name,headline,sub='')=>'<div class="stage-title"><span class="pill">'+esc(name.toUpperCase())+'</span><h1 class="headline">'+esc(headline)+'</h1>'+(sub?'<p class="stage-subtitle">'+esc(sub)+'</p>':'')+'</div>';
+const heading=(name,headline,sub='')=>'<div class="stage-title"><span class="pill">'+esc(name.toUpperCase())+'</span>'+((st===0&&mode!=='vocabCheck')?'<button type="button" class="tiny-scene" data-action="sceneZoom" aria-label="Открыть иллюстрацию целиком">Фото</button>':'')+'<h1 class="headline">'+esc(headline)+'</h1>'+(sub?'<p class="stage-subtitle">'+esc(sub)+'</p>':'')+'</div>';
 function layout(body){
   const batch=st===0&&mode!=='vocabCheck'?vocabPages[page]:null;
  const sub=!batch?'':page>=topicPageCount?'Живая речь · '+(page===topicPageCount?'Частые частицы':speakingGroups[page-topicPageCount-1][0]):'Слова '+(page*4+1)+'–'+(page*4+batch.length)+(page===0?' · Нажми на карточку':'');
- return '<div class="page" data-stage="'+st+'" data-vocab-first="'+(st===0&&page===0?'1':'0')+'">'+header('go',-1,st+1)+fill(st+1)+heading(names[st],sectionTitles[st],sub)+(st===4?'<div class="street-lesson-panda"><img src="./assets/panda-street-call-active-approved.webp" alt="Панда в чёрной кожаной куртке и золотых очках"></div>':'<div class="scene-frame" style="--scene-back:url(&quot;'+esc(art['s'+(st+1)]||'')+'&quot;)">'+img('s'+(st+1),'','scene')+'</div>')+'<div class="content">'+body+'<p class="status" id="status" role="status">'+esc(status)+'</p></div><nav class="nav" aria-label="Навигация">'+b('← Назад','go','',st-1)+nextLessonButton()+'</nav></div>';
+ return '<div class="page" data-stage="'+st+'" data-vocab-first="'+(st===0&&page===0?'1':'0')+'">'+header('go',-1,st+1)+fill(st+1)+heading(names[st],sectionTitles[st],sub)+(st===4?'<div class="street-lesson-panda"><img src="./assets/panda-street-call-active-approved.webp" alt="Панда в чёрной кожаной куртке и золотых очках"></div>':((st===0&&mode==='vocabCheck')||!art['s'+(st+1)]?'':'<button type="button" class="scene-frame" data-action="sceneZoom" aria-label="Открыть иллюстрацию целиком">'+img('s'+(st+1),'','scene')+'<span class="scene-zoom-label">Увеличить</span></button>'))+'<div class="content">'+body+'<p class="status" id="status" role="status">'+esc(status)+'</p></div><nav class="nav" aria-label="Навигация">'+b('← Назад','go','',st-1)+nextLessonButton()+'</nav></div>';
 }
 const spokenBits=[
  ['那','nà','ну, тогда','那你呢？'],
@@ -493,6 +527,13 @@ function renderStreetCall(){
 }
 function ringtone(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ring=new AC();for(const t of [0,.38,1.23,1.61,2.46,2.84]){const o=ring.createOscillator(),g=ring.createGain(),now=ring.currentTime+t;o.frequency.value=620+(t%1>.3?100:0);g.gain.setValueAtTime(.035,now);g.gain.exponentialRampToValueAtTime(.001,now+.20);o.connect(g);g.connect(ring.destination);o.start(now);o.stop(now+.22)}navigator.vibrate?.([140,80,140,600,140])}catch{}}
 A.addEventListener('click',e=>{const t=e.target.closest('button[data-action]');if(!t||t.disabled)return;const a=t.dataset.action,v=t.dataset.val,n=Number(v);
+ if(a==='sceneZoom'){
+  const d=document.createElement('dialog');d.className='scene-viewer';d.setAttribute('aria-label','Иллюстрация урока');
+  d.innerHTML=img('s'+(st+1),'Иллюстрация урока')+'<form method="dialog"><button autofocus>Закрыть</button></form>';
+  d.addEventListener('close',()=>{d.remove();t.focus({preventScroll:true});},{once:true});
+  document.body.append(d);d.showModal();return;
+ }
+
  if(a.startsWith('exam')){handleExam(a,n);return;}
  switch(a){
  case 'go':go(n);break;
@@ -535,5 +576,7 @@ A.addEventListener('click',e=>{const t=e.target.closest('button[data-action]');i
  }
 });
 window.addEventListener('pagehide',cancelExamMedia);
+const demoSection=new URLSearchParams(location.search).get('section');
+st=({words:0,phrases:1,tones:3})[demoSection]??-1;
 render();
 </script></html>
