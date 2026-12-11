@@ -17,6 +17,9 @@ const rows=[
 // Fixed lesson phrases include only manually reviewed readings; other phrases fall back
 // to the actual voice contour without any invented target tones or boundaries.
 const dayRows=[
+ ["三口人",["sān","kǒu","rén"],[1,3,2],[1,3,2]],
+ ["我家有三口人",["wǒ","jiā","yǒu","sān","kǒu","rén"],[3,1,3,1,3,2],[3,1,3,1,3,2]],
+ ["我是老师",["wǒ","shì","lǎo","shī"],[3,4,3,1],[3,4,3,1]],
  ["我早上刷牙",["wǒ","zǎo","shang","shuā","yá"],[3,3,0,1,2],[null,3,0,1,2]],
  ["我早上洗脸",["wǒ","zǎo","shang","xǐ","liǎn"],[3,3,0,3,3],[null,3,0,2,3]],
  ["我早上吃早饭",["wǒ","zǎo","shang","chī","zǎo","fàn"],[3,3,0,1,3,4],[null,3,0,1,3,4]],
