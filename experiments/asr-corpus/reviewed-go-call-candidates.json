@@ -1,0 +1,4143 @@
+{
+  "revision": "9c68c9969efe1ad6cefd8292e0a97675a953e193",
+  "sourceFiles": [
+    "assets/panda-go-call-hints-v1.mjs",
+    "assets/panda-ai-classic-hints-v2.mjs"
+  ],
+  "purpose": "Contextual ASR biasing candidates and transcript test list, not verified acoustic tone labels or new course vocabulary. Preserve raw ASR and test out-of-vocabulary replies. Never replace recognized text with a candidate automatically.",
+  "inputRows": 311,
+  "uniqueWrittenReplies": 257,
+  "entries": [
+    {
+      "zh": "是",
+      "variants": [
+        {
+          "py": "Shì.",
+          "ru": "Да."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你是学生吗"
+        },
+        {
+          "scope": "H1",
+          "question": "你是老师吗"
+        }
+      ]
+    },
+    {
+      "zh": "我是学生",
+      "variants": [
+        {
+          "py": "Wǒ shì xué sheng.",
+          "ru": "Я студент."
+        },
+        {
+          "py": "Wǒ shì xuésheng.",
+          "ru": "Я студент."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你是学生吗"
+        },
+        {
+          "scope": "H1",
+          "question": "你是谁"
+        },
+        {
+          "scope": "H1",
+          "question": "你是老师吗"
+        },
+        {
+          "scope": "H2",
+          "question": "你在哪里工作"
+        }
+      ]
+    },
+    {
+      "zh": "我是老师",
+      "variants": [
+        {
+          "py": "Wǒ shì lǎo shī.",
+          "ru": "Я учитель."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你是谁"
+        },
+        {
+          "scope": "H1",
+          "question": "你是老师吗"
+        }
+      ]
+    },
+    {
+      "zh": "我叫小明",
+      "variants": [
+        {
+          "py": "Wǒ jiào Xiǎo míng.",
+          "ru": "Меня зовут Сяомин."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你是谁"
+        }
+      ]
+    },
+    {
+      "zh": "不是",
+      "variants": [
+        {
+          "py": "Bú shì.",
+          "ru": "Нет."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你是老师吗"
+        }
+      ]
+    },
+    {
+      "zh": "是的",
+      "variants": [
+        {
+          "py": "Shì de.",
+          "ru": "Да, верно."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你是老师吗"
+        }
+      ]
+    },
+    {
+      "zh": "我不是老师",
+      "variants": [
+        {
+          "py": "Wǒ bú shì lǎo shī.",
+          "ru": "Я не учитель."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你是老师吗"
+        }
+      ]
+    },
+    {
+      "zh": "一个",
+      "variants": [
+        {
+          "py": "Yí ge.",
+          "ru": "Один."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有几个朋友"
+        }
+      ]
+    },
+    {
+      "zh": "两个",
+      "variants": [
+        {
+          "py": "Liǎng ge.",
+          "ru": "Два."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有几个朋友"
+        }
+      ]
+    },
+    {
+      "zh": "我有两个",
+      "variants": [
+        {
+          "py": "Wó yǒu liǎng ge.",
+          "ru": "У меня два."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有几个朋友"
+        }
+      ]
+    },
+    {
+      "zh": "我有一个朋友",
+      "variants": [
+        {
+          "py": "Wó yǒu yí ge péng you.",
+          "ru": "У меня один друг."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有几个朋友"
+        }
+      ]
+    },
+    {
+      "zh": "我有两个朋友",
+      "variants": [
+        {
+          "py": "Wó yǒu liǎng ge péng you.",
+          "ru": "У меня двое друзей."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有几个朋友"
+        }
+      ]
+    },
+    {
+      "zh": "我有三个朋友",
+      "variants": [
+        {
+          "py": "Wó yǒu sān ge péng you.",
+          "ru": "У меня трое друзей."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有几个朋友"
+        }
+      ]
+    },
+    {
+      "zh": "一本",
+      "variants": [
+        {
+          "py": "Yì běn.",
+          "ru": "Одна."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有几本书"
+        }
+      ]
+    },
+    {
+      "zh": "两本",
+      "variants": [
+        {
+          "py": "Liáng běn.",
+          "ru": "Две."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有几本书"
+        }
+      ]
+    },
+    {
+      "zh": "三本",
+      "variants": [
+        {
+          "py": "Sān běn.",
+          "ru": "Три."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有几本书"
+        }
+      ]
+    },
+    {
+      "zh": "我有一本书",
+      "variants": [
+        {
+          "py": "Wó yǒu yì běn shū.",
+          "ru": "У меня одна книга."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有几本书"
+        }
+      ]
+    },
+    {
+      "zh": "我有两本书",
+      "variants": [
+        {
+          "py": "Wó yǒu liáng běn shū.",
+          "ru": "У меня две книги."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有几本书"
+        }
+      ]
+    },
+    {
+      "zh": "我有三本书",
+      "variants": [
+        {
+          "py": "Wó yǒu sān běn shū.",
+          "ru": "У меня три книги."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有几本书"
+        }
+      ]
+    },
+    {
+      "zh": "星期一",
+      "variants": [
+        {
+          "py": "Xīng qī yī.",
+          "ru": "Понедельник."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天星期几"
+        }
+      ]
+    },
+    {
+      "zh": "星期三",
+      "variants": [
+        {
+          "py": "Xīng qī sān.",
+          "ru": "Среда."
+        },
+        {
+          "py": "Xīng qī sān.",
+          "ru": "В среду."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天星期几"
+        },
+        {
+          "scope": "H1",
+          "question": "你星期几有空"
+        }
+      ]
+    },
+    {
+      "zh": "星期五",
+      "variants": [
+        {
+          "py": "Xīng qī wǔ.",
+          "ru": "Пятница."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天星期几"
+        }
+      ]
+    },
+    {
+      "zh": "今天星期一",
+      "variants": [
+        {
+          "py": "Jīn tiān xīng qī yī.",
+          "ru": "Сегодня понедельник."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天星期几"
+        }
+      ]
+    },
+    {
+      "zh": "今天星期三",
+      "variants": [
+        {
+          "py": "Jīn tiān xīng qī sān.",
+          "ru": "Сегодня среда."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天星期几"
+        }
+      ]
+    },
+    {
+      "zh": "今天是星期五",
+      "variants": [
+        {
+          "py": "Jīn tiān shì xīng qī wǔ.",
+          "ru": "Сегодня пятница."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天星期几"
+        }
+      ]
+    },
+    {
+      "zh": "星期六",
+      "variants": [
+        {
+          "py": "Xīng qī liù.",
+          "ru": "В субботу."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你星期几有空"
+        }
+      ]
+    },
+    {
+      "zh": "星期天",
+      "variants": [
+        {
+          "py": "Xīng qī tiān.",
+          "ru": "В воскресенье."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你星期几有空"
+        }
+      ]
+    },
+    {
+      "zh": "我星期三有空",
+      "variants": [
+        {
+          "py": "Wǒ xīng qī sān yǒu kòng.",
+          "ru": "В среду я свободен."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你星期几有空"
+        }
+      ]
+    },
+    {
+      "zh": "我星期六有空",
+      "variants": [
+        {
+          "py": "Wǒ xīng qī liù yǒu kòng.",
+          "ru": "В субботу я свободен."
+        },
+        {
+          "py": "Wǒ xīngqīliù yǒu kòng.",
+          "ru": "В субботу я свободен."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你星期几有空"
+        },
+        {
+          "scope": "H2",
+          "question": "你星期六有空吗"
+        }
+      ]
+    },
+    {
+      "zh": "我星期天有空",
+      "variants": [
+        {
+          "py": "Wǒ xīng qī tiān yǒu kòng.",
+          "ru": "В воскресенье я свободен."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你星期几有空"
+        }
+      ]
+    },
+    {
+      "zh": "三月六号",
+      "variants": [
+        {
+          "py": "Sān yuè liù hào.",
+          "ru": "Шестое марта."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "明天几月几号"
+        }
+      ]
+    },
+    {
+      "zh": "五月十号",
+      "variants": [
+        {
+          "py": "Wǔ yuè shí hào.",
+          "ru": "Десятое мая."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "明天几月几号"
+        }
+      ]
+    },
+    {
+      "zh": "八月六号",
+      "variants": [
+        {
+          "py": "Bā yuè liù hào.",
+          "ru": "Шестое августа."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "明天几月几号"
+        }
+      ]
+    },
+    {
+      "zh": "明天三月六号",
+      "variants": [
+        {
+          "py": "Míng tiān sān yuè liù hào.",
+          "ru": "Завтра шестое марта."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "明天几月几号"
+        }
+      ]
+    },
+    {
+      "zh": "明天五月十号",
+      "variants": [
+        {
+          "py": "Míng tiān wǔ yuè shí hào.",
+          "ru": "Завтра десятое мая."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "明天几月几号"
+        }
+      ]
+    },
+    {
+      "zh": "明天八月六号",
+      "variants": [
+        {
+          "py": "Míng tiān bā yuè liù hào.",
+          "ru": "Завтра шестое августа."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "明天几月几号"
+        }
+      ]
+    },
+    {
+      "zh": "二十八天",
+      "variants": [
+        {
+          "py": "Èr shí bā tiān.",
+          "ru": "Двадцать восемь дней."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "这个月有多少天"
+        }
+      ]
+    },
+    {
+      "zh": "三十天",
+      "variants": [
+        {
+          "py": "Sān shí tiān.",
+          "ru": "Тридцать дней."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "这个月有多少天"
+        }
+      ]
+    },
+    {
+      "zh": "三十一天",
+      "variants": [
+        {
+          "py": "Sān shí yì tiān.",
+          "ru": "Тридцать один день."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "这个月有多少天"
+        }
+      ]
+    },
+    {
+      "zh": "这个月有二十八天",
+      "variants": [
+        {
+          "py": "Zhè ge yuè yǒu èr shí bā tiān.",
+          "ru": "В этом месяце 28 дней."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "这个月有多少天"
+        }
+      ]
+    },
+    {
+      "zh": "这个月有三十天",
+      "variants": [
+        {
+          "py": "Zhè ge yuè yǒu sān shí tiān.",
+          "ru": "В этом месяце 30 дней."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "这个月有多少天"
+        }
+      ]
+    },
+    {
+      "zh": "这个月有三十一天",
+      "variants": [
+        {
+          "py": "Zhè ge yuè yǒu sān shí yì tiān.",
+          "ru": "В этом месяце 31 день."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "这个月有多少天"
+        }
+      ]
+    },
+    {
+      "zh": "三口人",
+      "variants": [
+        {
+          "py": "Sān kǒu rén.",
+          "ru": "Три человека."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你家有几口人"
+        }
+      ]
+    },
+    {
+      "zh": "四口人",
+      "variants": [
+        {
+          "py": "Sì kǒu rén.",
+          "ru": "Четыре человека."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你家有几口人"
+        }
+      ]
+    },
+    {
+      "zh": "五口人",
+      "variants": [
+        {
+          "py": "Wú kǒu rén.",
+          "ru": "Пять человек."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你家有几口人"
+        }
+      ]
+    },
+    {
+      "zh": "我家有三口人",
+      "variants": [
+        {
+          "py": "Wǒ jiā yǒu sān kǒu rén.",
+          "ru": "В моей семье три человека."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你家有几口人"
+        }
+      ]
+    },
+    {
+      "zh": "我家有四口人",
+      "variants": [
+        {
+          "py": "Wǒ jiā yǒu sì kǒu rén.",
+          "ru": "В моей семье четыре человека."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你家有几口人"
+        }
+      ]
+    },
+    {
+      "zh": "我家有五口人",
+      "variants": [
+        {
+          "py": "Wǒ jiā yǒu wú kǒu rén.",
+          "ru": "В моей семье пять человек."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你家有几口人"
+        }
+      ]
+    },
+    {
+      "zh": "有",
+      "variants": [
+        {
+          "py": "Yǒu.",
+          "ru": "Да, есть."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有妹妹吗"
+        },
+        {
+          "scope": "H1",
+          "question": "今天有风吗"
+        }
+      ]
+    },
+    {
+      "zh": "没有",
+      "variants": [
+        {
+          "py": "Méi yǒu.",
+          "ru": "Нет."
+        },
+        {
+          "py": "Méiyǒu.",
+          "ru": "Нет."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有妹妹吗"
+        },
+        {
+          "scope": "H1",
+          "question": "今天有风吗"
+        },
+        {
+          "scope": "H2",
+          "question": "你昨天上班了吗"
+        }
+      ]
+    },
+    {
+      "zh": "有妹妹",
+      "variants": [
+        {
+          "py": "Yǒu mèi mei.",
+          "ru": "Есть младшая сестра."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有妹妹吗"
+        }
+      ]
+    },
+    {
+      "zh": "我有妹妹",
+      "variants": [
+        {
+          "py": "Wǒ yǒu mèi mei.",
+          "ru": "У меня есть младшая сестра."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有妹妹吗"
+        }
+      ]
+    },
+    {
+      "zh": "我没有妹妹",
+      "variants": [
+        {
+          "py": "Wǒ méi yǒu mèi mei.",
+          "ru": "У меня нет младшей сестры."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有妹妹吗"
+        }
+      ]
+    },
+    {
+      "zh": "我有一个妹妹",
+      "variants": [
+        {
+          "py": "Wó yǒu yí ge mèi mei.",
+          "ru": "У меня одна младшая сестра."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "你有妹妹吗"
+        }
+      ]
+    },
+    {
+      "zh": "很冷",
+      "variants": [
+        {
+          "py": "Hén lěng.",
+          "ru": "Холодно."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天天气怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "下雨",
+      "variants": [
+        {
+          "py": "Xià yǔ.",
+          "ru": "Идёт дождь."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天天气怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "下雪",
+      "variants": [
+        {
+          "py": "Xià xuě.",
+          "ru": "Идёт снег."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天天气怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "今天很冷",
+      "variants": [
+        {
+          "py": "Jīn tiān hén lěng.",
+          "ru": "Сегодня холодно."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天天气怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "今天下雨",
+      "variants": [
+        {
+          "py": "Jīn tiān xià yǔ.",
+          "ru": "Сегодня идёт дождь."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天天气怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "今天天气很好",
+      "variants": [
+        {
+          "py": "Jīn tiān tiān qì hén hǎo.",
+          "ru": "Сегодня хорошая погода."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天天气怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "没风",
+      "variants": [
+        {
+          "py": "Méi fēng.",
+          "ru": "Ветра нет."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天有风吗"
+        }
+      ]
+    },
+    {
+      "zh": "今天有风",
+      "variants": [
+        {
+          "py": "Jīn tiān yǒu fēng.",
+          "ru": "Сегодня ветрено."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天有风吗"
+        }
+      ]
+    },
+    {
+      "zh": "今天风很大",
+      "variants": [
+        {
+          "py": "Jīn tiān fēng hěn dà.",
+          "ru": "Сегодня сильный ветер."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天有风吗"
+        }
+      ]
+    },
+    {
+      "zh": "今天没有风",
+      "variants": [
+        {
+          "py": "Jīn tiān méi yǒu fēng.",
+          "ru": "Сегодня нет ветра."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H1",
+          "question": "今天有风吗"
+        }
+      ]
+    },
+    {
+      "zh": "我来自中国",
+      "variants": [
+        {
+          "py": "Wǒ láizì Zhōngguó.",
+          "ru": "Я из Китая."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你来自哪里"
+        }
+      ]
+    },
+    {
+      "zh": "我来自俄罗斯",
+      "variants": [
+        {
+          "py": "Wǒ láizì Éluósī.",
+          "ru": "Я из России."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你来自哪里"
+        }
+      ]
+    },
+    {
+      "zh": "我来自北京",
+      "variants": [
+        {
+          "py": "Wǒ láizì Běijīng.",
+          "ru": "Я из Пекина."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你来自哪里"
+        }
+      ]
+    },
+    {
+      "zh": "我来自上海",
+      "variants": [
+        {
+          "py": "Wǒ láizì Shànghǎi.",
+          "ru": "Я из Шанхая."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你来自哪里"
+        }
+      ]
+    },
+    {
+      "zh": "我来自吉尔吉斯斯坦",
+      "variants": [
+        {
+          "py": "Wǒ láizì Jí’ěrjísīsītǎn.",
+          "ru": "Я из Кыргызстана."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你来自哪里"
+        }
+      ]
+    },
+    {
+      "zh": "我来自一个小城市",
+      "variants": [
+        {
+          "py": "Wǒ láizì yí ge xiǎo chéngshì.",
+          "ru": "Я из небольшого города."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你来自哪里"
+        }
+      ]
+    },
+    {
+      "zh": "我住在北京",
+      "variants": [
+        {
+          "py": "Wǒ zhù zài Běijīng.",
+          "ru": "Я живу в Пекине."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你现在住在哪里"
+        }
+      ]
+    },
+    {
+      "zh": "我住在中国",
+      "variants": [
+        {
+          "py": "Wǒ zhù zài Zhōngguó.",
+          "ru": "Я живу в Китае."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你现在住在哪里"
+        }
+      ]
+    },
+    {
+      "zh": "我住在上海",
+      "variants": [
+        {
+          "py": "Wǒ zhù zài Shànghǎi.",
+          "ru": "Я живу в Шанхае."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你现在住在哪里"
+        }
+      ]
+    },
+    {
+      "zh": "我现在住在莫斯科",
+      "variants": [
+        {
+          "py": "Wǒ xiànzài zhù zài Mòsīkē.",
+          "ru": "Сейчас я живу в Москве."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你现在住在哪里"
+        }
+      ]
+    },
+    {
+      "zh": "我现在住在北京",
+      "variants": [
+        {
+          "py": "Wǒ xiànzài zhù zài Běijīng.",
+          "ru": "Сейчас я живу в Пекине."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你现在住在哪里"
+        }
+      ]
+    },
+    {
+      "zh": "我现在住在一个小城市",
+      "variants": [
+        {
+          "py": "Wǒ xiànzài zhù zài yí ge xiǎo chéngshì.",
+          "ru": "Сейчас я живу в небольшом городе."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你现在住在哪里"
+        }
+      ]
+    },
+    {
+      "zh": "我在家工作",
+      "variants": [
+        {
+          "py": "Wǒ zài jiā gōngzuò.",
+          "ru": "Я работаю дома."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你在哪里工作"
+        }
+      ]
+    },
+    {
+      "zh": "我现在不工作",
+      "variants": [
+        {
+          "py": "Wǒ xiànzài bú gōngzuò.",
+          "ru": "Сейчас я не работаю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你在哪里工作"
+        }
+      ]
+    },
+    {
+      "zh": "我在公司工作",
+      "variants": [
+        {
+          "py": "Wǒ zài gōngsī gōngzuò.",
+          "ru": "Я работаю в компании."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你在哪里工作"
+        }
+      ]
+    },
+    {
+      "zh": "我在学校工作",
+      "variants": [
+        {
+          "py": "Wǒ zài xuéxiào gōngzuò.",
+          "ru": "Я работаю в школе."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你在哪里工作"
+        }
+      ]
+    },
+    {
+      "zh": "我在一家商店工作",
+      "variants": [
+        {
+          "py": "Wǒ zài yì jiā shāngdiàn gōngzuò.",
+          "ru": "Я работаю в магазине."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你在哪里工作"
+        }
+      ]
+    },
+    {
+      "zh": "会",
+      "variants": [
+        {
+          "py": "Huì.",
+          "ru": "Умею."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你会用电脑吗"
+        }
+      ]
+    },
+    {
+      "zh": "不会",
+      "variants": [
+        {
+          "py": "Bú huì.",
+          "ru": "Не умею."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你会用电脑吗"
+        }
+      ]
+    },
+    {
+      "zh": "会一点",
+      "variants": [
+        {
+          "py": "Huì yìdiǎn.",
+          "ru": "Немного умею."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你会用电脑吗"
+        }
+      ]
+    },
+    {
+      "zh": "我会用电脑",
+      "variants": [
+        {
+          "py": "Wǒ huì yòng diànnǎo.",
+          "ru": "Я умею пользоваться компьютером."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你会用电脑吗"
+        }
+      ]
+    },
+    {
+      "zh": "我不会用电脑",
+      "variants": [
+        {
+          "py": "Wǒ bú huì yòng diànnǎo.",
+          "ru": "Я не умею пользоваться компьютером."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你会用电脑吗"
+        }
+      ]
+    },
+    {
+      "zh": "会我会用电脑",
+      "variants": [
+        {
+          "py": "Huì, wǒ huì yòng diànnǎo.",
+          "ru": "Да, умею пользоваться компьютером."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你会用电脑吗"
+        }
+      ]
+    },
+    {
+      "zh": "我很忙",
+      "variants": [
+        {
+          "py": "Wǒ hěn máng.",
+          "ru": "Я очень занят."
+        },
+        {
+          "py": "Wǒ hěn máng.",
+          "ru": "Я занят."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你今天忙吗"
+        },
+        {
+          "scope": "H2",
+          "question": "你星期六有空吗"
+        }
+      ]
+    },
+    {
+      "zh": "我不忙",
+      "variants": [
+        {
+          "py": "Wǒ bù máng.",
+          "ru": "Я не занят."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你今天忙吗"
+        }
+      ]
+    },
+    {
+      "zh": "有点忙",
+      "variants": [
+        {
+          "py": "Yǒudiǎn máng.",
+          "ru": "Немного занят."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你今天忙吗"
+        }
+      ]
+    },
+    {
+      "zh": "我今天很忙",
+      "variants": [
+        {
+          "py": "Wǒ jīntiān hěn máng.",
+          "ru": "Сегодня я очень занят."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你今天忙吗"
+        }
+      ]
+    },
+    {
+      "zh": "我今天不太忙",
+      "variants": [
+        {
+          "py": "Wǒ jīntiān bú tài máng.",
+          "ru": "Сегодня я не очень занят."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你今天忙吗"
+        }
+      ]
+    },
+    {
+      "zh": "我今天有点忙",
+      "variants": [
+        {
+          "py": "Wǒ jīntiān yǒudiǎn máng.",
+          "ru": "Сегодня я немного занят."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你今天忙吗"
+        }
+      ]
+    },
+    {
+      "zh": "我喜欢看书",
+      "variants": [
+        {
+          "py": "Wǒ xǐhuan kàn shū.",
+          "ru": "Я люблю читать."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你有什么爱好"
+        }
+      ]
+    },
+    {
+      "zh": "我喜欢游泳",
+      "variants": [
+        {
+          "py": "Wǒ xǐhuan yóuyǒng.",
+          "ru": "Я люблю плавать."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你有什么爱好"
+        },
+        {
+          "scope": "H2",
+          "question": "你周末喜欢做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我喜欢跑步",
+      "variants": [
+        {
+          "py": "Wǒ xǐhuan pǎobù.",
+          "ru": "Я люблю бегать."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你有什么爱好"
+        },
+        {
+          "scope": "H2",
+          "question": "你周末喜欢做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我喜欢听音乐",
+      "variants": [
+        {
+          "py": "Wǒ xǐhuan tīng yīnyuè.",
+          "ru": "Я люблю слушать музыку."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你有什么爱好"
+        }
+      ]
+    },
+    {
+      "zh": "我的爱好是运动",
+      "variants": [
+        {
+          "py": "Wǒ de àihào shì yùndòng.",
+          "ru": "Моё увлечение: спорт."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你有什么爱好"
+        }
+      ]
+    },
+    {
+      "zh": "我的爱好是听音乐",
+      "variants": [
+        {
+          "py": "Wǒ de àihào shì tīng yīnyuè.",
+          "ru": "Моё увлечение: слушать музыку."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你有什么爱好"
+        }
+      ]
+    },
+    {
+      "zh": "我看书",
+      "variants": [
+        {
+          "py": "Wǒ kàn shū.",
+          "ru": "Я читаю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你周末喜欢做什么"
+        },
+        {
+          "scope": "DAY",
+          "question": "你上午做什么"
+        },
+        {
+          "scope": "DAY",
+          "question": "你今天做什么"
+        },
+        {
+          "scope": "DAY",
+          "question": "你晚上做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你上午做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你晚上做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我周末常常跑步",
+      "variants": [
+        {
+          "py": "Wǒ zhōumò chángcháng pǎobù.",
+          "ru": "По выходным я часто бегаю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你周末喜欢做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我周末喜欢看书",
+      "variants": [
+        {
+          "py": "Wǒ zhōumò xǐhuan kàn shū.",
+          "ru": "По выходным я люблю читать."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你周末喜欢做什么"
+        }
+      ]
+    },
+    {
+      "zh": "周末我常常看电影",
+      "variants": [
+        {
+          "py": "Zhōumò wǒ chángcháng kàn diànyǐng.",
+          "ru": "По выходным я часто смотрю фильмы."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你周末喜欢做什么"
+        }
+      ]
+    },
+    {
+      "zh": "不错",
+      "variants": [
+        {
+          "py": "Búcuò.",
+          "ru": "Неплохой."
+        },
+        {
+          "py": "Búcuò.",
+          "ru": "Неплохая."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你觉得这个电影怎么样"
+        },
+        {
+          "scope": "H2",
+          "question": "这件衣服怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "很好看",
+      "variants": [
+        {
+          "py": "Hěn hǎokàn.",
+          "ru": "Очень хороший."
+        },
+        {
+          "py": "Hěn hǎokàn.",
+          "ru": "Очень красивая."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你觉得这个电影怎么样"
+        },
+        {
+          "scope": "H2",
+          "question": "这件衣服怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "很有意思",
+      "variants": [
+        {
+          "py": "Hěn yǒuyìsi.",
+          "ru": "Очень интересный."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你觉得这个电影怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "我觉得很有意思",
+      "variants": [
+        {
+          "py": "Wǒ juéde hěn yǒuyìsi.",
+          "ru": "По-моему, очень интересный."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你觉得这个电影怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "这部电影很好看",
+      "variants": [
+        {
+          "py": "Zhè bù diànyǐng hěn hǎokàn.",
+          "ru": "Фильм отличный."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你觉得这个电影怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "我觉得这部电影不错",
+      "variants": [
+        {
+          "py": "Wǒ juéde zhè bù diànyǐng búcuò.",
+          "ru": "По-моему, неплохой фильм."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你觉得这个电影怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "有空",
+      "variants": [
+        {
+          "py": "Yǒu kòng.",
+          "ru": "Есть время."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你星期六有空吗"
+        }
+      ]
+    },
+    {
+      "zh": "没空",
+      "variants": [
+        {
+          "py": "Méi kòng.",
+          "ru": "Нет времени."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你星期六有空吗"
+        }
+      ]
+    },
+    {
+      "zh": "我周六没空",
+      "variants": [
+        {
+          "py": "Wǒ zhōuliù méi kòng.",
+          "ru": "В субботу я занят."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你星期六有空吗"
+        }
+      ]
+    },
+    {
+      "zh": "我星期六没有时间",
+      "variants": [
+        {
+          "py": "Wǒ xīngqīliù méiyǒu shíjiān.",
+          "ru": "В субботу у меня нет времени."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你星期六有空吗"
+        }
+      ]
+    },
+    {
+      "zh": "下午三点吧",
+      "variants": [
+        {
+          "py": "Xiàwǔ sān diǎn ba.",
+          "ru": "Давай в три часа дня."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们几点见面"
+        }
+      ]
+    },
+    {
+      "zh": "下午四点吧",
+      "variants": [
+        {
+          "py": "Xiàwǔ sì diǎn ba.",
+          "ru": "Давай в четыре часа дня."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们几点见面"
+        }
+      ]
+    },
+    {
+      "zh": "下午五点吧",
+      "variants": [
+        {
+          "py": "Xiàwǔ wǔ diǎn ba.",
+          "ru": "Давай в пять часов дня."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们几点见面"
+        }
+      ]
+    },
+    {
+      "zh": "我们下午三点见面",
+      "variants": [
+        {
+          "py": "Wǒmen xiàwǔ sān diǎn jiànmiàn.",
+          "ru": "Встретимся в три часа дня."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们几点见面"
+        }
+      ]
+    },
+    {
+      "zh": "我们晚上七点见面",
+      "variants": [
+        {
+          "py": "Wǒmen wǎnshang qī diǎn jiànmiàn.",
+          "ru": "Встретимся в семь вечера."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们几点见面"
+        }
+      ]
+    },
+    {
+      "zh": "我们下午两点半见面",
+      "variants": [
+        {
+          "py": "Wǒmen xiàwǔ liǎng diǎn bàn jiànmiàn.",
+          "ru": "Встретимся в половине третьего дня."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们几点见面"
+        }
+      ]
+    },
+    {
+      "zh": "看电影",
+      "variants": [
+        {
+          "py": "Kàn diànyǐng.",
+          "ru": "Посмотрим фильм."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们一起做什么"
+        }
+      ]
+    },
+    {
+      "zh": "去散步",
+      "variants": [
+        {
+          "py": "Qù sànbù.",
+          "ru": "Пойдём гулять."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们一起做什么"
+        }
+      ]
+    },
+    {
+      "zh": "去公园",
+      "variants": [
+        {
+          "py": "Qù gōngyuán.",
+          "ru": "Пойдём в парк."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们一起做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我们一起去公园吧",
+      "variants": [
+        {
+          "py": "Wǒmen yìqǐ qù gōngyuán ba.",
+          "ru": "Давай сходим в парк."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们一起做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我们一起看电影吧",
+      "variants": [
+        {
+          "py": "Wǒmen yìqǐ kàn diànyǐng ba.",
+          "ru": "Давай посмотрим фильм."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们一起做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我们一起喝咖啡吧",
+      "variants": [
+        {
+          "py": "Wǒmen yìqǐ hē kāfēi ba.",
+          "ru": "Давай выпьем кофе."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们一起做什么"
+        }
+      ]
+    },
+    {
+      "zh": "看了书",
+      "variants": [
+        {
+          "py": "Kàn le shū.",
+          "ru": "Почитал книгу."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你昨天做什么了"
+        }
+      ]
+    },
+    {
+      "zh": "听了音乐",
+      "variants": [
+        {
+          "py": "Tīng le yīnyuè.",
+          "ru": "Послушал музыку."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你昨天做什么了"
+        }
+      ]
+    },
+    {
+      "zh": "看了电影",
+      "variants": [
+        {
+          "py": "Kàn le diànyǐng.",
+          "ru": "Посмотрел фильм."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你昨天做什么了"
+        }
+      ]
+    },
+    {
+      "zh": "我昨天看了书",
+      "variants": [
+        {
+          "py": "Wǒ zuótiān kàn le shū.",
+          "ru": "Вчера я почитал книгу."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你昨天做什么了"
+        }
+      ]
+    },
+    {
+      "zh": "我昨天听了音乐",
+      "variants": [
+        {
+          "py": "Wǒ zuótiān tīng le yīnyuè.",
+          "ru": "Вчера я послушал музыку."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你昨天做什么了"
+        }
+      ]
+    },
+    {
+      "zh": "我昨天看了电影",
+      "variants": [
+        {
+          "py": "Wǒ zuótiān kàn le diànyǐng.",
+          "ru": "Вчера я посмотрел фильм."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你昨天做什么了"
+        }
+      ]
+    },
+    {
+      "zh": "上了",
+      "variants": [
+        {
+          "py": "Shàng le.",
+          "ru": "Да, работал."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你昨天上班了吗"
+        }
+      ]
+    },
+    {
+      "zh": "没上班",
+      "variants": [
+        {
+          "py": "Méi shàngbān.",
+          "ru": "Не работал."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你昨天上班了吗"
+        }
+      ]
+    },
+    {
+      "zh": "我昨天上班了",
+      "variants": [
+        {
+          "py": "Wǒ zuótiān shàngbān le.",
+          "ru": "Вчера я работал."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你昨天上班了吗"
+        }
+      ]
+    },
+    {
+      "zh": "我昨天没有上班",
+      "variants": [
+        {
+          "py": "Wǒ zuótiān méiyǒu shàngbān.",
+          "ru": "Вчера я не работал."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你昨天上班了吗"
+        }
+      ]
+    },
+    {
+      "zh": "没有我昨天没有上班",
+      "variants": [
+        {
+          "py": "Méiyǒu, wǒ zuótiān méiyǒu shàngbān.",
+          "ru": "Нет, вчера я не работал."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你昨天上班了吗"
+        }
+      ]
+    },
+    {
+      "zh": "去过",
+      "variants": [
+        {
+          "py": "Qùguo.",
+          "ru": "Да, бывал."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你去过上海吗"
+        }
+      ]
+    },
+    {
+      "zh": "没去过",
+      "variants": [
+        {
+          "py": "Méi qùguo.",
+          "ru": "Не бывал."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你去过上海吗"
+        }
+      ]
+    },
+    {
+      "zh": "我去过上海",
+      "variants": [
+        {
+          "py": "Wǒ qùguo Shànghǎi.",
+          "ru": "Я бывал в Шанхае."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你去过上海吗"
+        }
+      ]
+    },
+    {
+      "zh": "我没去过上海",
+      "variants": [
+        {
+          "py": "Wǒ méi qùguo Shànghǎi.",
+          "ru": "Я не бывал в Шанхае."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你去过上海吗"
+        }
+      ]
+    },
+    {
+      "zh": "我以前去过上海",
+      "variants": [
+        {
+          "py": "Wǒ yǐqián qùguo Shànghǎi.",
+          "ru": "Я раньше бывал в Шанхае."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你去过上海吗"
+        }
+      ]
+    },
+    {
+      "zh": "没有我没去过上海",
+      "variants": [
+        {
+          "py": "Méiyǒu, wǒ méi qùguo Shànghǎi.",
+          "ru": "Нет, я не бывал в Шанхае."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你去过上海吗"
+        }
+      ]
+    },
+    {
+      "zh": "去旅行",
+      "variants": [
+        {
+          "py": "Qù lǚxíng.",
+          "ru": "Поеду в путешествие."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你下个月打算做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我想去上海",
+      "variants": [
+        {
+          "py": "Wǒ xiǎng qù Shànghǎi.",
+          "ru": "Хочу поехать в Шанхай."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你下个月打算做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我打算学中文",
+      "variants": [
+        {
+          "py": "Wǒ dǎsuàn xué Zhōngwén.",
+          "ru": "Планирую учить китайский."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你下个月打算做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我下个月去中国",
+      "variants": [
+        {
+          "py": "Wǒ xià ge yuè qù Zhōngguó.",
+          "ru": "В следующем месяце еду в Китай."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你下个月打算做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我下个月想去旅行",
+      "variants": [
+        {
+          "py": "Wǒ xià ge yuè xiǎng qù lǚxíng.",
+          "ru": "В следующем месяце хочу поехать в путешествие."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你下个月打算做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我下个月想去中国",
+      "variants": [
+        {
+          "py": "Wǒ xià ge yuè xiǎng qù Zhōngguó.",
+          "ru": "В следующем месяце хочу поехать в Китай."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你下个月打算做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我喜欢中文",
+      "variants": [
+        {
+          "py": "Wǒ xǐhuan Zhōngwén.",
+          "ru": "Я люблю китайский."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你为什么想学中文"
+        }
+      ]
+    },
+    {
+      "zh": "我想去中国",
+      "variants": [
+        {
+          "py": "Wǒ xiǎng qù Zhōngguó.",
+          "ru": "Хочу поехать в Китай."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你为什么想学中文"
+        }
+      ]
+    },
+    {
+      "zh": "因为我喜欢中文",
+      "variants": [
+        {
+          "py": "Yīnwèi wǒ xǐhuan Zhōngwén.",
+          "ru": "Потому что люблю китайский."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你为什么想学中文"
+        }
+      ]
+    },
+    {
+      "zh": "因为我想去中国",
+      "variants": [
+        {
+          "py": "Yīnwèi wǒ xiǎng qù Zhōngguó.",
+          "ru": "Потому что хочу поехать в Китай."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你为什么想学中文"
+        }
+      ]
+    },
+    {
+      "zh": "因为我想和朋友说中文",
+      "variants": [
+        {
+          "py": "Yīnwèi wǒ xiǎng hé péngyou shuō Zhōngwén.",
+          "ru": "Потому что хочу говорить с друзьями по-китайски."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你为什么想学中文"
+        }
+      ]
+    },
+    {
+      "zh": "因为我喜欢中国电影",
+      "variants": [
+        {
+          "py": "Yīnwèi wǒ xǐhuan Zhōngguó diànyǐng.",
+          "ru": "Потому что люблю китайские фильмы."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你为什么想学中文"
+        }
+      ]
+    },
+    {
+      "zh": "我想休息",
+      "variants": [
+        {
+          "py": "Wǒ xiǎng xiūxi.",
+          "ru": "Хочу отдохнуть."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你明天打算做什么"
+        },
+        {
+          "scope": "H2",
+          "question": "你现在想做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我想看电影",
+      "variants": [
+        {
+          "py": "Wǒ xiǎng kàn diànyǐng.",
+          "ru": "Хочу посмотреть фильм."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你明天打算做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我想去公园",
+      "variants": [
+        {
+          "py": "Wǒ xiǎng qù gōngyuán.",
+          "ru": "Хочу сходить в парк."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你明天打算做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我明天要运动",
+      "variants": [
+        {
+          "py": "Wǒ míngtiān yào yùndòng.",
+          "ru": "Завтра буду заниматься спортом."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你明天打算做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我打算明天学中文",
+      "variants": [
+        {
+          "py": "Wǒ dǎsuàn míngtiān xué Zhōngwén.",
+          "ru": "Завтра планирую учить китайский."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你明天打算做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我打算在家休息",
+      "variants": [
+        {
+          "py": "Wǒ dǎsuàn zài jiā xiūxi.",
+          "ru": "Планирую отдохнуть дома."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你明天打算做什么"
+        }
+      ]
+    },
+    {
+      "zh": "五十块钱",
+      "variants": [
+        {
+          "py": "Wǔshí kuài qián.",
+          "ru": "Пятьдесят юаней."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "这件衣服多少钱"
+        }
+      ]
+    },
+    {
+      "zh": "三十块",
+      "variants": [
+        {
+          "py": "Sānshí kuài.",
+          "ru": "Тридцать юаней."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "这件衣服多少钱"
+        }
+      ]
+    },
+    {
+      "zh": "一百块",
+      "variants": [
+        {
+          "py": "Yìbǎi kuài.",
+          "ru": "Сто юаней."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "这件衣服多少钱"
+        }
+      ]
+    },
+    {
+      "zh": "这件衣服五十块",
+      "variants": [
+        {
+          "py": "Zhè jiàn yīfu wǔshí kuài.",
+          "ru": "Эта вещь стоит пятьдесят юаней."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "这件衣服多少钱"
+        }
+      ]
+    },
+    {
+      "zh": "这件九十块",
+      "variants": [
+        {
+          "py": "Zhè jiàn jiǔshí kuài.",
+          "ru": "Эта вещь стоит девяносто юаней."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "这件衣服多少钱"
+        }
+      ]
+    },
+    {
+      "zh": "这件衣服要一百二十块",
+      "variants": [
+        {
+          "py": "Zhè jiàn yīfu yào yìbǎi èrshí kuài.",
+          "ru": "Эта вещь стоит сто двадцать юаней."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "这件衣服多少钱"
+        }
+      ]
+    },
+    {
+      "zh": "便宜",
+      "variants": [
+        {
+          "py": "Piányi.",
+          "ru": "Недорогая."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "这件衣服怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "这件衣服很好看",
+      "variants": [
+        {
+          "py": "Zhè jiàn yīfu hěn hǎokàn.",
+          "ru": "Эта вещь очень красивая."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "这件衣服怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "这件衣服很便宜",
+      "variants": [
+        {
+          "py": "Zhè jiàn yīfu hěn piányi.",
+          "ru": "Эта вещь недорогая."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "这件衣服怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "这个太贵了",
+      "variants": [
+        {
+          "py": "Zhège tài guì le.",
+          "ru": "Это слишком дорого."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "这件衣服怎么样"
+        }
+      ]
+    },
+    {
+      "zh": "喜欢",
+      "variants": [
+        {
+          "py": "Xǐhuan.",
+          "ru": "Нравится."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你喜欢这件衣服吗"
+        }
+      ]
+    },
+    {
+      "zh": "不太喜欢",
+      "variants": [
+        {
+          "py": "Bú tài xǐhuan.",
+          "ru": "Не очень нравится."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你喜欢这件衣服吗"
+        }
+      ]
+    },
+    {
+      "zh": "我很喜欢",
+      "variants": [
+        {
+          "py": "Wǒ hěn xǐhuan.",
+          "ru": "Мне очень нравится."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你喜欢这件衣服吗"
+        }
+      ]
+    },
+    {
+      "zh": "我喜欢这个颜色",
+      "variants": [
+        {
+          "py": "Wǒ xǐhuan zhège yánsè.",
+          "ru": "Мне нравится этот цвет."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你喜欢这件衣服吗"
+        }
+      ]
+    },
+    {
+      "zh": "我更喜欢那件",
+      "variants": [
+        {
+          "py": "Wǒ gèng xǐhuan nà jiàn.",
+          "ru": "Мне больше нравится та вещь."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你喜欢这件衣服吗"
+        }
+      ]
+    },
+    {
+      "zh": "喜欢但是太贵了",
+      "variants": [
+        {
+          "py": "Xǐhuan, dànshì tài guì le.",
+          "ru": "Нравится, но слишком дорого."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你喜欢这件衣服吗"
+        }
+      ]
+    },
+    {
+      "zh": "头疼",
+      "variants": [
+        {
+          "py": "Tóu téng.",
+          "ru": "Голова болит."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你哪儿不舒服"
+        }
+      ]
+    },
+    {
+      "zh": "发烧",
+      "variants": [
+        {
+          "py": "Fāshāo.",
+          "ru": "Температура."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你哪儿不舒服"
+        }
+      ]
+    },
+    {
+      "zh": "我没事",
+      "variants": [
+        {
+          "py": "Wǒ méi shì.",
+          "ru": "Со мной всё нормально."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你哪儿不舒服"
+        }
+      ]
+    },
+    {
+      "zh": "我头疼",
+      "variants": [
+        {
+          "py": "Wǒ tóu téng.",
+          "ru": "У меня болит голова."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你哪儿不舒服"
+        }
+      ]
+    },
+    {
+      "zh": "我肚子疼",
+      "variants": [
+        {
+          "py": "Wǒ dùzi téng.",
+          "ru": "У меня болит живот."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你哪儿不舒服"
+        }
+      ]
+    },
+    {
+      "zh": "我嗓子有点疼",
+      "variants": [
+        {
+          "py": "Wǒ sǎngzi yǒudiǎn téng.",
+          "ru": "У меня немного болит горло."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你哪儿不舒服"
+        }
+      ]
+    },
+    {
+      "zh": "我想喝水",
+      "variants": [
+        {
+          "py": "Wǒ xiǎng hē shuǐ.",
+          "ru": "Хочу выпить воды."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你现在想做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我想睡觉",
+      "variants": [
+        {
+          "py": "Wǒ xiǎng shuìjiào.",
+          "ru": "Хочу поспать."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你现在想做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我想休息一下",
+      "variants": [
+        {
+          "py": "Wǒ xiǎng xiūxi yíxià.",
+          "ru": "Хочу немного отдохнуть."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你现在想做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我现在想回家",
+      "variants": [
+        {
+          "py": "Wǒ xiànzài xiǎng huí jiā.",
+          "ru": "Сейчас хочу пойти домой."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你现在想做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我想去看医生",
+      "variants": [
+        {
+          "py": "Wǒ xiǎng qù kàn yīshēng.",
+          "ru": "Хочу сходить к врачу."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "你现在想做什么"
+        }
+      ]
+    },
+    {
+      "zh": "好啊",
+      "variants": [
+        {
+          "py": "Hǎo a!",
+          "ru": "Давай!"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "周末要不要一起喝咖啡"
+        }
+      ]
+    },
+    {
+      "zh": "可以",
+      "variants": [
+        {
+          "py": "Kěyǐ.",
+          "ru": "Можно."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "周末要不要一起喝咖啡"
+        }
+      ]
+    },
+    {
+      "zh": "谢谢下次吧",
+      "variants": [
+        {
+          "py": "Xièxie, xià cì ba.",
+          "ru": "Спасибо, давай в другой раз."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "周末要不要一起喝咖啡"
+        }
+      ]
+    },
+    {
+      "zh": "周末我有空",
+      "variants": [
+        {
+          "py": "Zhōumò wǒ yǒu kòng.",
+          "ru": "На выходных я свободен."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "周末要不要一起喝咖啡"
+        }
+      ]
+    },
+    {
+      "zh": "不好意思我周末没空",
+      "variants": [
+        {
+          "py": "Bù hǎoyìsi, wǒ zhōumò méi kòng.",
+          "ru": "Извини, на выходных я занят."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "周末要不要一起喝咖啡"
+        }
+      ]
+    },
+    {
+      "zh": "好啊我们几点见面",
+      "variants": [
+        {
+          "py": "Hǎo a! Wǒmen jǐ diǎn jiànmiàn?",
+          "ru": "Давай! Во сколько встретимся?"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "周末要不要一起喝咖啡"
+        }
+      ]
+    },
+    {
+      "zh": "在咖啡馆见面吧",
+      "variants": [
+        {
+          "py": "Zài kāfēiguǎn jiànmiàn ba.",
+          "ru": "Давай встретимся в кафе."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们在哪儿见面"
+        }
+      ]
+    },
+    {
+      "zh": "在学校门口",
+      "variants": [
+        {
+          "py": "Zài xuéxiào ménkǒu.",
+          "ru": "У входа в школу."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们在哪儿见面"
+        }
+      ]
+    },
+    {
+      "zh": "在地铁站见吧",
+      "variants": [
+        {
+          "py": "Zài dìtiězhàn jiàn ba.",
+          "ru": "Встретимся у метро."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们在哪儿见面"
+        }
+      ]
+    },
+    {
+      "zh": "我们在公园门口见面吧",
+      "variants": [
+        {
+          "py": "Wǒmen zài gōngyuán ménkǒu jiànmiàn ba.",
+          "ru": "Давай встретимся у входа в парк."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们在哪儿见面"
+        }
+      ]
+    },
+    {
+      "zh": "我们在咖啡馆见面吧",
+      "variants": [
+        {
+          "py": "Wǒmen zài kāfēiguǎn jiànmiàn ba.",
+          "ru": "Давай встретимся в кафе."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们在哪儿见面"
+        }
+      ]
+    },
+    {
+      "zh": "我们就在电影院门口见吧",
+      "variants": [
+        {
+          "py": "Wǒmen jiù zài diànyǐngyuàn ménkǒu jiàn ba.",
+          "ru": "Встретимся у входа в кинотеатр."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "H2",
+          "question": "我们在哪儿见面"
+        }
+      ]
+    },
+    {
+      "zh": "我早上刷牙",
+      "variants": [
+        {
+          "py": "Wǒ zǎoshang shuāyá.",
+          "ru": "Утром я чищу зубы."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你早上做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你早上做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我早上洗脸",
+      "variants": [
+        {
+          "py": "Wǒ zǎoshang xǐliǎn.",
+          "ru": "Утром я умываюсь."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你早上做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我七点起床",
+      "variants": [
+        {
+          "py": "Wǒ qī diǎn qǐchuáng.",
+          "ru": "Я встаю в семь."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你早上做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你早上做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我每天七点起床",
+      "variants": [
+        {
+          "py": "Wǒ měitiān qī diǎn qǐchuáng.",
+          "ru": "Каждый день я встаю в семь."
+        },
+        {
+          "py": "Wǒ měitiān qī diǎn qǐchuáng.",
+          "ru": "Я каждый день встаю в семь."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你早上做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你早上做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我每天早上六点半起床",
+      "variants": [
+        {
+          "py": "Wǒ měitiān zǎoshang liù diǎn bàn qǐchuáng.",
+          "ru": "Каждое утро я встаю в половине седьмого."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你早上做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你早上做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我每天早上都学习中文",
+      "variants": [
+        {
+          "py": "Wǒ měitiān zǎoshang dōu xuéxí Zhōngwén.",
+          "ru": "Каждое утро я учу китайский."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你早上做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你早上做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我洗脸",
+      "variants": [
+        {
+          "py": "Wǒ xǐliǎn.",
+          "ru": "Я умываюсь."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你起床以后做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你起床以后做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我刷牙",
+      "variants": [
+        {
+          "py": "Wǒ shuāyá.",
+          "ru": "Я чищу зубы."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你起床以后做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你起床以后做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我早上吃早饭",
+      "variants": [
+        {
+          "py": "Wǒ zǎoshang chī zǎofàn.",
+          "ru": "Я завтракаю."
+        },
+        {
+          "py": "Wǒ zǎoshang chī zǎofàn.",
+          "ru": "Утром я завтракаю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你起床以后做什么"
+        },
+        {
+          "scope": "DAY",
+          "question": "你上午做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你早上做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你起床以后做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我起床以后刷牙",
+      "variants": [
+        {
+          "py": "Wǒ qǐchuáng yǐhòu shuāyá.",
+          "ru": "После подъёма я чищу зубы."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你起床以后做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我每天起床以后都刷牙",
+      "variants": [
+        {
+          "py": "Wǒ měitiān qǐchuáng yǐhòu dōu shuāyá.",
+          "ru": "Каждый день после подъёма я чищу зубы."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你起床以后做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你起床以后做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我起床以后洗脸",
+      "variants": [
+        {
+          "py": "Wǒ qǐchuáng yǐhòu xǐliǎn.",
+          "ru": "Проснувшись, я умываюсь."
+        },
+        {
+          "py": "Wǒ qǐchuáng yǐhòu xǐliǎn.",
+          "ru": "После подъёма я умываюсь."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你起床以后做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你起床以后做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我上午上班",
+      "variants": [
+        {
+          "py": "Wǒ shàngwǔ shàngbān.",
+          "ru": "Утром я работаю."
+        },
+        {
+          "py": "Wǒ shàngwǔ shàngbān.",
+          "ru": "В первой половине дня я работаю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你上午做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你上午做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我每天上午看书",
+      "variants": [
+        {
+          "py": "Wǒ měitiān shàngwǔ kàn shū.",
+          "ru": "Каждое утро я читаю."
+        },
+        {
+          "py": "Wǒ měitiān shàngwǔ kàn shū.",
+          "ru": "Каждый день в первой половине дня я читаю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你上午做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你上午做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我每天上午都学习中文",
+      "variants": [
+        {
+          "py": "Wǒ měitiān shàngwǔ dōu xuéxí Zhōngwén.",
+          "ru": "Каждое утро я учу китайский."
+        },
+        {
+          "py": "Wǒ měitiān shàngwǔ dōu xuéxí Zhōngwén.",
+          "ru": "Каждый день в первой половине дня я учу китайский."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你上午做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你上午做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我今天上午不上班",
+      "variants": [
+        {
+          "py": "Wǒ jīntiān shàngwǔ bú shàngbān.",
+          "ru": "Сегодня утром я не работаю."
+        },
+        {
+          "py": "Wǒ jīntiān shàngwǔ bú shàngbān.",
+          "ru": "Сегодня в первой половине дня я не работаю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你上午做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你上午做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我上班",
+      "variants": [
+        {
+          "py": "Wǒ shàngbān.",
+          "ru": "Я работаю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你今天做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你今天做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我休息",
+      "variants": [
+        {
+          "py": "Wǒ xiūxi.",
+          "ru": "Я отдыхаю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你今天做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你今天做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我今天做饭",
+      "variants": [
+        {
+          "py": "Wǒ jīntiān zuò fàn.",
+          "ru": "Сегодня я готовлю."
+        },
+        {
+          "py": "Wǒ jīntiān zuòfàn.",
+          "ru": "Сегодня я готовлю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你今天做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你今天做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我今天学习中文",
+      "variants": [
+        {
+          "py": "Wǒ jīntiān xuéxí Zhōngwén.",
+          "ru": "Сегодня я учу китайский."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你今天做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你今天做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我今天早上先吃早饭再去上班",
+      "variants": [
+        {
+          "py": "Wǒ jīntiān zǎoshang xiān chī zǎofàn, zài qù shàngbān.",
+          "ru": "Сегодня утром я сначала завтракаю, потом иду на работу."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你今天做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你今天做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我晚上休息",
+      "variants": [
+        {
+          "py": "Wǒ wǎnshang xiūxi.",
+          "ru": "Вечером я отдыхаю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你晚上做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你晚上做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我晚上看电影",
+      "variants": [
+        {
+          "py": "Wǒ wǎnshang kàn diànyǐng.",
+          "ru": "Вечером я смотрю фильмы."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你晚上做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我晚上常常看书",
+      "variants": [
+        {
+          "py": "Wǒ wǎnshang chángcháng kàn shū.",
+          "ru": "Вечером я часто читаю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你晚上做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你晚上做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我晚上经常学习中文",
+      "variants": [
+        {
+          "py": "Wǒ wǎnshang jīngcháng xuéxí Zhōngwén.",
+          "ru": "Вечером я часто учу китайский."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你晚上做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你晚上做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我晚上通常看电影",
+      "variants": [
+        {
+          "py": "Wǒ wǎnshang tōngcháng kàn diànyǐng.",
+          "ru": "Вечером я обычно смотрю фильмы."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "DAY",
+          "question": "你晚上做什么"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "你晚上做什么"
+        }
+      ]
+    },
+    {
+      "zh": "你好",
+      "variants": [
+        {
+          "py": "Nǐ hǎo!",
+          "ru": "Привет!"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你好"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "早上好"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "中午好"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "下午好"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "晚上好"
+        }
+      ]
+    },
+    {
+      "zh": "您好",
+      "variants": [
+        {
+          "py": "Nín hǎo!",
+          "ru": "Здравствуйте!"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你好"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "早上好"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "中午好"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "下午好"
+        },
+        {
+          "scope": "CLASSIC",
+          "question": "晚上好"
+        }
+      ]
+    },
+    {
+      "zh": "你好呀",
+      "variants": [
+        {
+          "py": "Nǐ hǎo ya!",
+          "ru": "Привет! (дружелюбно)"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你好"
+        }
+      ]
+    },
+    {
+      "zh": "你好朋友",
+      "variants": [
+        {
+          "py": "Nǐ hǎo, péngyou!",
+          "ru": "Привет, друг!"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你好"
+        }
+      ]
+    },
+    {
+      "zh": "你好我叫小明",
+      "variants": [
+        {
+          "py": "Nǐ hǎo, wǒ jiào Xiǎomíng.",
+          "ru": "Привет, меня зовут Сяомин."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你好"
+        }
+      ]
+    },
+    {
+      "zh": "你好很高兴认识你",
+      "variants": [
+        {
+          "py": "Nǐ hǎo, hěn gāoxìng rènshi nǐ.",
+          "ru": "Привет, приятно познакомиться."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你好"
+        }
+      ]
+    },
+    {
+      "zh": "很好",
+      "variants": [
+        {
+          "py": "Hěn hǎo.",
+          "ru": "Хорошо."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你好吗"
+        }
+      ]
+    },
+    {
+      "zh": "我很好",
+      "variants": [
+        {
+          "py": "Wǒ hěn hǎo.",
+          "ru": "У меня всё хорошо."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你好吗"
+        }
+      ]
+    },
+    {
+      "zh": "我很好谢谢",
+      "variants": [
+        {
+          "py": "Wǒ hěn hǎo, xièxie.",
+          "ru": "У меня всё хорошо, спасибо."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你好吗"
+        }
+      ]
+    },
+    {
+      "zh": "我今天很好",
+      "variants": [
+        {
+          "py": "Wǒ jīntiān hěn hǎo.",
+          "ru": "Сегодня у меня всё хорошо."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你好吗"
+        }
+      ]
+    },
+    {
+      "zh": "我很好你呢",
+      "variants": [
+        {
+          "py": "Wǒ hěn hǎo, nǐ ne?",
+          "ru": "У меня всё хорошо, а у тебя?"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你好吗"
+        }
+      ]
+    },
+    {
+      "zh": "我今天很好谢谢你",
+      "variants": [
+        {
+          "py": "Wǒ jīntiān hěn hǎo, xièxie nǐ.",
+          "ru": "Сегодня у меня всё хорошо, спасибо тебе."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你好吗"
+        }
+      ]
+    },
+    {
+      "zh": "我今天起床以后不吃早饭",
+      "variants": [
+        {
+          "py": "Wǒ jīntiān qǐchuáng yǐhòu bù chī zǎofàn.",
+          "ru": "Сегодня после подъёма я не завтракаю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你起床以后做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我上午学习中文",
+      "variants": [
+        {
+          "py": "Wǒ shàngwǔ xuéxí Zhōngwén.",
+          "ru": "В первой половине дня я учу китайский."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你上午做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我先刷牙再吃早饭",
+      "variants": [
+        {
+          "py": "Wǒ xiān shuāyá, zài chī zǎofàn.",
+          "ru": "Сначала я чищу зубы, потом завтракаю."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你今天做什么"
+        }
+      ]
+    },
+    {
+      "zh": "我晚上听音乐",
+      "variants": [
+        {
+          "py": "Wǒ wǎnshang tīng yīnyuè.",
+          "ru": "Вечером я слушаю музыку."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "你晚上做什么"
+        }
+      ]
+    },
+    {
+      "zh": "早上好",
+      "variants": [
+        {
+          "py": "Zǎoshang hǎo!",
+          "ru": "Доброе утро!"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "早上好"
+        }
+      ]
+    },
+    {
+      "zh": "早上好呀",
+      "variants": [
+        {
+          "py": "Zǎoshang hǎo ya!",
+          "ru": "Доброе утро! (дружелюбно)"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "早上好"
+        }
+      ]
+    },
+    {
+      "zh": "早上好朋友",
+      "variants": [
+        {
+          "py": "Zǎoshang hǎo, péngyou!",
+          "ru": "Доброе утро, друг!"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "早上好"
+        }
+      ]
+    },
+    {
+      "zh": "早上好很高兴见到你",
+      "variants": [
+        {
+          "py": "Zǎoshang hǎo, hěn gāoxìng jiàndào nǐ.",
+          "ru": "Доброе утро, приятно тебя видеть."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "早上好"
+        }
+      ]
+    },
+    {
+      "zh": "中午好",
+      "variants": [
+        {
+          "py": "Zhōngwǔ hǎo!",
+          "ru": "Добрый день!"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "中午好"
+        }
+      ]
+    },
+    {
+      "zh": "中午好呀",
+      "variants": [
+        {
+          "py": "Zhōngwǔ hǎo ya!",
+          "ru": "Добрый день! (дружелюбно)"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "中午好"
+        }
+      ]
+    },
+    {
+      "zh": "中午好朋友",
+      "variants": [
+        {
+          "py": "Zhōngwǔ hǎo, péngyou!",
+          "ru": "Добрый день, друг!"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "中午好"
+        }
+      ]
+    },
+    {
+      "zh": "中午好很高兴见到你",
+      "variants": [
+        {
+          "py": "Zhōngwǔ hǎo, hěn gāoxìng jiàndào nǐ.",
+          "ru": "Добрый день, приятно тебя видеть."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "中午好"
+        }
+      ]
+    },
+    {
+      "zh": "下午好",
+      "variants": [
+        {
+          "py": "Xiàwǔ hǎo!",
+          "ru": "Добрый день!"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "下午好"
+        }
+      ]
+    },
+    {
+      "zh": "下午好呀",
+      "variants": [
+        {
+          "py": "Xiàwǔ hǎo ya!",
+          "ru": "Добрый день! (дружелюбно)"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "下午好"
+        }
+      ]
+    },
+    {
+      "zh": "下午好朋友",
+      "variants": [
+        {
+          "py": "Xiàwǔ hǎo, péngyou!",
+          "ru": "Добрый день, друг!"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "下午好"
+        }
+      ]
+    },
+    {
+      "zh": "下午好很高兴见到你",
+      "variants": [
+        {
+          "py": "Xiàwǔ hǎo, hěn gāoxìng jiàndào nǐ.",
+          "ru": "Добрый день, приятно тебя видеть."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "下午好"
+        }
+      ]
+    },
+    {
+      "zh": "晚上好",
+      "variants": [
+        {
+          "py": "Wǎnshang hǎo!",
+          "ru": "Добрый вечер!"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "晚上好"
+        }
+      ]
+    },
+    {
+      "zh": "晚上好呀",
+      "variants": [
+        {
+          "py": "Wǎnshang hǎo ya!",
+          "ru": "Добрый вечер! (дружелюбно)"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "晚上好"
+        }
+      ]
+    },
+    {
+      "zh": "晚上好朋友",
+      "variants": [
+        {
+          "py": "Wǎnshang hǎo, péngyou!",
+          "ru": "Добрый вечер, друг!"
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "晚上好"
+        }
+      ]
+    },
+    {
+      "zh": "晚上好很高兴见到你",
+      "variants": [
+        {
+          "py": "Wǎnshang hǎo, hěn gāoxìng jiàndào nǐ.",
+          "ru": "Добрый вечер, приятно тебя видеть."
+        }
+      ],
+      "contexts": [
+        {
+          "scope": "CLASSIC",
+          "question": "晚上好"
+        }
+      ]
+    }
+  ]
+}
