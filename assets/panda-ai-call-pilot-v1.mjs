@@ -195,9 +195,11 @@ async function mount(){
   return item?.syllables?.length?{zh:item.zh,syllables:item.syllables.map(x=>({...x,lexical:x.expected}))}:null;
  }
  function renderFirstLessonToneComparison(result,prompt,heard,active,retained=false){
+  const draftText=!retained&&!active?String(bridge()?.callPilot?.speechDraft?.()?.text||''):'';
+  const provisional=!!draftText;
   const rawMeasured=result.status==='measured'&&!result.phrase&&!!result.pitch?.length;
-  if(rawMeasured||(!retained&&!active&&bridge()?.callPilot?.speechDraft?.()?.text&&result.status!=='off')){
-   const key=JSON.stringify(['unconfirmed',result,retained]);
+  if((rawMeasured&&!provisional)||(!retained&&provisional&&result.status!=='off'&&!result.pitch?.length)){
+   const key=JSON.stringify(['unconfirmed',result,retained,draftText]);
    if(key===toneKey)return;
    toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.hidden=false;tonePanel.dataset.guideOnly='false';
    tonePanel.append(el('strong','pgc-tone-label',retained?'Предыдущая запись · твой голос':'Текст ещё не подтверждён'));
@@ -212,19 +214,19 @@ async function mount(){
   const built=comparisonTarget(seed)||(hint?.syllables?.length?{zh:hint.zh,syllables:hint.syllables.map(x=>({...x,lexical:x.expected}))}:null);
   const measured=result.status==='measured'&&!active;
   const own=result.phrase&&comparisonTarget(result.phrase);
-  const transcript=String(heard||result.phrase||'').replace(/[^\p{Script=Han}]/gu,'');
+  const transcript=String(draftText||heard||result.phrase||'').replace(/[^\p{Script=Han}]/gu,'');
   const unreviewed=transcript?{zh:transcript,syllables:Array.from(transcript,han=>({han,py:'',expected:null,lexical:null}))}:null;
-  const sample=(!active&&(own||comparisonTarget(heard)||unreviewed))||built;
-  const matching=!!(measured&&own&&result.syllables?.length===own.syllables.length&&result.syllables.every((x,i)=>x.han===own.syllables[i].han&&Array.isArray(x.shape)&&x.shape.length===5&&x.shape.every(Number.isFinite)));
+  const sample=(!active&&(provisional?(comparisonTarget(draftText)||unreviewed):(own||comparisonTarget(heard)||unreviewed)))||built;
+  const matching=!!(!provisional&&measured&&own&&result.syllables?.length===own.syllables.length&&result.syllables.every((x,i)=>x.han===own.syllables[i].han&&Array.isArray(x.shape)&&x.shape.length===5&&x.shape.every(Number.isFinite)));
   const hasToneError=matching&&result.syllables.some(x=>x.grade==='error');
-  const key=JSON.stringify([result,sample?.zh,active,heard,prompt,matching,retained]);
+  const key=JSON.stringify([result,sample?.zh,active,heard,prompt,matching,retained,provisional]);
   if(key===toneKey)return;
   toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.dataset.guideOnly='false';
   const show=result.status!=='off'&&(!!sample||measured);
   tonePanel.hidden=!show;if(!show)return;
   if(!sample){tonePanel.append(el('small','pgc-tone-label','Для этой фразы нет проверенного разбиения на слоги.'));return;}
   const lastUtterance=!!(!active&&(own||heard)&&prompt&&sample&&replyKey(sample.zh)!==replyKey(prompt));
-  tonePanel.append(el('strong','pgc-tone-label',(retained||lastUtterance?'Последний ответ · ':'Сравнение тонов · ')+sample.zh));
+  tonePanel.append(el('strong','pgc-tone-label',(provisional?'Распознано · ':retained||lastUtterance?'Последний ответ · ':'Сравнение тонов · ')+sample.zh));
   const legend=el('div','pgc-tone-inline-legend');
   const hasVoice=matching||!!result.pitch?.length;
   legend.append(el('span','pgc-tone-inline-guide','Образец'),el('span',hasToneError?'pgc-tone-inline-error':'pgc-tone-inline-voice',hasVoice?'Твоё произношение':result.status==='processing'?'Анализ голоса…':'Голос ещё не измерен'));
@@ -254,7 +256,8 @@ async function mount(){
    card.append(svg);row.append(card);
   });
   tonePanel.append(row);
-  const status=retained?'Предыдущий измеренный график · до нового результата':active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':showApproximate?'Синие линии приблизительные · без оценки':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
+  if(provisional&&!showApproximate&&result.pitch?.length)tonePanel.append(renderPitch(result.pitch));
+  const status=provisional?'Приблизительное сравнение · текст не подтверждён · без оценки':retained?'Предыдущий измеренный график · до нового результата':active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':showApproximate?'Синие линии приблизительные · без оценки':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   tonePanel.append(el('small','pgc-tone-inline-note',status));
   if(!active&&['recognition-only','empty-recording','worker-error','decode-or-worker','worker-timeout'].includes(result.reason)&&heard&&callToneTarget(heard)){
    const button=el('button','pgc-tone-record-again','Записать тоны отдельно');button.type='button';button.onclick=()=>bridge()?.callPilot?.recordTone?.(heard,true);tonePanel.append(button);
