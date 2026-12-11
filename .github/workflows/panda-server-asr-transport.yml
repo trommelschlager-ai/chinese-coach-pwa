@@ -5,6 +5,8 @@ on:
     paths:
       - 'assets/panda-call-server-asr-preview-v1.mjs'
       - 'tests/panda-server-asr-preview.test.mjs'
+      - 'tests/panda-cloudflare-asr-pilot.test.mjs'
+      - 'experiments/asr-corpus/cloudflare-pilot/**'
       - '.github/workflows/panda-server-asr-transport.yml'
 permissions:
   contents: read
@@ -19,4 +21,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/panda-server-asr-preview.test.mjs
+      - run: node --test tests/panda-server-asr-preview.test.mjs tests/panda-cloudflare-asr-pilot.test.mjs
