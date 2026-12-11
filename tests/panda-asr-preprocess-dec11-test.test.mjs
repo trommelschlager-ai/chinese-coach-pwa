@@ -91,3 +91,27 @@ test('auto reply route preserves fast v6 core and sends draft without replacing 
  assert.match(ui,/b\.send\(draft\.text\);afterAnswer\(\)/);
  assert.doesNotMatch(ui,/confirmVoice/);
 });
+
+test('last measured reply survives next question, listening and transient reset',async()=>{
+ const {retainLastVoice}=await import('../assets/panda-call-last-voice-dec11.mjs');
+ const first={id:1,status:'measured',phrase:'你好',syllables:[{han:'你',runs:[[[0,0],[.3,1],[.6,2]]]}]};
+ const cached=retainLastVoice(null,first,'你好');
+ assert.equal(cached.result,first);assert.equal(cached.heard,'你好');
+ for(const status of ['idle','recording','processing','unavailable']){
+  assert.equal(retainLastVoice(cached,{status},''),cached);
+ }
+ assert.equal(retainLastVoice(cached,first,'我很好'),cached);
+ const next={...first,id:2,phrase:'我很好'};
+ assert.equal(retainLastVoice(cached,next,'我很好').result,next);
+ assert.equal(retainLastVoice(cached,next,'我很好',false),null);
+ assert.equal(retainLastVoice(cached,{status:'off'},''),null);
+});
+test('retained route keeps fast core and last-voice snapshot instead of current question example',()=>{
+ const html=readFileSync(new URL('../panda-go-tone-dec11-retain.html',import.meta.url),'utf8');
+ const ui=readFileSync(new URL('../assets/panda-go-tone-ui-dec11-retain.mjs',import.meta.url),'utf8');
+ assert.match(html,/panda-hsk2-preview-core-dec11-fast\.mjs\?v=1/);
+ assert.match(html,/panda-go-tone-ui-dec11-retain\.mjs\?v=1/);
+ assert.match(ui,/renderTone\(lastMeasuredVoice\.result,cs\.voiceBusy,lastMeasuredVoice\.heard/);
+ assert.match(ui,/b\.send\(draft\.text\);afterAnswer\(\)/);
+ assert.doesNotMatch(ui,/confirmVoice/);
+});
