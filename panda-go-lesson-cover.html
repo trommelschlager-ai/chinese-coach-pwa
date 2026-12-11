@@ -34,6 +34,18 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
 body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standard] .gf-plan ul{row-gap:3px}
 body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standard] .gf-plan li{color:#221061}
 </style>
+<style>
+.gf-welcome-blend { position: relative; isolation: isolate; }
+.gf-welcome-blend::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./assets/go-first-approved/lesson-1-garden.webp") center / cover no-repeat;
+  filter: blur(18px);
+  opacity: .62;
+  pointer-events: none;
+}
+</style>
 </head>
 <body>
 <main id="go-first-approved" class="go-first-page go-more-page" data-shadow="soft" data-cover-standard hidden>
@@ -49,10 +61,10 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
     <h1>Первые шаги</h1>
     <p class="gf-cn-chip"><b lang="zh-Hans">初学中文</b> · <span lang="zh-Latn">chūxué Zhōngwén</span></p>
   </div>
-  <div class="gf-art-frame"><div class="gf-art-blend">
+  <div class="gf-art-frame"><div class="gf-art-blend gf-welcome-blend">
     <video class="gf-art" controls playsinline preload="none"
       poster="./assets/go-first-approved/lesson-1-garden.webp"
-      aria-label="Приветствие панды" style="object-fit:cover;object-position:50% 65%;mask-image:none">
+      aria-label="Приветствие панды" style="object-fit:contain;object-position:center;mask-image:none;position:relative">
       <source src="./assets/go-first-approved/lesson-1-welcome.mp4" type="video/mp4">
     </video>
   </div></div>
