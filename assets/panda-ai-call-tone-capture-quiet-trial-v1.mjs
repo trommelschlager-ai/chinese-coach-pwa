@@ -61,13 +61,15 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
    job.postMessage({text:target.zh,rawOnly:target.rawOnly===true,gradeEligible,sampleRate:sampleRate,samples},[samples.buffer]);
   }catch{terminateWorker();if(id===seq&&enabled)publish('unavailable',{reason:'worker-error',referenceOnly,manual});}
  }
- function fromSamples(recording){
+ function fromSamples(recording,text=''){
   if(!enabled)return;
   reset();
   if(!recording?.samples?.length){publish('unavailable',{reason:'empty-recording'});return;}
-  publish('processing',{referenceOnly:true,manual:false});
+  const target=callToneTarget(text,{fallback:true})||{zh:'',rawOnly:true};
+  publish('processing',{phrase:target.zh,referenceOnly:true,manual:false});
   // Transfer a copy: ASR and pitch own independent buffers of the same decoded signal.
-  analyzeSamples(recording.samples.slice(),recording.sampleRate,recording.duration,seq,{zh:'',rawOnly:true},true,false,false);
+  // Local ASR has no calibrated confidence; even segmented contours remain ungraded.
+  analyzeSamples(recording.samples.slice(),recording.sampleRate,recording.duration,seq,target,true,false,false);
  }
  function finish(text,confidence,referenceOnly=false,manual=referenceOnly){
   const s=active;active=null;
