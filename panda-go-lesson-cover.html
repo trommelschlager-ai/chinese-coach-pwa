@@ -15,7 +15,7 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
 <meta name="theme-color" content="#f8edf9">
 <title>Panda Go · Обложка урока</title>
 <link rel="stylesheet" href="./assets/panda-go-covers-v1/cover.css">
-<script defer src="./assets/hsk2-jade-course-v1.js?v=full-bleed-go-v1"></script>
+<script defer src="./assets/hsk2-jade-course-v1.js?v=go-cover-standard1"></script>
 <script defer src="./assets/panda-go-covers-v1/cover.js?v=6"></script>
 <link rel="stylesheet" href="./assets/go-first-approved/first.css?v=fit1">
 <script defer src="./assets/go-first-approved/first.js"></script>
@@ -26,9 +26,17 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
 <link rel="stylesheet" href="./assets/go-first-approved/hsk1-viewport.css">
 <script defer src="./assets/go-first-approved/hsk1-viewport.js"></script>
 <link rel="stylesheet" href="./assets/go-first-approved/summary-decor.css">
+<style id="go-hsk1-cover-standard">
+body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standard] .gf-title h1{margin:.1em 0 .15em}
+body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standard] .gf-cn-chip{display:table;padding:3px 12px;border-radius:999px;background:#eadcf9;color:#49216d;font-size:clamp(12px,3.6vw,18px);font-weight:650}
+body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standard] .gf-plan h2::after{content:none}
+body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standard] .gf-plan h2{padding-right:0;min-height:0;color:#221061}
+body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standard] .gf-plan ul{row-gap:3px}
+body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standard] .gf-plan li{color:#221061}
+</style>
 </head>
 <body>
-<main id="go-first-approved" class="go-first-page go-more-page" data-shadow="soft" hidden>
+<main id="go-first-approved" class="go-first-page go-more-page" data-shadow="soft" data-cover-standard hidden>
   <header class="gf-head">
     <a class="gf-control gf-back" href="./hsk1-map.html" aria-label="К карте уроков">‹</a>
     <div class="gf-brand"><img src="./assets/panda-go-covers-v1/avatar.webp" alt=""><div><b>Panda <em>Go</em></b><small>HSK 1 · Урок 1</small></div></div>
@@ -38,9 +46,8 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </header>
   <div class="gf-progress" role="progressbar" aria-label="Этап урока" aria-valuenow="1" aria-valuemin="0" aria-valuemax="16"><span></span></div>
   <div class="gf-title">
-    <span class="gf-kicker">HSK 1 · УРОК 1</span>
     <h1>Первые шаги</h1>
-    <p>Познакомься с иероглифами и скажи первые фразы.</p>
+    <p class="gf-cn-chip"><b lang="zh-Hans">初学中文</b> · <span lang="zh-Latn">chūxué Zhōngwén</span></p>
   </div>
   <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-first-approved/lesson-1-garden.webp" fetchpriority="high" alt="Панда в розовых наушниках приветствует ученика у входа в китайский сад"></div></div>
   <section class="gf-examples" aria-labelledby="gf-examples-title">
@@ -52,19 +59,19 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </div>
   </section>
   <section class="gf-plan" aria-labelledby="gf-plan-title">
-    <h2 id="gf-plan-title">Краткое содержание урока</h2>
+    <h2 id="gf-plan-title">В этом уроке ты научишься</h2>
     <ul>
-      <li><span><strong>Первые слова:</strong> «привет», «я» и «ты».</span></li>
-      <li><span><strong>Пиньинь и тоны:</strong> послушай и повтори.</span></li>
-      <li><span><strong>Иероглифы:</strong> попробуй написать первые знаки.</span></li>
-      <li><span><strong>Диалог:</strong> поздоровайся и представься.</span></li>
+      <li><span>Здороваться и представляться.</span></li>
+      <li><span>Говорить «я» и «ты» по-китайски.</span></li>
+      <li><span>Слушать и повторять четыре тона.</span></li>
+      <li><span>Писать первые иероглифы.</span></li>
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
   <a class="gf-start" href="./hsk1-first-v189.html?v=cover-start-1&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
-<main id="go-second-approved" class="go-first-page" data-shadow="soft" hidden>
+<main id="go-second-approved" class="go-first-page" data-shadow="soft" data-cover-standard hidden>
   <header class="gf-head">
     <a class="gf-control gf-back" href="./hsk1-map.html" aria-label="К карте уроков">‹</a>
     <div class="gf-brand"><img src="./assets/panda-go-covers-v1/avatar.webp" alt=""><div><b>Panda <em>Go</em></b><small>HSK 1 · Урок 2</small></div></div>
@@ -74,9 +81,8 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </header>
   <div class="gf-progress" role="progressbar" aria-label="Этап урока" aria-valuenow="1" aria-valuemin="0" aria-valuemax="12"><span style="width:8.333%"></span></div>
   <div class="gf-title">
-    <span class="gf-kicker">HSK 1 · УРОК 2</span>
     <h1>Местоимения</h1>
-    <p>Говори о себе и других по‑китайски.</p>
+    <p class="gf-cn-chip"><b lang="zh-Hans">人称代词</b> · <span lang="zh-Latn">rénchēng dàicí</span></p>
   </div>
   <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-first-approved/lesson-2-eye-contact.webp" loading="lazy" alt="Панда в розовом шарфе знакомит ученицу и учителя на террасе"></div></div>
   <section class="gf-examples" aria-labelledby="gf-examples-title-2">
@@ -88,19 +94,19 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </div>
   </section>
   <section class="gf-plan" aria-labelledby="gf-plan-title-2">
-    <h2 id="gf-plan-title-2">Краткое содержание урока</h2>
+    <h2 id="gf-plan-title-2">В этом уроке ты научишься</h2>
     <ul>
-      <li><span><strong>Местоимения:</strong> <span lang="zh-Hans">他、她、我们、你们、您</span>.</span></li>
-      <li><span><strong>Профессии с <span lang="zh-Hans">是</span>:</strong> <span lang="zh-Hans">我是老师。</span> «Я учитель».</span></li>
-      <li><span><strong>Вопросы с <span lang="zh-Hans">吗</span></strong> и ответы в мини-диалоге.</span></li>
-      <li><span><strong>Практика:</strong> слова на слух, сборка фраз и тест.</span></li>
+      <li><span>Говорить «он», «она», «мы» и «вы».</span></li>
+      <li><span>Называть профессию с 是.</span></li>
+      <li><span>Задавать простые вопросы с 吗.</span></li>
+      <li><span>Отвечать в коротком диалоге.</span></li>
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
   <a class="gf-start" href="./hsk1-second-v203.html?v=cover-start-2&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
-<main id="go-cover-3" class="go-first-page go-more-page" data-cover-lesson="3" data-shadow="soft" hidden>
+<main id="go-cover-3" class="go-first-page go-more-page" data-cover-lesson="3" data-shadow="soft" data-cover-standard hidden>
   <header class="gf-head">
     <a class="gf-control gf-back" href="./hsk1-map.html" aria-label="К карте уроков">‹</a>
     <div class="gf-brand"><img src="./assets/panda-go-covers-v1/avatar.webp" alt=""><div><b>Panda <em>Go</em></b><small>HSK 1 · Урок 3</small></div></div>
@@ -110,9 +116,8 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </header>
   <div class="gf-progress" role="progressbar" aria-label="Этап урока" aria-valuenow="1" aria-valuemin="0" aria-valuemax="14"><span style="width:7.143%"></span></div>
   <div class="gf-title">
-    <span class="gf-kicker">HSK 1 · УРОК 3</span>
     <h1>Числа</h1>
-    <p>Научись считать по-китайски от 0 до 100.</p>
+    <p class="gf-cn-chip"><b lang="zh-Hans">数字</b> · <span lang="zh-Latn">shùzì</span></p>
   </div>
   <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-first-approved/lesson-3.webp" loading="lazy" alt="Иллюстрация урока «Числа»"></div></div>
   <section class="gf-examples" aria-labelledby="gf-examples-title-3">
@@ -124,19 +129,19 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </div>
   </section>
   <section class="gf-plan" aria-labelledby="gf-plan-title-3">
-    <h2 id="gf-plan-title-3">Краткое содержание урока</h2>
+    <h2 id="gf-plan-title-3">В этом уроке ты научишься</h2>
     <ul>
-      <li><span><strong>Счёт:</strong> от <span lang="zh-Hans">零</span> до <span lang="zh-Hans">一百</span>.</span></li>
-      <li><span><strong>Составные числа:</strong> <span lang="zh-Hans">二十</span> — 20, <span lang="zh-Hans">十二</span> — 12.</span></li>
-      <li><span><strong>Произношение:</strong> отличай <span lang="zh-Hans">四</span> (4) от <span lang="zh-Hans">十</span> (10).</span></li>
-      <li><span><strong>Практика:</strong> слушай, пиши числа и проверь себя.</span></li>
+      <li><span>Считать от нуля до ста.</span></li>
+      <li><span>Составлять числа, например 12 и 20.</span></li>
+      <li><span>Различать на слух 四 и 十.</span></li>
+      <li><span>Писать и произносить числа.</span></li>
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
   <a class="gf-start" href="./hsk1-third-v212.html?v=go-hsk1-covers-2&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
-<main id="go-cover-4" class="go-first-page go-more-page" data-cover-lesson="4" data-shadow="soft" hidden>
+<main id="go-cover-4" class="go-first-page go-more-page" data-cover-lesson="4" data-shadow="soft" data-cover-standard hidden>
   <header class="gf-head">
     <a class="gf-control gf-back" href="./hsk1-map.html" aria-label="К карте уроков">‹</a>
     <div class="gf-brand"><img src="./assets/panda-go-covers-v1/avatar.webp" alt=""><div><b>Panda <em>Go</em></b><small>HSK 1 · Урок 4</small></div></div>
@@ -146,9 +151,8 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </header>
   <div class="gf-progress" role="progressbar" aria-label="Этап урока" aria-valuenow="1" aria-valuemin="0" aria-valuemax="12"><span style="width:8.333%"></span></div>
   <div class="gf-title">
-    <span class="gf-kicker">HSK 1 · УРОК 4</span>
     <h1>Дни недели</h1>
-    <p>Назови день недели и спроси, какой сегодня день.</p>
+    <p class="gf-cn-chip"><b lang="zh-Hans">星期</b> · <span lang="zh-Latn">xīngqī</span></p>
   </div>
   <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-first-approved/lesson-4.webp" loading="lazy" alt="Иллюстрация урока «Дни недели»"></div></div>
   <section class="gf-examples" aria-labelledby="gf-examples-title-4">
@@ -160,19 +164,19 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </div>
   </section>
   <section class="gf-plan" aria-labelledby="gf-plan-title-4">
-    <h2 id="gf-plan-title-4">Краткое содержание урока</h2>
+    <h2 id="gf-plan-title-4">В этом уроке ты научишься</h2>
     <ul>
-      <li><span><strong>Дни недели:</strong> от <span lang="zh-Hans">星期一</span> до <span lang="zh-Hans">星期天</span>.</span></li>
-      <li><span><strong>Время:</strong> сегодня, завтра и вчера.</span></li>
-      <li><span><strong>Вопрос:</strong> <span lang="zh-Hans">今天星期几？</span> «Какой сегодня день?»</span></li>
-      <li><span><strong>Практика:</strong> напиши <span lang="zh-Hans">日</span> и разыграй диалог.</span></li>
+      <li><span>Называть дни недели.</span></li>
+      <li><span>Говорить «сегодня», «завтра» и «вчера».</span></li>
+      <li><span>Спрашивать, какой сегодня день.</span></li>
+      <li><span>Писать иероглиф 日.</span></li>
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
   <a class="gf-start" href="./hsk1-fourth-v214.html?v=go-hsk1-covers-2&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
-<main id="go-cover-5" class="go-first-page go-more-page" data-cover-lesson="5" data-shadow="soft" hidden>
+<main id="go-cover-5" class="go-first-page go-more-page" data-cover-lesson="5" data-shadow="soft" data-cover-standard hidden>
   <header class="gf-head">
     <a class="gf-control gf-back" href="./hsk1-map.html" aria-label="К карте уроков">‹</a>
     <div class="gf-brand"><img src="./assets/panda-go-covers-v1/avatar.webp" alt=""><div><b>Panda <em>Go</em></b><small>HSK 1 · Урок 5</small></div></div>
@@ -182,9 +186,8 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </header>
   <div class="gf-progress" role="progressbar" aria-label="Этап урока" aria-valuenow="1" aria-valuemin="0" aria-valuemax="14"><span style="width:7.143%"></span></div>
   <div class="gf-title">
-    <span class="gf-kicker">HSK 1 · УРОК 5</span>
     <h1>Месяцы и даты</h1>
-    <p>Спроси, какое сегодня число, и назови дату.</p>
+    <p class="gf-cn-chip"><b lang="zh-Hans">月份和日期</b> · <span lang="zh-Latn">yuèfèn hé rìqī</span></p>
   </div>
   <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-first-approved/lesson-5.webp" loading="lazy" alt="Иллюстрация урока «Месяцы и даты»"></div></div>
   <section class="gf-examples" aria-labelledby="gf-examples-title-5">
@@ -196,19 +199,19 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </div>
   </section>
   <section class="gf-plan" aria-labelledby="gf-plan-title-5">
-    <h2 id="gf-plan-title-5">Краткое содержание урока</h2>
+    <h2 id="gf-plan-title-5">В этом уроке ты научишься</h2>
     <ul>
-      <li><span><strong>Месяцы:</strong> число + <span lang="zh-Hans">月</span>, от января до декабря.</span></li>
-      <li><span><strong>Даты:</strong> год <span lang="zh-Hans">年</span> → месяц <span lang="zh-Hans">月</span> → число <span lang="zh-Hans">日</span> или <span lang="zh-Hans">号</span>.</span></li>
-      <li><span><strong>Вопрос:</strong> <span lang="zh-Hans">今天几月几号？</span> «Какое число?»</span></li>
-      <li><span><strong>Практика:</strong> назови дату и напиши <span lang="zh-Hans">月</span>.</span></li>
+      <li><span>Называть месяцы.</span></li>
+      <li><span>Говорить дату: год, месяц, число.</span></li>
+      <li><span>Спрашивать, какое сегодня число.</span></li>
+      <li><span>Писать иероглиф 月.</span></li>
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
   <a class="gf-start" href="./hsk1-fifth-v227.html?v=go-hsk1-covers-2&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
-<main id="go-cover-6" class="go-first-page go-more-page" data-cover-lesson="6" data-shadow="soft" hidden>
+<main id="go-cover-6" class="go-first-page go-more-page" data-cover-lesson="6" data-shadow="soft" data-cover-standard hidden>
   <header class="gf-head">
     <a class="gf-control gf-back" href="./hsk1-map.html" aria-label="К карте уроков">‹</a>
     <div class="gf-brand"><img src="./assets/panda-go-covers-v1/avatar.webp" alt=""><div><b>Panda <em>Go</em></b><small>HSK 1 · Урок 6</small></div></div>
@@ -218,9 +221,8 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </header>
   <div class="gf-progress" role="progressbar" aria-label="Этап урока" aria-valuenow="1" aria-valuemin="0" aria-valuemax="14"><span style="width:7.143%"></span></div>
   <div class="gf-title">
-    <span class="gf-kicker">HSK 1 · УРОК 6</span>
     <h1>Моя семья</h1>
-    <p>Расскажи по-китайски, кто есть в твоей семье.</p>
+    <p class="gf-cn-chip"><b lang="zh-Hans">我的家人</b> · <span lang="zh-Latn">wǒ de jiārén</span></p>
   </div>
   <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-first-approved/lesson-6.webp" loading="lazy" alt="Иллюстрация урока «Моя семья»"></div></div>
   <section class="gf-examples" aria-labelledby="gf-examples-title-6">
@@ -232,19 +234,19 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </div>
   </section>
   <section class="gf-plan" aria-labelledby="gf-plan-title-6">
-    <h2 id="gf-plan-title-6">Краткое содержание урока</h2>
+    <h2 id="gf-plan-title-6">В этом уроке ты научишься</h2>
     <ul>
-      <li><span><strong>Семья:</strong> родители, братья, сёстры, бабушки и дедушки.</span></li>
-      <li><span><strong>Знакомство:</strong> <span lang="zh-Hans">这是我爸爸。</span> «Это мой папа».</span></li>
-      <li><span><strong>Фразы с <span lang="zh-Hans">有</span> и <span lang="zh-Hans">没有</span>:</strong> скажи, кто есть в семье.</span></li>
-      <li><span><strong>Практика:</strong> послушай и собери фразы.</span></li>
+      <li><span>Называть членов семьи.</span></li>
+      <li><span>Представлять близких: 这是我爸爸。</span></li>
+      <li><span>Рассказывать, кто есть в семье.</span></li>
+      <li><span>Строить фразы с 有 и 没有.</span></li>
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
   <a class="gf-start" href="./hsk1-family-v231.html?v=go-hsk1-covers-2&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
-<main id="go-cover-7" class="go-first-page go-more-page" data-cover-lesson="7" data-shadow="soft" hidden>
+<main id="go-cover-7" class="go-first-page go-more-page" data-cover-lesson="7" data-shadow="soft" data-cover-standard hidden>
   <header class="gf-head">
     <a class="gf-control gf-back" href="./hsk1-map.html" aria-label="К карте уроков">‹</a>
     <div class="gf-brand"><img src="./assets/panda-go-covers-v1/avatar.webp" alt=""><div><b>Panda <em>Go</em></b><small>HSK 1 · Урок 7</small></div></div>
@@ -254,9 +256,8 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </header>
   <div class="gf-progress" role="progressbar" aria-label="Этап урока" aria-valuenow="1" aria-valuemin="0" aria-valuemax="14"><span style="width:7.143%"></span></div>
   <div class="gf-title">
-    <span class="gf-kicker">HSK 1 · УРОК 7</span>
     <h1>Погода</h1>
-    <p>Поговори о погоде сегодня и завтра.</p>
+    <p class="gf-cn-chip"><b lang="zh-Hans">天气</b> · <span lang="zh-Latn">tiānqì</span></p>
   </div>
   <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-first-approved/lesson-7-umbrella.webp" loading="lazy" alt="Иллюстрация урока «Погода»"></div></div>
   <section class="gf-examples" aria-labelledby="gf-examples-title-7">
@@ -268,12 +269,12 @@ if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
   </div>
   </section>
   <section class="gf-plan" aria-labelledby="gf-plan-title-7">
-    <h2 id="gf-plan-title-7">Краткое содержание урока</h2>
+    <h2 id="gf-plan-title-7">В этом уроке ты научишься</h2>
     <ul>
-      <li><span><strong>Погода:</strong> ясно, пасмурно, дождь и снег.</span></li>
-      <li><span><strong>Фразы:</strong> <span lang="zh-Hans">今天很冷。</span> «Сегодня холодно».</span></li>
-      <li><span><strong>Вопрос:</strong> <span lang="zh-Hans">今天天气怎么样？</span> «Какая погода?»</span></li>
-      <li><span><strong>Практика:</strong> слушай и собери прогноз.</span></li>
+      <li><span>Спрашивать, какая сегодня погода.</span></li>
+      <li><span>Говорить, что жарко или холодно.</span></li>
+      <li><span>Описывать дождь, снег и солнце.</span></li>
+      <li><span>Составлять короткий прогноз.</span></li>
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
