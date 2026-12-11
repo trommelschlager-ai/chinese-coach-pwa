@@ -91,6 +91,16 @@ html body.hsk2-jade-map.hsk2-go-lilac #app#app #pg433#pg433.pgc-catalog .pg433-f
   font:850 clamp(18px,5.35vw,24px)/1.1 system-ui,sans-serif!important;
 }
 </style>
+<style id="hsk2-map-grammar-readable">
+html body #app#app #pg433#pg433.pgc-catalog:not(.pgc-grammar-page) .pgc-grammar-link{
+ display:grid;grid-template-columns:32px minmax(0,1fr) 12px;align-items:center;gap:10px;
+ min-height:50px;padding:7px 12px;font-size:clamp(14px,3.8vw,17px);text-shadow:none
+}
+html body #app#app #pg433#pg433.pgc-catalog:not(.pgc-grammar-page) .pgc-grammar-link span{
+ width:32px;height:32px;border-radius:8px;border:0;background:#fdf7ff
+}
+html body #app#app #pg433#pg433.pgc-catalog:not(.pgc-grammar-page) .pgc-grammar-link::after{justify-self:center}
+</style>
 </head>
 <body class="hsk2-jade-map hsk2-go-lilac">
 <div class="app" id="app">

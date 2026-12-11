@@ -26,6 +26,9 @@
     state.index=0;
     const clean=new URL(location.href);clean.searchParams.delete('review');history.replaceState(null,'',clean);
   }
+  // A saved call is not an instruction to open it from the course map.
+  const resumeBeforeShopCall=id===8&&!review&&pages[state.index].t==='call'? state.index-1 : null;
+  if(resumeBeforeShopCall!==null) state.index=0;
   document.title='Panda Go · HSK2 · '+cfg.title;
   $('#lesson-name').textContent='Урок '+id+' · '+cfg.title;
   let media=null, sliceTimer=0, recognizer=null, generation=0, listenReady=false, tokens=[];
@@ -88,7 +91,12 @@
       cover.innerHTML=window.PandaGoJadeCover({number:id,title:cfg.title,chinese:cfg.zh,scene:cfg.scene,completed:[]});
       const progress=cover.querySelector('.steps');if(progress)progress.textContent='1 / '+pages.length;
       const start=cover.querySelector('.cta');
-      if(start)start.onclick=()=>go(1);
+      if(start){
+        if(resumeBeforeShopCall!==null&&!state.done[pages.length-2]){
+          start.textContent='Продолжить урок →';
+          start.onclick=()=>go(resumeBeforeShopCall);
+        }else start.onclick=()=>go(1);
+      }
       m.replaceChildren();return;
     }
     cover.replaceChildren();
