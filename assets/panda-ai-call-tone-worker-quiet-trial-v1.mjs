@@ -15,6 +15,12 @@ self.onmessage=({data})=>{
   if(!target||!Number.isFinite(data.sampleRate)||!(data.samples instanceof Float32Array))throw Error('unsupported-input');
   const prepared=prepareCallToneAudio(data.samples);
   const buffer={sampleRate:data.sampleRate,getChannelData:()=>prepared.samples};
+  // Android runs local ASR concurrently. A raw preview needs only one pitch
+  // estimator; reserve full syllable analysis for the recognized phrase.
+  if(target.rawOnly){
+   const pitch=rawPitch(callYinPitch(buffer));
+   if(pitch.length){self.postMessage({status:'measured',syllables:[],pitch,voicedFrames:pitch.length,gain:prepared.gain,...noGrade});return;}
+  }
   let analysis;
   try{analysis=analyzePrompt(buffer,target.rawOnly?['声']:target.syllables.map(s=>s.han));}
   catch{analysis={status:'insufficient-pitch',points:[]};}
