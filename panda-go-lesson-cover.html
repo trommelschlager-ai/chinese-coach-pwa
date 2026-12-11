@@ -36,7 +36,11 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
 </style>
 <style>
 #go-first-approved .gf-welcome-blend{position:relative}
-#go-first-approved .gf-welcome-blend > video.gf-art{object-fit:cover;object-position:50% 47%;background:#24172c}
+#go-first-approved .gf-welcome-blend > .gf-art > img{display:block;width:100%;height:100%;object-fit:contain}
+#go-first-approved .gf-welcome-blend > video.gf-art{position:absolute;inset:0;margin:auto;width:82%;height:100%;object-fit:cover;object-position:50% 44%;background:#24172c;border-radius:10px}
+#go-first-approved .gf-welcome-blend > video[hidden],#go-first-approved .gf-welcome-blend > picture[hidden]{display:none!important}
+#go-first-approved .gf-welcome-blend[data-playing]{background:#f0e4f8}
+#go-first-approved .gf-welcome-blend[data-playing]::after{display:none}
 #go-first-approved video.gf-art:fullscreen{object-fit:contain!important;object-position:center!important;background:#000}
 #go-first-approved video.gf-art:-webkit-full-screen{object-fit:contain!important;object-position:center!important;background:#000}
 #go-first-approved .gf-welcome-open{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(48px,18.8vw,80px);aspect-ratio:1;appearance:none;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#181225;box-shadow:0 5px 18px #28164d3d;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
@@ -62,7 +66,8 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
     <p class="gf-cn-chip"><b lang="zh-Hans">初学中文</b> · <span lang="zh-Latn">chūxué Zhōngwén</span></p>
   </div>
   <div class="gf-art-frame"><div class="gf-art-blend gf-welcome-blend">
-    <video class="gf-art" id="go-welcome-video" controls playsinline preload="metadata" poster="./assets/go-first-approved/lesson-1-garden.webp" aria-label="Приветствие Панды">
+    <picture class="gf-art" id="go-welcome-poster"><img src="./assets/go-first-approved/lesson-1-garden.webp" fetchpriority="high" alt="Панда в китайском саду"></picture>
+    <video class="gf-art" id="go-welcome-video" hidden playsinline preload="metadata" aria-label="Приветствие Панды">
       <source src="./assets/go-first-approved/lesson-1-welcome.mp4" type="video/mp4">
     </video>
     <button type="button" class="gf-welcome-open" id="go-welcome-open" aria-label="Смотреть приветствие Панды"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg></button>
@@ -71,20 +76,38 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
   <script>
   (() => {
     const byId = id => document.getElementById('go-welcome-' + id);
-    const open = byId('open'), video = byId('video'), help = byId('help');
-    const sync = () => {
-      open.hidden = !video.paused && !video.ended;
-      open.setAttribute('aria-label', video.ended ? 'Посмотреть приветствие ещё раз' : 'Смотреть приветствие Панды');
+    const open = byId('open'), video = byId('video'), help = byId('help'), poster = byId('poster');
+    const frame = video.parentElement;
+    let nativeFullscreen = false;
+    const showPoster = () => {
+      if (document.fullscreenElement === video || nativeFullscreen) return;
+      video.controls = false;
+      video.hidden = true;
+      poster.hidden = false;
+      open.hidden = false;
+      delete frame.dataset.playing;
     };
     open.addEventListener('click', () => {
       help.hidden = true;
       if (video.ended) video.currentTime = 0;
       const keyboard = open.matches(':focus-visible');
-      video.play().then(() => { if (keyboard) video.focus({preventScroll:true}); })
-        .catch(error => { if (error.name !== 'AbortError') help.hidden = false; sync(); });
+      open.hidden = true;
+      video.hidden = false;
+      poster.hidden = true;
+      frame.dataset.playing = '';
+      video.controls = true;
+      video.play().then(() => { if (keyboard && !video.hidden) video.focus({preventScroll:true}); })
+        .catch(error => { showPoster(); if (error.name !== 'AbortError') help.hidden = false; });
     });
-    for (const name of ['playing','pause','ended']) video.addEventListener(name,sync);
-    video.querySelector('source').addEventListener('error', () => { help.hidden = false; });
+    video.addEventListener('ended', () => {
+      const focused = document.activeElement === video;
+      showPoster();
+      if (focused && !open.hidden) open.focus({preventScroll:true});
+    });
+    document.addEventListener('fullscreenchange', () => { if (video.ended) showPoster(); });
+    video.addEventListener('webkitbeginfullscreen', () => { nativeFullscreen = true; });
+    video.addEventListener('webkitendfullscreen', () => { nativeFullscreen = false; if (video.ended) showPoster(); });
+    video.querySelector('source').addEventListener('error', () => { showPoster(); help.hidden = false; });
     addEventListener('pagehide', () => video.pause());
   })();
   </script>
