@@ -103,7 +103,7 @@ body.puc-r1-show{overflow:hidden!important}
 .puc-r1-py{font-size:clamp(12px,3.6vw,17px);color:#70476c;margin:0}
 .puc-r1-ru{font-size:clamp(16px,4.8vw,24px);margin:2px 0 0}
 .puc-r1-art{min-height:80px;height:clamp(110px,calc(100dvh - 471px),335px);margin:0 -6px -10px;overflow:hidden;position:relative}
-.puc-r1-art img{display:block;width:100%;height:100%;object-fit:cover;margin:0;mask-image:linear-gradient(#000 0%,#000 91%,transparent)}
+.puc-r1-art img{display:block;width:100%;height:100%;object-fit:cover;margin:0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 91%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 91%,transparent 100%)}
 .puc-r1-art::after{content:'';position:absolute;inset:0;pointer-events:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:linear-gradient(to bottom,#000 0,transparent 18px,transparent calc(100% - 22px),#000 100%);mask-image:linear-gradient(to bottom,#000 0,transparent 18px,transparent calc(100% - 22px),#000 100%)}
 .puc-r1-core{position:relative;align-self:start}
 .puc-r1-summary{padding:11px 12px;background:#fff;border-radius:18px;box-shadow:0 9px 16px #df4e9b42,0 2px 5px #f17fb05c}
