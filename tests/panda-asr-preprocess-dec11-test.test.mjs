@@ -140,3 +140,34 @@ test('nonstop route enables listening by default and preserves retained voice fe
  assert.match(ui,/autoQueued=false;autoIdleSince=null;\s*b\.mic\(\)/);
  assert.doesNotMatch(ui,/confirmVoice/);
 });
+
+test('headset lease reuses one open track across turns, then releases it',async()=>{
+ const {createCallMicLease}=await import('../assets/panda-call-mic-lease-dec11.mjs');
+ let opened=0,stops=0;
+ const lease=createCallMicLease(async()=>{
+  opened++;const track={readyState:'live',stop(){stops++;this.readyState='ended'}};
+  return {getAudioTracks:()=>[track],getTracks:()=>[track]};
+ });
+ const [first,second]=await Promise.all([lease.acquire(),lease.acquire()]);
+ assert.equal(first,second);assert.equal(await lease.acquire(),first);assert.equal(opened,1);assert.equal(stops,0);
+ lease.release();assert.equal(stops,1);assert.notEqual(await lease.acquire(),first);assert.equal(opened,2);lease.release();assert.equal(stops,2);
+});
+test('headset lease closes microphone permission that resolves after hangup',async()=>{
+ const {createCallMicLease}=await import('../assets/panda-call-mic-lease-dec11.mjs');
+ let complete,stops=0;
+ const lease=createCallMicLease(()=>new Promise(ok=>{complete=ok}));
+ const opening=lease.acquire();await Promise.resolve();lease.release();
+ const track={readyState:'live',stop(){stops++;this.readyState='ended'}};
+ complete({getAudioTracks:()=>[track],getTracks:()=>[track]});
+ await assert.rejects(opening,/cancelled/);assert.equal(stops,1);
+});
+test('headset route has release guards and keeps the previous nonstop route',()=>{
+ const html=readFileSync(new URL('../panda-go-tone-dec11-headset.html',import.meta.url),'utf8');
+ const core=readFileSync(new URL('../assets/panda-hsk2-preview-core-dec11-headset.mjs',import.meta.url),'utf8');
+ const ui=readFileSync(new URL('../assets/panda-go-tone-ui-dec11-headset.mjs',import.meta.url),'utf8');
+ assert.match(html,/panda-hsk2-preview-core-dec11-headset\.mjs\?v=1/);
+ assert.match(core,/hangup:\(\)=>\{closeHeadsetMic\(\)/);
+ assert.match(core,/micLease:auto&&keepHeadsetMic\?headsetMic:null/);
+ assert.match(ui,/setContinuousMic\?\.\(false\)/);
+ assert.match(ui,/renderTone\(lastMeasuredVoice\.result/);
+});
