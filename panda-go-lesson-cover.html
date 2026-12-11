@@ -35,16 +35,19 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
 body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standard] .gf-plan li{color:#221061}
 </style>
 <style>
-.gf-welcome-blend { position: relative; isolation: isolate; }
-.gf-welcome-blend::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("./assets/go-first-approved/lesson-1-garden.webp") center / cover no-repeat;
-  filter: blur(18px);
-  opacity: .62;
-  pointer-events: none;
-}
+#go-first-approved .gf-welcome-blend{position:relative}
+#go-first-approved .gf-welcome-blend picture img{display:block;width:100%;height:100%;object-fit:contain}
+#go-first-approved .gf-welcome-open{position:absolute;inset:0;width:100%;height:100%;appearance:none;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+#go-first-approved .gf-welcome-open span{display:grid;place-items:center;width:clamp(48px,17vw,76px);aspect-ratio:1;border-radius:100%;background:rgba(255,255,255,.9);color:#1a1330;box-shadow:0 5px 18px #28164d3d}
+#go-first-approved .gf-welcome-open svg{width:42%;height:42%;margin-left:5%;fill:currentColor}
+#go-first-approved .gf-welcome-open:focus-visible{outline:3px solid #9d42d4;outline-offset:-4px}
+#go-welcome-dialog{position:fixed;inset:0;width:fit-content;height:fit-content;margin:auto;max-width:100dvw;max-height:100dvh;padding:0;border:0;overflow:visible;background:transparent;color:white}
+#go-welcome-dialog::backdrop{background:#100b1cf0}
+#go-welcome-dialog .gf-welcome-stage{position:relative;display:grid;justify-items:center;max-width:100dvw}
+#go-welcome-dialog video{display:block;width:min(100dvw,calc((100dvh - 62px) * 9 / 16),500px);height:auto;aspect-ratio:9/16;object-fit:contain;background:#100b1c}
+#go-welcome-dialog .gf-welcome-close{appearance:none;border:0;border-radius:999px;background:#fff;color:#3a1454;font:700 15px system-ui;min-height:44px;padding:0 20px;margin:6px 0}
+#go-welcome-dialog p{margin:4px 10px 8px;text-align:center}
+#go-welcome-dialog a{color:#fff}
 </style>
 </head>
 <body>
@@ -62,12 +65,41 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
     <p class="gf-cn-chip"><b lang="zh-Hans">初学中文</b> · <span lang="zh-Latn">chūxué Zhōngwén</span></p>
   </div>
   <div class="gf-art-frame"><div class="gf-art-blend gf-welcome-blend">
-    <video class="gf-art" controls playsinline preload="none"
-      poster="./assets/go-first-approved/lesson-1-garden.webp"
-      aria-label="Приветствие панды" style="object-fit:contain;object-position:center;mask-image:none;position:relative">
-      <source src="./assets/go-first-approved/lesson-1-welcome.mp4" type="video/mp4">
-    </video>
+    <picture class="gf-art"><img src="./assets/go-first-approved/lesson-1-garden.webp" fetchpriority="high" alt="Панда приветствует ученика у входа в китайский сад"></picture>
+    <button type="button" class="gf-welcome-open" id="go-welcome-open" aria-label="Смотреть приветствие Панды" aria-haspopup="dialog"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg></span></button>
   </div></div>
+  <dialog id="go-welcome-dialog" aria-label="Приветствие Панды">
+    <div class="gf-welcome-stage">
+      <video id="go-welcome-video" controls playsinline preload="none" aria-label="Приветствие Панды">
+        <source src="./assets/go-first-approved/lesson-1-welcome.mp4" type="video/mp4">
+      </video>
+      <p id="go-welcome-help" hidden>Если плеер не запустился, <a href="./assets/go-first-approved/lesson-1-welcome.mp4" target="_blank" rel="noopener">открой ролик отдельно</a>.</p>
+      <button class="gf-welcome-close" type="button" id="go-welcome-close" autofocus>Закрыть видео</button>
+    </div>
+  </dialog>
+  <script>
+  (() => {
+    const byId = id => document.getElementById('go-welcome-' + id);
+    const open = byId('open'), dialog = byId('dialog'), video = byId('video'), help = byId('help');
+    open.addEventListener('click', () => {
+      help.hidden = true;
+      if (typeof dialog.showModal !== 'function') {
+        location.href = video.querySelector('source').src;
+        return;
+      }
+      dialog.showModal();
+      video.currentTime = 0;
+      video.play().catch(error => { if (dialog.open && error.name !== 'AbortError') help.hidden = false; });
+    });
+    const close = () => { video.pause(); dialog.close(); };
+    byId('close').addEventListener('click', close);
+    dialog.addEventListener('cancel', () => video.pause());
+    dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
+    dialog.addEventListener('close', () => { video.pause(); open.focus({preventScroll:true}); });
+    video.querySelector('source').addEventListener('error', () => { if (dialog.open) help.hidden = false; });
+    addEventListener('pagehide', () => video.pause());
+  })();
+  </script>
   <section class="gf-examples" aria-labelledby="gf-examples-title">
   <h2 id="gf-examples-title">Примеры из урока</h2>
   <div class="gf-cards" aria-label="Послушай примеры">
