@@ -1,0 +1,23 @@
+name: Paraformer call preview regression
+on:
+  push:
+    branches: [experiment/paraformer-call-v6-20261211]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate JavaScript and isolated call adapter
+        run: |
+          node --check assets/panda-call-paraformer-preview-v1.mjs
+          node --check assets/panda-hsk2-preview-core-v1.mjs
+          node --check assets/panda-ai-call-pilot-v1.mjs
+          node --test tests/panda-paraformer-preview.test.mjs tests/panda-call-quiet-mic.test.mjs
