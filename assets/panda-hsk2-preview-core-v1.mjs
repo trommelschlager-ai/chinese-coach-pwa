@@ -72,7 +72,9 @@ function submitLessonRound(input){
  else{note('Не получилось сопоставить ответ с вопросом. Открой «Подсказку» или попробуй другую фразу.');pose('retry');}
 }
 let reserveState='off',reserveLoaded=false,localCallTask=null;
-const paraPreview=!!lessonCall&&dayParams.get('asr')==='para'&&location.pathname.includes('/panda-street-hsk2-test/call-test-v591/');
+const isolatedAsrRoute=!!lessonCall&&location.pathname.includes('/panda-street-hsk2-test/call-test-v591/');
+const serverPreview=isolatedAsrRoute&&dayParams.get('asr')==='server';
+const paraPreview=isolatedAsrRoute&&(serverPreview||dayParams.get('asr')==='para');
 const paraDirect=paraPreview&&dayParams.get('flow')==='direct';
 let paraSession=null,reserveGeneration=0,paraSelected=paraPreview;
 let paraWarmTask=null;
@@ -85,6 +87,13 @@ function warmDirectPara(){
 }
 async function prepareCallReserve(){
  if(!paraPreview)return prepareBeginnerReserve();
+ if(serverPreview&&!paraSession){
+  const generation=reserveGeneration;const config=globalThis.PandaAsrPilotConfig;
+  if(!config||typeof config.getToken!=='function')throw Error('Серверный тест не настроен');
+  const [{createServerAsr},{decodeCallPcm}]=await Promise.all([import('./panda-call-server-asr-preview-v1.mjs?v=1'),import('./panda-call-paraformer-preview-v1.mjs?v=1')]);
+  if(!callConnected||generation!==reserveGeneration)throw Error('Звонок закрыт');
+  paraSession??=createServerAsr({endpoint:config.endpoint,getToken:config.getToken,decodePcm:decodeCallPcm,consent:()=>state.speechConsent&&callConnected});
+ }
  if(!paraSession){const generation=reserveGeneration;const {createPreviewParaformer}=await import('./panda-call-paraformer-preview-v1.mjs?v=1');if(!callConnected||generation!==reserveGeneration)throw Error('Звонок закрыт');paraSession??=createPreviewParaformer(message=>{if(callConnected&&reserveState==='loading')note('Paraformer: '+message);});}
  return paraSession.prepare();
 }
@@ -97,7 +106,7 @@ let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0,skipCallTone
 function clearDraftAudio(){clearTimeout(callDraftAudioTimer);callDraftAudio=null;}
 function retainDraftAudio(blob){clearDraftAudio();if(blob?.size){callDraftAudio=blob;callDraftAudioTimer=setTimeout(clearDraftAudio,60000);}}
 const callTone=callPilot&&dayParams.get('tone')!=='0'?createCallToneCapture({gradeEnabled:lessonCall.level===1&&lessonCall.lesson===1}):null;
-if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent=paraPreview?'В тестовом звонке используется локальный Paraformer: первая загрузка модели около 244 МБ. Одна запись используется для слов и графика голоса. Аудио не отправляется на сервер. '+(paraDirect?'Можно начать говорить сразу, пока загружается модель.':'После загрузки нажми «Говорить» ещё раз.')+'':'На Android с включёнными тонами одна запись используется и для графика, и для распознавания на устройстве (первая загрузка около '+(paraPreview?'244':'38')+' МБ). В обычном режиме браузер может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
+if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent=serverPreview?'Тест серверного распознавания: короткая запись отправляется по HTTPS на настроенный сервер для получения текста. График высоты голоса строится на устройстве. Речевая модель не скачивается. Разрешение нужно только для этого звонка.':paraPreview?'В тестовом звонке используется локальный Paraformer: первая загрузка модели около 244 МБ. Одна запись используется для слов и графика голоса. Аудио не отправляется на сервер. '+(paraDirect?'Можно начать говорить сразу, пока загружается модель.':'После загрузки нажми «Говорить» ещё раз.')+'':'На Android с включёнными тонами одна запись используется и для графика, и для распознавания на устройстве (первая загрузка около '+(paraPreview?'244':'38')+' МБ). В обычном режиме браузер может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
 let callConnected=false,callSeq=0,callRate=1,callSinkId='',callSubmittedTurns=0;
 let callVoice=null,callHints=null,callUtterance=null;
 if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2')}catch{}}
@@ -1089,7 +1098,7 @@ async function startLocalCallVoice(auto=false){
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
   $('message').value=text;
   callSpeechLast=text;callSpeechDraft={id:++callSpeechDraftId,text};
-  note((paraPreview?'Paraformer':'Распознавание на устройстве')+': проверь услышанную фразу.');
+  note((serverPreview?'Распознано':paraPreview?'Paraformer':'Распознавание на устройстве')+': проверь услышанную фразу.');
  }catch{
   if(localCallTask!==session)return;
   session.capture.cancel();localCallTask=null;state.active=false;pose('idle');updateMic();
@@ -1422,7 +1431,7 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({submittedTurns:()=>callSubmittedTurns,autoReady:()=>callConnected&&(!paraPreview||!paraSelected||reserveState==='on')&&state.speechConsent&&!state.active&&!localCallTask&&!audio&&!callVoice?.isBusy()&&!callSpeechDraft&&!standaloneToneTimer&&!document.hidden&&!document.querySelector('dialog[open]')&&$('speech-recovery').hidden&&!['recording','processing'].includes(callTone?.snapshot()?.status)&&!(state.dayMode?state.dayDone:state.done),autoMic:()=>startRecognition(false,true),reserve:()=>reserveState,paraPreview:()=>paraPreview,paraDirect:()=>paraDirect,paraSelected:()=>paraSelected,useBrowser:()=>{if(paraPreview&&!localCallTask&&!state.active){disposeParaReserve({forget:true});return true;}return false;},offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
+ callPilot:callPilot?Object.freeze({submittedTurns:()=>callSubmittedTurns,autoReady:()=>callConnected&&(!paraPreview||!paraSelected||reserveState==='on')&&state.speechConsent&&!state.active&&!localCallTask&&!audio&&!callVoice?.isBusy()&&!callSpeechDraft&&!standaloneToneTimer&&!document.hidden&&!document.querySelector('dialog[open]')&&$('speech-recovery').hidden&&!['recording','processing'].includes(callTone?.snapshot()?.status)&&!(state.dayMode?state.dayDone:state.done),autoMic:()=>startRecognition(false,true),reserve:()=>reserveState,paraPreview:()=>paraPreview,serverPreview:()=>serverPreview,paraDirect:()=>paraDirect,paraSelected:()=>paraSelected,useBrowser:()=>{if(paraPreview&&!localCallTask&&!state.active){disposeParaReserve({forget:true});return true;}return false;},offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
  if(callConnected)return;
  callConnected=true;
  if(singleBrowserMic&&reserveState==='on'&&callTone?.isEnabled()){
