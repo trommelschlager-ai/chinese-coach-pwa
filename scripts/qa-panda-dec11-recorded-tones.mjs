@@ -1,7 +1,8 @@
 import {execFileSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {performance} from 'node:perf_hooks';
-import {callToneTarget} from '../assets/panda-ai-call-tone-targets-dec11-test.mjs';
+import {callToneTarget,prepareCallToneAudio} from '../assets/panda-ai-call-tone-targets-dec11-test.mjs';
+import {analyzePrompt as analyzeCandidate} from '../assets/panda-tone-research-dec11-voiced.mjs';
 import {lookupApprovedPandaVoice} from '../assets/panda-approved-voice-registry-v516.mjs';
 const fixtures=[['你好','assets/panda-live-voice-v2/hello.mp3'],['很好','assets/panda-live-voice-v2/good.mp3'],['谢谢','assets/panda-live-voice-v2/thanks.mp3'],['早上好','assets/panda-live-voice-v4/p01.mp3']];
 for(const zh of ['我很好','我很好谢谢']){
@@ -12,7 +13,7 @@ for(const zh of ['我很好','我很好谢谢']){
 let response;
 globalThis.self={postMessage(value){response=value;}};
 await import('../assets/panda-ai-call-tone-worker-dec11-test.mjs');
-let failed=0;
+let failed=0,candidatePassed=0,candidateMeasured=0,totalSyllables=0,baselineMeasured=0;
 for(const [zh,file] of fixtures){
  if(!existsSync(file)){console.log(JSON.stringify({zh,file,status:'missing fixture'}));failed++;continue;}
  const raw=execFileSync('ffmpeg',['-v','error','-i',file,'-ac','1','-ar','16000','-f','f32le','pipe:1']);
@@ -23,9 +24,19 @@ for(const [zh,file] of fixtures){
  self.onmessage({data:{samples,sampleRate:16000,text:zh,gradeEligible:false}});
  const expected=callToneTarget(zh)?.syllables.length;
  const measured=response?.syllables?.filter(x=>x.shape?.filter(Number.isFinite).length>=4).length??0;
+ const prepared=prepareCallToneAudio(samples);
+ const t2=performance.now();
+ const candidate=analyzeCandidate({sampleRate:16000,getChannelData:()=>prepared.samples},callToneTarget(zh).syllables.map(s=>s.han));
+ const candidateMs=Math.round(performance.now()-t2);
+ const candidateCount=candidate.syllables?.filter(s=>s.contour?.shape?.filter(Number.isFinite).length>=4).length??0;
+ candidateMeasured+=candidateCount; baselineMeasured+=measured; totalSyllables+=expected;
+ if(candidateCount===expected)candidatePassed++;
+ console.log(JSON.stringify({variant:'voicing-aware-research',zh,ms:candidateMs,expected,measured:candidateCount,syllables:candidate.syllables?.map(s=>({han:s.token,start:s.start,end:s.end,voicedFrames:candidate.points.filter(p=>p.t>=s.start&&p.t<s.end).length,shape:s.contour?.shape??null}))}));
  const pass=response?.status==='measured'&&measured===expected&&response.syllables.every(x=>x.grade==='uncertain');
  console.log(JSON.stringify({zh,file,seconds:samples.length/16000,ms:Math.round(performance.now()-t),status:response?.status,reason:response?.reason,expected,measured,pitchPoints:response?.pitch?.length,syllables:response?.syllables?.map(x=>({han:x.han,shape:x.shape})),pass}));
  if(!pass)failed++;
 }
 console.log('Recorded phrase coverage:',fixtures.length-failed,'/',fixtures.length);
+console.log('Research candidate coverage:',candidatePassed,'/',fixtures.length,'phrases;',candidateMeasured,'/',totalSyllables,'syllables; baseline:',baselineMeasured,'/',totalSyllables);
+// Never publish the candidate based on coverage alone. Baseline release gate is unchanged.
 if(failed)process.exitCode=1;
