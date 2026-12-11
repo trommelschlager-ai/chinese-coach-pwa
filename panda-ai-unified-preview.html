@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Panda AI · предпросмотр единого чата</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.3 system-ui,sans-serif;color:#fff0cd;background:#080f18}
+body{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer}
+main{position:relative;width:min(100%,480px);height:100dvh;min-height:490px;margin:auto;display:grid;grid-template-rows:60px minmax(70px,1fr) 105px 65px 103px;gap:4px;padding:0 12px max(8px,env(safe-area-inset-bottom));overflow:hidden;background:radial-gradient(ellipse at 50% 22%,#422313 0,#111521 43%,#0a1320 73%);box-shadow:0 0 55px #0008}
+header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:4px;padding-top:4px;z-index:3}
+.round{height:42px;width:42px;border:1px solid #dca962;border-radius:50%;background:#111a26;color:#ffdfa1;font-size:26px;line-height:1;display:grid;place-items:center}
+header b{display:block;text-align:center;font-size:clamp(18px,5.7vw,25px);letter-spacing:.105em;color:#ffe1a3}
+header small{display:block;text-align:center;font-size:11px;color:#d4bc98;letter-spacing:.035em}
+.hero{position:relative;overflow:hidden;border-radius:20px 20px 0 0;display:grid;place-items:end center;isolation:isolate}
+.hero img{display:block;width:100%;height:min(100%,340px);object-fit:cover;object-position:50% 53%;mask-image:linear-gradient(to bottom,transparent,#000 10%,#000 88%,transparent)}
+.hero:before{content:"";position:absolute;inset:4% 0 0;background:radial-gradient(ellipse at 50% 58%,#d0832d44 0%,transparent 68%);z-index:-1}
+.turn{border:1px solid #c89a53;border-radius:18px;background:#101925;box-shadow:0 0 15px #b66c2840;display:grid;align-content:center;justify-items:center;padding:7px 9px;text-align:center;overflow:auto}
+.turn strong{font-size:clamp(22px,7vw,31px);letter-spacing:.03em;color:#fff8e5}
+.turn small{font-size:13px;color:#e8d3ac}.turn p{margin:1px 0 0;font-size:14px;color:#ffd988}.sent{color:#dfceb0;font-size:12px;margin-top:2px}
+.composer{height:65px;display:grid;align-items:center}
+form{height:53px;display:grid;grid-template-columns:1fr 49px;gap:6px;padding:4px 5px 4px 11px;border:1px solid #d9a962;border-radius:15px;background:#172230}
+form[hidden]{display:none}
+input{min-width:0;width:100%;background:none;border:0;outline-offset:2px;color:#fff5de;font-size:17px}
+input::placeholder{color:#bba98b}
+.send{display:grid;place-items:center;border:1px solid #e8b969;border-radius:11px;background:#432b18;color:#ffe1a5}
+.send svg,.action svg{width:26px;height:26px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start;justify-items:center;padding:1px 4px 0}
+.action{width:76px;height:76px;max-width:100%;padding:0;border-radius:50%;border:2px solid #f8d388;display:grid;justify-items:center;align-content:center;gap:1px;font-size:11px;font-weight:750;color:#fff5dd;background:radial-gradient(circle at 48% 33%,#463522,#151317 68%);box-shadow:0 0 12px #f8b54e80,inset 0 0 8px #f4c47b6b}
+.action.mic{background:radial-gradient(circle at 50% 34%,#30931b,#15380e 68%);box-shadow:0 0 13px #8cdc425c,inset 0 0 7px #dcff7c85}
+.action.end{background:radial-gradient(circle at 50% 33%,#ed5145,#670d17 72%);box-shadow:0 0 13px #f3645666,inset 0 0 7px #ffe2a773}
+.action[aria-pressed=true]{outline:3px solid #ccffa9}.action:focus-visible,.round:focus-visible,.send:focus-visible{outline:2px solid white;outline-offset:3px}
+.caption{text-align:center;font-size:11px;color:#e4c189;grid-column:1/-1;margin:5px 0 0}
+menu{position:absolute;z-index:5;top:54px;right:12px;width:min(270px,calc(100% - 24px));margin:0;padding:6px;border:1px solid #daaf6c;border-radius:14px;background:#1b2735;box-shadow:0 10px 29px #0009}
+menu button,.panel button{display:block;text-align:left;width:100%;padding:9px;border:0;border-radius:8px;background:none;color:#fff1cd}
+menu button:hover,.panel button:hover{background:#34435a}
+.panel{position:absolute;z-index:4;left:12px;right:12px;bottom:106px;margin:0;padding:10px;border:1px solid #daaf6c;border-radius:14px;background:#1b2735;box-shadow:0 5px 24px #0009}
+.panel p{margin:4px 8px}.panel small{display:block;color:#d7bd92}
+[hidden]{display:none!important}
+@media(max-height:620px){main{grid-template-rows:53px minmax(65px,1fr) 93px 58px 88px}.composer{height:58px}.action{width:66px;height:66px}.panel{bottom:92px}}
+</style></head><body>
+<main id="screen">
+ <header><button class="round" id="back" aria-label="Закрыть предпросмотр">‹</button><span><b>PANDA AI</b><small>Разговорный тренажёр китайского</small></span><button class="round" id="more" aria-expanded="false" aria-controls="menu" aria-label="Ещё">⋯</button></header>
+ <menu id="menu" hidden><button id="write">Написать</button><button id="sample">Пример диктовки</button></menu>
+ <div class="hero"><img id="panda" alt="Панда в розовых наушниках на экране разговора" src="./assets/panda-ai-call-art-20261203/conversation-hero.webp"></div>
+ <section class="turn" aria-live="polite"><strong id="zh">你想喝什么？</strong><small id="py">Nǐ xiǎng hē shénme?</small><p id="ru">Что хочешь выпить?</p><div class="sent" id="sent" hidden></div></section>
+ <div class="composer"><form id="composer" hidden><input id="message" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Твой ответ" placeholder="Напиши по-китайски…"><button class="send" aria-label="Отправить" title="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 9 15m13-13-5 20-8-7-7-5 20-8z"/></svg></button></form></div>
+ <div class="controls">
+  <button class="action mic" id="mic" aria-pressed="false" aria-label="Ответить Панде голосом"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/></svg><span>Говорить</span></button>
+  <button class="action" id="hint" aria-expanded="false" aria-controls="tips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17h8m-7 3h6m-6-5c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7"/></svg><span>Подсказка</span></button>
+  <button class="action end" id="end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c2-7 16-7 18 0l-1 3-5-1-1-3h-4l-1 3-5 1z"/></svg><span>Завершить</span></button>
+  <p id="caption" class="caption" role="status">Предпросмотр · не меняет действующие звонки</p>
+ </div>
+ <div id="tips" class="panel" hidden><p>Ответить этим</p><button data-ans="我想喝茶。">我想喝茶。<small>Wǒ xiǎng hē chá. · Хочу выпить чаю.</small></button><button data-ans="你想喝茶吗？">你想喝茶吗？<small>Nǐ xiǎng hē chá ma? · Хочешь выпить чаю?</small></button></div>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const form=$('composer'),more=$('more'),menu=$('menu'),input=$('message'),tips=$('tips'),caption=$('caption');
+const view=(open,focus=false)=>{form.hidden=!open;$('write').textContent=open?'Скрыть поле':'Написать';if(open&&focus)input.focus()};
+const hideMenu=()=>{menu.hidden=true;more.setAttribute('aria-expanded','false')};
+const hint=open=>{tips.hidden=!open;$('hint').setAttribute('aria-expanded',String(open))};
+more.onclick=()=>{const on=menu.hidden;menu.hidden=!on;more.setAttribute('aria-expanded',String(on));hint(false)};
+$('write').onclick=()=>{view(form.hidden,true);hideMenu()};
+function showDraft(){input.value='你想喝茶吗？';input.dispatchEvent(new Event('input',{bubbles:true}));caption.textContent='Пример диктовки · не голосовая запись';}
+$('sample').onclick=()=>{hideMenu();showDraft()};
+input.addEventListener('input',()=>{if(input.value.trim())view(true)});
+$('hint').onclick=()=>{hint(tips.hidden);hideMenu()};
+function send(text){if(!text)return;
+ $('sent').textContent='Ты: '+text;$('sent').hidden=false;input.value='';hint(false);
+ const q=text.replace(/[，。？！,.?!\s]/g,'');
+ const answer=q==='你想喝茶吗'?['好啊，一起喝茶吧！','Hǎo a, yìqǐ hē chá ba!','Да, давай выпьем чаю вместе!']:
+ q==='我想喝茶'?['好啊！','Hǎo a!','Хорошо!']:null;
+ if(answer){['zh','py','ru'].forEach((id,i)=>$(id).textContent=answer[i]);caption.textContent='Тестовый диалог про чай';}
+ else caption.textContent='Это предпросмотр. Для примера выбери фразу из подсказки.';
+}
+form.onsubmit=e=>{e.preventDefault();send(input.value.trim());input.blur()};
+tips.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>send(b.dataset.ans));
+const reset=()=>{view(false);hint(false);hideMenu();input.value='';$('sent').hidden=true;['你想喝什么？','Nǐ xiǎng hē shénme?','Что хочешь выпить?'].forEach((v,i)=>$(['zh','py','ru'][i]).textContent=v);caption.textContent='Предпросмотр · не меняет действующие звонки';};
+$('end').onclick=reset;$('back').onclick=reset;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideMenu();hint(false)}});
+if(location.hash==='#text')showDraft();
+const iat=new URLSearchParams(location.search).get('iat')==='1';
+$('mic').addEventListener('click',()=>{caption.textContent=iat?'Этот микрофон использует настройку iFLYTEK.':'Выбери «⋯ → Пример диктовки», чтобы увидеть черновик.'});
+if(iat)import('./assets/panda-chat-iat-owner-v1.mjs?v=1').catch(()=>{caption.textContent='Не удалось загрузить диктовку. Можно открыть пример через ⋯.'});
+</script></body></html>
