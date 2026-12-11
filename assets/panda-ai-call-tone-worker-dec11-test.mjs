@@ -1,6 +1,6 @@
 import {analyzePrompt} from './panda-tone-validator-v6.mjs';
 import {analyzePrompt as analyzePreview} from './panda-tone-validator-dec11-preview.mjs?v=1';
-import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-quiet-trial-v1.mjs?v=1';
+import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-dec11-test.mjs?v=1';
 import {callYinPitch} from './panda-go-tone-compare-yin-v1.worker.mjs';
 const noGrade={grade:null,canAffectProgress:false};
 function rawPitch(points){
