@@ -34,3 +34,37 @@ test('isolated call keeps original recording for tone pass and loads new speech 
  assert.match(core,/fromSamples\(recording,target\?\.syllables/);
  assert.match(html,/panda-hsk2-preview-core-dec11-test\.mjs\?v=5/);
 });
+
+test('fast call primes and consumes one worker without opening microphone',async()=>{
+ const {createCallToneCapture}=await import('../assets/panda-ai-call-tone-capture-dec11-fast.mjs');
+ const original=globalThis.Worker;
+ const created=[];
+ class FakeWorker{
+  constructor(){created.push(this)}
+  postMessage(data){this.data=data;this.onmessage?.({data:{status:'measured',syllables:[{han:'你',runs:[[[0,0],[.3,1],[.7,2]]]}]}})}
+  terminate(){this.terminated=true}
+ }
+ globalThis.Worker=FakeWorker;
+ try{
+  const capture=createCallToneCapture();
+  assert.equal(capture.warm(),true);
+  assert.equal(capture.warm(),false);
+  assert.equal(created.length,1);
+  assert.equal(created[0].data,undefined);
+  capture.fromSamples({samples:new Float32Array(16000),sampleRate:16000,duration:1},'你好');
+  assert.equal(created.length,1);
+  assert.equal(created[0].data.text,'你好');
+  assert.equal(capture.snapshot().status,'measured');
+  assert.equal(created[0].terminated,true);
+  assert.equal(capture.warm(),true);
+  capture.discardWarm();
+  assert.equal(created[1].terminated,true);
+ }finally{if(original===undefined)delete globalThis.Worker;else globalThis.Worker=original}
+});
+test('fast route is separate and reuses the confirmed tone UI',()=>{
+ const fast=readFileSync(new URL('../panda-go-tone-dec11-fast.html',import.meta.url),'utf8');
+ const stable=readFileSync(new URL('../panda-go-tone-dec11-test.html',import.meta.url),'utf8');
+ assert.match(fast,/panda-hsk2-preview-core-dec11-fast\.mjs\?v=1/);
+ assert.match(stable,/panda-hsk2-preview-core-dec11-test\.mjs\?v=5/);
+ assert.match(fast,/panda-go-tone-ui-dec11-test\.mjs\?v=4/);
+});
