@@ -186,6 +186,25 @@ html,body,#app{color:var(--street-ink);background:var(--street-bg)}
 .page .tone-curve{display:block;width:100%;max-height:90px}
 @media(max-height:710px){.page .scene-frame{height:clamp(61px,13dvh,102px)}.page[data-stage="0"] .scene-frame{height:clamp(46px,8.5dvh,69px)}.page[data-stage="0"][data-vocab-first="1"] .scene-frame{display:none}.page .tone-row{padding:5px 8px;gap:6px}.page .tone-list{gap:4px}.page .tone-row .zh{font-size:clamp(17px,5.1vw,22px)}.page .tone-number{width:25px;font-size:15px}}
 </style><style>
+.page:is([data-stage="1"],[data-stage="3"])>.content{align-content:start;min-width:0}
+.pilot-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.pilot-tabs .btn{min-height:44px;padding:3px 1px;font-size:14px}
+.pilot-tabs .btn[aria-pressed="true"]{color:#fff;background:#a90c6a;border-color:#a90c6a}
+.pilot-pager{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;gap:6px}
+.pilot-pager .btn{font-size:21px;min-height:44px;padding:0}
+.pilot-pager strong{font-size:14px}
+.pilot-rules{display:grid;gap:7px}
+.page[data-stage="1"] :is(.tap-line,.talk-turn) .zh,.page[data-stage="3"] .tone-row .zh{font-size:clamp(21px,6vw,27px)}
+.page[data-stage="1"] :is(.tap-line,.talk-turn) :is(.ru,.pinyin),.page[data-stage="3"] .tone-row :is(.ru,.pinyin){font-size:13px}
+.page[data-stage="3"] .tone-actions .btn{min-height:44px}
+.page[data-stage="3"] .tone-curve{max-height:85px}
+.page[data-stage="3"] details>summary{min-height:26px}
+@media(max-height:710px){
+ .page[data-stage="3"] .scene-frame{display:none}
+ .page:is([data-stage="1"],[data-stage="3"]) .nav .btn{min-height:44px}
+ .page[data-stage="3"] .tone-curve{max-height:73px}
+}
+</style><style>
 /* Compact lesson 2 conversation stage; retain the approved portrait proportions. */
 .page[data-stage="4"]{gap:clamp(4px,1dvh,9px);padding-top:5px}
 .page[data-stage="4"] .street-lesson-panda{display:flex;justify-content:center;align-items:center;width:100%;min-height:0}
@@ -403,6 +422,31 @@ function handleExam(a,n){if(st!==7)return;const e=progress.exam,q=examTasks[e.in
  if(q.kind==='pronounce'){if(a==='examRecord')startExamRecord();if(a==='examStop'&&examRec?.state==='recording')examRec.stop();if(a==='examReplay'&&examUrl&&!examRec&&!examPending){stop();audioPlayer=new Audio(examUrl);audioPlayer.play().catch(()=>msg('Не удалось воспроизвести запись.'))}if(a==='examPractice'&&examCurve)examFinish('practice');return}
  if(q.kind==='talk'){if(a==='examMic')examMic();if(a==='examTalk'){const t=$('#exam-answer')?.value?.trim();if(!t){msg('Сначала введи ответ.');return}if(examRecognition){try{examRecognition.abort()}catch{}examRecognition=null}if(assessChallenge(t).complete)examCorrect();else examWrong()}}
 }
+
+const pilotPages=[
+ ...Array.from({length:Math.ceil(STREET_DIALOGUE.length/2)},(_,i)=>({label:'Разговор · '+(i+1)+'/'+Math.ceil(STREET_DIALOGUE.length/2),kind:'talk',from:i*2,to:i*2+2})),
+ ...Array.from({length:Math.ceil(corePhrases.length/2)},(_,i)=>({label:'Главные фразы · '+(i+1)+'/'+Math.ceil(corePhrases.length/2),kind:'core',from:i*2,to:i*2+2})),
+ ...Array.from({length:Math.ceil(extraPhrases.length/2)},(_,i)=>({label:'Дополнительные фразы · '+(i+1)+'/'+Math.ceil(extraPhrases.length/2),kind:'extra',from:i*2,to:i*2+2})),
+ {label:'Грамматика',kind:'rules'}
+];
+const pilotPager=(action,i,count,label)=>'<div class="pilot-pager" aria-label="'+esc(label)+'">'+
+ b('‹',action,'',i-1,i===0).replace('type="button"','type="button" aria-label="Предыдущий экран"')+
+ '<strong tabindex="-1" aria-live="polite">'+esc(label)+'</strong>'+
+ b('›',action,'',i+1,i===count-1).replace('type="button"','type="button" aria-label="Следующий экран"')+'</div>';
+function pilotPhrasePage(){
+ const group=pilotPages[page]||pilotPages[0];
+ const tabs='<div class="pilot-tabs" aria-label="Разделы фраз">'+[
+  ['Диалог',0,'talk'],['Главные',pilotPages.findIndex(x=>x.kind==='core'),'core'],['Ещё',pilotPages.findIndex(x=>x.kind==='extra'),'extra'],['Правила',pilotPages.length-1,'rules']
+ ].map(([label,num,k])=>b(label,'phrasePage','',num).replace('type="button"','type="button" aria-pressed="'+String(group.kind===k)+'"')).join('')+'</div>';
+ let inner='';
+ if(group.kind==='talk'){
+  inner='<div class="talk-lines">'+STREET_DIALOGUE.slice(group.from,group.to).map((x,i)=>'<button type="button" class="talk-turn card" data-action="audio" data-val="'+esc(x[0])+'" aria-label="Прослушать: '+esc(x[0])+'"'+(clip(x[0])?'':' disabled')+'><span class="talk-role">'+((group.from+i)%2?'Собеседник':'Панда')+'</span><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span></button>').join('')+'</div>'+b('▶ Слушать весь разговор','listenModel','primary');
+ }else if(group.kind==='rules'){
+  inner='<div class="card pilot-rules">'+p('有 / 没有 — иметь / не иметь. 我没有女朋友。 — У меня нет девушки.')+p('还没 + действие — ещё не. 我还没结婚。 — Я ещё не женат / не замужем.')+p('Вопрос с 哪年 — какого года; 你呢？ — а ты?')+'</div>';
+ }else{inner=(group.kind==='core'?corePhrases:extraPhrases).slice(group.from,group.to).map(x=>line(x)).join('')}
+ return tabs+pilotPager('phrasePage',page,pilotPages.length,group.label)+inner+b(grammarComplete()?'✓ Грамматика пройдена':'Проверить грамматику · 3 задания','grammarCheck');
+}
+
 function render(){
 if(st<0){A.innerHTML=cover();return}
 let body='';
@@ -410,13 +454,13 @@ if(st===0){
  if(mode==='vocabCheck')body=practicePage('vocab');else{const items=vocabPages[page];body=p(page<topicPageCount?'Основная лексика · обязательная практика':'Дополнительная живая речь · по желанию')+'<div class="word-grid">'+items.map(wordCard).join('')+'</div>'+vocabNav()+'<details><summary>Письмо иероглифов</summary>'+L.writing.map(x=>p(x[0]+' · '+x[1]+' · '+x[2]+' черт')).join('')+'</details>'+b(vocabComplete()?'✓ Проверка слов пройдена':'Проверить 24 слова','vocabCheck','primary');}
 }
 if(st===1){
- if(mode==='grammarCheck')body=practicePage('grammar');else body=p('Сначала короткий диалог и фразы для разговора. Дополнительные варианты можно оставить на потом.')+b('▶ Слушать весь разговор','listenModel','primary')+'<div class="talk-lines">'+STREET_DIALOGUE.map((x,i)=>'<button type="button" class="talk-turn card" data-action="audio" data-val="'+esc(x[0])+'" aria-label="Прослушать: '+esc(x[0])+'"'+(clip(x[0])?'':' disabled')+'><span class="talk-role">'+(i%2?'Собеседник':'Панда')+'</span><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span></button>').join('')+'</div><details><summary>Главное для разговора · '+corePhrases.length+' фраз</summary>'+corePhrases.map(x=>line(x)).join('')+'</details><details><summary>Дополнительно · '+extraPhrases.length+' фраз</summary>'+extraPhrases.map(x=>line(x)).join('')+'</details><details open><summary>Грамматика: личные вопросы</summary>'+p('有 / 没有 — иметь / не иметь. 我没有女朋友。 — У меня нет девушки.')+p('还没 + действие — ещё не. 我还没结婚。 — Я ещё не женат / не замужем.')+p('Вопрос с 哪年 — какого года; 你呢？ — а ты?')+'</details>'+b(grammarComplete()?'✓ Грамматика пройдена':'Проверить грамматику · 3 задания','grammarCheck','primary');
+  body=mode==='grammarCheck'?practicePage('grammar'):pilotPhrasePage();
 }
 if(st===2){
  const x=L.listeningExercises[page];body=p('Задание '+(page+1)+' / '+L.listeningExercises.length)+p(x.instruction)+b(x.dialog?'▶ Слушать диалог':'▶ Слушать фразу','listen','primary')+x.choices.map((x,i)=>b(x,'listenAnswer','choice',i,heardPage!==page)).join('')+(progress.listening[listenKey(page)]?p('✓ Задание пройдено'):'')+pageNav(page,L.listeningExercises.length);
 }
 if(st===3){
- body='<div class="tone-list">'+toneRows.map((x,i)=>'<button type="button" class="say card tone-row'+(page===i?' selected':'')+'" data-action="toneSelect" data-val="'+i+'" aria-pressed="'+(page===i)+'" aria-label="Прослушать: '+esc(x[0])+'"'+(examPending||!!examRec||!clip(x[0])?' disabled':'')+'><span class="tone-number">'+(progress.tones[i]?'✓':i+1)+'</span><span class="tap-copy"><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span></span></button>').join('')+'</div><p class="note tone-instruction">Нажми на фразу, чтобы послушать. Запиши выбранную реплику. '+toneRows.filter((_,i)=>progress.tones[i]===true).length+' / '+toneRows.length+'</p><div class="actions tone-actions">'+b('🎙 Записать','toneRecord','primary','',examPending||!!examRec)+b('■ Стоп','toneStop','','',!examRec)+b('▶ Себя','toneReplay','','',!examUrl||examPending||!!examRec)+'</div>'+(examFeedback?p(examFeedback):'')+(examCurve?'<svg class="tone-curve" viewBox="0 0 320 110" role="img" aria-label="Кривые высоты голоса, без оценки тонов">'+examCurve+'</svg>'+b('✓ Сохранить практику','toneSave','primary'):'')+'<details><summary>Микрофон недоступен</summary>'+b('Отложить произношение без оценки','toneDefer')+'</details>';
+ body=pilotPager('tonePage',page,toneRows.length,'Фраза '+(page+1)+' из '+toneRows.length)+'<div class="tone-list">'+toneRows.slice(page,page+1).map((x)=>{const i=page;return '<button type="button" class="say card tone-row'+(page===i?' selected':'')+'" data-action="toneSelect" data-val="'+i+'" aria-pressed="'+(page===i)+'" aria-label="Прослушать: '+esc(x[0])+'"'+(examPending||!!examRec||!clip(x[0])?' disabled':'')+'><span class="tone-number">'+(progress.tones[i]?'✓':i+1)+'</span><span class="tap-copy"><span class="zh" lang="zh-Hans">'+esc(x[0])+'</span><span class="pinyin">'+esc(x[1])+'</span><span class="ru">'+esc(x[2])+'</span></span></button>';}).join('')+'</div><p class="note tone-instruction">Послушай фразу и запиши себя. Сохранено: '+toneRows.filter((_,i)=>progress.tones[i]===true).length+' / '+toneRows.length+'</p><div class="actions tone-actions">'+b('🎙 Записать','toneRecord','primary','',examPending||!!examRec)+b('■ Стоп','toneStop','','',!examRec)+b('▶ Себя','toneReplay','','',!examUrl||examPending||!!examRec)+'</div>'+(examFeedback?p(examFeedback):'')+(examCurve?'<svg class="tone-curve" viewBox="0 0 320 110" role="img" aria-label="Кривые высоты голоса, без оценки тонов">'+examCurve+'</svg>'+b('✓ Сохранить практику','toneSave','primary'):'')+'<details><summary>Микрофон недоступен</summary>'+b('Отложить произношение без оценки','toneDefer')+'</details>';
 }
 if(st===4){
  if(mode){renderStreetCall();return}
@@ -465,6 +509,8 @@ A.addEventListener('click',e=>{const t=e.target.closest('button[data-action]');i
   playSeq([v]);break;
  case 'vocabJump':if(st===0&&(n===0||n===topicPageCount)){stop();page=n;status='';render();window.scrollTo(0,0)}break;
  case 'pager':if(st===3)cancelExamMedia();stop();page+=n;status='';selected=[];render();break;
+ case 'phrasePage':if(st===1&&!mode&&Number.isInteger(n)&&n>=0&&n<pilotPages.length){stop();page=n;status='';render();window.scrollTo(0,0);A.querySelector('.pilot-pager strong')?.focus({preventScroll:true});}break;
+ case 'tonePage':if(st===3&&!examPending&&!examRec&&Number.isInteger(n)&&n>=0&&n<toneRows.length){cancelExamMedia();stop();page=n;status='';render();window.scrollTo(0,0);A.querySelector('.pilot-pager strong')?.focus({preventScroll:true});}break;
  case 'toneSelect':if(st===3&&!examRec&&!examPending&&Number.isInteger(n)&&n>=0&&n<toneRows.length){if(page!==n){cancelExamMedia();stop();page=n;status='';render();}const el=A.querySelector('[data-action="toneSelect"][data-val="'+n+'"]');el?.classList.add('is-playing');playSeq([toneRows[n][0]],()=>el?.classList.remove('is-playing'));}break;
  case 'toneRecord':if(st===3)startExamRecord();break;
  case 'toneStop':if(st===3&&examRec?.state==='recording')examRec.stop();break;
