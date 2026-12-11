@@ -70,3 +70,23 @@ test('an explicitly selected local engine never silently falls back to remote br
  assert.match(ui,/Явно выбрать Chrome/);
  assert.match(ui,/useBrowser\?\.\(\)/);
 });
+
+test('learner contour persists through confirmation and next recording without reassigning to new text',async()=>{
+ const {createToneDisplayMemory}=await import('../assets/panda-call-tone-display-memory-v1.mjs');
+ const memory=createToneDisplayMemory();
+ const raw={id:1,status:'measured',phrase:'',pitch:[[0,1],[.5,-2],[1,3]]};
+ assert.equal(memory.select(raw,'下一句').heard,'');
+ const processing=memory.select({id:2,status:'processing',phrase:'三口人'},'三口人');
+ assert.equal(processing.result,raw);assert.equal(processing.retained,true);
+ assert.equal(processing.heard,'');
+ const first={id:2,status:'measured',phrase:'三口人',pitch:raw.pitch};
+ assert.equal(memory.select(first,'三口人').result,first);
+ for(const status of ['idle','unavailable','recording','processing']){
+  const next=memory.select({id:3,status},'我是老师');
+  assert.equal(next.result,first);assert.equal(next.heard,'三口人');assert.equal(next.retained,true);
+ }
+ const second={id:4,status:'measured',phrase:'我是老师',pitch:[[0,0],[.4,1],[1,-3]]};
+ assert.equal(memory.select(second,'我是老师').result,second);
+ assert.equal(memory.select({status:'off'},'').retained,false);
+ assert.equal(memory.select({status:'idle'},'').retained,false);
+});
