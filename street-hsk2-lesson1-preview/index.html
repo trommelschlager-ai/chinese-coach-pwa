@@ -267,6 +267,19 @@
 .app[data-step="10"] #pg5-kicker{margin:9px auto 6px}
 .app[data-step="10"] #pg5-subtitle{margin-bottom:4px}
 @media(max-height:700px){.app[data-step="7"] .street-approved-scene{height:13.8dvh;margin-bottom:6px}}
+
+/* Lesson 1 listening video: fit the existing viewport and preserve source proportions. */
+.app[data-step="5"] .street-video-card{display:flex;flex-direction:column;gap:clamp(7px,1dvh,11px)}
+.app[data-step="5"] .street-video-card h2{margin:0;font-size:clamp(18px,5vw,23px);text-align:center}
+.app[data-step="5"] .street-video-poster{position:relative;display:block;width:100%;padding:0;overflow:hidden;border:1px solid #edcbe7;border-radius:18px;background:#211329;box-shadow:0 4px 12px #7539652b;cursor:pointer}
+.app[data-step="5"] .street-video-poster img{display:block;width:100%;height:auto;max-height:27dvh;aspect-ratio:16/9;object-fit:contain}
+.app[data-step="5"] .street-video-poster span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:11px 20px;border:1px solid #fff8;border-radius:28px;background:#ed2999ed;color:#fff;font-weight:800;font-size:clamp(16px,4.5vw,20px);white-space:nowrap;box-shadow:0 3px 12px #32122d70}
+.app[data-step="5"] .street-dialogue-video{display:block;width:100%;height:min(34dvh,420px);max-height:420px;margin:0 auto;object-fit:contain;background:#160d1d;border-radius:16px}
+.app[data-step="5"] .street-dialogue-video::cue{font-size:clamp(12px,3.4vw,18px);color:#fff;background:#210c22df;text-shadow:0 1px 2px #000;line-height:1.25}
+.app[data-step="5"] .street-video-note{margin:0;text-align:center;line-height:1.35;font-size:clamp(12px,3.5vw,15px)}
+.app[data-step="5"] .street-video-continue{width:100%;min-height:46px}
+@media(max-height:700px){.app[data-step="5"] .street-video-card{gap:5px}.app[data-step="5"] .street-video-poster img{max-height:23dvh}.app[data-step="5"] .street-dialogue-video{height:30dvh}.app[data-step="5"] .street-video-note{font-size:11px}}
+.app[data-step="0"] .cover-hero{object-fit:contain;object-position:center}
 </style>
 <style id="street-mobile-no-scroll-fix">
 /* Keep each step within the visible app area; preserve the approved cover art. */
@@ -731,11 +744,12 @@ const streetEntry=new URLSearchParams(window.location.search).get('start');
 if(streetEntry==='cover')state.step=0;
 if(streetEntry==='tones')state.step=6;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let audioRate=1;let audio=null,serial=0,writer=null,media=null,stream=null,micUrl=null,chunks=[],listenReady=false;
+let audioRate=1;let audio=null,serial=0,writer=null,media=null,stream=null,micUrl=null,chunks=[],listenReady=false;let listenVideoSeen=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function done(){state.done=true;state.quizPassed=true;save();try{localStorage.setItem(DONE,JSON.stringify([TOPIC]))}catch{}}
 function say(message,kind=''){notice.textContent=message;notice.className='result '+kind;notice.hidden=!message}
-function stopAudio(){window.PandaStreetCallVisual?.stop();serial++;try{stopStreetSnippet?.()}catch{}try{audio?.pause();audio.currentTime=0}catch{}try{window.speechSynthesis?.cancel()}catch{}audio=null;stage.querySelectorAll('[aria-busy]').forEach(b=>b.removeAttribute('aria-busy'))}
+function stopAudio(keepVideo=null){window.PandaStreetCallVisual?.stop();serial++;try{stopStreetSnippet?.()}catch{}try{audio?.pause();audio.currentTime=0}catch{}try{window.speechSynthesis?.cancel()}catch{}audio=null;stage.querySelectorAll('[aria-busy]').forEach(b=>b.removeAttribute('aria-busy'));stage.querySelectorAll('video[data-street-video]').forEach(v=>{if(v!==keepVideo)try{v.pause()}catch{}})}
+document.addEventListener('play',e=>{if(e.target.matches?.('video[data-street-video]'))stopAudio(e.target)},true);
 function resolve(hz){return audioMap[String(hz).replace(/[\s，。！？、,.?!]/g,'')]||null}
 function play(hz,role='male',onComplete=null){
  if(state.step===9){const line=stage.querySelector('.speech-card strong');if(line)line.setAttribute('data-speaking-text',hz)}
@@ -777,6 +791,7 @@ const phraseOrder=[0,13,12,11,4,14,15,16,17,9,3,2,8,1,10,5,6,7];const orderedPhr
 function dialogue(){return card('<div class="buttons dialogue-controls"><button class="soft primary" data-dialogue-all>▶ Весь диалог</button><button class="soft" data-dialogue-stop>■ Стоп</button></div><div class="dialogue">'+topic.dialogue.map(([who,zh,py,ru],i)=>audioCard('bubble',zh,'<span class="small">'+(who==='А'?'Собеседник':'Панда')+'</span><strong lang="zh-Hans">'+esc(zh)+'</strong><small>'+esc(py)+'</small><span class="ru">'+esc(ru)+'</span>','data-dialogue-line="'+i+'"')).join('')+'</div>')}
 
 function listen(){
+ if(!listenVideoSeen)return card('<h2>Видео: 最近怎么样？</h2><div class="street-video-preview" id="street-video-wrap"><button type="button" class="street-video-poster" data-video-start aria-label="Воспроизвести видео"><img src="../assets/street-hsk2-cover-20261207/hero1.webp" alt="Панда и собеседница под цветущей сакурой"><span>▶ Смотреть видео</span></button></div><p class="street-video-note">Послушай диалог с китайскими субтитрами, пиньинем и переводом. Видео можно повторять.</p><button type="button" class="soft primary street-video-continue" data-video-continue>Перейти к упражнениям аудирования →</button>','street-video-card');
  const i=state.listen,finished=i>=listening.length,item=listening[Math.min(i,listening.length-1)];
  if(finished)return card('<p class="result good">✓ Проверка завершена.'+(Object.keys(state.audioReadFallbacks||{}).length?' Часть ответов выполнена по тексту, не на слух.':'')+'</p><div class="buttons"><button class="soft primary" type="button" data-repeat-listen>↻ Пройти заново</button></div>','street-listen-done');
  const choices=listening.map(([zh,ru])=>[zh,ru]);
@@ -1219,6 +1234,12 @@ stage.addEventListener('click',e=>{
   pitchEpoch++;pitchBusy=false;pitchUser=null;pitchMessage='Послушай образец и запиши свой голос.';wordQuizOpen=false;grammarPage=0;state=defaultState();save();refresh();return;
  }
  if(b.hasAttribute('data-repeat-listen')){state.listen=0;state.audioReadFallbacks={};listenReady=false;save();refresh();say('Аудирование начато заново.','good');return}
+ if(b.hasAttribute('data-video-start')){
+  stopAudio();const wrap=document.getElementById('street-video-wrap');if(!wrap)return;
+  wrap.innerHTML='<video class="street-dialogue-video" data-street-video controls loop playsinline preload="metadata" aria-label="Диалог 最近怎么样？ с китайскими субтитрами"><source src="../assets/street-hsk2-cover-20261207/lesson1-dialogue.mp4" type="video/mp4"><track kind="subtitles" src="../assets/street-hsk2-cover-20261207/lesson1-dialogue.vtt" srclang="zh-CN" label="中文 · Pinyin · Русский" default></video>';
+  const v=wrap.querySelector('video[data-street-video]'),p=v?.play();if(p?.catch)p.catch(()=>say('Нажми Play на видео, чтобы начать воспроизведение.','bad'));return;
+ }
+ if(b.hasAttribute('data-video-continue')){stopAudio();listenVideoSeen=true;refresh();return;}
  if(b.hasAttribute('data-listen')){
   const item=listening[state.listen];
   if(!listenReady)return;
