@@ -41,6 +41,26 @@ for(const [zh,file] of fixtures){
  consensusMeasured+=consensusCount;
  if(consensusCount===expected)consensusPassed++;
  console.log(JSON.stringify({variant:'independent-pitch-agreement',zh,ms:consensusMs,expected,measured:consensusCount,added:consensus.points?.filter(p=>p.source==='independent-agreement').length,syllables:consensus.syllables?.map(s=>({han:s.token,start:s.start,end:s.end,shape:s.contour?.shape??null,frames:s.pitchEvidence?.length,voicedSpan:s.pitchEvidence?.length?s.pitchEvidence.at(-1).t-s.pitchEvidence[0].t:0,added:s.pitchEvidence?.filter(p=>p.source==='independent-agreement').length}))}));
+
+ if(process.env.PANDA_PRAAT_QA==='1'){
+  const py=[
+   'import sys,json,numpy as np,parselmouth',
+   'x=np.frombuffer(sys.stdin.buffer.read(),dtype="<f4").astype(float)',
+   'p=parselmouth.Sound(x,sampling_frequency=16000).to_pitch_ac(time_step=.005,pitch_floor=65,pitch_ceiling=600)',
+   'print(json.dumps([[float(t),float(h)] for t,h in zip(p.xs(),p.selected_array["frequency"]) if h>0]))'
+  ].join('\n');
+  const points=JSON.parse(execFileSync('python3',['-c',py],{input:raw,encoding:'utf8'}));
+  const rows=consensus.syllables.map(s=>{
+   const reference=points.filter(([t])=>t>=s.start&&t<s.end);
+   const pairs=(s.pitchEvidence||[]).flatMap(p=>{
+    const closest=reference.reduce((a,b)=>!a||Math.abs(b[0]-p.t)<Math.abs(a[0]-p.t)?b:a,null);
+    return closest&&Math.abs(closest[0]-p.t)<=.008?[12*Math.log2(p.hz/closest[1])]:[];
+   });
+   const abs=pairs.map(Math.abs).sort((a,b)=>a-b);
+   return {han:s.token,start:s.start,end:s.end,praatFrames:reference.length,pairedFrames:pairs.length,medianAbsSemitones:abs.length?abs[Math.floor(abs.length/2)]:null,octaveLikeDisagreements:abs.filter(x=>x>=10&&x<=14).length,praatHz:reference};
+  });
+  console.log(JSON.stringify({variant:'praat-independent-reference',zh,syllables:rows}));
+ }
  const pass=response?.status==='measured'&&measured===expected&&response.syllables.every(x=>x.grade==='uncertain');
  console.log(JSON.stringify({zh,file,seconds:samples.length/16000,ms:Math.round(performance.now()-t),status:response?.status,reason:response?.reason,expected,measured,pitchPoints:response?.pitch?.length,syllables:response?.syllables?.map(x=>({han:x.han,shape:x.shape})),pass}));
  if(!pass)failed++;
