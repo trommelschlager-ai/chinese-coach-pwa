@@ -199,6 +199,7 @@ html,body,#app{color:var(--street-ink);background:var(--street-bg)}
 .page[data-stage="1"] :is(.tap-line,.talk-turn) :is(.ru,.pinyin),.page[data-stage="3"] .tone-row :is(.ru,.pinyin){font-size:13px}
 .page[data-stage="3"] .tone-actions .btn{min-height:44px}
 .page[data-stage="3"] .tone-curve{max-height:85px}
+.page[data-stage="3"]:has(.tone-curve) .scene-frame{display:none}
 .page[data-stage="3"] details>summary{min-height:26px}
 @media(max-height:710px){
  .page[data-stage="3"] .scene-frame{display:none}
