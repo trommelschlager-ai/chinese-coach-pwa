@@ -32,5 +32,5 @@ test('isolated call keeps original recording for tone pass and loads new speech 
  const html=readFileSync(new URL('../panda-go-tone-dec11-test.html',import.meta.url),'utf8');
  assert.match(core,/panda-ai-beginner-speech-dec11-test\.mjs/);
  assert.match(core,/fromSamples\(recording,target\?\.syllables/);
- assert.match(html,/panda-hsk2-preview-core-dec11-test\.mjs\?v=4/);
+ assert.match(html,/panda-hsk2-preview-core-dec11-test\.mjs\?v=5/);
 });
