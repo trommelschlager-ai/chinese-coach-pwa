@@ -23,6 +23,9 @@ self.onmessage=({data})=>{
    if(fallback.length){self.postMessage({...result,...noGrade,status:'measured',syllables:[],pitch:fallback,voicedFrames:fallback.length,gain:prepared.gain});return;}
    if(pitch.length){self.postMessage({...result,status:'measured',syllables:[],pitch,gain:prepared.gain});return;}
   }
-  self.postMessage({...result,gain:prepared.gain});
+  // Successful syllable measurement must retain the genuine continuous contour too.
+  const pitch=rawPitch(analysis.points);
+  const contour=pitch.length?pitch:rawPitch(callYinPitch(buffer));
+  self.postMessage({...result,pitch:contour,gain:prepared.gain});
  }catch{self.postMessage({status:'unavailable',reason:'worker-error',...noGrade});}
 };
