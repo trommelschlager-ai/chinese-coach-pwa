@@ -77,7 +77,7 @@ const androidCall=callPilot&&(/Android/i.test(navigator.userAgent)||navigator.us
 const singleBrowserMic=!!lessonCall&&androidCall;
 const headsetMic=createCallMicLease(()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:false},autoGainControl:{ideal:true},channelCount:{ideal:1}}}));
 let keepHeadsetMic=false;
-function setContinuousMic(value){keepHeadsetMic=!!value&&singleBrowserMic;if(!keepHeadsetMic&&!localCallTask)headsetMic.release();}
+function setContinuousMic(value){keepHeadsetMic=!!value&&singleBrowserMic;if(!keepHeadsetMic&&!state.active)headsetMic.release();}
 function closeHeadsetMic(){keepHeadsetMic=false;headsetMic.release();}
 let reserveAction=false;
 let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0,skipCallToneOnce=false,callSpeechDraft=null,callSpeechDraftId=0,callSpeechLast="";
