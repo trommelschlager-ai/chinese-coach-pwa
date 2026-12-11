@@ -15,7 +15,7 @@ import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-quiet-trial-v1.mjs?v=3';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-quiet-trial-v1.mjs?v=4';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=go-learned-hints-v2';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
@@ -1063,7 +1063,11 @@ async function startLocalCallVoice(auto=false){
     else showMicRecovery('Резерв не распознал слова. Попробуй ещё раз или выбери «Написать».');
     return;
    }
-   if(!auto)callTone?.fromRecording(blob,text);
+   if(auto){
+    // Reuse the same PCM after ASR; the initial raw contour has no syllable target.
+    const target=callToneTarget(text);
+    if(target?.syllables?.length)callTone?.fromSamples(recording,text);
+   }else callTone?.fromRecording(blob,text);
   state.confidence=null;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
   $('message').value=text;
