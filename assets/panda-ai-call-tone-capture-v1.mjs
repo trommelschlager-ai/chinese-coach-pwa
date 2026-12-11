@@ -1,4 +1,4 @@
-import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=4';
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=5';
 // Only temporary local audio, after existing speech consent. Never upload or
 // persist it. Tone hints are display-only and never decide whether an answer passes.
 export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
@@ -21,7 +21,7 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
   const s={id:seq,discard:false,chunks:[],recorder:null,stream:null,timer:0};active=s;
   let timeout=0;
   try{
-   const request=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   const request=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:false},autoGainControl:{ideal:true},channelCount:{ideal:1}}});
    // If permission resolves after a timeout or cancel, release those tracks.
    request.then(stream=>{if(active!==s||s.discard)stream.getTracks().forEach(t=>t.stop())}).catch(()=>{});
    const stream=await Promise.race([request,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('microphone-timeout')),5000)})]);
@@ -47,7 +47,7 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
    // Record actual signal characteristics for diagnosis only. No grade from volume.
    let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
    const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
-   worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=5',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=6',import.meta.url),{type:'module'});
    const job=worker;
    const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch:Array.isArray(data?.pitch)?data.pitch:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual})};
    job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
@@ -56,10 +56,10 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
   }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target.zh,reason:'decode-or-worker',manual,referenceOnly})}
   finally{if(context)try{await context.close()}catch{}}
  }
- function finish(text,confidence,referenceOnly=false,manual=referenceOnly){
+ function finish(text,confidence,referenceOnly=false,manual=referenceOnly,rawOnly=false){
   const s=active;active=null;
   if(!s){if(enabled&&result.status!=='unavailable')publish('unavailable',{reason:'empty-recording'});return;}
-  const target=callToneTarget(text,{fallback:!referenceOnly});
+  const target=rawOnly?{zh:'',rawOnly:true}:callToneTarget(text,{fallback:!referenceOnly});
   // Preserve the measured audio even when ASR is uncertain; do not claim its text is verified.
   referenceOnly=referenceOnly||!Number.isFinite(confidence)||confidence<.85;
   if(!target){s.discard=true;release(s);publish('unavailable',{reason:'unsupported-phrase'});return}

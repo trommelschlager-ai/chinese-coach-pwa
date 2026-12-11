@@ -8,10 +8,15 @@ export function beginnerSpeechCandidate(result, greetingContext){
  const first=items[0],key=strip(first.text);
  if(isBeginnerGreeting(key))return {text:key,original:first.text,confidence:first.confidence,recovered:false,exactGreeting:true};
  // Never replace a genuinely different phrase or a negation with an expected greeting.
+ if(first.confidence!==null&&first.confidence>=.75)return null;
  const suggested=slips.get(key.toLowerCase());
- if(!suggested||first.confidence!==null&&first.confidence>=.85)return null;
- const alt=items.find(a=>strip(a.text)===suggested);
- return {text:suggested,original:first.text,confidence:alt?.confidence??null,recovered:true,exactGreeting:false};
+ // A real ASR alternative may rescue a short greeting, but never infer one
+ // from arbitrary speech. The caller must ask the learner to confirm it.
+ const alt=items.slice(1,5).find(a=>isBeginnerGreeting(a.text)&&
+  (a.confidence===null||a.confidence>=.34)&&(!suggested||strip(a.text)===suggested));
+ if(alt&&!/^(?:不|没|無|无|别|別)/u.test(key))return {text:strip(alt.text),original:first.text,confidence:alt.confidence,recovered:true,exactGreeting:false};
+ if(!suggested)return null;
+ return {text:suggested,original:first.text,confidence:null,recovered:true,exactGreeting:false};
 }
 export function localTranscript(text){
  const raw=String(text??'').trim();
@@ -26,15 +31,32 @@ export async function prepareBeginnerReserve(){
  })().catch(e=>{preparation=null;throw e;});
  return preparation;
 }
+// Bounded digital gain for analysis only. Do not treat silence as speech.
+export function prepareQuietRecognition(samples){
+ let energy=0,peak=0;
+ for(const x of samples){if(!Number.isFinite(x))return null;energy+=x*x;peak=Math.max(peak,Math.abs(x))}
+ const rms=Math.sqrt(energy/Math.max(1,samples.length));
+ if(rms<.00012||peak<.0006)return null;
+ const gain=Math.max(1,Math.min(48,.65/peak,.035/rms));
+ return gain===1?samples:Float32Array.from(samples,x=>x*gain);
+}
+// Quiet-room VAD with a conservative adaptive background floor.
+export function createQuietVoiceGate(){
+ let floor=.0005,run=0,voice=false,last=0;
+ return (rms,now,endSilenceMs)=>{
+  const threshold=Math.max(.0012,Math.min(.012,floor*3));
+  if(rms>threshold){last=now;if(++run>=2)voice=true;}
+  else{run=0;floor=.95*floor+.05*Math.min(rms,.004);}
+  return voice&&now-last>endSilenceMs;
+ };
+}
 export async function transcribeBeginnerReserve(blob){
  if(!engine||!blob?.size)return '';
  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!X)throw Error('offline-audio-unavailable');
  const decoded=await new X(1,1,16000).decodeAudioData(await blob.arrayBuffer());
  if(decoded.duration<.18||decoded.duration>12)return '';
- const samples=Float32Array.from(decoded.getChannelData(0));let energy=0,peak=0;
- for(const x of samples){energy+=x*x;peak=Math.max(peak,Math.abs(x))}
- // Reject digital silence and severely attenuated noise, not low-confidence pronunciation.
- if(Math.sqrt(energy/samples.length)<.0014||peak<.008)return '';
+ const samples=prepareQuietRecognition(Float32Array.from(decoded.getChannelData(0)));
+ if(!samples)return '';
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
  return localTranscript(result.text);
 }
@@ -50,7 +72,7 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
  };
  const cancel=()=>{settle(null);try{if(rec&&rec.state!=='inactive')rec.stop()}catch{}};
  const ready=(async()=>{
-  const p=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const p=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:false},autoGainControl:{ideal:true},channelCount:{ideal:1}}});
   p.then(x=>{if(settled)x.getTracks().forEach(t=>t.stop())}).catch(()=>{});
   let timer=0;
   try{
@@ -66,12 +88,11 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
     if(C){
      ctx=new C();const input=ctx.createMediaStreamSource(stream),meter=ctx.createAnalyser();
      meter.fftSize=1024;input.connect(meter);ctx.resume().catch(()=>{});
-     const values=new Float32Array(meter.fftSize);let run=0,voice=false,last=0;
+     const values=new Float32Array(meter.fftSize);const gate=createQuietVoiceGate();
      vadTimer=setInterval(()=>{
       meter.getFloatTimeDomainData(values);let energy=0;for(const v of values)energy+=v*v;
       const now=performance.now();
-      if(Math.sqrt(energy/values.length)>.007){last=now;if(++run>=2)voice=true;}
-      else{run=0;if(voice&&now-last>endSilenceMs)stop();}
+      if(gate(Math.sqrt(energy/values.length),now,endSilenceMs))stop();
      },55);
     }
    }catch{} // The manual stop and hard limit remain available.
@@ -79,4 +100,32 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
   }catch{settle(null);return false;}finally{clearTimeout(timer)}
  })();
  return Object.freeze({ready,result,stop,cancel});
+}
+
+ // One automatic listen per submitted turn; silence and failed recognition
+ // cannot create a new turn. The first microphone use is always manual.
+export function createHandsFreeCallGate(delay=600){
+ let armed=false,seen=0,readySince=null;
+ return Object.freeze({
+  arm(turn){armed=true;seen=turn;readySince=null;},
+  disarm(){armed=false;readySince=null;},
+  isArmed:()=>armed,
+  next({turn,ready,now}){
+   if(!armed||turn===seen||!ready){readySince=null;return false;}
+   if(readySince===null)readySince=now;
+   if(now-readySince<delay)return false;
+   seen=turn;readySince=null;return true;
+  }
+ });
+}
+
+ // Family size is a constrained answer, not permission to invent a number.
+export function familySizeSpeechCandidate(result,question){
+ if(strip(question)!=='你家有几口人')return null;
+ const items=Array.from(result||[]).map(a=>({text:String(a?.transcript||'').trim(),confidence:typeof a?.confidence==='number'&&a.confidence>0?a.confidence:null})).filter(a=>a.text);
+ const valid=text=>/^(?:我?家(?:有)?|有)?[一二两三四五六七八九十]{1,3}(?:口|个)人$/u.test(strip(text));
+ const first=items[0];
+ if(!first||valid(first.text)||first.confidence>=.85)return null;
+ const alt=items.slice(1,5).find(a=>valid(a.text)&&(a.confidence===null||a.confidence>=.34));
+ return alt?{...alt,original:first.text,recovered:true}:null;
 }

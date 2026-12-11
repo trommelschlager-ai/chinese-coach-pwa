@@ -51,3 +51,13 @@ html[data-garden-viewport=on] #pg346[data-garden=v2] .garden-dock #pg346-input:f
 html[data-garden-viewport=on] #pg346[data-garden=v2] .pg346-header{height:var(--garden-header-height)!important;flex-basis:var(--garden-header-height)!important}
 
 html[data-garden-viewport=on] #pg346[data-garden=v2] .garden-dock:focus-within{box-shadow:0 0 0 1px #b784a75c}
+
+/* Keep the three ordinary turns readable on short Android screens.
+   The garden viewport's fixed 22/28% height otherwise overrides v551.
+   Long turns keep their bounded, independently scrollable history. */
+html[data-garden-viewport=on]:not([data-keyboard=true]) #pg346[data-garden=v2]:not([data-garden-ime]) #pg346-rows.pg346-history:has(.pg346-row:nth-child(3)):not(:has(.pg506-long)){
+ flex:0 0 auto!important;
+ height:auto!important;
+ min-height:var(--garden-history-height,28vh)!important;
+ max-height:clamp(224px,33dvh,260px)!important;
+}

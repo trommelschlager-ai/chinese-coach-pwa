@@ -28,8 +28,9 @@ test('shared review uses bounded install shell and complete optional download ma
  const installUrls=JSON.parse(shell[1]);
  assert(Array.isArray(installUrls));
  assert(new Set(installUrls).size<=200,'Install shell must stay bounded');
- const activeCore=read('panda-voice-pilot.html').match(/\.\/assets\/panda-hsk2-preview-core-v1\.mjs\?v=\d+(?:&rev=\d+)?/)?.[0];
+ const activeCore=read('panda-voice-pilot.html').match(/src=["'](\.\/assets\/panda-hsk2-preview-core-v1\.mjs\?v=[^"']+)["']/)?.[1];
  assert(activeCore,'Find currently active Panda AI core from real entrypoint');
+ assert(fs.existsSync(new URL('../'+activeCore.slice(2).split('?')[0],import.meta.url)),'Active core must exist');
  for(const url of ["./assets/panda-hsk2-day-understanding-v1.mjs?v=7","./assets/panda-hsk2-my-day-scenario-v1.mjs?v=539",activeCore]){
   assert(installUrls.includes(url),'Missing installed asset '+url);
   assert(pack.files.includes(url),'Missing offline manifest asset '+url);

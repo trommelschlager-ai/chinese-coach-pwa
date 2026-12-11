@@ -1,5 +1,6 @@
 import {analyzePrompt} from './panda-tone-validator-v6.mjs';
-import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=2';
+import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=5';
+import {callYinPitch} from './panda-go-tone-compare-yin-v1.worker.mjs';
 const noGrade={grade:null,canAffectProgress:false};
 function rawPitch(points){
  const p=points?.filter(x=>Number.isFinite(x.t)&&Number.isFinite(x.hz)&&x.hz>0)||[];
@@ -18,6 +19,8 @@ self.onmessage=({data})=>{
   const result=target.rawOnly?{status:'unavailable',reason:analysis.status,syllables:[],voicedFrames:analysis.points?.length??0,...noGrade}:callToneResult(target,analysis);
   if(result.status!=='measured'){
    const pitch=rawPitch(analysis.points);
+   const fallback=pitch.length?[]:rawPitch(callYinPitch(buffer));
+   if(fallback.length){self.postMessage({...result,...noGrade,status:'measured',syllables:[],pitch:fallback,voicedFrames:fallback.length,gain:prepared.gain});return;}
    if(pitch.length){self.postMessage({...result,status:'measured',syllables:[],pitch,gain:prepared.gain});return;}
   }
   self.postMessage({...result,gain:prepared.gain});

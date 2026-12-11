@@ -1,0 +1,24 @@
+name: Panda quiet microphone regression
+on:
+  push:
+    branches: ['fix/panda-call-quiet-mic-20261210']
+  pull_request:
+    paths:
+      - 'assets/panda-ai-call-tone-*.mjs'
+      - 'assets/panda-ai-beginner-speech-v1.mjs'
+      - 'assets/panda-hsk2-preview-core-v1.mjs'
+      - 'tests/panda-call-quiet-mic.test.mjs'
+      - '.github/workflows/panda-call-quiet-mic.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quiet-mic:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check assets/panda-hsk2-preview-core-v1.mjs
+      - run: node --test tests/panda-call-quiet-mic.test.mjs tests/panda-call-tone-grading-v1.test.mjs

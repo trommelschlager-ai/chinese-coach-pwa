@@ -57,7 +57,7 @@ function spark(values,width=46,height=16,dash=false){
   const x=pair?v[0]:i/(values.length-1);if(!Number.isFinite(x)){prior=false;return}
   path+=(prior?' L':' M')+(2+Math.min(1,Math.max(0,x))*(width-4)).toFixed(1)+' '+(height/2-Math.max(-1,Math.min(1,y/(pair?10:4)))*(height/2-2)).toFixed(1);prior=true;
  });
- const line=document.createElementNS(xmlns,'path');line.setAttribute('d',path);line.setAttribute('fill','none');line.setAttribute('stroke',dash?'#b9bdcb':'#ffc565');line.setAttribute('stroke-width',dash?'1.15':'1.8');if(dash)line.setAttribute('stroke-dasharray','2.3 2');svg.append(line);return svg;
+ const line=document.createElementNS(xmlns,'path');line.setAttribute('d',path);line.setAttribute('fill','none');line.setAttribute('stroke',dash?'#43c97d':'#55aaff');line.setAttribute('stroke-width',dash?'1.15':'1.8');if(dash)line.setAttribute('stroke-dasharray','2.3 2');svg.append(line);return svg;
 }
 function el(tag,cls='',txt=''){const x=document.createElement(tag);if(cls)x.className=cls;if(txt)x.textContent=txt;return x}
 export function paint(panel,s,recheck=true){
@@ -73,13 +73,14 @@ export function paint(panel,s,recheck=true){
   syllables.forEach((a,i)=>{
    const cell=el('span','street-tone-cell'),measured=actual?.syllables?.[i]?.shape;
    const tone=a.expected===null?'контекст':a.lexical!==a.expected?a.lexical+' → '+a.expected:String(a.expected);
-   cell.append(el('b','',a.han+' '+a.py),el('small','',tone),spark(measured||callToneGuide(a,i,syllables.length),46,16,!measured));
+   cell.append(el('b','',a.han+' '+a.py),el('small','',tone),spark(callToneGuide(a,i,syllables.length),46,16,true));
+   if(measured)cell.append(spark(measured,46,16,false));
    cells.append(cell);
   });
   kids.push(cells);
  }
  if(phase!=='recording'&&phase!=='processing'){
-  const msg=actual?'Сплошная линия: голос. Пунктир: образец. Без оценки.':phase==='unavailable'?'Не удалось выделить голос. Можно записать ещё раз.':syllables.length?'Пунктир: образец, не запись и не оценка.':'Браузер вернул только текст. Запиши голос для графика.';
+  const msg=actual?'Зелёный — образец. Синий — голос ученика. Без подтверждённой оценки.':phase==='unavailable'?'Не удалось выделить голос. Можно записать ещё раз.':syllables.length?'Зелёный — образец, не запись и не оценка.':'Браузер вернул только текст. Запиши голос для графика.';
   kids.push(el('small','street-tone-note',msg));
  }
  panel.replaceChildren(...kids);panel.hidden=false;
