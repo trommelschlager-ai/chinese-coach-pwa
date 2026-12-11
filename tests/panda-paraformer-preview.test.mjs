@@ -90,3 +90,12 @@ test('learner contour persists through confirmation and next recording without r
  assert.equal(memory.select({status:'off'},'').retained,false);
  assert.equal(memory.select({status:'idle'},'').retained,false);
 });
+
+test('unconfirmed recognized draft displays approximate tone cards without inventing grades',()=>{
+ const ui=readFileSync(new URL('../assets/panda-ai-call-pilot-v1.mjs',import.meta.url),'utf8');
+ assert.match(ui,/rawMeasured&&!provisional/);
+ assert.match(ui,/provisional\?\(comparisonTarget\(draftText\)\|\|unreviewed\)/);
+ assert.match(ui,/const matching=!!\(!provisional&&measured/);
+ assert.match(ui,/Приблизительное сравнение · текст не подтверждён · без оценки/);
+ assert.match(ui,/approximate\[i\]\?\.length>=3\)draw\(svg,approximate\[i\],'pgc-tone-compare-voice'/);
+});
