@@ -490,3 +490,12 @@ window.PandaStreetSharedCall=Object.freeze({launch,mount,start,dispose,ownAudio,
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
   else mount();
 })();
+
+;(()=>{
+ if(!/\/(?:panda-street-slang-lesson[1-7]-preview\.html|panda-street-hsk2-lesson2\.html|street-hsk2-lesson(?:10|[2-9])-preview(?:\/index\.html|\/)?)$/.test(location.pathname))return;
+ const src=document.currentScript?.src;
+ if(!src||document.getElementById('panda-unified-lesson-cover-loader'))return;
+ const script=document.createElement('script');
+ script.id='panda-unified-lesson-cover-loader';script.src=new URL('./panda-unified-lesson-covers-v1.js?v=1',src).href;
+ document.head.append(script);
+})();

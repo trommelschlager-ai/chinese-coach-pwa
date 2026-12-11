@@ -29,3 +29,12 @@ function render(n,progress=4){
 }
 globalThis.PandaStreetUnifiedCover=Object.freeze({render});
 })();
+
+;(()=>{
+ if(!/\/street-hsk2-lesson1-preview(?:\/index\.html|\/)?$/.test(location.pathname))return;
+ const src=document.currentScript?.src;
+ if(!src||document.getElementById('panda-unified-lesson-cover-loader'))return;
+ const script=document.createElement('script');
+ script.id='panda-unified-lesson-cover-loader';script.src=new URL('../panda-unified-lesson-covers-v1.js?v=1',src).href;
+ document.head.append(script);
+})();

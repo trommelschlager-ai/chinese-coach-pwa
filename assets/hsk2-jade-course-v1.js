@@ -99,3 +99,12 @@ const rows={
     </section>`;
   };
 })();
+
+;(()=>{
+ const q=new URLSearchParams(location.search),p=location.pathname;if(!(/\/panda-go-hsk2-(?:about|lesson)\.html$/.test(p)||(/\/panda-go-lesson-cover\.html$/.test(p)&&q.get('level')==='1')))return;
+ const src=document.currentScript?.src;
+ if(!src||document.getElementById('panda-unified-lesson-cover-loader'))return;
+ const script=document.createElement('script');
+ script.id='panda-unified-lesson-cover-loader';script.src=new URL('./panda-unified-lesson-covers-v1.js?v=1',src).href;
+ document.head.append(script);
+})();

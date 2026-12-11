@@ -1,0 +1,178 @@
+(()=>{
+'use strict';
+const text=e=>e?.textContent.trim().replace(/\s+/g,' ')||'';
+const visible=e=>!!e&&!e.closest('[hidden]')&&e.getClientRects().length>0;
+const stages1=[[],['Первые слова и приветствия','Четыре тона','Чтение и письмо','Аудирование и практика'],['Местоимения и профессии','Вопросы с 吗','Аудирование и произношение','Диалог и проверка'],['Числа и счёт','Аудирование','Письмо и составление фраз','Проверка'],['Дни недели и аудирование','Слова о времени и календарь','Письмо и диалог','Составление фраз и проверка'],['Месяцы и даты','Аудирование и составление фраз','Устная практика и проверка'],['Слова о семье','Аудирование и составление фраз','Устная практика и проверка'],['Слова о погоде','Аудирование и составление фраз','Устная практика и проверка']];
+const leads1=['','Начни говорить по-китайски с первых фраз.','Научись говорить о себе и о других.','Потренируй числа в простых ситуациях.','Поговори о том, в какой день что происходит.','Научись называть даты по-китайски.','Расскажи о своей семье.','Научись говорить о погоде.'];
+const leads2=['','Расскажи о себе и откуда ты.','Опиши свой обычный день.','Расскажи о работе или учёбе.','Поговори о том, чем любишь заниматься.','Договорись с другом о встрече.','Расскажи о вчерашнем дне и своём опыте.','Поговори о своих будущих планах.','Потренируй разговор с продавцом.','Расскажи о том, как себя чувствуешь.','Поговори о знакомстве и отношениях.'];
+window.PandaUnifiedGo=cfg=>{
+ const one=[...document.querySelectorAll('.go-first-page[data-cover-standard]')].find(visible);
+ const two=[...document.querySelectorAll('.pg-go-final-cover[data-cover-lesson]')].find(visible);
+ const node=one||two;if(!node)return null;
+ const Q=s=>node.querySelector(s),number=one?Number(node.dataset.coverLesson||(node.id==='go-first-approved'?1:node.id==='go-second-approved'?2:0)):Number(node.dataset.coverLesson);
+ if(number!==cfg.number)return null;
+ const level=one?1:2,start=Q(one?'a.gf-start[href]':'button.cta,a.cta[href]'),back=Q(one?'a.gf-back[href]':'.head a.back[href]'),title=text(Q(one?'.gf-title h1':'.title h1')),art=Q(one?'.gf-art-frame img.gf-art':'.art img'),src=art?.src;
+ if(!title||!src||!visible(start)||start.disabled||start.getAttribute('aria-disabled')==='true'||(!one&&start.tagName==='BUTTON'&&typeof start.onclick!=='function'))return null;
+ const chip=one?'.gf-cn-chip':'.chip', count=text(Q(one?'.gf-count':'.steps')).match(/(\d+)\s*(?:\/|из)\s*(\d+)/);
+ const progress=count&&+count[2]>0?Math.min(100,+count[1]*100/+count[2]):undefined;
+ const bullets=[...node.querySelectorAll(one?'.gf-plan li span':'.summary li span')].map(text).filter(Boolean).slice(0,4);
+ const tips=one?[...node.querySelectorAll('.gf-examples button[data-clip]')].map(control=>({label:[...control.children].map(text).filter(Boolean).join(' · '),control})):[];
+ if(one){const writing=Q('.gf-head a[aria-label=\"Тренажёр письма\"]');if(writing)tips.push({label:'Тренажёр письма',control:writing});const greeting=Q('.gf-head button[data-clip]');if(greeting)tips.push({label:greeting.getAttribute('aria-label')||'Прослушать образец',control:greeting});}
+ const names=one?[...stages1[number],...(Q('.gf-call-note')?['Разговор с Panda AI (по желанию)']:[]),'Итоги']:['Слова','Грамматика','Аудирование','Произношение','Практика','Звонок','Результаты'];
+ return {node,level,number,title,hanzi:text(Q(chip+' [lang="zh-Hans"]')),pinyin:text(Q(chip+' [lang="zh-Latn"]')),src,alt:art.alt,focus:getComputedStyle(art).objectPosition,avatar:Q(one?'.gf-brand img':'.head .brand img')?.src,progress,lead:(one?leads1:leads2)[number],bullets,tips,stages:names.map(label=>({label})),start,back};
+};
+})();
+(()=>{
+'use strict';
+const norm=s=>(s||'').replace(/\s+/g,' ').trim();
+const txt=(el,s)=>norm(el.querySelector(s)?.textContent);
+const direct=e=>norm(Array.from(e?.childNodes||[]).filter(n=>n.nodeType===3).map(n=>n.textContent).join(' '))||norm(e?.textContent);
+const shown=e=>e.getClientRects().length&&!e.closest('[hidden]');
+const copy=[
+[],
+[
+ ['Начни разговор по-китайски.','Поприветствуешь собеседника.','Спросишь, как дела.','Ответишь живой фразой.','Потренируешься в диалоге.'],
+ ['Познакомься и обменяйся контактами.','Представишься.','Спросишь, как зовут собеседника.','Предложишь связаться позже.','Потренируешь диалог.'],
+ ['Сделай речь естественнее.','Узнаешь разговорные частицы.','Смягчишь вопрос.','Предложишь пойти вместе.','Отработаешь короткие ответы.'],
+ ['Закажи еду и обсуди вкус.','Выучишь фразы о еде.','Закажешь лапшу.','Спросишь цену.','Поговоришь с Пандой.'],
+ ['Спроси дорогу и объясни маршрут.','Узнаешь, где метро.','Поймёшь указания.','Объяснишь, куда идти.','Потренируешь диалог.'],
+ ['Расскажи про работу и дела.','Спросишь, чем человек занят.','Скажешь, где работаешь.','Объяснишь, когда освободишься.','Потренируешь разговор.'],
+ ['Пригласи друга и договорись о встрече.','Спросишь, есть ли время.','Предложишь встретиться.','Договоришься о времени.','Потренируешь диалог.']
+],
+[
+ ['Поддержи живой разговор о делах.','Спросишь, как дела в последнее время.','Расскажешь, чем занят.','Ответишь естественной фразой.','Потренируешь разговор.'],
+ ['Поговори о личном, не раскрывая лишнего.','Спросишь о возрасте и годе рождения.','Ответишь на личный вопрос.','Вежливо откажешься отвечать.','Потренируешь разговор.'],
+ ['От коротких фраз к рассказу о себе и своём дне.','Разберёшь 5 разговорных конструкций.','Послушаешь и соберёшь фразы.','Ответишь Панде своей фразой.','Пройдёшь челлендж и итоговый тест.'],
+ ['Предложи совместные планы на выходные.','Пригласишь собеседника.','Узнаешь, как употреблять 咱们.','Ответишь на приглашение.','Потренируешь диалог.'],
+ ['Договорись о месте и времени встречи.','Спросишь, где встретиться.','Предложишь место.','Уточнишь детали.','Отработаешь диалог.'],
+ ['Расскажи, что делал вчера.','Спросишь про вчерашний день.','Расскажешь о своих делах.','Потренируешь разговорные ответы.','Отработаешь произношение.'],
+ ['Поговори о планах, даже если они меняются.','Спросишь о планах на завтра.','Расскажешь, что собираешься делать.','Скажешь, от чего зависит план.','Предложишь перенести встречу.'],
+ ['Освой живые реакции и заимствования.','Обсудишь вечеринку и еду.','Отреагируешь на смешное видео.','Подбодришь собеседника.','Потренируешь разговорные ответы.'],
+ ['Расскажи о самочувствии и перенеси встречу.','Спросишь, что случилось.','Объяснишь, что плохо спал.','Пожелаешь отдохнуть.','Предложишь встретиться позже.'],
+ ['Поговори о сообщениях и голосовых.','Уточнишь, прочитали ли сообщение.','Предложишь отправить голосовое.','Скажешь, удобно ли говорить.','Объяснишь, когда сможешь ответить.']
+]];
+window.PandaUnifiedStreet=({level,number})=>{
+ const one=level===1,node=[...document.querySelectorAll(one?'.psc-cover':'.pc-cover')].find(shown);
+ if(!node)return null;
+ const Q=s=>node.querySelector(s),image=Q(one?'.psc-hero img,.psc4-hero img':'.pc-illustration img'),start=Q(one?'.psc-start[data-start]':'.pc-start');
+ if(!image?.src||!start)return null;
+ const title=one?direct(Q('#psc-title')).replace(/^Урок\s+\d+\s*[·:—-]\s*/,''):txt(node,'.pc-ru');
+ const hanzi=txt(node,one?'.psc-chinese strong,.psc-go-chip b,.psc4-zh span':'.pc-zh'),pinyin=txt(node,one?'.psc-chinese span,.psc-go-chip span,.psc4-zh small':'.pc-py');
+ const bulletEls=[...node.querySelectorAll('.psc4-summary li')].map(e=>norm(e.textContent)).filter(Boolean);
+ const outcomes=copy[level][number-1], list=[...node.querySelectorAll(one?'.psc-section[data-stage-jump]':'.pc-tile')];
+ const stages=list.map(control=>({control,icon:one?({phrase:'💬',dialogue:'🗣️',listen:'🎧',tone:'🎙️',grammar:'📖',build:'🧩',ai:'🐼',finish:'📋'})[control.dataset.stageJump]:undefined,label:norm(control.getAttribute('aria-label')||(one?direct(control):control.textContent)).replace(/^\d{2}\s*/, '')})).filter(x=>x.label);
+ const val=parseFloat(node.style.getPropertyValue('--pc-progress'));
+ return {node,level,number,title,hanzi,pinyin,src:image.currentSrc||image.src,alt:image.alt,focus:node.style.getPropertyValue('--pc-focus').trim()||getComputedStyle(image).objectPosition,avatar:Q('.pc-home img')?.src,progress:Number.isFinite(val)?val:undefined,lead:outcomes[0],bullets:bulletEls.length?bulletEls:outcomes.slice(1),stages,start,back:Q('.psc4-back,.psc-go-head a,.psc-map,.pc-home')};
+};
+})();
+(()=>{
+'use strict';
+const source=document.currentScript?.src;
+if(!source||window.__pandaLessonCoverR1)return;
+const u=new URL(location.href),name=u.pathname.split('/').filter(Boolean).at(-1)||'',dir=u.pathname.split('/').filter(Boolean).at(-2)||'';
+const q=u.searchParams,sm=name.match(/^panda-street-slang-lesson([1-7])-preview\.html$/),sh=(name==='index.html'?dir:name).match(/^street-hsk2-lesson(10|[1-9])-preview$/);
+const cfg=sm?{type:'street',level:1,number:+sm[1]}:sh?{type:'street',level:2,number:+sh[1]}:
+ name==='panda-street-hsk2-lesson2.html'?{type:'street',level:2,number:2}:
+ name==='panda-go-lesson-cover.html'&&q.get('level')==='1'?{type:'go',level:1,number:+q.get('lesson')}:
+ name==='panda-go-hsk2-about.html'?{type:'go',level:2,number:1}:
+ name==='panda-go-hsk2-lesson.html'?{type:'go',level:2,number:+q.get('lesson')}:null;
+if(!cfg||cfg.number<1||cfg.number>(cfg.level===1?7:10))return;
+window.__pandaLessonCoverR1=true;
+const url=p=>new URL(p,source).href;
+const style=document.createElement('style');
+style.textContent=`
+.puc-r1-original{visibility:hidden!important;pointer-events:none!important}
+body.puc-r1-show{overflow:hidden!important}
+.puc-r1{position:fixed!important;inset:0!important;z-index:2147483000;display:flex;justify-content:center;overflow-y:auto;overflow-x:hidden;background:#faeaf6;color:#442047;font:16px/1.2 system-ui,sans-serif;text-align:left;overscroll-behavior:contain}
+.puc-r1[data-theme=go]{background:#f5ebfa;color:#38205d}
+.puc-r1 *{box-sizing:border-box}
+.puc-r1 button,.puc-r1 a{font:inherit;cursor:pointer;color:inherit}
+.puc-r1 :is(button,a,summary):focus-visible{outline:3px solid #7227a2;outline-offset:2px}
+.puc-r1-main{width:min(100%,540px);min-height:100%;height:max-content;margin:auto;display:grid;grid-template-rows:auto auto minmax(80px,1fr) auto auto;padding:8px 6px max(11px,env(safe-area-inset-bottom));gap:7px;min-height:100dvh}
+.puc-r1-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px;padding:2px 8px}
+.puc-r1-back{border:1px solid #e9bddd;background:#fff5fc;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;text-decoration:none;font-size:25px!important}
+.puc-r1-brand{display:flex;align-items:center;gap:6px;min-width:0;font-weight:900;font-size:clamp(16px,4.5vw,21px)}
+.puc-r1-brand img{width:30px;height:30px;object-fit:contain;border-radius:9px}
+.puc-r1-brand small{font-size:11px;font-weight:650;display:block}
+.puc-r1-number{border-radius:18px;background:#fff0fa;box-shadow:0 2px 6px #b45d973c;padding:5px 9px;font-size:13px;font-weight:850;white-space:nowrap}
+.puc-r1-meter{grid-column:1/-1;background:#e5c6e5;border-radius:20px;height:6px;overflow:hidden}
+.puc-r1-meter>i{display:block;height:100%;background:linear-gradient(#ff7ecf,#e31093);border-radius:20px}
+.puc-r1-topic{text-align:center;padding:2px 6px;font-weight:800}
+.puc-r1-kicker{display:inline-block;padding:3px 13px;border-radius:30px;background:linear-gradient(#fe77c7,#e51c95);color:#fff;font-size:clamp(11px,3.1vw,15px);font-weight:900;margin-bottom:4px}
+.puc-r1-topic h1{font-size:clamp(22px,6.3vw,36px);line-height:1.06;margin:0 0 2px;color:inherit;font-weight:850}
+.puc-r1-py{font-size:clamp(12px,3.6vw,17px);color:#70476c;margin:0}
+.puc-r1-ru{font-size:clamp(16px,4.8vw,24px);margin:2px 0 0}
+.puc-r1-art{min-height:80px;height:clamp(110px,calc(100dvh - 471px),335px);margin:0 -6px -10px;overflow:hidden;position:relative}
+.puc-r1-art img{display:block;width:100%;height:100%;object-fit:cover;margin:0;mask-image:linear-gradient(#000 0%,#000 91%,transparent)}
+.puc-r1-core{position:relative;align-self:start}
+.puc-r1-summary{padding:11px 12px;background:#fff;border-radius:18px;box-shadow:0 9px 16px #df4e9b42,0 2px 5px #f17fb05c}
+.puc-r1-summary h2{margin:0 0 5px;font-size:clamp(15px,4.6vw,21px);color:inherit;font-weight:850}
+.puc-r1-summary p{font-size:clamp(12px,3.8vw,17px);margin:0 0 6px;color:#6a4b6e}
+.puc-r1-summary ul{padding:0;margin:0;list-style:none;display:grid;gap:3px}
+.puc-r1-summary li{display:grid;grid-template-columns:15px 1fr;gap:5px;align-items:start;font-size:clamp(12px,4vw,17px);line-height:1.18}
+.puc-r1-summary li:before{content:'✓';border-radius:50%;background:#973fcb;color:#fff;font-size:11px;font-weight:900;width:15px;height:15px;display:grid;place-items:center}
+.puc-r1-details{margin:6px 0 0;padding:0;border:0;box-shadow:none;background:none;border-radius:0}
+.puc-r1-details>summary{list-style:none;min-height:44px;display:grid;place-items:center;font-size:clamp(13px,4vw,17px);font-weight:800;color:#693888;cursor:pointer}
+.puc-r1-details>summary::-webkit-details-marker{display:none}
+.puc-r1-details>summary span::after{content:' ▾'}
+.puc-r1-details[open]>summary span::after{content:' ▴'}
+.puc-r1-core:has(.puc-r1-details[open]) .puc-r1-summary{display:none}
+.puc-r1-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.puc-r1-stage{border:1px solid #f0cbe5;background:linear-gradient(#fff9fd,#f8e7f7);border-radius:13px;min-height:44px;padding:5px 6px;display:flex;align-items:center;gap:5px;text-align:left;box-shadow:0 2px 4px #88547731;text-decoration:none;font-weight:750!important;font-size:clamp(11px,3.6vw,15px)!important;overflow-wrap:anywhere}
+.puc-r1-stage i{font-style:normal;font-size:16px}
+.puc-r1-detail-hint{margin:4px 0 7px;text-align:center;font-size:12px;color:#6a4b6e}
+.puc-r1-tip{margin:0 0 3px}
+.puc-r1:has(.puc-r1-details[open]) .puc-r1-art{height:clamp(65px,calc(100dvh - 535px),230px)}
+.puc-r1-extra{margin:0;padding:0;border:0;box-shadow:none;background:none}.puc-r1-extra summary{display:grid;place-items:center;min-height:38px;color:#693888;font-size:13px;font-weight:750;cursor:pointer}
+.puc-r1-start{align-self:end;border-radius:25px;min-height:47px;width:100%;background:linear-gradient(#ff89d3,#ef279c 70%,#e21589);color:white!important;border:1px solid #f28cc7;box-shadow:0 3px 7px #c1308740,inset 0 1px 3px #fff9;display:grid;place-items:center;font-weight:900!important;font-size:clamp(18px,5.6vw,24px)!important;text-decoration:none}
+@media(max-height:690px){.puc-r1-main{gap:5px;padding-top:4px}.puc-r1-head{padding-block:0}.puc-r1-summary{padding:8px 10px}.puc-r1-details{margin-top:2px}.puc-r1-art{height:clamp(91px,calc(100dvh - 437px),228px)}}
+@media(max-width:350px) and (max-height:610px){.puc-r1-summary li{font-size:12px}.puc-r1-summary p{font-size:12px}.puc-r1-art{height:clamp(80px,calc(100dvh - 458px),150px)}}
+`;
+const dom=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;};
+let view=null,native=null,queued=false;
+const clear=()=>{if(native)native.classList.remove('puc-r1-original');view?.remove();view=native=null;document.body.classList.remove('puc-r1-show');};
+const proxy=(control,cls,label,icon)=>{
+ const e=dom(control?.tagName==='A'?'a':control?'button':'span',cls);
+ if(e.tagName==='A')e.href=control.href;if(e.tagName==='BUTTON'){e.type='button';e.disabled=!!control.disabled;}
+ if(icon){const i=dom('i',null,icon);i.setAttribute('aria-hidden','true');e.append(i);}e.append(dom('span',null,label));
+ if(control)e.addEventListener('click',ev=>{if(e.tagName==='A'&&(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey))return;ev.preventDefault();if(control.isConnected)control.click();schedule();});
+ return e;
+};
+const art=(src,alt)=>{const i=dom('img');i.src=src;i.alt=alt||'';return i;};
+const card=a=>{
+ const p=dom('div','puc-r1');p.dataset.theme=cfg.type;p.dataset.lesson=String(a.number);
+ const main=dom('main','puc-r1-main');p.append(main);
+ const head=dom('header','puc-r1-head');
+ const dest=cfg.type==='go'?(a.level===1?'../hsk1-map.html':'../hsk2-life-course.html?view=map'):(a.level===1?'../panda-street-hsk1-map.html':'../panda-street-hsk2-course.html?view=map');
+ const back=a.back?proxy(a.back,'puc-r1-back','‹'):dom('a','puc-r1-back','‹');if(!a.back)back.href=url(dest);back.setAttribute('aria-label','К списку уроков');
+ const brand=dom('div','puc-r1-brand'), name=dom('div',null,cfg.type==='go'?'Panda Go':'Panda Street');name.append(dom('small',null,'HSK '+a.level));brand.append(art(a.avatar||url('../assets/panda-go-covers-v1/avatar.webp'),''),name);
+ const m=dom('div','puc-r1-meter'),fill=dom('i');fill.style.width=Math.max(3,Math.min(100,+a.progress||4))+'%';m.append(fill);m.setAttribute('aria-hidden','true');
+ head.append(back,brand,dom('span','puc-r1-number','Урок '+a.number),m);main.append(head);
+ const topic=dom('section','puc-r1-topic');topic.append(dom('span','puc-r1-kicker',cfg.type==='go'?'КИТАЙСКИЙ ПО ШАГАМ':'ЖИВОЙ КИТАЙСКИЙ'));
+ const title=dom('h1',null,a.hanzi||a.title);if(a.hanzi)title.lang='zh-Hans';topic.append(title);if(a.pinyin){const py=dom('p','puc-r1-py',a.pinyin);py.lang='zh-Latn';topic.append(py);}if(a.hanzi&&a.title)topic.append(dom('p','puc-r1-ru',a.title));
+ const pic=dom('figure','puc-r1-art');const img=art(a.src,a.alt||'Иллюстрация урока');if(a.focus)img.style.objectPosition=a.focus;if(cfg.type==='street'&&cfg.level===1&&a.number===1)img.style.objectPosition='50% 36%';pic.append(img);
+ const contents=dom('div','puc-r1-core'), summary=dom('section','puc-r1-summary'); summary.append(dom('h2',null,'Краткое содержание урока'));
+ if(a.lead)summary.append(dom('p',null,a.lead));const list=dom('ul');for(const b of a.bullets||[])list.append(dom('li',null,b));summary.append(list);contents.append(summary);
+ const d=dom('details','puc-r1-details'), toggle=dom('summary');toggle.append(dom('span',null,'Все этапы урока'));d.append(toggle);
+ const stages=dom('nav','puc-r1-stages');stages.setAttribute('aria-label','Этапы урока');
+ for(const [j,s] of (a.stages||[]).entries())stages.append(proxy(s.control,'puc-r1-stage',s.label,s.icon||['📖','💬','🎧','🎙️','🐼','🧩','🏆','📋'][j%8]));
+ if((a.stages||[]).some(x=>!x.control))d.append(dom('p','puc-r1-detail-hint','Этапы открываются по ходу урока.'));
+ d.append(stages);
+ if(a.tips?.length){const extra=dom('details','puc-r1-extra');extra.append(dom('summary',null,'Послушать примеры из урока'));const tips=dom('div','puc-r1-stages puc-r1-tip');for(const t of a.tips)tips.append(proxy(t.control,'puc-r1-stage',t.label,'🔊'));extra.append(tips);d.append(extra);}
+ if(a.stages?.length||a.tips?.length)contents.append(d);
+ const start=proxy(a.start,'puc-r1-start',/продолжить/i.test(a.start.textContent||a.start.getAttribute('aria-label')||'')?'Продолжить урок →':'Начать урок →');
+ main.append(topic,pic,contents,start);return p;
+};
+function sync(){
+ queued=false;
+ const fn=cfg.type==='go'?window.PandaUnifiedGo:window.PandaUnifiedStreet;
+ const a=typeof fn==='function'?fn(cfg):null;
+ if(!a?.node||!a?.start||!a.src||!a.bullets?.length){if(view)clear();return;}
+ if(native===a.node&&view?.isConnected)return;
+ if(view)clear();
+ view=card(a);native=a.node;document.body.append(view);native.classList.add('puc-r1-original');document.body.classList.add('puc-r1-show');
+}
+function schedule(){if(!queued){queued=true;requestAnimationFrame(sync);}}
+const boot=()=>{document.head.append(style);new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('.puc-r1')))schedule();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','src','aria-hidden']});schedule();};
+if(document.body)boot();else addEventListener('DOMContentLoaded',boot,{once:true});
+})();
