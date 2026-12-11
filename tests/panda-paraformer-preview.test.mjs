@@ -55,6 +55,18 @@ test('experiment is opt-in and keeps raw tone contour separate from transcript c
  assert.match(core,/location\.pathname\.includes\('\/panda-street-hsk2-test\/call-test-v591\/'\)/);
  assert.match(core,/if\(\(paraPreview\|\|auto&&!wasWarm\)&&blob\?\.size\)callTone\?\.fromRecording\(blob,'',\{rawOnly:true\}\)/);
  assert.match(core,/contentVerified:false,toneVerified:false/);
- assert.match(core,/hangup:\(\)=>\{disposeParaReserve\(\)/);
+ assert.match(core,/hangup:\(\)=>\{disposeParaReserve\(\{forget:true\}\)/);
  assert.match(core,/!callSpeechDraft.*!document\.hidden/);
+});
+
+test('an explicitly selected local engine never silently falls back to remote browser ASR',()=>{
+ const core=readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ const ui=readFileSync(new URL('../assets/panda-ai-call-pilot-v1.mjs',import.meta.url),'utf8');
+ const localGuard=core.indexOf("if(paraPreview&&paraSelected&&reserveState!=='on')");
+ const browser=core.indexOf('const Speech=window.SpeechRecognition',localGuard);
+ assert.ok(localGuard>=0&&browser>localGuard);
+ assert.match(core,/autoReady:.*\(!paraPreview\|\|!paraSelected\|\|reserveState==='on'\)/);
+ assert.match(core,/reserveState=paraSelected\?'error':'off'/);
+ assert.match(ui,/Явно выбрать Chrome/);
+ assert.match(ui,/useBrowser\?\.\(\)/);
 });
