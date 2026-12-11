@@ -59,7 +59,7 @@ menu button:hover,.panel button:hover{background:#34435a}
   <button class="action mic" id="mic" aria-pressed="false" aria-label="Ответить Панде голосом"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/></svg><span>Говорить</span></button>
   <button class="action" id="hint" aria-expanded="false" aria-controls="tips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17h8m-7 3h6m-6-5c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7"/></svg><span>Подсказка</span></button>
   <button class="action end" id="end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c2-7 16-7 18 0l-1 3-5-1-1-3h-4l-1 3-5 1z"/></svg><span>Завершить</span></button>
-  <p id="caption" class="caption" role="status">Предпросмотр · не меняет действующие звонки</p>
+  <p id="caption" class="caption" role="status">Тренировка 你好 · нажми «Говорить»</p>
  </div>
  <div id="tips" class="panel" hidden><p>Ответить этим</p><button data-ans="我想喝茶。">我想喝茶。<small>Wǒ xiǎng hē chá. · Хочу выпить чаю.</small></button><button data-ans="你想喝茶吗？">你想喝茶吗？<small>Nǐ xiǎng hē chá ma? · Хочешь выпить чаю?</small></button></div>
  <section class="panel" id="tone-box" aria-labelledby="tone-title" hidden>
@@ -92,11 +92,14 @@ function send(text){if(!text)return;
 }
 form.onsubmit=e=>{e.preventDefault();send(input.value.trim());input.blur()};
 tips.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>send(b.dataset.ans));
-const reset=()=>{view(false);hint(false);hideMenu();input.value='';$('sent').hidden=true;['你想喝什么？','Nǐ xiǎng hē shénme?','Что хочешь выпить?'].forEach((v,i)=>$(['zh','py','ru'][i]).textContent=v);caption.textContent='Предпросмотр · не меняет действующие звонки';};
+const reset=()=>{view(false);hint(false);hideMenu();input.value='';$('sent').hidden=true;['你想喝什么？','Nǐ xiǎng hē shénme?','Что хочешь выпить?'].forEach((v,i)=>$(['zh','py','ru'][i]).textContent=v);caption.textContent=iat?'Диктовка iFLYTEK · тестовый чат':'Тренировка 你好 · нажми «Говорить»';};
 $('end').onclick=reset;$('back').onclick=reset;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideMenu();hint(false)}});
 if(location.hash==='#text')showDraft();
-const iat=new URLSearchParams(location.search).get('iat')==='1';
+const params=new URLSearchParams(location.search);
+const iat=params.get('iat')==='1'&&[...params.keys()].every(k=>['iat','v'].includes(k));
+if(iat)caption.textContent='Диктовка iFLYTEK · тестовый чат';
+$('mic').setAttribute('aria-label',iat?'Ответить Панде голосом':'Записать 你好');
 $('mic').addEventListener('click',()=>{caption.textContent=iat?'Этот микрофон использует настройку iFLYTEK.':'Выбери «⋯ → Пример диктовки», чтобы увидеть черновик.'});
 if(iat)import('./assets/panda-chat-iat-owner-v1.mjs?v=1').catch(()=>{caption.textContent='Не удалось загрузить диктовку. Можно открыть пример через ⋯.'});
 // Isolated shadowing: use the published call analyzer with grading disabled.
@@ -166,15 +169,16 @@ function closeTone(){
  $('mic').setAttribute('aria-pressed','false');caption.textContent=previousCaption;
  engine?.reset();engine?.discardWarm();return true;
 }
-$('repeat').onclick=async()=>{
+async function openRepeat(autoStart=false){
  if($('mic').getAttribute('aria-pressed')==='true'||($('panda-iat-notice')?.hidden===false&&$('panda-iat-notice').textContent.startsWith('Подключаю микрофон'))){hideMenu();caption.textContent='Сначала закончи диктовку.';return}
  hideMenu();hint(false);input.blur();previousCaption=caption.textContent;box.hidden=false;tried=false;
  caption.textContent='Тренировка · зелёная кнопка тоже записывает голос';
  const token=++attempt;
  phaseTo('loading','Загружаю образец…');
- try {await loadTone();if(box.hidden||token!==attempt)return;graph();engine.warm();phaseTo('idle','Послушай образец, затем повтори.');tRecord.focus();}
+ try {await loadTone();if(box.hidden||token!==attempt)return;graph();engine.warm();phaseTo('idle','Послушай образец, затем повтори.');if(autoStart)recordRepeat();else tRecord.focus();}
  catch{if(!box.hidden&&token===attempt){phaseTo('loading','Модуль тонов не загрузился. Закрой и открой тренировку ещё раз.');}}
-};
+}
+$('repeat').onclick=()=>openRepeat();
 $('tone-close').onclick=()=>{closeTone();more.focus()};
 function stopExample(){
  clearTimeout(playbackTimer);playbackAttempt++;playing=false;example.pause();
@@ -215,8 +219,9 @@ async function recordRepeat(){
 }
 tRecord.onclick=recordRepeat;
 $('mic').addEventListener('click',e=>{
- if(box.hidden)return;
- e.preventDefault();e.stopImmediatePropagation();recordRepeat();
+ if(box.hidden&&iat)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(box.hidden)openRepeat(true);else recordRepeat();
 },true);
 for(const id of ['back','end','more','hint'])$(id).addEventListener('click',closeTone,true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&closeTone())more.focus()});
