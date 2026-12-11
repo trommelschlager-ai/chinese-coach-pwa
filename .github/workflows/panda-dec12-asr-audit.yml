@@ -1,0 +1,88 @@
+name: Panda headset speech recognition audit
+on:
+  push:
+    paths:
+      - '.github/workflows/panda-dec12-asr-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recorded-asr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Compare current recognizer with balanced vocabulary
+        run: |
+          python3 -m http.server 8765 > /tmp/panda-http.log 2>&1 &
+          cat > .panda-asr-audit.mjs <<'JS'
+          import {chromium} from 'playwright';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const folder='panda-tone-lab-v35/assets/';
+          const worker=readFileSync(folder+'panda-phrase-sherpa-worker-v1.js','utf8');
+          const loader=readFileSync(folder+'panda-phrase-sherpa-v1.mjs','utf8');
+          const extra=",'学生','老师','医生','不是','学习','中文','工作','名字','中国','俄罗斯'";
+          const candidate=worker.replace("'谢谢','再见']","'谢谢','再见'"+extra+"]");
+          if(candidate===worker)throw Error('hotword source changed');
+          writeFileSync(folder+'asr-audit-balanced.js',candidate);
+          writeFileSync(folder+'asr-audit-balanced.mjs',loader.replace('panda-phrase-sherpa-worker-v1.js?v=3','asr-audit-balanced.js'));
+          const browser=await chromium.launch({headless:true});
+          try{
+            const page=await browser.newPage();
+            await page.goto('http://127.0.0.1:8765/');
+            const rows=await page.evaluate(async()=>{
+              const root='/panda-tone-lab-v35/assets/';
+              const {prepareQuietRecognition,decodeBeginnerRecording}=await import('/assets/panda-ai-beginner-speech-dec11-test.mjs');
+              const {prepareAsrSpeech}=await import('/assets/panda-ai-asr-preprocess-dec11-test.mjs');
+              const fixtures=[
+                ['你好','assets/panda-live-voice-v2/hello.mp3'],
+                ['很好','assets/panda-live-voice-v2/good.mp3'],
+                ['谢谢','assets/panda-live-voice-v2/thanks.mp3'],
+                ['我是学生','assets/owner-clean-v237/044df5ff04779c7b.mp3'],
+                ['我是老师','assets/panda-lesson2-xiaoxiao-v261/woshilaoshi.mp3'],
+                ['你是学生吗','assets/panda-voice-clips-v365/p084.mp3'],
+                ['不是我是老师','assets/panda-voice-clips-v365/p085.mp3'],
+                ['我不忙','assets/panda-live-voice-bridge-v307/B05.mp3'],
+              ];
+              const norm=s=>String(s||'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+              const clips=[];
+              for(const [expected,path] of fixtures){
+                const r=await fetch('/'+path);if(!r.ok)throw Error('missing fixture '+path);
+                const audio=await decodeBeginnerRecording(await r.blob());
+                if(!audio)throw Error('invalid audio '+path);
+                const trimmed=prepareAsrSpeech(audio.samples,audio.sampleRate);
+                if(!trimmed)throw Error('preprocessing rejected '+path);
+                const pcm=prepareQuietRecognition(trimmed);
+                if(!pcm)throw Error('silent fixture '+path);
+                clips.push({expected,pcm,rate:audio.sampleRate});
+              }
+              const rows=[];
+              for(const [variant,modulePath] of [['baseline','panda-phrase-sherpa-v1.mjs'],['balanced','asr-audit-balanced.mjs']]){
+                const asr=await import(root+modulePath);
+                try{
+                  await asr.loadLocalChinese();
+                  for(const clip of clips){
+                    const r=await asr.transcribeLocalChinese(clip.pcm,clip.rate);
+                    rows.push({variant,expected:clip.expected,heard:r.text,exact:norm(r.text)===norm(clip.expected),ms:r.timing.primaryMs});
+                  }
+                }finally{asr.disposeLocalChinese();}
+              }
+              return rows;
+            });
+            for(const row of rows)console.log(JSON.stringify(row));
+            for(const variant of ['baseline','balanced']){
+              const selected=rows.filter(x=>x.variant===variant);
+              console.log(variant+': '+selected.filter(x=>x.exact).length+'/'+selected.length);
+            }
+            // This audit measures recorded clip recognition, not mobile/headset
+            // accuracy. Never enable the candidate automatically.
+          }finally{await browser.close();}
+          JS
+          node .panda-asr-audit.mjs
