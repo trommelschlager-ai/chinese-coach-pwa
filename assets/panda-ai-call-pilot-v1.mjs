@@ -224,7 +224,8 @@ async function mount(){
   const lastUtterance=!!(!active&&(own||heard)&&prompt&&sample&&replyKey(sample.zh)!==replyKey(prompt));
   tonePanel.append(el('strong','pgc-tone-label',(lastUtterance?'Последний ответ · ':'Сравнение тонов · ')+sample.zh));
   const legend=el('div','pgc-tone-inline-legend');
-  legend.append(el('span','pgc-tone-inline-guide','Образец'),el('span',hasToneError?'pgc-tone-inline-error':'pgc-tone-inline-voice','Твоё произношение'));
+  const hasVoice=matching||!!result.pitch?.length;
+  legend.append(el('span','pgc-tone-inline-guide','Образец'),el('span',hasToneError?'pgc-tone-inline-error':'pgc-tone-inline-voice',hasVoice?'Твоё произношение':result.status==='processing'?'Анализ голоса…':'Голос ещё не измерен'));
   tonePanel.append(legend);
   const approximate=!matching&&Array.isArray(result.pitch)&&result.pitch.length?splitPitchBySyllable(result.pitch,sample.syllables.length):[];
   const showApproximate=approximate.some(segment=>segment.length>=3);
@@ -253,7 +254,7 @@ async function mount(){
   tonePanel.append(row);
   const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':showApproximate?'Синие линии приблизительные · без оценки':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   tonePanel.append(el('small','pgc-tone-inline-note',status));
-  if(!active&&result.reason==='recognition-only'&&heard&&callToneTarget(heard)){
+  if(!active&&['recognition-only','empty-recording','worker-error','decode-or-worker','worker-timeout'].includes(result.reason)&&heard&&callToneTarget(heard)){
    const button=el('button','pgc-tone-record-again','Записать тоны отдельно');button.type='button';button.onclick=()=>bridge()?.callPilot?.recordTone?.(heard,true);tonePanel.append(button);
   }
 
@@ -368,7 +369,7 @@ async function mount(){
    const state=pilot.reserve?.()||'off',para=!!pilot.paraPreview?.();
    reserveButton.textContent=({on:'Переключить на распознавание Chrome',loading:'Загружаю локальную модель…',error:para?'Повторить загрузку Paraformer':'Повторить загрузку модели (~38 МБ)'})[state]||(para?'Включить Paraformer (~244 МБ)':'Переключить на локальное распознавание (~38 МБ)');
    reserveButton.disabled=state==='loading'||b.snapshot().active;
-   if(browserFallback)browserFallback.hidden=!para||state!=='error';
+   if(browserFallback)browserFallback.hidden=!para||!pilot.paraSelected?.()||!['off','error'].includes(state);
    reserveNote.textContent=state==='on'?(para?'Активен Paraformer: слова и график по одной записи. Модель остаётся в памяти до завершения звонка.':'Активен Sherpa-ONNX: слова и график по одной записи. Если текст неверный, переключись на Chrome.'):(para?'Эксперимент: Paraformer загружается только по кнопке. Запись голоса не отправляется на сервер.':'Активно распознавание Chrome. На Android график можно записать отдельно. Локальная модель запускается только по кнопке.');
   }
   const snap=b.snapshot(),cs=pilot.snapshot();
