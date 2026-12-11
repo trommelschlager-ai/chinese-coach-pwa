@@ -1,4 +1,5 @@
 import {analyzePrompt} from './panda-tone-validator-v6.mjs';
+import {analyzePrompt as analyzePreview} from './panda-tone-validator-dec11-preview.mjs?v=1';
 import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-quiet-trial-v1.mjs?v=1';
 import {callYinPitch} from './panda-go-tone-compare-yin-v1.worker.mjs';
 const noGrade={grade:null,canAffectProgress:false};
@@ -22,7 +23,7 @@ self.onmessage=({data})=>{
    if(pitch.length){self.postMessage({status:'measured',syllables:[],pitch,voicedFrames:pitch.length,gain:prepared.gain,...noGrade});return;}
   }
   let analysis;
-  try{analysis=analyzePrompt(buffer,target.rawOnly?['声']:target.syllables.map(s=>s.han));}
+  try{const tokens=target.rawOnly?['声']:target.syllables.map(s=>s.han);analysis=data.gradeEligible===true?analyzePrompt(buffer,tokens):analyzePreview(buffer,tokens);}
   catch{analysis={status:'insufficient-pitch',points:[]};}
   const result=target.rawOnly?{status:'unavailable',reason:analysis.status,syllables:[],voicedFrames:analysis.points?.length??0,...noGrade}:callToneResult(target,analysis,{gradeEligible:data.gradeEligible===true});
   if(result.status!=='measured'){
