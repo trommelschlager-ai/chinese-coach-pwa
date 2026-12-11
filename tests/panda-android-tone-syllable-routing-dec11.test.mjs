@@ -38,7 +38,10 @@ test('Android core forwards recognized text and pilot uses new cached assets',()
  const ui=readFileSync(new URL('../assets/panda-go-quiet-tone-ui-v1.mjs',import.meta.url),'utf8');
  const html=readFileSync(new URL('../panda-go-quiet-mic-trial.html',import.meta.url),'utf8');
  assert.match(core,/callTone\?\.fromSamples\(recording,text\)/);
+ assert.match(core,/\?850:1100/);
+ assert.match(html,/panda-call-boot/);
+ assert.match(html,/modulepreload/);
  assert.match(ui,/result\.referenceOnly\?'uncertain':result\.syllables\[i\]\.grade/);
- assert.match(html,/panda-go-quiet-tone-ui-v1\.mjs\?v=4/);
- assert.match(html,/panda-hsk2-preview-core-quiet-trial-v1\.mjs\?v=4/);
+ assert.match(html,/panda-go-quiet-tone-ui-v1\.mjs\?v=5/);
+ assert.match(html,/panda-hsk2-preview-core-quiet-trial-v1\.mjs\?v=5/);
 });
