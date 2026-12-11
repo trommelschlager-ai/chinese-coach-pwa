@@ -2,7 +2,7 @@
 import { ALLOWED_FILES } from "./allowed-files.mjs";
 const COOKIE = "__Host-course_session";
 const TOKEN = /^[a-f0-9]{64}$/;
-const TYPES = {html:"text/html; charset=utf-8",css:"text/css; charset=utf-8",js:"text/javascript; charset=utf-8",json:"application/json",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",avif:"image/avif",gif:"image/gif",svg:"image/svg+xml",mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",mp4:"video/mp4",webm:"video/webm",ttf:"font/ttf",woff2:"font/woff2",woff:"font/woff",ico:"image/x-icon"};
+const TYPES = {html:"text/html; charset=utf-8",css:"text/css; charset=utf-8",js:"text/javascript; charset=utf-8",mjs:"text/javascript; charset=utf-8",json:"application/json",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",avif:"image/avif",gif:"image/gif",svg:"image/svg+xml",mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",mp4:"video/mp4",webm:"video/webm",ttf:"font/ttf",woff2:"font/woff2",woff:"font/woff",ico:"image/x-icon"};
 function reply(body,status=200,extra={}) {
   return new Response(body,{status,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"same-origin","Content-Security-Policy":"frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'","Cross-Origin-Resource-Policy":"same-origin",...extra}});
 }
@@ -21,7 +21,7 @@ function keyFor(path) {
   let key;
   try { key=decodeURIComponent(path).replace(/^\//,""); } catch {return null;}
   if (!key) key="index.html";
-  if (key.length>512||! /^[A-Za-zА-Яа-яЁё0-9._/-]+$/u.test(key)||key.split("/").some(p=>!p||p==="."||p===".."||p.startsWith("."))) return null;
+  if (key.length>512||! /^[\p{L}\p{N}._/-]+$/u.test(key)||key.split("/").some(p=>!p||p==="."||p===".."||p.startsWith("."))) return null;
   if (/backup|(?:^|\/)(?:tools|course-security|ai-worker)(?:\/|$)/i.test(key)) return null;
   if(!ALLOWED_FILES.has(key)) return null;
   const type=TYPES[key.split(".").pop().toLowerCase()];
@@ -87,6 +87,10 @@ async function handler(request,env) {
   }
   if(!obj)return reply("Not found",404);
   const headers={"Content-Type":file.type,"Content-Length":String(obj.size),"Accept-Ranges":"bytes"};
+  if (file.key === "panda-tone-ma-practice.html") {
+    headers["X-Frame-Options"] = "SAMEORIGIN";
+    headers["Content-Security-Policy"] = "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
+  }
   if (file.type === TYPES.svg) {
     headers["Content-Security-Policy"] = "sandbox; default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'";
   }
