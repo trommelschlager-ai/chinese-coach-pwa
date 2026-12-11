@@ -1,0 +1,64 @@
+name: Consolidate actual Panda Go and Street ASR corpus
+on:
+  push:
+    branches: [experiment/panda-fast-asr-corpus-20261211]
+    paths: ['.github/workflows/panda-full-asr-corpus.yml']
+permissions:
+  contents: read
+jobs:
+  corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 6e359791a7af1cca048e63ac0a568d08ce2b3393
+          path: course
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 8826c9dcb596721ddade35baaea81ea5f2009806
+          path: registry
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Extract all supported current course sources
+        run: |
+          cd course
+          cp ../registry/docs/panda-vocabulary-semantic-decisions.json docs/
+          PANDA_VOCAB_OUT=../audit node ../registry/scripts/panda-vocabulary-registry.mjs || test -s ../audit/registry.json
+      - name: Create scoped ASR candidate data without modifying course
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const a=JSON.parse(fs.readFileSync('audit/registry.json','utf8'));
+          const b=JSON.parse(fs.readFileSync('experiment/experiments/asr-corpus/reviewed-go-call-candidates.json','utf8'));
+          const map=new Map();
+          function add(zh,py,ru,context){
+            const key=String(zh||'').normalize('NFC').replace(/[\p{P}\s]/gu,'');
+            if(!/^[\p{Script=Han}]+$/u.test(key)||key.length>80)return;
+            const v=map.get(key)||{zh:key,readings:[],contexts:[]};
+            if(!v.readings.some(x=>x.py===py&&x.ru===ru))v.readings.push({py,ru});
+            if(!v.contexts.some(x=>JSON.stringify(x)===JSON.stringify(context)))v.contexts.push(context);
+            map.set(key,v);
+          }
+          for(const item of a.registry)for(const e of item.occurrences)add(e.zh,e.py,e.ru,{course:e.course,lesson:e.lesson,kind:e.kind,category:e.category,source:e.source});
+          for(const e of b.entries)for(const v of e.variants)for(const c of e.contexts)add(e.zh,v.py,v.ru,{...c,kind:'call-answer'});
+          const entries=[...map.values()];
+          assert(entries.length>=b.uniqueWrittenReplies);
+          const counts={uniqueTargets:entries.length,uniqueWordCards:a.counts.uniqueWordCardKeys,registrySourceErrors:a.errors.length,semanticPending:a.counts.semanticPending,courseTargets:a.counts.uniqueTargets,callReplies:b.uniqueWrittenReplies,coverage:a.coverage};
+          fs.mkdirSync('output',{recursive:true});
+          fs.writeFileSync('output/asr-context-candidates.json',JSON.stringify({source:'6e359791a7af1cca048e63ac0a568d08ce2b3393',counts,entries,warning:'Candidates for contextual bias only; not verified acoustic tone targets. Scope by unlocked lessons. Never substitute recognized text. Unreviewed semantic variants retained.'},null,2));
+          console.log(JSON.stringify(counts));
+          JS
+          cp audit/report.md output/source-audit.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: panda-full-context-candidates
+          path: output
