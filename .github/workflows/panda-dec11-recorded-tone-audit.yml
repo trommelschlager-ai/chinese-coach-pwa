@@ -23,7 +23,14 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
+      - name: Install independent pitch benchmark
+        run: |
+          python3 -m venv /tmp/panda-praat-qa
+          /tmp/panda-praat-qa/bin/python -m pip install --disable-pip-version-check praat-parselmouth==0.4.7
+          echo /tmp/panda-praat-qa/bin >> "$GITHUB_PATH"
       - name: Analyze existing Mandarin audio clips
+        env:
+          PANDA_PRAAT_QA: '1'
         run: |
           ffmpeg -version
           node scripts/qa-panda-dec11-recorded-tones.mjs
