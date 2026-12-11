@@ -3,7 +3,7 @@ import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-begi
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve,decodeBeginnerRecording,transcribeBeginnerSamples} from './panda-ai-beginner-speech-quiet-trial-v1.mjs?v=2';
+import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve,decodeBeginnerRecording,transcribeBeginnerSamples} from './panda-ai-beginner-speech-dec11-test.mjs?v=1';
 import {callToneTarget} from './panda-ai-call-tone-targets-dec11-test.mjs?v=1';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
@@ -1051,7 +1051,8 @@ async function startLocalCallVoice(auto=false){
    finally{clearTimeout(decodeTimer);}
    if(localCallTask!==session)return;
    if(!recording){callTone?.unavailable('empty-recording');note('Запись слишком короткая. Повтори фразу.');localCallTask=null;return;}
-   callTone?.fromSamples(recording);
+   // Avoid simultaneous heavy work while the ASR model is still warming.
+   // The same original PCM is retained for the tone pass after recognition.
   }
    let text='',timer;
    try{
@@ -1060,6 +1061,7 @@ async function startLocalCallVoice(auto=false){
    if(localCallTask!==session)return;
    localCallTask=null;
    if(!text){
+    if(auto&&recording)callTone?.fromSamples(recording);
     if(auto){note('Слова не разобрались. Можно повторить или написать ответ.');}
     else showMicRecovery('Резерв не распознал слова. Попробуй ещё раз или выбери «Написать».');
     return;
@@ -1067,7 +1069,7 @@ async function startLocalCallVoice(auto=false){
    if(auto){
     // Reuse the same PCM after ASR; the initial raw contour has no syllable target.
     const target=callToneTarget(text);
-    if(target?.syllables?.length)callTone?.fromSamples(recording,text);
+    callTone?.fromSamples(recording,target?.syllables?.length?text:'');
    }else callTone?.fromRecording(blob,text);
   state.confidence=null;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
