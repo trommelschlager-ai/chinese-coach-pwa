@@ -1,0 +1,73 @@
+name: Panda chat iFLYTEK owner pilot
+on:
+  push:
+    branches: [experiment/panda-iat-short-form]
+    paths: ['cloudflare/panda-chat-iat/**', '.github/workflows/panda-chat-iat-pilot.yml']
+permissions:
+  contents: read
+concurrency:
+  group: panda-chat-iat-pilot
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check cloudflare/panda-chat-iat/public/pilot.mjs && node --test cloudflare/panda-chat-iat/worker.test.mjs
+  deploy:
+    needs: offline
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: panda-iat-test
+    defaults:
+      run:
+        working-directory: cloudflare/panda-chat-iat
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Deploy separate Worker only with all required secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PANDA_IAT_APP_ID: ${{ secrets.PANDA_IAT_APP_ID }}
+          PANDA_IAT_API_KEY: ${{ secrets.PANDA_IAT_API_KEY }}
+          PANDA_IAT_API_SECRET: ${{ secrets.PANDA_IAT_API_SECRET }}
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          set -euo pipefail
+          for key in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID PANDA_IAT_APP_ID PANDA_IAT_API_KEY PANDA_IAT_API_SECRET OWNER_ACCESS_CODE; do
+            if [[ -z "${!key}" ]]; then echo "::error::Missing required configuration: $key"; exit 1; fi
+          done
+          [[ "${#OWNER_ACCESS_CODE}" -ge 32 ]]
+          umask 077
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
+          node -e 'const {PANDA_IAT_APP_ID,PANDA_IAT_API_KEY,PANDA_IAT_API_SECRET,OWNER_ACCESS_CODE}=process.env;console.log(JSON.stringify({PANDA_IAT_APP_ID,PANDA_IAT_API_KEY,PANDA_IAT_API_SECRET,OWNER_ACCESS_CODE}));' > "$tmp"
+          npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars
+          npx --yes wrangler@4.50.0 secret bulk "$tmp" --config wrangler.jsonc
+      - name: Verify deployment and access without spending ASR quota
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          set -euo pipefail
+          base=https://panda-chat-iat-pilot.anton-tuchinn.workers.dev
+          umask 077
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
+          printf 'Authorization: Bearer %s\n' "$OWNER_ACCESS_CODE" > "$tmp"
+          for attempt in $(seq 1 10); do
+            if curl -fsS --max-time 8 "$base/health" | grep -q '"configured":true'; then break; fi
+            sleep 4
+          done
+          test "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/api/status")" = 403
+          curl -fsS --max-time 10 --header "@$tmp" "$base/api/status" | grep -q '"remaining":'
