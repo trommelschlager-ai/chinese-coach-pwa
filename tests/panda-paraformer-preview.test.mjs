@@ -99,3 +99,13 @@ test('unconfirmed recognized draft displays approximate tone cards without inven
  assert.match(ui,/Приблизительное сравнение · текст не подтверждён · без оценки/);
  assert.match(ui,/approximate\[i\]\?\.length>=3\)draw\(svg,approximate\[i\],'pgc-tone-compare-voice'/);
 });
+
+test('reference contours exist for family and profession as well as breakfast',async()=>{
+ const {callToneTarget,callToneGuide}=await import('../assets/panda-ai-call-tone-targets-v1.mjs');
+ for(const phrase of ['三口人','我家有三口人','我是老师','我早上吃早饭']){
+  const target=callToneTarget(phrase);
+  assert.equal(target.syllables.length,phrase.length);
+  assert.ok(target.syllables.some((v,i)=>callToneGuide(v,i,target.syllables.length)?.length));
+ }
+ assert.deepEqual(callToneTarget('三口人').syllables.map(s=>s.expected),[1,3,2]);
+});
