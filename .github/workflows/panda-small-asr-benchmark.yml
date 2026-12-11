@@ -71,7 +71,65 @@ jobs:
           Path('asr-benchmark.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
           print(json.dumps({k:v for k,v in report.items() if k!='results'},ensure_ascii=False))
           PY
+      - name: Browser microphone to private Zipformer without downloading a model
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          export PANDA_ASR_MODEL=/tmp/sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01
+          export PANDA_ASR_INTERNAL_TOKEN=$(python -c 'import secrets; print(secrets.token_hex(32))')
+          python experiments/asr-corpus/private-zipformer-server.py &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8766/health && break; sleep 1; done
+          ffmpeg -v error -y -i assets/panda-go-call-hint-voice-20261210/b1-25.mp3 -af 'adelay=350:all=1,apad' -t 4 -ac 1 -ar 48000 /tmp/panda-qa-mic.wav
+          python - <<'PY'
+          import json, os, urllib.request, urllib.error
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          url='http://127.0.0.1:8766'
+          for headers,expected in [({'Content-Type':'application/octet-stream'},401),({'Content-Type':'application/octet-stream','Authorization':'Bearer '+os.environ['PANDA_ASR_INTERNAL_TOKEN']},400)]:
+              req=urllib.request.Request(url+'/recognize',data=b'xx',headers=headers)
+              try: urllib.request.urlopen(req); raise AssertionError('Request not rejected')
+              except urllib.error.HTTPError as e: assert e.code==expected,e.code
+          with sync_playwright() as p:
+              browser=p.chromium.launch(args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture=/tmp/panda-qa-mic.wav','--autoplay-policy=no-user-gesture-required'])
+              context=browser.new_context(permissions=['microphone'],viewport={'width':393,'height':852},is_mobile=True,has_touch=True)
+              page=context.new_page()
+              requests=[]
+              page.on('request',lambda r: requests.append(r.url))
+              page.goto(url+'/health')
+              result=page.evaluate("""async token => {
+                const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+                const chunks=[],rec=new MediaRecorder(stream);
+                rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+                const done=new Promise(resolve=>rec.onstop=resolve);
+                rec.start();await new Promise(r=>setTimeout(r,3000));rec.stop();await done;
+                stream.getTracks().forEach(t=>t.stop());
+                const clip=new Blob(chunks,{type:rec.mimeType});
+                const ctx=new AudioContext();
+                const decoded=await ctx.decodeAudioData(await clip.arrayBuffer());await ctx.close();
+                const offline=new OfflineAudioContext(1,Math.ceil(decoded.duration*16000),16000);
+                const source=offline.createBufferSource();source.buffer=decoded;source.connect(offline.destination);source.start();
+                const pcm=(await offline.startRendering()).getChannelData(0);
+                const bytes=new Uint8Array(pcm.length*2),view=new DataView(bytes.buffer);
+                for(let i=0;i<pcm.length;i++)view.setInt16(i*2,Math.round(Math.max(-1,Math.min(1,pcm[i]))*32767),true);
+                const start=performance.now();
+                const response=await fetch('/recognize',{method:'POST',headers:{'Content-Type':'application/octet-stream','Authorization':'Bearer '+token},body:bytes});
+                return {status:response.status,ms:performance.now()-start,uploadedBytes:bytes.length,reply:await response.json(),tracksClosed:stream.getTracks().every(t=>t.readyState==='ended')};
+              }""",os.environ['PANDA_ASR_INTERNAL_TOKEN'])
+              assert result['status']==200 and result['reply']['text'].strip('。！')=='三口人',result
+              assert result['tracksClosed'] and not result['reply']['toneVerified'],result
+              assert not any('.onnx' in u or '.wasm' in u for u in requests),requests
+              result['modelRequests']=0
+              print('Browser microphone server ASR:',json.dumps(result,ensure_ascii=False))
+              Path('browser-asr-benchmark.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+              browser.close()
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: panda-small-asr-benchmark
-          path: asr-benchmark.json
+          path: |
+            asr-benchmark.json
+            browser-asr-benchmark.json
