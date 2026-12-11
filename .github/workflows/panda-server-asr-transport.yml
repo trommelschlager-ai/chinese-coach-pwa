@@ -1,0 +1,22 @@
+name: Server ASR transport tests
+on:
+  push:
+    branches: [experiment/panda-fast-asr-corpus-20261211]
+    paths:
+      - 'assets/panda-call-server-asr-preview-v1.mjs'
+      - 'tests/panda-server-asr-preview.test.mjs'
+      - '.github/workflows/panda-server-asr-transport.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/panda-server-asr-preview.test.mjs
