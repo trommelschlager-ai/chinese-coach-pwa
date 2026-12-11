@@ -73,13 +73,22 @@ function submitLessonRound(input){
 }
 let reserveState='off',reserveLoaded=false,localCallTask=null;
 const paraPreview=!!lessonCall&&dayParams.get('asr')==='para'&&location.pathname.includes('/panda-street-hsk2-test/call-test-v591/');
+const paraDirect=paraPreview&&dayParams.get('flow')==='direct';
 let paraSession=null,reserveGeneration=0,paraSelected=paraPreview;
+let paraWarmTask=null;
+function warmDirectPara(){
+ if(reserveState==='on')return Promise.resolve(true);
+ if(paraWarmTask)return paraWarmTask;
+ reserveState='loading';const generation=++reserveGeneration;
+ const task=prepareCallReserve().then(()=>{if(generation!==reserveGeneration||!callConnected)return false;reserveLoaded=true;reserveState='on';return true;},()=>{if(generation===reserveGeneration){reserveLoaded=false;reserveState='error';}return false;});
+ paraWarmTask=task;task.finally(()=>{if(paraWarmTask===task)paraWarmTask=null;});return task;
+}
 async function prepareCallReserve(){
  if(!paraPreview)return prepareBeginnerReserve();
  if(!paraSession){const generation=reserveGeneration;const {createPreviewParaformer}=await import('./panda-call-paraformer-preview-v1.mjs?v=1');if(!callConnected||generation!==reserveGeneration)throw Error('Звонок закрыт');paraSession??=createPreviewParaformer(message=>{if(callConnected&&reserveState==='loading')note('Paraformer: '+message);});}
  return paraSession.prepare();
 }
-function disposeParaReserve({forget=false}={}){if(!paraPreview)return;if(forget)paraSelected=false;reserveGeneration++;paraSession?.dispose();paraSession=null;reserveLoaded=false;reserveState=paraSelected?'error':'off';}
+function disposeParaReserve({forget=false}={}){if(!paraPreview)return;if(forget)paraSelected=false;paraWarmTask=null;reserveGeneration++;paraSession?.dispose();paraSession=null;reserveLoaded=false;reserveState=paraSelected?'error':'off';}
 async function transcribeCallReserve(blob){return paraPreview?paraSession?.transcribe(blob):transcribeBeginnerReserve(blob);}
 const androidCall=callPilot&&(/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android');
 const singleBrowserMic=!!lessonCall&&androidCall;
@@ -88,7 +97,7 @@ let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0,skipCallTone
 function clearDraftAudio(){clearTimeout(callDraftAudioTimer);callDraftAudio=null;}
 function retainDraftAudio(blob){clearDraftAudio();if(blob?.size){callDraftAudio=blob;callDraftAudioTimer=setTimeout(clearDraftAudio,60000);}}
 const callTone=callPilot&&dayParams.get('tone')!=='0'?createCallToneCapture({gradeEnabled:lessonCall.level===1&&lessonCall.lesson===1}):null;
-if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent=paraPreview?'В тестовом звонке используется локальный Paraformer: первая загрузка модели около 244 МБ. Одна запись используется для слов и графика голоса. Аудио не отправляется на сервер. После загрузки нажми «Говорить» ещё раз.':'На Android с включёнными тонами одна запись используется и для графика, и для распознавания на устройстве (первая загрузка около '+(paraPreview?'244':'38')+' МБ). В обычном режиме браузер может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
+if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent=paraPreview?'В тестовом звонке используется локальный Paraformer: первая загрузка модели около 244 МБ. Одна запись используется для слов и графика голоса. Аудио не отправляется на сервер. '+(paraDirect?'Можно начать говорить сразу, пока загружается модель.':'После загрузки нажми «Говорить» ещё раз.')+'':'На Android с включёнными тонами одна запись используется и для графика, и для распознавания на устройстве (первая загрузка около '+(paraPreview?'244':'38')+' МБ). В обычном режиме браузер может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
 let callConnected=false,callSeq=0,callRate=1,callSinkId='',callSubmittedTurns=0;
 let callVoice=null,callHints=null,callUtterance=null;
 if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2')}catch{}}
@@ -1049,7 +1058,7 @@ async function startLocalCallVoice(auto=false){
  hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
  const session={ready:false,capture:recordBeginnerReserve({autoStop:auto,endSilenceMs:auto?1100:1400})};localCallTask=session;
  const wasWarm=reserveLoaded;
- const model=auto?prepareCallReserve().then(()=>{reserveLoaded=true;return true;},()=>false):Promise.resolve(true);
+ const model=paraDirect?warmDirectPara():auto?prepareCallReserve().then(()=>{reserveLoaded=true;return true;},()=>false):Promise.resolve(true);
  try{
   const ready=await session.capture.ready;if(localCallTask!==session)return;
   if(!ready){localCallTask=null;state.active=false;updateMic();showMicRecovery('Резерв не получил доступ к микрофону. Проверь разрешение в Chrome.');return;}
@@ -1070,6 +1079,10 @@ async function startLocalCallVoice(auto=false){
     else showMicRecovery('Резерв не распознал слова. Попробуй ещё раз или выбери «Написать».');
     return;
    }
+   if(paraDirect&&(/^[\p{Script=Han}\p{P}\s]+$/u.test(text))){
+    const q=lessonQuestion();const matches=q?acceptsLessonReply(q,text):state.dayMode?checkDayAnswer(text,state.dayStep,state.dayMini).ok:isExpectedNoviceReply(text);
+    if(matches){callSpeechLast=text;callTone?.associatePhrase(text);state.confidence=null;state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'text-only',text,confidence:null,contentVerified:false,toneVerified:false};submit(text);return;}
+   }
    retainDraftAudio(blob);
    if(!paraPreview&&(!auto||wasWarm))callTone?.fromRecording(blob,'',{rawOnly:true});
   state.confidence=null;
@@ -1087,6 +1100,12 @@ function cancelStandaloneTone(){clearTimeout(standaloneToneTimer);standaloneTone
 async function startRecognition(skipTone=false,handsFree=false){
  cancelStandaloneTone();
  if(callPilot&&!callConnected)return;
+ if(paraDirect&&paraSelected){
+  if(localCallTask){if(state.active&&localCallTask.ready)localCallTask.capture.stop();return;}
+  if(!state.speechConsent){$('speech-dialog').showModal();return;}
+  if(window.isSecureContext===false){showMicRecovery('Для микрофона нужен HTTPS.');return;}
+  return startLocalCallVoice(true);
+ }
  if(paraPreview&&reserveState==='loading'){note('Paraformer ещё загружается.');return;}
  if(paraPreview&&paraSelected&&reserveState!=='on'){
   if(!state.speechConsent){$('speech-dialog').showModal();return;}
@@ -1403,7 +1422,7 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({submittedTurns:()=>callSubmittedTurns,autoReady:()=>callConnected&&(!paraPreview||!paraSelected||reserveState==='on')&&state.speechConsent&&!state.active&&!localCallTask&&!audio&&!callVoice?.isBusy()&&!callSpeechDraft&&!standaloneToneTimer&&!document.hidden&&!document.querySelector('dialog[open]')&&$('speech-recovery').hidden&&!['recording','processing'].includes(callTone?.snapshot()?.status)&&!(state.dayMode?state.dayDone:state.done),autoMic:()=>startRecognition(false,true),reserve:()=>reserveState,paraPreview:()=>paraPreview,paraSelected:()=>paraSelected,useBrowser:()=>{if(paraPreview&&!localCallTask&&!state.active){disposeParaReserve({forget:true});return true;}return false;},offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
+ callPilot:callPilot?Object.freeze({submittedTurns:()=>callSubmittedTurns,autoReady:()=>callConnected&&(!paraPreview||!paraSelected||reserveState==='on')&&state.speechConsent&&!state.active&&!localCallTask&&!audio&&!callVoice?.isBusy()&&!callSpeechDraft&&!standaloneToneTimer&&!document.hidden&&!document.querySelector('dialog[open]')&&$('speech-recovery').hidden&&!['recording','processing'].includes(callTone?.snapshot()?.status)&&!(state.dayMode?state.dayDone:state.done),autoMic:()=>startRecognition(false,true),reserve:()=>reserveState,paraPreview:()=>paraPreview,paraDirect:()=>paraDirect,paraSelected:()=>paraSelected,useBrowser:()=>{if(paraPreview&&!localCallTask&&!state.active){disposeParaReserve({forget:true});return true;}return false;},offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
  if(callConnected)return;
  callConnected=true;
  if(singleBrowserMic&&reserveState==='on'&&callTone?.isEnabled()){
