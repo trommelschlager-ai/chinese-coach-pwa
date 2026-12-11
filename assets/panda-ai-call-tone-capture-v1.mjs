@@ -3,7 +3,7 @@ import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=5';
 // persist it. Tone hints are display-only and never decide whether an answer passes.
 export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
  gradeEnabled=!!gradeEnabled;
- let enabled=true,active=null,seq=0,worker=null,workerTimer=0;
+ let enabled=true,active=null,seq=0,worker=null,workerTimer=0,associatedPhrase='';
  let result={id:0,status:'idle',grade:null,canAffectProgress:false};
  const publish=(status,extra={})=>{result={...extra,id:seq,status,grade:null,canAffectProgress:false};onChange(result)};
  function release(session){
@@ -13,7 +13,7 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
  }
  function cancelCapture(){if(active){const s=active;active=null;s.discard=true;s.chunks=[];release(s);if(result.status==='recording')publish('unavailable',{reason:'cancelled'})}}
  function terminateWorker(){clearTimeout(workerTimer);worker?.terminate();worker=null}
- function reset(){cancelCapture();terminateWorker();seq++;publish('idle')}
+ function reset(){cancelCapture();terminateWorker();associatedPhrase='';seq++;publish('idle')}
  function setEnabled(value){enabled=!!value;reset();return enabled}
  async function begin(){
   reset();if(!enabled)return false;
@@ -49,7 +49,7 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
    const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
    worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=6',import.meta.url),{type:'module'});
    const job=worker;
-   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch:Array.isArray(data?.pitch)?data.pitch:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual})};
+   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.rawOnly?(associatedPhrase||target.zh):target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch:Array.isArray(data?.pitch)?data.pitch:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual})};
    job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
    workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),20000);
    job.postMessage({text:target.zh,rawOnly:target.rawOnly===true,gradeEligible,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
@@ -81,6 +81,7 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
   publish('processing',{phrase:target.zh,referenceOnly:true,manual:false});
   return analyze(blob,seq,target,true,false);
  }
+ function associatePhrase(text){if(!enabled||!['processing','measured'].includes(result.status)||result.manual||result.phrase)return false;associatedPhrase=String(text||'').trim().slice(0,160);if(!associatedPhrase)return false;publish(result.status,{...result,phrase:associatedPhrase,referenceOnly:true,boundaries:'estimated'});return true;}
  function unavailable(reason){if(!enabled)return;cancelCapture();terminateWorker();seq++;publish('unavailable',{reason});}
- return Object.freeze({begin,finish,fromRecording,cancelCapture,reset,setEnabled,unavailable,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
+ return Object.freeze({begin,finish,fromRecording,associatePhrase,cancelCapture,reset,setEnabled,unavailable,isEnabled:()=>enabled,hasCapture:()=>!!active,snapshot:()=>result});
 }
