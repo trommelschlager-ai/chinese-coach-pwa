@@ -222,7 +222,7 @@ const clean=t=>String(t||'').normalize('NFKC').replace(/[\p{P}\s]/gu,'').replace
 const turns=[
  {zh:'你叫什么名字？',py:'Nǐ jiào shénme míngzi?',ru:'Как тебя зовут?',clip:'p047',example:'我叫小明。',hint:'Wǒ jiào Xiǎomíng. · Меня зовут Сяомин.',accept:t=>/^(?:我叫|我的名字(?:叫|是)).{1,24}$/u.test(t)||(/^[\p{Script=Han}A-Za-zА-Яа-яЁё]{2,16}$/u.test(t)&&! /^(?:你?好|您好|谢谢|不知道|你好啊|我很好|你好吗|我叫|你是谁|我不想回答|不想回答|不方便说|不太方便说|我不方便说|不告诉你|我不知道|再说一遍)$/u.test(t))},
  {zh:'你学中文吗？',py:'Nǐ xué Zhōngwén ma?',ru:'Ты учишь китайский?',clip:'p001',example:'我学中文。',hint:'Wǒ xué Zhōngwén. · Я учу китайский.',accept:t=>/^(?:是|是的|对|没错|学|不学|没学|还没学|(?:我)?(?:也|在|正在|没有|没|不|每天|刚开始)?学(?:习)?(?:中文|汉语|普通话)(?:了|呢)?)$/u.test(t)},
- {zh:'你喜欢汉字吗？',py:'Nǐ xǐhuan Hànzì ma?',ru:'Тебе нравятся китайские иероглифы?',clip:'p009',example:'我喜欢汉字。',hint:'Wǒ xǐhuan Hànzì. · Мне нравятся иероглифы.',accept:t=>/^(?:是|是的|对|(?:(?:我)?(?:也|不太|不|很|挺|特别)?喜欢(?:汉字|中国汉字|中文汉字|写汉字)?)(?:啊|的|吧)?)$/u.test(t)}
+ {zh:'你喜欢汉字吗？',py:'Nǐ xǐhuan Hànzì ma?',ru:'Тебе нравятся китайские иероглифы?',clip:'p004',example:'我喜欢汉字。',hint:'Wǒ xǐhuan Hànzì. · Мне нравятся иероглифы.',accept:t=>/^(?:是|是的|对|(?:(?:我)?(?:也|不太|不|很|挺|特别)?喜欢(?:汉字|中国汉字|中文汉字|写汉字)?)(?:啊|的|吧)?)$/u.test(t)}
 ];
 const finalLine={zh:'谢谢你告诉我。',py:'Xièxie nǐ gàosu wǒ.',ru:'Спасибо, что рассказал!',clip:'p124'};
 let turn=0,chat=null,key='',connecting=false,failures=0;
@@ -351,9 +351,20 @@ async function pcm(s,blob){
 }
 function consume(text){
  const heard=String(text||'').trim().slice(0,160);
- if(heard){$('sent').textContent='Ты: '+heard;$('sent').hidden=false;}
- if(!turns[turn]?.accept(clean(heard)))return false;
+ const sent=$('sent');
+ if(!turns[turn]?.accept(clean(heard))){
+  sent.textContent=heard?'Распознано: '+heard:'';
+  sent.hidden=!heard;
+  return false;
+ }
+ sent.textContent='';sent.hidden=true;
  failures=0;turn++;showTurn();return true;
+}
+function mismatchMessage(text){
+ const heard=clean(text);
+ if(!heard)return 'Не разобрала ответ.';
+ if(turn>0&&heard===clean(turns[turn-1].example))return 'Это ответ на предыдущий вопрос.';
+ return 'Речь распознана, но ответ не подошёл к этому вопросу.';
 }
 async function loop(s){
  try{
@@ -367,9 +378,10 @@ async function loop(s){
    const {text}=body?await api('transcribe',{body,signal:s.abort.signal}):{};
    if(!valid(s))return;
    if(!consume(text)){
-    if(++failures>=2){pauseChat('Не удалось разобрать ответ. Можно написать или повторить.');return;}
+    const problem=mismatchMessage(text);
+    if(++failures>=2){pauseChat(problem+' Можно написать или повторить.');return;}
     showTurn();
-    indicator('Не разобрала ответ. Панда повторяет вопрос целиком…',true);
+    indicator(problem+' Повторяю вопрос…',true);
     await sayClip(s,turns[turn].clip);continue;
    }
    indicator('Панда говорит…',true);await sayClip(s,(turns[turn]||finalLine).clip);
@@ -401,7 +413,7 @@ async function toggleChat(){
 function typeAnswer(text){
  pauseChat();hint(false);
  if(turn>=turns.length){indicator('Разговор завершён. Можно начать заново кнопкой «Говорить».',false);return;}
- if(!consume(text)){indicator('Ответ оставил на экране. Можно взять пример из подсказки.',false);return;}
+ if(!consume(text)){indicator(mismatchMessage(text)+' Можно взять пример из подсказки.',false);return;}
  input.value='';input.blur();view(false);
  indicator(turns[turn]?'Ответ записан. Можно ответить текстом или продолжить голосом.':'Разговор завершён.',false);
 }
