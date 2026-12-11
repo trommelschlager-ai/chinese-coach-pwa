@@ -371,11 +371,12 @@ async function mount(){
   if(!started){if(manualEntry)q('.pgc-speak').disabled=false;return;}
   if(!accepted){q('.pgc-phase').textContent='Подключаемся…';renderTone(pilot.tone?.());return;}
   if(reserveButton){
-   const state=pilot.reserve?.()||'off',para=!!pilot.paraPreview?.();
-   reserveButton.textContent=({on:'Переключить на распознавание Chrome',loading:'Загружаю локальную модель…',error:para?'Повторить загрузку Paraformer':'Повторить загрузку модели (~38 МБ)'})[state]||(para?'Включить Paraformer (~244 МБ)':'Переключить на локальное распознавание (~38 МБ)');
+   const state=pilot.reserve?.()||'off',para=!!pilot.paraPreview?.(),server=!!pilot.serverPreview?.();
+   reserveButton.textContent=server?({on:'Серверное распознавание активно',loading:'Подключаю сервер…',error:'Повторить подключение'})[state]||'Подключить сервер':({on:'Переключить на распознавание Chrome',loading:'Загружаю локальную модель…',error:para?'Повторить загрузку Paraformer':'Повторить загрузку модели (~38 МБ)'})[state]||(para?'Включить Paraformer (~244 МБ)':'Переключить на локальное распознавание (~38 МБ)');
    reserveButton.disabled=state==='loading'||b.snapshot().active;
-   if(browserFallback)browserFallback.hidden=!para||!pilot.paraSelected?.()||!['off','error'].includes(state);
-   reserveNote.textContent=state==='on'?(para?'Активен Paraformer: слова и график по одной записи. Модель остаётся в памяти до завершения звонка.':'Активен Sherpa-ONNX: слова и график по одной записи. Если текст неверный, переключись на Chrome.'):(para?'Эксперимент: Paraformer загружается только по кнопке. Запись голоса не отправляется на сервер.':'Активно распознавание Chrome. На Android график можно записать отдельно. Локальная модель запускается только по кнопке.');
+   if(server)reserveButton.disabled=true;
+   if(browserFallback)browserFallback.hidden=server||!para||!pilot.paraSelected?.()||!['off','error'].includes(state);
+   reserveNote.textContent=server?'Сервер распознаёт текст; график голоса строится на устройстве. Модель не скачивается.':state==='on'?(para?'Активен Paraformer: слова и график по одной записи. Модель остаётся в памяти до завершения звонка.':'Активен Sherpa-ONNX: слова и график по одной записи. Если текст неверный, переключись на Chrome.'):(para?'Эксперимент: Paraformer загружается только по кнопке. Запись голоса не отправляется на сервер.':'Активно распознавание Chrome. На Android график можно записать отдельно. Локальная модель запускается только по кнопке.');
   }
   const snap=b.snapshot(),cs=pilot.snapshot();
   if(inlineReserve){
@@ -384,7 +385,7 @@ async function mount(){
    const state=pilot.reserve?.();
    inlineReserve.hidden=!pilot.offerReserve?.()||snap.active;
    inlineReserve.disabled=state==='loading';
-   inlineReserve.textContent=state==='loading'?'Загружаю распознавание…':pilot.paraPreview?.()?'Включить Paraformer (~244 МБ)':state==='error'?'Повторить загрузку (~38 МБ)':'Распознать на устройстве (~38 МБ)';
+   inlineReserve.textContent=pilot.serverPreview?.()?'Повторить запись':state==='loading'?'Загружаю распознавание…':pilot.paraPreview?.()?'Включить Paraformer (~244 МБ)':state==='error'?'Повторить загрузку (~38 МБ)':'Распознать на устройстве (~38 МБ)';
   }
   const line=cs.voiceLine||snap.current||{};if(snap.active&&q('.pgc-text').open)closeComposer();renderTone(pilot.tone?.(),cs.voiceBusy,pilot.speechLast?.()||'',line.hanzi||line.panda||'',snap.active);
   q('.pgc-zh').textContent=line.hanzi||line.panda||'';q('.pgc-py').textContent=line.pinyin||'';q('.pgc-ru').textContent=line.ru||'';
