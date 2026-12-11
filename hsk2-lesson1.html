@@ -640,7 +640,7 @@ function clearMedia() {
 const sectionForStep = step => step === 1 ? 0 : courseSections.findIndex(section => section.steps.includes(step));
 const unlockedSection = () => Math.max(0,Math.min(courseSections.length - 1,Number(state.unlockedSection) || 0));
 function canOpenStep(target,advance = false) {
-  if(goExtra && [2,3,4,5,6].includes(target)) return true;
+  if(goExtra && [2,3,4,5,6,7].includes(target)) return true;
   if (!courseMode) return true;
   const targetSection = sectionForStep(target);
   const currentSection = sectionForStep(state.step);
