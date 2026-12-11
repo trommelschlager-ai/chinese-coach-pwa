@@ -127,6 +127,70 @@ jobs:
               Path('browser-asr-benchmark.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
               browser.close()
           PY
+          # Full course call against the private real Zipformer, no neural model in the browser.
+          python - <<'PY'
+          import json, os, urllib.request, threading, http.server, functools, tempfile
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          repo=Path.cwd()
+          core=repo/'assets/panda-hsk2-preview-core-v1.mjs'
+          text=core.read_text()
+          lines=text.splitlines(keepends=True)
+          matches=[i for i,line in enumerate(lines) if "navigator.serviceWorker.register('./sw.js" in line]
+          assert len(matches)==1
+          lines[matches[0]]='// Disable service worker only during QA.\n'
+          core.write_text(''.join(lines))
+          html=(repo/'panda-voice-pilot.html').read_text()
+          boot="<script>history.replaceState(null,'',location.pathname+'?call=1&lesson=6&from=hsk1-course&tone=1&asr=server&flow=direct');</script>"
+          (repo/'server-qa.html').write_text(html.replace('<head>','<head>'+boot,1))
+          class Handler(http.server.SimpleHTTPRequestHandler):
+              def log_message(self,*args): pass
+              def do_POST(self):
+                  if self.path!='/recognize': self.send_error(404);return
+                  data=self.rfile.read(int(self.headers['Content-Length']))
+                  req=urllib.request.Request('http://127.0.0.1:8766/recognize',data=data,headers={'Content-Type':'application/octet-stream','Authorization':self.headers.get('Authorization','')})
+                  with urllib.request.urlopen(req,timeout=8) as res: body=res.read()
+                  self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
+          with tempfile.TemporaryDirectory() as temp:
+              p=Path(temp)/'panda-street-hsk2-test'
+              p.mkdir();(p/'call-test-v591').symlink_to(repo,target_is_directory=True)
+              server=http.server.ThreadingHTTPServer(('127.0.0.1',8765),functools.partial(Handler,directory=temp))
+              threading.Thread(target=server.serve_forever,daemon=True).start()
+              with sync_playwright() as p:
+                  browser=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
+                  page=browser.new_page(viewport={'width':393,'height':852},is_mobile=True,has_touch=True)
+                  model_requests=[]
+                  page.on('request',lambda r: model_requests.append(r.url) if '.onnx' in r.url or '.wasm' in r.url or '/asr-lab/' in r.url else None)
+                  page.add_init_script("globalThis.PandaAsrPilotConfig={endpoint:'http://127.0.0.1:8765/recognize',getToken:async()=>"+json.dumps(os.environ['PANDA_ASR_INTERNAL_TOKEN'])+"};")
+                  page.goto('http://127.0.0.1:8765/panda-street-hsk2-test/call-test-v591/server-qa.html',wait_until='domcontentloaded')
+                  page.locator('.pgc-answer:enabled').click(timeout=30000)
+                  page.wait_for_function("window.PandaApprovedBridge337?.callPilot?.snapshot().connected && !window.PandaApprovedBridge337.callPilot.snapshot().voiceBusy",timeout=30000)
+                  page.evaluate("""() => {
+                    window.__qaCaptures=0;const native=MediaStreamTrack.prototype.stop;
+                    navigator.mediaDevices.getUserMedia=async()=>{
+                      window.__qaCaptures++;
+                      const ctx=new AudioContext();await ctx.resume();
+                      const name=window.__qaCaptures===1?'b1-25.mp3':'b2-03.mp3';
+                      const buffer=await ctx.decodeAudioData(await (await fetch('./assets/panda-go-call-hint-voice-20261210/'+name)).arrayBuffer());
+                      const dest=ctx.createMediaStreamDestination(),src=ctx.createBufferSource();
+                      src.buffer=buffer;src.connect(dest);src.start(ctx.currentTime+.35);
+                      const track=dest.stream.getAudioTracks()[0];track.stop=()=>{native.call(track);ctx.close().catch(()=>{})};return dest.stream;
+                    };
+                  }""")
+                  page.locator('.pgc-speak:enabled').click()
+                  page.locator('#speech-dialog[open]').wait_for(timeout=15000)
+                  assert 'не скачивается' in page.locator('#speech-dialog').inner_text()
+                  page.locator('#speech-allow').click()
+                  page.wait_for_function("window.PandaApprovedBridge337.callPilot.submittedTurns()>=1",timeout=30000)
+                  page.locator('path.pgc-tone-compare-guide').first.wait_for(state='attached',timeout=30000)
+                  page.locator('path.pgc-tone-compare-voice').first.wait_for(state='attached',timeout=30000)
+                  assert not page.evaluate("window.PandaApprovedBridge337.callPilot.speechDraft()")
+                  page.wait_for_function("window.__qaCaptures>=2",timeout=30000)
+                  assert not model_requests,model_requests
+                  print('Full Panda call using real server ASR: no model download, actual green/blue curves and automatic second recording.')
+                  browser.close()
+              server.shutdown()
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: panda-small-asr-benchmark
