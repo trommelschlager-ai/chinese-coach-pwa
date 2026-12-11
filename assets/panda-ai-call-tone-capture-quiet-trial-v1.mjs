@@ -53,7 +53,7 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
    // Record actual signal characteristics for diagnosis only. No grade from volume.
    let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
    const signal={duration:Math.round(duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
-   worker=new Worker(new URL('./panda-ai-call-tone-worker-quiet-trial-v1.mjs?v=3',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./panda-ai-call-tone-worker-quiet-trial-v1.mjs?v=4',import.meta.url),{type:'module'});
    const job=worker;
    const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch:Array.isArray(data?.pitch)?data.pitch:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual})};
    job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
@@ -61,13 +61,15 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
    job.postMessage({text:target.zh,rawOnly:target.rawOnly===true,gradeEligible,sampleRate:sampleRate,samples},[samples.buffer]);
   }catch{terminateWorker();if(id===seq&&enabled)publish('unavailable',{reason:'worker-error',referenceOnly,manual});}
  }
- function fromSamples(recording){
+ function fromSamples(recording,text=''){
   if(!enabled)return;
   reset();
   if(!recording?.samples?.length){publish('unavailable',{reason:'empty-recording'});return;}
-  publish('processing',{referenceOnly:true,manual:false});
+  const target=callToneTarget(text,{fallback:true})||{zh:'',rawOnly:true};
+  publish('processing',{phrase:target.zh,referenceOnly:true,manual:false});
   // Transfer a copy: ASR and pitch own independent buffers of the same decoded signal.
-  analyzeSamples(recording.samples.slice(),recording.sampleRate,recording.duration,seq,{zh:'',rawOnly:true},true,false,false);
+  // Local ASR has no calibrated confidence; even segmented contours remain ungraded.
+  analyzeSamples(recording.samples.slice(),recording.sampleRate,recording.duration,seq,target,true,false,false);
  }
  function finish(text,confidence,referenceOnly=false,manual=referenceOnly){
   const s=active;active=null;
