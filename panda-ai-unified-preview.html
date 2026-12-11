@@ -10,9 +10,9 @@ header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:4
 .round{height:42px;width:42px;border:1px solid #dca962;border-radius:50%;background:#111a26;color:#ffdfa1;font-size:26px;line-height:1;display:grid;place-items:center}
 header b{display:block;text-align:center;font-size:clamp(18px,5.7vw,25px);letter-spacing:.105em;color:#ffe1a3}
 header small{display:block;text-align:center;font-size:11px;color:#d4bc98;letter-spacing:.035em}
-.hero{position:relative;overflow:hidden;border-radius:20px 20px 0 0;display:grid;place-items:end center;isolation:isolate}
-.hero img{display:block;width:min(94%,350px);height:auto;max-height:100%;object-fit:contain;align-self:center;mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 84%,transparent),linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
-.hero:before{content:"";position:absolute;inset:4% 0 0;background:radial-gradient(ellipse at 50% 58%,#d0832d44 0%,transparent 68%);z-index:-1}
+.hero{position:relative;overflow:hidden;display:grid;place-items:end center;isolation:isolate;margin:-64px -12px 0;background:#111a1f}
+.hero img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom}
+@media(max-height:620px){.hero{margin-top:-57px}}
 .turn{border:1px solid #c89a53;border-radius:18px;background:#101925;box-shadow:0 0 15px #b66c2840;display:grid;align-content:center;justify-items:center;padding:7px 9px;text-align:center;overflow:auto}
 .turn strong{font-size:clamp(22px,7vw,31px);letter-spacing:.03em;color:#fff8e5}
 .turn small{font-size:13px;color:#e8d3ac}.turn p{margin:1px 0 0;font-size:14px;color:#ffd988}.sent{color:#dfceb0;font-size:12px;margin-top:2px}
@@ -40,7 +40,7 @@ menu button:hover,.panel button:hover{background:#34435a}
 <main id="screen">
  <header><button class="round" id="back" aria-label="Закрыть предпросмотр">‹</button><span><b>PANDA AI</b><small>Разговорный тренажёр китайского</small></span><button class="round" id="more" aria-expanded="false" aria-controls="menu" aria-label="Ещё">⋯</button></header>
  <menu id="menu" hidden><button id="write">Написать</button><button id="sample">Пример диктовки</button></menu>
- <div class="hero"><img id="panda" alt="Панда в розовых наушниках на экране разговора" src="./assets/panda-ai-call-art-20261203/conversation-hero.webp"></div>
+ <div class="hero"><img id="panda" alt="Панда в розовых наушниках на экране разговора" src="./assets/panda-ai-call-portrait-20261207.webp"></div>
  <section class="turn" aria-live="polite"><strong id="zh">你想喝什么？</strong><small id="py">Nǐ xiǎng hē shénme?</small><p id="ru">Что хочешь выпить?</p><div class="sent" id="sent" hidden></div></section>
  <div class="composer"><form id="composer" hidden><input id="message" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Твой ответ" placeholder="Напиши по-китайски…"><button class="send" aria-label="Отправить" title="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 9 15m13-13-5 20-8-7-7-5 20-8z"/></svg></button></form></div>
  <div class="controls">
