@@ -109,3 +109,12 @@ test('reference contours exist for family and profession as well as breakfast',a
  }
  assert.deepEqual(callToneTarget('三口人').syllables.map(s=>s.expected),[1,3,2]);
 });
+
+test('direct preview records during warmup and only advances a compatible actual transcript',async()=>{
+ const core=readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ assert.match(core,/const paraDirect=paraPreview&&dayParams.get\('flow'\)==='direct'/);
+ assert.match(core,/const model=paraDirect\?warmDirectPara\(\)/);
+ assert.match(core,/if\(matches\)\{callSpeechLast=text;callTone\?\.associatePhrase\(text\)/);
+ const {callToneTarget}=await import('../assets/panda-ai-call-tone-targets-v1.mjs');
+ assert.deepEqual(callToneTarget('我洗脸').syllables.map(s=>s.expected),[null,2,3]);
+});
