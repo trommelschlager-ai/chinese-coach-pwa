@@ -55,7 +55,7 @@ class Handler(BaseHTTPRequestHandler):
             pcm = self.rfile.read(n)
             if len(pcm) != n: return self.reply(400, {"error": "incomplete_audio"})
             audio = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768
-            if np.max(np.abs(audio)) < .0005: return self.reply(200, {"text": "", "decodeMs": 0})
+            if np.max(np.abs(audio)) < .0005: return self.reply(200, {"text": "", "decodeMs": 0, "toneVerified": False, "contentVerified": False})
             start = time.perf_counter()
             stream = RECOGNIZER.create_stream()
             stream.accept_waveform(16000, np.concatenate([audio, np.zeros(8000, dtype=np.float32)]))
