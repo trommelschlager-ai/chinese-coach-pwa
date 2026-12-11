@@ -1,0 +1,75 @@
+name: Panda ASR small model benchmark
+on:
+  push:
+    branches: [experiment/panda-fast-asr-corpus-20261211]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install sherpa-onnx==1.12.9 numpy
+      - name: Download official small Chinese model
+        run: |
+          curl -fL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01.tar.bz2 -o /tmp/zipformer.tar.bz2
+          tar -xjf /tmp/zipformer.tar.bz2 -C /tmp
+          du -h /tmp/zipformer.tar.bz2 /tmp/sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01/model.int8.onnx
+      - name: Measure raw recognition on existing course audio
+        run: |
+          python - <<'PY'
+          import json, subprocess, time, re, unicodedata
+          from pathlib import Path
+          import numpy as np
+          import sherpa_onnx
+          model=Path('/tmp/sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01')
+          start=time.perf_counter()
+          rec=sherpa_onnx.OnlineRecognizer.from_zipformer2_ctc(tokens=str(model/'tokens.txt'),model=str(model/'model.int8.onnx'),num_threads=2,provider='cpu',enable_endpoint_detection=False)
+          load=round((time.perf_counter()-start)*1000)
+          fixtures=json.loads(Path('experiments/asr-corpus/course-audio-fixtures.json').read_text())
+          def norm(s):
+              return ''.join(c for c in s if not c.isspace() and not unicodedata.category(c).startswith('P'))
+          def distance(a,b):
+              row=list(range(len(b)+1))
+              for i,x in enumerate(a,1):
+                  new=[i]
+                  for j,y in enumerate(b,1):
+                      new.append(min(new[-1]+1,row[j]+1,row[j-1]+(x!=y)))
+                  row=new
+              return row[-1]
+          rows=[];missing=[]
+          for fixture in fixtures:
+              path=Path(fixture['path'])
+              if not path.is_file():
+                  missing.append(fixture);continue
+              pcm=subprocess.check_output(['ffmpeg','-v','error','-i',str(path),'-f','f32le','-ac','1','-ar','16000','-'])
+              waveform=np.frombuffer(pcm,dtype=np.float32).copy()
+              if len(waveform)==0: continue
+              for gain in [1.0,0.1]:
+                  stream=rec.create_stream()
+                  start=time.perf_counter()
+                  stream.accept_waveform(16000,np.concatenate([waveform*gain,np.zeros(8000,dtype=np.float32)]))
+                  stream.input_finished()
+                  while rec.is_ready(stream): rec.decode_stream(stream)
+                  text=rec.get_result(stream)
+                  elapsed=round((time.perf_counter()-start)*1000,2)
+                  expected=norm(fixture['zh']);raw=norm(text)
+                  rows.append({'expected':expected,'actual':raw,'gain':gain,'ms':elapsed,'exact':expected==raw,'edits':distance(expected,raw),'chars':len(expected)})
+          assert rows,'No benchmark fixtures'
+          report={'modelBytes':(model/'model.int8.onnx').stat().st_size,'loadMs':load,'missing':missing,'results':rows}
+          for gain in [1.0,0.1]:
+              subset=[r for r in rows if r['gain']==gain]
+              report[str(gain)]={'n':len(subset),'exact':sum(r['exact'] for r in subset),'cer':sum(r['edits'] for r in subset)/sum(r['chars'] for r in subset),'medianMs':float(np.median([r['ms'] for r in subset])),'p95Ms':float(np.percentile([r['ms'] for r in subset],95))}
+          Path('asr-benchmark.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps({k:v for k,v in report.items() if k!='results'},ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: panda-small-asr-benchmark
+          path: asr-benchmark.json
