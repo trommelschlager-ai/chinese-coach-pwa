@@ -68,3 +68,26 @@ test('fast route is separate and reuses the confirmed tone UI',()=>{
  assert.match(stable,/panda-hsk2-preview-core-dec11-test\.mjs\?v=5/);
  assert.match(fast,/panda-go-tone-ui-dec11-test\.mjs\?v=4/);
 });
+
+test('auto reply waits for tone preview and allows optional edit; sends raw text once',async()=>{
+ const {nextAutoReply}=await import('../assets/panda-call-auto-reply-dec11.mjs');
+ const raw='我很好谢谢爷爷';
+ const step=(s,now,extra={})=>nextAutoReply(s,{draftId:12,text:raw,now,toneStatus:'measured',blocked:false,...extra});
+ let state=step({},0,{toneStatus:'processing'});assert.equal(state.send,false);
+ state=step(state,250);assert.equal(state.readyAt,250);
+ state=step(state,900,{blocked:true});assert.equal(state.readyAt,null);
+ state=step(state,1500);assert.equal(state.send,false);
+ state=step(state,2500);assert.equal(state.send,true);
+ state={...state,sent:true,send:false};
+ assert.equal(step(state,3500).send,false);
+ assert.equal(step(state,3500,{draftId:13}).send,false);
+ assert.equal(step(state,3500,{draftId:null,text:''}).id,null);
+});
+test('auto reply route preserves fast v6 core and sends draft without replacing words',()=>{
+ const html=readFileSync(new URL('../panda-go-tone-dec11-auto.html',import.meta.url),'utf8');
+ const ui=readFileSync(new URL('../assets/panda-go-tone-ui-dec11-auto.mjs',import.meta.url),'utf8');
+ assert.match(html,/panda-hsk2-preview-core-dec11-fast\.mjs\?v=1/);
+ assert.match(html,/panda-go-tone-ui-dec11-auto\.mjs\?v=1/);
+ assert.match(ui,/b\.send\(draft\.text\);afterAnswer\(\)/);
+ assert.doesNotMatch(ui,/confirmVoice/);
+});
