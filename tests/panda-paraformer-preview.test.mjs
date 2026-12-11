@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createParaformerSession,trimCallPcm,PARA_REVISION} from '../assets/panda-call-paraformer-preview-v1.mjs';
+function fixture({revision=PARA_REVISION,hold=false}={}){
+ let made=0,closed=0,decodes=0,fetches=0;
+ const config={key:'para',revision,packageHash:'a'.repeat(64)};
+ const workerFactory=()=>{
+  made++;return {terminate(){closed++},postMessage(message){
+   if(message.type==='init')queueMicrotask(()=>this.onmessage({data:{type:'ready',cacheHit:true,cacheSaved:true}}));
+   if(message.type==='decode'){decodes++;if(!hold)queueMicrotask(()=>this.onmessage({data:{type:'result',text:decodes===1?'三口认':'我是老师'}}));}
+  }};
+ };
+ const samples=new Float32Array(48000);for(let i=8000;i<32000;i++)samples[i]=.08*Math.sin(i*.06);
+ const session=createParaformerSession({base:new URL('https://example.test/asr-lab/'),fetchModel:async()=>{fetches++;return {ok:true,json:async()=>({para:config})}},makeWorker:workerFactory,decodeBlob:async()=>samples});
+ return {session,samples,counts:()=>({made,closed,decodes,fetches})};
+}
+test('warm Paraformer reuses one worker, preserves actual wrong recognition and no answer hint',async()=>{
+ const {session,counts}=fixture();
+ try{
+  assert.deepEqual(await session.prepare(),{cacheHit:true,cacheSaved:true});
+  assert.equal(await session.transcribe(new Blob(['audio'])),'三口认');
+  assert.equal(await session.transcribe(new Blob(['audio'])),'我是老师');
+  assert.deepEqual(counts(),{made:1,closed:0,decodes:2,fetches:1});
+ }finally{session.dispose();}
+ assert.equal(session.isReady(),false);
+ assert.equal(counts().closed,1);
+});
+test('unknown model revision rejected before creating worker',async()=>{
+ const {session,counts}=fixture({revision:'bad'});
+ await assert.rejects(session.prepare(),/Неподтверждённая/);
+ assert.equal(counts().made,0);
+});
+test('closing a call cancels pending decode and releases worker',async()=>{
+ const {session,counts}=fixture({hold:true});
+ await session.prepare();const pending=session.transcribe(new Blob(['audio']));
+ const check=assert.rejects(pending,/Модель закрыта/);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(counts().decodes,1);session.dispose();await check;
+ assert.equal(counts().closed,1);assert.equal(session.isReady(),false);
+});
+test('trimming keeps internal pauses and never modifies original audio',()=>{
+ const x=new Float32Array(64000);
+ for(let i=8000;i<16000;i++)x[i]=.08*Math.sin(i*.06);
+ for(let i=32000;i<48000;i++)x[i]=.08*Math.sin(i*.06);
+ const trimmed=trimCallPcm(x);
+ assert.ok(trimmed.length<x.length);
+ assert.ok(trimmed.length>=40000);
+ assert.ok(trimmed.slice(13000,22000).every(v=>v===0));
+ assert.equal(x.length,64000);
+});
+test('experiment is opt-in and keeps raw tone contour separate from transcript confirmation',()=>{
+ const core=readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ assert.match(core,/dayParams\.get\('asr'\)==='para'/);
+ assert.match(core,/location\.pathname\.includes\('\/panda-street-hsk2-test\/call-test-v591\/'\)/);
+ assert.match(core,/if\(\(paraPreview\|\|auto&&!wasWarm\)&&blob\?\.size\)callTone\?\.fromRecording\(blob,'',\{rawOnly:true\}\)/);
+ assert.match(core,/contentVerified:false,toneVerified:false/);
+ assert.match(core,/hangup:\(\)=>\{disposeParaReserve\(\)/);
+ assert.match(core,/!callSpeechDraft.*!document\.hidden/);
+});
