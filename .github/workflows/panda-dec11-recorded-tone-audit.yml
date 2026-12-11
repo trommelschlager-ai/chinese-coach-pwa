@@ -1,0 +1,23 @@
+name: Panda recorded Mandarin tone coverage
+on:
+  push:
+    paths:
+      - 'assets/*dec11*'
+      - 'scripts/qa-panda-dec11-recorded-tones.mjs'
+      - '.github/workflows/panda-dec11-recorded-tone-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recorded-coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Analyze existing Mandarin audio clips
+        run: |
+          ffmpeg -version
+          node scripts/qa-panda-dec11-recorded-tones.mjs
