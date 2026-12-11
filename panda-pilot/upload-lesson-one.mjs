@@ -1,13 +1,15 @@
 import { spawn } from "node:child_process";
 import { statSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { setTimeout as delay } from "node:timers/promises";
 import { ALLOWED_FILES } from "./allowed-files.mjs";
 
 const bucket = "panda-go-hsk1-pilot-private";
-const source = new URL("../", import.meta.url).pathname;
+const source = fileURLToPath(new URL("../", import.meta.url));
 const files = [...ALLOWED_FILES].filter((key) => key !== "index.html");
 
-function upload(key) {
+function putObject(key) {
   return new Promise((ok, fail) => {
     const process = spawn("wrangler", ["r2", "object", "put", bucket + "/" + key, "--remote", "--file", resolve(source, key)], {
       stdio: ["ignore", "ignore", "inherit"],
@@ -17,12 +19,30 @@ function upload(key) {
   });
 }
 
+const start = Number(process.argv[2] ?? 0);
+if (!Number.isSafeInteger(start) || start < 0 || start > files.length) {
+  throw new Error("Pass a valid count of previously uploaded lesson files");
+}
+
+async function upload(key) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await putObject(key);
+      return;
+    } catch (error) {
+      if (attempt === 4) throw error;
+      console.warn(`Retry ${attempt} for ${key}`);
+      await delay(1000 * 2 ** (attempt - 1));
+    }
+  }
+}
+
 for (const key of files) {
   const file = statSync(resolve(source, key));
   if (!file.isFile() || !file.size) throw new Error(`Missing or empty file: ${key}`);
 }
 
-for (let offset = 0; offset < files.length; offset += 12) {
+for (let offset = start; offset < files.length; offset += 12) {
   const batch = files.slice(offset, offset + 12);
   await Promise.all(batch.map(upload));
   console.log(`Uploaded ${offset + batch.length}/${files.length} lesson files`);
