@@ -1,0 +1,197 @@
+import {callYinPitch as wordPitch} from './panda-go-tone-compare-yin-v1.worker.mjs';
+import {toneTarget} from './panda-tone-validator-context-v01.mjs';
+
+const HOP_SECONDS = .01;
+const MIN_SECONDS = .07;
+const MAX_SECONDS = 20;
+
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  return (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.floor(sorted.length / 2)]) / 2;
+}
+
+function energyFrames(samples, rate) {
+  const hop = Math.round(rate * HOP_SECONDS);
+  const frames = [];
+  for (let start = 0; start + hop <= samples.length; start += hop) {
+    let sum = 0;
+    for (let i = start; i < start + hop; i++) sum += samples[i] ** 2;
+    frames.push(Math.sqrt(sum / hop));
+  }
+  return {frames, step: hop / rate};
+}
+
+function speechRegion(frames) {
+  const peak = Math.max(...frames);
+  const floor = Math.max(.001, peak * .07);
+  const active = frames.map(value => value >= floor);
+  const first = active.findIndex((value, i) => value && active[i + 1] && active[i + 2]);
+  const last = active.findLastIndex((value, i) => value && active[i - 1] && active[i - 2]);
+  return first < 0 ? null : {first, end: last + 1, peak};
+}
+
+// A constrained partition of the expected prompt. It does not recognize phones.
+// Silence can separate two syllables, but silence alone cannot occupy a syllable.
+function partition(frames, region, step, count) {
+  const {first, end, peak} = region;
+  const width = end - first;
+  const minimum = Math.ceil(MIN_SECONDS / step);
+  if (width < count * minimum) return null;
+  const energy = frames.slice(first, end).map(value => Math.sqrt(value / peak));
+  const mass = [0];
+  for (const value of energy) mass.push(mass.at(-1) + (value > .27 ? value : 0));
+  const meanMass = mass.at(-1) / count;
+  const typicalWidth = width / count;
+  const costs = Array.from({length: count + 1}, () => new Float64Array(width + 1).fill(Infinity));
+  const parents = Array.from({length: count + 1}, () => new Int32Array(width + 1).fill(-1));
+  costs[0][0] = 0;
+  for (let k = 1; k <= count; k++) {
+    const lo = k === count ? width : k * minimum;
+    const hi = width - (count - k) * minimum;
+    for (let cut = lo; cut <= hi; cut++) {
+      const boundaryEnergy = cut === width ? 0 : (energy[cut - 1] + energy[cut]) / 2;
+      for (let previous = (k - 1) * minimum; previous <= cut - minimum; previous++) {
+        if (!Number.isFinite(costs[k - 1][previous])) continue;
+        const support = mass[cut] - mass[previous];
+        if (support < 1.5) continue;
+        const durationPenalty = Math.log((cut - previous) / typicalWidth) ** 2;
+        const massPenalty = Math.log(support / meanMass) ** 2;
+        const cost = costs[k - 1][previous] + boundaryEnergy + .30 * durationPenalty + .32 * massPenalty;
+        if (cost >= costs[k][cut]) continue;
+        costs[k][cut] = cost;
+        parents[k][cut] = previous;
+      }
+    }
+  }
+  if (parents[count][width] < 0) return null;
+  const intervals = [];
+  let endFrame = width;
+  for (let k = count; k > 0; k--) {
+    const startFrame = parents[k][endFrame];
+    intervals.unshift({start: (first + startFrame) * step, end: (first + endFrame) * step});
+    endFrame = startFrame;
+  }
+  return intervals;
+}
+
+function measuredContour(points, start, end) {
+  const voiced = points.filter(point => point.t >= start && point.t < end);
+  if (voiced.length < 8) return null;
+  const span = voiced.at(-1).t - voiced[0].t;
+  if (span < .05 || span < (end - start) * .35) return null;
+  const bins = Array.from({length: 5}, () => []);
+  for (const point of voiced) {
+    const bin = Math.min(4, Math.floor(5 * (point.t - voiced[0].t) / span));
+    bins[bin].push(12 * Math.log2(point.hz));
+  }
+  const levels = bins.map(bin => bin.length ? median(bin) : null);
+  if (levels[0] === null || levels[4] === null || levels.filter(value => value !== null).length < 4) return null;
+  const center = median(levels.filter(value => value !== null));
+  return {levels, shape: levels.map(value => value === null ? null : value - center)};
+}
+
+function readAudio(buffer, tokens) {
+  const rate = buffer?.sampleRate;
+  if (!Number.isFinite(rate) || rate < 8000 || rate > 192000 ||
+      typeof buffer?.getChannelData !== 'function' || !Array.isArray(tokens) ||
+      !tokens.length || tokens.length > 64 || tokens.some(token => typeof token !== 'string' || !token.trim())) {
+    return null;
+  }
+  const samples = buffer.getChannelData(0);
+  if (!samples?.length || samples.length > rate * MAX_SECONDS || !samples.every(Number.isFinite)) {
+    return null;
+  }
+  return {rate, samples};
+}
+
+export function analyzePrompt(buffer, tokens) {
+  const unavailable = status => ({status, syllables: [], points: [], grade: null});
+  const audio = readAudio(buffer, tokens);
+  if (!audio) return unavailable('unsupported-input');
+  const {samples, rate} = audio;
+  const {frames, step} = energyFrames(samples, rate);
+  const region = speechRegion(frames);
+  if (!region) return unavailable('insufficient-signal');
+  const intervals = partition(frames, region, step, tokens.length);
+  const points = wordPitch(buffer);
+  if (!intervals) return {...unavailable('insufficient-boundary-evidence'), points};
+  return measureSyllables(points, tokens, intervals, 'energy');
+}
+
+function measureSyllables(points, tokens, intervals, boundarySource) {
+  return {
+    status: 'candidate',
+    boundarySource,
+    points,
+    grade: null,
+    syllables: intervals.map(({start, end}, index) => ({
+      token: tokens[index],
+      start,
+      end,
+      contour: measuredContour(points, start, end)
+    }))
+  };
+}
+
+// Import external acoustic alignment in research only. A forced transcript is
+// not evidence that every expected syllable was actually pronounced.
+export function analyzeAlignedPrompt(buffer, tokens, intervals) {
+  const unavailable = status => ({status, syllables: [], points: [], grade: null});
+  const audio = readAudio(buffer, tokens);
+  if (!audio) return unavailable('unsupported-input');
+  const duration = audio.samples.length / audio.rate;
+  if (!Array.isArray(intervals) || intervals.length !== tokens.length ||
+      intervals.some((interval, i) => interval?.token !== tokens[i] ||
+        !Number.isFinite(interval.start) || !Number.isFinite(interval.end) ||
+        interval.start < (i ? intervals[i - 1].end : 0) ||
+        interval.end <= interval.start || interval.end > duration)) {
+    return unavailable('unverified-alignment');
+  }
+
+  return measureSyllables(wordPitch(buffer), tokens, intervals, 'external-acoustic');
+}
+
+export function comparePrompts(attempt, reference) {
+  const syllables = attempt?.syllables;
+  const baseline = reference?.syllables;
+  if (attempt?.status !== 'candidate' || reference?.status !== 'candidate' ||
+      syllables.length !== baseline.length || syllables.some((s, i) => s.token !== baseline[i].token)) {
+    return {status: 'incomparable', syllables: [], grade: null};
+  }
+  const target = toneTarget(syllables.map(s => s.token).join(''));
+  return {
+    status: 'candidate',
+    grade: null,
+    syllables: syllables.map((syllable, index) => {
+      const exemplar = baseline[index];
+      const context = target?.syllables[index] ?? null;
+      const pairs = (syllable.contour?.shape ?? []).flatMap((value, bin) => {
+        const matched = exemplar.contour?.shape[bin];
+        return value === null || matched == null ? [] : [(value - matched) ** 2];
+      });
+      return {
+        ...syllable,
+        context,
+        referenceStart: exemplar.start,
+        referenceEnd: exemplar.end,
+        distanceSemitones: context?.expected === null || context?.expected === 0 || pairs.length < 4
+          ? null
+          : Math.sqrt(pairs.reduce((sum, error) => sum + error, 0) / pairs.length)
+      };
+    })
+  };
+}
+
+
+// Only an independent recognizer may supply this evidence. Text agreement
+// alone cannot establish tone correctness or replace reviewed boundaries.
+export function compareVerifiedPrompts(attempt, reference, verification) {
+  const tokens = verification?.tokens;
+  const syllables = attempt?.syllables;
+  if (verification?.status !== 'match' || !Array.isArray(tokens) || !tokens.length ||
+      !Array.isArray(syllables) || syllables.length !== tokens.length ||
+      syllables.some((syllable, index) => syllable.token !== tokens[index])) {
+    return {status: 'prompt-unverified', syllables: [], grade: null};
+  }
+  return comparePrompts(attempt, reference);
+}
