@@ -1619,20 +1619,30 @@ html{touch-action:manipulation}
 <link rel="stylesheet" href="./assets/panda-mobile-v394.css?v=394"><link rel="preload" href="./assets/panda-go-scenic-motion-v3.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="./assets/panda-approved-covers.css?v=edges-4">
 <link rel="stylesheet" href="./assets/panda-split-course-v1.css?v=1">
-<style id="panda-home-button-inset">
-/* Keep the three home controls clear of the phone's navigation and status bars. */
+<style id="panda-home-choice-fit">
+/* Home only: reserve space for both routes before sizing the illustration. */
 #pg130 .psm-shell .psm-home{
- padding-top:calc(15px + env(safe-area-inset-top,0px));
- padding-bottom:calc(38px + env(safe-area-inset-bottom,0px));
+ min-height:100dvh;
+ padding:calc(15px + env(safe-area-inset-top,0px)) clamp(12px,4.6vw,20px) calc(17px + env(safe-area-inset-bottom,0px));
 }
+#pg130 .psm-home .psm-hero{
+ position:relative;z-index:-1;flex:1 0 216px;margin-top:-100px;overflow:hidden;
+ mask-image:linear-gradient(transparent,#000 24% 85%,transparent);
+ margin-inline:calc(-1 * clamp(12px,4.6vw,20px));pointer-events:none;
+}
+#pg130 .psm-home .psm-visual{
+ top:clamp(0px,calc(50% - 115px),115px);height:auto;
+ object-fit:initial;object-position:initial;mask-image:linear-gradient(transparent,#000 20%);
+}
+#pg130 .psm-home .psm-body{margin-top:0;padding-top:9px}
+#pg130 .psm-home .psm-tile{min-height:72px}
+#pg130 .psm-home .psm-tile:last-child{margin-bottom:0}
 @media(max-height:720px){
- #pg130 .psm-shell .psm-home{padding-top:calc(10px + env(safe-area-inset-top,0px))}
- #pg130 .psm-shell .psm-home .psm-body{padding-top:clamp(105px,20dvh,148px)}
+ #pg130 .psm-shell .psm-home{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+ #pg130 .psm-home .psm-tile{min-height:61px}
 }
-@media(max-height:590px){
- #pg130 .psm-shell .psm-home{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
- #pg130 .psm-shell .psm-home .psm-body{padding-top:clamp(77px,17dvh,115px)}
- #pg130 .psm-shell .psm-home .psm-visual{height:clamp(175px,42dvh,240px)}
+@media(max-height:540px){
+ #pg130 .psm-home .psm-hero{flex-basis:193px}
 }
 </style>
 </head>
@@ -2601,7 +2611,7 @@ document.getElementById('tone-refresh').addEventListener('click',async ()=>{
 <script src="./assets/dialogue-player-v144.js?v=148"></script>
 <script src="./assets/panda-word-sentences-v148.js?v=148"></script>
 <script src="./assets/assemble-alive-v149.js?v=378"></script>
-<script src="./assets/panda-split-course-v1.js?v=1"></script>
+<script src="./assets/panda-split-course-v1.js?v=home-choice-1"></script>
 <script src="./assets/panda-v130.js?v=split-courses-2"></script>
 </body>
 </html>
