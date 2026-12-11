@@ -218,9 +218,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&closeTone())more.fo
 window.addEventListener('pagehide',closeTone);
 
 const endpoint='https://panda-chat-iat-pilot.anton-tuchinn.workers.dev/api/';
-const clean=t=>String(t||'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+const clean=t=>String(t||'').normalize('NFKC').replace(/[\p{P}\s]/gu,'').replace(/^(?:是的|对的|对|嗯)(?=我)/u,'');
 const turns=[
- {zh:'你叫什么名字？',py:'Nǐ jiào shénme míngzi?',ru:'Как тебя зовут?',clip:'p047',example:'我叫小明。',hint:'Wǒ jiào Xiǎomíng. · Меня зовут Сяомин.',accept:t=>/^(?:我叫|我的名字(?:叫|是)).{1,24}$/u.test(t)||(/^[\p{Script=Han}A-Za-zА-Яа-яЁё]{2,16}$/u.test(t)&&! /^(?:你?好|您好|谢谢|不知道|你好啊|我很好|你好吗|我叫|你是谁)$/u.test(t))},
+ {zh:'你叫什么名字？',py:'Nǐ jiào shénme míngzi?',ru:'Как тебя зовут?',clip:'p047',example:'我叫小明。',hint:'Wǒ jiào Xiǎomíng. · Меня зовут Сяомин.',accept:t=>/^(?:我叫|我的名字(?:叫|是)).{1,24}$/u.test(t)||(/^[\p{Script=Han}A-Za-zА-Яа-яЁё]{2,16}$/u.test(t)&&! /^(?:你?好|您好|谢谢|不知道|你好啊|我很好|你好吗|我叫|你是谁|我不想回答|不想回答|不方便说|不太方便说|我不方便说|不告诉你|我不知道|再说一遍)$/u.test(t))},
  {zh:'你学中文吗？',py:'Nǐ xué Zhōngwén ma?',ru:'Ты учишь китайский?',clip:'p001',example:'我学中文。',hint:'Wǒ xué Zhōngwén. · Я учу китайский.',accept:t=>/^(?:是|是的|对|没错|学|不学|没学|还没学|(?:我)?(?:也|在|正在|没有|没|不|每天|刚开始)?学(?:习)?(?:中文|汉语|普通话)(?:了|呢)?)$/u.test(t)},
  {zh:'你喜欢汉字吗？',py:'Nǐ xǐhuan Hànzì ma?',ru:'Тебе нравятся китайские иероглифы?',clip:'p009',example:'我喜欢汉字。',hint:'Wǒ xǐhuan Hànzì. · Мне нравятся иероглифы.',accept:t=>/^(?:是|是的|对|(?:(?:我)?(?:也|不太|不|很|挺|特别)?喜欢(?:汉字|中国汉字|中文汉字|写汉字)?)(?:啊|的|吧)?)$/u.test(t)}
 ];
@@ -276,13 +276,27 @@ $('consent-form').onsubmit=async e=>{
  catch(error){if(consent.open)consentStatus.textContent=error.message;}
  finally{connecting=false;$('connect').disabled=false;}
 };
+function playbackGap(s,ms){
+ return new Promise(resolve=>{
+  if(!valid(s))return resolve();
+  const done=()=>{clearTimeout(timer);s.abort.signal.removeEventListener('abort',done);resolve()};
+  const timer=setTimeout(done,ms);s.abort.signal.addEventListener('abort',done,{once:true});
+ });
+}
 async function sayClip(s,clip){
  if(!valid(s))return;
  let decoded=s.clips.get(clip);
  if(!decoded){
   const r=await fetch('./assets/panda-voice-clips-v365/'+clip+'.mp3',{signal:s.abort.signal});
   if(!r.ok)throw Error('Не удалось загрузить голос Панды.');
-  decoded=await s.ctx.decodeAudioData(await r.arrayBuffer());s.clips.set(clip,decoded);
+  const speech=await s.ctx.decodeAudioData(await r.arrayBuffer());
+  if(!valid(s))return;
+  // Open the output with silent lead-in so mobile audio routing can settle
+  // before the first syllable. Keep the original recording uncut and unchanged.
+  const lead=Math.round(speech.sampleRate*.40);
+  decoded=s.ctx.createBuffer(speech.numberOfChannels,lead+speech.length,speech.sampleRate);
+  for(let i=0;i<speech.numberOfChannels;i++)decoded.copyToChannel(speech.getChannelData(i),i,lead);
+  s.clips.set(clip,decoded);
  }
  if(!valid(s))return;
  const voice=s.ctx.createBufferSource();voice.buffer=decoded;voice.connect(s.ctx.destination);s.playing=voice;
@@ -293,6 +307,8 @@ async function sayClip(s,clip){
   s.abort.signal.addEventListener('abort',stop,{once:true});voice.start();
  });
  s.playing=null;
+ // Leave a small tail before unmuting the input, including after a repeated question.
+ await playbackGap(s,280);
 }
 function recordTurn(s){
  return new Promise(resolve=>{
@@ -352,8 +368,9 @@ async function loop(s){
    if(!valid(s))return;
    if(!consume(text)){
     if(++failures>=2){pauseChat('Не удалось разобрать ответ. Можно написать или повторить.');return;}
-    indicator(text?'Панда просит уточнить ответ…':'Не разобрал фразу. Панда просит повторить…',true);
-    await sayClip(s,'p126');continue;
+    showTurn();
+    indicator('Не разобрала ответ. Панда повторяет вопрос целиком…',true);
+    await sayClip(s,turns[turn].clip);continue;
    }
    indicator('Панда говорит…',true);await sayClip(s,(turns[turn]||finalLine).clip);
   }
