@@ -73,7 +73,7 @@ function submitLessonRound(input){
 }
 let reserveState='off',reserveLoaded=false,localCallTask=null;
 const paraPreview=!!lessonCall&&dayParams.get('asr')==='para'&&location.pathname.includes('/panda-street-hsk2-test/call-test-v591/');
-let paraSession=null,reserveGeneration=0,paraSelected=false;
+let paraSession=null,reserveGeneration=0,paraSelected=paraPreview;
 async function prepareCallReserve(){
  if(!paraPreview)return prepareBeginnerReserve();
  if(!paraSession){const generation=reserveGeneration;const {createPreviewParaformer}=await import('./panda-call-paraformer-preview-v1.mjs?v=1');if(!callConnected||generation!==reserveGeneration)throw Error('Звонок закрыт');paraSession??=createPreviewParaformer(message=>{if(callConnected&&reserveState==='loading')note('Paraformer: '+message);});}
@@ -88,7 +88,7 @@ let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0,skipCallTone
 function clearDraftAudio(){clearTimeout(callDraftAudioTimer);callDraftAudio=null;}
 function retainDraftAudio(blob){clearDraftAudio();if(blob?.size){callDraftAudio=blob;callDraftAudioTimer=setTimeout(clearDraftAudio,60000);}}
 const callTone=callPilot&&dayParams.get('tone')!=='0'?createCallToneCapture({gradeEnabled:lessonCall.level===1&&lessonCall.lesson===1}):null;
-if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent='На Android с включёнными тонами одна запись используется и для графика, и для распознавания на устройстве (первая загрузка около '+(paraPreview?'244':'38')+' МБ). В обычном режиме браузер может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
+if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent=paraPreview?'В тестовом звонке используется локальный Paraformer: первая загрузка модели около 244 МБ. Одна запись используется для слов и графика голоса. Аудио не отправляется на сервер. После загрузки нажми «Говорить» ещё раз.':'На Android с включёнными тонами одна запись используется и для графика, и для распознавания на устройстве (первая загрузка около '+(paraPreview?'244':'38')+' МБ). В обычном режиме браузер может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
 let callConnected=false,callSeq=0,callRate=1,callSinkId='',callSubmittedTurns=0;
 let callVoice=null,callHints=null,callUtterance=null;
 if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2')}catch{}}
@@ -1088,7 +1088,11 @@ async function startRecognition(skipTone=false,handsFree=false){
  cancelStandaloneTone();
  if(callPilot&&!callConnected)return;
  if(paraPreview&&reserveState==='loading'){note('Paraformer ещё загружается.');return;}
- if(paraPreview&&paraSelected&&reserveState!=='on'){note('Paraformer недоступен. Повтори загрузку в настройках или явно выбери Chrome.');return;}
+ if(paraPreview&&paraSelected&&reserveState!=='on'){
+  if(!state.speechConsent){$('speech-dialog').showModal();return;}
+  if(reserveState==='off'||reserveState==='error'){const result=await toggleBeginnerReserve();if(result==='on'&&callConnected)note('Paraformer готов. Нажми «Говорить», чтобы записать голос и тоны.');else if(callConnected)note('Paraformer недоступен. Повтори загрузку или явно выбери Chrome в настройках.');}
+  return;
+ }
  if(localCallTask){if(state.active){if(localCallTask.ready)localCallTask.capture.stop();}else note('Разбираю запись на устройстве…');return;}
  // On Android the tone toggle must not silently force the local recognizer.
  // Start with browser recognition; local speech+pitch is an explicit choice.
@@ -1226,7 +1230,7 @@ async function startRecognition(skipTone=false,handsFree=false){
    note('Распознано неуверенно: '+selected.original+(selected.recovered?' → возможно, '+text:'')+'. Проверь текст и нажми ➤ или повтори через 🎙.');
    $('message').focus();return;
   }
-  if(callPilot)callSpeechLast=String(text).slice(0,160);
+  if(callPilot){callSpeechLast=String(text).slice(0,160);if(paraPreview&&!toneCaptureStarted)note('Chrome распознал текст без записи графика голоса.');}
   state.confidence=confidence;
   submit(text);
   // ASR returns text and optional confidence, never a validated acoustic tone score.
@@ -1399,7 +1403,7 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({submittedTurns:()=>callSubmittedTurns,autoReady:()=>callConnected&&(!paraPreview||!paraSelected||reserveState==='on')&&state.speechConsent&&!state.active&&!localCallTask&&!audio&&!callVoice?.isBusy()&&!callSpeechDraft&&!standaloneToneTimer&&!document.hidden&&!document.querySelector('dialog[open]')&&$('speech-recovery').hidden&&!['recording','processing'].includes(callTone?.snapshot()?.status)&&!(state.dayMode?state.dayDone:state.done),autoMic:()=>startRecognition(false,true),reserve:()=>reserveState,paraPreview:()=>paraPreview,useBrowser:()=>{if(paraPreview&&!localCallTask&&!state.active){disposeParaReserve({forget:true});return true;}return false;},offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
+ callPilot:callPilot?Object.freeze({submittedTurns:()=>callSubmittedTurns,autoReady:()=>callConnected&&(!paraPreview||!paraSelected||reserveState==='on')&&state.speechConsent&&!state.active&&!localCallTask&&!audio&&!callVoice?.isBusy()&&!callSpeechDraft&&!standaloneToneTimer&&!document.hidden&&!document.querySelector('dialog[open]')&&$('speech-recovery').hidden&&!['recording','processing'].includes(callTone?.snapshot()?.status)&&!(state.dayMode?state.dayDone:state.done),autoMic:()=>startRecognition(false,true),reserve:()=>reserveState,paraPreview:()=>paraPreview,paraSelected:()=>paraSelected,useBrowser:()=>{if(paraPreview&&!localCallTask&&!state.active){disposeParaReserve({forget:true});return true;}return false;},offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
  if(callConnected)return;
  callConnected=true;
  if(singleBrowserMic&&reserveState==='on'&&callTone?.isEnabled()){
