@@ -1,0 +1,458 @@
+[
+  {
+    "zh": "是",
+    "path": "assets/lesson1-xiaoxiao-v260/shi.mp3"
+  },
+  {
+    "zh": "我是学生",
+    "path": "assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3"
+  },
+  {
+    "zh": "一个",
+    "path": "assets/lesson6-xiaoxiao-v274/010.mp3"
+  },
+  {
+    "zh": "星期一",
+    "path": "assets/lesson4-xiaoxiao-v265/001.mp3"
+  },
+  {
+    "zh": "星期三",
+    "path": "assets/lesson4-xiaoxiao-v265/003.mp3"
+  },
+  {
+    "zh": "星期五",
+    "path": "assets/lesson4-xiaoxiao-v265/005.mp3"
+  },
+  {
+    "zh": "今天星期一",
+    "path": "assets/lesson4-xiaoxiao-v265/020.mp3"
+  },
+  {
+    "zh": "今天星期三",
+    "path": "assets/lesson4-xiaoxiao-v265/019.mp3"
+  },
+  {
+    "zh": "今天是星期五",
+    "path": "assets/lesson4-xiaoxiao-v265/021.mp3"
+  },
+  {
+    "zh": "星期六",
+    "path": "assets/lesson4-xiaoxiao-v265/006.mp3"
+  },
+  {
+    "zh": "星期天",
+    "path": "assets/lesson4-xiaoxiao-v265/007.mp3"
+  },
+  {
+    "zh": "有",
+    "path": "assets/lesson6-xiaoxiao-v274/008.mp3"
+  },
+  {
+    "zh": "没有",
+    "path": "assets/lesson6-xiaoxiao-v274/009.mp3"
+  },
+  {
+    "zh": "下雨",
+    "path": "assets/lesson7-xiaoxiao-v277/005.mp3"
+  },
+  {
+    "zh": "下雪",
+    "path": "assets/lesson7-xiaoxiao-v277/006.mp3"
+  },
+  {
+    "zh": "今天下雨",
+    "path": "assets/lesson7-xiaoxiao-v277/015.mp3"
+  },
+  {
+    "zh": "是的",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-01.mp3"
+  },
+  {
+    "zh": "不是",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-02.mp3"
+  },
+  {
+    "zh": "我是中文老师",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-03.mp3"
+  },
+  {
+    "zh": "我是大学生",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-04.mp3"
+  },
+  {
+    "zh": "我不是老师",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-05.mp3"
+  },
+  {
+    "zh": "两个",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-06.mp3"
+  },
+  {
+    "zh": "我有一个朋友",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-07.mp3"
+  },
+  {
+    "zh": "一本",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-08.mp3"
+  },
+  {
+    "zh": "两本",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-09.mp3"
+  },
+  {
+    "zh": "三本",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-10.mp3"
+  },
+  {
+    "zh": "我有三本书",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-11.mp3"
+  },
+  {
+    "zh": "我星期三有空",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-12.mp3"
+  },
+  {
+    "zh": "我星期天有空",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-13.mp3"
+  },
+  {
+    "zh": "三月六号",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-14.mp3"
+  },
+  {
+    "zh": "五月十号",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-15.mp3"
+  },
+  {
+    "zh": "八月六号",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-16.mp3"
+  },
+  {
+    "zh": "明天五月十号",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-17.mp3"
+  },
+  {
+    "zh": "明天八月六号",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-18.mp3"
+  },
+  {
+    "zh": "二十八天",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-19.mp3"
+  },
+  {
+    "zh": "三十天",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-20.mp3"
+  },
+  {
+    "zh": "三十一天",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-21.mp3"
+  },
+  {
+    "zh": "这个月有二十八天",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-22.mp3"
+  },
+  {
+    "zh": "这个月有三十天",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-23.mp3"
+  },
+  {
+    "zh": "这个月有三十一天",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-24.mp3"
+  },
+  {
+    "zh": "三口人",
+    "path": "assets/panda-go-call-hint-voice-20261210/b1-25.mp3"
+  },
+  {
+    "zh": "四口人",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-01.mp3"
+  },
+  {
+    "zh": "五口人",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-02.mp3"
+  },
+  {
+    "zh": "我家有三口人",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-03.mp3"
+  },
+  {
+    "zh": "我家有四口人",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-04.mp3"
+  },
+  {
+    "zh": "有妹妹",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-05.mp3"
+  },
+  {
+    "zh": "我有妹妹",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-06.mp3"
+  },
+  {
+    "zh": "我没有妹妹",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-07.mp3"
+  },
+  {
+    "zh": "很冷",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-08.mp3"
+  },
+  {
+    "zh": "今天天气很好",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-09.mp3"
+  },
+  {
+    "zh": "没风",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-10.mp3"
+  },
+  {
+    "zh": "今天有风",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-11.mp3"
+  },
+  {
+    "zh": "今天风很大",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-12.mp3"
+  },
+  {
+    "zh": "今天没有风",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-13.mp3"
+  },
+  {
+    "zh": "我来自北京",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-14.mp3"
+  },
+  {
+    "zh": "我来自上海",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-15.mp3"
+  },
+  {
+    "zh": "我来自吉尔吉斯斯坦",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-16.mp3"
+  },
+  {
+    "zh": "我来自一个小城市",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-17.mp3"
+  },
+  {
+    "zh": "我住在上海",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-18.mp3"
+  },
+  {
+    "zh": "我现在住在一个小城市",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-19.mp3"
+  },
+  {
+    "zh": "我不工作",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-20.mp3"
+  },
+  {
+    "zh": "我在学校工作",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-21.mp3"
+  },
+  {
+    "zh": "我在一家商店工作",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-22.mp3"
+  },
+  {
+    "zh": "会",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-23.mp3"
+  },
+  {
+    "zh": "不会",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-24.mp3"
+  },
+  {
+    "zh": "会一点",
+    "path": "assets/panda-go-call-hint-voice-20261210/b2-25.mp3"
+  },
+  {
+    "zh": "我会用电脑",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-01.mp3"
+  },
+  {
+    "zh": "我不会用电脑",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-02.mp3"
+  },
+  {
+    "zh": "有点忙",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-03.mp3"
+  },
+  {
+    "zh": "我今天不太忙",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-04.mp3"
+  },
+  {
+    "zh": "我今天有点忙",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-05.mp3"
+  },
+  {
+    "zh": "很有意思",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-06.mp3"
+  },
+  {
+    "zh": "这部电影很好看",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-07.mp3"
+  },
+  {
+    "zh": "我觉得这部电影不错",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-08.mp3"
+  },
+  {
+    "zh": "没空",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-09.mp3"
+  },
+  {
+    "zh": "我周六没空",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-10.mp3"
+  },
+  {
+    "zh": "我星期六没有时间",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-11.mp3"
+  },
+  {
+    "zh": "我们晚上七点见面",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-12.mp3"
+  },
+  {
+    "zh": "我们下午两点半见面",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-13.mp3"
+  },
+  {
+    "zh": "去散步",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-14.mp3"
+  },
+  {
+    "zh": "去公园",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-15.mp3"
+  },
+  {
+    "zh": "上了",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-16.mp3"
+  },
+  {
+    "zh": "没上班",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-17.mp3"
+  },
+  {
+    "zh": "我昨天上班了",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-18.mp3"
+  },
+  {
+    "zh": "我昨天没有上班",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-19.mp3"
+  },
+  {
+    "zh": "没去过",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-20.mp3"
+  },
+  {
+    "zh": "我没去过上海",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-21.mp3"
+  },
+  {
+    "zh": "我喜欢中文",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-22.mp3"
+  },
+  {
+    "zh": "因为我喜欢中国电影",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-23.mp3"
+  },
+  {
+    "zh": "三十块",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-24.mp3"
+  },
+  {
+    "zh": "一百块",
+    "path": "assets/panda-go-call-hint-voice-20261210/b3-25.mp3"
+  },
+  {
+    "zh": "这件衣服五十块",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-01.mp3"
+  },
+  {
+    "zh": "这件九十块",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-02.mp3"
+  },
+  {
+    "zh": "这件衣服要一百二十块",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-03.mp3"
+  },
+  {
+    "zh": "这件衣服太贵了",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-04.mp3"
+  },
+  {
+    "zh": "喜欢",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-05.mp3"
+  },
+  {
+    "zh": "不太喜欢",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-06.mp3"
+  },
+  {
+    "zh": "我很喜欢",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-07.mp3"
+  },
+  {
+    "zh": "我更喜欢那件",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-08.mp3"
+  },
+  {
+    "zh": "我肚子疼",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-09.mp3"
+  },
+  {
+    "zh": "我嗓子有点疼",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-10.mp3"
+  },
+  {
+    "zh": "我想喝水",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-11.mp3"
+  },
+  {
+    "zh": "我想睡觉",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-12.mp3"
+  },
+  {
+    "zh": "我现在想回家",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-13.mp3"
+  },
+  {
+    "zh": "好啊",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-14.mp3"
+  },
+  {
+    "zh": "可以",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-15.mp3"
+  },
+  {
+    "zh": "下次吧",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-16.mp3"
+  },
+  {
+    "zh": "周末我有空",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-17.mp3"
+  },
+  {
+    "zh": "好啊周末一起喝咖啡吧",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-18.mp3"
+  },
+  {
+    "zh": "在学校门口",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-19.mp3"
+  },
+  {
+    "zh": "在地铁站见吧",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-20.mp3"
+  },
+  {
+    "zh": "我们在咖啡馆见面吧",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-21.mp3"
+  },
+  {
+    "zh": "我们就在电影院门口见吧",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-22.mp3"
+  },
+  {
+    "zh": "我晚上看电影",
+    "path": "assets/panda-go-call-hint-voice-20261210/b4-23.mp3"
+  }
+]
