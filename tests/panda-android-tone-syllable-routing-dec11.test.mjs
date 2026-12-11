@@ -45,3 +45,38 @@ test('Android core forwards recognized text and pilot uses new cached assets',()
  assert.match(html,/panda-go-quiet-tone-ui-v1\.mjs\?v=5/);
  assert.match(html,/panda-hsk2-preview-core-quiet-trial-v1\.mjs\?v=5/);
 });
+
+test('actual tone worker measures synthetic pitch and rejects silence without inventing grades',async()=>{
+ const oldSelf=globalThis.self;
+ let result;
+ globalThis.self={postMessage(value){result=value;}};
+ try {
+  await import('../assets/panda-ai-call-tone-worker-quiet-trial-v1.mjs');
+  const rate=16000,samples=new Float32Array(rate*2);
+  let phase=0;
+  for(let i=0;i<samples.length;i++){
+   const t=i/rate,first=t>=.15&&t<.85,second=t>=1.05&&t<1.75;
+   if(!first&&!second)continue;
+   const u=first?(t-.15)/.7:(t-1.05)/.7;
+   const hz=first?145+65*u:190-65*Math.sin(Math.PI*u);
+   phase+=2*Math.PI*hz/rate;
+   const envelope=Math.min(1,u*18,(1-u)*18);
+   samples[i]=.16*envelope*(Math.sin(phase)+.2*Math.sin(2*phase));
+  }
+  self.onmessage({data:{samples,sampleRate:rate,rawOnly:true,gradeEligible:false}});
+  assert.equal(result.status,'measured');
+  assert.ok(result.pitch.length>=10);
+  assert.deepEqual(result.syllables,[]);
+  assert.equal(result.canAffectProgress,false);
+  self.onmessage({data:{samples,sampleRate:rate,text:'你好',gradeEligible:false}});
+  assert.equal(result.status,'measured');
+  assert.ok(result.pitch.length>=10);
+  assert.ok(result.syllables.length===0||result.syllables.length===2);
+  assert.ok(result.syllables.every(s=>s.grade==='uncertain'));
+  assert.equal(result.canAffectProgress,false);
+  self.onmessage({data:{samples:new Float32Array(rate),sampleRate:rate,text:'你好',gradeEligible:true}});
+  assert.equal(result.status,'unavailable');
+  assert.equal(result.pitch.length,0);
+  assert.ok(result.syllables.every(s=>!s.shape?.some(Number.isFinite)&&s.grade!=='error'));
+ } finally {if(oldSelf===undefined)delete globalThis.self;else globalThis.self=oldSelf;}
+});
