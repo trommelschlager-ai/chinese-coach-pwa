@@ -36,18 +36,15 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
 </style>
 <style>
 #go-first-approved .gf-welcome-blend{position:relative}
-#go-first-approved .gf-welcome-blend picture img{display:block;width:100%;height:100%;object-fit:contain}
-#go-first-approved .gf-welcome-open{position:absolute;inset:0;width:100%;height:100%;appearance:none;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
-#go-first-approved .gf-welcome-open span{display:grid;place-items:center;width:clamp(48px,17vw,76px);aspect-ratio:1;border-radius:100%;background:rgba(255,255,255,.9);color:#1a1330;box-shadow:0 5px 18px #28164d3d}
-#go-first-approved .gf-welcome-open svg{width:42%;height:42%;margin-left:5%;fill:currentColor}
-#go-first-approved .gf-welcome-open:focus-visible{outline:3px solid #9d42d4;outline-offset:-4px}
-#go-welcome-dialog{position:fixed;inset:0;width:fit-content;height:fit-content;margin:auto;max-width:100dvw;max-height:100dvh;padding:0;border:0;overflow:visible;background:transparent;color:white}
-#go-welcome-dialog::backdrop{background:#100b1cf0}
-#go-welcome-dialog .gf-welcome-stage{position:relative;display:grid;justify-items:center;max-width:100dvw}
-#go-welcome-dialog video{display:block;width:min(100dvw,calc((100dvh - 62px) * 9 / 16),500px);height:auto;aspect-ratio:9/16;object-fit:contain;background:#100b1c}
-#go-welcome-dialog .gf-welcome-close{appearance:none;border:0;border-radius:999px;background:#fff;color:#3a1454;font:700 15px system-ui;min-height:44px;padding:0 20px;margin:6px 0}
-#go-welcome-dialog p{margin:4px 10px 8px;text-align:center}
-#go-welcome-dialog a{color:#fff}
+#go-first-approved .gf-welcome-blend > video.gf-art{object-fit:cover;object-position:50% 47%;background:#24172c}
+#go-first-approved video.gf-art:fullscreen{object-fit:contain!important;object-position:center!important;background:#000}
+#go-first-approved video.gf-art:-webkit-full-screen{object-fit:contain!important;object-position:center!important;background:#000}
+#go-first-approved .gf-welcome-open{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(48px,18.8vw,80px);aspect-ratio:1;appearance:none;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#181225;box-shadow:0 5px 18px #28164d3d;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+#go-first-approved .gf-welcome-open[hidden],#go-first-approved .gf-welcome-help[hidden]{display:none}
+#go-first-approved .gf-welcome-open svg{width:45%;height:45%;margin-left:5%;fill:currentColor}
+#go-first-approved .gf-welcome-open:focus-visible{outline:3px solid #9d42d4;outline-offset:2px}
+#go-first-approved .gf-welcome-help{position:absolute;inset:auto 8px 52px;padding:5px;background:#28164dda;color:#fff;text-align:center;font-size:12px}
+#go-first-approved .gf-welcome-help a{color:inherit}
 </style>
 </head>
 <body>
@@ -65,38 +62,29 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
     <p class="gf-cn-chip"><b lang="zh-Hans">初学中文</b> · <span lang="zh-Latn">chūxué Zhōngwén</span></p>
   </div>
   <div class="gf-art-frame"><div class="gf-art-blend gf-welcome-blend">
-    <picture class="gf-art"><img src="./assets/go-first-approved/lesson-1-garden.webp" fetchpriority="high" alt="Панда приветствует ученика у входа в китайский сад"></picture>
-    <button type="button" class="gf-welcome-open" id="go-welcome-open" aria-label="Смотреть приветствие Панды" aria-haspopup="dialog"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg></span></button>
+    <video class="gf-art" id="go-welcome-video" controls playsinline preload="metadata" poster="./assets/go-first-approved/lesson-1-garden.webp" aria-label="Приветствие Панды">
+      <source src="./assets/go-first-approved/lesson-1-welcome.mp4" type="video/mp4">
+    </video>
+    <button type="button" class="gf-welcome-open" id="go-welcome-open" aria-label="Смотреть приветствие Панды"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg></button>
+    <p class="gf-welcome-help" id="go-welcome-help" hidden role="status"><a href="./assets/go-first-approved/lesson-1-welcome.mp4">Открыть видео, если плеер не запустился</a></p>
   </div></div>
-  <dialog id="go-welcome-dialog" aria-label="Приветствие Панды">
-    <div class="gf-welcome-stage">
-      <video id="go-welcome-video" controls playsinline preload="none" aria-label="Приветствие Панды">
-        <source src="./assets/go-first-approved/lesson-1-welcome.mp4" type="video/mp4">
-      </video>
-      <p id="go-welcome-help" hidden>Если плеер не запустился, <a href="./assets/go-first-approved/lesson-1-welcome.mp4" target="_blank" rel="noopener">открой ролик отдельно</a>.</p>
-      <button class="gf-welcome-close" type="button" id="go-welcome-close" autofocus>Закрыть видео</button>
-    </div>
-  </dialog>
   <script>
   (() => {
     const byId = id => document.getElementById('go-welcome-' + id);
-    const open = byId('open'), dialog = byId('dialog'), video = byId('video'), help = byId('help');
+    const open = byId('open'), video = byId('video'), help = byId('help');
+    const sync = () => {
+      open.hidden = !video.paused && !video.ended;
+      open.setAttribute('aria-label', video.ended ? 'Посмотреть приветствие ещё раз' : 'Смотреть приветствие Панды');
+    };
     open.addEventListener('click', () => {
       help.hidden = true;
-      if (typeof dialog.showModal !== 'function') {
-        location.href = video.querySelector('source').src;
-        return;
-      }
-      dialog.showModal();
-      video.currentTime = 0;
-      video.play().catch(error => { if (dialog.open && error.name !== 'AbortError') help.hidden = false; });
+      if (video.ended) video.currentTime = 0;
+      const keyboard = open.matches(':focus-visible');
+      video.play().then(() => { if (keyboard) video.focus({preventScroll:true}); })
+        .catch(error => { if (error.name !== 'AbortError') help.hidden = false; sync(); });
     });
-    const close = () => { video.pause(); dialog.close(); };
-    byId('close').addEventListener('click', close);
-    dialog.addEventListener('cancel', () => video.pause());
-    dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
-    dialog.addEventListener('close', () => { video.pause(); open.focus({preventScroll:true}); });
-    video.querySelector('source').addEventListener('error', () => { if (dialog.open) help.hidden = false; });
+    for (const name of ['playing','pause','ended']) video.addEventListener(name,sync);
+    video.querySelector('source').addEventListener('error', () => { help.hidden = false; });
     addEventListener('pagehide', () => video.pause());
   })();
   </script>
