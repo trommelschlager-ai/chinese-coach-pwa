@@ -142,7 +142,7 @@ test('family answer uses a genuine ASR alternative, never an assumed number',()=
 });
 test('unconfirmed local and browser voice are not divided into transcript syllables',()=>{
  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
- assert.match(read('assets/panda-hsk2-preview-core-v1.mjs'),/retainDraftAudio\(blob\);\s*if\(!auto\|\|wasWarm\)callTone\?\.fromRecording\(blob,'',\{rawOnly:true\}\)/);
+ assert.match(read('assets/panda-hsk2-preview-core-v1.mjs'),/retainDraftAudio\(blob\);\s*if\(!paraPreview&&\(!auto\|\|wasWarm\)\)callTone\?\.fromRecording\(blob,'',\{rawOnly:true\}\)/);
  assert.match(read('assets/panda-ai-call-tone-capture-v1.mjs'),/const target=rawOnly\?\{zh:'',rawOnly:true\}/);
  assert.match(read('assets/panda-ai-call-pilot-v1.mjs'),/Текст ещё не подтверждён/);
 });
