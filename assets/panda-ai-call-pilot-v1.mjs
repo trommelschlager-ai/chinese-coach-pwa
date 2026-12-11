@@ -332,6 +332,8 @@ async function mount(){
  }
  const reserveNote=route?el('p','pgc-speech-reserve-note','Выбери движок распознавания. На Android Chrome распознаёт слова отдельно от записи тонов. Локальный режим строит график по той же записи.'):null;
  if(reserveButton){reserveButton.type='button';options.querySelector('.pgc-close').before(reserveNote,reserveButton);reserveButton.onclick=()=>bridge()?.callPilot?.toggleReserve?.();}
+ const browserFallback=route?el('button','pgc-speech-browser-fallback','Явно выбрать Chrome'):null;
+ if(browserFallback){browserFallback.type='button';browserFallback.hidden=true;options.querySelector('.pgc-close').before(browserFallback);browserFallback.onclick=()=>{bridge()?.callPilot?.useBrowser?.();refresh();};}
  const bindTextToggle=(selector,line)=>{const button=q(selector),target=q(line);button.onclick=()=>{const show=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(show));target.classList.toggle('pgc-text-concealed',!show);target.setAttribute('aria-hidden',String(!show));};};
  bindTextToggle('.pgc-pinyin-toggle','.pgc-py');bindTextToggle('.pgc-translation-toggle','.pgc-ru');
  q('.pgc-settings').onclick=()=>options.showModal();
@@ -366,6 +368,7 @@ async function mount(){
    const state=pilot.reserve?.()||'off',para=!!pilot.paraPreview?.();
    reserveButton.textContent=({on:'Переключить на распознавание Chrome',loading:'Загружаю локальную модель…',error:para?'Повторить загрузку Paraformer':'Повторить загрузку модели (~38 МБ)'})[state]||(para?'Включить Paraformer (~244 МБ)':'Переключить на локальное распознавание (~38 МБ)');
    reserveButton.disabled=state==='loading'||b.snapshot().active;
+   if(browserFallback)browserFallback.hidden=!para||state!=='error';
    reserveNote.textContent=state==='on'?(para?'Активен Paraformer: слова и график по одной записи. Модель остаётся в памяти до завершения звонка.':'Активен Sherpa-ONNX: слова и график по одной записи. Если текст неверный, переключись на Chrome.'):(para?'Эксперимент: Paraformer загружается только по кнопке. Запись голоса не отправляется на сервер.':'Активно распознавание Chrome. На Android график можно записать отдельно. Локальная модель запускается только по кнопке.');
   }
   const snap=b.snapshot(),cs=pilot.snapshot();
