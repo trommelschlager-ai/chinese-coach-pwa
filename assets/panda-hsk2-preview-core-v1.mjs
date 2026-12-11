@@ -73,13 +73,13 @@ function submitLessonRound(input){
 }
 let reserveState='off',reserveLoaded=false,localCallTask=null;
 const paraPreview=!!lessonCall&&dayParams.get('asr')==='para'&&location.pathname.includes('/panda-street-hsk2-test/call-test-v591/');
-let paraSession=null,reserveGeneration=0;
+let paraSession=null,reserveGeneration=0,paraSelected=false;
 async function prepareCallReserve(){
  if(!paraPreview)return prepareBeginnerReserve();
  if(!paraSession){const generation=reserveGeneration;const {createPreviewParaformer}=await import('./panda-call-paraformer-preview-v1.mjs?v=1');if(!callConnected||generation!==reserveGeneration)throw Error('Звонок закрыт');paraSession??=createPreviewParaformer(message=>{if(callConnected&&reserveState==='loading')note('Paraformer: '+message);});}
  return paraSession.prepare();
 }
-function disposeParaReserve(){if(!paraPreview)return;reserveGeneration++;paraSession?.dispose();paraSession=null;reserveLoaded=false;reserveState='off';}
+function disposeParaReserve({forget=false}={}){if(!paraPreview)return;if(forget)paraSelected=false;reserveGeneration++;paraSession?.dispose();paraSession=null;reserveLoaded=false;reserveState=paraSelected?'error':'off';}
 async function transcribeCallReserve(blob){return paraPreview?paraSession?.transcribe(blob):transcribeBeginnerReserve(blob);}
 const androidCall=callPilot&&(/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android');
 const singleBrowserMic=!!lessonCall&&androidCall;
@@ -1033,8 +1033,9 @@ function cancelLocalCallTask(){
 }
 async function toggleBeginnerReserve(){
  if(!callPilot||!callConnected||state.active||localCallTask||reserveState==='loading')return reserveState;
- if(reserveState==='on'){if(paraPreview)disposeParaReserve();else reserveState='off';return reserveState;}
+ if(reserveState==='on'){if(paraPreview)disposeParaReserve({forget:true});else reserveState='off';return reserveState;}
  if(reserveLoaded){reserveState='on';return reserveState;}
+ if(paraPreview)paraSelected=true;
  reserveState='loading';const generation=++reserveGeneration;
  try{await prepareCallReserve();if(generation===reserveGeneration&&callConnected){reserveLoaded=true;reserveState='on';}}
  catch{if(generation===reserveGeneration){reserveLoaded=false;reserveState='error';}}
@@ -1087,6 +1088,7 @@ async function startRecognition(skipTone=false,handsFree=false){
  cancelStandaloneTone();
  if(callPilot&&!callConnected)return;
  if(paraPreview&&reserveState==='loading'){note('Paraformer ещё загружается.');return;}
+ if(paraPreview&&paraSelected&&reserveState!=='on'){note('Paraformer недоступен. Повтори загрузку в настройках или явно выбери Chrome.');return;}
  if(localCallTask){if(state.active){if(localCallTask.ready)localCallTask.capture.stop();}else note('Разбираю запись на устройстве…');return;}
  // On Android the tone toggle must not silently force the local recognizer.
  // Start with browser recognition; local speech+pitch is an explicit choice.
@@ -1332,7 +1334,7 @@ for(const c of CONVERSATIONS.filter(c=>c.lines.length&&!c.status.startsWith('dra
 $('lesson-select').addEventListener('change',()=>{const id=Number($('lesson-select').value);const url=new URL(location.href);url.searchParams.set('lesson',id);history.replaceState(null,'',url);initLesson(id)});
 function resize(){const v=window.visualViewport;const h=v?.height||window.innerHeight;document.documentElement.style.setProperty('--screen-height',h+'px');document.documentElement.style.setProperty('--screen-top',(v?.offsetTop||0)+'px');document.documentElement.dataset.keyboard=String((window.innerHeight-h>120)||(document.activeElement?.matches('#pg346-input, #message')&&h<560))}
 window.visualViewport?.addEventListener('resize',resize);window.visualViewport?.addEventListener('scroll',resize);window.addEventListener('resize',resize);document.addEventListener('focusin',resize);document.addEventListener('focusout',resize);
-window.addEventListener('pagehide',e=>{disposeParaReserve();cancelFollowup();stopRecognition();stopAudio();clearTimeout(poseTimer);if(!e.persisted)rig.dispose()});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearDraftAudio();cancelFollowup();stopRecognition();stopAudio()}});
+window.addEventListener('pagehide',e=>{disposeParaReserve({forget:true});cancelFollowup();stopRecognition();stopAudio();clearTimeout(poseTimer);if(!e.persisted)rig.dispose()});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearDraftAudio();cancelFollowup();stopRecognition();stopAudio()}});
 if('serviceWorker' in navigator && !['localhost','127.0.0.1','terminal.local'].includes(location.hostname))navigator.serviceWorker.register('./sw.js?v=517',{scope:'./',updateViaCache:'none'}).then(async r=>{await r.update();r.active?.postMessage?.({type:'PRUNE_PANDA_LEGACY'})}).catch(()=>{});
 if(window.ResizeObserver){const observer=new window.ResizeObserver(entries=>{document.documentElement.style.setProperty('--scene-height',entries[0].contentRect.height+'px')});observer.observe(document.querySelector('.scene'))}
 
@@ -1397,14 +1399,14 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({submittedTurns:()=>callSubmittedTurns,autoReady:()=>callConnected&&state.speechConsent&&!state.active&&!localCallTask&&!audio&&!callVoice?.isBusy()&&!callSpeechDraft&&!standaloneToneTimer&&!document.hidden&&!document.querySelector('dialog[open]')&&$('speech-recovery').hidden&&!['recording','processing'].includes(callTone?.snapshot()?.status)&&!(state.dayMode?state.dayDone:state.done),autoMic:()=>startRecognition(false,true),reserve:()=>reserveState,paraPreview:()=>paraPreview,offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
+ callPilot:callPilot?Object.freeze({submittedTurns:()=>callSubmittedTurns,autoReady:()=>callConnected&&(!paraPreview||!paraSelected||reserveState==='on')&&state.speechConsent&&!state.active&&!localCallTask&&!audio&&!callVoice?.isBusy()&&!callSpeechDraft&&!standaloneToneTimer&&!document.hidden&&!document.querySelector('dialog[open]')&&$('speech-recovery').hidden&&!['recording','processing'].includes(callTone?.snapshot()?.status)&&!(state.dayMode?state.dayDone:state.done),autoMic:()=>startRecognition(false,true),reserve:()=>reserveState,paraPreview:()=>paraPreview,useBrowser:()=>{if(paraPreview&&!localCallTask&&!state.active){disposeParaReserve({forget:true});return true;}return false;},offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
  if(callConnected)return;
  callConnected=true;
  if(singleBrowserMic&&reserveState==='on'&&callTone?.isEnabled()){
   void prepareCallReserve().then(()=>{reserveLoaded=true;},()=>{});
  }
  play();
-},hangup:()=>{disposeParaReserve();clearDraftAudio();callTone?.reset();reserveAction=false;callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,recordTone:async (text,inline=false)=>{
+},hangup:()=>{disposeParaReserve({forget:true});clearDraftAudio();callTone?.reset();reserveAction=false;callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,recordTone:async (text,inline=false)=>{
  if(!callTone?.isEnabled()||!callConnected||state.active||callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended)||!callToneTarget(text))return false;
  if(!state.speechConsent){note('Сначала нажми «Говорить» и разреши запись.');return false;}
  cancelFollowup();stopAudio();stopRecognition();const ok=await callTone.begin();if(!ok||!callConnected)return false;
