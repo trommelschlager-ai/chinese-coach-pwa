@@ -1,0 +1,23 @@
+name: Panda isolated ASR and tone preview checks
+on:
+  push:
+    paths:
+      - 'assets/*dec11*'
+      - 'panda-go-tone-dec11-test.html'
+      - 'tests/panda-asr-preprocess-dec11-test.test.mjs'
+      - '.github/workflows/panda-asr-dec11-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for file in assets/*dec11*.mjs; do node --check "$file" || exit 1; done
+          node --test tests/panda-asr-preprocess-dec11-test.test.mjs
