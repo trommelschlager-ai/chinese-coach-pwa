@@ -67,12 +67,11 @@ export class ChatQuota{
   if(req.method==='POST'){const row=this.sql.exec('UPDATE calls SET used=used+1 WHERE id=1 AND used<? RETURNING used',CAP).toArray()[0];return row?json({remaining:CAP-row.used}):json({error:'LIMIT'},429);}
   return json({remaining:CAP-this.sql.exec('SELECT used FROM calls WHERE id=1').one().used});
  }}
-export default {async fetch(req,env){
+async function route(req,env){
  const u=new URL(req.url);
  if(u.pathname==='/health'&&req.method==='GET')return json({pilot:'panda-chat-iat-v1',configured:ready(env)});
  if(u.pathname!=='/api/status'&&u.pathname!=='/api/transcribe')return env.ASSETS.fetch(req);
  if(!ready(env))return json({error:'NOT_CONFIGURED'},503);
- if(req.headers.get('origin')&&req.headers.get('origin')!==u.origin)return json({error:'ORIGIN'},403);
  if(!(await equal(req.headers.get('Authorization'),'Bearer '+env.OWNER_ACCESS_CODE)))return json({error:'UNAUTHORIZED'},403);
  const quota=env.QUOTA.get(env.QUOTA.idFromName('panda-iat-owner-v1'));
  if(u.pathname==='/api/status'&&req.method==='GET')return quota.fetch('https://quota.internal/status');
@@ -84,4 +83,20 @@ export default {async fetch(req,env){
  const {remaining}=await reserve.json();
  try{return json({text:await recognize(env,pcm),remaining,engine:'iflytek'});}
  catch(e){return json({error:String(e.message).startsWith('VENDOR_')?e.message:'VENDOR_CONNECTION',remaining},502);}
+}
+const chatOrigin='https://trommelschlager-ai.github.io';
+export default {async fetch(req,env){
+ const u=new URL(req.url),api=u.pathname==='/api/status'||u.pathname==='/api/transcribe';
+ const origin=req.headers.get('origin');
+ if(!api||!origin||origin===u.origin)return route(req,env);
+ if(origin!==chatOrigin)return json({error:'ORIGIN'},403);
+ const cors={'Access-Control-Allow-Origin':chatOrigin,'Vary':'Origin'};
+ if(req.method==='OPTIONS'){
+  const requested=req.headers.get('Access-Control-Request-Method');
+  if(requested!==(u.pathname==='/api/status'?'GET':'POST'))return json({error:'METHOD'},405);
+  return new Response(null,{status:204,headers:{...cors,'Access-Control-Allow-Methods':requested,'Access-Control-Allow-Headers':'Authorization, Content-Type, X-Panda-Consent','Access-Control-Max-Age':'600'}});
+ }
+ const out=await route(req,env),h=new Headers(out.headers);
+ for(const [k,v] of Object.entries(cors))h.set(k,v);
+ return new Response(out.body,{status:out.status,headers:h});
 }};

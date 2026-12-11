@@ -65,9 +65,15 @@ jobs:
           tmp=$(mktemp)
           trap 'rm -f "$tmp"' EXIT
           printf 'Authorization: Bearer %s\n' "$OWNER_ACCESS_CODE" > "$tmp"
-          for attempt in $(seq 1 10); do
-            if curl -fsS --max-time 8 "$base/health" | grep -q '"configured":true'; then break; fi
+          for attempt in $(seq 1 12); do
+            url="$base/api/status?probe=$attempt"
+            status="$(curl -sS --max-time 8 -o /dev/null -w '%{http_code}' "$url" || true)"
+            cors="$(curl -sS --max-time 8 -o /dev/null -w '%{http_code}' -X OPTIONS -H 'Origin: https://trommelschlager-ai.github.io' -H 'Access-Control-Request-Method: POST' "$base/api/transcribe?probe=$attempt" || true)"
+            if [[ "$status" == 403 && "$cors" == 204 ]] && curl -fsS --max-time 8 --header "@$tmp" "$url" | grep -q '"remaining":'; then
+              echo 'Authorized status and course-origin preflight verified without transcription requests.'
+              exit 0
+            fi
             sleep 4
           done
-          test "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/api/status")" = 403
-          curl -fsS --max-time 10 --header "@$tmp" "$base/api/status" | grep -q '"remaining":'
+          echo 'Live verification did not pass after deployment.'
+          exit 1

@@ -36,3 +36,12 @@ test('accepted audio goes through to the real ASR protocol with no scope for ton
   assert.deepEqual(await res.json(),{text:'我想喝茶。',remaining:30,engine:'iflytek'});assert.equal(first.business.domain,'iat');assert(closed);
  }finally{globalThis.fetch=saved;}
 });
+test('only exact course origin can preflight and only authorized status is readable there',async()=>{
+ const origin='https://trommelschlager-ai.github.io',h={origin,'Access-Control-Request-Method':'POST'};
+ const pre=await w.fetch(req('/api/transcribe',{method:'OPTIONS',headers:h}),cfg);
+ assert.equal(pre.status,204);assert.equal(pre.headers.get('Access-Control-Allow-Origin'),origin);
+ const nope=await w.fetch(req('/api/transcribe',{method:'OPTIONS',headers:{...h,origin:origin+'.example'}}),cfg);
+ assert.equal(nope.status,403);assert.equal(nope.headers.get('Access-Control-Allow-Origin'),null);
+ const unauthorized=await w.fetch(req('/api/status',{headers:{origin}}),cfg);
+ assert.equal(unauthorized.status,403);assert.equal(unauthorized.headers.get('Access-Control-Allow-Origin'),origin);
+});
