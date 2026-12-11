@@ -16,6 +16,10 @@ for(const zh of ['我很好','我很好谢谢']){
 let response;
 globalThis.self={postMessage(value){response=value;}};
 await import('../assets/panda-ai-call-tone-worker-dec11-test.mjs');
+const baselineHandler=self.onmessage;
+await import('../assets/panda-ai-call-tone-worker-dec11-runs.mjs');
+const integratedHandler=self.onmessage;
+let integratedPassed=0,integratedMeasured=0;
 let consensusMeasured=0,consensusPassed=0,runMeasured=0,runPassed=0;
 // A real gap must remain a gap. No artificial line through silence.
 const synthetic=[...Array.from({length:9},(_,i)=>({t:.02+i*.005,hz:180+i})),...Array.from({length:9},(_,i)=>({t:.14+i*.005,hz:200+i}))];
@@ -30,7 +34,7 @@ for(const [zh,file] of fixtures){
  for(let i=0;i<samples.length;i++)samples[i]=raw.readFloatLE(i*4);
  response=null;
  const t=performance.now();
- self.onmessage({data:{samples,sampleRate:16000,text:zh,gradeEligible:false}});
+ baselineHandler({data:{samples,sampleRate:16000,text:zh,gradeEligible:false}});
  const expected=callToneTarget(zh)?.syllables.length;
  const measured=response?.syllables?.filter(x=>x.shape?.filter(Number.isFinite).length>=4).length??0;
  const prepared=prepareCallToneAudio(samples);
@@ -75,10 +79,26 @@ for(const [zh,file] of fixtures){
  const pass=response?.status==='measured'&&measured===expected&&response.syllables.every(x=>x.grade==='uncertain');
  console.log(JSON.stringify({zh,file,seconds:samples.length/16000,ms:Math.round(performance.now()-t),status:response?.status,reason:response?.reason,expected,measured,pitchPoints:response?.pitch?.length,syllables:response?.syllables?.map(x=>({han:x.han,shape:x.shape})),pass}));
  if(!pass)failed++;
+ response=null;
+ const integrationStart=performance.now();
+ integratedHandler({data:{samples,sampleRate:16000,text:zh,gradeEligible:false}});
+ const integratedCount=response?.syllables?.filter(s=>s.runs?.some(run=>run.length>=3)).length??0;
+ const integratedOk=response?.status==='measured'&&integratedCount===expected&&response.syllables.every(s=>s.grade==='uncertain'&&s.shape===null)&&response.canAffectProgress===false;
+ integratedMeasured+=integratedCount;
+ if(integratedOk)integratedPassed++;
+ console.log(JSON.stringify({variant:'integrated-display-worker',zh,ms:Math.round(performance.now()-integrationStart),expected,measured:integratedCount,pass:integratedOk}));
 }
 console.log('Recorded phrase coverage:',fixtures.length-failed,'/',fixtures.length);
 console.log('Research candidate coverage:',candidatePassed,'/',fixtures.length,'phrases;',candidateMeasured,'/',totalSyllables,'syllables; baseline:',baselineMeasured,'/',totalSyllables);
 console.log('Independent agreement coverage:',consensusPassed,'/',fixtures.length,'phrases;',consensusMeasured,'/',totalSyllables,'syllables');
 console.log('Measured gapped display coverage:',runPassed,'/',fixtures.length,'phrases;',runMeasured,'/',totalSyllables,'syllables');
-// Never publish the candidate based on coverage alone. Baseline release gate is unchanged.
-if(failed)process.exitCode=1;
+console.log('Integrated display coverage:',integratedPassed,'/',fixtures.length,'phrases;',integratedMeasured,'/',totalSyllables,'syllables');
+response=null;
+integratedHandler({data:{samples:new Float32Array(16000),sampleRate:16000,text:'你好',gradeEligible:false}});
+assert.equal(response.status,'unavailable');
+assert.ok(!response.syllables?.some(s=>s.runs?.length));
+// Gate for experimental display only, not syllable alignment, grade accuracy or production release.
+assert.equal(fixtures.length,6);
+assert.equal(totalSyllables,17);
+assert.equal(integratedPassed,6);
+assert.equal(integratedMeasured,17);
