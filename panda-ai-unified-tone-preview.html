@@ -105,7 +105,7 @@ const phrase='你好';
 const ns='http://www.w3.org/2000/svg';
 const example=new Audio('./assets/panda-voice-clips-v365/p039.mp3');
 example.preload='none';
-let modules=null, engine=null, target=null, guideFn=null, deadline=0, attempt=0, phase='idle', playing=false;
+let modules=null, engine=null, target=null, guideFn=null, deadline=0, attempt=0, phase='idle', playing=false, playbackTimer=0, playbackAttempt=0, tried=false, previousCaption='';
 function svgNode(name,attrs={}){const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n}
 function addTrace(svg,run,y,color){
  const points=run.filter(([x,v])=>Number.isFinite(x)&&Number.isFinite(v));
@@ -140,9 +140,10 @@ function graph(r){
 }
 function phaseTo(next,message){
  phase=next;tStatus.textContent=message;
- tRecord.textContent=next==='recording'?'Готово':'Записать голос';
- tRecord.disabled=['loading','starting','processing'].includes(next)||playing;
+ tRecord.textContent=next==='recording'?'Готово':tried?'Записать ещё раз':'Записать голос';
+ tRecord.disabled=['loading','starting','processing'].includes(next);
  tListen.disabled=['loading','starting','recording','processing'].includes(next);
+ $('mic').setAttribute('aria-pressed',String(next==='recording'));
 }
 function loadTone(){
  return modules??=Promise.all([
@@ -154,48 +155,70 @@ function loadTone(){
    if(box.hidden)return;
    if(r.status==='recording')phaseTo('recording','Скажи 你好 целиком.');
    if(r.status==='processing')phaseTo('processing','Строю линию голоса…');
-   if(r.status==='measured'){graph(r);phaseTo('idle','Контур приблизительный, без баллов.');}
-   if(r.status==='unavailable'){graph();phaseTo('idle',r.reason==='capture-unavailable'||r.reason==='unsupported-device'?'Микрофон недоступен. Проверь разрешение в браузере.':'Не удалось выделить голос. Синюю линию не рисую.');}
+   if(r.status==='measured'){tried=true;graph(r);phaseTo('idle','Запись готова. Контур приблизительный, без баллов.');}
+   if(r.status==='unavailable'){tried=true;graph();phaseTo('idle',r.reason==='capture-unavailable'||r.reason==='unsupported-device'?'Микрофон недоступен. Проверь разрешение в браузере.':'Не удалось выделить голос. Синюю линию не рисую.');}
   }});
  }).catch(e=>{modules=null;throw e});
 }
 function closeTone(){
  if(box.hidden)return false;
- box.hidden=true;attempt++;clearTimeout(deadline);example.pause();playing=false;
+ box.hidden=true;attempt++;clearTimeout(deadline);stopExample();
+ $('mic').setAttribute('aria-pressed','false');caption.textContent=previousCaption;
  engine?.reset();engine?.discardWarm();return true;
 }
 $('repeat').onclick=async()=>{
  if($('mic').getAttribute('aria-pressed')==='true'||($('panda-iat-notice')?.hidden===false&&$('panda-iat-notice').textContent.startsWith('Подключаю микрофон'))){hideMenu();caption.textContent='Сначала закончи диктовку.';return}
- hideMenu();hint(false);input.blur();box.hidden=false;tRecord.focus();
+ hideMenu();hint(false);input.blur();previousCaption=caption.textContent;box.hidden=false;tried=false;
+ caption.textContent='Тренировка · зелёная кнопка тоже записывает голос';
  const token=++attempt;
  phaseTo('loading','Загружаю образец…');
  try {await loadTone();if(box.hidden||token!==attempt)return;graph();engine.warm();phaseTo('idle','Послушай образец, затем повтори.');tRecord.focus();}
  catch{if(!box.hidden&&token===attempt){phaseTo('loading','Модуль тонов не загрузился. Закрой и открой тренировку ещё раз.');}}
 };
 $('tone-close').onclick=()=>{closeTone();more.focus()};
-function audioEnded(){playing=false;if(!box.hidden)phaseTo('idle','Теперь повтори 你好.');}
-example.addEventListener('ended',audioEnded);
+function stopExample(){
+ clearTimeout(playbackTimer);playbackAttempt++;playing=false;example.pause();
+}
+function endExample(message){
+ if(!playing)return;
+ stopExample();if(!box.hidden&&phase==='idle')phaseTo('idle',message);
+}
+example.addEventListener('ended',()=>endExample('Теперь повтори 你好.'));
+example.addEventListener('error',()=>endExample('Не удалось включить образец. Можно повторить по тексту.'));
 tListen.onclick=async()=>{
- if(playing)return;
- playing=true;phaseTo('idle','Слушай образец…');example.currentTime=0;
- try{await example.play();}catch{playing=false;if(!box.hidden)phaseTo('idle','Образец не загрузился. Можно повторить по тексту.');}
+ if(phase!=='idle')return;
+ stopExample();
+ const token=++playbackAttempt;playing=true;phaseTo('idle','Слушай образец…');
+ playbackTimer=setTimeout(()=>{if(token===playbackAttempt)endExample('Образец остановлен. Можно повторить или послушать снова.');},5000);
+ try{example.currentTime=0;await example.play();}catch{if(token===playbackAttempt)endExample('Не удалось включить образец. Можно повторить по тексту.');}
 };
 function finishRepeat(){
  clearTimeout(deadline);
  if(phase==='recording')engine.finish(phrase,null,true,true);
 }
-tRecord.onclick=async()=>{
- if(phase==='recording'){finishRepeat();return}
- if(phase!=='idle'||playing)return;
- const token=++attempt;graph();phaseTo('starting','Подключаю микрофон… Запись не отправляется с телефона.');
- if(await engine.begin()){
-  if(token!==attempt||box.hidden)return;
-  deadline=setTimeout(finishRepeat,3700);
+async function recordRepeat(){
+ if(box.hidden)return;
+ if(phase==='recording'){finishRepeat();return;}
+ if(phase!=='idle')return;
+ stopExample();const token=++attempt;graph();
+ phaseTo('starting','Подключаю микрофон… Запись не отправляется с телефона.');
+ try{
+  if(await engine.begin()){
+   if(token!==attempt||box.hidden)return;
+   deadline=setTimeout(finishRepeat,3700);
+  }else if(token===attempt&&!box.hidden&&phase==='starting'){
+   phaseTo('idle','Микрофон не включился. Можно попробовать ещё раз.');
+  }
+ }catch{
+  if(token===attempt&&!box.hidden){engine.reset();phaseTo('idle','Микрофон не включился. Можно попробовать ещё раз.');}
  }
-};
-for(const id of ['back','end','more','hint','mic'])$(id).addEventListener('click',e=>{
- if(closeTone()&&id==='mic'){e.stopImmediatePropagation();caption.textContent='Тренировка закрыта. Нажми ещё раз для диктовки.';}
+}
+tRecord.onclick=recordRepeat;
+$('mic').addEventListener('click',e=>{
+ if(box.hidden)return;
+ e.preventDefault();e.stopImmediatePropagation();recordRepeat();
 },true);
+for(const id of ['back','end','more','hint'])$(id).addEventListener('click',closeTone,true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&closeTone())more.focus()});
 window.addEventListener('pagehide',closeTone);
 </script></body></html>
