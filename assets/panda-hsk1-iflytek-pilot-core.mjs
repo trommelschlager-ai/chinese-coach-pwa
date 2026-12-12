@@ -1,4 +1,4 @@
-import {recordCloudPcm,checkCloudPilot,cloudPilotTranscript} from './panda-iflytek-pilot-transport.mjs?v=1';
+import {recordCloudPcm,checkCloudPilot,cloudPilotTranscript} from './panda-iflytek-pilot-transport.mjs?v=2';
 import {createCallMicLease} from './panda-call-mic-lease-dec11.mjs?v=1';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
@@ -57,6 +57,18 @@ const callPilot=!!lessonCall;
 const noviceCall=lessonCall?.level===1;
 const cloudPilot=noviceCall&&lessonCall?.lesson===1;
 let cloudKey='',pilotLocalOnly=false,pilotSetup=null;
+let pilotAttempt=0;
+function showPilotFailure({id,recording,cloud,reserve,question}){
+ const el=$('pilot-last-failure');if(!el)return;
+ let signal='Нет пригодной записи';
+ if(recording?.samples?.length){
+  let sum=0,peak=0;for(const x of recording.samples){sum+=x*x;peak=Math.max(peak,Math.abs(x));}
+  const rms=Math.sqrt(sum/recording.samples.length);
+  signal=`${(recording.samples.length/recording.sampleRate).toFixed(2)} с, RMS ${rms.toFixed(5)}, пик ${peak.toFixed(5)}`;
+ }
+ $('pilot-failure-data').textContent=[`Попытка №${id} · ${question||'Вопрос урока'}`, 'Запись: '+signal, 'iFLYTEK: '+cloud, 'Резерв: '+reserve].join('\n');
+ el.hidden=false;
+}
 if(cloudPilot){
  const dialog=$('cloud-pilot-consent'),form=$('cloud-pilot-form'),input=$('cloud-pilot-code'),status=$('cloud-pilot-status'),allow=$('cloud-pilot-allow');
  dialog.addEventListener('close',()=>{input.value='';$('cloud-pilot-agree').checked=false;pilotSetup?.abort();});
@@ -1065,12 +1077,13 @@ async function startLocalCallVoice(auto=false){
  callTone?.unavailable('recognition-only');
  hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
  const useCloud=cloudPilot&&!!cloudKey&&!pilotLocalOnly;
+ const diag=useCloud?{id:++pilotAttempt,question:lessonQuestion()?.hanzi,cloud:'не вызван',reserve:'не вызван'}:null;
  const mic={autoStop:auto,endSilenceMs:auto?1050:1400,micLease:auto&&keepHeadsetMic?headsetMic:null};
  const session={ready:false,request:new AbortController(),capture:useCloud?recordCloudPcm(mic):recordBeginnerReserve(mic)};localCallTask=session;
  const model=!useCloud&&auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;return true;},()=>false):Promise.resolve(true);
  try{
   const ready=await session.capture.ready;if(localCallTask!==session)return;
-  if(!ready){session.capture.cancel();closeHeadsetMic();localCallTask=null;state.active=false;updateMic();showMicRecovery('Резерв не получил доступ к микрофону. Проверь разрешение в Chrome.');return;}
+  if(!ready){if(diag){diag.cloud='не вызван: микрофон не запустился';showPilotFailure(diag);}session.capture.cancel();closeHeadsetMic();localCallTask=null;state.active=false;updateMic();showMicRecovery('Резерв не получил доступ к микрофону. Проверь разрешение в Chrome.');return;}
   session.ready=true;
   pose('listening');note(auto?'Скажи фразу. Можно нажать «Стоп» или просто закончить говорить.':'Резерв слушает. Скажи фразу и нажми «Стоп».');
   const blob=await session.capture.result;if(localCallTask!==session)return;
@@ -1089,17 +1102,24 @@ async function startLocalCallVoice(auto=false){
   }
    let text='',timer,recognizer='';
    if(useCloud){
-    if(!recording){callTone?.unavailable('empty-recording');note('Запись не получилась. Нажми «Говорить».');localCallTask=null;return;}
+    if(!recording){showPilotFailure(diag);callTone?.unavailable('empty-recording');note('Запись не получилась. Нажми «Говорить».');localCallTask=null;return;}
     // Independent raw pitch: shown before text returns, never used to accept the response.
     callTone?.fromSamples(recording);
-    try{text=await cloudPilotTranscript(recording,cloudKey,session.request.signal);if(text)recognizer='iFLYTEK';}catch{}
+    diag.recording=recording;
+    const cloudStarted=performance.now();
+    try{text=await cloudPilotTranscript(recording,cloudKey,session.request.signal);if(text)recognizer='iFLYTEK';diag.cloud=text?'вернул текст':'вернул пустой текст';}
+    catch(e){diag.cloud=e?.pilotReason||'ошибка запроса';}
+    diag.cloud+=' ('+Math.round(performance.now()-cloudStarted)+' мс)';
     if(localCallTask!==session||session.request.signal.aborted)return;
     if(!text){
      note('iFLYTEK не разобрал ответ. Проверяю ту же запись на устройстве…');
+     const reserveStarted=performance.now();
+     let timeout=false;
      try{text=await Promise.race([prepareBeginnerReserve().then(()=>{
       if(session.request.signal.aborted)return '';
       reserveLoaded=true;return transcribeBeginnerSamples(recording);
-     }),new Promise(resolve=>{timer=setTimeout(()=>resolve(''),18000)})]);if(text)recognizer='локальный резерв';}catch{}finally{clearTimeout(timer);}
+     }),new Promise(resolve=>{timer=setTimeout(()=>{timeout=true;resolve('');},18000)})]);if(text)recognizer='локальный резерв';diag.reserve=text?'вернул текст':timeout?'время ожидания вышло':'вернул пустой текст';}catch{diag.reserve='не удалось обработать запись';}finally{clearTimeout(timer);}
+     diag.reserve+=' ('+Math.round(performance.now()-reserveStarted)+' мс)';
     }
    }else{
     try{
@@ -1108,6 +1128,7 @@ async function startLocalCallVoice(auto=false){
    }
    if(localCallTask!==session)return;
    localCallTask=null;
+   if(diag&&!text)showPilotFailure(diag);
    if(!text){
     if(auto&&recording)callTone?.fromSamples(recording);
     if(auto){note('Слова не разобрались. Можно повторить или написать ответ.');}

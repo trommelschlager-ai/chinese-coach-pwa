@@ -62,14 +62,25 @@ function pcmBytes(r){
  return buf;
 }
 async function ask(path,key,signal,body){
- const abort=new AbortController(),relay=()=>abort.abort(),timer=setTimeout(relay,9000);
+ let timedOut=false;
+ const abort=new AbortController(),relay=()=>abort.abort(),timer=setTimeout(()=>{timedOut=true;relay();},9000);
  if(signal?.aborted)abort.abort();
  else signal?.addEventListener('abort',relay,{once:true});
  try{
   const headers={Authorization:'Bearer '+key};if(body)Object.assign(headers,{'Content-Type':'application/octet-stream','X-Panda-Consent':'yes'});
   const res=await fetch(endpoint+path,{method:body?'POST':'GET',body,headers,signal:abort.signal,cache:'no-store',credentials:'omit',redirect:'error'});
-  const data=await res.json();if(!res.ok)throw Error(({UNAUTHORIZED:'Код не подошёл.',LIMIT:'Лимит теста закончился.',AUDIO_TOO_SHORT_OR_QUIET:'Запись слишком короткая или тихая.'})[data.error]||'iFLYTEK не ответил.');
+  let data;
+  try{data=await res.json();}catch(err){if(res.ok||abort.signal.aborted)throw err;}
+  if(!res.ok){
+   const label=new Map([['UNAUTHORIZED','Код не подошёл.'],['LIMIT','Лимит теста закончился.'],['AUDIO_TOO_SHORT_OR_QUIET','Запись слишком короткая или тихая.']]).get(data?.error);
+   throw Object.assign(Error(label||'iFLYTEK не ответил.'),{pilotReason:label||('ошибка сервиса HTTP '+res.status)});
+  }
+  if(!data||typeof data!=='object')throw new Error('Некорректный ответ iFLYTEK.');
   return data;
+ }catch(err){
+  if(timedOut)throw Object.assign(Error('iFLYTEK не ответил вовремя.'),{pilotReason:'время ожидания вышло'});
+  if(err?.pilotReason||signal?.aborted)throw err;
+  throw Object.assign(Error('Не удалось получить ответ iFLYTEK.'),{pilotReason:err instanceof SyntaxError?'нечитаемый ответ сервиса':'сбой соединения или ответа'});
  }finally{clearTimeout(timer);signal?.removeEventListener('abort',relay);}
 }
 export async function checkCloudPilot(key,signal){await ask('status',key,signal);}
