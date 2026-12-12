@@ -1,3 +1,4 @@
+import { HSK1_FILES } from "./hsk1-files.mjs";
 import { CALL_FILES } from "./call-files.mjs";
 
 export const LESSON_FILES = [
@@ -718,4 +719,4 @@ export const LESSON_FILES = [
   "panda-tone-ma-practice.html"
 ];
 
-export const ALLOWED_FILES = new Set([...LESSON_FILES, ...CALL_FILES]);
+export const ALLOWED_FILES = new Set([...LESSON_FILES, ...CALL_FILES, ...HSK1_FILES]);

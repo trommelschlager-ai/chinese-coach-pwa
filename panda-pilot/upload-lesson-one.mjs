@@ -5,13 +5,15 @@ import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { LESSON_FILES } from "./allowed-files.mjs";
 import { CALL_FILES } from "./call-files.mjs";
+import { HSK1_FILES } from "./hsk1-files.mjs";
 
 const bucket = "panda-go-hsk1-pilot-private";
 const source = fileURLToPath(new URL("../", import.meta.url));
-const call = process.argv.includes("--call");
+const mode = process.argv[2];
 const lessonKeys = new Set(LESSON_FILES);
-const files = call
-  ? CALL_FILES.filter((key) => !lessonKeys.has(key))
+const existingKeys = new Set([...LESSON_FILES, ...CALL_FILES]);
+const files = mode === "--hsk1" ? HSK1_FILES.filter((key) => !existingKeys.has(key))
+  : mode === "--call" ? CALL_FILES.filter((key) => !lessonKeys.has(key))
   : LESSON_FILES.filter((key) => key !== "index.html");
 
 function putObject(key) {
@@ -24,7 +26,7 @@ function putObject(key) {
   });
 }
 
-const start = Number(process.argv.slice(2).find((arg) => arg !== "--call") ?? 0);
+const start = Number(process.argv.slice(2).find((arg) => arg !== "--call" && arg !== "--hsk1") ?? 0);
 if (!Number.isSafeInteger(start) || start < 0 || start > files.length) {
   throw new Error("Pass a valid count of previously uploaded lesson files");
 }

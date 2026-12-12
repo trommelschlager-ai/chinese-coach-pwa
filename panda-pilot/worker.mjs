@@ -69,7 +69,6 @@ async function handler(request,env) {
     return reply(null,303,{"Location":"/login","Set-Cookie":cookie("",0)});
   }
   if(method!=="GET"&&method!=="HEAD")return reply("Method not allowed",405);
-  if (url.pathname === "/hsk1-map.html") return reply(null,302,{Location:"/"});
   const file=keyFor(url.pathname);
   if(!file)return reply("Not found",404);
   const limited=await env.CONTENT_LIMITER.limit({key:String(grant.id)});
