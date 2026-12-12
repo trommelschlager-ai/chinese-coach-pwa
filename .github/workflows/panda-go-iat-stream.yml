@@ -1,0 +1,84 @@
+name: Panda Go streaming iFLYTEK isolated pilot
+on:
+  push:
+    branches: [experiment/panda-go-iat-stream]
+    paths: ['cloudflare/panda-go-iat-stream/**', '.github/workflows/panda-go-iat-stream.yml']
+permissions:
+  contents: read
+concurrency:
+  group: panda-go-iat-stream
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check cloudflare/panda-go-iat-stream/qa-live.mjs && node --test cloudflare/panda-go-iat-stream/*.test.mjs
+  deploy:
+    needs: offline
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: panda-iat-test
+    defaults:
+      run:
+        working-directory: cloudflare/panda-go-iat-stream
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Deploy separate Worker only with all required secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PANDA_IAT_APP_ID: ${{ secrets.PANDA_IAT_APP_ID }}
+          PANDA_IAT_API_KEY: ${{ secrets.PANDA_IAT_API_KEY }}
+          PANDA_IAT_API_SECRET: ${{ secrets.PANDA_IAT_API_SECRET }}
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          set -euo pipefail
+          for key in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID PANDA_IAT_APP_ID PANDA_IAT_API_KEY PANDA_IAT_API_SECRET OWNER_ACCESS_CODE; do
+            if [[ -z "${!key}" ]]; then echo "::error::Missing required configuration: $key"; exit 1; fi
+          done
+          [[ "${#OWNER_ACCESS_CODE}" -ge 32 ]]
+          umask 077
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
+          node -e 'const {PANDA_IAT_APP_ID,PANDA_IAT_API_KEY,PANDA_IAT_API_SECRET,OWNER_ACCESS_CODE}=process.env;console.log(JSON.stringify({PANDA_IAT_APP_ID,PANDA_IAT_API_KEY,PANDA_IAT_API_SECRET,OWNER_ACCESS_CODE}));' > "$tmp"
+          npx --yes wrangler@4.50.0 deploy --config wrangler.jsonc --keep-vars
+          npx --yes wrangler@4.50.0 secret bulk "$tmp" --config wrangler.jsonc
+      - name: Verify deployment and access without spending ASR quota
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          set -euo pipefail
+          base=https://panda-chat-iat-stream-pilot.anton-tuchinn.workers.dev
+          umask 077
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
+          printf 'Authorization: Bearer %s\n' "$OWNER_ACCESS_CODE" > "$tmp"
+          for attempt in $(seq 1 12); do
+            url="$base/api/status?probe=$attempt"
+            status="$(curl -sS --max-time 8 -o /dev/null -w '%{http_code}' "$url" || true)"
+            cors="$(curl -sS --max-time 8 -o /dev/null -w '%{http_code}' -X OPTIONS -H 'Origin: https://trommelschlager-ai.github.io' -H 'Access-Control-Request-Method: POST' "$base/api/transcribe-stream?probe=$attempt" || true)"
+            if [[ "$status" == 403 && "$cors" == 204 ]] && curl -fsS --max-time 8 --header "@$tmp" "$url" | grep -q '"remaining":'; then
+              echo 'Authorized status and course-origin preflight verified without transcription requests.'
+              exit 0
+            fi
+            sleep 4
+          done
+          echo 'Live verification did not pass after deployment.'
+          exit 1
+      - name: Compare two existing course recordings without phone or browser login
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          node qa-live.mjs
