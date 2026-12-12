@@ -88,7 +88,7 @@ async function handler(request,env) {
   }
   if(!obj)return reply("Not found",404);
   const headers={"Content-Type":file.type,"Content-Length":String(obj.size),"Accept-Ranges":"bytes"};
-  if (file.key === "panda-tone-ma-practice.html") {
+  if (file.key === "panda-tone-ma-practice.html" || file.key === "panda-voice-pilot.html") {
     headers["X-Frame-Options"] = "SAMEORIGIN";
     headers["Content-Security-Policy"] = "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
   }

@@ -29,3 +29,21 @@ test("oversized body and content quota",async()=>{const x=setup();assert.equal((
 test("allowlist blocks unapproved ordinary files before storage access",async()=>{const x=setup();const c=(await x.call("/login",post())).headers.get("Set-Cookie").split(";")[0];const headers={Cookie:c};for(const p of ["/unpublished-lesson.html","/assets/private.json","/audio/old.mp3","/course-security/schema.sql"])assert.equal((await x.call(p,{headers})).status,404);assert.equal(x.reads(),0);});
 test("protected media byte ranges and HEAD",async()=>{const x=setup();const c=(await x.call("/login",post())).headers.get("Set-Cookie").split(";")[0];const headers={Cookie:c};x.env.COURSE.get=async(k,options)=>{assert.equal(k,"assets/lesson1-xiaoxiao-v260/nihao.mp3");if(!options)return {body:"0123456789",size:10};assert.equal(options.range.get("Range"),"bytes=2-4");return {body:"234",size:10,range:{offset:2,length:3}};};x.env.COURSE.head=async()=>({size:10});let res=await x.call("/assets/lesson1-xiaoxiao-v260/nihao.mp3",{headers:{...headers,Range:"bytes=2-4"}});assert.equal(res.status,206);assert.equal(res.headers.get("Content-Range"),"bytes 2-4/10");assert.equal(await res.text(),"234");res=await x.call("/assets/lesson1-xiaoxiao-v260/nihao.mp3",{method:"HEAD",headers});assert.equal(res.status,200);assert.equal(res.headers.get("Content-Length"),"10");assert.equal(await res.text(),"");res=await x.call("/assets/lesson1-xiaoxiao-v260/nihao.mp3",{headers:{...headers,Range:"bytes=2-4","If-Range":"old"}});assert.equal(res.status,200);});
 test("unsatisfiable media range does not leak without auth",async()=>{const x=setup();const c=(await x.call("/login",post())).headers.get("Set-Cookie").split(";")[0];x.env.COURSE.get=async()=>{throw Error("invalid range (10039)")};x.env.COURSE.head=async()=>({size:10});const h={Range:"bytes=99-"};assert.equal((await x.call("/assets/lesson1-xiaoxiao-v260/nihao.mp3",{headers:h})).status,401);const res=await x.call("/assets/lesson1-xiaoxiao-v260/nihao.mp3",{headers:{...h,Cookie:c}});assert.equal(res.status,416);assert.equal(res.headers.get("Content-Range"),"bytes */10");});
+
+test("Panda call requires a session and allows framing only by the pilot origin", async () => {
+  const x = setup();
+  const route = "/panda-voice-pilot.html?call=1&lesson=1";
+  assert.equal((await x.call(route)).status, 401);
+  assert.equal(x.reads(), 0);
+  const login = await x.call("/login", post());
+  const headers = { Cookie: login.headers.get("Set-Cookie").split(";")[0] };
+  x.env.COURSE.get = async (key) => {
+    assert.equal(key, "panda-voice-pilot.html");
+    return { body: "Panda", size: 5 };
+  };
+  const response = await x.call(route, { headers });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("X-Frame-Options"), "SAMEORIGIN");
+  assert.match(response.headers.get("Content-Security-Policy"), /frame-ancestors 'self'/);
+  assert.equal(response.headers.get("Cache-Control"), "private, no-store");
+});

@@ -1,4 +1,6 @@
-export const ALLOWED_FILES = new Set([
+import { CALL_FILES } from "./call-files.mjs";
+
+export const LESSON_FILES = [
   "index.html",
   "assets/course-human/cmn-一.mp3",
   "assets/course-human/cmn-七.mp3",
@@ -712,4 +714,6 @@ export const ALLOWED_FILES = new Set([
   "hsk1-first-v189.html",
   "panda-tone-exercises.html",
   "panda-tone-ma-practice.html"
-]);
+];
+
+export const ALLOWED_FILES = new Set([...LESSON_FILES, ...CALL_FILES]);
