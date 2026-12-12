@@ -35,12 +35,10 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
 body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standard] .gf-plan li{color:#221061}
 </style>
 <style>
-#go-first-approved .gf-welcome-blend{position:relative}
+#go-first-approved .gf-welcome-blend{position:relative;width:min(100cqw,calc(100cqh * 16 / 9));aspect-ratio:16 / 9;border-radius:10px;background:#f0e4f8}
 #go-first-approved .gf-welcome-blend > .gf-art > img{display:block;width:100%;height:100%;object-fit:contain}
-#go-first-approved .gf-welcome-blend > video.gf-art{position:absolute;inset:0;margin:auto;width:100%;height:auto;max-height:100%;aspect-ratio:16/9;object-fit:contain;object-position:center;background:#24172c;border-radius:10px}
+#go-first-approved .gf-welcome-blend > video.gf-art{position:absolute;inset:0;margin:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#f0e4f8}
 #go-first-approved .gf-welcome-blend > video[hidden],#go-first-approved .gf-welcome-blend > picture[hidden]{display:none!important}
-#go-first-approved .gf-welcome-blend[data-playing]{background:#f0e4f8}
-#go-first-approved .gf-welcome-blend[data-playing]::after{display:none}
 #go-first-approved video.gf-art:fullscreen{object-fit:contain!important;object-position:center!important;background:#000}
 #go-first-approved video.gf-art:-webkit-full-screen{object-fit:contain!important;object-position:center!important;background:#000}
 #go-first-approved .gf-welcome-open{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(48px,18.8vw,80px);aspect-ratio:1;appearance:none;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#181225;box-shadow:0 5px 18px #28164d3d;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
@@ -66,8 +64,8 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
     <p class="gf-cn-chip"><b lang="zh-Hans">初学中文</b> · <span lang="zh-Latn">chūxué Zhōngwén</span></p>
   </div>
   <div class="gf-art-frame"><div class="gf-art-blend gf-welcome-blend">
-    <picture class="gf-art" id="go-welcome-poster"><img src="./assets/go-first-approved/lesson-1-garden.webp" fetchpriority="high" alt="Панда в китайском саду"></picture>
-    <video class="gf-art" id="go-welcome-video" hidden playsinline preload="metadata" aria-label="Приветствие Панды">
+    <picture class="gf-art" id="go-welcome-poster"><img src="./assets/go-first-approved/panda-go-lesson1-welcome-frame.webp" fetchpriority="high" alt="Панда в китайском саду"></picture>
+    <video class="gf-art" id="go-welcome-video" hidden playsinline preload="metadata" poster="./assets/go-first-approved/panda-go-lesson1-welcome-frame.webp" aria-label="Приветствие Панды">
       <source src="./assets/go-first-approved/panda-go-lesson1-welcome-voice-original.mp4" type="video/mp4">
     </video>
     <button type="button" class="gf-welcome-open" id="go-welcome-open" aria-label="Смотреть приветствие Панды"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg></button>
