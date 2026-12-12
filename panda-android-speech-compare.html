@@ -1,0 +1,137 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panda · Контрольный тест речи</title><style>
+:root{color-scheme:dark;font:16px system-ui,sans-serif;background:#101923;color:#f6e3bd}body{max-width:480px;margin:auto;padding:20px}h1{font-size:24px}p{line-height:1.5}button{font:inherit;border:1px solid #be9d56;background:#243545;color:#fff;border-radius:14px;padding:14px;width:100%;margin:5px 0}button:disabled{opacity:.5}#start{background:#205a40}section{border:1px solid #5c6878;border-radius:14px;padding:12px;margin:12px 0}strong{display:block;font-size:24px;color:#fff;overflow-wrap:anywhere}small{color:#bfc8d1}#status{min-height:3em}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#b8d9ff}
+h2{margin:2px 0;font-size:22px}#cue{font-size:20px;color:#fff}dt{color:#bfc8d1;font-size:13px;margin-top:8px}dd{margin:0;color:#fff;overflow-wrap:anywhere}dialog{max-width:min(85vw,390px);border:1px solid #87919e;border-radius:18px;color:#fff;background:#152332}dialog::backdrop{background:#0009}input[type=password],textarea{display:block;width:100%;box-sizing:border-box;padding:10px;font:inherit}label{display:block;margin:10px 0}main{padding-bottom:25px}</style></head><body><main><h1>🐼 Проверка речи Panda</h1><p>Каждую из четырёх фраз произнеси один раз. Одну запись сравним разными способами.</p>
+<p id="counter"></p><p id="cue"></p><p id="status" role="status">Нажми «Подготовить распознавание».</p>
+<button id="load">Подготовить распознавание</button><button id="start" disabled>🎙 Записать фразу (до 4 сек)</button><button id="stop" disabled>Стоп</button>
+<div id="results"></div><button id="cloud" disabled>Сравнить эти записи с iFLYTEK</button><button id="copy" disabled>Скопировать отчёт</button>
+<textarea id="report" hidden readonly aria-label="Отчёт"></textarea>
+<p><small>Первые три проверки работают на устройстве. Записи остаются только в этой вкладке. В iFLYTEK они отправятся только по кнопке и с твоего согласия. Отчёт содержит текст, но не звук и не код доступа.</small></p>
+<dialog id="consent" aria-labelledby="consent-title"><form id="cloud-form"><h2 id="consent-title">Сравнить с iFLYTEK</h2><p>Четыре уже записанные фразы передаются в iFLYTEK для расшифровки. Заново говорить не нужно.</p><label for="access">Код владельца Panda</label><input id="access" type="password" autocomplete="off" required maxlength="200"><label><input id="agree" type="checkbox" required> Разрешаю отправить эти записи в iFLYTEK.</label><p id="cloud-status" role="status"></p><button id="cloud-submit" type="submit">Сравнить</button><button type="button" id="cloud-close">Отмена</button></form></dialog></main><script type="module">
+import {prepareBeginnerReserve,decodeBeginnerRecording,prepareQuietRecognition,localTranscript} from './assets/panda-ai-beginner-speech-dec11-headset.mjs?v=1';
+import {prepareAsrSpeech} from './assets/panda-ai-asr-preprocess-dec11-test.mjs?v=1';
+const $=id=>document.getElementById(id),status=t=>$('status').textContent=t;
+let engine=null,active=null,serial=0,checking=false,cloudAbort=null;
+const prompts=[['你好','nǐ hǎo','Привет'],['很好','hěn hǎo','Очень хорошо'],['我很好','wǒ hěn hǎo','У меня всё хорошо'],['我是学生','wǒ shì xuésheng','Я учащийся']];
+const all=[];const names={baseline:'Текущий способ',untrimmed:'Без обрезки',pcm:'Прямой PCM',iflytek:'iFLYTEK · тот же PCM'};
+const worklet="class Capture extends AudioWorkletProcessor{process(inputs){const x=inputs[0]?.[0];if(x?.length)this.port.postMessage(Float32Array.from(x));return true}}registerProcessor('panda-capture',Capture)";
+function cleanup(s){clearTimeout(s.timer);try{s.rec?.state!=='inactive'&&s.rec?.stop()}catch{}try{s.node?.disconnect();s.source?.disconnect();s.mute?.disconnect()}catch{}s.stream?.getTracks().forEach(t=>t.stop());s.context?.close().catch(()=>{});}
+function cancel(){serial++;const s=active;active=null;if(s){s.cancelled=true;cleanup(s)}$('start').disabled=!engine;$('stop').disabled=true;}
+async function pcm16(parts,rate){
+ const length=parts.reduce((n,x)=>n+x.length,0);if(length<rate*.18||length>rate*10)return null;
+ const raw=new Float32Array(length);let offset=0;for(const x of parts){raw.set(x,offset);offset+=x.length}
+ const offline=new OfflineAudioContext(1,Math.ceil(length*16000/rate),16000),buf=offline.createBuffer(1,length,rate);
+ buf.copyToChannel(raw,0);const source=offline.createBufferSource();source.buffer=buf;source.connect(offline.destination);source.start();
+ const result=await offline.startRendering();return {samples:Float32Array.from(result.getChannelData(0)),sampleRate:16000,duration:result.duration};
+}
+async function decode(recording,trim){
+ if(!recording)return {text:'',reason:'нет записи'};
+ const samples=trim?prepareAsrSpeech(recording.samples,recording.sampleRate):recording.samples;
+ const prepared=samples&&prepareQuietRecognition(samples);
+ if(!prepared)return {text:'',reason:'недостаточный сигнал'};
+ const r=await engine.transcribeLocalChinese(prepared,recording.sampleRate);
+ return {text:localTranscript(r.text),raw:r.text,ms:r.timing?.primaryMs};
+}
+function metrics(recording){if(!recording)return null;let sum=0,peak=0;for(const x of recording.samples){sum+=x*x;peak=Math.max(peak,Math.abs(x))}return {seconds:+recording.duration.toFixed(2),rate:recording.sampleRate,rms:+Math.sqrt(sum/recording.samples.length).toFixed(5),peak:+peak.toFixed(5)};}
+
+
+function refresh(){
+ const p=prompts[all.length];
+ $('cue').textContent=p?p.join(' · '):'Все четыре фразы записаны';
+ $('counter').textContent=(p?'Фраза '+(all.length+1)+' из 4':'4 из 4');
+ $('start').disabled=!engine||!!active||!p;
+ $('cloud').disabled=all.length!==4||checking||all.every(x=>!x.encoded&&!x.direct);
+ $('copy').disabled=!all.length;
+}
+function render(){
+ const zone=$('results');zone.replaceChildren();
+ for(const a of all){
+  const section=document.createElement('section'),title=document.createElement('h2');title.textContent=a.prompt;section.append(title);
+  const play=document.createElement('button');play.type='button';play.textContent='▶ Прослушать запись';play.onclick=()=>{
+   if(window.listenAudio){window.listenAudio.pause();URL.revokeObjectURL(window.listenAudio.src);}
+   const u=URL.createObjectURL(a.blob),player=new Audio(u);window.listenAudio=player;
+   player.onended=()=>URL.revokeObjectURL(u);player.play().catch(()=>{URL.revokeObjectURL(u);status('Не удалось воспроизвести запись в этом браузере.');});
+  };section.append(play);
+  const dl=document.createElement('dl');for(const row of a.rows){
+   const d=document.createElement('dt'),e=document.createElement('dd');d.textContent=names[row.method];e.textContent=row.text||(row.reason?'Нет результата: '+row.reason:'Не распознано');dl.append(d,e);
+  }section.append(dl);zone.append(section);
+ }
+ refresh();
+}
+const report=()=>JSON.stringify({test:'Panda Android · четыре фразы',results:all.map(a=>({prompt:a.prompt,recognition:a.rows,mic:a.mic,pcmError:a.pcmError,encodedError:a.encodedError}))},null,2);
+$('copy').onclick=async()=>{const out=report();try{await navigator.clipboard.writeText(out);status('Результаты скопированы. Вставь их в чат.');}catch{$('report').hidden=false;$('report').value=out;$('report').focus();$('report').select();status('Выделил отчёт. Нажми «Копировать».');}};
+function bytes(recording){const a=recording.samples;const max=Math.min(a.length,128000);const b=new ArrayBuffer(max*2),v=new DataView(b);for(let i=0;i<max;i++)v.setInt16(i*2,Math.round(Math.max(-1,Math.min(1,a[i]))*32767),true);return b;}
+const server='https://panda-chat-iat-pilot.anton-tuchinn.workers.dev/api/';
+async function cloud(route,key,signal,body){
+ const headers={Authorization:'Bearer '+key};if(body)Object.assign(headers,{'Content-Type':'application/octet-stream','X-Panda-Consent':'yes'});
+ const r=await fetch(server+route,{method:body?'POST':'GET',body,headers,cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(25000)])});
+ const j=await r.json();if(!r.ok)throw Error(({UNAUTHORIZED:'Код владельца не подошёл',LIMIT:'Лимит тестовой диктовки исчерпан',AUDIO_TOO_SHORT_OR_QUIET:'Запись слишком тихая',VENDOR_TIMEOUT:'Распознавание не ответило вовремя'})[j.error]||'Сервис не ответил');return j;
+}
+$('cloud').onclick=()=>{if(!checking&&all.length===4){$('cloud-status').textContent='';$('consent').showModal();}};
+$('cloud-close').onclick=()=>$('consent').close();
+$('consent').addEventListener('close',()=>{$('access').value='';$('agree').checked=false;});
+$('cloud-form').onsubmit=async e=>{
+ e.preventDefault();if(checking||!$('agree').checked||all.length!==4)return;
+ const key=$('access').value.trim();if(!key)return;
+ checking=true;refresh();const abort=new AbortController();cloudAbort=abort;$('cloud-submit').disabled=true;
+ $('cloud-status').textContent='Проверяю доступ…';
+ try{
+  await cloud('status',key,abort.signal);if(abort.signal.aborted||!$('consent').open)return;
+  $('consent').close();
+  for(const a of all){
+   if(abort.signal.aborted)return;
+   if(a.rows.some(row=>row.method==='iflytek'&&!row.reason))continue;
+   const recording=a.direct||a.encoded;
+   status('iFLYTEK: проверяю '+a.prompt+'…');const row={method:'iflytek',source:a.direct?'Прямой PCM':'Поток MediaRecorder без обрезки'};
+   if(!recording)row.reason='Нет пригодной записи';
+   else try{const t=performance.now(),out=await cloud('transcribe',key,abort.signal,bytes(recording));row.text=String(out.text||'').trim();row.ms=Math.round(performance.now()-t);}catch(error){if(abort.signal.aborted)return;row.reason=error.message;}
+   a.rows=a.rows.filter(r=>r.method!=='iflytek');a.rows.push(row);render();
+  }
+  status('Сравнение готово. Нажми «Скопировать отчёт» и пришли его сюда.');
+ }catch(error){if(!abort.signal.aborted)$('cloud-status').textContent=error.message;}
+ finally{checking=false;cloudAbort=null;$('cloud-submit').disabled=false;refresh();}
+};
+function hidden(){
+ if(active)cancel();if(cloudAbort)cloudAbort.abort();
+ if(window.listenAudio){window.listenAudio.pause();URL.revokeObjectURL(window.listenAudio.src);window.listenAudio=null;}
+ refresh();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hidden();});window.addEventListener('pagehide',hidden);
+refresh();
+
+$('load').onclick=async()=>{$('load').disabled=true;status('Загружаю существующую модель…');try{engine=await prepareBeginnerReserve();status('Готово. Нажми «Записать фразу», дождись «Слушаю» и произнеси её один раз.');$('start').disabled=false}catch(e){status('Модель не загрузилась: '+e.message);$('load').disabled=false}};
+$('start').onclick=async()=>{
+ if(active||!engine||all.length===prompts.length)return;const id=++serial,s={parts:[],chunks:[],cancelled:false};active=s;
+ $('start').disabled=true;$('stop').disabled=true;$('copy').disabled=true;status('Подключаю микрофон…');
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:false},autoGainControl:{ideal:true},channelCount:{ideal:1}}});s.stream=stream;
+  if(s.cancelled||id!==serial){cleanup(s);return}
+  const track=stream.getAudioTracks()[0];const settings=track?.getSettings?.()||{};s.settings={sampleRate:settings.sampleRate,channelCount:settings.channelCount,echoCancellation:settings.echoCancellation,noiseSuppression:settings.noiseSuppression,autoGainControl:settings.autoGainControl};
+  try{
+   s.context=new AudioContext();const url=URL.createObjectURL(new Blob([worklet],{type:'text/javascript'}));try{await s.context.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+   if(s.cancelled||id!==serial){cleanup(s);return}
+   s.node=new AudioWorkletNode(s.context,'panda-capture');s.source=s.context.createMediaStreamSource(stream);s.mute=s.context.createGain();s.mute.gain.value=0;
+   s.node.port.onmessage=e=>{if(!s.cancelled&&s.collect&&s.parts.length<5000)s.parts.push(e.data)};
+   s.source.connect(s.node);s.node.connect(s.mute);s.mute.connect(s.context.destination);await s.context.resume();
+  }catch(e){s.pcmError=e.message}
+  if(s.cancelled||id!==serial){cleanup(s);return}
+  s.rec=new MediaRecorder(stream);const done=new Promise((ok,no)=>{s.rec.ondataavailable=e=>{if(e.data.size)s.chunks.push(e.data)};s.rec.onstop=()=>ok(new Blob(s.chunks,{type:s.rec.mimeType}));s.rec.onerror=()=>no(Error('recorder-error'))});
+  s.collect=true;s.rec.start(160);$('stop').disabled=false;status('🔴 Слушаю. Говори сейчас.');s.timer=setTimeout(()=>{if(s.rec.state!=='inactive')s.rec.stop()},4000);
+  const blob=await done;s.collect=false;const rate=s.context?.sampleRate;cleanup(s);if(s.cancelled||id!==serial)return;
+  $('stop').disabled=true;status('Сравниваю три способа…');
+  let encoded=null,direct=null;try{encoded=await decodeBeginnerRecording(blob)}catch(e){s.encodedError=e.message}try{direct=rate?await pcm16(s.parts,rate):null}catch(e){s.pcmError=e.message}
+  s.parts=[];s.chunks=[];
+  const rows=[];
+  for(const [key,recording,trim] of [['baseline',encoded,true],['untrimmed',encoded,false],['pcm',direct,false]]){
+   if(s.cancelled||id!==serial)return;
+   let r;try{r=await decode(recording,trim)}catch(e){r={text:'',reason:e.message}}
+   if(s.cancelled||id!==serial)return;
+   rows.push({method:key,...r,signal:metrics(recording)});
+  }
+  if(!blob.size||!encoded&&!direct){status('Аудио не удалось прочитать. Запиши эту фразу ещё раз.');return;}
+  all.push({prompt:prompts[all.length][0],rows,blob,direct,encoded,mic:s.settings,pcmError:s.pcmError||null,encodedError:s.encodedError||null});
+  render();
+  status(all.length===prompts.length?'Четыре фразы записаны. Можно сравнить с iFLYTEK, не записывая заново.':'Сохранено в этой вкладке. Переходи к следующей фразе.');
+ }catch(e){if(id===serial)status('Ошибка микрофона: '+e.message)}finally{cleanup(s);if(id===serial){active=null;$('start').disabled=all.length===prompts.length;$('stop').disabled=true}}
+};
+$('stop').onclick=()=>{if(active?.rec?.state==='recording')active.rec.stop();};
+</script></body></html>
