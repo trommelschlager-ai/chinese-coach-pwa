@@ -240,41 +240,54 @@ $('#back').onclick=()=>{
  }
  move(previous);
 };n.onclick=()=>{const p=pages[state.index];if(p.t==='result'){location.href=map;return}if(n.disabled)return;if(['cover','rule','call'].includes(p.t))mark('viewed');move(state.index+1)};document.addEventListener('DOMContentLoaded',render,{once:true});
-</script><style>
-.pg-lesson1-intro-trigger{position:absolute!important;bottom:18px;left:50%;transform:translateX(-50%);z-index:4;border:1px solid #fff8;border-radius:24px;background:#7429ad;color:white!important;font:700 14px system-ui;padding:10px 17px;white-space:nowrap;box-shadow:0 3px 10px #29134045;cursor:pointer}
-#pg-lesson1-intro-video{position:fixed;inset:0;margin:auto;padding:10px;border:0;border-radius:20px;background:#faf0ff;color:#291340;width:min(92vw,410px);max-height:94dvh;box-sizing:border-box;overflow:auto}
-#pg-lesson1-intro-video::backdrop{background:#160c21cc}
-#pg-lesson1-intro-video .pg-video-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font:700 14px system-ui}
-#pg-lesson1-intro-video .pg-video-close{border:0;border-radius:18px;padding:7px 12px;background:#ecd9fa;color:#54217d;font:700 14px system-ui;cursor:pointer}
-#pg-lesson1-intro-video video{display:block;width:100%;height:auto;max-height:76dvh;object-fit:contain;background:#171020;border-radius:12px;aspect-ratio:9/16}
+</script><style id="pg-lesson1-inline-player">
+body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art.pg-intro-art{position:relative!important;isolation:isolate}
+.pg-intro-art .pg-intro-player{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#ead9f0;z-index:2;border-radius:12px;display:block}
+.pg-intro-art .pg-intro-player[hidden],.pg-intro-art .pg-intro-play[hidden]{display:none!important}
+.pg-intro-art .pg-intro-play{position:absolute!important;left:50%;top:50%;bottom:auto!important;transform:translate(-50%,-50%)!important;width:clamp(46px,15vw,68px);height:clamp(46px,15vw,68px);border:2px solid white;border-radius:50%;background:#5e2979b8;color:white!important;display:grid;place-items:center;z-index:3;cursor:pointer;box-shadow:0 3px 12px #29134055;padding:0}
+.pg-intro-art .pg-intro-play svg{width:45%;height:45%;margin-left:3px;fill:currentColor}
+.pg-intro-copy{box-sizing:border-box;text-align:center;background:#f9effd;border-radius:12px;padding:5px 6px;margin:0 0 6px;color:#382052;line-height:1.23}
+.pg-intro-copy p{margin:0 0 2px;overflow-wrap:anywhere}
+.pg-intro-copy p:last-of-type{margin:0}
+.pg-intro-copy .pg-intro-zh{font-weight:750;font-size:clamp(14px,4.25vw,19px)}
+.pg-intro-copy .pg-intro-py,.pg-intro-copy .pg-intro-ru{font-size:clamp(11px,3.1vw,15px)}
+.pg-intro-copy .pg-intro-error{font-size:11px;color:#992a44}
+body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-core:has(.pg-intro-copy) .puc-r1-summary{padding:8px 10px}
+@media(max-height:750px){
+body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-core:has(.pg-intro-copy) .puc-r1-summary li{font-size:clamp(12px,3.6vw,15px);margin-block:1px}
+body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-core:has(.pg-intro-copy) .puc-r1-summary p{font-size:12px}
+body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-core:has(.pg-intro-copy) .puc-r1-summary h2{font-size:15px}
+}
 </style><script>
 (()=>{
  const source='./assets/hsk2-about-me/panda-go-hsk2-lesson1-intro.mp4';
- let modal,player;
- function openVideo(){
-   if(!modal){
-     modal=document.createElement('dialog');modal.id='pg-lesson1-intro-video';modal.setAttribute('aria-label','Приветствие Панды');
-     modal.innerHTML='<div class="pg-video-top"><span>🐼 Приветствие Панды</span><button type="button" class="pg-video-close">Закрыть ×</button></div><video controls playsinline preload="none" aria-label="Вступление к уроку О себе"></video>';
-     document.body.append(modal);player=modal.querySelector('video');
-     modal.querySelector('button').addEventListener('click',()=>modal.close());
-     modal.addEventListener('close',()=>{player.pause();});
-   }
-   if(!modal.open)modal.showModal();
-   if(!player.getAttribute('src'))player.src=source;
-   player.currentTime=0;player.play().catch(()=>{});
- }
+ const selector='.puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art';
  function mount(){
-   for(const art of document.querySelectorAll('.puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art,.pg-go-final-cover[data-cover-lesson="1"] .art,main.cover>.about-cover-hero')){
-     if(art.querySelector('.pg-lesson1-intro-trigger'))continue;
-     const button=document.createElement('button');button.type='button';button.className='pg-lesson1-intro-trigger';button.textContent='▶ Приветствие Панды';button.addEventListener('click',openVideo);art.append(button);
-   }
+   const art=document.querySelector(selector);
+   if(!art||art.querySelector('.pg-intro-player'))return;
+   const core=art.parentElement.querySelector('.puc-r1-core');
+   if(!core)return;
+   const copy=document.createElement('section');copy.className='pg-intro-copy';copy.setAttribute('aria-label','Текст приветствия');
+   copy.innerHTML='<p class="pg-intro-zh" lang="zh-Hans">大家好！我叫熊猫。你叫什么名字？</p><p class="pg-intro-py" lang="zh-Latn">Dàjiā hǎo! Wǒ jiào xióngmāo. Nǐ jiào shénme míngzi?</p><p class="pg-intro-ru">Всем привет! Меня зовут Панда. Как тебя зовут?</p><p class="pg-intro-error" role="status" hidden></p>';
+   core.prepend(copy);
+   const error=copy.querySelector('.pg-intro-error');
+   const video=document.createElement('video');video.className='pg-intro-player';video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.preload='none';video.hidden=true;video.setAttribute('aria-label','Приветствие Панды');
+   const play=document.createElement('button');play.type='button';play.className='pg-intro-play';play.setAttribute('aria-label','Воспроизвести приветствие Панды');play.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg>';
+   const fail=()=>{video.pause();video.hidden=true;play.hidden=false;error.textContent='Видео не загрузилось. Нажми Play ещё раз.';error.hidden=false;};
+   play.addEventListener('click',ev=>{
+     ev.preventDefault();ev.stopPropagation();error.hidden=true;
+     if(!video.getAttribute('src'))video.src=source;
+     if(video.ended){video.currentTime=0;}
+     video.hidden=false;video.controls=true;play.hidden=true;
+     video.play().catch(fail);
+   });
+   video.addEventListener('playing',()=>{play.hidden=true;error.hidden=true;});
+   video.addEventListener('pause',()=>{if(!video.ended)play.hidden=false;});
+   video.addEventListener('ended',()=>{video.hidden=true;video.controls=false;play.hidden=false;});
+   video.addEventListener('error',fail);
+   art.classList.add('pg-intro-art');art.append(video,play);
  }
- function boot(){
-   fetch(source,{method:'HEAD',cache:'no-store'}).then(response=>{
-     if(!response.ok||!/^video\/|^application\/octet-stream/i.test(response.headers.get('content-type')||''))return;
-     mount();new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});
-   }).catch(()=>{});
- }
+ function boot(){mount();new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 </script><style id="pg-hsk2-lesson1-cover-fit">
