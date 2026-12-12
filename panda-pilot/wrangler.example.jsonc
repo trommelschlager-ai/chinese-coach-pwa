@@ -8,6 +8,7 @@
   "r2_buckets": [{"binding":"COURSE","bucket_name":"panda-go-hsk1-pilot-private"}],
   "ratelimits": [
     {"name":"LOGIN_LIMITER","namespace_id":"726115","simple":{"limit":5,"period":60}},
-    {"name":"CONTENT_LIMITER","namespace_id":"726116","simple":{"limit":120,"period":60}}
+    {"name":"CONTENT_LIMITER","namespace_id":"726116","simple":{"limit":120,"period":60}},
+    {"name":"CODE_ASSET_LIMITER","namespace_id":"726117","simple":{"limit":360,"period":60}}
   ]
 }

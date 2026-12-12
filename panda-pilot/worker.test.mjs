@@ -15,7 +15,7 @@ function setup(){
  throw Error("unexpected SQL");
  },async run(){if(row.session_hash===a[0])row.session_hash=null;}}}}}},
  COURSE:{async get(k){reads++;return k==="index.html"?{body:"protected",size:9}:null;},async head(k){reads++;return k==="index.html"?{size:9}:null;}},
- LOGIN_LIMITER:{async limit(){return {success:true}}},CONTENT_LIMITER:{async limit(){return {success:true}}}};
+ LOGIN_LIMITER:{async limit(){return {success:true}}},CONTENT_LIMITER:{async limit(){return {success:true}}},CODE_ASSET_LIMITER:{async limit(){return {success:true}}}};
  return {env,row,reads:()=>reads,call:(p,opts)=>worker.fetch(new Request(root+p,opts),env)};
 }
 function post(code= "a".repeat(64),origin=root){return {method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","Origin":origin},body:"code="+code}}
@@ -46,4 +46,22 @@ test("Panda call requires a session and allows framing only by the pilot origin"
   assert.equal(response.headers.get("X-Frame-Options"), "SAMEORIGIN");
   assert.match(response.headers.get("Content-Security-Policy"), /frame-ancestors 'self'/);
   assert.equal(response.headers.get("Cache-Control"), "private, no-store");
+});
+
+test("a burst of scripts uses its own authenticated quota", async () => {
+  const pilot = setup();
+  const script = "/assets/panda-ai-call-pilot-v1.mjs";
+  assert.equal((await pilot.call(script)).status, 401);
+  assert.equal(pilot.reads(), 0);
+  const login = await pilot.call("/login", post());
+  const headers = {Cookie: login.headers.get("Set-Cookie").split(";")[0]};
+  pilot.env.COURSE.get = async () => ({body:"test", size:4});
+  let scriptRequests = 0;
+  pilot.env.CODE_ASSET_LIMITER.limit = async () => ({success: ++scriptRequests <= 130});
+  pilot.env.CONTENT_LIMITER.limit = async () => ({success: true});
+  for (let i = 0; i < 130; i++) assert.equal((await pilot.call(script, {headers})).status, 200);
+  const throttled = await pilot.call(script, {headers});
+  assert.equal(throttled.status, 429);
+  assert.equal(throttled.headers.get("Retry-After"), "60");
+  assert.equal((await pilot.call("/panda-voice-pilot.html", {headers})).status, 200);
 });

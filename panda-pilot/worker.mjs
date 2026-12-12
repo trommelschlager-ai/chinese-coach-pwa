@@ -51,7 +51,7 @@ async function login(request,env,url) {
 async function handler(request,env) {
   const url=new URL(request.url), method=request.method;
   if(url.protocol!=="https:") return reply("HTTPS required",403);
-  if(!env.DB||!env.COURSE||!env.LOGIN_LIMITER||!env.CONTENT_LIMITER) return reply("Service unavailable",503);
+  if(!env.DB||!env.COURSE||!env.LOGIN_LIMITER||!env.CONTENT_LIMITER||!env.CODE_ASSET_LIMITER) return reply("Service unavailable",503);
   if(url.pathname==="/login"){
     if(method==="GET")return reply(loginPage,200,{"Content-Type":"text/html; charset=utf-8"});
     if(method==="POST")return login(request,env,url);
@@ -71,8 +71,12 @@ async function handler(request,env) {
   if(method!=="GET"&&method!=="HEAD")return reply("Method not allowed",405);
   const file=keyFor(url.pathname);
   if(!file)return reply("Not found",404);
-  const limited=await env.CONTENT_LIMITER.limit({key:String(grant.id)});
-  if(!limited.success)return reply("Too many requests",429);
+  // A cold call can load over 100 scripts. Reserve the content quota for
+  // pages, media, and lesson data so loading the UI cannot block navigation.
+  const isCodeAsset = /\.(?:m?js|css)$/i.test(file.key);
+  const limiter = isCodeAsset ? env.CODE_ASSET_LIMITER : env.CONTENT_LIMITER;
+  const limited = await limiter.limit({key: String(grant.id)});
+  if (!limited.success) return reply("Too many requests", 429, {"Retry-After": "60"});
   // Ignore If-Range unless validators are implemented; single ranges only.
   const range=method==="GET"&&!request.headers.has("If-Range")?request.headers.get("Range"):null;
   let obj;
