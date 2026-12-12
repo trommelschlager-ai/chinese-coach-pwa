@@ -1,0 +1,127 @@
+name: Panda Fast Voice V1 benchmark
+on:
+  push:
+    branches: ['experiment/fast-voice-v1-dec12']
+    paths: ['.github/workflows/panda-fast-voice-v1-benchmark.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/panda-bench
+          npm install --prefix /tmp/panda-bench --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/panda-bench/node_modules node_modules
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Compare batch and streamed PCM
+        run: |
+          python3 -m http.server 8765 >/tmp/panda-http.log 2>&1 &
+          cat > .fast-voice-bench.mjs <<'JS'
+          import {chromium} from 'playwright';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const dir='panda-tone-lab-v35/assets/';
+          const original=readFileSync(dir+'panda-phrase-sherpa-worker-v1.js','utf8');
+          // Benchmark-only worker: identical model/config, a different delivery schedule.
+          const start=original.indexOf('self.onmessage=');
+          const end=original.indexOf('async function checkedScript',start);
+          if(start<0||end<0)throw Error('worker source changed');
+          const handler = "let stream=null, rate=16000;\n"+
+            "const drain=()=>{while(recognizer.isReady(stream))recognizer.decode(stream);};\n"+
+            "self.onmessage=({data:d})=>{try{if(d.type==='start'){if(stream)stream.free();stream=recognizer.createStream();rate=d.rate;}else if(d.type==='chunk'){stream.acceptWaveform(rate,d.samples);drain();}else if(d.type==='end'){stream.acceptWaveform(rate,new Float32Array(Math.round(rate*.6)));stream.inputFinished();drain();const text=String(recognizer.getResult(stream)?.text||'').replace(/\\s+/gu,'');stream.free();stream=null;self.postMessage({type:'result',text});}}catch(e){try{stream?.free()}catch{}stream=null;self.postMessage({type:'fatal',code:String(e)})}};\n";
+          writeFileSync(dir+'fast-voice-benchmark-worker.js',original.slice(0,start)+handler+original.slice(end));
+          const browser=await chromium.launch({headless:true});
+          try {
+            const page=await browser.newPage();
+            await page.goto('http://127.0.0.1:8765/');
+            const report=await page.evaluate(async()=>{
+              const root='/panda-tone-lab-v35/assets/';
+              const base=await import(root+'panda-phrase-sherpa-v1.mjs');
+              const {decodeBeginnerRecording}=await import('/assets/panda-ai-beginner-speech-dec11-headset.mjs');
+              const fixtures=[
+                ['你好','assets/panda-live-voice-v2/hello.mp3'],
+                ['很好','assets/panda-live-voice-v2/good.mp3'],
+                ['谢谢','assets/panda-live-voice-v2/thanks.mp3'],
+                ['我是学生','assets/owner-clean-v237/044df5ff04779c7b.mp3'],
+                ['我是老师','assets/panda-lesson2-xiaoxiao-v261/woshilaoshi.mp3'],
+                ['你是学生吗','assets/panda-voice-clips-v365/p084.mp3'],
+                ['不是我是老师','assets/panda-voice-clips-v365/p085.mp3'],
+                ['我不忙','assets/panda-live-voice-bridge-v307/B05.mp3']
+              ];
+              const norm=s=>String(s||'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+              const clips=[];
+              for(const [expected,path] of fixtures){
+                const response=await fetch('/'+path);if(!response.ok)throw Error('fixture missing '+path);
+                const audio=await decodeBeginnerRecording(await response.blob());
+                if(!audio)throw Error('invalid fixture '+path);
+                clips.push({expected,...audio});
+              }
+              let now=performance.now();
+              await base.loadLocalChinese();
+              const batchWarmMs=Math.round(performance.now()-now);
+              const rows=[];
+              try{
+                for(const clip of clips){
+                  now=performance.now();
+                  const r=await base.transcribeLocalChinese(clip.samples,clip.sampleRate);
+                  rows.push({expected:clip.expected,batch:r.text,batchMs:Math.round(performance.now()-now),durationMs:Math.round(clip.duration*1000)});
+                }
+              }finally{base.disposeLocalChinese()}
+              const worker=new Worker(root+'fast-voice-benchmark-worker.js');
+              const wait=type=>new Promise((resolve,reject)=>{
+                const timer=setTimeout(()=>{cleanup();reject(Error(type+' timeout'))},120000);
+                const cleanup=()=>{clearTimeout(timer);worker.removeEventListener('message',onMessage);worker.removeEventListener('error',onError)};
+                const onMessage=e=>{if(e.data?.type==='fatal'){cleanup();reject(Error(e.data.code))}else if(e.data?.type===type){cleanup();resolve(e.data)}};
+                const onError=e=>{cleanup();reject(Error(e.message))};
+                worker.addEventListener('message',onMessage);worker.addEventListener('error',onError);
+              });
+              now=performance.now();
+              try{
+                await wait('ready');
+                const streamWarmMs=Math.round(performance.now()-now);
+                for(let k=0;k<clips.length;k++){
+                  const clip=clips[k],row=rows[k],rate=clip.sampleRate,block=Math.round(rate*.32);
+                  worker.postMessage({type:'start',rate});
+                  const begin=performance.now();
+                  for(let i=0;i<clip.samples.length;i+=block){
+                    const chunk=clip.samples.slice(i,i+block);
+                    const target=begin+(i+chunk.length)*1000/rate;
+                    await new Promise(resolve=>setTimeout(resolve,Math.max(0,target-performance.now())));
+                    worker.postMessage({type:'chunk',samples:chunk},[chunk.buffer]);
+                  }
+                  const reply=wait('result');const ended=performance.now();
+                  worker.postMessage({type:'end'});
+                  const r=await reply;
+                  row.stream=r.text;row.streamMs=Math.round(performance.now()-ended);
+                  row.batchExact=norm(row.batch)===norm(row.expected);
+                  row.streamExact=norm(row.stream)===norm(row.expected);
+                  row.same=norm(row.batch)===norm(row.stream);
+                }
+                return {batchWarmMs,streamWarmMs,rows};
+              }finally{worker.terminate()}
+            });
+            console.log(JSON.stringify(report,null,2));
+            const rows=report.rows;
+            const median=values=>{const a=[...values].sort((x,y)=>x-y);return (a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2;};
+            const batchExact=rows.filter(r=>r.batchExact).length,streamExact=rows.filter(r=>r.streamExact).length;
+            const summary={batchExact,streamExact,total:rows.length,batchMedianMs:median(rows.map(r=>r.batchMs)),streamMedianMs:median(rows.map(r=>r.streamMs))};
+            console.log('SUMMARY '+JSON.stringify(summary));
+            writeFileSync('fast-voice-benchmark.json',JSON.stringify({...report,summary},null,2));
+            if(rows.length!==8||rows.some(r=>!Number.isFinite(r.streamMs)))throw Error('incomplete benchmark');
+            if(rows.some(r=>r.batchExact&&!r.streamExact))throw Error('streaming lost a correct baseline recognition');
+            if(summary.streamMedianMs>=summary.batchMedianMs)throw Error('no median latency improvement');
+          }finally{await browser.close()}
+          JS
+          node .fast-voice-bench.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-voice-benchmark
+          path: fast-voice-benchmark.json
