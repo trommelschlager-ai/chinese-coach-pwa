@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panda Fast Voice V3 — эксперимент</title>
+<style>:root{color-scheme:dark;font:16px system-ui;background:#101923;color:#f6e3bd}body{max-width:480px;margin:auto;padding:20px}button{font:inherit;border:1px solid #be9d56;background:#243545;color:#fff;border-radius:12px;padding:12px;width:100%;margin:5px 0}button:disabled{opacity:.5}#speak{background:#205a40}pre{white-space:pre-wrap;overflow-wrap:anywhere}#heard{font-size:32px}canvas{width:100%;height:120px;background:#192736;border-radius:12px}</style></head>
+<body><h1>🐼 Fast Voice V3</h1><p>Эксперимент: распознавание во время речи, затем независимая проверка контура голоса. Оценка тонов пока не выставляется.</p>
+<p id="state" data-phase="idle" role="status">Подготовь модель.</p>
+<button id="prepare">Подготовить распознавание</button><button id="speak" disabled>🎙 Говорить</button><button id="stop" disabled>Стоп</button>
+<h2 id="heard" lang="zh">—</h2><canvas id="pitch" width="640" height="180"></canvas><p id="tone">Контур голоса: —</p><pre id="report"></pre>
+<p>Микрофон используется только после нажатия. Аудио не сохраняется и не отправляется на сервер. Модель загружается один раз в текущей вкладке.</p>
+<script type="module">
+import {createCallToneCapture} from './assets/panda-ai-call-tone-capture-dec11-fast.mjs?v=1';
+const $=id=>document.getElementById(id),state=(phase,message)=>{$('state').dataset.phase=phase;$('state').textContent=message};
+let worker=null,warm=false,warmTimer=0,serial=0,active=null;
+const worklet="class Capture extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(5120);this.n=0;this.done=false;this.port.onmessage=e=>{if(e.data==='flush'&&!this.done){this.done=true;this.emit();this.port.postMessage({done:true})}}}emit(){if(!this.n)return;const samples=this.b.slice(0,this.n);this.n=0;this.port.postMessage({samples},[samples.buffer])}process(inputs){if(this.done)return true;const a=inputs[0]?.[0];if(a)for(const x of a){this.b[this.n++]=x;if(this.n===this.b.length)this.emit()}return true}}registerProcessor('panda-stream-pcm',Capture)";
+function dispose(s){clearTimeout(s.limit);clearTimeout(s.flushTimer);clearTimeout(s.recognitionTimer);clearTimeout(s.toneTimer);try{s.node?.disconnect();s.source?.disconnect();s.mute?.disconnect()}catch{}s.stream?.getTracks().forEach(t=>t.stop());s.context?.close().catch(()=>{});}
+function fail(message){const s=active;active=null;if(s){worker?.postMessage({type:'cancel',id:s.id});dispose(s);}toneCapture.reset();state('error',message);$('speak').disabled=!warm;$('stop').disabled=true;}
+function draw(points){const canvas=$('pitch'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);if(!points?.length)return;ctx.strokeStyle='#62a8ff';ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<points.length;i++){const [x,y]=points[i],px=12+x*(canvas.width-24),py=canvas.height/2-y*5;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.stroke()}
+const toneCapture=createCallToneCapture({onChange:r=>{
+ const s=active;if(!s||s.phase!=='tone'||!['measured','unavailable'].includes(r.status))return;
+ clearTimeout(s.toneTimer);const points=r.pitch||[];draw(points);
+ $('tone').textContent=r.status==='measured'?'Контур голоса измерен; оценка не выставлена.':'Контур недоступен: '+(r.reason||'');
+ $('report').textContent=JSON.stringify({...s.report,toneMs:Math.round(performance.now()-s.toneStart),toneStatus:r.status,pitchPoints:points.length,measuredSyllables:(r.syllables||[]).filter(x=>x.runs?.length).length,grade:r.grade??null},null,2);
+ active=null;dispose(s);state('ready','Готово. Можно повторить.');$('speak').disabled=!warm;
+}});
+function engineFailed(message){clearTimeout(warmTimer);warm=false;worker?.terminate();worker=null;$('prepare').disabled=false;fail(message);}
+$('prepare').onclick=()=>{
+ if(worker||active)return;$('prepare').disabled=true;state('warming','Подготовка модели…');const t=performance.now();
+ try{worker=new Worker('./panda-tone-lab-v35/assets/panda-fast-voice-v3-worker.js');warmTimer=setTimeout(()=>engineFailed('Модель не загрузилась.'),120000);
+ worker.onerror=()=>engineFailed('Ошибка движка.');
+ worker.onmessage=({data:d})=>{
+ if(d.type==='fatal'){engineFailed(d.code||'Ошибка движка.');return}
+ if(d.type==='ready'){clearTimeout(warmTimer);warm=true;toneCapture.warm();state('prepared','Модель готова. '+Math.round(performance.now()-t)+' мс');$('speak').disabled=false;return}
+ const s=active;if(!s||d.id!==s.id)return;
+ if(d.type==='error'){fail(d.code||'Ошибка распознавания.');return}
+ if(d.type!=='result'||s.phase!=='recognition')return;
+ clearTimeout(s.recognitionTimer);
+ const text=String(d.text||'').trim();if(!text){fail('Слова не распознаны. Повтори фразу.');return}
+ $('heard').textContent=text;
+ const size=s.parts.reduce((n,a)=>n+a.length,0),samples=new Float32Array(size);let at=0;
+ for(const a of s.parts){samples.set(a,at);at+=a.length} s.parts=[];
+ s.report={text,chunks:s.chunks,recognitionMs:Math.round(performance.now()-s.ended),durationMs:Math.round(size/16)};
+ s.phase='tone';s.toneStart=performance.now();state('tone','Слова распознаны. Измеряю контур.');$('report').textContent=JSON.stringify(s.report,null,2);
+ s.toneTimer=setTimeout(()=>fail('Истекло время измерения контура.'),22000);
+ toneCapture.fromSamples({samples,sampleRate:16000,duration:size/16000},text);
+ };
+ }catch{engineFailed('Движок недоступен.')}
+};
+function stop(s){if(active!==s||s.phase!=='listening')return;s.phase='flushing';clearTimeout(s.limit);$('stop').disabled=true;s.node.port.postMessage('flush');s.flushTimer=setTimeout(()=>fail('Не удалось завершить запись.'),1200)}
+function end(s){if(active!==s||s.phase!=='flushing')return;clearTimeout(s.flushTimer);dispose(s);s.phase='recognition';s.ended=performance.now();state('recognition','Завершаю распознавание…');worker.postMessage({type:'end',id:s.id});s.recognitionTimer=setTimeout(()=>engineFailed('Истекло время распознавания.'),12000)}
+$('speak').onclick=async()=>{
+ if(active||!warm)return;
+ const s={id:++serial,phase:'opening',parts:[],chunks:0,voice:false,silent:0};active=s;$('speak').disabled=true;$('stop').disabled=true;$('heard').textContent='—';$('report').textContent='';draw([]);$('tone').textContent='Контур голоса: —';toneCapture.reset();toneCapture.warm();state('opening','Подключаю микрофон…');
+ try{
+ const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:false,autoGainControl:true}});
+ if(active!==s){stream.getTracks().forEach(t=>t.stop());return}
+ s.stream=stream;s.context=new AudioContext({sampleRate:16000});
+ if(s.context.sampleRate!==16000)throw Error('Устройство не поддерживает поток 16 кГц.');
+ const url=URL.createObjectURL(new Blob([worklet],{type:'text/javascript'}));
+ try{await s.context.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+ if(active!==s){dispose(s);return}
+ s.source=s.context.createMediaStreamSource(stream);s.node=new AudioWorkletNode(s.context,'panda-stream-pcm');s.mute=s.context.createGain();s.mute.gain.value=0;
+ s.node.port.onmessage=({data:d})=>{
+ if(active!==s)return;if(d.done){end(s);return}
+ if(!['listening','flushing'].includes(s.phase)||!d.samples?.length)return;
+ const a=d.samples;s.parts.push(a);s.chunks++;
+ const copy=a.slice();worker.postMessage({type:'chunk',id:s.id,samples:copy},[copy.buffer]);
+ let energy=0;for(const x of a)energy+=x*x;const rms=Math.sqrt(energy/a.length);
+ if(rms>=.004){s.voice=true;s.silent=0}else if(s.voice)s.silent+=a.length;
+ if(s.voice&&s.silent>=16000*1.1)stop(s);
+ };
+ worker.postMessage({type:'start',id:s.id,rate:16000});
+ s.phase='listening';state('listening','🔴 Слушаю. Говори по-китайски.');$('stop').disabled=false;
+ s.source.connect(s.node);s.node.connect(s.mute);s.mute.connect(s.context.destination);await s.context.resume();
+ if(active===s&&s.phase==='listening')s.limit=setTimeout(()=>stop(s),9000);
+ }catch(e){if(active===s)fail(e.message||'Микрофон недоступен.')}
+};
+$('stop').onclick=()=>{if(active)stop(active)};
+window.addEventListener('pagehide',()=>{const s=active;active=null;if(s)dispose(s);toneCapture.reset();toneCapture.discardWarm();worker?.terminate();});
+</script></body></html>
