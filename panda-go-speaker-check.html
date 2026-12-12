@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panda Go — проверка динамика</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:16px;background:#100f1e;color:#faf4ff;font:16px/1.45 system-ui,sans-serif}main{width:min(100%,460px);padding:21px;border:1px solid #655179;border-radius:24px;background:#21192f}h1{margin:0;font-size:1.55rem}p{margin:.6em 0}.muted{color:#dacbe6}.clip{font-size:1.2rem;font-weight:650}button{display:block;width:100%;text-align:left;min-height:48px;margin-top:10px;padding:11px 13px;border:1px solid #9677b7;border-radius:13px;color:#fff;background:#513371;font:inherit;font-weight:650}button:disabled{opacity:.52}button:focus-visible{outline:3px solid #fbcdf6;outline-offset:2px}#status{min-height:2.8em;color:#f5d6a6}small{display:block;margin-top:12px;color:#dacbe6}
+</style></head><body><main>
+<h1>🐼 Проверка звука Панды</h1>
+<p class="muted">Одна и та же запись три раза. Слушай через динамик, громкость не меняй. Говорить не нужно.</p>
+<p class="clip"><span lang="zh">非常好。</span> · Очень хорошо.</p>
+<button id="before" type="button">1. До включения микрофона</button>
+<button id="held" type="button" disabled>2. С включённым микрофоном</button>
+<button id="after" type="button" disabled>3. После отключения микрофона</button>
+<p id="status" role="status" aria-live="polite">Начни с первой кнопки.</p>
+<small>Микрофон нужен только для проверки режима динамика. Страница не записывает и не отправляет твой голос. Распознавание не включается.</small>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id), before=$('before'), held=$('held'), after=$('after'), output=$('status');
+const src='./assets/panda-ai-voice-20261129/PA-20261129-001.mp3';
+const audio=new Audio(src);
+audio.preload='auto';audio.playbackRate=1;audio.volume=1;
+let lease=null,busy=false,phase=0,epoch=0,done=null;
+function sync(){
+ before.disabled=busy;
+ held.disabled=busy||phase!==1;
+ after.disabled=busy||phase!==2;
+}
+function release(){lease?.getTracks().forEach(t=>t.stop());lease=null;}
+function interrupt(){
+ ++epoch;audio.pause();done?.(false);release();busy=false;phase=0;sync();
+ output.textContent='Проверка остановлена. Можно начать заново.';
+}
+function playback(){
+ return new Promise(resolve=>{
+  const timer=setTimeout(()=>{audio.pause();finish(false)},5500);
+  function finish(ok){clearTimeout(timer);audio.onended=audio.onerror=null;done=null;resolve(ok);}
+  done=finish;audio.onended=()=>finish(true);audio.onerror=()=>finish(false);
+  try{audio.currentTime=0;audio.play().catch(()=>finish(false));}catch{finish(false);}
+ });
+}
+async function run(step){
+ if(busy)return;
+ busy=true;sync();const token=++epoch;
+ try{
+  if(step===1||step===3)release();
+  if(step===2){
+   if(!navigator.mediaDevices?.getUserMedia)throw Error('no-microphone');
+   output.textContent='Открываю микрофон на время реплики…';
+   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:false},autoGainControl:{ideal:true},channelCount:{ideal:1}}});
+   if(token!==epoch||document.hidden){stream.getTracks().forEach(t=>t.stop());return;}
+   lease=stream;
+  }
+  output.textContent=step===2?'Микрофон включён, запись голоса не ведётся.':'Микрофон выключен.';
+  const ok=await playback();
+  if(token!==epoch)return;
+  if(!ok){if(step===2)release();output.textContent='Звук не запустился. Нажми эту кнопку ещё раз.';return;}
+  phase=step;
+  output.textContent=step===1?'Теперь нажми вторую кнопку.':step===2?'Теперь нажми третью кнопку.':'Готово. На каком шаге голос стал глуше?';
+ }catch{
+  if(token!==epoch)return;
+  release();output.textContent='Не удалось открыть микрофон. Проверь разрешение сайта в Chrome.';
+ }finally{if(token===epoch){if(step===2)release();busy=false;sync();}}
+}
+before.onclick=()=>run(1);held.onclick=()=>run(2);after.onclick=()=>run(3);
+window.addEventListener('pagehide',interrupt);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();});
+</script></body></html>
