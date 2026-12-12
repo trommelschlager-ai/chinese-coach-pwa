@@ -74,7 +74,7 @@ async function ask(path,key,signal,body){
   try{data=await res.json();}catch(err){if(res.ok||abort.signal.aborted)throw err;}
   if(!res.ok){
    const label=new Map([['UNAUTHORIZED','Код не подошёл.'],['LIMIT','Лимит теста закончился.'],['AUDIO_TOO_SHORT_OR_QUIET','Запись слишком короткая или тихая.']]).get(data?.error);
-   throw Object.assign(Error(label||'iFLYTEK не ответил.'),{pilotReason:label||('ошибка сервиса HTTP '+res.status)});
+   throw Object.assign(Error(label||'iFLYTEK не ответил.'),{pilotReason:label||('ошибка сервиса HTTP '+res.status),pilotCode:data?.error});
   }
   if(!data||typeof data!=='object')throw new Error('Некорректный ответ iFLYTEK.');
   return data;
@@ -84,7 +84,12 @@ async function ask(path,key,signal,body){
   throw Object.assign(Error('Не удалось получить ответ iFLYTEK.'),{pilotReason:err instanceof SyntaxError?'нечитаемый ответ сервиса':'сбой соединения или ответа'});
  }finally{clearTimeout(timer);signal?.removeEventListener('abort',relay);}
 }
-export async function checkCloudPilot(key,signal){await ask('status',key,signal);}
+export async function checkCloudPilot(key,signal){
+ const status=await ask('status',key,signal);
+ if(Number.isFinite(status.remaining)&&status.remaining<=0){
+  throw Object.assign(Error('Лимит iFLYTEK закончился. Можно ответить текстом или выбрать «Только на устройстве» (около 38 МБ при первой загрузке).'),{pilotCode:'LIMIT'});
+ }
+}
 export async function cloudPilotTranscript(record,key,signal){
  const data=await ask('transcribe',key,signal,pcmBytes(record));
  return localTranscript(data.text);

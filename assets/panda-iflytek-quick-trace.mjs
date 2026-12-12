@@ -1,4 +1,4 @@
-import * as base from './panda-iflytek-quick-transport.mjs?v=1';
+import * as base from './panda-iflytek-quick-transport.mjs?v=2';
 import {createTurnTiming} from './panda-call-timing-v1.mjs?v=1';
 const trace=createTurnTiming();
 export const checkCloudPilot=base.checkCloudPilot;

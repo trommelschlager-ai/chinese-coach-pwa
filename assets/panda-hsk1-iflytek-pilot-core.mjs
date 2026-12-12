@@ -1113,7 +1113,18 @@ async function startLocalCallVoice(auto=false){
     diag.recording=recording;
     const cloudStarted=performance.now();
     try{text=await cloudPilotTranscript(recording,cloudKey,session.request.signal);if(text)recognizer='iFLYTEK';diag.cloud=text?'вернул текст':'вернул пустой текст';}
-    catch(e){diag.cloud=e?.pilotReason||'ошибка запроса';}
+    catch(e){
+     diag.cloud=e?.pilotReason||'ошибка запроса';
+     if(e?.pilotCode==='LIMIT'&&location.pathname.endsWith('/panda-go-hsk1-iflytek-quick-pilot.html')&&localCallTask===session&&!session.request.signal.aborted){
+      // A hard quota failure is not a recognition failure. Do not hide it behind a model download.
+      localCallTask=null;cloudKey='';showPilotFailure(diag);
+      const dialog=$('cloud-pilot-consent');
+      const message='Лимит iFLYTEK закончился. Можно ответить текстом или выбрать «Только на устройстве» (первая загрузка около 38 МБ).';
+      note(message);$('cloud-pilot-status').textContent=message;
+      if(!dialog.open)dialog.showModal();
+      return;
+     }
+    }
     diag.cloud+=' ('+Math.round(performance.now()-cloudStarted)+' мс)';
     if(localCallTask!==session||session.request.signal.aborted)return;
     if(!text){
