@@ -44,11 +44,48 @@ $('prepare').onclick=()=>{
  };
  }catch{engineFailed('Движок недоступен.')}
 };
+// Keep 240 ms pre-roll and 250 ms trailing context for speech recognition.
+ // Original microphone PCM remains untouched for tone analysis.
+ function sendFrames(s,frames){
+  const size=frames.reduce((n,x)=>n+x.length,0);
+  if(!size)return;
+  const pcm=new Float32Array(size);let at=0;
+  for(const f of frames){pcm.set(f,at);at+=f.length;}
+  for(let i=0;i<size;i+=5120){
+   const chunk=pcm.slice(i,i+5120);
+   worker.postMessage({type:'chunk',id:s.id,samples:chunk},[chunk.buffer]);
+  }
+ }
+ function feedSpeech(s,a){
+  const out=[];
+  for(let i=0;i<a.length;i+=320){
+   const frame=a.slice(i,i+320);
+   let sum=0;for(const x of frame)sum+=x*x;
+   const voiced=Math.sqrt(sum/frame.length)>=.0012;
+   if(!s.asrStarted){
+    s.pre.push(frame);
+    let count=s.pre.reduce((n,x)=>n+x.length,0);
+    while(s.pre.length>1&&count-s.pre[0].length>=4160){count-=s.pre.shift().length}
+    if(voiced){s.asrStarted=true;out.push(...s.pre);s.pre=[];}
+   }else if(voiced){
+    out.push(...s.pending,frame);s.pending=[];
+   }else s.pending.push(frame);
+  }
+  sendFrames(s,out);
+ }
+ function finishSpeech(s){
+  let remain=4000;const out=[];
+  for(const f of s.pending){
+   if(remain<=0)break;
+   const n=Math.min(remain,f.length);out.push(f.subarray(0,n));remain-=n;
+  }
+  sendFrames(s,out);s.pending=[];s.pre=[];
+ }
 function stop(s){if(active!==s||s.phase!=='listening')return;s.phase='flushing';clearTimeout(s.limit);$('stop').disabled=true;s.node.port.postMessage('flush');s.flushTimer=setTimeout(()=>fail('Не удалось завершить запись.'),1200)}
-function end(s){if(active!==s||s.phase!=='flushing')return;clearTimeout(s.flushTimer);dispose(s);s.phase='recognition';s.ended=performance.now();state('recognition','Завершаю распознавание…');worker.postMessage({type:'end',id:s.id});s.recognitionTimer=setTimeout(()=>engineFailed('Истекло время распознавания.'),12000)}
+function end(s){if(active!==s||s.phase!=='flushing')return;clearTimeout(s.flushTimer);dispose(s);s.phase='recognition';s.ended=performance.now();state('recognition','Завершаю распознавание…');finishSpeech(s);worker.postMessage({type:'end',id:s.id});s.recognitionTimer=setTimeout(()=>engineFailed('Истекло время распознавания.'),12000)}
 $('speak').onclick=async()=>{
  if(active||!warm)return;
- const s={id:++serial,phase:'opening',parts:[],chunks:0,voice:false,silent:0};active=s;$('speak').disabled=true;$('stop').disabled=true;$('heard').textContent='—';$('report').textContent='';draw([]);$('tone').textContent='Контур голоса: —';toneCapture.reset();toneCapture.warm();state('opening','Подключаю микрофон…');
+ const s={id:++serial,phase:'opening',parts:[],chunks:0,voice:false,silent:0,asrStarted:false,pre:[],pending:[]};active=s;$('speak').disabled=true;$('stop').disabled=true;$('heard').textContent='—';$('report').textContent='';draw([]);$('tone').textContent='Контур голоса: —';toneCapture.reset();toneCapture.warm();state('opening','Подключаю микрофон…');
  try{
  const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:false,autoGainControl:true}});
  if(active!==s){stream.getTracks().forEach(t=>t.stop());return}
@@ -62,7 +99,7 @@ $('speak').onclick=async()=>{
  if(active!==s)return;if(d.done){end(s);return}
  if(!['listening','flushing'].includes(s.phase)||!d.samples?.length)return;
  const a=d.samples;s.parts.push(a);s.chunks++;
- const copy=a.slice();worker.postMessage({type:'chunk',id:s.id,samples:copy},[copy.buffer]);
+ feedSpeech(s,a);
  let energy=0;for(const x of a)energy+=x*x;const rms=Math.sqrt(energy/a.length);
  if(rms>=.004){s.voice=true;s.silent=0}else if(s.voice)s.silent+=a.length;
  if(s.voice&&s.silent>=16000*1.1)stop(s);
