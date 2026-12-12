@@ -1,0 +1,21 @@
+name: Panda Go iFLYTEK tail timing
+on:
+  push:
+    branches: [experiment/panda-go-iat-stream]
+    paths: ['qa/panda-go-tail/**', '.github/workflows/panda-go-iat-tail-qa.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: panda-iat-test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node --test qa/panda-go-tail/panda-iat-tail.test.mjs
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - run: node qa/panda-go-tail/live.mjs
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
