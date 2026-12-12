@@ -23,11 +23,16 @@ async function signed(env){
  const credentials='api_key="'+env.PANDA_IAT_API_KEY+'", algorithm="hmac-sha256", headers="host date request-line", signature="'+sig+'"';
  return 'https://'+host+path+'?'+new URLSearchParams({authorization:b64(enc.encode(credentials)),date,host});
 }
-async function recognize(env,pcm){
- const upstream=await fetch(await signed(env),{headers:{Upgrade:'websocket'},redirect:'manual',signal:AbortSignal.timeout(8000)});
+async function recognize(env,pcm,timing){
+ const signStart=performance.now();
+ const href=await signed(env);
+ timing.sign=performance.now()-signStart;
+ const dialStart=performance.now();
+ const upstream=await fetch(href,{headers:{Upgrade:'websocket'},redirect:'manual',signal:AbortSignal.timeout(8000)});
+ timing.connect=performance.now()-dialStart;
  const ws=upstream.webSocket;if(!ws)throw Error('VENDOR_CONNECTION');
  return new Promise((resolve,reject)=>{
-  const parts=new Map();let finished=false,timer;
+  const parts=new Map();let finished=false,timer,firstSent=null,lastSent=null;
   const finish=(err,text)=>{if(finished)return;finished=true;clearTimeout(timer);try{ws.close(1000,'done')}catch{};if(err)reject(err);else resolve(text)};
   timer=setTimeout(()=>finish(Error('VENDOR_TIMEOUT')),15000);
   ws.addEventListener('error',()=>finish(Error('VENDOR_CONNECTION')));
@@ -37,7 +42,10 @@ async function recognize(env,pcm){
    const frame=JSON.parse(e.data);
    if(frame.code!==0){finish(Error('VENDOR_REJECTED'));return;}
    collect(parts,frame.data?.result);
-   if(frame.data?.status===2)finish(null,[...parts].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('').trim().slice(0,500));
+   if(frame.data?.status===2){
+    if(lastSent!==null)timing.final=performance.now()-lastSent;
+    finish(null,[...parts].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('').trim().slice(0,500));
+   }
   }catch{finish(Error('VENDOR_RESPONSE'));}});
   try{ws.accept()}catch{finish(Error('VENDOR_CONNECTION'));return;}
   (async()=>{try{
@@ -45,9 +53,10 @@ async function recognize(env,pcm){
    for(let i=0;i<pcm.length&&!finished;i+=1280){
     const frame={data:{status:i===0?0:1,format,encoding:'raw',audio:b64(pcm.subarray(i,i+1280))}};
     if(i===0)Object.assign(frame,{common:{app_id:env.PANDA_IAT_APP_ID},business:{language:'zh_cn',domain:'iat',accent:'mandarin',dwa:'wpgs'}});
+    if(firstSent===null)firstSent=performance.now();
     ws.send(JSON.stringify(frame));await new Promise(r=>setTimeout(r,40));
    }
-   if(!finished)ws.send(JSON.stringify({data:{status:2,format,encoding:'raw',audio:''}}));
+   if(!finished){lastSent=performance.now();timing.frames=lastSent-firstSent;ws.send(JSON.stringify({data:{status:2,format,encoding:'raw',audio:''}}));}
   }catch{finish(Error('VENDOR_CONNECTION'));}})();
  });
 }
@@ -79,16 +88,22 @@ async function route(req,env){
  const streaming=u.pathname==='/api/transcribe-stream';
  if((u.pathname!=='/api/transcribe'&&!streaming)||req.method!=='POST')return json({error:'METHOD'},405);
  if(req.headers.get('content-type')!=='application/octet-stream'||req.headers.get('x-panda-consent')!=='yes')return json({error:'CONSENT_OR_FORMAT'},400);
+ const receive=performance.now();
  const pcm=streaming?null:await readPCM(req);if(!streaming&&!pcm)return json({error:'AUDIO_TOO_SHORT_OR_QUIET'},400);
+ const timing={receive:performance.now()-receive};
+ const quotaAt=performance.now();
  const reserve=await quota.fetch('https://quota.internal/reserve',{method:'POST'});
+ timing.quota=performance.now()-quotaAt;
  if(!reserve.ok)return json({error:reserve.status===429?'LIMIT':'QUOTA'},reserve.status===429?429:503);
  const {remaining}=await reserve.json();
  try{
   const text=streaming?await streamToVendor(req,env,{collect,open:async signal=>{
    const r=await fetch(await signed(env),{headers:{Upgrade:'websocket'},redirect:'manual',signal:AbortSignal.any([signal,AbortSignal.timeout(8000)])});
    return r.webSocket;
-  }}):await recognize(env,pcm);
-  return json({text,remaining,engine:'iflytek'});
+  }}):await recognize(env,pcm,timing);
+  const out=json({text,remaining,engine:'iflytek'});
+  if(!streaming)out.headers.set('Server-Timing',Object.entries(timing).filter(([,ms])=>Number.isFinite(ms)&&ms>=0).map(([name,ms])=>name+';dur='+ms.toFixed(1)).join(', '));
+  return out;
  }
  catch(e){const code=String(e.message);if(code.startsWith('AUDIO_'))return json({error:code,remaining},400);return json({error:code.startsWith('VENDOR_')?code:'VENDOR_CONNECTION',remaining},502);}
 }
@@ -98,7 +113,7 @@ export default {async fetch(req,env){
  const origin=req.headers.get('origin');
  if(!api||!origin||origin===u.origin)return route(req,env);
  if(origin!==chatOrigin)return json({error:'ORIGIN'},403);
- const cors={'Access-Control-Allow-Origin':chatOrigin,'Vary':'Origin'};
+ const cors={'Access-Control-Allow-Origin':chatOrigin,'Vary':'Origin','Access-Control-Expose-Headers':'Server-Timing'};
  if(req.method==='OPTIONS'){
   const requested=req.headers.get('Access-Control-Request-Method');
   if(requested!==(u.pathname==='/api/status'?'GET':'POST'))return json({error:'METHOD'},405);

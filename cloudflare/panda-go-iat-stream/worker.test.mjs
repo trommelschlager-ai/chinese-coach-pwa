@@ -45,3 +45,24 @@ test('only exact course origin can preflight and only authorized status is reada
  const unauthorized=await w.fetch(req('/api/status',{headers:{origin}}),cfg);
  assert.equal(unauthorized.status,403);assert.equal(unauthorized.headers.get('Access-Control-Allow-Origin'),origin);
 });
+
+test('separates first and second connection time from paced upload and final result',async()=>{
+ const saved=globalThis.fetch; let opens=0;
+ class Fake extends EventTarget {
+  accept(){} close(){}
+  send(raw){const f=JSON.parse(raw);if(f.data.status===2)setTimeout(()=>this.dispatchEvent(new MessageEvent('message',{data:JSON.stringify({code:0,data:{status:2,result:{sn:1,ws:[{cw:[{w:'你好。'}]}]}}})})),65);}
+ }
+ globalThis.fetch=async()=>{await new Promise(r=>setTimeout(r,++opens===1?240:30));return {webSocket:new Fake()};};
+ try{
+  const sample=new Uint8Array(32000).fill(12), rows=[];
+  for(let n=1;n<=2;n++){
+   const out=await w.fetch(req('/api/transcribe',{method:'POST',headers:{authorization:'Bearer '+cfg.OWNER_ACCESS_CODE,'Content-Type':'application/octet-stream','X-Panda-Consent':'yes',origin:'https://trommelschlager-ai.github.io'},body:sample}),cfg);
+   assert.equal(out.status,200);assert.equal((await out.json()).text,'你好。');
+   assert.equal(out.headers.get('access-control-expose-headers'),'Server-Timing');
+   const measures=Object.fromEntries(out.headers.get('Server-Timing').split(', ').map(v=>{const [key,ms]=v.split(';dur=');return [key,Number(ms)];}));
+   for(const stage of ['receive','quota','sign','connect','frames','final'])assert.ok(measures[stage]>=0,stage);
+   assert.ok(measures.frames>=900);assert.ok(measures.final>=45);rows.push(measures);
+  }
+  assert.ok(rows[0].connect-rows[1].connect>=125);console.log('simulated timings '+JSON.stringify(rows));
+ }finally{globalThis.fetch=saved;}
+});
