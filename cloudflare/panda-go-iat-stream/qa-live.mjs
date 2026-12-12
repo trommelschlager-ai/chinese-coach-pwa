@@ -1,3 +1,4 @@
+// Benchmarks only two existing lesson clips, never learner recordings.
 import http2 from 'node:http2';
 import {execFileSync} from 'node:child_process';
 import {setTimeout as sleep} from 'node:timers/promises';
