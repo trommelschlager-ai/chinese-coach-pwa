@@ -240,4 +240,41 @@ $('#back').onclick=()=>{
  }
  move(previous);
 };n.onclick=()=>{const p=pages[state.index];if(p.t==='result'){location.href=map;return}if(n.disabled)return;if(['cover','rule','call'].includes(p.t))mark('viewed');move(state.index+1)};document.addEventListener('DOMContentLoaded',render,{once:true});
+</script><style>
+.pg-lesson1-intro-trigger{position:absolute!important;bottom:18px;left:50%;transform:translateX(-50%);z-index:4;border:1px solid #fff8;border-radius:24px;background:#7429ad;color:white!important;font:700 14px system-ui;padding:10px 17px;white-space:nowrap;box-shadow:0 3px 10px #29134045;cursor:pointer}
+#pg-lesson1-intro-video{position:fixed;inset:0;margin:auto;padding:10px;border:0;border-radius:20px;background:#faf0ff;color:#291340;width:min(92vw,410px);max-height:94dvh;box-sizing:border-box;overflow:auto}
+#pg-lesson1-intro-video::backdrop{background:#160c21cc}
+#pg-lesson1-intro-video .pg-video-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font:700 14px system-ui}
+#pg-lesson1-intro-video .pg-video-close{border:0;border-radius:18px;padding:7px 12px;background:#ecd9fa;color:#54217d;font:700 14px system-ui;cursor:pointer}
+#pg-lesson1-intro-video video{display:block;width:100%;height:auto;max-height:76dvh;object-fit:contain;background:#171020;border-radius:12px;aspect-ratio:9/16}
+</style><script>
+(()=>{
+ const source='./assets/hsk2-about-me/panda-go-hsk2-lesson1-intro.mp4';
+ let modal,player;
+ function openVideo(){
+   if(!modal){
+     modal=document.createElement('dialog');modal.id='pg-lesson1-intro-video';modal.setAttribute('aria-label','Приветствие Панды');
+     modal.innerHTML='<div class="pg-video-top"><span>🐼 Приветствие Панды</span><button type="button" class="pg-video-close">Закрыть ×</button></div><video controls playsinline preload="none" aria-label="Вступление к уроку О себе"></video>';
+     document.body.append(modal);player=modal.querySelector('video');
+     modal.querySelector('button').addEventListener('click',()=>modal.close());
+     modal.addEventListener('close',()=>{player.pause();});
+   }
+   if(!modal.open)modal.showModal();
+   if(!player.getAttribute('src'))player.src=source;
+   player.currentTime=0;player.play().catch(()=>{});
+ }
+ function mount(){
+   for(const art of document.querySelectorAll('.puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art,.pg-go-final-cover[data-cover-lesson="1"] .art,main.cover>.about-cover-hero')){
+     if(art.querySelector('.pg-lesson1-intro-trigger'))continue;
+     const button=document.createElement('button');button.type='button';button.className='pg-lesson1-intro-trigger';button.textContent='▶ Приветствие Панды';button.addEventListener('click',openVideo);art.append(button);
+   }
+ }
+ function boot(){
+   fetch(source,{method:'HEAD',cache:'no-store'}).then(response=>{
+     if(!response.ok||!/^video\/|^application\/octet-stream/i.test(response.headers.get('content-type')||''))return;
+     mount();new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});
+   }).catch(()=>{});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+})();
 </script></body></html>
