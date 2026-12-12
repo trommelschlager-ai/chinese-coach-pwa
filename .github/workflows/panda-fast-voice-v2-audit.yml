@@ -1,0 +1,77 @@
+name: Panda Fast Voice V2 microphone and startup audit
+on:
+  push:
+    branches: ['experiment/fast-voice-v1-dec12']
+    paths: ['.github/workflows/panda-fast-voice-v2-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  microphone-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare browser and reference microphone
+        run: |
+          mkdir -p /tmp/panda-bench
+          npm install --prefix /tmp/panda-bench --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/panda-bench/node_modules node_modules
+          ./node_modules/.bin/playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          ffmpeg -hide_banner -loglevel error -y -i assets/owner-clean-v237/044df5ff04779c7b.mp3 -af "adelay=800:all=1,apad" -t 7 -ar 48000 -ac 1 -c:a pcm_s16le /tmp/panda-reference-mic.wav
+      - name: Measure actual diagnostic page, cold and repeated recordings
+        run: |
+          python3 -m http.server 8765 >/tmp/panda-http.log 2>&1 &
+          cat > .fast-voice-v2-audit.mjs <<'JS'
+          import {chromium} from 'playwright';
+          import {writeFileSync} from 'node:fs';
+          import {performance} from 'node:perf_hooks';
+          const results=[];
+          const browser=await chromium.launch({headless:true,args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture=/tmp/panda-reference-mic.wav']});
+          try {
+            for(const rate of [1,4]){
+              const context=await browser.newContext({permissions:['microphone']});
+              try {
+                const page=await context.newPage();
+                const cdp=await context.newCDPSession(page);
+                await cdp.send('Emulation.setCPUThrottlingRate',{rate});
+                await page.goto('http://127.0.0.1:8765/panda-asr-live-dec12.html');
+                let t=performance.now();
+                await page.locator('#load').click();
+                await page.waitForFunction(()=>!document.getElementById('start').disabled,{},{timeout:130000});
+                const startupMs=Math.round(performance.now()-t);
+                for(let turn=1;turn<=2;turn++){
+                  t=performance.now();
+                  await page.locator('#start').click();
+                  await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Слушаю'),{},{timeout:15000});
+                  const micReadyMs=Math.round(performance.now()-t);
+                  await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Сравниваю'),{},{timeout:15000});
+                  const afterCapture=performance.now();
+                  await page.waitForFunction(()=>document.getElementById('baseline').textContent!=='—',{},{timeout:40000});
+                  const firstResultMs=Math.round(performance.now()-afterCapture);
+                  await page.waitForFunction(()=>!document.getElementById('copy').disabled,{},{timeout:60000});
+                  const allResultsMs=Math.round(performance.now()-afterCapture);
+                  const report=JSON.parse(await page.locator('#details').textContent());
+                  const row={rate,turn,startupMs,micReadyMs,firstResultMs,allResultsMs,report};
+                  results.push(row);
+                  console.log('MIC_AUDIT '+JSON.stringify(row));
+                  if(report.results.length!==3)throw Error('incomplete comparison');
+                }
+              }finally{await context.close()}
+            }
+          }finally{await browser.close();writeFileSync('fast-voice-v2-audit.json',JSON.stringify(results,null,2))}
+          if(results.length!==4)throw Error('missing audit cases');
+          // This is a diagnostic, not an accuracy acceptance test. Fake microphone
+          // timing and renderer throttling are not equivalent to Android hardware.
+          JS
+          node .fast-voice-v2-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-voice-v2-audit
+          path: fast-voice-v2-audit.json
