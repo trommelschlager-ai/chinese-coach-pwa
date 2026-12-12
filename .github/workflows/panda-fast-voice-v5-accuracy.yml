@@ -1,0 +1,100 @@
+name: Panda Fast Voice V5 call integration
+on:
+  push:
+    branches: ['experiment/fast-voice-v5-accuracy']
+    paths: ['panda-go-fast-voice-v5-call.html']
+permissions:
+  contents: read
+jobs:
+  call:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare browser and reference microphone
+        run: |
+          mkdir -p /tmp/panda-bench
+          npm install --prefix /tmp/panda-bench --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/panda-bench/node_modules node_modules
+          ./node_modules/.bin/playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          ffmpeg -hide_banner -loglevel error -y -i assets/owner-clean-v237/044df5ff04779c7b.mp3 -af "adelay=800:all=1,apad" -t 7 -ar 48000 -ac 1 -c:a pcm_s16le /tmp/panda-reference-mic.wav
+      - name: Test isolated call with actual dialogue bridge
+        run: |
+          python3 -m http.server 8765 >/tmp/panda-http.log 2>&1 &
+          cat > .fast-voice-v5-test.mjs <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({headless:true,args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture=/tmp/panda-reference-mic.wav','--autoplay-policy=no-user-gesture-required']});
+          try{
+            const context=await browser.newContext({permissions:['microphone']});
+            const page=await context.newPage();
+            page.on('pageerror',e=>console.log('PAGE ERROR '+e.message));
+            await page.goto('http://127.0.0.1:8765/panda-go-fast-voice-v5-call.html?call=1&from=hsk2-about-me&topic=1&tone=1');
+            await page.waitForFunction(()=>!!window.PandaApprovedBridge337?.callPilot,{},{timeout:45000});
+            await page.locator('.pgc-answer').click({timeout:30000});
+            await page.waitForFunction(()=>window.PandaApprovedBridge337.callPilot.snapshot().connected&&!window.PandaApprovedBridge337.callPilot.snapshot().voiceBusy,{},{timeout:45000});
+            await page.waitForFunction(()=>document.documentElement.dataset.fastVoice==='ready',{},{timeout:130000});
+            await page.locator('.pgc-speak').click({timeout:15000});
+            const consent=page.locator('#speech-allow');
+            if(await consent.isVisible())await consent.click();
+            await page.waitForFunction(()=>!!window.PandaApprovedBridge337.callPilot.speechLast(),{},{timeout:30000});
+            const result=await page.evaluate(()=>({text:window.PandaApprovedBridge337.callPilot.speechLast(),stats:window.PandaApprovedBridge337.callPilot.fastVoiceStats()}));
+            assert.equal(result.text.replace(/[\p{P}\s]/gu,''),'我是学生');
+            assert.ok(result.stats.chunks>=2);
+            assert.ok(result.stats.recognitionMs>=0);
+            await page.waitForFunction(()=>window.PandaApprovedBridge337.callPilot.tone()?.status==='measured',{},{timeout:25000});
+            const tone=await page.evaluate(()=>window.PandaApprovedBridge337.callPilot.tone());
+            assert.ok(tone.pitch?.length>0||tone.syllables?.some(x=>x.runs?.length));
+            assert.equal(tone.grade,null);
+            console.log('CALL '+JSON.stringify({...result,toneStatus:tone.status,points:tone.pitch?.length,syllables:tone.syllables?.length}));
+            await page.waitForFunction(()=>!window.PandaApprovedBridge337.callPilot.speechDraft(),{},{timeout:15000});
+            console.log('AUTO_REPLY submitted actual transcript');
+          }finally{await browser.close()}
+          JS
+          node .fast-voice-v5-test.mjs
+      - name: Compare multiple phrases and quiet microphone input
+        run: |
+          python3 -m http.server 8766 >/tmp/panda-http-accuracy.log 2>&1 &
+          cat > .fast-voice-v5-accuracy.mjs <<'JS'
+          import {chromium} from 'playwright';
+          import {execFileSync} from 'node:child_process';
+          import assert from 'node:assert/strict';
+          const clips=[
+            ['你好','assets/panda-live-voice-v2/hello.mp3'],
+            ['很好','assets/panda-live-voice-v2/good.mp3'],
+            ['我是学生','assets/owner-clean-v237/044df5ff04779c7b.mp3'],
+            ['你是学生吗','assets/panda-voice-clips-v365/p084.mp3']
+          ];
+          const norm=t=>String(t||'').replace(/[\p{P}\s]/gu,'');
+          const rows=[];
+          for(const [expected,clip] of clips){
+            for(const volume of [1,0.025]){
+              const file='/tmp/panda-accuracy-mic.wav';
+              execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',clip,'-af','volume='+volume+',adelay=800:all=1,apad','-t','7','-ar','48000','-ac','1','-c:a','pcm_s16le',file]);
+              const browser=await chromium.launch({headless:true,args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+file]});
+              try{
+                const context=await browser.newContext({permissions:['microphone']});
+                const page=await context.newPage();
+                await page.goto('http://127.0.0.1:8766/panda-fast-voice-v3-pilot.html');
+                const result=await page.evaluate(async()=>{
+                  const m=await import('/assets/panda-fast-voice-v5-capture.mjs');
+                  if(!await m.prepareFastVoice())throw Error('model');
+                  const task=m.recordFastVoice();
+                  if(!await task.ready)throw Error('microphone');
+                  const r=await task.result;
+                  return r?{text:r.text,stats:r.stats}:null;
+                });
+                const row={expected,volume,...result,exact:norm(result?.text)===expected};
+                rows.push(row);console.log('ACCURACY '+JSON.stringify(row));
+              }finally{await browser.close()}
+            }
+          }
+          console.log('TOTAL '+rows.filter(r=>r.exact).length+'/'+rows.length);
+          assert.ok(rows.every(r=>r.exact),'reference recognition regression');
+          JS
+          node .fast-voice-v5-accuracy.mjs
