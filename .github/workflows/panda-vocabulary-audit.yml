@@ -1,0 +1,61 @@
+name: Panda vocabulary audit
+on:
+  push:
+    branches: [main, 'feature/vocabulary-registry-*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vocabulary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build vocabulary registry and check new Street lessons
+        run: node scripts/panda-vocabulary-registry.mjs
+      - name: Validate draft Street HSK2 lesson 8
+        if: ${{ hashFiles('docs/panda-street-hsk2-lesson8-candidate.json') != '' && hashFiles('street-hsk2-lesson8-preview/index.html') == '' }}
+        run: PANDA_VOCAB_OUT=qa/vocabulary-registry/lesson8-draft node scripts/panda-vocabulary-registry.mjs --candidate docs/panda-street-hsk2-lesson8-candidate.json
+      - name: Test candidate duplicate rejection
+        run: |
+          echo '{"lesson":9999,"new":[["明天","míngtiān","завтра"]],"review":[],"extra":[]}' > "$RUNNER_TEMP/panda-vocab-candidate.json"
+          if PANDA_VOCAB_OUT="$RUNNER_TEMP/panda-vocab-test" node scripts/panda-vocabulary-registry.mjs --candidate "$RUNNER_TEMP/panda-vocab-candidate.json"; then
+            echo "ERROR: duplicate candidate was accepted"
+            exit 1
+          fi
+          node -e 'const r=require(process.argv[1]); if(r.errors.length || !r.duplicateNew.some(x=>x.entry.lesson===9999 && x.entry.key==="明天")) process.exit(1)' "$RUNNER_TEMP/panda-vocab-test/registry.json"
+      - name: Test unreviewed meaning rejection
+        run: |
+          echo '{"lesson":9999,"new":[],"review":[["明天","míngtiān","проверочный изменённый перевод"]],"extra":[]}' > "$RUNNER_TEMP/panda-vocab-semantic.json"
+          if PANDA_VOCAB_OUT="$RUNNER_TEMP/panda-vocab-semantic-test" node scripts/panda-vocabulary-registry.mjs --candidate "$RUNNER_TEMP/panda-vocab-semantic.json"; then
+            echo "ERROR: unreviewed meaning was accepted"
+            exit 1
+          fi
+          node -e 'const r=require(process.argv[1]); if(r.errors.length || r.duplicateNew.length || r.unresolvedReview.length || !r.semanticPending.some(x=>x.key==="明天")) process.exit(1)' "$RUNNER_TEMP/panda-vocab-semantic-test/registry.json"
+      - name: Test embedded lesson format and duplicate rejection
+        run: |
+          fixture=street-hsk2-lesson9999-preview
+          test ! -e "$fixture"
+          mkdir "$fixture"
+          trap 'rm -rf "$fixture"' EXIT
+          cat > "$fixture/index.html" <<'EOF'
+          <script>const D8={"new":[["明天","míngtiān","завтра"]],"review":[],"extra":[],"phrases":[["明天见。","Míngtiān jiàn.","До завтра."]]};</script>
+          EOF
+          if PANDA_VOCAB_OUT="$RUNNER_TEMP/panda-vocab-embedded-test" node scripts/panda-vocabulary-registry.mjs; then
+            echo "ERROR: embedded duplicate was accepted"
+            exit 1
+          fi
+          node -e 'const r=require(process.argv[1]); if(r.errors.length || !r.duplicateNew.some(x=>x.entry.lesson===9999 && x.entry.key==="明天") || !r.registry.some(x=>x.key==="明天见" && x.occurrences.some(e=>e.lesson===9999 && e.kind==="phrase"))) process.exit(1)' "$RUNNER_TEMP/panda-vocab-embedded-test/registry.json"
+      - name: Upload full registry and audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: panda-vocabulary-registry
+          path: qa/vocabulary-registry/
+          if-no-files-found: error
+      - name: Publish audit summary
+        if: always()
+        run: cat qa/vocabulary-registry/report.md >> "$GITHUB_STEP_SUMMARY"
