@@ -278,9 +278,13 @@ $('#back').onclick=()=>{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 </script><style id="pg-hsk2-lesson1-cover-fit">
-/* Lesson 1 only: retain the complete approved illustration, including ears and paws. */
-body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-main{grid-template-rows:auto auto auto auto minmax(47px,1fr)!important;align-content:start!important}
-body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art{height:auto!important;min-height:0!important;max-height:none!important;margin:0 -6px -4px!important;overflow:hidden!important}
-body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art>img{width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important;object-position:center!important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 10px,#000 calc(100% - 10px),transparent)!important;mask-image:linear-gradient(to bottom,transparent,#000 10px,#000 calc(100% - 10px),transparent)!important}
+/* Keep this lesson cover in the viewport, preserving the entire illustration. */
+body .puc-r1[data-theme="go"][data-lesson="1"]{overflow:hidden!important}
+body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-main{box-sizing:border-box!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0 auto!important;grid-template-rows:auto auto minmax(0,1fr) auto auto!important;align-content:stretch!important;gap:5px!important}
+body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art{display:grid!important;place-items:center!important;height:100%!important;min-height:0!important;max-height:100%!important;margin:0 -6px!important;overflow:hidden!important}
+body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art>img{width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 8px,#000 calc(100% - 8px),transparent)!important;mask-image:linear-gradient(to bottom,transparent,#000 8px,#000 calc(100% - 8px),transparent)!important}
 body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art::after{display:none!important}
+body .puc-r1[data-theme="go"][data-lesson="1"]:has(.puc-r1-details[open]) .puc-r1-core{min-height:0;max-height:42dvh;overflow-y:auto}
+body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-start{align-self:stretch!important;flex:none!important;margin:0!important}
+@media(max-height:630px){body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-topic h1{font-size:24px!important}body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-topic{padding:0!important}body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-summary{padding:7px 9px!important}body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-summary li{font-size:12px!important}}
 </style></body></html>
