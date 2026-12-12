@@ -605,6 +605,8 @@ export const LESSON_FILES = [
   "assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3",
   "assets/lesson1-xiaoxiao-v260/xuesheng.mp3",
   "assets/lesson4-reference-v216/guide.webp",
+  "assets/lesson4-dialog-v282/man.webp",
+  "assets/lesson4-dialog-v282/woman.webp",
   "assets/lesson5-lilac-sakura-v225.svg",
   "assets/native-owner-v200.js",
   "assets/native-owner-v200/shi.ogg",
