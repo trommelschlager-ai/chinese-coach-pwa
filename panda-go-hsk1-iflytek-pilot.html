@@ -19,7 +19,7 @@ if(new URLSearchParams(location.search).get('call')==='1'){
  document.documentElement.classList.add('panda-call-loading');
  if(/Android/i.test(navigator.userAgent)&&!navigator.connection?.saveData){const c=document.createElement('link');c.rel='preconnect';c.href='https://raw.githubusercontent.com';c.crossOrigin='anonymous';document.head.append(c);}
 
- for(const [rel,href,as] of [['preload','./assets/panda-ai-call-art-20261203/incoming-hero.webp','image'],['modulepreload','./assets/panda-go-tone-ui-dec11-headset.mjs?v=1',''],['modulepreload','./assets/panda-hsk1-iflytek-pilot-core.mjs?v=3&micRecovery=1','']]){
+ for(const [rel,href,as] of [['preload','./assets/panda-ai-call-art-20261203/incoming-hero.webp','image'],['modulepreload','./assets/panda-go-tone-ui-dec11-headset.mjs?v=1',''],['modulepreload','./assets/panda-hsk1-iflytek-pilot-core.mjs?v=4&micRecovery=1','']]){
   const link=document.createElement('link');link.rel=rel;link.href=href;if(as)link.as=as;document.head.append(link);
  }
 }
@@ -73,7 +73,7 @@ window.setTimeout(function(){
 <p id="cloud-pilot-status" role="status"></p><button id="cloud-pilot-allow" class="primary" type="submit">Подключить</button><button id="cloud-pilot-local" type="button">Только на устройстве</button>
 </form></dialog>
 <dialog id="speech-dialog" aria-labelledby="speech-title"><header><h2 id="speech-title">Голосовой ответ</h2><button data-close="speech-dialog" aria-label="Закрыть">×</button></header><p>Распознавание речи выполняет браузер. Он может отправлять звук своей внешней службе. Panda Go не записывает и не сохраняет твой голос.</p><p>Продолжить с системным распознаванием? Решение действует только до закрытия страницы.</p><button id="speech-allow" class="primary">Разрешить и говорить</button><button data-close="speech-dialog">Отвечать текстом</button></dialog>
-<script src="./assets/hsk1-foundations-data-v152.js?v=188"></script><script src="./assets/hsk2-user-voice/phrase-index-v332.js?v=336"></script><script type="module" src="./assets/panda-hsk1-iflytek-pilot-core.mjs?v=3&amp;micRecovery=1"></script>
+<script src="./assets/hsk1-foundations-data-v152.js?v=188"></script><script src="./assets/hsk2-user-voice/phrase-index-v332.js?v=336"></script><script type="module" src="./assets/panda-hsk1-iflytek-pilot-core.mjs?v=4&amp;micRecovery=1"></script>
 <script type="module" src="./assets/panda-hsk2-preview-ui-v1.mjs?v=548"></script><script src="./assets/hsk2-lesson1-voice-v459.js?v=459"></script><script type="module" src="./assets/panda-hsk2-my-day-scenario-v1.mjs?v=539"></script><script type="module" src="./assets/panda-approved-soft-v500.js?v=546"></script><script>
 /* Return directly to HSK2 About Me only when the learner arrived from that lesson.
    All other Panda AI entry points and navigation retain their original behavior. */

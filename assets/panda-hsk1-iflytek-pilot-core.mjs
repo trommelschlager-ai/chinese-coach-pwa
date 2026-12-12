@@ -1080,7 +1080,10 @@ async function startLocalCallVoice(auto=false){
  hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
  const useCloud=cloudPilot&&!!cloudKey&&!pilotLocalOnly;
  const diag=useCloud?{id:++pilotAttempt,question:lessonQuestion()?.hanzi,cloud:'не вызван',reserve:'не вызван'}:null;
- const mic={autoStop:auto,endSilenceMs:auto?1050:1400,micLease:auto&&keepHeadsetMic?headsetMic:null};
+ // The Android speaker can go silent while any microphone track is open.
+ // Cloud capture owns and stops its track before playback. Auto rearming is
+ // controlled separately by the call UI, so the next turn can still open it.
+ const mic={autoStop:auto,endSilenceMs:auto?1050:1400,micLease:!useCloud&&auto&&keepHeadsetMic?headsetMic:null};
  const session={ready:false,request:new AbortController(),capture:useCloud?recordCloudPcm(mic):recordBeginnerReserve(mic)};localCallTask=session;
  const model=!useCloud&&auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;return true;},()=>false):Promise.resolve(true);
  try{
@@ -1089,7 +1092,7 @@ async function startLocalCallVoice(auto=false){
   session.ready=true;
   pose('listening');note(auto?'Скажи фразу. Можно нажать «Стоп» или просто закончить говорить.':'Резерв слушает. Скажи фразу и нажми «Стоп».');
   const blob=await session.capture.result;if(localCallTask!==session)return;
-  if(!keepHeadsetMic)headsetMic.release();
+  if(useCloud||!keepHeadsetMic)headsetMic.release();
   state.active=false;pose('idle');updateMic();note(useCloud?'Отправляю запись в iFLYTEK…':'Разбираю запись на устройстве…');
   let recording=useCloud?blob:null;
   if(auto&&!useCloud){
