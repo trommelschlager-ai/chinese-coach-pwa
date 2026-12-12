@@ -67,6 +67,8 @@ function showPilotFailure({id,recording,cloud,reserve,question}){
   signal=`${(recording.samples.length/recording.sampleRate).toFixed(2)} с, RMS ${rms.toFixed(5)}, пик ${peak.toFixed(5)}`;
  }
  $('pilot-failure-data').textContent=[`Попытка №${id} · ${question||'Вопрос урока'}`, 'Запись: '+signal, 'iFLYTEK: '+cloud, 'Резерв: '+reserve].join('\n');
+ const status=document.querySelector('#pg-classic-call .pgc-status');
+ if(status&&el.previousElementSibling!==status)status.after(el);
  el.hidden=false;
 }
 if(cloudPilot){
