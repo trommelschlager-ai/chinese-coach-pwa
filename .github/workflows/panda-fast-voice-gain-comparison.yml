@@ -1,0 +1,97 @@
+name: Panda speech accuracy candidate comparison
+on:
+  push:
+    branches: ['experiment/fast-voice-v5-accuracy']
+    paths: ['.github/workflows/panda-fast-voice-gain-comparison.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare browser
+        run: |
+          mkdir -p /tmp/panda-bench
+          npm install --prefix /tmp/panda-bench --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/panda-bench/node_modules node_modules
+          ./node_modules/.bin/playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Compare actual microphone recordings without modifying live code
+        run: |
+          python3 -m http.server 8765 >/tmp/panda-http.log 2>&1 &
+          cat > .panda-gain-comparison.mjs <<'JS'
+          import {chromium} from 'playwright';
+          import {execFileSync} from 'node:child_process';
+          import {writeFileSync} from 'node:fs';
+          const fixtures=[
+            ['你好','assets/panda-live-voice-v2/hello.mp3'],
+            ['很好','assets/panda-live-voice-v2/good.mp3'],
+            ['谢谢','assets/panda-live-voice-v2/thanks.mp3'],
+            ['我是学生','assets/owner-clean-v237/044df5ff04779c7b.mp3'],
+            ['我是老师','assets/panda-lesson2-xiaoxiao-v261/woshilaoshi.mp3'],
+            ['你是学生吗','assets/panda-voice-clips-v365/p084.mp3'],
+            ['不是我是老师','assets/panda-voice-clips-v365/p085.mp3'],
+            ['我不忙','assets/panda-live-voice-bridge-v307/B05.mp3']
+          ];
+          const rows=[];
+          const norm=s=>String(s||'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+          for(const [expected,file] of fixtures){
+            for(const volume of [1,.025]){
+              const wav='/tmp/panda-gain-test.wav';
+              execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',file,'-af','volume='+volume+',adelay=800:all=1,apad','-t','9','-ar','48000','-ac','1','-c:a','pcm_s16le',wav]);
+              const browser=await chromium.launch({headless:true,args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+wav]});
+              try{
+                const ctx=await browser.newContext({permissions:['microphone']});
+                const page=await ctx.newPage();
+                await page.goto('http://127.0.0.1:8765/panda-fast-voice-v3-pilot.html');
+                const result=await page.evaluate(async()=>{
+                  const cap=await import('/assets/panda-fast-voice-v5-capture.mjs');
+                  const prep=await import('/assets/panda-ai-asr-preprocess-dec11-test.mjs?v=1');
+                  const engine=await import('/panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs?v=2');
+                  if(!await cap.prepareFastVoice())throw Error('model unavailable');
+                  const task=cap.recordFastVoice();
+                  if(!await task.ready)throw Error('mic unavailable');
+                  const r=await task.result;
+                  if(!r?.recording)throw Error('recording unavailable');
+                  const {samples,sampleRate}=r.recording;
+                  const trimmed=prep.prepareAsrSpeech(samples,sampleRate);
+                  if(!trimmed)throw Error('no speech');
+                  const outputs=[{method:'V5',text:r.text,ms:r.stats.recognitionMs}];
+                  for(const [method,target,peakLimit] of [['gain07',.07,.85],['gain12',.12,.95],['peak90',1,.9]]){
+                    let peak=0,energy=0;
+                    for(const x of trimmed){peak=Math.max(peak,Math.abs(x));energy+=x*x}
+                    const rms=Math.sqrt(energy/trimmed.length);
+                    const gain=Math.max(1,Math.min(96,target/Math.max(rms,1e-8),peakLimit/Math.max(peak,1e-8)));
+                    const pcm=Float32Array.from(trimmed,x=>Math.max(-1,Math.min(1,x*gain)));
+                    const t=performance.now();
+                    const decoded=await engine.transcribeLocalChinese(pcm,sampleRate);
+                    outputs.push({method,text:decoded.text,ms:Math.round(performance.now()-t),gain});
+                  }
+                  return outputs;
+                });
+                for(const o of result){const row={expected,volume,...o,exact:norm(o.text)===norm(expected)};rows.push(row);console.log('GAIN '+JSON.stringify(row))}
+              }finally{await browser.close()}
+            }
+          }
+          const stats=['V5','gain07','gain12','peak90'].map(method=>{
+            const a=rows.filter(r=>r.method===method);
+            const times=a.map(x=>x.ms).sort((x,y)=>x-y);
+            return {method,correct:a.filter(r=>r.exact).length,total:a.length,quietCorrect:a.filter(r=>r.exact&&r.volume<1).length,medianMs:(times[7]+times[8])/2,regressions:a.filter(r=>!r.exact&&rows.some(b=>b.method==='V5'&&b.expected===r.expected&&b.volume===r.volume&&b.exact)).map(r=>({expected:r.expected,volume:r.volume}))};
+          });
+          console.log('SUMMARY '+JSON.stringify(stats));
+          writeFileSync('panda-gain-comparison.json',JSON.stringify({rows,stats},null,2));
+          if(rows.length!==64)throw Error('incomplete comparison');
+          // Diagnostic only: no candidate automatically enabled.
+          JS
+          node .panda-gain-comparison.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-gain-comparison
+          path: panda-gain-comparison.json
