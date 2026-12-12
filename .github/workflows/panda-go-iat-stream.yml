@@ -77,6 +77,8 @@ jobs:
           done
           echo 'Live verification did not pass after deployment.'
           exit 1
+      - name: Install decoder for course audio
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Compare two existing course recordings without phone or browser login
         env:
           OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
