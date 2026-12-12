@@ -447,10 +447,14 @@ async function record(){
   if(state.step!==12)return;
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}});
   chunks=[];media=new MediaRecorder(stream);
+  const toneAnchor=stage.querySelector('[data-record]')?.closest('.buttons');
+  const toneTake=Symbol('tone-recording');
+  if(toneAnchor)toneAnchor._pandaToneTake=toneTake;
+  toneAnchor?.parentElement?.querySelector('[data-go-recorded-tone]')?.remove();
   media.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   media.onstop=()=>{
    if(micUrl)URL.revokeObjectURL(micUrl);
-   if(chunks.length){const raw=new Blob(chunks,{type:media.mimeType||'audio/webm'});micUrl=URL.createObjectURL(raw);window.PANDA_MIC_V236?.enhance?.(raw,micUrl,()=>micUrl,url=>{micUrl=url})}else micUrl=null;
+   if(chunks.length){const raw=new Blob(chunks,{type:media.mimeType||'audio/webm'});micUrl=URL.createObjectURL(raw);if(state.step===12&&toneAnchor?.isConnected)import('./panda-go-tone-compare-yin-v1.mjs').then(m=>{if(state.step===12&&toneAnchor.isConnected&&toneAnchor._pandaToneTake===toneTake)m.mountRecordedTone(toneAnchor,topic.speech.hz,raw)}).catch(()=>{});window.PANDA_MIC_V236?.enhance?.(raw,micUrl,()=>micUrl,url=>{micUrl=url})}else micUrl=null;
    stream?.getTracks().forEach(t=>t.stop());stream=null;
    recorderButtons();say(micUrl?'Запись готова. Послушай свой голос.':'Пустая запись.',micUrl?'good':'bad');
   };
