@@ -1,4 +1,5 @@
-import {recordCloudPcm,checkCloudPilot,cloudPilotTranscript} from './panda-iflytek-pilot-transport.mjs?v=2';
+// Use the lossless, flushed PCM transport tested in panda-iflytek-accuracy-dec13.test.mjs.
+import {recordCloudPcm,checkCloudPilot,cloudPilotTranscript} from './panda-iflytek-accuracy-transport-dec13.mjs?v=1';
 import {createCallMicLease} from './panda-call-mic-lease-dec11.mjs?v=1';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
