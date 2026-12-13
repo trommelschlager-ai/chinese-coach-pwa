@@ -1,0 +1,5 @@
+# Panda AI free text pilot
+Isolated preview using the approved portrait. No voice, microphone, model-side vocabulary memory, public rollout, or changes to existing chats/calls. The browser sends one utterance plus at most four prior turns only after explicit text consent. The owner-only worker calls one configured Qwen model, returns short Chinese, pinyin and Russian, and never logs or stores conversations. Guard: disabled by default, stop after 20 call attempts per UTC day, no retry. Deployment requires verified free-only Cloudflare account and an existing server secret. Existing password remains in memory, never stored or logged. Ship a draft branch first.
+1. Worker tests for access, consent, oversized requests, short replies, history and quota; no real cloud calls.
+2. Add approved portrait screen, text-only UI, and pilot-only Cloudflare configuration.
+3. Browser test with stubbed model response and genuinely typed novel questions. Then test real model on sample text once free-only deployment is available.
