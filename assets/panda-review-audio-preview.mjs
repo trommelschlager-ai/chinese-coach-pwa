@@ -1,11 +1,7 @@
-import {rows,matchRecording} from './panda-review-audio-manifest.mjs';
+import {rows,matchRecording} from './panda-review-audio-manifest.mjs?v=2';
+import {io} from './panda-review-audio-store.mjs?v=1';
+const fromChat=new URLSearchParams(location.search).get('source')==='chat';
 const $=id=>document.getElementById(id);
-const db=new Promise((ok,no)=>{const r=indexedDB.open('panda-go-manual-audio-pilot-v1',1);
- r.onupgradeneeded=()=>r.result.createObjectStore('entries',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
-async function io(mode,fn){
- const d=await db;
- return new Promise((ok,no)=>{const t=d.transaction('entries',mode),r=fn(t.objectStore('entries'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});
-}
 let mode=new URLSearchParams(location.search).get('step')==='review'?'review':'list',urls=[],renderVersion=0;
 function el(tag,value,cls){const e=document.createElement(tag);if(value)e.textContent=value;if(cls)e.className=cls;return e}
 function say(s){$('status').textContent=s;}
@@ -20,13 +16,16 @@ async function render(){
  const root=$('cards');root.replaceChildren();
  for(const row of rows){
   const saved=records.get(row.id);
+  if(mode==='list'&&fromChat&&!saved)continue;
   if(mode==='review'&&!saved?.audio)continue;
   const c=el('article',null,'card');c.dataset.id=row.id;
   c.append(el('h2',row.word+' · '+row.py),el('p',row.zh,'han'),el('p',row.linePy,'muted'),el('p',row.ru));
   if(mode==='list'){
    c.append(el('code',row.id+'.mp3'));
-   if(!saved){
+   if(!saved||saved.pending){
+    if(saved?.pending)c.append(el('p','Из разговора · проверь и подтверди.','muted'));
     c.append(el('br'),btn('Подтвердить слово',async()=>{await io('readwrite',s=>s.put({id:row.id}));say('Слово подтверждено. Теперь можно добавить MP3.');await render();}));
+    if(saved?.pending)c.append(btn('Не сохранять',async()=>{await io('readwrite',s=>s.delete(row.id));say('Убрано из списка.');await render();}));
    }else{
     const f=el('input',null,'file');f.type='file';f.accept='.mp3,audio/mpeg';f.setAttribute('aria-label','Добавить MP3 для '+row.word);
     f.onchange=task(async()=>{
@@ -49,6 +48,7 @@ async function render(){
   }
   root.append(c);
  }
+ if(mode==='list'&&fromChat&&!root.children.length)root.append(el('p','Пока нет пробных слов из разговора.'));
  if(mode==='review'&&!root.children.length)root.append(el('p','Пока нет подтверждённых слов с MP3. Добавь запись в списке.'));
 }
 function step(next){

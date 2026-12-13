@@ -57,7 +57,7 @@ menu button:hover,.panel button:hover{background:#34435a}
 </style></head><body>
 <main id="screen">
  <header><button class="round" id="back" aria-label="Закрыть предпросмотр">‹</button><span><b>PANDA AI</b><small>Разговорный тренажёр китайского</small></span><button class="round" id="more" aria-expanded="false" aria-controls="menu" aria-label="Ещё">⋯</button></header>
- <menu id="menu" hidden><button id="write">Написать</button><button id="repeat">Повтори за Пандой</button></menu>
+ <menu id="menu" hidden><button id="write">Написать</button><button id="repeat">Повтори за Пандой</button><button id="review-audio" type="button">Список озвучки</button></menu>
  <div class="hero"><img id="panda" alt="Панда в розовых наушниках на экране разговора" src="./assets/panda-ai-call-portrait-20261207.webp"></div>
  <section class="turn" aria-live="polite"><strong id="zh">你叫什么名字？</strong><small id="py">Nǐ jiào shénme míngzi?</small><p id="ru">Как тебя зовут?</p><div class="sent" id="sent" hidden></div></section>
  <div class="composer"><form id="composer" hidden><input id="message" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Твой ответ" placeholder="Напиши по-китайски…"><button class="send" aria-label="Отправить" title="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 9 15m13-13-5 20-8-7-7-5 20-8z"/></svg></button></form></div>
@@ -83,9 +83,12 @@ menu button:hover,.panel button:hover{background:#34435a}
  <div><button type="button" id="cancel-consent">Закрыть</button><button type="submit" id="connect">Подключить</button></div>
 </form></dialog></main>
 <script type="module">
+import {candidateIds} from './assets/panda-review-audio-manifest.mjs?v=2';
+import {queueSelections} from './assets/panda-review-audio-store.mjs?v=1';
 import {reviewedPersonalSmalltalk} from './assets/panda-chat-personal-phrases-v1-phrase-preview-dec13.mjs?v=2';
 import {lookupApprovedPandaVoice} from './assets/panda-approved-voice-registry-v516.mjs?v=546';
 const $=id=>document.getElementById(id);
+const candidateQueue=new Set();
 const form=$('composer'),more=$('more'),menu=$('menu'),input=$('message'),tips=$('tips'),caption=$('caption');
 const view=(open,focus=false)=>{form.hidden=!open;$('write').textContent=open?'Скрыть поле':'Написать';if(open&&focus)input.focus()};
 const hideMenu=()=>{menu.hidden=true;more.setAttribute('aria-expanded','false')};
@@ -360,6 +363,8 @@ async function pcm(s,blob){
 }
 function consume(text){
  const heard=String(text||'').trim().slice(0,160);
+ const candidates=candidateIds(heard);
+ for(const id of candidates)candidateQueue.add(id);
  const sent=$('sent');sideReply=null;
  const casual=reviewedPersonalSmalltalk(heard);
  if(casual){
@@ -370,7 +375,9 @@ function consume(text){
   return true;
  }
  const q=/[?？]|(?:吗|什么|怎么样|怎么|为什么|哪里|哪儿|谁|多少)$/u.test(heard);
- if(q||!turns[turn]?.accept(clean(heard))){
+ const normalized=clean(heard);
+ const notName=turn===0&&!/^(?:我叫|我的名字(?:叫|是))/.test(normalized)&&(candidates.length>0||(!/^\p{Script=Han}{2,4}$/u.test(normalized)&&!/^[A-Za-zА-Яа-яЁё]{2,24}$/u.test(normalized)));
+ if(q||notName||!turns[turn]?.accept(normalized)){
   sent.textContent=heard?'Распознано: '+heard:'';
   sent.hidden=!heard;
   return false;
@@ -442,6 +449,14 @@ form.onsubmit=e=>{e.preventDefault();if(input.value.trim())typeAnswer(input.valu
 $('tip-answer').onclick=()=>{if(turns[turn])typeAnswer(turns[turn].example);};
 $('end').onclick=()=>{pauseChat('Разговор завершён. Можно начать заново.');turn=0;failures=0;input.value='';$('sent').hidden=true;view(false);hint(false);hideMenu();showTurn()};
 $('back').onclick=$('end').onclick;
+$('review-audio').addEventListener('click',async()=>{
+ pauseChat('');hideMenu();
+ try{
+  await queueSelections(candidateQueue);
+  candidateQueue.clear();
+  location.href='./panda-review-audio-preview.html?source=chat';
+ }catch{indicator('Список не сохранился в этом браузере.',false);}
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&chat)pauseChat();});
 window.addEventListener('pagehide',()=>{pauseChat();key='';});
 showTurn();

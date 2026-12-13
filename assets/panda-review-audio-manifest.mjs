@@ -8,3 +8,8 @@ export function matchRecording(name){
  const n=name.trim().toLowerCase();
  return rows.find(r=>n===r.id+'.mp3')??null;
 }
+export function candidateIds(text){
+ if(typeof text!=='string')return [];
+ const normalized=text.slice(0,160).normalize('NFKC').replace(/書法/gu,'书法');
+ return rows.filter(row=>normalized.includes(row.word)).map(row=>row.id);
+}
