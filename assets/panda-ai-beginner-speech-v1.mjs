@@ -17,7 +17,29 @@ export function localTranscript(text){
  const raw=String(text??'').trim();
  return raw.length<=160&&/[\u3400-\u9fff]/u.test(raw)&&!/^(嗯|啊|哈|哦|呃|喂|唔){1,2}[\p{P}\s]*$/u.test(raw)?raw:'';
 }
-let engine=null,preparation=null;
+let engine=null,preparation=null,reserveStream=null,reserveStreamPromise=null,reserveStreamEpoch=0;
+const reserveAudio={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}};
+async function getReserveStream(){
+ if(reserveStream?.getAudioTracks().some(t=>t.readyState==='live'))return reserveStream;
+ if(reserveStream)reserveStream.getTracks().forEach(t=>t.stop());
+ reserveStream=null;
+ if(reserveStreamPromise)return reserveStreamPromise;
+ const epoch=reserveStreamEpoch;
+ const pending=navigator.mediaDevices.getUserMedia(reserveAudio).then(stream=>{
+  if(epoch!==reserveStreamEpoch){stream.getTracks().forEach(t=>t.stop());throw Error('reserve-mic-released');}
+  reserveStream=stream;
+  return stream;
+ }).finally(()=>{if(reserveStreamEpoch===epoch&&reserveStreamPromise===pending)reserveStreamPromise=null;});
+ reserveStreamPromise=pending;
+ return pending;
+}
+export function releaseBeginnerReserveMicrophone(){
+ reserveStreamEpoch++;
+ const stream=reserveStream;
+ reserveStream=null;
+ reserveStreamPromise=null;
+ stream?.getTracks().forEach(t=>t.stop());
+}
 export async function prepareBeginnerReserve(){
  if(engine)return engine;
  if(!preparation)preparation=(async()=>{
@@ -41,7 +63,7 @@ export async function transcribeBeginnerReserve(blob){
 export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
  let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,stopping=false,resolve,reject;
  const result=new Promise((ok,no)=>{resolve=ok;reject=no});
- const release=()=>{clearTimeout(stopTimer);clearInterval(vadTimer);ctx?.close().catch(()=>{});stream?.getTracks().forEach(t=>t.stop());};
+ const release=()=>{clearTimeout(stopTimer);clearInterval(vadTimer);ctx?.close().catch(()=>{});stream?.getAudioTracks().forEach(t=>{if(t.readyState==='live')t.enabled=false;});};
  const settle=(value,error)=>{if(settled)return;settled=true;chunks=[];release();if(error)reject(error);else resolve(value)};
  const stop=()=>{if(settled||stopping)return;stopping=true;clearTimeout(stopTimer);clearInterval(vadTimer);
   if(!rec){settle(null);return;}
@@ -50,12 +72,13 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
  };
  const cancel=()=>{settle(null);try{if(rec&&rec.state!=='inactive')rec.stop()}catch{}};
  const ready=(async()=>{
-  const p=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-  p.then(x=>{if(settled)x.getTracks().forEach(t=>t.stop())}).catch(()=>{});
   let timer=0;
   try{
+   const p=getReserveStream();
+   p.then(x=>{if(settled)x.getAudioTracks().forEach(t=>{if(t.readyState==='live')t.enabled=false;});}).catch(()=>{});
    stream=await Promise.race([p,new Promise((_,no)=>{timer=setTimeout(()=>no(Error('mic-timeout')),6500)})]);
    if(settled){release();return false;}
+   stream.getAudioTracks().forEach(t=>{if(t.readyState==='live')t.enabled=true;});
    rec=new MediaRecorder(stream);
    rec.ondataavailable=e=>{if(!settled&&e.data?.size)chunks.push(e.data)};
    rec.onerror=()=>settle(null,Error('recorder-error'));
