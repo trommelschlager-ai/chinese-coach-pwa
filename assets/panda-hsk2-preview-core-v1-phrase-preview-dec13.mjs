@@ -11,7 +11,7 @@ import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAns
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
 import {friendlyIntroduction,everydayMeaning} from './panda-everyday-meaning-v515.mjs?v=543';
 import {respondToNaturalStatement,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=563&rev=568';
-import {clarificationLine} from './panda-clarification-map-v504.mjs?v=505';
+import {clarificationLine,lookupClarificationVoice} from './panda-clarification-map-v504.mjs?v=505';
 import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v=409';
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
@@ -135,7 +135,7 @@ function play(entry=null,retry=0){
  const replyKey=normalize(currentLine?.hanzi||currentLine?.panda||'');
  const resumingMissedReply=!!state.pendingAudioReply&&replyKey===state.pendingAudioReply;
  const localMemoryBlob=!callPilot&&(currentLine?.memoryAudio instanceof Blob?currentLine.memoryAudio:(entry?.analysis?.kind==='reviewed-memory'&&normalize(current()?.hanzi)===replyKey?current()?.memoryAudio:null));
- const part=(callPilot&&entry?.classicHint===true?lookupClassicHintAudio(currentLine?.hanzi):null)||lookupPandaVoiceClip(currentLine?.hanzi||currentLine?.panda)||lookupPandaVoiceClip(currentLine?.audioKey);
+ const part=(currentLine?.shortRetry===true?lookupClarificationVoice(currentLine.hanzi):null)||(callPilot&&entry?.classicHint===true?lookupClassicHintAudio(currentLine?.hanzi):null)||lookupPandaVoiceClip(currentLine?.hanzi||currentLine?.panda)||lookupPandaVoiceClip(currentLine?.audioKey);
  if(!part&&!localMemoryBlob){if(callPilot&&callConnected&&callVoice&&isLocalCallVoiceEnabled()&&(currentLine?.hanzi||currentLine?.panda)){playCallLine(currentLine,'neutral');return}stopAudio();note('Для этой точной фразы пока нет загруженной MP3-записи.');return}
  stopRecognition();stopAudio();
  const src=localMemoryBlob?(memoryAudioURL=URL.createObjectURL(localMemoryBlob)):part.src,begin=localMemoryBlob?0:Number(part.start)||0,end=localMemoryBlob?null:Number.isFinite(part.end)?Number(part.end):null;
@@ -216,7 +216,7 @@ function say(line,autoplay=true,analysis=null,callKind=null){
  // Text-only is a valid learning response, not an audio failure. Show the
  // existing 🔇 caption, but never attempt playback without an exact MP3.
  if(autoplay&&callPilot&&callConnected&&(callKind||isLocalCallVoiceEnabled()))playCallLine(line,callKind||'neutral');
- else if(autoplay&&(line.memoryAudio instanceof Blob||lookupPandaVoiceClip(line.hanzi||line.panda)||lookupPandaVoiceClip(line.audioKey)))play();
+ else if(autoplay&&(line.shortRetry===true||line.memoryAudio instanceof Blob||lookupPandaVoiceClip(line.hanzi||line.panda)||lookupPandaVoiceClip(line.audioKey)))play();
 }
 function learner(input,spoken){record('you',input,spoken?.known?spoken.pinyin:null,spoken?.known?spoken.translation:null,spoken);showLearnerFeedback(spoken);state.answers.push(input);if(state.answers.length>16)state.answers.shift()}
 // Personal correction review: same browser deck as HSK2 My Day, no raw learner speech.
@@ -426,6 +426,13 @@ function respondIndependentNatural(input){
  note(natural.message);
  return true;
 }
+function shortPersonalChatRetry(){
+ if(!isPandaPersonalPhraseChat(location)||state.dayMode)return false;
+ cancelFollowup();
+ say({...clarificationLine(2),shortRetry:true},true);
+ note('');
+ return true;
+}
 function submitHSK2(input){
  // "Своя фраза" is conversation, not a scored HSK2 quiz.
  if(hsk2.openChat){
@@ -448,6 +455,7 @@ function submitHSK2(input){
   const spoken=fallback?.spoken?.known?fallback.spoken:known?{known:true,pinyin:known.pinyin||null,translation:known.ru||known.translation||null}:null;
   learner(input,spoken??(out.kind==='unknown'?{known:false,kind:'unknown',toneVerified:false}:null));
   state.turns=(state.turns||0)+1;
+  if(out.kind==='unknown'&&!fallback?.reply&&isPandaPersonalPhraseChat(location)){shortPersonalChatRetry();return;}
   let reply=fallback?.reply||(['example','variant'].includes(out.kind)?
    {hanzi:'我明白了。你还想说什么？',pinyin:'Wǒ míngbai le. Nǐ hái xiǎng shuō shénme?',ru:'Понятно. Что ещё хочешь рассказать?'}:
    out.kind==='unknown'?
@@ -856,6 +864,7 @@ function submit(raw){
     });
   learner(input,result.spoken||analyzeLearner(input,state.allowed,state.prompt?.line,curriculum));
   if(result.kind==='empty'){note(result.message);return}
+  if(result.kind==='clarify'&&isPandaPersonalPhraseChat(location)){shortPersonalChatRetry();return;}
   if(result.kind==='correction'){recordCorrection(input,result.spoken);pose('retry');note(result.message);render();return}
   if(result.reply){
    // Decide completion before drawing Panda's reply. The translated learner
@@ -1169,6 +1178,7 @@ async function startRecognition(skipTone=false){
    skipCallToneOnce=true;
    message+=' Следующую попытку проверим без параллельной записи графика.';
   }
+  if(previewSpeech&&unheard){shortPersonalChatRetry();return;}
   showMicRecovery(message);
   if(unheard&&!callPilot)play(clarificationLine(2));
  };
@@ -1442,7 +1452,7 @@ window.PandaApprovedBridge337={
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
  setMode:mode=>{if(mode==='short'||mode==='nonstop')setMode(mode)},
- send:value=>{const fromVoice=!!callSpeechDraft;if(!fromVoice||normalize(callSpeechDraft.text)!==normalize(value))callTone?.unavailable('text-only');callSpeechLast=fromVoice?String(value).slice(0,160):'';callSpeechDraft=null;return submit(value)},mic:()=>startRecognition(),note:text=>note(text)
+ send:value=>{const fromVoice=!!callSpeechDraft;if(!fromVoice||normalize(callSpeechDraft.text)!==normalize(value))callTone?.unavailable('text-only');callSpeechLast=fromVoice?String(value).slice(0,160):'';callSpeechDraft=null;return submit(value)},mic:()=>startRecognition(),shortRetry:()=>shortPersonalChatRetry(),note:text=>note(text)
 };
 
 const opening={hanzi:'你好！',pinyin:'Nǐ hǎo!',ru:'Привет!',audioKey:'你好'};
@@ -1489,4 +1499,5 @@ if(semanticRequested){
   document.documentElement.dataset.pandaSemanticPilot='ready';
  }).catch(()=>{semanticPilot=null;document.documentElement.dataset.pandaSemanticPilot='unavailable';});
 }
+
 

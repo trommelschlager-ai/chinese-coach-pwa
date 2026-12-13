@@ -16,6 +16,10 @@ function activate(){
  const notice=document.createElement('p');notice.id='panda-iat-notice';notice.setAttribute('role','status');notice.hidden=true;document.body.append(notice);
  let key='',active=null,busy=false,connecting=false,noticeTimer,passBrowserOnce=false;
  const note=(value,sticky=false)=>{clearTimeout(noticeTimer);notice.textContent=value;notice.hidden=false;if(!sticky)noticeTimer=setTimeout(()=>{notice.hidden=true;},5500)};
+ function retry(){
+  if(globalThis.PandaApprovedBridge337?.shortRetry?.()===true){clearTimeout(noticeTimer);notice.hidden=true;}
+  else note('Не расслышала. Повтори, пожалуйста.');
+ }
  const loginMsg=$('panda-iat-login-status');
  const close=$('panda-iat-close');
  close.addEventListener('click',()=>dialog.close());
@@ -49,19 +53,18 @@ function activate(){
   if(active!==s||busy)return;
   active=null;busy=true;setMic(false);clearTimeout(s.hard);
   if(s.rec.state==='recording')s.rec.stop();
-  if(discard)note('Не услышал фразу. Можно написать ответ.');
-  else note('Расшифровываю…',true);
+  if(!discard)note('Расшифровываю…',true);
   try{
    const blob=await Promise.race([s.blob,new Promise((_,rej)=>setTimeout(()=>rej(Error('Запись не завершилась.')),2500))]);
-   cleanup(s);if(discard)return;
+   cleanup(s);if(discard){retry();return;}
    const source=await s.ctx.decodeAudioData(await blob.arrayBuffer());
-   const samples=Math.min(128000,Math.round(source.duration*16000));if(samples<3200){note('Фраза слишком короткая.');return;}
+   const samples=Math.min(128000,Math.round(source.duration*16000));if(samples<3200){retry();return;}
    const off=new OfflineAudioContext(1,samples,16000),src=off.createBufferSource();src.buffer=source;src.connect(off.destination);src.start();
    const a=(await off.startRendering()).getChannelData(0),pcm=new ArrayBuffer(a.length*2),v=new DataView(pcm);
    for(let i=0;i<a.length;i++)v.setInt16(i*2,Math.round(Math.max(-1,Math.min(1,a[i]))*32767),true);
    const {text}=await api('transcribe',{body:pcm});
    if(!key)return;
-   if(typeof text!=='string'||!text.trim()){note('Слова не разобрались. Можно повторить или написать.');return;}
+   if(typeof text!=='string'||!text.trim()){retry();return;}
    const draft=activeDraft();
    if(draft!==s.draft||draft.value!==s.initial||s.initial.trim()){note('Поле уже изменилось. Текст не перезаписан.');return;}
    draft.value=text.trim().slice(0,draft.maxLength>0?draft.maxLength:160);
