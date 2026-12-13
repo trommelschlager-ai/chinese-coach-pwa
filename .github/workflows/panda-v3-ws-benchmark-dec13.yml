@@ -1,0 +1,107 @@
+name: Panda V3 true WebSocket timing benchmark
+on:
+  push:
+    branches: [experiment/panda-iat-short-form]
+    paths: ['.github/workflows/panda-v3-ws-benchmark-dec13.yml']
+permissions:
+  contents: read
+concurrency:
+  group: panda-v3-ws-benchmark
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    environment: panda-iat-test
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 19f06365f4f284f8191ace743aa95279af25ad82
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install audio decoder
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Compare direct vendor WebSocket batch versus concurrent capture (four requests maximum)
+        env:
+          PANDA_IAT_APP_ID: ${{ secrets.PANDA_IAT_APP_ID }}
+          PANDA_IAT_API_KEY: ${{ secrets.PANDA_IAT_API_KEY }}
+          PANDA_IAT_API_SECRET: ${{ secrets.PANDA_IAT_API_SECRET }}
+        run: |
+          node --input-type=module <<'JS'
+          import {createHmac} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          import {setTimeout as sleep} from 'node:timers/promises';
+          import assert from 'node:assert/strict';
+          const {PANDA_IAT_APP_ID:app,PANDA_IAT_API_KEY:key,PANDA_IAT_API_SECRET:secret}=process.env;
+          assert.ok(app&&key&&secret,'Missing IAT configuration');
+          const host='iat-api-sg.xf-yun.com',path='/v2/iat';
+          function signed(){
+            const date=new Date().toUTCString();
+            const sig=createHmac('sha256',secret).update('host: '+host+'\ndate: '+date+'\nGET '+path+' HTTP/1.1').digest('base64');
+            const auth=Buffer.from('api_key="'+key+'", algorithm="hmac-sha256", headers="host date request-line", signature="'+sig+'"').toString('base64');
+            return 'wss://'+host+path+'?'+new URLSearchParams({authorization:auth,date,host});
+          }
+          const fixtures=[['你好','assets/panda-live-voice-v2/hello.mp3'],['我是学生','assets/owner-clean-v237/044df5ff04779c7b.mp3']].map(([expected,file])=>{
+            const audio=execFileSync('ffmpeg',['-nostdin','-loglevel','error','-i',file,'-ar','16000','-ac','1','-af','adelay=250:all=1,apad=pad_dur=0.32','-f','s16le','pipe:1']);
+            assert.ok(audio.length>6400&&audio.length<256000);
+            return {expected,audio};
+          });
+          const norm=x=>String(x??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+          async function measure(audio,streaming){
+            const start=performance.now(),duration=audio.length/32;
+            const ws=new WebSocket(signed());
+            const parts=new Map();
+            let timer,openedAt,eosAt,finishedAt;
+            let resolveOpen,rejectOpen,resolveFinal,rejectFinal;
+            const opened=new Promise((r,j)=>{resolveOpen=r;rejectOpen=j});
+            const final=new Promise((r,j)=>{resolveFinal=r;rejectFinal=j});
+            opened.catch(()=>{});final.catch(()=>{});
+            const fail=code=>{const e=Error(code);rejectOpen(e);rejectFinal(e)};
+            ws.addEventListener('open',()=>{openedAt=performance.now();resolveOpen()});
+            ws.addEventListener('error',()=>fail('WS_ERROR'));
+            ws.addEventListener('close',()=>fail('WS_CLOSED'));
+            ws.addEventListener('message',e=>{
+              try{
+                const m=JSON.parse(e.data);
+                if(m.code!==0){fail('VENDOR_'+m.code);return}
+                const x=m.data?.result;
+                if(x&&Number.isInteger(x.sn)&&Array.isArray(x.ws)){
+                  if(x.pgs==='rpl'&&Array.isArray(x.rg))for(const k of parts.keys())if(k>=x.rg[0]&&k<=x.rg[1])parts.delete(k);
+                  parts.set(x.sn,x.ws.map(s=>s.cw?.[0]?.w||'').join(''));
+                }
+                if(m.data?.status===2){finishedAt=performance.now();resolveFinal([...parts].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(''))}
+              }catch{fail('INVALID_RESPONSE')}
+            });
+            timer=setTimeout(()=>{fail('TIMEOUT');try{ws.close()}catch{}},15000);
+            try{
+              await opened;
+              const format='audio/L16;rate=16000';
+              // Both modes use the exact same audio and vendor-prescribed 40 ms pacing.
+              // Batch time begins after virtual capture; streaming begins at virtual capture start.
+              for(let i=0;i<audio.length;i+=1280){
+                if(ws.readyState!==WebSocket.OPEN)throw Error('WS_NOT_OPEN');
+                const m={data:{status:i===0?0:1,format,encoding:'raw',audio:audio.subarray(i,i+1280).toString('base64')}};
+                if(i===0)Object.assign(m,{common:{app_id:app},business:{language:'zh_cn',domain:'iat',accent:'mandarin',dwa:'wpgs'}});
+                ws.send(JSON.stringify(m));await sleep(40);
+              }
+              eosAt=performance.now();
+              ws.send(JSON.stringify({data:{status:2,format,encoding:'raw',audio:''}}));
+              const text=await final;
+              const endOfCapture=streaming?start+duration:start;
+              return {text,postCaptureMs:Math.max(0,Math.round(finishedAt-endOfCapture)),connectMs:Math.round(openedAt-start),finalizeMs:Math.round(finishedAt-eosAt),audioMs:Math.round(duration)};
+            }finally{clearTimeout(timer);try{ws.close()}catch{}}
+          }
+          const rows=[];
+          for(const [i,{expected,audio}] of fixtures.entries()){
+            let batch,stream;
+            if(i%2===0){batch=await measure(audio,false);stream=await measure(audio,true)}
+            else{stream=await measure(audio,true);batch=await measure(audio,false)}
+            const row={expected,batch,stream,bothExact:norm(batch.text)===expected&&norm(stream.text)===expected,savedMs:batch.postCaptureMs-stream.postCaptureMs};
+            console.log(JSON.stringify(row));rows.push(row);
+          }
+          const gatePassed=rows.every(x=>x.bothExact&&x.savedMs>=600);
+          console.log(JSON.stringify({summary:{cases:rows.length,vendorRequests:4,gatePassed,meanSavedMs:Math.round(rows.reduce((s,x)=>s+x.savedMs,0)/rows.length)}}));
+          assert.ok(gatePassed,'Direct WebSocket timing/accuracy gate did not pass');
+          JS
