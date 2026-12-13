@@ -67,3 +67,29 @@ test("a burst of scripts uses its own authenticated quota", async () => {
   assert.equal(throttled.headers.get("Retry-After"), "60");
   assert.equal((await pilot.call("/panda-voice-pilot.html", {headers})).status, 200);
 });
+
+test("only the exact protected ASR runtime files are served with a session", async () => {
+  const x = setup();
+  const base = "/panda-tone-lab-v35/assets/sherpa-runtime/";
+  const files = [
+    ["sherpa-onnx-asr.js", "text/javascript; charset=utf-8"],
+    ["sherpa-onnx-wasm-main-asr.js", "text/javascript; charset=utf-8"],
+    ["sherpa-onnx-wasm-main-asr.wasm", "application/wasm"],
+    ["sherpa-onnx-wasm-main-asr.data", "application/octet-stream"],
+  ];
+  for (const [name] of files) assert.equal((await x.call(base + name)).status, 401);
+  assert.equal(x.reads(), 0);
+  const login = await x.call("/login", post());
+  const headers = { Cookie: login.headers.get("Set-Cookie").split(";")[0] };
+  const fetched = [];
+  x.env.COURSE.get = async key => { fetched.push(key); return {body:"123", size:3}; };
+  for (const [name,type] of files) {
+    const res = await x.call(base + name, {headers});
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("Content-Type"), type);
+    assert.equal(res.headers.get("Cache-Control"), "private, no-store");
+    assert.equal(res.headers.get("Cross-Origin-Resource-Policy"), "same-origin");
+  }
+  assert.equal((await x.call(base + "unlisted.wasm", {headers})).status, 404);
+  assert.deepEqual(fetched, files.map(([name]) => (base + name).slice(1)));
+});
