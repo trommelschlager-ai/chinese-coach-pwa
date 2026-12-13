@@ -1,9 +1,14 @@
 name: Panda iFLYTEK accuracy regression
 on:
   push:
-    branches: ['experiment/iflytek-accuracy-dec13']
+    branches: ['experiment/iflytek-accuracy-dec13', 'fix/hsk1-speech-final-audit-20261213']
   pull_request:
-    paths: ['assets/panda-iflytek-accuracy-*.mjs', 'tests/panda-iflytek-accuracy-dec13.test.mjs', 'panda-go-hsk1-iflytek-accuracy-dec13.html']
+    paths:
+      - 'assets/panda-iflytek-accuracy-*.mjs'
+      - 'assets/panda-hsk1-iflytek-accuracy-core-dec13.mjs'
+      - 'assets/panda-iat-tail-v1.mjs'
+      - 'tests/panda-iflytek-accuracy-*.test.mjs'
+      - 'panda-go-hsk1-iflytek-accuracy-dec13.html'
 permissions:
   contents: read
 jobs:
@@ -14,4 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check assets/panda-iflytek-accuracy-transport-dec13.mjs && node --test tests/panda-iflytek-accuracy-dec13.test.mjs
+      - run: |
+          node --check assets/panda-iflytek-accuracy-transport-dec13.mjs
+          node --check assets/panda-hsk1-iflytek-accuracy-core-dec13.mjs
+          node --test tests/panda-iflytek-accuracy-dec13.test.mjs tests/panda-iflytek-accuracy-route-dec13.test.mjs
