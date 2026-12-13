@@ -54,7 +54,7 @@ const lessonCall=resolveLessonCall(location.search);
 const callPilot=!!lessonCall;
 const noviceCall=lessonCall?.level===1;
 const openWithoutConfirm=callPilot&&location.pathname.endsWith('/panda-voice-pilot.html');
-let callIntro='',introTimer=0,lessonOpening=null;
+let callIntro='',introTimer=0,lessonOpening=null,voiceTurn=0;
 const wellbeingReply=text=>/^(?:(?:你好|您好|嗨|哈喽))?(?:我)?(?:今天|最近)?(?:很好|挺好(?:的)?|还好|还行(?:吧)?|不错|好|一般(?:般)?|不太好|不怎么好|不舒服|有点累|很累|累|有点忙|很忙)(?:谢谢(?:你)?)?(?:你呢|您呢)?$/u.test(normalize(text));
 function finishCallIntro(){
  if(!callIntro||!callConnected)return;
@@ -541,8 +541,11 @@ function submit(raw){
   learner(input,null);
   if(!wellbeingReply(input)){note('Можно ответить «我很好» или нажать «К заданию».');return;}
   callIntro='transition';
-  const ack=/(?:你|您)呢$/u.test(normalize(input))?{hanzi:'我也很好，谢谢！',pinyin:'Wǒ yě hěn hǎo, xièxie!',ru:'У меня тоже всё хорошо, спасибо!'}:{hanzi:'谢谢！',pinyin:'Xièxie!',ru:'Спасибо!'};
-  note('');introSpeech(ack,()=>finishCallIntro());return;
+  const sad=/不太好|不怎么好|不舒服|有点累|很累|累|有点忙|很忙/u.test(input);
+  const neutral=/还好|还行|一般/u.test(input);
+  const ack=/(?:你|您)呢$/u.test(normalize(input))?{hanzi:'我也很好，谢谢！',pinyin:'Wǒ yě hěn hǎo, xièxie!',ru:'У меня тоже всё хорошо, спасибо!'}:
+   (sad||neutral)?null:{hanzi:'太好了！',pinyin:'Tài hǎo le!',ru:'Вот и хорошо!'};
+  note('');if(ack)introSpeech(ack,finishCallIntro);else finishCallIntro();return;
  }
  if(lessonRound){submitLessonRound(input);return;}
  // Explicitly enabled private memory may answer exact reviewed inputs in free
@@ -1071,13 +1074,13 @@ async function toggleBeginnerReserve(){
  catch{reserveState='error';}
  return reserveState;
 }
-async function startLocalCallVoice(auto=false){
+async function startLocalCallVoice(auto=false,handsFree=false){
  if(!callPilot||(!auto&&reserveState!=='on')||!callConnected||!(state.speechConsent||(auto&&courseLocalMicEnabled&&canUseCourseLocalMic())))return;
  if(!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder){showMicRecovery('В этом браузере резерв не может открыть микрофон.');return;}
  cancelFollowup();stopAudio();stopRecognition();callSpeechDraft=null;callSpeechLast='';reserveAction=false;
  callTone?.unavailable('recognition-only');
  hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
- const session={ready:false,capture:recordBeginnerReserve({autoStop:auto,endSilenceMs:auto?1100:1400})};localCallTask=session;
+ const session={ready:false,capture:recordBeginnerReserve({autoStop:auto||handsFree,endSilenceMs:auto||handsFree?1100:1400})};localCallTask=session;
  const wasWarm=reserveLoaded;
  const model=auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;return true;},()=>false):Promise.resolve(true);
  try{
@@ -1103,7 +1106,7 @@ async function startLocalCallVoice(auto=false){
   state.confidence=null;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
   callSpeechLast=text;
-  if(openWithoutConfirm){callSpeechDraft=null;submit(text);return;}
+  if(openWithoutConfirm){callSpeechDraft=null;if(/\p{Script=Han}/u.test(text))voiceTurn++;submit(text);return;}
   $('message').value=text;
   callSpeechDraft={id:++callSpeechDraftId,text};
   note('Проверь услышанную фразу.');
@@ -1114,7 +1117,7 @@ async function startLocalCallVoice(auto=false){
  }
 }
 function cancelStandaloneTone(){clearTimeout(standaloneToneTimer);standaloneToneTimer=0;}
-async function startRecognition(skipTone=false){
+async function startRecognition(skipTone=false,handsFree=false){
  cancelStandaloneTone();
  if(callPilot&&!callConnected)return;
  if(localCallTask){if(state.active){if(localCallTask.ready)localCallTask.capture.stop();}else note('Разбираю запись на устройстве…');return;}
@@ -1122,7 +1125,7 @@ async function startRecognition(skipTone=false){
  if(callPilot&&(reserveState==='on'||autoTones)){
   if(!(state.speechConsent||(autoTones&&courseLocalMicEnabled&&canUseCourseLocalMic()))){$('speech-dialog').showModal();return;}
   if(window.isSecureContext===false){showMicRecovery('Для микрофона нужен HTTPS.');return;}
-  return startLocalCallVoice(autoTones);
+  return startLocalCallVoice(autoTones,handsFree);
  }
  if(state.active){
    if(callPilot&&finalizeSpeech){finalizeSpeech();return;}
@@ -1253,7 +1256,7 @@ async function startRecognition(skipTone=false){
    note('Распознано неуверенно: '+selected.original+(selected.recovered?' → возможно, '+text:'')+'. Проверь текст и нажми ➤ или повтори через 🎙.');
    $('message').focus();return;
   }
-  if(callPilot)callSpeechLast=String(text).slice(0,160);
+  if(callPilot){callSpeechLast=String(text).slice(0,160);if(openWithoutConfirm&&/\p{Script=Han}/u.test(text))voiceTurn++;}
   state.confidence=confidence;
   submit(text);
   // ASR returns text and optional confidence, never a validated acoustic tone score.
@@ -1275,7 +1278,7 @@ async function startRecognition(skipTone=false){
   if(!valid()||heard)return;
   // Some Android implementations cannot share mic capture with browser ASR.
   // Retry recognition once without the optional diagnostic in that case.
-  if(e?.error==='audio-capture'&&toneCaptureStarted){toneMicConflict=true;stopRecognition();callTone?.unavailable('microphone-conflict');startRecognition(true);return;}
+  if(e?.error==='audio-capture'&&toneCaptureStarted){toneMicConflict=true;stopRecognition();callTone?.unavailable('microphone-conflict');startRecognition(true,handsFree);return;}
   const reasons={
    'not-allowed':'Доступ к микрофону запрещён. Разреши микрофон для сайта в Chrome и в настройках Android.',
    'service-not-allowed':'Браузер запретил службу распознавания. Открой страницу напрямую в Chrome.',
@@ -1426,7 +1429,14 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({intro:()=>callIntro,skipIntro:finishCallIntro,localVoiceFromTap:()=>canUseCourseLocalMic()&&!courseLocalMicEnabled&&!state.speechConsent,reserve:()=>reserveState,offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
+ callPilot:callPilot?Object.freeze({voiceTurn:()=>voiceTurn,cancelMic:()=>{stopRecognition();note('Микрофон на паузе.');},
+ autoMic:()=>{
+  const allowed=canUseCourseLocalMic()?courseLocalMicEnabled||state.speechConsent:state.speechConsent;
+  if(!openWithoutConfirm||!allowed||!callConnected||state.active||localCallTask||document.hidden||
+    state.done||state.dayDone||(callIntro&&callIntro!=='answer')||callVoice?.isBusy()||
+    (audio&&!audio.paused&&!audio.ended)||callTone?.snapshot().status==='recording')return false;
+  startRecognition(false,true);return true;
+ },intro:()=>callIntro,skipIntro:finishCallIntro,localVoiceFromTap:()=>canUseCourseLocalMic()&&!courseLocalMicEnabled&&!state.speechConsent,reserve:()=>reserveState,offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
  if(callConnected)return;
  callConnected=true;
  if(singleBrowserMic&&callTone?.isEnabled()){
@@ -1446,7 +1456,7 @@ window.PandaApprovedBridge337={
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
  setMode:mode=>{if(mode==='short'||mode==='nonstop')setMode(mode)},
- send:value=>{const fromVoice=!!callSpeechDraft;if(!fromVoice||normalize(callSpeechDraft.text)!==normalize(value))callTone?.unavailable('text-only');callSpeechLast=fromVoice?String(value).slice(0,160):'';callSpeechDraft=null;return submit(value)},mic:()=>{if(callIntro&&callIntro!=='answer')return;if(canUseCourseLocalMic())courseLocalMicEnabled=true;return startRecognition()},note:text=>note(text)
+ send:value=>{const fromVoice=!!callSpeechDraft;if(!fromVoice||normalize(callSpeechDraft.text)!==normalize(value))callTone?.unavailable('text-only');callSpeechLast=fromVoice?String(value).slice(0,160):'';callSpeechDraft=null;return submit(value)},mic:handsFree=>{if(callIntro&&callIntro!=='answer')return;if(canUseCourseLocalMic())courseLocalMicEnabled=true;return startRecognition(false,handsFree===true)},note:text=>note(text)
 };
 
 const opening={hanzi:'你好！',pinyin:'Nǐ hǎo!',ru:'Привет!',audioKey:'你好'};

@@ -119,11 +119,52 @@ async function mount(){
  const responseTools=q('.pgc-response-toolbar')||q('.pgc-active');
  const standardCourse=location.pathname.endsWith('/panda-voice-pilot.html');
  if(!standardCourse)responseTools.append(draftRow);
+ const handsFreeButton=document.createElement('button');handsFreeButton.type='button';handsFreeButton.className='pgc-hands-free';handsFreeButton.hidden=true;handsFreeButton.setAttribute('aria-pressed','false');
+ if(standardCourse)responseTools.append(handsFreeButton);
+ let handsFree=false,hasMicChoice=false,pendingListen=false,micTurn=0,listenTimer=0;
+ function paintHandsFree(){
+  handsFreeButton.hidden=!hasMicChoice;
+  handsFreeButton.setAttribute('aria-pressed',String(handsFree));
+  handsFreeButton.textContent=handsFree?'Пауза авто':'Включить авто';
+  handsFreeButton.setAttribute('aria-label',handsFree?'Поставить автопрослушивание на паузу':'Включить автопрослушивание');
+ }
+ function pauseListening(){
+  clearTimeout(listenTimer);listenTimer=0;pendingListen=false;
+  if(!handsFree)return;
+  handsFree=false;paintHandsFree();bridge()?.callPilot?.cancelMic?.();
+ }
+ handsFreeButton.onclick=()=>{
+  if(handsFree){pauseListening();refresh();return;}
+  handsFree=true;pendingListen=true;paintHandsFree();refresh();
+ };
+ function canRearm(){
+  const b=bridge(),p=b?.callPilot,s=p?.snapshot();
+  return !!(handsFree&&pendingListen&&accepted&&root.isConnected&&s?.connected&&!s.done&&!s.voiceBusy&&
+   !document.hidden&&!b.snapshot().active&&!p.localProcessing?.()&&
+   (!p.intro?.()||p.intro() === 'answer')&&!q('.pgc-text').open&&
+   !document.querySelector('dialog[open]')&&!q('.pgc-speak').disabled);
+ }
+ function rearmWhenReady(p){
+  if(!standardCourse)return;
+  const turn=p.voiceTurn?.()??0;
+  if(turn!==micTurn){micTurn=turn;if(handsFree)pendingListen=true;}
+  if(!canRearm()){clearTimeout(listenTimer);listenTimer=0;return;}
+  if(listenTimer)return;
+  listenTimer=setTimeout(()=>{
+   listenTimer=0;
+   if(!canRearm())return;
+   pendingListen=false;
+   if(!bridge()?.callPilot?.autoMic?.()){handsFree=false;paintHandsFree();}
+  },450);
+ }
  const skipIntro=document.createElement('button');skipIntro.type='button';skipIntro.className='pgc-skip-intro';skipIntro.textContent='К заданию';skipIntro.hidden=true;
  if(standardCourse){responseTools.append(skipIntro);skipIntro.onclick=()=>{closeComposer();bridge()?.callPilot?.skipIntro?.();refresh();};}
  
  const draftCss=document.createElement('style');draftCss.textContent=`
- .pgc-voice-draft-actions[hidden],.pgc-skip-intro[hidden]{display:none!important}
+ .pgc-voice-draft-actions[hidden],.pgc-skip-intro[hidden],.pgc-hands-free[hidden]{display:none!important}
+ #pg-classic-call .pgc-hands-free{pointer-events:auto;position:relative;z-index:9;align-self:center;border:1px solid #b98c51;border-radius:15px;padding:6px 9px;background:#17202b;color:#ffe0a4;font:650 12px system-ui;white-space:nowrap}
+ #pg-classic-call .pgc-hands-free[aria-pressed=true]{border-color:#87bc8b;color:#cef2ce}
+ #pg-classic-call .pgc-active>.pgc-hands-free{position:absolute;right:9px;top:53px}
  #pg-classic-call .pgc-skip-intro{pointer-events:auto;position:relative;z-index:9;align-self:center;margin-left:auto;border:1px solid #b98c51;border-radius:15px;padding:6px 12px;background:#17202b;color:#ffe0a4;font:650 12px system-ui}
  .pgc-voice-draft-actions{position:absolute;z-index:10;left:3%;right:3%;bottom:var(--pgc-draft-bottom,110px);pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:5px;background:#0a1421;border-radius:13px}
  .pgc-voice-draft-actions button{pointer-events:auto;border:1px solid #ddad5f;border-radius:9px;background:#243044;color:#ffdd97;min-height:38px;padding:5px 8px;font:650 13px/1.23 system-ui,sans-serif;cursor:pointer;overflow-wrap:anywhere}
@@ -423,6 +464,7 @@ async function mount(){
   }
   const source=document.getElementById('message');if(source?.value&&snap.status!==last&&/неуверенно/i.test(snap.status||'')&&document.activeElement!==q('.pgc-text input'))q('.pgc-text input').value=source.value;
   last=snap.status;
+  rearmWhenReady(pilot);
  }
  function startConversation(){
   const p=bridge()?.callPilot;
@@ -441,7 +483,9 @@ async function mount(){
  }
  q('.pgc-answer').onclick=startConversation;
  function closeComposer(){const details=q('.pgc-text');details.querySelector('input').blur();details.open=false;}
- q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>{if(manualEntry&&!started){startConversation();return;}if(!accepted)return;closeComposer();bridge()?.mic();};
+ q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>{if(manualEntry&&!started){startConversation();return;}if(!accepted)return;closeComposer();
+  if(standardCourse&&!hasMicChoice){hasMicChoice=true;handsFree=true;paintHandsFree();}
+  clearTimeout(listenTimer);listenTimer=0;pendingListen=false;bridge()?.mic(handsFree);};
  q('.pgc-text summary').addEventListener('click',e=>{if(bridge()?.snapshot().active||bridge()?.callPilot?.tone?.()?.status==='recording'){e.preventDefault();}});
  q('.pgc-speaker').onclick=async()=>{const p=bridge()?.callPilot;if(!p)return;const enabling=p.isMuted();const muted=p.mute(!enabling);q('.pgc-speaker').setAttribute('aria-pressed',String(!muted));q('.pgc-speaker').setAttribute('aria-label',muted?'Включить громкую связь':'Выключить громкую связь');q('.pgc-speaker-disk').textContent=muted?'🔇':'🔊';if(enabling&&p.canSelectAudioOutput?.()){try{const selected=await p.selectAudioOutput();if(selected)q('.pgc-ring-status').textContent='Аудиовыход изменён.'}catch{q('.pgc-ring-status').textContent='Выбор аудиовыхода отменён; используется системный звук.'}}};
  q('.pgc-speed').onclick=()=>{const speeds=[.6,.8,1,1.2];rate=speeds[(speeds.indexOf(rate)+1)%speeds.length];bridge()?.callPilot?.rate(rate);refresh()};
@@ -534,9 +578,12 @@ async function mount(){
  };
  hints.addEventListener('close',()=>{if(previewing)bridge()?.callPilot?.pause();previewing=false;if(!writingFromHints)q('.pgc-speak').focus({preventScroll:true});writingFromHints=false});
  q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';input.blur();q('.pgc-text').open=false;bridge().send(value);const echo=q('.pgc-own-line');echo.textContent='Ты: '+value;echo.hidden=false;refresh()}};
+ if(standardCourse)root.addEventListener('click',event=>{
+  if(event.target.closest('.pgc-hint,.pgc-settings,.pgc-write-menu,.pgc-repeat'))pauseListening();
+ },true);
  timer=setInterval(refresh,200);refresh();
- document.addEventListener('visibilitychange',()=>{if(document.hidden)ringer.stop();else if(root.dataset.phase==='incoming'&&!ringer.isActive())beginRinging()});
- window.addEventListener('pagehide',()=>{clearTimeout(acceptTimer);clearInterval(timer);ringer.stop();bridge()?.callPilot?.hangup()},{once:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseListening();ringer.stop();}else if(root.dataset.phase==='incoming'&&!ringer.isActive())beginRinging()});
+ window.addEventListener('pagehide',()=>{pauseListening();clearTimeout(acceptTimer);clearInterval(timer);ringer.stop();bridge()?.callPilot?.hangup()},{once:true});
 }
 
 
