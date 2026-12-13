@@ -485,6 +485,7 @@ export const CALL_FILES = [
   "assets/panda-ai-call-hint-voice-20261204/CH-035.mp3",
   "assets/panda-ai-call-hint-voice-20261204/CH-036.mp3",
   "assets/panda-ai-call-hint-voice-20261204/CH-037.mp3",
+  "assets/panda-ai-call-pilot-v1.css",
   "assets/panda-ai-call-pilot-v1.mjs",
   "assets/panda-ai-call-reactions-20261203/ah-question.mp3",
   "assets/panda-ai-call-reactions-20261203/ah-surprise.mp3",
