@@ -3,7 +3,7 @@ import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-begi
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=shared-mic-clean-1';
+import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=feedback-mic-1';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=3';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
@@ -107,18 +107,26 @@ function submitLessonRound(input){
 let reserveState='off',reserveLoaded=false,localCallTask=null;
 const androidCall=callPilot&&(/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android');
 const singleBrowserMic=!!lessonCall&&androidCall;
-let reserveAction=false,courseLocalMicEnabled=false,heldMic=null;
+let reserveAction=false,courseLocalMicEnabled=false,heldMic=null,voiceHelp='',emptyTurns=0;
+function clearVoiceHelp(){voiceHelp='';emptyTurns=0;}
+function heldVoiceFailure(reason){
+ voiceHelp=reason;
+ note(({silent:'Не услышала фразу. Можно повторить или ответить текстом.',empty:'Не разобрала слова. Можно повторить или ответить текстом.',loading:'Распознаватель ещё загружается. Ответь текстом или попробуй голосом чуть позже.',failed:'Распознавание недоступно. Можно ответить текстом.',timeout:'Не удалось разобрать фразу вовремя. Можно повторить или ответить текстом.'})[reason]);
+}
+
 const canHoldMic=()=>openWithoutConfirm&&window.isSecureContext&&!!navigator.mediaDevices?.getUserMedia&&!!globalThis.MediaRecorder;
 const micAlive=session=>session?.stream?.getAudioTracks().some(track=>track.readyState==='live');
 function releaseHeldMic(){
  const s=heldMic;heldMic=null;
  s?.stream?.getTracks().forEach(track=>track.stop());
+ s?.context?.close().catch(()=>{});
 }
 async function enableHeldMic(){
  if(!canHoldMic()||!callConnected||document.hidden||state.done||state.dayDone)return false;
  if(micAlive(heldMic))return true;
  if(heldMic)return false;
- const s={stream:null};heldMic=s;note('Подключаю микрофон…');
+ const s={stream:null,context:null};heldMic=s;clearVoiceHelp();note('Подключаю микрофон…');
+ try{const C=window.AudioContext||window.webkitAudioContext;if(C){s.context=new C();s.context.resume().catch(()=>{});}}catch{}
  let timer=0;
  try{
   // Android Chrome can switch playback to communications when processing
@@ -1115,27 +1123,38 @@ async function startLocalCallVoice(auto=false,handsFree=false){
  cancelFollowup();stopAudio();stopRecognition();callSpeechDraft=null;callSpeechLast='';reserveAction=false;
  callTone?.unavailable('recognition-only');
  hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
- const session={ready:false,capture:recordBeginnerReserve({sharedStream,voiceFloor:sharedStream&&androidCall ? .003 : .007,autoStop:auto||handsFree,endSilenceMs:auto||handsFree?1100:1400})};localCallTask=session;
+ const session={ready:false,startedAt:0,capture:recordBeginnerReserve({sharedStream,sharedContext:sharedStream?heldMic.context:null,voiceFloor:sharedStream&&androidCall ? .003 : .007,autoStop:auto||handsFree,endSilenceMs:auto||handsFree?1100:1400})};localCallTask=session;
  const wasWarm=reserveLoaded;
- const model=auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;return true;},()=>false):Promise.resolve(true);
+ let modelPhase=reserveLoaded?'ready':'loading';
+ const model=auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;modelPhase='ready';return true;},()=>{modelPhase='failed';return false;}):Promise.resolve(true);
  try{
   const ready=await session.capture.ready;if(localCallTask!==session)return;
   if(!ready){localCallTask=null;state.active=false;if(sharedStream)releaseHeldMic();updateMic();showMicRecovery('Резерв не получил доступ к микрофону. Проверь разрешение в Chrome.');return;}
-  session.ready=true;
-  pose('listening');note(sharedStream?'Слушаю. Просто закончи фразу, кнопку нажимать не нужно.':auto?'Скажи фразу. Можно нажать «Стоп» или просто закончить говорить.':'Резерв слушает. Скажи фразу и нажми «Стоп».');
+  session.ready=true;session.startedAt=Date.now();
+  pose('listening');note(sharedStream?(reserveLoaded?'Слушаю. Просто закончи фразу.':'Слушаю. При первом звонке распознавание ещё подготавливается.'):auto?'Скажи фразу. Можно нажать «Стоп» или просто закончить говорить.':'Резерв слушает. Скажи фразу и нажми «Стоп».');
   const blob=await session.capture.result;if(localCallTask!==session)return;
   state.active=false;pose('idle');updateMic();
-  if(sharedStream&&!blob?.size){localCallTask=null;if(micAlive(heldMic)){voiceTurn++;note('Микрофон включён. Можешь отвечать.');}return;}
-  note('Разбираю запись на устройстве…');
+  if(sharedStream&&!blob?.size){
+   localCallTask=null;if(micAlive(heldMic)){
+    if(++emptyTurns>=2)heldVoiceFailure('silent');else{voiceTurn++;note('Пока не услышала фразу. Скажи ответ ещё раз.');}
+   }
+   return;
+  }
+  note(sharedStream&&!reserveLoaded?'Фраза записана. Загружаю распознавание…':'Распознаю фразу…');
   if(auto&&!wasWarm&&blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});
-   let text='',timer;
+   let text='',timer,limitHit=false,asrFailed=false;
    try{
-    text=await Promise.race([model.then(ok=>ok?transcribeBeginnerReserve(blob):''),new Promise(resolve=>{timer=setTimeout(()=>resolve(''),18000)})]);
-   }catch{}finally{clearTimeout(timer)}
+    text=await Promise.race([model.then(ok=>ok?transcribeBeginnerReserve(blob):''),new Promise(resolve=>{timer=setTimeout(()=>{limitHit=true;resolve('')},sharedStream?(wasWarm?5200:9000):18000)})]);
+   }catch{asrFailed=true;}finally{clearTimeout(timer)}
    if(localCallTask!==session)return;
    localCallTask=null;
    if(!text){
-    if(sharedStream&&micAlive(heldMic)){voiceTurn++;note('Не расслышала. Повтори, микрофон включён.');return;}
+    if(sharedStream&&micAlive(heldMic)){
+     if(modelPhase==='failed'||asrFailed)heldVoiceFailure('failed');
+     else if(limitHit)heldVoiceFailure(modelPhase==='loading'?'loading':'timeout');
+     else heldVoiceFailure('empty');
+     return;
+    }
     if(auto){if(wasWarm||!blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});note('Слова не разобрались. Можно повторить или написать ответ.');}
     else showMicRecovery('Резерв не распознал слова. Попробуй ещё раз или выбери «Написать».');
     return;
@@ -1143,7 +1162,7 @@ async function startLocalCallVoice(auto=false,handsFree=false){
    if(!auto||wasWarm||callToneTarget(text))callTone?.fromRecording(blob,text);
   state.confidence=null;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
-  callSpeechLast=text;
+  callSpeechLast=text;clearVoiceHelp();
   if(openWithoutConfirm){callSpeechDraft=null;if(sharedStream||/\p{Script=Han}/u.test(text))voiceTurn++;submit(text);return;}
   $('message').value=text;
   callSpeechDraft={id:++callSpeechDraftId,text};
@@ -1468,10 +1487,14 @@ window.PandaApprovedBridge337={
  },
 
  callPilot:callPilot?Object.freeze({voiceTurn:()=>voiceTurn,canHoldMic,holdingMic:()=>!!heldMic,micReady:()=>!!micAlive(heldMic),
- cancelMic:()=>{releaseHeldMic();stopRecognition();note('Микрофон выключен.');},
+ voiceHelp:()=>voiceHelp,
+ canFinishVoice:()=>!!(heldMic&&localCallTask?.ready&&state.active&&Date.now()-localCallTask.startedAt>=3200),
+ finishVoice:()=>{if(heldMic&&localCallTask?.ready&&state.active)localCallTask.capture.stop();},
+ retryVoice:()=>{if(!micAlive(heldMic)||!voiceHelp||localCallTask||!callConnected)return false;clearVoiceHelp();voiceTurn++;note('Готовлю микрофон…');return true;},
+ cancelMic:()=>{releaseHeldMic();clearVoiceHelp();stopRecognition();note('Микрофон выключен.');},
  suspendMic:()=>stopRecognition(),
  autoMic:()=>{
-  if(!micAlive(heldMic)||!callConnected||state.active||localCallTask||document.hidden||
+  if(!micAlive(heldMic)||voiceHelp||!callConnected||state.active||localCallTask||document.hidden||
     state.done||state.dayDone||(callIntro&&callIntro!=='answer')||callVoice?.isBusy()||
     (audio&&!audio.paused&&!audio.ended)||callTone?.snapshot().status==='recording')return false;
   startLocalCallVoice(true,true);return true;

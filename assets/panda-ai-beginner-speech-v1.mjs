@@ -38,11 +38,11 @@ export async function transcribeBeginnerReserve(blob){
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
  return localTranscript(result.text);
 }
-export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedStream=null,voiceFloor=.007}={}){
- let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,stopping=false,resolve,reject;
+export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedStream=null,sharedContext=null,voiceFloor=.007}={}){
+ let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,input=null,stopping=false,resolve,reject;
  const result=new Promise((ok,no)=>{resolve=ok;reject=no});
  let speechSeen=false,weakFrames=0,vadChecked=false,timedOut=false;
- const release=()=>{clearTimeout(stopTimer);clearInterval(vadTimer);ctx?.close().catch(()=>{});if(!sharedStream)stream?.getTracks().forEach(t=>t.stop());};
+ const release=()=>{clearTimeout(stopTimer);clearInterval(vadTimer);try{input?.disconnect();}catch{}if(ctx&&!sharedContext)ctx.close().catch(()=>{});if(!sharedStream)stream?.getTracks().forEach(t=>t.stop());};
  const settle=(value,error)=>{if(settled)return;settled=true;chunks=[];release();if(error)reject(error);else resolve(value)};
  const stop=()=>{if(settled||stopping)return;stopping=true;clearTimeout(stopTimer);clearInterval(vadTimer);
   if(!rec){settle(null);return;}
@@ -65,7 +65,7 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedSt
    if(autoStop)try{
     const C=window.AudioContext||window.webkitAudioContext;
     if(C){
-     ctx=new C();const input=ctx.createMediaStreamSource(stream),meter=ctx.createAnalyser();
+     ctx=sharedContext||new C();input=ctx.createMediaStreamSource(stream);const meter=ctx.createAnalyser();
      meter.fftSize=1024;input.connect(meter);ctx.resume().catch(()=>{});
      const values=new Float32Array(meter.fftSize);let run=0,voice=false,last=0;
      vadTimer=setInterval(()=>{

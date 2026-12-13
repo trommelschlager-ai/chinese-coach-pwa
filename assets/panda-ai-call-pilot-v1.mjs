@@ -149,7 +149,7 @@ async function mount(){
  function canRearm(){
   const b=bridge(),p=b?.callPilot,s=p?.snapshot();
   return !!(handsFree&&pendingListen&&accepted&&root.isConnected&&s?.connected&&!s.done&&!s.voiceBusy&&
-   !document.hidden&&p.micReady?.()&&!b.snapshot().active&&!p.localProcessing?.()&&p.tone?.()?.status!=='recording'&&
+   !document.hidden&&!p.voiceHelp?.()&&p.micReady?.()&&!b.snapshot().active&&!p.localProcessing?.()&&p.tone?.()?.status!=='recording'&&
    (!p.intro?.()||p.intro() === 'answer')&&!q('.pgc-text').open&&
    !document.querySelector('dialog[open]')&&(q('.pgc-call-tool-pane')?.hidden!==false));
  }
@@ -166,11 +166,22 @@ async function mount(){
    if(!bridge()?.callPilot?.autoMic?.()){handsFree=false;paintHandsFree();}
   },450);
  }
+ const helpRow=document.createElement('div');helpRow.className='pgc-speaking-help';helpRow.hidden=true;
+ const makeHelp=(text,cls)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;helpRow.append(b);return b;};
+ const retryVoice=makeHelp('Повторить','pgc-retry-voice'),writeVoice=makeHelp('Ответить текстом','pgc-write-voice'),finishVoice=makeHelp('Закончить фразу','pgc-finish-voice');
+ if(standardCourse){
+  q('.pgc-status').after(helpRow);
+  retryVoice.onclick=()=>{bridge()?.callPilot?.retryVoice?.();refresh();};
+  writeVoice.onclick=()=>{pauseListening();focusCallComposer(q('.pgc-text'));refresh();};
+  finishVoice.onclick=()=>{bridge()?.callPilot?.finishVoice?.();refresh();};
+ }
  const skipIntro=document.createElement('button');skipIntro.type='button';skipIntro.className='pgc-skip-intro';skipIntro.textContent='К заданию';skipIntro.hidden=true;
- if(standardCourse){responseTools.append(skipIntro);skipIntro.onclick=()=>{closeComposer();bridge()?.callPilot?.skipIntro?.();refresh();};}
+ if(standardCourse){responseTools.append(skipIntro);skipIntro.onclick=()=>{closeComposer();if(handsFree){bridge()?.callPilot?.retryVoice?.();pendingListen=true;}bridge()?.callPilot?.skipIntro?.();refresh();};}
  
  const draftCss=document.createElement('style');draftCss.textContent=`
- .pgc-voice-draft-actions[hidden],.pgc-skip-intro[hidden],.pgc-hands-free[hidden]{display:none!important}
+ .pgc-voice-draft-actions[hidden],.pgc-skip-intro[hidden],.pgc-hands-free[hidden],.pgc-speaking-help[hidden],.pgc-speaking-help button[hidden]{display:none!important}
+ #pg-classic-call .pgc-speaking-help{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;flex:none;pointer-events:auto}
+ #pg-classic-call .pgc-speaking-help button{border:1px solid #b18950;border-radius:14px;min-height:34px;padding:4px 9px;font:650 12px system-ui;color:#fff1cf;background:#1c2634}
  #pg-classic-call .pgc-hands-free{pointer-events:auto;position:relative;z-index:9;align-self:center;border:1px solid #b98c51;border-radius:15px;padding:6px 9px;background:#17202b;color:#ffe0a4;font:650 12px system-ui;white-space:nowrap}
  #pg-classic-call .pgc-hands-free[aria-pressed=true]{border-color:#87bc8b;color:#cef2ce}
  #pg-classic-call .pgc-active>.pgc-hands-free{position:absolute;right:9px;top:53px}
@@ -420,6 +431,15 @@ async function mount(){
   if(handsFree&&!pilot.holdingMic?.()){handsFree=false;pendingListen=false;paintHandsFree();}
   if(handsFree&&pilot.snapshot().done)pauseListening();
   skipIntro.hidden=!intro;
+  if(standardCourse){
+   const toolbar=q('.pgc-response-toolbar');
+   if(toolbar&&handsFreeButton.parentElement!==toolbar)toolbar.append(handsFreeButton,skipIntro);
+   const status=q('.pgc-status');
+   if(helpRow.parentElement!==status.parentElement)status.after(helpRow);
+  }
+  const hasIssue=!!pilot.voiceHelp?.(),canFinish=!!pilot.canFinishVoice?.();
+  helpRow.hidden=!(hasIssue||canFinish);
+  retryVoice.hidden=writeVoice.hidden=!hasIssue;finishVoice.hidden=hasIssue||!canFinish;
   q('.pgc-hint').disabled=!!introSpeaking;
   if(reserveButton){
    const state=pilot.reserve?.()||'off';
@@ -455,7 +475,7 @@ async function mount(){
   const contour=pilot.tone?.();
   const heardLine=heard&&(standardCourse||(!(contour?.status==='measured'&&contour.phrase)&&tonePanel.dataset.guideOnly!=='true'))?'Панда услышала: '+heard:'';
   if(voice.textContent!==heardLine)voice.textContent=heardLine;
-  const localNotice=pilot.localVoiceFromTap?.()&&!snap.active&&!cs.voiceBusy?'Запись для тонов и распознавания обрабатывается на телефоне.':'', statusText=localNotice|| (tonePilot?(snap.status||'').replace(/Тоны (?:произношения |по тексту )?не оценивались\.?/g,'').trim():snap.status||'');if(q('.pgc-status').textContent!==statusText)q('.pgc-status').textContent=statusText;if(q('.pgc-feedback').textContent!==(snap.feedback||''))q('.pgc-feedback').textContent=snap.feedback||'';
+  const localNotice=!pilot.holdingMic?.()&&!pilot.voiceHelp?.()&&pilot.localVoiceFromTap?.()&&!snap.active&&!cs.voiceBusy?'Запись для тонов и распознавания обрабатывается на телефоне.':'', statusText=localNotice|| (tonePilot?(snap.status||'').replace(/Тоны (?:произношения |по тексту )?не оценивались\.?/g,'').trim():snap.status||'');if(q('.pgc-status').textContent!==statusText)q('.pgc-status').textContent=statusText;if(q('.pgc-feedback').textContent!==(snap.feedback||''))q('.pgc-feedback').textContent=snap.feedback||'';
   const draft=pilot.speechDraft?.(),details=q('.pgc-text');
   draftRow.hidden=standardCourse||!draft?.text||snap.active;
   if(draft?.text&&draft.id!==draftSeen&&!snap.active){
