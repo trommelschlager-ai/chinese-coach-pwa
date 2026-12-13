@@ -217,10 +217,11 @@ export function mountPandaLiveMemory({
  }
  function updatePersonal(){
   if(!standalone)return;
-  const turn=latestPandaPhraseDraft(bridge.snapshot().history);
+  const history=bridge.snapshot().history;
+  const turn=latestPandaPhraseDraft(history);
   if(turn?.hanzi!==personalTurn?.hanzi||turn?.analysis?.kind!==personalTurn?.analysis?.kind)
    $('pml-phrase-text').value=turn?.hanzi??'';
-  personalTurn=turn;personal.hidden=!turn;chip.hidden=!turn;
+  personalTurn=turn;personal.hidden=!turn;chip.hidden=!turn||history.at(-1)?.analysis?.kind==='short-retry';
   if(turn){
    chip.textContent=turn.analysis?.kind==='extended-phrase'?'В мой словарь':'Уточнить фразу';
    const stage=document.querySelector('#pg346[data-garden]');
@@ -388,3 +389,4 @@ if(typeof window!=='undefined'){
  };
  attach();
 }
+

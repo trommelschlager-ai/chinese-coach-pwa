@@ -1,3 +1,4 @@
+import {lookupClarificationVoice} from './panda-clarification-map-v504.mjs';
 /* Panda AI v346. Clean responsive user-approved screen.
    Only the presentation changes: no modifications to the established HSK/audio/speech engine. */
 import {lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
@@ -158,9 +159,9 @@ if (!bridge) {
   let lastRows='',lastPhrase='',lastTopics='',lastFeedback='',showPy=true,showRu=true;
   let lastSpeechSignalId=0,effectTimer=0,headsetResult='idle',assessmentUntil=0,assessmentText='',lastExpressionId=0;
   const stopHistoryAudio=()=>{if(historyAudio){const previous=historyAudio;historyAudio=null;previous.pause();}};
-  function clipFor(entry){return lookupPandaVoiceClip(entry?.hanzi||entry?.panda)||lookupPandaVoiceClip(entry?.audioKey)}
+  function clipFor(entry){return (entry?.analysis?.kind==='short-retry'?lookupClarificationVoice(entry.hanzi):null)||lookupPandaVoiceClip(entry?.hanzi||entry?.panda)||lookupPandaVoiceClip(entry?.audioKey)}
   // History shares the main player: stops recognition, pending replies and prior audio.
-  function playHistory(entry){stopHistoryAudio();bridge.playEntry(entry);sync()}
+  function playHistory(entry){stopHistoryAudio();bridge.playEntry(entry?.analysis?.kind==='short-retry'?{...entry,shortRetry:true}:entry);sync()}
 
   const chatHistory=$('#pg346-rows');
   function revealLatest(){chatHistory.scrollTop=chatHistory.scrollHeight;}
@@ -168,6 +169,17 @@ if (!bridge) {
   function renderRows(rows){const root=$('#pg346-rows');root.replaceChildren();for(const e of rows.slice(-3)){
     const example=e.who==='example'||e.analysis?.kind==='correction-response';
     const row=el('article','pg346-row'+(example?' pg445-example-row':''));
+    if(e.who==='panda'&&e.analysis?.kind==='short-retry'){
+      row.classList.add('pg346-brief-retry');
+      row.style.gridTemplateColumns='minmax(0,1fr) auto';
+      row.append(el('div','pg346-zh',e.ru));
+      if(clipFor(e)){
+        const sound=el('button','pg346-row-audio');sound.type='button';
+        sound.innerHTML=icon('speaker');sound.setAttribute('aria-label','Слушать короткую реплику');
+        sound.addEventListener('click',()=>playHistory(e));row.append(sound);
+      }
+      root.append(row);continue;
+    }
     if(Array.from(e.hanzi||'').length>17||(e.pinyin||'').length>60||(e.ru||'').length>80)row.classList.add('pg506-long');
     const av=el('span','pg346-avatar');
     if(example){av.textContent='💡';av.setAttribute('aria-label','Учебный пример, а не реплика Панды');}
@@ -433,3 +445,4 @@ if (!bridge) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stopHistoryAudio();liveMouth.setTalking(false)}else sync()});window.addEventListener('pagehide',()=>{stopHistoryAudio();liveMouth.dispose()});
   sync();document.documentElement.dataset.pandaCleanVersion='365';document.documentElement.classList.remove('panda-booting');document.documentElement.dataset.pandaUiReady='true';
 }
+

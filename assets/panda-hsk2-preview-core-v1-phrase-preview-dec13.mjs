@@ -426,10 +426,10 @@ function respondIndependentNatural(input){
  note(natural.message);
  return true;
 }
-function shortPersonalChatRetry(){
+function shortPersonalChatRetry(unheard=false){
  if(!isPandaPersonalPhraseChat(location)||state.dayMode)return false;
  cancelFollowup();
- say({...clarificationLine(2),shortRetry:true},true);
+ say({...clarificationLine(unheard?2:6),ru:unheard?'Не расслышала.':'Можешь уточнить?',shortRetry:true},true,{kind:'short-retry'});
  note('');
  return true;
 }
@@ -1178,7 +1178,7 @@ async function startRecognition(skipTone=false){
    skipCallToneOnce=true;
    message+=' Следующую попытку проверим без параллельной записи графика.';
   }
-  if(previewSpeech&&unheard){shortPersonalChatRetry();return;}
+  if(previewSpeech&&unheard){shortPersonalChatRetry(true);return;}
   showMicRecovery(message);
   if(unheard&&!callPilot)play(clarificationLine(2));
  };
@@ -1452,7 +1452,7 @@ window.PandaApprovedBridge337={
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
  setMode:mode=>{if(mode==='short'||mode==='nonstop')setMode(mode)},
- send:value=>{const fromVoice=!!callSpeechDraft;if(!fromVoice||normalize(callSpeechDraft.text)!==normalize(value))callTone?.unavailable('text-only');callSpeechLast=fromVoice?String(value).slice(0,160):'';callSpeechDraft=null;return submit(value)},mic:()=>startRecognition(),shortRetry:()=>shortPersonalChatRetry(),note:text=>note(text)
+ send:value=>{const fromVoice=!!callSpeechDraft;if(!fromVoice||normalize(callSpeechDraft.text)!==normalize(value))callTone?.unavailable('text-only');callSpeechLast=fromVoice?String(value).slice(0,160):'';callSpeechDraft=null;return submit(value)},mic:()=>startRecognition(),shortRetry:()=>shortPersonalChatRetry(true),note:text=>note(text)
 };
 
 const opening={hanzi:'你好！',pinyin:'Nǐ hǎo!',ru:'Привет!',audioKey:'你好'};
