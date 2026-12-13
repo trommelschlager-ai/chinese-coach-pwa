@@ -17,8 +17,46 @@ export function localTranscript(text){
  const raw=String(text??'').trim();
  return raw.length<=160&&/[\u3400-\u9fff]/u.test(raw)&&!/^(嗯|啊|哈|哦|呃|喂|唔){1,2}[\p{P}\s]*$/u.test(raw)?raw:'';
 }
+// Keep original recording for tone analysis; preprocess only the ASR copy.
+function prepareAsrSpeech(samples,rate){
+ if(!(samples instanceof Float32Array)||!Number.isFinite(rate)||rate<8000||rate>48000||samples.length<rate*.18||samples.length>rate*18)return null;
+ const hop=Math.max(1,Math.round(rate*.02)),frames=[];let peak=0;
+ for(let i=0;i<samples.length;i+=hop){
+  let sum=0,n=Math.min(hop,samples.length-i);
+  for(let j=i;j<i+n;j++){const x=samples[j];if(!Number.isFinite(x))return null;sum+=x*x;peak=Math.max(peak,Math.abs(x));}
+  frames.push(Math.sqrt(sum/n));
+ }
+ if(peak<.0006)return null;
+ const sorted=[...frames].sort((a,b)=>a-b),noise=sorted[Math.floor(sorted.length*.2]||0)||0;
+ const loud=sorted[Math.floor(sorted.length*.9]||0)||0;
+ const threshold=Math.max(.00012,Math.min(loud*.2,noise*3),Math.max(...frames)*.035);
+ let first=-1,last=-1;
+ for(let i=0;i<frames.length-1;i++)if(frames[i]>=threshold&&frames[i+1]>=threshold){if(first<0)first=i;last=i+1;}
+ if(first<0||last-first<3)return null;
+ const start=Math.max(0,first*hop-Math.round(rate*.24));
+ const end=Math.min(samples.length,(last+1)*hop+Math.round(rate*.25));
+ const clip=samples.slice(start,end);
+ return clip.length>=rate*.18?clip:null;
+}
+function normalizeQuietAsr(samples){
+ let energy=0,peak=0;
+ for(const x of samples){if(!Number.isFinite(x))return null;energy+=x*x;peak=Math.max(peak,Math.abs(x));}
+ const rms=Math.sqrt(energy/Math.max(1,samples.length));
+ if(rms<.00012||peak<.0006)return null;
+ const gain=Math.max(1,Math.min(48,.65/peak,.035/rms));
+ return gain===1?samples:Float32Array.from(samples,x=>x*gain);
+}
+function createQuietVoiceGate(){
+ let floor=.0005,run=0,voice=false,last=0;
+ return (rms,now,endSilenceMs)=>{
+  const threshold=Math.max(.0012,Math.min(.012,floor*3));
+  if(rms>threshold){last=now;if(++run>=2)voice=true;}
+  else{run=0;floor=.95*floor+.05*Math.min(rms,.004);}
+  return voice&&now-last>endSilenceMs;
+ };
+}
 let engine=null,preparation=null,reserveStream=null,reserveStreamPromise=null,reserveStreamEpoch=0;
-const reserveAudio={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}};
+const reserveAudio={audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:false},autoGainControl:{ideal:true},channelCount:{ideal:1}}};
 async function getReserveStream(){
  if(reserveStream?.getAudioTracks().some(t=>t.readyState==='live'))return reserveStream;
  if(reserveStream)reserveStream.getTracks().forEach(t=>t.stop());
@@ -53,10 +91,11 @@ export async function transcribeBeginnerReserve(blob){
  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!X)throw Error('offline-audio-unavailable');
  const decoded=await new X(1,1,16000).decodeAudioData(await blob.arrayBuffer());
  if(decoded.duration<.18||decoded.duration>12)return '';
- const samples=Float32Array.from(decoded.getChannelData(0));let energy=0,peak=0;
- for(const x of samples){energy+=x*x;peak=Math.max(peak,Math.abs(x))}
- // Reject digital silence and severely attenuated noise, not low-confidence pronunciation.
- if(Math.sqrt(energy/samples.length)<.0014||peak<.008)return '';
+ const original=Float32Array.from(decoded.getChannelData(0));
+ const speech=prepareAsrSpeech(original,decoded.sampleRate);
+ if(!speech)return '';
+ const samples=normalizeQuietAsr(speech);
+ if(!samples)return '';
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
  return localTranscript(result.text);
 }
@@ -89,12 +128,10 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
     if(C){
      ctx=new C();const input=ctx.createMediaStreamSource(stream),meter=ctx.createAnalyser();
      meter.fftSize=1024;input.connect(meter);ctx.resume().catch(()=>{});
-     const values=new Float32Array(meter.fftSize);let run=0,voice=false,last=0;
+     const values=new Float32Array(meter.fftSize),gate=createQuietVoiceGate();
      vadTimer=setInterval(()=>{
       meter.getFloatTimeDomainData(values);let energy=0;for(const v of values)energy+=v*v;
-      const now=performance.now();
-      if(Math.sqrt(energy/values.length)>.007){last=now;if(++run>=2)voice=true;}
-      else{run=0;if(voice&&now-last>endSilenceMs)stop();}
+      if(gate(Math.sqrt(energy/values.length),performance.now(),endSilenceMs))stop();
      },55);
     }
    }catch{} // The manual stop and hard limit remain available.
