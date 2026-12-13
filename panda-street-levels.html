@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f9e4ed"><title>Panda Street · Выбери уровень</title><link rel="stylesheet" href="./assets/panda-split-course-v1.css?v=1"><style id="panda-level-readable">
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f0e5f8"><title>Panda Street · Выбери уровень</title><link rel="stylesheet" href="./assets/panda-split-course-v1.css?v=1"><style id="panda-level-readable">
 .psm-shell .psm-level .psm-tile small{font-size:17px;line-height:1.25;font-weight:520}
 .psm-shell .psm-level .psm-tile{min-height:83px}
 @media(max-width:350px){.psm-shell .psm-level .psm-tile small{font-size:16px}}
@@ -6,7 +6,33 @@
  .psm-shell .psm-level .psm-body{padding-top:clamp(76px,17dvh,118px)}
  .psm-shell .psm-level .psm-visual{height:clamp(108px,calc(52dvh - 152px),160px);object-position:50% 41%}
 }
-</style></head><body class="psm-shell" style="margin:0"><article class="psm-screen psm-level psm-street">
+</style><style>
+html,body.psm-shell{margin:0;min-height:100%;background:#f0e5f8}
+.level-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.level-cover{display:none}
+.level-cover[data-ready]{display:flex;flex-direction:column;position:absolute;inset:0;margin-inline:auto;width:min(100%, 580px, calc(100dvh * .58739));height:100dvh}
+.level-cover[data-ready]~.psm-screen{display:none}
+.level-fixed,.level-stretch{position:relative;flex-shrink:0}
+.level-fixed{aspect-ratio:941 / var(--band)}
+.level-stretch{min-height:calc(var(--band) * 100cqw / 941)}
+.level-cover{container-type:inline-size}
+.level-stretch.top{flex-grow:1}
+.level-stretch.gap{flex-grow:1}
+.level-stretch.bottom{flex-grow:1}
+.level-fixed svg,.level-stretch svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.level-hit{position:absolute;border-radius:clamp(8px,5vw,27px);-webkit-tap-highlight-color:transparent}
+.level-hit:focus-visible{outline:3px solid #741956;outline-offset:3px}
+</style></head><body class="psm-shell" style="margin:0"><main class="level-cover" id="level-cover" aria-label="Panda Street">
+<h1 class="level-sr">Живой китайский</h1><p class="level-sr">Диалоги для повседневных ситуаций. Выбрать уровень.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="level-art" href="./assets/panda-street-level-cover-dec13.webp" width="941" height="1602"/></defs></svg>
+<div class="level-stretch top" style="--band:20"><svg aria-hidden="true" focusable="false" viewBox="0 0 941 20" preserveAspectRatio="none"><use href="#level-art"></use></svg></div><div class="level-fixed hero" style="--band:1020"><svg aria-hidden="true" focusable="false" viewBox="0 20 941 1020" preserveAspectRatio="none"><use href="#level-art"></use></svg><a class="level-hit" style="left:8.71413%;top:0.19608%;width:11.68969%;height:10.00000%" href="./index.html#panda/home" aria-label="На главную"></a></div><div class="level-stretch gap" style="--band:10"><svg aria-hidden="true" focusable="false" viewBox="0 1040 941 10" preserveAspectRatio="none"><use href="#level-art"></use></svg></div><div class="level-fixed choices" style="--band:530"><svg aria-hidden="true" focusable="false" viewBox="0 1050 941 530" preserveAspectRatio="none"><use href="#level-art"></use></svg><a class="level-hit" style="left:7.65143%;top:1.32075%;width:84.59086%;height:42.07547%" href="./panda-street-hsk1-map.html" aria-label="Начальный · HSK 1"></a><a class="level-hit" style="left:7.65143%;top:48.49057%;width:84.59086%;height:43.58491%" href="./panda-street-hsk2-course.html?view=map" aria-label="Продолжающий · HSK 2"></a></div><div class="level-stretch bottom" style="--band:22"><svg aria-hidden="true" focusable="false" viewBox="0 1580 941 22" preserveAspectRatio="none"><use href="#level-art"></use></svg></div>
+</main>
+<script>
+const cover=document.getElementById('level-cover');
+const poster=new Image();
+poster.onload=()=>cover.setAttribute('data-ready','');
+poster.src='./assets/panda-street-level-cover-dec13.webp';
+</script><article class="psm-screen psm-level psm-street">
 <img class="psm-visual" src="./assets/panda-split-street-v1.webp" alt="">
 <div class="psm-brandline"><a class="psm-back" href="./index.html#panda/home" aria-label="На главную">‹</a>Panda <span class="psm-accent">Street</span></div>
 <div class="psm-intro"><span class="psm-pill">РАЗГОВОРНЫЙ КУРС</span><h1>Живой китайский</h1><p>Диалоги для повседневных ситуаций</p></div>
