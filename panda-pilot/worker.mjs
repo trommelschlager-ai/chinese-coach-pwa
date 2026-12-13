@@ -1,6 +1,7 @@
 // Panda Go HSK1 pilot. Use dedicated storage and session bindings.
 import { ALLOWED_FILES } from "./allowed-files.mjs";
 const COOKIE = "__Host-course_session";
+const MAX_SESSION = 30*24*60*60;
 const TOKEN = /^[a-f0-9]{64}$/;
 const TYPES = {html:"text/html; charset=utf-8",css:"text/css; charset=utf-8",js:"text/javascript; charset=utf-8",mjs:"text/javascript; charset=utf-8",json:"application/json",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",avif:"image/avif",gif:"image/gif",svg:"image/svg+xml",mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",mp4:"video/mp4",webm:"video/webm",ttf:"font/ttf",woff2:"font/woff2",woff:"font/woff",ico:"image/x-icon"};
 function reply(body,status=200,extra={}) {
@@ -42,7 +43,7 @@ async function login(request,env,url) {
   const params=new URLSearchParams(new TextDecoder().decode(bytes));
   const code=params.get("code")||"";
   if(params.getAll("code").length!==1||!TOKEN.test(code))return reply("Invalid access code",401);
-  const now=Math.floor(Date.now()/1000), token=newToken(), expires=now+43200;
+  const now=Math.floor(Date.now()/1000), token=newToken(), expires=now+MAX_SESSION;
   // Single atomic redemption; only server-side grants can enable access.
   const row=await env.DB.prepare("UPDATE grants SET code_hash=NULL, session_hash=?, session_expires=MIN(access_expires,?) WHERE code_hash=? AND revoked=0 AND access_expires>? AND code_expires>? RETURNING session_expires").bind(await hash(token),expires,await hash(code),now,now).first();
   if(!row) return reply("Invalid access code",401);
@@ -60,7 +61,7 @@ async function handler(request,env) {
   const token=session(request);
   const now=Math.floor(Date.now()/1000);
   const digest=token?await hash(token):null;
-  const grant=digest?await env.DB.prepare("SELECT id FROM grants WHERE session_hash=? AND revoked=0 AND access_expires>? AND session_expires>?").bind(digest,now,now).first():null;
+  const grant=digest?await env.DB.prepare("SELECT id, session_expires, access_expires FROM grants WHERE session_hash=? AND revoked=0 AND access_expires>? AND session_expires>?").bind(digest,now,now).first():null;
   if(!grant)return reply("Authentication required",401);
   if(url.pathname==="/logout"){
     if(method!=="POST")return reply("Method not allowed",405);
@@ -68,15 +69,21 @@ async function handler(request,env) {
     await env.DB.prepare("UPDATE grants SET session_hash=NULL, session_expires=NULL WHERE session_hash=?").bind(digest).run();
     return reply(null,303,{"Location":"/login","Set-Cookie":cookie("",0)});
   }
-  if(method!=="GET"&&method!=="HEAD")return reply("Method not allowed",405);
+  let sessionCookie=null;
+  if(grant.session_expires-now < MAX_SESSION/2){
+    const renewed=await env.DB.prepare("UPDATE grants SET session_expires=MIN(access_expires, ?) WHERE id=? AND session_hash=? AND revoked=0 AND access_expires>? AND session_expires>? RETURNING session_expires").bind(now+MAX_SESSION,grant.id,digest,now,now).first();
+    if(renewed)sessionCookie=cookie(token,renewed.session_expires-now);
+  }
+  const sessionHeaders=sessionCookie?{"Set-Cookie":sessionCookie}:{};
+  if(method!=="GET"&&method!=="HEAD")return reply("Method not allowed",405,sessionHeaders);
   const file=keyFor(url.pathname);
-  if(!file)return reply("Not found",404);
+  if(!file)return reply("Not found",404,sessionHeaders);
   // A cold call can load over 100 scripts. Reserve the content quota for
   // pages, media, and lesson data so loading the UI cannot block navigation.
   const isCodeAsset = /\.(?:m?js|css)$/i.test(file.key);
   const limiter = isCodeAsset ? env.CODE_ASSET_LIMITER : env.CONTENT_LIMITER;
   const limited = await limiter.limit({key: String(grant.id)});
-  if (!limited.success) return reply("Too many requests", 429, {"Retry-After": "60"});
+  if (!limited.success) return reply("Too many requests", 429, {"Retry-After": "60",...sessionHeaders});
   // Ignore If-Range unless validators are implemented; single ranges only.
   const range=method==="GET"&&!request.headers.has("If-Range")?request.headers.get("Range"):null;
   let obj;
@@ -85,12 +92,12 @@ async function handler(request,env) {
   } catch(error) {
     if(range&&String(error?.message||"").endsWith("(10039)")){
       const meta=await env.COURSE.head(file.key);
-      return meta?reply(null,416,{"Content-Range":"bytes */"+meta.size,"Accept-Ranges":"bytes"}):reply("Not found",404);
+      return meta?reply(null,416,{"Content-Range":"bytes */"+meta.size,"Accept-Ranges":"bytes",...sessionHeaders}):reply("Not found",404,sessionHeaders);
     }
     throw error;
   }
-  if(!obj)return reply("Not found",404);
-  const headers={"Content-Type":file.type,"Content-Length":String(obj.size),"Accept-Ranges":"bytes"};
+  if(!obj)return reply("Not found",404,sessionHeaders);
+  const headers={"Content-Type":file.type,"Content-Length":String(obj.size),"Accept-Ranges":"bytes",...sessionHeaders};
   if (file.key === "panda-tone-ma-practice.html" || file.key === "panda-voice-pilot.html") {
     headers["X-Frame-Options"] = "SAMEORIGIN";
     headers["Content-Security-Policy"] = "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
