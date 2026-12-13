@@ -1115,8 +1115,7 @@ async function startLocalCallVoice(auto=false){
      localCallTask=null;callTone?.unavailable('empty-recording');showPilotFailure(diag);
      note('Микрофон не передал звук. Нажми «Говорить» и повтори.');return;
     }
-    // Independent raw pitch: shown before text returns, never used to accept the response.
-    callTone?.fromSamples(recording);
+    // Analyze the original PCM once, after the transcript or failure, to avoid competing work.
     diag.recording=recording;
     const cloudStarted=performance.now();
     try{text=await cloudPilotTranscript(recording,cloudKey,session.request.signal);if(text)recognizer='iFLYTEK';diag.cloud=text?'вернул текст':'вернул пустой текст';}
@@ -1135,14 +1134,7 @@ async function startLocalCallVoice(auto=false){
     diag.cloud+=' ('+Math.round(performance.now()-cloudStarted)+' мс)';
     if(localCallTask!==session||session.request.signal.aborted)return;
     if(!text){
-     note('iFLYTEK не разобрал ответ. Проверяю ту же запись на устройстве…');
-     const reserveStarted=performance.now();
-     let timeout=false;
-     try{text=await Promise.race([prepareBeginnerReserve().then(()=>{
-      if(session.request.signal.aborted)return '';
-      reserveLoaded=true;return transcribeBeginnerSamples(recording);
-     }),new Promise(resolve=>{timer=setTimeout(()=>{timeout=true;resolve('');},18000)})]);if(text)recognizer='локальный резерв';diag.reserve=text?'вернул текст':timeout?'время ожидания вышло':'вернул пустой текст';}catch{diag.reserve='не удалось обработать запись';}finally{clearTimeout(timer);}
-     diag.reserve+=' ('+Math.round(performance.now()-reserveStarted)+' мс)';
+     diag.reserve='не запущен автоматически; можно повторить ответ';
     }
    }else{
     try{
@@ -1152,9 +1144,10 @@ async function startLocalCallVoice(auto=false){
    if(localCallTask!==session)return;
    localCallTask=null;
    if(diag&&!text)showPilotFailure(diag);
+   if(text){const oldFailure=$('pilot-last-failure');if(oldFailure)oldFailure.hidden=true;const oldData=$('pilot-failure-data');if(oldData)oldData.textContent='';}
    if(!text){
     if(auto&&recording)callTone?.fromSamples(recording);
-    if(auto){note('Слова не разобрались. Можно повторить или написать ответ.');}
+    if(auto){note(useCloud?'iFLYTEK не разобрал фразу. Повтори или напиши ответ.':'Слова не разобрались. Можно повторить или написать ответ.');}
     else showMicRecovery('Резерв не распознал слова. Попробуй ещё раз или выбери «Написать».');
     return;
    }
