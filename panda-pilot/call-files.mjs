@@ -445,6 +445,8 @@ export const CALL_FILES = [
   "assets/panda-ai-approved-layout-v547.css",
   "assets/panda-ai-approved-layout-v547.js",
   "assets/panda-ai-beginner-speech-v1.mjs",
+  "panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs",
+  "panda-tone-lab-v35/assets/panda-phrase-sherpa-worker-v1.js",
   "assets/panda-ai-call-approved-20261206/call-background-empty-696.png",
   "assets/panda-ai-call-face-20261207.mjs",
   "assets/panda-ai-call-hint-audio-v1.mjs",
