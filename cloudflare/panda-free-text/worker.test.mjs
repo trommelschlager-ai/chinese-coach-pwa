@@ -12,13 +12,15 @@ function testEnv(reply, quota=true){
  const env={FREE_TEXT_ENABLED:'true',OWNER_ACCESS_CODE:token,AI:{run:async (...a)=>{calls.push(a);return reply}},QUOTA:{idFromName:()=>0,get:()=>({fetch:async (...a)=>{reserves.push(a);return new Response('',{status:quota?200:429})}})}};
  return {env,calls,reserves};
 }
-const out={response:'{"zh":"我喜欢圣彼得堡。你呢？","py":"Wǒ xǐhuan Shèng Bǐdébǎo. Nǐ ne?","ru":"Мне нравится Санкт-Петербург. А тебе?"}'};
+const out={choices:[{message:{content:'{"zh":"我喜欢圣彼得堡。你呢？","py":"Wǒ xǐhuan Shèng Bǐdébǎo. Nǐ ne?","ru":"Мне нравится Санкт-Петербург. А тебе?"}'},finish_reason:'stop'}]};
 const req=(payload,h=headers,path='/api/reply')=>new Request('https://preview.invalid'+path,{method:'POST',headers:h,body:JSON.stringify(payload)});
 test('text and bounded history reach the model, not a scenario lookup',async()=>{
  const x=testEnv(out);
  const r=await worker.fetch(req({text:question,history:[{role:'assistant',text:'你好！'}]}),x.env);
  assert.equal(r.status,200);assert.equal((await r.json()).zh,'我喜欢圣彼得堡。你呢？');
  assert.equal(x.calls.length,1);
+ assert.equal(x.calls[0][0],'@cf/google/gemma-4-26b-a4b-it');
+ assert.equal(x.calls[0][1].chat_template_kwargs.enable_thinking,false);
  const payload=x.calls[0][1];assert.match(payload.messages.at(-1).content,/你喜欢俄罗斯的城市吗/);
  assert.equal(payload.messages.filter(x=>x.role==='system').length,1);
  assert.ok(payload.max_tokens<=180);
