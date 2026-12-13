@@ -1,0 +1,68 @@
+name: Panda V3 owner recognition smoke
+on:
+  push:
+    branches: [experiment/panda-iat-short-form]
+    paths: ['.github/workflows/panda-v3-owner-smoke-dec13.yml']
+permissions:
+  contents: read
+concurrency:
+  group: panda-v3-owner-smoke
+  cancel-in-progress: false
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    environment: panda-iat-test
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 19f06365f4f284f8191ace743aa95279af25ad82
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check V3 syntax and PCM tests without using credits
+        run: |
+          node --check assets/panda-hsk1-iflytek-accuracy-core-dec13.mjs
+          node --check assets/panda-iflytek-accuracy-transport-dec13.mjs
+          node --test tests/panda-iflytek-accuracy-dec13.test.mjs
+      - name: Test three known audio phrases on existing owner-only server
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import assert from 'node:assert/strict';
+          import {asrUploadSamples} from './assets/panda-iat-tail-v1.mjs';
+          const key=process.env.OWNER_ACCESS_CODE;
+          assert.ok(key?.length>=32,'Owner test environment not configured');
+          const base='https://panda-chat-iat-pilot.anton-tuchinn.workers.dev/api/';
+          const headers={Authorization:'Bearer '+key};
+          const status=async()=>{const r=await fetch(base+'status',{headers,redirect:'error',signal:AbortSignal.timeout(10000)});assert.ok(r.ok,'Status HTTP '+r.status);return (await r.json()).remaining};
+          const before=await status();
+          console.log(JSON.stringify({remainingBefore:before}));
+          assert.ok(before>=3,'Insufficient test quota');
+          const cases=[['你好','assets/panda-live-voice-v2/hello.mp3'],['很好','assets/panda-live-voice-v2/good.mp3'],['我是学生','assets/owner-clean-v237/044df5ff04779c7b.mp3']];
+          const fixtures=cases.map(([expected,path])=>{
+            const raw=execFileSync('ffmpeg',['-nostdin','-loglevel','error','-i',path,'-ar','16000','-ac','1','-af','adelay=250:all=1,apad=pad_dur=1.35','-f','s16le','pipe:1']);
+            const samples=Float32Array.from({length:raw.length/2},(_,i)=>raw.readInt16LE(i*2)/32768);
+            const kept=asrUploadSamples(samples,16000);
+            const pcm=Buffer.alloc(kept.length*2);
+            for(let i=0;i<kept.length;i++)pcm.writeInt16LE(Math.round(Math.max(-1,Math.min(1,kept[i]))*32767),i*2);
+            return {expected,pcm,durationMs:Math.round(kept.length/16)};
+          });
+          const norm=x=>String(x??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+          let correct=0;
+          for(const [i,{expected,pcm,durationMs}] of fixtures.entries()){
+            const t=performance.now();
+            try{
+              const r=await fetch(base+'transcribe',{method:'POST',headers:{...headers,'Content-Type':'application/octet-stream','X-Panda-Consent':'yes'},body:pcm,redirect:'error',signal:AbortSignal.timeout(15000)});
+              const data=await r.json();const exact=r.ok&&norm(data.text)===expected;
+              correct+=Number(exact);
+              console.log(JSON.stringify({turn:i+1,expected,received:r.ok?data.text:null,code:r.status,exact,uploadAudioMs:durationMs,serverResponseMs:Math.round(performance.now()-t),remaining:data.remaining}));
+            }catch(e){console.log(JSON.stringify({turn:i+1,expected,exact:false,error:e.name,serverResponseMs:Math.round(performance.now()-t)}));}
+          }
+          const after=await status();
+          console.log(JSON.stringify({summary:{correct,total:3,remainingAfter:after,quotaDelta:before-after}}));
+          assert.equal(correct,3,'Known-audio recognition regression');
+          JS
