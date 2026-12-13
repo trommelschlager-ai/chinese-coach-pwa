@@ -36,7 +36,7 @@ test("unsatisfiable media range does not leak without auth",async()=>{const x=se
 test("Panda call requires a session and allows framing only by the pilot origin", async () => {
   const x = setup();
   const route = "/panda-voice-pilot.html?call=1&lesson=1";
-  assert.equal((await x.call(route)).status, 401);
+  assert.equal((await x.call(route)).status, 303);
   assert.equal(x.reads(), 0);
   const login = await x.call("/login", post());
   const headers = { Cookie: login.headers.get("Set-Cookie").split(";")[0] };
@@ -54,7 +54,7 @@ test("Panda call requires a session and allows framing only by the pilot origin"
 test("a burst of scripts uses its own authenticated quota", async () => {
   const pilot = setup();
   const script = "/assets/panda-ai-call-pilot-v1.mjs";
-  assert.equal((await pilot.call(script)).status, 401);
+  assert.equal((await pilot.call(script)).status, 303);
   assert.equal(pilot.reads(), 0);
   const login = await pilot.call("/login", post());
   const headers = {Cookie: login.headers.get("Set-Cookie").split(";")[0]};
@@ -78,7 +78,7 @@ test("only the exact protected ASR runtime files are served with a session", asy
     ["sherpa-onnx-wasm-main-asr.wasm", "application/wasm"],
     ["sherpa-onnx-wasm-main-asr.data", "application/octet-stream"],
   ];
-  for (const [name] of files) assert.equal((await x.call(base + name)).status, 401);
+  for (const [name] of files) assert.equal((await x.call(base + name)).status, 303);
   assert.equal(x.reads(), 0);
   const login = await x.call("/login", post());
   const headers = { Cookie: login.headers.get("Set-Cookie").split(";")[0] };
@@ -98,7 +98,7 @@ test("only the exact protected ASR runtime files are served with a session", asy
 test("the protected Panda Go call core loads only through an authenticated allowlisted route", async () => {
   const x = setup();
   const path = "/assets/panda-go-ru-intro-core-v1.mjs";
-  assert.equal((await x.call(path)).status, 401);
+  assert.equal((await x.call(path)).status, 303);
   assert.equal(x.reads(), 0);
   const login = await x.call("/login", post());
   const headers = { Cookie: login.headers.get("Set-Cookie").split(";")[0] };
@@ -108,5 +108,5 @@ test("the protected Panda Go call core loads only through an authenticated allow
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Content-Type"), "text/javascript; charset=utf-8");
   assert.equal(response.headers.get("Cache-Control"), "private, no-store");
-  assert.equal((await x.call(path)).status, 401);
+  assert.equal((await x.call(path)).status, 303);
 });
