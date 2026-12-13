@@ -656,6 +656,7 @@ el('back').onclick=()=>location.assign(base+'panda-voice-pilot.html');el('home')
 if('serviceWorker' in navigator&&location.protocol==='https:'){
  navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Panda Street offline cache:',error));
 }
+if(new URLSearchParams(location.search).get('open')==='chat')composition();
 if(history.length){let x=history.at(-1);liveRow('live-panda',x.panda);liveRow('live-learner',x.userInfo||recognizedDetail(x.user))}
 })();
 </script><script type="module">if(new URLSearchParams(location.search).get('voicePilot')==='1'&&location.protocol==='https:'&&!/(^|\\.)github\\.io$/i.test(location.hostname)){import('./assets/panda-voice-staging-v1.mjs').then(m=>m.offerStagingVoice()).catch(()=>{});}</script></body></html>

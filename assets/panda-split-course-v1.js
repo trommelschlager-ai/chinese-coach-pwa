@@ -1,2 +1,42 @@
-/* Approved Panda course-selection covers. */
-(()=>{ const markup="<div class=\"psm-shell\"><svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><symbol id=\"book\" viewBox=\"0 0 24 24\"><path d=\"M12 6.5C9 4.5 6 4.5 3.5 5.5v13c2.5-1 5.5-1 8.5 1 3-2 6-2 8.5-1v-13c-2.5-1-5.5-1-8.5 1zm0 0v13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/></symbol><symbol id=\"chat\" viewBox=\"0 0 24 24\"><path d=\"M20 11.5a7.5 7.5 0 0 1-8 7.5 8.6 8.6 0 0 1-3.4-.7l-4.2 1.4.9-3.9a7.2 7.2 0 0 1-1.3-4.3 8 8 0 0 1 16 0zM8.5 11.5h.1m3.4 0h.1m3.4 0h.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol></svg><article class=\"psm-screen psm-home\">\n<div class=\"psm-brandline\"><span class=\"psm-brandicon\">🐼</span>Panda <span class=\"psm-accent\">Go</span></div>\n<div class=\"psm-intro\"><span class=\"psm-pill\">КИТАЙСКИЙ С УДОВОЛЬСТВИЕМ</span><h1>С чего начнём?</h1><p>Выбери, как хочешь учиться</p></div>\n<div class=\"psm-hero\" aria-hidden=\"true\"><img class=\"psm-visual\" src=\"./assets/panda-split-home-v1.webp\" alt=\"\" fetchpriority=\"high\"></div><div class=\"psm-body\"><div class=\"psm-section\">ВЫБРАТЬ КУРС</div>\n<a class=\"psm-tile\" href=\"./panda-go-levels.html\"><span class=\"psm-mark\"><svg><use href=\"#book\"/></svg></span><span><strong>Panda Go</strong><small>Основной курс · Китайский по шагам</small></span><span class=\"psm-trail\">›</span></a>\n<a class=\"psm-tile psm-street-tile\" href=\"./panda-street-levels.html\"><span class=\"psm-mark\"><svg><use href=\"#chat\"/></svg></span><span><strong>Panda Street</strong><small>Разговорный курс · Живые диалоги</small></span><span class=\"psm-trail\">›</span></a>\n</div></article></div>"; window.PandaSplitCourseV1=Object.freeze({markup}); })();
+/* Approved Panda Go home artwork. Keep each printed button a real, named control. */
+(()=>{
+ const make=(label,bounds,href,route,extra='')=>{
+  const [x,y,w,h]=bounds,style=`--px:${100*x/941}%;--py:${100*y/1672}%;--pw:${100*w/941}%;--ph:${100*h/1672}%`;
+  return href
+   ? `<a class="psm-art-action" aria-label="${label}" href="${href}" style="${style}" ${extra}><span>${label}</span></a>`
+   : `<button type="button" class="psm-art-action" aria-label="${label}" data-route="${route}" style="${style}" ${extra}><span>${label}</span></button>`;
+ };
+ const entries=[
+  ['Начать обучение · Panda Go',[27,882,433,94],'./panda-go-levels.html'],
+  ['Начать практику · Panda Street',[482,882,433,94],'./panda-street-levels.html'],
+  ['Звонок Panda Go',[27,977,433,98],'./panda-voice-pilot.html?call=1&amp;from=hsk1-course&amp;lesson=1'],
+  ['Звонок Panda Street',[482,977,433,98],'./panda-street-ai-preview.html'],
+  ['Чат с Panda Go',[27,1076,433,82],'./panda-voice-pilot.html'],
+  ['Чат с Panda Street',[482,1076,433,82],'./panda-street-ai-preview.html?open=chat']
+ ];
+ const bottom=[
+  ['Главная',[26,1519,288,126],null,'home','aria-current="page"'],
+  ['Прогресс',[319,1519,299,126],null,'progress'],
+  ['Профиль',[622,1519,295,126],'./panda-shared-profile-settings.html']
+ ];
+ const markup=`<article class="psm-approved-home" data-art-state="pending">
+  <h1 class="psm-readable-heading">Panda Go — китайский, который становится частью жизни</h1>
+  <img class="psm-approved-art" src="./assets/panda-home-approved-light-dec13.webp" alt="" width="941" height="1672" fetchpriority="high" draggable="false">
+  <nav class="psm-approved-links" aria-label="Курсы и разговорная практика">${entries.map(x=>make(...x)).join('')}</nav>
+  <div class="psm-readable-heading" aria-label="Примеры тренировки тонов">Четыре тона: xī, xí, xǐ, xì. Тоны в разговоре: пример сравнения с образцом.</div>
+  <nav class="psm-approved-bottom" aria-label="Навигация">${bottom.map(x=>make(...x)).join('')}</nav>
+ </article>`;
+ function update(img){
+  const stage=img.closest('.psm-approved-home');if(!stage||!img.complete)return;
+  stage.dataset.artState=img.naturalWidth?'ready':'fallback';
+ }
+ document.addEventListener('load',e=>{if(e.target?.matches?.('.psm-approved-art'))update(e.target)},true);
+ document.addEventListener('error',e=>{if(e.target?.matches?.('.psm-approved-art'))update(e.target)},true);
+ new MutationObserver(changes=>{
+  for(const c of changes) for(const node of c.addedNodes) if(node.nodeType===1){
+   if(node.matches('.psm-approved-art'))update(node);
+   else if(node.matches('.psm-approved-home')){const img=node.querySelector('.psm-approved-art');if(img)update(img);}
+  }
+ }).observe(document.body,{childList:true,subtree:true});
+ window.PandaSplitCourseV1=Object.freeze({markup});
+})();
