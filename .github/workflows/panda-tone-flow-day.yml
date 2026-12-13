@@ -1,0 +1,22 @@
+name: Panda Tone Flow day pilot
+on:
+  pull_request:
+    paths:
+      - 'panda-tone-flow-day.html'
+      - 'assets/panda-tone-flow-*'
+      - 'tests/panda-tone-flow-day.test.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check assets/panda-tone-flow-v1.mjs
+          node --check assets/panda-go-hsk2-sequential-v1.js
+          node --test tests/panda-tone-flow-day.test.mjs
