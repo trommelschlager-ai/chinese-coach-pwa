@@ -38,10 +38,11 @@ export async function transcribeBeginnerReserve(blob){
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
  return localTranscript(result.text);
 }
-export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
+export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedStream=null}={}){
  let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,stopping=false,resolve,reject;
  const result=new Promise((ok,no)=>{resolve=ok;reject=no});
- const release=()=>{clearTimeout(stopTimer);clearInterval(vadTimer);ctx?.close().catch(()=>{});stream?.getTracks().forEach(t=>t.stop());};
+ let speechSeen=false,vadChecked=false,timedOut=false;
+ const release=()=>{clearTimeout(stopTimer);clearInterval(vadTimer);ctx?.close().catch(()=>{});if(!sharedStream)stream?.getTracks().forEach(t=>t.stop());};
  const settle=(value,error)=>{if(settled)return;settled=true;chunks=[];release();if(error)reject(error);else resolve(value)};
  const stop=()=>{if(settled||stopping)return;stopping=true;clearTimeout(stopTimer);clearInterval(vadTimer);
   if(!rec){settle(null);return;}
@@ -50,8 +51,8 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
  };
  const cancel=()=>{settle(null);try{if(rec&&rec.state!=='inactive')rec.stop()}catch{}};
  const ready=(async()=>{
-  const p=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-  p.then(x=>{if(settled)x.getTracks().forEach(t=>t.stop())}).catch(()=>{});
+  const p=sharedStream?Promise.resolve(sharedStream):navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  if(!sharedStream)p.then(x=>{if(settled)x.getTracks().forEach(t=>t.stop())}).catch(()=>{});
   let timer=0;
   try{
    stream=await Promise.race([p,new Promise((_,no)=>{timer=setTimeout(()=>no(Error('mic-timeout')),6500)})]);
@@ -59,8 +60,8 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
    rec=new MediaRecorder(stream);
    rec.ondataavailable=e=>{if(!settled&&e.data?.size)chunks.push(e.data)};
    rec.onerror=()=>settle(null,Error('recorder-error'));
-   rec.onstop=()=>settle(new Blob(chunks,{type:rec.mimeType}));
-   rec.start(160);stopTimer=setTimeout(stop,9000);
+   rec.onstop=()=>settle(sharedStream&&timedOut&&vadChecked&&!speechSeen?null:new Blob(chunks,{type:rec.mimeType}));
+   rec.start(160);stopTimer=setTimeout(()=>{timedOut=true;stop()},9000);
    if(autoStop)try{
     const C=window.AudioContext||window.webkitAudioContext;
     if(C){
@@ -68,9 +69,9 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
      meter.fftSize=1024;input.connect(meter);ctx.resume().catch(()=>{});
      const values=new Float32Array(meter.fftSize);let run=0,voice=false,last=0;
      vadTimer=setInterval(()=>{
-      meter.getFloatTimeDomainData(values);let energy=0;for(const v of values)energy+=v*v;
+      if(ctx.state!=='running')return;vadChecked=true;meter.getFloatTimeDomainData(values);let energy=0;for(const v of values)energy+=v*v;
       const now=performance.now();
-      if(Math.sqrt(energy/values.length)>.007){last=now;if(++run>=2)voice=true;}
+      if(Math.sqrt(energy/values.length)>.007){last=now;if(++run>=2)voice=speechSeen=true;}
       else{run=0;if(voice&&now-last>endSilenceMs)stop();}
      },55);
     }
@@ -80,3 +81,4 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400}={}){
  })();
  return Object.freeze({ready,result,stop,cancel});
 }
+
