@@ -6,6 +6,7 @@ let keyboardDock;import(new URL('panda-street-keyboard-dock-v1.mjs',base).href).
 const ringModule=import(new URL('panda-ai-call-ringer-v1.mjs?v=2',base).href).catch(()=>null);
 let incomingRinger=null,ringGeneration=0,acceptTimer=0;
 const incomingPauseMs=1750;
+let streetIntroTimer=0;
 function cancelAccept(){clearTimeout(acceptTimer);acceptTimer=0;}
 function stopIncomingRing(){
  ringGeneration++;
@@ -63,7 +64,7 @@ function setTone(text,hint,blob=null){
 const reserve=()=>localModule??=import(new URL('panda-ai-beginner-speech-v1.mjs?v=2',base).href).catch(e=>{localModule=null;throw e;});
 function cancelMic(){clearTimeout(speechTimer);const old=rec;rec=null;stopSpeech=null;try{old?.abort()}catch{}const t=capture;capture=null;clearTimeout(t?.timer);t?.r?.cancel();loading=false}
 function silence(){if(playing){playing.pause();playing=null}window.PandaStreetCallVisual?.stop()}
-function dispose(){cancelAccept();keyboardDock?.releaseStreetComposer();stopIncomingRing();toneState=null;cancelMic();silence();clearInterval(clockId);if(node){window.PandaStreetCallVisual?.mount(null);node.remove();node=null}if(behind){behind.inert=false;behind=null}if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null}
+function dispose(){cancelAccept();clearTimeout(streetIntroTimer);keyboardDock?.releaseStreetComposer();stopIncomingRing();toneState=null;cancelMic();silence();clearInterval(clockId);if(node){window.PandaStreetCallVisual?.mount(null);node.remove();node=null}if(behind){behind.inert=false;behind=null}if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null}
 function start(){dispose();localOn=false;session=Date.now();settings={py:true,ru:true,rate:1,sound:true}}
 function ownAudio(a,animate=true){if(!settings?.sound)return false;silence();playing=a;a.playbackRate=settings.rate;if(animate)window.PandaStreetCallVisual?.track(a);return true}
 const option=(id,label,mark,pressed='')=>'<button type="button" class="call-tool" data-ui="'+id+'" '+pressed+'><span class="tool-icon">'+mark+'</span><span>'+label+'</span></button>';
@@ -171,6 +172,11 @@ function mount(s){
  root.querySelector('[data-ui=accept], [data-ui=close]')?.focus({preventScroll:true});
  const $=sel=>root.querySelector(sel);
  const hintDialog=$('.street-hint-sheet'),hintToggle=$('[data-ui=hint]');
+ if(s.skipIntro&&s.phase==='active'){
+  const skip=document.createElement('button');skip.type='button';skip.className='street-call-skip';skip.dataset.ui='skipIntro';skip.textContent='К заданию';
+  $('.call-feedback').after(skip);
+  if(s.introSpeaking)for(const k of ['mic','hint','menu'])$('[data-ui='+k+']').disabled=true;
+ }
  let restoreHintFocus=true;
  function closeHint(restore=true){restoreHintFocus=restore;if(hintDialog?.open)hintDialog.close();hintToggle?.setAttribute('aria-expanded','false')}
  if(hintDialog){
@@ -208,6 +214,7 @@ function mount(s){
    else if(hintRows[0])setTone(hintRows[0][0],hintRows[0]);
   }
   if(sure&&s.reply?.(replyValue(value),tell)===true)return;
+  if(s.skipIntro){const last=$('.call-own-line');last.textContent='Панда услышала: '+value;last.hidden=false;tell(final?'Можно сказать «挺好的» или нажать «К заданию».':'Не расслышал до конца. Можно повторить.');return;}
   showWrite().value=value;
   offer('Панда услышала неуверенно. Повтори или проверь текст перед отправкой.');
  };
@@ -270,13 +277,14 @@ function mount(s){
    case 'close': dispose();s.close();break;
    case 'skip':if(s.phase==='incoming'&&typeof s.skip==='function'){dispose();s.skip();}break;
    case 'enableRing':beginIncomingRing(root,true);break;
+   case 'skipIntro':s.skipIntro?.();break;
    case 'accept':{
     if(acceptTimer||root!==node)break;
     stopIncomingRing();b.disabled=true;
     $('[data-ui=enableRing]').hidden=true;
     $('.street-incoming-status').textContent='Соединяемся…';
     acceptTimer=setTimeout(()=>{
-     acceptTimer=0;if(root===node&&root.isConnected)s.accept();
+     acceptTimer=0;if(root===node&&root.isConnected)openStreetIntro(s);
     },incomingPauseMs);
     break;
    }
@@ -353,6 +361,43 @@ function mount(s){
    }
   }
  });
+}
+function openStreetIntro(incoming){
+ const say=(zh,py,ru,file)=>({line:[zh,py,ru],src:new URL('panda-street-voice-v20261125/'+file,base).href});
+ const hello=say('哈喽！','Hālou!','Привет!','02.mp3'),hi=say('嗨！','Hāi!','Привет!','03.mp3');
+ const ask=say('最近怎么样？','Zuìjìn zěnmeyàng?','Как ты в последнее время?','05.mp3');
+ const good=say('挺好的！','Tǐng hǎo de!','Всё хорошо!','07.mp3');
+ const soSo=say('还行吧。','Hái xíng ba.','Нормально.','06.mp3');
+ const thanks=say('那就好！','Nà jiù hǎo!','Вот и хорошо!','14.mp3');
+ const fits=text=>/^(?:(?:哈喽|嗨|你好))?(?:我)?(?:最近)?(?:很好|挺好的?|还行吧?|还好|不错|好|一般般?|不太好|不怎么好|有点累|很累|有点忙|很忙)(?:谢谢(?:你)?)?(?:你呢)?$/u.test(normalize(text));
+ let alt=0;try{alt=Number(localStorage.getItem('panda-street-call-intro-v1'))||0;localStorage.setItem('panda-street-call-intro-v1',String((alt+1)%2));}catch{}
+ let ended=false;
+ function leave(){
+  if(ended)return;ended=true;clearTimeout(streetIntroTimer);
+  settings.lastText='';incoming.accept();
+ }
+ function bye(){ended=true;clearTimeout(streetIntroTimer);incoming.close();}
+ function sayIntro(line,next=null){
+  const stage=node,valid=()=>!ended&&stage===node&&stage.isConnected;
+  const clip=new Audio(line.src);
+  let finished=false;
+  const done=()=>{if(finished||!valid()||!next)return;finished=true;clearTimeout(streetIntroTimer);streetIntroTimer=setTimeout(()=>{if(valid())next()},240)};
+  if(!ownAudio(clip)){done();return;}
+  if(next){clip.addEventListener('ended',done,{once:true});clip.addEventListener('error',done,{once:true});streetIntroTimer=setTimeout(done,6000);}
+  clip.play().catch(()=>{if(next)done();else if(valid())stage.querySelector('[role=status]').textContent='Нажми «Повторить», чтобы услышать вопрос.';});
+ }
+ function question(){
+  mount({phase:'active',question:ask.line,hint:[[...good.line,true],[...soSo.line,true]],hintTapAudio:true,close:bye,skipIntro:leave,showTones:false,
+   feedback:'Ответь коротко или переходи к заданию.',repeat:()=>sayIntro(ask),playHint:value=>sayIntro(normalize(value)===normalize(good.line[0])?good:soSo),
+   voiceMatch:fits,reply(value,tell){
+    if(!fits(value)){tell('Можно сказать «挺好的» или нажать «К заданию».');return false;}
+    if(/不太好|不怎么好|累|忙/u.test(value)){leave();return true;}
+    mount({phase:'active',question:thanks.line,close:bye,skipIntro:leave,introSpeaking:true,showTones:false});sayIntro(thanks,leave);return true;
+   }});
+  sayIntro(ask);
+ }
+ const greeting=alt%2?hi:hello;
+ mount({phase:'active',question:greeting.line,close:bye,skipIntro:leave,introSpeaking:true,showTones:false});sayIntro(greeting,question);
 }
 function launch(config){
  let id=config.first,question=null,revision=0;

@@ -53,6 +53,39 @@ const gardenChat=location.pathname.endsWith('/panda-voice-pilot.html')&&dayParam
 const lessonCall=resolveLessonCall(location.search);
 const callPilot=!!lessonCall;
 const noviceCall=lessonCall?.level===1;
+const openWithoutConfirm=callPilot&&location.pathname.endsWith('/panda-voice-pilot.html');
+let callIntro='',introTimer=0,lessonOpening=null;
+const wellbeingReply=text=>/^(?:(?:你好|您好|嗨|哈喽))?(?:我)?(?:今天|最近)?(?:很好|挺好(?:的)?|还好|还行(?:吧)?|不错|好|一般(?:般)?|不太好|不怎么好|不舒服|有点累|很累|累|有点忙|很忙)(?:谢谢(?:你)?)?(?:你呢|您呢)?$/u.test(normalize(text));
+function finishCallIntro(){
+ if(!callIntro||!callConnected)return;
+ clearTimeout(introTimer);stopRecognition();stopAudio();
+ callIntro='';
+ if(noviceCall&&!lessonRound&&conversation.lines[2]&&['你好','你好吗'].includes(normalize(lessonOpening?.panda||lessonOpening?.hanzi))){
+  state.step=2;lessonOpening=conversation.lines[state.step];
+ }
+ if(lessonOpening){say(lessonOpening,false);note('');play();}
+}
+function introSpeech(line,next){
+ say(line,false);
+ play(line,0,()=>{if(!callIntro||!callConnected)return;introTimer=setTimeout(next,240)});
+}
+function askWellbeing(){
+ if(!callIntro||!callConnected)return;
+ callIntro='answer';
+ const variant=lessonCall.level===2&&introVariant%2&&lookupPandaVoiceClip('你今天好吗？');
+ const line=variant?{hanzi:'你今天好吗？',pinyin:'Nǐ jīntiān hǎo ma?',ru:'Как ты сегодня?'}:{hanzi:'你好吗？',pinyin:'Nǐ hǎo ma?',ru:'Как дела?'};
+ say(line,false);note('');play();
+}
+let introVariant=0;
+function startCallIntro(){
+ if(!openWithoutConfirm){play();return;}
+ lessonOpening=current();callIntro='greeting';
+ try{introVariant=Number(localStorage.getItem('panda-go-call-intro-v1'))||0;localStorage.setItem('panda-go-call-intro-v1',String((introVariant+1)%2));}catch{}
+ const variant=(lessonCall.level>1||lessonCall.lesson>1)&&introVariant%2&&lookupClassicHintAudio('你好呀！');
+ const hello=variant?{hanzi:'你好呀！',pinyin:'Nǐ hǎo ya!',ru:'Привет!',classicHint:true}:{hanzi:'你好！',pinyin:'Nǐ hǎo!',ru:'Привет!'};
+ introSpeech(hello,askWellbeing);
+}
+
 const lessonRound=lessonCall?.kind==='guided'?lessonCallQuestions(lessonCall):null;
 let lessonRoundIndex=0;
 const lessonQuestion=()=>lessonRound?.[lessonRoundIndex];
@@ -69,7 +102,7 @@ function submitLessonRound(input){
  const ex=matchCourseHint(q.hanzi,input,q.level)||q.example;
  learner(input,normalize(input)===normalize(ex.zh)?{known:true,pinyin:ex.py,translation:ex.ru}:null);
  if(ok){lessonRoundIndex++;happy();showLessonQuestion('correct');}
- else{note('Не получилось сопоставить ответ с вопросом. Открой «Подсказку» или попробуй другую фразу.');pose('retry');}
+ else{note(openWithoutConfirm?(normalize(q.hanzi)==='你有几个朋友'&&/^我要/u.test(normalize(input))?'Панда спрашивает, сколько у тебя друзей. Начни с 我有…':'Попробуй ответить ещё раз или открой подсказку.'):'Не получилось сопоставить ответ с вопросом. Открой «Подсказку» или попробуй другую фразу.');pose('retry');}
 }
 let reserveState='off',reserveLoaded=false,localCallTask=null;
 const androidCall=callPilot&&(/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android');
@@ -129,7 +162,7 @@ function stopAudio(){if(callVoice){callSeq++;callVoice.cancel()}const a=audio;au
 function stopRecognition(){cancelLocalCallTask();finalizeSpeech=null;cancelStandaloneTone();callTone?.cancelCapture();clearTimeout(watchdog);clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);epoch++;const r=recognition;recognition=null;state.active=false;micActivatedAt=0;if(r){r.onstart=r.onaudiostart=r.onspeechstart=r.onspeechend=r.onresult=r.onerror=r.onend=r.onnomatch=null;try{r.abort()}catch{}}if($('character').dataset.state==='listening')pose('idle');updateMic()}
 function updateMic(){$('mic').setAttribute('aria-pressed',String(state.active));$('mic').textContent=state.active?'■':'🎙';$('mic').setAttribute('aria-label',state.active?'Остановить распознавание':'Ответить Панде голосом')}
 let blockedPlayback=null;
-function play(entry=null,retry=0){
+function play(entry=null,retry=0,onComplete=null){
  if(callPilot&&!callConnected)return;
  blockedPlayback=null;
  const currentLine=entry||current();
@@ -137,7 +170,7 @@ function play(entry=null,retry=0){
  const resumingMissedReply=!!state.pendingAudioReply&&replyKey===state.pendingAudioReply;
  const localMemoryBlob=!callPilot&&(currentLine?.memoryAudio instanceof Blob?currentLine.memoryAudio:(entry?.analysis?.kind==='reviewed-memory'&&normalize(current()?.hanzi)===replyKey?current()?.memoryAudio:null));
  const part=(callPilot&&entry?.classicHint===true?lookupClassicHintAudio(currentLine?.hanzi):null)||lookupPandaVoiceClip(currentLine?.hanzi||currentLine?.panda)||lookupPandaVoiceClip(currentLine?.audioKey);
- if(!part&&!localMemoryBlob){if(callPilot&&callConnected&&callVoice&&isLocalCallVoiceEnabled()&&(currentLine?.hanzi||currentLine?.panda)){playCallLine(currentLine,'neutral');return}stopAudio();note('Для этой точной фразы пока нет загруженной MP3-записи.');return}
+ if(!part&&!localMemoryBlob){if(callPilot&&callConnected&&callVoice&&isLocalCallVoiceEnabled()&&(currentLine?.hanzi||currentLine?.panda)){playCallLine(currentLine,'neutral');return}stopAudio();note('Для этой точной фразы пока нет загруженной MP3-записи.');onComplete?.();return}
  stopRecognition();stopAudio();
  const src=localMemoryBlob?(memoryAudioURL=URL.createObjectURL(localMemoryBlob)):part.src,begin=localMemoryBlob?0:Number(part.start)||0,end=localMemoryBlob?null:Number.isFinite(part.end)?Number(part.end):null;
  const a=new Audio(new URL(src,document.baseURI).href);audio=a;a.playbackRate=callPilot?callRate:state.slow?.8:1;a.preload='auto';if(callPilot){a.muted=!!callVoice?.isMuted();if(callSinkId&&typeof a.setSinkId==='function')Promise.resolve(a.setSinkId(callSinkId)).catch(()=>{})}
@@ -152,7 +185,7 @@ function play(entry=null,retry=0){
  a.onwaiting=waitForAudio;
  a.onstalled=waitForAudio;
  a.onpause=()=>{if(valid()){cancelAnimationFrame(audioFrame);pose('idle')}};
- const finished=()=>{if(valid()){stopAudio();if(resumingMissedReply)state.pendingAudioReply=null;
+ const finished=()=>{if(valid()){stopAudio();if(onComplete){onComplete();return;}if(resumingMissedReply)state.pendingAudioReply=null;
    if(state.dayMode&&state.dayResumeStep===state.dayStep&&!state.dayDone){
     const prompt=state.prompt?.line;state.dayResumeStep=null;
     if(prompt){state.display=prompt;render();note('Продолжай HSK2 «Мой день»: ответь на учебный вопрос.');}
@@ -165,13 +198,13 @@ function play(entry=null,retry=0){
  a.ontimeupdate=()=>{if(valid()&&end!==null&&a.currentTime>=end-.025)finished()};
  const failed=message=>{if(!valid())return;stopAudio();
   if(state.mode==='nonstop'&&state.followup){state.pendingAudioReply=replyKey;clearTimeout(followupTimer);}
-  note(message);
+  note(message);onComplete?.();
  };
  const retryExact=()=>{
   if(!valid()||!semanticFreeChat()||retry!==0||document.hidden)return false;
   // One fresh attempt at the identical approved clip. No new voice.
   stopAudio();try{a.removeAttribute('src');a.load()}catch{}
-  note('Повторная загрузка аудио…');play(entry,1);return true;
+  note('Повторная загрузка аудио…');play(entry,1,onComplete);return true;
  };
  a.onerror=()=>{
   if(!valid()||retryExact())return;
@@ -503,6 +536,14 @@ function isExpectedNoviceReply(text){
 function submit(raw){
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
+ if(callIntro){
+  if(callIntro!=='answer')return;
+  learner(input,null);
+  if(!wellbeingReply(input)){note('Можно ответить «我很好» или нажать «К заданию».');return;}
+  callIntro='transition';
+  const ack=/(?:你|您)呢$/u.test(normalize(input))?{hanzi:'我也很好，谢谢！',pinyin:'Wǒ yě hěn hǎo, xièxie!',ru:'У меня тоже всё хорошо, спасибо!'}:{hanzi:'谢谢！',pinyin:'Xièxie!',ru:'Спасибо!'};
+  note('');introSpeech(ack,()=>finishCallIntro());return;
+ }
  if(lessonRound){submitLessonRound(input);return;}
  // Explicitly enabled private memory may answer exact reviewed inputs in free
  // HSK2 chat only. No asynchronous interception of mic/lesson turns, fuzzy
@@ -1061,8 +1102,10 @@ async function startLocalCallVoice(auto=false){
    if(!auto||wasWarm||callToneTarget(text))callTone?.fromRecording(blob,text);
   state.confidence=null;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
+  callSpeechLast=text;
+  if(openWithoutConfirm){callSpeechDraft=null;submit(text);return;}
   $('message').value=text;
-  callSpeechLast=text;callSpeechDraft={id:++callSpeechDraftId,text};
+  callSpeechDraft={id:++callSpeechDraftId,text};
   note('Проверь услышанную фразу.');
  }catch{
   if(localCallTask!==session)return;
@@ -1109,7 +1152,9 @@ async function startRecognition(skipTone=false){
   state.confidence=null;$('message').value=value;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text:value,confidence,contentVerified:false,toneVerified:false};
   if(callPilot){
-   callSpeechLast=value;callSpeechDraft={id:++callSpeechDraftId,text:value};
+   callSpeechLast=value;
+   if(openWithoutConfirm){$('message').value='';callSpeechDraft=null;note('Не расслышала до конца. Повтори или напиши ответ.');return true;}
+   callSpeechDraft={id:++callSpeechDraftId,text:value};
    if(callPilot&&!isExpectedNoviceReply(value)&&!acceptsLessonReply(lessonQuestion(),value))reserveAction=true;
    note('Проверь услышанную фразу.');
   }else{
@@ -1189,12 +1234,12 @@ async function startRecognition(skipTone=false){
     const selected=beginnerSpeechCandidate(result,greetingContext)
       ||(noviceCall?chooseReviewedAlternative(result,isExpectedNoviceReply):guidedAlternative)
       ||selectPandaSpeech563(result,freeConversation);
-    const text=selected.text;
+    const text=openWithoutConfirm?String(top).trim().slice(0,160):selected.text;
     const expected=isExpectedNoviceReply(text);
   if(!text){fail('Браузер вернул пустой ответ. Попробуй ещё раз в Chrome или напиши фразу.');return}
   const confidence=selected.confidence;
   if(callPilot&&!expected&&!selected.exactGreeting&&!compatible(text))reserveAction=true;
-  if(callPilot&&(selected.recovered||(confidence===null&&!selected.exactGreeting&&!expected&&!acceptsLessonReply(lessonQuestion(),text))||(confidence!==null&&confidence<.65))){offerDraft(text,confidence,selected.original);return;}
+  if(callPilot&&!openWithoutConfirm&&(selected.recovered||(confidence===null&&!selected.exactGreeting&&!expected&&!acceptsLessonReply(lessonQuestion(),text))||(confidence!==null&&confidence<.65))){offerDraft(text,confidence,selected.original);return;}
   heard=true;
   // A final ASR transcript must cancel all watchdogs and finish mic capture.
   // Otherwise Android can later say 'speech not recognized' after Panda replied.
@@ -1222,8 +1267,8 @@ async function startRecognition(skipTone=false){
     correctionHanzi:kind==='content-error'?correctionHanzi:null,
     contentVerified:false,toneVerified:false
   };
-  if(selected.recovered)note('Браузер распознал: '+selected.original+'. Панда предположила: '+text+'. Тоны не оценивались.');
-   else if(kind==='uncertain')note('Распознано неуверенно. Проверь текст и повтори при необходимости.');
+  if(!openWithoutConfirm&&selected.recovered)note('Браузер распознал: '+selected.original+'. Панда предположила: '+text+'. Тоны не оценивались.');
+   else if(!openWithoutConfirm&&kind==='uncertain')note('Распознано неуверенно. Проверь текст и повтори при необходимости.');
   state.confidence=null;
  };
  r.onerror=e=>{
@@ -1381,14 +1426,14 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({localVoiceFromTap:()=>canUseCourseLocalMic()&&!courseLocalMicEnabled&&!state.speechConsent,reserve:()=>reserveState,offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
+ callPilot:callPilot?Object.freeze({intro:()=>callIntro,skipIntro:finishCallIntro,localVoiceFromTap:()=>canUseCourseLocalMic()&&!courseLocalMicEnabled&&!state.speechConsent,reserve:()=>reserveState,offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
  if(callConnected)return;
  callConnected=true;
  if(singleBrowserMic&&callTone?.isEnabled()){
   void prepareBeginnerReserve().then(()=>{reserveLoaded=true;},()=>{});
  }
- play();
-},hangup:()=>{callTone?.reset();reserveAction=false;callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,recordTone:async (text,inline=false)=>{
+ startCallIntro();
+},hangup:()=>{clearTimeout(introTimer);callIntro='';callTone?.reset();reserveAction=false;callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,recordTone:async (text,inline=false)=>{
  if(!callTone?.isEnabled()||!callConnected||state.active||callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended)||!callToneTarget(text))return false;
  if(!state.speechConsent){note('Сначала нажми «Говорить» и разреши запись.');return false;}
  cancelFollowup();stopAudio();stopRecognition();const ok=await callTone.begin();if(!ok||!callConnected)return false;
@@ -1401,7 +1446,7 @@ window.PandaApprovedBridge337={
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
  setMode:mode=>{if(mode==='short'||mode==='nonstop')setMode(mode)},
- send:value=>{const fromVoice=!!callSpeechDraft;if(!fromVoice||normalize(callSpeechDraft.text)!==normalize(value))callTone?.unavailable('text-only');callSpeechLast=fromVoice?String(value).slice(0,160):'';callSpeechDraft=null;return submit(value)},mic:()=>{if(canUseCourseLocalMic())courseLocalMicEnabled=true;return startRecognition()},note:text=>note(text)
+ send:value=>{const fromVoice=!!callSpeechDraft;if(!fromVoice||normalize(callSpeechDraft.text)!==normalize(value))callTone?.unavailable('text-only');callSpeechLast=fromVoice?String(value).slice(0,160):'';callSpeechDraft=null;return submit(value)},mic:()=>{if(callIntro&&callIntro!=='answer')return;if(canUseCourseLocalMic())courseLocalMicEnabled=true;return startRecognition()},note:text=>note(text)
 };
 
 const opening={hanzi:'你好！',pinyin:'Nǐ hǎo!',ru:'Привет!',audioKey:'你好'};
@@ -1447,4 +1492,5 @@ if(semanticRequested){
   document.documentElement.dataset.pandaSemanticPilot='ready';
  }).catch(()=>{semanticPilot=null;document.documentElement.dataset.pandaSemanticPilot='unavailable';});
 }
+
 
