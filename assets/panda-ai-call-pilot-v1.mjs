@@ -14,6 +14,7 @@ const acceptedGuidedHints=question=>guidedHsk1HintsFor(question.hanzi).filter(it
 const guidedHsk1Replies=guidedHsk1Questions.flatMap(acceptedGuidedHints);
 const replyKey=value=>String(value??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
 const tonePilot=!!route&&params.get('tone')!=='0';
+const incomingPauseMs=1750;
 if(route)mount();
 async function mount(){
  const art='./assets/panda-ai-call-art-20261203/';
@@ -358,7 +359,8 @@ async function mount(){
   }
   q('.pgc-ready').textContent='';q('.pgc-answer').disabled=false;
   if(!started){if(manualEntry)q('.pgc-speak').disabled=false;return;}
-  if(!accepted){q('.pgc-phase').textContent='Подключаемся…';renderTone(pilot.tone?.());return;}
+  if(!accepted){q('.pgc-phase').textContent='Соединяемся…';return;}
+  q('.pgc-hint').disabled=false;
   if(reserveButton){
    const state=pilot.reserve?.()||'off';
    reserveButton.textContent=({on:'Вернуться к обычному распознаванию',loading:'Загружаю резерв…',error:'Повторить загрузку резерва (~38 МБ)'})[state]||'Включить резерв речи (~38 МБ при первой загрузке)';
@@ -417,10 +419,21 @@ async function mount(){
  function startConversation(){
   const p=bridge()?.callPilot;
   if(!p||started)return;
-  if(manualEntry){delete root.dataset.manualReady;q('.pgc-speak').disabled=true;}ringer.stop();clearTimeout(acceptTimer);accepted=false;started=Date.now();root.dataset.phase='active';showRingStatus();q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;q('.pgc-zh').textContent='';q('.pgc-py').textContent='';q('.pgc-ru').textContent='';q('.pgc-phase').textContent='Подключаемся…';p.rate(rate);if(hsk1){accepted=true;p.accept();refresh();return;}refresh();acceptTimer=setTimeout(()=>{if(root.dataset.phase!=='active')return;accepted=true;p.accept();refresh()},1000)}
+  if(manualEntry)delete root.dataset.manualReady;
+  ringer.stop();clearTimeout(acceptTimer);accepted=false;started=Date.now();root.dataset.phase='active';showRingStatus();
+  q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;
+  q('.pgc-zh').textContent='';q('.pgc-py').textContent='';q('.pgc-ru').textContent='Соединяемся…';
+  q('.pgc-phase').textContent='Соединяемся…';
+  for(const selector of ['.pgc-speak','.pgc-repeat','.pgc-hint'])q(selector).disabled=true;
+  p.rate(rate);refresh();
+  acceptTimer=setTimeout(()=>{
+   acceptTimer=0;if(root.dataset.phase!=='active'||!root.isConnected)return;
+   accepted=true;started=Date.now();p.accept();refresh();
+  },incomingPauseMs);
+ }
  q('.pgc-answer').onclick=startConversation;
  function closeComposer(){const details=q('.pgc-text');details.querySelector('input').blur();details.open=false;}
- q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>{if(manualEntry&&!started){startConversation();return;}if(manualEntry&&!accepted)return;closeComposer();bridge()?.mic();};
+ q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>{if(manualEntry&&!started){startConversation();return;}if(!accepted)return;closeComposer();bridge()?.mic();};
  q('.pgc-text summary').addEventListener('click',e=>{if(bridge()?.snapshot().active||bridge()?.callPilot?.tone?.()?.status==='recording'){e.preventDefault();}});
  q('.pgc-speaker').onclick=async()=>{const p=bridge()?.callPilot;if(!p)return;const enabling=p.isMuted();const muted=p.mute(!enabling);q('.pgc-speaker').setAttribute('aria-pressed',String(!muted));q('.pgc-speaker').setAttribute('aria-label',muted?'Включить громкую связь':'Выключить громкую связь');q('.pgc-speaker-disk').textContent=muted?'🔇':'🔊';if(enabling&&p.canSelectAudioOutput?.()){try{const selected=await p.selectAudioOutput();if(selected)q('.pgc-ring-status').textContent='Аудиовыход изменён.'}catch{q('.pgc-ring-status').textContent='Выбор аудиовыхода отменён; используется системный звук.'}}};
  q('.pgc-speed').onclick=()=>{const speeds=[.6,.8,1,1.2];rate=speeds[(speeds.indexOf(rate)+1)%speeds.length];bridge()?.callPilot?.rate(rate);refresh()};
@@ -515,6 +528,7 @@ async function mount(){
  q('.pgc-text form').onsubmit=e=>{e.preventDefault();const input=q('.pgc-text input'),value=input.value.trim();if(value&&bridge()){input.value='';input.blur();q('.pgc-text').open=false;bridge().send(value);const echo=q('.pgc-own-line');echo.textContent='Ты: '+value;echo.hidden=false;refresh()}};
  timer=setInterval(refresh,200);refresh();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ringer.stop();else if(root.dataset.phase==='incoming'&&!ringer.isActive())beginRinging()});
- window.addEventListener('pagehide',()=>{clearInterval(timer);ringer.stop();bridge()?.callPilot?.hangup()},{once:true});
+ window.addEventListener('pagehide',()=>{clearTimeout(acceptTimer);clearInterval(timer);ringer.stop();bridge()?.callPilot?.hangup()},{once:true});
 }
+
 

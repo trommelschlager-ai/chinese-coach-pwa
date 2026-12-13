@@ -4,13 +4,15 @@
 const base=new URL('./',document.currentScript.src);
 let keyboardDock;import(new URL('panda-street-keyboard-dock-v1.mjs',base).href).then(m=>{keyboardDock=m},()=>{});
 const ringModule=import(new URL('panda-ai-call-ringer-v1.mjs?v=2',base).href).catch(()=>null);
-let incomingRinger=null,ringGeneration=0;
+let incomingRinger=null,ringGeneration=0,acceptTimer=0;
+const incomingPauseMs=1750;
+function cancelAccept(){clearTimeout(acceptTimer);acceptTimer=0;}
 function stopIncomingRing(){
  ringGeneration++;
  const old=incomingRinger;incomingRinger=null;old?.stop();
 }
 function beginIncomingRing(screen,byGesture=false){
- if(screen!==node||screen.dataset.callPhase!=='incoming'||document.hidden)return;
+ if(screen!==node||screen.dataset.callPhase!=='incoming'||acceptTimer||document.hidden)return;
  const activate=screen.querySelector('[data-ui=enableRing]');
  if(!byGesture&&navigator.userActivation&&!navigator.userActivation.hasBeenActive){activate.hidden=false;return}
  const generation=++ringGeneration;
@@ -61,7 +63,7 @@ function setTone(text,hint,blob=null){
 const reserve=()=>localModule??=import(new URL('panda-ai-beginner-speech-v1.mjs?v=2',base).href).catch(e=>{localModule=null;throw e;});
 function cancelMic(){clearTimeout(speechTimer);const old=rec;rec=null;stopSpeech=null;try{old?.abort()}catch{}const t=capture;capture=null;clearTimeout(t?.timer);t?.r?.cancel();loading=false}
 function silence(){if(playing){playing.pause();playing=null}window.PandaStreetCallVisual?.stop()}
-function dispose(){keyboardDock?.releaseStreetComposer();stopIncomingRing();toneState=null;cancelMic();silence();clearInterval(clockId);if(node){window.PandaStreetCallVisual?.mount(null);node.remove();node=null}if(behind){behind.inert=false;behind=null}if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null}
+function dispose(){cancelAccept();keyboardDock?.releaseStreetComposer();stopIncomingRing();toneState=null;cancelMic();silence();clearInterval(clockId);if(node){window.PandaStreetCallVisual?.mount(null);node.remove();node=null}if(behind){behind.inert=false;behind=null}if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null}
 function start(){dispose();localOn=false;session=Date.now();settings={py:true,ru:true,rate:1,sound:true}}
 function ownAudio(a,animate=true){if(!settings?.sound)return false;silence();playing=a;a.playbackRate=settings.rate;if(animate)window.PandaStreetCallVisual?.track(a);return true}
 const option=(id,label,mark,pressed='')=>'<button type="button" class="call-tool" data-ui="'+id+'" '+pressed+'><span class="tool-icon">'+mark+'</span><span>'+label+'</span></button>';
@@ -126,7 +128,7 @@ function mount(s){
  const toneHint=text=>toneRows.find(row=>normalize(row[0])===normalize(text))??hintRows[0];
  if(!settings)start();
  const previousScroll=s.phase==='active'&&node?.dataset.callPhase==='active'?node.scrollTop:0;
- keyboardDock?.releaseStreetComposer();stopIncomingRing();cancelMic();silence();clearInterval(clockId);node?.remove();
+ cancelAccept();keyboardDock?.releaseStreetComposer();stopIncomingRing();cancelMic();silence();clearInterval(clockId);node?.remove();
  const root=node=document.createElement('section');
  root.className='app street-shared-call';
  root.dataset.step='9';root.dataset.callPhase=s.phase;
@@ -134,7 +136,7 @@ function mount(s){
  const baseContent='<button type="button" class="call-back" data-ui="close">← К уроку</button><div class="call-brand"><strong>Panda AI Street</strong></div>';
  if(s.phase==='incoming'){
   const incomingImage=images[0];
-  root.innerHTML='<div class="call-screen incoming-screen">'+baseContent+'<div class="incoming-art"><img alt="Panda Street" src="'+incomingImage+'"></div><h2 lang="zh-Hans">熊猫来电</h2><p>Panda Street звонит...</p><p>Входящий видеозвонок</p><button type="button" class="street-enable-ring" data-ui="enableRing" hidden>Включить звук и вибрацию</button><div class="call-ringing-actions"><button type="button" class="call-action decline" data-ui="close" aria-label="Отклонить звонок">'+hang+'</button><button type="button" class="call-action answer" data-ui="accept" aria-label="Ответить на звонок">'+answer+'</button><small>Отклонить</small><small>Ответить</small></div>'+(typeof s.skip==='function'?'<button type="button" class="street-call-skip" data-ui="skip">Пропустить и продолжить</button>':'')+'</div>';
+  root.innerHTML='<div class="call-screen incoming-screen">'+baseContent+'<div class="incoming-art"><img alt="Panda Street" src="'+incomingImage+'"></div><h2 lang="zh-Hans">熊猫来电</h2><p>Panda Street звонит...</p><p class="street-incoming-status" role="status">Входящий видеозвонок</p><button type="button" class="street-enable-ring" data-ui="enableRing" hidden>Включить звук и вибрацию</button><div class="call-ringing-actions"><button type="button" class="call-action decline" data-ui="close" aria-label="Отклонить звонок">'+hang+'</button><button type="button" class="call-action answer" data-ui="accept" aria-label="Ответить на звонок">'+answer+'</button><small>Отклонить</small><small>Ответить</small></div>'+(typeof s.skip==='function'?'<button type="button" class="street-call-skip" data-ui="skip">Пропустить и продолжить</button>':'')+'</div>';
  }else if(s.phase==='ended'){
   root.innerHTML='<div class="call-screen ended-screen">'+baseContent+'<div class="call-end-state"><h2>Разговор завершён</h2><p>'+esc(s.feedback)+'</p>'+(s.ending?.length?'<div class="call-phrase"><strong lang="zh-Hans">'+esc(s.ending[0])+'</strong><span>'+esc(s.ending[1])+'</span><span>'+esc(s.ending[2])+'</span></div>':'')+'<section class="street-tone-panel" aria-live="polite" hidden></section><button type="button" data-ui="close">Продолжить урок →</button></div></div>';
  }else{
@@ -268,7 +270,16 @@ function mount(s){
    case 'close': dispose();s.close();break;
    case 'skip':if(s.phase==='incoming'&&typeof s.skip==='function'){dispose();s.skip();}break;
    case 'enableRing':beginIncomingRing(root,true);break;
-   case 'accept':stopIncomingRing();s.accept();break;
+   case 'accept':{
+    if(acceptTimer||root!==node)break;
+    stopIncomingRing();b.disabled=true;
+    $('[data-ui=enableRing]').hidden=true;
+    $('.street-incoming-status').textContent='Соединяемся…';
+    acceptTimer=setTimeout(()=>{
+     acceptTimer=0;if(root===node&&root.isConnected)s.accept();
+    },incomingPauseMs);
+    break;
+   }
    case 'hint':{
     if(!hintDialog.open){
      const prior=root.scrollTop;restoreHintFocus=true;hintDialog.showModal();b.setAttribute('aria-expanded','true');
@@ -499,3 +510,4 @@ window.PandaStreetSharedCall=Object.freeze({launch,mount,start,dispose,ownAudio,
  script.id='panda-unified-lesson-cover-loader';script.src=new URL('./panda-unified-lesson-covers-v1.js?v=1',src).href;
  document.head.append(script);
 })();
+
