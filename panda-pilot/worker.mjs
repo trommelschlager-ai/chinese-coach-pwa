@@ -28,7 +28,7 @@ function keyFor(path) {
   const type=TYPES[key.split(".").pop().toLowerCase()];
   return type?{key,type}:null;
 }
-const loginPage='<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вход в Panda Go</title><h1>Вход в Panda Go</h1><form method="post" action="/login"><label>Одноразовый код <input type="password" name="code" required maxlength="64" autocomplete="off"></label><button>Войти</button></form></html>';
+const loginPage='<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вход в Panda Go</title><h1>Вход в Panda Go</h1><form method="post" action="/login"><label>Код доступа (действует 7 дней) <input type="password" name="code" required maxlength="64" autocomplete="off"></label><button>Войти</button></form></html>';
 async function login(request,env,url) {
   if(request.headers.get("Origin")!==url.origin) return reply("Forbidden",403);
   if(!(request.headers.get("Content-Type")||"").startsWith("application/x-www-form-urlencoded")) return reply("Unsupported media type",415);
@@ -44,8 +44,8 @@ async function login(request,env,url) {
   const code=params.get("code")||"";
   if(params.getAll("code").length!==1||!TOKEN.test(code))return reply("Invalid access code",401);
   const now=Math.floor(Date.now()/1000), token=newToken(), expires=now+MAX_SESSION;
-  // Single atomic redemption; only server-side grants can enable access.
-  const row=await env.DB.prepare("UPDATE grants SET code_hash=NULL, session_hash=?, session_expires=MIN(access_expires,?) WHERE code_hash=? AND revoked=0 AND access_expires>? AND code_expires>? RETURNING session_expires").bind(await hash(token),expires,await hash(code),now,now).first();
+  // Reusable hashed code is valid only for its grant's bounded access window.
+  const row=await env.DB.prepare("UPDATE grants SET session_hash=?, session_expires=MIN(access_expires,?) WHERE code_hash=? AND revoked=0 AND access_expires>? AND code_expires>? RETURNING session_expires").bind(await hash(token),expires,await hash(code),now,now).first();
   if(!row) return reply("Invalid access code",401);
   return reply(null,303,{"Location":"/","Set-Cookie":cookie(token,row.session_expires-now)});
 }
