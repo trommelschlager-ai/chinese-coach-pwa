@@ -1,0 +1,36 @@
+body[data-street-lesson="3"] #pg-content[data-stage="phrase"]{overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain}
+.psc-phrases{display:grid;gap:9px;max-width:800px;margin:0 auto 8px;min-width:0}
+.psc-phrase{min-width:0;background:#fff8fe;border:1px solid #efcde6;border-radius:16px;box-shadow:0 2px 8px #8a226c0e;overflow:hidden}
+.psc-audio{display:grid;width:100%;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:9px;padding:10px 11px 5px;background:none;color:#361344;text-align:left;border:0;font:inherit}
+.psc-audio:focus-visible{outline:2px solid #ad1265;outline-offset:-3px}
+.psc-audio[disabled]{opacity:1}
+.psc-play{display:grid;place-items:center;width:30px;height:30px;border-radius:11px;background:#f8deef;color:#8e105a;font-size:13px}
+.psc-audio strong,.psc-py,.psc-ru{display:block;overflow-wrap:anywhere}
+.psc-audio strong{font-size:clamp(21px,6vw,29px);line-height:1.18}
+.psc-py{font-size:14px;color:#850a50;margin:3px 0}
+.psc-ru{font-size:14px;font-weight:650}
+.psc-phrase p{margin:0;padding:0 11px 9px 50px;font-size:13px;line-height:1.29;color:#604361}
+body[data-street-lesson="3"] #pg-content[data-stage="grammar"] .street-rule{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:start;gap:4px;padding:9px 11px;margin:0 0 6px;min-width:0;min-height:0!important;height:auto!important;}
+body[data-street-lesson="3"] #pg-content[data-stage="grammar"] .street-rule>*{grid-column:1!important;min-width:0;width:auto;max-width:100%;margin:0;overflow-wrap:anywhere}
+body[data-street-lesson="3"] #pg-content[data-stage="grammar"] .street-rule .pinyin{font-size:21px;line-height:1.15}
+.psc-results{max-width:610px;margin:auto;color:#371743;padding:1px 0 5px}
+.psc-banner{border-radius:19px;background:linear-gradient(125deg,#6d286c,#aa2568);color:white;padding:12px;display:flex;gap:11px;align-items:center}
+.psc-banner>span{display:grid;place-items:center;border-radius:13px;width:37px;height:37px;flex:0 0 37px;background:#ffedf9;color:#78205c;font-weight:900;font-size:22px}
+.psc-banner p{margin:0 0 3px;font-size:10px;letter-spacing:.06em;font-weight:800}.psc-banner h1{margin:0;font-size:24px;line-height:1.1;color:white}
+.psc-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.psc-stats>div{display:grid;gap:1px;padding:6px 9px;border-radius:11px;background:#fff9fe;border:1px solid #efcde6}
+.psc-stats strong{font-size:21px;line-height:1.05;color:#7c195b}.psc-stats small{font-size:13px;color:#694660}.psc-stats span{font-size:12px;font-weight:650}
+.psc-review{padding:7px 9px;border-radius:12px;background:#fff5fb;border:1px solid #efcde6}.psc-review h2{font-size:14px;margin:0 0 4px}
+.psc-review button,.psc-actions button{background:#fff;border:1px solid #e8c6e1;color:#65194e;border-radius:10px;min-height:36px;padding:5px 9px;font:inherit;font-size:13px;font-weight:700}.psc-review button{margin:2px 5px 2px 0}
+.psc-note{font-size:12px;margin:6px 0;color:#624866}
+.psc-actions{display:flex;flex-wrap:wrap;gap:6px}.psc-actions a,.psc-actions button{flex:1 1 112px;width:auto!important;margin:0!important;min-height:40px;text-align:center;display:grid;place-items:center}
+body[data-street-lesson="4"] #pg-content[data-stage="tone"] .exercise-card{min-height:0!important;height:auto!important;grid-template-rows:none!important;justify-content:initial!important;align-content:start!important;gap:5px!important;padding:12px!important}
+body[data-street-lesson="4"] #pg-content[data-stage="tone"] .exercise-card>.hanzi{margin:5px 0 0;font-size:clamp(24px,7vw,33px)!important;line-height:1.18}
+body[data-street-lesson="4"] #pg-content[data-stage="tone"] .exercise-card>p{margin:2px 0 6px}
+body[data-street-lesson="4"] #pg-content[data-stage="tone"]>a.street-gold-link{background:#fff4e8;color:#6a3c27;border:1px solid #ead0be;text-decoration:none;box-shadow:none}
+body[data-street-lesson="4"] #pg-content[data-stage="tone"] .exercise-card>.street-example-target{flex:0 0 auto!important;min-height:0!important;height:auto!important;margin:0!important;padding:9px 12px!important}
+body[data-street-lesson="4"] #pg-content[data-stage="tone"] .street-example-target>.hanzi{margin:0!important;font-size:clamp(23px,7vw,31px)!important;line-height:1.18}
+body[data-street-lesson="4"] #pg-content[data-stage="tone"] .street-example-target>p{margin:2px 0 0!important}
+body[data-street-lesson="4"] #pg-content[data-stage="tone"] .exercise-card{flex:0 0 auto!important;align-self:stretch!important}
+.psc-actions a.street-gold-link{display:flex!important;justify-content:center;align-items:center;background:linear-gradient(145deg,#a62976,#8d1466)!important;color:#fff!important;border:1px solid #8d1466!important;box-shadow:none!important;padding:8px!important;font-size:14px!important;white-space:nowrap}
+body[data-street-lesson="3"] #app:has(.psc-results) #pg-next{background:#fff4fb!important;color:#6c2558!important;border:1px solid #e7bfdf!important;box-shadow:none!important}
