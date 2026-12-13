@@ -13,7 +13,7 @@ const source = fileURLToPath(new URL("../", import.meta.url));
 const mode = process.argv[2];
 const lessonKeys = new Set(LESSON_FILES);
 const existingKeys = new Set([...LESSON_FILES, ...CALL_FILES]);
-const callPilotAssets = [...CALL_FILES.filter(key => /^assets\/panda-ai-call-art-2026120[34]\/.*\.(webp|png|jpg)$/.test(key) || /^assets\/panda-ai-call-(portrait|facial-sprites)-20261207\.webp$/.test(key) || key === "assets/panda-ai-call-approved-20261206/call-background-empty-696.png" || key === "assets/panda-ai-call-pilot-v1.css" || key === "panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs" || key === "panda-tone-lab-v35/assets/panda-phrase-sherpa-worker-v1.js" || key === "assets/panda-ai-beginner-speech-v1.mjs"), "assets/panda-go-ru-intro-core-v1.mjs"];
+const callPilotAssets = CALL_FILES.filter(key => /^assets\/panda-ai-call-art-2026120[34]\/.*\.(webp|png|jpg)$/.test(key) || /^assets\/panda-ai-call-(portrait|facial-sprites)-20261207\.webp$/.test(key) || key === "assets/panda-ai-call-approved-20261206/call-background-empty-696.png" || key === "assets/panda-ai-call-pilot-v1.css" || key === "panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs" || key === "panda-tone-lab-v35/assets/panda-phrase-sherpa-worker-v1.js" || key === "assets/panda-ai-beginner-speech-v1.mjs" || key === "assets/panda-go-ru-intro-core-v1.mjs");
 const files = mode === "--call-runtime" ? [...CALL_RUNTIME_PATHS,
   "panda-tone-lab-v35/assets/panda-phrase-sherpa-worker-v1.js",
   "panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs"]
