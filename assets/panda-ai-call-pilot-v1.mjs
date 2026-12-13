@@ -118,6 +118,7 @@ async function mount(){
  draftRow.append(confirmVoice,editVoice);
  const responseTools=q('.pgc-response-toolbar')||q('.pgc-active');
  const standardCourse=location.pathname.endsWith('/panda-voice-pilot.html');
+ if(standardCourse)root.dataset.fixedToneDock='true';
  if(!standardCourse)responseTools.append(draftRow);
  const handsFreeButton=document.createElement('button');handsFreeButton.type='button';handsFreeButton.className='pgc-hands-free';handsFreeButton.hidden=true;handsFreeButton.setAttribute('aria-pressed','false');
  if(standardCourse)responseTools.append(handsFreeButton);
@@ -186,6 +187,12 @@ async function mount(){
  #pg-classic-call .pgc-tone-summary:has(.pgc-tone-separate) .pgc-tone-compare-card svg{height:23px!important}
  #pg-classic-call .pgc-tone-summary:has(.pgc-tone-separate) .pgc-tone-inline-legend{display:none}
  #pg-classic-call .pgc-tone-separate .pgc-tone-inline-voice{display:block;font-size:10px;line-height:1.15}
+ #pg-classic-call[data-fixed-tone-dock] .pgc-ref-response.pgc-unified-response{overflow-anchor:none!important}
+ #pg-classic-call[data-fixed-tone-dock] .pgc-response-toolbar{order:-3;min-height:37px;max-height:37px}
+ #pg-classic-call[data-fixed-tone-dock] .pgc-ref-response.pgc-unified-response .pgc-tone-summary{order:-2;flex:none}
+ #pg-classic-call[data-fixed-tone-dock] .pgc-ref-response.pgc-unified-response .pgc-tone-label{display:block!important;line-height:15px;min-height:15px;max-height:15px;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ #pg-classic-call[data-fixed-tone-dock] .pgc-tone-summary .pgc-tone-inline-legend{display:flex!important;min-height:12px;max-height:12px;overflow:hidden}
+ #pg-classic-call[data-fixed-tone-dock] .pgc-tone-summary .pgc-tone-compare-card svg{height:26px!important}
  #pg-classic-call .pgc-speaking-help button{border:1px solid #b18950;border-radius:14px;min-height:34px;padding:4px 9px;font:650 12px system-ui;color:#fff1cf;background:#1c2634}
  #pg-classic-call .pgc-hands-free{pointer-events:auto;position:relative;z-index:9;align-self:center;border:1px solid #b98c51;border-radius:15px;padding:6px 9px;background:#17202b;color:#ffe0a4;font:650 12px system-ui;white-space:nowrap}
  #pg-classic-call .pgc-hands-free[aria-pressed=true]{border-color:#87bc8b;color:#cef2ce}
@@ -284,14 +291,14 @@ async function mount(){
   const fallback=/^你好吗/.test(replyKey(prompt))?'我很好':/^你是学生吗/.test(replyKey(prompt))?'我是学生':'';
   const seed=hint?.zh||fallback||prompt;
   const built=comparisonTarget(seed)||(hint?.syllables?.length?{zh:hint.zh,syllables:hint.syllables.map(x=>({...x,lexical:x.expected}))}:null);
-  const measured=result.status==='measured'&&!active;
+  const measured=!active&&(result.status==='measured'||(result.provisional&&result.pitch?.length));
   if(built)lastVerifiedGuide=built;
   const own=measured&&result.phrase&&comparisonTarget(result.phrase);
   const selected=!active&&(own||comparisonTarget(heard));
   // A raw transcription must never replace a vetted reference with green-less
   // cards. Keep a known model alongside any unaligned voice trace.
   const sample=selected||built||lastVerifiedGuide;
-  const sameText=!!(measured&&sample&&result.phrase&&replyKey(result.phrase)===replyKey(sample.zh));
+  const sameText=!!(measured&&!result.provisional&&sample&&result.phrase&&replyKey(result.phrase)===replyKey(sample.zh));
   const matching=!!(sameText&&result.syllables?.length===sample.syllables.length&&result.syllables.every((x,i)=>x.han===sample.syllables[i].han&&Array.isArray(x.shape)&&x.shape.length===5&&x.shape.every(Number.isFinite)));
   const rawPitch=measured&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
   const separate=rawPitch.length>=3&&!sameText;
