@@ -10,7 +10,7 @@ export function createCallVoicePlayer({resolveLine,chooseReaction,audioFactory=s
  function cancel(){generation++;clear();busy=false;onUtterance(null);onState("idle");}
  function playClip(src,rate,token,caption){return new Promise(resolve=>{
   if(token!==generation){resolve("cancelled");return}
-  let a;try{a=audioFactory(src);a.playbackRate=rate;a.muted=muted;a.volume=1;if("preservesPitch" in a)a.preservesPitch=true;if(sinkId&&typeof a.setSinkId==='function')Promise.resolve(a.setSinkId(sinkId)).catch(()=>{});}catch{resolve("failed");return}
+  let a;try{a=audioFactory(src);if("preservesPitch" in a)a.preservesPitch=true;if("webkitPreservesPitch" in a)a.webkitPreservesPitch=true;a.playbackRate=rate;a.muted=muted;a.volume=1;if(sinkId&&typeof a.setSinkId==='function')Promise.resolve(a.setSinkId(sinkId)).catch(()=>{});}catch{resolve("failed");return}
   let timer,finished=false;
   const finish=status=>{if(finished)return;finished=true;clearTimeout(timer);a.onplaying=a.onended=a.onerror=null;try{a.pause()}catch{}if(active?.audio===a)active=null;resolve(status);};
   active={audio:a,finish};
@@ -28,7 +28,7 @@ export function createCallVoicePlayer({resolveLine,chooseReaction,audioFactory=s
   const dynamic=!!text&&!exact?.src&&isLocalCallVoiceEnabled();
   if(dynamic){busy=true;stopMic();onState('preparing');generated=await resolveLocalCallAudio('classic',text,{isCurrent:()=>token===generation});if(token!==generation){generated?.release();return {status:'cancelled'};}if(generated)exact=generated;}
   const lineMissing=!!text&&!exact?.src;
-  const reaction=chooseReaction(event,lastId,{pilot:pilot===true});
+  const reaction=event.level===1?null:chooseReaction(event,lastId,{pilot:false});
   if(lineMissing&&!reaction?.src){busy=false;onState("idle");return {status:"missing-line"};}
   if(!exact?.src&&!reaction?.src){busy=false;onState("idle");return {status:"missing-audio"};}
   const speed=[.6,.8,1,1.2].includes(rate)?rate:event.level===1?.8:1;

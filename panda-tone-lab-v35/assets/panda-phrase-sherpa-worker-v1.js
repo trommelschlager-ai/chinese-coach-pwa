@@ -2,7 +2,7 @@
 // Official sherpa-onnx v1.12.36 WASM API. Model is in same-origin .data.
 'use strict';
 let recognizer=null;
-const folder=new URL('https://raw.githubusercontent.com/trommelschlager-ai/chinese-coach-pwa/e4dcdd9af7b690b85a991961773daa5f56628e1d/',self.location.href);
+const folder=new URL('./sherpa-runtime/',self.location.href);
 var Module={
  locateFile:(path)=>new URL(path,folder).href,
  print:()=>{},printErr:()=>{},
@@ -40,7 +40,7 @@ self.onmessage=({data})=>{
  finally{try{stream?.free();}catch{}}
 };
 async function checkedScript(name,hash){
- const response=await fetch(new URL(name,folder),{mode:'cors',credentials:'omit'});
+ const response=await fetch(new URL(name,folder),{mode:'same-origin',credentials:'same-origin'});
  if(!response.ok)throw Error('asr-script-download');
  const bytes=await response.arrayBuffer();
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
