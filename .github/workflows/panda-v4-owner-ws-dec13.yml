@@ -1,0 +1,17 @@
+name: Panda V4 owner WebSocket offline tests
+on:
+  push:
+    branches: [experiment/panda-iat-websocket-v4-dec13]
+    paths: ['cloudflare/panda-go-iat-stream/**', '.github/workflows/panda-v4-owner-ws-dec13.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check cloudflare/panda-go-iat-stream/worker.mjs && node --test cloudflare/panda-go-iat-stream/owner-ws.test.mjs cloudflare/panda-go-iat-stream/stream.test.mjs cloudflare/panda-go-iat-stream/worker.test.mjs

@@ -1,3 +1,4 @@
+import {attachOwnerSocket} from './owner-ws.mjs';
 import {streamToVendor} from './stream.mjs';
 const MAX=256000, CAP=30, enc=new TextEncoder();
 const host='iat-api-sg.xf-yun.com', path='/v2/iat';
@@ -94,6 +95,28 @@ async function route(req,env){
 }
 const chatOrigin='https://trommelschlager-ai.github.io';
 export default {async fetch(req,env){
+ const url=new URL(req.url);
+ if(url.pathname==='/api/owner-ws'){
+  if(req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'METHOD'},405);
+  if(req.headers.get('Origin')!==chatOrigin)return json({error:'ORIGIN'},403);
+  if(!ready(env))return json({error:'NOT_CONFIGURED'},503);
+  const pair=new WebSocketPair(),client=pair[0],server=pair[1];
+  server.accept();
+  attachOwnerSocket(server,env,{
+   authorize:code=>equal('Bearer '+code,'Bearer '+env.OWNER_ACCESS_CODE),
+   reserve:async()=>{
+    const quota=env.QUOTA.get(env.QUOTA.idFromName('panda-iat-owner-v1'));
+    const res=await quota.fetch('https://quota.internal/reserve',{method:'POST'});
+    if(!res.ok)throw Error(res.status===429?'LIMIT':'QUOTA');
+    return (await res.json()).remaining;
+   },
+   open:async signal=>{
+    const r=await fetch(await signed(env),{headers:{Upgrade:'websocket'},redirect:'manual',signal:AbortSignal.any([signal,AbortSignal.timeout(8000)])});
+    return r.webSocket;
+   },collect
+  });
+  return new Response(null,{status:101,webSocket:client});
+ }
  const u=new URL(req.url),api=u.pathname==='/api/status'||u.pathname==='/api/transcribe'||u.pathname==='/api/transcribe-stream';
  const origin=req.headers.get('origin');
  if(!api||!origin||origin===u.origin)return route(req,env);
