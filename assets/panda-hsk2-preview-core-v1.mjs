@@ -74,7 +74,9 @@ function submitLessonRound(input){
 let reserveState='off',reserveLoaded=false,localCallTask=null;
 const androidCall=callPilot&&(/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android');
 const singleBrowserMic=!!lessonCall&&androidCall;
-let reserveAction=false;
+let reserveAction=false,courseLocalMicEnabled=false;
+const canUseCourseLocalMic=()=>noviceCall&&singleBrowserMic&&!!callTone?.isEnabled()&&!!navigator.mediaDevices?.getUserMedia&&!!globalThis.MediaRecorder;
+
 let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0,skipCallToneOnce=false,callSpeechDraft=null,callSpeechDraftId=0,callSpeechLast="";
 const callTone=callPilot&&dayParams.get('tone')!=='0'?createCallToneCapture({gradeEnabled:lessonCall.level===1&&lessonCall.lesson===1}):null;
 if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent='На Android с включёнными тонами одна запись используется и для графика, и для распознавания на устройстве (первая загрузка около 38 МБ). В обычном режиме браузер может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
@@ -1029,7 +1031,7 @@ async function toggleBeginnerReserve(){
  return reserveState;
 }
 async function startLocalCallVoice(auto=false){
- if(!callPilot||(!auto&&reserveState!=='on')||!callConnected||!state.speechConsent)return;
+ if(!callPilot||(!auto&&reserveState!=='on')||!callConnected||!(state.speechConsent||(auto&&courseLocalMicEnabled&&canUseCourseLocalMic())))return;
  if(!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder){showMicRecovery('В этом браузере резерв не может открыть микрофон.');return;}
  cancelFollowup();stopAudio();stopRecognition();callSpeechDraft=null;callSpeechLast='';reserveAction=false;
  callTone?.unavailable('recognition-only');
@@ -1075,7 +1077,7 @@ async function startRecognition(skipTone=false){
  if(localCallTask){if(state.active){if(localCallTask.ready)localCallTask.capture.stop();}else note('Разбираю запись на устройстве…');return;}
  const autoTones=singleBrowserMic&&!!callTone?.isEnabled();
  if(callPilot&&(reserveState==='on'||autoTones)){
-  if(!state.speechConsent){$('speech-dialog').showModal();return;}
+  if(!(state.speechConsent||(autoTones&&courseLocalMicEnabled&&canUseCourseLocalMic()))){$('speech-dialog').showModal();return;}
   if(window.isSecureContext===false){showMicRecovery('Для микрофона нужен HTTPS.');return;}
   return startLocalCallVoice(autoTones);
  }
@@ -1379,7 +1381,7 @@ window.PandaApprovedBridge337={
   return true;
  },
 
- callPilot:callPilot?Object.freeze({reserve:()=>reserveState,offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
+ callPilot:callPilot?Object.freeze({localVoiceFromTap:()=>canUseCourseLocalMic()&&!courseLocalMicEnabled&&!state.speechConsent,reserve:()=>reserveState,offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
  if(callConnected)return;
  callConnected=true;
  if(singleBrowserMic&&callTone?.isEnabled()){
@@ -1399,7 +1401,7 @@ window.PandaApprovedBridge337={
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),
  setMode:mode=>{if(mode==='short'||mode==='nonstop')setMode(mode)},
- send:value=>{const fromVoice=!!callSpeechDraft;if(!fromVoice||normalize(callSpeechDraft.text)!==normalize(value))callTone?.unavailable('text-only');callSpeechLast=fromVoice?String(value).slice(0,160):'';callSpeechDraft=null;return submit(value)},mic:()=>startRecognition(),note:text=>note(text)
+ send:value=>{const fromVoice=!!callSpeechDraft;if(!fromVoice||normalize(callSpeechDraft.text)!==normalize(value))callTone?.unavailable('text-only');callSpeechLast=fromVoice?String(value).slice(0,160):'';callSpeechDraft=null;return submit(value)},mic:()=>{if(canUseCourseLocalMic())courseLocalMicEnabled=true;return startRecognition()},note:text=>note(text)
 };
 
 const opening={hanzi:'你好！',pinyin:'Nǐ hǎo!',ru:'Привет!',audioKey:'你好'};
@@ -1445,3 +1447,4 @@ if(semanticRequested){
   document.documentElement.dataset.pandaSemanticPilot='ready';
  }).catch(()=>{semanticPilot=null;document.documentElement.dataset.pandaSemanticPilot='unavailable';});
 }
+

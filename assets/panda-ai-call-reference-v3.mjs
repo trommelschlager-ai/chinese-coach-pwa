@@ -85,7 +85,8 @@ function applyNew(root){
  for(const k of ['badge-level','badge-lesson']){q(SEL.active[k]).classList.add('pgc-call-sr-only');}
  q('.pgc-text summary').hidden=true;
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=compose-anchor1',import.meta.url).href;document.head.append(style);
+ const existingStyle=document.getElementById('panda-call-reference-css');
+ const style=existingStyle||document.createElement('link');if(!existingStyle){style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=compose-anchor1',import.meta.url).href;document.head.append(style);}
  // A very small, unit-sum detail filter: no second photo, no added lights.
  const defs=document.createElementNS('http://www.w3.org/2000/svg','svg');
  defs.setAttribute('width','0');defs.setAttribute('height','0');defs.setAttribute('aria-hidden','true');
@@ -217,7 +218,7 @@ function applyNew(root){
   const footerSize=Math.min(106,Math.max(75,Math.min(w/3-6,h*.126)));
   const safe=Math.max(7,Number.parseFloat(getComputedStyle(screen).getPropertyValue('--pgc-safe-bottom'))||0);
   const footerY=h-footerSize-safe,questionH=Math.min(94,Math.max(70,h*.115));
-  if(phase==='active'&&root.hasAttribute('data-first-lesson-tone-pilot')){
+  if((phase==='active'||root.hasAttribute('data-course-tone-layout'))&&root.hasAttribute('data-first-lesson-tone-pilot')){
    // Leave room for the confirmation buttons, the tone cards and their status.
    sharedEnd=Math.min(sharedEnd,footerY-questionH-195);
   }
@@ -276,3 +277,4 @@ function applyNew(root){
  }).catch(()=>{root.dataset.referenceArt='error';notice.textContent='Не удалось загрузить утверждённые изображения. Вернись в урок и попробуй снова.'});
  window.addEventListener('pagehide',()=>{ro.disconnect();window.removeEventListener('resize',viewportChanged);clearTimeout(settleTimer);for(const viewport of [window.visualViewport,outerViewport]){viewport?.removeEventListener('resize',viewportChanged);viewport?.removeEventListener('scroll',viewportChanged)}},{once:true});
 }
+
