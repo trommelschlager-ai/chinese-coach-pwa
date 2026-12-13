@@ -60,15 +60,22 @@ function activate(){
    const a=(await off.startRendering()).getChannelData(0),pcm=new ArrayBuffer(a.length*2),v=new DataView(pcm);
    for(let i=0;i<a.length;i++)v.setInt16(i*2,Math.round(Math.max(-1,Math.min(1,a[i]))*32767),true);
    const {text}=await api('transcribe',{body:pcm});
-   if(!text){note('Слова не разобрались. Можно повторить или написать.');return;}
+   if(!key)return;
+   if(typeof text!=='string'||!text.trim()){note('Слова не разобрались. Можно повторить или написать.');return;}
    const draft=activeDraft();
-   if(draft!==s.draft||draft.value!==s.initial){note('Поле уже изменилось. Текст не перезаписан.');return;}
-   draft.value=text.slice(0,draft.maxLength>0?draft.maxLength:160);
+   if(draft!==s.draft||draft.value!==s.initial||s.initial.trim()){note('Поле уже изменилось. Текст не перезаписан.');return;}
+   draft.value=text.trim().slice(0,draft.maxLength>0?draft.maxLength:160);
    if(draft.id==='pg346-input'&&$('pg346')){
     $('pg346').dataset.composerOpen='true';
     $('pg346-send')?.setAttribute('aria-label','Отправить сообщение');
    }
    draft.dispatchEvent(new Event('input',{bubbles:true}));
+   const send=$('pg346-send');
+   if(draft.id==='pg346-input'&&send&&!send.disabled&&/\p{Script=Han}/u.test(draft.value)){
+    // Use the visible composer's normal submit flow; never save to personal memory automatically.
+    send.click();
+    if(!draft.value){clearTimeout(noticeTimer);notice.hidden=true;return;}
+   }
    note('Текст готов. Проверь его и отправь Панде.');
   }catch(e){note(e.message||'Не удалось расшифровать запись.');}
   finally{cleanup(s);await s.ctx.close().catch(()=>{});busy=false;}
@@ -107,4 +114,5 @@ function activate(){
  },true);
  window.addEventListener('pagehide',()=>{key='';if(active){const s=active;active=null;try{s.rec.stop()}catch{}cleanup(s);s.ctx.close().catch(()=>{});}});
 }
+
 

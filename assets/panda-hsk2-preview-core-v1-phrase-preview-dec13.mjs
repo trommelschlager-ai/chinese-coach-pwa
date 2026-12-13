@@ -1,4 +1,4 @@
-import {isPandaPersonalPhraseChat,replyToExtendedPandaPhrase} from './panda-chat-personal-phrases-v1-phrase-preview-dec13.mjs';
+import {isPandaPersonalPhraseChat,replyToExtendedPandaPhrase,reviewedPersonalSmalltalk} from './panda-chat-personal-phrases-v1-phrase-preview-dec13.mjs?v=2';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
@@ -579,6 +579,15 @@ function submit(raw){
    ' Можно написать «пропустить» и продолжить разговор.':
    ' Можно написать «пропустить», чтобы вернуться к вопросу.'));
   return;
+ }
+ if(isPandaPersonalPhraseChat(location)&&!state.dayMode){
+  const casual=reviewedPersonalSmalltalk(input);
+  if(casual){
+   friendlyStage=null;state.naturalAwaiting=null;state.awaitQuestion=true;
+   learner(input,{...casual.spoken,toneVerified:false});state.turns++;
+   say(casual.reply,!!lookupPandaVoiceClip(casual.reply.hanzi));
+   return;
+  }
  }
  const previous=state.history.at(-1);
  // Both visible chat modes accept reviewed independent everyday statements.
@@ -1480,3 +1489,4 @@ if(semanticRequested){
   document.documentElement.dataset.pandaSemanticPilot='ready';
  }).catch(()=>{semanticPilot=null;document.documentElement.dataset.pandaSemanticPilot='unavailable';});
 }
+

@@ -37,3 +37,15 @@ export function replyToExtendedPandaPhrase(input) {
   return {hanzi:'你每天都练习吗？',pinyin:'Nǐ měitiān dōu liànxí ma?',ru:'Ты занимаешься каждый день?'};
  return null;
 }
+
+
+export function reviewedPersonalSmalltalk(input) {
+ const text=String(input??'').trim().replace(/[。！？!?\s]+$/gu,'');
+ if(/^(?:你(?:最近怎么样|最近好吗|还好吗|好吗))$/u.test(text)){
+  return {spoken:{known:true},reply:{hanzi:'我很好，你呢？',pinyin:'Wǒ hěn hǎo, nǐ ne?',ru:'У меня всё хорошо, а у тебя?'}};
+ }
+ if(/^(?:你(?:怎么这么(?:很)?|这么|真|好|很)漂亮)$/u.test(text)){
+  return {spoken:{known:true},reply:{hanzi:'谢谢你！我很开心！',pinyin:'Xièxie nǐ! Wǒ hěn kāixīn!',ru:'Спасибо! Мне очень приятно!'}};
+ }
+ return null;
+}
