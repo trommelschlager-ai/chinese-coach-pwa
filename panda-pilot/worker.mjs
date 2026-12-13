@@ -28,7 +28,16 @@ function keyFor(path) {
   const type=TYPES[key.split(".").pop().toLowerCase()];
   return type?{key,type}:null;
 }
-const loginPage='<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вход в Panda Go</title><h1>Вход в Panda Go</h1><form method="post" action="/login"><label>Код доступа (действует 7 дней) <input type="password" name="code" required maxlength="64" autocomplete="off"></label><button>Войти</button></form></html>';
+function safeNext(value) {
+  if(typeof value!=="string"||value.length>1024||!value.startsWith("/")||value.startsWith("//")||value.includes("\\")) return "/";
+  try {
+    const target=new URL(value,"https://course.invalid");
+    if(target.origin!=="https://course.invalid"||!keyFor(target.pathname)) return "/";
+    return target.pathname+target.search;
+  } catch {return "/";}
+}
+function escapeHtml(value) {return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+const loginPage=next=>'<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вход в Panda Go</title><h1>Вход в Panda Go</h1><form method="post" action="/login"><input type="hidden" name="next" value="'+escapeHtml(next)+'"><label>Код доступа (действует 7 дней) <input type="password" name="code" required maxlength="64" autocomplete="off"></label><button>Войти</button></form></html>';
 async function login(request,env,url) {
   if(request.headers.get("Origin")!==url.origin) return reply("Forbidden",403);
   if(!(request.headers.get("Content-Type")||"").startsWith("application/x-www-form-urlencoded")) return reply("Unsupported media type",415);
@@ -42,19 +51,20 @@ async function login(request,env,url) {
   const bytes=new Uint8Array(size);let pos=0;for(const c of chunks){bytes.set(c,pos);pos+=c.byteLength;}
   const params=new URLSearchParams(new TextDecoder().decode(bytes));
   const code=params.get("code")||"";
+  const next=safeNext(params.get("next")||"/");
   if(params.getAll("code").length!==1||!TOKEN.test(code))return reply("Invalid access code",401);
   const now=Math.floor(Date.now()/1000), token=newToken(), expires=now+MAX_SESSION;
   // Reusable hashed code is valid only for its grant's bounded access window.
   const row=await env.DB.prepare("UPDATE grants SET session_hash=?, session_expires=MIN(access_expires,?) WHERE code_hash=? AND revoked=0 AND access_expires>? AND code_expires>? RETURNING session_expires").bind(await hash(token),expires,await hash(code),now,now).first();
   if(!row) return reply("Invalid access code",401);
-  return reply(null,303,{"Location":"/","Set-Cookie":cookie(token,row.session_expires-now)});
+  return reply(null,303,{"Location":next,"Set-Cookie":cookie(token,row.session_expires-now)});
 }
 async function handler(request,env) {
   const url=new URL(request.url), method=request.method;
   if(url.protocol!=="https:") return reply("HTTPS required",403);
   if(!env.DB||!env.COURSE||!env.LOGIN_LIMITER||!env.CONTENT_LIMITER||!env.CODE_ASSET_LIMITER) return reply("Service unavailable",503);
   if(url.pathname==="/login"){
-    if(method==="GET")return reply(loginPage,200,{"Content-Type":"text/html; charset=utf-8"});
+    if(method==="GET")return reply(loginPage(safeNext(url.searchParams.get("next")||"/")),200,{"Content-Type":"text/html; charset=utf-8"});
     if(method==="POST")return login(request,env,url);
     return reply("Method not allowed",405);
   }
@@ -62,7 +72,7 @@ async function handler(request,env) {
   const now=Math.floor(Date.now()/1000);
   const digest=token?await hash(token):null;
   const grant=digest?await env.DB.prepare("SELECT id, session_expires, access_expires FROM grants WHERE session_hash=? AND revoked=0 AND access_expires>? AND session_expires>?").bind(digest,now,now).first():null;
-  if(!grant)return reply("Authentication required",401);
+  if(!grant)return reply(null,303,{"Location":"/login?next="+encodeURIComponent(safeNext(url.pathname+url.search))});
   if(url.pathname==="/logout"){
     if(method!=="POST")return reply("Method not allowed",405);
     if(request.headers.get("Origin")!==url.origin)return reply("Forbidden",403);
