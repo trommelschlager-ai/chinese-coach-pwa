@@ -67,8 +67,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 #view[data-scene]:not([data-scene=""]) h1{font-weight:850}
 </style>
 <link rel="stylesheet" href="./assets/panda-street-cover-full.css?v=bottom-inset-1">
-<link rel="stylesheet" href="./assets/panda-street-pastel-list.css">
-<script src="./assets/panda-street-pastel-list.js"></script>
+<link rel="stylesheet" href="./assets/panda-street-pastel-list.css"><style>body.street-list-entry .fullstreet :is(.fullstreet-bar,.fullstreet-content){visibility:hidden}</style>
+<script src="./assets/panda-street-pastel-list.js?v=street-list-entry-dec13"></script>
 <link rel="stylesheet" href="./assets/panda-street-call-standard-v1.css?v=5">
 <link rel="stylesheet" href="./assets/panda-street-call-rollout-v1.css?v=3">
 <script defer src="./assets/panda-street-call-motion-v1.js?v=5"></script>
@@ -83,12 +83,12 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
  <div class="fullstreet-stats"><span>10 уроков</span><span>Слова и фразы</span><span>Диалоги</span></div>
  <div class="fullstreet-actions"><button class="fullstreet-button list" id="fullstreet-list" type="button">☷ Все уроки</button><a id="fullstreet-start" class="fullstreet-button start" href="./street-hsk2-lesson1-preview/">▶ Начать урок</a></div>
  <a href="./index.html" class="fullstreet-utility">В меню</a></div>
-</main><script>document.body.classList.add('fullstreet-on');document.querySelector('.fullstreet').hidden=false;</script>
+</main><script>if(new URLSearchParams(location.search).get('view')!=='cover' && new URLSearchParams(location.search).get('legacy')!=='1')document.body.classList.add("street-list-entry");document.body.classList.add('fullstreet-on');document.querySelector('.fullstreet').hidden=false;</script>
 <main>
 <header><div class="brand"><div class="street-brand">Panda Street <span class="street-level">HSK 2</span></div><div class="sub"><span lang="zh-Hans">真正的中文</span> · Учебный пилот</div></div></header>
 <section id="view" aria-labelledby="heading"></section>
 <nav id="nav" class="nav" aria-label="Навигация урока"></nav>
 </main>
-<script type="module" src="./assets/panda-street-hsk2-course.mjs?v=street-l10-preview-1"></script>
+<script type="module" src="./assets/panda-street-hsk2-course.mjs?v=street-list-entry-dec13"></script>
 </body>
 </html>

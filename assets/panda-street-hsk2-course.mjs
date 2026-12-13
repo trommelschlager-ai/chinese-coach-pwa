@@ -108,7 +108,7 @@ function status() {
 
 const cover = document.querySelector('.fullstreet');
 const listButton = document.querySelector('#fullstreet-list');
-const popup = window.StreetPastelList.mount();
+const popup = window.StreetPastelList.mount(document.body.classList.contains('street-list-entry') ? {backHref:'./panda-street-levels.html'} : {});
 function showMap() {
   document.body.dataset.screen = '';
   document.body.classList.add('fullstreet-on');
@@ -530,4 +530,4 @@ function showLesson(index, stage, topic = 0, practiceReply) {
 }
 
 listButton.addEventListener('click', showMap);
-if (new URLSearchParams(location.search).get('view') === 'map') showMap();
+if (document.body.classList.contains('street-list-entry') || new URLSearchParams(location.search).get('view') === 'map') showMap();

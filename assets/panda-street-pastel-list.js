@@ -6,7 +6,7 @@
     if (text) node.textContent = text;
     return node;
   }
-  function mount() {
+  function mount({backHref} = {}) {
     const panel = el('dialog', 'street-pastel-list');
     const heading = el('h2', '', 'Все уроки Panda Street');
     heading.id = 'street-pastel-title';
@@ -17,16 +17,22 @@
     const note = el('p', 'street-pastel-note');
     const scroll = el('div', 'street-pastel-scroll');
     scroll.append(rows, note);
-    const close = el('button', 'street-pastel-close', 'Закрыть');
-    close.type = 'button';
+    const close = el(backHref ? 'a' : 'button', 'street-pastel-close', backHref ? 'К выбору уровня' : 'Закрыть');
+    if (backHref) {
+      close.href = backHref;
+      close.style.cssText = 'display:grid;place-items:center;text-decoration:none;box-sizing:border-box';
+    } else {
+      close.type = 'button';
+    }
     const footer = el('div', 'street-pastel-foot');
     footer.append(close);
     panel.append(heading, scroll, footer);
     document.body.append(panel);
     let focusBefore;
-    close.addEventListener('click', () => panel.close());
+    if (!backHref) close.addEventListener('click', () => panel.close());
+    else panel.addEventListener('cancel', (event) => { event.preventDefault(); location.assign(backHref); });
     panel.addEventListener('click', (e) => {
-      if (e.target !== panel) return;
+      if (backHref || e.target !== panel) return;
       const r = panel.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) panel.close();
     });
@@ -68,7 +74,8 @@
         }));
         if (!panel.open) panel.showModal();
         scroll.scrollTop = 0;
-        close.focus({preventScroll:true});
+        if (backHref) heading.tabIndex = -1;
+        (backHref ? heading : close).focus({preventScroll:true});
       }
     };
   }
