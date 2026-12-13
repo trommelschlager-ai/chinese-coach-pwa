@@ -1,5 +1,8 @@
 // HSK1 call research targets. Expected tones are pedagogical, not grades.
 const rows=[
+ // In these counting phrases 一 becomes yì (tone 4) before third-tone 本.
+ ["一本",["yì","běn"],[1,3],[4,3]],
+ ["一本书",["yì","běn","shū"],[1,3,1],[4,3,1]],
  ["你好呀",["nǐ","hǎo","ya"],[3,3,0],[2,3,0]],
  ["你好啊",["nǐ","hǎo","a"],[3,3,0],[2,3,0]],
  ["很好",["hěn","hǎo"],[3,3],[2,3]],
@@ -77,3 +80,4 @@ export function prepareCallToneAudio(samples){
  const gain=peak>=.001&&peak<.12?Math.min(16,.12/peak):1;
  return {samples:gain===1?samples:Float32Array.from(samples,v=>v*gain),gain};
 }
+

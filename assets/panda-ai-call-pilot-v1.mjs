@@ -1,6 +1,6 @@
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=4';
+import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=green-reference-dec13';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
@@ -181,6 +181,11 @@ async function mount(){
  const draftCss=document.createElement('style');draftCss.textContent=`
  .pgc-voice-draft-actions[hidden],.pgc-skip-intro[hidden],.pgc-hands-free[hidden],.pgc-speaking-help[hidden],.pgc-speaking-help button[hidden]{display:none!important}
  #pg-classic-call .pgc-speaking-help{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;flex:none;pointer-events:auto}
+ #pg-classic-call .pgc-tone-separate .pgc-phrase-pitch{position:static!important;margin:1px 0;max-height:24px}
+ #pg-classic-call .pgc-tone-separate svg{height:23px!important}
+ #pg-classic-call .pgc-tone-summary:has(.pgc-tone-separate) .pgc-tone-compare-card svg{height:23px!important}
+ #pg-classic-call .pgc-tone-summary:has(.pgc-tone-separate) .pgc-tone-inline-legend{display:none}
+ #pg-classic-call .pgc-tone-separate .pgc-tone-inline-voice{display:block;font-size:10px;line-height:1.15}
  #pg-classic-call .pgc-speaking-help button{border:1px solid #b18950;border-radius:14px;min-height:34px;padding:4px 9px;font:650 12px system-ui;color:#fff1cf;background:#1c2634}
  #pg-classic-call .pgc-hands-free{pointer-events:auto;position:relative;z-index:9;align-self:center;border:1px solid #b98c51;border-radius:15px;padding:6px 9px;background:#17202b;color:#ffe0a4;font:650 12px system-ui;white-space:nowrap}
  #pg-classic-call .pgc-hands-free[aria-pressed=true]{border-color:#87bc8b;color:#cef2ce}
@@ -272,6 +277,7 @@ async function mount(){
   const item=guidedHsk1Replies.find(item=>replyKey(item.zh)===replyKey(text));
   return item?.syllables?.length?{zh:item.zh,syllables:item.syllables.map(x=>({...x,lexical:x.expected}))}:null;
  }
+ let lastVerifiedGuide=null;
  function renderFirstLessonToneComparison(result,prompt,heard,active){
   const examples=guidedHsk1HintsFor(prompt||'');
   const hint=examples[0]||classicHintsFor(prompt||'').find(item=>item.syllables?.length||callToneTarget(item.zh));
@@ -279,24 +285,36 @@ async function mount(){
   const seed=hint?.zh||fallback||prompt;
   const built=comparisonTarget(seed)||(hint?.syllables?.length?{zh:hint.zh,syllables:hint.syllables.map(x=>({...x,lexical:x.expected}))}:null);
   const measured=result.status==='measured'&&!active;
-  const own=result.phrase&&comparisonTarget(result.phrase);
-  const transcript=String(heard||result.phrase||'').replace(/[^\p{Script=Han}]/gu,'');
-  const unreviewed=transcript?{zh:transcript,syllables:Array.from(transcript,han=>({han,py:'',expected:null,lexical:null}))}:null;
-  const sample=(!active&&(own||comparisonTarget(heard)||unreviewed))||built;
-  const matching=!!(measured&&own&&result.syllables?.length===own.syllables.length&&result.syllables.every((x,i)=>x.han===own.syllables[i].han&&Array.isArray(x.shape)&&x.shape.length===5&&x.shape.every(Number.isFinite)));
+  if(built)lastVerifiedGuide=built;
+  const own=measured&&result.phrase&&comparisonTarget(result.phrase);
+  const selected=!active&&(own||comparisonTarget(heard));
+  // A raw transcription must never replace a vetted reference with green-less
+  // cards. Keep a known model alongside any unaligned voice trace.
+  const sample=selected||built||lastVerifiedGuide;
+  const sameText=!!(measured&&sample&&result.phrase&&replyKey(result.phrase)===replyKey(sample.zh));
+  const matching=!!(sameText&&result.syllables?.length===sample.syllables.length&&result.syllables.every((x,i)=>x.han===sample.syllables[i].han&&Array.isArray(x.shape)&&x.shape.length===5&&x.shape.every(Number.isFinite)));
+  const rawPitch=measured&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
+  const separate=rawPitch.length>=3&&!sameText;
+  const appendSeparate=()=>{
+   if(!separate)return;
+   const section=el('div','pgc-tone-separate');
+   section.append(el('small','pgc-tone-inline-voice','Твой голос · общая линия. Слоги не сопоставлены.'),renderPitch(rawPitch));
+   tonePanel.append(section);
+  };
   const hasToneError=matching&&result.syllables.some(x=>x.grade==='error');
   const key=JSON.stringify([result,sample?.zh,active,heard,prompt,matching]);
   if(key===toneKey)return;
   toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.dataset.guideOnly='false';
   const show=result.status!=='off'&&(!!sample||measured);
   tonePanel.hidden=!show;if(!show)return;
-  if(!sample){tonePanel.append(el('small','pgc-tone-label','Для этой фразы нет проверенного разбиения на слоги.'));return;}
-  const lastUtterance=!!(!active&&(own||heard)&&prompt&&sample&&replyKey(sample.zh)!==replyKey(prompt));
-  tonePanel.append(el('strong','pgc-tone-label',(lastUtterance?'Последний ответ · ':'Сравнение тонов · ')+sample.zh));
+  if(!sample){tonePanel.append(el('small','pgc-tone-label','Для этой фразы пока нет проверенного образца.'));appendSeparate();return;}
+  const label=selected?'Последний ответ':built?'Тоны образца':'Образец из предыдущей реплики';
+  tonePanel.append(el('strong','pgc-tone-label',label+' · '+sample.zh));
   const legend=el('div','pgc-tone-inline-legend');
-  legend.append(el('span','pgc-tone-inline-guide','Образец'),el('span',hasToneError?'pgc-tone-inline-error':'pgc-tone-inline-voice','Твоё произношение'));
+  legend.append(el('span','pgc-tone-inline-guide','Образец'));
+  if(!separate)legend.append(el('span',hasToneError?'pgc-tone-inline-error':'pgc-tone-inline-voice','Твоё произношение'));
   tonePanel.append(legend);
-  const approximate=!matching&&Array.isArray(result.pitch)&&result.pitch.length?splitPitchBySyllable(result.pitch,sample.syllables.length):[];
+  const approximate=sameText&&!matching?splitPitchBySyllable(rawPitch,sample.syllables.length):[];
   const showApproximate=approximate.some(segment=>segment.length>=3);
   const row=el('div','pgc-tone-compare-row');row.style.setProperty('--tone-count',String(Math.min(6,sample.syllables.length)));
   const svgNS='http://www.w3.org/2000/svg';
@@ -322,7 +340,7 @@ async function mount(){
   });
   tonePanel.append(row);
   const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':showApproximate?'Синие линии приблизительные · без оценки':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
-  tonePanel.append(el('small','pgc-tone-inline-note',status));
+  if(separate)appendSeparate();else tonePanel.append(el('small','pgc-tone-inline-note',status));
 
  }
  function renderTone(result,busy,heard='',prompt='',active=false){
@@ -621,6 +639,7 @@ async function mount(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseListening();ringer.stop();}else if(root.dataset.phase==='incoming'&&!ringer.isActive())beginRinging()});
  window.addEventListener('pagehide',()=>{pauseListening();clearTimeout(acceptTimer);clearInterval(timer);ringer.stop();bridge()?.callPilot?.hangup()},{once:true});
 }
+
 
 
 
