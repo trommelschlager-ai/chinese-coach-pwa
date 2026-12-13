@@ -34,3 +34,9 @@ test('meaning fallback differentiates learning and visiting, does not guess unsu
  for(const text of ['我不打算去西安。','我打算去西安吗？','我不知道为什么','我对历史感兴趣吗？','我打算去西安然后去北京。'])
   assert.equal(live.replyToExtendedPandaPhrase(text),null,text);
 });
+
+test('a single Chinese word can be confirmed and saved',async()=>{
+ const store={stagePersonalPhrase(input){return Promise.resolve(input.trigger);}};
+ assert.equal(await live.saveConfirmedPandaPhrase('鲲',{store,owner:'device-test-owner',confirmed:true}),'鲲');
+ assert.equal(live.latestPandaPhraseDraft([{who:'you',hanzi:'鲲',analysis:{known:false}}])?.hanzi,'鲲');
+});

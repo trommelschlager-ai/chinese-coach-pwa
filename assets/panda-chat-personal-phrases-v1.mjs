@@ -10,13 +10,13 @@ function validatedText(value) {
  if(typeof value!=='string')return null;
  const text=value.trim();
  const han=text.match(/\p{Script=Han}/gu);
- return /^[\p{Script=Han}\p{P}\s]+$/u.test(text)&&[...text].length<=160&&han?.length>=2?text:null;
+ return /^[\p{Script=Han}\p{P}\s]+$/u.test(text)&&[...text].length<=160&&han?.length>=1?text:null;
 }
 
 export async function saveConfirmedPandaPhrase(text,{store,owner,confirmed=false}={}) {
  if(confirmed!==true)throw Error('CONFIRMATION_REQUIRED');
  const trigger=validatedText(text);
- if(!trigger)throw TypeError('Проверь китайскую фразу: от 2 иероглифов, до 160 знаков.');
+ if(!trigger)throw TypeError('Проверь китайскую фразу: от 1 иероглифа, до 160 знаков.');
  return store.stagePersonalPhrase({ownerId:owner,trigger,consent:true});
 }
 

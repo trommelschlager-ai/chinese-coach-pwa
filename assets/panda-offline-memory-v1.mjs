@@ -135,7 +135,7 @@ export function createPandaMemoryStore(database = globalThis.indexedDB) {
       if(consent!==true)throw new Error('MEMORY_CONSENT_REQUIRED');
       const statusLabel=topic==='personal-phrase'?'personal-phrase':'pending-phrase-review';
       const text=requiredText(trigger,'Chinese trigger',160);
-      if(!/^[\p{Script=Han}\p{P}\s]+$/u.test(text)||Array.from(normalizePandaChinese(text)).length<2)
+      if(!/^[\p{Script=Han}\p{P}\s]+$/u.test(text)||Array.from(normalizePandaChinese(text)).length<(topic==='personal-phrase'?1:2))
         throw new TypeError('Expected a Chinese phrase');
       const id=scope(ownerId,topic,text);
       const card={id,ownerId,topic,trigger:text,triggerKey:normalizePandaChinese(text),
