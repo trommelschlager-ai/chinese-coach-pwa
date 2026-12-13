@@ -27,8 +27,8 @@ function prepareAsrSpeech(samples,rate){
   frames.push(Math.sqrt(sum/n));
  }
  if(peak<.0006)return null;
- const sorted=[...frames].sort((a,b)=>a-b),noise=sorted[Math.floor(sorted.length*.2]||0)||0;
- const loud=sorted[Math.floor(sorted.length*.9]||0)||0;
+ const sorted=[...frames].sort((a,b)=>a-b),noise=sorted[Math.floor(sorted.length*.2)]||0)||0;
+ const loud=sorted[Math.floor(sorted.length*.9)]||0)||0;
  const threshold=Math.max(.00012,Math.min(loud*.2,noise*3),Math.max(...frames)*.035);
  let first=-1,last=-1;
  for(let i=0;i<frames.length-1;i++)if(frames[i]>=threshold&&frames[i+1]>=threshold){if(first<0)first=i;last=i+1;}
