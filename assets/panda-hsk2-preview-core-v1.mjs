@@ -3,7 +3,7 @@ import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-begi
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=shared-mic-1';
+import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=shared-mic-clean-1';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=3';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
@@ -121,7 +121,12 @@ async function enableHeldMic(){
  const s={stream:null};heldMic=s;note('Подключаю микрофон…');
  let timer=0;
  try{
-  const request=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  // Android Chrome can switch playback to communications when processing
+  // effects are requested. This call never records during Panda playback,
+  // so prefer untreated mono on Android, without reopening the stream.
+  const audioOptions=androidCall?{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}:
+   {channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+  const request=navigator.mediaDevices.getUserMedia({audio:audioOptions});
   request.then(stream=>{if(heldMic!==s)stream.getTracks().forEach(track=>track.stop())},()=>{});
   const stream=await Promise.race([request,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('mic-timeout')),6500)})]);
   if(heldMic!==s||!callConnected||document.hidden){stream.getTracks().forEach(track=>track.stop());return false;}
@@ -1110,7 +1115,7 @@ async function startLocalCallVoice(auto=false,handsFree=false){
  cancelFollowup();stopAudio();stopRecognition();callSpeechDraft=null;callSpeechLast='';reserveAction=false;
  callTone?.unavailable('recognition-only');
  hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
- const session={ready:false,capture:recordBeginnerReserve({sharedStream,autoStop:auto||handsFree,endSilenceMs:auto||handsFree?1100:1400})};localCallTask=session;
+ const session={ready:false,capture:recordBeginnerReserve({sharedStream,voiceFloor:sharedStream&&androidCall ? .003 : .007,autoStop:auto||handsFree,endSilenceMs:auto||handsFree?1100:1400})};localCallTask=session;
  const wasWarm=reserveLoaded;
  const model=auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;return true;},()=>false):Promise.resolve(true);
  try{

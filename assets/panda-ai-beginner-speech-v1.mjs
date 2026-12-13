@@ -38,10 +38,10 @@ export async function transcribeBeginnerReserve(blob){
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
  return localTranscript(result.text);
 }
-export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedStream=null}={}){
+export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedStream=null,voiceFloor=.007}={}){
  let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,stopping=false,resolve,reject;
  const result=new Promise((ok,no)=>{resolve=ok;reject=no});
- let speechSeen=false,vadChecked=false,timedOut=false;
+ let speechSeen=false,weakFrames=0,vadChecked=false,timedOut=false;
  const release=()=>{clearTimeout(stopTimer);clearInterval(vadTimer);ctx?.close().catch(()=>{});if(!sharedStream)stream?.getTracks().forEach(t=>t.stop());};
  const settle=(value,error)=>{if(settled)return;settled=true;chunks=[];release();if(error)reject(error);else resolve(value)};
  const stop=()=>{if(settled||stopping)return;stopping=true;clearTimeout(stopTimer);clearInterval(vadTimer);
@@ -60,7 +60,7 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedSt
    rec=new MediaRecorder(stream);
    rec.ondataavailable=e=>{if(!settled&&e.data?.size)chunks.push(e.data)};
    rec.onerror=()=>settle(null,Error('recorder-error'));
-   rec.onstop=()=>settle(sharedStream&&timedOut&&vadChecked&&!speechSeen?null:new Blob(chunks,{type:rec.mimeType}));
+   rec.onstop=()=>settle(sharedStream&&timedOut&&vadChecked&&!speechSeen&&weakFrames<3?null:new Blob(chunks,{type:rec.mimeType}));
    rec.start(160);stopTimer=setTimeout(()=>{timedOut=true;stop()},9000);
    if(autoStop)try{
     const C=window.AudioContext||window.webkitAudioContext;
@@ -71,7 +71,9 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedSt
      vadTimer=setInterval(()=>{
       if(ctx.state!=='running')return;vadChecked=true;meter.getFloatTimeDomainData(values);let energy=0;for(const v of values)energy+=v*v;
       const now=performance.now();
-      if(Math.sqrt(energy/values.length)>.007){last=now;if(++run>=2)voice=speechSeen=true;}
+      const rms=Math.sqrt(energy/values.length);
+      if(sharedStream&&rms>.0018)weakFrames++;
+      if(rms>voiceFloor){last=now;if(++run>=2)voice=speechSeen=true;}
       else{run=0;if(voice&&now-last>endSilenceMs)stop();}
      },55);
     }
