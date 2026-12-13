@@ -1,0 +1,3 @@
+# Panda chat: an unfamiliar phrase
+
+Reuse the current editable iFLYTEK transcript and IndexedDB, gated to the standalone chat by `phraseMemory=1`. Keep all lesson and call entries unchanged. On a submitted phrase the existing engine cannot answer, try a small, explicitly reviewed semantic fallback. Offer a separate history card with editable Chinese and a learner-initiated save. Store that exact confirmed text as private, unreviewed text; never use it as a course answer or send it to a new service. Verify route guards, contextual replies, unsafe/stale-input rejection, consent by deliberate save, deduplication and deletion. Keep this as a draft until browser and phone checks distinguish dialogue, audio recognition and storage.

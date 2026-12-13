@@ -7,6 +7,7 @@ import {
   createPandaMemoryStore,normalizePandaChinese,
   preparePandaMemoryCandidate,fetchApprovedPandaMp3
 } from './panda-offline-memory-v1.mjs';
+import {isPandaPersonalPhraseChat,latestPandaPhraseDraft,saveConfirmedPandaPhrase} from './panda-chat-personal-phrases-v1.mjs';
 import {PANDA_MEMORY_SAMPLES_V1 as APPROVED} from './panda-memory-reviewed-samples-v1.mjs';
 
 export const PANDA_LIVE_OWNER_KEY='panda-memory-device-owner-v1';
@@ -23,7 +24,7 @@ export function eligibleLivePandaPair(history){
   // is not a verified learner->Panda exchange.
   if(tail?.who!=='panda'||prev?.who!=='you')return null;
   if(prev.confidence!=null&&prev.confidence<.65)return null;
-  if(prev.analysis?.kind==='unknown'||prev.analysis?.uncertain)return null;
+  if(['unknown','extended-phrase'].includes(prev.analysis?.kind)||prev.analysis?.uncertain)return null;
   const trigger=typeof prev.hanzi==='string'?prev.hanzi.trim():'';
   const answer=typeof tail.hanzi==='string'?tail.hanzi.trim():'';
   const pinyin=typeof tail.pinyin==='string'?tail.pinyin.trim():'';
@@ -128,6 +129,7 @@ export function mountPandaLiveMemory({
  if(!bridge?.snapshot||!historyRoot||!historyDialog)return null;
  if(document.getElementById('panda-memory-live-controls'))return null;
  const owner=ownerId(storage);
+ const standalone=isPandaPersonalPhraseChat(location);
  const controls=document.createElement('section');
  controls.id='panda-memory-live-controls';
  controls.setAttribute('aria-label','Личная офлайн-память Панды');
@@ -144,6 +146,23 @@ export function mountPandaLiveMemory({
  <p class="pml-warning">✅ Проверенные фразы с точным MP3 Xiaoxiao работают офлайн. Новые ответы сохраняются с пометкой «Ждёт проверки» и пока не используются как правильные. Это память браузера, не привязанная к аккаунту; на общем телефоне её могут видеть другие пользователи этого браузера.</p>
  `;
  historyDialog.append(controls);
+ const personal=document.createElement('section');
+ personal.id='pml-personal';
+ personal.hidden=true;
+ personal.innerHTML=`
+  <h4>Проверь, что Панда услышала</h4>
+  <label for="pml-phrase-text">Китайская фраза</label>
+  <textarea id="pml-phrase-text" maxlength="160" lang="zh-CN" rows="2"></textarea>
+  <p>Сохраняется только текст на этом устройстве. В курс он не добавляется.</p>
+  <div class="pml-actions"><button id="pml-personal-save" type="button">В мой словарь</button>
+  <button id="pml-personal-retry" type="button">Поправить и отправить</button></div>
+ `;
+ if(standalone)controls.insertBefore(personal,controls.querySelector('.pml-consent'));
+ const chip=document.createElement('button');
+ chip.id='pml-phrase-chip';chip.type='button';chip.hidden=true;
+ chip.textContent='Уточнить фразу';
+ let personalTurn=null, personalBusy=false;
+ 
  const css=document.createElement('style');
  css.id='panda-memory-live-controls-css';
  css.textContent=`
@@ -161,11 +180,54 @@ export function mountPandaLiveMemory({
  #pml-saved{display:grid;gap:4px;max-height:110px;overflow:auto}
  #pml-saved [role="listitem"]{border-radius:7px;background:#fff;padding:5px 8px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
  #pml-saved .pml-play{min-height:32px;padding:5px 7px;flex:0 0 auto;font-size:11px;background:#e8dbfc;color:#5d398a}
+ #pml-personal[hidden],#pml-phrase-chip[hidden]{display:none!important}
+ #pml-personal{border-radius:12px;padding:9px;background:#fff;color:#3e2f59}
+ #pml-personal h4{margin:0 0 4px;font-size:16px}
+ #pml-personal textarea{display:block;margin-top:6px;width:100%;min-height:54px;box-sizing:border-box;font:inherit;font-size:18px;resize:vertical}
+ #pg346 #pml-phrase-chip{position:absolute;z-index:21;right:4%;top:calc(var(--garden-dock,86%) - 69px);min-height:44px;padding:5px 12px;background:#fff3fa;color:#671a4b;border:1px solid #c96ba0;border-radius:999px;font:700 14px system-ui,sans-serif}
+ :root[data-keyboard=true] #pg346 #pml-phrase-chip{display:none!important}
+ #panda-memory-live-controls .pml-delete{flex:0 0 auto;min-height:36px;padding:6px 8px;color:#5d398a;background:#f2e8fa}
  #pml-clear{background:#f2e8fa!important;color:#6f4b82!important}
  `;
  document.head.append(css);
  const $=id=>controls.querySelector('#'+id),consent=$('pml-consent'),auto=$('pml-auto');
  const note=text=>{$('pml-status').textContent=text};
+ if(standalone){
+  chip.addEventListener('click',()=>{
+   if(!historyDialog.open)historyDialog.showModal();
+   personal.scrollIntoView?.({block:'nearest'});
+  });
+  const field=$('pml-phrase-text'),saveButton=$('pml-personal-save'),retry=$('pml-personal-retry');
+  saveButton.addEventListener('click',async()=>{
+   if(!personalTurn||personalBusy)return;
+   personalBusy=true;saveButton.disabled=true;retry.disabled=true;
+   try{
+    const result=await saveConfirmedPandaPhrase(field.value,{store,owner,confirmed:true});
+    await counts();
+    note(result.status==='already-staged'?'Фраза уже в личном словаре.':'Сохранено в личном словаре. Фраза ещё не проверена преподавателем.');
+   }catch(e){note(e.message||'Не удалось сохранить фразу.');}
+   finally{personalBusy=false;saveButton.disabled=false;retry.disabled=false;}
+  });
+  retry.addEventListener('click',()=>{
+   if(!personalTurn||personalBusy)return;
+   const text=field.value.trim();
+   if(!text||text===personalTurn.hanzi){note('Сначала поправь текст, затем отправь.');return;}
+   historyDialog.close();bridge.send(text);
+  });
+ }
+ function updatePersonal(){
+  if(!standalone)return;
+  const turn=latestPandaPhraseDraft(bridge.snapshot().history);
+  if(turn?.hanzi!==personalTurn?.hanzi||turn?.analysis?.kind!==personalTurn?.analysis?.kind)
+   $('pml-phrase-text').value=turn?.hanzi??'';
+  personalTurn=turn;personal.hidden=!turn;chip.hidden=!turn;
+  if(turn){
+   chip.textContent=turn.analysis?.kind==='extended-phrase'?'В мой словарь':'Уточнить фразу';
+   const stage=document.querySelector('#pg346[data-garden]');
+   if(stage&&chip.parentNode!==stage)stage.append(chip);
+  }
+ }
+ 
  let lastSeen='',writing=false,savedPlayer=null,savedObjectURL=null;
  let unknownQueue=Promise.resolve(),unknownBusy=0,consentEpoch=0,lastUnknownSeen=null,reviewing=false;
  const queuedUnknown=new Set();
@@ -207,18 +269,31 @@ export function mountPandaLiveMemory({
   try{
    const cards=await store.list(owner);
    const ready=cards.filter(c=>c.status==='offline-ready').length;
-   $('pml-count').textContent='На устройстве: '+cards.length+' · с MP3: '+ready+' · ждут проверки: '+(cards.length-ready);
+   const personalCount=cards.filter(c=>c.status==='personal-phrase').length;
+   $('pml-count').textContent='На устройстве: '+cards.length+' · личный словарь: '+personalCount+' · с MP3: '+ready+' · ждут проверки: '+(cards.length-ready-personalCount);
    const list=$('pml-saved');list.replaceChildren();
-   for(const card of cards.slice(-6).reverse()){
+   const recent=cards.slice(-6).reverse();
+   const visible=standalone?[...cards.filter(c=>c.status==='personal-phrase').reverse(),...recent.filter(c=>c.status!=='personal-phrase')]:recent;
+   for(const card of visible){
     const row=document.createElement('div');row.setAttribute('role','listitem');
     const text=document.createElement('span');
-    text.textContent=card.trigger+' — '+(card.hasAudio?'MP3 готов':card.status==='pending-phrase-review'?'📝 Новая фраза · не проверена':'📝 Ждёт проверки');
+    text.textContent=card.trigger+' — '+(card.hasAudio?'MP3 готов':card.status==='personal-phrase'?'В личном словаре · не проверена':card.status==='pending-phrase-review'?'📝 Новая фраза · не проверена':'📝 Ждёт проверки');
     row.append(text);
     if(card.hasAudio){
      const play=document.createElement('button');play.type='button';play.className='pml-play';
      play.textContent='🔊 Офлайн';play.setAttribute('aria-label','Слушать '+card.trigger+' голосом Xiaoxiao');
      play.addEventListener('click',()=>playSaved(card));
      row.append(play);
+    }
+    if(card.status==='personal-phrase'&&standalone){
+     const remove=document.createElement('button');remove.type='button';remove.className='pml-delete';remove.textContent='Удалить';
+     remove.setAttribute('aria-label','Удалить '+card.trigger);
+     remove.addEventListener('click',async()=>{
+      remove.disabled=true;
+      try{await store.delete({ownerId:owner,topic:'personal-phrase',trigger:card.trigger});await counts();note('Фраза удалена.');}
+      catch{remove.disabled=false;note('Не удалось удалить фразу.');}
+     });
+     row.append(remove);
     }
     list.append(row);
    }
@@ -278,13 +353,14 @@ export function mountPandaLiveMemory({
   }catch(e){note('Ошибка памяти: '+e.message)}
  });
  const observer=new MutationObserver(()=>{
+  updatePersonal();
   if(!auto.checked||!consent.checked)return;
   // The bridge exposes the last three actual turns. A learner message may
   // be immediately followed by a fallback; do not depend on a valid Panda reply.
   const unknown=latestUnknown(),freshUnknown=unknown!==lastUnknownSeen;
   lastUnknownSeen=unknown;
   const unknownKey=unknown&&normalizePandaChinese(unknown);
-  if(freshUnknown&&unknownKey&&!queuedUnknown.has(unknownKey)){
+  if(!standalone&&freshUnknown&&unknownKey&&!queuedUnknown.has(unknownKey)){
    queuedUnknown.add(unknownKey);unknownBusy++;const epoch=consentEpoch;
    unknownQueue=unknownQueue.then(async()=>{
     if(epoch!==consentEpoch||!consent.checked||!auto.checked){queuedUnknown.delete(unknownKey);return;}
@@ -299,7 +375,7 @@ export function mountPandaLiveMemory({
  });
  observer.observe(historyRoot,{childList:true});
  window.addEventListener('pagehide',()=>{observer.disconnect();clearRecallCache();delete globalThis.PandaReviewedMemoryReply;stopSavedPlayer()},{once:true});
- counts();
+ updatePersonal();counts();
  return {controls,counts,latest};
 }
 

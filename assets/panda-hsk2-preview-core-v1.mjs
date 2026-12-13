@@ -1,3 +1,4 @@
+import {isPandaPersonalPhraseChat,replyToExtendedPandaPhrase} from './panda-chat-personal-phrases-v1.mjs';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
@@ -433,6 +434,17 @@ function submitHSK2(input){
   let fallback=null;
   if(out.kind==='unknown')fallback=answerLive(input,{allowed:state.allowed,topic:conversation.id,prompt:null,curriculum,date:new Date(),turn:state.turns,profile:state.profile});
   const known=out.spoken||knownHSK2(input);
+  const newPhraseChat=isPandaPersonalPhraseChat(location)&&state.confidence==null;
+  if(newPhraseChat&&out.kind==='unknown'&&!fallback?.reply&&!known){
+   const follow=replyToExtendedPandaPhrase(input);
+   if(follow){
+    learner(input,{known:true,kind:'extended-phrase',toneVerified:false});
+    state.turns++;state.awaitQuestion=true;
+    say(follow,!!lookupPandaVoiceClip(follow.hanzi));
+    note('Панда ответила по смыслу. Фразу можно сохранить в личный словарь.');
+    return;
+   }
+  }
   const spoken=fallback?.spoken?.known?fallback.spoken:known?{known:true,pinyin:known.pinyin||null,translation:known.ru||known.translation||null}:null;
   learner(input,spoken??(out.kind==='unknown'?{known:false,kind:'unknown',toneVerified:false}:null));
   state.turns=(state.turns||0)+1;
@@ -448,7 +460,7 @@ function submitHSK2(input){
   }
   if(reply)say(reply,!!lookupPandaVoiceClip(reply.hanzi));
   note(out.kind==='unknown'&&!fallback?.reply?
-   'Пока нет проверенного ответа на эту формулировку. Попробуй проще или другое выражение. Тоны не проверялись.':
+   (isPandaPersonalPhraseChat(location)?'Панда пока не поняла фразу. Можно проверить текст или сохранить его для себя.':'Пока нет проверенного ответа на эту формулировку. Попробуй проще или другое выражение. Тоны не проверялись.'): 
    'Продолжай разговор своими словами. Тоны произношения не оценивались.');
   return;
  }
@@ -1421,6 +1433,7 @@ else if(entry.kind==='hsk2'){
  // The general home entry retains its original introductory conversation.
  const firstQuestion=entry.beginnerGreeting?0:Math.max(0,getTopic(entry.id).questions.findIndex(q=>/[？?]\s*$/.test(q.q)));
  beginHSK2(entry.id,firstQuestion,false,true);
+ if(isPandaPersonalPhraseChat(location)){hsk2.openChat=true;state.mode='nonstop';}
  state.history=[];refreshHistory();
  let firstAudio;
  if(entry.beginnerGreeting){
