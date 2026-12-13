@@ -12,8 +12,8 @@ const source = fileURLToPath(new URL("../", import.meta.url));
 const mode = process.argv[2];
 const lessonKeys = new Set(LESSON_FILES);
 const existingKeys = new Set([...LESSON_FILES, ...CALL_FILES]);
-const callArtwork = CALL_FILES.filter(key => /^assets\/panda-ai-call-art-2026120[34]\/.*\.(webp|png|jpg)$/.test(key) || /^assets\/panda-ai-call-(portrait|facial-sprites)-20261207\.webp$/.test(key) || key === "assets/panda-ai-call-approved-20261206/call-background-empty-696.png");
-const files = mode === "--call-art" ? callArtwork
+const callPilotAssets = CALL_FILES.filter(key => /^assets\/panda-ai-call-art-2026120[34]\/.*\.(webp|png|jpg)$/.test(key) || /^assets\/panda-ai-call-(portrait|facial-sprites)-20261207\.webp$/.test(key) || key === "assets/panda-ai-call-approved-20261206/call-background-empty-696.png" || key === "assets/panda-ai-call-pilot-v1.css");
+const files = mode === "--call-art" ? callPilotAssets
   : mode === "--hsk1" ? HSK1_FILES.filter((key) => !existingKeys.has(key))
   : mode === "--call" ? CALL_FILES.filter((key) => !lessonKeys.has(key))
   : LESSON_FILES.filter((key) => key !== "index.html");
