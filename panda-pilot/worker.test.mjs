@@ -22,8 +22,8 @@ function setup(){
 function post(code= "a".repeat(64),origin=root){return {method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","Origin":origin},body:"code="+code}}
 test("unauthenticated HTML/audio never reach R2",async()=>{const x=setup();for(const p of ["/","/audio/a.mp3"])assert.equal((await x.call(p)).status,401);assert.equal(x.reads(),0);});
 test("forged cookie and missing binding fail closed",async()=>{const x=setup();assert.equal((await x.call("/",{headers:{Cookie:"__Host-course_session="+code}})).status,401);delete x.env.DB;assert.equal((await x.call("/")).status,503);});
-test("redeem once, cookie flags, protected file, revoke",async()=>{const x=setup();const res=await x.call("/login",post());assert.equal(res.status,303);const c=res.headers.get("Set-Cookie");assert.match(c,/Secure; HttpOnly; SameSite=Strict/);const maxAge=Number(c.match(/Max-Age=(\\d+)/)?.[1]);assert.ok(maxAge>12*60*60&&maxAge<=30*24*60*60);const headers={Cookie:c.split(";")[0]};assert.equal((await x.call("/login",post())).status,401);const ok=await x.call("/",{headers});assert.equal(await ok.text(),"protected");assert.match(ok.headers.get("Cache-Control"),/no-store/);assert.equal((await x.call("/account-backup.html",{headers})).status,404);x.row.revoked=1;assert.equal((await x.call("/",{headers})).status,401);});
-test("legacy signed-in browser session is extended without another code",async()=>{const x=setup();const login=await x.call("/login",post());const token=login.headers.get("Set-Cookie").split(";")[0];x.row.session_expires=Math.floor(Date.now()/1000)+3600;const res=await x.call("/",{headers:{Cookie:token}});assert.equal(res.status,200);const refreshed=res.headers.get("Set-Cookie");assert.match(refreshed,/HttpOnly; SameSite=Strict/);assert.ok(Number(refreshed.match(/Max-Age=(\\d+)/)?.[1])>12*60*60);assert.ok(x.row.session_expires>Date.now()/1000+29*24*60*60);});
+test("redeem once, cookie flags, protected file, revoke",async()=>{const x=setup();const res=await x.call("/login",post());assert.equal(res.status,303);const c=res.headers.get("Set-Cookie");assert.match(c,/Secure; HttpOnly; SameSite=Strict/);const maxAge=Number(c.match(/Max-Age=(\d+)/)?.[1]);assert.ok(maxAge>12*60*60&&maxAge<=30*24*60*60);const headers={Cookie:c.split(";")[0]};assert.equal((await x.call("/login",post())).status,401);const ok=await x.call("/",{headers});assert.equal(await ok.text(),"protected");assert.match(ok.headers.get("Cache-Control"),/no-store/);assert.equal((await x.call("/account-backup.html",{headers})).status,404);x.row.revoked=1;assert.equal((await x.call("/",{headers})).status,401);});
+test("legacy signed-in browser session is extended without another code",async()=>{const x=setup();const login=await x.call("/login",post());const token=login.headers.get("Set-Cookie").split(";")[0];x.row.session_expires=Math.floor(Date.now()/1000)+3600;const res=await x.call("/",{headers:{Cookie:token}});assert.equal(res.status,200);const refreshed=res.headers.get("Set-Cookie");assert.match(refreshed,/HttpOnly; SameSite=Strict/);assert.ok(Number(refreshed.match(/Max-Age=(\d+)/)?.[1])>12*60*60);assert.ok(x.row.session_expires>Date.now()/1000+29*24*60*60);});
 test("cross origin and rate limiting",async()=>{const x=setup();assert.equal((await x.call("/login",post(code,"https://other.example"))).status,403);x.env.LOGIN_LIMITER.limit=async()=>({success:false});assert.equal((await x.call("/login",post())).status,429);});
 test("expired session, logout and storage errors",async()=>{const x=setup();const c=(await x.call("/login",post())).headers.get("Set-Cookie").split(";")[0];const headers={Cookie:c};x.row.session_expires=0;assert.equal((await x.call("/",{headers})).status,401);x.row.session_expires=Date.now()/1000+60;x.env.COURSE.get=async()=>{throw Error("internal")};assert.equal((await x.call("/",{headers})).status,503);assert.equal((await x.call("/logout",{method:"POST",headers:{...headers,Origin:root}})).status,303);assert.equal((await x.call("/",{headers})).status,401);});
 test("oversized body and content quota",async()=>{const x=setup();assert.equal((await x.call("/login",post("a".repeat(600)))).status,413);const c=(await x.call("/login",post())).headers.get("Set-Cookie").split(";")[0];x.env.CONTENT_LIMITER.limit=async()=>({success:false});assert.equal((await x.call("/",{headers:{Cookie:c}})).status,429);assert.equal(x.reads(),0);});
@@ -66,4 +66,30 @@ test("a burst of scripts uses its own authenticated quota", async () => {
   assert.equal(throttled.status, 429);
   assert.equal(throttled.headers.get("Retry-After"), "60");
   assert.equal((await pilot.call("/panda-voice-pilot.html", {headers})).status, 200);
+});
+
+test("only the exact protected ASR runtime files are served with a session", async () => {
+  const x = setup();
+  const base = "/panda-tone-lab-v35/assets/sherpa-runtime/";
+  const files = [
+    ["sherpa-onnx-asr.js", "text/javascript; charset=utf-8"],
+    ["sherpa-onnx-wasm-main-asr.js", "text/javascript; charset=utf-8"],
+    ["sherpa-onnx-wasm-main-asr.wasm", "application/wasm"],
+    ["sherpa-onnx-wasm-main-asr.data", "application/octet-stream"],
+  ];
+  for (const [name] of files) assert.equal((await x.call(base + name)).status, 401);
+  assert.equal(x.reads(), 0);
+  const login = await x.call("/login", post());
+  const headers = { Cookie: login.headers.get("Set-Cookie").split(";")[0] };
+  const fetched = [];
+  x.env.COURSE.get = async key => { fetched.push(key); return {body:"123", size:3}; };
+  for (const [name,type] of files) {
+    const res = await x.call(base + name, {headers});
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("Content-Type"), type);
+    assert.equal(res.headers.get("Cache-Control"), "private, no-store");
+    assert.equal(res.headers.get("Cross-Origin-Resource-Policy"), "same-origin");
+  }
+  assert.equal((await x.call(base + "unlisted.wasm", {headers})).status, 404);
+  assert.deepEqual(fetched, files.map(([name]) => (base + name).slice(1)));
 });

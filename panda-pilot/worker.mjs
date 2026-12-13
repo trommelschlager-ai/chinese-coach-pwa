@@ -3,7 +3,7 @@ import { ALLOWED_FILES } from "./allowed-files.mjs";
 const COOKIE = "__Host-course_session";
 const MAX_SESSION = 30*24*60*60;
 const TOKEN = /^[a-f0-9]{64}$/;
-const TYPES = {html:"text/html; charset=utf-8",css:"text/css; charset=utf-8",js:"text/javascript; charset=utf-8",mjs:"text/javascript; charset=utf-8",json:"application/json",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",avif:"image/avif",gif:"image/gif",svg:"image/svg+xml",mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",mp4:"video/mp4",webm:"video/webm",ttf:"font/ttf",woff2:"font/woff2",woff:"font/woff",ico:"image/x-icon"};
+const TYPES = {html:"text/html; charset=utf-8",css:"text/css; charset=utf-8",js:"text/javascript; charset=utf-8",mjs:"text/javascript; charset=utf-8",json:"application/json",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",avif:"image/avif",gif:"image/gif",svg:"image/svg+xml",mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",mp4:"video/mp4",webm:"video/webm",ttf:"font/ttf",woff2:"font/woff2",woff:"font/woff",ico:"image/x-icon",wasm:"application/wasm",data:"application/octet-stream"};
 function reply(body,status=200,extra={}) {
   return new Response(body,{status,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"same-origin","Content-Security-Policy":"frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'","Cross-Origin-Resource-Policy":"same-origin",...extra}});
 }
