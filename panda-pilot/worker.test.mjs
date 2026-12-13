@@ -93,3 +93,19 @@ test("only the exact protected ASR runtime files are served with a session", asy
   assert.equal((await x.call(base + "unlisted.wasm", {headers})).status, 404);
   assert.deepEqual(fetched, files.map(([name]) => (base + name).slice(1)));
 });
+
+test("the protected Panda Go call core loads only through an authenticated allowlisted route", async () => {
+  const x = setup();
+  const path = "/assets/panda-go-ru-intro-core-v1.mjs";
+  assert.equal((await x.call(path)).status, 401);
+  assert.equal(x.reads(), 0);
+  const login = await x.call("/login", post());
+  const headers = { Cookie: login.headers.get("Set-Cookie").split(";")[0] };
+  const key = path.slice(1);
+  x.env.COURSE.get = async requested => requested === key ? {body:"export const callPilot = true;", size:30} : null;
+  const response = await x.call(path, {headers});
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Content-Type"), "text/javascript; charset=utf-8");
+  assert.equal(response.headers.get("Cache-Control"), "private, no-store");
+  assert.equal((await x.call(path)).status, 401);
+});
