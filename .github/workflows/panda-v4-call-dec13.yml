@@ -1,0 +1,39 @@
+name: Panda V4 call transport checks
+on:
+  push:
+    branches: [experiment/panda-iat-v4-call-dec13]
+    paths: ['assets/panda-iflytek-v4-*.mjs', '.github/workflows/panda-v4-call-dec13.yml']
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check assets/panda-iflytek-v4-capture-dec13.mjs
+          node --check assets/panda-iflytek-v4-socket-dec13.mjs
+          node --check assets/panda-hsk1-iflytek-v4-core-dec13.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const source=readFileSync('assets/panda-iflytek-v4-socket-dec13.mjs','utf8');
+          const fn=source.slice(source.indexOf('export function createSocketCapture'),source.indexOf('export function recordCloudPcm')).replace('export function','function');
+          const create=new Function('localTranscript','url',fn+';return createSocketCapture')(x=>x,'wss://example.invalid');
+          class Fake{static last;sent=[];constructor(){Fake.last=this}send(x){this.sent.push(x)}close(){}message(x){this.onmessage({data:JSON.stringify(x)})}}
+          const s=create('test',{WebSocketImpl:Fake}),ws=Fake.last;
+          s.chunk(new Float32Array([0,.5,-.5]));ws.onopen();
+          assert.equal(JSON.parse(ws.sent[0]).consent,true);
+          ws.message({type:'ready'});
+          assert.equal(new DataView(ws.sent[1]).getInt16(2,true),16384);
+          s.chunk(new Float32Array([.25]));s.end();
+          assert.equal(ws.sent.at(-1),'end');assert.equal(ws.sent.filter(x=>x==='end').length,1);
+          ws.message({type:'result',text:'你好'});assert.equal(await s.result,'你好');
+          const a=create('test',{WebSocketImpl:Fake});a.cancel();await assert.rejects(a.result,{pilotCode:'CANCELLED'});
+          const b=create('test',{WebSocketImpl:Fake});Fake.last.message({type:'error',code:'LIMIT'});await assert.rejects(b.result,{pilotCode:'LIMIT'});
+          console.log('PASS: queued PCM, exact byte conversion, end, result, cancellation, quota error');
+          JS
