@@ -283,3 +283,24 @@ test('failed refinement preserves only the same recording preview',async()=>{
   assert.equal(out[0].syllables.length,0);
  }
 });
+
+
+test('ambiguous daily-study answer gets a spoken clarification without changing its transcript',async()=>{
+ const fs=await import('node:fs'),vm=await import('node:vm');
+ const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ const a=core.indexOf('function clarifyFirstCall('),b=core.indexOf('function continueFirstCallAfterRound()',a);
+ const start=core.indexOf(" if(continuousFirstCall&&callConnected&&state.mode==='nonstop'&&!state.awaitQuestion&&state.prompt?.line===studyDailyQuestion)");
+ const end=core.indexOf(' // Exact reviewed present-progressive',start);
+ assert.ok(a>=0&&b>a&&start>=0&&end>start);
+ for(const input of ['今天我学习中间','今天我学习中文','我今天学中文','我每天学习中文','是']){
+  const prompt={hanzi:'你每天学中文吗？'},heard=[],spoken=[],notes=[];
+  const ctx={input,studyDailyQuestion:prompt,continuousFirstCall:true,callConnected:true,state:{mode:'nonstop',awaitQuestion:false,prompt:{line:prompt},turns:0},normalize:x=>x.replace(/[\p{P}\s]/gu,''),lookupPandaVoiceClip:()=>({src:'approved.mp3'}),learner:x=>heard.push(x),say:(line,autoplay)=>spoken.push([line.hanzi,autoplay]),playCallLine:()=>{},askNext:()=>spoken.push(['next',true]),note:x=>notes.push(x)};
+  vm.runInNewContext(core.slice(a,b)+'\n(function(){'+core.slice(start,end)+'\n})()',ctx);
+  assert.deepEqual(heard,[input]);
+  if(input.includes('今天')){
+   assert.deepEqual(spoken,[[prompt.hanzi,true]]);
+   assert.equal(ctx.state.turns,0);
+  }else{assert.deepEqual(spoken,[['next',true]]);assert.equal(ctx.state.turns,1)}
+ }
+ assert.match(core,/if\(!clarifyFirstCall\(activePrompt,result\.message\)\)\{note\(result\.message\);render\(\);\}/);
+});
