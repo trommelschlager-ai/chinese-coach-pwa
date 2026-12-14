@@ -72,3 +72,6 @@
 #pg130 .pmn-editorial :is(.pmn-ed-hero,.pmn-ed-course){box-shadow:0 6px 14px #162a3b26,0 2px 5px #162a3b16}
 
 #pg130 .pmn-editorial .pmn-ed-street h2{font-size:var(--pmn-street-title-size,clamp(30px,9.85vw,44px))}
+/* Bring back a little detail in the trees without washing out the headline. */
+#pg130 .pmn-editorial .pmn-ed-hero-landscape{filter:brightness(1.1) contrast(.94)}
+#pg130 .pmn-editorial .pmn-ed-hero::after{background:linear-gradient(180deg,transparent 10%,#0a1e2b24 44%,#071c2cf0 100%)}
