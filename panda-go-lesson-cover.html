@@ -5,6 +5,8 @@
 {const p=new URLSearchParams(location.search);
 if(p.get('level')==='1'&&p.get('lesson')==='4'&&!p.has('classic')){
  location.replace('./panda-go-hsk1-weeks-cover.html');
+}else if(p.get('level')==='1'&&/^[123567]$/.test(p.get('lesson')||'')&&!p.has('classic')){
+ document.documentElement.dataset.goHsk1Blue='';
 }else if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
  const go=new URL('./panda-go-hsk2-about.html',location.href);
  location.replace(go);
@@ -85,6 +87,108 @@ body :is(#go-first-approved,#go-second-approved,#go-cover-3,#go-cover-5,#go-cove
  body .puc-r1[data-theme="go"] .puc-r1-start,body .go-first-page .gf-start{transition:none;transform:none}
 }
 </style>
+<style id="go-hsk1-blue-cover-v2">
+/* The approved blue cover, applied only to the remaining Panda Go HSK 1 entries. */
+html[data-go-hsk1-blue] .puc-r1[data-theme="go"],
+html[data-go-hsk1-blue] #go-first-approved,
+html[data-go-hsk1-blue] body:has(#go-first-approved:not([hidden])) {
+ background:#062742;color:#fff;
+}
+html[data-go-hsk1-blue] .puc-r1-main {
+ width:min(100%,510px);position:relative;isolation:isolate;place-self:start center;
+ min-height:100dvh;grid-template-areas:"art" "title" "description" "start";
+ grid-template-rows:minmax(160px,1fr) auto auto auto;
+ padding:0 0 max(13px,env(safe-area-inset-bottom));gap:0;
+ background:linear-gradient(#e4f0fb,#3c7198 42%,#082a46 67%,#04223a);
+}
+html[data-go-hsk1-blue] .puc-r1-head {
+ position:absolute;z-index:2;inset:max(10px,env(safe-area-inset-top)) 11px auto;
+ display:flex;align-items:center;justify-content:space-between;padding:0;
+}
+html[data-go-hsk1-blue] .puc-r1-back {
+ background:#f6fbffe8;border:0;color:#102b47;min-width:44px;min-height:44px;
+}
+html[data-go-hsk1-blue] .puc-r1-brand,
+html[data-go-hsk1-blue] .puc-r1-meter,
+html[data-go-hsk1-blue] .puc-r1-kicker {display:none}
+html[data-go-hsk1-blue] .puc-r1-number {background:#0c3157e8;box-shadow:none;color:#fff}
+html[data-go-hsk1-blue] .puc-r1-main .puc-r1-art {
+ grid-area:art;align-self:stretch;min-height:0;height:100%;width:100%;margin:0;
+ mask-image:linear-gradient(#000 90%,transparent);
+}
+html[data-go-hsk1-blue] .puc-r1-main .puc-r1-art img {
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+ object-position:center center!important;mask-image:none;
+}
+html[data-go-hsk1-blue] .puc-r1-main .puc-r1-art::after {display:none}
+html[data-go-hsk1-blue] .puc-r1-topic {grid-area:title;padding:0 12px 4px}
+html[data-go-hsk1-blue] .puc-r1-topic h1 {font-size:clamp(34px,10.8vw,64px);line-height:1.02;color:#fff}
+html[data-go-hsk1-blue] .puc-r1-py {font-size:clamp(16px,4.8vw,24px);color:#a9d9f6;font-weight:700}
+html[data-go-hsk1-blue] .puc-r1-ru {font-size:clamp(24px,7.2vw,40px);line-height:1.12;text-wrap:balance}
+html[data-go-hsk1-blue] .puc-r1-core {grid-area:description;text-align:center;padding:0 15px}
+html[data-go-hsk1-blue] .puc-r1-summary {background:none;box-shadow:none;padding:4px 0}
+html[data-go-hsk1-blue] .puc-r1-summary h2,
+html[data-go-hsk1-blue] .puc-r1-summary ul {display:none}
+html[data-go-hsk1-blue] .puc-r1-summary p {margin:3px auto 2px;color:#fff;max-width:35ch;font-size:clamp(14px,4vw,21px);text-wrap:balance}
+html[data-go-hsk1-blue] .puc-r1-detail-hint {color:#d4e9f9}
+html[data-go-hsk1-blue] .puc-r1-details {max-width:420px;margin:0 auto}
+html[data-go-hsk1-blue] .puc-r1-details summary {color:#a9d9f6;font-size:clamp(15px,4.2vw,21px)}
+html[data-go-hsk1-blue] .puc-r1-stage {background:#ffffff0d;border:1px solid #aed9f64f;color:#fff;box-shadow:none;min-height:34px;text-align:center;justify-content:center}
+html[data-go-hsk1-blue] .puc-r1-start,
+html[data-go-hsk1-blue] #go-first-approved .gf-start {
+ grid-area:start;width:calc(100% - 2 * clamp(12px,4vw,26px));margin:5px auto 0;min-height:50px;
+ border:0;border-radius:999px;background:linear-gradient(#fff,#e9f5ff);color:#091a3a!important;
+ font-size:clamp(1.2rem,5vw,1.75rem);font-weight:800;text-decoration:none;
+ box-shadow:0 5px 18px #011a3266;transition:transform 120ms ease-out,filter 120ms ease-out;
+}
+html[data-go-hsk1-blue] :is(.puc-r1-start,#go-first-approved .gf-start):active {transform:scale(.975);filter:brightness(.96)}
+html[data-go-hsk1-blue] #go-first-approved {background:linear-gradient(#062742,#0e3b5a,#062742);color:#fff}
+html[data-go-hsk1-blue] #go-first-approved .gf-head {background:none;box-shadow:none;color:#fff}
+html[data-go-hsk1-blue] #go-first-approved .gf-title :is(h1,b,span) {color:#fff}
+html[data-go-hsk1-blue] #go-first-approved .gf-cn-chip {background:#144467;color:#fff}
+html[data-go-hsk1-blue] #go-first-approved :is(.gf-brand b,.gf-brand small,.gf-examples h2) {color:#fff}
+html[data-go-hsk1-blue] #go-first-approved .gf-plan {padding:0 8px;text-align:center;color:#fff;background:none;box-shadow:none;border:0}
+html[data-go-hsk1-blue] #go-first-approved .gf-plan summary {padding:7px 4px;min-height:38px;color:#a9d9f6;font-weight:750;cursor:pointer}
+html[data-go-hsk1-blue] #go-first-approved .gf-plan :is(li,.gf-call-note) {color:#fff}
+html[data-go-hsk1-blue] #go-first-approved .gf-card {background:#ecf5ff;box-shadow:none}
+html[data-go-hsk1-blue] #go-first-approved .gf-start {width:100%;margin:0}
+@media (max-width:620px) and (min-height:500px) and (orientation:portrait) {
+ html[data-go-hsk1-blue] .puc-r1-main,
+ html[data-go-hsk1-blue] .puc-r1-main:not(:has(.puc-r1-details[open])) {
+  min-height:100dvh;height:100dvh;grid-template-rows:minmax(0,1fr) auto auto auto
+ }
+ html[data-go-hsk1-blue] .puc-r1 .puc-r1-main .puc-r1-art {min-height:0;height:100%}
+ html[data-go-hsk1-blue] .puc-r1-details[open] .puc-r1-extra[open] .puc-r1-tip {max-height:90px;overflow-y:auto}
+}
+@media(prefers-reduced-motion:reduce) {
+ html[data-go-hsk1-blue] :is(.puc-r1-start,#go-first-approved .gf-start) {transition:none}
+ html[data-go-hsk1-blue] :is(.puc-r1-start,#go-first-approved .gf-start):active {transform:none}
+}
+/* Override the unified cover's higher-specificity closed-state track list. */
+html[data-go-hsk1-blue] .puc-r1[data-theme="go"] .puc-r1-main {
+ grid-template-columns:minmax(0,1fr);
+}
+html[data-go-hsk1-blue] #go-first-approved .gf-start {grid-area:auto}
+html[data-go-hsk1-blue] #go-first-approved .gf-card :is(b,span) {color:#173a59}
+@media (max-width:620px) and (min-height:500px) and (orientation:portrait) {
+ html[data-go-hsk1-blue] .puc-r1[data-fit-static] .puc-r1-main:not(:has(.puc-r1-details[open])) {
+  grid-template-rows:minmax(0,1fr) auto auto auto
+ }
+}
+html[data-go-hsk1-blue] .puc-r1[data-fit-static] .puc-r1-main .puc-r1-art img {
+ object-position:center bottom!important;
+}
+html[data-go-hsk1-blue] .puc-r1[data-fit-static] .puc-r1-main .puc-r1-art {mask-image:linear-gradient(transparent,#000 7%,#000 91%,transparent)}
+html[data-go-hsk1-blue] #go-first-approved :is(.gf-control,.gf-count) {color:#102b47}
+@media (max-width:620px) and (min-height:500px) and (orientation:portrait) {
+ html[data-go-hsk1-blue] .puc-r1[data-fit-static] .puc-r1-main:not(:has(.puc-r1-details[open])) {
+  grid-template-rows:minmax(0,min(91vw,53dvh)) auto minmax(auto,1fr) auto;
+ }
+ html[data-go-hsk1-blue] .puc-r1-main:not(:has(.puc-r1-details[open])) .puc-r1-core {
+  align-self:center;
+ }
+}
+</style>
 </head>
 <body>
 <main id="go-first-approved" class="go-first-page go-more-page" data-shadow="soft" data-cover-standard hidden>
@@ -154,8 +258,8 @@ body :is(#go-first-approved,#go-second-approved,#go-cover-3,#go-cover-5,#go-cove
     <button type="button" class="gf-card" data-clip="ni"><b lang="zh-Hans">你</b><span lang="zh-Latn">nǐ</span><span>ты</span></button>
   </div>
   </section>
-  <section class="gf-plan" aria-labelledby="gf-plan-title">
-    <h2 id="gf-plan-title">В этом уроке ты научишься</h2>
+  <details class="gf-plan">
+    <summary>Все этапы урока</summary>
     <ul>
       <li><span>Здороваться и представляться.</span></li>
       <li><span>Говорить «я» и «ты» по-китайски.</span></li>
@@ -163,7 +267,7 @@ body :is(#go-first-approved,#go-second-approved,#go-cover-3,#go-cover-5,#go-cove
       <li><span>Писать первые иероглифы.</span></li>
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
-  </section>
+  </details>
   <a class="gf-start" href="./hsk1-first-v189.html?v=26121402&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
