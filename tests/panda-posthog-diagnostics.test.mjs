@@ -122,3 +122,33 @@ test('tone comparison uses the latest heard reply and excludes stale pitch',asyn
   assert.equal(out.sample,heard==='我每天学中文'?heard:null);assert.equal(out.pitch,0);
  }
 });
+
+test('first-call rearming preserves the last transcript and queued question',async()=>{
+ const fs=await import('node:fs');
+ const vm=await import('node:vm');
+ const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ const start=core.indexOf('async function startLocalCallVoice(');
+ const end=core.indexOf('hideMicRecovery();state.active=true;',start);
+ assert.ok(start>=0&&end>start);
+ const source=core.slice(start,end)+'\n}';
+ let cancelled=0;
+ const ctx={handsFree:true,heldMic:{stream:{}},micAlive:()=>true,callPilot:true,callConnected:true,continuousFirstCall:true,navigator:{mediaDevices:{getUserMedia(){}}},MediaRecorder:function(){},cancelFollowup:()=>cancelled++,stopAudio:()=>{},stopRecognition:()=>{},callSpeechDraft:null,callSpeechLast:'我每天学中文',reserveAction:false};
+ await vm.runInNewContext(source+'\nstartLocalCallVoice(true,true)',ctx);
+ assert.equal(ctx.callSpeechLast,'我每天学中文');
+ assert.equal(cancelled,0);
+ const ui=fs.readFileSync(new URL('../assets/panda-ai-call-pilot-v1.mjs',import.meta.url),'utf8');
+ assert.match(ui,/!p\.waitingFollowup\?\.\(\)/);
+});
+test('recorded wellbeing answer replaces unvoiced equivalent in the continuous call',async()=>{
+ const fs=await import('node:fs'),vm=await import('node:vm');
+ const {normalize}=await import('../assets/panda-voice-pilot-engine.mjs');
+ const {lookupApprovedPandaVoice}=await import('../assets/panda-approved-voice-registry-v516.mjs');
+ const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ const source=core.slice(core.indexOf('function say(line,autoplay'),core.indexOf('function learner(input,spoken)'));
+ const played=[];
+ const ctx={continuousFirstCall:true,callConnected:true,callPilot:true,state:{mode:'nonstop'},normalize,lookupPandaVoiceClip:lookupApprovedPandaVoice,render:()=>{},record:()=>{},observeSemanticPanda:()=>{},isLocalCallVoiceEnabled:()=>false,play:()=>played.push(ctx.state.display.hanzi),playCallLine:()=>{},Blob:globalThis.Blob};
+ assert.ok(lookupApprovedPandaVoice('我很好，谢谢！你呢？'));
+ vm.runInNewContext(source+'\nsay({hanzi:"我今天很好，谢谢！"},false)',ctx);
+ assert.ok(played.length===1);
+ assert.ok(lookupApprovedPandaVoice(played[0]));
+});
