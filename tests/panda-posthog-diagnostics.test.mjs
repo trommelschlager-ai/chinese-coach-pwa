@@ -69,3 +69,30 @@ test('study question accepts different reasons without rewriting or inventing re
  for(const reply of ['我不知道','不想说'])assert.equal(classifyStudyReason(reply),'skip',reply);
  for(const reply of ['','你好','我是学生','你喜欢中文吗？','因为'])assert.equal(classifyStudyReason(reply),null,reply);
 });
+
+test('first-call wellbeing response advances to recorded next question without waiting for reaction audio',async()=>{
+ const fs=await import('node:fs');
+ const vm=await import('node:vm');
+ const {normalize}=await import('../assets/panda-voice-pilot-engine.mjs');
+ const source=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ const intro=source.slice(source.indexOf('const wellbeingReply='),source.indexOf('function askWellbeing()'));
+ const submit=source.slice(source.indexOf('function submit(raw){'),source.indexOf(' if(lessonRound){submitLessonRound(input);return;}',source.indexOf('function submit(raw){')))+'\n}';
+ assert.ok(intro.includes('function finishCallIntro')&&submit.includes("intro_accepted"));
+ for(const input of ['我很好','很好','我很好，谢谢。']){
+  const played=[],displayed=[],events=[],heard=[];
+  const lines=[{panda:'你好！'},{panda:'你好吗？'},{panda:'你是学生吗？'}];
+  const ctx={normalize,callIntro:'answer',callConnected:true,introTimer:0,voiceTurn:0,
+   continuousFirstCall:true,noviceCall:true,lessonRound:null,lessonOpening:lines[0],conversation:{lines},state:{step:0},
+   clearTimeout:()=>{},cancelFollowup:()=>{},stopRecognition:()=>{},stopAudio:()=>{},$:()=>({value:''}),
+   note:()=>{},learner:x=>heard.push(x),say:x=>displayed.push(x.panda),play:x=>played.push(x.panda),
+   diagnostic:{emit:(...args)=>events.push(args)}};
+  vm.runInNewContext(intro+'\n'+submit+'\nsubmit('+JSON.stringify(input)+')',ctx);
+  assert.equal(ctx.callIntro,'');
+  assert.equal(ctx.state.step,2);
+  assert.equal(ctx.voiceTurn,1);
+  assert.deepEqual(heard,[input]);
+  assert.deepEqual(played,['你是学生吗？']);
+  assert.deepEqual(displayed,['你是学生吗？']);
+  assert.deepEqual(events,[['intro_accepted','ui']]);
+ }
+});
