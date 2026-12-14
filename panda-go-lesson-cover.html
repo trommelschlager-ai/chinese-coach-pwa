@@ -70,6 +70,21 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
   .puc-r1[data-theme="go"]:is([data-lesson="3"],[data-lesson="4"]) .puc-r1-art::after{display:none}
 }
 </style>
+<style id="go-hsk1-cover-soft-press">
+/* Fit and press treatment for Panda Go HSK 1 covers; intro video keeps its own framing. */
+.puc-r1[data-theme="go"]:is([data-lesson="2"],[data-lesson="3"],[data-lesson="5"],[data-lesson="6"],[data-lesson="7"]) .puc-r1-start,
+body :is(#go-first-approved,#go-second-approved,#go-cover-3,#go-cover-5,#go-cover-6,#go-cover-7) .gf-start{
+ transition:transform 125ms ease-out,filter 125ms ease-out;
+ -webkit-tap-highlight-color:transparent;
+}
+.puc-r1[data-theme="go"]:is([data-lesson="2"],[data-lesson="3"],[data-lesson="5"],[data-lesson="6"],[data-lesson="7"]) .puc-r1-start:active,
+body :is(#go-first-approved,#go-second-approved,#go-cover-3,#go-cover-5,#go-cover-6,#go-cover-7) .gf-start:active{
+ transform:scale(.976);filter:brightness(.96);
+}
+@media(prefers-reduced-motion:reduce){
+ body .puc-r1[data-theme="go"] .puc-r1-start,body .go-first-page .gf-start{transition:none;transform:none}
+}
+</style>
 </head>
 <body>
 <main id="go-first-approved" class="go-first-page go-more-page" data-shadow="soft" data-cover-standard hidden>
@@ -149,7 +164,7 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
-  <a class="gf-start" href="./hsk1-first-v189.html?v=cover-start-1&amp;entry=cover-start">Начать урок →</a>
+  <a class="gf-start" href="./hsk1-first-v189.html?v=26121402&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
 <main id="go-second-approved" class="go-first-page" data-shadow="soft" data-cover-standard hidden>
@@ -184,7 +199,7 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
-  <a class="gf-start" href="./hsk1-second-v203.html?v=cover-start-2&amp;entry=cover-start">Начать урок →</a>
+  <a class="gf-start" href="./hsk1-second-v203.html?v=26121402&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
 <main id="go-cover-3" class="go-first-page go-more-page" data-cover-lesson="3" data-shadow="soft" data-cover-standard hidden>
@@ -219,7 +234,7 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
-  <a class="gf-start" href="./hsk1-third-v212.html?v=go-hsk1-covers-2&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
+  <a class="gf-start" href="./hsk1-third-v212.html?v=26121402&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
 <main id="go-cover-4" class="go-first-page go-more-page" data-cover-lesson="4" data-shadow="soft" data-cover-standard hidden>
@@ -289,7 +304,7 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
-  <a class="gf-start" href="./hsk1-fifth-v227.html?v=go-hsk1-covers-2&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
+  <a class="gf-start" href="./hsk1-fifth-v227.html?v=26121402&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
 <main id="go-cover-6" class="go-first-page go-more-page" data-cover-lesson="6" data-shadow="soft" data-cover-standard hidden>
@@ -324,7 +339,7 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
-  <a class="gf-start" href="./hsk1-family-v231.html?v=go-hsk1-covers-2&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
+  <a class="gf-start" href="./hsk1-family-v231.html?v=26121402&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
 <main id="go-cover-7" class="go-first-page go-more-page" data-cover-lesson="7" data-shadow="soft" data-cover-standard hidden>
@@ -359,7 +374,7 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
-  <a class="gf-start" href="./hsk1-weather-v231.html?v=go-hsk1-weather-cover-1&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
+  <a class="gf-start" href="./hsk1-weather-v231.html?v=26121402&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
 <main class="cover" id="cover" hidden>

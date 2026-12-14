@@ -1,0 +1,58 @@
+/* Panda Go HSK 1, approved "Дни недели" palette. Layout and answer semantics remain lesson-specific. */
+body[data-pg-light="1"] {
+  --pg-ink:#102b47; --pg-muted:#375c77; --pg-paper:#fff; --pg-line:#c6dce9;
+  --pg-mist:#eaf4fa; --pg-deep:#123653; --pg-accent:#eb4896;
+  color:var(--pg-ink); background:#e5f0f7;
+}
+body[data-pg-light="1"] :is(.pg-lesson,.pg3-app,main.app) {
+  background:linear-gradient(150deg,#e0edf8,#f4f9fc 65%,#e2eff7)!important;
+  color:var(--pg-ink);box-shadow:none;
+}
+body[data-pg-light="1"] .pg-hsk1-header {background:#e4f0f9!important;border-color:#e4f0f9!important;box-shadow:none!important}
+body[data-pg-light="1"] :is(.pg-hsk1-brand strong,.pg-hsk1-brand small,.pg-hsk1-count,.pg-hsk1-tools,.pg-hsk1-back,.pg-hsk1-write) {color:var(--pg-ink)!important}
+body[data-pg-light="1"] .pg-hsk1-brand em {color:#e62e84!important}
+body[data-pg-light="1"] :is(.pg-hsk1-count,.pg-hsk1-back,.pg-hsk1-write,.pg-hsk1-tools button) {background:#fff!important;border-color:var(--pg-line)!important;box-shadow:none!important}
+body[data-pg-light="1"] .pg-hsk1-progress {height:6px!important;background:#bbd6e8!important;border:0!important;box-shadow:none!important}
+body[data-pg-light="1"] :is(#pg-progress-fill,#pg3-progress-fill,#pg5-fill) {background:var(--pg-accent)!important;border:0!important;box-shadow:none!important}
+body[data-pg-light="1"] :is(.content,.pg3-scroll,main.app>.body) {scrollbar-color:#b0cddd transparent}
+body[data-pg-light="1"] :is(.screen-title,#pg3-title,#pg5-title) {color:var(--pg-ink)!important;text-align:start;font-size:clamp(24px,6.7vw,31px);font-weight:850;line-height:1.12}
+body[data-pg-light="1"] :is(.screen-eyebrow,#pg3-label,#pg5-kicker,.sheet-label) {color:var(--pg-muted)!important;background:none!important;box-shadow:none!important;border-color:transparent!important}
+body[data-pg-light="1"] :is(.screen-sub,#pg3-subtitle,#pg5-subtitle,.pinyin,.pg3-py,.pg3-ru,.translation,.word .py,.word .ru,.bubble small,.bubble .ru,.pg13-small-kicker) {color:var(--pg-muted)!important}
+body[data-pg-light="1"] :is(.sheet,.pg3-card,.pg3-word,.pg3-sentence,.pg13-num-card,.pg13-concept,.pg13-place-values>*,.pg13-tiles>*,.pg13-focused,.pg13-ten,.pg13-generator,.word,.card,.rule-card,.speech-card,.dialogue .bubble,.pg6-grandparent-card,.pg6-grandparent-phrase,#pg5-stage .example) {
+ color:var(--pg-ink)!important;background:var(--pg-paper)!important;border-color:var(--pg-line)!important;box-shadow:none!important
+}
+body[data-pg-light="1"] :is(.word strong,.pg3-word strong,.pg13-num-card strong,.pg13-number-value,.bubble strong,.pg6-grandparent-card strong) {color:var(--pg-ink)!important}
+body[data-pg-light="1"] :is(.word .py,.word .ru,.pg3-word .pg3-py,.pg3-word .pg3-ru,.dialogue .bubble small,.dialogue .bubble .ru) {font-size:max(14px,1em)}
+body[data-pg-light="1"] :is(.pg3-answers button,.pg13-answer,.card-choice,.listening-choice,.tone-choice,.pg3-token):not(:is(.correct,.incorrect,.wrong,.right,.selected,.active,[aria-pressed="true"],[data-correct="true"],[data-correct="false"])){background:var(--pg-paper);border-color:var(--pg-line);color:var(--pg-ink);box-shadow:none}
+body[data-pg-light="1"] :is(.pg-footer,.pg3-footer,main.app>.footer) {background:#e7f2f9!important;border-color:transparent!important;box-shadow:none!important}
+html body[data-pg-light="1"] main :is(#pg-back,#pg3-prev,#pg5-prev,.pg-end-back,[data-pg-control="secondary"]) {
+ background:var(--pg-paper)!important;color:var(--pg-deep)!important;border:1px solid #a8c9df!important;box-shadow:none!important;text-shadow:none!important
+}
+html body[data-pg-light="1"] main :is(#pg-next,#pg3-next,#pg5-next,.pg-end-next):not(:disabled):not([aria-disabled="true"]) {
+ background:var(--pg-deep)!important;color:#fff!important;border:1px solid var(--pg-deep)!important;box-shadow:none!important;text-shadow:none!important
+}
+html body[data-pg-light="1"] main :is(#pg-next,#pg3-next,#pg5-next):is(:disabled,[aria-disabled="true"]) {
+ background:#d6e6f1!important;color:#45617a!important;border:1px solid #b9d2e3!important;opacity:1!important;box-shadow:none!important;text-shadow:none!important
+}
+html body[data-pg-light="1"] :is(.pg-footer,.pg3-footer,main.app>.footer) button {
+ border-radius:999px!important;min-height:47px;transition:transform 125ms ease-out,filter 125ms ease-out!important;-webkit-tap-highlight-color:transparent
+}
+html body[data-pg-light="1"] :is(.pg-footer,.pg3-footer,main.app>.footer) button:not(:disabled):not([aria-disabled="true"]):is(:active,.pg-next-is-pressed) {
+ translate:none!important;transform:scale(.976)!important;filter:brightness(.96)
+}
+body[data-pg-light="1"] .dialogue-line .avatar {width:clamp(48px,15vw,70px);height:clamp(48px,15vw,70px);aspect-ratio:1;flex:none;display:grid;place-items:center;overflow:hidden;background:#fcf3f9;border-color:var(--pg-line);box-shadow:none}
+body[data-pg-light="1"] .dialogue-line .avatar :is(img.pg-dialogue-man,img.pg-dialogue-woman) {width:100%;height:100%;object-fit:contain;object-position:center;min-width:0;border:0;box-shadow:none}
+body[data-pg-light="1"] .pg-go-recap {--recap-ink:#102b47;--recap-deep:#143b5b}
+body[data-pg-light="1"] .pg-go-recap :is(.pg-go-recap-card,.pg-go-recap-score,.pg-go-recap-optional,.pg-go-recap-tip,.pg-go-recap-practice-links a) {background:var(--pg-paper);border-color:var(--pg-line);color:var(--pg-deep);box-shadow:none}
+body[data-pg-light="1"] :focus-visible {outline:3px solid #326384;outline-offset:2px}
+@media(prefers-reduced-motion:reduce) {
+ html body[data-pg-light="1"] :is(.pg-footer,.pg3-footer,main.app>.footer) button {transition:none!important}
+ html body[data-pg-light="1"] :is(.pg-footer,.pg3-footer,main.app>.footer) button:not(:disabled):not([aria-disabled="true"]):is(:active,.pg-next-is-pressed) {transform:none!important}
+}
+body[data-pg-light="1"] main.app>.body {background:transparent!important}
+body[data-pg-light="1"] :is(.pg13-card-heading,.pg13-concept h2,#pg5-stage h2,.pg6-grandparents-heading) {color:var(--pg-ink)!important}
+body[data-pg-light="1"] :is(.pg13-audio-note,.pg13-concept-py,.pg13-num-card small,.pg6-grandparents-hint) {color:var(--pg-muted)!important}
+/* Keep both original speakers fully visible and the same size as turns change. */
+body[data-pg-light="1"] .pg4-scene-actors {align-items:stretch}
+body[data-pg-light="1"] .pg4-scene-actors .pg4-scene-actor {min-width:0;flex:1 1 0;transform:none}
+body[data-pg-light="1"] .pg4-scene-actors .pg4-scene-actor img {width:100%;height:100%;object-fit:contain;object-position:center bottom;border-radius:8px;box-shadow:none;background:none}
