@@ -185,7 +185,52 @@ main.cover>.about-cover-hero{position:relative;display:grid;place-items:center;f
   body #app .pg-go-final-cover[data-cover-lesson="1"] .art img{object-fit:cover;object-position:center 23%}
  }
 }
-</style><script defer src="./assets/hsk2-jade-course-v1.js?v=go-cover-standard1"></script></head><body><div id="app"><div id="sequence-cover"></div><header><button class="back" id="back" aria-label="Назад">‹</button><div class="brand">🐼 Panda Go · HSK2<small>Урок 1 · О себе</small></div><span class="step" id="step"></span></header><div class="bar"><i id="bar"></i></div><main id="main"></main><footer><div class="footerline"><span id="phase"></span><span id="count"></span></div><button id="next" class="primary"></button></footer></div><script>
+</style><script defer src="./assets/hsk2-jade-course-v1.js?v=go-cover-standard1"></script><style id="pg2a-cover-styles">
+.pg2a{position:relative;width:min(100%,480px);min-height:100dvh;margin:auto;display:grid;grid-template-rows:minmax(180px,1fr) auto auto;text-align:center;background:linear-gradient(#d5e6fb,#3b5d85 52%,#0c2441 69%,#08192d 93%)}
+.pg2a header{position:absolute;z-index:2;top:max(11px,env(safe-area-inset-top));left:13px;right:13px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;color:#112942;font-size:clamp(12px,4.1vw,19px);font-weight:800}
+.pg2a header>span{justify-self:center;padding:6px 10px;border-radius:99px;background:#f1f7ffeb;white-space:nowrap}.pg2a header em{color:#a91956;font-style:normal}
+.pg2a .back{display:grid;place-items:center;background:#ffffffdc;border:1px solid #fff;border-radius:50%;width:44px;height:44px;min-height:44px;color:#17324e;text-decoration:none}
+.pg2a .art{margin:0;display:grid;place-items:end center;min-height:0;overflow:hidden;background:linear-gradient(#d4e7fb,#5f8ab0 61%,#2e4c73);mask-image:linear-gradient(#000 84%,transparent)}
+.pg2a .art img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 55%}
+.pg2a .copy{z-index:1;width:100%;padding:2px clamp(14px,5vw,26px) 0}
+.pg2a .cn{font-size:clamp(2.25rem,10.3vw,3.35rem);font-weight:750;margin:0;line-height:1.04;letter-spacing:.08em}
+.pg2a .py{font-size:clamp(1.08rem,4.6vw,1.43rem);font-weight:650;color:#b9d9f7;margin:3px 0 7px}
+.pg2a h1{font-size:clamp(1.9rem,8vw,2.65rem);line-height:1.07;margin:0;font-weight:800;letter-spacing:-.04em}
+.pg2a .desc{font-size:clamp(.88rem,4.1vw,1.09rem);max-width:30ch;margin:9px auto 3px;color:#f0f6ff;text-wrap:balance}
+.pg2a details{max-width:387px;margin:auto}.pg2a summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:9px;min-height:42px;font-weight:740;color:#b9d9f7;cursor:pointer;font-size:clamp(.95rem,4.2vw,1.15rem)}
+.pg2a summary::-webkit-details-marker{display:none}.pg2a summary:after{content:"";width:.48em;height:.48em;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
+.pg2a details[open]>summary:after{transform:translateY(2px) rotate(225deg)}
+.pg2a ol{list-style:none;padding:0;margin:1px 0 6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pg2a li{display:grid;place-content:center;padding:4px;min-height:33px;border:1px solid #b2d3f352;border-radius:10px;background:#ffffff0c;font-size:.8rem}
+.pg2a .note{color:#c1dbf3;font-size:.73rem;margin:0 0 4px}
+.pg2a footer{z-index:1;padding:6px clamp(15px,5vw,24px) max(12px,env(safe-area-inset-bottom))}
+.pg2a .start{width:100%;min-height:52px;border-radius:999px;border:0;background:linear-gradient(#ffffff,#e9f4ff);color:#102747;font:800 clamp(1.19rem,5.3vw,1.59rem)/1 system-ui,sans-serif;cursor:pointer}
+.pg2a .start:active{scale:.975}
+.pg2a :focus-visible{outline:3px solid #f1a4cf;outline-offset:3px}
+@media(min-height:510px){.pg2a{height:100dvh;grid-template-rows:minmax(0,1fr) auto auto}}
+@media(max-height:650px){.pg2a .desc{margin-top:6px}.pg2a li{min-height:28px}.pg2a ol{gap:4px}.pg2a .cn{font-size:2rem}.pg2a h1{font-size:1.7rem}.pg2a footer{padding-top:4px}.pg2a .start{min-height:47px}}
+@media(prefers-reduced-motion:reduce){.pg2a .start:active{scale:1}}
+
+body:has(#app.at-cover){background:#071a32}
+#app.at-cover{max-width:480px;overflow:auto}
+#app.at-cover > #sequence-cover{width:100%;min-height:0}
+.pg2a{max-width:none;margin:0;color:#f5f9ff;padding:0;overflow:visible;gap:0}
+.pg2a header{height:auto;min-height:0;padding:0;background:none;border:0}
+.pg2a footer{margin:0;background:none;border:0}
+.pg2a .art{border-radius:0;box-shadow:none;height:100%;max-height:none;position:relative;isolation:isolate;mix-blend-mode:normal}
+#sequence-cover .pg2a .pg-intro-play{top:auto!important;left:auto;right:14px;bottom:16%!important;transform:none!important;width:44px;height:44px;background:#142743b5;border:1px solid #f4f7ff}
+.pg2a .pg2a-transcript>summary{min-height:30px;font-size:.75rem}
+.pg2a .pg-intro-copy{max-height:min(92px,15dvh);overflow-y:auto;margin-bottom:1px}
+.pg2a .pg-intro-error{color:#ffd5e1;font-size:.75rem;margin:0}
+</style></head><body><div id="app"><div id="sequence-cover"></div><template id="pg2a-cover-template"><section class="pg2a" aria-label="Обложка урока">
+<header><a class="back" href="./hsk2-life-course.html?view=map" aria-label="К списку уроков HSK 2"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span>Panda <em>Go</em> · HSK&nbsp;2 · Урок&nbsp;1</span></header>
+<figure class="art"><img src="./assets/hsk2-go-final/about-cover-reading-room-v1.webp" alt="Панда в розовых наушниках представляется в читальном зале"></figure>
+<section class="copy" aria-labelledby="title"><p class="cn" lang="zh-Hans">自我介绍</p><p class="py" lang="zh-Latn">zìwǒ jièshào</p><h1 id="title">О себе</h1>
+<p class="desc">Представься и расскажи, откуда ты и чем занимаешься.</p>
+<details><summary>Все этапы урока</summary><ol aria-label="Этапы урока">
+<li>Новые слова</li><li>Грамматика</li><li>Аудирование</li><li>Произношение</li><li>Практика и диалоги</li><li>Звонок с Пандой</li></ol><p class="note">Звонок по желанию · в конце итоги урока</p><details class="pg2a-transcript"><summary>Текст приветствия</summary><div class="pg-intro-copy"><p class="pg-intro-zh" lang="zh-Hans">大家好！我叫熊猫。你叫什么名字？</p><p class="pg-intro-py" lang="zh-Latn">Dàjiā hǎo! Wǒ jiào xióngmāo. Nǐ jiào shénme míngzi?</p><p class="pg-intro-ru">Всем привет! Меня зовут Панда. Как тебя зовут?</p></div></details></details><p class="pg-intro-error" role="status" hidden></p></section>
+<footer><button class="start cta" type="button">Начать урок →</button></footer>
+</section></template><header><button class="back" id="back" aria-label="Назад">‹</button><div class="brand">🐼 Panda Go · HSK2<small>Урок 1 · О себе</small></div><span class="step" id="step"></span></header><div class="bar"><i id="bar"></i></div><main id="main"></main><footer><div class="footerline"><span id="phase"></span><span id="count"></span></div><button id="next" class="primary"></button></footer></div><script>
 'use strict';
 const base=new URL('./',location.href).href;
 const map='./hsk2-life-course.html?view=map';
@@ -201,7 +246,7 @@ function stageNumber(t){return ({cover:1,word:2,rule:3,build:3,grammarChoice:3,l
 function recordCompletion(){try{const k='pg-hsk2-about-me-preview-v1';const prior=JSON.parse(localStorage.getItem(k)||'{}')||{};localStorage.setItem(k,JSON.stringify({...prior,completed:[...new Set([...(Array.isArray(prior.completed)?prior.completed:[]),0])]}));}catch{}}
 let audio=null,rec=null,listenReady=false,built=[],generation=0,selected=null;
 const $=s=>document.querySelector(s);const m=$('#main'),n=$('#next');function persist(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}function isDone(){return !!state.done[state.index]}function mark(method='ok'){state.done[state.index]=method;persist();n.disabled=false}function stop(){generation++;if(audio){audio.pause();audio=null}if(rec){try{rec.abort()}catch{}rec=null}}function move(i){stop();state.index=Math.max(0,Math.min(pages.length-1,i));persist();render()};function feedback(msg,kind=''){const f=$('#feedback');if(f){f.textContent=msg;f.className='feedback '+kind}}function btn(text,attrs=''){return `<button class="audio" ${attrs}>${text}</button>`}function head(k,t){return `<div class="kicker center">${k}</div><h1 class="center">${t}</h1>`}function example(p){return `<div class="panel center"><div class="phrase" lang="zh-Hans">${p[0]}</div><div class="py" style="font-size:16px">${p[1]}</div><p>${p[2]}</p><div class="actions" style="margin-top:12px">${btn('🔊 Послушать',`data-play="${p[3]}"`)}</div></div>`}function tones(arr){const paths=['','M3 9 H37','M3 23 L37 4','M3 7 Q20 40 37 7','M3 4 L37 24'];return `<div class="tones">${arr.map(v=>`<div class="tone"><svg viewBox="0 0 40 28" aria-hidden="true">${v?`<path d="${paths[v]}" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>`:'<circle cx="20" cy="13" r="3" fill="currentColor"/>'}</svg>${v===0?'Нейтральный':v+'-й тон'}</div>`).join('')}</div>`}function choices(arr,correct){return `<div class="choices">${arr.map((x,i)=>`<button class="choice" data-choice="${i}" data-correct="${i===correct}">${x}</button>`).join('')}</div>`}function status(){return '<div id="feedback" class="feedback" role="status" aria-live="polite"></div>'}
-function render(){const p=pages[state.index],i=p.i,w=words[i];const shared=p.t==='cover'&&typeof window.PandaGoJadeCover==='function';const cover=$('#sequence-cover');$('#app').classList.toggle('at-cover',shared);if(shared){cover.innerHTML=window.PandaGoJadeCover({number:1,artwork:coverArt});cover.querySelector('.steps').textContent='1 / '+pages.length;cover.querySelector('.cta').onclick=()=>{mark('viewed');move(1)};m.className='';m.replaceChildren();return;}cover.replaceChildren();m.className=p.t==='cover'?'cover':'';m.scrollTop=0;listenReady=false;built=[];selected=null;const phase=stageNumber(p.t);$('#step').textContent=(state.index+1)+' / '+pages.length;$('#step').setAttribute('aria-label',stageNames[phase-1]+', экран '+(state.index+1)+' из '+pages.length);$('#bar').style.width=(state.index+1)/pages.length*100+'%';const backButton=$('#back');const results=p.t==='result';backButton.toggleAttribute('data-results-back',results);backButton.textContent=results?'‹ Назад':'‹';backButton.setAttribute('aria-label',state.index===0?'К списку уроков':results?'Назад к последнему заданию':'Назад');let stage='',count='',html='';n.textContent='Дальше →';n.disabled=!isDone();switch(p.t){case'cover':stage='';html=`<div class="center"><h1>Урок 1 · О себе</h1><span class="badge" lang="zh-Hans">自我介绍 · zìwǒ jièshào</span></div><div class="about-cover-hero" style="--cover-scene:url(${coverArt})"><img src="${coverArt}" alt="Наша панда смотрит прямо и приветствует ученика"></div><section class="panel summary"><h2><img class="book" src="./assets/hsk2-go-final/book.png" alt="">Краткое содержание урока</h2><img class="clipboard" src="./assets/hsk2-go-final/clipboard-cutout.png" alt=""><p class="cover-intro">На этом уроке ты научишься рассказывать о себе по-китайски:</p><ul class="cover-goals">${[
+function render(){const p=pages[state.index],i=p.i,w=words[i];const shared=p.t==='cover';const cover=$('#sequence-cover');$('#app').classList.toggle('at-cover',shared);if(shared){cover.replaceChildren($('#pg2a-cover-template').content.cloneNode(true));cover.querySelector('.cta').onclick=()=>{mark('viewed');move(1)};m.className='';m.replaceChildren();return;}cover.replaceChildren();m.className=p.t==='cover'?'cover':'';m.scrollTop=0;listenReady=false;built=[];selected=null;const phase=stageNumber(p.t);$('#step').textContent=(state.index+1)+' / '+pages.length;$('#step').setAttribute('aria-label',stageNames[phase-1]+', экран '+(state.index+1)+' из '+pages.length);$('#bar').style.width=(state.index+1)/pages.length*100+'%';const backButton=$('#back');const results=p.t==='result';backButton.toggleAttribute('data-results-back',results);backButton.textContent=results?'‹ Назад':'‹';backButton.setAttribute('aria-label',state.index===0?'К списку уроков':results?'Назад к последнему заданию':'Назад');let stage='',count='',html='';n.textContent='Дальше →';n.disabled=!isDone();switch(p.t){case'cover':stage='';html=`<div class="center"><h1>Урок 1 · О себе</h1><span class="badge" lang="zh-Hans">自我介绍 · zìwǒ jièshào</span></div><div class="about-cover-hero" style="--cover-scene:url(${coverArt})"><img src="${coverArt}" alt="Наша панда смотрит прямо и приветствует ученика"></div><section class="panel summary"><h2><img class="book" src="./assets/hsk2-go-final/book.png" alt="">Краткое содержание урока</h2><img class="clipboard" src="./assets/hsk2-go-final/clipboard-cutout.png" alt=""><p class="cover-intro">На этом уроке ты научишься рассказывать о себе по-китайски:</p><ul class="cover-goals">${[
 ['Познакомишься с ключевыми фразами:', 'как представиться, сказать, откуда ты и чем занимаешься.'],
 ['Выучишь базовые слова', 'и новые выражения.'],
 ['Потренируешь', 'произношение и тоны.'],
@@ -268,7 +313,7 @@ body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-core:has(.pg-intro-copy) 
 </style><script>
 (()=>{
  const source='./assets/hsk2-about-me/panda-go-hsk2-lesson1-intro.mp4';
- const selector='.puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art';
+ const selector='#sequence-cover .pg2a .art, .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art';
  let dialog,video,activeArt,activeError,closing=false;
  function closePlayer(){
    if(!dialog||closing)return;
@@ -295,14 +340,14 @@ body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-core:has(.pg-intro-copy) 
    if(dialog?.open&&activeArt&&!activeArt.isConnected)closePlayer();
    const art=document.querySelector(selector);
    if(!art||art.querySelector('.pg-intro-play'))return;
-   const core=art.parentElement.querySelector('.puc-r1-core');if(!core)return;
+   const core=art.parentElement.querySelector('.pg2a .copy, .puc-r1-core');if(!core)return;
    let copy=core.querySelector('.pg-intro-copy');
    if(!copy){
      copy=document.createElement('section');copy.className='pg-intro-copy';copy.setAttribute('aria-label','Текст приветствия');
      copy.innerHTML='<p class="pg-intro-zh" lang="zh-Hans">大家好！我叫熊猫。你叫什么名字？</p><p class="pg-intro-py" lang="zh-Latn">Dàjiā hǎo! Wǒ jiào xióngmāo. Nǐ jiào shénme míngzi?</p><p class="pg-intro-ru">Всем привет! Меня зовут Панда. Как тебя зовут?</p><p class="pg-intro-error" role="status" hidden></p>';
      core.prepend(copy);
    }
-   const error=copy.querySelector('.pg-intro-error');
+   const error=core.querySelector('.pg-intro-error');
    const play=document.createElement('button');play.type='button';play.className='pg-intro-play';play.setAttribute('aria-label','Воспроизвести приветствие Панды на весь экран');play.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg>';
    play.addEventListener('click',ev=>{
      ev.preventDefault();ev.stopPropagation();error.hidden=true;
