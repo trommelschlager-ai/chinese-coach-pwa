@@ -152,3 +152,21 @@ test('recorded wellbeing answer replaces unvoiced equivalent in the continuous c
  assert.ok(played.length===1);
  assert.ok(lookupApprovedPandaVoice(played[0]));
 });
+
+test('a learner may ask a reciprocal question at the initial wellbeing prompt',async()=>{
+ const fs=await import('node:fs'),vm=await import('node:vm');
+ const {normalize}=await import('../assets/panda-voice-pilot-engine.mjs');
+ const {lookupApprovedPandaVoice}=await import('../assets/panda-approved-voice-registry-v516.mjs');
+ const {recordedPandaAnswer}=await import('../assets/panda-recorded-qa-v358.mjs');
+ const source=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ const intro=source.slice(source.indexOf('const wellbeingReply='),source.indexOf('function askWellbeing()'));
+ const submit=source.slice(source.indexOf('function submit(raw){'),source.indexOf(' if(lessonRound){submitLessonRound(input);return;}',source.indexOf('function submit(raw){')))+'\n}';
+ for(const [input,expected] of [['你今天怎么样','我很好，谢谢！你呢？'],['你是老师吗','我是老师。'],['你好吗','我很好，谢谢！你呢？']]){
+  assert.ok(lookupApprovedPandaVoice(expected),expected);
+  const heard=[],spoken=[];
+  const ctx={normalize,recordedPandaAnswer,lookupPandaVoiceClip:lookupApprovedPandaVoice,callIntro:'answer',callConnected:true,continuousFirstCall:true,introTimer:0,voiceTurn:0,state:{mode:'short',turns:0,allowed:[1]},clearTimeout:()=>{},cancelFollowup:()=>{},stopRecognition:()=>{},stopAudio:()=>{},$:()=>({value:''}),note:()=>{},learner:x=>heard.push(x),say:(line,autoplay)=>spoken.push([line.hanzi,autoplay])};
+  vm.runInNewContext(intro+'\n'+submit+'\nsubmit('+JSON.stringify(input)+')',ctx);
+  assert.equal(ctx.callIntro,'');assert.equal(ctx.state.mode,'nonstop');assert.equal(ctx.voiceTurn,1);
+  assert.deepEqual(heard,[input]);assert.deepEqual(spoken,[[expected,true]]);
+ }
+});
