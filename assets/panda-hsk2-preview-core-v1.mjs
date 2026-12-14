@@ -4,7 +4,7 @@ import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=short-reply-dec14';
-import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v595';
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v596';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
@@ -15,7 +15,7 @@ import {pickCoursePrompt,courseCoverage,coursePromptBank} from './panda-hsk1-que
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=tone-capture-v595';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=tone-capture-v596';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=go-learned-hints-v2';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
@@ -70,12 +70,15 @@ let callIntro='',introTimer=0,lessonOpening=null,voiceTurn=0;
 const wellbeingReply=text=>/^(?:(?:你好|您好|嗨|哈喽))?(?:我)?(?:今天|最近)?(?:很好|挺好(?:的)?|还好|还行(?:吧)?|不错|好|一般(?:般)?|不太好|不怎么好|不舒服|有点累|很累|累|有点忙|很忙)(?:谢谢(?:你)?)?(?:你呢|您呢)?$/u.test(normalize(text));
 // A reciprocal question is a valid conversational turn even during the greeting.
 function answerFirstCallQuestion(input){
- const key=normalize(input);
+ // Polite 您 and 你 share the same dialogue intent, never rewrite the transcript.
+ const key=normalize(input).replace(/^您/u,'你');
  let reply=null,spoken=null;
  if(/^(?:你好吗|你今天好吗|你怎么样|你今天怎么样|你最近怎么样|你呢|您好吗)$/.test(key)){
   reply={hanzi:'我很好，谢谢！你呢？',pinyin:'Wǒ hěn hǎo, xièxie! Nǐ ne?',ru:'У меня всё хорошо, спасибо! А у тебя?'};
  }else if(/^(?:你的爱好是什么|你爱好是什么|爱好是什么|你有什么爱好)$/.test(key)){
   reply={hanzi:'我的爱好是听音乐。',pinyin:'Wǒ de àihào shì tīng yīnyuè.',ru:'Моё хобби — слушать музыку.'};
+ }else if(/^你(?:每天)?(?:学|学习)中文吗$/.test(key)){
+  reply={hanzi:'我每天学习中文。',pinyin:'Wǒ měitiān xuéxí Zhōngwén.',ru:'Я каждый день изучаю китайский.'};
  }else if(/^你是老师(?:吗)?$/.test(key)){
   reply={hanzi:'我是老师。',pinyin:'Wǒ shì lǎoshī.',ru:'Я учитель.'};
  }else{
@@ -166,6 +169,21 @@ function recoverContinuousVoice(reason){
  // The existing voice-busy gate rearms listening after this approved reaction.
  playCallLine(null,'unheard');
  return true;
+}
+// A quiet recording window is not a failed spoken answer. Continue waiting
+// while the learner's explicit hands-free choice and live track remain valid.
+function resumeQuietWindow(){
+ if(!continuousFirstCall||!callConnected||document.hidden||!micAlive(heldMic))return false;
+ const count=(heldMic.quietWindows||0)+1;
+ heldMic.quietWindows=count;
+ if(count>6)return false;
+ voiceHelp='';voiceTurn++;note('Слушаю. Говори, когда будешь готов.');return true;
+}
+// Recover a transient recorder failure once, without reopening the microphone.
+// A dead track or repeated failure still requires a deliberate user action.
+function recoverHeldCapture(){
+ if(!continuousFirstCall||!callConnected||document.hidden||!micAlive(heldMic)||heldMic.captureRetries>=1)return false;
+ heldMic.captureRetries=1;voiceHelp='';voiceTurn++;note('Восстанавливаю запись…');return true;
 }
 const canHoldMic=()=>!fastBrowserPilot&&openWithoutConfirm&&window.isSecureContext&&!!navigator.mediaDevices?.getUserMedia&&!!globalThis.MediaRecorder;
 const micAlive=session=>session?.stream?.getAudioTracks().some(track=>track.readyState==='live');
@@ -1333,7 +1351,7 @@ async function startLocalCallVoice(auto=false,handsFree=false){
  const model=auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;modelPhase='ready';return true;},()=>{modelPhase='failed';return false;}):Promise.resolve(true);
  try{
   const ready=await session.capture.ready;if(localCallTask!==session)return;
-  if(!ready){diagnostic.emit('asr_failure','local',diagnostic.elapsed(diagnosticStart),'audio-capture');localCallTask=null;state.active=false;if(sharedStream)releaseHeldMic();updateMic();showMicRecovery('Резерв не получил доступ к микрофону. Проверь разрешение в Chrome.');return;}
+  if(!ready){diagnostic.emit('asr_failure','local',diagnostic.elapsed(diagnosticStart),'audio-capture');localCallTask=null;state.active=false;session.capture.cancel();updateMic();if(sharedStream&&recoverHeldCapture())return;if(sharedStream)releaseHeldMic();showMicRecovery('Резерв не получил доступ к микрофону. Проверь разрешение в Chrome.');return;}
   session.ready=true;session.startedAt=Date.now();diagnostic.emit('mic_ready','local',diagnostic.elapsed(diagnosticStart));
   pose('listening');note(sharedStream?(reserveLoaded?'Слушаю. Просто закончи фразу.':'Слушаю. При первом звонке распознавание ещё подготавливается.'):auto?'Скажи фразу. Можно нажать «Стоп» или просто закончить говорить.':'Резерв слушает. Скажи фразу и нажми «Стоп».');
   const blob=await session.capture.result;if(localCallTask!==session)return;
@@ -1342,10 +1360,12 @@ async function startLocalCallVoice(auto=false,handsFree=false){
   if(sharedStream&&!blob?.size){
     diagnostic.emit('asr_failure','local',undefined,'empty');
    localCallTask=null;if(micAlive(heldMic)){
+    if(resumeQuietWindow())return;
     if(!recoverContinuousVoice('silent')){if(++emptyTurns>=2)heldVoiceFailure('silent');else{voiceTurn++;note('Пока не услышала фразу. Скажи ответ ещё раз.');}}
    }
    return;
   }
+  if(sharedStream&&micAlive(heldMic)&&blob?.size){heldMic.quietWindows=0;heldMic.captureRetries=0;}
   note(sharedStream&&!reserveLoaded?'Фраза записана. Загружаю распознавание…':'Распознаю фразу…');
   const refineVoice=sharedStream&&!(singlePassTone&&wasWarm)?callTone?.previewRecording?.(blob):null;
   if(!refineVoice&&auto&&!wasWarm&&blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});
@@ -1387,7 +1407,9 @@ async function startLocalCallVoice(auto=false,handsFree=false){
   note('Проверь услышанную фразу.');
  }catch{
   if(localCallTask!==session)return;
-  diagnostic.emit('asr_failure','local',diagnostic.elapsed(diagnosticStart),'failed');session.capture.cancel();localCallTask=null;state.active=false;if(sharedStream)releaseHeldMic();pose('idle');updateMic();
+  diagnostic.emit('asr_failure','local',diagnostic.elapsed(diagnosticStart),'failed');session.capture.cancel();localCallTask=null;state.active=false;pose('idle');updateMic();
+  if(sharedStream&&recoverHeldCapture())return;
+  if(sharedStream)releaseHeldMic();
   showMicRecovery('Резерв не смог обработать запись. Можно повторить или переключиться на обычный режим в настройках.');
  }
 }
@@ -1718,7 +1740,7 @@ window.PandaApprovedBridge337={
  voiceHelp:()=>voiceHelp,waitingFollowup:()=>continuousFirstCall&&!!state.followup,
  canFinishVoice:()=>!!(heldMic&&localCallTask?.ready&&state.active&&Date.now()-localCallTask.startedAt>=3200),
  finishVoice:()=>{if(heldMic&&localCallTask?.ready&&state.active)localCallTask.capture.stop();},
- retryVoice:()=>{if(!micAlive(heldMic)||!voiceHelp||localCallTask||!callConnected)return false;clearVoiceHelp();voiceTurn++;note('Готовлю микрофон…');return true;},
+ retryVoice:()=>{if(!micAlive(heldMic)||!voiceHelp||localCallTask||!callConnected)return false;clearVoiceHelp();heldMic.quietWindows=0;heldMic.captureRetries=0;voiceTurn++;note('Готовлю микрофон…');return true;},
  cancelMic:()=>{releaseHeldMic();clearVoiceHelp();stopRecognition();note('Микрофон выключен.');},
  suspendMic:()=>stopRecognition(),
  autoMic:()=>{
