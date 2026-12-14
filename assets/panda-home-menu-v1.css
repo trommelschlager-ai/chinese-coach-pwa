@@ -87,3 +87,7 @@
 #pg130 .pmn-editorial .pmn-ed-heading{margin:22px 0 0;color:#101010;font:500 clamp(26px,7.1vw,36px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.04em;outline:none}
 #pg130 .pmn-editorial .pmn-ed-heading+.pmn-ed-courses{margin-top:14px}
 @media(max-height:650px) and (max-width:649px){#pg130 .pmn-editorial .pmn-ed-heading{margin-top:15px}}
+
+/* A hint inside each full-card link, not a second interactive control. */
+#pg130 .pmn-editorial .pmn-ed-card-arrow{display:block;margin-top:10px;color:#334e62;pointer-events:none}
+#pg130 .pmn-editorial .pmn-ed-course{box-shadow:0 7px 16px #162a3b32,0 2px 5px #162a3b1a}
