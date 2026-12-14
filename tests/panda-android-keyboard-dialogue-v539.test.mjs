@@ -44,8 +44,15 @@ test('Main HTML busts stale Android CSS and JS caches',()=>{
   assert(html.includes('panda-approved-soft-v500.js?v=546'),'Keep the existing Android voice/geometry logic');
   assert(html.includes('panda-ai-approved-layout-v547.css?v=547'),'Load final approved layout on top');
   assert(html.includes('panda-ai-approved-layout-v547.js?v=547'),'Load live approved controls');
-  assert.match(html,/panda-hsk2-preview-core-v1\.mjs\?v=563/);
-  assert.match(html,/panda-hsk2-preview-ui-v1\.mjs\?v=547/);
+  const worker=source('../sw.js');
+  const shell=JSON.parse(worker.match(/const INSTALL_SHELL\s*=\s*(\[[\s\S]*?\]);/)[1]);
+  for(const [module,minVersion] of [['panda-hsk2-preview-core-v1.mjs',563],['panda-hsk2-preview-ui-v1.mjs',547]]){
+    const url=[...html.matchAll(/(?:src|href)=["'](\.\/assets\/[^"']+)["']/g)].map(m=>m[1]).find(x=>x.startsWith('./assets/'+module+'?v='));
+    assert.ok(url,'Active module must be loaded: '+module);
+    assert(Number(new URL(url,'https://example.invalid/').searchParams.get('v'))>=minVersion,'Module must not roll back: '+module);
+    assert(pack.files.includes(url),'Offline pack must contain exact active URL: '+url);
+    assert(shell.includes(url),'Install shell must contain exact active URL: '+url);
+  }
 });
 
 test('Panda and stone hold pre-keyboard pixel dimensions instead of shrinking',()=>{
@@ -75,7 +82,9 @@ test('v545 assets and SW cached together to avoid stale Android scripts',()=>{
   const pack=JSON.parse(source('../assets/offline-pack.json'));
   assert(pack.version>=545,'Panda Android fixes must not roll back');
   assert(worker.includes("const CACHE='chinese-coach-pwa-v"+pack.version+"-"),'SW and offline pack must agree');
-  for(const asset of ['panda-hsk2-preview-v506.css?v=546','panda-hsk2-preview-ui-v1.mjs?v=547','panda-approved-soft-v500.js?v=546','panda-ai-approved-layout-v547.css?v=547','panda-ai-approved-layout-v547.js?v=547']){
+  const activeUI=html.match(/panda-hsk2-preview-ui-v1\.mjs\?v=\d+(?:&rev=\d+)?/)?.[0];
+  assert.ok(activeUI,'Find active UI version');
+  for(const asset of ['panda-hsk2-preview-v506.css?v=546',activeUI,'panda-approved-soft-v500.js?v=546','panda-ai-approved-layout-v547.css?v=547','panda-ai-approved-layout-v547.js?v=547']){
     assert(html.includes(asset));
     assert(pack.files.some(f=>f.endsWith(asset)));
     assert(worker.includes(asset));
