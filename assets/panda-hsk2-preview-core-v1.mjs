@@ -282,7 +282,7 @@ function play(entry=null,retry=0,onComplete=null){
  a.onended=finished;
  a.ontimeupdate=()=>{if(valid()&&end!==null&&a.currentTime>=end-.025)finished()};
  const failed=message=>{if(!valid())return;diagnostic.emit('audio_failure','mp3',diagnostic.elapsed(diagnosticStart),'failed');stopAudio();
-  if(state.mode==='nonstop'&&state.followup){state.pendingAudioReply=replyKey;clearTimeout(followupTimer);}
+  if(state.mode==='nonstop'&&state.followup){if(continuousFirstCall)scheduleFollowup(900);else{state.pendingAudioReply=replyKey;clearTimeout(followupTimer);}}
   note(message);onComplete?.();
  };
  const retryExact=()=>{
@@ -693,7 +693,7 @@ function submit(raw){
    say(recorded.reply,true);note('Панда ответила на твой вопрос.');return;
   }
   const currentKey=normalize(state.prompt?.line?.hanzi||current()?.hanzi||current()?.panda);
-  if(/^(?:你好吗|你今天好吗|你今天怎么样|你最近怎么样|你呢)$/.test(currentKey)&&wellbeingReply(input)){
+  if((/^(?:你好吗|你今天好吗|你今天怎么样|你最近怎么样|你呢)$/.test(currentKey)||currentKey.endsWith('谢谢你呢'))&&wellbeingReply(input)){
    learner(input,null);state.turns++;askNext('neutral');return;
   }
  }
