@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c8e4fa">
+<title>Погода · Panda Go HSK 1</title>
+<style>
+*{box-sizing:border-box}
+html{background:#062239}
+body{margin:0;color:#fff;font:16px/1.26 system-ui,sans-serif}
+main{width:min(100%,460px);min-height:100dvh;margin:auto;display:grid;grid-template-rows:auto minmax(min(60vw,290px),1fr) auto auto;text-align:center;background:linear-gradient(#c8e4fa 1%,#8bbfe5 24%,#39769d 57%,#082339 86%)}
+header{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:5px;padding:max(9px,env(safe-area-inset-top)) 12px 1px;color:#142943;font-size:clamp(14px,4.5vw,22px);font-weight:800}
+header em{font-style:normal;color:#e22881}
+.back{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:50%;background:#f7fcff;color:#142943;text-decoration:none;font-size:1.55rem}
+.art{margin:0;width:100%;min-height:0;display:grid;place-items:center;overflow:hidden;container-type:size}
+.art img{display:block;width:min(100%,100cqh);height:auto;aspect-ratio:1;object-fit:contain;mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent),linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
+@container (min-height:380px){.art img{mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}}
+.content{width:100%;padding:4px clamp(14px,5vw,25px) 0}
+.cn{margin:0;font-size:clamp(2.35rem,10vw,3.45rem);font-weight:850;line-height:1}
+.py{margin:3px 0 5px;color:#a9d9f6;font-size:clamp(1.1rem,4.7vw,1.55rem);font-weight:750}
+h1{margin:0;font-size:clamp(1.9rem,7.7vw,2.65rem);line-height:1.08;font-weight:800}
+.desc{margin:10px auto 4px;font-size:clamp(.88rem,4.2vw,1.15rem);text-wrap:balance}
+details{margin:auto;max-width:390px}
+summary{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:44px;cursor:pointer;list-style:none;color:#a9d9f6;font-weight:750;font-size:clamp(.92rem,4.2vw,1.13rem)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:.5em;height:.5em;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
+details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 6px;padding:0;list-style:none}
+li{display:grid;place-content:center;padding:5px;min-height:33px;border:1px solid #aed9f64f;border-radius:10px;background:#ffffff0d;font-size:.83rem}
+.call-stage{grid-column:1/-1}
+.call-stage small{margin-top:2px;color:#a9d9f6;font-size:.74rem}
+.actions{padding:8px clamp(16px,5vw,24px) max(12px,env(safe-area-inset-bottom))}
+.start{display:grid;place-items:center;min-height:52px;padding:8px;background:linear-gradient(#fff,#e9f5ff);border-radius:999px;color:#10243d;text-decoration:none;font-size:clamp(1.2rem,5vw,1.7rem);font-weight:800;transition:transform 120ms ease,filter 120ms ease}
+.start:active{transform:scale(.975);filter:brightness(.96)}
+:focus-visible{outline:3px solid #f7a4df;outline-offset:3px}
+@media(min-height:480px){main{height:100dvh;grid-template-rows:auto minmax(0,1fr) auto auto}}
+@media(max-height:600px){.desc{margin-top:5px}.cn{font-size:2rem}.py{font-size:1rem}h1{font-size:1.65rem}.actions{padding-top:4px}ol{gap:4px}li{min-height:28px;font-size:.75rem}.start{min-height:46px}}
+@media(prefers-reduced-motion:reduce){.start{transition:none}.start:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header><a class="back" href="./hsk1-map.html?v=26121407" aria-label="К карте уроков">‹</a><span>Panda <em>Go</em> · HSK&nbsp;1 · Урок&nbsp;7</span></header>
+<figure class="art"><img src="./assets/go-hsk1-water-v1/lesson-7.webp" width="1000" height="1000" fetchpriority="high" alt="Панда под голубым зонтом смотрит на капли дождя"></figure>
+<section class="content" aria-labelledby="weather-title">
+<p class="cn" lang="zh-Hans">天气</p><p class="py" lang="zh-Latn">tiānqì</p>
+<h1 id="weather-title">Погода</h1>
+<p class="desc">Научишься рассказывать о погоде.</p>
+<details>
+<summary>Все этапы урока</summary>
+<ol aria-label="Этапы урока">
+<li>Слова о погоде</li><li>Времена года</li><li>Аудирование и диалог</li><li>Практика и проверка</li>
+<li class="call-stage"><span>Звонок с Пандой</span><small>По желанию</small></li>
+</ol>
+</details>
+</section>
+<div class="actions"><a class="start" href="./hsk1-weather-v231.html?v=26121402&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a></div>
+</main>
+</body>
+</html>

@@ -5,6 +5,8 @@
 {const p=new URLSearchParams(location.search);
 if(p.get('level')==='1'&&p.get('lesson')==='4'&&!p.has('classic')){
  location.replace('./panda-go-hsk1-weeks-cover.html');
+}else if(p.get('level')==='1'&&p.get('lesson')==='7'&&!p.has('classic')){
+ location.replace('./panda-go-hsk1-weather-cover.html?v=26121407');
 }else if(p.get('level')==='1'&&/^[123567]$/.test(p.get('lesson')||'')&&!p.has('classic')){
  document.documentElement.dataset.goHsk1Blue='';
 }else if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){

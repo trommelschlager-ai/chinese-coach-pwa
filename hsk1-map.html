@@ -93,7 +93,7 @@ const lessons=[
  ['Дни недели','星期','Назови любой день недели','go-first-approved/lesson-4-final.webp','hsk1-fourth-v214.html'],
  ['Месяцы и даты','日期','Скажи, какое сегодня число','go-hsk1-water-v1/lesson-5.webp','hsk1-fifth-v227.html'],
  ['Моя семья','家人','Расскажи о своей семье','go-hsk1-water-v1/lesson-6.webp','hsk1-family-v231.html'],
- ['Погода','天气','Поговори о погоде','go-first-approved/lesson-7-umbrella.webp','hsk1-weather-v231.html']
+ ['Погода','天气','Поговори о погоде','go-hsk1-water-v1/lesson-7.webp','hsk1-weather-v231.html']
 ];
 let completed=0,timer;
 const list=document.getElementById('lessons');
@@ -104,7 +104,7 @@ function refresh(){
   if(Number.isInteger(saved))completed=Math.max(0,Math.min(lessons.length,saved));
  }catch{}
 }
-function lessonURL(index){return navigator.onLine===false?'./'+lessons[index][4]+'?v=440':'./panda-go-lesson-cover.html?v=26121406&level=1&lesson='+(index+1)}
+function lessonURL(index){if(index===6&&navigator.onLine!==false)return './panda-go-hsk1-weather-cover.html?v=26121407';return navigator.onLine===false?'./'+lessons[index][4]+'?v=440':'./panda-go-lesson-cover.html?v=26121407&level=1&lesson='+(index+1)}
 function render(){
  refresh();
  list.innerHTML=lessons.map(([title,zh,description,art],index)=>{
