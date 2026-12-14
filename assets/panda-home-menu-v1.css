@@ -56,7 +56,8 @@
 @media(min-width:650px){.pmn-ed-courses{grid-template-columns:repeat(2,minmax(0,1fr))}.pmn-ed-course{min-height:223px}}
 .pmn-editorial .pmn-ed-top{height:52px;min-height:52px;padding:0 12px;border:1px solid #d9ddd9}
 .pmn-editorial .pmn-editorial-nav.pmn-open{letter-spacing:.09em;text-transform:uppercase;font-size:11px;gap:6px}
-#pg130 .pmn-editorial .pmn-editorial-more.pmn-open{display:flex;min-height:44px;width:100%;margin-top:10px;border-bottom:1px solid #dce0db;padding:0 2px;align-items:center;justify-content:space-between;color:#3c4843;font:400 12px/1.25 system-ui,sans-serif;text-transform:none}
+#pg130 .pmn-editorial .pmn-editorial-more.pmn-open{display:flex;min-height:52px;width:100%;margin-top:10px;border-bottom:1px solid #dce0db;padding:4px 2px;gap:12px;align-items:center;justify-content:space-between;text-align:left;color:#3c4843;font:500 clamp(15px,4.4vw,18px)/1.25 system-ui,sans-serif;letter-spacing:0;text-transform:none}
+#pg130 .pmn-editorial .pmn-editorial-more>svg{flex:none;width:16px;height:16px}
 .pmn-editorial .pmn-ed-course:after{pointer-events:none}
 .pmn-editorial .pmn-ed-course .pmn-ed-picture{width:48%}
 .pmn-editorial .pmn-ed-street .pmn-ed-picture{object-position:50% 50%}
