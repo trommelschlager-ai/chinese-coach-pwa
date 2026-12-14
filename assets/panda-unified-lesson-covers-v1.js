@@ -270,8 +270,8 @@ if(cfg.type==='street'&&cfg.level===2&&[3,10].includes(cfg.number))style.textCon
 .ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art::before{display:none}
 .ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art img{width:100%;object-fit:cover;object-position:50% 0%;mask-image:none}
 @container (min-aspect-ratio:1/1){.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art img{padding-top:35px;object-fit:contain;object-position:50% 0%}}
+.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-copy details{padding:0;margin:0 auto;background:none;border:0;box-shadow:none}
 @media(max-height:650px){
- .ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-copy details{padding:0;margin:0 auto;background:none;border:0;box-shadow:none}
  .ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-copy summary{min-height:34px}
  .ss2-wrap.ss2-clear-portrait[data-lesson="3"] details[open] .ss2-stages button{min-height:24px}
 }
