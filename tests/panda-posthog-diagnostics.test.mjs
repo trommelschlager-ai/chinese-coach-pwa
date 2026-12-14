@@ -27,3 +27,14 @@ test('event cap limits volume',async()=>{
  for(let i=0;i<205;i++){d.emit('ready','ui',10);await settle();}
  assert.equal(calls,200);
 });
+
+test('recognize current work in both natural word orders without changing meaning',async()=>{
+ const {respondToNaturalStatement}=await import('../assets/panda-natural-statements-v552.mjs');
+ for(const input of ['现在我在工作','我现在在工作','我正在工作','我现在正在工作','我在工作']){
+  const response=respondToNaturalStatement(input);
+  assert.equal(response.spoken.known,true);
+  assert.equal(response.domain,'work');
+  assert.equal(response.reply.hanzi,'你今天忙吗？');
+  assert.equal(response.spoken.toneVerified,false);
+ }
+});
