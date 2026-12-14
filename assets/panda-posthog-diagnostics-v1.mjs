@@ -1,7 +1,7 @@
 // Opt-in, personless technical telemetry. No SDK, cookies, replay or raw speech.
 const EVENT='panda_voice_diagnostic';
-const stages=new Set(['ready','mic_start','mic_ready','speech_end','asr_result','asr_failure','audio_start','audio_playing','audio_wait','audio_end','audio_failure','audio_turn_end']);
-const engines=new Set(['browser','local','mp3','classic','ui']);
+const stages=new Set(['ready','mic_start','mic_ready','speech_end','asr_result','asr_failure','audio_start','audio_playing','audio_wait','audio_end','audio_failure','audio_turn_end','tone_start','tone_ready','tone_failure','tone_cancelled']);
+const engines=new Set(['browser','local','mp3','classic','ui','tone_raw','tone_syllables']);
 const reasons=new Set(['not-allowed','service-not-allowed','network','no-speech','audio-capture','language-not-supported','aborted','empty','timeout','failed','missing','unknown']);
 export function createDiagnostics({token='',enabled=false,mode='chat',send=globalThis.fetch?.bind(globalThis),now=()=>performance.now(),id=()=>globalThis.crypto.randomUUID()}={}){
  let visit='',count=0,pending=0;
