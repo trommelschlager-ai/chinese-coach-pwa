@@ -1254,6 +1254,11 @@ async function startLocalCallVoice(auto=false,handsFree=false){
     diagnostic.emit(text?'asr_result':'asr_failure','local',diagnostic.elapsed(diagnosticSpeechEnd),text?undefined:limitHit?'timeout':asrFailed?'failed':'empty');
    if(!text){
     if(sharedStream&&micAlive(heldMic)){
+     if(continuousFirstCall&&state.prompt?.line===studyWhyQuestion&&modelPhase==='ready'&&!asrFailed&&!limitHit&&emptyTurns===0){
+      emptyTurns=1;voiceTurn++;
+      note('Не расслышала причину. Повтори, пожалуйста.');
+      playCallLine(null,'unheard');return;
+     }
      if(modelPhase==='failed'||asrFailed)heldVoiceFailure('failed');
      else if(limitHit)heldVoiceFailure(modelPhase==='loading'?'loading':'timeout');
      else heldVoiceFailure('empty');
