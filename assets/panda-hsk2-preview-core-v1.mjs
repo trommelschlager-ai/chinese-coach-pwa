@@ -521,6 +521,17 @@ function askFirstCallContext(line){
  state.questions.push(line.hanzi);if(state.questions.length>50)state.questions.shift();
  say(line,true,null,'neutral');note('Продолжаем разговор. Ответь на вопрос.');return true;
 }
+// Keep the heard transcript unchanged; an ambiguous answer must get an audible
+// clarification instead of falling through to a text-only response.
+function clarifyFirstCall(prompt,message){
+ if(!continuousFirstCall||!callConnected||state.mode!=='nonstop')return false;
+ if(prompt&&/[？?]$/.test(prompt.hanzi||prompt.panda||'')&&(lookupPandaVoiceClip(prompt.hanzi||prompt.panda)||lookupPandaVoiceClip(prompt.audioKey))){
+  state.awaitQuestion=false;state.prompt={line:prompt};
+  say(prompt,true,null,'neutral');
+ }else playCallLine(null,'unheard');
+ note(message||'Не расслышала ответ. Повтори, пожалуйста.');
+ return true;
+}
 function continueFirstCallAfterRound(){
  if(!continuousFirstCall||!callConnected)return false;
  // Finish the short exercise without finishing the active phone call.
@@ -751,6 +762,12 @@ function submit(raw){
   const s=normalize(input);
   if(/^(?:是(?:的)?|不是|不|对|(?:我)?(?:不是)?(?:每天(?:都)?(?:学|学习)(?:中文)?|不是每天都学)|(?:我)?不(?:是)?每天(?:都)?(?:学|学习)(?:中文)?|(?:我)?(?:有时(?:候)?|经常|偶尔)(?:学(?:习)?(?:中文)?)?)$/u.test(s)){
    learner(input,null);state.turns++;askNext('neutral');return;
+  }
+  // Today is not the same as every day; don't silently fix a homophone.
+  if(/^(?:今天我|我今天)(?:正在|在)?(?:学|学习)(?:中文|中间)$/u.test(s)){
+   learner(input,null);
+   clarifyFirstCall(studyDailyQuestion,'Уточни, пожалуйста: ты учишь китайский каждый день?');
+   return;
   }
  }
  // Exact reviewed present-progressive statements must bypass generic short-chat
@@ -1104,8 +1121,8 @@ function submit(raw){
      history:state.history.slice(-60),catalog:topicCatalogGroups(),lookupAudio:lookupPandaVoiceClip
     });
   learner(input,result.spoken||analyzeLearner(input,state.allowed,state.prompt?.line,curriculum));
-  if(result.kind==='empty'){note(result.message);return}
-  if(result.kind==='correction'){recordCorrection(input,result.spoken);pose('retry');note(result.message);render();return}
+  if(result.kind==='empty'){if(!clarifyFirstCall(activePrompt,result.message))note(result.message);return}
+  if(result.kind==='correction'){recordCorrection(input,result.spoken);pose('retry');note(result.message);render();if(continuousFirstCall&&callConnected)playCallLine(null,'unheard');return}
   if(result.reply){
    // Decide completion before drawing Panda's reply. The translated learner
    // date already appears in chat, so the Panda can acknowledge the exercise.
@@ -1176,7 +1193,7 @@ function submit(raw){
     result.message||'Продолжай или нажми «Ещё вопрос».');
    if(state.confidence!==null&&state.confidence<.65){cancelFollowup();note('Распознано неуверенно. Проверь текст в истории и повтори при необходимости.');}return;
   }
-  note(result.message);render();return;
+  if(!clarifyFirstCall(activePrompt,result.message)){note(result.message);render();}return;
  }
  const shortLine=conversation.lines[state.step];
  if(!state.done&&shortLine&&previous?.who==='panda'&&normalizeAnswer(previous.hanzi)===normalizeAnswer(shortLine.panda)){
