@@ -18,7 +18,11 @@ for(const file of new Set(allow)){
  const dest=path.join(pub,file);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(file,dest);
 }
 for(const name of ['panda-voice-pilot.html','assets/panda-hsk2-preview-core-v1.mjs','assets/panda-ai-call-pilot-v1.mjs','assets/panda-ai-call-tone-targets-v1.mjs','assets/panda-ai-call-tone-capture-v1.mjs','assets/panda-ai-call-tone-worker-v1.mjs','assets/panda-posthog-diagnostics-v1.mjs'])if(!fs.existsSync(path.join(pub,name)))throw Error('Missing required asset: '+name);
-const html=fs.readFileSync(path.join(pub,'panda-voice-pilot.html'),'utf8');
+// The diagnostic page references an old personal voice index. Exclude both
+// that index and its audio from the external tester version.
+const entry=path.join(pub,'panda-voice-pilot.html');
+const html=fs.readFileSync(entry,'utf8').replace(/<script\s+src=["']\.\/assets\/hsk2-user-voice\/phrase-index-v332\.js[^"']*["']\s*><\/script>/gi,'');
+fs.writeFileSync(entry,html);
 for(const match of html.matchAll(/(?:src|href)=["']\.\/(assets\/[^"'?#]+)(?:[?#][^"']*)?["']/g)){
  if(!fs.existsSync(path.join(pub,match[1])))throw Error('Missing HTML dependency: '+match[1]);
 }
