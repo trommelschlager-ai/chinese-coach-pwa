@@ -271,6 +271,12 @@ if(cfg.type==='street'&&cfg.level===1&&cfg.number>1)style.textContent+=`
  .ss2-wrap[data-level="1"] .ss2-back{width:36px;height:36px}
 }
 `;
+if(cfg.type==='street'&&cfg.level===1&&[2,5].includes(cfg.number))style.textContent+=`
+.ss2-wrap[data-level="1"] .ss2-art img{object-position:50% 0}
+.ss2-wrap[data-level="1"] .ss2-header{top:max(5px,env(safe-area-inset-top));align-items:start;grid-template-columns:36px minmax(0,1fr) 36px}
+.ss2-wrap[data-level="1"] .ss2-header>span{padding:3px 8px;font-size:clamp(11px,3.53vw,15px);line-height:1.16}
+.ss2-wrap[data-level="1"] .ss2-back{width:36px;height:36px}
+`;
 if(cfg.type==='street'&&cfg.level===2&&[2,3].includes(cfg.number))style.textContent+=`
 .ss2-wrap.puc-r1 .ss2-copy>details{padding:0;margin:0 auto;background:none;border:0;box-shadow:none}
 `;
