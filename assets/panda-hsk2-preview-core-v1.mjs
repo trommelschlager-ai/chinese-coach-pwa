@@ -465,12 +465,21 @@ function initLesson(id){
  $('knowledge-answer').textContent='';$('message').value='';note('');
  if(state.dayMode){state.mode='nonstop';state.dayStep=0;state.dayDone=false;$('back-link').href=dayReturnHref();$('allowed-topics').textContent='Практика Мой день: вопросы ограничены словами, которые ученик уже прошёл в курсе 2.';askNext();}else if(state.mode==='nonstop')askNext();else say(conversation.lines[0],false);
 }
+// Contextual continuation for the first call, using existing recorded questions.
+const studyQuestion={hanzi:'你学习中文吗？',pinyin:'Nǐ xuéxí Zhōngwén ma?',ru:'Ты изучаешь китайский?',lesson:1,audioKey:'你学习中文吗',accepted:['是','是的','我学中文','我学习中文','学中文','学习中文','我在学中文','我在学习中文','我不学中文','我不学习中文','不学','不是'],options:[],instruction:'Ответь, изучаешь ли ты китайский.'};
+const studyWhyQuestion={hanzi:'你为什么学习中文？',pinyin:'Nǐ wèishénme xuéxí Zhōngwén?',ru:'Почему ты изучаешь китайский?',lesson:1,audioKey:'你为什么学习中文',accepted:['因为我喜欢中文','我喜欢中文','喜欢中文'],options:[],instruction:'Расскажи, почему ты учишь китайский.'};
+function askFirstCallContext(line){
+ if(!lookupPandaVoiceClip(line.hanzi)&&!lookupPandaVoiceClip(line.audioKey))return false;
+ state.done=false;state.awaitQuestion=false;state.prompt={line};state.topic=1;
+ state.questions.push(line.hanzi);if(state.questions.length>50)state.questions.shift();
+ say(line,true,null,'neutral');note('Продолжаем разговор. Ответь на вопрос.');return true;
+}
 function continueFirstCallAfterRound(){
  if(!continuousFirstCall||!callConnected)return false;
  // Finish the short exercise without finishing the active phone call.
  state.done=false;state.mode='nonstop';state.prompt=null;state.awaitQuestion=false;
  state.questions=[...new Set([...state.questions,...state.history.filter(x=>x.who==='panda'&&/[？?]$/.test(x.hanzi||'')).map(x=>x.hanzi)])].slice(-50);
- askNext('correct');
+ if(!askFirstCallContext(studyQuestion))askNext('correct');
  return true;
 }
 function askNext(callKind=null){
@@ -488,7 +497,7 @@ function askNext(callKind=null){
  const profile={...state.profile,unlocked:state.allowed};
  let selected=pickCoursePrompt(selectedTopic,curriculum,state.questions,new Date(),profile);
  if(continuousFirstCall&&state.mode==='nonstop'){
-  const pool=coursePromptBank(selectedTopic,curriculum,new Date(),profile).filter(q=>/[？?]$/.test(q.hanzi||'')&&lookupPandaVoiceClip(q.hanzi));
+  const pool=coursePromptBank(selectedTopic,curriculum,new Date(),profile).filter(q=>/[？?]$/.test(q.hanzi||'')&&normalize(q.hanzi)!=='你呢'&&lookupPandaVoiceClip(q.hanzi));
   const seen=q=>state.questions.some(x=>normalize(x)===normalize(q.hanzi));
   selected=pool.find(q=>!seen(q))||pool.slice().sort((a,b)=>state.questions.findLastIndex(x=>normalize(x)===normalize(a.hanzi))-state.questions.findLastIndex(x=>normalize(x)===normalize(b.hanzi)))[0]||selected;
  }
@@ -957,6 +966,18 @@ function submit(raw){
  }
  if(state.mode==='nonstop'){
   const activePrompt=state.awaitQuestion?null:state.prompt?.line;
+  if(continuousFirstCall&&callConnected&&activePrompt===studyQuestion){
+   const key=normalize(input);
+   if(/^(?:是(?:的)?|(?:我)?(?:正在|在)?(?:学|学习)中文)$/.test(key)&&lookupPandaVoiceClip(studyWhyQuestion.audioKey)){
+    learner(input,null);happy();askFirstCallContext(studyWhyQuestion);return;
+   }
+   if(/^(?:不(?:学|学习)(?:中文)?|我不(?:学|学习)中文|不是)$/.test(key)){
+    learner(input,null);askNext('neutral');return;
+   }
+  }
+  if(continuousFirstCall&&callConnected&&activePrompt===studyWhyQuestion&&/^(?:因为)?(?:我)?喜欢中文$/.test(normalize(input))){
+   learner(input,null);happy();askNext('neutral');return;
+  }
    const rawResult=explainPandaAnswer441(input,{prompt:activePrompt,confidence:state.confidence})||correctPandaGrammarV2(input,{prompt:activePrompt,confidence:state.confidence})||correctCommonPhrase(input)||interpretWorkReply(input,{prompt:activePrompt})||answerLive(input,{allowed:state.allowed,topic:lesson(),prompt:activePrompt,curriculum,date:new Date(),turn:state.turns,profile:{...state.profile,recentQuestions:state.questions.slice(-40)}});
    const familyResult=continueFamilyAfterAnswer({
     input,activePrompt,
@@ -1043,6 +1064,7 @@ function submit(raw){
      questions:state.questions.slice(-40),history:state.history.slice(-60),
      catalog:topicCatalogGroups(),lookupAudio:lookupPandaVoiceClip
     });
+   if(continuousFirstCall&&callConnected&&normalize(followup?.hanzi)==='你呢')followup=null;
    if(followup){state.followup=followup;scheduleFollowup(Math.max(4500,Math.min(7000,(result.reply.pinyin?.length||50)*65)));render();}
    note(completedCalendarRound?closingSummary:
     followup?.intent==='relative-age'?'Панда запомнила твою реплику о семье и задаст уточняющий вопрос.':
