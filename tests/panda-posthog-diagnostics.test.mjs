@@ -304,3 +304,32 @@ test('ambiguous daily-study answer gets a spoken clarification without changing 
  }
  assert.match(core,/if\(!clarifyFirstCall\(activePrompt,result\.message\)\)\{note\(result\.message\);render\(\);\}/);
 });
+
+test('short syllables retain real pitch without manufactured contour or grade',async()=>{
+ const {callSyllableTrace,callToneResult,callToneTarget}=await import('../assets/panda-ai-call-tone-targets-v1.mjs');
+ const p=[{t:.1,hz:180},{t:.11,hz:183},{t:.12,hz:184},{t:.13,hz:186},{t:.20,hz:192,break:true},{t:.21,hz:194}];
+ const trace=callSyllableTrace(p,.09,.25);
+ assert.ok(trace);assert.equal(trace.filter(x=>x[1]!==null).length,p.length);
+ assert.ok(trace.some(x=>x[1]===null));
+ assert.equal(callSyllableTrace(p.slice(0,2),.09,.25),null);
+ assert.equal(callSyllableTrace([{t:.1,hz:180},{t:.16,hz:180},{t:.22,hz:180}],.09,.25),null);
+ const target=callToneTarget('是');
+ const out=callToneResult(target,{status:'candidate',points:p,syllables:[{token:'是',start:.09,end:.25,contour:null}]});
+ assert.equal(out.status,'measured');assert.equal(out.syllables[0].shape,null);
+ assert.equal(out.syllables[0].grade,'uncertain');assert.deepEqual(out.syllables[0].trace,trace);
+ assert.equal(callToneResult(target,{status:'insufficient-boundary-evidence',points:p,syllables:[]}).syllables[0].trace,null);
+});
+test('short measured trace stays on its own transcript and never red',async()=>{
+ const fs=await import('node:fs'),vm=await import('node:vm');
+ const {callToneTarget}=await import('../assets/panda-ai-call-tone-targets-v1.mjs');
+ const source=fs.readFileSync(new URL('../assets/panda-ai-call-pilot-v1.mjs',import.meta.url),'utf8');
+ const start=source.indexOf('  const measured=result.status',source.indexOf('function renderFirstLessonToneComparison'));
+ const end=source.indexOf('  const appendSeparate=',start);assert.ok(start>0&&end>start);
+ for(const heard of ['是','你好']){
+  const trace=[[.1,0],[.2,1],[.3,2],[.5,null],[.6,1]];
+  const context={result:{status:'measured',phrase:'是',syllables:[{han:'是',shape:null,trace,grade:'error'}],pitch:[[0,0],[.5,1],[1,2]]},heard,active:false,built:callToneTarget('是'),lastVerifiedGuide:null,replyKey:x=>String(x??''),comparisonTarget:callToneTarget};
+  const out=vm.runInNewContext(source.slice(start,end)+'\n;({matching,measuredSyllables,hasGaps})',context);
+  assert.equal(out.matching,heard==='是');
+  if(heard==='是'){assert.equal(out.measuredSyllables[0].grade,'uncertain');assert.equal(out.hasGaps,true);}
+ }
+});
