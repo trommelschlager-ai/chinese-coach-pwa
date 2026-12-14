@@ -19,7 +19,7 @@
 <header class="pmn-ed-top">
 <button type="button" class="pmn-editorial-nav pmn-open" data-menu-toggle="open" aria-controls="panda-main-menu" aria-expanded="false"><span aria-hidden="true">☰</span> Меню</button><span class="pmn-ed-logo">Panda <em>Go</em></span>
 <a class="pmn-ed-profile" href="./panda-shared-profile-settings.html" aria-label="Профиль"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="7" r="3.2"/><path d="M5.2 20v-2a5 5 0 0 1 5-5h3.6a5 5 0 0 1 5 5v2"/></svg></a></header>
-<section class="pmn-ed-hero"><img class="pmn-ed-hero-landscape" src="./assets/panda-editorial-v1/lake-new.webp" alt=""><div><span class="pmn-ed-kicker">Китайский язык</span><h1>Выбери свой курс</h1></div></section>
+<h1 class="pmn-ed-heading">Выбери свой курс</h1>
 <section class="pmn-ed-courses" aria-label="Два курса">
 <a class="pmn-ed-course pmn-ed-go" href="./panda-go-levels.html">
 <img class="pmn-ed-picture" src="./assets/panda-editorial-v1/panda-go-umbrella-hd.webp" alt=""><div><span class="pmn-ed-kicker">Основной курс</span><h2>Panda <em>Go</em></h2><p>Китайский с нуля</p></div></a>
