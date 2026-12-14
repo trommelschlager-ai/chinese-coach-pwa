@@ -187,9 +187,9 @@ const streetDayCard=a=>{
  const brand=dom('span',null,'Panda ');brand.append(dom('em',null,'Street'),document.createTextNode(' · HSK 2 · Урок '+a.number));
  head.append(back,brand);
  const artPath='./street-hsk2-day-v1/lesson-'+a.number;
- const newScene=[4,8,9].includes(a.number);
- const illustration=dom('figure','ss2-art'),photo=art(url(artPath+(newScene?'-scene-v2':'')+'.webp'),a.alt||'Панда Стрит');
- const fallbacks=newScene?[url(artPath+'.webp'),a.src]:[a.src];
+ const sceneVersion=[4,8].includes(a.number)?3:a.number===9?2:0;
+ const illustration=dom('figure','ss2-art'),photo=art(url(artPath+(sceneVersion?'-scene-v'+sceneVersion:'')+'.webp'),a.alt||'Панда Стрит');
+ const fallbacks=[...(sceneVersion===3?[url(artPath+'-scene-v2.webp')]:[]),...(sceneVersion?[url(artPath+'.webp')]:[]),a.src];
  photo.fetchPriority='high';photo.addEventListener('error',()=>{const next=fallbacks.shift();if(next)photo.src=next;});illustration.append(photo);
  const copy=dom('section','ss2-copy');
  if(a.hanzi){const zh=dom('p','ss2-cn'+(a.hanzi.length>=8?' ss2-cn-long':''),a.hanzi);zh.lang='zh-Hans';copy.append(zh);}
