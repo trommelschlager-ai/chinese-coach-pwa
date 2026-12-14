@@ -19,6 +19,23 @@ const rows=[
  ["早上好",["zǎo","shang","hǎo"],[3,0,3],[3,0,3]],["中午好",["zhōng","wǔ","hǎo"],[1,3,3],[1,2,3]],["下午好",["xià","wǔ","hǎo"],[4,3,3],[4,2,3]],["晚上好",["wǎn","shang","hǎo"],[3,0,3],[3,0,3]],["你好",["nǐ","hǎo"],[3,3],[2,3]],["我很好",["wǒ","hěn","hǎo"],[3,3,3],[null,2,3]],["我是学生",["wǒ","shì","xué","sheng"],[3,4,2,0],[3,4,2,0]]];
 // Fixed lesson phrases include only manually reviewed readings; other phrases fall back
 // to the actual voice contour without any invented target tones or boundaries.
+const studyRows=[
+ ["是",["shì"],[4],[4]],
+ ["是的",["shì","de"],[4,0],[4,0]],
+ ["不是",["bú","shì"],[4,4],[2,4]],
+ ["我学中文",["wǒ","xué","zhōng","wén"],[3,2,1,2],[3,2,1,2]],
+ ["我学习中文",["wǒ","xué","xí","zhōng","wén"],[3,2,2,1,2],[3,2,2,1,2]],
+ ["我在学中文",["wǒ","zài","xué","zhōng","wén"],[3,4,2,1,2],[3,4,2,1,2]],
+ ["因为我喜欢中文",["yīn","wèi","wǒ","xǐ","huan","zhōng","wén"],[1,4,3,3,0,1,2],[1,4,2,3,0,1,2]],
+ ["我喜欢中文",["wǒ","xǐ","huan","zhōng","wén"],[3,3,0,1,2],[2,3,0,1,2]],
+ ["我想去中国",["wǒ","xiǎng","qù","zhōng","guó"],[3,3,4,1,2],[2,3,4,1,2]],
+ ["为了工作",["wèi","le","gōng","zuò"],[4,0,1,4],[4,0,1,4]],
+ ["我喜欢中国文化",["wǒ","xǐ","huan","zhōng","guó","wén","huà"],[3,3,0,1,2,2,4],[2,3,0,1,2,2,4]],
+ ["我不知道",["wǒ","bù","zhī","dào"],[3,4,1,4],[3,4,1,4]],
+ ["我每天学中文",["wǒ","měi","tiān","xué","zhōng","wén"],[3,3,1,2,1,2],[2,3,1,2,1,2]],
+ ["我每天学习中文",["wǒ","měi","tiān","xué","xí","zhōng","wén"],[3,3,1,2,2,1,2],[2,3,1,2,2,1,2]],
+ ["我不是每天都学",["wǒ","bú","shì","měi","tiān","dōu","xué"],[3,4,4,3,1,1,2],[3,2,4,3,1,1,2]]
+];
 const dayRows=[
  ["我早上刷牙",["wǒ","zǎo","shang","shuā","yá"],[3,3,0,1,2],[null,3,0,1,2]],
  ["我早上洗脸",["wǒ","zǎo","shang","xǐ","liǎn"],[3,3,0,3,3],[null,3,0,2,3]],
@@ -31,7 +48,7 @@ const dayRows=[
 ];
 export function callToneTarget(text,{fallback=false}={}){
  const zh=String(text??'').normalize('NFC').replace(/[\p{P}\s]/gu,'');
- const row=rows.concat(dayRows).find(x=>x[0]===zh);
+ const row=rows.concat(dayRows,studyRows).find(x=>x[0]===zh);
  if(!row)return fallback&&zh.length<=72?{zh,syllables:[],rawOnly:true}:null;
  return {zh,syllables:Array.from(zh,(han,i)=>({han,py:row[1][i],lexical:row[2][i],expected:row[3][i]}))};
 }
