@@ -43,7 +43,7 @@ import {enrichConversation430} from './panda-conversation-memory-v430.mjs?v=430'
 import {enrichTopics431} from './panda-topic-memory-v431.mjs?v=431';
 import {mergePandaFacts435,refineFollowup435} from './panda-natural-memory-v435.mjs?v=435';
 import {readSharedPandaProfile,saveSharedPandaProfile} from './panda-cross-character-memory-v1.mjs';
-import {pageDiagnostics} from './panda-posthog-diagnostics-v1.mjs';
+
 const $=id=>document.getElementById(id);
 const storage=(()=>{try{return localStorage}catch{return null}})();
 const curriculum=window.PANDA_HSK1_FOUNDATIONS||[];
@@ -53,7 +53,16 @@ const dayLaunch=dayParams.get('practice')==='day';
 const gardenChat=location.pathname.endsWith('/panda-voice-pilot.html')&&dayParams.get('call')!=='1'&&!['scenario','practice','from'].some(k=>dayParams.has(k))&&dayParams.get('garden')!=='0';
 const lessonCall=resolveLessonCall(location.search);
 const callPilot=!!lessonCall;
-const diagnostic=pageDiagnostics(callPilot?'call':'chat');
+// Diagnostic transport is optional and must never block core startup or offline use.
+const diagnostic=(()=>{
+ const mark=()=>{try{return performance.now()}catch{return NaN}};
+ let target=null,queue=[];
+ const enabled=globalThis.PANDA_DIAGNOSTICS?.enabled===true&&typeof globalThis.PANDA_DIAGNOSTICS?.projectToken==='string'&&!!globalThis.PANDA_DIAGNOSTICS.projectToken;
+ if(enabled)import('./panda-posthog-diagnostics-v1.mjs').then(({pageDiagnostics})=>{
+  target=pageDiagnostics(callPilot?'call':'chat');for(const event of queue)target.emit(...event);queue=[];
+ }).catch(()=>{queue=[];});
+ return {mark,elapsed:start=>mark()-start,emit:(...event)=>{if(target)target.emit(...event);else if(enabled&&queue.length<16)queue.push(event)}};
+})();
 const noviceCall=lessonCall?.level===1;
 const openWithoutConfirm=callPilot&&location.pathname.endsWith('/panda-voice-pilot.html');
 let callIntro='',introTimer=0,lessonOpening=null,voiceTurn=0;
