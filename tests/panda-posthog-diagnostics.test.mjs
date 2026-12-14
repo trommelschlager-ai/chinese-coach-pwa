@@ -13,7 +13,7 @@ test('only allowlisted fields and anonymous visit are sent',async()=>{
  d.emit('asr_result','browser',123.4,'私人文本');d.emit('私人文本','browser',1);d.emit('ready','私人文本',1);
  await settle();assert.equal(calls.length,1);
  const {url,opts}=calls[0];assert.equal(url,'https://eu.i.posthog.com/i/v0/e');assert.equal(opts.credentials,'omit');assert.equal(opts.referrerPolicy,'no-referrer');
- assert.deepEqual(JSON.parse(opts.body),{api_key:'test',distinct_id:'test-visit',event:'panda_voice_diagnostic',properties:{$process_person_profile:false,stage:'asr_result',engine:'browser',surface:'call',duration_ms:123,reason:'unknown'}});
+ assert.deepEqual(JSON.parse(opts.body),{api_key:'test',distinct_id:'test-visit',event:'panda_voice_diagnostic',properties:{$process_person_profile:false,$geoip_disable:true,stage:'asr_result',engine:'browser',surface:'call',duration_ms:123,reason:'unknown'}});
  assert.equal(d.elapsed(75),25);
 });
 test('network failures never propagate and concurrent events are bounded',async()=>{
