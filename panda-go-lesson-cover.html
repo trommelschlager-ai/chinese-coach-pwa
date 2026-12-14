@@ -48,6 +48,26 @@ body :is(#go-first-approved,#go-second-approved,.go-more-page)[data-cover-standa
 #go-first-approved .gf-welcome-help{position:absolute;inset:auto 8px 52px;padding:5px;background:#28164dda;color:#fff;text-align:center;font-size:12px}
 #go-first-approved .gf-welcome-help a{color:inherit}
 </style>
+<style id="go-hsk1-fit-lesson-3-4">
+/* Reuse the closed-cover spacer for the original numbers and calendar scenes. */
+@media (max-width:620px) and (min-height:480px){
+  .puc-r1[data-theme="go"]:is([data-lesson="3"],[data-lesson="4"]) .puc-r1-main:not(:has(.puc-r1-details[open])){
+    height:100dvh;
+    grid-template-rows:auto auto minmax(65px,1fr) auto auto;
+  }
+  .puc-r1[data-theme="go"]:is([data-lesson="3"],[data-lesson="4"]) .puc-r1-main:not(:has(.puc-r1-details[open])) .puc-r1-art{
+    height:auto;
+    min-height:0;
+    align-self:stretch;
+  }
+  .puc-r1[data-theme="go"]:is([data-lesson="3"],[data-lesson="4"]) .puc-r1-art img{position:absolute;inset:0;object-position:35% 0%!important}
+  .puc-r1[data-theme="go"]:is([data-lesson="3"],[data-lesson="4"]) .puc-r1-art img{
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 8px,#000 92%,transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,#000 8px,#000 92%,transparent 100%);
+  }
+  .puc-r1[data-theme="go"]:is([data-lesson="3"],[data-lesson="4"]) .puc-r1-art::after{display:none}
+}
+</style>
 </head>
 <body>
 <main id="go-first-approved" class="go-first-page go-more-page" data-shadow="soft" data-cover-standard hidden>
