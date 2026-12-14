@@ -26,7 +26,22 @@ export async function prepareBeginnerReserve(){
  })().catch(e=>{preparation=null;throw e;});
  return preparation;
 }
-export async function transcribeBeginnerReserve(blob){
+// Trim only quiet edges for short conversational responses; retain the original
+// recording for acoustic tone analysis. Never invent text from the expected reply.
+export function trimShortReplySilence(samples,rate){
+ if(!(samples instanceof Float32Array)||!Number.isFinite(rate)||rate<8000)return samples;
+ const hop=Math.round(rate*.02),frames=[];
+ for(let i=0;i+hop<=samples.length;i+=hop){let e=0;for(let j=i;j<i+hop;j++)e+=samples[j]*samples[j];frames.push(Math.sqrt(e/hop));}
+ if(!frames.length)return samples;
+ const peak=Math.max(...frames),gate=Math.max(.0014,peak*.075);
+ const first=frames.findIndex((v,i)=>v>=gate&&frames[i+1]>=gate);
+ const last=frames.findLastIndex((v,i)=>v>=gate&&frames[i-1]>=gate);
+ if(first<0||last<=first)return samples;
+ const margin=Math.round(rate*.24),start=Math.max(0,first*hop-margin),end=Math.min(samples.length,(last+1)*hop+margin);
+ if(end-start<rate*.3||samples.length-(end-start)<rate*.5)return samples;
+ return samples.slice(start,end);
+}
+export async function transcribeBeginnerReserve(blob,{trimShortReply=false}={}){
  if(!engine||!blob?.size)return '';
  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!X)throw Error('offline-audio-unavailable');
  const decoded=await new X(1,1,16000).decodeAudioData(await blob.arrayBuffer());
@@ -35,7 +50,8 @@ export async function transcribeBeginnerReserve(blob){
  for(const x of samples){energy+=x*x;peak=Math.max(peak,Math.abs(x))}
  // Reject digital silence and severely attenuated noise, not low-confidence pronunciation.
  if(Math.sqrt(energy/samples.length)<.0014||peak<.008)return '';
- const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
+ const input=trimShortReply?trimShortReplySilence(samples,decoded.sampleRate):samples;
+ const result=await engine.transcribeLocalChinese(input,decoded.sampleRate);
  return localTranscript(result.text);
 }
 export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedStream=null,sharedContext=null,voiceFloor=.007}={}){
