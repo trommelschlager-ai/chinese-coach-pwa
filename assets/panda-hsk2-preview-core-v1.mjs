@@ -606,6 +606,15 @@ function submit(raw){
   note('');if(ack)introSpeech(ack,finishCallIntro);else finishCallIntro();return;
  }
  if(lessonRound){submitLessonRound(input);return;}
+ // Exact reviewed present-progressive statements must bypass generic short-chat
+ // and semantic fallback; never intercept an assessed lesson or pending correction.
+ if(gardenChat&&!state.dayMode&&!state.fullAnswer&&/^(?:(?:我现在|现在我)(?:正在|在)?|我(?:正在|在))工作$/u.test(normalize(input))){
+  const known=respondToNaturalStatement(input);
+  if(known?.spoken?.known){
+   friendlyStage=null;state.naturalAwaiting=known.next;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
+   learner(input,known.spoken);say(known.reply,!!lookupPandaVoiceClip(known.reply.hanzi));note(known.message);return;
+  }
+ }
  // Explicitly enabled private memory may answer exact reviewed inputs in free
  // HSK2 chat only. No asynchronous interception of mic/lesson turns, fuzzy
  // matching, or changes to the approved audio registry.
