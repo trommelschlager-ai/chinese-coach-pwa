@@ -96,3 +96,29 @@ test('first-call wellbeing response advances to recorded next question without w
   assert.deepEqual(events,[['intro_accepted','ui']]);
  }
 });
+
+test('study answers have their own reviewed tone references, not the previous reply',async()=>{
+ const {callToneTarget}=await import('../assets/panda-ai-call-tone-targets-v1.mjs');
+ for(const text of ['是','我学习中文','因为我喜欢中文','我想去中国','我每天学中文','我每天学习中文']){
+  const target=callToneTarget(text);
+  assert.equal(target.zh,text);
+  assert.equal(target.syllables.map(s=>s.han).join(''),text);
+  assert.ok(target.syllables.every(s=>s.py&&Number.isInteger(s.expected)));
+ }
+ const unknown=callToneTarget('我喜欢听音乐',{fallback:true});
+ assert.equal(unknown.zh,'我喜欢听音乐');assert.equal(unknown.rawOnly,true);
+});
+test('tone comparison uses the latest heard reply and excludes stale pitch',async()=>{
+ const fs=await import('node:fs'),vm=await import('node:vm');
+ const {callToneTarget}=await import('../assets/panda-ai-call-tone-targets-v1.mjs');
+ const source=fs.readFileSync(new URL('../assets/panda-ai-call-pilot-v1.mjs',import.meta.url),'utf8');
+ const start=source.indexOf('  const measured=result.status',source.indexOf('function renderFirstLessonToneComparison'));
+ const end=source.indexOf('  const appendSeparate=',start);
+ assert.ok(start>0&&end>start);
+ const segment=source.slice(start,end);
+ for(const heard of ['我每天学中文','我喜欢听音乐']){
+  const context={result:{status:'measured',phrase:'是',syllables:[],pitch:[[0,0],[.5,1],[1,2]]},heard,active:true,built:callToneTarget('是'),lastVerifiedGuide:null,replyKey:x=>String(x??''),comparisonTarget:callToneTarget};
+  const out=vm.runInNewContext(segment+'\n;({sample:sample?.zh||null,pitch:rawPitch.length})',context);
+  assert.equal(out.sample,heard==='我每天学中文'?heard:null);assert.equal(out.pitch,0);
+ }
+});
