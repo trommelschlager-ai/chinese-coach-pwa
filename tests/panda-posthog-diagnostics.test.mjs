@@ -190,3 +190,20 @@ test('hands-free recovery is available on every first-call turn and bounded',asy
  assert.equal(played.length,2);
  assert.match(core,/recoverContinuousVoice\(limitHit\?'timeout':'empty'\)/);
 });
+
+test('temporary microphone rearm refusal does not disable hands-free mode',async()=>{
+ const fs=await import('node:fs'),vm=await import('node:vm');
+ const ui=fs.readFileSync(new URL('../assets/panda-ai-call-pilot-v1.mjs',import.meta.url),'utf8');
+ const start=ui.indexOf(' function rearmWhenReady(p)'),end=ui.indexOf(' const helpRow=',start);
+ assert.ok(start>=0&&end>start);
+ let callback,attempts=0,paints=0,held=true;
+ const pilot={voiceTurn:()=>2,autoMic:()=>++attempts>1,holdingMic:()=>held,snapshot:()=>({connected:true})};
+ const ctx={standardCourse:true,handsFree:true,pendingListen:true,micTurn:1,listenTimer:0,canRearm:()=>ctx.handsFree&&ctx.pendingListen,bridge:()=>({callPilot:pilot}),setTimeout:fn=>{callback=fn;return 1},clearTimeout:()=>{},paintHandsFree:()=>paints++};
+ const rearm=vm.runInNewContext(ui.slice(start,end)+'\nrearmWhenReady',ctx);
+ rearm(pilot);callback();
+ assert.equal(ctx.handsFree,true);assert.equal(ctx.pendingListen,true);assert.equal(paints,0);
+ rearm(pilot);callback();
+ assert.equal(attempts,2);assert.equal(ctx.pendingListen,false);assert.equal(ctx.handsFree,true);
+ ctx.pendingListen=true;held=false;attempts=0;rearm(pilot);callback();
+ assert.equal(ctx.handsFree,false);assert.equal(paints,1);
+});
