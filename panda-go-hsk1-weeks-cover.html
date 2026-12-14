@@ -35,6 +35,25 @@ li{padding:9px 6px;border:1px solid #aed9f64f;border-radius:10px;background:#fff
 :focus-visible{outline:3px solid #f7a4df;outline-offset:3px}
 @media (max-height:630px){main{width:min(100%,420px)}.art{aspect-ratio:auto;height:min(46vh, calc(100vw * .9224))}.art img{width:min(100%,50vh);margin:auto}.art{background:linear-gradient(#e8f2fd,#b4d8f1 66%,#3876a8)}.content{margin-top:-12px}.cn{font-size:2.4rem}.py{font-size:1.06rem}h1{font-size:1.93rem}.desc{margin-top:8px}.actions{padding-bottom:max(10px,env(safe-area-inset-bottom))}}
 @media (min-width:700px) and (min-height:631px){main{width:min(460px,52vh)}.cn{font-size:clamp(2.7rem,6vh,3.7rem)}h1{font-size:clamp(2rem,5vh,3.1rem)}}
+
+/* The artwork yields height to the expanded list, not the start action. */
+@media (max-width:620px) and (min-height:500px) and (orientation:portrait){
+ main{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto auto}
+ .art{height:100%;max-height:calc(min(100vw,510px) * .9224);aspect-ratio:auto;container-type:size;align-self:start;background:none}
+ .art img{width:min(100%,108.41cqh);max-width:100%;margin:0 auto}
+ .content{margin:0 auto}
+ summary,.back{-webkit-tap-highlight-color:transparent}
+ @container (max-height:330px){.art img{mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}}
+ .actions{margin-top:0}
+}
+@media (max-width:620px) and (min-height:500px) and (max-height:680px) and (orientation:portrait){
+ main:has(details[open]) .cn{font-size:2.2rem}
+ main:has(details[open]) .py{margin-block:1px 3px;font-size:1.05rem}
+ main:has(details[open]) h1{font-size:clamp(1.65rem,7.5vw,2rem)}
+ main:has(details[open]) .desc{margin:7px auto 3px;font-size:.91rem}
+ main:has(details[open]) ol{gap:5px;margin-bottom:4px}
+ main:has(details[open]) li{font-size:.80rem;padding:5px 4px}
+}
 </style>
 </head>
 <body>
