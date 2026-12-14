@@ -1,0 +1,26 @@
+name: Panda PostHog diagnostics pilot
+on:
+  pull_request:
+    paths:
+      - 'assets/panda-posthog-diagnostics-v1.mjs'
+      - 'assets/panda-hsk2-preview-core-v1.mjs'
+      - 'tests/panda-posthog-diagnostics.test.mjs'
+      - '.github/workflows/panda-posthog-diagnostics.yml'
+  push:
+    branches: [diagnostics/panda-posthog-pilot]
+permissions:
+  contents: read
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check assets/panda-hsk2-preview-core-v1.mjs
+      - run: node --check assets/panda-posthog-diagnostics-v1.mjs
+      - run: node --test tests/panda-posthog-diagnostics.test.mjs
