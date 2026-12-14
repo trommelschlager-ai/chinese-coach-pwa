@@ -1,0 +1,22 @@
+name: Panda QR v596 integration gate
+on:
+  pull_request:
+    branches: [diagnostics/panda-qr-tester]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check assets/panda-hsk2-preview-core-v1.mjs
+      - run: node --test tests/panda-posthog-diagnostics.test.mjs
+      - run: node --test panda-tester/worker.test.mjs
+      - run: node scripts/prepare-panda-tester-cloudflare.cjs
