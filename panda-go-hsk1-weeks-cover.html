@@ -27,6 +27,11 @@ ol{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:4px 0 10px;padding:
 li{padding:9px 6px;border:1px solid #aed9f64f;border-radius:10px;background:#ffffff0d;font-size:.87rem}
 .actions{z-index:1;margin-top:auto;padding:8px clamp(16px,6vw,32px) max(16px,env(safe-area-inset-bottom))}
 .start{display:grid;place-items:center;min-height:54px;padding:8px 12px;border-radius:999px;background:linear-gradient(#fff,#e9f5ff);color:#091a3a;text-decoration:none;font-size:clamp(1.3rem,5.1vw,1.86rem);font-weight:800;box-shadow:0 5px 18px #011a32aa}
+.call-stage{grid-column:1/-1}
+.call-stage small{display:block;margin-top:2px;color:#a9d9f6}
+.start{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+.start:active{transform:scale(.975);box-shadow:0 2px 8px #011a3270}
+@media(prefers-reduced-motion:reduce){.start{transition:none}.start:active{transform:none}}
 :focus-visible{outline:3px solid #f7a4df;outline-offset:3px}
 @media (max-height:630px){main{width:min(100%,420px)}.art{aspect-ratio:auto;height:min(46vh, calc(100vw * .9224))}.art img{width:min(100%,50vh);margin:auto}.art{background:linear-gradient(#e8f2fd,#b4d8f1 66%,#3876a8)}.content{margin-top:-12px}.cn{font-size:2.4rem}.py{font-size:1.06rem}h1{font-size:1.93rem}.desc{margin-top:8px}.actions{padding-bottom:max(10px,env(safe-area-inset-bottom))}}
 @media (min-width:700px) and (min-height:631px){main{width:min(460px,52vh)}.cn{font-size:clamp(2.7rem,6vh,3.7rem)}h1{font-size:clamp(2rem,5vh,3.1rem)}}
@@ -46,10 +51,29 @@ li{padding:9px 6px;border:1px solid #aed9f64f;border-radius:10px;background:#fff
 <summary>Все этапы урока</summary>
 <ol>
 <li>Дни недели и аудирование</li><li>Слова о времени и календарь</li><li>Письмо и диалог</li><li>Составление фраз и проверка</li>
+<li class="call-stage"><span>Звонок с Пандой</span><small>По желанию, перед итогами</small></li>
 </ol>
 </details>
 </section>
 <div class="actions"><a class="start" href="./hsk1-fourth-v214.html?v=go-hsk1-covers-2&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a></div>
 </main>
+<script>
+{
+ const start=document.querySelector('.start');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let moving=false;
+ addEventListener('pageshow',()=>{moving=false});
+ start.addEventListener('click',event=>{
+   if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||reduced.matches||typeof start.animate!=='function')return;
+   event.preventDefault();
+   if(moving)return;
+   moving=true;
+   start.animate([{transform:'scale(1)'},{transform:'scale(.975)',offset:.48},{transform:'scale(1)'}],
+     {duration:145,easing:'ease-in-out'});
+   const next=start.href;
+   setTimeout(()=>location.assign(next),145);
+ });
+}
+</script>
 </body>
 </html>
