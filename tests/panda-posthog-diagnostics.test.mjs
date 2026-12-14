@@ -62,3 +62,10 @@ test('both short and full wellbeing replies are supported by classic call hints'
  const {matchClassicHint}=await import('../assets/panda-ai-classic-hints-v2.mjs');
  for(const reply of ['很好','我很好'])assert.ok(matchClassicHint('你好吗？',reply));
 });
+
+test('study question accepts different reasons without rewriting or inventing replies',async()=>{
+ const {classifyStudyReason}=await import('../assets/panda-call-beginner-replies-v1.mjs');
+ for(const reply of ['因为我喜欢中文','我想去中国','为了工作','我喜欢中国文化','工作需要','我对中文感兴趣'])assert.equal(classifyStudyReason(reply),'reason',reply);
+ for(const reply of ['我不知道','不想说'])assert.equal(classifyStudyReason(reply),'skip',reply);
+ for(const reply of ['','你好','我是学生','你喜欢中文吗？','因为'])assert.equal(classifyStudyReason(reply),null,reply);
+});
