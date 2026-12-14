@@ -1,0 +1,19 @@
+name: Panda QR tester security and staging
+on:
+  push:
+    branches: [diagnostics/panda-qr-tester]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test panda-tester/worker.test.mjs
+      - run: node scripts/prepare-panda-tester-cloudflare.cjs
