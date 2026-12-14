@@ -15,11 +15,20 @@
     ? `<a class="pmn-link" href="${href}">${label}</a>`
     : `<button class="pmn-link" type="button" data-route="${route}">${label}</button>`}</li>`).join('');
   const markup = `<article class="pmn-home">
-    <div class="pmn-landing" hidden>
-      <header class="pmn-top"><button type="button" class="pmn-open" data-menu-toggle="open" aria-expanded="false" aria-controls="panda-main-menu">Меню</button><span>Panda Go</span></header>
-      <div class="pmn-intro"><p lang="zh-Hans">中文</p><p>Китайский, который становится частью жизни</p><button type="button" class="pmn-open" data-menu-toggle="open" aria-expanded="false" aria-controls="panda-main-menu">Открыть меню</button></div>
+    <div class="pmn-landing pmn-editorial">
+<header class="pmn-ed-top">
+<button type="button" class="pmn-editorial-nav pmn-open" data-menu-toggle="open" aria-controls="panda-main-menu" aria-expanded="false"><span aria-hidden="true">☰</span> Меню</button><span class="pmn-ed-logo">Panda <em>Go</em></span>
+<a class="pmn-ed-profile" href="./panda-shared-profile-settings.html" aria-label="Профиль"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="7" r="3.2"/><path d="M5.2 20v-2a5 5 0 0 1 5-5h3.6a5 5 0 0 1 5 5v2"/></svg></a></header>
+<section class="pmn-ed-hero"><img class="pmn-ed-hero-landscape" src="./assets/panda-editorial-v1/lake-new.webp" alt=""><div><span class="pmn-ed-kicker">Китайский язык</span><h1>Выбери свой курс</h1></div></section>
+<section class="pmn-ed-courses" aria-label="Два курса">
+<a class="pmn-ed-course pmn-ed-go" href="./panda-go-levels.html">
+<img class="pmn-ed-picture" src="./assets/panda-editorial-v1/panda-go-umbrella.webp" alt=""><div><span class="pmn-ed-kicker">Основной курс</span><h2>Panda <em>Go</em></h2><p>Китайский с нуля</p><span class="pmn-ed-cta">К урокам <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M6 4h6v6"/></svg></span></div></a>
+<a class="pmn-ed-course pmn-ed-street" href="./panda-street-levels.html">
+<img class="pmn-ed-picture" src="./assets/street-hsk2-day-v1/lesson-7.webp" alt=""><div><span class="pmn-ed-kicker">Разговорный курс</span><h2>Panda <em>Street</em></h2><p>Китайский для общения</p><span class="pmn-ed-cta">К урокам <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M6 4h6v6"/></svg></span></div></a>
+</section>
+<button type="button" class="pmn-editorial-more pmn-open" data-menu-toggle="open" aria-controls="panda-main-menu" aria-expanded="false">Звонки, чаты и тренажёры <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M6 4h6v6"/></svg></button>
     </div>
-    <div class="pmn-pane" id="panda-main-menu">
+    <div class="pmn-pane" id="panda-main-menu" hidden>
       <h1 class="pmn-sr">Главное меню Panda Go</h1>
       <div class="pmn-sheet">
         <button type="button" class="pmn-close" data-menu-toggle="close" aria-label="Закрыть меню" aria-controls="panda-main-menu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
@@ -27,17 +36,19 @@
       </div>
     </div>
   </article>`;
-  function setOpen(home, open) {
+  const openers = new WeakMap();
+  function setOpen(home, open, source) {
+    if(open && source)openers.set(home,source);
     home.querySelector('.pmn-pane').hidden=!open;
     home.querySelector('.pmn-landing').hidden=open;
     home.querySelectorAll('.pmn-open').forEach(b=>b.setAttribute('aria-expanded',String(open)));
     home.closest('.pg-screen')?.scrollTo(0,0);
-    home.querySelector(open?'.pmn-close':'.pmn-open').focus({preventScroll:true});
+    (open ? home.querySelector('.pmn-close') : openers.get(home)||home.querySelector('.pmn-open'))?.focus({preventScroll:true});
   }
   document.addEventListener('click', event=>{
     const toggle=event.target.closest?.('[data-menu-toggle]');
     const home=toggle?.closest('.pmn-home');
-    if(home) setOpen(home,toggle.dataset.menuToggle==='open');
+    if(home) setOpen(home,toggle.dataset.menuToggle==='open',toggle);
   });
   document.addEventListener('keydown', event=>{
     if(event.key!=='Escape'||event.defaultPrevented)return;
