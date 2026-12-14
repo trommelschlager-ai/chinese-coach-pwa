@@ -1,5 +1,5 @@
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
-import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
+import {chooseReviewedAlternative,reviewedBeginnerReply,classifyStudyReason} from './panda-call-beginner-replies-v1.mjs?v=study-reasons-dec14';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
@@ -468,6 +468,7 @@ function initLesson(id){
 // Contextual continuation for the first call, using existing recorded questions.
 const studyQuestion={hanzi:'你学习中文吗？',pinyin:'Nǐ xuéxí Zhōngwén ma?',ru:'Ты изучаешь китайский?',lesson:1,audioKey:'你学习中文吗',accepted:['是','是的','我学中文','我学习中文','学中文','学习中文','我在学中文','我在学习中文','我不学中文','我不学习中文','不学','不是'],options:[],instruction:'Ответь, изучаешь ли ты китайский.'};
 const studyWhyQuestion={hanzi:'你为什么学习中文？',pinyin:'Nǐ wèishénme xuéxí Zhōngwén?',ru:'Почему ты изучаешь китайский?',lesson:1,audioKey:'你为什么学习中文',accepted:['因为我喜欢中文','我喜欢中文','喜欢中文'],options:[],instruction:'Расскажи, почему ты учишь китайский.'};
+const studyDailyQuestion={hanzi:'你每天学中文吗？',pinyin:'Nǐ měitiān xué Zhōngwén ma?',ru:'Ты каждый день учишь китайский?',lesson:1,audioKey:'你每天学中文吗',accepted:['是','是的','每天学','我每天学中文','我每天学习中文','不是','不每天学','我不是每天都学','有时候','有时学'],options:[],instruction:'Расскажи, как часто ты учишь китайский.'};
 function askFirstCallContext(line){
  if(!lookupPandaVoiceClip(line.hanzi)&&!lookupPandaVoiceClip(line.audioKey))return false;
  state.done=false;state.awaitQuestion=false;state.prompt={line};state.topic=1;
@@ -647,6 +648,26 @@ function submit(raw){
   note('');if(ack)introSpeech(ack,finishCallIntro);else finishCallIntro();return;
  }
  if(lessonRound){submitLessonRound(input);return;}
+ // Handle the open reason question before generic social or grammar handlers
+ // can consume the reply and leave the contextual question without a response.
+ if(continuousFirstCall&&callConnected&&state.mode==='nonstop'&&!state.awaitQuestion&&state.prompt?.line===studyWhyQuestion){
+  const reason=classifyStudyReason(input);
+  learner(input,null);
+  if(reason){
+   state.turns++;
+   if(!askFirstCallContext(studyDailyQuestion))askNext('neutral');
+  }else{
+   say(studyWhyQuestion,true,null,'neutral');
+   note('Можно назвать любую причину, например 因为我喜欢中文, или сказать 我不知道. Тоны не оценивались.');
+  }
+  return;
+ }
+ if(continuousFirstCall&&callConnected&&state.mode==='nonstop'&&!state.awaitQuestion&&state.prompt?.line===studyDailyQuestion){
+  const s=normalize(input);
+  if(/^(?:是(?:的)?|不是|不|对|(?:我)?(?:不是)?(?:每天(?:都)?(?:学|学习)(?:中文)?|不是每天都学)|(?:我)?不(?:是)?每天(?:都)?(?:学|学习)(?:中文)?|(?:我)?(?:有时(?:候)?|经常|偶尔)(?:学(?:习)?(?:中文)?)?)$/u.test(s)){
+   learner(input,null);state.turns++;askNext('neutral');return;
+  }
+ }
  // Exact reviewed present-progressive statements must bypass generic short-chat
  // and semantic fallback; never intercept an assessed lesson or pending correction.
  if(gardenChat&&!state.dayMode&&!state.fullAnswer&&/^(?:(?:我现在|现在我)(?:正在|在)?|我(?:正在|在))工作$/u.test(normalize(input))){
@@ -975,9 +996,7 @@ function submit(raw){
     learner(input,null);askNext('neutral');return;
    }
   }
-  if(continuousFirstCall&&callConnected&&activePrompt===studyWhyQuestion&&/^(?:因为)?(?:我)?喜欢中文$/.test(normalize(input))){
-   learner(input,null);happy();askNext('neutral');return;
-  }
+
    const rawResult=explainPandaAnswer441(input,{prompt:activePrompt,confidence:state.confidence})||correctPandaGrammarV2(input,{prompt:activePrompt,confidence:state.confidence})||correctCommonPhrase(input)||interpretWorkReply(input,{prompt:activePrompt})||answerLive(input,{allowed:state.allowed,topic:lesson(),prompt:activePrompt,curriculum,date:new Date(),turn:state.turns,profile:{...state.profile,recentQuestions:state.questions.slice(-40)}});
    const familyResult=continueFamilyAfterAnswer({
     input,activePrompt,
