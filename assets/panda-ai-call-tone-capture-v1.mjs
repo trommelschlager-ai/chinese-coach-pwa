@@ -49,7 +49,21 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
    const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
    worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=tone-course-v592',import.meta.url),{type:'module'});
    const job=worker;
-   const complete=(data)=>{if(worker!==job)return;terminateWorker();if(id===seq&&enabled)publish(data?.status==='measured'?'measured':'unavailable',{phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch:Array.isArray(data?.pitch)?data.pitch:[],reason:data?.status==='measured'?null:data?.reason||'worker-error',voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual})};
+   const complete=(data)=>{
+    if(worker!==job)return;
+    terminateWorker();
+    if(id!==seq||!enabled)return;
+    // Retain only the real preview contour of this exact recording if
+    // syllable refinement times out or lacks boundary evidence.
+    const freshPitch=Array.isArray(data?.pitch)?data.pitch:[];
+    const previewPitch=result.provisional&&result.phrase===target.zh&&Array.isArray(result.pitch)?result.pitch:[];
+    const pitch=freshPitch.length?freshPitch:previewPitch;
+    publish(data?.status==='measured'||pitch.length?'measured':'unavailable',{
+     phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch,
+     reason:data?.status==='measured'?null:data?.reason||'worker-error',
+     voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual
+    });
+   };
    await new Promise(resolve=>{
     resolveWorker=resolve;
     job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
