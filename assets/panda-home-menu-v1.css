@@ -76,3 +76,9 @@
 /* Bring back a little detail in the trees without washing out the headline. */
 #pg130 .pmn-editorial .pmn-ed-hero-landscape{filter:brightness(1.1) contrast(.94)}
 #pg130 .pmn-editorial .pmn-ed-hero::after{background:linear-gradient(180deg,transparent 10%,#0a1e2b24 44%,#071c2cf0 100%)}
+
+/* One cool palette, with a slightly deeper fill for Panda Go. */
+#pg130 .pmn-editorial .pmn-ed-go{background:#d3e7f2;border-color:#c6dce8}
+#pg130 .pmn-editorial .pmn-ed-street{background:#e3f1f7;border-color:#d1e3eb}
+#pg130 .pmn-editorial .pmn-ed-go::after{background:linear-gradient(90deg,#d3e7f2 51.8%,#d3e7f2d9 54%,#d3e7f200 62%)}
+#pg130 .pmn-editorial .pmn-ed-street::after{background:linear-gradient(90deg,#e3f1f7 51.8%,#e3f1f7d9 54%,#e3f1f700 62%)}
