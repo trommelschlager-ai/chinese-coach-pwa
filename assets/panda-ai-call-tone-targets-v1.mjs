@@ -342,10 +342,29 @@ export function classifyCallTone(syllable,index,count){
  if(targetDistance>=2.8&&bestAlternative<=1.15&&targetDistance-bestAlternative>=2.1)return 'error';
  return 'uncertain';
 }
+// Display real pitch from short syllables even without a complete five-bin contour.
+export function callSyllableTrace(points,start,end){
+ if(!Number.isFinite(start)||!Number.isFinite(end)||end-start<.07||!Array.isArray(points))return null;
+ const voiced=points.filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.hz)&&p.hz>0&&p.t>=start&&p.t<end).sort((a,b)=>a.t-b.t);
+ if(voiced.length<3||voiced.at(-1).t-voiced[0].t<.025)return null;
+ const values=voiced.map(p=>12*Math.log2(p.hz)),sorted=values.slice().sort((a,b)=>a-b),mid=sorted[Math.floor(sorted.length/2)];
+ const trace=[];let connected=false;
+ for(let i=0;i<voiced.length;i++){
+  const p=voiced[i],x=(p.t-start)/(end-start),y=Math.max(-24,Math.min(24,values[i]-mid));
+  if(i){if(p.break||p.t-voiced[i-1].t>.035||Math.abs(values[i]-values[i-1])>6)trace.push([x,null]);else connected=true;}
+  trace.push([x,y]);
+ }
+ return connected?trace:null;
+}
 export function callToneResult(target,analysis,{gradeEligible=false}={}){
  const measured=analysis?.status==='candidate'&&analysis.syllables?.length===target.syllables.length&&analysis.syllables.every((x,i)=>x.token===target.syllables[i].han);
- const syllables=target.syllables.map((s,i)=>{const shape=measured&&Array.isArray(analysis.syllables[i].contour?.shape)?analysis.syllables[i].contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null;return {...s,guide:callToneGuide(s,i,target.syllables.length),grade:gradeEligible?classifyCallTone({...s,shape},i,target.syllables.length):'uncertain',shape}});
- return {status:syllables.some(s=>s.shape?.some(Number.isFinite))?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:'estimated',canAffectProgress:false};
+ const syllables=target.syllables.map((s,i)=>{
+  const a=measured?analysis.syllables[i]:null;
+  const shape=Array.isArray(a?.contour?.shape)?a.contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null;
+  const trace=a?callSyllableTrace(analysis.points,a.start,a.end):null;
+  return {...s,guide:callToneGuide(s,i,target.syllables.length),grade:gradeEligible?classifyCallTone({...s,shape},i,target.syllables.length):'uncertain',shape,trace};
+ });
+ return {status:syllables.some(s=>s.shape?.some(Number.isFinite)||s.trace?.length)?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:'estimated',canAffectProgress:false};
 }
 
 // Compensate for quiet device gain, not pitch. Keep raw diagnostic level separate.
