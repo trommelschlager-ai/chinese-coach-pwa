@@ -46,3 +46,19 @@ test('tone timing events contain only technical stage, engine, duration and allo
  assert.deepEqual(calls.map(x=>[x.stage,x.engine,x.duration_ms,x.reason]),[['tone_start','tone_raw',undefined,undefined],['tone_ready','tone_raw',137,undefined],['tone_failure','tone_syllables',5500,'timeout'],['tone_cancelled','tone_syllables',60,'aborted']]);
  assert.ok(calls.every(x=>x.$geoip_disable===true&&Object.keys(x).every(k=>['stage','engine','surface','duration_ms','reason','$geoip_disable','$process_person_profile'].includes(k))));
 });
+
+test('short reply trimming preserves voiced audio and margins without modifying input',async()=>{
+ const {trimShortReplySilence}=await import('../assets/panda-ai-beginner-speech-v1.mjs');
+ const rate=16000, samples=new Float32Array(rate*5);
+ for(let i=rate;i<rate*1.6;i++)samples[i]=.03*Math.sin(2*Math.PI*180*i/rate);
+ const trimmed=trimShortReplySilence(samples,rate);
+ assert.ok(trimmed.length>rate*.6&&trimmed.length<rate*1.3);
+ assert.deepEqual(trimmed.filter(x=>x!==0),samples.filter(x=>x!==0));
+ assert.equal(samples.length,rate*5);
+ const quiet=new Float32Array(rate);
+ assert.equal(trimShortReplySilence(quiet,rate),quiet);
+});
+test('both short and full wellbeing replies are supported by classic call hints',async()=>{
+ const {matchClassicHint}=await import('../assets/panda-ai-classic-hints-v2.mjs');
+ for(const reply of ['很好','我很好'])assert.ok(matchClassicHint('你好吗？',reply));
+});
