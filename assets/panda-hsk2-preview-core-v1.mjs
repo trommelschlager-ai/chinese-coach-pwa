@@ -68,6 +68,23 @@ const openWithoutConfirm=callPilot&&location.pathname.endsWith('/panda-voice-pil
 const continuousFirstCall=openWithoutConfirm&&lessonCall.level===1&&lessonCall.lesson===1&&dayParams.get('continuous')!=='0';
 let callIntro='',introTimer=0,lessonOpening=null,voiceTurn=0;
 const wellbeingReply=text=>/^(?:(?:你好|您好|嗨|哈喽))?(?:我)?(?:今天|最近)?(?:很好|挺好(?:的)?|还好|还行(?:吧)?|不错|好|一般(?:般)?|不太好|不怎么好|不舒服|有点累|很累|累|有点忙|很忙)(?:谢谢(?:你)?)?(?:你呢|您呢)?$/u.test(normalize(text));
+// A reciprocal question is a valid conversational turn even during the greeting.
+function answerFirstCallQuestion(input){
+ const key=normalize(input);
+ let reply=null,spoken=null;
+ if(/^(?:你好吗|你今天好吗|你今天怎么样|你最近怎么样|你呢|您好吗)$/.test(key)){
+  reply={hanzi:'我很好，谢谢！你呢？',pinyin:'Wǒ hěn hǎo, xièxie! Nǐ ne?',ru:'У меня всё хорошо, спасибо! А у тебя?'};
+ }else if(/^你是老师(?:吗)?$/.test(key)){
+  reply={hanzi:'我是老师。',pinyin:'Wǒ shì lǎoshī.',ru:'Я учитель.'};
+ }else{
+  const known=recordedPandaAnswer(input,state.allowed?.length?state.allowed:[1]);
+  if(known?.kind==='question'){reply=known.reply;spoken=known.spoken;}
+ }
+ if(!reply||!lookupPandaVoiceClip(reply.hanzi))return false;
+ clearTimeout(introTimer);callIntro='';state.mode='nonstop';state.done=false;state.fullAnswer=null;
+ state.prompt=null;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
+ learner(input,spoken);voiceTurn++;say(reply,true);note('Панда ответила на твой вопрос.');return true;
+}
 function finishCallIntro(){
  if(!callIntro||!callConnected)return;
  clearTimeout(introTimer);stopRecognition();stopAudio();
@@ -663,8 +680,15 @@ function submit(raw){
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
  if(callIntro){
   if(callIntro!=='answer')return;
+  if(continuousFirstCall&&!wellbeingReply(input)&&answerFirstCallQuestion(input))return;
   learner(input,null);
-  if(!wellbeingReply(input)){note('Можно ответить «我很好» или нажать «К заданию».');return;}
+  if(!wellbeingReply(input)){
+   if(continuousFirstCall){
+    const retry={hanzi:'我没听清楚，请再说一遍。',pinyin:'Wǒ méi tīng qīngchu, qǐng zài shuō yí biàn.',ru:'Я не расслышала. Повтори, пожалуйста.'};
+    voiceTurn++;say(retry,true);note('Можно задать свой вопрос или рассказать, как у тебя дела.');return;
+   }
+   note('Можно ответить «我很好» или нажать «К заданию».');return;
+  }
   callIntro='transition';
   diagnostic.emit('intro_accepted','ui');
   // In the first-call pilot, go straight to the next recorded question.
@@ -677,6 +701,7 @@ function submit(raw){
   note('');if(ack)introSpeech(ack,finishCallIntro);else finishCallIntro();return;
  }
  if(lessonRound){submitLessonRound(input);return;}
+ if(continuousFirstCall&&callConnected&&!state.fullAnswer&&answerFirstCallQuestion(input))return;
  if(continuousFirstCall&&callConnected&&state.mode==='nonstop'&&!state.fullAnswer){
   const key=normalize(input);
   // Voluntary questions must not be consumed by a study-answer validator.
