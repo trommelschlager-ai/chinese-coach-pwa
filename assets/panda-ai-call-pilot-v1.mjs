@@ -308,9 +308,10 @@ async function mount(){
   // cards. Keep a known model alongside any unaligned voice trace.
   const sample=heardKey?selected:(built||lastVerifiedGuide);
   const sameText=!!(measured&&!result.provisional&&sample&&result.phrase&&replyKey(result.phrase)===replyKey(sample.zh));
-  const measuredSyllables=sample?.syllables.map((s,i)=>{const x=result.syllables?.[i];return sameText&&result.syllables?.length===sample.syllables.length&&x?.han===s.han&&Array.isArray(x.shape)&&x.shape.length===5&&x.shape.every(Number.isFinite)?x:null;})||[];
+  const measuredSyllables=sample?.syllables.map((s,i)=>{const x=result.syllables?.[i];return sameText&&result.syllables?.length===sample.syllables.length&&x?.han===s.han&&Array.isArray(x.shape)&&x.shape.length===5&&Number.isFinite(x.shape[0])&&Number.isFinite(x.shape[4])&&x.shape.filter(Number.isFinite).length>=4?x:null;})||[];
   const matching=measuredSyllables.length>0&&measuredSyllables.every(Boolean);
   const partial=!matching&&measuredSyllables.some(Boolean);
+  const hasGaps=measuredSyllables.some(x=>x&&x.shape.some(v=>!Number.isFinite(v)));
   const rawPitch=measured&&(!heardKey||currentResult)&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
   const separate=rawPitch.length>=3&&!matching;
   const appendSeparate=()=>{
@@ -337,8 +338,8 @@ async function mount(){
   const svgNS='http://www.w3.org/2000/svg';
   const draw=(svg,values,color,baseline)=>{
    if(!Array.isArray(values))return;
-   let d='';
-   values.forEach((point,i)=>{const [position,value]=Array.isArray(point)?point:[i/Math.max(1,values.length-1),point];if(!Number.isFinite(position)||!Number.isFinite(value))return;const x=8+position*84;const y=baseline-value*2.25;d+=(d?' L':'M')+x.toFixed(1)+' '+y.toFixed(1)});
+   let d='',penDown=false;
+   values.forEach((point,i)=>{const [position,value]=Array.isArray(point)?point:[i/Math.max(1,values.length-1),point];if(!Number.isFinite(position)||!Number.isFinite(value)){penDown=false;return;}const x=8+position*84;const y=baseline-value*2.25;d+=(penDown?' L':' M')+x.toFixed(1)+' '+y.toFixed(1);penDown=true;});
    if(!d)return;const path=document.createElementNS(svgNS,'path');path.setAttribute('d',d);path.setAttribute('class',color);svg.append(path);
   };
   sample.syllables.forEach((s,i)=>{
@@ -358,6 +359,7 @@ async function mount(){
   tonePanel.append(row);
   const status=active&&measured?'Последняя запись · сейчас слушаю новую фразу…':active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':partial?'Показаны измеренные слоги · остальные не измерены':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   if(separate)appendSeparate();if(!separate||partial)tonePanel.append(el('small','pgc-tone-inline-note',status));
+  if(measuredSyllables.some(Boolean))tonePanel.append(el('small','pgc-tone-inline-note',hasGaps?'Границы слогов приблизительные. Пропуски линии не измерены.':'Границы слогов приблизительные.'));
 
  }
  function renderTone(result,busy,heard='',prompt='',active=false){
