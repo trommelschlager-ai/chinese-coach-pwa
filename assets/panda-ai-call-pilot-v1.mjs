@@ -150,7 +150,7 @@ async function mount(){
  function canRearm(){
   const b=bridge(),p=b?.callPilot,s=p?.snapshot();
   return !!(handsFree&&pendingListen&&accepted&&root.isConnected&&s?.connected&&!s.done&&!s.voiceBusy&&
-   !document.hidden&&!p.voiceHelp?.()&&p.micReady?.()&&!b.snapshot().active&&!p.localProcessing?.()&&p.tone?.()?.status!=='recording'&&
+   !document.hidden&&!p.voiceHelp?.()&&!p.waitingFollowup?.()&&p.micReady?.()&&!b.snapshot().active&&!p.localProcessing?.()&&p.tone?.()?.status!=='recording'&&
    (!p.intro?.()||p.intro() === 'answer')&&!q('.pgc-text').open&&
    !document.querySelector('dialog[open]')&&(q('.pgc-call-tool-pane')?.hidden!==false));
  }
