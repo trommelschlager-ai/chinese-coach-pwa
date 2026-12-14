@@ -164,7 +164,14 @@ async function mount(){
    listenTimer=0;
    if(!canRearm())return;
    pendingListen=false;
-   if(!bridge()?.callPilot?.autoMic?.()){handsFree=false;paintHandsFree();}
+   const pilot=bridge()?.callPilot;
+   if(!pilot?.autoMic?.()){
+    // The audio or recognition state may have changed after canRearm().
+    // Keep the user's hands-free choice while the microphone is still held.
+    if(handsFree&&pilot?.holdingMic?.()&&pilot.snapshot()?.connected){
+     pendingListen=true;
+    }else{handsFree=false;paintHandsFree();}
+   }
   },450);
  }
  const helpRow=document.createElement('div');helpRow.className='pgc-speaking-help';helpRow.hidden=true;
