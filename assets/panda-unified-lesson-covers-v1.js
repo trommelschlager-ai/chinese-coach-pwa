@@ -137,6 +137,23 @@ body.puc-r1-show{overflow:hidden!important}
 .puc-r1-main:not(:has(.puc-r1-details[open])) .puc-r1-art{height:clamp(85px,calc(100dvh - 530px),300px);margin-bottom:-12px}
 @media(max-height:690px){.puc-r1-main:not(:has(.puc-r1-details[open])) .puc-r1-art{height:clamp(80px,calc(100dvh - 455px),205px);margin-bottom:-10px}}
 @media(max-width:350px) and (max-height:610px){.puc-r1-main:not(:has(.puc-r1-details[open])) .puc-r1-art{height:clamp(80px,calc(100dvh - 470px),135px)}}
+
+/* On portrait phones the flexible row belongs to the illustration, not the footer. */
+@media (max-width:620px) and (min-height:480px){
+  .puc-r1[data-fit-static] .puc-r1-main:not(:has(.puc-r1-details[open])){
+    height:100dvh;
+    grid-template-rows:auto auto minmax(65px,1fr) auto auto;
+  }
+  .puc-r1[data-fit-static] .puc-r1-main:not(:has(.puc-r1-details[open])) .puc-r1-art{
+    height:auto;min-height:0;align-self:stretch;
+  }
+  .puc-r1[data-fit-static] .puc-r1-art>img{
+    position:absolute;inset:0;object-position:var(--puc-art-x,50%) var(--puc-art-y,0%)!important;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 8px,#000 92%,transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,#000 8px,#000 92%,transparent 100%);
+  }
+  .puc-r1[data-fit-static] .puc-r1-art::after{display:none}
+}
 `;
 const dom=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;};
 let view=null,native=null,queued=false;
@@ -160,7 +177,16 @@ const card=a=>{
  head.append(back,brand,dom('span','puc-r1-number','Урок '+a.number),m);main.append(head);
  const topic=dom('section','puc-r1-topic');topic.append(dom('span','puc-r1-kicker',cfg.type==='go'?'КИТАЙСКИЙ ПО ШАГАМ':'ЖИВОЙ КИТАЙСКИЙ'));
  const title=dom('h1',null,a.hanzi||a.title);if(a.hanzi)title.lang='zh-Hans';topic.append(title);if(a.pinyin){const py=dom('p','puc-r1-py',a.pinyin);py.lang='zh-Latn';topic.append(py);}if(a.hanzi&&a.title)topic.append(dom('p','puc-r1-ru',a.title));
- const pic=dom('figure','puc-r1-art');const img=art(a.src,a.alt||'Иллюстрация урока');if(a.focus)img.style.objectPosition=a.focus;if(cfg.type==='street'&&cfg.level===1&&a.number===1)img.style.objectPosition='50% 36%';pic.append(img);
+ const pic=dom('figure','puc-r1-art');const img=art(a.src,a.alt||'Иллюстрация урока');if(a.focus)img.style.objectPosition=a.focus;if(cfg.type==='street'&&cfg.level===1&&a.number===1)img.style.objectPosition='50% 36%';if(!(cfg.type==='go'&&a.level===2&&a.number===1))p.dataset.fitStatic='';
+ const [fx,fy]=img.style.objectPosition.trim().split(/\s+/);
+ if(/^\d+(?:\.\d+)?%$/.test(fx))pic.style.setProperty('--puc-art-x',fx);
+ if(cfg.type==='street'){
+  if(/^\d+(?:\.\d+)?%$/.test(fy))pic.style.setProperty('--puc-art-y',fy);
+  const streetX=cfg.level===1?({2:'25%',3:'36%',4:'28%',5:'25%',6:'42%',7:'38%'})[a.number]:a.number===1?'29%':null;
+  if(streetX)pic.style.setProperty('--puc-art-x',streetX);
+ }
+ if(cfg.type==='go'&&cfg.level===1&&[3,4].includes(a.number))pic.style.setProperty('--puc-art-x','35%');
+ pic.append(img);
  const contents=dom('div','puc-r1-core'), summary=dom('section','puc-r1-summary'); summary.append(dom('h2',null,'Краткое содержание урока'));
  if(a.lead)summary.append(dom('p',null,a.lead));const list=dom('ul');for(const b of a.bullets||[])list.append(dom('li',null,b));summary.append(list);contents.append(summary);
  const d=dom('details','puc-r1-details'), toggle=dom('summary');toggle.append(dom('span',null,'Все этапы урока'));d.append(toggle);
