@@ -189,6 +189,61 @@ html[data-go-hsk1-blue] #go-first-approved :is(.gf-control,.gf-count) {color:#10
  }
 }
 </style>
+<style id="go-hsk1-water-scenes-v1">
+/* The five approved Panda Go water scenes. Leave lesson 4, lesson 7 and HSK 2 alone. */
+html[data-go-hsk1-blue] .puc-r1:is([data-lesson="2"],[data-lesson="3"],[data-lesson="5"],[data-lesson="6"]) {
+ --water-zoom:136%; --water-top:-11.4vw;
+}
+html[data-go-hsk1-blue] .puc-r1[data-lesson="2"] {--water-zoom:120%;--water-top:-5.8vw}
+html[data-go-hsk1-blue] .puc-r1[data-lesson="6"] {--water-zoom:118%;--water-top:-5.8vw}
+html[data-go-hsk1-blue] .puc-r1:is([data-lesson="2"],[data-lesson="3"],[data-lesson="5"],[data-lesson="6"]) .puc-r1-main {
+ background:linear-gradient(#c8e4fa 2%,#326689 47%,#062239 85%);
+}
+html[data-go-hsk1-blue] .puc-r1[data-fit-static]:is([data-lesson="2"],[data-lesson="3"],[data-lesson="5"],[data-lesson="6"]) .puc-r1-main .puc-r1-art {
+ mask-image:none;
+}
+html[data-go-hsk1-blue] .puc-r1[data-fit-static]:is([data-lesson="2"],[data-lesson="3"],[data-lesson="5"],[data-lesson="6"]) .puc-r1-main .puc-r1-art img {
+ inset:clamp(-58px,var(--water-top),-12px) auto auto 50%;width:var(--water-zoom);max-width:none;height:auto;
+ transform:translateX(-50%);object-fit:contain!important;object-position:center top!important;
+ mask-image:linear-gradient(#000 65%,transparent 94%);
+}
+html[data-go-hsk1-blue] .puc-r1[data-fit-static]:is([data-lesson="2"],[data-lesson="3"],[data-lesson="5"],[data-lesson="6"]):has(.puc-r1-details[open]) .puc-r1-main .puc-r1-art img {
+ inset:0;width:100%;height:100%;transform:none;object-position:center!important;
+}
+@media (max-width:620px) and (min-height:500px) and (orientation:portrait) {
+ html[data-go-hsk1-blue] .puc-r1[data-fit-static]:is([data-lesson="2"],[data-lesson="3"],[data-lesson="5"],[data-lesson="6"]) .puc-r1-main:not(:has(.puc-r1-details[open])) {
+  grid-template-rows:minmax(0,1fr) auto auto auto;
+ }
+}
+html[data-go-hsk1-blue] #go-first-approved .gf-welcome-blend:not([data-playing]) {
+ width:min(100cqw,100cqh);aspect-ratio:1;max-width:100%;background:none;
+}
+html[data-go-hsk1-blue] #go-first-approved .gf-welcome-blend > #go-welcome-poster img {
+ object-fit:contain;mask-image:linear-gradient(#000 82%,transparent);
+}
+html[data-go-hsk1-blue] #go-first-approved .gf-welcome-open {
+ left:auto;top:auto;right:5%;bottom:9%;transform:none;width:clamp(44px,11vw,66px);z-index:2;
+}
+/* The first cover is an illustration until the original 16:9 welcome video is opened. */
+html[data-go-hsk1-blue] #go-first-approved:not([hidden]) {
+ position:relative;grid-template-columns:minmax(0,1fr);
+ grid-template-areas:"welcome-art" "welcome-title" "welcome-examples" "welcome-plan" "welcome-start";
+ grid-template-rows:minmax(125px,1fr) auto auto auto auto;
+ background:linear-gradient(#c8e4fa 3%,#326689 50%,#062239 87%);
+}
+html[data-go-hsk1-blue] #go-first-approved .gf-head {
+ position:absolute;z-index:3;inset:max(8px,env(safe-area-inset-top)) 12px auto;
+}
+html[data-go-hsk1-blue] #go-first-approved .gf-brand :is(b,small) {color:#102b47}
+html[data-go-hsk1-blue] #go-first-approved .gf-progress {
+ position:absolute;z-index:2;inset:52px 16px auto;height:5px;
+}
+html[data-go-hsk1-blue] #go-first-approved .gf-art-frame {grid-area:welcome-art}
+html[data-go-hsk1-blue] #go-first-approved .gf-title {grid-area:welcome-title}
+html[data-go-hsk1-blue] #go-first-approved .gf-examples {grid-area:welcome-examples}
+html[data-go-hsk1-blue] #go-first-approved .gf-plan {grid-area:welcome-plan}
+html[data-go-hsk1-blue] #go-first-approved .gf-start {grid-area:welcome-start}
+</style>
 </head>
 <body>
 <main id="go-first-approved" class="go-first-page go-more-page" data-shadow="soft" data-cover-standard hidden>
@@ -205,7 +260,7 @@ html[data-go-hsk1-blue] #go-first-approved :is(.gf-control,.gf-count) {color:#10
     <p class="gf-cn-chip"><b lang="zh-Hans">初学中文</b> · <span lang="zh-Latn">chūxué Zhōngwén</span></p>
   </div>
   <div class="gf-art-frame"><div class="gf-art-blend gf-welcome-blend">
-    <picture class="gf-art" id="go-welcome-poster"><img src="./assets/go-first-approved/panda-go-lesson1-welcome-frame.webp" fetchpriority="high" alt="Панда в китайском саду"></picture>
+    <picture class="gf-art" id="go-welcome-poster"><img src="./assets/go-hsk1-water-v1/lesson-1.webp" fetchpriority="high" alt="Панда пускает бумажный кораблик у воды"></picture>
     <video class="gf-art" id="go-welcome-video" hidden playsinline preload="metadata" poster="./assets/go-first-approved/panda-go-lesson1-welcome-frame.webp" aria-label="Приветствие Панды">
       <source src="./assets/go-first-approved/panda-go-lesson1-welcome-voice-original.mp4" type="video/mp4">
     </video>
@@ -284,7 +339,7 @@ html[data-go-hsk1-blue] #go-first-approved :is(.gf-control,.gf-count) {color:#10
     <h1>Местоимения</h1>
     <p class="gf-cn-chip"><b lang="zh-Hans">人称代词</b> · <span lang="zh-Latn">rénchēng dàicí</span></p>
   </div>
-  <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-first-approved/lesson-2-eye-contact.webp" loading="lazy" alt="Панда в розовом шарфе знакомит ученицу и учителя на террасе"></div></div>
+  <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-hsk1-water-v1/lesson-2.webp" loading="lazy" alt="Две панды знакомятся на двух камушках"></div></div>
   <section class="gf-examples" aria-labelledby="gf-examples-title-2">
   <h2 id="gf-examples-title-2">Примеры из урока</h2>
   <div class="gf-cards" aria-label="Послушай примеры">
@@ -319,7 +374,7 @@ html[data-go-hsk1-blue] #go-first-approved :is(.gf-control,.gf-count) {color:#10
     <h1>Числа</h1>
     <p class="gf-cn-chip"><b lang="zh-Hans">数字</b> · <span lang="zh-Latn">shùzì</span></p>
   </div>
-  <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-first-approved/lesson-3.webp" loading="lazy" alt="Иллюстрация урока «Числа»"></div></div>
+  <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-hsk1-water-v1/lesson-3.webp" loading="lazy" alt="Панда считает на деревянных счётах"></div></div>
   <section class="gf-examples" aria-labelledby="gf-examples-title-3">
   <h2 id="gf-examples-title-3">Примеры из урока</h2>
   <div class="gf-cards" aria-label="Послушай примеры">
@@ -389,7 +444,7 @@ html[data-go-hsk1-blue] #go-first-approved :is(.gf-control,.gf-count) {color:#10
     <h1>Месяцы и даты</h1>
     <p class="gf-cn-chip"><b lang="zh-Hans">月份和日期</b> · <span lang="zh-Latn">yuèfèn hé rìqī</span></p>
   </div>
-  <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-first-approved/lesson-5.webp" loading="lazy" alt="Иллюстрация урока «Месяцы и даты»"></div></div>
+  <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-hsk1-water-v1/lesson-5.webp" loading="lazy" alt="Панда переворачивает страницу календаря"></div></div>
   <section class="gf-examples" aria-labelledby="gf-examples-title-5">
   <h2 id="gf-examples-title-5">Примеры из урока</h2>
   <div class="gf-cards" aria-label="Послушай примеры">
@@ -424,7 +479,7 @@ html[data-go-hsk1-blue] #go-first-approved :is(.gf-control,.gf-count) {color:#10
     <h1>Моя семья</h1>
     <p class="gf-cn-chip"><b lang="zh-Hans">我的家人</b> · <span lang="zh-Latn">wǒ de jiārén</span></p>
   </div>
-  <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-first-approved/lesson-6.webp" loading="lazy" alt="Иллюстрация урока «Моя семья»"></div></div>
+  <div class="gf-art-frame"><div class="gf-art-blend"><img class="gf-art" src="./assets/go-hsk1-water-v1/lesson-6.webp" loading="lazy" alt="Семья панд строит башенку из камешков"></div></div>
   <section class="gf-examples" aria-labelledby="gf-examples-title-6">
   <h2 id="gf-examples-title-6">Примеры из урока</h2>
   <div class="gf-cards" aria-label="Послушай примеры">
