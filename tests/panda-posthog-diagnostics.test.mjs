@@ -170,3 +170,23 @@ test('a learner may ask a reciprocal question at the initial wellbeing prompt',a
   assert.deepEqual(heard,[input]);assert.deepEqual(spoken,[[expected,true]]);
  }
 });
+
+test('hands-free recovery is available on every first-call turn and bounded',async()=>{
+ const fs=await import('node:fs'),vm=await import('node:vm');
+ const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ const start=core.indexOf('function recoverContinuousVoice('),end=core.indexOf('const canHoldMic=',start);
+ assert.ok(start>=0&&end>start);
+ const played=[],notes=[];
+ const ctx={continuousFirstCall:true,callConnected:true,heldMic:{},micAlive:()=>true,document:{hidden:false},emptyTurns:0,voiceHelp:'',voiceTurn:5,callSpeechLast:'你今天怎么样',state:{prompt:{line:{hanzi:'你好吗？'}}},note:x=>notes.push(x),playCallLine:(line,kind)=>played.push([line,kind])};
+ const recover=vm.runInNewContext(core.slice(start,end)+'\nrecoverContinuousVoice',ctx);
+ assert.equal(recover('empty'),true);
+ assert.equal(recover('timeout'),true);
+ assert.equal(recover('silent'),false);
+ assert.equal(ctx.voiceTurn,7);assert.equal(ctx.voiceHelp,'');
+ assert.equal(ctx.callSpeechLast,'你今天怎么样');assert.equal(ctx.state.prompt.line.hanzi,'你好吗？');
+ assert.deepEqual(played,[[null,'unheard'],[null,'unheard']]);
+ ctx.emptyTurns=0;ctx.callConnected=false;
+ assert.equal(recover('empty'),false);
+ assert.equal(played.length,2);
+ assert.match(core,/recoverContinuousVoice\(limitHit\?'timeout':'empty'\)/);
+});
