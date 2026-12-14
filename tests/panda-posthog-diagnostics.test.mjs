@@ -226,3 +226,26 @@ test('conversation tone coverage includes reciprocal questions and replies with 
  }
  assert.equal(callToneTarget('我失血',{fallback:true}).rawOnly,true);
 });
+
+test('all reviewed HSK1 and HSK2 course hints have exact tone targets',async()=>{
+ const fs=await import('node:fs');
+ const {callToneTarget}=await import('../assets/panda-ai-call-tone-targets-v1.mjs');
+ const source=fs.readFileSync(new URL('../assets/panda-go-call-hints-v1.mjs',import.meta.url),'utf8');
+ const match=source.match(/const rows=(\{.*\});\n/);
+ assert.ok(match,'Find existing course hint data');
+ const bank=JSON.parse(match[1]);
+ for(const [level,min] of [['H1',64],['H2',138],['DAY',27]]){
+  const texts=new Set(Object.values(bank[level]).flat().map(([zh])=>zh.replace(/[\p{P}\s]/gu,'')));
+  assert.ok(texts.size>=min,'Course data must not shrink: '+level);
+  for(const zh of texts){
+   const t=callToneTarget(zh);
+   assert.ok(t&&!t.rawOnly,level+' missing '+zh);
+   assert.equal(t.syllables.map(s=>s.han).join(''),zh);
+   assert.ok(t.syllables.every(s=>s.py&&Number.isInteger(s.lexical)&&s.lexical>=0&&s.lexical<=4&&(s.expected===null||Number.isInteger(s.expected)&&s.expected>=0&&s.expected<=4)),zh);
+  }
+ }
+ const neg=callToneTarget('我现在不工作').syllables;
+ assert.equal(neg[3].py,'bù');
+ assert.equal(neg[3].expected,4);
+ assert.equal(callToneTarget('我失血',{fallback:true}).rawOnly,true);
+});
