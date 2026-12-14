@@ -1,5 +1,5 @@
 {
-  "version": 587,
+  "version": 590,
   "bytes": 105515646,
   "files": [
     "./assets/panda-go-companion-v231.js?v=weather-audit-1",
@@ -4283,6 +4283,27 @@
     "./assets/panda-hsk2-preview-core-v1.mjs?v=course-tones-1&micRecovery=1",
     "./assets/panda-ai-call-reference-v3.mjs?v=course-tones-1",
     "./assets/panda-ai-beginner-speech-v1.mjs?v=6",
-    "./assets/panda-ai-call-pilot-v1.css?v=15"
+    "./assets/panda-ai-call-pilot-v1.css?v=15",
+    "./assets/panda-ai-garden-v2.css?v=2",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=590",
+    "./assets/panda-hsk2-preview-ui-v1.mjs?v=548",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=590",
+    "./assets/panda-ai-garden-v3.mjs?v=3",
+    "./assets/panda-go-call-hints-v1.mjs?v=go-learned-hints-v2",
+    "./assets/panda-call-beginner-replies-v1.mjs?v=study-reasons-dec14",
+    "./assets/panda-call-mic-recovery-v1.mjs",
+    "./assets/panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2",
+    "./assets/panda-ai-beginner-speech-v1.mjs?v=short-reply-dec14",
+    "./assets/panda-ai-call-tone-targets-v1.mjs?v=study-tones-dec14",
+    "./assets/panda-ai-call-tone-capture-v1.mjs?v=study-tones-dec14",
+    "./assets/panda-ai-call-hint-audio-v1.mjs?v=go-learned-hints-v2",
+    "./assets/panda-cross-character-memory-v1.mjs",
+    "./assets/panda-posthog-diagnostics-v1.mjs?v=dialog-recovery-dec14",
+    "./assets/panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2",
+    "./assets/panda-ai-call-voice-v1.mjs?v=3",
+    "./assets/sw.js?v=517",
+    "./assets/panda-ai-call-reference-v3.mjs?v=go-call-start-dec13",
+    "./assets/assets/panda-ai-call-pilot-v1.css?v=15",
+    "./assets/panda-ai-call-tone-worker-v1.mjs?v=study-tones-dec14"
   ]
 }
