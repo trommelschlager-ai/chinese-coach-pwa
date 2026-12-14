@@ -27,5 +27,8 @@ for(const required of ['panda-voice-pilot.html','assets/panda-hsk2-preview-core-
  if(!fs.existsSync(path.join(publicDir,required)))throw Error('Required asset missing: '+required);
 }
 fs.writeFileSync(path.join(publicDir,'index.html'),'<!doctype html><html lang="ru"><meta charset="utf-8"><title>Panda AI diagnostics</title><a href="./panda-voice-pilot.html">Panda AI</a></html>');
-fs.writeFileSync(path.join(out,'wrangler.json'),JSON.stringify({name:'panda-ai-diagnostics',compatibility_date:'2026-12-14',assets:{directory:'./public',html_handling:'none',not_found_handling:'none'},preview_urls:false},null,2));
+const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+fs.writeFileSync(path.join(publicDir,'diagnostics-build.json'),JSON.stringify({revision,branch:expected,entry:'/panda-voice-pilot.html'}));
+console.log('Panda diagnostics revision '+revision+'; entry /panda-voice-pilot.html present');
+fs.writeFileSync(path.join(out,'wrangler.json'),JSON.stringify({name:'panda-ai-diagnostics',compatibility_date:'2026-12-14',assets:{directory:'./public',html_handling:'none',not_found_handling:'none'},workers_dev:true,preview_urls:false},null,2));
 console.log('Staged '+count+' runtime assets, '+total+' bytes. Access protection must be enabled on this Worker.');
