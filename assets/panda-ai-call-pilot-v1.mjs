@@ -1,6 +1,6 @@
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v592';
+import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v594';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
@@ -308,10 +308,16 @@ async function mount(){
   // cards. Keep a known model alongside any unaligned voice trace.
   const sample=heardKey?selected:(built||lastVerifiedGuide);
   const sameText=!!(measured&&!result.provisional&&sample&&result.phrase&&replyKey(result.phrase)===replyKey(sample.zh));
-  const measuredSyllables=sample?.syllables.map((s,i)=>{const x=result.syllables?.[i];return sameText&&result.syllables?.length===sample.syllables.length&&x?.han===s.han&&Array.isArray(x.shape)&&x.shape.length===5&&Number.isFinite(x.shape[0])&&Number.isFinite(x.shape[4])&&x.shape.filter(Number.isFinite).length>=4?x:null;})||[];
+  const measuredSyllables=sample?.syllables.map((s,i)=>{
+   const x=result.syllables?.[i];
+   if(!sameText||result.syllables?.length!==sample.syllables.length||x?.han!==s.han)return null;
+   if(Array.isArray(x.shape)&&x.shape.length===5&&Number.isFinite(x.shape[0])&&Number.isFinite(x.shape[4])&&x.shape.filter(Number.isFinite).length>=4)return x;
+   if(Array.isArray(x.trace)&&x.trace.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])).length>=3)return {...x,shape:x.trace,grade:'uncertain',traceOnly:true};
+   return null;
+  })||[];
   const matching=measuredSyllables.length>0&&measuredSyllables.every(Boolean);
   const partial=!matching&&measuredSyllables.some(Boolean);
-  const hasGaps=measuredSyllables.some(x=>x&&x.shape.some(v=>!Number.isFinite(v)));
+  const hasGaps=measuredSyllables.some(x=>x&&(x.traceOnly||x.shape.some(v=>!Number.isFinite(v))));
   const rawPitch=measured&&(!heardKey||currentResult)&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
   const separate=rawPitch.length>=3&&!matching;
   const appendSeparate=()=>{
