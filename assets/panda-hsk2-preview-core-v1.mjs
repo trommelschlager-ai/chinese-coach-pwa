@@ -118,6 +118,8 @@ function submitLessonRound(input){
 let reserveState='off',reserveLoaded=false,localCallTask=null;
 const androidCall=callPilot&&(/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android');
 const singleBrowserMic=!!lessonCall&&androidCall;
+// Explicit A/B pilot: never open two microphone captures on Android.
+const fastBrowserPilot=singleBrowserMic&&dayParams.get('fastAsr')==='1'&&!!(window.SpeechRecognition||window.webkitSpeechRecognition);
 let reserveAction=false,courseLocalMicEnabled=false,heldMic=null,voiceHelp='',emptyTurns=0;
 function clearVoiceHelp(){voiceHelp='';emptyTurns=0;}
 function heldVoiceFailure(reason){
@@ -125,7 +127,7 @@ function heldVoiceFailure(reason){
  note(({silent:'Не услышала фразу. Можно повторить или ответить текстом.',empty:'Не разобрала слова. Можно повторить или ответить текстом.',loading:'Распознаватель ещё загружается. Ответь текстом или попробуй голосом чуть позже.',failed:'Распознавание недоступно. Можно ответить текстом.',timeout:'Не удалось разобрать фразу вовремя. Можно повторить или ответить текстом.'})[reason]);
 }
 
-const canHoldMic=()=>openWithoutConfirm&&window.isSecureContext&&!!navigator.mediaDevices?.getUserMedia&&!!globalThis.MediaRecorder;
+const canHoldMic=()=>!fastBrowserPilot&&openWithoutConfirm&&window.isSecureContext&&!!navigator.mediaDevices?.getUserMedia&&!!globalThis.MediaRecorder;
 const micAlive=session=>session?.stream?.getAudioTracks().some(track=>track.readyState==='live');
 function releaseHeldMic(){
  const s=heldMic;heldMic=null;
@@ -161,7 +163,7 @@ async function enableHeldMic(){
  }finally{clearTimeout(timer);}
 }
 
-const canUseCourseLocalMic=()=>noviceCall&&singleBrowserMic&&!!callTone?.isEnabled()&&!!navigator.mediaDevices?.getUserMedia&&!!globalThis.MediaRecorder;
+const canUseCourseLocalMic=()=>!fastBrowserPilot&&noviceCall&&singleBrowserMic&&!!callTone?.isEnabled()&&!!navigator.mediaDevices?.getUserMedia&&!!globalThis.MediaRecorder;
 
 let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0,skipCallToneOnce=false,callSpeechDraft=null,callSpeechDraftId=0,callSpeechLast="";
 const callTone=callPilot&&dayParams.get('tone')!=='0'?createCallToneCapture({gradeEnabled:lessonCall.level===1&&lessonCall.lesson===1}):null;
@@ -1138,7 +1140,7 @@ async function startLocalCallVoice(auto=false,handsFree=false){
  if(!sharedStream)callTone?.unavailable('recognition-only');
  hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
  const diagnosticStart=diagnostic.mark();diagnostic.emit('mic_start','local');
- const session={ready:false,startedAt:0,capture:recordBeginnerReserve({sharedStream,sharedContext:sharedStream?heldMic.context:null,voiceFloor:sharedStream&&androidCall ? .003 : .007,autoStop:auto||handsFree,endSilenceMs:auto||handsFree?1100:1400})};localCallTask=session;
+ const session={ready:false,startedAt:0,capture:recordBeginnerReserve({sharedStream,sharedContext:sharedStream?heldMic.context:null,voiceFloor:sharedStream&&androidCall ? .003 : .007,autoStop:auto||handsFree,endSilenceMs:auto||handsFree?850:1400})};localCallTask=session;
  const wasWarm=reserveLoaded;
  let modelPhase=reserveLoaded?'ready':'loading';
  const model=auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;modelPhase='ready';return true;},()=>{modelPhase='failed';return false;}):Promise.resolve(true);
@@ -1197,7 +1199,7 @@ async function startRecognition(skipTone=false,handsFree=false){
  cancelStandaloneTone();
  if(callPilot&&!callConnected)return;
  if(localCallTask){if(state.active){if(localCallTask.ready)localCallTask.capture.stop();}else note('Разбираю запись на устройстве…');return;}
- const autoTones=singleBrowserMic&&!!callTone?.isEnabled();
+ const autoTones=singleBrowserMic&&!fastBrowserPilot&&!!callTone?.isEnabled();
  if(callPilot&&(reserveState==='on'||autoTones)){
   if(!(state.speechConsent||(autoTones&&courseLocalMicEnabled&&canUseCourseLocalMic()))){$('speech-dialog').showModal();return;}
   if(window.isSecureContext===false){showMicRecovery('Для микрофона нужен HTTPS.');return;}
@@ -1525,7 +1527,8 @@ window.PandaApprovedBridge337={
  },intro:()=>callIntro,skipIntro:finishCallIntro,localVoiceFromTap:()=>canUseCourseLocalMic()&&!courseLocalMicEnabled&&!state.speechConsent,reserve:()=>reserveState,offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
  if(callConnected)return;
  callConnected=true;
- if(singleBrowserMic&&callTone?.isEnabled()){
+ if(fastBrowserPilot)note('Быстрый тест: браузерное распознавание; тоны — отдельная запись.');
+ if(singleBrowserMic&&!fastBrowserPilot&&callTone?.isEnabled()){
   void prepareBeginnerReserve().then(()=>{reserveLoaded=true;},()=>{});
  }
  startCallIntro();
