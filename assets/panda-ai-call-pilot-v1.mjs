@@ -1,6 +1,6 @@
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v592';
+import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v596';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
@@ -308,16 +308,22 @@ async function mount(){
   // cards. Keep a known model alongside any unaligned voice trace.
   const sample=heardKey?selected:(built||lastVerifiedGuide);
   const sameText=!!(measured&&!result.provisional&&sample&&result.phrase&&replyKey(result.phrase)===replyKey(sample.zh));
-  const measuredSyllables=sample?.syllables.map((s,i)=>{const x=result.syllables?.[i];return sameText&&result.syllables?.length===sample.syllables.length&&x?.han===s.han&&Array.isArray(x.shape)&&x.shape.length===5&&Number.isFinite(x.shape[0])&&Number.isFinite(x.shape[4])&&x.shape.filter(Number.isFinite).length>=4?x:null;})||[];
+  const measuredSyllables=sample?.syllables.map((s,i)=>{
+   const x=result.syllables?.[i];
+   if(!sameText||result.syllables?.length!==sample.syllables.length||x?.han!==s.han)return null;
+   if(Array.isArray(x.shape)&&x.shape.length===5&&Number.isFinite(x.shape[0])&&Number.isFinite(x.shape[4])&&x.shape.filter(Number.isFinite).length>=4)return x;
+   if(Array.isArray(x.trace)&&x.trace.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])).length>=3)return {...x,shape:x.trace,grade:'uncertain',traceOnly:true};
+   return null;
+  })||[];
   const matching=measuredSyllables.length>0&&measuredSyllables.every(Boolean);
   const partial=!matching&&measuredSyllables.some(Boolean);
-  const hasGaps=measuredSyllables.some(x=>x&&x.shape.some(v=>!Number.isFinite(v)));
+  const hasGaps=measuredSyllables.some(x=>x&&(x.traceOnly||x.shape.some(v=>!Number.isFinite(v))));
   const rawPitch=measured&&(!heardKey||currentResult)&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
   const separate=rawPitch.length>=3&&!matching;
   const appendSeparate=()=>{
    if(!separate)return;
    const section=el('div','pgc-tone-separate');
-   section.append(el('small','pgc-tone-inline-voice','Твой голос · общая линия. Слоги не сопоставлены.'),renderPitch(rawPitch));
+   section.append(el('small','pgc-tone-inline-voice',partial?'Твой голос · общая линия. Часть слогов не измерена.':'Твой голос · общая линия. Слоги не сопоставлены.'),renderPitch(rawPitch));
    tonePanel.append(section);
   };
   const hasToneError=measuredSyllables.some(x=>x?.grade==='error');
@@ -333,6 +339,7 @@ async function mount(){
   legend.append(el('span','pgc-tone-inline-guide','Образец'));
   if(!separate||partial)legend.append(el('span',hasToneError?'pgc-tone-inline-error':'pgc-tone-inline-voice','Твоё произношение'));
   tonePanel.append(legend);
+  if(sample.composed)tonePanel.append(el('small','pgc-tone-inline-note','Образец из знакомых слов · контекстные тоны приблизительные, без оценки.'));
   // Without aligned syllable boundaries, show the real whole-phrase trace separately.
   const row=el('div','pgc-tone-compare-row');row.style.setProperty('--tone-count',String(Math.min(6,sample.syllables.length)));
   const svgNS='http://www.w3.org/2000/svg';
@@ -357,7 +364,7 @@ async function mount(){
    card.append(svg);row.append(card);
   });
   tonePanel.append(row);
-  const status=active&&measured?'Последняя запись · сейчас слушаю новую фразу…':active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':partial?'Показаны измеренные слоги · остальные не измерены':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
+  const status=active&&measured?'Последняя запись · сейчас слушаю новую фразу…':active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':partial?('Измерено '+measuredSyllables.filter(Boolean).length+' из '+measuredSyllables.length+' слогов'):matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   if(separate)appendSeparate();if(!separate||partial)tonePanel.append(el('small','pgc-tone-inline-note',status));
   if(measuredSyllables.some(Boolean))tonePanel.append(el('small','pgc-tone-inline-note',hasGaps?'Границы слогов приблизительные. Пропуски линии не измерены.':'Границы слогов приблизительные.'));
 
