@@ -10,7 +10,7 @@ export function createDiagnostics({token='',enabled=false,mode='chat',send=globa
  function emit(stage,engine,elapsed,reason){
   try{
    if(!visit||!stages.has(stage)||!engines.has(engine)||count>=200||pending>=4)return;
-   const properties={$process_person_profile:false,stage,engine,surface};
+   const properties={$process_person_profile:false,$geoip_disable:true,stage,engine,surface};
    if(Number.isFinite(elapsed)&&elapsed>=0)properties.duration_ms=Math.min(120000,Math.round(elapsed));
    if(reason!==undefined)properties.reason=reasons.has(reason)?reason:'unknown';
    const body=JSON.stringify({api_key:token,distinct_id:visit,event:EVENT,properties});
