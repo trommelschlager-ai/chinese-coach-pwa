@@ -22,9 +22,9 @@
 <section class="pmn-ed-hero"><img class="pmn-ed-hero-landscape" src="./assets/panda-editorial-v1/lake-new.webp" alt=""><div><span class="pmn-ed-kicker">Китайский язык</span><h1>Выбери свой курс</h1></div></section>
 <section class="pmn-ed-courses" aria-label="Два курса">
 <a class="pmn-ed-course pmn-ed-go" href="./panda-go-levels.html">
-<img class="pmn-ed-picture" src="./assets/panda-editorial-v1/panda-go-umbrella.webp" alt=""><div><span class="pmn-ed-kicker">Основной курс</span><h2>Panda <em>Go</em></h2><p>Китайский с нуля</p></div></a>
+<img class="pmn-ed-picture" src="./assets/panda-editorial-v1/panda-go-umbrella-hd.webp" alt=""><div><span class="pmn-ed-kicker">Основной курс</span><h2>Panda <em>Go</em></h2><p>Китайский с нуля</p></div></a>
 <a class="pmn-ed-course pmn-ed-street" href="./panda-street-levels.html">
-<img class="pmn-ed-picture" src="./assets/street-hsk2-day-v1/lesson-7.webp" alt=""><div><span class="pmn-ed-kicker">Разговорный курс</span><h2>Panda <em>Street</em></h2><p>Китайский для общения</p></div></a>
+<img class="pmn-ed-picture" src="./assets/panda-editorial-v1/panda-street-station-hd.webp" alt=""><div><span class="pmn-ed-kicker">Разговорный курс</span><h2>Panda <em>Street</em></h2><p>Китайский для общения</p></div></a>
 </section>
 <button type="button" class="pmn-editorial-more pmn-open" data-menu-toggle="open" aria-controls="panda-main-menu" aria-expanded="false">Звонки, чаты и тренажёры <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M6 4h6v6"/></svg></button>
     </div>
