@@ -262,10 +262,14 @@ if(cfg.type==='street'&&cfg.level===2&&[3,10].includes(cfg.number))style.textCon
 .ss2-wrap.ss2-clear-portrait .ss2-art::before{content:'';position:absolute;inset:-18px;pointer-events:none;background:var(--ss2-fill,none) center center/cover no-repeat;filter:blur(22px);opacity:.42}
 .ss2-wrap.ss2-clear-portrait .ss2-art img{position:relative;width:auto;max-width:100%;justify-self:center;object-fit:contain;object-position:center;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art{container-type:size;mask-image:linear-gradient(#000 96%,transparent)}
-.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-header>span{background:transparent}
+.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-page{grid-template-rows:minmax(0,1fr) auto auto}
+.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-header{position:absolute;inset:max(10px,env(safe-area-inset-top)) 13px auto;margin:0}
+.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-header>span{background:#f8fcfded;font-size:clamp(12px,4.1vw,17px)}
+.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-back{font-size:0}
+.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-back::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateX(2px) rotate(45deg)}
 .ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art::before{display:none}
-.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art img{width:100%;object-fit:cover;object-position:50% 45%;mask-image:none}
-@container (min-aspect-ratio:11/10){.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art img{object-fit:contain;object-position:center}}
+.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art img{width:100%;object-fit:cover;object-position:50% 0%;mask-image:none}
+@container (min-aspect-ratio:1/1){.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art img{padding-top:35px;object-fit:contain;object-position:50% 0%}}
 @media(max-height:650px){
  .ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-copy details{padding:0;margin:0 auto;background:none;border:0;box-shadow:none}
  .ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-copy summary{min-height:34px}
