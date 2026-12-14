@@ -291,10 +291,10 @@ async function mount(){
   const fallback=/^你好吗/.test(replyKey(prompt))?'我很好':/^你是学生吗/.test(replyKey(prompt))?'我是学生':'';
   const seed=hint?.zh||fallback||prompt;
   const built=comparisonTarget(seed)||(hint?.syllables?.length?{zh:hint.zh,syllables:hint.syllables.map(x=>({...x,lexical:x.expected}))}:null);
-  const measured=!active&&(result.status==='measured'||(result.provisional&&result.pitch?.length));
+  const measured=result.status==='measured'||!!(result.provisional&&result.pitch?.length);
   if(built)lastVerifiedGuide=built;
   const own=measured&&result.phrase&&comparisonTarget(result.phrase);
-  const selected=!active&&(own||comparisonTarget(heard));
+  const selected=own||(!active&&comparisonTarget(heard));
   // A raw transcription must never replace a vetted reference with green-less
   // cards. Keep a known model alongside any unaligned voice trace.
   const sample=selected||built||lastVerifiedGuide;
@@ -346,7 +346,7 @@ async function mount(){
    card.append(svg);row.append(card);
   });
   tonePanel.append(row);
-  const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':showApproximate?'Синие линии приблизительные · без оценки':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
+  const status=active&&measured?'Последняя запись · сейчас слушаю новую фразу…':active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':showApproximate?'Синие линии приблизительные · без оценки':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   if(separate)appendSeparate();else tonePanel.append(el('small','pgc-tone-inline-note',status));
 
  }
