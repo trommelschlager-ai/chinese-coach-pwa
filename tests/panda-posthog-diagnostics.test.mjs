@@ -161,7 +161,7 @@ test('a learner may ask a reciprocal question at the initial wellbeing prompt',a
  const source=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
  const intro=source.slice(source.indexOf('const wellbeingReply='),source.indexOf('function askWellbeing()'));
  const submit=source.slice(source.indexOf('function submit(raw){'),source.indexOf(' if(lessonRound){submitLessonRound(input);return;}',source.indexOf('function submit(raw){')))+'\n}';
- for(const [input,expected] of [['你今天怎么样','我很好，谢谢！你呢？'],['你怎么样','我很好，谢谢！你呢？'],['爱好是什么','我的爱好是听音乐。'],['你的爱好是什么','我的爱好是听音乐。'],['你是老师吗','我是老师。'],['你好吗','我很好，谢谢！你呢？']]){
+ for(const [input,expected] of [['你今天怎么样','我很好，谢谢！你呢？'],['你怎么样','我很好，谢谢！你呢？'],['爱好是什么','我的爱好是听音乐。'],['你的爱好是什么','我的爱好是听音乐。'],['您的爱好是什么','我的爱好是听音乐。'],['您怎么样','我很好，谢谢！你呢？'],['你学习中文吗','我每天学习中文。'],['你是老师吗','我是老师。'],['你好吗','我很好，谢谢！你呢？']]){
   assert.ok(lookupApprovedPandaVoice(expected),expected);
   const heard=[],spoken=[];
   const ctx={normalize,recordedPandaAnswer,lookupPandaVoiceClip:lookupApprovedPandaVoice,callIntro:'answer',callConnected:true,continuousFirstCall:true,introTimer:0,voiceTurn:0,state:{mode:'short',turns:0,allowed:[1]},clearTimeout:()=>{},cancelFollowup:()=>{},stopRecognition:()=>{},stopAudio:()=>{},$:()=>({value:''}),note:()=>{},learner:x=>heard.push(x),say:(line,autoplay)=>spoken.push([line.hanzi,autoplay])};
@@ -349,4 +349,27 @@ test('exact screenshot phrases and new combinations get syllables without guessi
  const a={status:'candidate',points:[],syllables:composed.syllables.map(s=>({token:s.han,contour:{shape:[3,2,0,-2,-3]}}))};
  assert.ok(callToneResult(composed,a,{gradeEligible:true}).syllables.every(s=>s.grade==='uncertain'));
  for(const text of ['我失血','今天我学习中间','我喜欢ABC'])assert.equal(callToneTarget(text,{fallback:true}).rawOnly,true);
+});
+
+test('quiet windows rearm without an audible interruption and capture recovery is bounded',async()=>{
+ const fs=await import('node:fs'),vm=await import('node:vm');
+ const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ const start=core.indexOf('function resumeQuietWindow()'),end=core.indexOf('const canHoldMic=',start);
+ assert.ok(start>=0&&end>start);
+ const ctx={continuousFirstCall:true,callConnected:true,document:{hidden:false},heldMic:{},micAlive:()=>true,voiceHelp:'',voiceTurn:0,note:()=>{}};
+ const f=vm.runInNewContext(core.slice(start,end)+'\n;({resumeQuietWindow,recoverHeldCapture})',ctx);
+ for(let i=0;i<6;i++)assert.equal(f.resumeQuietWindow(),true);
+ assert.equal(f.resumeQuietWindow(),false);assert.equal(ctx.voiceTurn,6);
+ assert.equal(f.recoverHeldCapture(),true);assert.equal(f.recoverHeldCapture(),false);
+ ctx.heldMic={};ctx.document.hidden=true;
+ assert.equal(f.resumeQuietWindow(),false);assert.equal(f.recoverHeldCapture(),false);
+ ctx.document.hidden=false;ctx.micAlive=()=>false;
+ assert.equal(f.resumeQuietWindow(),false);assert.equal(f.recoverHeldCapture(),false);
+ assert.match(core,/if\(resumeQuietWindow\(\)\)return;/);
+});
+test('polite questions keep their own readings and original text',async()=>{
+ const {callToneTarget}=await import('../assets/panda-ai-call-tone-targets-v1.mjs');
+ for(const [text,tones] of [['您的爱好是什么',[2,0,4,4,4,2,0]],['您怎么样',[2,3,0,4]],['你学习中文吗',[3,2,2,1,2,0]]]){
+  const t=callToneTarget(text);assert.equal(t.zh,text);assert.deepEqual(t.syllables.map(s=>s.lexical),tones);
+ }
 });
