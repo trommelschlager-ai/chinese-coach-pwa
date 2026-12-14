@@ -81,7 +81,16 @@ test('active Panda AI free chat uses new v544 engine, not the graded quiz or the
  assert(core.includes("if(mode==='nonstop'&&entry.beginnerGreeting&&hsk2.id===101)"));
  assert(core.includes("hsk2.openChat=true;state.mode='nonstop'"));
  assert.match(core,/say\(natural\.reply,!!lookupPandaVoiceClip\(natural\.reply\.hanzi\)\)/);
- assert.match(html,/panda-hsk2-preview-core-v1\.mjs\?v=563/);
+ const activeModule=(name,min)=>{
+  const url=[...html.matchAll(/(?:src|href)=["'](\.\/assets\/[^"']+)["']/g)].map(m=>m[1]).find(x=>x.startsWith('./assets/'+name+'?v='));
+  assert.ok(url,'Missing active module '+name);
+  assert(Number(new URL(url,'https://example.invalid/').searchParams.get('v'))>=min,'Module version rollback: '+name);
+  return url;
+ };
+ const activeCore=activeModule('panda-hsk2-preview-core-v1.mjs',563);
+ assert(pack.files.includes(activeCore),'Offline pack must contain the active core');
+ const shell=JSON.parse(sw.match(/const INSTALL_SHELL\s*=\s*(\[[\s\S]*?\]);/)[1]);
+ assert(shell.includes(activeCore),'Install shell must contain active core');
  assert(pack.version>=545,'Offline pack must include the latest Panda layout version');
  assert(sw.includes("const CACHE='chinese-coach-pwa-v"+pack.version+"-"),'Service worker cache must match offline pack version');
  assert(pack.files.includes('./assets/panda-natural-statements-v552.mjs?v=563&rev=568'));
