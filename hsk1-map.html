@@ -104,7 +104,7 @@ function refresh(){
   if(Number.isInteger(saved))completed=Math.max(0,Math.min(lessons.length,saved));
  }catch{}
 }
-function lessonURL(index){return navigator.onLine===false?'./'+lessons[index][4]+'?v=440':'./panda-go-lesson-cover.html?v=26121405&level=1&lesson='+(index+1)}
+function lessonURL(index){return navigator.onLine===false?'./'+lessons[index][4]+'?v=440':'./panda-go-lesson-cover.html?v=26121406&level=1&lesson='+(index+1)}
 function render(){
  refresh();
  list.innerHTML=lessons.map(([title,zh,description,art],index)=>{

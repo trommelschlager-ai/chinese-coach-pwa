@@ -227,8 +227,8 @@ html[data-go-hsk1-blue] #go-first-approved .gf-welcome-open {
 /* The first cover is an illustration until the original 16:9 welcome video is opened. */
 html[data-go-hsk1-blue] #go-first-approved:not([hidden]) {
  position:relative;grid-template-columns:minmax(0,1fr);
- grid-template-areas:"welcome-art" "welcome-title" "welcome-examples" "welcome-plan" "welcome-start";
- grid-template-rows:minmax(125px,1fr) auto auto auto auto;
+ grid-template-areas:"welcome-art" "welcome-title" "welcome-plan" "welcome-start";
+ grid-template-rows:minmax(125px,1fr) auto auto auto;
  background:linear-gradient(#c8e4fa 3%,#326689 50%,#062239 87%);
 }
 html[data-go-hsk1-blue] #go-first-approved .gf-head {
@@ -240,8 +240,19 @@ html[data-go-hsk1-blue] #go-first-approved .gf-progress {
 }
 html[data-go-hsk1-blue] #go-first-approved .gf-art-frame {grid-area:welcome-art}
 html[data-go-hsk1-blue] #go-first-approved .gf-title {grid-area:welcome-title}
-html[data-go-hsk1-blue] #go-first-approved .gf-examples {grid-area:welcome-examples}
-html[data-go-hsk1-blue] #go-first-approved .gf-plan {grid-area:welcome-plan}
+/* Match the blue "Дни недели" cover, including the optional full-width call stage. */
+#go-first-approved .gf-plan {grid-area:welcome-plan;width:min(100%,406px);margin-inline:auto;text-align:center}
+#go-first-approved .gf-plan > summary{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:44px;cursor:pointer;list-style:none;font-weight:750}
+#go-first-approved .gf-plan > summary::-webkit-details-marker{display:none}
+#go-first-approved .gf-plan > summary::after{content:"";width:.5em;height:.5em;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
+#go-first-approved .gf-plan[open] > summary::after{transform:translateY(2px) rotate(225deg)}
+#go-first-approved .gf-plan > ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:4px 0 6px;padding:0}
+#go-first-approved .gf-plan li{display:grid;place-content:center;text-align:center;min-height:34px;padding:6px 5px;border:1px solid #aed9f64f;border-radius:10px;background:#ffffff0d;font-size:clamp(.76rem,3.4vw,.9rem);line-height:1.17}
+#go-first-approved .gf-plan li::before{content:none}
+#go-first-approved .gf-call-stage{grid-column:1/-1}
+#go-first-approved .gf-call-stage small{display:block;margin-top:2px;color:#a9d9f6;font-size:.78em}
+html[data-go-hsk1-blue] #go-first-approved .gf-plan > summary{min-height:44px;font-size:clamp(15px,4.2vw,21px)}
+@media(max-height:630px){#go-first-approved .gf-plan ul{gap:5px}#go-first-approved .gf-plan li{padding-block:4px}}
 html[data-go-hsk1-blue] #go-first-approved .gf-start {grid-area:welcome-start}
 </style>
 </head>
@@ -305,23 +316,15 @@ html[data-go-hsk1-blue] #go-first-approved .gf-start {grid-area:welcome-start}
     addEventListener('pagehide', () => video.pause());
   })();
   </script>
-  <section class="gf-examples" aria-labelledby="gf-examples-title">
-  <h2 id="gf-examples-title">Примеры из урока</h2>
-  <div class="gf-cards" aria-label="Послушай примеры">
-    <button type="button" class="gf-card" data-clip="nihao"><b lang="zh-Hans">你好</b><span lang="zh-Latn">nǐ hǎo</span><span>привет</span></button>
-    <button type="button" class="gf-card" data-clip="wo-context-rate12-v1"><b lang="zh-Hans">我</b><span lang="zh-Latn">wǒ</span><span>я</span></button>
-    <button type="button" class="gf-card" data-clip="ni"><b lang="zh-Hans">你</b><span lang="zh-Latn">nǐ</span><span>ты</span></button>
-  </div>
-  </section>
   <details class="gf-plan">
     <summary>Все этапы урока</summary>
-    <ul>
-      <li><span>Здороваться и представляться.</span></li>
-      <li><span>Говорить «я» и «ты» по-китайски.</span></li>
-      <li><span>Слушать и повторять четыре тона.</span></li>
-      <li><span>Писать первые иероглифы.</span></li>
+    <ul aria-label="Этапы урока">
+      <li>Приветствие и знакомство</li>
+      <li>«Я» и «ты» по-китайски</li>
+      <li>Аудирование и четыре тона</li>
+      <li>Первые иероглифы</li>
+      <li class="gf-call-stage"><span>Звонок с Пандой</span><small>По желанию</small></li>
     </ul>
-    <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </details>
   <a class="gf-start" href="./hsk1-first-v189.html?v=26121402&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
