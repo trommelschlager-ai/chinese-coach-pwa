@@ -58,8 +58,8 @@
 .pmn-editorial .pmn-editorial-nav.pmn-open{letter-spacing:.09em;text-transform:uppercase;font-size:11px;gap:6px}
 #pg130 .pmn-editorial .pmn-editorial-more.pmn-open{display:flex;min-height:44px;width:100%;margin-top:10px;border-bottom:1px solid #dce0db;padding:0 2px;align-items:center;justify-content:space-between;color:#3c4843;font:400 12px/1.25 system-ui,sans-serif;text-transform:none}
 .pmn-editorial .pmn-ed-course:after{pointer-events:none}
-.pmn-editorial .pmn-ed-street .pmn-ed-picture{width:48%;object-position:50% 50%}
-.pmn-editorial .pmn-ed-street:after{background:linear-gradient(90deg,#f5eade 51.8%,#f5eadec9 54%,#f5eade00 61%)}
+.pmn-editorial .pmn-ed-street .pmn-ed-picture{width:42%;object-position:50% 50%}
+.pmn-editorial .pmn-ed-street:after{background:linear-gradient(90deg,#f5eade 57.8%,#f5eaded9 59%,#f5eade00 65%)}
 #pg130 .pmn-editorial .pmn-ed-hero h1{font:500 clamp(27px,7.4vw,37px)/1 Georgia,serif;letter-spacing:-.04em;outline:none}
 #pg130 .pmn-editorial .pmn-ed-course h2{font:500 clamp(35px,10.7vw,47px)/1 Georgia,serif;letter-spacing:-.065em}
 .pmn-editorial .pmn-ed-course:active .pmn-ed-cta{transform:scale(.98)}
@@ -68,3 +68,5 @@
 @media(prefers-reduced-motion:reduce){.pmn-ed-cta{transition:none}}
 /* Shared lift for the landscape banner and the two course cards. */
 #pg130 .pmn-editorial :is(.pmn-ed-hero,.pmn-ed-course){box-shadow:0 6px 14px #162a3b26,0 2px 5px #162a3b16}
+
+#pg130 .pmn-editorial .pmn-ed-street h2{font-size:var(--pmn-street-title-size,clamp(30px,9.85vw,44px))}

@@ -55,5 +55,43 @@
     const pane=document.querySelector('.pmn-pane:not([hidden])');
     if(pane&&pane.getClientRects().length){event.preventDefault();setOpen(pane.closest('.pmn-home'),false);}
   });
+  // Mobile serif fallbacks can be wider. Preserve the gap without resizing Panda Go.
+  let fitCard, fitFrame=0;
+  function fitStreetTitle(){
+    fitFrame=0;
+    if(!fitCard?.isConnected)return;
+    const title=fitCard.querySelector('h2'), art=fitCard.querySelector('.pmn-ed-picture');
+    title.style.removeProperty('--pmn-street-title-size');
+    const box=art.getBoundingClientRect();
+    if(!box.width||!box.height)return;
+    const measured=document.createRange();
+    measured.selectNodeContents(title);
+    const line=measured.getBoundingClientRect();
+    const scale=Math.max(box.width/880,box.height/1100);
+    // In this original, the jacket starts around x=205 at the title's height.
+    const safeRight=box.left+(box.width-880*scale)/2+205*scale-14;
+    const room=safeRight-line.left;
+    if(room>0&&line.width>room){
+      title.style.setProperty('--pmn-street-title-size',
+        `${Math.floor(parseFloat(getComputedStyle(title).fontSize)*room/line.width*10)/10}px`);
+    }
+  }
+  const requestFit=()=>{if(!fitFrame)fitFrame=requestAnimationFrame(fitStreetTitle);};
+  const fitObserver=new ResizeObserver(requestFit);
+  addEventListener("resize",requestFit,{passive:true});
+  const mountObserver=new MutationObserver(records=>{
+    for(const mutation of records)for(const node of mutation.addedNodes){
+      if(node.nodeType!==1)continue;
+      const card=node.matches('.pmn-ed-street')?node:node.querySelector('.pmn-ed-street');
+      if(card&&card!==fitCard){
+        fitObserver.disconnect();
+        fitCard=card;
+        fitObserver.observe(card);
+        requestFit();
+        document.fonts?.ready.then(requestFit);
+      }
+    }
+  });
+  mountObserver.observe(document.body,{childList:true,subtree:true});
   window.PandaSplitCourseV1=Object.freeze({markup});
 })();
