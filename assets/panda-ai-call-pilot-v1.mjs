@@ -1,6 +1,6 @@
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v595';
+import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v596';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
@@ -323,7 +323,7 @@ async function mount(){
   const appendSeparate=()=>{
    if(!separate)return;
    const section=el('div','pgc-tone-separate');
-   section.append(el('small','pgc-tone-inline-voice','Твой голос · общая линия. Слоги не сопоставлены.'),renderPitch(rawPitch));
+   section.append(el('small','pgc-tone-inline-voice',partial?'Твой голос · общая линия. Часть слогов не измерена.':'Твой голос · общая линия. Слоги не сопоставлены.'),renderPitch(rawPitch));
    tonePanel.append(section);
   };
   const hasToneError=measuredSyllables.some(x=>x?.grade==='error');
@@ -364,7 +364,7 @@ async function mount(){
    card.append(svg);row.append(card);
   });
   tonePanel.append(row);
-  const status=active&&measured?'Последняя запись · сейчас слушаю новую фразу…':active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':partial?'Показаны измеренные слоги · остальные не измерены':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
+  const status=active&&measured?'Последняя запись · сейчас слушаю новую фразу…':active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':partial?('Измерено '+measuredSyllables.filter(Boolean).length+' из '+measuredSyllables.length+' слогов'):matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   if(separate)appendSeparate();if(!separate||partial)tonePanel.append(el('small','pgc-tone-inline-note',status));
   if(measuredSyllables.some(Boolean))tonePanel.append(el('small','pgc-tone-inline-note',hasGaps?'Границы слогов приблизительные. Пропуски линии не измерены.':'Границы слогов приблизительные.'));
 
