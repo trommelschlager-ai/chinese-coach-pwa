@@ -38,3 +38,11 @@ test('recognize current work in both natural word orders without changing meanin
   assert.equal(response.spoken.toneVerified,false);
  }
 });
+
+test('tone timing events contain only technical stage, engine, duration and allowed error',async()=>{
+ const calls=[];const d=createDiagnostics({enabled:true,token:'test',mode:'call',send:(_url,opts)=>calls.push(JSON.parse(opts.body).properties),id:()=> 'test-visit'});
+ d.emit('tone_start','tone_raw');d.emit('tone_ready','tone_raw',137);d.emit('tone_failure','tone_syllables',5500,'timeout');d.emit('tone_cancelled','tone_syllables',60,'aborted');
+ await settle();assert.equal(calls.length,4);
+ assert.deepEqual(calls.map(x=>[x.stage,x.engine,x.duration_ms,x.reason]),[['tone_start','tone_raw',undefined,undefined],['tone_ready','tone_raw',137,undefined],['tone_failure','tone_syllables',5500,'timeout'],['tone_cancelled','tone_syllables',60,'aborted']]);
+ assert.ok(calls.every(x=>x.$geoip_disable===true&&Object.keys(x).every(k=>['stage','engine','surface','duration_ms','reason','$geoip_disable','$process_person_profile'].includes(k))));
+});
