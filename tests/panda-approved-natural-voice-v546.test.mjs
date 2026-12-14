@@ -57,17 +57,26 @@ test('approved Panda AI audio is wired to current entrypoints and new PWA cache'
  const reg=source('../assets/panda-approved-voice-registry-v516.mjs');
  assert(manifest.version>=546,'Natural Panda voice release must not roll back');
  assert(sw.includes("const CACHE='chinese-coach-pwa-v"+manifest.version+"-"));
+ const activeModule=(name,min)=>{
+  const url=[...html.matchAll(/(?:src|href)=["'](\.\/assets\/[^"']+)["']/g)].map(m=>m[1]).find(x=>x.startsWith('./assets/'+name+'?v='));
+  assert.ok(url,'Missing active module '+name);
+  assert(Number(new URL(url,'https://example.invalid/').searchParams.get('v'))>=min,'Module version rollback: '+name);
+  return url;
+ };
+ const activeCore=activeModule('panda-hsk2-preview-core-v1.mjs',563);
+ const activeUI=activeModule('panda-hsk2-preview-ui-v1.mjs',547);
+ const shell=JSON.parse(sw.match(/const INSTALL_SHELL\s*=\s*(\[[\s\S]*?\]);/)[1]);
+ for(const url of [activeCore,activeUI])assert(shell.includes(url),'Install shell missing '+url);
  for(const file of [
   'panda-ai-natural-voice-batch01-v546.mjs?v=546',
   'panda-approved-voice-registry-v516.mjs?v=546',
   'panda-hsk2-preview-audio-v1.mjs?v=546',
-  'panda-hsk2-preview-core-v1.mjs?v=563',
-  'panda-hsk2-preview-ui-v1.mjs?v=547']){
+  activeCore,activeUI]){
   assert(sw.includes(file),'SW missing '+file);
   assert(manifest.files.some(p=>p.endsWith(file)),'offline missing '+file);
  }
- assert(html.includes('panda-hsk2-preview-core-v1.mjs?v=563'));
- assert(html.includes('panda-hsk2-preview-ui-v1.mjs?v=547'));
+ assert(html.includes(activeCore));
+ assert(html.includes(activeUI));
  assert(core.includes('panda-hsk2-preview-audio-v1.mjs?v=546'));
  assert(ui.includes('panda-hsk2-preview-audio-v1.mjs?v=546'));
  assert(aud.includes('panda-approved-voice-registry-v516.mjs?v=546'));
