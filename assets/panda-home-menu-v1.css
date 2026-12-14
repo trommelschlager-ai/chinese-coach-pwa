@@ -66,3 +66,5 @@
 .pmn-ed-cta{transition:transform 120ms ease}
 @media(max-height:690px) and (max-width:649px){.pmn-editorial .pmn-ed-hero{min-height:clamp(100px,20dvh,142px)}.pmn-editorial .pmn-ed-course{min-height:clamp(146px,25dvh,180px);padding-block:11px}.pmn-editorial .pmn-ed-cta{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.pmn-ed-cta{transition:none}}
+/* Shared lift for the landscape banner and the two course cards. */
+#pg130 .pmn-editorial :is(.pmn-ed-hero,.pmn-ed-course){box-shadow:0 6px 14px #162a3b26,0 2px 5px #162a3b16}
