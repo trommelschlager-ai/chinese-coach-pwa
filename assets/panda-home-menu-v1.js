@@ -69,7 +69,8 @@
     const line=measured.getBoundingClientRect();
     const scale=Math.max(box.width/880,box.height/1100);
     // In this original, the jacket starts around x=205 at the title's height.
-    const safeRight=box.left+(box.width-880*scale)/2+205*scale-14;
+    const cardBox=fitCard.getBoundingClientRect();
+    const safeRight=Math.min(cardBox.left+cardBox.width*.545,box.left+(box.width-880*scale)/2+205*scale-14);
     const room=safeRight-line.left;
     if(room>0&&line.width>room){
       title.style.setProperty('--pmn-street-title-size',
