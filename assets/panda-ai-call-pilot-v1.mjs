@@ -1,6 +1,6 @@
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v594';
+import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v595';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
@@ -339,6 +339,7 @@ async function mount(){
   legend.append(el('span','pgc-tone-inline-guide','Образец'));
   if(!separate||partial)legend.append(el('span',hasToneError?'pgc-tone-inline-error':'pgc-tone-inline-voice','Твоё произношение'));
   tonePanel.append(legend);
+  if(sample.composed)tonePanel.append(el('small','pgc-tone-inline-note','Образец из знакомых слов · контекстные тоны приблизительные, без оценки.'));
   // Without aligned syllable boundaries, show the real whole-phrase trace separately.
   const row=el('div','pgc-tone-compare-row');row.style.setProperty('--tone-count',String(Math.min(6,sample.syllables.length)));
   const svgNS='http://www.w3.org/2000/svg';
