@@ -4301,9 +4301,8 @@
     "./assets/panda-posthog-diagnostics-v1.mjs?v=dialog-recovery-dec14",
     "./assets/panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2",
     "./assets/panda-ai-call-voice-v1.mjs?v=3",
-    "./assets/sw.js?v=517",
     "./assets/panda-ai-call-reference-v3.mjs?v=go-call-start-dec13",
-    "./assets/assets/panda-ai-call-pilot-v1.css?v=15",
-    "./assets/panda-ai-call-tone-worker-v1.mjs?v=study-tones-dec14"
+    "./assets/panda-ai-call-tone-worker-v1.mjs?v=study-tones-dec14",
+    "./sw.js?v=517"
   ]
 }
