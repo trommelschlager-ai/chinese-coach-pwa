@@ -166,7 +166,24 @@ async function enableHeldMic(){
 const canUseCourseLocalMic=()=>!fastBrowserPilot&&noviceCall&&singleBrowserMic&&!!callTone?.isEnabled()&&!!navigator.mediaDevices?.getUserMedia&&!!globalThis.MediaRecorder;
 
 let toneMicConflict=false,finalizeSpeech=null,standaloneToneTimer=0,skipCallToneOnce=false,callSpeechDraft=null,callSpeechDraftId=0,callSpeechLast="";
-const callTone=callPilot&&dayParams.get('tone')!=='0'?createCallToneCapture({gradeEnabled:lessonCall.level===1&&lessonCall.lesson===1}):null;
+// Record tone job timings only, never phrase, pitch values, or audio.
+const singlePassTone=dayParams.get('toneSinglePass')==='1';
+let toneDiagnosticJob=null;
+function toneDiagnosticChange(result){
+ try{
+  if(toneDiagnosticJob&&(toneDiagnosticJob.id!==result.id||result.status==='idle')){
+   diagnostic.emit('tone_cancelled',toneDiagnosticJob.engine,diagnostic.elapsed(toneDiagnosticJob.start),'aborted');toneDiagnosticJob=null;
+  }
+  if(result.status==='processing'&&!toneDiagnosticJob){
+   const engine=result.phrase?'tone_syllables':'tone_raw';
+   toneDiagnosticJob={id:result.id,engine,start:diagnostic.mark()};diagnostic.emit('tone_start',engine);
+  }else if(toneDiagnosticJob&&['measured','unavailable'].includes(result.status)){
+   const job=toneDiagnosticJob;toneDiagnosticJob=null;
+   diagnostic.emit(result.status==='measured'?'tone_ready':'tone_failure',job.engine,diagnostic.elapsed(job.start),result.status==='measured'?undefined:result.reason?.includes('timeout')?'timeout':result.reason==='empty-recording'?'empty':'failed');
+  }
+ }catch{}
+}
+const callTone=callPilot&&dayParams.get('tone')!=='0'?createCallToneCapture({gradeEnabled:lessonCall.level===1&&lessonCall.lesson===1,onChange:toneDiagnosticChange}):null;
 if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent='На Android с включёнными тонами одна запись используется и для графика, и для распознавания на устройстве (первая загрузка около 38 МБ). В обычном режиме браузер может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
 let callConnected=false,callSeq=0,callRate=1,callSinkId='';
 let callVoice=null,callHints=null,callUtterance=null;
@@ -1146,7 +1163,7 @@ async function startLocalCallVoice(auto=false,handsFree=false){
  if(!callPilot||(!sharedStream&&((!auto&&reserveState!=='on')||!(state.speechConsent||(auto&&courseLocalMicEnabled&&canUseCourseLocalMic()))))||!callConnected)return;
  if(!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder){showMicRecovery('В этом браузере резерв не может открыть микрофон.');return;}
  cancelFollowup();stopAudio();stopRecognition();callSpeechDraft=null;callSpeechLast='';reserveAction=false;
- if(!sharedStream)callTone?.unavailable('recognition-only');
+ if(!sharedStream&&!auto)callTone?.unavailable('recognition-only');
  hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
  const diagnosticStart=diagnostic.mark();diagnostic.emit('mic_start','local');
  const session={ready:false,startedAt:0,capture:recordBeginnerReserve({sharedStream,sharedContext:sharedStream?heldMic.context:null,voiceFloor:sharedStream&&androidCall ? .003 : .007,autoStop:auto||handsFree,endSilenceMs:auto||handsFree?850:1400})};localCallTask=session;
@@ -1169,7 +1186,7 @@ async function startLocalCallVoice(auto=false,handsFree=false){
    return;
   }
   note(sharedStream&&!reserveLoaded?'Фраза записана. Загружаю распознавание…':'Распознаю фразу…');
-  const refineVoice=sharedStream?callTone?.previewRecording?.(blob):null;
+  const refineVoice=sharedStream&&!(singlePassTone&&wasWarm)?callTone?.previewRecording?.(blob):null;
   if(!refineVoice&&auto&&!wasWarm&&blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});
    let text='',timer,limitHit=false,asrFailed=false;
    try{
@@ -1209,10 +1226,11 @@ async function startRecognition(skipTone=false,handsFree=false){
  if(callPilot&&!callConnected)return;
  if(localCallTask){if(state.active){if(localCallTask.ready)localCallTask.capture.stop();}else note('Разбираю запись на устройстве…');return;}
  const autoTones=singleBrowserMic&&!fastBrowserPilot&&!!callTone?.isEnabled();
+ const localAuto=autoTones||(fastBrowserPilot&&reserveState==='on');
  if(callPilot&&(reserveState==='on'||autoTones)){
   if(!(state.speechConsent||(autoTones&&courseLocalMicEnabled&&canUseCourseLocalMic()))){$('speech-dialog').showModal();return;}
   if(window.isSecureContext===false){showMicRecovery('Для микрофона нужен HTTPS.');return;}
-  return startLocalCallVoice(autoTones,handsFree);
+  return startLocalCallVoice(localAuto,handsFree);
  }
  if(state.active){
    if(callPilot&&finalizeSpeech){finalizeSpeech();return;}
@@ -1257,10 +1275,14 @@ async function startRecognition(skipTone=false,handsFree=false){
  };
  const fail=(message,unheard=false)=>{
   if(!valid())return;
-  if(callPilot&&interim&&offerDraft(interim,null))return;
+  if(callPilot&&interim&&!(fastBrowserPilot&&openWithoutConfirm)&&offerDraft(interim,null))return;
   failed=true;diagnostic.emit('asr_failure','browser',diagnostic.elapsed(Number.isFinite(diagnosticSpeechEnd)?diagnosticSpeechEnd:diagnosticStart),diagnosticError||'unknown');
   if(toneCaptureStarted)callTone?.finish('',null);
   stopRecognition();
+   if(fastBrowserPilot&&callConnected&&state.speechConsent&&!document.hidden&&reserveState!=='on'&&!!navigator.mediaDevices?.getUserMedia&&!!globalThis.MediaRecorder&&!['not-allowed','aborted'].includes(diagnosticError)&&(heardSpeech||['no-speech','network','audio-capture','service-not-allowed','language-not-supported'].includes(diagnosticError))){
+    reserveState='on';const retryEpoch=epoch;note('Браузер не разобрал фразу. Переключаюсь на локальное распознавание. Повтори ответ.');
+    setTimeout(()=>{if(callConnected&&!document.hidden&&epoch===retryEpoch&&!state.active&&reserveState==='on')void startLocalCallVoice(true,false);},350);return;
+   }
    if(callPilot){
     reserveAction=true;
     if(androidCall&&heardSpeech)message='Голос слышно, но браузер не разобрал слова. Можно попробовать распознавание на устройстве.';
