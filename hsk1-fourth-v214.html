@@ -2,27 +2,130 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#f8f1ff">
+<meta name="theme-color" content="#e4f0f9">
 <meta name="description" content="Panda Go HSK1 — урок 4: дни недели, сегодня, завтра, вчера, 日, календарь, вопрос 星期几, диалоги и повторение ошибок.">
 <meta name="panda-go-lesson4-audio" content="Xiaoxiao v271 approved dialogue visual and clean screen">
 <title>Урок 4 · Дни недели — Panda Go</title>
 <link rel="stylesheet" href="./assets/hsk1-fourth-v219.css?v=422">
-<link rel="preload" as="image" type="image/webp" href="./assets/lesson4-v269/cover.webp">
 <script src="./assets/lesson-viewport.js?v=237"></script>
 <link rel="stylesheet" href="./assets/hanzi-writing-shortcut-v283.css?v=283">
 <link rel="stylesheet" href="./assets/hsk1-finish-buttons-v296.css?v=296">
 <link rel="stylesheet" href="./assets/panda-mobile-v394.css?v=394"><link rel="stylesheet" href="./assets/hsk1-headers-v421.css?v=421">
 <link rel="stylesheet" href="./assets/panda-go-hsk1-headers-v1.css">
 <link rel="stylesheet" href="./assets/hsk1-controls-v421.css?v=421">
-<link rel="stylesheet" href="./assets/hsk1-next-only-v440.css?v=440">
 <script defer src="./assets/hsk1-next-only-v440.js?v=440"></script>
 <script defer src="./assets/panda-translation-guard-v503.js?v=503"></script>
 <link rel="stylesheet" href="./assets/panda-go-audio-cards-v1.css?v=1">
 <script defer src="./assets/panda-go-audio-cards-v1.js?v=1"></script>
 <link rel="stylesheet" href="./assets/panda-go-hsk1-recap-v1.css?v=1">
 <script src="./assets/panda-go-hsk1-recap-v1.js?v=1"></script>
+<style id="panda-weekdays-blue">
+/* Panda Go HSK 1, lesson 4 only: approved light blue lesson interiors. */
+body[data-weekdays-style="blue"]{
+ --ink:#102b47;--muted:#375c77;--violet:#194667;--pink:#e62e84;--pale:#eaf4fa;
+ --ivory:#fff;--gold:#cce0ed;--outline:#c6dce9;background:#e5f0f7;color:var(--ink)
+}
+body[data-weekdays-style="blue"] .pg4-app{background:linear-gradient(150deg,#e0edf8 0%,#f4f9fc 65%,#e2eff7 100%)!important;box-shadow:none}
+body[data-weekdays-style="blue"] .pg-hsk1-header{background:#e4f0f9!important;border-color:#e4f0f9!important;box-shadow:none!important}
+body[data-weekdays-style="blue"] :is(.pg-hsk1-brand strong,.pg-hsk1-brand small,.pg-hsk1-count,.pg-hsk1-tools,.pg-hsk1-back,.pg-hsk1-write){color:#102b47!important}
+body[data-weekdays-style="blue"] .pg-hsk1-brand em{color:#e62e84!important}
+body[data-weekdays-style="blue"] :is(.pg-hsk1-count,.pg-hsk1-back,.pg-hsk1-write,.pg-hsk1-tools button){background:#fff!important;border-color:#c4d9e8!important;box-shadow:none!important}
+body[data-weekdays-style="blue"] #pg3-progress{height:6px!important;border:0!important;background:#bbd6e8!important;margin-top:4px!important;margin-bottom:8px!important}
+body[data-weekdays-style="blue"] #pg3-progress-fill{background:#eb4896!important;border:0!important}
+body[data-weekdays-style="blue"] .pg3-scroll{scrollbar-color:#b0cddd transparent;padding-bottom:10px}
+body[data-weekdays-style="blue"] #pg3-label{width:fit-content;margin:3px 0 4px;padding:0;border:0;background:none;box-shadow:none;color:#38617d;font-size:11px;letter-spacing:.10em}
+body[data-weekdays-style="blue"] .pg3-title-band{text-align:left;margin:3px 0 7px}
+body[data-weekdays-style="blue"] #pg3-title{color:#102b47!important;font-size:clamp(24px,6.7vw,31px);font-weight:850;line-height:1.1}
+body[data-weekdays-style="blue"] #pg3-subtitle{color:#375c77!important}
+body[data-weekdays-style="blue"] :is(.pg4-card,.pg4-example,.pg4-focus,.pg4-dayline,.pg4-phrase,.pg4-study,.pg4-choice,.pg4-intro-details,.pg4-dict-line,.pg4-breakdown,.pg4-people>div,.pg4-bubbles>div,.pg4-calendar>div,.pg4-sunday-pair>div,.pg4-rule-visual>div,.pg4-build-slots>*,.pg4-tiles>*){
+ border-color:#c6dce9!important;background:#fff!important;box-shadow:none!important;color:#102b47!important
+}
+body[data-weekdays-style="blue"] :is(.pg4-info,.pg4-question-progress,.pg4-learn-count,.pg4-learn-hint,.pg4-kicker,.pg4-py,.pg4-pinyin-inline,.pg4-dialog-pinyin,.pg4-translation,.pg4-speaker-label,.pg4-final-score span,.pg4-final-top p,.pg4-calendar span,.pg4-study span,.pg4-choice span){color:#375c77!important}
+body[data-weekdays-style="blue"] :is(.pg4-card-title,.pg4-big-zh,.pg4-ask,.pg4-hero h2,.pg4-final-top h2,.pg4-final-score strong,.pg4-calendar strong,.pg4-study strong,.pg4-choice strong,.pg4-bubbles strong){color:#102b47!important}
+body[data-weekdays-style="blue"] :is(.pg4-study small,.pg4-choice small){background:#edf5fa!important;border-color:#d1e2ed!important;color:#264c67!important;font-size:clamp(12px,3.5vw,15px)!important}
+body[data-weekdays-style="blue"] :is(.pg4-study span,.pg4-choice span,.pg4-py){font-size:clamp(14px,3.8vw,16px)!important}
+body[data-weekdays-style="blue"] :is(.pg4-study strong,.pg4-choice strong){font-size:clamp(21px,6.1vw,29px)!important}
+body[data-weekdays-style="blue"] .pg4-app[data-step="1"] .pg4-study{min-height:53px;padding-block:4px}
+body[data-weekdays-style="blue"] .pg4-app[data-step="1"] .pg4-study small{padding:2px 4px}
+body[data-weekdays-style="blue"] .pg4-app[data-step="1"] .pg4-combined-days .pg4-study{box-shadow:none}
+body[data-weekdays-style="blue"] .pg4-calendar{gap:4px}
+body[data-weekdays-style="blue"] .pg4-calendar>div{background:#edf5fa!important;min-width:0}
+body[data-weekdays-style="blue"] .pg4-calendar>div.today{background:#143653!important;border-color:#143653!important}
+body[data-weekdays-style="blue"] .pg4-calendar>div.today :is(span,strong){color:#fff!important}
+body[data-weekdays-style="blue"] :is(.pg4-study.heard,.pg4-choice.correct){background:#edf8f1!important;border-color:#83bfa2!important}
+body[data-weekdays-style="blue"] :is(.pg4-choice.incorrect,.pg4-feedback.incorrect){background:#fff0f1!important;border-color:#de9ba2!important}
+body[data-weekdays-style="blue"] :is(.pg4-study.selected,.pg4-choice.selected,.pg4-bubbles>div.active){border-color:#487da0!important;box-shadow:0 0 0 2px #a2c2d8!important}
+body[data-weekdays-style="blue"] :is(.pg4-writing-area,.pg4-voice-tools){border-color:#bdcede}
+body[data-weekdays-style="blue"] :is(.pg4-hero img,.pg4-final-top img,.pg4-audio){box-shadow:none!important}
+body[data-weekdays-style="blue"] .pg4-people{gap:8px;margin:6px 0 7px;align-items:stretch}
+body[data-weekdays-style="blue"] .pg4-people>div{overflow:hidden;padding:0;gap:0;border-radius:12px}
+body[data-weekdays-style="blue"] .pg4-people>div>span{display:block;padding:4px 3px;text-align:center;font-weight:750;font-size:12px}
+body[data-weekdays-style="blue"] .pg4-portrait{display:grid;place-items:center;width:100%;aspect-ratio:8/9;background:#fcf3f9}
+body[data-weekdays-style="blue"] .pg4-portrait img{display:block;width:100%;height:auto;max-width:none;max-height:none;object-fit:contain;object-position:center;border:0;border-radius:0;box-shadow:none;background:transparent}
+body[data-weekdays-style="blue"] .pg4-people>div:first-child img{width:92%}
+body[data-weekdays-style="blue"] .pg4-bubbles{gap:5px;margin:6px auto}
+body[data-weekdays-style="blue"] .pg4-bubbles>div{min-height:0;padding:5px 8px;gap:1px;border-radius:10px}
+body[data-weekdays-style="blue"] .pg4-bubbles strong{font-size:clamp(21px,6vw,26px);line-height:1.13}
+body[data-weekdays-style="blue"] .pg4-bubbles :is(small,.pg4-dialog-pinyin){font-size:13px}
+body[data-weekdays-style="blue"] .pg4-app[data-step="9"] :is(.pg4-dialog-actions,.pg4-info){margin-block:5px}
+body[data-weekdays-style="blue"] .pg4-app[data-step="9"] .pg4-card{padding:8px 10px;margin:4px auto}
+body[data-weekdays-style="blue"] :is(.pg4-audio,.pg4-write-actions button,[data-pg-control="audio"],[data-pg-control="secondary"],.pg4-final-nav a,.pg-end-back){background:#fff!important;color:#153c5c!important;border-color:#a8c9df!important;box-shadow:none!important;text-shadow:none!important}
+body[data-weekdays-style="blue"] :is(.pg3-nav-main,[data-pg-control="primary"],.pg-end-next){background:#123653!important;color:#fff!important;border-color:#123653!important;box-shadow:none!important;text-shadow:none!important}
+body[data-weekdays-style="blue"] .pg3-footer{background:#e7f2f9!important;border:0!important;box-shadow:none!important;gap:9px;min-height:0;padding:7px 12px max(9px,env(safe-area-inset-bottom))}
+body[data-weekdays-style="blue"] .pg3-footer button{border-radius:999px!important;box-shadow:none!important;min-height:47px;height:auto;line-height:1.18}
+body[data-weekdays-style="blue"] .pg3-footer .pg3-nav-ghost{background:#fff!important;color:#143653!important;border:1px solid #a8c9df!important;text-shadow:none!important}
+body[data-weekdays-style="blue"] :is(.pg3-footer button,[data-pg-control],.pg4-choice,.pg4-study){-webkit-tap-highlight-color:transparent;transition:transform 125ms ease-out,background-color 125ms ease-out,filter 125ms ease-out!important}
+body[data-weekdays-style="blue"] :is(.pg3-footer button,[data-pg-control],.pg4-choice,.pg4-study):not(:disabled):active{transform:scale(.976)!important;translate:none!important;box-shadow:none!important;filter:brightness(.96)}
+body[data-weekdays-style="blue"] :focus-visible{outline:3px solid #326384;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+ body[data-weekdays-style="blue"] :is(.pg3-footer button,[data-pg-control],.pg4-choice,.pg4-study){transition:none!important}
+ body[data-weekdays-style="blue"] :is(.pg3-footer button,[data-pg-control],.pg4-choice,.pg4-study):not(:disabled):active{transform:none!important}
+}
+/* Matched dialogue cards and short vertical rhythm on mobile. */
+body[data-weekdays-style="blue"] .pg4-app[data-step="9"] :is(#pg3-subtitle,.pg4-question-progress){display:none}
+body[data-weekdays-style="blue"] .pg4-app[data-step="9"] .pg4-portrait{
+ height:clamp(113px,20dvh,178px);aspect-ratio:auto;container-type:size
+}
+body[data-weekdays-style="blue"] .pg4-app[data-step="9"] .pg4-portrait img{width:min(100%,88.9cqh)}
+body[data-weekdays-style="blue"] .pg4-app[data-step="9"] .pg4-people>div:first-child img{width:min(92%,81.8cqh)}
+body[data-weekdays-style="blue"] .pg4-app[data-step="9"] .pg4-dialog-actions .pg4-audio{min-height:38px;border-radius:999px;padding-block:5px}
+body[data-weekdays-style="blue"] .pg4-app[data-step="9"] .pg4-info{line-height:1.25}
+body[data-weekdays-style="blue"] .pg4-app[data-step="9"] .pg4-choices{gap:5px;margin-block:4px}
+body[data-weekdays-style="blue"] .pg4-app[data-step="9"] .pg4-choice{min-height:44px;padding-block:5px}
+body[data-weekdays-style="blue"] .pg4-app #pg3-next:not(:disabled):not([aria-disabled="true"]){
+ background:#123653!important;color:#fff!important;border-color:#123653!important;box-shadow:none!important
+}
+body[data-weekdays-style="blue"] .pg4-app #pg3-next:is(:disabled,[aria-disabled="true"]){
+ background:#d6e6f1!important;color:#45617a!important;border:1px solid #b9d2e3!important;box-shadow:none!important;opacity:1!important
+}
+body[data-weekdays-style="blue"] .pg-go-recap{--recap-ink:#102b47;--recap-deep:#143b5b}
+body[data-weekdays-style="blue"] .pg-go-recap .pg-go-recap-card{background:#fff;border-color:#c6dce9;box-shadow:none}
+body[data-weekdays-style="blue"] .pg-go-recap :is(.pg-go-recap-score,.pg-go-recap-optional,.pg-go-recap-tip,.pg-go-extra-open,.pg-go-recap-practice-links a){background:#eaf4fa;color:#153c5c;border-color:#c6dce9;box-shadow:none}
+body[data-weekdays-style="blue"] .pg-go-recap :is(.pg-go-recap-kicker,.pg-go-recap-lead,.pg-go-recap-skills span,.pg-go-recap-score span){color:#375c77}
+body[data-weekdays-style="blue"] .pg-go-recap .pg-go-recap-skills p{border-color:#d6e5ee}
+body[data-weekdays-style="blue"] .pg-go-recap .pg-lesson-complete-actions>.pg-end-next{background:#123653!important;border-color:#123653!important;color:white!important;box-shadow:none!important}
+body[data-weekdays-style="blue"] .pg-go-recap dialog.pg-go-extra-dialog{background:#eaf4fa;color:#143b5b}
+/* Outrank the shared mobile skin without changing its behavior elsewhere. */
+html body[data-pg-hsk1="4"][data-weekdays-style="blue"] .pg4-app .pg3-footer #pg3-next:not(:disabled):not([aria-disabled="true"]){
+ background:#123653!important;color:#fff!important;border-color:#123653!important;box-shadow:none!important;text-shadow:none!important
+}
+html body[data-pg-hsk1="4"][data-weekdays-style="blue"] .pg4-app .pg3-footer #pg3-next:is(:disabled,[aria-disabled="true"]){
+ background:#d6e6f1!important;color:#45617a!important;border:1px solid #b9d2e3!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important
+}
+html body[data-pg-hsk1="4"][data-weekdays-style="blue"] .pg4-app .pg3-footer #pg3-next:not(:disabled):not([aria-disabled="true"]):is(:active,.pg-next-is-pressed){transform:scale(.976)!important;box-shadow:none!important}
+@media(max-width:500px){
+ body[data-weekdays-style="blue"] .pg4-app[data-step="9"] .pg4-portrait{height:clamp(109px,17.7dvh,165px)}
+ body[data-weekdays-style="blue"] .pg4-app[data-step="9"] .pg4-dialog-actions{margin-block:3px}
+ body[data-weekdays-style="blue"] .pg4-app[data-step="9"] .pg4-info{margin-block:3px}
+ body[data-weekdays-style="blue"] .pg4-app[data-step="9"] .pg4-choice{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+ html body[data-pg-hsk1="4"][data-weekdays-style="blue"] .pg4-app .pg3-footer #pg3-next:not(:disabled):not([aria-disabled="true"]):is(:active,.pg-next-is-pressed){transform:none!important}
+}
+body[data-weekdays-style="blue"] .pg4-app[data-step="12"] #pg3-progress-fill{width:100%!important}
+</style>
 </head>
-<body data-pg-hsk1="4">
+<body data-pg-hsk1="4" data-weekdays-style="blue">
 <main class="pg3-app pg4-app" aria-label="Panda Go, урок 4 — Дни недели">
 <header class="pg-hsk1-header" data-pg-hsk1-header>
  <a class="pg-hsk1-back" href="./hsk1-map.html" aria-label="К карте HSK1">‹</a>
@@ -54,7 +157,7 @@
 <script src="./assets/panda-clean-audio-v250.js?v=250"></script>
 <script src="./assets/lesson4-xiaoxiao-v265.js?v=265"></script>
 <script src="./assets/panda-go-hsk1-path-v371.js?v=call-step-1"></script>
-<script src="./assets/hsk1-fourth-v220.js?v=go-hsk1-covers-2&recap=1"></script>
+<script src="./assets/hsk1-fourth-v220.js?v=26121401&amp;recap=1"></script>
 <script src="./assets/lesson-audio-source.js?v=282"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});</script>
 <script src="./assets/hsk1-controls-v421.js?v=421"></script>

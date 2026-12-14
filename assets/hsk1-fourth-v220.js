@@ -138,9 +138,12 @@ try{
 }catch{}
 // Starting from the cover replays a finished attempt, but leaves course unlocks and in-progress work intact.
 const coverEntry=new URL(location.href);
-if(coverEntry.searchParams.get('entry')==='cover-start'){
+const directCoverStart=coverEntry.searchParams.get('entry')==='cover-start';
+if(directCoverStart){
  if(state.step===LAST_STEP&&state.done===true){const score=state.legacyScore;state=newState();state.legacyDone=true;state.legacyScore=score;}
+ if(state.step===0)state.step=1;
  coverEntry.searchParams.delete('entry');
+ coverEntry.searchParams.delete('from');
  try{history.replaceState(history.state,'',coverEntry)}catch{}
 }
 // Page 3 was merged into page 2. Respect progress from earlier versions.
@@ -314,15 +317,15 @@ function dialogue(){
  const locked=(state.ix[9]||0)>=DIALOG.length||(state.answered?.step===9&&state.answered.correct);
  return card('<div class="pg4-question-progress">Короткий диалог — вопрос и ответ</div>'+
  '<div class="pg4-people">'+
- '<div><img src="./assets/lesson4-dialog-v282/woman.webp" width="480" height="540" loading="eager" decoding="async" alt="Девушка задаёт вопрос"><span>Девушка · вопрос</span></div>'+
- '<div><img src="./assets/lesson4-dialog-v282/man.webp" width="480" height="540" loading="eager" decoding="async" alt="Парень отвечает"><span>Парень · ответ</span></div></div>'+
+ '<div><div class="pg4-portrait"><img src="./assets/lesson4-dialog-v282/woman.webp" width="480" height="540" loading="eager" decoding="async" alt="Девушка задаёт вопрос"></div><span>Девушка · вопрос</span></div>'+
+ '<div><div class="pg4-portrait"><img src="./assets/lesson4-dialog-v282/man.webp" width="480" height="540" loading="eager" decoding="async" alt="Парень отвечает"></div><span>Парень · ответ</span></div></div>'+
  '<div class="pg4-bubbles">'+
  '<div class="from-f"><span class="pg4-speaker-label">Девушка спрашивает</span><strong lang="zh-Hans">'+d.female+'</strong>'+
- '<span class="pg4-dialog-pinyin">Míngtiān xīngqī jǐ?</span><small>'+GLOSS[d.female]+'</small></div>'+
+ '<span class="pg4-dialog-pinyin">Míngtiān xīngqī jǐ?</span><small>'+GLOSS[d.female].split(' — ').at(-1)+'</small></div>'+
  '<div class="from-m" id="pg4-male-preview"><span class="pg4-speaker-label">Парень отвечает</span><strong lang="zh-Hans">'+d.male+'</strong>'+
- '<span class="pg4-dialog-pinyin">Míngtiān xīngqī liù.</span><small>'+GLOSS[d.male]+'</small></div></div>'+
+ '<span class="pg4-dialog-pinyin">Míngtiān xīngqī liù.</span><small>'+GLOSS[d.male].split(' — ').at(-1)+'</small></div></div>'+
  '<div class="pg4-dialog-actions"><button type="button" class="pg4-audio" data-dialogue-toggle aria-pressed="false">▶ Слушать</button></div>'+
- '<p class="pg4-info">Девушка спрашивает, парень отвечает. Послушай и повтори.</p>'+
+ '<p class="pg4-info">Послушай и повтори.</p>'+
  '<p class="pg4-info">Выбери правильный ответ:</p>'+
  choices(d.choices,'dialog-answer',false,locked)+displayFeedback()+((state.ix[9]||0)>=DIALOG.length?'<button type="button" class="pg4-audio" data-repeat="9">↺ Повторить диалог</button>':''));
 }
@@ -711,6 +714,7 @@ stage.addEventListener('click',ev=>{
 });
 back.addEventListener('click',()=>{
  if(state.step===0){location.href='./hsk1-map.html';return}
+ if(state.step===1&&directCoverStart&&navigator.onLine){location.href='./panda-go-hsk1-weeks-cover.html';return}
  state.step=state.step===3?1:state.step-1;state.answered=null;state.listenReady=false;state.tiles=[];state.used=[];screen(false,-1)
 });
 forward.addEventListener('click',nextScreen);
