@@ -58,7 +58,7 @@ const diagnostic=(()=>{
  const mark=()=>{try{return performance.now()}catch{return NaN}};
  let target=null,queue=[];
  const enabled=globalThis.PANDA_DIAGNOSTICS?.enabled===true&&typeof globalThis.PANDA_DIAGNOSTICS?.projectToken==='string'&&!!globalThis.PANDA_DIAGNOSTICS.projectToken;
- if(enabled)import('./panda-posthog-diagnostics-v1.mjs').then(({pageDiagnostics})=>{
+ if(enabled)import('./panda-posthog-diagnostics-v1.mjs?v=dialog-recovery-dec14').then(({pageDiagnostics})=>{
   target=pageDiagnostics(callPilot?'call':'chat');for(const event of queue)target.emit(...event);queue=[];
  }).catch(()=>{queue=[];});
  return {mark,elapsed:start=>mark()-start,emit:(...event)=>{if(target)target.emit(...event);else if(enabled&&queue.length<16)queue.push(event)}};
@@ -75,11 +75,20 @@ function finishCallIntro(){
  if(noviceCall&&!lessonRound&&conversation.lines[2]&&['你好','你好吗'].includes(normalize(lessonOpening?.panda||lessonOpening?.hanzi))){
   state.step=2;lessonOpening=conversation.lines[state.step];
  }
- if(lessonOpening){say(lessonOpening,false);note('');play();}
+ const next=lessonOpening||conversation.lines[state.step];
+ if(next){voiceTurn++;say(next,false);note('');play(next);}else{voiceTurn++;note('Не найден следующий вопрос. Нажми «Подсказка» или начни звонок заново.');}
 }
 function introSpeech(line,next){
+ const phase=callIntro;let advanced=false;
+ const advance=()=>{
+  if(advanced||callIntro!==phase||!callConnected)return;
+  advanced=true;clearTimeout(introTimer);next();
+ };
  say(line,false);
- play(line,0,()=>{if(!callIntro||!callConnected)return;introTimer=setTimeout(next,240)});
+ clearTimeout(introTimer);
+ // No missing playback callback may trap a live call in its introduction.
+ introTimer=setTimeout(advance,6500);
+ play(line,0,()=>{if(advanced||callIntro!==phase||!callConnected)return;clearTimeout(introTimer);introTimer=setTimeout(advance,240);});
 }
 function askWellbeing(){
  if(!callIntro||!callConnected)return;
@@ -641,6 +650,10 @@ function submit(raw){
   learner(input,null);
   if(!wellbeingReply(input)){note('Можно ответить «我很好» или нажать «К заданию».');return;}
   callIntro='transition';
+  diagnostic.emit('intro_accepted','ui');
+  // In the first-call pilot, go straight to the next recorded question.
+  // Do not make microphone rearming depend on an optional reaction clip.
+  if(continuousFirstCall){finishCallIntro();return;}
   const sad=/不太好|不怎么好|不舒服|有点累|很累|累|有点忙|很忙/u.test(input);
   const neutral=/还好|还行|一般/u.test(input);
   const ack=/(?:你|您)呢$/u.test(normalize(input))?{hanzi:'我也很好，谢谢！',pinyin:'Wǒ yě hěn hǎo, xièxie!',ru:'У меня тоже всё хорошо, спасибо!'}:
@@ -1272,7 +1285,16 @@ async function startLocalCallVoice(auto=false,handsFree=false){
   state.confidence=null;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
   callSpeechLast=text;clearVoiceHelp();
-  if(openWithoutConfirm){callSpeechDraft=null;if(sharedStream||/\p{Script=Han}/u.test(text))voiceTurn++;submit(text);return;}
+  if(openWithoutConfirm){
+   callSpeechDraft=null;if(sharedStream||/\p{Script=Han}/u.test(text))voiceTurn++;
+   diagnostic.emit('dialog_submit','ui');
+   try{submit(text);}catch{
+    diagnostic.emit('dialog_failure','ui',undefined,'failed');
+    // The ASR task has already ended. Do not silently swallow a dialogue error.
+    if(callConnected){if(callIntro==='transition')callIntro='answer';clearTimeout(introTimer);voiceTurn++;note('Ответ распознан, но диалог не смог продолжиться. Повтори ответ или начни звонок заново.');}
+   }
+   return;
+  }
   $('message').value=text;
   callSpeechDraft={id:++callSpeechDraftId,text};
   note('Проверь услышанную фразу.');
