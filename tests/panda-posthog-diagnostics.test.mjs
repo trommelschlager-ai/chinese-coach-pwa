@@ -161,7 +161,7 @@ test('a learner may ask a reciprocal question at the initial wellbeing prompt',a
  const source=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
  const intro=source.slice(source.indexOf('const wellbeingReply='),source.indexOf('function askWellbeing()'));
  const submit=source.slice(source.indexOf('function submit(raw){'),source.indexOf(' if(lessonRound){submitLessonRound(input);return;}',source.indexOf('function submit(raw){')))+'\n}';
- for(const [input,expected] of [['你今天怎么样','我很好，谢谢！你呢？'],['你是老师吗','我是老师。'],['你好吗','我很好，谢谢！你呢？']]){
+ for(const [input,expected] of [['你今天怎么样','我很好，谢谢！你呢？'],['你怎么样','我很好，谢谢！你呢？'],['爱好是什么','我的爱好是听音乐。'],['你的爱好是什么','我的爱好是听音乐。'],['你是老师吗','我是老师。'],['你好吗','我很好，谢谢！你呢？']]){
   assert.ok(lookupApprovedPandaVoice(expected),expected);
   const heard=[],spoken=[];
   const ctx={normalize,recordedPandaAnswer,lookupPandaVoiceClip:lookupApprovedPandaVoice,callIntro:'answer',callConnected:true,continuousFirstCall:true,introTimer:0,voiceTurn:0,state:{mode:'short',turns:0,allowed:[1]},clearTimeout:()=>{},cancelFollowup:()=>{},stopRecognition:()=>{},stopAudio:()=>{},$:()=>({value:''}),note:()=>{},learner:x=>heard.push(x),say:(line,autoplay)=>spoken.push([line.hanzi,autoplay])};
@@ -332,4 +332,21 @@ test('short measured trace stays on its own transcript and never red',async()=>{
   assert.equal(out.matching,heard==='是');
   if(heard==='是'){assert.equal(out.measuredSyllables[0].grade,'uncertain');assert.equal(out.hasGaps,true);}
  }
+});
+
+test('exact screenshot phrases and new combinations get syllables without guessing unknown text',async()=>{
+ const {callToneTarget,callToneResult}=await import('../assets/panda-ai-call-tone-targets-v1.mjs');
+ for(const [text,tones] of [['你怎么样？',[3,3,0,4]],['爱好是什么？',[4,4,4,2,0]],['今天我学习中文',[1,1,3,2,2,1,2]]]){
+  const t=callToneTarget(text);
+  assert.ok(t);assert.deepEqual(t.syllables.map(s=>s.lexical),tones);
+ }
+ for(const text of ['我今天喜欢听音乐','我现在在学校学习中文','你明天想看电影吗','我每天喝水']){
+  const t=callToneTarget(text);assert.ok(t&&!t.rawOnly,text);
+  assert.equal(t.syllables.map(s=>s.han).join(''),text);
+  assert.ok(t.syllables.every(s=>s.py));
+ }
+ const composed=callToneTarget('你明天想看电影吗');assert.equal(composed.composed,true);
+ const a={status:'candidate',points:[],syllables:composed.syllables.map(s=>({token:s.han,contour:{shape:[3,2,0,-2,-3]}}))};
+ assert.ok(callToneResult(composed,a,{gradeEligible:true}).syllables.every(s=>s.grade==='uncertain'));
+ for(const text of ['我失血','今天我学习中间','我喜欢ABC'])assert.equal(callToneTarget(text,{fallback:true}).rawOnly,true);
 });
