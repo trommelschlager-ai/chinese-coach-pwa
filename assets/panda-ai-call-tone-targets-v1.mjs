@@ -304,11 +304,53 @@ const courseToneRows=[
  ["我晚上经常学习中文",["wǒ","wǎn","shang","jīng","cháng","xué","xí","zhōng","wén"],[3,3,0,1,2,2,2,1,2],[2,3,0,1,2,2,2,1,2]],
  ["我晚上通常看电影",["wǒ","wǎn","shang","tōng","cháng","kàn","diàn","yǐng"],[3,3,0,1,2,4,4,3],[2,3,0,1,2,4,4,3]]
 ];
+// Context-aware, bounded composition from explicitly reviewed word readings.
+ // No general character-to-pinyin guessing, no grading of composed targets.
+const CALL_WORD_READINGS=[["我","wǒ","3"],["你","nǐ","3"],["他","tā","1"],["她","tā","1"],["我们","wǒ men","30"],["你们","nǐ men","30"],["他们","tā men","10"],["您","nín","2"],["的","de","0"],["是","shì","4"],["不","bù","4"],["没","méi","2"],["没有","méi yǒu","23"],["有","yǒu","3"],["吗","ma","0"],["呢","ne","0"],["吧","ba","0"],["了","le","0"],["也","yě","3"],["都","dōu","1"],["很","hěn","3"],["好","hǎo","3"],["太","tài","4"],["更","gèng","4"],["最","zuì","4"],["真","zhēn","1"],["真的","zhēn de","10"],["正在","zhèng zài","44"],["在","zài","4"],["和","hé","2"],["想","xiǎng","3"],["要","yào","4"],["会","huì","4"],["能","néng","2"],["可以","kě yǐ","33"],["喜欢","xǐ huan","30"],["爱好","ài hào","44"],["什么","shén me","20"],["怎么样","zěn me yàng","304"],["怎么","zěn me","30"],["为什么","wèi shén me","420"],["因为","yīn wèi","14"],["所以","suǒ yǐ","33"],["哪里","nǎ lǐ","33"],["今天","jīn tiān","11"],["昨天","zuó tiān","21"],["明天","míng tiān","21"],["每天","měi tiān","31"],["现在","xiàn zài","44"],["最近","zuì jìn","44"],["时候","shí hou","20"],["有时候","yǒu shí hou","320"],["经常","jīng cháng","12"],["常常","cháng cháng","22"],["偶尔","ǒu ěr","33"],["学习","xué xí","22"],["学","xué","2"],["中文","zhōng wén","12"],["汉语","hàn yǔ","43"],["汉字","hàn zì","44"],["中国","zhōng guó","12"],["俄罗斯","é luó sī","221"],["俄语","é yǔ","23"],["英语","yīng yǔ","13"],["说","shuō","1"],["听","tīng","1"],["写","xiě","3"],["看","kàn","4"],["读","dú","2"],["音乐","yīn yuè","14"],["电影","diàn yǐng","43"],["电视","diàn shì","44"],["书","shū","1"],["朋友","péng you","20"],["老师","lǎo shī","31"],["学生","xué sheng","20"],["医生","yī shēng","11"],["工作","gōng zuò","14"],["上班","shàng bān","41"],["下班","xià bān","41"],["公司","gōng sī","11"],["学校","xué xiào","24"],["家","jiā","1"],["回家","huí jiā","21"],["住在","zhù zài","44"],["来自","lái zì","24"],["名字","míng zi","20"],["叫","jiào","4"],["认识","rèn shi","40"],["高兴","gāo xìng","14"],["开心","kāi xīn","11"],["谢谢","xiè xie","40"],["再见","zài jiàn","44"],["你好","nǐ hǎo","33"],["身体","shēn tǐ","13"],["心情","xīn qíng","12"],["休息","xiū xi","10"],["睡觉","shuì jiào","44"],["起床","qǐ chuáng","32"],["刷牙","shuā yá","12"],["洗脸","xǐ liǎn","33"],["运动","yùn dòng","44"],["跑步","pǎo bù","34"],["吃饭","chī fàn","14"],["喝水","hē shuǐ","13"],["喝","hē","1"],["吃","chī","1"],["咖啡","kā fēi","11"],["水","shuǐ","3"],["早上","zǎo shang","30"],["上午","shàng wǔ","43"],["中午","zhōng wǔ","13"],["下午","xià wǔ","43"],["晚上","wǎn shang","30"],["以后","yǐ hòu","34"],["以前","yǐ qián","32"],["先","xiān","1"],["再","zài","4"],["去","qù","4"],["回来","huí lái","21"],["做","zuò","4"],["做饭","zuò fàn","44"],["聊天","liáo tiān","21"],["旅行","lǚ xíng","32"],["觉得","jué de","20"],["知道","zhī dào","14"],["懂","dǒng","3"],["明白","míng bai","20"],["请","qǐng","3"],["慢","màn","4"],["一点","yī diǎn","13"],["一","yī","1"],["二","èr","4"],["三","sān","1"],["四","sì","4"],["五","wǔ","3"],["六","liù","4"],["七","qī","1"],["八","bā","1"],["九","jiǔ","3"],["十","shí","2"],["两","liǎng","3"],["点","diǎn","3"],["半","bàn","4"],["几","jǐ","3"],["多少","duō shao","10"],["时间","shí jiān","21"],["星期","xīng qī","11"],["月","yuè","4"],["号","hào","4"],["岁","suì","4"],["个","ge","0"],["本","běn","3"],["妈妈","mā ma","10"],["爸爸","bà ba","40"],["哥哥","gē ge","10"],["姐姐","jiě jie","30"],["弟弟","dì di","40"],["妹妹","mèi mei","40"],["买","mǎi","3"],["钱","qián","2"],["贵","guì","4"],["便宜","pián yi","20"],["颜色","yán sè","24"],["这个","zhè ge","40"],["那个","nà ge","40"],["这些","zhè xiē","41"],["那些","nà xiē","41"],["对","duì","4"],["错","cuò","4"],["不用","bù yòng","44"],["忙","máng","2"],["累","lèi","4"],["冷","lěng","3"],["热","rè","4"],["天气","tiān qì","14"],["下雨","xià yǔ","43"],["有空","yǒu kòng","34"],["没事","méi shì","24"],["帮助","bāng zhù","14"],["需要","xū yào","14"],["难","nán","2"],["容易","róng yì","24"]];
+const wordMap=new Map(CALL_WORD_READINGS.map(([han,py,t])=>[han,{py:py.split(' '),tones:[...t].map(Number)}]));
+const maxWord=Math.max(...CALL_WORD_READINGS.map(([han])=>han.length));
+function composeCallTone(zh){
+ if(!/^\p{Script=Han}{1,40}$/u.test(zh))return null;
+ const dp=Array(zh.length+1).fill(null);dp[zh.length]=[];
+ for(let i=zh.length-1;i>=0;i--){
+  for(let len=Math.min(maxWord,zh.length-i);len>=1;len--){
+   const w=zh.slice(i,i+len),entry=wordMap.get(w);
+   if(!entry||!dp[i+len])continue;
+   const choice=[{w,...entry},...dp[i+len]];
+   if(!dp[i]||choice.length<dp[i].length)dp[i]=choice;
+  }
+ }
+ if(!dp[0])return null;
+ const syllables=dp[0].flatMap((word,group)=>Array.from(word.w,(han,i)=>({han,py:word.py[i],lexical:word.tones[i],expected:word.tones[i],group})));
+ // Sandhi across a word boundary depends on actual phrasing. For ambiguous
+ // third-tone groups and 一 before neutral tones, retain the lexical label
+ // and do not assert a specific surface tone.
+ for(let i=0;i<syllables.length;i++){
+  const s=syllables[i],n=syllables[i+1],p=syllables[i-1];
+  if(s.han==='不'&&n?.lexical===4){s.expected=2;s.py='bú';}
+  if(s.han==='一'&&n){s.expected=n.lexical===4?2:[1,2,3].includes(n.lexical)?4:null;s.py=s.expected===2?'yí':s.expected===4?'yì':'yī';}
+  if(s.lexical===3&&n?.lexical===3){
+   s.expected=p?.lexical===3||syllables[i+2]?.lexical===3||s.group!==n.group?null:2;
+  }
+ }
+ return {zh,syllables:syllables.map(({group,...s})=>s),composed:true};
+}
+const extraCallRows=[
+ ["你怎么样",["nǐ","zěn","me","yàng"],[3,3,0,4],[2,3,0,4]],
+ ["爱好是什么",["ài","hào","shì","shén","me"],[4,4,4,2,0],[4,4,4,2,0]],
+ ["你的爱好是什么",["nǐ","de","ài","hào","shì","shén","me"],[3,0,4,4,4,2,0],[3,0,4,4,4,2,0]],
+ ["你有什么爱好",["nǐ","yǒu","shén","me","ài","hào"],[3,3,2,0,4,4],[2,3,2,0,4,4]],
+ ["今天我学习中文",["jīn","tiān","wǒ","xué","xí","zhōng","wén"],[1,1,3,2,2,1,2],[1,1,3,2,2,1,2]]
+];
 export function callToneTarget(text,{fallback=false}={}){
- const zh=String(text??'').normalize('NFC').replace(/[\p{P}\s]/gu,'');
- const row=rows.concat(dayRows,studyRows,conversationRows,courseToneRows).find(x=>x[0]===zh);
- if(!row)return fallback&&zh.length<=72?{zh,syllables:[],rawOnly:true}:null;
- return {zh,syllables:Array.from(zh,(han,i)=>({han,py:row[1][i],lexical:row[2][i],expected:row[3][i]}))};
+ const raw=String(text??'').normalize('NFC');
+ const zh=raw.replace(/[\p{P}\s]/gu,'');
+ const row=rows.concat(dayRows,studyRows,conversationRows,courseToneRows,extraCallRows).find(x=>x[0]===zh);
+ if(row)return {zh,syllables:Array.from(zh,(han,i)=>({han,py:row[1][i],lexical:row[2][i],expected:row[3][i]}))};
+ // Do not infer cross-clause sandhi or pronunciation of unfamiliar characters.
+ const composed=!/[,，、。！？!?；;：:]\s*[^,，、。！？!?；;：:\s]/u.test(raw)?composeCallTone(zh):null;
+ if(composed)return composed;
+ return fallback&&zh.length<=72?{zh,syllables:[],rawOnly:true}:null;
 }
 // Pedagogical shapes, not measured native speaker pitch or a classifier.
 // A non-final third tone is usually low/falling; final third tone can dip and rise.
@@ -362,7 +404,7 @@ export function callToneResult(target,analysis,{gradeEligible=false}={}){
   const a=measured?analysis.syllables[i]:null;
   const shape=Array.isArray(a?.contour?.shape)?a.contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null;
   const trace=a?callSyllableTrace(analysis.points,a.start,a.end):null;
-  return {...s,guide:callToneGuide(s,i,target.syllables.length),grade:gradeEligible?classifyCallTone({...s,shape},i,target.syllables.length):'uncertain',shape,trace};
+  return {...s,guide:callToneGuide(s,i,target.syllables.length),grade:gradeEligible&&!target.composed?classifyCallTone({...s,shape},i,target.syllables.length):'uncertain',shape,trace};
  });
  return {status:syllables.some(s=>s.shape?.some(Number.isFinite)||s.trace?.length)?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:'estimated',canAffectProgress:false};
 }
