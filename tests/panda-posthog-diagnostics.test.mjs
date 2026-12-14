@@ -105,8 +105,8 @@ test('study answers have their own reviewed tone references, not the previous re
   assert.equal(target.syllables.map(s=>s.han).join(''),text);
   assert.ok(target.syllables.every(s=>s.py&&Number.isInteger(s.expected)));
  }
- const unknown=callToneTarget('我喜欢听音乐',{fallback:true});
- assert.equal(unknown.zh,'我喜欢听音乐');assert.equal(unknown.rawOnly,true);
+ const unknown=callToneTarget('我失血',{fallback:true});
+ assert.equal(unknown.zh,'我失血');assert.equal(unknown.rawOnly,true);
 });
 test('tone comparison uses the latest heard reply and excludes stale pitch',async()=>{
  const fs=await import('node:fs'),vm=await import('node:vm');
@@ -116,7 +116,7 @@ test('tone comparison uses the latest heard reply and excludes stale pitch',asyn
  const end=source.indexOf('  const appendSeparate=',start);
  assert.ok(start>0&&end>start);
  const segment=source.slice(start,end);
- for(const heard of ['我每天学中文','我喜欢听音乐']){
+ for(const heard of ['我每天学中文','我失血']){
   const context={result:{status:'measured',phrase:'是',syllables:[],pitch:[[0,0],[.5,1],[1,2]]},heard,active:true,built:callToneTarget('是'),lastVerifiedGuide:null,replyKey:x=>String(x??''),comparisonTarget:callToneTarget};
   const out=vm.runInNewContext(segment+'\n;({sample:sample?.zh||null,pitch:rawPitch.length})',context);
   assert.equal(out.sample,heard==='我每天学中文'?heard:null);assert.equal(out.pitch,0);
@@ -206,4 +206,23 @@ test('temporary microphone rearm refusal does not disable hands-free mode',async
  assert.equal(attempts,2);assert.equal(ctx.pendingListen,false);assert.equal(ctx.handsFree,true);
  ctx.pendingListen=true;held=false;attempts=0;rearm(pilot);callback();
  assert.equal(ctx.handsFree,false);assert.equal(paints,1);
+});
+
+test('conversation tone coverage includes reciprocal questions and replies with neutral and contextual tones',async()=>{
+ const {callToneTarget}=await import('../assets/panda-ai-call-tone-targets-v1.mjs');
+ for(const [text,lexical,expected] of [
+  ['你是老师吗？',[3,4,3,1,0],[3,4,3,1,0]],
+  ['我也很好。',[3,3,3,3],[null,null,2,3]],
+  ['你今天怎么样？',[3,1,1,3,0,4],[3,1,1,3,0,4]],
+  ['你是学生吗？',[3,4,2,0,0],[3,4,2,0,0]],
+  ['我喜欢听音乐。',[3,3,0,1,1,4],[2,3,0,1,1,4]],
+  ['我有三本书。',[3,3,1,3,1],[2,3,1,3,1]]
+ ]){
+  const t=callToneTarget(text);
+  assert.ok(t,text);
+  assert.deepEqual(t.syllables.map(s=>s.lexical),lexical,text);
+  assert.deepEqual(t.syllables.map(s=>s.expected),expected,text);
+  assert.equal(t.syllables.map(s=>s.han).join(''),text.replace(/[\p{P}\s]/gu,''));
+ }
+ assert.equal(callToneTarget('我失血',{fallback:true}).rawOnly,true);
 });
