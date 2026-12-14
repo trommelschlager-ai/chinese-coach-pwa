@@ -154,6 +154,17 @@ function heldVoiceFailure(reason){
  note(({silent:'Не услышала фразу. Можно повторить или ответить текстом.',empty:'Не разобрала слова. Можно повторить или ответить текстом.',loading:'Распознаватель ещё загружается. Ответь текстом или попробуй голосом чуть позже.',failed:'Распознавание недоступно. Можно ответить текстом.',timeout:'Не удалось разобрать фразу вовремя. Можно повторить или ответить текстом.'})[reason]);
 }
 
+// A transient empty transcription must not silently park a hands-free call.
+function recoverContinuousVoice(reason){
+ if(!continuousFirstCall||!callConnected||!micAlive(heldMic)||document.hidden||!['silent','empty','timeout'].includes(reason))return false;
+ if(emptyTurns>=2)return false;
+ emptyTurns++;voiceHelp='';voiceTurn++;
+ note('Не расслышала. Повтори, пожалуйста.');
+ // Keep the current question and last successful transcript intact.
+ // The existing voice-busy gate rearms listening after this approved reaction.
+ playCallLine(null,'unheard');
+ return true;
+}
 const canHoldMic=()=>!fastBrowserPilot&&openWithoutConfirm&&window.isSecureContext&&!!navigator.mediaDevices?.getUserMedia&&!!globalThis.MediaRecorder;
 const micAlive=session=>session?.stream?.getAudioTracks().some(track=>track.readyState==='live');
 function releaseHeldMic(){
@@ -1312,7 +1323,7 @@ async function startLocalCallVoice(auto=false,handsFree=false){
   if(sharedStream&&!blob?.size){
     diagnostic.emit('asr_failure','local',undefined,'empty');
    localCallTask=null;if(micAlive(heldMic)){
-    if(++emptyTurns>=2)heldVoiceFailure('silent');else{voiceTurn++;note('Пока не услышала фразу. Скажи ответ ещё раз.');}
+    if(!recoverContinuousVoice('silent')){if(++emptyTurns>=2)heldVoiceFailure('silent');else{voiceTurn++;note('Пока не услышала фразу. Скажи ответ ещё раз.');}}
    }
    return;
   }
@@ -1328,11 +1339,7 @@ async function startLocalCallVoice(auto=false,handsFree=false){
     diagnostic.emit(text?'asr_result':'asr_failure','local',diagnostic.elapsed(diagnosticSpeechEnd),text?undefined:limitHit?'timeout':asrFailed?'failed':'empty');
    if(!text){
     if(sharedStream&&micAlive(heldMic)){
-     if(continuousFirstCall&&state.prompt?.line===studyWhyQuestion&&modelPhase==='ready'&&!asrFailed&&!limitHit&&emptyTurns===0){
-      emptyTurns=1;voiceTurn++;
-      note('Не расслышала причину. Повтори, пожалуйста.');
-      playCallLine(null,'unheard');return;
-     }
+     if(modelPhase==='ready'&&!asrFailed&&recoverContinuousVoice(limitHit?'timeout':'empty'))return;
      if(modelPhase==='failed'||asrFailed)heldVoiceFailure('failed');
      else if(limitHit)heldVoiceFailure(modelPhase==='loading'?'loading':'timeout');
      else heldVoiceFailure('empty');
