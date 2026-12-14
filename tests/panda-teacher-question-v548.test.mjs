@@ -45,9 +45,17 @@ test('Panda AI pages and offline SW keep teacher question and natural audio in v
  const sw=source('../sw.js'),pack=JSON.parse(source('../assets/offline-pack.json'));
  assert(pack.version>=550);
  assert(sw.includes("const CACHE='chinese-coach-pwa-v"+pack.version+"-"));
- for(const page of [html,hsk2])assert(page.includes('panda-hsk2-preview-core-v1.mjs?v=563'));
- assert(sw.includes('panda-hsk2-preview-core-v1.mjs?v=563'));
- assert(pack.files.includes('./assets/panda-hsk2-preview-core-v1.mjs?v=563'));
- assert(html.includes('panda-hsk2-preview-ui-v1.mjs?v=547'));
+ const shell=JSON.parse(sw.match(/const INSTALL_SHELL\s*=\s*(\[[\s\S]*?\]);/)[1]);
+ const active=(page,module,min)=>{
+  const url=[...page.matchAll(/(?:src|href)=["'](\.\/assets\/[^"']+)["']/g)].map(m=>m[1]).find(x=>x.startsWith('./assets/'+module+'?v='));
+  assert.ok(url,'Missing active module '+module);
+  assert(Number(new URL(url,'https://example.invalid/').searchParams.get('v'))>=min,'Module version rollback '+module);
+  assert(pack.files.includes(url),'Offline pack missing '+url);
+  return url;
+ };
+ const core=active(html,'panda-hsk2-preview-core-v1.mjs',563);
+ active(hsk2,'panda-hsk2-preview-core-v1.mjs',563);
+ const ui=active(html,'panda-hsk2-preview-ui-v1.mjs',547);
+ for(const url of [core,ui])assert(shell.includes(url),'Install shell missing '+url);
  assert(sw.includes('panda-ai-natural-voice-batch01-v546.mjs?v=546'));
 });
