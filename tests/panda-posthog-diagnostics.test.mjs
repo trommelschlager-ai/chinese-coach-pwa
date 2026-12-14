@@ -249,3 +249,37 @@ test('all reviewed HSK1 and HSK2 course hints have exact tone targets',async()=>
  assert.equal(neg[3].expected,4);
  assert.equal(callToneTarget('我失血',{fallback:true}).rawOnly,true);
 });
+
+test('four measured syllable bins remain visible without manufacturing missing pitch',async()=>{
+ const fs=await import('node:fs'),vm=await import('node:vm');
+ const {callToneTarget}=await import('../assets/panda-ai-call-tone-targets-v1.mjs');
+ const source=fs.readFileSync(new URL('../assets/panda-ai-call-pilot-v1.mjs',import.meta.url),'utf8');
+ const start=source.indexOf('  const measured=result.status',source.indexOf('function renderFirstLessonToneComparison'));
+ const end=source.indexOf('  const appendSeparate=',start);
+ assert.ok(start>0&&end>start);
+ const segment=source.slice(start,end);
+ for(const [shape,expected] of [[[0,1,null,2,3],true],[[null,1,2,3,4],false],[[0,null,null,2,3],false]]){
+  const context={result:{status:'measured',phrase:'是',syllables:[{han:'是',shape,grade:'uncertain'}],pitch:[[0,0],[.5,1],[1,2]]},heard:'是',active:false,built:callToneTarget('是'),lastVerifiedGuide:null,replyKey:x=>String(x??''),comparisonTarget:callToneTarget};
+  const out=vm.runInNewContext(segment+'\n;({matching,hasGaps,measuredSyllables,separate})',context);
+  assert.equal(out.matching,expected);
+  assert.equal(out.hasGaps,expected);
+  assert.equal(out.separate,!expected);
+  if(expected)assert.equal(out.measuredSyllables[0].shape[2],null);
+ }
+ assert.match(source,/penDown=false;return;/);
+});
+test('failed refinement preserves only the same recording preview',async()=>{
+ const fs=await import('node:fs'),vm=await import('node:vm');
+ const source=fs.readFileSync(new URL('../assets/panda-ai-call-tone-capture-v1.mjs',import.meta.url),'utf8');
+ const start=source.indexOf('const complete=(data)=>{'),end=source.indexOf('await new Promise(resolve=>{',start);
+ assert.ok(start>0&&end>start);
+ for(const [phrase,provisional,expected] of [['是',true,3],['你好',true,0],['是',false,0]]){
+  const job={},out=[];
+  const ctx={worker:job,job,terminateWorker(){},id:1,seq:1,enabled:true,target:{zh:'是'},result:{phrase,provisional,pitch:[[0,0],[.5,1],[1,2]]},signal:{},referenceOnly:true,manual:false,publish:(status,data)=>out.push({status,...data})};
+  vm.runInNewContext(source.slice(start,end)+'\ncomplete({status:"unavailable",reason:"worker-timeout"});',ctx);
+  assert.equal(out[0].pitch.length,expected);
+  assert.equal(out[0].status,expected?'measured':'unavailable');
+  assert.equal(out[0].reason,'worker-timeout');
+  assert.equal(out[0].syllables.length,0);
+ }
+});
