@@ -261,6 +261,8 @@ if(cfg.type==='street'&&cfg.level===2&&[3,10].includes(cfg.number))style.textCon
 .ss2-wrap.ss2-clear-portrait .ss2-art{position:relative;background:linear-gradient(#b7cde0,#c1d6e3);mask-image:linear-gradient(#000 92%,transparent)}
 .ss2-wrap.ss2-clear-portrait .ss2-art::before{content:'';position:absolute;inset:-18px;pointer-events:none;background:var(--ss2-fill,none) center center/cover no-repeat;filter:blur(22px);opacity:.42}
 .ss2-wrap.ss2-clear-portrait .ss2-art img{position:relative;width:auto;max-width:100%;justify-self:center;object-fit:contain;object-position:center;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art{mask-image:linear-gradient(#000 96%,transparent)}
+.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art img{transform:scale(1.13)}
 `;
 const boot=()=>{document.head.append(style);new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('.puc-r1')))schedule();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','src','aria-hidden']});schedule();};
 if(document.body)boot();else addEventListener('DOMContentLoaded',boot,{once:true});
