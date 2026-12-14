@@ -190,8 +190,8 @@ const streetDayCard=a=>{
  const sceneVersion=[4,8].includes(a.number)?4:a.number===9?2:0;
  const illustration=dom('figure','ss2-art'),photo=art(url(artPath+(sceneVersion?'-scene-v'+sceneVersion:'')+'.webp'),a.alt||'Панда Стрит');
  const fallbacks=[...(sceneVersion===4?[url(artPath+'-scene-v3.webp'),url(artPath+'-scene-v2.webp')]:[]),...(sceneVersion?[url(artPath+'.webp')]:[]),a.src];
- if([3,10].includes(a.number)){
-  p.classList.add('ss2-clear-portrait');
+ if([3,10].includes(a.number))p.classList.add('ss2-clear-portrait');
+ if(a.number===10){
   photo.addEventListener('load',()=>illustration.style.setProperty('--ss2-fill','url('+JSON.stringify(photo.currentSrc||photo.src)+')'));
  }
  photo.fetchPriority='high';photo.addEventListener('error',()=>{const next=fallbacks.shift();if(next)photo.src=next;});illustration.append(photo);
@@ -261,8 +261,15 @@ if(cfg.type==='street'&&cfg.level===2&&[3,10].includes(cfg.number))style.textCon
 .ss2-wrap.ss2-clear-portrait .ss2-art{position:relative;background:linear-gradient(#b7cde0,#c1d6e3);mask-image:linear-gradient(#000 92%,transparent)}
 .ss2-wrap.ss2-clear-portrait .ss2-art::before{content:'';position:absolute;inset:-18px;pointer-events:none;background:var(--ss2-fill,none) center center/cover no-repeat;filter:blur(22px);opacity:.42}
 .ss2-wrap.ss2-clear-portrait .ss2-art img{position:relative;width:auto;max-width:100%;justify-self:center;object-fit:contain;object-position:center;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art{mask-image:linear-gradient(#000 96%,transparent)}
-.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art img{transform:scale(1.13)}
+.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art{container-type:size;mask-image:linear-gradient(#000 96%,transparent)}
+.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art::before{display:none}
+.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art img{width:100%;object-fit:cover;object-position:50% 45%;mask-image:none}
+@container (min-aspect-ratio:11/10){.ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-art img{object-fit:contain;object-position:center}}
+@media(max-height:650px){
+ .ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-copy details{padding:0;margin:0 auto;background:none;border:0;box-shadow:none}
+ .ss2-wrap.ss2-clear-portrait[data-lesson="3"] .ss2-copy summary{min-height:34px}
+ .ss2-wrap.ss2-clear-portrait[data-lesson="3"] details[open] .ss2-stages button{min-height:24px}
+}
 `;
 const boot=()=>{document.head.append(style);new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('.puc-r1')))schedule();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','src','aria-hidden']});schedule();};
 if(document.body)boot();else addEventListener('DOMContentLoaded',boot,{once:true});
