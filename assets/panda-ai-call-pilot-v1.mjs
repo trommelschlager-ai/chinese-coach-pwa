@@ -1,6 +1,6 @@
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=green-reference-dec13';
+import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=study-tones-dec14';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
@@ -293,16 +293,18 @@ async function mount(){
   const built=comparisonTarget(seed)||(hint?.syllables?.length?{zh:hint.zh,syllables:hint.syllables.map(x=>({...x,lexical:x.expected}))}:null);
   const measured=result.status==='measured'||!!(result.provisional&&result.pitch?.length);
   if(built)lastVerifiedGuide=built;
-  const own=measured&&result.phrase&&comparisonTarget(result.phrase);
-  const selected=own||(!active&&comparisonTarget(heard));
+  const heardKey=replyKey(heard);
+  const currentResult=!!heardKey&&replyKey(result.phrase)===heardKey;
+  const own=currentResult&&measured&&comparisonTarget(result.phrase);
+  const selected=heardKey?(own||comparisonTarget(heard)):null;
   // A raw transcription must never replace a vetted reference with green-less
   // cards. Keep a known model alongside any unaligned voice trace.
-  const sample=selected||built||lastVerifiedGuide;
+  const sample=heardKey?selected:(built||lastVerifiedGuide);
   const sameText=!!(measured&&!result.provisional&&sample&&result.phrase&&replyKey(result.phrase)===replyKey(sample.zh));
   const measuredSyllables=sample?.syllables.map((s,i)=>{const x=result.syllables?.[i];return sameText&&result.syllables?.length===sample.syllables.length&&x?.han===s.han&&Array.isArray(x.shape)&&x.shape.length===5&&x.shape.every(Number.isFinite)?x:null;})||[];
   const matching=measuredSyllables.length>0&&measuredSyllables.every(Boolean);
   const partial=!matching&&measuredSyllables.some(Boolean);
-  const rawPitch=measured&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
+  const rawPitch=measured&&(!heardKey||currentResult)&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
   const separate=rawPitch.length>=3&&!matching;
   const appendSeparate=()=>{
    if(!separate)return;
@@ -314,9 +316,9 @@ async function mount(){
   const key=JSON.stringify([result,sample?.zh,active,heard,prompt,matching]);
   if(key===toneKey)return;
   toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.dataset.guideOnly='false';
-  const show=result.status!=='off'&&(!!sample||measured);
+  const show=result.status!=='off'&&(!!sample||!!heardKey||measured);
   tonePanel.hidden=!show;if(!show)return;
-  if(!sample){tonePanel.append(el('small','pgc-tone-label','Для этой фразы пока нет проверенного образца.'));appendSeparate();return;}
+  if(!sample){if(heardKey)tonePanel.append(el('strong','pgc-tone-label','Последний ответ · '+heard));tonePanel.append(el('small','pgc-tone-inline-note',currentResult&&result.status==='processing'?'Строю линию голоса…':'Для этой фразы пока нет проверенного образца тонов.'));appendSeparate();return;}
   const label=selected?'Последний ответ':built?'Тоны образца':'Образец из предыдущей реплики';
   tonePanel.append(el('strong','pgc-tone-label',label+' · '+sample.zh));
   const legend=el('div','pgc-tone-inline-legend');
@@ -499,7 +501,7 @@ async function mount(){
   q('.pgc-speed span').textContent='Скорость '+String(rate)+'×';q('.pgc-speed').setAttribute('aria-label','Скорость '+rate+'×');
   const voice=q('.pgc-voice-transcript'),heard=pilot.speechLast?.()||'';
   const contour=pilot.tone?.();
-  const heardLine=heard&&(standardCourse||(!(contour?.status==='measured'&&contour.phrase)&&tonePanel.dataset.guideOnly!=='true'))?'Панда услышала: '+heard:'';
+  const heardLine=heard?'Панда услышала: '+heard:'';
   if(voice.textContent!==heardLine)voice.textContent=heardLine;
   const localNotice=!pilot.holdingMic?.()&&!pilot.voiceHelp?.()&&pilot.localVoiceFromTap?.()&&!snap.active&&!cs.voiceBusy?'Запись для тонов и распознавания обрабатывается на телефоне.':'', statusText=localNotice|| (tonePilot?(snap.status||'').replace(/Тоны (?:произношения |по тексту )?не оценивались\.?/g,'').trim():snap.status||'');if(q('.pgc-status').textContent!==statusText)q('.pgc-status').textContent=statusText;if(q('.pgc-feedback').textContent!==(snap.feedback||''))q('.pgc-feedback').textContent=snap.feedback||'';
   const draft=pilot.speechDraft?.(),details=q('.pgc-text');
