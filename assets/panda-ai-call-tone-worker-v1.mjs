@@ -16,9 +16,11 @@ self.onmessage=({data})=>{
   const buffer={sampleRate:data.sampleRate,getChannelData:()=>prepared.samples};
   const analysis=analyzePrompt(buffer,target.rawOnly?['声']:target.syllables.map(s=>s.han));
   const result=target.rawOnly?{status:'unavailable',reason:analysis.status,syllables:[],voicedFrames:analysis.points?.length??0,...noGrade}:callToneResult(target,analysis,{gradeEligible:data.gradeEligible===true});
-  if(result.status!=='measured'){
-   const pitch=rawPitch(analysis.points);
-   if(pitch.length){self.postMessage({...result,status:'measured',syllables:[],pitch,gain:prepared.gain});return;}
+  // Preserve the actual measured trace even when only some syllables align.
+  // Never synthesize a missing contour from the reference tone.
+  const pitch=rawPitch(analysis.points);
+  if(pitch.length){
+   self.postMessage({...result,status:'measured',syllables:result.status==='measured'?result.syllables:[],pitch,gain:prepared.gain});return;
   }
   self.postMessage({...result,gain:prepared.gain});
  }catch{self.postMessage({status:'unavailable',reason:'worker-error',...noGrade});}
