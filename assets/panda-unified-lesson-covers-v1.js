@@ -186,8 +186,11 @@ const streetDayCard=a=>{
  back.setAttribute('aria-label','К списку уроков');
  const brand=dom('span',null,'Panda ');brand.append(dom('em',null,'Street'),document.createTextNode(' · HSK 2 · Урок '+a.number));
  head.append(back,brand);
- const illustration=dom('figure','ss2-art'),photo=art(url('./street-hsk2-day-v1/lesson-'+a.number+'.webp'),a.alt||'Панда Стрит');
- photo.fetchPriority='high';photo.addEventListener('error',()=>{photo.src=a.src;},{once:true});illustration.append(photo);
+ const artPath='./street-hsk2-day-v1/lesson-'+a.number;
+ const newScene=[4,8,9].includes(a.number);
+ const illustration=dom('figure','ss2-art'),photo=art(url(artPath+(newScene?'-scene-v2':'')+'.webp'),a.alt||'Панда Стрит');
+ const fallbacks=newScene?[url(artPath+'.webp'),a.src]:[a.src];
+ photo.fetchPriority='high';photo.addEventListener('error',()=>{const next=fallbacks.shift();if(next)photo.src=next;});illustration.append(photo);
  const copy=dom('section','ss2-copy');
  if(a.hanzi){const zh=dom('p','ss2-cn'+(a.hanzi.length>=8?' ss2-cn-long':''),a.hanzi);zh.lang='zh-Hans';copy.append(zh);}
  if(a.pinyin){const py=dom('p','ss2-py',a.pinyin);py.lang='zh-Latn';copy.append(py);}
