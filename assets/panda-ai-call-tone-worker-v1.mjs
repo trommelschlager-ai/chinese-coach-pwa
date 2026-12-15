@@ -1,5 +1,5 @@
 import {analyzePrompt} from './panda-tone-validator-v6.mjs';
-import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v596';
+import {callToneTarget,callToneResult,prepareCallToneAudio,callToneAnchors} from './panda-ai-call-tone-targets-v1.mjs?v=context-timing-v1';
 const noGrade={grade:null,canAffectProgress:false};
 function rawPitch(points){
  const p=points?.filter(x=>Number.isFinite(x.t)&&Number.isFinite(x.hz)&&x.hz>0)||[];
@@ -14,7 +14,8 @@ self.onmessage=({data})=>{
   if(!target||!Number.isFinite(data.sampleRate)||!(data.samples instanceof Float32Array))throw Error('unsupported-input');
   const prepared=prepareCallToneAudio(data.samples);
   const buffer={sampleRate:data.sampleRate,getChannelData:()=>prepared.samples};
-  const analysis=analyzePrompt(buffer,target.rawOnly?['声']:target.syllables.map(s=>s.han));
+  const anchors=target.rawOnly?null:callToneAnchors(data.asrTiming,target.zh,data.recovery,data.samples.length/data.sampleRate);
+  const analysis=analyzePrompt(buffer,target.rawOnly?['声']:target.syllables.map(s=>s.han),{anchors});
   const result=target.rawOnly?{status:'unavailable',reason:analysis.status,syllables:[],voicedFrames:analysis.points?.length??0,...noGrade}:callToneResult(target,analysis,{gradeEligible:data.gradeEligible===true});
   // Preserve the actual measured trace even when only some syllables align.
   // Never synthesize a missing contour from the reference tone.

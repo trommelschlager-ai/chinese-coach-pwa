@@ -420,7 +420,7 @@ export function callToneResult(target,analysis,{gradeEligible=false,alignmentVer
   const verified=gradeEligible&&alignmentVerified&&analysis?.boundarySource==='external-acoustic';
   return {...s,guide:callToneGuide(s,i,target.syllables.length),candidateGrade,grade:verified?candidateGrade:'uncertain',shape,trace};
  });
- return {status:syllables.some(s=>s.shape?.some(Number.isFinite)||s.trace?.length)?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:alignmentVerified&&analysis?.boundarySource==='external-acoustic'?'verified':'estimated',canAffectProgress:false};
+ return {status:syllables.some(s=>s.shape?.some(Number.isFinite)||s.trace?.length)?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:alignmentVerified&&analysis?.boundarySource==='external-acoustic'?'verified':'estimated',boundarySource:analysis?.boundarySource??null,canAffectProgress:false};
 }
 
 // Compensate for quiet device gain, not pitch. Keep raw diagnostic level separate.
@@ -431,3 +431,19 @@ export function prepareCallToneAudio(samples){
  return {samples:gain===1?samples:Float32Array.from(samples,v=>v*gain),gain};
 }
 
+
+// ASR timestamps are token emission hints, not verified phoneme boundaries.
+export function callToneAnchors(evidence,target,recovery,duration){
+ const key=v=>String(v??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+ const raw=key(evidence?.text),zh=key(target);
+ const tokens=evidence?.tokens,ts=evidence?.timestamps,offset=evidence?.offset;
+ if(!raw||!zh||!Array.isArray(tokens)||!Array.isArray(ts)||tokens.length!==Array.from(zh).length||tokens.length!==ts.length||tokens.length>64||!Number.isFinite(offset)||offset<0||!Number.isFinite(duration)||duration<=0)return null;
+ if(tokens.some(t=>typeof t!=='string'||!(/^\p{Script=Han}$/u.test(t)))||tokens.join('')!==raw)return null;
+ if(raw!==zh){
+  const reviewed=new Map([['我式老式','我是老师'],['我式老师','我是老师'],['我是老式','我是老师'],['泥好','你好'],['拟好','你好'],['你号','你好']]);
+  if(recovery!=='recovered'||reviewed.get(raw)!==zh)return null;
+ }
+ const out=ts.map(t=>typeof t==='number'&&Number.isFinite(t)&&t>=0?Math.round((t+offset)*1e6)/1e6:NaN);
+ if(out.some((t,i)=>!Number.isFinite(t)||t>=duration||(i>0&&t-out[i-1]<.055)))return null;
+ return out;
+}

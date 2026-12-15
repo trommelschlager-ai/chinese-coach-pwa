@@ -4,8 +4,8 @@ import {chooseReviewedAlternative,reviewedBeginnerReply,classifyStudyReason} fro
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=short-reply-dec14';
-import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v596';
+import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=context-timing-v1';
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=context-timing-v1';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
@@ -16,7 +16,7 @@ import {pickCoursePrompt,courseCoverage,coursePromptBank} from './panda-hsk1-que
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=tone-capture-v596';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=context-timing-v1';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=go-learned-hints-v2';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
@@ -1370,9 +1370,9 @@ async function startLocalCallVoice(auto=false,handsFree=false){
   note(sharedStream&&!reserveLoaded?'Фраза записана. Загружаю распознавание…':'Распознаю фразу…');
   const refineVoice=sharedStream&&!(singlePassTone&&wasWarm)?callTone?.previewRecording?.(blob):null;
   if(!refineVoice&&auto&&!wasWarm&&blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});
-   let text='',timer,limitHit=false,asrFailed=false;
+   let text='',timer,limitHit=false,asrFailed=false,asrTiming=null;
    try{
-    text=await Promise.race([model.then(ok=>ok?transcribeBeginnerReserve(blob,{trimShortReply}):''),new Promise(resolve=>{timer=setTimeout(()=>{limitHit=true;resolve('')},sharedStream?(wasWarm?5200:9000):18000)})]);
+    text=await Promise.race([model.then(ok=>ok?transcribeBeginnerReserve(blob,{trimShortReply,onEvidence:e=>{asrTiming=e;}}):''),new Promise(resolve=>{timer=setTimeout(()=>{limitHit=true;resolve('')},sharedStream?(wasWarm?5200:9000):18000)})]);
    }catch{asrFailed=true;}finally{clearTimeout(timer)}
    if(localCallTask!==session)return;
    localCallTask=null;
@@ -1397,7 +1397,8 @@ async function startLocalCallVoice(auto=false,handsFree=false){
     if(!recoverContinuousVoice('empty'))note('Не удалось надёжно понять фразу. Повтори или напиши ответ.');
     return;
    }
-   if(refineVoice)refineVoice(text);else callTone?.fromRecording(blob,text);
+   const toneOptions={asrTiming,recovery:contextual.status};
+   if(refineVoice)refineVoice(text,toneOptions);else callTone?.fromRecording(blob,text,toneOptions);
   state.confidence=null;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,rawText:contextual.raw,recovery:contextual.status,confidence:null,contentVerified:false,toneVerified:false};
   callSpeechLast=text;clearVoiceHelp();
