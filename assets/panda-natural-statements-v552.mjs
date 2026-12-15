@@ -1680,10 +1680,69 @@ export function respondToContextualWorkTurn(raw,{previousPanda=null,awaiting=nul
  return workConversation(raw,s,slot);
 }
 
+
+const everydayQuestionSlots=Object.freeze({
+ '你叫什么名字':'intro-name','你叫什么':'intro-name','你的名字是什么':'intro-name','你今年多大':'intro-age','你几岁':'intro-age','你多大了':'intro-age','你多大':'intro-age',
+ '你来自哪里':'intro-origin','你从哪里来':'intro-origin','你是哪国人':'intro-origin',
+ '你现在住在哪里':'intro-city','你住在哪里':'intro-city','你住在哪儿':'intro-city','你现在住在哪儿':'intro-city',
+ '你家有几口人':'family-size','你有兄弟姐妹吗':'family-siblings','你有没有兄弟姐妹':'family-siblings',
+ '你想吃什么':'food-choice','你现在想吃什么':'food-choice','那你现在想吃什么':'food-choice','你喜欢吃什么':'food-choice',
+ '你喜欢喝什么':'food-drink','你想喝什么':'food-drink','还要别的吗':'food-more',
+ '你每天几点起床':'routine-wake','你几点起床':'routine-wake','你起床以后做什么':'routine-morning','你早上吃早饭吗':'routine-breakfast','你几点去上班':'routine-work','你每天几点上班':'routine-work','你晚上几点睡觉':'routine-sleep','你几点睡觉':'routine-sleep',
+ '你那里的天气怎么样':'weather-local','你那里天气怎么样':'weather-local','你那里冷吗':'weather-local',
+ '你喜欢什么颜色':'shop-color','你想买几件':'shop-quantity','你打算什么时候去':'travel-when','你打算怎么去':'travel-mode','你到了那里想做什么':'travel-plan',
+ '你好点了吗':'health-followup','你感觉好点了吗':'health-followup','你好些了吗':'health-followup'
+});
+const inferredSlot=slot=>typeof slot==='string'&&(/^(intro-|family-age:|family-hobby:|family-size|family-siblings|hobby-frequency:|food-choice$|food-drink$|food-more$|routine-|weather-local$|shop-color$|shop-quantity$|travel-when$|travel-mode$|travel-plan$|health-followup$)/u.test(slot)||workSlots.has(slot));
+function lastQuestionClause(previousPanda){
+ const p=String(previousPanda??'').normalize('NFC').trim();
+ return norm(p.replace(/[。！？!?；;]+$/u,'').split(/[。！？!?；;]/u).at(-1));
+}
+export function dialogueContextFromQuestion(previousPanda,awaiting=null){
+ if(previousPanda==null)return awaiting;
+ const q=lastQuestionClause(previousPanda);
+ if(!q)return awaiting;
+ // Resolve exact reviewed questions; don't infer from shared keywords.
+ const work=workContextFromQuestion(previousPanda,null);
+ if(work)return work;
+ if(Object.hasOwn(everydayQuestionSlots,q)){
+  const slot=everydayQuestionSlots[q];
+  if(slot==='family-size'&&awaiting==='family-size:no-siblings')return awaiting;
+  return slot;
+ }
+ const relative=/^你(?:的)?(哥哥|姐姐|弟弟|妹妹|爸爸|妈妈|儿子|女儿)(?:今年)?(?:几岁|多大了?|多大)$/u.exec(q);
+ if(relative)return 'family-age:'+relative[1];
+ const activity=/^你经常(跑步|游泳|看书|看电影|听音乐|喝咖啡)吗$/u.exec(q);
+ if(activity)return 'hobby-frequency:'+activity[1];
+ if(q==='你经常做这件事吗'&&String(awaiting??'').startsWith('hobby-frequency:'))return awaiting;
+ // Pronouns alone don't identify relatives; require explicit same-turn antecedent.
+ const familyHobby=/^(他|她)喜欢做什么$/u.exec(q);
+ if(familyHobby){
+  const prior=String(previousPanda).split(/[。！？!?；;]/u).filter(Boolean).at(-2)||'';
+  const antecedent=/^你(哥哥|姐姐|弟弟|妹妹|爸爸|妈妈|儿子|女儿)[一二三四五六七八九十0-9]+岁$/u.exec(norm(prior));
+  if(antecedent&&familyMembers[antecedent[1]][4]===familyHobby[1])return 'family-hobby:'+antecedent[1];
+ }
+ // Drop stale fragment context when another actual question is visible.
+ // Keep unhandled existing contexts so unrelated legacy dialogues still work.
+ if(inferredSlot(awaiting)&&(/[？?]\s*$/u.test(String(previousPanda))||/^(你|他|她|还要)/u.test(q)))return null;
+ return awaiting;
+}
+export function respondToVisibleContext(raw,{previousPanda=null,awaiting=null}={}){
+ const slot=dialogueContextFromQuestion(previousPanda,awaiting),s=norm(raw);
+ if(!s||previousPanda==null||!slot||/[？?]/u.test(raw))return null;
+ if(workSlots.has(slot))return respondToContextualWorkTurn(raw,{previousPanda,awaiting:slot});
+ // Only promote context-dependent fragments. Self-contained statements and
+ // questions continue through the existing routing and grammar checks.
+ const handler=slot.startsWith('intro-')?introductionConversation:slot.startsWith('family-')?familyConversation:everydayConversation556;
+ const without=handler(raw,s,null);
+ if(without)return null;
+ return handler(raw,s,slot);
+}
+
 export function respondToNaturalStatement(raw,{awaiting=null,introduced=false,previousPanda=null}={}){
  const s=norm(raw);if(!s)return null;
- awaiting=workContextFromQuestion(previousPanda,awaiting);
- const contextualWork=respondToContextualWorkTurn(raw,{previousPanda,awaiting});if(contextualWork)return contextualWork;
+ awaiting=dialogueContextFromQuestion(previousPanda,awaiting);
+ const contextual=respondToVisibleContext(raw,{previousPanda,awaiting});if(contextual)return contextual;
  // Reviewed present-progressive statements, with either natural position of 现在.
  const currentWork=/^(我现在|现在我)(正在|在)?工作$/u.exec(s);
  if(currentWork){
