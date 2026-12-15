@@ -93,3 +93,13 @@
 #pg130 .pmn-editorial .pmn-ed-course{box-shadow:0 7px 16px #162a3b32,0 2px 5px #162a3b1a}
 
 .pmn-home .pmn-panel-title{margin:0 0 12px;padding:0;color:#53615c;font:650 12px/1.35 system-ui,sans-serif;letter-spacing:.085em;text-transform:uppercase}
+
+.pmn-home .pmn-practice-open{justify-content:space-between;gap:10px;padding-right:12px}
+.pmn-home .pmn-practice-open span{font:400 24px/1 system-ui,sans-serif;color:#526b7b}
+#pg130 .pmn-editorial .pmn-grammar{display:grid;grid-template-columns:40px minmax(0,1fr) 17px;gap:12px;align-items:center;min-height:66px;margin-top:16px;padding:10px 13px;border-radius:13px;border:1px solid #dbe6e9;background:#f1f7fa;color:#253a44}
+.pmn-grammar-icon{display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:10px;background:#e1eef6;color:#315873}
+.pmn-grammar-text{min-width:0;display:grid;gap:2px}
+.pmn-grammar-text strong{font:650 16px/1.2 system-ui,sans-serif}
+.pmn-grammar-text small{font:500 12px/1.25 system-ui,sans-serif;color:#4d606a}
+.pmn-grammar-arrow{justify-self:end;color:#315873}
+#pg130 .pmn-editorial .pmn-grammar:active{background:#e4f0f6}

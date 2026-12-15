@@ -8,17 +8,19 @@
     ['Четыре тона', './panda-tone-exercises.html']
   ];
   const menuEntries = [
+    ['Практика', null, null, 'panda-practice-menu'],
     ['Прогресс', null, 'progress'],
     ['Профиль', './panda-shared-profile-settings.html']
   ];
-  const links = entries => entries.map(([label,href,route],i) => `<li style="--mn-order:${i}">${href
+  const links = entries => entries.map(([label,href,route,submenu],i) => `<li style="--mn-order:${i}">${href
     ? `<a class="pmn-link" href="${href}">${label}</a>`
+    : submenu ? `<button class="pmn-link pmn-practice-open" type="button" data-menu-toggle="open" aria-controls="${submenu}" aria-expanded="false">${label}<span aria-hidden="true">›</span></button>`
     : `<button class="pmn-link" type="button" data-route="${route}">${label}</button>`}</li>`).join('');
-  const panel = (id,title,entries) => `
+  const panel = (id,title,entries,sub=false) => `
     <div class="pmn-pane" id="${id}" aria-labelledby="${id}-title" hidden>
       <div class="pmn-sheet">
-        <button type="button" class="pmn-close" data-menu-toggle="close" aria-label="Закрыть" aria-controls="${id}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
-        <nav class="pmn-nav" aria-labelledby="${id}-title"><h1 class="pmn-panel-title" id="${id}-title">${title}</h1><ul>${links(entries)}</ul></nav>
+        <button type="button" class="pmn-close" data-menu-toggle="${sub?'back':'close'}" aria-label="${sub?'Назад в меню':'Закрыть'}" aria-controls="${id}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="${sub?'M17 12H6m5-5-5 5 5 5':'m6 6 12 12M18 6 6 18'}" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+        <nav class="pmn-nav" aria-labelledby="${id}-title"><h1 class="${sub?'pmn-sr':'pmn-panel-title'}" id="${id}-title">${title}</h1><ul>${links(entries)}</ul></nav>
       </div>
     </div>`;
   const markup = `<article class="pmn-home">
@@ -33,37 +35,43 @@
 <a class="pmn-ed-course pmn-ed-street" href="./panda-street-levels.html">
 <img class="pmn-ed-picture" src="./assets/panda-editorial-v1/panda-street-station-hd.webp" alt=""><div><span class="pmn-ed-kicker">Разговорный курс</span><h2>Panda <em>Street</em></h2><p>Китайский для общения</p><svg class="pmn-ed-card-arrow" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M6 4h6v6"/></svg></div></a>
 </section>
-<button type="button" class="pmn-editorial-more pmn-open" data-menu-toggle="open" aria-controls="panda-practice-menu" aria-expanded="false">Звонки, чаты и тренажёры <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M6 4h6v6"/></svg></button>
+<a class="pmn-grammar" href="./hsk2-life-course.html?view=grammar">
+<span class="pmn-grammar-icon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C9.5 4.5 6 4 3.5 5v13c3-1 6.2-.5 8.5 1.5 2.3-2 5.5-2.5 8.5-1.5V5c-2.5-1-6-.5-8.5 1.5zm0 0v13"/></svg></span>
+<span class="pmn-grammar-text"><strong>Грамматика</strong><small>HSK 2 · Правила и примеры</small></span>
+<svg class="pmn-grammar-arrow" aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M6 4h6v6"/></svg>
+</a>
     </div>
     ${panel('panda-main-menu','Меню',menuEntries)}
-    ${panel('panda-practice-menu','Звонки, чаты и тренажёры',practiceEntries)}
+    ${panel('panda-practice-menu','Практика',practiceEntries,true)}
   </article>`;
   const openers = new WeakMap();
   function setPane(home, pane, source) {
     const screen=home.closest('.pg-screen');
-    if(pane && source)openers.set(home,{source,scroll:screen?.scrollTop||0});
+    if(pane && source?.closest('.pmn-landing'))openers.set(home,{source,scroll:screen?.scrollTop||0});
     const previous=openers.get(home);
     home.querySelectorAll('.pmn-pane').forEach(p=>{p.hidden=p!==pane;});
     home.querySelector('.pmn-landing').hidden=Boolean(pane);
-    home.querySelectorAll('.pmn-open').forEach(b=>{
+    home.querySelectorAll('[data-menu-toggle=open]').forEach(b=>{
       b.setAttribute('aria-expanded',String(Boolean(pane && b.getAttribute('aria-controls')===pane.id)));
     });
     screen?.scrollTo(0,pane?0:previous?.scroll||0);
-    (pane ? pane.querySelector('.pmn-close') : previous?.source||home.querySelector('.pmn-open'))?.focus({preventScroll:true});
+    (pane ? pane.querySelector(source?.dataset.menuToggle==='back'?'.pmn-practice-open':'.pmn-close')
+      : previous?.source||home.querySelector('.pmn-open'))?.focus({preventScroll:true});
     if(!pane)openers.delete(home);
   }
   document.addEventListener('click',event=>{
     const toggle=event.target.closest?.('[data-menu-toggle]');
     const home=toggle?.closest('.pmn-home');
     if(!home)return;
-    const pane=toggle.dataset.menuToggle==='open'
-      ? home.querySelector('#'+toggle.getAttribute('aria-controls')) : null;
+    const action=toggle.dataset.menuToggle;
+    const pane=action==='open'?home.querySelector('#'+toggle.getAttribute('aria-controls'))
+      : action==='back'?home.querySelector('#panda-main-menu'):null;
     setPane(home,pane,toggle);
   });
   document.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||event.defaultPrevented)return;
     const pane=document.querySelector('.pmn-pane:not([hidden])');
-    if(pane&&pane.getClientRects().length){event.preventDefault();setPane(pane.closest('.pmn-home'),null);}
+    if(pane&&pane.getClientRects().length){event.preventDefault();pane.querySelector('.pmn-close')?.click();}
   });
   // Mobile serif fallbacks can be wider. Preserve the gap without resizing Panda Go.
   let fitCard, fitFrame=0;
