@@ -1703,6 +1703,11 @@ export function dialogueContextFromQuestion(previousPanda,awaiting=null){
  const q=lastQuestionClause(previousPanda);
  if(!q)return awaiting;
  // Resolve exact reviewed questions; don't infer from shared keywords.
+ // A generic follow-up inherits context only from its explicit reviewed lead-in.
+ const full=norm(previousPanda);
+ if(full==='我不知道你那里的天气你能告诉我吗')return 'weather-local';
+ if(full==='练习对话五十块钱'||full==='练习对话四十块钱可以吗')return 'shop-price';
+ if(full==='如果不舒服请考虑看医生'&&awaiting==='health-followup')return awaiting;
  const work=workContextFromQuestion(previousPanda,null);
  if(work)return work;
  if(Object.hasOwn(everydayQuestionSlots,q)){

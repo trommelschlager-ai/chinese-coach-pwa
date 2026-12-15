@@ -9,3 +9,8 @@ test('explicit relative overrides stale relative',()=>assert.equal(dialogueConte
 test('pronoun context from actual antecedent',()=>assert.equal(dialogueContextFromQuestion('你姐姐二十岁！她喜欢做什么？',null),'family-hobby:姐姐'));
 test('unresolved pronoun is not assigned a relative',()=>assert.equal(dialogueContextFromQuestion('她喜欢做什么？','family-hobby:姐姐'),null));
 test('preserve no siblings state on family size question',()=>assert.equal(dialogueContextFromQuestion('你家有几口人？','family-size:no-siblings'),'family-size:no-siblings'));
+
+const followupChains=[["今天天气怎么样","很冷","明天天气怎么样"],["我想买衣服","红色","两件","这件衣服多少钱","太贵了","我不要了"],["我今天不舒服","我头疼","好多了"]];
+const followupExpected=[["我不知道你那里的天气。你能告诉我吗？","注意保暖！你今天想做什么？","我不知道明天的实际天气。"],["你喜欢什么颜色？","你想买几件？","好的，还需要别的吗？","练习对话：五十块钱。","练习对话：四十块钱，可以吗？","没关系，我们看看别的吧。"],["怎么了？你想说说吗？","如果不舒服，请考虑看医生。","那就好！请照顾好自己。"]];
+for(const [i,chain] of followupChains.entries())test('actual visible follow-up chain '+i,()=>{let previousPanda=null,awaiting=null;for(const [j,raw] of chain.entries()){const r=respondToNaturalStatement(raw,{previousPanda,awaiting});assert.equal(r?.reply.hanzi,followupExpected[i][j],raw);previousPanda=r.reply.hanzi;awaiting=r.next;}});
+test('generic question without weather lead-in does not inherit weather',()=>assert.equal(dialogueContextFromQuestion('你能告诉我吗？','weather-local'),null));
