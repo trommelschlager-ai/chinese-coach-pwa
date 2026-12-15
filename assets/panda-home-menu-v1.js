@@ -35,9 +35,9 @@
 <a class="pmn-ed-course pmn-ed-street" href="./panda-street-levels.html">
 <img class="pmn-ed-picture" src="./assets/panda-editorial-v1/panda-street-station-hd.webp" alt=""><div><span class="pmn-ed-kicker">Разговорный курс</span><h2>Panda <em>Street</em></h2><p>Китайский для общения</p><svg class="pmn-ed-card-arrow" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M6 4h6v6"/></svg></div></a>
 </section>
-<a class="pmn-grammar" href="./hsk2-life-course.html?view=grammar">
+<a class="pmn-grammar" href="./panda-go-grammar.html">
 <span class="pmn-grammar-icon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C9.5 4.5 6 4 3.5 5v13c3-1 6.2-.5 8.5 1.5 2.3-2 5.5-2.5 8.5-1.5V5c-2.5-1-6-.5-8.5 1.5zm0 0v13"/></svg></span>
-<span class="pmn-grammar-text"><strong>Грамматика</strong><small>HSK 2 · Правила и примеры</small></span>
+<span class="pmn-grammar-text"><strong>Грамматика</strong><small>HSK 1 и HSK 2 · Правила и примеры</small></span>
 <svg class="pmn-grammar-arrow" aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M6 4h6v6"/></svg>
 </a>
     </div>

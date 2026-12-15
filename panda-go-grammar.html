@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e7f2fb">
+<title>Грамматика HSK 1 и HSK 2 · Panda Go</title>
+<style>
+:root{color-scheme:light;--ink:#142d46;--muted:#4b647a;--accent:#123c63;--line:#cbddea;--paper:#fff;background:#e7f2fb;color:var(--ink);font:16px/1.5 system-ui,sans-serif}*{box-sizing:border-box}
+body{margin:0}main{max-width:760px;margin:auto;padding:max(16px,env(safe-area-inset-top)) max(clamp(14px,4vw,28px),env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(clamp(14px,4vw,28px),env(safe-area-inset-left))}
+a{color:var(--accent);text-decoration:none}a:focus-visible,summary:focus-visible,audio:focus-visible{outline:3px solid #365d84;outline-offset:3px}
+.back,.lessons-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:650}
+header{margin:8px 0 18px}.brand{margin:0;color:var(--muted);font-size:.78rem;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+h1{font-size:clamp(1.85rem,7.2vw,2.65rem);line-height:1.12;letter-spacing:-.035em;margin:4px 0 8px}.intro{color:var(--muted);margin:0}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px;padding:4px;background:#dceaf5;border-radius:14px}
+.levels a{display:grid;place-items:center;border-radius:10px;min-height:46px;font-weight:750}.levels a[aria-current=page]{background:var(--accent);color:#fff}.levels a:not([aria-current]):hover{background:#f3f8fc}
+.lessons{display:grid;gap:9px}.lesson{min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:14px}.lesson summary{display:grid;grid-template-columns:minmax(0,1fr) 15px;align-items:center;gap:12px;list-style:none;padding:13px 14px;cursor:pointer;min-height:59px;border-radius:13px}.lesson summary::-webkit-details-marker{display:none}
+.lesson summary::after{content:'';justify-self:center;width:8px;height:8px;border-right:2px solid #486580;border-bottom:2px solid #486580;transform:rotate(45deg);margin-top:-4px}.lesson[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.lesson summary small{display:block;font-size:.72rem;line-height:1.3;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.lesson summary strong{display:block;font-size:1.07rem;margin-top:1px;line-height:1.25}
+.rules{display:grid;gap:10px;padding:0 12px 12px}.rule{min-width:0;border-radius:10px;background:#f2f7fb;padding:13px 14px}
+.rule h3{font-size:1.06rem;margin:0;color:var(--accent)}.rule p{margin:6px 0 0;overflow-wrap:anywhere}
+.rule .hanzi{font-size:1.26rem;line-height:1.42;font-weight:720;color:#173b59;margin-top:10px}.pinyin{color:#42617b}.translation{color:#283e53}
+.rule audio{display:block;width:100%;height:44px;margin-top:10px}footer{margin-top:10px}.info{color:var(--muted)}
+</style>
+<script defer src="./assets/hsk1-foundations-data-v152.js?v=188"></script>
+<script defer src="./assets/hsk2-grammar-review.js?v=507"></script>
+</head>
+<body>
+<main>
+<a class="back" href="./index.html#panda/home"><span aria-hidden="true">‹</span> На главную</a>
+<header><p class="brand">Panda Go · справочник</p><h1>Грамматика</h1><p class="intro">Правила и примеры из уроков.</p></header>
+<nav class="levels" aria-label="Выбор уровня"><a id="hsk1" href="./panda-go-grammar.html?level=1">HSK 1</a><a id="hsk2" href="./panda-go-grammar.html?level=2">HSK 2</a></nav>
+<section id="lessons" class="lessons" aria-label="Правила по урокам"><p id="info" class="info" role="status">Загружаем правила…</p></section>
+<noscript>Для справочника включи JavaScript. <a href="./hsk2-life-course.html?view=grammar">Грамматика HSK 2 в курсе</a>.</noscript>
+<footer><a id="to-lessons" class="lessons-link" href="./hsk1-map.html">К урокам HSK 1 <span aria-hidden="true">→</span></a></footer>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const level=new URLSearchParams(location.search).get('level')==='2'?2:1;
+ const sections=document.getElementById('lessons');
+ document.getElementById('hsk'+level).setAttribute('aria-current','page');
+ document.title='Грамматика HSK '+level+' · Panda Go';
+ const toLessons=document.getElementById('to-lessons');
+ if(level===2){toLessons.href='./hsk-course-cover.html?level=2';toLessons.firstChild.textContent='К урокам HSK 2 ';}
+ const titles=level===1
+   ? ['Первые шаги','Местоимения','Числа','Дни недели','Месяцы и даты','Моя семья','Погода']
+   : ['О себе','Мой день','Работа','Моё хобби','Друзья и встречи','Вчера и мой опыт','Мои планы на будущее','В магазине','Здоровье и самочувствие','Любовь и отношения'];
+ // Use the source rule arrays, not a copy of the lesson content.
+ const rows=level===1?window.PANDA_HSK1_FOUNDATIONS?.map(topic=>topic.rules):window.PandaHSK2GrammarReview;
+ if(!Array.isArray(rows)||rows.length!==titles.length){
+   document.getElementById('info').textContent='Не удалось загрузить правила. Попробуй обновить страницу или открой уроки.';
+   return;
+ }
+ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
+ const makeRule=([title,rule,hanzi,pinyin,ru,file])=>{
+   const a=el('article','rule');
+   const cn=el('p','hanzi',hanzi);cn.lang='zh-Hans';
+   a.append(el('h3','',title),el('p','explanation',rule),cn,el('p','pinyin',pinyin),el('p','translation',ru));
+   if(file){
+     const audio=el('audio');audio.controls=true;audio.preload='none';audio.src=file;
+     audio.setAttribute('aria-label','Послушать пример: '+ru);
+     audio.addEventListener('error',()=>{audio.hidden=true;a.append(el('p','info','Запись пока недоступна.'));},{once:true});
+     audio.addEventListener('play',()=>{sections.querySelectorAll('audio').forEach(x=>{if(x!==audio&&!x.paused)x.pause();});});
+     a.append(audio);
+   }
+   return a;
+ };
+ const group=rows.map((rules,i)=>{
+   const d=el('details','lesson');d.setAttribute('name','grammar-lessons');
+   const s=el('summary');const t=el('span');
+   t.append(el('small','','Урок '+(i+1)),el('strong','',titles[i]));s.append(t);
+   const body=el('div','rules');body.append(...rules.map(makeRule));d.append(s,body);
+   d.addEventListener('toggle',()=>{if(!d.open){d.querySelectorAll('audio').forEach(a=>{if(!a.paused)a.pause();});return;}sections.querySelectorAll('.lesson[open]').forEach(other=>{if(other!==d)other.open=false;});});
+   return d;
+ });
+ sections.replaceChildren(...group);
+});
+</script>
+</body>
+</html>
