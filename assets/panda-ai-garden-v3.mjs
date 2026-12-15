@@ -206,11 +206,19 @@ if(params.get('call')!=='1'&&!params.has('scenario')&&!params.has('practice')&&!
       if(focused&&window.scrollY)window.scrollTo(0,0);
       place();
     }
-    function afterBlur(){clearTimeout(hold);fitViewport();hold=setTimeout(fitViewport,180);}
+    function afterBlur(){clearTimeout(hold);hold=setTimeout(fitViewport,180);}
     function cancelViewport(){clearTimeout(hold);vv?.removeEventListener('resize',fitViewport);vv?.removeEventListener('scroll',fitViewport);window.removeEventListener('resize',fitViewport);}
     vv?.addEventListener('resize',fitViewport);vv?.addEventListener('scroll',fitViewport);
     window.addEventListener('resize',fitViewport);window.addEventListener('pageshow',fitViewport);
     field.addEventListener('focus',fitViewport);field.addEventListener('blur',afterBlur);
+    // Do not move the send button between pointer-down and click as the input blurs.
+    // Preserve the native click handler: one click means one message, including keyboard activation.
+    send.addEventListener('pointerdown',event=>{
+      if(event.button===0&&document.activeElement===field&&field.value.trim())event.preventDefault();
+    });
+    send.addEventListener('mousedown',event=>{
+      if(event.button===0&&document.activeElement===field&&field.value.trim())event.preventDefault();
+    });
     let rig;
     const theme=()=>{
       const mode=stage.dataset.theme==='day'?'day':'night';
