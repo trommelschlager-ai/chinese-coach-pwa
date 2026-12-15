@@ -915,7 +915,7 @@ function applyStreetReply(text,fromVoice=false){
  callFeedback=fromVoice?'Панда услышала: '+text+(result.message?' · '+result.message:''):(result.message||'Ответ принят.');
  callHint=false;state.recap=conversation.summary();
  if(fromVoice)state.callVoiceTurns++;else state.callUsedText=true;
- if(result.kind==='end'){callPhase='ended';if(state.callVoiceTurns>0&&!state.callUsedText)state.conversationPracticed=true;}
+ if(result.kind==='end'){callPhase='ended';if(state.callVoiceTurns>0&&!state.callUsedText&&state.recap.length>0)state.conversationPracticed=true;}
  callLine=result.panda||result.prompt||callLine;
  save();refresh();if(callLine?.zh)play(callLine.zh,'male');return true;
 }
