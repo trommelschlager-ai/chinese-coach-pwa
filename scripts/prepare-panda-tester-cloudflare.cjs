@@ -27,7 +27,9 @@ for(const match of html.matchAll(/(?:src|href)=["']\.\/(assets\/[^"'?#]+)(?:[?#]
  if(!fs.existsSync(path.join(pub,match[1])))throw Error('Missing HTML dependency: '+match[1]);
 }
 fs.copyFileSync('panda-tester/worker.mjs',path.join(out,'worker.mjs'));
+fs.copyFileSync('panda-tester/vendor/jsQR-1.4.0.js',path.join(pub,'invite-qr.js'));
 const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 fs.writeFileSync(path.join(pub,'diagnostics-build.json'),JSON.stringify({revision,branch,entry:'/panda-voice-pilot.html'}));
 fs.writeFileSync(path.join(out,'wrangler.json'),JSON.stringify({name:'panda-ai-tester',main:'worker.mjs',compatibility_date:'2026-12-14',workers_dev:true,preview_urls:false,assets:{directory:'./public',binding:'ASSETS',run_worker_first:true,html_handling:'none',not_found_handling:'none'}},null,2));
 console.log('Staged QR tester only: '+count+' assets; '+missing+' old optional assets absent. No grant in repository.');
+

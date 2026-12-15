@@ -58,3 +58,18 @@ test('private and non-tester paths are never fetched even with a valid session',
  }
  assert.equal(hits,before);
 });
+
+test('invitation landing supports a QR image and exposes just the public decoder',async()=>{
+ const r=await handle(req('/invite'),env,now);
+ const html=await r.text();
+ assert.match(html,/Выбрать QR из галереи/);
+ assert.match(html,/type="file"[^>]+accept="image\/\*"/);
+ assert.match(html,/decodeInvitation/);
+ assert.match(html,/\/invite-qr\.js/);
+ assert.match(r.headers.get('content-security-policy'),/img-src blob:/);
+ const js=await handle(req('/invite-qr.js'),env,now);
+ assert.equal(js.status,200);
+ assert.match(js.headers.get('content-type'),/javascript/);
+ assert.equal(js.headers.get('set-cookie'),null);
+ assert.equal((await handle(req('/invite-qr.js/anything'),env,now)).status,404);
+});
