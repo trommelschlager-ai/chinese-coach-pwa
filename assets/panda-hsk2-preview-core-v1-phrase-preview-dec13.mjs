@@ -1,3 +1,4 @@
+import {resolveContextSpeech} from './panda-context-asr-v1.mjs';
 import {isPandaPersonalPhraseChat,replyToExtendedPandaPhrase,reviewedPersonalSmalltalk} from './panda-chat-personal-phrases-v1-phrase-preview-dec13.mjs?v=2';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
@@ -1086,12 +1087,16 @@ async function startLocalCallVoice(auto=false){
     else showMicRecovery('Резерв не распознал слова. Попробуй ещё раз или выбери «Написать».');
     return;
    }
+   const previous=state.history.at(-1);
+   const contextual=resolveContextSpeech(text,{previous:previous?.who==='panda'?previous.hanzi:(!previous?state.prompt?.line?.hanzi:'')});
+   text=contextual.text;
+   if(contextual.status==='uncertain'){callTone?.fromRecording(blob,'',{rawOnly:true});note('Не удалось надёжно понять фразу. Повтори или напиши ответ.');return;}
    if(!auto||wasWarm||callToneTarget(text))callTone?.fromRecording(blob,text);
   state.confidence=null;
-  state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
+  state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,rawText:contextual.raw,recovery:contextual.status,confidence:null,contentVerified:false,toneVerified:false};
   $('message').value=text;
   callSpeechLast=text;callSpeechDraft={id:++callSpeechDraftId,text};
-  note('Проверь услышанную фразу.');
+  note(contextual.status==='recovered'?'Распознано: '+contextual.raw+' → возможно, '+text+'. Проверь фразу.':'Проверь услышанную фразу.');
  }catch{
   if(localCallTask!==session)return;
   session.capture.cancel();localCallTask=null;state.active=false;pose('idle');updateMic();
@@ -1237,9 +1242,13 @@ async function startRecognition(skipTone=false){
    const guidedAlternative=callPilot&&!noviceCall&&(activeLesson||state.dayMode)&&top&&!compatible(top)
     ?chooseReviewedAlternative(result,t=>compatible(t)&&!!matchCourseHint(activeLesson?.hanzi||state.prompt?.line?.hanzi,t,lessonCall.level))
     :null;
-    const selected=beginnerSpeechCandidate(result,greetingContext)
+    let selected=beginnerSpeechCandidate(result,greetingContext)
       ||(noviceCall?chooseReviewedAlternative(result,isExpectedNoviceReply):guidedAlternative)
       ||selectPandaSpeech563(result,freeConversation);
+    const prior=state.history.at(-1);
+    const contextual=resolveContextSpeech(top,{previous:prior?.who==='panda'?prior.hanzi:(!prior?state.prompt?.line?.hanzi:''),confidence:result[0]?.confidence>0?result[0].confidence:null});
+    if(contextual.status==='uncertain'){offerDraft(contextual.raw,null,contextual.raw);return;}
+    if(contextual.status==='recovered')selected={...selected,text:contextual.text,original:contextual.raw,confidence:null,recovered:true,exactGreeting:false};
     const text=selected.text;
     const expected=isExpectedNoviceReply(text);
   if(!text){fail('Браузер вернул пустой ответ. Попробуй ещё раз в Chrome или напиши фразу.');return}

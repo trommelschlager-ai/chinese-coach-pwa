@@ -1,3 +1,4 @@
+import {resolveContextSpeech} from './panda-context-asr-v1.mjs';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {chooseReviewedAlternative,reviewedBeginnerReply,classifyStudyReason} from './panda-call-beginner-replies-v1.mjs?v=study-reasons-dec14';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
@@ -1388,14 +1389,22 @@ async function startLocalCallVoice(auto=false,handsFree=false){
     else showMicRecovery('Резерв не распознал слова. Попробуй ещё раз или выбери «Написать».');
     return;
    }
+   const previous=state.history.at(-1);
+   const contextual=resolveContextSpeech(text,{previous:previous?.who==='panda'?previous.hanzi:(!previous?state.prompt?.line?.hanzi:'')});
+   text=contextual.text;
+   if(contextual.status==='uncertain'){
+    callTone?.fromRecording(blob,'',{rawOnly:true});
+    if(!recoverContinuousVoice('empty'))note('Не удалось надёжно понять фразу. Повтори или напиши ответ.');
+    return;
+   }
    if(refineVoice)refineVoice(text);else callTone?.fromRecording(blob,text);
   state.confidence=null;
-  state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
+  state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,rawText:contextual.raw,recovery:contextual.status,confidence:null,contentVerified:false,toneVerified:false};
   callSpeechLast=text;clearVoiceHelp();
   if(openWithoutConfirm){
    callSpeechDraft=null;if(sharedStream||/\p{Script=Han}/u.test(text))voiceTurn++;
    diagnostic.emit('dialog_submit','ui');
-   try{submit(text);}catch{
+   try{submit(text);if(contextual.status==='recovered')note('Распознано: '+contextual.raw+' → по контексту: '+text+'. Тоны пока не оценены.');}catch{
     diagnostic.emit('dialog_failure','ui',undefined,'failed');
     // The ASR task has already ended. Do not silently swallow a dialogue error.
     if(callConnected){if(callIntro==='transition')callIntro='answer';clearTimeout(introTimer);voiceTurn++;note('Ответ распознан, но диалог не смог продолжиться. Повтори ответ или начни звонок заново.');}
@@ -1539,10 +1548,14 @@ async function startRecognition(skipTone=false,handsFree=false){
    const guidedAlternative=callPilot&&!noviceCall&&(activeLesson||state.dayMode)&&top&&!compatible(top)
     ?chooseReviewedAlternative(result,t=>compatible(t)&&!!matchCourseHint(activeLesson?.hanzi||state.prompt?.line?.hanzi,t,lessonCall.level))
     :null;
-    const selected=beginnerSpeechCandidate(result,greetingContext)
+    let selected=beginnerSpeechCandidate(result,greetingContext)
       ||(noviceCall?chooseReviewedAlternative(result,isExpectedNoviceReply):guidedAlternative)
       ||selectPandaSpeech563(result,freeConversation);
-    const text=openWithoutConfirm?String(top).trim().slice(0,160):selected.text;
+    const prior=state.history.at(-1);
+    const contextual=resolveContextSpeech(top,{previous:prior?.who==='panda'?prior.hanzi:(!prior?state.prompt?.line?.hanzi:''),confidence:result[0]?.confidence>0?result[0].confidence:null});
+    if(contextual.status==='uncertain'){offerDraft(contextual.raw,null,contextual.raw);return;}
+    if(contextual.status==='recovered')selected={...selected,text:contextual.text,original:contextual.raw,confidence:null,recovered:true,exactGreeting:false};
+    const text=contextual.status==='recovered'?contextual.text:openWithoutConfirm?String(top).trim().slice(0,160):selected.text;
     const expected=isExpectedNoviceReply(text);
   if(!text){fail('Браузер вернул пустой ответ. Попробуй ещё раз в Chrome или напиши фразу.');return}
   diagnostic.emit('asr_result','browser',diagnostic.elapsed(diagnosticSpeechEnd));
@@ -1576,7 +1589,7 @@ async function startRecognition(skipTone=false,handsFree=false){
     correctionHanzi:kind==='content-error'?correctionHanzi:null,
     contentVerified:false,toneVerified:false
   };
-  if(!openWithoutConfirm&&selected.recovered)note('Браузер распознал: '+selected.original+'. Панда предположила: '+text+'. Тоны не оценивались.');
+  if(selected.recovered)note('Браузер распознал: '+selected.original+'. Панда предположила: '+text+'. Тоны не оценивались.');
    else if(!openWithoutConfirm&&kind==='uncertain')note('Распознано неуверенно. Проверь текст и повтори при необходимости.');
   state.confidence=null;
  };
