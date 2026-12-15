@@ -373,3 +373,29 @@ test('polite questions keep their own readings and original text',async()=>{
   const t=callToneTarget(text);assert.equal(t.zh,text);assert.deepEqual(t.syllables.map(s=>s.lexical),tones);
  }
 });
+
+test('ice and sleep have explicit reviewed call tone targets',async()=>{
+ const {callToneTarget}=await import('../assets/panda-ai-call-tone-targets-v1.mjs');
+ for(const [text,expected] of [['冰',[1]],['睡觉',[4,4]]]){
+  const target=callToneTarget(text);
+  assert.ok(target&&!target.rawOnly&&!target.composed);
+  assert.deepEqual(target.syllables.map(s=>s.expected),expected);
+ }
+});
+test('pitch drawing stays within its own band and preserves gaps',async()=>{
+ const fs=await import('node:fs'),vm=await import('node:vm');
+ const source=fs.readFileSync(new URL('../assets/panda-ai-call-pilot-v1.mjs',import.meta.url),'utf8');
+ const start=source.indexOf('  const draw=(svg,values,color,baseline)=>',source.indexOf('function renderFirstLessonToneComparison'));
+ const end=source.indexOf('  sample.syllables.forEach',start);
+ assert.ok(start>0&&end>start);
+ const document={createElementNS:()=>({setAttribute(k,v){this[k]=v;}})};
+ const draw=vm.runInNewContext(source.slice(start,end)+'\n;draw',{document,svgNS:'svg'});
+ for(const [values,base] of [[[24,-24,0],32],[[3,3,3,3,3],17],[[[0,24],[.3,null],[.6,-24],[1,0]],32]]){
+  const svg={append(path){this.d=path.d;}};
+  draw(svg,values,'test',base);
+  assert.ok(svg.d);
+  const coords=[...svg.d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(m=>Number(m[2]));
+  assert.ok(coords.every(y=>Math.abs(y-base)<=6.8));
+  if(Array.isArray(values[0]))assert.equal((svg.d.match(/M/g)||[]).length,2);
+ }
+});
