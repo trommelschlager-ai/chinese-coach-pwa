@@ -150,28 +150,17 @@
  window.PandaStreetCallVisual=Object.freeze({mount,track,trackTts,stop});
 })();
 
-// Load the Street HSK2 exercise palette only on the published Street HSK2 lessons.
+// Apply the shared Street exercise theme only to Street lesson routes.
 (() => {
  const path=location.pathname;
- const nested=path.match(/\/street-hsk2-lesson(10|[1-9])-preview\/(?:index\.html)?$/);
- const lesson=nested?Number(nested[1]):/\/panda-street-hsk2-lesson2\.html$/.test(path)?2:0;
+ const hsk1=/\/panda-street-slang-lesson[1-7]-preview\.html$/.test(path);
+ const hsk2=/\/street-hsk2-lesson(10|[1-9])-preview\/(?:index\.html)?$/.test(path) ||
+  /\/panda-street-hsk2-lesson2\.html$/.test(path);
  const source=document.currentScript?.src;
- if(!lesson||!source)return;
- document.documentElement.dataset.streetHsk2Palette=String(lesson);
+ if(!(hsk1||hsk2)||!source)return;
+ document.documentElement.dataset.streetLessonBlue=hsk1?'1':'2';
  const style=document.createElement('link');
  style.rel='stylesheet';
- style.href=new URL('panda-street-hsk2-blue-exercises-v1.css',source).href;
- document.head.append(style);
-
- // Lesson 3's older renderer exposes the exercise by heading, not by stage.
- if(lesson!==3)return;
- const app=document.getElementById('app');
- if(!app)return;
- const sync=()=>{
-  const listening=Array.from(app.querySelectorAll('h2')).some(el=>el.textContent.trim()==='Послушай без текста') &&
-   Array.from(app.querySelectorAll('button')).some(el=>el.textContent.trim()==='К самостоятельным фразам');
-  app.toggleAttribute('data-street-lesson3-listening',listening);
- };
- new MutationObserver(sync).observe(app,{childList:true,subtree:true});
- sync();
+ style.href=new URL('panda-street-lesson-blue-v1.css',source).href;
+ document.head.prepend(style);
 })();
