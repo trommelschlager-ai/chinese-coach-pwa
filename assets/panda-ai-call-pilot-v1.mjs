@@ -306,7 +306,7 @@ async function mount(){
   const selected=heardKey?(own||comparisonTarget(heard)):null;
   // A raw transcription must never replace a vetted reference with green-less
   // cards. Keep a known model alongside any unaligned voice trace.
-  const sample=selected||built||lastVerifiedGuide;
+  const sample=selected||(heardKey&&measured&&!currentResult?null:(built||lastVerifiedGuide));
   const sameText=!!(measured&&!result.provisional&&sample&&result.phrase&&replyKey(result.phrase)===replyKey(sample.zh));
   const measuredSyllables=sample?.syllables.map((s,i)=>{
    const x=result.syllables?.[i];

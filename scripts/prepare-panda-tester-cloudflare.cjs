@@ -17,7 +17,7 @@ for(const file of new Set(allow)){
  if(++count>19998)throw Error('Asset limit');
  const dest=path.join(pub,file);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(file,dest);
 }
-for(const name of ['panda-voice-pilot.html','assets/panda-hsk2-preview-core-v1.mjs','assets/panda-ai-call-pilot-v1.mjs','assets/panda-ai-call-tone-targets-v1.mjs','assets/panda-ai-call-tone-capture-v1.mjs','assets/panda-ai-call-tone-worker-v1.mjs','assets/panda-posthog-diagnostics-v1.mjs'])if(!fs.existsSync(path.join(pub,name)))throw Error('Missing required asset: '+name);
+for(const name of ['panda-voice-pilot.html','assets/panda-hsk2-preview-core-v1.mjs','assets/panda-ai-call-pilot-v1.mjs','assets/panda-ai-call-tone-targets-v1.mjs','assets/panda-ai-call-tone-capture-v1.mjs','assets/panda-ai-call-tone-worker-v1.mjs','assets/panda-posthog-diagnostics-v1.mjs','assets/panda-context-asr-v1.mjs','assets/panda-natural-statements-v552.mjs','assets/panda-tone-validator-v6.mjs','panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs','panda-tone-lab-v35/assets/panda-phrase-sherpa-worker-v1.js'])if(!fs.existsSync(path.join(pub,name)))throw Error('Missing required asset: '+name);
 // The diagnostic page references an old personal voice index. Exclude both
 // that index and its audio from the external tester version.
 const entry=path.join(pub,'panda-voice-pilot.html');
