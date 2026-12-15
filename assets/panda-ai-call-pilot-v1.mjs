@@ -346,7 +346,9 @@ async function mount(){
   const draw=(svg,values,color,baseline)=>{
    if(!Array.isArray(values))return;
    let d='',penDown=false;
-   values.forEach((point,i)=>{const [position,value]=Array.isArray(point)?point:[i/Math.max(1,values.length-1),point];if(!Number.isFinite(position)||!Number.isFinite(value)){penDown=false;return;}const x=8+position*84;const y=baseline-value*2.25;d+=(penDown?' L':' M')+x.toFixed(1)+' '+y.toFixed(1);penDown=true;});
+   const peak=Math.max(3,...values.map(point=>Array.isArray(point)?point[1]:point).filter(Number.isFinite).map(Math.abs));
+   const scale=6.75/peak;
+   values.forEach((point,i)=>{const [position,value]=Array.isArray(point)?point:[i/Math.max(1,values.length-1),point];if(!Number.isFinite(position)||!Number.isFinite(value)){penDown=false;return;}const x=8+position*84;const y=baseline-value*scale;d+=(penDown?' L':' M')+x.toFixed(1)+' '+y.toFixed(1);penDown=true;});
    if(!d)return;const path=document.createElementNS(svgNS,'path');path.setAttribute('d',d);path.setAttribute('class',color);svg.append(path);
   };
   sample.syllables.forEach((s,i)=>{

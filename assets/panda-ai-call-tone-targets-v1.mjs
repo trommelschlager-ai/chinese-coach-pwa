@@ -1,5 +1,7 @@
 // HSK1 call research targets. Expected tones are pedagogical, not grades.
 const rows=[
+ ["冰",["bīng"],[1],[1]],
+ ["睡觉",["shuì","jiào"],[4,4],[4,4]],
  // In these counting phrases 一 becomes yì (tone 4) before third-tone 本.
  ["一本",["yì","běn"],[1,3],[4,3]],
  ["一本书",["yì","běn","shū"],[1,3,1],[4,3,1]],
