@@ -199,8 +199,8 @@ async function mount(){
   const transcript=String(heard||result.phrase||'').replace(/[^\p{Script=Han}]/gu,'');
   const unreviewed=transcript?{zh:transcript,syllables:Array.from(transcript,han=>({han,py:'',expected:null,lexical:null}))}:null;
   const sample=(!active&&(own||comparisonTarget(heard)||unreviewed))||built;
-  const matching=!!(measured&&!result.referenceOnly&&own&&result.syllables?.length===own.syllables.length&&result.syllables.every((x,i)=>x.han===own.syllables[i].han&&Array.isArray(x.shape)&&x.shape.length===5&&x.shape.every(Number.isFinite)));
-  const hasToneError=matching&&result.syllables.some(x=>x.grade==='error');
+  const matching=!!(measured&&own&&(!heard||replyKey(heard)===replyKey(own.zh))&&result.syllables?.length===own.syllables.length&&result.syllables.every((x,i)=>x.han===own.syllables[i].han&&Array.isArray(x.shape)&&x.shape.length===5&&x.shape.every(Number.isFinite)));
+  const hasToneError=matching&&!result.referenceOnly&&result.syllables.some(x=>x.grade==='error');
   const key=JSON.stringify([result,sample?.zh,active,heard,prompt,matching]);
   if(key===toneKey)return;
   toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.dataset.guideOnly='false';
@@ -226,12 +226,12 @@ async function mount(){
    const toneLabel=s.expected===0?'нейтр.':s.expected===null?(s.lexical===null?'':s.lexical+' · контекст'):s.lexical!==s.expected?s.lexical+' → '+s.expected:String(s.expected);
    card.append(el('b','pgc-tone-compare-hanzi',s.han));card.append(el('small','pgc-tone-compare-pinyin',[s.py,toneLabel].filter(Boolean).join(' · ')));
    const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 100 44');svg.setAttribute('role','img');
-   const accessible=matching&&result.syllables[i].grade==='error'?'Ошибка тона, образец зелёный, произношение красное':matching?'Образец и произношение ученика показаны в одной карточке':'Учебный образец зелёный';svg.setAttribute('aria-label',accessible);
+   const accessible=matching&&!result.referenceOnly&&result.syllables[i].grade==='error'?'Ошибка тона, образец зелёный, произношение красное':matching?'Образец и произношение ученика показаны в одной карточке':'Учебный образец зелёный';svg.setAttribute('aria-label',accessible);
    const grid=document.createElementNS(svgNS,'path');grid.setAttribute('d','M4 17H96 M4 32H96');grid.setAttribute('class','pgc-tone-compare-grid');svg.append(grid);
    const guideTone=s.expected===null?s.lexical:s.expected;
    const guide=guideTone===0?[null,0,0,null,null]:callToneGuide({...s,expected:guideTone},i,sample.syllables.length);
    draw(svg,guide,'pgc-tone-compare-guide',17);
-   if(matching){const grade=result.syllables[i].grade;draw(svg,result.syllables[i].shape,grade==='error'?'pgc-tone-compare-error':'pgc-tone-compare-voice',32);if(grade==='error')card.dataset.toneError='true';}
+   if(matching){const grade=result.referenceOnly?'uncertain':result.syllables[i].grade;draw(svg,result.syllables[i].shape,grade==='error'?'pgc-tone-compare-error':'pgc-tone-compare-voice',32);if(grade==='error')card.dataset.toneError='true';}
    card.append(svg);row.append(card);
   });
   tonePanel.append(row);
@@ -241,7 +241,7 @@ async function mount(){
    const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 100 44');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('role','img');svg.setAttribute('aria-label',title);svg.style.cssText='display:block;width:100%;height:27px';
    draw(svg,wholePitch.map(([x,y])=>[x,Math.max(-8,Math.min(8,y))]),'pgc-tone-compare-voice',22);trace.append(svg);tonePanel.append(trace);
   }
-  const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':wholePitch.length>=3?'Контур приблизительный, без оценки тонов.':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?(result.reason==='worker-error'||result.reason==='worker-timeout'?'Модуль анализа голоса не ответил.':result.reason==='decode-or-worker'?'Не удалось прочитать запись для графика.':result.reason==='empty-recording'?'Нет звуковой дорожки для графика.':'Не удалось выделить высоту голоса для этой записи.'):'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
+  const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':wholePitch.length>=3?'Контур приблизительный, без оценки тонов.':matching?(result.referenceOnly?'Границы слогов приблизительные · без оценки тонов.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?(result.reason==='worker-error'||result.reason==='worker-timeout'?'Модуль анализа голоса не ответил.':result.reason==='decode-or-worker'?'Не удалось прочитать запись для графика.':result.reason==='empty-recording'?'Нет звуковой дорожки для графика.':'Не удалось выделить высоту голоса для этой записи.'):'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   tonePanel.append(el('small','pgc-tone-inline-note',status));
 
  }
@@ -438,7 +438,7 @@ async function mount(){
  function startConversation(){
   const p=bridge()?.callPilot;
   if(!p||started)return;
-  if(manualEntry){delete root.dataset.manualReady;q('.pgc-speak').disabled=true;}ringer.stop();clearTimeout(acceptTimer);accepted=false;started=Date.now();root.dataset.phase='active';showRingStatus();q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;q('.pgc-zh').textContent='';q('.pgc-py').textContent='';q('.pgc-ru').textContent='';q('.pgc-phase').textContent='Подключаемся…';p.rate(rate);refresh();acceptTimer=setTimeout(()=>{if(root.dataset.phase!=='active')return;accepted=true;p.accept();refresh()},1000)}
+  if(manualEntry){delete root.dataset.manualReady;q('.pgc-speak').disabled=true;}ringer.stop();clearTimeout(acceptTimer);accepted=false;started=Date.now();root.dataset.phase='active';showRingStatus();q('.pgc-incoming').hidden=true;q('.pgc-active').hidden=false;q('.pgc-zh').textContent='';q('.pgc-py').textContent='';q('.pgc-ru').textContent='';q('.pgc-phase').textContent='Подключаемся…';p.rate(rate);refresh();acceptTimer=setTimeout(()=>{if(root.dataset.phase!=='active')return;accepted=true;p.accept();refresh()},hsk1&&route.lesson===1?200:1000)}
  q('.pgc-answer').onclick=startConversation;
  function closeComposer(){const details=q('.pgc-text');details.querySelector('input').blur();details.open=false;}
  q('.pgc-repeat').onclick=()=>{const b=bridge();if(autoArmed&&b?.snapshot().active)return;afterAnswer();b?.play()};
