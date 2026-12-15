@@ -25,4 +25,11 @@ jobs:
         run: node --test tests/panda-work-dialogue-v556.test.mjs tests/panda-introduction-dialogue-v556.test.mjs tests/panda-family-dialogue-v556.test.mjs tests/panda-everyday-dialogue-v556.test.mjs
       - run: node --test tests/panda-posthog-diagnostics.test.mjs
       - run: node --test panda-tester/worker.test.mjs
+      - name: Decode and measure existing recorded Mandarin with current call worker
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          node scripts/qa-panda-current-call-recorded-tones.mjs
       - run: node scripts/prepare-panda-tester-cloudflare.cjs
