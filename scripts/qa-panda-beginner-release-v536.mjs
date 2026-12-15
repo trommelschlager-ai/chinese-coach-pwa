@@ -54,7 +54,7 @@ try{
   // Android's real keyboard cannot open in Playwright's headless mobile mode.
   // Emulate the same root flag set by visualViewport/resize and assert that
   // the panda stage keeps room while history hides, then comes back cleanly.
-  await page.waitForFunction(()=>!document.querySelector('#pg346')?.hasAttribute('data-garden-ime'),null,{timeout:2500});
+  await page.waitForFunction(()=>!document.querySelector('#pg346')?.hasAttribute('data-garden-ime-visible'),null,{timeout:2500});
   const keyboard=await page.evaluate(()=>{
    const root=document.documentElement,history=document.querySelector('#pg346-rows');
    const scene=document.querySelector('#pg346 .pg346-scene');

@@ -4343,6 +4343,8 @@
     "./panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs?v=context-timing-v1",
     "./panda-tone-lab-v35/assets/panda-phrase-sherpa-worker-v1.js?v=4",
     "./assets/panda-ai-garden-v2.css?v=3",
-    "./assets/panda-ai-garden-v3.mjs?v=4"
+    "./assets/panda-ai-garden-v3.mjs?v=4",
+    "./assets/panda-ai-garden-v3.mjs?v=5",
+    "./assets/panda-ai-garden-v2.css?v=4"
   ]
 }
