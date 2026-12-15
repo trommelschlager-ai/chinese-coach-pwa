@@ -17,6 +17,12 @@ jobs:
         with:
           node-version: '22'
       - run: node --check assets/panda-hsk2-preview-core-v1.mjs
+      - name: Context and tone logic regressions
+        run: node --test tests/panda-context-asr-v1.test.mjs tests/panda-call-tone-grading-v1.test.mjs tests/panda-call-tone-timestamps-v1.test.mjs tests/panda-work-visible-context-v1.test.mjs tests/panda-everyday-visible-context-v1.test.mjs
+      - name: Install browser DOM test dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Work and everyday dialogue UI regressions
+        run: node --test tests/panda-work-dialogue-v556.test.mjs tests/panda-introduction-dialogue-v556.test.mjs tests/panda-family-dialogue-v556.test.mjs tests/panda-everyday-dialogue-v556.test.mjs
       - run: node --test tests/panda-posthog-diagnostics.test.mjs
       - run: node --test panda-tester/worker.test.mjs
       - run: node scripts/prepare-panda-tester-cloudflare.cjs
