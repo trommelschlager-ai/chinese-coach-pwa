@@ -78,7 +78,7 @@ function invite(){
  });
  })();</script></html>`;
  // Keep the same-origin Origin header on the redemption form.
- return reply(html,200,{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; img-src blob:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"});
+ return reply(html,200,{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin','X-Panda-Tone-View':'shared-scale-v1','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; img-src blob:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"});
 }
 async function publicDecoder(request,env){
  if(!env.ASSETS)return reply('Service unavailable',503);

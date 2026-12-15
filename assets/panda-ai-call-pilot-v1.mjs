@@ -340,7 +340,9 @@ async function mount(){
   if(!separate||partial)legend.append(el('span',hasToneError?'pgc-tone-inline-error':'pgc-tone-inline-voice','Твоё произношение'));
   tonePanel.append(legend);
   // A mismatched transcript cannot establish which syllables were spoken.
-  const fixedPractice=built&&heardKey&&measured&&!matching&&callToneTarget(built.zh);
+  const reviewedPractice=selected||built;
+  const fixedPractice=reviewedPractice&&heardKey&&measured&&!matching&&callToneTarget(reviewedPractice.zh);
+  let practiceButton=null;
   if(fixedPractice){
    if(!selected)tonePanel.append(el('small','pgc-tone-inline-note','Слова не совпали с образцом. Тоны ответа не оценены.'));
    const practice=el('button','pgc-tone-record-again','Проверить тоны образца');practice.type='button';
@@ -352,37 +354,39 @@ async function mount(){
     await p.recordTone?.(fixedPractice.zh);
     refresh();
    };
-   tonePanel.append(practice);
+   practiceButton=practice;
   }
   if(sample.composed)tonePanel.append(el('small','pgc-tone-inline-note','Образец из знакомых слов · контекстные тоны приблизительные, без оценки.'));
   // Without aligned syllable boundaries, show the real whole-phrase trace separately.
   const row=el('div','pgc-tone-compare-row');row.style.setProperty('--tone-count',String(Math.min(6,sample.syllables.length)));
   const svgNS='http://www.w3.org/2000/svg';
-  const draw=(svg,values,color,baseline)=>{
+  const draw=(svg,values,color,baseline,limit)=>{
    if(!Array.isArray(values))return;
    let d='',penDown=false;
-   const peak=Math.max(3,...values.map(point=>Array.isArray(point)?point[1]:point).filter(Number.isFinite).map(Math.abs));
+   const peak=limit??Math.max(3,...values.map(point=>Array.isArray(point)?point[1]:point).filter(Number.isFinite).map(Math.abs));
    const scale=6.75/peak;
-   values.forEach((point,i)=>{const [position,value]=Array.isArray(point)?point:[i/Math.max(1,values.length-1),point];if(!Number.isFinite(position)||!Number.isFinite(value)){penDown=false;return;}const x=8+position*84;const y=baseline-value*scale;d+=(penDown?' L':' M')+x.toFixed(1)+' '+y.toFixed(1);penDown=true;});
+   values.forEach((point,i)=>{const [position,value]=Array.isArray(point)?point:[i/Math.max(1,values.length-1),point];if(!Number.isFinite(position)||!Number.isFinite(value)){penDown=false;return;}const x=8+position*84;const y=baseline-Math.max(-peak,Math.min(peak,value))*scale;d+=(penDown?' L':' M')+x.toFixed(1)+' '+y.toFixed(1);penDown=true;});
    if(!d)return;const path=document.createElementNS(svgNS,'path');path.setAttribute('d',d);path.setAttribute('class',color);svg.append(path);
   };
   sample.syllables.forEach((s,i)=>{
    const card=el('div','pgc-tone-compare-card');
    const toneLabel=s.expected===0?'нейтр.':s.expected===null?(s.lexical===null?'':s.lexical+' · контекст'):s.lexical!==s.expected?s.lexical+' → '+s.expected:String(s.expected);
-   card.append(el('b','pgc-tone-compare-hanzi',s.han));card.append(el('small','pgc-tone-compare-pinyin',[s.py,toneLabel].filter(Boolean).join(' · ')));
+   const hint=s.expected===3?(i===sample.syllables.length-1?'провал':'низко'):s.expected===4?'вниз':'';
+   card.append(el('b','pgc-tone-compare-hanzi',s.han));card.append(el('small','pgc-tone-compare-pinyin',[s.py,toneLabel,hint].filter(Boolean).join(' · ')));
    const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 100 44');svg.setAttribute('role','img');
    const measuredTone=measuredSyllables[i];
    const accessible=measuredTone?.grade==='error'?'Ошибка тона, образец зелёный, произношение красное':measuredTone?'Образец и произношение ученика показаны в одной карточке':'Учебный образец зелёный; голос для этого слога не измерен';svg.setAttribute('aria-label',accessible);
    const grid=document.createElementNS(svgNS,'path');grid.setAttribute('d','M4 17H96 M4 32H96');grid.setAttribute('class','pgc-tone-compare-grid');svg.append(grid);
    const guideTone=s.expected===null?s.lexical:s.expected;
-   const guide=guideTone===0?[null,0,0,null,null]:callToneGuide({...s,expected:guideTone},i,sample.syllables.length);
-   draw(svg,guide,'pgc-tone-compare-guide',17);
+   const guide=guideTone===0?[null,0,0,null,null]:guideTone===3&&i<sample.syllables.length-1?[-1,-2,-2.5,-3,-3]:callToneGuide({...s,expected:guideTone},i,sample.syllables.length);
+   // One display scale for every green guide. Keep the acoustic classifier untouched.
+   draw(svg,guide,'pgc-tone-compare-guide',17,3);
    if(measuredTone){const grade=measuredTone.grade;draw(svg,measuredTone.shape,grade==='error'?'pgc-tone-compare-error':'pgc-tone-compare-voice',32);if(grade==='error')card.dataset.toneError='true';}
    card.append(svg);row.append(card);
   });
   tonePanel.append(row);
   const status=active&&measured?'Последняя запись · сейчас слушаю новую фразу…':active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':partial?('Измерено '+measuredSyllables.filter(Boolean).length+' из '+measuredSyllables.length+' слогов'):matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
-  if(separate)appendSeparate();if(!separate||partial)tonePanel.append(el('small','pgc-tone-inline-note',status));
+  if(separate)appendSeparate();if(practiceButton)tonePanel.append(practiceButton);if(!separate||partial)tonePanel.append(el('small','pgc-tone-inline-note',status));
   if(measuredSyllables.some(Boolean))tonePanel.append(el('small','pgc-tone-inline-note',hasGaps?'Границы слогов приблизительные. Пропуски линии не измерены.':'Границы слогов приблизительные.'));
 
  }
