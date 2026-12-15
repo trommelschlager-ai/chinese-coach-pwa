@@ -34,7 +34,10 @@ try {
    if(rows.length!==3)return false;
    const box=root.getBoundingClientRect();
    return rows.every(row=>{const b=row.getBoundingClientRect();return b.top>=box.top-1&&b.bottom<=box.bottom+1});
-  },null,{timeout:10000});
+  },null,{timeout:10000}).catch(async error=>{
+   const geometry=await page.evaluate(()=>{const root=document.querySelector('#pg346-rows'),stage=document.querySelector('#pg346');const rect=e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}};return {garden:stage.dataset.garden,keyboard:document.documentElement.dataset.keyboard,history:rect(root),scrollTop:root.scrollTop,scrollHeight:root.scrollHeight,rows:[...root.children].map(e=>({className:e.className,...rect(e)}))};});
+   console.error('History geometry '+JSON.stringify({viewport,...geometry}));throw error;
+  });
   console.log('PASS three complete dialogue cards '+viewport.width+'x'+viewport.height);
  }
  const send=raw=>page.evaluate(text=>window.PandaApprovedBridge337.send(text),raw);
