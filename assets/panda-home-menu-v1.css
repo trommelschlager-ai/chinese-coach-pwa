@@ -91,3 +91,5 @@
 /* A hint inside each full-card link, not a second interactive control. */
 #pg130 .pmn-editorial .pmn-ed-card-arrow{display:block;margin-top:10px;color:#334e62;pointer-events:none}
 #pg130 .pmn-editorial .pmn-ed-course{box-shadow:0 7px 16px #162a3b32,0 2px 5px #162a3b1a}
+
+.pmn-home .pmn-panel-title{margin:0 0 12px;padding:0;color:#53615c;font:650 12px/1.35 system-ui,sans-serif;letter-spacing:.085em;text-transform:uppercase}
