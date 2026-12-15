@@ -57,9 +57,9 @@ const compactFinish=()=>{
  return '<div class="psc-results"><div class="psc-banner"><span aria-hidden="true">✓</span><div><p>УРОК 3 · РАЗГОВОРНЫЕ ЧАСТИЦЫ</p><h1>Итоги урока</h1></div></div>'+
  '<div class="psc-stats">'+counts.map(([label,n,max])=>'<div><strong>'+n+'<small> / '+max+'</small></strong><span>'+esc(label)+'</span></div>').join('')+'<div><strong>'+Object.values(attempts).reduce((a,b)=>a+b,0)+'</strong><span>Ошибочные попытки</span></div></div>'+
  (review.length?'<section class="psc-review"><h2>Что повторить</h2>'+review.map(k=>'<button type="button" data-review="'+esc(k)+'">'+(k[0]==='l'?'Аудирование':'Сборка')+' · '+(Number(k.slice(1))+1)+' <span aria-hidden="true">›</span></button>').join('')+'</section>':'')+
- '<p class="psc-note">Тоны записей не оценивались.</p><div class="psc-actions"><button type="button" id="repeat-course">↻ Повторить урок</button>'+lessonExit()+'</div></div>';
+ '<p class="psc-note">Тоны записей не оценивались.</p><div class="psc-actions"><button type="button" id="repeat-course">↻ Повторить урок</button><button type="button" class="audio" data-street-optional-call>🐼 Panda Street AI · по желанию</button></div></div>';
 };
-const finish=()=>compact?compactFinish():title('Итоги','Результаты урока')+'<div class="sheet">'+art+'<p class="translation">Фразы просмотрены: '+Object.keys(seen).filter(k=>k.startsWith('phrase:')).length+'/'+cardCount+'</p><p>Диалоги просмотрены: '+Object.keys(seen).filter(k=>k.startsWith('dialogue:')).length+'/3</p><p>Аудирование: '+d.listen.filter((n,i)=>answers[i]===n).length+'/5</p><p>Сборка: '+Object.values(builds).filter(Boolean).length+'/3</p><p>Записи себя: '+Object.values(recorded).filter(Boolean).length+'/3</p><p>Ошибочные попытки: '+Object.values(attempts).reduce((a,b)=>a+b,0)+'</p>'+(Object.keys(attempts).length?'<div class="street-review"><strong>Повтори сложные задания</strong>'+Object.keys(attempts).filter(k=>attempts[k]>0).map(k=>'<button class="secondary" data-review="'+k+'">'+(k[0]==='l'?'Аудирование ':'Сборка ')+(Number(k.slice(1))+1)+'</button>').join('')+'</div>':'')+(lesson===3?'<p class="note">Тоны твоих записей не оценены.</p>':'<p class="note">Не все записи доступны. Тоны не оценены.</p>')+'<button class="pg-end-repeat" id="repeat-course">↻ Повторить урок</button>'+lessonExit()+'</div>';
+const finish=()=>compact?compactFinish():title('Итоги','Результаты урока')+'<div class="sheet">'+art+'<p class="translation">Фразы просмотрены: '+Object.keys(seen).filter(k=>k.startsWith('phrase:')).length+'/'+cardCount+'</p><p>Диалоги просмотрены: '+Object.keys(seen).filter(k=>k.startsWith('dialogue:')).length+'/3</p><p>Аудирование: '+d.listen.filter((n,i)=>answers[i]===n).length+'/5</p><p>Сборка: '+Object.values(builds).filter(Boolean).length+'/3</p><p>Записи себя: '+Object.values(recorded).filter(Boolean).length+'/3</p><p>Ошибочные попытки: '+Object.values(attempts).reduce((a,b)=>a+b,0)+'</p>'+(Object.keys(attempts).length?'<div class="street-review"><strong>Повтори сложные задания</strong>'+Object.keys(attempts).filter(k=>attempts[k]>0).map(k=>'<button class="secondary" data-review="'+k+'">'+(k[0]==='l'?'Аудирование ':'Сборка ')+(Number(k.slice(1))+1)+'</button>').join('')+'</div>':'')+(lesson===3?'<p class="note">Тоны твоих записей не оценены.</p>':'<p class="note">Не все записи доступны. Тоны не оценены.</p>')+'<button class="pg-end-repeat" id="repeat-course">↻ Повторить урок</button><button type="button" class="audio" data-street-optional-call>🐼 Panda Street AI · по желанию</button></div>';
 const guided=course.conversation(lesson,d,esc,audio,status);
 const ai=()=>title('Panda Street AI','Поговори с Пандой')+guided.render();
 area.addEventListener('submit',event=>{
@@ -84,9 +84,16 @@ let skipNotice='';
 function canSkipAndUnlock(){
  return d.builds.every((_,i)=>builds[i])&&d.listen.every((n,i)=>!hasAudio(words[n][0])||answers[i]===n||failedAudio[i]);
 }
-function lessonExit(){
- if(!course.callGatePassed(lesson))return '';
- return '<a class="street-gold-link" href="'+(lesson<7?course.lessonUrl(lesson+1):course.map)+'">'+(lesson<7?'Следующий урок →':'К карте курса →')+'</a>';
+function continueFromResults(){
+ if(!course.callGatePassed(lesson)){
+  if(!canSkipAndUnlock()){
+   skipNotice='Чтобы открыть следующий урок, закончи сборку фраз и аудирование. Звонок не обязателен.';
+   render();return;
+  }
+  if(!course.skip(lesson)){skipNotice='Не удалось сохранить прогресс. Проверь, разрешено ли сохранение на сайте.';render();return;}
+ }
+ save();
+ location.assign(lesson<7?course.lessonUrl(lesson+1):course.map);
 }
 function skipCall(){
  if(!course.completed(lesson)&&!course.skipped(lesson)){
@@ -110,10 +117,10 @@ function goTo(target){
 }
 function save(){try{localStorage.setItem(key,JSON.stringify({index:index||resume,answers,builds,attempts,heard,recorded,seen}))}catch{}}
 function markAudioFailure(){const v=views[index];if(v.type==='listen'){failedAudio[v.i]=true;next.disabled=false;msg('Не удалось загрузить запись. Задание можно пропустить; результат не засчитывается.')}else msg('Не удалось загрузить запись.')}
-function render(keepScroll=false){phraseObserver?.disconnect();phraseObserver=null;const scroll=keepScroll?area.scrollTop:0,v=views[index];stopVoice();clearRecord();if((v.type==='phrase'&&!compact)||v.type==='dialogue')seen[v.type+':'+v.i]=true;area.dataset.stage=v.type;area.dataset.item=String(v.i??0);area.innerHTML=v.render()+(skipNotice?'<p class="note" role="status">'+esc(skipNotice)+'</p>':'');$('app').classList.toggle('street-cover-visible',v.type==='cover');area.scrollTop=scroll;if(compact&&v.type==='phrase')watchPhrases();const pos=visible.indexOf(index)+1;$('pg-counter').textContent=String(pos).padStart(2,'0')+' / '+visible.length;$('pg-progress').setAttribute('aria-valuemax',visible.length);$('pg-progress').setAttribute('aria-valuenow',pos);$('pg-progress-fill').style.width=100*pos/visible.length+'%';prev.disabled=index===0;next.hidden=v.type==='ai';next.textContent=v.type==='cover'?'Начать урок →':v.type==='finish'?'К Panda Street AI →':'Дальше →';next.disabled=(v.type==='build'&&!builds[v.i])||(v.type==='listen'&&hasAudio(words[d.listen[v.i]][0])&&answers[v.i]!==d.listen[v.i]&&!failedAudio[v.i]);save()}
+function render(keepScroll=false){phraseObserver?.disconnect();phraseObserver=null;const scroll=keepScroll?area.scrollTop:0,v=views[index];stopVoice();clearRecord();if((v.type==='phrase'&&!compact)||v.type==='dialogue')seen[v.type+':'+v.i]=true;area.dataset.stage=v.type;area.dataset.item=String(v.i??0);area.innerHTML=v.render()+(skipNotice?'<p class="note" role="status">'+esc(skipNotice)+'</p>':'');$('app').classList.toggle('street-cover-visible',v.type==='cover');area.scrollTop=scroll;if(compact&&v.type==='phrase')watchPhrases();const pos=visible.indexOf(index)+1;$('pg-counter').textContent=String(pos).padStart(2,'0')+' / '+visible.length;$('pg-progress').setAttribute('aria-valuemax',visible.length);$('pg-progress').setAttribute('aria-valuenow',pos);$('pg-progress-fill').style.width=100*pos/visible.length+'%';prev.disabled=index===0;next.hidden=v.type==='ai';next.textContent=v.type==='cover'?'Начать урок →':v.type==='finish'?(lesson<7?'Следующий урок →':'К карте курса →'):'Дальше →';next.disabled=(v.type==='build'&&!builds[v.i])||(v.type==='listen'&&hasAudio(words[d.listen[v.i]][0])&&answers[v.i]!==d.listen[v.i]&&!failedAudio[v.i]);save()}
 function play(zh){stopVoice();const clip=clipFor(zh);if(!clip){msg('Для этой фразы нужна утверждённая запись.');return}const token=voiceSeq;const a=new Audio(clip.src);voice=a;a.playbackRate=speed;a.preload='auto';a.preservesPitch=true;const fail=()=>{if(token===voiceSeq&&voice===a)markAudioFailure()};a.addEventListener('error',fail,{once:true});try{a.play()?.catch(fail)}catch(_){fail()}}
 
-next.onclick=()=>{const n=visible[visible.indexOf(index)+1];if(!next.disabled&&n!==undefined)goTo(n)};prev.onclick=()=>{const n=visible[visible.indexOf(index)-1];if(n!==undefined)goTo(n)};
+next.onclick=()=>{if(next.disabled)return;if(views[index]?.type==='finish'){continueFromResults();return}const n=visible[visible.indexOf(index)+1];if(n!==undefined)goTo(n)};prev.onclick=()=>{const n=visible[visible.indexOf(index)-1];if(n!==undefined)goTo(n)};
 area.addEventListener('change',e=>{if(e.target.id==='street-speed'){speed=Number(e.target.value);if(voice)voice.playbackRate=speed}});
 area.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=views[index],i=v.i;
 if(v.type==='cover'&&(b.hasAttribute('data-start')||b.dataset.stageJump)){
@@ -136,6 +143,7 @@ if(v.type==='build'&&b.id==='verify'){builds[i]=order.join(',')===d.builds[i][2]
  }
  return}
 if(b.dataset.review){const k=b.dataset.review,j=Number(k.slice(1));const p=views.findIndex(x=>x.type===(k[0]==='l'?'listen':'build')&&x.i===j);if(p>=0){index=p;order=[];if(k[0]==='l'){delete answers[j];delete heard[j]}else delete builds[j];render()}return}
+if(v.type==='finish'&&b.hasAttribute('data-street-optional-call')){goTo(views.findIndex(view=>view.type==='ai'));return}
 if(b.id==='repeat-course'){index=0;resume=0;answers={};builds={};attempts={};heard={};recorded={};seen={};order=[];render();return}
 if(b.id==='record-start'){stopVoice();b.disabled=true;const epoch=++recordEpoch;try{const input=await navigator.mediaDevices.getUserMedia({audio:true});if(epoch!==recordEpoch){input.getTracks().forEach(t=>t.stop());return}stream=input;recorder=new MediaRecorder(stream);const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{if(epoch!==recordEpoch)return;if(recordUrl)URL.revokeObjectURL(recordUrl);const blob=new Blob(chunks,{type:recorder.mimeType});if(!blob.size){$('record-status').textContent='Запись пуста. Попробуй ещё раз.';return}recordUrl=URL.createObjectURL(blob);recorded[i]=true;save();$('record-listen').hidden=false;$('record-status').textContent='Запись готова. Тоны не оценены.'};recorder.start();b.hidden=true;$('record-stop').hidden=false;$('record-status').textContent='Идёт запись…'}catch{stream?.getTracks().forEach(t=>t.stop());stream=null;const s=$('record-status');if(s)s.textContent='Микрофон недоступен. Проверь разрешения браузера.'}finally{b.disabled=false}return}
 if(b.id==='record-stop'){stopRecord();b.hidden=true;$('record-start').hidden=false;return}
