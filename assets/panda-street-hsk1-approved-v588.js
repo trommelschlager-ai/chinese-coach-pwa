@@ -72,6 +72,8 @@ const pairBlock=start=>[start,start+2].map(i=>({type:'phrase',i,render:()=>pairP
 function dialogueAvatar(zh,j){
  if(j%2&&Object.hasOwn(streetWomenScenes,lesson)&&clipFor(zh)?.role==='female'){
   const artwork='./assets/street-hsk1-stage-art-20261207/lesson-'+String(lesson).padStart(2,'0')+'-dialogue.webp';
+  const faceCrop={2:'348 70 145 145',7:'348 65 132 132'}[lesson];
+  if(faceCrop)return '<svg class="avatar" role="img" aria-label="Собеседница" viewBox="'+faceCrop+'" style="overflow:hidden" focusable="false"><image href="'+artwork+'" x="0" y="0" width="506" height="335"/></svg>';
   return '<img class="avatar" src="'+artwork+'" alt="Собеседница" style="object-fit:cover;object-position:'+streetWomenScenes[lesson]+'% center">';
  }
  return '<img class="avatar" src="'+(j%2?INNER.person:INNER.panda)+'" alt="'+(j%2?'Собеседник':'Панда')+'">';
