@@ -306,7 +306,7 @@ async function mount(){
   const selected=heardKey?(own||comparisonTarget(heard)):null;
   // A raw transcription must never replace a vetted reference with green-less
   // cards. Keep a known model alongside any unaligned voice trace.
-  const sample=heardKey?selected:(built||lastVerifiedGuide);
+  const sample=selected||built||lastVerifiedGuide;
   const sameText=!!(measured&&!result.provisional&&sample&&result.phrase&&replyKey(result.phrase)===replyKey(sample.zh));
   const measuredSyllables=sample?.syllables.map((s,i)=>{
    const x=result.syllables?.[i];
@@ -339,6 +339,21 @@ async function mount(){
   legend.append(el('span','pgc-tone-inline-guide','Образец'));
   if(!separate||partial)legend.append(el('span',hasToneError?'pgc-tone-inline-error':'pgc-tone-inline-voice','Твоё произношение'));
   tonePanel.append(legend);
+  // A mismatched transcript cannot establish which syllables were spoken.
+  const fixedPractice=built&&heardKey&&measured&&!matching&&callToneTarget(built.zh);
+  if(fixedPractice){
+   if(!selected)tonePanel.append(el('small','pgc-tone-inline-note','Слова не совпали с образцом. Тоны ответа не оценены.'));
+   const practice=el('button','pgc-tone-record-again','Проверить тоны образца');practice.type='button';
+   practice.setAttribute('aria-label','Проверить тоны образца: '+fixedPractice.zh);
+   practice.onclick=async()=>{
+    const p=bridge()?.callPilot;
+    if(!p?.snapshot().connected||p.snapshot().voiceBusy||p.tone?.()?.status==='recording')return;
+    pauseListening();p.pause();closeComposer();
+    await p.recordTone?.(fixedPractice.zh);
+    refresh();
+   };
+   tonePanel.append(practice);
+  }
   if(sample.composed)tonePanel.append(el('small','pgc-tone-inline-note','Образец из знакомых слов · контекстные тоны приблизительные, без оценки.'));
   // Without aligned syllable boundaries, show the real whole-phrase trace separately.
   const row=el('div','pgc-tone-compare-row');row.style.setProperty('--tone-count',String(Math.min(6,sample.syllables.length)));
@@ -378,7 +393,7 @@ async function mount(){
   if(!result.manual){renderFirstLessonToneComparison(result,prompt,heard,active);return;}
   const heardKey=replyKey(heard);
   const reviewedReply=heardKey?guidedHsk1Replies.find(item=>replyKey(item.zh)===heardKey):null;
-  const target=heard?(callToneTarget(heard)??(reviewedReply&&{zh:reviewedReply.zh,syllables:reviewedReply.syllables.map(s=>({...s,lexical:s.expected}))})):null;
+  const target=result.phrase?comparisonTarget(result.phrase):(heard?(callToneTarget(heard)??(reviewedReply&&{zh:reviewedReply.zh,syllables:reviewedReply.syllables.map(s=>({...s,lexical:s.expected}))})):null);
   const guideOnly=!!target&&result.status!=='off'&&result.status!=='recording'&&!result.syllables?.some(s=>s.shape?.some(Number.isFinite));
   const pendingVoice=!!busy||!!bridge()?.snapshot()?.active||['recording','processing'].includes(result.status);
   const key=JSON.stringify([result,target?.zh||'']);
@@ -393,7 +408,7 @@ async function mount(){
    label.textContent='Тоны образца · '+target.zh;
    const heads=el('div','pgc-tone-guide-head');heads.append(label);
    const again=el('button','pgc-tone-record-again','Записать тоны');again.type='button';again.disabled=pendingVoice;again.hidden=!!reviewedReply&&!callToneTarget(heard);
-   again.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active)return;closeComposer();p.recordTone?.(target.zh,true);};
+   again.onclick=()=>{const p=bridge()?.callPilot;if(!p||p.snapshot().voiceBusy||bridge()?.snapshot().active)return;closeComposer();p.recordTone?.(target.zh);};
    heads.append(again);tonePanel.append(heads);
    const guide=el('div','pgc-tone-row');guide.dataset.toneCount=String(target.syllables.length);
    target.syllables.forEach((value,i)=>{
