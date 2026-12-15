@@ -39,3 +39,33 @@ test('a missing or mismatched syllable boundary disables the comparison',()=>{
  assert.equal(result.status,'unavailable');
  assert.deepEqual(result.syllables.map(s=>s.grade),['uncertain','uncertain']);
 });
+
+test('canonical falling fourth is a strong candidate mismatch for first-tone shi',()=>{
+ assert.equal(classify('我是老师',3,[3,2,0,-2,-3]),'error');
+ assert.equal(classify('我是老师',3,[1,.5,0,-.5,-1]),'uncertain');
+});
+const teacherMeasurement=boundarySource=>{
+ const target=callToneTarget('我是老师');
+ return {target,analysis:{status:'candidate',boundarySource,syllables:target.syllables.map((s,i)=>({token:s.han,start:i*.3,end:(i+1)*.3,contour:{shape:shapeFor(i===3?4:s.expected,i,4)}}))}};
+};
+test('estimated syllables retain candidate without marking a confirmed error',()=>{
+ const {target,analysis}=teacherMeasurement('energy');
+ const r=callToneResult(target,analysis,{gradeEligible:true});
+ assert.equal(r.syllables[3].candidateGrade,'error');
+ assert.equal(r.syllables[3].grade,'uncertain');
+ assert.equal(r.boundaries,'estimated');
+});
+test('independently verified alignment and verified content permit a clear mismatch',()=>{
+ const {target,analysis}=teacherMeasurement('external-acoustic');
+ assert.equal(callToneResult(target,analysis,{gradeEligible:true,alignmentVerified:true}).syllables[3].grade,'error');
+ assert.equal(callToneResult(target,analysis,{gradeEligible:true}).syllables[3].grade,'uncertain');
+ assert.equal(callToneResult(target,analysis,{gradeEligible:false,alignmentVerified:true}).syllables[3].grade,'uncertain');
+});
+test('energy partition cannot be promoted by an alignment flag alone',()=>{
+ const {target,analysis}=teacherMeasurement('energy');
+ assert.equal(callToneResult(target,analysis,{gradeEligible:true,alignmentVerified:true}).syllables[3].grade,'uncertain');
+});
+test('correct third-tone sandhi target and neutral tone are preserved',()=>{
+ assert.equal(callToneTarget('你好').syllables[0].expected,2);
+ assert.equal(classify('谢谢',1,[3,2,0,-2,-3]),'uncertain');
+});

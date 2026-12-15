@@ -386,6 +386,11 @@ export function classifyCallTone(syllable,index,count){
  const alternatives=[1,2,3,4].filter(t=>t!==expected).map(distance).sort((a,b)=>a-b);
  const bestAlternative=alternatives[0];
  if(targetDistance<=1.15)return 'ok';
+ // A canonical falling/rising contour is ~2.28 semitones RMS from a flat
+ // first-tone shape. The generic 2.8 threshold misses that clear contrast.
+ // This is a contour candidate, not evidence of correct syllable alignment.
+ const monotonic=values.every((v,i)=>i===0||v<=values[i-1]+.25)||values.every((v,i)=>i===0||v>=values[i-1]-.25);
+ if(expected===1&&amplitude>=5&&monotonic&&targetDistance>=2&&bestAlternative<=1.15&&targetDistance-bestAlternative>=2)return 'error';
  if(targetDistance>=2.8&&bestAlternative<=1.15&&targetDistance-bestAlternative>=2.1)return 'error';
  return 'uncertain';
 }
@@ -403,15 +408,19 @@ export function callSyllableTrace(points,start,end){
  }
  return connected?trace:null;
 }
-export function callToneResult(target,analysis,{gradeEligible=false}={}){
+export function callToneResult(target,analysis,{gradeEligible=false,alignmentVerified=false}={}){
  const measured=analysis?.status==='candidate'&&analysis.syllables?.length===target.syllables.length&&analysis.syllables.every((x,i)=>x.token===target.syllables[i].han);
  const syllables=target.syllables.map((s,i)=>{
   const a=measured?analysis.syllables[i]:null;
   const shape=Array.isArray(a?.contour?.shape)?a.contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null;
   const trace=a?callSyllableTrace(analysis.points,a.start,a.end):null;
-  return {...s,guide:callToneGuide(s,i,target.syllables.length),grade:gradeEligible&&!target.composed?classifyCallTone({...s,shape},i,target.syllables.length):'uncertain',shape,trace};
+  const candidateGrade=!target.composed?classifyCallTone({...s,shape},i,target.syllables.length):'uncertain';
+  // Energy segmentation uses the expected token count; it does not verify phones.
+  // Only independently verified acoustic boundaries can authorize a red grade.
+  const verified=gradeEligible&&alignmentVerified&&analysis?.boundarySource==='external-acoustic';
+  return {...s,guide:callToneGuide(s,i,target.syllables.length),candidateGrade,grade:verified?candidateGrade:'uncertain',shape,trace};
  });
- return {status:syllables.some(s=>s.shape?.some(Number.isFinite)||s.trace?.length)?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:'estimated',canAffectProgress:false};
+ return {status:syllables.some(s=>s.shape?.some(Number.isFinite)||s.trace?.length)?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:alignmentVerified&&analysis?.boundarySource==='external-acoustic'?'verified':'estimated',canAffectProgress:false};
 }
 
 // Compensate for quiet device gain, not pitch. Keep raw diagnostic level separate.

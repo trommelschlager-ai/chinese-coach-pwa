@@ -1,0 +1,3 @@
+# Panda tone evidence phase 2
+
+Fixed first-tone contrast threshold for clear fourth/second contours. Estimated energy-based segmentation produces candidates only; independently verified external acoustic boundaries and eligible content are required for confirmed errors. Show a preliminary clarification note in the call, not red. No provider or additional quota use. The current Sherpa route does not supply verified alignment; actual red grading on Android remains blocked pending acoustic evidence integration and recorded-audio calibration. Tests use synthetic contours, not recorded speech. Full browser tests pending.

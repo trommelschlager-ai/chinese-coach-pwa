@@ -387,7 +387,9 @@ async function mount(){
   tonePanel.append(row);
   const status=active&&measured?'Последняя запись · сейчас слушаю новую фразу…':active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':partial?('Измерено '+measuredSyllables.filter(Boolean).length+' из '+measuredSyllables.length+' слогов'):matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   if(separate)appendSeparate();if(practiceButton)tonePanel.append(practiceButton);if(!separate||partial)tonePanel.append(el('small','pgc-tone-inline-note',status));
-  if(measuredSyllables.some(Boolean))tonePanel.append(el('small','pgc-tone-inline-note',hasGaps?'Границы слогов приблизительные. Пропуски линии не измерены.':'Границы слогов приблизительные.'));
+  if(measuredSyllables.some(Boolean))tonePanel.append(el('small','pgc-tone-inline-note',result.boundaries==='verified'?'Границы слогов подтверждены.':hasGaps?'Границы слогов приблизительные. Пропуски линии не измерены.':'Границы слогов приблизительные.'));
+   const possible=measuredSyllables.filter(x=>x?.candidateGrade==='error'&&x.grade!=='error');
+   if(!active&&possible.length)tonePanel.append(el('small','pgc-tone-inline-note','Нужно уточнить тон: '+possible.map(x=>x.han+' ('+x.py+')').join(', ')+'. Это предварительный результат, не ошибка.'));
 
  }
  function renderTone(result,busy,heard='',prompt='',active=false){
