@@ -1,0 +1,15 @@
+const fs=require('node:fs'), assert=require('node:assert/strict'), vm=require('node:vm');
+const page=fs.readFileSync(process.argv[2]||'street-hsk2-lesson1-preview/index.html','utf8');
+const line=(re,msg)=>{const m=page.match(re);assert(m,msg);return m[1]};
+const route=JSON.parse(line(/const route=(\[[\d,]+\])/,'missing route'));
+assert.deepEqual(route,[0,1,2,3,4,5,6,7,8,10,9,12,13]);
+const groups=JSON.parse(line(/const streetStages=(\[[\[\]\d,]+\])/,'missing stage grouping'));
+assert.equal(groups.length,8);assert.deepEqual(groups.flat(),route.slice(1));
+assert.match(page,/aria-valuemin="0" aria-valuemax="8"/);
+assert.match(page,/state\.step=12;refresh\(\)\}return\}\s*if\(b\.hasAttribute\('data-call-back'\)/);
+assert.match(page,/Отработано в разговоре/);
+assert.match(page,/data-street-pinyin-toggle/);
+assert.match(page,/dataset\.auditCourseStage/);
+assert.match(page,/if\(fromVoice\)state\.callVoiceTurns\+\+/);
+for(const m of page.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) if(!/\bsrc=|type="module"/.test(m[1])) new vm.Script(m[2]);
+console.log('PASS: learning route, eight-stage navigation, optional call, voice status, pinyin, inline JavaScript.');
