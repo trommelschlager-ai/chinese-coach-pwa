@@ -25,7 +25,7 @@ test('only invitation page is public and token fragment is removed before form P
  assert.equal(r.status,200);
  assert.match(await r.text(),/history\.replaceState/);
  assert.match(r.headers.get('content-security-policy'),/nonce-/);
- assert.equal(r.headers.get('referrer-policy'),'no-referrer');
+ assert.equal(r.headers.get('referrer-policy'),'same-origin');
 });
 test('valid invitation exchanges for bounded secure cookie and fixed entry',async()=>{
  const r=await handle(post('token='+token),env,now);

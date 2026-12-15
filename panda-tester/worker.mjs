@@ -35,7 +35,8 @@ function isAsset(path){
 function invite(){
  const nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
  const html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panda AI 测试</title><h1>🐼 Panda AI</h1><p id="status">正在打开测试版… / Открываю тестовую версию…</p><form id="join" method="post" action="/redeem"><input type="hidden" name="token" id="token"></form><script nonce="'+nonce+'">const t=location.hash.slice(1);history.replaceState(null,"","/invite");if(/^[a-f0-9]{64}$/.test(t)){document.getElementById("token").value=t;document.getElementById("join").submit()}else{document.getElementById("status").textContent="请使用邀请二维码。 / Открой QR-приглашение."}</script></html>';
- return reply(html,200,{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"});
+ // Same-origin form POSTs need a real Origin for the CSRF check in redeem().
+ return reply(html,200,{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"});
 }
 async function redeem(request,url,g,now){
  if(request.headers.get('Origin')!==url.origin)return reply('Forbidden',403);
