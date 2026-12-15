@@ -4,7 +4,8 @@ html[data-street-hsk2-palette] :is(
   #app:has([data-action="listen"],[data-action="listenModel"]),
   #app[data-street-lesson3-listening],
   #app.shell:has(> .stage[data-stage="2"])
-){
+),
+html[data-street-hsk2-palette="4"] #app.shell:has(> .stage:is([data-stage="0"],[data-stage="1"],[data-stage="3"])){
  --street-blue-page:#e9f3fb;
  --street-blue-sheet:#fff;
  --street-blue-ink:#173048;
@@ -45,4 +46,10 @@ html[data-street-hsk2-palette] :is(
  & :is(.step,.count,.stage-title .pill,#pg5-kicker,#pg5-count,header[data-pg-hsk1-header] button){background:#f9fcff!important;border-color:var(--street-blue-line)!important;color:var(--street-blue-ink)!important}
  & :is(.street-listen-fallback, details:has(>summary)):not(.transcript){border-color:var(--street-blue-line)!important;color:var(--street-blue-muted)!important}
  & .wave i{background:var(--street-blue-amber)!important}
+}
+
+/* Lesson 4: keep selection visible in vocabulary, phrases and pronunciation. */
+html[data-street-hsk2-palette="4"] #app#app.shell > .stage:is([data-stage="0"],[data-stage="1"],[data-stage="3"])
+  :is(button.active,button[aria-pressed="true"],button[aria-expanded="true"]):not(.correct,.wrong){
+  background:#d2e7f7!important;color:#173048!important;border-color:#81a9c8!important;
 }
