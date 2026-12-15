@@ -172,7 +172,7 @@ if(params.get('call')!=='1'&&!params.has('scenario')&&!params.has('practice')&&!
     const vv=window.visualViewport, root=document.documentElement;
     const layoutHeight=()=>root.clientHeight||window.innerHeight;
     let stableHeight=layoutHeight(),lastWidth=root.clientWidth;
-    let hold=0;
+    let hold=0,focusTimer=0,pendingFocusUntil=0;
     function place(){
       const h=stableHeight,w=stage.clientWidth;
       const plate=pictures[stage.dataset.theme==='day'?'day':'night'];
@@ -196,7 +196,7 @@ if(params.get('call')!=='1'&&!params.has('scenario')&&!params.has('practice')&&!
       const top=vv?.offsetTop||0, visible=vv?.height||window.innerHeight;
       const heightLoss=Math.max(0,stableHeight-visible);
       // Focus precedes Chrome's resize notification. Give IME a visible field from that first frame.
-      const pending=focused&&heightLoss<110&&matchMedia('(pointer:coarse)').matches;
+      const pending=focused&&heightLoss<110&&performance.now()<pendingFocusUntil&&matchMedia('(pointer:coarse)').matches;
       const raise=heightLoss>110?heightLoss:pending?Math.min(310,stableHeight*.40):0;
       stage.toggleAttribute('data-garden-ime',raise>0);
       stage.style.setProperty('--garden-ime-rise',raise+'px');
@@ -204,11 +204,12 @@ if(params.get('call')!=='1'&&!params.has('scenario')&&!params.has('practice')&&!
       if(focused&&window.scrollY)window.scrollTo(0,0);
       place();
     }
-    function afterBlur(){clearTimeout(hold);hold=setTimeout(fitViewport,180);}
-    function cancelViewport(){clearTimeout(hold);vv?.removeEventListener('resize',fitViewport);vv?.removeEventListener('scroll',fitViewport);window.removeEventListener('resize',fitViewport);}
+    function onFocus(){clearTimeout(focusTimer);pendingFocusUntil=performance.now()+350;fitViewport();focusTimer=setTimeout(fitViewport,360);}
+    function afterBlur(){pendingFocusUntil=0;clearTimeout(focusTimer);clearTimeout(hold);fitViewport();hold=setTimeout(fitViewport,180);}
+    function cancelViewport(){clearTimeout(focusTimer);clearTimeout(hold);vv?.removeEventListener('resize',fitViewport);vv?.removeEventListener('scroll',fitViewport);window.removeEventListener('resize',fitViewport);}
     vv?.addEventListener('resize',fitViewport);vv?.addEventListener('scroll',fitViewport);
     window.addEventListener('resize',fitViewport);window.addEventListener('pageshow',fitViewport);
-    field.addEventListener('focus',fitViewport);field.addEventListener('blur',afterBlur);
+    field.addEventListener('focus',onFocus);field.addEventListener('blur',afterBlur);
     let rig;
     const theme=()=>{
       const mode=stage.dataset.theme==='day'?'day':'night';
