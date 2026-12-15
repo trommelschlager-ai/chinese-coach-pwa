@@ -10,7 +10,7 @@ import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
 import {friendlyIntroduction,everydayMeaning} from './panda-everyday-meaning-v515.mjs?v=543';
-import {respondToNaturalStatement,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=563&rev=568';
+import {respondToNaturalStatement,respondToContextualWorkTurn,workContextFromQuestion,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=context-work-v1';
 import {clarificationLine} from './panda-clarification-map-v504.mjs?v=505';
 import {pickCoursePrompt,courseCoverage,coursePromptBank} from './panda-hsk1-questions-v281.mjs?v=409';
 // One conversation surface, existing character rig and exact existing audio only.
@@ -867,6 +867,15 @@ function submit(raw){
   return;
  }
  const previous=state.history.at(-1);
+ // Real last question takes precedence over a stale topic flag, only in conversation.
+ if(!state.dayMode&&!state.fullAnswer&&((hsk2&&(hsk2.openChat||(entry.beginnerGreeting&&hsk2.id===101)))||(!hsk2&&state.mode==='nonstop'))&&previous?.who==='panda'){
+  state.naturalAwaiting=workContextFromQuestion(previous.hanzi,state.naturalAwaiting);
+  const work=(state.confidence===null||state.confidence>=.65)?respondToContextualWorkTurn(input,{previousPanda:previous.hanzi,awaiting:state.naturalAwaiting}):null;
+  if(work){
+   friendlyStage=null;state.naturalAwaiting=work.next;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
+   learner(input,work.spoken);say(work.reply,!!lookupPandaVoiceClip(work.reply.hanzi));note(work.message);return;
+  }
+ }
  // Both visible chat modes accept reviewed independent everyday statements.
  // Keep graded exercises and the My Day scenario on their own validators.
  if(!state.dayMode&&(state.mode==='short'||state.mode==='nonstop')&&

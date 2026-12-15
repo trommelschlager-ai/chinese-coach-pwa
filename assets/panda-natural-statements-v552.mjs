@@ -1649,8 +1649,41 @@ function contextualFragments568(raw,previousPanda){
  return null;
 }
 
+
+// Derive work context from the question actually shown, not a stale hidden slot.
+// A missing previous question preserves compatibility for explicit standalone callers.
+const workSlots=new Set(['job-role','job-desired','work-place','job-liking','work-busy','job-change','after-work']);
+export function workContextFromQuestion(previousPanda,awaiting=null){
+ if(previousPanda==null)return awaiting;
+ const p=String(previousPanda).normalize('NFC').trim();
+ // Use the last clause only: a question quoted in an explanation is not a prompt.
+ const clauses=p.replace(/[。！？!?；;]+$/u,'').split(/[。！？!?；;]/u);
+ const q=norm(clauses.at(-1));
+ const questions={
+  '你想做什么工作':'job-desired','你想找什么工作':'job-desired','你想当什么':'job-desired',
+  '你做什么工作':'job-role','你是做什么的':'job-role','你是做什么工作的':'job-role','你是什么职业':'job-role','你是老师还是学生':'job-role',
+  '你在哪儿工作':'work-place','你在哪工作':'work-place','你在哪里工作':'work-place',
+  '你喜欢你的工作吗':'job-liking','你喜欢工作吗':'job-liking',
+  '你工作忙吗':'work-busy','你今天忙吗':'work-busy',
+  '你想换工作吗':'job-change','你每天几点下班':'after-work','你几点下班':'after-work'
+ };
+ if(Object.hasOwn(questions,q))return questions[q];
+ return workSlots.has(awaiting)?null:awaiting;
+}
+export function respondToContextualWorkTurn(raw,{previousPanda=null,awaiting=null}={}){
+ const s=norm(raw),slot=workContextFromQuestion(previousPanda,awaiting);
+ if(!s||!workSlots.has(slot)||previousPanda==null||/[？?]/u.test(raw))return null;
+ if(slot==='job-desired'&&Object.hasOwn(professions,s)){
+  const [py,ru]=professions[s];
+  return {...result(raw,py+'.','Хочу работать по профессии: '+ru+'.',['你为什么想做这个工作？','Nǐ wèishénme xiǎng zuò zhège gōngzuò?','Почему хочешь заниматься этой работой?'],'job-reason'),domain:'work'};
+ }
+ return workConversation(raw,s,slot);
+}
+
 export function respondToNaturalStatement(raw,{awaiting=null,introduced=false,previousPanda=null}={}){
  const s=norm(raw);if(!s)return null;
+ awaiting=workContextFromQuestion(previousPanda,awaiting);
+ const contextualWork=respondToContextualWorkTurn(raw,{previousPanda,awaiting});if(contextualWork)return contextualWork;
  // Reviewed present-progressive statements, with either natural position of 现在.
  const currentWork=/^(我现在|现在我)(正在|在)?工作$/u.exec(s);
  if(currentWork){
