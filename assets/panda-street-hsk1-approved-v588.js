@@ -56,14 +56,25 @@ const phrase=(w,withArt=false)=>'<div class="sheet phrase-card">'+red(w[0])+'<di
 const EXAMPLES={"1":[[["哈喽！你好吗？","Hālou! Nǐ hǎo ma?","Привет! Как дела?"],["哈喽！我叫小明。","Hālou! Wǒ jiào Xiǎomíng.","Привет! Меня зовут Сяомин."]],[["嗨！好久不见！","Hāi! Hǎo jiǔ bú jiàn!","Хай! Давно не виделись!"],["嗨！你去哪儿？","Hāi! Nǐ qù nǎr?","Хай! Ты куда?"]],[["早啊！吃饭了吗？","Zǎo a! Chī fàn le ma?","Утречко! Уже поел?"],["早啊！今天忙吗？","Zǎo a! Jīntiān máng ma?","Утречко! Сегодня занят?"]],[["好久不见，你最近怎么样？","Hǎo jiǔ bú jiàn, nǐ zuìjìn zěnmeyàng?","Давно не виделись, как дела?"],["好久不见，我们一起吃饭吧。","Hǎo jiǔ bú jiàn, wǒmen yìqǐ chīfàn ba.","Давно не виделись, давай поедим вместе."]],[["你最近忙啥呢？","Nǐ zuìjìn máng shá ne?","Чем ты занят в последнее время?"],["小明，你最近忙啥呢？","Xiǎomíng, nǐ zuìjìn máng shá ne?","Сяомин, чем занят в последнее время?"]],[["我今天没啥安排。","Wǒ jīntiān méi shá ānpái.","Сегодня у меня особых планов нет."],["最近怎么样？没啥，一切正常。","Zuìjìn zěnmeyàng? Méi shá, yíqiè zhèngcháng.","Как дела? Да ничего, всё нормально."]],[["工作还行吧。","Gōngzuò hái xíng ba.","С работой вроде нормально."],["今天过得还行吧。","Jīntiān guò de hái xíng ba.","Сегодня день прошёл нормально."]],[["我最近挺好的。","Wǒ zuìjìn tǐng hǎo de.","У меня в последнее время всё хорошо."],["这个地方挺好的。","Zhège dìfang tǐng hǎo de.","Это довольно хорошее место."]],[["这几天凑合吧。","Zhè jǐ tiān còuhe ba.","Последние дни так себе."],["味道凑合吧。","Wèidao còuhe ba.","На вкус более-менее."]],[["我还是老样子。","Wǒ háishi lǎo yàngzi.","У меня всё по-старому."],["工作还是老样子。","Gōngzuò háishi lǎo yàngzi.","На работе всё по-старому."]],[["我先走啦，拜拜！","Wǒ xiān zǒu la, báibái!","Я пошёл, пока!"],["太晚了，我先走啦！","Tài wǎn le, wǒ xiān zǒu la!","Уже поздно, я пошёл!"]],[["我有点忙，回头聊！","Wǒ yǒudiǎn máng, huítóu liáo!","Я немного занят, потом поболтаем!"],["好，回头聊！","Hǎo, huítóu liáo!","Хорошо, потом поговорим!"]]],"2":[[["你好，怎么称呼你？","Nǐ hǎo, zěnme chēnghu nǐ?","Привет, как к тебе обращаться?"],["请问，怎么称呼你？","Qǐngwèn, zěnme chēnghu nǐ?","Подскажи, как к тебе обращаться?"]],[["你好，叫我小明就行。","Nǐ hǎo, jiào wǒ Xiǎomíng jiù xíng.","Привет, зови меня просто Сяомин."],["不用客气，叫我小明就行。","Bú yòng kèqi, jiào wǒ Xiǎomíng jiù xíng.","Без церемоний, зови меня Сяомин."]],[["你是哪儿的呀？","Nǐ shì nǎr de ya?","Ты откуда?"],["你朋友是哪儿的呀？","Nǐ péngyou shì nǎr de ya?","Твой друг откуда?"]],[["我刚来没多久，还不太熟。","Wǒ gāng lái méi duōjiǔ, hái bú tài shú.","Недавно приехал, ещё не освоился."],["我刚来没多久，在学中文。","Wǒ gāng lái méi duōjiǔ, zài xué Zhōngwén.","Недавно приехал и учу китайский."]],[["我刚入门，说得不太好。","Wǒ gāng rùmén, shuō de bú tài hǎo.","Я только начинаю, говорю пока не очень."],["我刚入门，请你多帮助我。","Wǒ gāng rùmén, qǐng nǐ duō bāngzhù wǒ.","Я только начинаю, помогай мне, пожалуйста."]],[["你也住这儿？这么巧！","Nǐ yě zhù zhèr? Zhème qiǎo!","Ты тоже здесь живёшь? Вот совпадение!"],["这么巧！我也学中文。","Zhème qiǎo! Wǒ yě xué Zhōngwén.","Вот совпадение! Я тоже учу китайский."]],[["真的假的？你也认识他？","Zhēn de jiǎ de? Nǐ yě rènshi tā?","Серьёзно? Ты тоже его знаешь?"],["真的假的？你会说中文？","Zhēn de jiǎ de? Nǐ huì shuō Zhōngwén?","Да ладно! Ты говоришь по-китайски?"]],[["我们加个微信？","Wǒmen jiā ge Wēixìn?","Добавимся в WeChat?"],["加个微信吧，以后联系。","Jiā ge Wēixìn ba, yǐhòu liánxì.","Добавимся в WeChat, будем на связи."]],[["打开微信，我扫你吧。","Dǎkāi Wēixìn, wǒ sǎo nǐ ba.","Открой WeChat, я отсканирую твой код."],["你不用扫，我扫你吧。","Nǐ bú yòng sǎo, wǒ sǎo nǐ ba.","Не сканируй, я сам отсканирую твой код."]],[["行啊！我们一起去。","Xíng a! Wǒmen yìqǐ qù.","Давай! Пойдём вместе."],["行啊！明天见。","Xíng a! Míngtiān jiàn.","Хорошо! До завтра."]],[["我先走了，回头联系。","Wǒ xiān zǒu le, huítóu liánxì.","Я пошёл, потом свяжемся."],["好，回头联系。","Hǎo, huítóu liánxì.","Хорошо, потом свяжемся."]],[["有空约，一起吃饭。","Yǒu kòng yuē, yìqǐ chīfàn.","Будет время, встретимся и поедим."],["今天太忙了，有空约。","Jīntiān tài máng le, yǒu kòng yuē.","Сегодня очень занят, встретимся позже."]]]};
 const streetCardStyle=document.createElement('style');
 streetCardStyle.textContent="#app #pg-content :is([data-card-say],[data-xi-tone]){cursor:pointer;touch-action:pan-y}#app #pg-content :is([data-card-say],[data-xi-tone]):focus-visible{outline:2px solid #9b3d92;outline-offset:2px}#app #pg-content :is([data-card-say],[data-xi-tone]):active{box-shadow:0 3px 14px #8c3b8366!important}#app #pg-content .grammar-card .rule.street-audio-card{grid-template-columns:minmax(37px,17%) minmax(0,1fr)!important}#app #pg-content .example-row.street-audio-card{grid-template-columns:minmax(0,1fr)!important}";
+streetCardStyle.textContent+='#app #pg-content [data-street-vocab]{cursor:pointer;touch-action:pan-y}#app #pg-content [data-street-vocab] [data-street-vocab-detail][hidden]{display:none!important}';
 document.head.append(streetCardStyle);
+function revealStreetWord(card){
+ const open=card.getAttribute('aria-expanded')!=='true';
+ area.querySelectorAll('[data-street-vocab][aria-expanded="true"]').forEach(other=>{
+  other.setAttribute('aria-expanded','false');
+  other.querySelectorAll('[data-street-vocab-detail]').forEach(detail=>detail.hidden=true);
+ });
+ card.setAttribute('aria-expanded',String(open));
+ card.querySelectorAll('[data-street-vocab-detail]').forEach(detail=>detail.hidden=!open);
+ if(open&&card.dataset.cardSay)play(card.dataset.cardSay);
+}
 const cardAudio=zh=>hasAudio(zh)?' data-card-say="'+esc(zh)+'" role="button" tabindex="0" aria-label="Слушать '+esc(zh)+'"':'';
 const isSilentCard=zh=>hasAudio(zh)?'':'<small class="street-card-audio-missing">Без записи</small>';
 const pairPage=(i,example=false)=>{
  const group=i/2+1;
  const content=[i,i+1].map(n=>{const w=words[n];return example?
  '<section class="pair-sheet example-sheet"><div class="example-heading"><strong lang="zh-Hans">'+esc(w[0])+'</strong><span class="pair-py">'+esc(w[1])+'</span></div>'+(d.examples||EXAMPLES[lesson])[n].map(e=>'<div class="example-row street-audio-card"'+cardAudio(e[0])+'><div><strong lang="zh-Hans">'+esc(e[0])+'</strong><p class="example-py">'+esc(e[1])+'</p><p class="example-ru">'+esc(e[2])+'</p>'+isSilentCard(e[0])+'</div></div>').join('')+'</section>':
- '<section class="pair-sheet pair-word street-audio-card"'+cardAudio(w[0])+'><span class="pair-number">'+(n+1)+'</span><strong class="pair-zh" lang="zh-Hans">'+esc(w[0])+'</strong><span class="pair-py">'+esc(w[1])+'</span><p class="pair-ru">'+esc(w[2])+'</p>'+isSilentCard(w[0])+'</section>';
+ '<section class="pair-sheet pair-word street-audio-card" data-street-vocab aria-expanded="false"'+(hasAudio(w[0])?cardAudio(w[0]):' role="button" tabindex="0" aria-label="'+esc(w[0])+'"')+'><span class="pair-number">'+(n+1)+'</span><strong class="pair-zh" lang="zh-Hans">'+esc(w[0])+'</strong><span class="pair-py" data-street-vocab-detail hidden>'+esc(w[1])+'</span><p class="pair-ru" data-street-vocab-detail hidden>'+esc(w[2])+'</p>'+(hasAudio(w[0])?'':'<small class="street-card-audio-missing" data-street-vocab-detail hidden>Без записи</small>')+'</section>';
  }).join('');
  return '<div class="eyebrow">'+(example?'ПРИМЕРЫ':'ФРАЗЫ')+' · '+group+'/6</div><h2 class="pair-title">'+(example?'Примеры':'Новые фразы')+'</h2><div class="pair-stack '+(example?'example-stack':'word-stack')+'">'+content+'</div><div class="pair-pagination"><div class="pair-page-count" aria-live="polite">'+(example?'2':'1')+' / 2<div class="pair-dots"><button type="button" data-pair-side="0" aria-label="Новые фразы" aria-pressed="'+(!example)+'"></button><button type="button" data-pair-side="1" aria-label="Примеры" aria-pressed="'+example+'"></button></div></div><small class="pair-swipe-hint">← Свайп влево / вправо →</small></div>'+status();
 };
@@ -163,6 +174,8 @@ async function playXiTone(b){
 area.addEventListener('keydown',e=>{
  const xi=e.target.closest('[data-xi-tone]');
  if(xi&&!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();void playXiTone(xi);return;}
+ const vocab=e.target.closest('[data-street-vocab]');
+ if(vocab&&!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();revealStreetWord(vocab);return;}
  const card=e.target.closest('[data-card-say]');
  if(!card||e.repeat||(e.key!=='Enter'&&e.key!==' '))return;
  e.preventDefault();play(card.dataset.cardSay);
@@ -170,6 +183,8 @@ area.addEventListener('keydown',e=>{
 area.addEventListener('click',async e=>{
  const xi=e.target.closest('[data-xi-tone]');
  if(xi){void playXiTone(xi);return;}
+ const vocab=e.target.closest('[data-street-vocab]');
+ if(vocab){if(Date.now()>=suppressPairClickUntil)revealStreetWord(vocab);return;}
  const card=e.target.closest('[data-card-say]');
  if(card){if(Date.now()>=suppressPairClickUntil)play(card.dataset.cardSay);return;}
  const b=e.target.closest('button');if(!b||b.disabled)return;const v=views[index],i=v.i;

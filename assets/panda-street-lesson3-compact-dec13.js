@@ -27,8 +27,11 @@ const art='<img class="street-sakura-art" src="./assets/panda-street-sakura-exis
 const cover=()=>globalThis.renderPandaStreetCover(lesson);
 const phrase=w=>'<div class="sheet soft street-phrase"><strong class="big-hanzi pg-v415-phrase" lang="zh-Hans">'+esc(w[0])+'</strong><p class="pinyin">'+esc(w[1])+'</p><p class="translation">'+esc(w[2])+'</p>'+audio(w[0])+status()+'<p class="pg-v414-word-foot">'+esc(w[3]||'')+'</p></div>';
 const compact=lesson===3;
+const compactVocabStyle=document.createElement('style');
+compactVocabStyle.textContent='#app #pg-content .psc-phrase [data-street-vocab-detail][hidden]{display:none!important}';
+document.head.append(compactVocabStyle);
 let phraseObserver;
-const phraseList=()=>title('Фразы · '+cardCount,'Живые выражения','Нажми на карточку, чтобы послушать.')+'<div class="psc-phrases">'+words.slice(0,cardCount).map((w,i)=>'<article class="psc-phrase" data-phrase-index="'+i+'"><button type="button" class="psc-audio" data-say="'+esc(w[0])+'" '+(hasAudio(w[0])?'':'disabled')+'><span class="psc-play" aria-hidden="true">'+(hasAudio(w[0])?'▶':'—')+'</span><span><strong lang="zh-Hans">'+esc(w[0])+'</strong><span class="psc-py">'+esc(w[1])+'</span><span class="psc-ru">'+esc(w[2])+'</span></span></button>'+(w[3]?'<p>'+esc(w[3])+'</p>':'')+'</article>').join('')+'</div>'+status();
+const phraseList=()=>title('Фразы · '+cardCount,'Живые выражения','Нажми на карточку: откроются пиньинь и перевод.')+'<div class="psc-phrases">'+words.slice(0,cardCount).map((w,i)=>'<article class="psc-phrase" data-phrase-index="'+i+'"><button type="button" class="psc-audio" data-street-vocab aria-expanded="false" data-say="'+esc(w[0])+'"><span class="psc-play" aria-hidden="true">'+(hasAudio(w[0])?'▶':'—')+'</span><span><strong lang="zh-Hans">'+esc(w[0])+'</strong><span class="psc-py" data-street-vocab-detail hidden>'+esc(w[1])+'</span><span class="psc-ru" data-street-vocab-detail hidden>'+esc(w[2])+'</span></span></button>'+(w[3]?'<p data-street-vocab-detail hidden>'+esc(w[3])+'</p>':'')+'</article>').join('')+'</div>'+status();
 function watchPhrases(){
  if(!('IntersectionObserver' in window))return;
  phraseObserver=new IntersectionObserver(rows=>{
@@ -130,7 +133,20 @@ if(v.type==='cover'&&(b.hasAttribute('data-start')||b.dataset.stageJump)){
 }
 if(b.hasAttribute('data-street-hint')){area.querySelector('[data-street-model]').hidden=false;return}
 if(b.hasAttribute('data-street-save')){if(course.complete(lesson))render();else msg('Не удалось сохранить прогресс.');return}
-if(b.dataset.say){if(compact&&v.type==='phrase'){const n=b.closest('[data-phrase-index]')?.dataset.phraseIndex;if(n!==undefined){seen['phrase:'+n]=true;save();}}play(b.dataset.say);if(v.type==='listen'){const a=voice;if(a)a.addEventListener('playing',()=>{if(views[index]!==v)return;heard[i]=true;const instruction=area.querySelector('[data-listen-instruction]');if(instruction&&answers[i]===undefined)instruction.textContent='Теперь выбери фразу.';area.querySelectorAll('[data-answer]').forEach(x=>x.disabled=false);save()},{once:true})}return}
+if(b.hasAttribute('data-street-vocab')&&v.type==='phrase'){
+ const card=b.closest('[data-phrase-index]');
+ const open=b.getAttribute('aria-expanded')!=='true';
+ area.querySelectorAll('[data-street-vocab][aria-expanded="true"]').forEach(other=>{
+  other.setAttribute('aria-expanded','false');
+  other.closest('[data-phrase-index]')?.querySelectorAll('[data-street-vocab-detail]').forEach(detail=>detail.hidden=true);
+ });
+ b.setAttribute('aria-expanded',String(open));
+ card?.querySelectorAll('[data-street-vocab-detail]').forEach(detail=>detail.hidden=!open);
+ const n=card?.dataset.phraseIndex;if(n!==undefined){seen['phrase:'+n]=true;save();}
+ if(open&&hasAudio(b.dataset.say))play(b.dataset.say);
+ return;
+}
+if(b.dataset.say){play(b.dataset.say);if(v.type==='listen'){const a=voice;if(a)a.addEventListener('playing',()=>{if(views[index]!==v)return;heard[i]=true;const instruction=area.querySelector('[data-listen-instruction]');if(instruction&&answers[i]===undefined)instruction.textContent='Теперь выбери фразу.';area.querySelectorAll('[data-answer]').forEach(x=>x.disabled=false);save()},{once:true})}return}
 if(b.dataset.answer!==undefined){answers[i]=Number(b.dataset.answer);if(answers[i]!==d.listen[i])attempts['l'+i]=(attempts['l'+i]||0)+1;render(true);return}
 if(b.dataset.add!==undefined){const j=Number(b.dataset.add);if(!order.includes(j))order.push(j);builds[i]=false;render(true);return}
 if(b.dataset.remove!==undefined){order.splice(Number(b.dataset.remove),1);builds[i]=false;render(true);return}

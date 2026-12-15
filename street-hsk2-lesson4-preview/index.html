@@ -115,7 +115,7 @@ function read(k,d){try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch{r
 function save(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}}
 let completed=new Set(read('done',[])), stage=-1, group=0, shown=-1, dialogue=0;
 let pinyin=true, translation=true, qi=0, quizFeedback=null, bi=0, picked=[], built=false, buildMessage='', challenge=0;
-let wordPinyin=false, wordTranslation=false, wordPlayer=null, wordVoiceNote='';
+let wordShown=-1, wordPinyin=false, wordTranslation=false, wordPlayer=null, wordVoiceNote='';
 const wordClips=["L04-W01.mp3", "L04-W02.mp3", "L04-W03.mp3", "L04-W04.mp3", "L04-W05.mp3", "L04-W06.mp3", "L04-W07.mp3", "L04-W08.mp3"];
 function stopWordVoice(){
  if(wordPlayer){const old=wordPlayer;wordPlayer=null;old.pause();old.removeAttribute('src');old.load();}
@@ -170,7 +170,7 @@ function playLessonAudio(src,statusId){
  a.play().catch(failed);
 }
 function cleanup(){stopSay();stopWordVoice();wordVoiceNote='';recNonce++;if(recording){const r=recording;recording=null;if(r.state==='recording')r.stop();for(const t of r.stream.getTracks())t.stop()}if(audioURL){URL.revokeObjectURL(audioURL);audioURL=''}recStatus=''}
-function go(n){const origin=stage;cleanup();stage=n;quizFeedback=null;if(stage===4&&origin!==4&&openLiveCall(origin))return;render();window.scrollTo(0,0);root.querySelector('h1,h2')?.focus({preventScroll:true})}
+function go(n){const origin=stage;wordShown=-1;cleanup();stage=n;quizFeedback=null;if(stage===4&&origin!==4&&openLiveCall(origin))return;render();window.scrollTo(0,0);root.querySelector('h1,h2')?.focus({preventScroll:true})}
 function render(){
  if(stage<0){root.className='pc-host';root.innerHTML=globalThis.PandaStreetUnifiedCover.render(4,completed.size*12.5);return;}
  root.className='shell';
@@ -182,8 +182,8 @@ function render(){
 function vocabulary(){
  return visual(0)+note('Что тебе ближе: кино, музыка, баскетбол или прогулка? Нажми на карточку, чтобы послушать слово.')+
   '<div class="grid">'+W.map((w,i)=>btn('word:'+i,zh(w[0])+
-    (wordPinyin?'<span class="py" lang="zh-Latn">'+e(w[1])+'</span>':'')+
-    (wordTranslation?'<span class="ru">'+e(w[2])+'</span>':''),'card')).join('')+'</div>'+
+    ((wordPinyin||wordShown===i)?'<span class="py" lang="zh-Latn">'+e(w[1])+'</span>':'')+
+    ((wordTranslation||wordShown===i)?'<span class="ru">'+e(w[2])+'</span>':''),'card','aria-expanded="'+(wordShown===i)+'"')).join('')+'</div>'+
   '<div class="group">'+btn('wordPy','Пиньинь','chip'+(wordPinyin?' active':''),'aria-pressed="'+wordPinyin+'"')+
   btn('wordRu','Перевод','chip'+(wordTranslation?' active':''),'aria-pressed="'+wordTranslation+'"')+
   '</div><div class="note" role="status" id="word-voice-status">'+e(wordVoiceNote)+'</div>';
@@ -313,7 +313,7 @@ root.addEventListener('click',ev=>{
   case 'cover':return go(-1);
   case 'go':return go(i);
   case 'next':if(stage===7){if(completed.has(7)){location.assign('../street-hsk2-lesson5-preview/');return}finish(7);render();root.querySelector('[data-action=next]')?.focus({preventScroll:true});return;}if(stage!==4||C[call]?.end||completed.has(4))finish(stage);return go(stage+1);
-  case 'word':return playWord(i);
+  case 'word':wordShown=wordShown===i?-1:i;render();return playWord(i);
   case 'wordPy':wordPinyin=!wordPinyin;break;
   case 'wordRu':wordTranslation=!wordTranslation;break;
   case 'group':stopSay();group=i;shown=-1;break;
