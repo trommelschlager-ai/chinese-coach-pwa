@@ -4300,6 +4300,11 @@
     "./assets/panda-hsk2-preview-core-v1.mjs?v=course-tones-1&micRecovery=1",
     "./assets/panda-ai-call-reference-v3.mjs?v=course-tones-1",
     "./assets/panda-ai-beginner-speech-v1.mjs?v=6",
-    "./assets/panda-ai-call-pilot-v1.css?v=15"
+    "./assets/panda-ai-call-pilot-v1.css?v=15",
+    "./panda-tone-flow-day.html",
+    "./assets/panda-tone-flow-v1.css",
+    "./assets/panda-tone-flow-v1.mjs",
+    "./assets/panda-tone-flow-day-v1.mjs",
+    "./assets/panda-go-hsk2-sequential-v1.js?v=tone-flow-day1"
   ]
 }

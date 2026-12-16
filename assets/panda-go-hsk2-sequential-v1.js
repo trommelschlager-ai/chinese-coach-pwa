@@ -144,6 +144,7 @@
       n.textContent='К списку уроков →';n.disabled=false;
     }
     m.innerHTML=html;$('#phase').textContent=stage;$('#count').textContent=index;
+    if(id===2&&p.t==='speak'){const link=document.createElement('a');link.className='soft';link.href='./panda-tone-flow-day.html';link.textContent='🐼 Panda Tone Flow · Тоны и грамматика';link.style.cssText='display:block;text-align:center;margin:8px 0;text-decoration:none';m.append(link)}
     if(p.t==='listen'&&!isDone())m.querySelectorAll('[data-choice]').forEach(b=>b.disabled=true);
     if(isDone()&&p.t!=='result')feedback('Задание уже выполнено. Можно повторить.','good')
   }
