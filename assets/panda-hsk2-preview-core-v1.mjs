@@ -114,6 +114,15 @@ function heldVoiceFailure(reason){
  note(({silent:'Не услышала фразу. Можно повторить или ответить текстом.',empty:'Не разобрала слова. Можно повторить или ответить текстом.',loading:'Распознаватель ещё загружается. Ответь текстом или попробуй голосом чуть позже.',failed:'Распознавание недоступно. Можно ответить текстом.',timeout:'Не удалось разобрать фразу вовремя. Можно повторить или ответить текстом.'})[reason]);
 }
 
+// An empty local result is not an answer. Re-arm once on the held stream
+// before showing the explicit retry controls; never replay or advance the question.
+function retryQuietHeldTurn(reason){
+ callSpeechLast='';
+ if(++emptyTurns>=2){heldVoiceFailure(reason);return;}
+ voiceTurn++;
+ note(reason==='silent'?'Пока не услышала фразу. Скажи ответ ещё раз.':'Не разобрала слова. Скажи ответ ещё раз.');
+}
+
 const canHoldMic=()=>openWithoutConfirm&&window.isSecureContext&&!!navigator.mediaDevices?.getUserMedia&&!!globalThis.MediaRecorder;
 const micAlive=session=>session?.stream?.getAudioTracks().some(track=>track.readyState==='live');
 function releaseHeldMic(){
@@ -1136,7 +1145,7 @@ async function startLocalCallVoice(auto=false,handsFree=false){
   state.active=false;pose('idle');updateMic();
   if(sharedStream&&!blob?.size){
    localCallTask=null;if(micAlive(heldMic)){
-    if(++emptyTurns>=2)heldVoiceFailure('silent');else{voiceTurn++;note('Пока не услышала фразу. Скажи ответ ещё раз.');}
+    retryQuietHeldTurn('silent');
    }
    return;
   }
@@ -1151,9 +1160,10 @@ async function startLocalCallVoice(auto=false,handsFree=false){
    localCallTask=null;
    if(!text){
     if(sharedStream&&micAlive(heldMic)){
+     callSpeechLast='';
      if(modelPhase==='failed'||asrFailed)heldVoiceFailure('failed');
      else if(limitHit)heldVoiceFailure(modelPhase==='loading'?'loading':'timeout');
-     else heldVoiceFailure('empty');
+     else retryQuietHeldTurn('empty');
      return;
     }
     if(auto){if(wasWarm||!blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});note('Слова не разобрались. Можно повторить или написать ответ.');}

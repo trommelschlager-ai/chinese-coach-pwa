@@ -1,10 +1,10 @@
 {
-  "version": 593,
+  "version": 594,
   "bytes": 105515646,
   "files": [
     "./assets/panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16",
-    "./assets/panda-hsk2-preview-core-v1.mjs?v=hsk1-tone-bank-dec16&micRecovery=1",
-    "./assets/panda-hsk2-preview-core-v1.mjs?v=hsk1-tone-bank-dec16",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=held-mic-retry-dec16&micRecovery=1",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=held-mic-retry-dec16",
     "./assets/panda-ai-call-pilot-v1.mjs?v=hsk1-tone-bank-dec16",
     "./panda-go-hsk2-about.html?v=261216-lesson-polish",
     "./assets/panda-go-audio-cards-v1.js?v=lesson-polish-dec16",
