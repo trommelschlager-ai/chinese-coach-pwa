@@ -549,8 +549,10 @@ function clarifyFirstCall(prompt,message){
   const key=normalize(prompt.hanzi||prompt.panda);
   const alreadyClarified=state.prompt?.clarified===true&&normalize(state.prompt.line?.hanzi||state.prompt.line?.panda)===key;
   state.awaitQuestion=false;state.prompt={line:prompt,clarified:true};
-  if(alreadyClarified)voiceTurn++;
-  else say(prompt,true,null,'neutral');
+  if(alreadyClarified){
+   if(askNext('neutral',key)){note('Не удалось уточнить ответ. Перешли к другому вопросу.');return true;}
+   voiceTurn++;
+  }else say(prompt,true,null,'neutral');
  }else voiceTurn++;
  note(message||'Повтори фразу.');
  return true;
@@ -563,7 +565,8 @@ function continueFirstCallAfterRound(){
  if(!askFirstCallContext(studyQuestion))askNext('correct');
  return true;
 }
-function askNext(callKind=null){
+function askNext(callKind=null,avoidQuestion=''){
+ const previousQuestion=normalize(avoidQuestion||state.prompt?.line?.hanzi||state.prompt?.line?.panda);
  state.fullAnswer=null;
  cancelFollowup();stopRecognition();stopAudio();state.awaitQuestion=false;state.dayResumeStep=null;
  if(state.dayMode){
@@ -578,7 +581,10 @@ function askNext(callKind=null){
  const profile={...state.profile,unlocked:state.allowed};
  let selected=pickCoursePrompt(selectedTopic,curriculum,state.questions,new Date(),profile);
  if(continuousFirstCall&&state.mode==='nonstop'){
-  const pool=coursePromptBank(selectedTopic,curriculum,new Date(),profile).filter(q=>/[？?]$/.test(q.hanzi||'')&&normalize(q.hanzi)!=='你呢'&&lookupPandaVoiceClip(q.hanzi));
+  const bank=coursePromptBank(selectedTopic,curriculum,new Date(),profile);
+  if(selectedTopic===1)bank.push(studyQuestion,studyWhyQuestion,studyDailyQuestion);
+  const pool=bank.filter(q=>/[？?]$/.test(q.hanzi||'')&&normalize(q.hanzi)!=='你呢'&&normalize(q.hanzi)!==previousQuestion&&(lookupPandaVoiceClip(q.hanzi)||lookupPandaVoiceClip(q.audioKey)));
+  if(avoidQuestion&&!pool.length)return false;
   const seen=q=>state.questions.some(x=>normalize(x)===normalize(q.hanzi));
   selected=pool.find(q=>!seen(q))||pool.slice().sort((a,b)=>state.questions.findLastIndex(x=>normalize(x)===normalize(a.hanzi))-state.questions.findLastIndex(x=>normalize(x)===normalize(b.hanzi)))[0]||selected;
  }
@@ -586,6 +592,7 @@ function askNext(callKind=null){
  if(!p){note('Для доступных уроков пока нет проверенных вопросов.');return}
  state.prompt=p;state.topic=p.line.lesson;state.discussed.add(p.line.lesson);state.questions.push(p.line.hanzi);state.askedInTopic++;if(state.questions.length>50)state.questions.shift();
  say(p.line,true,null,continuousFirstCall?callKind:null);note('Урок '+state.topic+'. Ответь или сам спроси Панду по пройденному материалу.');
+ return true;
 }
 function setMode(mode){
  if(mode===state.mode)return;
