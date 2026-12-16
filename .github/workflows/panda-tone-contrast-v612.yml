@@ -1,0 +1,32 @@
+name: Panda isolated recorded tone contrast research
+on:
+  push:
+    branches:
+      - diagnostics/panda-tone-contrast-v612
+    paths:
+      - scripts/qa-panda-tone-contrast-v612.mjs
+      - .github/workflows/panda-tone-contrast-v612.yml
+permissions:
+  contents: read
+jobs:
+  contrast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install decoder if missing
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Run recorded tone contrast matrix
+        run: node scripts/qa-panda-tone-contrast-v612.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: panda-tone-contrast-v612
+          path: reports/panda-tone-contrast-v612.json
+          retention-days: 7
