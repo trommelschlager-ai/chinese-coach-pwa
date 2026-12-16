@@ -137,10 +137,36 @@ export function classifyCallTone(syllable,index,count){
  if(targetDistance>=2.8&&bestAlternative<=1.15&&targetDistance-bestAlternative>=2.1)return 'error';
  return 'uncertain';
 }
+// Show only connected, measured pitch inside the estimated syllable window.
+function measuredFragment(points,start,end){
+ if(!Array.isArray(points)||!Number.isFinite(start)||!Number.isFinite(end)||end-start<.07)return null;
+ const voiced=points.filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.hz)&&p.hz>0&&p.t>=start&&p.t<end).sort((a,b)=>a.t-b.t);
+ if(voiced.length<3)return null;
+ const runs=[];let run=[];
+ for(const p of voiced){
+  const value=12*Math.log2(p.hz),last=run.at(-1);
+  if(last&&(p.break||p.t-last.t>.035||p.t<=last.t||Math.abs(value-last.value)>6)){runs.push(run);run=[];}
+  run.push({t:p.t,value});
+ }
+ runs.push(run);
+ const valid=runs.filter(a=>a.length>=3&&a.at(-1).t-a[0].t>=.024);
+ if(!valid.length)return null;
+ const level=valid.flat().map(p=>p.value).sort((a,b)=>a-b),mid=level[Math.floor(level.length/2)];
+ return valid.flatMap((a,i)=>{
+  const trace=a.map(p=>[(p.t-start)/(end-start),Math.max(-24,Math.min(24,p.value-mid))]);
+  return i?[[trace[0][0],null],...trace]:trace;
+ });
+}
 export function callToneResult(target,analysis,{gradeEligible=false}={}){
  const measured=analysis?.status==='candidate'&&analysis.syllables?.length===target.syllables.length&&analysis.syllables.every((x,i)=>x.token===target.syllables[i].han);
- const syllables=target.syllables.map((s,i)=>{const shape=measured&&Array.isArray(analysis.syllables[i].contour?.shape)?analysis.syllables[i].contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null;return {...s,guide:callToneGuide(s,i,target.syllables.length),grade:gradeEligible?classifyCallTone({...s,shape},i,target.syllables.length):'uncertain',shape}});
- return {status:syllables.some(s=>s.shape?.some(Number.isFinite))?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:'estimated',canAffectProgress:false};
+ const syllables=target.syllables.map((s,i)=>{
+  const a=measured?analysis.syllables[i]:null;
+  const shape=Array.isArray(a?.contour?.shape)?a.contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null;
+  const complete=shape?.length===5&&Number.isFinite(shape[0])&&Number.isFinite(shape[4])&&shape.filter(Number.isFinite).length>=4;
+  const trace=a&&!complete?measuredFragment(analysis.points,a.start,a.end):null;
+  return {...s,guide:callToneGuide(s,i,target.syllables.length),grade:gradeEligible&&complete?classifyCallTone({...s,shape},i,target.syllables.length):'uncertain',shape,trace};
+ });
+ return {status:syllables.some(s=>s.trace?.length||(s.shape?.length===5&&Number.isFinite(s.shape[0])&&Number.isFinite(s.shape[4])&&s.shape.filter(Number.isFinite).length>=4))?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:'estimated',canAffectProgress:false};
 }
 
 // Compensate for quiet device gain, not pitch. Keep raw diagnostic level separate.

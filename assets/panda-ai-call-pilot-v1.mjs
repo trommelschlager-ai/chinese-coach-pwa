@@ -1,8 +1,8 @@
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
-import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=hsk1-tone-bank-dec16';
-import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=hsk1-tone-bank-dec16';
+import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=blue-tone-fragments-dec16';
+import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=blue-tone-fragments-dec16';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
-import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=hsk1-tone-bank-dec16';
+import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=blue-tone-fragments-dec16';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
 import {applyApprovedCallLayout,focusCallComposer} from './panda-ai-call-reference-v3.mjs?v=go-call-start-dec13';
 const params=new URLSearchParams(location.search);
@@ -299,7 +299,8 @@ async function mount(){
   if(built)lastVerifiedGuide=built;
   const selected=!!replyKey(heard)&&comparisonTarget(heard);
   const {sample,syllables}=selectLessonVoiceEvidence(result,heard,selected||null,built||lastVerifiedGuide);
-  const matching=syllables.length>0&&syllables.every(Boolean);
+  const heardCount=syllables.filter(Boolean).length;
+  const matching=heardCount>0&&heardCount===syllables.length;
   const hasFragments=syllables.some(x=>x?.traceOnly);
   const rawPitch=measured&&!active&&!result.provisional&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
   const separate=rawPitch.length>=3&&!matching;
@@ -346,7 +347,7 @@ async function mount(){
    card.append(svg);row.append(card);
   });
   tonePanel.append(row);
-  const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':hasFragments?'Показаны измеренные фрагменты · без оценки':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
+  const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':heardCount&&!matching?'Синий график: '+heardCount+' из '+syllables.length+' слогов. Остальные не удалось измерить.':hasFragments?'Показаны измеренные фрагменты · без оценки':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   if(separate)appendSeparate();else tonePanel.append(el('small','pgc-tone-inline-note',status));
 
  }
