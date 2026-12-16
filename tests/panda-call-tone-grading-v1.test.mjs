@@ -10,7 +10,7 @@ const classify=(phrase,index,shape)=>{
 
 test('clear contour errors are marked only when a different tone is a strong fit',()=>{
  assert.equal(classify('你好',0,shapeFor(4,0,2)),'error');
- assert.equal(classify('你好',1,shapeFor(4,1,2)),'error');
+ assert.equal(classify('你好',1,shapeFor(4,1,2)),'uncertain');
 });
 
 test('surface third tone in 你好 uses the rising second-tone target',()=>{
@@ -68,4 +68,9 @@ test('energy partition cannot be promoted by an alignment flag alone',()=>{
 test('correct third-tone sandhi target and neutral tone are preserved',()=>{
  assert.equal(callToneTarget('你好').syllables[0].expected,2);
  assert.equal(classify('谢谢',1,[3,2,0,-2,-3]),'uncertain');
+});
+
+test('a falling third tone in an approved recording is not a reliable fourth-tone error',()=>{
+ assert.equal(classify('很好',1,[4.352825248049598,1.8028926394285492,0,-1.352762208385613,-2.6492479461583684]),'uncertain');
+ assert.equal(classify('我是老师',3,[3,2,0,-2,-3]),'error');
 });

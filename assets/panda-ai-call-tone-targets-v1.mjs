@@ -386,6 +386,9 @@ export function classifyCallTone(syllable,index,count){
  const alternatives=[1,2,3,4].filter(t=>t!==expected).map(distance).sort((a,b)=>a-b);
  const bestAlternative=alternatives[0];
  if(targetDistance<=1.15)return 'ok';
+ // A final third tone can remain low/falling without a full rise. Centered
+ // pitch shapes do not contain register evidence to distinguish 3 from 4.
+ if(expected===3&&values.every((v,i)=>i===0||v<=values[i-1]+.25))return 'uncertain';
  // A canonical falling/rising contour is ~2.28 semitones RMS from a flat
  // first-tone shape. The generic 2.8 threshold misses that clear contrast.
  // This is a contour candidate, not evidence of correct syllable alignment.

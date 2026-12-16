@@ -40,10 +40,13 @@ for(const [zh,file] of fixtures){
  assert.equal(result.status,'measured',zh+' actual pitch missing');
  assert.ok(result.pitch?.length>=10,zh+' global pitch absent');
  assert.equal(result.canAffectProgress,false,zh);
+ if(zh==='很好')assert.notEqual(result.syllables?.[1]?.candidateGrade,'error','approved third-tone recording must not be falsely flagged');
  assert.ok(!result.syllables?.some(s=>s.grade==='error'||s.grade==='correct'),zh+' unverified grade');
  if(result.syllables?.length)assert.deepEqual(result.syllables.map(s=>s.han),target.syllables.map(s=>s.han));
 }
 console.log('Recorded live worker coverage: '+whole+'/'+fixtures.length+' complete phrases; '+measured+'/'+total+' measured syllables. Not a tone accuracy score.');
+ assert.ok(measured>=19,'measured coverage must not regress below 19 syllables');
+ assert.ok(whole>=5,'complete phrase coverage must not regress');
 const silent=run(new Float32Array(16000),'你好').result;
 assert.equal(silent.status,'unavailable');
 assert.ok(!silent.pitch?.length);
