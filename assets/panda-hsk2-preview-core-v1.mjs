@@ -68,7 +68,7 @@ const noviceCall=lessonCall?.level===1;
 const openWithoutConfirm=callPilot&&location.pathname.endsWith('/panda-voice-pilot.html');
 const continuousFirstCall=openWithoutConfirm&&lessonCall.level===1&&lessonCall.lesson===1&&dayParams.get('continuous')!=='0';
 let callIntro='',introTimer=0,lessonOpening=null,voiceTurn=0;
-const wellbeingReply=text=>/^(?:(?:你好|您好|嗨|哈喽))?(?:我)?(?:今天|最近)?(?:很好|挺好(?:的)?|还好|还行(?:吧)?|不错|好|一般(?:般)?|不太好|不怎么好|不舒服|有点累|很累|累|有点忙|很忙)(?:谢谢(?:你)?)?(?:你呢|您呢)?$/u.test(normalize(text));
+const wellbeingReply=text=>/^(?:(?:你好|您好|嗨|哈喽))?(?:我)?(?:今天|最近)?(?:也)?(?:非常好|很好|挺好(?:的)?|还好|还行(?:吧)?|很不错|还不错|不错|好|一般(?:般)?|不好|不太好|不怎么好|不舒服|有点累|很累|累|有点忙|很忙)(?:谢谢(?:你)?)?(?:你呢|您呢)?$/u.test(normalize(text));
 // A reciprocal question is a valid conversational turn even during the greeting.
 function answerFirstCallQuestion(input){
  // Polite 您 and 你 share the same dialogue intent, never rewrite the transcript.
@@ -736,6 +736,31 @@ function isExpectedNoviceReply(text){
  return verifyAnswerFor(conversation.lines,state.step,text).ok||!!callHints?.matchClassicHint(q.panda,text)
   ||!!reviewedBeginnerReply(q.panda,text)||(state.step===0&&isBeginnerGreeting(q.panda)&&isBeginnerGreeting(text));
 }
+// Treat wellbeing as an intent, not a generic statement or a scored answer.
+function handleFirstCallWellbeing(input){
+ if(!continuousFirstCall||!callConnected||state.mode!=='nonstop'||state.fullAnswer||!wellbeingReply(input))return false;
+ const key=normalize(input);
+ const currentKey=normalize(state.prompt?.line?.hanzi||state.prompt?.line?.panda||current()?.hanzi||current()?.panda);
+ const aboutMood=/^(?:你(?:今天|最近)?(?:好吗|怎么样)|你呢)$/.test(currentKey)||currentKey.endsWith('谢谢你呢')||currentKey.endsWith('你好吗');
+ if(!aboutMood&&!/^我(?:今天|最近)?(?:也)?(?:非常好|很好|挺好|还好|还行|很不错|还不错|不错|一般|不好|不太好|不怎么好|不舒服|有点累|很累|累|有点忙|很忙)/u.test(key))return false;
+ const reciprocal=/(?:你|您)呢$/u.test(key);
+ const negative=/不好|不太好|不怎么好|不舒服|累|忙/u.test(key);
+ const neutral=/还好|还行|一般/u.test(key);
+ const back={hanzi:'我也很好，谢谢！',pinyin:'Wǒ yě hěn hǎo, xièxie!',ru:'У меня тоже всё хорошо, спасибо!'};
+ const concern={hanzi:'怎么了？',pinyin:'Zěnme le?',ru:'Что случилось?'};
+ const concernMore={hanzi:'怎么了？你想说说吗？',pinyin:'Zěnme le? Nǐ xiǎng shuōshuo ma?',ru:'Что случилось? Хочешь рассказать?'};
+ const neutralReply={hanzi:'好的。我们聊点别的吧！',pinyin:'Hǎo de. Wǒmen liáo diǎn bié de ba!',ru:'Хорошо. Давай поговорим о чём-нибудь другом!'};
+ const good={hanzi:'太好了！',pinyin:'Tài hǎo le!',ru:'Здорово!'};
+ const goodQuestion={hanzi:'太好了！你想聊什么？',pinyin:'Tài hǎo le! Nǐ xiǎng liáo shénme?',ru:'Здорово! О чём хочешь поговорить?'};
+ let reply=reciprocal?back:negative?(automaticCallQuestion(concern)?concern:concernMore):neutral?neutralReply:automaticCallQuestion(goodQuestion)?goodQuestion:good;
+ if(!lookupPandaVoiceClip(reply.hanzi)){
+  if(reciprocal||negative||neutral)return false;
+  reply=good;
+  if(!lookupPandaVoiceClip(reply.hanzi))return false;
+ }
+ learner(input,null);state.turns++;state.prompt=null;state.awaitQuestion=true;
+ say(reply,true,null,'neutral');note('Панда поняла ответ по смыслу. Продолжай разговор.');return true;
+}
 function submit(raw){
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
@@ -765,6 +790,7 @@ function submit(raw){
   note('');if(ack)introSpeech(ack,finishCallIntro);else finishCallIntro();return;
  }
  if(lessonRound){submitLessonRound(input);return;}
+ if(handleFirstCallWellbeing(input))return;
  if(continuousFirstCall&&callConnected&&!state.fullAnswer&&answerFirstCallQuestion(input))return;
  if(continuousFirstCall&&callConnected&&state.mode==='nonstop'&&!state.fullAnswer){
   const key=normalize(input);
