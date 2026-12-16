@@ -141,3 +141,72 @@ const trajectory={calibration:group(calibration),holdout:group(held),recoveryCan
 assert.equal(held.length,16);
 console.log('TRAJECTORY_SUMMARY '+JSON.stringify(trajectory));
 writeFileSync('reports/panda-tone-contrast-v612.json',JSON.stringify({summary,rows,experiment,independent,trajectory,calibration,held},null,2)+'\n');
+
+
+
+// Connected speech is a NEW evaluation task: nominal context targets are not
+// expert labels of actual recorded pronunciation. Never turn this into grades.
+const {callToneTarget}=await import('../assets/panda-ai-call-tone-targets-v1.mjs');
+const {lookupApprovedPandaVoice}=await import('../assets/panda-approved-voice-registry-v516.mjs');
+const connectedFixtures=[
+ ['你好','assets/panda-live-voice-v2/hello.mp3','existing-call'],
+ ['很好','assets/panda-live-voice-v2/good.mp3','existing-call'],
+ ['早上好','assets/panda-live-voice-v4/p01.mp3','existing-call'],
+ ['我是老师','assets/panda-live-voice-v3/p03.mp3','existing-call'],
+ ['你好','assets/lesson1-xiaoxiao-v260/nihao.mp3','Xiaoxiao'],
+ ['我是学生','assets/lesson1-xiaoxiao-v260/woshixuesheng.mp3','Xiaoxiao'],
+ ...['中文','今天','再见','学习','学生','明天','老师','谢谢'].map(zh=>[zh,'assets/course-human/cmn-'+zh+'.mp3','credited-human'])
+];
+const excluded=[];
+for(const zh of ['我很好','我不太好','我也很好','我学习中文','我喜欢中文','你好吗','今天星期一','我每天学中文']){
+ const clip=lookupApprovedPandaVoice(zh);
+ if(clip?.src&&!clip.start&&!clip.end)connectedFixtures.push([zh,clip.src.replace(/^\.\//,''),'approved-call']);
+ else excluded.push({zh,reason:'no exact standalone approved clip'});
+}
+let response;
+globalThis.self={postMessage(value){response=value;}};
+await import('../assets/panda-ai-call-tone-worker-v1.mjs');
+const handler=self.onmessage;
+function contextCandidate(shape,expected){
+ if(![1,2,3,4].includes(expected))return null;
+ const decision=candidateV2(shape);
+ // Nonfinal or final low/falling third tones may overlap fourth tone.
+ // A centered contour alone cannot resolve the register distinction.
+ if(expected===3&&(decision===4||decision===1))return null;
+ return decision;
+}
+assert.equal(contextCandidate([3,2,0,-2,-3],3),null);
+assert.equal(contextCandidate([3,2,0,-2,-3],4),4);
+assert.equal(contextCandidate([0,0,0,0,0],0),null);
+assert.equal(contextCandidate([0,0,0,0,0],null),null);
+const connected=[];
+for(const [zh,file,source] of connectedFixtures){
+ const target=callToneTarget(zh);
+ if(!target?.syllables?.length||target.rawOnly){excluded.push({zh,file,reason:'no checked tone target'});continue}
+ if(target.composed){excluded.push({zh,file,reason:'composed target not reviewed'});continue}
+ const hash=createHash('sha256').update(readFileSync(file)).digest('hex');
+ if(hashes.has(hash)){excluded.push({zh,file,reason:'duplicate audio'});continue}hashes.add(hash);
+ const bytes=execFileSync('ffmpeg',['-v','error','-i',file,'-ac','1','-ar',String(rate),'-f','f32le','pipe:1'],{maxBuffer:8*1024*1024});
+ assert.equal(bytes.length%4,0);const samples=new Float32Array(bytes.length/4);
+ for(let i=0;i<samples.length;i++)samples[i]=bytes.readFloatLE(i*4);
+ response=null;handler({data:{samples,sampleRate:rate,text:zh,gradeEligible:false}});
+ assert.ok(response,'Worker failed to respond');
+ assert.ok(response.syllables?.every(x=>x.grade==='uncertain'),'Research must not assign grades');
+ const syllables=target.syllables.map((s,i)=>{
+  const measured=response.syllables?.[i],shape=measured?.han===s.han?measured.shape:null;
+  return {han:s.han,lexical:s.lexical,expected:s.expected,shape,old:measured?.candidateGrade??'uncertain',isolated:candidateV2(shape),contextual:contextCandidate(shape,s.expected),confirmed:measured?.grade??'uncertain'};
+ });
+ const row={zh,file,source,hash,boundarySource:response.boundarySource??null,syllables};
+ connected.push(row);console.log('CONNECTED_TONE '+JSON.stringify(row));
+}
+assert.ok(connected.length>=6,'Insufficient connected-speech recordings');
+const tallies={nominalMatch:0,nominalMismatch:0,uncertain:0,excludedNeutralOrVariable:0};
+const byTone={};
+for(const row of connected)for(const s of row.syllables){
+ if(![1,2,3,4].includes(s.expected)){tallies.excludedNeutralOrVariable++;continue}
+ const key=s.contextual===null?'uncertain':s.contextual===s.expected?'nominalMatch':'nominalMismatch';
+ tallies[key]++;const t=byTone[s.expected]??={nominalMatch:0,nominalMismatch:0,uncertain:0};t[key]++;
+}
+const connectedSummary={recordings:connected.length,tallies,byTone,excluded,note:'Estimated syllable boundaries and nominal contextual tone targets only. Mismatches are not confirmed pronunciation errors. No grades on learner audio.'};
+console.log('CONNECTED_SUMMARY '+JSON.stringify(connectedSummary));
+writeFileSync('reports/panda-tone-contrast-v612.json',JSON.stringify({summary,rows,experiment,independent,trajectory,calibration,held,connectedSummary,connected},null,2)+'\n');
