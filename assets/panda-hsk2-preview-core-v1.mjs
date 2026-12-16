@@ -4,7 +4,7 @@ import {chooseReviewedAlternative,reviewedBeginnerReply,classifyStudyReason} fro
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=asr-602';
+import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=asr-tail-dec16';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=context-coverage-v2';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
@@ -781,9 +781,9 @@ function submit(raw){
   }
   return;
  }
- if(continuousFirstCall&&callConnected&&state.mode==='nonstop'&&!state.awaitQuestion&&state.prompt?.line===studyDailyQuestion){
+ if(continuousFirstCall&&callConnected&&state.mode==='nonstop'&&!state.awaitQuestion&&normalize(state.prompt?.line?.hanzi||state.prompt?.line?.panda)===normalize(studyDailyQuestion.hanzi)){
   const s=normalize(input);
-  if(/^(?:是(?:的)?|不是|不|对|(?:我)?(?:不是)?(?:每天(?:都)?(?:学|学习)(?:中文)?|不是每天都学)|(?:我)?不(?:是)?每天(?:都)?(?:学|学习)(?:中文)?|(?:我)?(?:有时(?:候)?|经常|偶尔)(?:学(?:习)?(?:中文)?)?)$/u.test(s)){
+  if(/^(?:是(?:的)?|不是|不|对|每天|(?:是(?:的)?|对)?(?:我)?(?:不是|不)?(?:每天(?:都)?|有时(?:候)?|经常|偶尔)(?:(?:都)?(?:学|学习)(?:中文|汉语)?(?:半个小时|[一二两三四五六七八九十\d]+(?:个)?小时|[一二两三四五六七八九十\d]+分钟)?)?)$/u.test(s)){
    learner(input,null);state.turns++;askNext('neutral');return;
   }
   // Today is not the same as every day; don't silently fix a homophone.
