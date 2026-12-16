@@ -291,7 +291,7 @@ test('ambiguous daily-study answer gets a spoken clarification without changing 
  const fs=await import('node:fs'),vm=await import('node:vm');
  const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
  const a=core.indexOf('function clarifyFirstCall('),b=core.indexOf('function continueFirstCallAfterRound()',a);
- const start=core.indexOf(" if(continuousFirstCall&&callConnected&&state.mode==='nonstop'&&!state.awaitQuestion&&state.prompt?.line===studyDailyQuestion)");
+ const start=core.indexOf(" if(continuousFirstCall&&callConnected&&state.mode==='nonstop'&&!state.awaitQuestion&&normalize(state.prompt?.line?.hanzi||state.prompt?.line?.panda)===normalize(studyDailyQuestion.hanzi))");
  const end=core.indexOf(' // Exact reviewed present-progressive',start);
  assert.ok(a>=0&&b>a&&start>=0&&end>start);
  for(const input of ['今天我学习中间','今天我学习中文','我今天学中文','我每天学习中文','是']){
