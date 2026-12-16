@@ -25,6 +25,8 @@ jobs:
           fi
       - name: Run recorded tone contrast matrix
         run: node scripts/qa-panda-tone-contrast-v612.mjs
+      - name: Prepare local alignment corpus and unreviewed manifest
+        run: node scripts/qa-panda-prepare-alignment-corpus-v612.mjs
       - name: Install browser test dependencies
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
@@ -46,4 +48,5 @@ jobs:
           path: |
             reports/panda-tone-contrast-v612.json
             reports/panda-tone-real-timing-v612.json
+            reports/panda-alignment-corpus-v612.json
           retention-days: 7
