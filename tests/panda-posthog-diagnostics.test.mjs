@@ -547,3 +547,35 @@ test('continuous conversation retains shared state and distinguishes reciprocal 
  assert.ok(lookupApprovedPandaVoice('我很好，谢谢！'),'Existing exact approved recording required');
  for(const r of verifyConnectedDialogue(core))assert.ok(r.ok,r.name);
 });
+
+
+function verifyPhrasePitchGaps(worker,ui){
+ const extract=(src,a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
+ const raw=new Function(extract(worker,'export function rawPitch','self.onmessage').replace('export function','function')+'\nreturn rawPitch')();
+ const node=tag=>({tag,attrs:{},children:[],namespaceURI:'svg',setAttribute(k,v){this.attrs[k]=v},append(...nodes){this.children.push(...nodes)}});
+ const draw=new Function('document','el',extract(ui,'function renderPitch(','function splitPitchBySyllable(')+'\nreturn renderPitch')({createElementNS:(_,tag)=>node(tag)},tag=>node(tag));
+ const segment=(start,n,delta=.01)=>Array.from({length:n},(_,i)=>({t:start+i*delta,hz:120+i*.03}));
+ const pause=[...segment(0,100),...segment(1.09,100)];
+ const explicit=segment(0,45);explicit[22].break=true;
+ const contiguous=segment(0,1000);
+ const many=[...segment(0,250),...segment(2.59,251)];
+ const octave=segment(0,40);octave[20].hz*=2;
+ const countMoves=points=>(draw(points).children[0].children[1].attrs.d.match(/ M/g)||[]).length;
+ const a=raw(pause),b=raw(explicit),c=raw(contiguous),d=raw(many),e=raw(octave);
+ return [
+ {name:'100 ms silence cannot become a measured blue line on a long phrase',ok:countMoves(a)===2&&a.some(p=>p[2]===true)},
+ {name:'explicit voicing break survives conversion',ok:countMoves(b)===2},
+ {name:'continuous downsampled pitch remains one line',ok:countMoves(c)===1&&c.length<220},
+ {name:'downsampling preserves both endpoints at an unvoiced interval',ok:countMoves(d)===2&&d.some(p=>p[2]===true)&&d[0][0]===0&&d.at(-1)[0]===1},
+ {name:'octave discontinuity is not drawn as a continuous glide',ok:countMoves(e)===3},
+ {name:'insufficient data still has no pitch',ok:raw(segment(0,5)).length===0},
+ {name:'legacy finite pairs still draw',ok:countMoves([[0,0],[.03,1],[.06,2]])===1}
+ ];
+}
+
+test('phrase pitch keeps measured discontinuities when drawing the blue line',async()=>{
+ const fs=await import('node:fs');
+ const worker=fs.readFileSync(new URL('../assets/panda-ai-call-tone-worker-v1.mjs',import.meta.url),'utf8');
+ const ui=fs.readFileSync(new URL('../assets/panda-ai-call-pilot-v1.mjs',import.meta.url),'utf8');
+ for(const r of verifyPhrasePitchGaps(worker,ui))assert.ok(r.ok,r.name);
+});
