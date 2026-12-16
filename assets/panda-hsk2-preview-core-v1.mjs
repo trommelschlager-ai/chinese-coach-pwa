@@ -752,7 +752,8 @@ function handleFirstCallWellbeing(input){
  const neutralReply={hanzi:'好的。我们聊点别的吧！',pinyin:'Hǎo de. Wǒmen liáo diǎn bié de ba!',ru:'Хорошо. Давай поговорим о чём-нибудь другом!'};
  const good={hanzi:'太好了！',pinyin:'Tài hǎo le!',ru:'Здорово!'};
  const goodQuestion={hanzi:'太好了！你想聊什么？',pinyin:'Tài hǎo le! Nǐ xiǎng liáo shénme?',ru:'Здорово! О чём хочешь поговорить?'};
- let reply=reciprocal?back:negative?(automaticCallQuestion(concern)?concern:concernMore):neutral?neutralReply:automaticCallQuestion(goodQuestion)?goodQuestion:good;
+ const selfWellbeing={hanzi:'我很好，谢谢！',pinyin:'Wǒ hěn hǎo, xièxie!',ru:'У меня всё хорошо, спасибо!'};
+ let reply=reciprocal?(negative||neutral?selfWellbeing:back):negative?(automaticCallQuestion(concern)?concern:concernMore):neutral?neutralReply:automaticCallQuestion(goodQuestion)?goodQuestion:good;
  if(!lookupPandaVoiceClip(reply.hanzi)){
   if(reciprocal||negative||neutral)return false;
   reply=good;
