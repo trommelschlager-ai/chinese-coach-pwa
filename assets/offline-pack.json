@@ -1,5 +1,5 @@
 {
-  "version": 603,
+  "version": 604,
   "bytes": 105515646,
   "files": [
     "./assets/panda-go-companion-v231.js?v=weather-audit-1",
@@ -4348,8 +4348,8 @@
     "./assets/panda-ai-garden-v2.css?v=4",
     "./assets/panda-ai-garden-v3.mjs?v=6",
     "./assets/panda-ai-call-tone-targets-v1.mjs?v=context-coverage-v2",
-    "./assets/panda-ai-call-tone-worker-v1.mjs?v=context-coverage-v2",
-    "./assets/panda-ai-call-tone-capture-v1.mjs?v=context-coverage-v2",
+    "./assets/panda-ai-call-tone-worker-v1.mjs?v=short-pitch-604",
+    "./assets/panda-ai-call-tone-capture-v1.mjs?v=short-pitch-604",
     "./assets/panda-ai-call-pilot-v1.mjs?v=598",
     "./assets/panda-hsk2-preview-core-v1.mjs?v=598",
     "./assets/panda-tone-research-dec11-consensus.mjs",
@@ -4360,7 +4360,7 @@
     "./assets/panda-context-asr-v1.mjs?v=603",
     "./assets/panda-hsk2-preview-core-v1.mjs?v=600",
     "./assets/panda-ai-beginner-speech-v1.mjs?v=asr-602",
-    "./assets/panda-hsk2-preview-core-v1.mjs?v=603",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=604",
     "./assets/panda-ai-call-pilot-v1.mjs?v=601"
   ]
 }

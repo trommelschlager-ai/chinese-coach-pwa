@@ -74,3 +74,22 @@ test('a falling third tone in an approved recording is not a reliable fourth-ton
  assert.equal(classify('很好',1,[4.352825248049598,1.8028926394285492,0,-1.352762208385613,-2.6492479461583684]),'uncertain');
  assert.equal(classify('我是老师',3,[3,2,0,-2,-3]),'error');
 });
+
+test('short continuous single-syllable pitch is displayed without relaxing unbound audio',async()=>{
+ const previous=globalThis.self;
+ globalThis.self={};
+ try{
+  const {rawPitch}=await import('../assets/panda-ai-call-tone-worker-v1.mjs');
+  const falling=Array.from({length:12},(_,i)=>({t:.512+i*.010,hz:357-i*13}));
+  assert.deepEqual(rawPitch(falling),[]);
+  const trace=rawPitch(falling,true);
+  assert.equal(trace.length,12);
+  assert(trace[0][1]>trace.at(-1)[1]);
+  assert.deepEqual(rawPitch(falling.filter((_,i)=>i!==5&&i!==6),true),[]);
+  assert.deepEqual(rawPitch(falling.slice(0,10),true),[]);
+  assert.deepEqual(rawPitch([],true),[]);
+ }finally{
+  if(previous===undefined)delete globalThis.self;
+  else globalThis.self=previous;
+ }
+});

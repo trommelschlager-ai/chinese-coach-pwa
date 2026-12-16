@@ -2,9 +2,14 @@ import {analyzePrompt} from './panda-tone-validator-v6.mjs';
 import {analyzePrompt as analyzeVoicing} from './panda-tone-research-dec11-consensus.mjs';
 import {callToneTarget,callToneResult,prepareCallToneAudio,callToneAnchors} from './panda-ai-call-tone-targets-v1.mjs?v=context-coverage-v2';
 const noGrade={grade:null,canAffectProgress:false};
-function rawPitch(points){
+export function rawPitch(points,allowShort=false){
  const p=points?.filter(x=>Number.isFinite(x.t)&&Number.isFinite(x.hz)&&x.hz>0)||[];
- if(p.length<10||p.at(-1).t-p[0].t<.12)return [];
+ if(p.length<10)return [];
+ const widthSeconds=p.at(-1).t-p[0].t;
+ // A short continuous vowel can be displayed for a known single syllable.
+ // This exception never applies to unbound audio and cannot authorize scoring.
+ const shortContinuous=allowShort&&widthSeconds>=.10&&p.slice(1).every((x,i)=>x.t>p[i].t&&x.t-p[i].t<=.022);
+ if(widthSeconds<.12&&!shortContinuous)return [];
  const level=p.map(x=>12*Math.log2(x.hz)).sort((a,b)=>a-b),mid=level[Math.floor(level.length/2)];
  const start=p[0].t,width=p.at(-1).t-start,stride=Math.max(1,Math.floor(p.length/150));
  return p.filter((x,i)=>i%stride===0||i===p.length-1).map(x=>[(x.t-start)/width,12*Math.log2(x.hz)-mid]);
@@ -29,7 +34,7 @@ self.onmessage=({data})=>{
   if(analysis.boundarySource==='energy-and-voicing')for(const syllable of result.syllables??[])syllable.candidateGrade='uncertain';
   // Preserve the actual measured trace even when only some syllables align.
   // Never synthesize a missing contour from the reference tone.
-  const pitch=rawPitch(analysis.points);
+  const pitch=rawPitch(analysis.points,!target.rawOnly&&!target.composed&&tokens.length===1&&analysis.status==='candidate');
   if(pitch.length){
    self.postMessage({...result,status:'measured',syllables:result.status==='measured'?result.syllables:[],pitch,gain:prepared.gain});return;
   }
