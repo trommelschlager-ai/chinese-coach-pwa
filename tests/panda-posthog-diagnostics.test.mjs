@@ -444,8 +444,8 @@ function verifyClarification(core){
 }
 
 function verifyDistinctQuestion(core){
- const a=core.indexOf('function askNext('),b=core.indexOf('function setMode(',a);
- const q={hanzi:'你每天学中文吗？',lesson:1},other={hanzi:'你好吗？',lesson:1},third={hanzi:'你学习中文吗？',lesson:1},why={hanzi:'你为什么学习中文？',lesson:1},fake={hanzi:'没有录音吗？',lesson:1};
+ const a=core.indexOf('function automaticCallQuestion('),b=core.indexOf('function setMode(',a);
+ const q={hanzi:'你每天学中文吗？',lesson:1},other={hanzi:'你喜欢中文吗？',lesson:1},third={hanzi:'你学习中文吗？',lesson:1},why={hanzi:'你为什么学习中文？',lesson:1},fake={hanzi:'没有录音吗？',lesson:1};
  const run=(bank,hasAudio,avoid)=>{
   let spoken=[],state={mode:'nonstop',allowed:[1],lockedTopic:1,questions:[q.hanzi],prompt:{line:q},profile:{},discussed:new Set(),askedInTopic:0};
   const fn=new Function('state','normalize','cancelFollowup','stopRecognition','stopAudio','conversation','curriculum','pickCoursePrompt','continuousFirstCall','coursePromptBank','lookupPandaVoiceClip','choosePracticePrompt','CONVERSATIONS','studyQuestion','studyWhyQuestion','studyDailyQuestion','say','note',core.slice(a,b)+'\nreturn askNext;')(state,x=>String(x??'').replace(/[\p{P}\s]/gu,''),()=>{},()=>{},()=>{},{id:1},[],()=>q,true,()=>[...bank],hasAudio,()=>null,[],third,why,q,p=>spoken.push(p.hanzi),()=>{});
@@ -459,4 +459,24 @@ test('continuous call advances after one unsuccessful clarification without acce
  const fs=await import('node:fs');
  const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
  for(const r of [...verifyClarification(core),...verifyDistinctQuestion(core)])assert.ok(r.ok,r.name);
+});
+
+
+function verifyNoRestart(core){
+ const a=core.indexOf('function askNext('),b=core.indexOf('function setMode(',a),helper=core.indexOf('function automaticCallQuestion(');
+ const q={hanzi:'你每天学中文吗？',lesson:1},first={hanzi:'你学习中文吗？',lesson:1},why={hanzi:'你为什么学习中文？',lesson:1},greet={hanzi:'晚上好！你好吗？',lesson:1},well={hanzi:'你好吗？',lesson:1};
+ const run=(questions,remembered,bank,invite=true)=>{
+  const state={mode:'nonstop',allowed:[1],lockedTopic:1,questions:[...questions],callAskedQuestions:new Set(remembered),prompt:{line:q},profile:{},discussed:new Set(),askedInTopic:0};const spoken=[];
+  const norm=x=>String(x??'').replace(/[\p{P}\s]/gu,'');
+  const fn=new Function('state','normalize','cancelFollowup','stopRecognition','stopAudio','conversation','curriculum','pickCoursePrompt','continuousFirstCall','coursePromptBank','lookupPandaVoiceClip','choosePracticePrompt','CONVERSATIONS','studyQuestion','studyWhyQuestion','studyDailyQuestion','say','note','voiceTurn',core.slice(helper>=0?helper:a,b)+'\nreturn askNext;')(state,norm,()=>{},()=>{},()=>{},{id:1},[],()=>greet,true,()=>[...bank],x=>!!x&&(invite||x!=='你想问什么？'),()=>null,[],first,why,q,line=>{spoken.push(line.hanzi);state.callAskedQuestions.add(norm(line.hanzi));},()=>{},0);
+  fn('neutral');fn('neutral');return {state,spoken};
+ };
+ const a1=run([q.hanzi],[],[greet,well,why,first]),a2=run([q.hanzi,first.hanzi,why.hanzi],[],[greet,well,why,first]),a3=run([q.hanzi],['你学习中文吗','你为什么学习中文'],[greet,well,why,first]);
+ return [{name:'no automatic greeting or wellbeing restart',ok:a1.spoken.every(x=>!([greet.hanzi,well.hanzi].includes(x)))},{name:'new questions stay distinct',ok:a1.spoken.join('|')===why.hanzi+'|'+first.hanzi},{name:'exhausted bank invites learner once without cycling',ok:a2.spoken.join('|')==='你想问什么？'&&a2.state.awaitQuestion&&a2.state.prompt===null},{name:'session memory prevents replay even after recent list truncation',ok:a3.spoken.join('|')==='你想问什么？'}];
+}
+
+test('continuous call does not recycle greetings or answered questions',async()=>{
+ const fs=await import('node:fs');
+ const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ for(const r of verifyNoRestart(core))assert.ok(r.ok,r.name);
 });
