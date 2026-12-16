@@ -1,5 +1,5 @@
 {
-  "version": 599,
+  "version": 600,
   "bytes": 105515646,
   "files": [
     "./assets/panda-go-companion-v231.js?v=weather-audit-1",
@@ -4357,6 +4357,7 @@
     "./assets/panda-hsk2-preview-core-v1.mjs?v=599",
     "./assets/panda-ai-call-pilot-v1.mjs?v=599",
     "./assets/panda-hsk2-preview-core-v1-phrase-preview-dec13.mjs?v=chat-personal-phrases-8",
-    "./assets/panda-context-asr-v1.mjs?v=599"
+    "./assets/panda-context-asr-v1.mjs?v=599",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=600"
   ]
 }

@@ -185,10 +185,11 @@ test('hands-free recovery is available on every first-call turn and bounded',asy
  assert.equal(recover('silent'),false);
  assert.equal(ctx.voiceTurn,7);assert.equal(ctx.voiceHelp,'');
  assert.equal(ctx.callSpeechLast,'你今天怎么样');assert.equal(ctx.state.prompt.line.hanzi,'你好吗？');
- assert.deepEqual(played,[[null,'unheard'],[null,'unheard']]);
+ assert.deepEqual(played,[],'Retry must be silent');
+ assert.deepEqual(notes,['Повтори фразу.','Повтори фразу.']);
  ctx.emptyTurns=0;ctx.callConnected=false;
  assert.equal(recover('empty'),false);
- assert.equal(played.length,2);
+ assert.equal(played.length,0);
  assert.match(core,/recoverContinuousVoice\(limitHit\?'timeout':'empty'\)/);
 });
 
@@ -412,4 +413,11 @@ test('recognized greetings at wellbeing prompt receive a greeting-aware continua
   vm.runInNewContext(submit+'\nsubmit('+JSON.stringify(input)+')',ctx);
   assert.equal(asked,1);assert.equal(ctx.voiceTurn,1);assert.deepEqual(heard,[input]);assert.match(notes[0],/Приветствие понято/);
  }
+});
+
+test('first-call recognition failures never play the generic apology clip',async()=>{
+ const fs=await import('node:fs');
+ const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ assert.ok(!core.includes("playCallLine(null,'unheard')"));
+ assert.ok(!core.includes('我没听清楚，请再说一遍。'));
 });

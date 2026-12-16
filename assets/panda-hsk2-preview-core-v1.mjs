@@ -165,10 +165,9 @@ function recoverContinuousVoice(reason){
  if(!continuousFirstCall||!callConnected||!micAlive(heldMic)||document.hidden||!['silent','empty','timeout'].includes(reason))return false;
  if(emptyTurns>=2)return false;
  emptyTurns++;voiceHelp='';voiceTurn++;
- note('Не расслышала. Повтори, пожалуйста.');
- // Keep the current question and last successful transcript intact.
- // The existing voice-busy gate rearms listening after this approved reaction.
- playCallLine(null,'unheard');
+ // Keep the current question visible. The voiceTurn change rearms the
+ // existing hands-free loop without playing a repetitive failure recording.
+ note('Повтори фразу.');
  return true;
 }
 // A quiet recording window is not a failed spoken answer. Continue waiting
@@ -542,15 +541,15 @@ function askFirstCallContext(line){
  state.questions.push(line.hanzi);if(state.questions.length>50)state.questions.shift();
  say(line,true,null,'neutral');note('Продолжаем разговор. Ответь на вопрос.');return true;
 }
-// Keep the heard transcript unchanged; an ambiguous answer must get an audible
-// clarification instead of falling through to a text-only response.
+// Keep the heard transcript unchanged; a clarification should not interrupt
+// a held microphone with the same failure recording.
 function clarifyFirstCall(prompt,message){
  if(!continuousFirstCall||!callConnected||state.mode!=='nonstop')return false;
  if(prompt&&/[？?]$/.test(prompt.hanzi||prompt.panda||'')&&(lookupPandaVoiceClip(prompt.hanzi||prompt.panda)||lookupPandaVoiceClip(prompt.audioKey))){
   state.awaitQuestion=false;state.prompt={line:prompt};
   say(prompt,true,null,'neutral');
- }else playCallLine(null,'unheard');
- note(message||'Не расслышала ответ. Повтори, пожалуйста.');
+ }else voiceTurn++;
+ note(message||'Повтори фразу.');
  return true;
 }
 function continueFirstCallAfterRound(){
@@ -731,8 +730,7 @@ function submit(raw){
   learner(input,null);
   if(!wellbeingReply(input)){
    if(continuousFirstCall){
-    const retry={hanzi:'我没听清楚，请再说一遍。',pinyin:'Wǒ méi tīng qīngchu, qǐng zài shuō yí biàn.',ru:'Я не расслышала. Повтори, пожалуйста.'};
-    voiceTurn++;say(retry,true);note('Можно задать свой вопрос или рассказать, как у тебя дела.');return;
+    voiceTurn++;note('Ответь, как у тебя дела, или задай свой вопрос.');return;
    }
    note('Можно ответить «我很好» или нажать «К заданию».');return;
   }
@@ -1156,7 +1154,7 @@ function submit(raw){
     });
   learner(input,result.spoken||analyzeLearner(input,state.allowed,state.prompt?.line,curriculum));
   if(result.kind==='empty'){if(!clarifyFirstCall(activePrompt,result.message))note(result.message);return}
-  if(result.kind==='correction'){recordCorrection(input,result.spoken);pose('retry');note(result.message);render();if(continuousFirstCall&&callConnected)playCallLine(null,'unheard');return}
+  if(result.kind==='correction'){recordCorrection(input,result.spoken);pose('retry');note(result.message);render();if(continuousFirstCall&&callConnected)voiceTurn++;return}
   if(result.reply){
    // Decide completion before drawing Panda's reply. The translated learner
    // date already appears in chat, so the Panda can acknowledge the exercise.
