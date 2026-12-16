@@ -87,3 +87,57 @@ const experiment={development:report(rows),independentHuman:report(independent),
 assert.equal(independent.length,13);
 console.log('HUMAN_CONTRAST_SUMMARY '+JSON.stringify(experiment));
 writeFileSync('reports/panda-tone-contrast-v612.json',JSON.stringify({summary,rows,experiment,independent},null,2)+'\n');
+
+
+// Exploratory vowel-trajectory revision. No word-specific exceptions.
+// A large discontinuity is an uncertainty signal, never an octave correction.
+function candidateV2(shape){
+ if(!Array.isArray(shape)||shape.length!==5||!shape.every(Number.isFinite))return null;
+ if(shape.some((v,i)=>i>0&&Math.abs(v-shape[i-1])>8))return null;
+ const [a,b,c,d,e]=shape,settled=[b,c,d,e];
+ const settledRange=Math.max(...settled)-Math.min(...settled);
+ // Initial phonation movement followed by a flat vowel is not a sustained rise.
+ if(b-a>=.8&&settledRange<=1.25)return 1;
+ // A fourth-tone peak may arrive after phonation onset. Require the subsequent
+ // measured bins to fall, rather than treating the onset as the entire contour.
+ if(b>=a&&b>=c&&c>=d-.4&&d>=e-.4&&b-e>=3&&b-e>=settledRange*.85)return 4;
+ return candidate(shape);
+}
+
+const {analyzePrompt:analyzeConsensus}=await import('../assets/panda-tone-research-dec11-consensus.mjs');
+const checksV2=[{"name":"initial onset then stable vowel","shape":[-2.5695997,0.0783145,0.2179968,-0.1160437,0],"expected":1},{"name":"sustained falling from early peak","shape":[-0.2373035,1.3792589,0.9958258,0,-2.1515458],"expected":4},{"name":"suspected octave discontinuity","shape":[3.4353896,1.6786225,-0.9086213,-13.0536171,0],"expected":null},{"name":"steady pitch","shape":[0.2,0,-0.1,0,0.1],"expected":1},{"name":"sustained rise","shape":[-3,-2,0,2,3],"expected":2},{"name":"dip then rise","shape":[2,0,-2,0,2],"expected":3},{"name":"sustained fall","shape":[3,2,0,-2,-3],"expected":4},{"name":"incomplete contour","shape":[3,null,0,-2,-3],"expected":null}];
+for(const c of checksV2)assert.equal(candidateV2(c.shape),c.expected,c.name);
+const holdout=[["三",1],["中",1],["吃",1],["高",1],["国",2],["拿",2],["茶",2],["零",2],["五",3],["我",3],["水",3],["小",3],["六",4],["住",4],["大",4],["要",4]];
+const newSet=[];
+for(const [han,tone] of holdout){
+ const file='assets/course-human/cmn-'+han+'.mp3';
+ const hash=createHash('sha256').update(readFileSync(file)).digest('hex');
+ assert.ok(!hashes.has(hash),'Duplicate across datasets '+file);hashes.add(hash);
+ newSet.push({han,tone,file,hash});
+}
+function remeasure(row){
+ const bytes=execFileSync('ffmpeg',['-v','error','-i',row.file,'-ac','1','-ar',String(rate),'-f','f32le','pipe:1'],{maxBuffer:8*1024*1024});
+ assert.equal(bytes.length%4,0);const samples=new Float32Array(bytes.length/4);
+ for(let i=0;i<samples.length;i++)samples[i]=bytes.readFloatLE(i*4);
+ const prepared=prepareCallToneAudio(samples);
+ const buffer={sampleRate:rate,getChannelData:()=>prepared.samples};
+ const fusion=analyzePrompt(buffer,[row.han]),consensus=analyzeConsensus(buffer,[row.han]);
+ const fusionShape=fusion.syllables?.[0]?.contour?.shape??null,consensusShape=consensus.syllables?.[0]?.contour?.shape??null;
+ const a=candidateV2(fusionShape),b=candidateV2(consensusShape);
+ const consensusOnly=a===null&&b!==null;
+ const result={han:row.han,tone:row.tone,file:row.file,sha256:row.hash,fusionShape,consensusShape,fusionFrames:fusion.points?.length??0,consensusFrames:consensus.points?.length??0,prior:candidate(fusionShape),revised:a,alternate:b,agreement:a!==null&&a===b?a:null,recoveryTrial:consensusOnly?b:null};
+ console.log('TRAJECTORY '+JSON.stringify(result));return result;
+}
+const calibration=[...rows,...independent].map(remeasure);
+const held=newSet.map(remeasure);
+function evaluateSet(items,field){
+ const out={correct:0,wrong:0,uncertain:0,perTone:{}};
+ for(const item of items){const decision=item[field],key=decision===null?'uncertain':decision===item.tone?'correct':'wrong';out[key]++;const t=out.perTone[item.tone]??={correct:0,wrong:0,uncertain:0};t[key]++}
+ return out;
+}
+const variants=['prior','revised','alternate','agreement'];
+const group=items=>Object.fromEntries(variants.map(v=>[v,evaluateSet(items,v)]));
+const trajectory={calibration:group(calibration),holdout:group(held),recoveryCandidates:held.filter(x=>x.recoveryTrial!==null).map(x=>({han:x.han,nominal:x.tone,alternate:x.recoveryTrial})),note:'New words held out from rule tuning, from same credited human corpus. Two pitch pipelines are not independent human ratings. Agreement is research only; no production grades.'};
+assert.equal(held.length,16);
+console.log('TRAJECTORY_SUMMARY '+JSON.stringify(trajectory));
+writeFileSync('reports/panda-tone-contrast-v612.json',JSON.stringify({summary,rows,experiment,independent,trajectory,calibration,held},null,2)+'\n');
