@@ -421,3 +421,26 @@ test('first-call recognition failures never play the generic apology clip',async
  assert.ok(!core.includes("playCallLine(null,'unheard')"));
  assert.ok(!core.includes('我没听清楚，请再说一遍。'));
 });
+
+
+function verifyClarification(core){
+ const a=core.indexOf('function clarifyFirstCall('),b=core.indexOf('function continueFirstCallAfterRound()',a);
+ if(a<0||b<a)throw Error('clarification function absent');
+ const test=new Function('state','continuousFirstCall','callConnected','normalize','lookupPandaVoiceClip','say','note','voiceTurn',core.slice(a,b)+'\nreturn {clarify:clarifyFirstCall,turn:()=>voiceTurn}');
+ const q={hanzi:'你每天学中文吗？'},other={hanzi:'你为什么学习中文？'},spoken=[],notes=[],state={mode:'nonstop',awaitQuestion:false,prompt:{line:q}};
+ const run=test(state,true,true,x=>String(x??'').replace(/[\p{P}\s]/gu,''),()=>({src:'approved.mp3'}),(line)=>spoken.push(line.hanzi),x=>notes.push(x),0);
+ const out=[];const check=(name,ok)=>out.push({name,ok});
+ run.clarify(q,'Уточни');check('first clarification spoken',spoken.length===1);
+ for(let i=0;i<3;i++)run.clarify({...q},'Повтори');check('same pending question not replayed',spoken.length===1);check('mic rearmed on suppressed repeat',run.turn()===3);check('question stays pending',state.prompt.line.hanzi===q.hanzi&&!state.awaitQuestion);
+ state.prompt={line:other};run.clarify(other,'Уточни');check('new question may clarify once',spoken.length===2&&spoken.at(-1)===other.hanzi);
+ state.prompt={line:{...q}};run.clarify(q,'Уточни');check('new occurrence of old question can clarify',spoken.length===3&&spoken.at(-1)===q.hanzi);
+ const why=core.slice(core.indexOf('state.prompt?.line===studyWhyQuestion){'),core.indexOf(' // Exact reviewed present-progressive'));
+ check('reason question uses same clarification guard',why.includes('clarifyFirstCall(studyWhyQuestion,'));
+ return out;
+}
+
+test('continuous call clarifies a pending question aloud only once, then rearms without replay',async()=>{
+ const fs=await import('node:fs');
+ const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ for(const r of verifyClarification(core))assert.ok(r.ok,r.name);
+});
