@@ -210,3 +210,81 @@ for(const row of connected)for(const s of row.syllables){
 const connectedSummary={recordings:connected.length,tallies,byTone,excluded,note:'Estimated syllable boundaries and nominal contextual tone targets only. Mismatches are not confirmed pronunciation errors. No grades on learner audio.'};
 console.log('CONNECTED_SUMMARY '+JSON.stringify(connectedSummary));
 writeFileSync('reports/panda-tone-contrast-v612.json',JSON.stringify({summary,rows,experiment,independent,trajectory,calibration,held,connectedSummary,connected},null,2)+'\n');
+
+
+
+// Boundary sensitivity audit: reuse the current V6 pitch track, vary only
+// the estimated internal boundaries. These are stress tests, not annotations.
+// Agreement across estimates cannot establish phonetic alignment or a grade.
+const {performance}=await import('node:perf_hooks');
+function medianPitch(values){
+ const sorted=values.slice().sort((a,b)=>a-b);
+ return (sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.floor(sorted.length/2)])/2;
+}
+function contourFromExistingPoints(points,start,end){
+ const voiced=points.filter(p=>p.t>=start&&p.t<end);
+ if(voiced.length<8)return null;
+ const span=voiced.at(-1).t-voiced[0].t;
+ if(span<.05||span<(end-start)*.35)return null;
+ const bins=Array.from({length:5},()=>[]);
+ for(const point of voiced){
+  const bin=Math.min(4,Math.floor(5*(point.t-voiced[0].t)/span));
+  bins[bin].push(12*Math.log2(point.hz));
+ }
+ const levels=bins.map(bin=>bin.length?medianPitch(bin):null);
+ if(levels[0]===null||levels[4]===null||levels.filter(v=>v!==null).length<4)return null;
+ const center=medianPitch(levels.filter(v=>v!==null));
+ return levels.map(v=>v===null?null:v-center);
+}
+function perturb(bounds,index,delta){
+ if(index<=0||index>=bounds.length-1)return null;
+ const out=bounds.slice();out[index]+=delta;
+ return out.every((v,i)=>i===0||v-out[i-1]>=.07-1e-9)?out:null;
+}
+assert.equal(perturb([0,.2,.4],1,.04)[1],.24000000000000002);
+assert.equal(perturb([0,.1,.2],1,.08),null);
+assert.equal(perturb([0,.2,.4],0,.04),null);
+const boundaryRows=[];
+for(const row of connected){
+ const bytes=execFileSync('ffmpeg',['-v','error','-i',row.file,'-ac','1','-ar',String(rate),'-f','f32le','pipe:1'],{maxBuffer:8*1024*1024});
+ const samples=new Float32Array(bytes.length/4);
+ for(let i=0;i<samples.length;i++)samples[i]=bytes.readFloatLE(i*4);
+ const prepared=prepareCallToneAudio(samples),buffer={sampleRate:rate,getChannelData:()=>prepared.samples},tokens=row.syllables.map(s=>s.han);
+ const start=performance.now(),fusion=analyzePrompt(buffer,tokens),fusionMs=performance.now()-start;
+ const altStart=performance.now(),alt=analyzeConsensus(buffer,tokens),altMs=performance.now()-altStart;
+ if(fusion.status!=='candidate'||fusion.syllables.length!==tokens.length){
+  boundaryRows.push({zh:row.zh,file:row.file,unavailable:true,syllables:row.syllables.map(s=>({han:s.han,expected:s.expected,baseline:null,stable:null,paired:null}))});continue;
+ }
+ const bounds=[fusion.syllables[0].start,...fusion.syllables.map(s=>s.end)];
+ const base=fusion.syllables.map((s,i)=>{
+  const recalculated=contourFromExistingPoints(fusion.points,s.start,s.end);
+  assert.deepEqual(recalculated,s.contour?.shape??null,'Independent boundary audit must reproduce original measured bins');
+  return contextCandidate(recalculated,row.syllables[i].expected);
+ });
+ const sets=base.map(v=>[v]);
+ for(let i=1;i<bounds.length-1;i++)for(const delta of [-.08,-.04,.04,.08]){
+  const shifted=perturb(bounds,i,delta);
+  if(!shifted)continue;
+  for(const k of [i-1,i])sets[k].push(contextCandidate(contourFromExistingPoints(fusion.points,shifted[k],shifted[k+1]),row.syllables[k].expected));
+ }
+ const alternateValid=alt.status==='candidate'&&alt.syllables.length===tokens.length;
+ const alternateBounds=alternateValid?[alt.syllables[0].start,...alt.syllables.map(s=>s.end)]:null;
+ const syllables=row.syllables.map((s,i)=>{
+  const stable=sets[i].length>=3&&base[i]!==null&&sets[i].every(v=>v===base[i])?base[i]:null;
+  const alternate=alternateValid?contextCandidate(alt.syllables[i].contour?.shape,s.expected):null;
+  return {han:s.han,expected:s.expected,baseline:base[i],shiftedDecisions:sets[i],stable,alternate,paired:stable!==null&&stable===alternate?stable:null};
+ });
+ const item={zh:row.zh,file:row.file,bounds,alternateBounds,internalDifferencesMs:alternateBounds?bounds.slice(1,-1).map((v,i)=>Math.round(Math.abs(v-alternateBounds[i+1])*1000)):[],fusionMs:Math.round(fusionMs),alternateMs:Math.round(altMs),syllables};
+ boundaryRows.push(item);console.log('BOUNDARY_STRESS '+JSON.stringify(item));
+}
+function boundaryTally(field){
+ const out={match:0,mismatch:0,uncertain:0,excluded:0};
+ for(const row of boundaryRows)for(const s of row.syllables){
+  if(![1,2,3,4].includes(s.expected)){out.excluded++;continue}
+  const val=s[field];out[val==null?'uncertain':val===s.expected?'match':'mismatch']++;
+ }
+ return out;
+}
+const stressSummary={recordings:boundaryRows.length,baseline:boundaryTally('baseline'),stable:boundaryTally('stable'),stableAndAlternate:boundaryTally('paired'),note:'Boundary offsets are hypothetical, not ground truth. Stable decisions are not confirmed tones or errors. Timing measured in CI, not Android.'};
+console.log('BOUNDARY_SUMMARY '+JSON.stringify(stressSummary));
+writeFileSync('reports/panda-tone-contrast-v612.json',JSON.stringify({summary,rows,experiment,independent,trajectory,calibration,held,connectedSummary,connected,stressSummary,boundaryRows},null,2)+'\n');
