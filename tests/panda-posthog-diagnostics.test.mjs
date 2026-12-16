@@ -426,21 +426,37 @@ test('first-call recognition failures never play the generic apology clip',async
 function verifyClarification(core){
  const a=core.indexOf('function clarifyFirstCall('),b=core.indexOf('function continueFirstCallAfterRound()',a);
  if(a<0||b<a)throw Error('clarification function absent');
- const test=new Function('state','continuousFirstCall','callConnected','normalize','lookupPandaVoiceClip','say','note','voiceTurn',core.slice(a,b)+'\nreturn {clarify:clarifyFirstCall,turn:()=>voiceTurn}');
- const q={hanzi:'你每天学中文吗？'},other={hanzi:'你为什么学习中文？'},spoken=[],notes=[],state={mode:'nonstop',awaitQuestion:false,prompt:{line:q}};
- const run=test(state,true,true,x=>String(x??'').replace(/[\p{P}\s]/gu,''),()=>({src:'approved.mp3'}),(line)=>spoken.push(line.hanzi),x=>notes.push(x),0);
+ const test=new Function('state','continuousFirstCall','callConnected','normalize','lookupPandaVoiceClip','say','note','voiceTurn','askNext',core.slice(a,b)+'\nreturn {clarify:clarifyFirstCall,turn:()=>voiceTurn}');
+ const q={hanzi:'你每天学中文吗？'},other={hanzi:'你为什么学习中文？'},spoken=[],notes=[],state={mode:'nonstop',awaitQuestion:false,prompt:{line:q},turns:0};let advances=0,available=true;
+ const normalize=x=>String(x??'').replace(/[\p{P}\s]/gu,'');
+ const run=test(state,true,true,normalize,()=>({src:'approved.mp3'}),(line)=>spoken.push(line.hanzi),x=>notes.push(x),0,(kind,avoid)=>{if(!available)return false;if(kind!=='neutral'||avoid!==normalize(q.hanzi))throw Error('wrong fallback');advances++;state.prompt={line:other};spoken.push(other.hanzi);return true;});
  const out=[];const check=(name,ok)=>out.push({name,ok});
  run.clarify(q,'Уточни');check('first clarification spoken',spoken.length===1);
- for(let i=0;i<3;i++)run.clarify({...q},'Повтори');check('same pending question not replayed',spoken.length===1);check('mic rearmed on suppressed repeat',run.turn()===3);check('question stays pending',state.prompt.line.hanzi===q.hanzi&&!state.awaitQuestion);
- state.prompt={line:other};run.clarify(other,'Уточни');check('new question may clarify once',spoken.length===2&&spoken.at(-1)===other.hanzi);
- state.prompt={line:{...q}};run.clarify(q,'Уточни');check('new occurrence of old question can clarify',spoken.length===3&&spoken.at(-1)===q.hanzi);
+ run.clarify({...q},'Повтори');check('second unclear answer moves to a distinct question',advances===1&&spoken.length===2&&spoken.at(-1)===other.hanzi);
+ check('unclear answer is not accepted as correct',state.turns===0);
+ check('new prompt remains active',state.prompt.line.hanzi===other.hanzi&&!state.awaitQuestion);
+ run.clarify(other,'Уточни');check('new question may clarify once',spoken.length===3&&spoken.at(-1)===other.hanzi);
+ state.prompt={line:{...q}};run.clarify(q,'Уточни');check('new occurrence of old question can clarify',spoken.length===4&&spoken.at(-1)===q.hanzi);
+ available=false;run.clarify(q,'Повтори');check('no alternative re-arms without replaying',run.turn()===1&&spoken.length===4&&state.prompt.line.hanzi===q.hanzi);
  const why=core.slice(core.indexOf('state.prompt?.line===studyWhyQuestion){'),core.indexOf(' // Exact reviewed present-progressive'));
  check('reason question uses same clarification guard',why.includes('clarifyFirstCall(studyWhyQuestion,'));
  return out;
 }
 
-test('continuous call clarifies a pending question aloud only once, then rearms without replay',async()=>{
+function verifyDistinctQuestion(core){
+ const a=core.indexOf('function askNext('),b=core.indexOf('function setMode(',a);
+ const q={hanzi:'你每天学中文吗？',lesson:1},other={hanzi:'你好吗？',lesson:1},third={hanzi:'你学习中文吗？',lesson:1},why={hanzi:'你为什么学习中文？',lesson:1},fake={hanzi:'没有录音吗？',lesson:1};
+ const run=(bank,hasAudio,avoid)=>{
+  let spoken=[],state={mode:'nonstop',allowed:[1],lockedTopic:1,questions:[q.hanzi],prompt:{line:q},profile:{},discussed:new Set(),askedInTopic:0};
+  const fn=new Function('state','normalize','cancelFollowup','stopRecognition','stopAudio','conversation','curriculum','pickCoursePrompt','continuousFirstCall','coursePromptBank','lookupPandaVoiceClip','choosePracticePrompt','CONVERSATIONS','studyQuestion','studyWhyQuestion','studyDailyQuestion','say','note',core.slice(a,b)+'\nreturn askNext;')(state,x=>String(x??'').replace(/[\p{P}\s]/gu,''),()=>{},()=>{},()=>{},{id:1},[],()=>q,true,()=>[...bank],hasAudio,()=>null,[],third,why,q,p=>spoken.push(p.hanzi),()=>{});
+  const result=fn('neutral',avoid);return {result,spoken,state};
+ };
+ const x=run([q,fake,other],s=>s===q.hanzi||s===other.hanzi,'你每天学中文吗'),y=run([q,fake],s=>s===q.hanzi,'你每天学中文吗'),z=run([q,other],s=>s===q.hanzi||s===other.hanzi,'');
+ return [{name:'alternate question has approved audio and differs from current',ok:x.result===true&&x.spoken[0]===other.hanzi},{name:'no alternative leaves current prompt without fabricated audio',ok:y.result===false&&y.spoken.length===0&&y.state.prompt.line===q},{name:'valid next turn also avoids repeating current question',ok:z.result===true&&z.spoken[0]===other.hanzi}];
+}
+
+test('continuous call advances after one unsuccessful clarification without accepting unknown speech',async()=>{
  const fs=await import('node:fs');
  const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
- for(const r of verifyClarification(core))assert.ok(r.ok,r.name);
+ for(const r of [...verifyClarification(core),...verifyDistinctQuestion(core)])assert.ok(r.ok,r.name);
 });
