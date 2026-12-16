@@ -54,6 +54,18 @@ li{padding:9px 6px;border:1px solid #aed9f64f;border-radius:10px;background:#fff
  main:has(details[open]) ol{gap:5px;margin-bottom:4px}
  main:has(details[open]) li{font-size:.80rem;padding:5px 4px}
 }
+
+@media(max-width:620px){
+ html.pg-weather-viewport,html.pg-weather-viewport body{overflow:clip;overscroll-behavior:none}
+ html.pg-weather-viewport main{height:var(--pg-weather-visible-height,100svh);min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto}
+ html.pg-weather-viewport .art{height:100%;min-height:0;aspect-ratio:auto;overflow:hidden}
+ html.pg-weather-viewport .art img{width:100%;height:100%;object-fit:cover;object-position:50% 27%}
+ html.pg-weather-viewport .content{min-height:0;max-height:calc(var(--pg-weather-visible-height,100svh)*.67);overflow:auto;overscroll-behavior:contain}
+ html.pg-weather-compact .content{margin-top:0}
+ html.pg-weather-compact .cn{font-size:2rem}
+ html.pg-weather-compact h1{font-size:1.7rem}
+ html.pg-weather-compact .desc{margin-top:4px}
+}
 </style>
 </head>
 <body>
@@ -93,6 +105,23 @@ li{padding:9px 6px;border:1px solid #aed9f64f;border-radius:10px;background:#fff
    setTimeout(()=>location.assign(next),145);
  });
 }
+</script>
+<script>
+(()=>{
+ const root=document.documentElement,viewport=window.visualViewport;
+ function fit(){
+  const height=Math.floor(Math.min(innerHeight,viewport?.height??innerHeight));
+  const fits=matchMedia('(max-width:620px)').matches && Math.abs((viewport?.scale??1)-1)<.025 && height>=380;
+  root.classList.toggle('pg-weather-viewport',fits);
+  root.classList.toggle('pg-weather-compact',fits&&height<=600);
+  if(fits)root.style.setProperty('--pg-weather-visible-height',height+'px');
+  else root.style.removeProperty('--pg-weather-visible-height');
+ }
+ fit();
+ window.addEventListener('resize',fit,{passive:true});
+ window.addEventListener('pageshow',fit);
+ viewport?.addEventListener('resize',fit,{passive:true});
+})();
 </script>
 </body>
 </html>

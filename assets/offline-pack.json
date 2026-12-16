@@ -1,7 +1,13 @@
 {
-  "version": 587,
+  "version": 588,
   "bytes": 105515646,
   "files": [
+    "./panda-go-hsk2-about.html?v=261216-lesson-polish",
+    "./assets/panda-go-audio-cards-v1.js?v=lesson-polish-dec16",
+    "./assets/panda-go-approved-lessons-v231.css?v=lesson-polish-dec16",
+    "./panda-go-hsk1-weather-cover.html?v=261216-lesson-polish",
+    "./panda-go-hsk1-weeks-cover.html?v=261216-lesson-polish",
+    "./panda-go-lesson-cover.html",
     "./assets/panda-go-companion-v231.js?v=weather-audit-1",
     "./assets/panda-ai-call-reference-v3.css?v=8",
     "./assets/panda-street-call-rollout-v1.js?v=hint-tuples-1",

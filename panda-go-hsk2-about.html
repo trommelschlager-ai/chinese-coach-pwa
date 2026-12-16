@@ -186,7 +186,7 @@ main.cover>.about-cover-hero{position:relative;display:grid;place-items:center;f
  }
 }
 </style><script defer src="./assets/hsk2-jade-course-v1.js?v=go-cover-standard1"></script><style id="pg2a-cover-styles">
-.pg2a{position:relative;width:min(100%,480px);min-height:100dvh;margin:auto;display:grid;grid-template-rows:minmax(180px,1fr) auto auto;text-align:center;background:linear-gradient(#d5e6fb,#3b5d85 52%,#0c2441 69%,#08192d 93%)}
+.pg2a{position:relative;width:min(100%,480px);min-height:var(--go-lesson-height,100dvh);margin:auto;display:grid;grid-template-rows:minmax(180px,1fr) auto auto;text-align:center;background:linear-gradient(#d5e6fb,#3b5d85 52%,#0c2441 69%,#08192d 93%)}
 .pg2a header{position:absolute;z-index:2;top:max(11px,env(safe-area-inset-top));left:13px;right:13px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;color:#112942;font-size:clamp(12px,4.1vw,19px);font-weight:800}
 .pg2a header>span{justify-self:center;padding:6px 10px;border-radius:99px;background:#f1f7ffeb;white-space:nowrap}.pg2a header em{color:#a91956;font-style:normal}
 .pg2a .back{display:grid;place-items:center;background:#ffffffdc;border:1px solid #fff;border-radius:50%;width:44px;height:44px;min-height:44px;color:#17324e;text-decoration:none}
@@ -207,7 +207,7 @@ main.cover>.about-cover-hero{position:relative;display:grid;place-items:center;f
 .pg2a .start{width:100%;min-height:52px;border-radius:999px;border:0;background:linear-gradient(#ffffff,#e9f4ff);color:#102747;font:800 clamp(1.19rem,5.3vw,1.59rem)/1 system-ui,sans-serif;cursor:pointer}
 .pg2a .start:active{scale:.975}
 .pg2a :focus-visible{outline:3px solid #f1a4cf;outline-offset:3px}
-@media(min-height:510px){.pg2a{height:100dvh;grid-template-rows:minmax(0,1fr) auto auto}}
+@media(min-height:510px){.pg2a{height:var(--go-lesson-height,100dvh);grid-template-rows:minmax(0,1fr) auto auto}}
 @media(max-height:650px){.pg2a .desc{margin-top:6px}.pg2a li{min-height:28px}.pg2a ol{gap:4px}.pg2a .cn{font-size:2rem}.pg2a h1{font-size:1.7rem}.pg2a footer{padding-top:4px}.pg2a .start{min-height:47px}}
 @media(prefers-reduced-motion:reduce){.pg2a .start:active{scale:1}}
 
@@ -368,11 +368,11 @@ body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-core:has(.pg-intro-copy) 
 </script><style id="pg-hsk2-lesson1-cover-fit">
 /* Keep this lesson cover in the viewport, preserving the entire illustration. */
 body .puc-r1[data-theme="go"][data-lesson="1"]{overflow:hidden!important}
-body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-main{box-sizing:border-box!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0 auto!important;grid-template-rows:auto auto minmax(0,1fr) auto auto!important;align-content:stretch!important;gap:5px!important}
+body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-main{box-sizing:border-box!important;height:var(--go-lesson-height,100dvh)!important;min-height:0!important;max-height:var(--go-lesson-height,100dvh)!important;margin:0 auto!important;grid-template-rows:auto auto minmax(0,1fr) auto auto!important;align-content:stretch!important;gap:5px!important}
 body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art{display:grid!important;place-items:center!important;height:100%!important;min-height:0!important;max-height:100%!important;margin:0 -6px!important;overflow:hidden!important}
 body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art>img{width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 8px,#000 calc(100% - 8px),transparent)!important;mask-image:linear-gradient(to bottom,transparent,#000 8px,#000 calc(100% - 8px),transparent)!important}
 body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-art::after{display:none!important}
-body .puc-r1[data-theme="go"][data-lesson="1"]:has(.puc-r1-details[open]) .puc-r1-core{min-height:0;max-height:42dvh;overflow-y:auto}
+body .puc-r1[data-theme="go"][data-lesson="1"]:has(.puc-r1-details[open]) .puc-r1-core{min-height:0;max-height:calc(var(--go-lesson-height,100dvh)*.42);overflow-y:auto}
 body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-start{align-self:stretch!important;flex:none!important;margin:0!important}
 @media(max-height:630px){body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-topic h1{font-size:24px!important}body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-topic{padding:0!important}body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-summary{padding:7px 9px!important}body .puc-r1[data-theme="go"][data-lesson="1"] .puc-r1-summary li{font-size:12px!important}}
 </style></body></html>

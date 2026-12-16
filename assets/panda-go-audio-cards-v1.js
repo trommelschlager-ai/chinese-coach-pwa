@@ -11,7 +11,7 @@
   // Standalone model/word/phrase tiles only. Never promote a whole quiz,
   // a selection control, or a card with a microphone/recorder.
   const cards = [
-    '.example', '.word', '.bubble', '.pg6-grandparent-card', '.pg6-grandparent-phrase',
+    '.example', '.word', '.bubble', '.pg6-grandparent-card', '.pg6-grandparent-phrase', '.pg6-grandparent-review > div',
     '.sheet', '.dialogue-line', '.pg-v414-line', '.tone-item', '.pg3-word',
     '.pg13-focused', '.pg13-concept', '.pg4-example', '.pg4-dict-line', '.pg4-dayline',
     '.phrase', '.word-card', '.word-row', '.about-personal-line',

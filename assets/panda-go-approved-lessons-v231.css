@@ -152,3 +152,17 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.5px;text-align:center;margin
  .pg-personal-line strong{font-size:23px}
  .pg-personal-field select{font-size:15px}
 }
+
+/* Lesson 7 uses the approved role portraits, not two poses of the same panda. */
+.app[data-lesson="7"] .dialogue .bubble::before {
+  background: url('./lesson4-dialog-v282/man.webp') center / cover no-repeat;
+  width:49px;height:49px;left:-55px;top:10px;border-radius:15px;
+}
+.app[data-lesson="7"] .dialogue .bubble:nth-child(even)::before {
+  background-image:url('./lesson4-dialog-v282/woman.webp');
+  left:auto;right:-55px;
+}
+/* Only the audio-only family recap tiles lose the redundant audio column. */
+.app[data-lesson="6"] .pg6-grandparent-review > .pg-whole-audio-card {
+  grid-template-columns:53px minmax(0,1fr);
+}

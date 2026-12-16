@@ -10,8 +10,9 @@
 html,body.psm-shell{margin:0;min-height:100%;background:linear-gradient(#d3e5fa 0%,#abcde9 51%,#063453 80%,#002b49 100%)}
 .level-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .level-cover{display:none}
-.level-cover[data-ready]{display:flex;flex-direction:column;position:absolute;inset:0;margin-inline:auto;width:min(100%, 580px, calc(100dvh * .65));height:100dvh}
+.level-cover[data-ready]{display:flex;flex-direction:column;position:absolute;inset:0;margin-inline:auto;width:min(100%, 580px, calc(var(--pg-level-visible-height,100dvh) * .65));height:var(--pg-level-visible-height,100dvh)}
 .level-cover[data-ready]~.psm-screen{display:none}
+html.pg-level-viewport:has(.level-cover[data-ready]),html.pg-level-viewport body:has(.level-cover[data-ready]){overflow:clip;overscroll-behavior:none}
 .level-fixed,.level-stretch{position:relative;flex-shrink:0}
 .level-fixed{aspect-ratio:1024 / var(--band)}
 .level-stretch{min-height:calc(var(--band) * 100cqw / 1024)}
@@ -25,10 +26,22 @@ html,body.psm-shell{margin:0;min-height:100%;background:linear-gradient(#d3e5fa 
 </style></head><body class="psm-shell" style="margin:0"><main class="level-cover" id="level-cover" aria-label="Panda Go">
 <h1 class="level-sr">Китайский по шагам</h1><p class="level-sr">Слова, грамматика и упражнения. Выбрать уровень.</p>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="level-art" href="./assets/panda-go-level-cover-steps-v1.webp" width="1024" height="1536"/></defs></svg>
-<div class="level-stretch top" style="--band:10"><svg aria-hidden="true" focusable="false" viewBox="0 0 1024 10" preserveAspectRatio="none"><use href="#level-art"></use></svg></div><div class="level-fixed hero" style="--band:356"><svg aria-hidden="true" focusable="false" viewBox="0 10 1024 356" preserveAspectRatio="none"><use href="#level-art"></use></svg><a class="level-hit" style="left:12.5%;top:14.60674%;width:9.18%;height:24.15730%;min-width:44px;min-height:44px;transform:translate(-50%,-50%)" href="./index.html#panda/home" aria-label="На главную"></a></div><div class="level-stretch scene" style="--band:658"><svg aria-hidden="true" focusable="false" viewBox="0 366 1024 658" preserveAspectRatio="xMidYMid slice"><use href="#level-art"></use></svg></div><div class="level-fixed choices" style="--band:490"><svg aria-hidden="true" focusable="false" viewBox="0 1024 1024 490" preserveAspectRatio="none"><use href="#level-art"></use></svg><a class="level-hit" style="left:6.25%;top:15.71429%;width:87.5%;height:36.12245%" href="./hsk1-map.html?v=26121405" aria-label="Начальный · HSK 1"></a><a class="level-hit" style="left:6.25%;top:55.91837%;width:87.5%;height:40%" href="./hsk-course-cover.html?level=2" aria-label="Продолжающий · HSK 2"></a></div><div class="level-stretch bottom" style="--band:22"><svg aria-hidden="true" focusable="false" viewBox="0 1514 1024 22" preserveAspectRatio="none"><use href="#level-art"></use></svg></div>
+<div class="level-stretch top" style="--band:10"><svg aria-hidden="true" focusable="false" viewBox="0 0 1024 10" preserveAspectRatio="none"><use href="#level-art"></use></svg></div><div class="level-fixed hero" style="--band:356"><svg aria-hidden="true" focusable="false" viewBox="0 10 1024 356" preserveAspectRatio="none"><use href="#level-art"></use></svg><a class="level-hit" style="left:12.5%;top:14.60674%;width:9.18%;height:24.15730%;min-width:44px;min-height:44px;transform:translate(-50%,-50%)" href="./index.html#panda/home" aria-label="На главную"></a></div><div class="level-stretch scene" style="--band:658"><svg aria-hidden="true" focusable="false" viewBox="0 366 1024 658" preserveAspectRatio="xMidYMid slice"><use href="#level-art"></use></svg></div><div class="level-fixed choices" style="--band:490"><svg aria-hidden="true" focusable="false" viewBox="0 1024 1024 490" preserveAspectRatio="none"><use href="#level-art"></use></svg><a class="level-hit" style="left:6.25%;top:15.71429%;width:87.5%;height:36.12245%" href="./hsk1-map.html?v=261216-lesson-polish" aria-label="Начальный · HSK 1"></a><a class="level-hit" style="left:6.25%;top:55.91837%;width:87.5%;height:40%" href="./hsk-course-cover.html?level=2" aria-label="Продолжающий · HSK 2"></a></div><div class="level-stretch bottom" style="--band:22"><svg aria-hidden="true" focusable="false" viewBox="0 1514 1024 22" preserveAspectRatio="none"><use href="#level-art"></use></svg></div>
 </main>
 <script>
 const cover=document.getElementById('level-cover');
+const root=document.documentElement,viewport=window.visualViewport;
+function fitLevelCover(){
+ const height=Math.floor(Math.min(innerHeight,viewport?.height??innerHeight));
+ const fits=matchMedia('(max-width:620px)').matches&&Math.abs((viewport?.scale??1)-1)<.025&&height>=380;
+ root.classList.toggle('pg-level-viewport',fits);
+ if(fits)root.style.setProperty('--pg-level-visible-height',height+'px');
+ else root.style.removeProperty('--pg-level-visible-height');
+}
+fitLevelCover();
+window.addEventListener('resize',fitLevelCover,{passive:true});
+window.addEventListener('pageshow',fitLevelCover);
+viewport?.addEventListener('resize',fitLevelCover,{passive:true});
 const poster=new Image();
 poster.onload=()=>cover.setAttribute('data-ready','');
 poster.src='./assets/panda-go-level-cover-steps-v1.webp';
@@ -37,6 +50,6 @@ poster.src='./assets/panda-go-level-cover-steps-v1.webp';
 <div class="psm-brandline"><a class="psm-back" href="./index.html#panda/home" aria-label="На главную">‹</a>Panda <span class="psm-accent">Go</span></div>
 <div class="psm-intro"><span class="psm-pill">ОСНОВНОЙ КУРС</span><h1>Китайский по шагам</h1><p>Слова, грамматика и упражнения</p></div>
 <div class="psm-body"><div class="psm-section">ВЫБРАТЬ УРОВЕНЬ</div>
-<a class="psm-tile" href="./hsk1-map.html?v=26121404"><span class="psm-badge">HSK 1</span><span><strong>Начальный</strong><small>Китайский с нуля</small></span><span class="psm-trail">›</span></a>
+<a class="psm-tile" href="./hsk1-map.html?v=261216-lesson-polish"><span class="psm-badge">HSK 1</span><span><strong>Начальный</strong><small>Китайский с нуля</small></span><span class="psm-trail">›</span></a>
 <a class="psm-tile" href="./hsk-course-cover.html?level=2"><span class="psm-badge">HSK 2</span><span><strong>Продолжающий</strong><small>Больше слов и грамматики</small></span><span class="psm-trail">›</span></a>
 <nav class="psm-row" aria-label="Переходы"><a class="psm-foot" href="./index.html#panda/home">← К выбору курса</a><a class="psm-foot psm-secondary" href="./panda-voice-pilot.html">Панда ИИ →</a></nav></div></article></body></html>

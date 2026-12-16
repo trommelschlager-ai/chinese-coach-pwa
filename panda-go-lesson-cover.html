@@ -4,13 +4,13 @@
 <script>
 {const p=new URLSearchParams(location.search);
 if(p.get('level')==='1'&&p.get('lesson')==='4'&&!p.has('classic')){
- location.replace('./panda-go-hsk1-weeks-cover.html');
+ location.replace('./panda-go-hsk1-weeks-cover.html?v=261216-lesson-polish');
 }else if(p.get('level')==='1'&&p.get('lesson')==='7'&&!p.has('classic')){
- location.replace('./panda-go-hsk1-weather-cover.html?v=26121407');
+ location.replace('./panda-go-hsk1-weather-cover.html?v=261216-lesson-polish');
 }else if(p.get('level')==='1'&&/^[123567]$/.test(p.get('lesson')||'')&&!p.has('classic')){
  document.documentElement.dataset.goHsk1Blue='';
 }else if(p.get('level')==='2'&&p.get('lesson')==='1'&&!p.has('classic')){
- const go=new URL('./panda-go-hsk2-about.html',location.href);
+ const go=new URL('./panda-go-hsk2-about.html?v=261216-lesson-polish',location.href);
  location.replace(go);
 }else if(p.get('level')==='2'&&/^(?:[2-9]|10)$/.test(p.get('lesson')||'')){
  location.replace('./panda-go-hsk2-lesson.html?lesson='+p.get('lesson'));
@@ -503,7 +503,7 @@ html[data-go-hsk1-blue] #go-first-approved .gf-start {grid-area:welcome-start}
     </ul>
     <p class="gf-call-note">В конце: разговор с Panda AI по желанию.</p>
   </section>
-  <a class="gf-start" href="./hsk1-family-v231.html?v=26121405&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
+  <a class="gf-start" href="./hsk1-family-v231.html?v=261216-lesson-polish&amp;from=go-cover&amp;entry=cover-start">Начать урок →</a>
   <p class="gf-status" role="status"></p>
 </main>
 <main id="go-cover-7" class="go-first-page go-more-page" data-cover-lesson="7" data-shadow="soft" data-cover-standard hidden>
