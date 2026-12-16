@@ -33,7 +33,9 @@ export function trimShortReplySilence(samples,rate,{view=false}={}){
  const hop=Math.round(rate*.02),frames=[];
  for(let i=0;i+hop<=samples.length;i+=hop){let e=0;for(let j=i;j<i+hop;j++)e+=samples[j]*samples[j];frames.push(Math.sqrt(e/hop));}
  if(!frames.length)return samples;
- const peak=Math.max(...frames),gate=Math.max(.0014,peak*.075);
+ const sorted=frames.slice().sort((a,b)=>a-b);
+ const floor=sorted[Math.floor((sorted.length-1)*.2)];
+ const gate=Math.max(.0018,floor*2.5);
  const first=frames.findIndex((v,i)=>v>=gate&&frames[i+1]>=gate);
  const last=frames.findLastIndex((v,i)=>v>=gate&&frames[i-1]>=gate);
  if(first<0||last<=first)return samples;
