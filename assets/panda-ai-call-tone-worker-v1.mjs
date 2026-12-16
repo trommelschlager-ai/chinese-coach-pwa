@@ -12,7 +12,14 @@ export function rawPitch(points,allowShort=false){
  if(widthSeconds<.12&&!shortContinuous)return [];
  const level=p.map(x=>12*Math.log2(x.hz)).sort((a,b)=>a-b),mid=level[Math.floor(level.length/2)];
  const start=p[0].t,width=p.at(-1).t-start,stride=Math.max(1,Math.floor(p.length/150));
- return p.filter((x,i)=>i%stride===0||i===p.length-1).map(x=>[(x.t-start)/width,12*Math.log2(x.hz)-mid]);
+ // Keep actual unvoiced gaps and detected pitch breaks when decimating.
+ const breaks=p.map((x,i)=>i>0&&(x.break===true||x.t-p[i-1].t>.035||Math.abs(12*Math.log2(x.hz/p[i-1].hz))>6));
+ return p.flatMap((x,i)=>{
+  if(i%stride!==0&&i!==p.length-1&&!breaks[i]&&!breaks[i+1])return [];
+  const point=[(x.t-start)/width,12*Math.log2(x.hz)-mid];
+  if(breaks[i])point.push(true);
+  return [point];
+ });
 }
 self.onmessage=({data})=>{
  try{
