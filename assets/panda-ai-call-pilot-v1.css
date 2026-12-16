@@ -277,3 +277,8 @@ html[data-classic-call=true] body{overflow:hidden!important;background:#04121c!i
 #pg-classic-call[data-first-lesson-tone-pilot] .pgc-tone-inline-note{display:block;margin-top:3px;font-size:9px;line-height:1.2;color:#dce5ef}
 
 #pg-classic-call[data-first-lesson-tone-pilot] .pgc-tone-compare-card{overflow:hidden}
+
+#pg-classic-call:not(.pgc-reference-20261204) .pgc-text-main{
+ min-height:44px;max-width:91px;white-space:normal;padding:4px 9px;border-radius:13px;
+ border:1px solid #c89b53;background:#182a43;color:#fff0c4;font-size:12px;font-weight:750;
+}

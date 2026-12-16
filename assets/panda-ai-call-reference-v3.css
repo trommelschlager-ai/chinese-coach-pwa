@@ -263,3 +263,14 @@
  * Keep the approved art and header fixed; only the composer is repositioned. */
 #pg-classic-call.pgc-reference-20261204[data-compose-scene=true]{align-items:flex-start;overflow:hidden!important}
 #pg-classic-call.pgc-reference-20261204[data-compose-scene=true] .pgc-screen{max-height:none!important}
+
+/* Use the existing middle control, rather than squeezing a fourth button into the footer. */
+#pg-classic-call.pgc-reference-20261204 .pgc-text-main[data-ref-part=text]{
+ display:grid;place-items:center;line-height:1.12;padding:3px 9px;
+ color:#fff0c4!important;font-size:clamp(11px,calc(var(--ref-u)*25),15px)!important;
+ font-weight:750;white-space:normal;text-wrap:balance;
+ border:1px solid #cc9d59!important;border-radius:50%!important;
+ background:radial-gradient(circle at 35% 15%,#38465d,#182a43 62%,#101c2c)!important;
+}
+#pg-classic-call.pgc-reference-20261204 .pgc-text-main[data-ref-part=text]::before{content:none!important}
+#pg-classic-call.pgc-reference-20261204 .pgc-text-main[data-ref-part=text]:active:not(:disabled){transform:scale(.94)}

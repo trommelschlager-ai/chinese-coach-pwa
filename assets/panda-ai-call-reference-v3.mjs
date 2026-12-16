@@ -57,10 +57,13 @@ function applyNew(root){
  primaryHint.classList.add('pgc-main-hint');
  primaryHint.setAttribute('aria-label','Подсказка');
  primaryHint.querySelector('i').innerHTML='<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 23h10m-9 4h8m-6 3h4m-6-10c0-3.1-4-4.1-4-9a8 8 0 1 1 16 0c0 4.9-4 5.9-4 9Z"/></svg>';
- active.append(primaryHint);
+ const quickWrite=q('.pgc-text-main');
+ if(!quickWrite)active.append(primaryHint);
  const writer=document.createElement('button');writer.type='button';writer.className='pgc-write-menu';writer.setAttribute('aria-label','Написать');
  writer.innerHTML='<i aria-hidden="true">✎</i><span>Написать</span>';
- actions.append(q(SEL.active.pinyin),q(SEL.active.translation),writer,q(SEL.active.speed),q(SEL.active.repeat),speaker);
+ actions.append(q(SEL.active.pinyin),q(SEL.active.translation));
+ if(quickWrite)actions.append(primaryHint);else actions.append(writer);
+ actions.append(q(SEL.active.speed),q(SEL.active.repeat),speaker);
  pane.append(actions);active.append(pane);
  trigger.textContent='⋯';trigger.setAttribute('aria-label','Меню звонка');trigger.setAttribute('aria-controls',pane.id);trigger.setAttribute('aria-expanded','false');
  active.append(trigger);
@@ -86,7 +89,7 @@ function applyNew(root){
  q('.pgc-text summary').hidden=true;
  const notice=document.createElement('p');notice.className='pgc-ref-notice';notice.setAttribute('role','status');notice.textContent='Загружаем оригинальный дизайн…';root.append(notice);
  const existingStyle=document.getElementById('panda-call-reference-css');
- const style=existingStyle||document.createElement('link');if(!existingStyle){style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=compose-anchor1',import.meta.url).href;document.head.append(style);}
+ const style=existingStyle||document.createElement('link');if(!existingStyle){style.rel='stylesheet';style.href=new URL('./panda-ai-call-reference-v3.css?v=write-action-dec16',import.meta.url).href;document.head.append(style);}
  // A very small, unit-sum detail filter: no second photo, no added lights.
  const defs=document.createElementNS('http://www.w3.org/2000/svg','svg');
  defs.setAttribute('width','0');defs.setAttribute('height','0');defs.setAttribute('aria-hidden','true');
@@ -110,7 +113,7 @@ function applyNew(root){
  for(const phase of ['incoming','active']){
   const wrap=q('.pgc-'+phase);const layer=document.createElement('div');layer.className='pgc-ref-tiles';layer.setAttribute('aria-hidden','true');wrap.prepend(layer);
   const tiles=partition(phase).map(rect=>{const el=document.createElement('div');el.className='pgc-ref-tile';layer.append(el);return{el,rect}});
-  const pieces=Object.entries(SEL[phase]).filter(([name])=>phase!=='active'||!['repeat','hint','speed','pinyin','translation','badge-level','badge-lesson','phase'].includes(name)).map(([name,selector])=>{const el=q(selector);if(!el)throw Error('Missing call component '+selector);el.classList.add('pgc-ref-piece');el.dataset.refPart=name;if(fixedArtwork.has(name))el.classList.add('pgc-ref-art-control');if(el.tagName==='BUTTON'&&!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.innerText.trim());return{el,name,rect:G.phases[phase].rects[name]}});
+  const pieces=Object.entries(SEL[phase]).filter(([name])=>phase!=='active'||!['repeat','hint','speed','pinyin','translation','badge-level','badge-lesson','phase'].includes(name)).map(([name,selector])=>{const el=phase==='active'&&name==='text'&&quickWrite?quickWrite:q(selector);if(!el)throw Error('Missing call component '+selector);el.classList.add('pgc-ref-piece');el.dataset.refPart=name;if(fixedArtwork.has(name))el.classList.add('pgc-ref-art-control');if(el.tagName==='BUTTON'&&!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.innerText.trim());return{el,name,rect:G.phases[phase].rects[name]}});
   layouts[phase]={tiles,pieces};
  }
  const mic=q('.pgc-speak');const micGlyph=document.createElement('i');micGlyph.className='pgc-ref-mic-glyph';micGlyph.setAttribute('aria-hidden','true');micGlyph.innerHTML='<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="2" width="10" height="19" rx="5" fill="white"/><path d="M7 14v2a9 9 0 0 0 18 0v-2M16 25v5M10 30h12" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>';mic.prepend(micGlyph);
@@ -277,4 +280,3 @@ function applyNew(root){
  }).catch(()=>{root.dataset.referenceArt='error';notice.textContent='Не удалось загрузить утверждённые изображения. Вернись в урок и попробуй снова.'});
  window.addEventListener('pagehide',()=>{ro.disconnect();window.removeEventListener('resize',viewportChanged);clearTimeout(settleTimer);for(const viewport of [window.visualViewport,outerViewport]){viewport?.removeEventListener('resize',viewportChanged);viewport?.removeEventListener('scroll',viewportChanged)}},{once:true});
 }
-

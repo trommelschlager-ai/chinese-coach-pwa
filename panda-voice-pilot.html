@@ -26,8 +26,8 @@ document.documentElement.classList.add('panda-booting');
  if(p.get('call')==='1'&&/^[1-7]$/.test(p.get('lesson')||'')&&!['scenario','practice','topic','courseTopic'].some(k=>p.has(k))&&(p.get('from')==='hsk1-course'||(p.get('lesson')==='1'&&p.get('from')==='hsk1-first'))){
   document.documentElement.classList.add('panda-hsk1-call-start');
   for(const [id,rel,href] of [
-   ['panda-call-css','stylesheet','./assets/panda-ai-call-pilot-v1.css?v=15'],
-   ['panda-call-reference-css','stylesheet','./assets/panda-ai-call-reference-v3.css?v=compose-anchor1'],
+   ['panda-call-css','stylesheet','./assets/panda-ai-call-pilot-v1.css?v=write-action-dec16'],
+   ['panda-call-reference-css','stylesheet','./assets/panda-ai-call-reference-v3.css?v=write-action-dec16'],
    ['panda-call-portrait','preload','./assets/panda-ai-call-portrait-20261207.webp']
   ]){
    const link=document.createElement('link');link.id=id;link.rel=rel;link.href=href;if(rel==='preload')link.as='image';document.head.append(link);
@@ -92,4 +92,4 @@ if(new URLSearchParams(location.search).get('from') === 'hsk2-about-me'){
     }
   },{once:true});
 }
-</script><script src="./assets/panda-ai-approved-layout-v547.js?v=547"></script><script type="module" src="./assets/panda-ai-call-pilot-v1.mjs?v=blue-tone-fragments-dec16"></script><script type="module">if(new URLSearchParams(location.search).get('voicePilot')==='1'&&location.protocol==='https:'&&!/(^|\.)github\.io$/i.test(location.hostname)){import('./assets/panda-voice-staging-v1.mjs').then(m=>m.offerStagingVoice()).catch(()=>{});}</script><script type="module" src="./assets/panda-ai-garden-v3.mjs?v=3"></script><script type="module">if(new URLSearchParams(location.search).get('iat')==='1'){import('./assets/panda-chat-iat-owner-v1.mjs?v=1').catch(()=>{});}</script></body></html>
+</script><script src="./assets/panda-ai-approved-layout-v547.js?v=547"></script><script type="module" src="./assets/panda-ai-call-pilot-v1.mjs?v=write-action-dec16"></script><script type="module">if(new URLSearchParams(location.search).get('voicePilot')==='1'&&location.protocol==='https:'&&!/(^|\.)github\.io$/i.test(location.hostname)){import('./assets/panda-voice-staging-v1.mjs').then(m=>m.offerStagingVoice()).catch(()=>{});}</script><script type="module" src="./assets/panda-ai-garden-v3.mjs?v=3"></script><script type="module">if(new URLSearchParams(location.search).get('iat')==='1'){import('./assets/panda-chat-iat-owner-v1.mjs?v=1').catch(()=>{});}</script></body></html>
