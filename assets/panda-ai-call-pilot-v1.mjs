@@ -16,6 +16,19 @@ const replyKey=value=>String(value??'').normalize('NFKC').replace(/[\p{P}\s]/gu,
 const tonePilot=!!route&&params.get('tone')!=='0';
 const incomingPauseMs=1750;
 if(route)mount();
+function selectLessonVoiceEvidence(result,heard,learnerGuide,promptGuide){
+ const heardKey=replyKey(heard);
+ const sample=heardKey?learnerGuide:promptGuide;
+ const exact=!!(heardKey&&sample&&result.status==='measured'&&!result.provisional&&replyKey(result.phrase)===heardKey&&replyKey(sample.zh)===heardKey&&result.syllables?.length===sample.syllables.length);
+ const syllables=sample?.syllables.map((s,i)=>{
+  const measured=result.syllables?.[i];
+  if(!exact||measured?.han!==s.han)return null;
+  if(Array.isArray(measured.shape)&&measured.shape.length===5&&Number.isFinite(measured.shape[0])&&Number.isFinite(measured.shape[4])&&measured.shape.filter(Number.isFinite).length>=4)return measured;
+  if(Array.isArray(measured.trace)&&measured.trace.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])).length>=3)return {...measured,shape:measured.trace,traceOnly:true,grade:'uncertain'};
+  return null;
+ })||[];
+ return {sample,syllables};
+}
 async function mount(){
  const art='./assets/panda-ai-call-art-20261203/';
  const back=route.back;
@@ -190,6 +203,7 @@ async function mount(){
  #pg-classic-call[data-fixed-tone-dock] .pgc-ref-response.pgc-unified-response{overflow-anchor:none!important}
  #pg-classic-call[data-fixed-tone-dock] .pgc-response-toolbar{order:-3;min-height:37px;max-height:37px}
  #pg-classic-call[data-fixed-tone-dock] .pgc-ref-response.pgc-unified-response .pgc-tone-summary{order:-2;flex:none}
+ #pg-classic-call[data-fixed-tone-dock] .pgc-unified-response > .pgc-voice-transcript{order:-2;flex:none;white-space:normal;overflow-wrap:anywhere}
  #pg-classic-call[data-fixed-tone-dock] .pgc-ref-response.pgc-unified-response .pgc-tone-label{display:block!important;line-height:15px;min-height:15px;max-height:15px;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
  #pg-classic-call[data-fixed-tone-dock] .pgc-tone-summary .pgc-tone-inline-legend{display:flex!important;min-height:12px;max-height:12px;overflow:hidden}
  #pg-classic-call[data-fixed-tone-dock] .pgc-tone-summary .pgc-tone-compare-card svg{height:26px!important}
@@ -267,16 +281,6 @@ async function mount(){
   const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#63e3e1');path.setAttribute('stroke-width','1.65');path.setAttribute('stroke-linecap','round');svg.append(path);
   const wrap=el('div','pgc-phrase-pitch');wrap.append(svg);return wrap;
  }
- function splitPitchBySyllable(points,count){
-  if(!Array.isArray(points)||!Number.isInteger(count)||count<1)return [];
-  const valid=points.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])).sort((a,b)=>a[0]-b[0]);
-  return Array.from({length:count},(_,index)=>{
-   const start=index/count,end=(index+1)/count;
-   const segment=valid.filter(([x])=>x>=start&&(x<end||index===count-1&&x<=end));
-   if(segment.length<3)return [];
-   return segment.map(([x,y])=>[(x-start)/(end-start),Math.max(-8,Math.min(8,y*1.2))]);
-  });
- }
  function comparisonTarget(text){
   if(!text)return null;
   const exact=callToneTarget(text);
@@ -291,44 +295,39 @@ async function mount(){
   const fallback=/^你好吗/.test(replyKey(prompt))?'我很好':/^你是学生吗/.test(replyKey(prompt))?'我是学生':'';
   const seed=hint?.zh||fallback||prompt;
   const built=comparisonTarget(seed)||(hint?.syllables?.length?{zh:hint.zh,syllables:hint.syllables.map(x=>({...x,lexical:x.expected}))}:null);
-  const measured=!active&&(result.status==='measured'||(result.provisional&&result.pitch?.length));
+  const measured=result.status==='measured';
   if(built)lastVerifiedGuide=built;
-  const own=measured&&result.phrase&&comparisonTarget(result.phrase);
-  const selected=!active&&(own||comparisonTarget(heard));
-  // A raw transcription must never replace a vetted reference with green-less
-  // cards. Keep a known model alongside any unaligned voice trace.
-  const sample=selected||built||lastVerifiedGuide;
-  const sameText=!!(measured&&!result.provisional&&sample&&result.phrase&&replyKey(result.phrase)===replyKey(sample.zh));
-  const matching=!!(sameText&&result.syllables?.length===sample.syllables.length&&result.syllables.every((x,i)=>x.han===sample.syllables[i].han&&Array.isArray(x.shape)&&x.shape.length===5&&x.shape.every(Number.isFinite)));
-  const rawPitch=measured&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
-  const separate=rawPitch.length>=3&&!sameText;
+  const selected=!!replyKey(heard)&&comparisonTarget(heard);
+  const {sample,syllables}=selectLessonVoiceEvidence(result,heard,selected||null,built||lastVerifiedGuide);
+  const matching=syllables.length>0&&syllables.every(Boolean);
+  const hasFragments=syllables.some(x=>x?.traceOnly);
+  const rawPitch=measured&&!active&&!result.provisional&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
+  const separate=rawPitch.length>=3&&!matching;
   const appendSeparate=()=>{
    if(!separate)return;
    const section=el('div','pgc-tone-separate');
    section.append(el('small','pgc-tone-inline-voice','Твой голос · общая линия. Слоги не сопоставлены.'),renderPitch(rawPitch));
    tonePanel.append(section);
   };
-  const hasToneError=matching&&result.syllables.some(x=>x.grade==='error');
+  const hasToneError=syllables.some(x=>x?.grade==='error');
   const key=JSON.stringify([result,sample?.zh,active,heard,prompt,matching]);
   if(key===toneKey)return;
   toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.dataset.guideOnly='false';
-  const show=result.status!=='off'&&(!!sample||measured);
+  const show=result.status!=='off'&&(!!sample||measured||!!heard);
   tonePanel.hidden=!show;if(!show)return;
-  if(!sample){tonePanel.append(el('small','pgc-tone-label','Для этой фразы пока нет проверенного образца.'));appendSeparate();return;}
+  if(!sample){tonePanel.append(el('small','pgc-tone-label',heard?'Для твоего ответа пока нет проверенного образца тонов.':'Для этой фразы пока нет проверенного образца.'));appendSeparate();return;}
   const label=selected?'Последний ответ':built?'Тоны образца':'Образец из предыдущей реплики';
   tonePanel.append(el('strong','pgc-tone-label',label+' · '+sample.zh));
   const legend=el('div','pgc-tone-inline-legend');
   legend.append(el('span','pgc-tone-inline-guide','Образец'));
-  if(!separate)legend.append(el('span',hasToneError?'pgc-tone-inline-error':'pgc-tone-inline-voice','Твоё произношение'));
+  if(syllables.some(Boolean))legend.append(el('span',hasToneError?'pgc-tone-inline-error':'pgc-tone-inline-voice','Твоё произношение'));
   tonePanel.append(legend);
-  const approximate=sameText&&!matching?splitPitchBySyllable(rawPitch,sample.syllables.length):[];
-  const showApproximate=approximate.some(segment=>segment.length>=3);
   const row=el('div','pgc-tone-compare-row');row.style.setProperty('--tone-count',String(Math.min(6,sample.syllables.length)));
   const svgNS='http://www.w3.org/2000/svg';
   const draw=(svg,values,color,baseline)=>{
    if(!Array.isArray(values))return;
-   let d='';
-   values.forEach((point,i)=>{const [position,value]=Array.isArray(point)?point:[i/Math.max(1,values.length-1),point];if(!Number.isFinite(position)||!Number.isFinite(value))return;const x=8+position*84;const y=baseline-value*2.25;d+=(d?' L':'M')+x.toFixed(1)+' '+y.toFixed(1)});
+   let d='',pen=false;
+   values.forEach((point,i)=>{const [position,value]=Array.isArray(point)?point:[i/Math.max(1,values.length-1),point];if(!Number.isFinite(position)||!Number.isFinite(value)){pen=false;return}const x=8+position*84;const y=baseline-Math.max(-6,Math.min(6,value))*2.25;d+=(pen?' L':' M')+x.toFixed(1)+' '+y.toFixed(1);pen=true});
    if(!d)return;const path=document.createElementNS(svgNS,'path');path.setAttribute('d',d);path.setAttribute('class',color);svg.append(path);
   };
   sample.syllables.forEach((s,i)=>{
@@ -336,17 +335,18 @@ async function mount(){
    const toneLabel=s.expected===0?'нейтр.':s.expected===null?(s.lexical===null?'':s.lexical+' · контекст'):s.lexical!==s.expected?s.lexical+' → '+s.expected:String(s.expected);
    card.append(el('b','pgc-tone-compare-hanzi',s.han));card.append(el('small','pgc-tone-compare-pinyin',[s.py,toneLabel].filter(Boolean).join(' · ')));
    const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 100 44');svg.setAttribute('role','img');
-   const accessible=matching&&result.syllables[i].grade==='error'?'Ошибка тона, образец зелёный, произношение красное':matching?'Образец и произношение ученика показаны в одной карточке':approximate[i]?.length>=3?'Приблизительная линия голоса без оценки':'Учебный образец зелёный';svg.setAttribute('aria-label',accessible);
+   const voice=syllables[i];
+   const accessible=voice?.grade==='error'?'Ошибка тона, образец зелёный, произношение красное':voice?.traceOnly?'Фрагмент измеренного голоса без оценки':voice?'Образец и произношение ученика показаны в одной карточке':'Учебный образец зелёный; голос для этого слога не измерен';
+   svg.setAttribute('aria-label',accessible);
    const grid=document.createElementNS(svgNS,'path');grid.setAttribute('d','M4 17H96 M4 32H96');grid.setAttribute('class','pgc-tone-compare-grid');svg.append(grid);
    const guideTone=s.expected===null?s.lexical:s.expected;
    const guide=guideTone===0?[null,0,0,null,null]:callToneGuide({...s,expected:guideTone},i,sample.syllables.length);
    draw(svg,guide,'pgc-tone-compare-guide',17);
-   if(matching){const grade=result.syllables[i].grade;draw(svg,result.syllables[i].shape,grade==='error'?'pgc-tone-compare-error':'pgc-tone-compare-voice',32);if(grade==='error')card.dataset.toneError='true';}
-   else if(approximate[i]?.length>=3)draw(svg,approximate[i],'pgc-tone-compare-voice',32);
+   if(voice){const grade=voice.grade;draw(svg,voice.shape,grade==='error'?'pgc-tone-compare-error':'pgc-tone-compare-voice',32);if(grade==='error')card.dataset.toneError='true';}
    card.append(svg);row.append(card);
   });
   tonePanel.append(row);
-  const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':showApproximate?'Синие линии приблизительные · без оценки':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
+  const status=active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':hasFragments?'Показаны измеренные фрагменты · без оценки':matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   if(separate)appendSeparate();else tonePanel.append(el('small','pgc-tone-inline-note',status));
 
  }
@@ -497,8 +497,7 @@ async function mount(){
   q('.pgc-repeat').disabled=(!snap.audioAvailable&&!cs.dynamicVoice)||cs.voiceBusy;
   q('.pgc-speed span').textContent='Скорость '+String(rate)+'×';q('.pgc-speed').setAttribute('aria-label','Скорость '+rate+'×');
   const voice=q('.pgc-voice-transcript'),heard=pilot.speechLast?.()||'';
-  const contour=pilot.tone?.();
-  const heardLine=heard&&(standardCourse||(!(contour?.status==='measured'&&contour.phrase)&&tonePanel.dataset.guideOnly!=='true'))?'Панда услышала: '+heard:'';
+  const heardLine=heard?'Панда услышала: '+heard:'';
   if(voice.textContent!==heardLine)voice.textContent=heardLine;
   const localNotice=!pilot.holdingMic?.()&&!pilot.voiceHelp?.()&&pilot.localVoiceFromTap?.()&&!snap.active&&!cs.voiceBusy?'Запись для тонов и распознавания обрабатывается на телефоне.':'', statusText=localNotice|| (tonePilot?(snap.status||'').replace(/Тоны (?:произношения |по тексту )?не оценивались\.?/g,'').trim():snap.status||'');if(q('.pgc-status').textContent!==statusText)q('.pgc-status').textContent=statusText;if(q('.pgc-feedback').textContent!==(snap.feedback||''))q('.pgc-feedback').textContent=snap.feedback||'';
   const draft=pilot.speechDraft?.(),details=q('.pgc-text');
