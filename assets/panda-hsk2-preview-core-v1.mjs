@@ -4,7 +4,7 @@ import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-interim-dec16';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=feedback-mic-1';
-import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=green-reference-dec13';
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=weather-tones-dec16';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
@@ -15,7 +15,7 @@ import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=fixed-tone-dock-dec13';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=weather-tones-dec16';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=go-learned-hints-v2';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';

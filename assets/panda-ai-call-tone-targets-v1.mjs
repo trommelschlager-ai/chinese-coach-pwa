@@ -1,5 +1,20 @@
 // HSK1 call research targets. Expected tones are pedagogical, not grades.
 const rows=[
+
+ // Reviewed answers used by both HSK1 weather questions, not acoustic grades.
+ ["有",["yǒu"],[3],[3]],
+ ["没有",["méi","yǒu"],[2,3],[2,3]],
+ ["没风",["méi","fēng"],[2,1],[2,1]],
+ ["今天有风",["jīn","tiān","yǒu","fēng"],[1,1,3,1],[1,1,3,1]],
+ ["今天风很大",["jīn","tiān","fēng","hěn","dà"],[1,1,1,3,4],[1,1,1,3,4]],
+ ["今天没有风",["jīn","tiān","méi","yǒu","fēng"],[1,1,2,3,1],[1,1,2,3,1]],
+ ["很冷",["hén","lěng"],[3,3],[2,3]],
+ ["下雨",["xià","yǔ"],[4,3],[4,3]],
+ ["下雪",["xià","xuě"],[4,3],[4,3]],
+ ["今天很冷",["jīn","tiān","hén","lěng"],[1,1,3,3],[1,1,2,3]],
+ ["今天天气很冷",["jīn","tiān","tiān","qì","hén","lěng"],[1,1,1,4,3,3],[1,1,1,4,2,3]],
+ ["今天下雨",["jīn","tiān","xià","yǔ"],[1,1,4,3],[1,1,4,3]],
+ ["今天天气很好",["jīn","tiān","tiān","qì","hén","hǎo"],[1,1,1,4,3,3],[1,1,1,4,2,3]],
  // In these counting phrases 一 becomes yì (tone 4) before third-tone 本.
  ["一本",["yì","běn"],[1,3],[4,3]],
  ["一本书",["yì","běn","shū"],[1,3,1],[4,3,1]],
