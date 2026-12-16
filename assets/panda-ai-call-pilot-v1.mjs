@@ -256,12 +256,26 @@ async function mount(){
   }
   cell.append(svg);return cell;
  }
+ function toneCurvePath(values){
+  let d='',pen=false,segment=false;
+  for(const [i,point] of (values||[]).entries()){
+   const [x,v]=Array.isArray(point)?point:[i/Math.max(1,values.length-1),point];
+   if(!Number.isFinite(x)||x<0||x>1||!Number.isFinite(v)){pen=false;continue}
+   if(pen)segment=true;
+   d+=(pen?' L':' M')+(6+x*88)+' '+(24-Math.max(-20,Math.min(20,v*3.2)));
+   pen=true;
+  }
+  return segment?d:'';
+ }
+ const manualVoicePath=s=>toneCurvePath(s.shape)||(Array.isArray(s.trace)&&s.trace.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])).length>=3?toneCurvePath(s.trace):'');
  function makeCurve(s,large=false){
   const cell=el('span','pgc-tone-cell');cell.append(el('b','',s.han+' '+s.py),el('small','pgc-tone-number',s.expected===null?'контекст':s.expected===0?'нейтр.':s.lexical!==s.expected?s.lexical+' → '+s.expected:String(s.expected)));
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 48');svg.setAttribute('aria-label',(s.shape?.some(Number.isFinite)?'Учебная форма и измеренный контур ':'Учебный образец, без измерения голоса: ')+s.han);
-  const addPath=(values,color,dashed)=>{let d='',pen=false;for(const [i,v] of (values||[]).entries()){if(!Number.isFinite(v)){pen=false;continue}d+=(pen?' L':' M')+(6+i*22)+' '+(24-Math.max(-20,Math.min(20,v*3.2)));pen=true}if(!d)return;const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width',dashed?'1.7':'2.6');path.setAttribute('stroke-linecap','round');if(dashed)path.setAttribute('stroke-dasharray','4 3');svg.append(path);};
-  addPath(s.guide,'#d7e2ee',true);addPath(s.shape,'#63e3e1',false);cell.append(svg);
-  if(large)cell.append(el('small','pgc-tone-verdict',s.shape?.some(Number.isFinite)?'Контур измерен':'Нет данных'));
+  const full=toneCurvePath(s.shape),voice=full||manualVoicePath(s);
+  const status=full?'Контур измерен':voice?'Фрагмент контура · без оценки':'Нет данных';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 48');svg.setAttribute('aria-label',status+': '+s.han);
+  const addPath=(d,color,dashed)=>{if(!d)return;const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width',dashed?'1.7':'2.6');path.setAttribute('stroke-linecap','round');if(dashed)path.setAttribute('stroke-dasharray','4 3');svg.append(path);};
+  addPath(toneCurvePath(s.guide),'#d7e2ee',true);addPath(voice,'#63e3e1',false);cell.append(svg);
+  if(large)cell.append(el('small','pgc-tone-verdict',status));
   return cell;
  }
  function renderPitch(points){
@@ -400,7 +414,7 @@ async function mount(){
   const heardKey=replyKey(heard);
   const reviewedReply=heardKey?guidedHsk1Replies.find(item=>replyKey(item.zh)===heardKey):null;
   const target=result.phrase?comparisonTarget(result.phrase):(heard?(callToneTarget(heard)??(reviewedReply&&{zh:reviewedReply.zh,syllables:reviewedReply.syllables.map(s=>({...s,lexical:s.expected}))})):null);
-  const guideOnly=!!target&&result.status!=='off'&&result.status!=='recording'&&!result.syllables?.some(s=>s.shape?.some(Number.isFinite));
+  const guideOnly=!!target&&result.status!=='off'&&result.status!=='recording'&&!result.syllables?.some(manualVoicePath);
   const pendingVoice=!!busy||!!bridge()?.snapshot()?.active||['recording','processing'].includes(result.status);
   const key=JSON.stringify([result,target?.zh||'']);
   if(key===toneKey){const btn=tonePanel.querySelector('.pgc-tone-record-again');if(btn)btn.disabled=pendingVoice;return;}

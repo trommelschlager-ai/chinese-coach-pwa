@@ -93,3 +93,5 @@ test('short continuous single-syllable pitch is displayed without relaxing unbou
   else globalThis.self=previous;
  }
 });
+
+import './panda-manual-tone-trace.test.mjs';
