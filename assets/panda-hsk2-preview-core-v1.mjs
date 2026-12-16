@@ -4,7 +4,7 @@ import {chooseReviewedAlternative,reviewedBeginnerReply,classifyStudyReason} fro
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=asr-601';
+import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=asr-602';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=context-coverage-v2';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
@@ -1377,16 +1377,17 @@ async function startLocalCallVoice(auto=false,handsFree=false){
    }
    return;
   }
-  if(sharedStream&&micAlive(heldMic)&&blob?.size){heldMic.quietWindows=0;heldMic.captureRetries=0;}
   note(sharedStream&&!reserveLoaded?'Фраза записана. Загружаю распознавание…':'Распознаю фразу…');
   const refineVoice=sharedStream&&!(singlePassTone&&wasWarm)?callTone?.previewRecording?.(blob):null;
   if(!refineVoice&&auto&&!wasWarm&&blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});
-   let text='',timer,limitHit=false,asrFailed=false,asrTiming=null;
+   let text='',timer,limitHit=false,asrFailed=false,asrTiming=null,quietAudio=false;
    try{
-    text=await Promise.race([model.then(ok=>ok?transcribeBeginnerReserve(blob,{trimShortReply,requireSpeechEvidence:!!sharedStream,onEvidence:e=>{asrTiming=e;}}):''),new Promise(resolve=>{timer=setTimeout(()=>{limitHit=true;resolve('')},sharedStream?(wasWarm?5200:9000):18000)})]);
+    text=await Promise.race([model.then(ok=>ok?transcribeBeginnerReserve(blob,{trimShortReply,requireSpeechEvidence:!!sharedStream,onQuiet:()=>{quietAudio=true;},onEvidence:e=>{asrTiming=e;}}):''),new Promise(resolve=>{timer=setTimeout(()=>{limitHit=true;resolve('')},sharedStream?(wasWarm?5200:9000):18000)})]);
    }catch{asrFailed=true;}finally{clearTimeout(timer)}
    if(localCallTask!==session)return;
    localCallTask=null;
+   if(quietAudio&&sharedStream&&resumeQuietWindow())return;
+   if(!quietAudio&&sharedStream&&micAlive(heldMic)){heldMic.quietWindows=0;heldMic.captureRetries=0;}
     diagnostic.emit(text?'asr_result':'asr_failure','local',diagnostic.elapsed(diagnosticSpeechEnd),text?undefined:limitHit?'timeout':asrFailed?'failed':'empty');
    if(!text){
     callSpeechLast='';

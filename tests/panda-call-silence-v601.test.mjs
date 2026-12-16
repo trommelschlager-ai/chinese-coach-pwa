@@ -28,3 +28,23 @@ test('non-question acknowledgement offers continuation choices',()=>{
  const ui=readFileSync('assets/panda-ai-call-pilot-v1.mjs','utf8');
  assert.ok(ui.includes("replyKey(text)==='不客气'?"));assert.ok(ui.includes('Как продолжить разговор.'));
 });
+
+test('decoded noise is a quiet window, not an unsuccessful spoken turn', async()=>{
+ const {beginnerDecodedSpeechInput}=await import('../assets/panda-ai-beginner-speech-v1.mjs');
+ const noise=Float32Array.from({length:rate*5},(_,i)=>.007*Math.sin(i*2.31));
+ let quiet=0;
+ assert.equal(beginnerDecodedSpeechInput(noise,rate,{requireSpeechEvidence:true,onQuiet:()=>quiet++}),null);
+ assert.equal(quiet,1);
+ for(let i=rate*4.5;i<rate*4.8;i++)noise[i]+=.025*Math.sin(i*.09);
+ assert.ok(beginnerDecodedSpeechInput(noise,rate,{requireSpeechEvidence:true,onQuiet:()=>quiet++}));
+ assert.equal(quiet,1);
+});
+
+test('hands-free quiet input rearms before any speech retry and does not reset quiet count',()=>{
+ const core=readFileSync('assets/panda-hsk2-preview-core-v1.mjs','utf8');
+ const local=core.slice(core.indexOf('async function startLocalCallVoice'),core.indexOf('function cancelStandaloneTone'));
+ assert.match(local,/onQuiet:\(\)=>\{quietAudio=true;\}/);
+ assert.match(local,/if\(quietAudio&&sharedStream&&resumeQuietWindow\(\)\)return;/);
+ assert.match(local,/if\(!quietAudio&&sharedStream&&micAlive\(heldMic\)\)/);
+ assert.ok(local.indexOf('if(quietAudio&&sharedStream&&resumeQuietWindow())return;')<local.indexOf("recoverContinuousVoice(limitHit?'timeout':'empty')"));
+});

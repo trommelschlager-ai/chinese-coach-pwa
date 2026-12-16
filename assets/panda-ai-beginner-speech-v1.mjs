@@ -65,14 +65,21 @@ export function hasBeginnerSpeechEvidence(samples,rate){
  for(const rms of frames){if(rms>=threshold){total++;longest=Math.max(longest,++run);}else run=0;}
  return total>=5&&longest>=3;
 }
-export async function transcribeBeginnerReserve(blob,{trimShortReply=false,onEvidence=null,requireSpeechEvidence=false}={}){
+// Let a hands-free caller distinguish ambient sound from words it tried to decode.
+export function beginnerDecodedSpeechInput(samples,rate,{trimShortReply=false,requireSpeechEvidence=false,onQuiet=null}={}){
+ if(requireSpeechEvidence&&!hasBeginnerSpeechEvidence(samples,rate)){
+  if(typeof onQuiet==='function')onQuiet();
+  return null;
+ }
+ return prepareBeginnerAsrInput(samples,rate,{trimShortReply});
+}
+export async function transcribeBeginnerReserve(blob,{trimShortReply=false,onEvidence=null,requireSpeechEvidence=false,onQuiet=null}={}){
  if(!engine||!blob?.size)return '';
  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!X)throw Error('offline-audio-unavailable');
  const decoded=await new X(1,1,16000).decodeAudioData(await blob.arrayBuffer());
  if(decoded.duration<.18||decoded.duration>12)return '';
  const samples=Float32Array.from(decoded.getChannelData(0));
- if(requireSpeechEvidence&&!hasBeginnerSpeechEvidence(samples,decoded.sampleRate))return '';
- const input=prepareBeginnerAsrInput(samples,decoded.sampleRate,{trimShortReply});
+ const input=beginnerDecodedSpeechInput(samples,decoded.sampleRate,{trimShortReply,requireSpeechEvidence,onQuiet});
  if(!input)return '';
  const result=await engine.transcribeLocalChinese(input.samples,decoded.sampleRate);
  const text=localTranscript(result.text);
