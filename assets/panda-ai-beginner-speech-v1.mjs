@@ -51,12 +51,27 @@ export function prepareBeginnerAsrInput(samples,rate,{trimShortReply=false}={}){
  const gain=peak<.12?Math.min(8,.35/peak):1;
  return {samples:gain===1?view:Float32Array.from(view,x=>x*gain),offset:(view.byteOffset-samples.byteOffset)/Float32Array.BYTES_PER_ELEMENT/rate,gain};
 }
-export async function transcribeBeginnerReserve(blob,{trimShortReply=false,onEvidence=null}={}){
+// Require sustained speech-like energy above the recording's quiet floor.
+// This rejects silence, steady low noise and isolated clicks, not a phonetic grade.
+export function hasBeginnerSpeechEvidence(samples,rate){
+ if(!(samples instanceof Float32Array)||!Number.isFinite(rate)||rate<8000)return false;
+ const hop=Math.round(rate*.02),frames=[];
+ for(let i=0;i+hop<=samples.length;i+=hop){let energy=0;for(let j=i;j<i+hop;j++){const x=samples[j];if(!Number.isFinite(x))return false;energy+=x*x;}frames.push(Math.sqrt(energy/hop));}
+ if(frames.length<5)return false;
+ const sorted=frames.slice().sort((a,b)=>a-b);
+ const floor=sorted[Math.floor((sorted.length-1)*.2)];
+ const threshold=Math.max(.0018,floor*2.5);
+ let total=0,run=0,longest=0;
+ for(const rms of frames){if(rms>=threshold){total++;longest=Math.max(longest,++run);}else run=0;}
+ return total>=5&&longest>=3;
+}
+export async function transcribeBeginnerReserve(blob,{trimShortReply=false,onEvidence=null,requireSpeechEvidence=false}={}){
  if(!engine||!blob?.size)return '';
  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!X)throw Error('offline-audio-unavailable');
  const decoded=await new X(1,1,16000).decodeAudioData(await blob.arrayBuffer());
  if(decoded.duration<.18||decoded.duration>12)return '';
  const samples=Float32Array.from(decoded.getChannelData(0));
+ if(requireSpeechEvidence&&!hasBeginnerSpeechEvidence(samples,decoded.sampleRate))return '';
  const input=prepareBeginnerAsrInput(samples,decoded.sampleRate,{trimShortReply});
  if(!input)return '';
  const result=await engine.transcribeLocalChinese(input.samples,decoded.sampleRate);
@@ -69,7 +84,7 @@ export async function transcribeBeginnerReserve(blob,{trimShortReply=false,onEvi
 export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedStream=null,sharedContext=null,voiceFloor=.007}={}){
  let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,input=null,stopping=false,resolve,reject;
  const result=new Promise((ok,no)=>{resolve=ok;reject=no});
- let speechSeen=false,weakFrames=0,vadChecked=false,timedOut=false;
+ let speechSeen=false,vadChecked=false;
  const release=()=>{clearTimeout(stopTimer);clearInterval(vadTimer);try{input?.disconnect();}catch{}if(ctx&&!sharedContext)ctx.close().catch(()=>{});if(!sharedStream)stream?.getTracks().forEach(t=>t.stop());};
  const settle=(value,error)=>{if(settled)return;settled=true;chunks=[];release();if(error)reject(error);else resolve(value)};
  const stop=()=>{if(settled||stopping)return;stopping=true;clearTimeout(stopTimer);clearInterval(vadTimer);
@@ -88,8 +103,8 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedSt
    rec=new MediaRecorder(stream);
    rec.ondataavailable=e=>{if(!settled&&e.data?.size)chunks.push(e.data)};
    rec.onerror=()=>settle(null,Error('recorder-error'));
-   rec.onstop=()=>settle(sharedStream&&timedOut&&vadChecked&&!speechSeen&&weakFrames<3?null:new Blob(chunks,{type:rec.mimeType}));
-   rec.start(160);stopTimer=setTimeout(()=>{timedOut=true;stop()},9000);
+   rec.onstop=()=>settle(sharedStream&&vadChecked&&!speechSeen?null:new Blob(chunks,{type:rec.mimeType}));
+   rec.start(160);stopTimer=setTimeout(stop,9000);
    if(autoStop)try{
     const C=window.AudioContext||window.webkitAudioContext;
     if(C){
@@ -100,7 +115,6 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedSt
       if(ctx.state!=='running')return;vadChecked=true;meter.getFloatTimeDomainData(values);let energy=0;for(const v of values)energy+=v*v;
       const now=performance.now();
       const rms=Math.sqrt(energy/values.length);
-      if(sharedStream&&rms>.0018)weakFrames++;
       if(rms>voiceFloor){last=now;if(++run>=2)voice=speechSeen=true;}
       else{run=0;if(voice&&now-last>endSilenceMs)stop();}
      },55);

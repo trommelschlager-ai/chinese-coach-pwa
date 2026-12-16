@@ -614,6 +614,21 @@ async function mount(){
   const curated=courseHintsFor(text,route.level);
   const fallback=hsk1&&route.kind==='original'?classicHintsFor(text).map((item,i)=>({...item,level:i<3?'Простой':'Средний'})):classicHintsFor(text);
   let examples=curated.length?curated:reviewed.length?reviewed:guided?[guided]:fallback;
+  // A social acknowledgement isn't a question. Offer honest conversational
+  // continuations, not invented answers to a previous question.
+  const continuation=!examples.length;
+  if(continuation){
+   const rows=replyKey(text)==='不客气'?[
+    ['谢谢！','Xièxie!','Спасибо!'],
+    ['你好吗？','Nǐ hǎo ma?','Как дела?'],
+    ['你学习中文吗？','Nǐ xuéxí Zhōngwén ma?','Ты изучаешь китайский?']
+   ]:[
+    ['请再说一遍。','Qǐng zài shuō yí biàn.','Повтори, пожалуйста.'],
+    ['我不明白。','Wǒ bù míngbai.','Я не понимаю.'],
+    ['你好吗？','Nǐ hǎo ma?','Как дела?']
+   ];
+   examples=rows.map(([zh,py,ru],i)=>({zh,py,ru,level:i===2?'Средний':'Простой'}));
+  }
   if(route.level===1&&route.lesson===1&&replyKey(text)==='你好'){
    examples=examples.filter(row=>['你好','你好我叫小明'].includes(replyKey(row.zh))).map((row,i)=>({...row,level:i?'Средний':'Простой'}));
   }
@@ -623,7 +638,7 @@ async function mount(){
   const target=q('.pgc-examples');target.replaceChildren();q('.pgc-hint-status').textContent='';let unavailableAudio=0;
   const selectable=!!replyKey(text)&&!b.callPilot?.snapshot().done;
   q('.pgc-hint-body').textContent=examples.length
-   ? (selectable?'Нажми на фразу, чтобы послушать, или на «Ответить этим», чтобы отправить.':'Нажми на фразу, чтобы послушать.')+(withToneCards?' 0 — нейтральный тон.':'')
+   ? (continuation?'Как продолжить разговор. ': '')+(selectable?'Нажми на фразу, чтобы послушать, или на «Ответить этим», чтобы отправить.':'Нажми на фразу, чтобы послушать.')+(withToneCards?' 0 — нейтральный тон.':'')
    : 'Для этой реплики пока нет подготовленных примеров.';
   for(const item of examples){
    const card=document.createElement('article');card.className='pgc-example';card.dataset.difficulty=item.level;

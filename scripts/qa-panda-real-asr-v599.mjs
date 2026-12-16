@@ -23,7 +23,7 @@ try{
    await page.route(origin+'/__panda_asr_qa',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>ASR QA</title><button id="start">Start microphone</button>'}));
    await page.goto(origin+'/__panda_asr_qa');
    const t0=Date.now();
-   await page.evaluate(async()=>{window.qaSpeech=await import('/assets/panda-ai-beginner-speech-v1.mjs?v=asr-599');});
+   await page.evaluate(async()=>{window.qaSpeech=await import('/assets/panda-ai-beginner-speech-v1.mjs?v=asr-601');});
    await page.evaluate(()=>window.qaSpeech.prepareBeginnerReserve());
    const warmMs=Date.now()-t0;
    await page.evaluate(()=>{document.getElementById('start').onclick=()=>{window.qaCapture=window.qaSpeech.recordBeginnerReserve({autoStop:true,endSilenceMs:850});};});
@@ -31,7 +31,7 @@ try{
    const result=await page.evaluate(async previous=>{
     const capture=window.qaCapture;if(!await capture.ready)throw Error('capture not ready');
     const blob=await capture.result;if(!blob?.size)throw Error('empty microphone recording');
-    const t=performance.now();const raw=await window.qaSpeech.transcribeBeginnerReserve(blob,{trimShortReply:true});
+    const t=performance.now();const raw=await window.qaSpeech.transcribeBeginnerReserve(blob,{trimShortReply:true,requireSpeechEvidence:true});
     const {resolveContextSpeech}=await import('/assets/panda-context-asr-v1.mjs?v=599');
     const resolved=resolveContextSpeech(raw,{previous});
     return {raw,text:resolved.text,status:resolved.status,recordedBytes:blob.size,decodeMs:Math.round(performance.now()-t)};
