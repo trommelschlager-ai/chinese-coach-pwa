@@ -1,5 +1,5 @@
 {
-  "version": 605,
+  "version": 606,
   "bytes": 105515646,
   "files": [
     "./assets/panda-go-companion-v231.js?v=weather-audit-1",
@@ -4359,8 +4359,8 @@
     "./assets/panda-hsk2-preview-core-v1-phrase-preview-dec13.mjs?v=chat-personal-phrases-8",
     "./assets/panda-context-asr-v1.mjs?v=603",
     "./assets/panda-hsk2-preview-core-v1.mjs?v=600",
-    "./assets/panda-ai-beginner-speech-v1.mjs?v=asr-602",
-    "./assets/panda-hsk2-preview-core-v1.mjs?v=604",
+    "./assets/panda-ai-beginner-speech-v1.mjs?v=asr-606",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=606",
     "./assets/panda-ai-call-pilot-v1.mjs?v=605"
   ]
 }
