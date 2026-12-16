@@ -1224,6 +1224,23 @@ async function startRecognition(skipTone=false,handsFree=false){
   }
   return true;
  };
+ // Chrome can end without a final result even after delivering a complete
+ // short weather reply. Recover only this reviewed answer in its own prompt.
+ const finishColdInterim=()=>{
+  const q=lessonQuestion(), text=String(interim||'').trim();
+  if(!valid()||heard||failed||!openWithoutConfirm||callIntro||!heardSpeech||
+   lessonCall?.level!==1||lessonCall.lesson!==7||
+   !isLessonCallQuestion(q,'今天天气怎么样？')||
+   !/^(?:今天)?(?:天气)?很冷$/u.test(normalize(text))||!acceptsLessonReply(q,text))return false;
+  heard=true;
+  if(toneCaptureStarted)callTone?.finish(text,null);
+  stopRecognition();
+  clearVoiceHelp();callSpeechLast=text;callSpeechDraft=null;voiceTurn++;
+  state.confidence=null;
+  state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'text-only',text,confidence:null,contentVerified:false,toneVerified:false};
+  submit(text);
+  return true;
+ };
  const fail=(message,unheard=false)=>{
   if(!valid())return;
   if(callPilot&&interim&&offerDraft(interim,null))return;
@@ -1251,7 +1268,7 @@ async function startRecognition(skipTone=false,handsFree=false){
   try{r.stop()}catch{fail(callPilot?emptyCall():'Не удалось завершить распознавание.');return}
   if(!valid()||heard)return;
   clearTimeout(recognitionEndTimer);
-  recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard)fail(callPilot?emptyCall():'Не получен окончательный текст. Попробуй ещё раз.')},androidCall||noviceCall?3300:callPilot?1700:3000);
+  recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard&&!finishColdInterim())fail(callPilot?emptyCall():'Не получен окончательный текст. Попробуй ещё раз.')},androidCall||noviceCall?3300:callPilot?1700:3000);
  };
  hideMicRecovery();updateMic();note('Подключаю микрофон…');
  r.onstart=()=>{
@@ -1355,7 +1372,7 @@ async function startRecognition(skipTone=false,handsFree=false){
   // A late Android final result can arrive after nomatch/end. Do not
   // overwrite the still-useful interim or abort a genuinely pending final.
   clearTimeout(recognitionEndTimer);
-  recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard&&!failed)fail(callPilot?emptyCall():started?'Распознавание завершилось без результата. Попробуй Chrome или текст.':'Браузер не подключил службу распознавания. Открой ссылку напрямую в Chrome.')},androidCall?2600:noviceCall?2600:callPilot?900:1200);
+  recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard&&!failed&&!finishColdInterim())fail(callPilot?emptyCall():started?'Распознавание завершилось без результата. Попробуй Chrome или текст.':'Браузер не подключил службу распознавания. Открой ссылку напрямую в Chrome.')},androidCall?2600:noviceCall?2600:callPilot?900:1200);
  };
  r.onnomatch=()=>{if(valid()&&!heard){if(androidCall&&(heardSpeech||audioStarted))deferEnd();else fail('Речь не распознана. Попробуй ещё раз или напиши ответ по-китайски.',true);}};
  r.onend=deferEnd;
