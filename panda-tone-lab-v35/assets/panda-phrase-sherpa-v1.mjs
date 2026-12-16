@@ -14,7 +14,7 @@ export function loadLocalChinese(){
  const promise=new Promise((resolve,reject)=>{resolveWarm=resolve;rejectWarm=reject;});
  readyPromise=promise;
  try{
-  const w=new Worker(new URL('./panda-phrase-sherpa-worker-v1.js?v=3',import.meta.url));
+  const w=new Worker(new URL('./panda-phrase-sherpa-worker-v1.js?v=4',import.meta.url));
   worker=w;
   const timer=setTimeout(()=>{if(worker===w)fail('asr-sherpa-load-timeout');},120000);
   promise.then(()=>clearTimeout(timer),()=>clearTimeout(timer));
@@ -45,6 +45,6 @@ export async function transcribeLocalChinese(samples,sampleRate){
  });
  // Sherpa confidence is not calibrated here. Keep the text as recognized;
  // no contextual rewrite, no fake confidence or tone grade.
- return {text:result.text,confidence:null,timing:{engine,modelWaitMs,primaryMs:Math.round(performance.now()-t),inferenceMs:result.decodeMs,retryMs:0,passes:1,streaming:false}};
+ return {text:result.text,tokens:result.tokens??null,timestamps:result.timestamps??null,confidence:null,timing:{engine,modelWaitMs,primaryMs:Math.round(performance.now()-t),inferenceMs:result.decodeMs,retryMs:0,passes:1,streaming:false}};
 }
 export function disposeLocalChinese(){fail('asr-sherpa-cancelled');}

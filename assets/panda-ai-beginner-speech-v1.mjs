@@ -21,14 +21,14 @@ let engine=null,preparation=null;
 export async function prepareBeginnerReserve(){
  if(engine)return engine;
  if(!preparation)preparation=(async()=>{
-  const module=await import('../panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs?v=2');
+  const module=await import('../panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs?v=context-timing-v1');
   await module.loadLocalChinese();engine=module;return module;
  })().catch(e=>{preparation=null;throw e;});
  return preparation;
 }
 // Trim only quiet edges for short conversational responses; retain the original
 // recording for acoustic tone analysis. Never invent text from the expected reply.
-export function trimShortReplySilence(samples,rate){
+export function trimShortReplySilence(samples,rate,{view=false}={}){
  if(!(samples instanceof Float32Array)||!Number.isFinite(rate)||rate<8000)return samples;
  const hop=Math.round(rate*.02),frames=[];
  for(let i=0;i+hop<=samples.length;i+=hop){let e=0;for(let j=i;j<i+hop;j++)e+=samples[j]*samples[j];frames.push(Math.sqrt(e/hop));}
@@ -39,9 +39,9 @@ export function trimShortReplySilence(samples,rate){
  if(first<0||last<=first)return samples;
  const margin=Math.round(rate*.24),start=Math.max(0,first*hop-margin),end=Math.min(samples.length,(last+1)*hop+margin);
  if(end-start<rate*.3||samples.length-(end-start)<rate*.5)return samples;
- return samples.slice(start,end);
+ return view?samples.subarray(start,end):samples.slice(start,end);
 }
-export async function transcribeBeginnerReserve(blob,{trimShortReply=false}={}){
+export async function transcribeBeginnerReserve(blob,{trimShortReply=false,onEvidence=null}={}){
  if(!engine||!blob?.size)return '';
  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!X)throw Error('offline-audio-unavailable');
  const decoded=await new X(1,1,16000).decodeAudioData(await blob.arrayBuffer());
@@ -50,9 +50,13 @@ export async function transcribeBeginnerReserve(blob,{trimShortReply=false}={}){
  for(const x of samples){energy+=x*x;peak=Math.max(peak,Math.abs(x))}
  // Reject digital silence and severely attenuated noise, not low-confidence pronunciation.
  if(Math.sqrt(energy/samples.length)<.0014||peak<.008)return '';
- const input=trimShortReply?trimShortReplySilence(samples,decoded.sampleRate):samples;
+ const input=trimShortReply?trimShortReplySilence(samples,decoded.sampleRate,{view:true}):samples;
  const result=await engine.transcribeLocalChinese(input,decoded.sampleRate);
- return localTranscript(result.text);
+ const text=localTranscript(result.text);
+ if(text&&typeof onEvidence==='function'&&Array.isArray(result.tokens)&&Array.isArray(result.timestamps)){
+  onEvidence({text,tokens:result.tokens,timestamps:result.timestamps,offset:(input.byteOffset-samples.byteOffset)/Float32Array.BYTES_PER_ELEMENT/decoded.sampleRate});
+ }
+ return text;
 }
 export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedStream=null,sharedContext=null,voiceFloor=.007}={}){
  let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,input=null,stopping=false,resolve,reject;

@@ -385,7 +385,7 @@ test('ice and sleep have explicit reviewed call tone targets',async()=>{
 test('pitch drawing stays within its own band and preserves gaps',async()=>{
  const fs=await import('node:fs'),vm=await import('node:vm');
  const source=fs.readFileSync(new URL('../assets/panda-ai-call-pilot-v1.mjs',import.meta.url),'utf8');
- const start=source.indexOf('  const draw=(svg,values,color,baseline)=>',source.indexOf('function renderFirstLessonToneComparison'));
+ const start=source.indexOf('  const draw=(svg,values,color,baseline',source.indexOf('function renderFirstLessonToneComparison'));
  const end=source.indexOf('  sample.syllables.forEach',start);
  assert.ok(start>0&&end>start);
  const document={createElementNS:()=>({setAttribute(k,v){this[k]=v;}})};

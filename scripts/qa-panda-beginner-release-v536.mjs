@@ -15,6 +15,7 @@ try{
    await page.locator('#pg346-send').click();
    await page.locator('#pg346-input').fill(input);
    await page.locator('#pg346-send').click();
+   await page.waitForFunction(()=>document.querySelector('#pg346-input')?.value==='',null,{timeout:2000}).catch(async error=>{console.error('SEND_BUTTON_NOT_DELIVERED',JSON.stringify(await page.evaluate(()=>({input:document.querySelector('#pg346-input')?.value,focus:document.activeElement?.id,ime:document.querySelector('#pg346')?.hasAttribute('data-garden-ime')}))));throw error;});
    await page.waitForFunction(expected=>document.querySelector('#pg346-rows .pg346-row:last-child .pg346-zh')?.textContent===expected,answer,{timeout:7000}).catch(async e=>{
     const observed=await page.evaluate(()=>({
       rows:[...document.querySelectorAll('#pg346-rows .pg346-row')].map(r=>({
@@ -54,6 +55,7 @@ try{
   // Android's real keyboard cannot open in Playwright's headless mobile mode.
   // Emulate the same root flag set by visualViewport/resize and assert that
   // the panda stage keeps room while history hides, then comes back cleanly.
+  await page.waitForFunction(()=>!document.querySelector('#pg346')?.hasAttribute('data-garden-ime-visible'),null,{timeout:2500});
   const keyboard=await page.evaluate(()=>{
    const root=document.documentElement,history=document.querySelector('#pg346-rows');
    const scene=document.querySelector('#pg346 .pg346-scene');

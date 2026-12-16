@@ -1,5 +1,5 @@
 {
-  "version": 596,
+  "version": 598,
   "bytes": 105515646,
   "files": [
     "./assets/panda-go-companion-v231.js?v=weather-audit-1",
@@ -4331,6 +4331,27 @@
     "./assets/panda-ai-call-pilot-v1.mjs?v=596",
     "./assets/panda-ai-call-tone-targets-v1.mjs?v=tone-course-v596",
     "./assets/panda-ai-call-tone-worker-v1.mjs?v=tone-course-v596",
-    "./assets/panda-ai-call-tone-capture-v1.mjs?v=tone-capture-v596"
+    "./assets/panda-ai-call-tone-capture-v1.mjs?v=tone-capture-v596",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=597",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=597",
+    "./assets/panda-context-asr-v1.mjs",
+    "./assets/panda-natural-statements-v552.mjs?v=context-everyday-v1",
+    "./assets/panda-ai-beginner-speech-v1.mjs?v=context-timing-v1",
+    "./assets/panda-ai-call-tone-targets-v1.mjs?v=context-timing-v1",
+    "./assets/panda-ai-call-tone-capture-v1.mjs?v=context-timing-v1",
+    "./assets/panda-ai-call-tone-worker-v1.mjs?v=context-timing-v1",
+    "./panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs?v=context-timing-v1",
+    "./panda-tone-lab-v35/assets/panda-phrase-sherpa-worker-v1.js?v=4",
+    "./assets/panda-ai-garden-v2.css?v=3",
+    "./assets/panda-ai-garden-v3.mjs?v=4",
+    "./assets/panda-ai-garden-v3.mjs?v=5",
+    "./assets/panda-ai-garden-v2.css?v=4",
+    "./assets/panda-ai-garden-v3.mjs?v=6",
+    "./assets/panda-ai-call-tone-targets-v1.mjs?v=context-coverage-v2",
+    "./assets/panda-ai-call-tone-worker-v1.mjs?v=context-coverage-v2",
+    "./assets/panda-ai-call-tone-capture-v1.mjs?v=context-coverage-v2",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=598",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=598",
+    "./assets/panda-tone-research-dec11-consensus.mjs"
   ]
 }

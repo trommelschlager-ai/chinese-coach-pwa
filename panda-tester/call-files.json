@@ -798,6 +798,7 @@
   "assets/panda-ask-catalog-v326.mjs",
   "assets/panda-audio-study-v436.mjs",
   "assets/panda-basic-chat-v1.mjs",
+  "assets/panda-context-asr-v1.mjs",
   "assets/panda-basic-conversation-v323.mjs",
   "assets/panda-brain-hsk1-v302.mjs",
   "assets/panda-calendar-literal-v383.mjs",
@@ -1356,5 +1357,6 @@
   "assets/qa-v411/panda-voice-v422.mjs",
   "panda-tone-lab-v35/assets/panda-phrase-sherpa-v1.mjs",
   "panda-tone-lab-v35/assets/panda-phrase-sherpa-worker-v1.js",
-  "panda-voice-pilot.html"
+  "panda-voice-pilot.html",
+  "assets/panda-tone-research-dec11-consensus.mjs"
 ]

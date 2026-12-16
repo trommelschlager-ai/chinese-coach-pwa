@@ -10,7 +10,7 @@ const classify=(phrase,index,shape)=>{
 
 test('clear contour errors are marked only when a different tone is a strong fit',()=>{
  assert.equal(classify('你好',0,shapeFor(4,0,2)),'error');
- assert.equal(classify('你好',1,shapeFor(4,1,2)),'error');
+ assert.equal(classify('你好',1,shapeFor(4,1,2)),'uncertain');
 });
 
 test('surface third tone in 你好 uses the rising second-tone target',()=>{
@@ -38,4 +38,39 @@ test('a missing or mismatched syllable boundary disables the comparison',()=>{
  const result=callToneResult(target,{status:'candidate',syllables:[{token:'你',contour:{shape:shapeFor(4,0,2)}}]},{gradeEligible:true});
  assert.equal(result.status,'unavailable');
  assert.deepEqual(result.syllables.map(s=>s.grade),['uncertain','uncertain']);
+});
+
+test('canonical falling fourth is a strong candidate mismatch for first-tone shi',()=>{
+ assert.equal(classify('我是老师',3,[3,2,0,-2,-3]),'error');
+ assert.equal(classify('我是老师',3,[1,.5,0,-.5,-1]),'uncertain');
+});
+const teacherMeasurement=boundarySource=>{
+ const target=callToneTarget('我是老师');
+ return {target,analysis:{status:'candidate',boundarySource,syllables:target.syllables.map((s,i)=>({token:s.han,start:i*.3,end:(i+1)*.3,contour:{shape:shapeFor(i===3?4:s.expected,i,4)}}))}};
+};
+test('estimated syllables retain candidate without marking a confirmed error',()=>{
+ const {target,analysis}=teacherMeasurement('energy');
+ const r=callToneResult(target,analysis,{gradeEligible:true});
+ assert.equal(r.syllables[3].candidateGrade,'error');
+ assert.equal(r.syllables[3].grade,'uncertain');
+ assert.equal(r.boundaries,'estimated');
+});
+test('independently verified alignment and verified content permit a clear mismatch',()=>{
+ const {target,analysis}=teacherMeasurement('external-acoustic');
+ assert.equal(callToneResult(target,analysis,{gradeEligible:true,alignmentVerified:true}).syllables[3].grade,'error');
+ assert.equal(callToneResult(target,analysis,{gradeEligible:true}).syllables[3].grade,'uncertain');
+ assert.equal(callToneResult(target,analysis,{gradeEligible:false,alignmentVerified:true}).syllables[3].grade,'uncertain');
+});
+test('energy partition cannot be promoted by an alignment flag alone',()=>{
+ const {target,analysis}=teacherMeasurement('energy');
+ assert.equal(callToneResult(target,analysis,{gradeEligible:true,alignmentVerified:true}).syllables[3].grade,'uncertain');
+});
+test('correct third-tone sandhi target and neutral tone are preserved',()=>{
+ assert.equal(callToneTarget('你好').syllables[0].expected,2);
+ assert.equal(classify('谢谢',1,[3,2,0,-2,-3]),'uncertain');
+});
+
+test('a falling third tone in an approved recording is not a reliable fourth-tone error',()=>{
+ assert.equal(classify('很好',1,[4.352825248049598,1.8028926394285492,0,-1.352762208385613,-2.6492479461583684]),'uncertain');
+ assert.equal(classify('我是老师',3,[3,2,0,-2,-3]),'error');
 });

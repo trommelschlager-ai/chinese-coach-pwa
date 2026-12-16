@@ -1,5 +1,6 @@
 import {analyzePrompt} from './panda-tone-validator-v6.mjs';
-import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v596';
+import {analyzePrompt as analyzeVoicing} from './panda-tone-research-dec11-consensus.mjs';
+import {callToneTarget,callToneResult,prepareCallToneAudio,callToneAnchors} from './panda-ai-call-tone-targets-v1.mjs?v=context-coverage-v2';
 const noGrade={grade:null,canAffectProgress:false};
 function rawPitch(points){
  const p=points?.filter(x=>Number.isFinite(x.t)&&Number.isFinite(x.hz)&&x.hz>0)||[];
@@ -14,8 +15,18 @@ self.onmessage=({data})=>{
   if(!target||!Number.isFinite(data.sampleRate)||!(data.samples instanceof Float32Array))throw Error('unsupported-input');
   const prepared=prepareCallToneAudio(data.samples);
   const buffer={sampleRate:data.sampleRate,getChannelData:()=>prepared.samples};
-  const analysis=analyzePrompt(buffer,target.rawOnly?['声']:target.syllables.map(s=>s.han));
+  const anchors=target.rawOnly?null:callToneAnchors(data.asrTiming,target.zh,data.recovery,data.samples.length/data.sampleRate);
+  const tokens=target.rawOnly?['声']:target.syllables.map(s=>s.han);
+  let analysis=analyzePrompt(buffer,tokens,{anchors});
+  const coverage=a=>a?.status==='candidate'&&a.syllables?.length===tokens.length&&a.syllables.every((s,i)=>s.token===tokens[i])?a.syllables.filter(s=>s.contour?.shape?.filter(Number.isFinite).length>=4).length:0;
+  // Only recover measured pitch for short incomplete phrases. Never replace
+  // ASR timestamp hints, invent missing points or authorize a tone grade.
+  if(!target.rawOnly&&!anchors&&tokens.length<=12&&data.samples.length/data.sampleRate<=5&&coverage(analysis)<tokens.length&&analysis.points?.length>=10){
+   const alternate=analyzeVoicing(buffer,tokens);
+   if(coverage(alternate)>coverage(analysis))analysis=alternate;
+  }
   const result=target.rawOnly?{status:'unavailable',reason:analysis.status,syllables:[],voicedFrames:analysis.points?.length??0,...noGrade}:callToneResult(target,analysis,{gradeEligible:data.gradeEligible===true});
+  if(analysis.boundarySource==='energy-and-voicing')for(const syllable of result.syllables??[])syllable.candidateGrade='uncertain';
   // Preserve the actual measured trace even when only some syllables align.
   // Never synthesize a missing contour from the reference tone.
   const pitch=rawPitch(analysis.points);

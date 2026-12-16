@@ -199,6 +199,8 @@ if(params.get('call')!=='1'&&!params.has('scenario')&&!params.has('practice')&&!
       const pending=focused&&heightLoss<110&&matchMedia('(pointer:coarse)').matches;
       const raise=heightLoss>110?heightLoss:pending?Math.min(310,stableHeight*.40):0;
       stage.toggleAttribute('data-garden-ime',raise>0);
+      // The predictive dock lift is not evidence that the keyboard is visible.
+      stage.toggleAttribute('data-garden-ime-visible',heightLoss>110);
       stage.style.setProperty('--garden-ime-rise',raise+'px');
       stage.style.setProperty('--garden-viewport-top',(raise>0?Math.max(0,top):0)+'px');
       if(focused&&window.scrollY)window.scrollTo(0,0);
@@ -209,6 +211,14 @@ if(params.get('call')!=='1'&&!params.has('scenario')&&!params.has('practice')&&!
     vv?.addEventListener('resize',fitViewport);vv?.addEventListener('scroll',fitViewport);
     window.addEventListener('resize',fitViewport);window.addEventListener('pageshow',fitViewport);
     field.addEventListener('focus',fitViewport);field.addEventListener('blur',afterBlur);
+    // Do not move the send button between pointer-down and click as the input blurs.
+    // Preserve the native click handler: one click means one message, including keyboard activation.
+    send.addEventListener('pointerdown',event=>{
+      if(event.button===0&&document.activeElement===field&&field.value.trim())event.preventDefault();
+    });
+    send.addEventListener('mousedown',event=>{
+      if(event.button===0&&document.activeElement===field&&field.value.trim())event.preventDefault();
+    });
     let rig;
     const theme=()=>{
       const mode=stage.dataset.theme==='day'?'day':'night';

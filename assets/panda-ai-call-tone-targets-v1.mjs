@@ -386,6 +386,14 @@ export function classifyCallTone(syllable,index,count){
  const alternatives=[1,2,3,4].filter(t=>t!==expected).map(distance).sort((a,b)=>a-b);
  const bestAlternative=alternatives[0];
  if(targetDistance<=1.15)return 'ok';
+ // A final third tone can remain low/falling without a full rise. Centered
+ // pitch shapes do not contain register evidence to distinguish 3 from 4.
+ if(expected===3&&values.every((v,i)=>i===0||v<=values[i-1]+.25))return 'uncertain';
+ // A canonical falling/rising contour is ~2.28 semitones RMS from a flat
+ // first-tone shape. The generic 2.8 threshold misses that clear contrast.
+ // This is a contour candidate, not evidence of correct syllable alignment.
+ const monotonic=values.every((v,i)=>i===0||v<=values[i-1]+.25)||values.every((v,i)=>i===0||v>=values[i-1]-.25);
+ if(expected===1&&amplitude>=5&&monotonic&&targetDistance>=2&&bestAlternative<=1.15&&targetDistance-bestAlternative>=2)return 'error';
  if(targetDistance>=2.8&&bestAlternative<=1.15&&targetDistance-bestAlternative>=2.1)return 'error';
  return 'uncertain';
 }
@@ -403,15 +411,19 @@ export function callSyllableTrace(points,start,end){
  }
  return connected?trace:null;
 }
-export function callToneResult(target,analysis,{gradeEligible=false}={}){
+export function callToneResult(target,analysis,{gradeEligible=false,alignmentVerified=false}={}){
  const measured=analysis?.status==='candidate'&&analysis.syllables?.length===target.syllables.length&&analysis.syllables.every((x,i)=>x.token===target.syllables[i].han);
  const syllables=target.syllables.map((s,i)=>{
   const a=measured?analysis.syllables[i]:null;
   const shape=Array.isArray(a?.contour?.shape)?a.contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null;
   const trace=a?callSyllableTrace(analysis.points,a.start,a.end):null;
-  return {...s,guide:callToneGuide(s,i,target.syllables.length),grade:gradeEligible&&!target.composed?classifyCallTone({...s,shape},i,target.syllables.length):'uncertain',shape,trace};
+  const candidateGrade=!target.composed?classifyCallTone({...s,shape},i,target.syllables.length):'uncertain';
+  // Energy segmentation uses the expected token count; it does not verify phones.
+  // Only independently verified acoustic boundaries can authorize a red grade.
+  const verified=gradeEligible&&alignmentVerified&&analysis?.boundarySource==='external-acoustic';
+  return {...s,guide:callToneGuide(s,i,target.syllables.length),candidateGrade,grade:verified?candidateGrade:'uncertain',shape,trace};
  });
- return {status:syllables.some(s=>s.shape?.some(Number.isFinite)||s.trace?.length)?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:'estimated',canAffectProgress:false};
+ return {status:syllables.some(s=>s.shape?.some(Number.isFinite)||s.trace?.length)?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:alignmentVerified&&analysis?.boundarySource==='external-acoustic'?'verified':'estimated',boundarySource:analysis?.boundarySource??null,canAffectProgress:false};
 }
 
 // Compensate for quiet device gain, not pitch. Keep raw diagnostic level separate.
@@ -422,3 +434,19 @@ export function prepareCallToneAudio(samples){
  return {samples:gain===1?samples:Float32Array.from(samples,v=>v*gain),gain};
 }
 
+
+// ASR timestamps are token emission hints, not verified phoneme boundaries.
+export function callToneAnchors(evidence,target,recovery,duration){
+ const key=v=>String(v??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+ const raw=key(evidence?.text),zh=key(target);
+ const tokens=evidence?.tokens,ts=evidence?.timestamps,offset=evidence?.offset;
+ if(!raw||!zh||!Array.isArray(tokens)||!Array.isArray(ts)||tokens.length!==Array.from(zh).length||tokens.length!==ts.length||tokens.length>64||!Number.isFinite(offset)||offset<0||!Number.isFinite(duration)||duration<=0)return null;
+ if(tokens.some(t=>typeof t!=='string'||!(/^\p{Script=Han}$/u.test(t)))||tokens.join('')!==raw)return null;
+ if(raw!==zh){
+  const reviewed=new Map([['我式老式','我是老师'],['我式老师','我是老师'],['我是老式','我是老师'],['泥好','你好'],['拟好','你好'],['你号','你好']]);
+  if(recovery!=='recovered'||reviewed.get(raw)!==zh)return null;
+ }
+ const out=ts.map(t=>typeof t==='number'&&Number.isFinite(t)&&t>=0?Math.round((t+offset)*1e6)/1e6:NaN);
+ if(out.some((t,i)=>!Number.isFinite(t)||t>=duration||(i>0&&t-out[i-1]<.055)))return null;
+ return out;
+}

@@ -1,21 +1,22 @@
+import {resolveContextSpeech} from './panda-context-asr-v1.mjs';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {chooseReviewedAlternative,reviewedBeginnerReply,classifyStudyReason} from './panda-call-beginner-replies-v1.mjs?v=study-reasons-dec14';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=short-reply-dec14';
-import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v596';
+import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=context-timing-v1';
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=context-coverage-v2';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
 import {friendlyIntroduction,everydayMeaning} from './panda-everyday-meaning-v515.mjs?v=543';
-import {respondToNaturalStatement,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=563&rev=568';
+import {respondToNaturalStatement,respondToVisibleContext,dialogueContextFromQuestion,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=context-everyday-v1';
 import {clarificationLine} from './panda-clarification-map-v504.mjs?v=505';
 import {pickCoursePrompt,courseCoverage,coursePromptBank} from './panda-hsk1-questions-v281.mjs?v=409';
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=tone-capture-v596';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=context-coverage-v2';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=go-learned-hints-v2';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
@@ -866,6 +867,15 @@ function submit(raw){
   return;
  }
  const previous=state.history.at(-1);
+ // Real last question takes precedence over a stale topic flag, only in conversation.
+ if(!state.dayMode&&!state.fullAnswer&&((hsk2&&(hsk2.openChat||(entry.beginnerGreeting&&hsk2.id===101)))||(!hsk2&&state.mode==='nonstop'))&&previous?.who==='panda'){
+  state.naturalAwaiting=dialogueContextFromQuestion(previous.hanzi,state.naturalAwaiting);
+  const work=(state.confidence===null||state.confidence>=.65)?respondToVisibleContext(input,{previousPanda:previous.hanzi,awaiting:state.naturalAwaiting}):null;
+  if(work){
+   friendlyStage=null;state.naturalAwaiting=work.next;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
+   learner(input,work.spoken);say(work.reply,!!lookupPandaVoiceClip(work.reply.hanzi));note(work.message);return;
+  }
+ }
  // Both visible chat modes accept reviewed independent everyday statements.
  // Keep graded exercises and the My Day scenario on their own validators.
  if(!state.dayMode&&(state.mode==='short'||state.mode==='nonstop')&&
@@ -1369,9 +1379,9 @@ async function startLocalCallVoice(auto=false,handsFree=false){
   note(sharedStream&&!reserveLoaded?'Фраза записана. Загружаю распознавание…':'Распознаю фразу…');
   const refineVoice=sharedStream&&!(singlePassTone&&wasWarm)?callTone?.previewRecording?.(blob):null;
   if(!refineVoice&&auto&&!wasWarm&&blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});
-   let text='',timer,limitHit=false,asrFailed=false;
+   let text='',timer,limitHit=false,asrFailed=false,asrTiming=null;
    try{
-    text=await Promise.race([model.then(ok=>ok?transcribeBeginnerReserve(blob,{trimShortReply}):''),new Promise(resolve=>{timer=setTimeout(()=>{limitHit=true;resolve('')},sharedStream?(wasWarm?5200:9000):18000)})]);
+    text=await Promise.race([model.then(ok=>ok?transcribeBeginnerReserve(blob,{trimShortReply,onEvidence:e=>{asrTiming=e;}}):''),new Promise(resolve=>{timer=setTimeout(()=>{limitHit=true;resolve('')},sharedStream?(wasWarm?5200:9000):18000)})]);
    }catch{asrFailed=true;}finally{clearTimeout(timer)}
    if(localCallTask!==session)return;
    localCallTask=null;
@@ -1388,14 +1398,23 @@ async function startLocalCallVoice(auto=false,handsFree=false){
     else showMicRecovery('Резерв не распознал слова. Попробуй ещё раз или выбери «Написать».');
     return;
    }
-   if(refineVoice)refineVoice(text);else callTone?.fromRecording(blob,text);
+   const previous=state.history.at(-1);
+   const contextual=resolveContextSpeech(text,{previous:previous?.who==='panda'?previous.hanzi:(!previous?state.prompt?.line?.hanzi:'')});
+   text=contextual.text;
+   if(contextual.status==='uncertain'){
+    callTone?.fromRecording(blob,'',{rawOnly:true});
+    if(!recoverContinuousVoice('empty'))note('Не удалось надёжно понять фразу. Повтори или напиши ответ.');
+    return;
+   }
+   const toneOptions={asrTiming,recovery:contextual.status};
+   if(refineVoice)refineVoice(text,toneOptions);else callTone?.fromRecording(blob,text,toneOptions);
   state.confidence=null;
-  state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
+  state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,rawText:contextual.raw,recovery:contextual.status,confidence:null,contentVerified:false,toneVerified:false};
   callSpeechLast=text;clearVoiceHelp();
   if(openWithoutConfirm){
    callSpeechDraft=null;if(sharedStream||/\p{Script=Han}/u.test(text))voiceTurn++;
    diagnostic.emit('dialog_submit','ui');
-   try{submit(text);}catch{
+   try{submit(text);if(contextual.status==='recovered')note('Распознано: '+contextual.raw+' → по контексту: '+text+'. Тоны пока не оценены.');}catch{
     diagnostic.emit('dialog_failure','ui',undefined,'failed');
     // The ASR task has already ended. Do not silently swallow a dialogue error.
     if(callConnected){if(callIntro==='transition')callIntro='answer';clearTimeout(introTimer);voiceTurn++;note('Ответ распознан, но диалог не смог продолжиться. Повтори ответ или начни звонок заново.');}
@@ -1539,10 +1558,14 @@ async function startRecognition(skipTone=false,handsFree=false){
    const guidedAlternative=callPilot&&!noviceCall&&(activeLesson||state.dayMode)&&top&&!compatible(top)
     ?chooseReviewedAlternative(result,t=>compatible(t)&&!!matchCourseHint(activeLesson?.hanzi||state.prompt?.line?.hanzi,t,lessonCall.level))
     :null;
-    const selected=beginnerSpeechCandidate(result,greetingContext)
+    let selected=beginnerSpeechCandidate(result,greetingContext)
       ||(noviceCall?chooseReviewedAlternative(result,isExpectedNoviceReply):guidedAlternative)
       ||selectPandaSpeech563(result,freeConversation);
-    const text=openWithoutConfirm?String(top).trim().slice(0,160):selected.text;
+    const prior=state.history.at(-1);
+    const contextual=resolveContextSpeech(top,{previous:prior?.who==='panda'?prior.hanzi:(!prior?state.prompt?.line?.hanzi:''),confidence:result[0]?.confidence>0?result[0].confidence:null});
+    if(contextual.status==='uncertain'){offerDraft(contextual.raw,null,contextual.raw);return;}
+    if(contextual.status==='recovered')selected={...selected,text:contextual.text,original:contextual.raw,confidence:null,recovered:true,exactGreeting:false};
+    const text=contextual.status==='recovered'?contextual.text:openWithoutConfirm?String(top).trim().slice(0,160):selected.text;
     const expected=isExpectedNoviceReply(text);
   if(!text){fail('Браузер вернул пустой ответ. Попробуй ещё раз в Chrome или напиши фразу.');return}
   diagnostic.emit('asr_result','browser',diagnostic.elapsed(diagnosticSpeechEnd));
@@ -1576,7 +1599,7 @@ async function startRecognition(skipTone=false,handsFree=false){
     correctionHanzi:kind==='content-error'?correctionHanzi:null,
     contentVerified:false,toneVerified:false
   };
-  if(!openWithoutConfirm&&selected.recovered)note('Браузер распознал: '+selected.original+'. Панда предположила: '+text+'. Тоны не оценивались.');
+  if(selected.recovered)note('Браузер распознал: '+selected.original+'. Панда предположила: '+text+'. Тоны не оценивались.');
    else if(!openWithoutConfirm&&kind==='uncertain')note('Распознано неуверенно. Проверь текст и повтори при необходимости.');
   state.confidence=null;
  };

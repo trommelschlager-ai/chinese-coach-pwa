@@ -35,7 +35,7 @@ self.onmessage=({data})=>{
   stream.acceptWaveform(sampleRate,new Float32Array(Math.round(sampleRate*.6)));
   stream.inputFinished();drain();
   const r=recognizer.getResult(stream);
-  self.postMessage({type:'result',id,text:String(r?.text||'').replace(/\s+/gu,''),decodeMs:Math.round(performance.now()-start)});
+  self.postMessage({type:'result',id,text:String(r?.text||'').replace(/\s+/gu,''),tokens:Array.isArray(r?.tokens)?r.tokens:null,timestamps:Array.isArray(r?.timestamps)?r.timestamps:null,decodeMs:Math.round(performance.now()-start)});
  }catch{self.postMessage({type:'error',id,code:'asr-sherpa-decode'});}
  finally{try{stream?.free();}catch{}}
 };

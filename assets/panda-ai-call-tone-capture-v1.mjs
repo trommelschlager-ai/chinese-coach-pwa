@@ -1,4 +1,4 @@
-import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v596';
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=context-coverage-v2';
 // Only temporary local audio, after existing speech consent. Never upload or
 // persist it. Tone hints are display-only and never decide whether an answer passes.
 export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
@@ -34,7 +34,7 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
    publish('recording');return true;
   }catch{clearTimeout(timeout);if(active===s){cancelCapture();publish('unavailable',{reason:'capture-unavailable'})}return false}
  }
- async function analyze(blob,id,target,referenceOnly=false,manual=false,gradeEligible=false){
+ async function analyze(blob,id,target,referenceOnly=false,manual=false,gradeEligible=false,asrTiming=null,recovery='unchanged'){
   let context=null;
   try{
    if(!blob.size)throw Error('empty-recording');
@@ -47,7 +47,7 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
    // Record actual signal characteristics for diagnosis only. No grade from volume.
    let peak=0,sum=0;for(const sample of samples){peak=Math.max(peak,Math.abs(sample));sum+=sample*sample;}
    const signal={duration:Math.round(decoded.duration*10)/10,peakDb:Math.round(20*Math.log10(Math.max(peak,1e-8))),rmsDb:Math.round(10*Math.log10(Math.max(sum/samples.length,1e-16)))};
-   worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=tone-course-v596',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./panda-ai-call-tone-worker-v1.mjs?v=context-coverage-v2',import.meta.url),{type:'module'});
    const job=worker;
    const complete=(data)=>{
     if(worker!==job)return;
@@ -61,14 +61,14 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
     publish(data?.status==='measured'||pitch.length?'measured':'unavailable',{
      phrase:target.zh,syllables:Array.isArray(data?.syllables)?data.syllables:[],pitch,
      reason:data?.status==='measured'?null:data?.reason||'worker-error',
-     voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',referenceOnly,manual
+     voicedFrames:data?.voicedFrames??0,signal:{...signal,gain:data?.gain??1},boundaries:'estimated',boundarySource:data?.boundarySource??null,referenceOnly,manual
     });
    };
    await new Promise(resolve=>{
     resolveWorker=resolve;
     job.onmessage=e=>complete(e.data);job.onerror=()=>complete({reason:'worker-error'});
     workerTimer=setTimeout(()=>complete({reason:'worker-timeout'}),target.rawOnly?5500:20000);
-    job.postMessage({text:target.zh,rawOnly:target.rawOnly===true,gradeEligible,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
+    job.postMessage({text:target.zh,rawOnly:target.rawOnly===true,gradeEligible,asrTiming,recovery,sampleRate:decoded.sampleRate,samples},[samples.buffer]);
    });
   }catch{if(id===seq&&enabled)publish('unavailable',{phrase:target.zh,reason:'decode-or-worker',manual,referenceOnly})}
   finally{if(context)try{await context.close()}catch{}}
@@ -88,7 +88,7 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
   rec.onstop=()=>{clearTimeout(stopTimer);if(s.discard||seq!==s.id||!enabled){s.chunks=[];return}const blob=new Blob(s.chunks,{type:rec.mimeType});s.chunks=[];analyze(blob,s.id,target,referenceOnly,manual,gradeEligible)};
   release(s);
  }
- function fromRecording(blob,text,{rawOnly=false,retainPitch=false}={}){
+ function fromRecording(blob,text,{rawOnly=false,retainPitch=false,asrTiming=null,recovery='unchanged'}={}){
   if(!enabled)return;
   const provisional=retainPitch&&result.pitch?.length?result.pitch:null;
   reset();
@@ -97,13 +97,13 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
   // Use the same clip as local recognition. The transcript still needs confirmation
   // and this visualization is never a pronunciation grade.
   publish('processing',{phrase:target.zh,referenceOnly:true,manual:false,...(provisional?{pitch:provisional,provisional:true}:{})});
-  return analyze(blob,seq,target,true,false);
+  return analyze(blob,seq,target,true,false,false,asrTiming,recovery);
  }
  function previewRecording(blob){
   if(!enabled||!blob?.size)return null;
   const finished=fromRecording(blob,'',{rawOnly:true});
   const ticket=seq;
-  return text=>{
+  return (text,options={})=>{
    const target=callToneTarget(text,{fallback:true});
    if(!target?.zh)return;
    Promise.resolve(finished).then(()=>{
@@ -112,7 +112,7 @@ export function createCallToneCapture({onChange=()=>{},gradeEnabled=false}={}){
      // This exact recording already has a measured whole-phrase contour.
      // Associate it with its transcript without running the worker again.
      publish(result.status,{...result,phrase:target.zh,referenceOnly:true});
-    }else fromRecording(blob,text,{retainPitch:true});
+    }else fromRecording(blob,text,{...options,retainPitch:true});
    });
   };
  }

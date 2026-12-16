@@ -32,7 +32,7 @@ function speechRegion(frames) {
 
 // A constrained partition of the expected prompt. It does not recognize phones.
 // Silence can separate two syllables, but silence alone cannot occupy a syllable.
-function partition(frames, region, step, count) {
+function partition(frames, region, step, count, anchors=null) {
   const {first, end, peak} = region;
   const width = end - first;
   const minimum = Math.ceil(MIN_SECONDS / step);
@@ -56,7 +56,11 @@ function partition(frames, region, step, count) {
         if (support < 1.5) continue;
         const durationPenalty = Math.log((cut - previous) / typicalWidth) ** 2;
         const massPenalty = Math.log(support / meanMass) ** 2;
-        const cost = costs[k - 1][previous] + boundaryEnergy + .30 * durationPenalty + .32 * massPenalty;
+        // Token emission can lag the actual syllable. Use only a soft penalty,
+        // never a forced boundary or independent pronunciation verification.
+        const hint=anchors&&k<count?anchors[k]/step-first:null;
+        const hintPenalty=hint===null?0:.22*Math.min(3,((cut-hint)/Math.max(6,typicalWidth*.6))**2);
+        const cost = costs[k - 1][previous] + boundaryEnergy + .30 * durationPenalty + .32 * massPenalty + hintPenalty;
         if (cost >= costs[k][cut]) continue;
         costs[k][cut] = cost;
         parents[k][cut] = previous;
@@ -104,7 +108,7 @@ function readAudio(buffer, tokens) {
   return {rate, samples};
 }
 
-export function analyzePrompt(buffer, tokens) {
+export function analyzePrompt(buffer, tokens,{anchors=null}={}) {
   const unavailable = status => ({status, syllables: [], points: [], grade: null});
   const audio = readAudio(buffer, tokens);
   if (!audio) return unavailable('unsupported-input');
@@ -112,10 +116,11 @@ export function analyzePrompt(buffer, tokens) {
   const {frames, step} = energyFrames(samples, rate);
   const region = speechRegion(frames);
   if (!region) return unavailable('insufficient-signal');
-  const intervals = partition(frames, region, step, tokens.length);
+  const hints=Array.isArray(anchors)&&anchors.length===tokens.length&&anchors.every((t,i)=>Number.isFinite(t)&&t>=Math.max(0,region.first*step-.25)&&t<region.end*step+.2&&(i===0||t>anchors[i-1]))?anchors:null;
+  const intervals = partition(frames, region, step, tokens.length,hints);
   const points = wordPitch(buffer);
   if (!intervals) return {...unavailable('insufficient-boundary-evidence'), points};
-  return measureSyllables(points, tokens, intervals, 'energy');
+  return measureSyllables(points, tokens, intervals, hints?'asr-timestamp-hint':'energy');
 }
 
 function measureSyllables(points, tokens, intervals, boundarySource) {

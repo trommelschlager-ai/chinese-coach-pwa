@@ -1,6 +1,6 @@
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=tone-course-v596';
+import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=context-coverage-v2';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
@@ -306,7 +306,7 @@ async function mount(){
   const selected=heardKey?(own||comparisonTarget(heard)):null;
   // A raw transcription must never replace a vetted reference with green-less
   // cards. Keep a known model alongside any unaligned voice trace.
-  const sample=selected||built||lastVerifiedGuide;
+  const sample=selected||(heardKey&&measured&&!currentResult?null:(built||lastVerifiedGuide));
   const sameText=!!(measured&&!result.provisional&&sample&&result.phrase&&replyKey(result.phrase)===replyKey(sample.zh));
   const measuredSyllables=sample?.syllables.map((s,i)=>{
    const x=result.syllables?.[i];
@@ -387,7 +387,9 @@ async function mount(){
   tonePanel.append(row);
   const status=active&&measured?'Последняя запись · сейчас слушаю новую фразу…':active?'Слушаю твою фразу…':result.status==='processing'?'Строю линию голоса…':partial?('Измерено '+measuredSyllables.filter(Boolean).length+' из '+measuredSyllables.length+' слогов'):matching?(result.referenceOnly?'Текст распознан неуверенно — тон не оценивается.':'Тоны не влияют на продолжение разговора.'):['unavailable','measured'].includes(result.status)?'Не удалось построить линию голоса для этой записи':'После записи появится синяя линия. При ненадёжном измерении ошибки нет.';
   if(separate)appendSeparate();if(practiceButton)tonePanel.append(practiceButton);if(!separate||partial)tonePanel.append(el('small','pgc-tone-inline-note',status));
-  if(measuredSyllables.some(Boolean))tonePanel.append(el('small','pgc-tone-inline-note',hasGaps?'Границы слогов приблизительные. Пропуски линии не измерены.':'Границы слогов приблизительные.'));
+  if(measuredSyllables.some(Boolean))tonePanel.append(el('small','pgc-tone-inline-note',result.boundaries==='verified'?'Границы слогов подтверждены.':result.boundarySource==='asr-timestamp-hint'?'Границы слогов приблизительные, уточнены метками распознавания.':hasGaps?'Границы слогов приблизительные. Пропуски линии не измерены.':'Границы слогов приблизительные.'));
+   const possible=measuredSyllables.filter(x=>x?.candidateGrade==='error'&&x.grade!=='error');
+   if(!active&&possible.length)tonePanel.append(el('small','pgc-tone-inline-note','Нужно уточнить тон: '+possible.map(x=>x.han+' ('+x.py+')').join(', ')+'. Это предварительный результат, не ошибка.'));
 
  }
  function renderTone(result,busy,heard='',prompt='',active=false){
