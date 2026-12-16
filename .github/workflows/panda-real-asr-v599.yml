@@ -1,0 +1,33 @@
+name: Panda real recorded speech recognition
+on:
+  push:
+    branches: [diagnostics/panda-qr-tester]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-asr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Capture genuine recorded Mandarin in Chromium and decode on-device
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          node scripts/dev-static.cjs --host 127.0.0.1 --port 4173 > /tmp/panda-asr-server.log 2>&1 &
+          trap 'kill $!' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/panda-voice-pilot.html -o /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/qa-panda-real-asr-v599.mjs

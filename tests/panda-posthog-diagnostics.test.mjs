@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createDiagnostics} from '../assets/panda-posthog-diagnostics-v1.mjs';
+import {isBeginnerGreeting} from '../assets/panda-ai-beginner-speech-v1.mjs';
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 test('disabled or missing configuration does not send',async()=>{
  let calls=0;const send=()=>{calls++};
@@ -81,7 +82,7 @@ test('first-call wellbeing response advances to recorded next question without w
  for(const input of ['我很好','很好','我很好，谢谢。']){
   const played=[],displayed=[],events=[],heard=[];
   const lines=[{panda:'你好！'},{panda:'你好吗？'},{panda:'你是学生吗？'}];
-  const ctx={normalize,callIntro:'answer',callConnected:true,introTimer:0,voiceTurn:0,
+  const ctx={normalize,isBeginnerGreeting,callIntro:'answer',callConnected:true,introTimer:0,voiceTurn:0,
    continuousFirstCall:true,noviceCall:true,lessonRound:null,lessonOpening:lines[0],conversation:{lines},state:{step:0},
    clearTimeout:()=>{},cancelFollowup:()=>{},stopRecognition:()=>{},stopAudio:()=>{},$:()=>({value:''}),
    note:()=>{},learner:x=>heard.push(x),say:x=>displayed.push(x.panda),play:x=>played.push(x.panda),
@@ -164,7 +165,7 @@ test('a learner may ask a reciprocal question at the initial wellbeing prompt',a
  for(const [input,expected] of [['你今天怎么样','我很好，谢谢！你呢？'],['你怎么样','我很好，谢谢！你呢？'],['爱好是什么','我的爱好是听音乐。'],['你的爱好是什么','我的爱好是听音乐。'],['您的爱好是什么','我的爱好是听音乐。'],['您怎么样','我很好，谢谢！你呢？'],['你学习中文吗','我每天学习中文。'],['你是老师吗','我是老师。'],['你好吗','我很好，谢谢！你呢？']]){
   assert.ok(lookupApprovedPandaVoice(expected),expected);
   const heard=[],spoken=[];
-  const ctx={normalize,recordedPandaAnswer,lookupPandaVoiceClip:lookupApprovedPandaVoice,callIntro:'answer',callConnected:true,continuousFirstCall:true,introTimer:0,voiceTurn:0,state:{mode:'short',turns:0,allowed:[1]},clearTimeout:()=>{},cancelFollowup:()=>{},stopRecognition:()=>{},stopAudio:()=>{},$:()=>({value:''}),note:()=>{},learner:x=>heard.push(x),say:(line,autoplay)=>spoken.push([line.hanzi,autoplay])};
+  const ctx={normalize,isBeginnerGreeting,recordedPandaAnswer,lookupPandaVoiceClip:lookupApprovedPandaVoice,callIntro:'answer',callConnected:true,continuousFirstCall:true,introTimer:0,voiceTurn:0,state:{mode:'short',turns:0,allowed:[1]},clearTimeout:()=>{},cancelFollowup:()=>{},stopRecognition:()=>{},stopAudio:()=>{},$:()=>({value:''}),note:()=>{},learner:x=>heard.push(x),say:(line,autoplay)=>spoken.push([line.hanzi,autoplay])};
   vm.runInNewContext(intro+'\n'+submit+'\nsubmit('+JSON.stringify(input)+')',ctx);
   assert.equal(ctx.callIntro,'');assert.equal(ctx.state.mode,'nonstop');assert.equal(ctx.voiceTurn,1);
   assert.deepEqual(heard,[input]);assert.deepEqual(spoken,[[expected,true]]);
@@ -397,5 +398,18 @@ test('pitch drawing stays within its own band and preserves gaps',async()=>{
   const coords=[...svg.d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(m=>Number(m[2]));
   assert.ok(coords.every(y=>Math.abs(y-base)<=6.8));
   if(Array.isArray(values[0]))assert.equal((svg.d.match(/M/g)||[]).length,2);
+ }
+});
+
+
+test('recognized greetings at wellbeing prompt receive a greeting-aware continuation',async()=>{
+ const fs=await import('node:fs'),vm=await import('node:vm');
+ const source=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ const submit=source.slice(source.indexOf('function submit(raw){'),source.indexOf(' if(lessonRound){submitLessonRound(input);return;}',source.indexOf('function submit(raw){')))+'\n}';
+ for(const input of ['你好','您好','你好呀']){
+  const heard=[],notes=[];let asked=0;
+  const ctx={isBeginnerGreeting,callIntro:'answer',voiceTurn:0,state:{},cancelFollowup:()=>{},stopRecognition:()=>{},stopAudio:()=>{},$:()=>({value:''}),learner:x=>heard.push(x),askWellbeing:()=>asked++,note:x=>notes.push(x)};
+  vm.runInNewContext(submit+'\nsubmit('+JSON.stringify(input)+')',ctx);
+  assert.equal(asked,1);assert.equal(ctx.voiceTurn,1);assert.deepEqual(heard,[input]);assert.match(notes[0],/Приветствие понято/);
  }
 });
