@@ -131,3 +131,10 @@ export function lessonCallQuestions(route){
 export const acceptsLessonReply=(question,input)=>!!question&&(key(input)===key(question.example.zh)||question.accept.test(key(input))||!!matchCourseHint(question.hanzi,input,question.level));
 export const isLessonCallQuestion=(prompt,speech)=>key(prompt?.hanzi)===key(speech);
 
+// An interim browser result is weaker than a final transcript. Use only
+// already reviewed, complete replies for this exact guided question.
+export function acceptsGuidedInterimReply(question,input){
+ const text=key(input);
+ if(!question||!/^\p{Script=Han}{2,40}$/u.test(text)||text===key(question.hanzi))return false;
+ return text===key(question.example.zh)||!!matchCourseHint(question.hanzi,input,question.level);
+}

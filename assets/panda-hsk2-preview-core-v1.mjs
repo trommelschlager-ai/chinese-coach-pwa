@@ -2,7 +2,7 @@ import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
-import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
+import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-interim-dec16';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=feedback-mic-1';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=green-reference-dec13';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
@@ -1224,14 +1224,12 @@ async function startRecognition(skipTone=false,handsFree=false){
   }
   return true;
  };
- // Chrome can end without a final result even after delivering a complete
- // short weather reply. Recover only this reviewed answer in its own prompt.
- const finishColdInterim=()=>{
+ // Wait for the real final transcript first. On timeout, do not throw
+ // away a complete reviewed reply that the browser already transcribed.
+ const finishGuidedInterim=()=>{
   const q=lessonQuestion(), text=String(interim||'').trim();
   if(!valid()||heard||failed||!openWithoutConfirm||callIntro||!heardSpeech||
-   lessonCall?.level!==1||lessonCall.lesson!==7||
-   !isLessonCallQuestion(q,'今天天气怎么样？')||
-   !/^(?:今天)?(?:天气)?很冷$/u.test(normalize(text))||!acceptsLessonReply(q,text))return false;
+   !acceptsGuidedInterimReply(q,text))return false;
   heard=true;
   if(toneCaptureStarted)callTone?.finish(text,null);
   stopRecognition();
@@ -1268,7 +1266,7 @@ async function startRecognition(skipTone=false,handsFree=false){
   try{r.stop()}catch{fail(callPilot?emptyCall():'Не удалось завершить распознавание.');return}
   if(!valid()||heard)return;
   clearTimeout(recognitionEndTimer);
-  recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard&&!finishColdInterim())fail(callPilot?emptyCall():'Не получен окончательный текст. Попробуй ещё раз.')},androidCall||noviceCall?3300:callPilot?1700:3000);
+  recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard&&!finishGuidedInterim())fail(callPilot?emptyCall():'Не получен окончательный текст. Попробуй ещё раз.')},androidCall||noviceCall?3300:callPilot?1700:3000);
  };
  hideMicRecovery();updateMic();note('Подключаю микрофон…');
  r.onstart=()=>{
@@ -1372,7 +1370,7 @@ async function startRecognition(skipTone=false,handsFree=false){
   // A late Android final result can arrive after nomatch/end. Do not
   // overwrite the still-useful interim or abort a genuinely pending final.
   clearTimeout(recognitionEndTimer);
-  recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard&&!failed&&!finishColdInterim())fail(callPilot?emptyCall():started?'Распознавание завершилось без результата. Попробуй Chrome или текст.':'Браузер не подключил службу распознавания. Открой ссылку напрямую в Chrome.')},androidCall?2600:noviceCall?2600:callPilot?900:1200);
+  recognitionEndTimer=setTimeout(()=>{if(valid()&&!heard&&!failed&&!finishGuidedInterim())fail(callPilot?emptyCall():started?'Распознавание завершилось без результата. Попробуй Chrome или текст.':'Браузер не подключил службу распознавания. Открой ссылку напрямую в Chrome.')},androidCall?2600:noviceCall?2600:callPilot?900:1200);
  };
  r.onnomatch=()=>{if(valid()&&!heard){if(androidCall&&(heardSpeech||audioStarted))deferEnd();else fail('Речь не распознана. Попробуй ещё раз или напиши ответ по-китайски.',true);}};
  r.onend=deferEnd;
