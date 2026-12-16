@@ -32,3 +32,27 @@ test('reviewed greeting after wellbeing question and teacher reply to student qu
  assert.equal(resolveContextSpeech('我式老式',{previous:'你是学生吗？'}).text,'我是老师');
  assert.equal(resolveContextSpeech('不是',{previous:'你是学生吗？'}).text,'不是');
 });
+
+const study='你学习中文吗？';
+test('observed Android transcript recovers in the matching question only, without grading',()=>{
+ assert.deepEqual(resolveContextSpeech('我学习中问',{previous:study}),{
+  raw:'我学习中问',text:'我学习中文',status:'recovered',toneVerified:false
+ });
+});
+test('same transcript is not inferred outside the exact question, or when typed',()=>{
+ for(const previous of ['', '你为什么学习中文？','你做什么工作？']){
+  const r=resolveContextSpeech('我学习中问',{previous});
+  assert.equal(r.status,'uncertain');assert.equal(r.text,'我学习中问');
+ }
+ const typed=resolveContextSpeech('我学习中问',{previous:study,source:'text'});
+ assert.equal(typed.status,'unchanged');assert.equal(typed.text,'我学习中问');
+});
+test('negative, clean and unrelated study answers keep their exact text',()=>{
+ for(const raw of ['我不学习中文','我不学习中问','我学习中文','我学习英文','我学习中文吗']){
+  const r=resolveContextSpeech(raw,{previous:study});assert.equal(r.status,'unchanged');assert.equal(r.text,raw);
+ }
+});
+test('high-confidence conflicting study transcript is not silently rewritten',()=>{
+ const r=resolveContextSpeech('我学习中问',{previous:study,confidence:.95});
+ assert.equal(r.status,'uncertain');assert.equal(r.text,'我学习中问');
+});
