@@ -1,8 +1,8 @@
-import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
-import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=weather-tones-dec16';
+import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
+import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=hsk1-tone-bank-dec16';
+import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=hsk1-tone-bank-dec16';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
-import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=go-learned-hints-v2';
+import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=hsk1-tone-bank-dec16';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
 import {applyApprovedCallLayout,focusCallComposer} from './panda-ai-call-reference-v3.mjs?v=go-call-start-dec13';
 const params=new URLSearchParams(location.search);
@@ -645,7 +645,3 @@ async function mount(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseListening();ringer.stop();}else if(root.dataset.phase==='incoming'&&!ringer.isActive())beginRinging()});
  window.addEventListener('pagehide',()=>{pauseListening();clearTimeout(acceptTimer);clearInterval(timer);ringer.stop();bridge()?.callPilot?.hangup()},{once:true});
 }
-
-
-
-
