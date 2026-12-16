@@ -26,3 +26,9 @@ for(const [name,raw,previous,text,status,source='speech'] of cases)test(name,()=
 test('high confidence contradictory transcription remains uncertain',()=>{
  const r=resolveContextSpeech('我式老式',{previous:job,confidence:.95});assert.equal(r.status,'uncertain');assert.equal(r.text,'我式老式');
 });
+
+test('reviewed greeting after wellbeing question and teacher reply to student question',()=>{
+ assert.equal(resolveContextSpeech('泥好',{previous:'你好吗？'}).text,'你好');
+ assert.equal(resolveContextSpeech('我式老式',{previous:'你是学生吗？'}).text,'我是老师');
+ assert.equal(resolveContextSpeech('不是',{previous:'你是学生吗？'}).text,'不是');
+});

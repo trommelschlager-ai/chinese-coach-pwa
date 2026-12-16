@@ -1,5 +1,5 @@
 {
-  "version": 598,
+  "version": 599,
   "bytes": 105515646,
   "files": [
     "./assets/panda-go-companion-v231.js?v=weather-audit-1",
@@ -4352,6 +4352,11 @@
     "./assets/panda-ai-call-tone-capture-v1.mjs?v=context-coverage-v2",
     "./assets/panda-ai-call-pilot-v1.mjs?v=598",
     "./assets/panda-hsk2-preview-core-v1.mjs?v=598",
-    "./assets/panda-tone-research-dec11-consensus.mjs"
+    "./assets/panda-tone-research-dec11-consensus.mjs",
+    "./assets/panda-ai-beginner-speech-v1.mjs?v=asr-599",
+    "./assets/panda-hsk2-preview-core-v1.mjs?v=599",
+    "./assets/panda-ai-call-pilot-v1.mjs?v=599",
+    "./assets/panda-hsk2-preview-core-v1-phrase-preview-dec13.mjs?v=chat-personal-phrases-8",
+    "./assets/panda-context-asr-v1.mjs?v=599"
   ]
 }

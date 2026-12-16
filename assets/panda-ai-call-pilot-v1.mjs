@@ -535,7 +535,7 @@ async function mount(){
   const micOn=handsFree&&pilot.holdingMic?.();
   q('.pgc-speak').disabled=!micOn&&(!!introSpeaking||speaking||micStarting||cs.done||pilot.localProcessing?.()||(!snap.active&&pilot.tone?.()?.status==='recording'));
   q('.pgc-speak').classList.toggle('recording',!!micOn||snap.active);
-  q('.pgc-speak span').textContent=micOn||snap.active?'Стоп':'Говорить';q('.pgc-speak').setAttribute('aria-label',micOn?'Выключить микрофон':snap.active?'Остановить запись':'Говорить');
+  q('.pgc-speak span').textContent=snap.active?'Стоп':'Говорить';q('.pgc-speak').setAttribute('aria-label',micOn&&snap.active?'Закончить фразу, не выключая микрофон':snap.active?'Остановить запись':'Говорить');
   q('.pgc-repeat').disabled=(!snap.audioAvailable&&!cs.dynamicVoice)||cs.voiceBusy;
   q('.pgc-speed span').textContent='Скорость '+String(rate)+'×';q('.pgc-speed').setAttribute('aria-label','Скорость '+rate+'×');
   const voice=q('.pgc-voice-transcript'),heard=pilot.speechLast?.()||'';
@@ -584,7 +584,13 @@ async function mount(){
  q('.pgc-answer').onclick=startConversation;
  function closeComposer(){const details=q('.pgc-text');details.querySelector('input').blur();details.open=false;}
  q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>{if(manualEntry&&!started){startConversation();return;}if(!accepted)return;closeComposer();
-  if(handsFree){pauseListening();refresh();return;}
+  if(handsFree){
+   const p=bridge()?.callPilot;
+   if(p?.voiceHelp?.()){if(p.retryVoice?.())pendingListen=true;}
+   else if(bridge()?.snapshot().active&&p?.canFinishVoice?.())p.finishVoice();
+   else if(!bridge()?.snapshot().active&&!p?.localProcessing?.())pendingListen=true;
+   refresh();return;
+  }
   if(standardCourse&&bridge()?.callPilot?.canHoldMic?.()){startHeldMic();return;}
   clearTimeout(listenTimer);listenTimer=0;pendingListen=false;bridge()?.mic(false);};
  q('.pgc-text summary').addEventListener('click',e=>{if(bridge()?.snapshot().active||bridge()?.callPilot?.tone?.()?.status==='recording'){e.preventDefault();}});

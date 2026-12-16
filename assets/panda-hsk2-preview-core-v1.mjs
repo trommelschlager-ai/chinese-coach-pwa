@@ -1,10 +1,10 @@
-import {resolveContextSpeech} from './panda-context-asr-v1.mjs';
+import {resolveContextSpeech} from './panda-context-asr-v1.mjs?v=599';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 import {chooseReviewedAlternative,reviewedBeginnerReply,classifyStudyReason} from './panda-call-beginner-replies-v1.mjs?v=study-reasons-dec14';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=go-learned-hints-v2';
-import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=context-timing-v1';
+import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=asr-599';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=context-coverage-v2';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
@@ -723,6 +723,10 @@ function submit(raw){
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
  if(callIntro){
   if(callIntro!=='answer')return;
+  // A greeting is valid social speech, not a wrong answer about wellbeing.
+  if(isBeginnerGreeting(input)){
+   learner(input,null);voiceTurn++;askWellbeing();note('Приветствие понято. Как у тебя дела?');return;
+  }
   if(continuousFirstCall&&!wellbeingReply(input)&&answerFirstCallQuestion(input))return;
   learner(input,null);
   if(!wellbeingReply(input)){
@@ -1356,7 +1360,7 @@ async function startLocalCallVoice(auto=false,handsFree=false){
  const diagnosticStart=diagnostic.mark();diagnostic.emit('mic_start','local');
  const session={ready:false,startedAt:0,capture:recordBeginnerReserve({sharedStream,sharedContext:sharedStream?heldMic.context:null,voiceFloor:sharedStream&&androidCall ? .003 : .007,autoStop:auto||handsFree,endSilenceMs:auto||handsFree?850:1400})};localCallTask=session;
  const wasWarm=reserveLoaded;
- const trimShortReply=continuousFirstCall&&(callIntro==='answer'||['你好吗','你今天好吗','你今天怎么样','你呢'].includes(normalize(current()?.hanzi||current()?.panda)));
+ const trimShortReply=continuousFirstCall;
  let modelPhase=reserveLoaded?'ready':'loading';
  const model=auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;modelPhase='ready';return true;},()=>{modelPhase='failed';return false;}):Promise.resolve(true);
  try{
@@ -1387,6 +1391,8 @@ async function startLocalCallVoice(auto=false,handsFree=false){
    localCallTask=null;
     diagnostic.emit(text?'asr_result':'asr_failure','local',diagnostic.elapsed(diagnosticSpeechEnd),text?undefined:limitHit?'timeout':asrFailed?'failed':'empty');
    if(!text){
+    callSpeechLast='';
+    if(blob?.size&&!refineVoice)callTone?.fromRecording(blob,'',{rawOnly:true});
     if(sharedStream&&micAlive(heldMic)){
      if(modelPhase==='ready'&&!asrFailed&&recoverContinuousVoice(limitHit?'timeout':'empty'))return;
      if(modelPhase==='failed'||asrFailed)heldVoiceFailure('failed');
@@ -1402,8 +1408,9 @@ async function startLocalCallVoice(auto=false,handsFree=false){
    const contextual=resolveContextSpeech(text,{previous:previous?.who==='panda'?previous.hanzi:(!previous?state.prompt?.line?.hanzi:'')});
    text=contextual.text;
    if(contextual.status==='uncertain'){
+    callSpeechLast='';
     callTone?.fromRecording(blob,'',{rawOnly:true});
-    if(!recoverContinuousVoice('empty'))note('Не удалось надёжно понять фразу. Повтори или напиши ответ.');
+    if(!recoverContinuousVoice('empty')){if(sharedStream&&micAlive(heldMic))heldVoiceFailure('empty');else note('Не удалось надёжно понять фразу. Повтори или напиши ответ.');}
     return;
    }
    const toneOptions={asrTiming,recovery:contextual.status};

@@ -41,20 +41,28 @@ export function trimShortReplySilence(samples,rate,{view=false}={}){
  if(end-start<rate*.3||samples.length-(end-start)<rate*.5)return samples;
  return view?samples.subarray(start,end):samples.slice(start,end);
 }
+// Normalize only the ASR copy, after rejecting genuinely silent recordings.
+// Original PCM remains unchanged for tone analysis and timestamps.
+export function prepareBeginnerAsrInput(samples,rate,{trimShortReply=false}={}){
+ const view=trimShortReply?trimShortReplySilence(samples,rate,{view:true}):samples;
+ let peak=0,energy=0;
+ for(const x of view){if(!Number.isFinite(x))return null;peak=Math.max(peak,Math.abs(x));energy+=x*x;}
+ if(!view.length||peak<.008||Math.sqrt(energy/view.length)<.0014)return null;
+ const gain=peak<.12?Math.min(8,.35/peak):1;
+ return {samples:gain===1?view:Float32Array.from(view,x=>x*gain),offset:(view.byteOffset-samples.byteOffset)/Float32Array.BYTES_PER_ELEMENT/rate,gain};
+}
 export async function transcribeBeginnerReserve(blob,{trimShortReply=false,onEvidence=null}={}){
  if(!engine||!blob?.size)return '';
  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!X)throw Error('offline-audio-unavailable');
  const decoded=await new X(1,1,16000).decodeAudioData(await blob.arrayBuffer());
  if(decoded.duration<.18||decoded.duration>12)return '';
- const samples=Float32Array.from(decoded.getChannelData(0));let energy=0,peak=0;
- for(const x of samples){energy+=x*x;peak=Math.max(peak,Math.abs(x))}
- // Reject digital silence and severely attenuated noise, not low-confidence pronunciation.
- if(Math.sqrt(energy/samples.length)<.0014||peak<.008)return '';
- const input=trimShortReply?trimShortReplySilence(samples,decoded.sampleRate,{view:true}):samples;
- const result=await engine.transcribeLocalChinese(input,decoded.sampleRate);
+ const samples=Float32Array.from(decoded.getChannelData(0));
+ const input=prepareBeginnerAsrInput(samples,decoded.sampleRate,{trimShortReply});
+ if(!input)return '';
+ const result=await engine.transcribeLocalChinese(input.samples,decoded.sampleRate);
  const text=localTranscript(result.text);
  if(text&&typeof onEvidence==='function'&&Array.isArray(result.tokens)&&Array.isArray(result.timestamps)){
-  onEvidence({text,tokens:result.tokens,timestamps:result.timestamps,offset:(input.byteOffset-samples.byteOffset)/Float32Array.BYTES_PER_ELEMENT/decoded.sampleRate});
+  onEvidence({text,tokens:result.tokens,timestamps:result.timestamps,offset:input.offset});
  }
  return text;
 }

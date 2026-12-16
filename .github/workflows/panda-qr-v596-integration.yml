@@ -1,5 +1,7 @@
 name: Panda QR v596 integration gate
 on:
+  push:
+    branches: [diagnostics/panda-qr-tester]
   pull_request:
     branches: [diagnostics/panda-qr-tester]
     types: [opened, synchronize, reopened, ready_for_review]
@@ -18,7 +20,7 @@ jobs:
           node-version: '22'
       - run: node --check assets/panda-hsk2-preview-core-v1.mjs
       - name: Context and tone logic regressions
-        run: node --test tests/panda-context-asr-v1.test.mjs tests/panda-call-tone-grading-v1.test.mjs tests/panda-call-tone-timestamps-v1.test.mjs tests/panda-work-visible-context-v1.test.mjs tests/panda-everyday-visible-context-v1.test.mjs
+        run: node --test tests/panda-context-asr-v1.test.mjs tests/panda-call-mic-recovery-v599.test.mjs tests/panda-call-tone-grading-v1.test.mjs tests/panda-call-tone-timestamps-v1.test.mjs tests/panda-work-visible-context-v1.test.mjs tests/panda-everyday-visible-context-v1.test.mjs
       - name: Install browser DOM test dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Work and everyday dialogue UI regressions
