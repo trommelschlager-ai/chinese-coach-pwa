@@ -514,3 +514,36 @@ test('continuous call responds to wellbeing according to meaning, including reci
  const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
  for(const r of verifyWellbeingTurn(core))assert.ok(r.ok,r.name);
 });
+
+
+function verifyConnectedDialogue(core){
+ const a=core.indexOf('const wellbeingReply='),b=core.indexOf('\n',a),s=core.indexOf('function clarifyFirstCall('),e=core.indexOf('function setMode(',s),w=core.indexOf('function handleFirstCallWellbeing('),z=core.indexOf('function submit(raw)',w);
+ const source=core.slice(a,b)+'\n'+core.slice(s,e)+core.slice(w,z);
+ const norm=x=>String(x??'').replace(/[\p{P}\s]/gu,'');
+ const q={hanzi:'你每天学中文吗？',lesson:1},why={hanzi:'你为什么学习中文？',lesson:1},study={hanzi:'你学习中文吗？',lesson:1},greet={hanzi:'晚上好！你好吗？',lesson:1},mood={hanzi:'你好吗？',lesson:1};
+ const state={mode:'nonstop',allowed:[1],lockedTopic:1,questions:[q.hanzi],callAskedQuestions:new Set([norm(q.hanzi),norm(mood.hanzi)]),prompt:{line:q},profile:{},discussed:new Set(),askedInTopic:0,turns:0,awaitQuestion:false,display:q};
+ const log=[],heard=[],lookup=x=>x?{src:'fixture'}:null;
+ const fn=new Function('state','normalize','continuousFirstCall','callConnected','lookupPandaVoiceClip','say','note','voiceTurn','current','learner','cancelFollowup','stopRecognition','stopAudio','conversation','curriculum','pickCoursePrompt','coursePromptBank','choosePracticePrompt','CONVERSATIONS','studyQuestion','studyWhyQuestion','studyDailyQuestion',source+'\nreturn {clarifyFirstCall,askNext,handleFirstCallWellbeing}')(
+ state,norm,true,true,lookup,line=>{state.display=line;log.push(line.hanzi);if(/[？?]$/.test(line.hanzi))state.callAskedQuestions.add(norm(line.hanzi));},()=>{},0,()=>state.display,x=>heard.push(x),()=>{},()=>{},()=>{},{id:1},[],()=>greet,()=>[greet,mood,q,why,study],()=>null,[],study,why,q);
+ const results=[];function step(name,run,check){let k=log.length;run();results.push({name,emitted:log.slice(k),ok:check(log.slice(k))});}
+ step('first clarification',()=>fn.clarifyFirstCall(q,''),x=>x.length===1&&x[0]===q.hanzi);
+ step('second unclear answer changes question without accepting it',()=>fn.clarifyFirstCall(q,''),x=>x.length===1&&x[0]===why.hanzi&&state.turns===0);
+ step('next distinct question',()=>fn.askNext('neutral'),x=>x.length===1&&x[0]===study.hanzi);
+ step('exhausted bank invites learner',()=>fn.askNext('neutral'),x=>x.length===1&&x[0]==='你想问什么？');
+ step('no repeated invitation',()=>fn.askNext('neutral'),x=>x.length===0);
+ step('positive wellbeing',()=>fn.handleFirstCallWellbeing('我也很好'),x=>x[0]==='太好了！你想聊什么？');
+ step('repeated positive wellbeing',()=>fn.handleFirstCallWellbeing('我今天也很好'),x=>x[0]==='太好了！');
+ step('negative wellbeing',()=>fn.handleFirstCallWellbeing('我不太好'),x=>x[0]==='怎么了？');
+ step('negative reciprocal question',()=>fn.handleFirstCallWellbeing('我不太好，你呢？'),x=>x.length===1&&x[0]==='我很好，谢谢！');
+ step('neutral reciprocal question',()=>fn.handleFirstCallWellbeing('我还好，你呢？'),x=>x.length===1&&x[0]==='我很好，谢谢！');
+ step('positive reciprocal question',()=>fn.handleFirstCallWellbeing('我很好，你呢？'),x=>x.length===1&&x[0]==='我也很好，谢谢！');
+ return results;
+}
+
+test('continuous conversation retains shared state and distinguishes reciprocal wellbeing',async()=>{
+ const fs=await import('node:fs');
+ const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ const {lookupApprovedPandaVoice}=await import('../assets/panda-approved-voice-registry-v516.mjs');
+ assert.ok(lookupApprovedPandaVoice('我很好，谢谢！'),'Existing exact approved recording required');
+ for(const r of verifyConnectedDialogue(core))assert.ok(r.ok,r.name);
+});
