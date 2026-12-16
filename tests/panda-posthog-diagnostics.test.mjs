@@ -480,3 +480,37 @@ test('continuous call does not recycle greetings or answered questions',async()=
  const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
  for(const r of verifyNoRestart(core))assert.ok(r.ok,r.name);
 });
+
+
+function verifyWellbeingTurn(core){
+ const start=core.indexOf('const wellbeingReply='),end=core.indexOf('\n',start),a=core.indexOf('function handleFirstCallWellbeing('),b=core.indexOf('function submit(raw)',a);
+ const norm=x=>String(x??'').replace(/[\p{P}\s]/gu,'');
+ const cases=[
+ ['我也很好','我很好，谢谢！你呢？','太好了！你想聊什么？'],
+ ['我也很好','你每天学中文吗？','太好了！你想聊什么？'],
+ ['我今天也很好','你好吗？','太好了！你想聊什么？'],
+ ['我非常好','你好吗？','太好了！你想聊什么？'],
+ ['我不太好','你好吗？','怎么了？'],
+ ['我也不好','你好吗？','怎么了？'],
+ ['我还好','你好吗？','好的。我们聊点别的吧！'],
+ ['我很好，你呢？','你好吗？','我也很好，谢谢！'],
+ ['好','你每天学中文吗？',null],
+ ['我学习中文','你好吗？',null],
+ ['你好吗？','你每天学中文吗？',null],
+ ['我也很好','你好吗？','太好了！',['太好了你想聊什么']]
+ ];
+ return cases.map(([input,prior,want,seen=[]])=>{
+  const heard=[],spoken=[],notes=[],state={mode:'nonstop',prompt:{line:{hanzi:prior}},turns:0,awaitQuestion:false,callAskedQuestions:new Set(seen)};
+  const raw=core.slice(start,end);
+  const code=raw+'\n'+(a>=0?core.slice(a,b):'function handleFirstCallWellbeing(){return false;}')+'\nreturn handleFirstCallWellbeing;';
+  const handler=new Function('normalize','continuousFirstCall','callConnected','state','current','lookupPandaVoiceClip','automaticCallQuestion','learner','say','note',code)(norm,true,true,state,()=>({hanzi:prior}),()=>({src:'approved.mp3'}),line=>!state.callAskedQuestions.has(norm(line.hanzi)),x=>heard.push(x),line=>spoken.push(line.hanzi),x=>notes.push(x));
+  const handled=handler(input);
+  return {name:input+' / '+prior+(seen.length?' (already asked)':''),ok:want?handled===true&&spoken[0]===want&&heard.length===1&&heard[0]===input&&state.turns===1:handled===false&&spoken.length===0&&heard.length===0};
+ });
+}
+
+test('continuous call responds to wellbeing according to meaning, including reciprocal 也',async()=>{
+ const fs=await import('node:fs');
+ const core=fs.readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
+ for(const r of verifyWellbeingTurn(core))assert.ok(r.ok,r.name);
+});
