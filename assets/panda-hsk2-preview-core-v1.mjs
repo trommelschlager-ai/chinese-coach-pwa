@@ -546,8 +546,11 @@ function askFirstCallContext(line){
 function clarifyFirstCall(prompt,message){
  if(!continuousFirstCall||!callConnected||state.mode!=='nonstop')return false;
  if(prompt&&/[？?]$/.test(prompt.hanzi||prompt.panda||'')&&(lookupPandaVoiceClip(prompt.hanzi||prompt.panda)||lookupPandaVoiceClip(prompt.audioKey))){
-  state.awaitQuestion=false;state.prompt={line:prompt};
-  say(prompt,true,null,'neutral');
+  const key=normalize(prompt.hanzi||prompt.panda);
+  const alreadyClarified=state.prompt?.clarified===true&&normalize(state.prompt.line?.hanzi||state.prompt.line?.panda)===key;
+  state.awaitQuestion=false;state.prompt={line:prompt,clarified:true};
+  if(alreadyClarified)voiceTurn++;
+  else say(prompt,true,null,'neutral');
  }else voiceTurn++;
  note(message||'Повтори фразу.');
  return true;
@@ -776,8 +779,7 @@ function submit(raw){
    state.turns++;
    if(!askFirstCallContext(studyDailyQuestion))askNext('neutral');
   }else{
-   say(studyWhyQuestion,true,null,'neutral');
-   note('Можно назвать любую причину, например 因为我喜欢中文, или сказать 我不知道. Тоны не оценивались.');
+   clarifyFirstCall(studyWhyQuestion,'Можно назвать любую причину, например 因为我喜欢中文, или сказать 我不知道. Тоны не оценивались.');
   }
   return;
  }
