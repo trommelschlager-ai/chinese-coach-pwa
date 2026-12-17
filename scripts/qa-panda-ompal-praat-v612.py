@@ -80,8 +80,8 @@ for row in manifest["rows"]:
     ac=sound.to_pitch_ac(time_step=.005,pitch_floor=65,pitch_ceiling=600)
     points=[{"t":float(x),"hz":float(y)} for x,y in zip(ac.xs(),ac.selected_array["frequency"]) if math.isfinite(y) and y>0]
     tracks.append({"id":row["id"],"points":points})
-assert sum(counts["correct"].values())==339
-assert sum(counts["incorrect"].values())==65
+assert sum(counts["correct"].values())==sum(l["verdict"]=="correct" for r in manifest["rows"] for l in r["labels"])
+assert sum(counts["incorrect"].values())==sum(l["verdict"]=="incorrect" for r in manifest["rows"] for l in r["labels"])
 Path("reports/panda-ompal-praat-tracks-v612.json").write_text(json.dumps({"tracks":tracks,"targetReasons":counts,"contextTargets":context_targets,"contextCounts":context_counts}))
 print("OMPAL_TARGET_REASONS "+json.dumps(counts))
 print("OMPAL_CONTEXT_TARGETS "+json.dumps(context_counts))
