@@ -1,0 +1,20 @@
+name: Panda ISE offline adapter validation
+on:
+  push:
+    branches:
+      - experiment/panda-tone-short-syllables-v612
+    paths:
+      - 'scripts/qa-panda-ise-xml-v612.py'
+      - '.github/workflows/panda-ise-offline-v612.yml'
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/qa-panda-ise-xml-v612.py -v
