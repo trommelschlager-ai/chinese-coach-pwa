@@ -1,8 +1,8 @@
-name: Panda independent OMPAL audio pilot
+name: Panda OMPAL speaker-disjoint validation
 on:
   push:
     branches:
-      - diagnostics/panda-tone-contrast-v612
+      - diagnostics/panda-tone-speaker-check-v612
     paths:
       - 'scripts/qa-panda-ompal-prepare-v612.py'
       - 'scripts/qa-panda-ompal-audio-v612.mjs'
@@ -14,7 +14,7 @@ permissions:
 jobs:
   pilot:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: panda-ompal-audio-v612
+          name: panda-ompal-speaker-check-v612
           path: |
             reports/panda-ompal-audio-v612.json
             reports/panda-ompal-praat-v612.json
