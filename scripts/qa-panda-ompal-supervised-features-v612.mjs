@@ -65,6 +65,8 @@ function features(points,n,s,index,count,t){
 }
 assert.equal(features([],null,{},0,1,1),null);
 const rows=[];
+const exclusionAudit=Object.fromEntries(['train','test'].map(split=>[split,Object.fromEntries(['correct','incorrect'].map(t=>[t,{}]))]));
+const byTarget=Object.fromEntries(['train','test'].map(split=>[split,{}]));
 for(const row of prepared.rows){
  assert.ok(['train','test'].includes(row.split));
  const paths=outputs.filter(p=>basename(p)===row.id+'.json');
@@ -74,9 +76,41 @@ for(const row of prepared.rows){
  for(const l of row.labels){
   const i=l.wordIndex,t=contextTargets.get(row.id)?.[i]??null,s=intervals?.[i];
   const n=s?nucleus(alignment,s.start,s.end):null;
-  rows.push({speaker:row.speaker,split:row.split,truth:l.verdict,target:t,features:s?features(points,n,s,i,row.tokens.length,t):null});
+  const vector=s?features(points,n,s,i,row.tokens.length,t):null;
+  let stage;
+  if(row.status!=='prepared')stage='input:'+ (row.reason??'unavailable');
+  else if(![1,2,3,4].includes(t))stage='target:unresolved';
+  else if(!s)stage='alignment:missing';
+  else if(!n)stage='nucleus:missing';
+  else if(vector)stage='usable';
+  else {
+   const voiced=points.filter(p=>p.t>=n.start&&p.t<n.end);
+   const span=voiced.length?voiced.at(-1).t-voiced[0].t:0;
+   const sh=shape(points,n.start,n.end);
+   stage=voiced.length<8?'pitch:too-few-frames':span<.05||span<(n.end-n.start)*.35?'pitch:short-span':!sh||!sh.every(Number.isFinite)?'pitch:incomplete-bins':'pitch:jump';
+  }
+  assert.equal(stage==='usable',vector!==null);
+  const audit=exclusionAudit[row.split][l.verdict];
+  audit[stage]=(audit[stage]??0)+1;
+  const bucket=byTarget[row.split][t??'unresolved']??={correct:{total:0,usable:0},incorrect:{total:0,usable:0}};
+  bucket[l.verdict].total++;if(vector)bucket[l.verdict].usable++;
+  rows.push({speaker:row.speaker,split:row.split,truth:l.verdict,target:t,features:vector});
  }
 }
 assert.equal(rows.length,prepared.rows.reduce((a,r)=>a+r.labels.length,0));
 writeFileSync('reports/panda-ompal-supervised-features-v612.json',JSON.stringify(rows));
+const ceilings={};
+for(const split of ['train','test']){
+ for(const truth of ['correct','incorrect']){
+  const labels=rows.filter(r=>r.split===split&&r.truth===truth);
+  assert.equal(Object.values(exclusionAudit[split][truth]).reduce((a,b)=>a+b,0),labels.length);
+  assert.equal(exclusionAudit[split][truth].usable??0,labels.filter(r=>r.features!==null).length);
+ }
+ const errors=rows.filter(r=>r.split===split&&r.truth==='incorrect');
+ const usable=errors.filter(r=>r.features!==null).length;
+ ceilings[split]={errors:errors.length,usableErrors:usable,maxPossibleRecall:errors.length?usable/errors.length:null};
+}
+const auditReport={exclusionAudit,byTarget,ceilings,canGrade:false,note:'Diagnostic only: original feature vector and selection unchanged. Maximum recall assumes perfect classification of every usable error; does not establish actual accuracy.'};
+console.log('SUPERVISED_EXCLUSION_AUDIT '+JSON.stringify(auditReport));
+writeFileSync('reports/panda-ompal-supervised-exclusions-v612.json',JSON.stringify(auditReport,null,2)+'\n');
 console.log('SUPERVISED_FEATURE_COUNTS '+JSON.stringify(Object.fromEntries(['train','test'].map(k=>[k,{labels:rows.filter(r=>r.split===k).length,usable:rows.filter(r=>r.split===k&&r.features).length}]))));
