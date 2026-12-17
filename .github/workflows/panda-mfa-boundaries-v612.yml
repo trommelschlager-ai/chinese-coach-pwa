@@ -9,6 +9,7 @@ on:
       - 'scripts/qa-panda-mfa-f0-v612.mjs'
       - 'scripts/qa-panda-mfa-praat-v612.mjs'
       - 'scripts/qa-panda-mfa-praat-v612.py'
+      - 'scripts/qa-panda-tone-release-gate-v612.mjs'
 permissions:
   contents: read
 jobs:
@@ -58,6 +59,8 @@ jobs:
           python -m pip install --disable-pip-version-check praat-parselmouth==0.4.7
           python scripts/qa-panda-mfa-praat-v612.py
           node scripts/qa-panda-mfa-praat-v612.mjs
+      - name: Verify research release gate (no learner data in CI)
+        run: node scripts/qa-panda-tone-release-gate-v612.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -66,6 +69,7 @@ jobs:
             reports/panda-mfa-alignment-v612.json
             reports/panda-mfa-f0-v612.json
             reports/panda-mfa-praat-v612.json
+            reports/panda-tone-release-gate-v612.json
             reports/panda-alignment-corpus-v612.json
           if-no-files-found: warn
           retention-days: 7
