@@ -1,0 +1,41 @@
+name: Panda fast pitch graph pilot
+on:
+  push:
+    branches: [experiment/panda-tone-short-syllables-v612]
+    paths:
+      - .github/workflows/panda-tone-fast-graph-v612.yml
+      - panda-tone-fast-graph-v612.html
+      - assets/panda-tone-fast-preview-v612*
+      - tests/panda-tone-fast-preview-v612.test.mjs
+      - scripts/qa-panda-tone-fast-preview-v612.mjs
+      - scripts/qa-panda-tone-fast-graph-browser-v612.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Plot safety and reference benchmark
+        run: |
+          node tests/panda-tone-fast-preview-v612.test.mjs
+          node scripts/qa-panda-tone-fast-preview-v612.mjs
+      - name: Headless mobile layout and audio test
+        run: |
+          npm install --prefix "$RUNNER_TEMP/panda-test" playwright@1.57.0
+          export PANDA_PLAYWRIGHT_PATH="$RUNNER_TEMP/panda-test/node_modules/playwright"
+          export PANDA_CHROME="$(command -v google-chrome || command -v chromium || true)"
+          if [ -z "$PANDA_CHROME" ]; then
+            "$RUNNER_TEMP/panda-test/node_modules/.bin/playwright" install chromium
+          fi
+          python3 -m http.server 8765 > /tmp/panda-graph-http.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          sleep 1
+          node scripts/qa-panda-tone-fast-graph-browser-v612.mjs
