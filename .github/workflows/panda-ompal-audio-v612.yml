@@ -12,6 +12,7 @@ on:
       - 'scripts/qa-panda-ompal-metadata-v612.mjs'
       - 'scripts/qa-panda-ompal-supervised-features-v612.mjs'
       - 'scripts/qa-panda-ompal-supervised-v612.py'
+      - 'scripts/qa-panda-ompal-calibration-v612.py'
 permissions:
   contents: read
 jobs:
@@ -60,10 +61,16 @@ jobs:
       - name: Fit and evaluate frozen models on disjoint speakers
         shell: bash -el {0}
         run: python scripts/qa-panda-ompal-supervised-v612.py
+      - name: Select correction threshold using training speakers only
+        shell: bash -el {0}
+        run: python scripts/qa-panda-ompal-calibration-v612.py reports/panda-ompal-supervised-features-v612.json reports/panda-ompal-calibration-v612.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: panda-ompal-supervised-v612
-          path: reports/panda-ompal-supervised-summary-v612.json
+          path: |
+            reports/panda-ompal-supervised-summary-v612.json
+            reports/panda-ompal-supervised-exclusions-v612.json
+            reports/panda-ompal-calibration-v612.json
           if-no-files-found: warn
           retention-days: 7
