@@ -99,14 +99,15 @@ const metrics=matrix=>{
  const graded=a.correct+a.incorrect+b.correct+b.incorrect;
  return {matrix,total:right+wrong,graded,coverage:graded/(right+wrong),accuracyAmongGraded:graded?(a.correct+b.incorrect)/graded:null,falseAcceptance:wrong?b.correct/wrong:null,falseRejection:right?a.incorrect/right:null,wrongDetected:wrong?b.incorrect/wrong:null};
 };
-assert.equal(totals.energy.correct.correct+totals.energy.correct.incorrect+totals.energy.correct.uncertain,339);
-assert.equal(totals.energy.incorrect.correct+totals.energy.incorrect.incorrect+totals.energy.incorrect.uncertain,65);
+const expectedCounts=Object.fromEntries(['correct','incorrect'].map(k=>[k,prepared.rows.flatMap(r=>r.labels).filter(l=>l.verdict===k).length]));
+assert.equal(totals.energy.correct.correct+totals.energy.correct.incorrect+totals.energy.correct.uncertain,expectedCounts.correct);
+assert.equal(totals.energy.incorrect.correct+totals.energy.incorrect.incorrect+totals.energy.incorrect.uncertain,expectedCounts.incorrect);
 for(const k of ['energy','mfa'])for(const truth of ['correct','incorrect']){
  const stages=stageCounts[k][truth],matrix=totals[k][truth];
  assert.equal(Object.values(stages).reduce((a,b)=>a+b,0),Object.values(matrix).reduce((a,b)=>a+b,0));
  assert.equal(stages['decision:correct']??0,matrix.correct);
  assert.equal(stages['decision:incorrect']??0,matrix.incorrect);
 }
-const summary={source:'OMPAL (Hsieh et al., Interspeech 2025, DOI 10.21437/Interspeech.2025-983), CC BY 4.0',selected:prepared.rows.length,processed,aligned,eligible,abstentionReasons:reasons,stageCounts,energy:metrics(totals.energy),mfa:metrics(totals.mfa),perTone:toneStats,canGrade:false,note:'Case-enriched 48-phrase pilot, not population accuracy. Expert tone acceptability is independent, but expected surface targets and automatic phonetic boundaries are unreviewed. Missing/ambiguous labels remain abstentions. No learner audio or per-speaker results exported.'};
+const summary={source:'OMPAL (Hsieh et al., Interspeech 2025, DOI 10.21437/Interspeech.2025-983), CC BY 4.0',selected:prepared.rows.length,processed,aligned,eligible,abstentionReasons:reasons,stageCounts,energy:metrics(totals.energy),mfa:metrics(totals.mfa),perTone:toneStats,canGrade:false,note:'Speaker-disjoint check relative to the current development pilot, all selected speakers’ utterances, not population accuracy. Expert tone acceptability is independent, but expected surface targets and automatic phonetic boundaries are unreviewed. Missing/ambiguous labels remain abstentions. No learner audio or per-speaker results exported.'};
 console.log('OMPAL_AUDIO_SUMMARY '+JSON.stringify(summary));
 writeFileSync('reports/panda-ompal-audio-v612.json',JSON.stringify(summary,null,2)+'\n');
