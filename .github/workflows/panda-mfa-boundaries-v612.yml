@@ -7,6 +7,8 @@ on:
       - 'scripts/qa-panda-mfa-boundaries-v612.mjs'
       - '.github/workflows/panda-mfa-boundaries-v612.yml'
       - 'scripts/qa-panda-mfa-f0-v612.mjs'
+      - 'scripts/qa-panda-mfa-praat-v612.mjs'
+      - 'scripts/qa-panda-mfa-praat-v612.py'
 permissions:
   contents: read
 jobs:
@@ -50,6 +52,12 @@ jobs:
         run: node scripts/qa-panda-mfa-boundaries-v612.mjs
       - name: Compare F0 using MFA syllable and vowel boundaries
         run: node scripts/qa-panda-mfa-f0-v612.mjs
+      - name: Compare independent Praat pitch on the same MFA boundaries
+        shell: bash -el {0}
+        run: |
+          python -m pip install --disable-pip-version-check praat-parselmouth==0.4.7
+          python scripts/qa-panda-mfa-praat-v612.py
+          node scripts/qa-panda-mfa-praat-v612.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -57,6 +65,7 @@ jobs:
           path: |
             reports/panda-mfa-alignment-v612.json
             reports/panda-mfa-f0-v612.json
+            reports/panda-mfa-praat-v612.json
             reports/panda-alignment-corpus-v612.json
           if-no-files-found: warn
           retention-days: 7
