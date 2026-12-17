@@ -1,0 +1,58 @@
+name: Panda independent OMPAL audio pilot
+on:
+  push:
+    branches:
+      - diagnostics/panda-tone-contrast-v612
+    paths:
+      - 'scripts/qa-panda-ompal-prepare-v612.py'
+      - 'scripts/qa-panda-ompal-audio-v612.mjs'
+      - '.github/workflows/panda-ompal-audio-v612.yml'
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare fixed expert-label selection
+        run: |
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 --max-filesize 15000000 https://raw.githubusercontent.com/phantomhsieh/OMPAL-corpus/98df343ab6e0b1523c45720f8bcec512e689e35b/non-native_scores-detail.json -o /tmp/panda-ompal-detail.json
+          node scripts/qa-panda-ompal-metadata-v612.mjs /tmp/panda-ompal-detail.json
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          activate-environment: panda-mfa
+          miniforge-version: latest
+          channels: conda-forge
+          channel-priority: strict
+          python-version: '3.11'
+      - name: Install offline research dependencies
+        shell: bash -el {0}
+        run: |
+          conda install -y -c conda-forge "montreal-forced-aligner=3.3.8"
+          python -m pip install --disable-pip-version-check pypinyin==0.55.0 opencc-python-reimplemented==0.1.7
+          mfa model download acoustic mandarin_mfa
+          mfa model download dictionary mandarin_china_mfa
+      - name: Download selected public WAV files to ephemeral runner
+        shell: bash -el {0}
+        run: python scripts/qa-panda-ompal-prepare-v612.py
+      - name: Align by original speaker directory
+        shell: bash -el {0}
+        run: |
+          mfa align reports/panda-ompal-corpus-v612 mandarin_china_mfa mandarin_mfa reports/panda-ompal-aligned-v612 --clean --no_tokenization --output_format json --num_jobs 2
+      - name: Compare frozen research rules with expert verdicts
+        run: node scripts/qa-panda-ompal-audio-v612.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-ompal-audio-v612
+          path: reports/panda-ompal-audio-v612.json
+          if-no-files-found: warn
+          retention-days: 7
