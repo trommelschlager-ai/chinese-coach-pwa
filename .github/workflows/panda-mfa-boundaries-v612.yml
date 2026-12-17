@@ -1,0 +1,58 @@
+name: Panda isolated Mandarin MFA boundary research
+on:
+  push:
+    branches:
+      - diagnostics/panda-tone-contrast-v612
+    paths:
+      - 'scripts/qa-panda-mfa-boundaries-v612.mjs'
+      - '.github/workflows/panda-mfa-boundaries-v612.yml'
+permissions:
+  contents: read
+jobs:
+  align:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check parser without audio or model
+        run: node scripts/qa-panda-mfa-boundaries-v612.mjs --self-test
+      - name: Prepare the 12 recorded teaching clips
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          node scripts/qa-panda-tone-contrast-v612.mjs
+          node scripts/qa-panda-prepare-alignment-corpus-v612.mjs
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          activate-environment: panda-mfa
+          miniforge-version: latest
+          channels: conda-forge
+          channel-priority: strict
+          python-version: '3.11'
+      - name: Install MFA research dependencies
+        shell: bash -el {0}
+        run: |
+          conda install -y -c conda-forge "montreal-forced-aligner=3.3.8"
+          mfa version
+          mfa model download acoustic mandarin_mfa
+          mfa model download dictionary mandarin_china_mfa
+      - name: Align corpus with Mandarin acoustic model
+        shell: bash -el {0}
+        run: |
+          mfa align reports/panda-alignment-corpus-v612 mandarin_china_mfa mandarin_mfa reports/panda-mfa-output-v612 --clean --no_tokenization --output_format json --num_jobs 2 --single_speaker
+      - name: Validate alignment structure and compare estimated boundaries
+        run: node scripts/qa-panda-mfa-boundaries-v612.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-mfa-boundaries-v612
+          path: |
+            reports/panda-mfa-alignment-v612.json
+            reports/panda-alignment-corpus-v612.json
+          if-no-files-found: warn
+          retention-days: 7
