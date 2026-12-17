@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/panda-ise-preflight-v612.yml
       - scripts/qa-panda-ise-preflight-v612.py
+      - scripts/qa-panda-ise-live-paired-v612.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,3 +23,4 @@ jobs:
           python3 scripts/qa-panda-ise-xml-v612.py
           python3 scripts/qa-panda-ise-paired-v612.py
           python3 scripts/qa-panda-ise-preflight-v612.py
+          python3 scripts/qa-panda-ise-live-paired-v612.py
