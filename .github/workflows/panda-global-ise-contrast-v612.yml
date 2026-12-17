@@ -1,0 +1,60 @@
+name: Panda Global ISE contrast (2 synthetic calls)
+on:
+  push:
+    branches: [experiment/panda-tone-short-syllables-v612]
+    paths:
+      - .github/workflows/panda-global-ise-contrast-v612.yml
+      - scripts/qa-panda-global-ise-contrast-v612.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: panda-global-ise-contrast-v612
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/experiment/panda-tone-short-syllables-v612'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline checks
+        run: python3 scripts/qa-panda-global-ise-contrast-v612.py --self-test
+      - name: Check private credential configuration
+        id: credential
+        env:
+          PANDA_ISE_APP_ID: ${{ secrets.IFLYTEK_APP_ID || secrets.IFLYTEK_APPID || secrets.PANDA_ISE_APP_ID }}
+          PANDA_ISE_API_KEY: ${{ secrets.IFLYTEK_API_KEY || secrets.IFLYTEK_APIKEY || secrets.PANDA_ISE_API_KEY }}
+          PANDA_ISE_API_SECRET: ${{ secrets.IFLYTEK_API_SECRET || secrets.IFLYTEK_APISECRET || secrets.PANDA_ISE_API_SECRET }}
+        run: |
+          if [ -n "$PANDA_ISE_APP_ID" ] && [ -n "$PANDA_ISE_API_KEY" ] && [ -n "$PANDA_ISE_API_SECRET" ]; then
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+            echo "Credentials unavailable; no API requests made."
+          fi
+      - name: Generate non-personal Mandarin smoke audio
+        if: steps.credential.outputs.ready == 'yes'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          espeak-ng -v cmn -s 130 -w "$RUNNER_TEMP/ise-control.wav" '今天喝咖啡。'
+          espeak-ng -v cmn -s 130 -w "$RUNNER_TEMP/ise-variant.wav" '今田河卡肺。'
+          for sample in control variant; do
+            ffmpeg -loglevel error -y -i "$RUNNER_TEMP/ise-$sample.wav" -ar 16000 -ac 1 -c:a pcm_s16le "$RUNNER_TEMP/ise-$sample-16k.wav"
+          done
+          python3 -m venv "$RUNNER_TEMP/ise-venv"
+          "$RUNNER_TEMP/ise-venv/bin/pip" install --disable-pip-version-check websockets==16.0
+      - name: Two ISE calls (synthetic contrast, not accuracy validation)
+        if: steps.credential.outputs.ready == 'yes'
+        env:
+          PANDA_ISE_APP_ID: ${{ secrets.IFLYTEK_APP_ID || secrets.IFLYTEK_APPID || secrets.PANDA_ISE_APP_ID }}
+          PANDA_ISE_API_KEY: ${{ secrets.IFLYTEK_API_KEY || secrets.IFLYTEK_APIKEY || secrets.PANDA_ISE_API_KEY }}
+          PANDA_ISE_API_SECRET: ${{ secrets.IFLYTEK_API_SECRET || secrets.IFLYTEK_APISECRET || secrets.PANDA_ISE_API_SECRET }}
+        run: |
+          for sample in control variant; do
+            echo "Synthetic case: $sample"
+            "$RUNNER_TEMP/ise-venv/bin/python" scripts/qa-panda-global-ise-contrast-v612.py --synthetic-wav "$RUNNER_TEMP/ise-$sample-16k.wav"
+          done
