@@ -15,7 +15,7 @@ jobs:
   smoke:
     if: github.ref == 'refs/heads/experiment/panda-tone-short-syllables-v612'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,9 +25,9 @@ jobs:
       - name: Check private credential configuration
         id: credential
         env:
-          PANDA_ISE_APP_ID: ${{ secrets.PANDA_ISE_APP_ID }}
-          PANDA_ISE_API_KEY: ${{ secrets.PANDA_ISE_API_KEY }}
-          PANDA_ISE_API_SECRET: ${{ secrets.PANDA_ISE_API_SECRET }}
+          PANDA_ISE_APP_ID: ${{ secrets.IFLYTEK_APP_ID || secrets.IFLYTEK_APPID || secrets.PANDA_ISE_APP_ID }}
+          PANDA_ISE_API_KEY: ${{ secrets.IFLYTEK_API_KEY || secrets.IFLYTEK_APIKEY || secrets.PANDA_ISE_API_KEY }}
+          PANDA_ISE_API_SECRET: ${{ secrets.IFLYTEK_API_SECRET || secrets.IFLYTEK_APISECRET || secrets.PANDA_ISE_API_SECRET }}
         run: |
           if [ -n "$PANDA_ISE_APP_ID" ] && [ -n "$PANDA_ISE_API_KEY" ] && [ -n "$PANDA_ISE_API_SECRET" ]; then
             echo "ready=yes" >> "$GITHUB_OUTPUT"
@@ -47,8 +47,8 @@ jobs:
       - name: One ISE request (synthetic speech, not accuracy validation)
         if: steps.credential.outputs.ready == 'yes'
         env:
-          PANDA_ISE_APP_ID: ${{ secrets.PANDA_ISE_APP_ID }}
-          PANDA_ISE_API_KEY: ${{ secrets.PANDA_ISE_API_KEY }}
-          PANDA_ISE_API_SECRET: ${{ secrets.PANDA_ISE_API_SECRET }}
+          PANDA_ISE_APP_ID: ${{ secrets.IFLYTEK_APP_ID || secrets.IFLYTEK_APPID || secrets.PANDA_ISE_APP_ID }}
+          PANDA_ISE_API_KEY: ${{ secrets.IFLYTEK_API_KEY || secrets.IFLYTEK_APIKEY || secrets.PANDA_ISE_API_KEY }}
+          PANDA_ISE_API_SECRET: ${{ secrets.IFLYTEK_API_SECRET || secrets.IFLYTEK_APISECRET || secrets.PANDA_ISE_API_SECRET }}
         run: |
           "$RUNNER_TEMP/ise-venv/bin/python" scripts/qa-panda-global-ise-smoke-v612.py --synthetic-wav "$RUNNER_TEMP/ise-16k.wav"
