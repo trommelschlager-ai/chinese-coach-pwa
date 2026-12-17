@@ -1,0 +1,53 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panda Tone — быстрый график</title>
+<style>
+:root{color-scheme:light;--blue:#2563eb;--green:#149c64;--ink:#16324f}*{box-sizing:border-box}body{margin:0;background:#eaf4ff;color:var(--ink);font:16px system-ui,sans-serif;min-height:100dvh;display:grid;place-items:center;padding:12px}main{width:min(100%,480px);background:#fff;border:1px solid #d4e7f9;border-radius:24px;padding:16px;box-shadow:0 8px 28px #285c9822;display:grid;gap:10px}header{display:flex;justify-content:space-between;align-items:center}h1{font-size:19px;margin:0}header span{font-size:11px;color:#4b6480}select{width:100%;padding:8px;border:1px solid #d4e7f9;background:#f2f8ff;border-radius:12px;color:var(--ink);font-size:16px}#han{font-size:clamp(23px,6vw,34px);text-align:center;font-weight:700;margin:0}#pinyin{text-align:center;font-size:13px;color:#526b86;min-height:1em}canvas{width:100%;height:clamp(126px,29dvh,214px);border-radius:12px;background:#f2f8ff}.legend{display:flex;justify-content:center;gap:20px;font-size:13px}.legend span:before{display:inline-block;content:"";width:13px;height:4px;border-radius:3px;margin-right:5px;vertical-align:middle;background:var(--c)}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:14px;padding:12px 6px;background:var(--blue);color:white;font-weight:700;font-size:15px;min-height:44px}button:first-child{background:#e4f0ff;color:#164d9b}button:disabled{opacity:.5}#status{min-height:2.5em;font-size:13px;text-align:center;margin:0}small{font-size:11px;color:#526b86;text-align:center}button:focus-visible,select:focus-visible{outline:3px solid #7cb7ff;outline-offset:2px}@media(max-height:580px){main{gap:6px;padding:10px}body{padding:6px}canvas{height:110px}}
+</style></head><body><main><header><h1>🐼 Panda Tone</h1><span>Тест графика</span></header>
+<select id="phrase" aria-label="Фраза"></select><div><p id="han"></p><div id="pinyin"></div></div>
+<canvas id="plot" aria-label="График высоты голоса в полутонах и секундах" role="img"></canvas><div class="legend"><span style="--c:#149c64">Образец</span><span style="--c:#2563eb">Ты</span></div>
+<div class="buttons"><button id="play">▶ Слушать</button><button id="record">● Говорить</button></div><p id="status" role="status">Послушай образец и повтори.</p><small>Высота относительно среднего уровня каждого голоса. Запись обрабатывается на устройстве. Оценка тонов пока отключена.</small></main>
+<script src="./assets/hsk2-lesson1-voice-v459.js"></script><script type="module">
+import {plotDomain} from './assets/panda-tone-fast-preview-v612.mjs';
+const by=x=>document.getElementById(x),voices=window.PandaGoHSK2Lesson1NativeAudioV459;
+const phrases=[['我每天七点起床。','Wǒ měitiān qī diǎn qǐchuáng.'],['我早上洗脸。','Wǒ zǎoshang xǐliǎn.'],['我起床以后刷牙。','Wǒ qǐchuáng yǐhòu shuāyá.'],['睡觉','shuìjiào']];
+let index=0,ref=null,student=null,ticket=0,rec=null,stream=null,chunks=[],timer=0,activeAudio=null,busy=false;
+const cache=new Map();
+phrases.forEach(([han],i)=>{const o=new Option(han,i);by('phrase').add(o)});
+function status(s){by('status').textContent=s}
+function lock(v){busy=v;by('play').disabled=v;by('phrase').disabled=v;by('record').disabled=v&&!rec}
+function render(){
+ const can=by('plot'),w=can.clientWidth,h=can.clientHeight,dpr=Math.min(devicePixelRatio||1,2);can.width=w*dpr;can.height=h*dpr;
+ const c=can.getContext('2d');c.scale(dpr,dpr);const {seconds,semitones}=plotDomain(ref,student);
+ const left=32,right=w-7,top=9,bottom=h-19;
+ const X=t=>left+(right-left)*t/seconds,Y=v=>top+(bottom-top)*(semitones-v)/(2*semitones);
+ c.font='10px system-ui';c.fillStyle='#57718b';c.strokeStyle='#d5e3f0';c.lineWidth=1;
+ for(const v of [-semitones,0,semitones]){const y=Y(v);c.beginPath();c.moveTo(left,y);c.lineTo(right,y);c.stroke();c.fillText(v>0?'+'+v:String(v),3,y+4);}
+ for(let i=0;i<=4;i++){let t=i*seconds/4,x=X(t);c.fillText(t.toFixed(1)+' c',Math.min(x,right-22),h-4);}
+ for(const [trace,color] of [[ref,'#149c64'],[student,'#2563eb']]){if(!trace)continue;c.strokeStyle=color;c.lineWidth=2.5;c.lineJoin='round';c.lineCap='round';for(const run of trace.runs){c.beginPath();run.forEach(([t,v],i)=>i?c.lineTo(X(t),Y(v)):c.moveTo(X(t),Y(v)));c.stroke();}}
+}
+function select(){ticket++;index=+by('phrase').value;activeAudio?.pause();ref=cache.get(index)||null;student=null;by('han').textContent=phrases[index][0];by('pinyin').textContent=phrases[index][1];status('Послушай образец и повтори.');render()}
+by('phrase').addEventListener('change',select);window.addEventListener('resize',render);
+async function measure(blob){
+ const C=window.AudioContext||window.webkitAudioContext;const ctx=new C();
+ try{
+  const audio=await ctx.decodeAudioData(await blob.arrayBuffer());if(audio.duration<.15||audio.duration>12)throw Error('duration');
+  const samples=Float32Array.from(audio.getChannelData(0));return await new Promise((resolve,reject)=>{
+   const w=new Worker(new URL('./assets/panda-tone-fast-preview-v612.worker.mjs',location.href),{type:'module'});
+   const finish=(value,error)=>{clearTimeout(id);w.terminate();error?reject(error):resolve(value)};
+   const id=setTimeout(()=>finish(null,Error('timeout')),4000);
+   w.onmessage=e=>finish(e.data);w.onerror=()=>finish(null,Error('worker'));w.postMessage({samples,sampleRate:audio.sampleRate},[samples.buffer]);
+  });
+ }finally{await ctx.close().catch(()=>{})}
+}
+async function loadRef(i){
+ if(cache.has(i))return cache.get(i);
+ const uri=voices[phrases[i][0]];if(!uri)throw Error('reference');
+ const result=await measure(await (await fetch(uri)).blob());cache.set(i,result);return result
+}
+by('play').onclick=async()=>{if(busy||rec)return;const i=index,t=++ticket;try{status('Загрузка образца…');lock(true);activeAudio?.pause();activeAudio=new Audio(voices[phrases[i][0]]);await activeAudio.play();const result=await loadRef(i);if(t===ticket){ref=result;render();status(ref.runs.length?'Образец готов. Теперь повтори.':'График образца недоступен.')}}catch{if(t===ticket)status('Не удалось воспроизвести образец.')}finally{lock(false)}};
+function stop(){if(rec&&rec.state==='recording'){clearTimeout(timer);rec.stop();by('record').disabled=true;by('record').textContent='Обработка…';status('Строю график…')}}
+by('record').onclick=async()=>{if(rec){stop();return;}if(busy)return;activeAudio?.pause();student=null;render();lock(true);status('Разреши доступ к микрофону.');const i=index,t=++ticket;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});if(t!==ticket){stream.getTracks().forEach(x=>x.stop());return;}rec=new MediaRecorder(stream);chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onerror=()=>{clearTimeout(timer);stream?.getTracks().forEach(x=>x.stop());rec=null;chunks=[];by('record').textContent='● Говорить';lock(false);status('Ошибка записи. Попробуй ещё раз.')};rec.onstop=async()=>{clearTimeout(timer);stream?.getTracks().forEach(x=>x.stop());const recorded=rec;const blob=new Blob(chunks,{type:recorded?.mimeType||'audio/webm'});chunks=[];rec=null;if(!recorded||t!==ticket)return;try{const [r,s]=await Promise.all([loadRef(i),measure(blob)]);if(t===ticket){ref=r;student=s;render();status(s.runs.length?'График готов · расчёт '+Math.round(s.analysisMs||0)+' мс':'Голос не удалось измерить. Повтори фразу.')}}catch{if(t===ticket)status('Не удалось обработать запись.')}finally{by('record').textContent='● Говорить';lock(false)}};rec.start();by('record').textContent='■ Стоп';by('record').disabled=false;status('Говори…');timer=setTimeout(stop,8000);}
+ catch{stream?.getTracks().forEach(x=>x.stop());rec=null;by('record').textContent='● Говорить';lock(false);status('Микрофон недоступен.')}
+};
+window.addEventListener('pagehide',()=>{ticket++;clearTimeout(timer);if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(x=>x.stop());activeAudio?.pause()});select();
+</script></body></html>
