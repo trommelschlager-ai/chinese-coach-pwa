@@ -1,8 +1,8 @@
-name: Panda OMPAL supervised acoustic experiment
+name: Panda OMPAL short-syllable development
 on:
   push:
     branches:
-      - experiment/panda-tone-supervised-v612
+      - experiment/panda-tone-short-syllables-v612
     paths:
       - 'scripts/qa-panda-ompal-prepare-v612.py'
       - 'scripts/qa-panda-ompal-audio-v612.mjs'
@@ -13,6 +13,7 @@ on:
       - 'scripts/qa-panda-ompal-supervised-features-v612.mjs'
       - 'scripts/qa-panda-ompal-supervised-v612.py'
       - 'scripts/qa-panda-ompal-calibration-v612.py'
+      - 'scripts/qa-panda-ompal-short-syllables-v612.py'
 permissions:
   contents: read
 jobs:
@@ -58,19 +59,15 @@ jobs:
         run: python scripts/qa-panda-ompal-praat-v612.py
       - name: Extract ephemeral acoustic features
         run: node scripts/qa-panda-ompal-supervised-features-v612.mjs
-      - name: Fit and evaluate frozen models on disjoint speakers
+      - name: Compare short-syllable features in development folds only
         shell: bash -el {0}
-        run: python scripts/qa-panda-ompal-supervised-v612.py
-      - name: Select correction threshold using training speakers only
-        shell: bash -el {0}
-        run: python scripts/qa-panda-ompal-calibration-v612.py reports/panda-ompal-supervised-features-v612.json reports/panda-ompal-calibration-v612.json
+        run: python scripts/qa-panda-ompal-short-syllables-v612.py reports/panda-ompal-supervised-features-v612.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: panda-ompal-supervised-v612
+          name: panda-ompal-short-syllables-v612
           path: |
-            reports/panda-ompal-supervised-summary-v612.json
+            reports/panda-ompal-short-syllables-v612.json
             reports/panda-ompal-supervised-exclusions-v612.json
-            reports/panda-ompal-calibration-v612.json
           if-no-files-found: warn
           retention-days: 7
