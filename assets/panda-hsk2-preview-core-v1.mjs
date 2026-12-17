@@ -727,6 +727,10 @@ function continueMovie(line){
  say(hsk2Line(line));
  note('Продолжаем разговор. Тоны не оценивались.');
 }
+function acceptsFirstCallStudentReply(prompt,text){
+ if(!continuousFirstCall||normalize(prompt)!=='你是学生吗'||/[？?]/u.test(text))return false;
+ return /^(?:是(?:的)?|对(?:的)?|(?:我)?(?:是|不是)学生|学生|不是)$/u.test(normalize(text));
+}
 function isExpectedNoviceReply(text){
  if(!noviceCall||!/[\u3400-\u9fff]/u.test(text))return false;
  const guided=lessonQuestion();
@@ -734,7 +738,34 @@ function isExpectedNoviceReply(text){
  const q=conversation?.lines?.[state.step],visible=current();
  if(state.done||state.fullAnswer||state.mode!=='short'||!q||normalize(q.panda)!==normalize(visible?.hanzi||visible?.panda))return false;
  return verifyAnswerFor(conversation.lines,state.step,text).ok||!!callHints?.matchClassicHint(q.panda,text)
-  ||!!reviewedBeginnerReply(q.panda,text)||(state.step===0&&isBeginnerGreeting(q.panda)&&isBeginnerGreeting(text));
+  ||!!reviewedBeginnerReply(q.panda,text)||acceptsFirstCallStudentReply(q.panda,text)||(state.step===0&&isBeginnerGreeting(q.panda)&&isBeginnerGreeting(text));
+}
+// Route by the actual prompt text. Pooled questions may be copies, so object
+// identity is not a reliable indicator of the active conversational turn.
+function handleFirstCallStudy(input){
+ if(!continuousFirstCall||!callConnected||state.mode!=='nonstop'||state.awaitQuestion||state.fullAnswer)return false;
+ const prompt=state.prompt?.line;
+ const q=normalize(prompt?.hanzi||prompt?.panda);
+ const answer=normalize(input);
+ if(!answer||/[？?]/u.test(input)||/(?:吗|呢)$/u.test(answer))return false;
+ let next=null,message='';
+ if(q===normalize(studyQuestion.hanzi)){
+  const yes=/^(?:是的?|对(?:的)?|学(?:习)?|(?:(?:是的?|对)(?:我)?)?我?(?:(?:现在|每天(?:都)?|正在|在))?(?:学|学习)(?:中文|汉语))$/u.test(answer);
+  const no=/^(?:不|不是|没有|(?:我)?(?:还没(?:有)?|没有|没|不)(?:学|学习)(?:中文|汉语)?)$/u.test(answer);
+  if(yes)next=studyWhyQuestion;
+  else if(!no)message='Можно ответить «我学中文» (учусь) или «不学» (не учусь).';
+ }else if(q===normalize(studyWhyQuestion.hanzi)){
+  if(classifyStudyReason(input))next=studyDailyQuestion;
+  else message='Назови причину, например 因为我喜欢中文, или скажи 我不知道.';
+ }else if(q===normalize(studyDailyQuestion.hanzi)){
+  const frequency=/^(?:是的?|不是|不|对|(?:我)?(?:不是|不)?(?:每天(?:都)?|有时(?:候)?|经常|偶尔)(?:(?:都)?(?:学|学习)(?:中文|汉语)?(?:半个小时|[一二两三四五六七八九十\d]+(?:个)?小时|[一二两三四五六七八九十\d]+分钟)?)?)$/u;
+  if(!frequency.test(answer))message='Уточни: каждый день или иногда? Например, 每天学 или 有时候.';
+ }else return false;
+ learner(input,null);
+ if(message){clarifyFirstCall(prompt,message);return true;}
+ state.turns++;
+ if(!next||!askFirstCallContext(next))askNext('neutral');
+ return true;
 }
 // Treat wellbeing as an intent, not a generic statement or a scored answer.
 function handleFirstCallWellbeing(input){
@@ -813,31 +844,7 @@ function submit(raw){
    learner(input,null);state.turns++;askNext('neutral');return;
   }
  }
- // Handle the open reason question before generic social or grammar handlers
- // can consume the reply and leave the contextual question without a response.
- if(continuousFirstCall&&callConnected&&state.mode==='nonstop'&&!state.awaitQuestion&&state.prompt?.line===studyWhyQuestion){
-  const reason=classifyStudyReason(input);
-  learner(input,null);
-  if(reason){
-   state.turns++;
-   if(!askFirstCallContext(studyDailyQuestion))askNext('neutral');
-  }else{
-   clarifyFirstCall(studyWhyQuestion,'Можно назвать любую причину, например 因为我喜欢中文, или сказать 我不知道. Тоны не оценивались.');
-  }
-  return;
- }
- if(continuousFirstCall&&callConnected&&state.mode==='nonstop'&&!state.awaitQuestion&&normalize(state.prompt?.line?.hanzi||state.prompt?.line?.panda)===normalize(studyDailyQuestion.hanzi)){
-  const s=normalize(input);
-  if(/^(?:是(?:的)?|不是|不|对|每天|(?:是(?:的)?|对)?(?:我)?(?:不是|不)?(?:每天(?:都)?|有时(?:候)?|经常|偶尔)(?:(?:都)?(?:学|学习)(?:中文|汉语)?(?:半个小时|[一二两三四五六七八九十\d]+(?:个)?小时|[一二两三四五六七八九十\d]+分钟)?)?)$/u.test(s)){
-   learner(input,null);state.turns++;askNext('neutral');return;
-  }
-  // Today is not the same as every day; don't silently fix a homophone.
-  if(/^(?:今天我|我今天)(?:正在|在)?(?:学|学习)(?:中文|中间)$/u.test(s)){
-   learner(input,null);
-   clarifyFirstCall(studyDailyQuestion,'Уточни, пожалуйста: ты учишь китайский каждый день?');
-   return;
-  }
- }
+ if(handleFirstCallStudy(input))return;
  // Exact reviewed present-progressive statements must bypass generic short-chat
  // and semantic fallback; never intercept an assessed lesson or pending correction.
  if(gardenChat&&!state.dayMode&&!state.fullAnswer&&/^(?:(?:我现在|现在我)(?:正在|在)?|我(?:正在|在))工作$/u.test(normalize(input))){
@@ -870,7 +877,7 @@ function submit(raw){
   const same=normalize(question?.panda)===normalize(visible?.hanzi||visible?.panda);
   const hint=same?(callHints.matchClassicHint(question?.panda,input)||reviewedBeginnerReply(question?.panda,input)):null;
   const openingGreeting=same&&state.step===0&&isBeginnerGreeting(question?.panda)&&isBeginnerGreeting(input);
-  if(hint||openingGreeting){
+  if(hint||openingGreeting||(same&&acceptsFirstCallStudentReply(question?.panda,input))){
    learner(input,hint?{known:true,hanzi:hint.zh,pinyin:hint.py,translation:hint.ru}:null);
    if(state.reviewStep===state.step){clearReviewedMistake(storage,conversation.id,state.step);state.reviewStep=null}
    state.step++;happy();
@@ -1166,16 +1173,6 @@ function submit(raw){
  }
  if(state.mode==='nonstop'){
   const activePrompt=state.awaitQuestion?null:state.prompt?.line;
-  if(continuousFirstCall&&callConnected&&activePrompt===studyQuestion){
-   const key=normalize(input);
-   if(/^(?:是(?:的)?|(?:我)?(?:正在|在)?(?:学|学习)中文)$/.test(key)&&lookupPandaVoiceClip(studyWhyQuestion.audioKey)){
-    learner(input,null);happy();askFirstCallContext(studyWhyQuestion);return;
-   }
-   if(/^(?:不(?:学|学习)(?:中文)?|我不(?:学|学习)中文|不是)$/.test(key)){
-    learner(input,null);askNext('neutral');return;
-   }
-  }
-
    const rawResult=explainPandaAnswer441(input,{prompt:activePrompt,confidence:state.confidence})||correctPandaGrammarV2(input,{prompt:activePrompt,confidence:state.confidence})||correctCommonPhrase(input)||interpretWorkReply(input,{prompt:activePrompt})||answerLive(input,{allowed:state.allowed,topic:lesson(),prompt:activePrompt,curriculum,date:new Date(),turn:state.turns,profile:{...state.profile,recentQuestions:state.questions.slice(-40)}});
    const familyResult=continueFamilyAfterAnswer({
     input,activePrompt,
