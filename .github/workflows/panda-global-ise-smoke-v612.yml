@@ -1,0 +1,54 @@
+name: Panda Global ISE smoke (isolated)
+on:
+  push:
+    branches: [experiment/panda-tone-short-syllables-v612]
+    paths:
+      - .github/workflows/panda-global-ise-smoke-v612.yml
+      - scripts/qa-panda-global-ise-smoke-v612.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: panda-global-ise-smoke-v612
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/experiment/panda-tone-short-syllables-v612'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline checks
+        run: python3 scripts/qa-panda-global-ise-smoke-v612.py --self-test
+      - name: Check private credential configuration
+        id: credential
+        env:
+          PANDA_ISE_APP_ID: ${{ secrets.PANDA_ISE_APP_ID }}
+          PANDA_ISE_API_KEY: ${{ secrets.PANDA_ISE_API_KEY }}
+          PANDA_ISE_API_SECRET: ${{ secrets.PANDA_ISE_API_SECRET }}
+        run: |
+          if [ -n "$PANDA_ISE_APP_ID" ] && [ -n "$PANDA_ISE_API_KEY" ] && [ -n "$PANDA_ISE_API_SECRET" ]; then
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+            echo "Credentials unavailable; no API requests made."
+          fi
+      - name: Generate non-personal Mandarin smoke audio
+        if: steps.credential.outputs.ready == 'yes'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          espeak-ng -v cmn -s 130 -w "$RUNNER_TEMP/ise-synthetic.wav" '今天喝咖啡。'
+          ffmpeg -loglevel error -y -i "$RUNNER_TEMP/ise-synthetic.wav" -ar 16000 -ac 1 -c:a pcm_s16le "$RUNNER_TEMP/ise-16k.wav"
+          python3 -m venv "$RUNNER_TEMP/ise-venv"
+          "$RUNNER_TEMP/ise-venv/bin/pip" install --disable-pip-version-check websockets==16.0
+      - name: One ISE request (synthetic speech, not accuracy validation)
+        if: steps.credential.outputs.ready == 'yes'
+        env:
+          PANDA_ISE_APP_ID: ${{ secrets.PANDA_ISE_APP_ID }}
+          PANDA_ISE_API_KEY: ${{ secrets.PANDA_ISE_API_KEY }}
+          PANDA_ISE_API_SECRET: ${{ secrets.PANDA_ISE_API_SECRET }}
+        run: |
+          "$RUNNER_TEMP/ise-venv/bin/python" scripts/qa-panda-global-ise-smoke-v612.py --synthetic-wav "$RUNNER_TEMP/ise-16k.wav"
