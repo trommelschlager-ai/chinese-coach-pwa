@@ -14,8 +14,12 @@ assert.equal(Object.keys(all).length,1768,'Upstream annotation revision changed'
 const frequency=new Map();
 for(const id of Object.keys(all)){const sp=id.slice(1,6);frequency.set(sp,(frequency.get(sp)??0)+1);}
 const key=sp=>createHash('sha256').update('panda-v612-speaker-check-20261217:'+sp).digest('hex');
-const held=new Set([...frequency].filter(([sp,n])=>!development.has(sp)&&n>=10).map(([sp])=>sp).sort((a,b)=>key(a).localeCompare(key(b))).slice(0,4));
-assert.equal(held.size,4);assert.ok([...held].every(sp=>!development.has(sp)));
+const ranked=[...frequency].filter(([sp,n])=>!development.has(sp)&&n>=10).map(([sp])=>sp).sort((a,b)=>key(a).localeCompare(key(b)));
+const train=new Set([...development,...ranked.slice(0,4)]);
+const test=new Set(ranked.slice(4,8));
+assert.equal(train.size,8);assert.equal(test.size,4);
+assert.ok([...test].every(sp=>!train.has(sp)));
+const held=new Set([...train,...test]);
 const counts={utterances:0,unanimousCorrect:0,unanimousIncorrect:0,disputed:0,invalid:0,multi:0};
 const bySpeaker={},selected=[];
 for(const [id,row] of Object.entries(all)){
@@ -36,7 +40,7 @@ for(const [id,row] of Object.entries(all)){
   counts[verdict==='correct'?'unanimousCorrect':'unanimousIncorrect']++;c[verdict]++;
   labels.push({wordIndex:i,han:w.text[0],verdict,expertVotes:votes.length});
  }
- selected.push({id,speaker,transcript:row.text,labels,alignmentStatus:'not-reviewed',canGrade:false});
+ selected.push({id,speaker,split:train.has(speaker)?'train':'test',transcript:row.text,labels,alignmentStatus:'not-reviewed',canGrade:false});
 }
 assert.ok(counts.utterances>0);
 // Frozen pilot selection is based only on labels and IDs, never predictions.
@@ -44,7 +48,7 @@ assert.ok(counts.utterances>0);
 // correct labels in those same utterances to avoid cherry-picking successes.
 const pilot=selected.sort((a,b)=>a.id.localeCompare(b.id));
 assert.ok(pilot.every(x=>held.has(x.speaker)));
-const summary={source:'https://github.com/phantomhsieh/OMPAL-corpus',sourceCommit,license:'CC BY 4.0',citation:'Hsieh et al., Interspeech 2025, DOI 10.21437/Interspeech.2025-983',totalUtterances:Object.keys(all).length,heldoutSpeakers:held.size,selection:'four disjoint-from-development speakers selected by fixed SHA-256 ordering, all their utterances',counts,pilot:{utterances:pilot.length,correct:pilot.flatMap(x=>x.labels).filter(x=>x.verdict==='correct').length,incorrect:pilot.flatMap(x=>x.labels).filter(x=>x.verdict==='incorrect').length},audioProcessed:0,canGrade:false,note:'Single-character word-level expert votes. Some neutral and variable tones remain; contextual targets and actual audio/phoneme intervals still need independent verification. Disjoint from the current 48-recording pilot, not verified against all historical experiments or model training sets. Not a release dataset.'};
+const summary={source:'https://github.com/phantomhsieh/OMPAL-corpus',sourceCommit,license:'CC BY 4.0',citation:'Hsieh et al., Interspeech 2025, DOI 10.21437/Interspeech.2025-983',totalUtterances:Object.keys(all).length,heldoutSpeakers:held.size,selection:'8 previously studied speakers for training; next 4 by same frozen hash ranking for test, all utterances',counts,splitCounts:Object.fromEntries(['train','test'].map(split=>[split,{recordings:pilot.filter(r=>r.split===split).length,correct:pilot.filter(r=>r.split===split).flatMap(r=>r.labels).filter(l=>l.verdict==='correct').length,incorrect:pilot.filter(r=>r.split===split).flatMap(r=>r.labels).filter(l=>l.verdict==='incorrect').length}])),pilot:{utterances:pilot.length,correct:pilot.flatMap(x=>x.labels).filter(x=>x.verdict==='correct').length,incorrect:pilot.flatMap(x=>x.labels).filter(x=>x.verdict==='incorrect').length},audioProcessed:0,canGrade:false,note:'Single-character word-level expert votes. Some neutral and variable tones remain; contextual targets and actual audio/phoneme intervals still need independent verification. Test speakers disjoint from both recent v612 experiments, not verified against all historical experiments or model training sets. Not a release dataset.'};
 mkdirSync('reports',{recursive:true});
 console.log('OMPAL_METADATA '+JSON.stringify(summary));
 writeFileSync('reports/panda-ompal-metadata-v612.json',JSON.stringify({summary,pilot},null,2)+'\n');
