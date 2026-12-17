@@ -68,17 +68,46 @@ function bounds(data,row){
  return entries.map(([start,end,token])=>({start,end,token}));
 }
 
+// Exploratory variants: nucleus boundaries alone; then register as a separate
+// variable. The phone's tone mark locates the nucleus, never provides its tone.
+// Relative register is not a validated speaker normalization.
+function nucleus(data,start,end){
+ const tiers=Object.entries(data?.tiers??{}).filter(([k])=>k==='phones'||k.endsWith(' - phones'));
+ if(tiers.length!==1||!Array.isArray(tiers[0][1]?.entries))return null;
+ const found=tiers[0][1].entries.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&p[0]>=start-.001&&p[1]<=end+.001&&p[1]>p[0]&&typeof p[2]==='string'&&/[˥˦˧˨˩]/u.test(p[2]));
+ return found.length===1?{start:Math.max(start,found[0][0]),end:Math.min(end,found[0][1])}:null;
+}
+function register(points,start,end){
+ const st=points.filter(p=>p.t<start||p.t>=end).map(p=>12*Math.log2(p.hz)).filter(Number.isFinite).sort((a,b)=>a-b);
+ if(st.length<80)return null;
+ const lo=st[Math.floor(.1*(st.length-1))],hi=st[Math.floor(.9*(st.length-1))];
+ if(hi-lo<4)return null;
+ const values=points.filter(p=>p.t>=start&&p.t<end).map(p=>12*Math.log2(p.hz)).filter(Number.isFinite);
+ if(values.length<8)return null;
+ return {center:(median(values)-lo)/(hi-lo),max:(Math.max(...values)-lo)/(hi-lo)};
+}
+function registerCandidate(sh,reg,expected){
+ if(!Array.isArray(sh)||sh.length!==5||!sh.every(Number.isFinite)||sh.some((v,i)=>i&&Math.abs(v-sh[i-1])>8))return null;
+ if(reg&&reg.center<=.35&&reg.max<=.55&&sh[4]-sh[0]<=.5&&sh[4]-Math.min(...sh)<=1.5)return 3;
+ return contextCandidate(sh,expected);
+}
+assert.deepEqual(nucleus({tiers:{phones:{entries:[[0,.05,'n'],[.05,.2,'i˨˩˦']]}}},0,.2),{start:.05,end:.2});
+assert.equal(nucleus({tiers:{phones:{entries:[[0,.2,'n']]}}},0,.2),null);
+assert.equal(registerCandidate([0,0,0,0,0],{center:.2,max:.3},3),3);
+assert.equal(registerCandidate([0,0,0,0,0],{center:.8,max:.9},3),null);
 const stats=()=>({correct:{correct:0,incorrect:0,uncertain:0},incorrect:{correct:0,incorrect:0,uncertain:0}});
-const totals={panda:stats(),praat:stats(),consensus:stats()};
+const totals={panda:stats(),praat:stats(),consensus:stats(),pandaVowel:stats(),praatVowel:stats(),praatVowelRegister:stats()};
 const paired={correct:{},incorrect:{}};
-const byTone=Object.fromEntries([1,2,3,4].map(t=>[t,{panda:stats(),praat:stats(),consensus:stats()}]));
+const byTone=Object.fromEntries([1,2,3,4].map(t=>[t,Object.fromEntries(Object.keys(totals).map(k=>[k,stats()]))]));
+let nucleusAvailable=0,registerAvailable=0;
 const deltas=[];let matched=0,octave=0,eligible=0,pandaFrames=0,praatFrames=0;
 function verdict(d,t){return d===null?'uncertain':d===t?'correct':'incorrect';}
 for(const row of prepared.rows){
- let mfa=null,points=[];
+ let mfa=null,points=[],alignment=null;
  if(row.status==='prepared'){
   const paths=outputs.filter(p=>basename(p)===row.id+'.json');
-  const intervals=paths.length===1?bounds(JSON.parse(readFileSync(paths[0],'utf8')),row):null;
+  alignment=paths.length===1?JSON.parse(readFileSync(paths[0],'utf8')):null;
+  const intervals=alignment?bounds(alignment,row):null;
   const raw=execFileSync('ffmpeg',['-v','error','-i',row.wav,'-f','f32le','-ac','1','-ar','16000','pipe:1'],{maxBuffer:8*1024*1024});
   const samples=new Float32Array(raw.length/4);
   for(let i=0;i<samples.length;i++)samples[i]=raw.readFloatLE(i*4);
@@ -87,10 +116,19 @@ for(const row of prepared.rows){
  }
  for(const label of row.labels){
   const t=row.targets?.[label.wordIndex],truth=label.verdict,s=mfa?.syllables?.[label.wordIndex];
-  let a=null,b=null;
+  let a=null,b=null,pv=null,qv=null,qr=null;
   if([1,2,3,4].includes(t)&&s&&s.token===row.tokens?.[label.wordIndex]){
    eligible++;
    a=contextCandidate(s.contour?.shape,t);b=contextCandidate(shape(points,s.start,s.end),t);
+   const n=nucleus(alignment,s.start,s.end);
+   if(n){
+    nucleusAvailable++;
+    pv=contextCandidate(shape(mfa.points,n.start,n.end),t);
+    const vshape=shape(points,n.start,n.end),reg=register(points,s.start,s.end);
+    qv=contextCandidate(vshape,t);
+    if(reg)registerAvailable++;
+    qr=registerCandidate(vshape,reg,t);
+   }
    const local=mfa.points.filter(p=>p.t>=s.start&&p.t<s.end);
    const ext=points.filter(p=>p.t>=s.start&&p.t<s.end);
    pandaFrames+=local.length;praatFrames+=ext.length;
@@ -98,7 +136,7 @@ for(const row of prepared.rows){
     if(q){const d=Math.abs(12*Math.log2(p.hz/q.hz));if(Number.isFinite(d)){matched++;deltas.push(d);if(d>=10&&d<=14)octave++;}}
    }
   }
-  const choices={panda:verdict(a,t),praat:verdict(b,t),consensus:verdict(a!==null&&a===b?a:null,t)};
+  const choices={panda:verdict(a,t),praat:verdict(b,t),consensus:verdict(a!==null&&a===b?a:null,t),pandaVowel:verdict(pv,t),praatVowel:verdict(qv,t),praatVowelRegister:verdict(qr,t)};
   const key=choices.panda+'->'+choices.praat;paired[truth][key]=(paired[truth][key]??0)+1;
   for(const [k,v] of Object.entries(choices)){totals[k][truth][v]++;if(byTone[t])byTone[t][k][truth][v]++;}
  }
@@ -112,6 +150,6 @@ const metrics=matrix=>{
  return {matrix,total:right+wrong,graded,coverage:graded/(right+wrong),accuracyAmongGraded:graded?(a.correct+b.incorrect)/graded:null,falseAcceptance:wrong?b.correct/wrong:null,falseRejection:right?a.incorrect/right:null,wrongDetected:wrong?b.incorrect/wrong:null};
 };
 
-const summary={targetReasons:independent.targetReasons,eligibleAligned:eligible,methods:Object.fromEntries(Object.entries(totals).map(([k,m])=>[k,metrics(m)])),paired,byTone,pitch:{pandaFrames,praatFrames,matched,medianAbsDifferenceSt:deltas.length?median(deltas):null,octaveDisagreements:octave},canGrade:false,note:'Same provisional targets and automatic MFA boundaries. Independent F0 does not establish correct pronunciation; consensus is exploratory. No audio or per-recording data exported.'};
+const summary={targetReasons:independent.targetReasons,eligibleAligned:eligible,nucleusAvailable,registerAvailable,methods:Object.fromEntries(Object.entries(totals).map(([k,m])=>[k,metrics(m)])),paired,byTone,pitch:{pandaFrames,praatFrames,matched,medianAbsDifferenceSt:deltas.length?median(deltas):null,octaveDisagreements:octave},canGrade:false,note:'Same provisional targets and automatic MFA boundaries. Independent F0 does not establish correct pronunciation; consensus and new vowel/register variants are exploratory on previously seen data. Register thresholds are hypotheses, not validated cutoffs. No audio or per-recording data exported.'};
 console.log('OMPAL_PRAAT_SUMMARY '+JSON.stringify(summary));
 writeFileSync('reports/panda-ompal-praat-v612.json',JSON.stringify(summary,null,2)+'\n');
