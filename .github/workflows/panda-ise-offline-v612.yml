@@ -5,6 +5,7 @@ on:
       - experiment/panda-tone-short-syllables-v612
     paths:
       - 'scripts/qa-panda-ise-xml-v612.py'
+      - 'scripts/qa-panda-ise-paired-v612.py'
       - '.github/workflows/panda-ise-offline-v612.yml'
 permissions:
   contents: read
@@ -18,3 +19,4 @@ jobs:
         with:
           python-version: '3.11'
       - run: python scripts/qa-panda-ise-xml-v612.py -v
+      - run: python scripts/qa-panda-ise-paired-v612.py -v
