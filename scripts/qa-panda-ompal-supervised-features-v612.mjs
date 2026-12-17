@@ -51,9 +51,39 @@ function register(points,start,end){
  return {center:(median(values)-lo)/(hi-lo),max:(Math.max(...values)-lo)/(hi-lo)};
 }
 
-function features(points,n,s,index,count,t){
+// Short-syllable fallback: interpolate features only within observed voiced
+// time, never fill an unvoiced gap >15 ms or repair octave jumps. Preserve the
+// original vector verbatim whenever it is available.
+function shortShape(points,start,end){
+ const v=points.filter(p=>p.t>=start&&p.t<end&&Number.isFinite(p.hz)&&p.hz>0);
+ if(v.length<5)return null;
+ const span=v.at(-1).t-v[0].t;
+ if(span<.025-1e-9||span<(end-start)*.35)return null;
+ const levels=v.map(p=>12*Math.log2(p.hz));
+ for(let i=1;i<v.length;i++)if(v[i].t<=v[i-1].t||v[i].t-v[i-1].t>.015+1e-9||Math.abs(levels[i]-levels[i-1])>4)return null;
+ const bins=Array.from({length:5},(_,j)=>{
+  const t=v[0].t+span*j/4;
+  const k=v.findIndex(p=>p.t>=t-1e-10);
+  if(k<=0)return levels[k===0?0:levels.length-1];
+  const w=Math.max(0,Math.min(1,(t-v[k-1].t)/(v[k].t-v[k-1].t)));
+  return levels[k-1]+w*(levels[k]-levels[k-1]);
+ });
+ const center=median(bins);
+ return bins.map(x=>x-center);
+}
+const shortFixture=Array.from({length:7},(_,i)=>({t:i*.005,hz:200}));
+assert.equal(shape(shortFixture,0,.031),null);
+assert.deepEqual(shortShape(shortFixture,0,.031),[0,0,0,0,0]);
+assert.equal(shortShape(shortFixture.slice(0,4),0,.031),null);
+assert.equal(shortShape(shortFixture.map((p,i)=>({...p,hz:i===3?400:200})),0,.031),null);
+assert.equal(shortShape(shortFixture.map((p,i)=>({...p,t:p.t+(i>=3?.03:0)})),0,.07),null);
+function features(points,n,s,index,count,t,allowShort=false){
  if(!n||![1,2,3,4].includes(t)||n.end<=n.start)return null;
- const sh=shape(points,n.start,n.end);
+ let sh=shape(points,n.start,n.end);
+ if(!sh||!sh.every(Number.isFinite)){
+  if(!allowShort)return null;
+  sh=shortShape(points,n.start,n.end);
+ }
  if(!sh||!sh.every(Number.isFinite)||sh.some((v,i)=>i&&Math.abs(v-sh[i-1])>8))return null;
  const reg=register(points,s.start,s.end);
  const duration=n.end-n.start;
@@ -68,7 +98,7 @@ const rows=[];
 const exclusionAudit=Object.fromEntries(['train','test'].map(split=>[split,Object.fromEntries(['correct','incorrect'].map(t=>[t,{}]))]));
 const byTarget=Object.fromEntries(['train','test'].map(split=>[split,{}]));
 for(const row of prepared.rows){
- assert.ok(['train','test'].includes(row.split));
+ assert.equal(row.split,'train','No held-out speaker may be used for this development run');
  const paths=outputs.filter(p=>basename(p)===row.id+'.json');
  const alignment=paths.length===1?JSON.parse(readFileSync(paths[0],'utf8')):null;
  const intervals=alignment?bounds(alignment,row):null;
@@ -94,10 +124,12 @@ for(const row of prepared.rows){
   audit[stage]=(audit[stage]??0)+1;
   const bucket=byTarget[row.split][t??'unresolved']??={correct:{total:0,usable:0},incorrect:{total:0,usable:0}};
   bucket[l.verdict].total++;if(vector)bucket[l.verdict].usable++;
-  rows.push({speaker:row.speaker,split:row.split,truth:l.verdict,target:t,features:vector});
+  const shortVector=vector??(s?features(points,n,s,i,row.tokens.length,t,true):null);
+  rows.push({speaker:row.speaker,split:row.split,truth:l.verdict,target:t,features:vector,shortFeatures:shortVector});
  }
 }
 assert.equal(rows.length,prepared.rows.reduce((a,r)=>a+r.labels.length,0));
+assert.ok(rows.every(r=>!r.features||JSON.stringify(r.features)===JSON.stringify(r.shortFeatures)));
 writeFileSync('reports/panda-ompal-supervised-features-v612.json',JSON.stringify(rows));
 const ceilings={};
 for(const split of ['train','test']){
