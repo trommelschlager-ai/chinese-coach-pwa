@@ -1,0 +1,28 @@
+name: Panda independent OMPAL expert-label audit
+on:
+  push:
+    branches:
+      - diagnostics/panda-tone-contrast-v612
+    paths:
+      - 'scripts/qa-panda-ompal-metadata-v612.mjs'
+      - '.github/workflows/panda-ompal-metadata-v612.yml'
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch pinned public expert annotations only
+        run: |
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 --max-filesize 15000000 https://raw.githubusercontent.com/phantomhsieh/OMPAL-corpus/98df343ab6e0b1523c45720f8bcec512e689e35b/non-native_scores-detail.json -o /tmp/panda-ompal-detail.json
+          node scripts/qa-panda-ompal-metadata-v612.mjs /tmp/panda-ompal-detail.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: panda-ompal-metadata-v612
+          path: reports/panda-ompal-metadata-v612.json
+          retention-days: 7
