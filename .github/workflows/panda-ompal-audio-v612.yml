@@ -7,6 +7,8 @@ on:
       - 'scripts/qa-panda-ompal-prepare-v612.py'
       - 'scripts/qa-panda-ompal-audio-v612.mjs'
       - '.github/workflows/panda-ompal-audio-v612.yml'
+      - 'scripts/qa-panda-ompal-praat-v612.py'
+      - 'scripts/qa-panda-ompal-praat-v612.mjs'
 permissions:
   contents: read
 jobs:
@@ -37,7 +39,7 @@ jobs:
         shell: bash -el {0}
         run: |
           conda install -y -c conda-forge "montreal-forced-aligner=3.3.8"
-          python -m pip install --disable-pip-version-check pypinyin==0.55.0 opencc-python-reimplemented==0.1.7
+          python -m pip install --disable-pip-version-check pypinyin==0.55.0 opencc-python-reimplemented==0.1.7 praat-parselmouth==0.4.7
           mfa model download acoustic mandarin_mfa
           mfa model download dictionary mandarin_china_mfa
       - name: Download selected public WAV files to ephemeral runner
@@ -49,10 +51,17 @@ jobs:
           mfa align reports/panda-ompal-corpus-v612 mandarin_china_mfa mandarin_mfa reports/panda-ompal-aligned-v612 --clean --no_tokenization --output_format json --num_jobs 2
       - name: Compare frozen research rules with expert verdicts
         run: node scripts/qa-panda-ompal-audio-v612.mjs
+      - name: Independent Praat pitch and target exclusion audit
+        shell: bash -el {0}
+        run: python scripts/qa-panda-ompal-praat-v612.py
+      - name: Paired comparison with frozen Panda classifier
+        run: node scripts/qa-panda-ompal-praat-v612.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: panda-ompal-audio-v612
-          path: reports/panda-ompal-audio-v612.json
+          path: |
+            reports/panda-ompal-audio-v612.json
+            reports/panda-ompal-praat-v612.json
           if-no-files-found: warn
           retention-days: 7
