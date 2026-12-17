@@ -55,6 +55,9 @@ function bounds(data,row){
 const stats=()=>({correct:{correct:0,incorrect:0,uncertain:0},incorrect:{correct:0,incorrect:0,uncertain:0}});
 const totals={energy:stats(),mfa:stats()},toneStats=Object.fromEntries([1,2,3,4].map(t=>[t,{energy:stats(),mfa:stats()}]));
 const reasons={};let aligned=0,processed=0,eligible=0;
+// Diagnostic only: account for every label and every abstention without changing any decision.
+const stageCounts={energy:{correct:{},incorrect:{}},mfa:{correct:{},incorrect:{}}};
+function stage(k,truth,name){const bucket=stageCounts[k][truth];bucket[name]=(bucket[name]??0)+1;}
 const reason=x=>{reasons[x]=(reasons[x]??0)+1;};
 for(const row of prepared.rows){
  let baseline=null,mfa=null;
@@ -77,6 +80,15 @@ for(const row of prepared.rows){
    const syllable=analysis?.syllables?.[i];
    const decision=syllable?.token===row.tokens?.[i]?contextCandidate(syllable?.contour?.shape,t):null;
    const prediction=decision===null?'uncertain':decision===t?'correct':'incorrect';
+   const shape=syllable?.contour?.shape;
+   const cause=decision!==null?'decision:'+prediction:
+     row.status!=='prepared'?'input:'+ (row.reason??'not-prepared'):
+     ![1,2,3,4].includes(t)?'target:ambiguous':
+     analysis?.status!=='candidate'?'analysis:'+(analysis?.status??'missing'):
+     syllable?.token!==row.tokens?.[i]?'syllable:missing-or-mismatch':
+     !Array.isArray(shape)||shape.length!==5||!shape.every(Number.isFinite)?'contour:incomplete':
+     'classifier:abstained';
+   stage(k,truth,cause);
    totals[k][truth][prediction]++;
    if(toneStats[t])toneStats[t][k][truth][prediction]++;
   }
@@ -89,6 +101,12 @@ const metrics=matrix=>{
 };
 assert.equal(totals.energy.correct.correct+totals.energy.correct.incorrect+totals.energy.correct.uncertain,339);
 assert.equal(totals.energy.incorrect.correct+totals.energy.incorrect.incorrect+totals.energy.incorrect.uncertain,65);
-const summary={source:'OMPAL (Hsieh et al., Interspeech 2025, DOI 10.21437/Interspeech.2025-983), CC BY 4.0',selected:prepared.rows.length,processed,aligned,eligible,abstentionReasons:reasons,energy:metrics(totals.energy),mfa:metrics(totals.mfa),perTone:toneStats,canGrade:false,note:'Case-enriched 48-phrase pilot, not population accuracy. Expert tone acceptability is independent, but expected surface targets and automatic phonetic boundaries are unreviewed. Missing/ambiguous labels remain abstentions. No learner audio or per-speaker results exported.'};
+for(const k of ['energy','mfa'])for(const truth of ['correct','incorrect']){
+ const stages=stageCounts[k][truth],matrix=totals[k][truth];
+ assert.equal(Object.values(stages).reduce((a,b)=>a+b,0),Object.values(matrix).reduce((a,b)=>a+b,0));
+ assert.equal(stages['decision:correct']??0,matrix.correct);
+ assert.equal(stages['decision:incorrect']??0,matrix.incorrect);
+}
+const summary={source:'OMPAL (Hsieh et al., Interspeech 2025, DOI 10.21437/Interspeech.2025-983), CC BY 4.0',selected:prepared.rows.length,processed,aligned,eligible,abstentionReasons:reasons,stageCounts,energy:metrics(totals.energy),mfa:metrics(totals.mfa),perTone:toneStats,canGrade:false,note:'Case-enriched 48-phrase pilot, not population accuracy. Expert tone acceptability is independent, but expected surface targets and automatic phonetic boundaries are unreviewed. Missing/ambiguous labels remain abstentions. No learner audio or per-speaker results exported.'};
 console.log('OMPAL_AUDIO_SUMMARY '+JSON.stringify(summary));
 writeFileSync('reports/panda-ompal-audio-v612.json',JSON.stringify(summary,null,2)+'\n');
