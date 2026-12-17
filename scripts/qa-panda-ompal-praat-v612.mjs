@@ -157,7 +157,8 @@ for(const row of prepared.rows){
 }
 // Identical baseline on the very same run, or refuse the comparison.
 assert.deepEqual(totals.panda,previous.mfa.matrix);
-for(const matrix of Object.values(totals)){assert.equal(Object.values(matrix.correct).reduce((a,b)=>a+b,0),339);assert.equal(Object.values(matrix.incorrect).reduce((a,b)=>a+b,0),65);}
+const expectedCounts=Object.fromEntries(['correct','incorrect'].map(k=>[k,prepared.rows.flatMap(r=>r.labels).filter(l=>l.verdict===k).length]));
+for(const matrix of Object.values(totals)){assert.equal(Object.values(matrix.correct).reduce((a,b)=>a+b,0),expectedCounts.correct);assert.equal(Object.values(matrix.incorrect).reduce((a,b)=>a+b,0),expectedCounts.incorrect);}
 const metrics=matrix=>{
  const a=matrix.correct,b=matrix.incorrect,right=a.correct+a.incorrect+a.uncertain,wrong=b.correct+b.incorrect+b.uncertain;
  const graded=a.correct+a.incorrect+b.correct+b.incorrect;
@@ -169,6 +170,6 @@ for(const truth of ['correct','incorrect']){
  for(const k of ['correct','incorrect'])assert.equal(contextMatrix[truth][k],totals.pandaVowel[truth][k]+recoveredMatrix[truth][k]);
  assert.equal(Object.values(recoveredMatrix[truth]).reduce((a,b)=>a+b,0),independent.contextCounts[truth]['context-recovered']??0);
 }
-const summary={contextCounts:independent.contextCounts,contextEligible,contextExpanded:metrics(contextMatrix),contextRecoveredOnly:recoveredMatrix,targetReasons:independent.targetReasons,eligibleAligned:eligible,nucleusAvailable,registerAvailable,methods:Object.fromEntries(Object.entries(totals).map(([k,m])=>[k,metrics(m)])),paired,byTone,pitch:{pandaFrames,praatFrames,matched,medianAbsDifferenceSt:deltas.length?median(deltas):null,octaveDisagreements:octave},canGrade:false,note:'Same provisional targets and automatic MFA boundaries. Independent F0 does not establish correct pronunciation; consensus and new vowel/register variants are exploratory on previously seen data. Register thresholds are hypotheses, not validated cutoffs. No audio or per-recording data exported.'};
+const summary={contextCounts:independent.contextCounts,contextEligible,contextExpanded:metrics(contextMatrix),contextRecoveredOnly:recoveredMatrix,targetReasons:independent.targetReasons,eligibleAligned:eligible,nucleusAvailable,registerAvailable,methods:Object.fromEntries(Object.entries(totals).map(([k,m])=>[k,metrics(m)])),paired,byTone,pitch:{pandaFrames,praatFrames,matched,medianAbsDifferenceSt:deltas.length?median(deltas):null,octaveDisagreements:octave},canGrade:false,note:'Same provisional targets and automatic MFA boundaries. Independent F0 does not establish correct pronunciation; consensus and new vowel/register variants are frozen exploratory rules on speakers disjoint from the current development pilot; historical overlap not audited. Register thresholds are hypotheses, not validated cutoffs. No audio or per-recording data exported.'};
 console.log('OMPAL_PRAAT_SUMMARY '+JSON.stringify(summary));
 writeFileSync('reports/panda-ompal-praat-v612.json',JSON.stringify(summary,null,2)+'\n');
