@@ -6,6 +6,7 @@ on:
     paths:
       - 'scripts/qa-panda-mfa-boundaries-v612.mjs'
       - '.github/workflows/panda-mfa-boundaries-v612.yml'
+      - 'scripts/qa-panda-mfa-f0-v612.mjs'
 permissions:
   contents: read
 jobs:
@@ -47,12 +48,15 @@ jobs:
           mfa align reports/panda-alignment-corpus-v612 mandarin_china_mfa mandarin_mfa reports/panda-mfa-output-v612 --clean --no_tokenization --output_format json --num_jobs 2 --single_speaker
       - name: Validate alignment structure and compare estimated boundaries
         run: node scripts/qa-panda-mfa-boundaries-v612.mjs
+      - name: Compare F0 using MFA syllable and vowel boundaries
+        run: node scripts/qa-panda-mfa-f0-v612.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: panda-mfa-boundaries-v612
           path: |
             reports/panda-mfa-alignment-v612.json
+            reports/panda-mfa-f0-v612.json
             reports/panda-alignment-corpus-v612.json
           if-no-files-found: warn
           retention-days: 7
