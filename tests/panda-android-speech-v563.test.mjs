@@ -8,4 +8,17 @@ assert(source.startsWith('function selectPandaSpeech563(')&&source.endsWith('}\n
 const select=vm.runInNewContext(source+'\nselectPandaSpeech563');
 const cases=[[[{"transcript":"你是一双","confidence":0.9},{"transcript":"你是医生","confidence":0.9}],true,"你是医生",true],[[{"transcript":"你是一首","confidence":0.9}],true,"你是医生？",true],[[{"transcript":"你是一双吗","confidence":0.9}],true,"你是医生吗？",true],[[{"transcript":"你是一双鞋","confidence":0.9}],true,"你是一双鞋",false],[[{"transcript":"好吗","confidence":0.9},{"transcript":"你是医生","confidence":0.9}],true,"好吗",false],[[{"transcript":"我是医生","confidence":0.9}],true,"我是医生",false],[[{"transcript":"你是一双","confidence":0.9},{"transcript":"你是医生","confidence":0.9}],false,"你是一双",false],[[{"transcript":"你是老师","confidence":0.9},{"transcript":"你是医生","confidence":0.9}],true,"你是老师",false],[[],true,"",false]];
 for(const [result,allow,want,recovered] of cases)test('Android speech: '+JSON.stringify(result)+' free='+allow,()=>{const x=select(result,allow);assert.equal(x.text,want);assert.equal(x.recovered,recovered);});
-test('active recognition consumes selected result and never judges corrected ASR as pronunciation',()=>{assert.match(core,/const selected=beginnerSpeechCandidate\(result,greetingContext\)\|\|selectPandaSpeech563\(result,freeConversation\)/);assert.match(core,/if\(callPilot&&\(selected.recovered\|\|/);assert.match(core,/const reliable=!selected.recovered/);assert.match(core,/toneVerified:false/);});
+test('direct calls keep the first transcript and its own confidence',()=>{
+ const start=core.indexOf('const selected=openWithoutConfirm?');
+ assert.ok(start>=0);
+ const code=core.slice(start,core.indexOf('const expected=',start));
+ const result=[{transcript:'你是一双',confidence:.25},{transcript:'你是医生',confidence:.98}];
+ const actual=vm.runInNewContext(code+';[text,selected.confidence,selected.recovered]',{result,top:result[0].transcript,openWithoutConfirm:true,selectPandaSpeech563:select});
+ assert.deepEqual(Array.from(actual),['你是一双',.25,false]);
+});
+test('recovered results require review and cannot verify pronunciation',()=>{
+ assert.match(core,/beginnerSpeechCandidate\(result,greetingContext\)[\s\S]*?\|\|selectPandaSpeech563\(result,freeConversation\)/);
+ assert.match(core,/if\(callPilot&&!openWithoutConfirm&&\(selected.recovered\|\|/);
+ assert.match(core,/const reliable=!selected.recovered/);
+ assert.match(core,/toneVerified:false/);
+});

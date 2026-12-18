@@ -2,7 +2,7 @@ import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
-import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-interim-dec16';
+import {wellbeingMood,resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-final-v2';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=feedback-mic-1';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=blue-tone-fragments-dec16';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
@@ -55,7 +55,6 @@ const callPilot=!!lessonCall;
 const noviceCall=lessonCall?.level===1;
 const openWithoutConfirm=callPilot&&location.pathname.endsWith('/panda-voice-pilot.html');
 let callIntro='',introTimer=0,lessonOpening=null,voiceTurn=0;
-const wellbeingReply=text=>/^(?:(?:你好|您好|嗨|哈喽))?(?:我)?(?:今天|最近)?(?:很好|挺好(?:的)?|还好|还行(?:吧)?|不错|好|一般(?:般)?|不太好|不怎么好|不舒服|有点累|很累|累|有点忙|很忙)(?:谢谢(?:你)?)?(?:你呢|您呢)?$/u.test(normalize(text));
 function finishCallIntro(){
  if(!callIntro||!callConnected)return;
  clearTimeout(introTimer);stopRecognition();stopAudio();
@@ -590,12 +589,11 @@ function submit(raw){
  if(callIntro){
   if(callIntro!=='answer')return;
   learner(input,null);
-  if(!wellbeingReply(input)){note('Можно ответить «我很好» или нажать «К заданию».');return;}
+  const mood=wellbeingMood(input);
+  if(!mood){note('Можно ответить «我很好» или нажать «К заданию».');return;}
   callIntro='transition';
-  const sad=/不太好|不怎么好|不舒服|有点累|很累|累|有点忙|很忙/u.test(input);
-  const neutral=/还好|还行|一般/u.test(input);
-  const ack=/(?:你|您)呢$/u.test(normalize(input))?{hanzi:'我也很好，谢谢！',pinyin:'Wǒ yě hěn hǎo, xièxie!',ru:'У меня тоже всё хорошо, спасибо!'}:
-   (sad||neutral)?null:{hanzi:'太好了！',pinyin:'Tài hǎo le!',ru:'Вот и хорошо!'};
+  const ack=mood!=='positive'?null:/(?:你|您)呢$/u.test(normalize(input))?{hanzi:'我也很好，谢谢！',pinyin:'Wǒ yě hěn hǎo, xièxie!',ru:'У меня тоже всё хорошо, спасибо!'}:
+   {hanzi:'太好了！',pinyin:'Tài hǎo le!',ru:'Вот и хорошо!'};
   note('');if(ack)introSpeech(ack,finishCallIntro);else finishCallIntro();return;
  }
  if(lessonRound){submitLessonRound(input);return;}
@@ -1317,7 +1315,8 @@ async function startRecognition(skipTone=false,handsFree=false){
    const guidedAlternative=callPilot&&!noviceCall&&(activeLesson||state.dayMode)&&top&&!compatible(top)
     ?chooseReviewedAlternative(result,t=>compatible(t)&&!!matchCourseHint(activeLesson?.hanzi||state.prompt?.line?.hanzi,t,lessonCall.level))
     :null;
-    const selected=beginnerSpeechCandidate(result,greetingContext)
+    // Direct calls use the raw top transcript and its own confidence together.
+    const selected=openWithoutConfirm?selectPandaSpeech563([result?.[0]],false):beginnerSpeechCandidate(result,greetingContext)
       ||(noviceCall?chooseReviewedAlternative(result,isExpectedNoviceReply):guidedAlternative)
       ||selectPandaSpeech563(result,freeConversation);
     const text=openWithoutConfirm?String(top).trim().slice(0,160):selected.text;

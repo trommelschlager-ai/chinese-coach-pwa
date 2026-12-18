@@ -38,7 +38,7 @@ export function resolveLessonCall(search){
 const groups1={
  2:[
  ['你是谁？','Nǐ shì shéi?','Кто ты?','我是学生。','Wǒ shì xuésheng.','Я студент.',/^我(?:是\p{Script=Han}+|叫\p{Script=Han}+)$/u],
- ['你是老师吗？','Nǐ shì lǎoshī ma?','Ты учитель?','我不是老师。','Wǒ bú shì lǎoshī.','Я не учитель.',/^(?:是|不是|对|我(?:是|不是)\p{Script=Han}+|是的)$/u]
+ ['你是老师吗？','Nǐ shì lǎoshī ma?','Ты учитель?','我不是老师。','Wǒ bú shì lǎoshī.','Я не учитель.',/^(?:是的?|不是|对的?|没错|我不是|不是老师|是老师|(?:是的?|对)?我是(?:一名|一个)?(?:中文|汉语|英语|数学)?老师|(?:不是)?我不是老师|(?:不是(?:我不是老师)?)?我是(?:一名|一个)?(?:学生|大学生|医生|护士|工程师|司机|工人|职员|程序员))$/u]
  ],
  3:[
  ['你有几个朋友？','Nǐ yǒu jǐ ge péngyou?','Сколько у тебя друзей?','我有三个朋友。','Wǒ yǒu sān ge péngyou.','У меня трое друзей.',/^(?:(?:我)?有)?[零〇一二两三四五六七八九十百\d]+(?:个)?(?:朋友)?$|^我?没有朋友$/u],
@@ -50,14 +50,14 @@ const groups1={
  ],
  5:[
  ['明天几月几号？','Míngtiān jǐ yuè jǐ hào?','Какое завтра число?','明天五月十号。','Míngtiān wǔ yuè shí hào.','Завтра десятое мая.',/^(?:明天(?:是)?)?[一二两三四五六七八九十\d]+月[一二两三四五六七八九十\d]+[号日]$/u],
- ['这个月有多少天？','Zhège yuè yǒu duōshao tiān?','Сколько дней в этом месяце?','这个月有三十天。','Zhège yuè yǒu sānshí tiān.','В этом месяце тридцать дней.',/^(?:这个月(?:有)?|有)?[二三十廿卅一八九\d]+天$/u]
+ ['这个月有多少天？','Zhège yuè yǒu duōshao tiān?','Сколько дней в этом месяце?','这个月有三十天。','Zhège yuè yǒu sānshí tiān.','В этом месяце тридцать дней.',/^(?:这个月(?:有)?|有)?(?:二十[八九]|廿[八九]|三十[一]?|卅一?|28|29|30|31)天$/u]
  ],
  6:[
  ['你家有几口人？','Nǐ jiā yǒu jǐ kǒu rén?','Сколько человек в твоей семье?','我家有三口人。','Wǒ jiā yǒu sān kǒu rén.','В моей семье три человека.',/^(?:我?家(?:有)?|有)?[一二两三四五六七八九十\d]+(?:口|个)?(?:人)?$/u],
  ['你有妹妹吗？','Nǐ yǒu mèimei ma?','У тебя есть младшая сестра?','我没有妹妹。','Wǒ méiyǒu mèimei.','У меня нет младшей сестры.',/^我?(?:有|没有|没)(?:[一二两三四五个\d]*妹妹)?$/u]
  ],
  7:[
- ['今天天气怎么样？','Jīntiān tiānqì zěnmeyàng?','Какая сегодня погода?','今天很冷。','Jīntiān hěn lěng.','Сегодня холодно.',/^(?:今天)?(?:天气)?(?:很|有点|不太|不)?(?:冷热|冷|热|好|暖和|晴天|阴天|下雨|下雪|有风)$/u],
+ ['今天天气怎么样？','Jīntiān tiānqì zěnmeyàng?','Какая сегодня погода?','今天很冷。','Jīntiān hěn lěng.','Сегодня холодно.',/^(?:今天)?(?:天气)?(?:不错|(?:很|有点儿?|不太|不|非常|太)?(?:冷|热|好|暖和|凉快)了?|不冷也?不热|是?(?:晴天|阴天)|(?:没|在)?(?:下雨|下雪)|有风|没风|没有风)$/u],
  ['今天有风吗？','Jīntiān yǒu fēng ma?','Сегодня ветрено?','今天有风。','Jīntiān yǒu fēng.','Сегодня ветрено.',/^(?:今天)?(?:有风|没有风|没风|风很大|有|没有|没|没什么风)$/u]
  ]
 };
@@ -128,7 +128,28 @@ export function lessonCallQuestions(route){
  const selected=route.level===2&&Number.isInteger(route.mini)?[list[route.mini],list[(route.mini+1)%list.length]]:list;
  return selected.map(([hanzi,pinyin,ru,zh,py,exampleRu,accept])=>({hanzi,pinyin,ru,level:route.level,audioKey:hanzi,example:{zh,py,ru:exampleRu,level:'Простой'},accept}));
 }
-export const acceptsLessonReply=(question,input)=>!!question&&(key(input)===key(question.example.zh)||question.accept.test(key(input))||!!matchCourseHint(question.hanzi,input,question.level));
+// A lesson tests calendar vocabulary. February 29 is valid without a year.
+function calendarNumber(text){
+ if(/^\d{1,2}$/.test(text))return Number(text);
+ if(text==='两')return 2;
+ const digits='零一二三四五六七八九';
+ if(/^[一二三四五六七八九]$/.test(text))return digits.indexOf(text);
+ const parts=/^([一二三]?)十([一二三四五六七八九]?)$/.exec(text);
+ return parts?(digits.indexOf(parts[1])||1)*10+digits.indexOf(parts[2]):NaN;
+}
+export function acceptsLessonReply(question,input){
+ if(!question)return false;
+ const text=key(input);
+ if(!text||text===key(question.hanzi))return false;
+ if(question.level===1&&/[\d一二三四五六七八九十][.,，。．、:/-][\d一二三四五六七八九十]/u.test(String(input).normalize('NFKC')))return false;
+ if(text===key(question.example.zh)||matchCourseHint(question.hanzi,input,question.level))return true;
+ if(!question.accept.test(text))return false;
+ if(question.hanzi==='明天几月几号？'){
+  const [month,day]=text.replace(/^明天是?/,'').slice(0,-1).split('月').map(calendarNumber);
+  return day>0&&day<=[31,29,31,30,31,30,31,31,30,31,30,31][month-1];
+ }
+ return true;
+}
 export const isLessonCallQuestion=(prompt,speech)=>key(prompt?.hanzi)===key(speech);
 
 // An interim browser result is weaker than a final transcript. Use only
@@ -137,4 +158,14 @@ export function acceptsGuidedInterimReply(question,input){
  const text=key(input);
  if(!question||!/^\p{Script=Han}{2,40}$/u.test(text)||text===key(question.hanzi))return false;
  return text===key(question.example.zh)||!!matchCourseHint(question.hanzi,input,question.level);
+}
+
+// Only advance on a complete reply. Keep the tone of the acknowledgement appropriate.
+export function wellbeingMood(input){
+ const reply=key(input).replace(/^(?:你好|您好|嗨|哈喽)?我?(?:今天|最近)?/u,'')
+  .replace(/(?:谢谢你?)?(?:你呢|您呢)?$/u,'');
+ if(/^(?:很好|挺好(?:的)?|不错|好|非常好|特别好|太好了)$/u.test(reply))return 'positive';
+ if(/^(?:还好|还行(?:吧)?|一般(?:般)?|马马虎虎|还可以|不忙)$/u.test(reply))return 'neutral';
+ if(/^(?:不好|不太好|不怎么好|不舒服|(?:有点儿?|很|太)?(?:累|忙)了?)$/u.test(reply))return 'negative';
+ return null;
 }

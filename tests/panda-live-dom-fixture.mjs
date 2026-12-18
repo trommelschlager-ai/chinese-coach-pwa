@@ -7,7 +7,7 @@ export async function liveDOM(lesson=1,{speech=true,completed=[],params='',activ
  const dom=new JSDOM(fs.readFileSync(new URL('../panda-voice-pilot.html',import.meta.url),'utf8'),{url:`https://example.test/panda-voice-pilot.html?${query}`,pretendToBeVisual:true,runScripts:'outside-only'}),w=dom.window;
  if(completed.length)w.localStorage.setItem('pg-hsk1-v3-complete',JSON.stringify(completed));
  w.eval(fs.readFileSync(new URL('../assets/hsk1-foundations-data-v152.js',import.meta.url),'utf8'));
- for(const key of ['window','document','location','history','localStorage'])globalThis[key]=key==='window'?w:w[key];
+ for(const key of ['window','document','CustomEvent','location','history','localStorage'])globalThis[key]=key==='window'?w:w[key];
  globalThis.requestAnimationFrame=w.requestAnimationFrame.bind(w);globalThis.cancelAnimationFrame=w.cancelAnimationFrame.bind(w);Object.defineProperty(globalThis,'navigator',{configurable:true,value:w.navigator});Object.defineProperty(w,'isSecureContext',{value:true});
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
  const clips=[],sessions=[];
