@@ -78,3 +78,31 @@ test('repair 眼脑 only in complete spoken computer replies without changing po
  }
  for(const raw of ['眼脑','用眼脑','我不会用手机','你会用眼脑吗','我会不会用眼脑','我不会用电脑'])assert.equal(cleanLocalReply(computer,raw),raw);
 });
+
+const prompt=(level,n,i)=>lessonCallQuestions({level,group:n,lesson:n})[i];
+const slips=[
+ [1,2,1,'我不是老是','我不是老师'],
+ [1,7,0,'今天下宇','今天下雨'],
+ [2,2,0,'我在公私工作','我在公司工作'],
+ [2,2,1,'我不会用店脑','我不会用电脑'],
+ [2,3,0,'我的爱好是听音音乐','我的爱好是听音乐'],
+ [2,3,0,'我喜欢听因乐','我喜欢听音乐'],
+ [2,3,0,'我喜欢游永','我喜欢游泳'],
+ [2,3,1,'我周末喜欢看输','我周末喜欢看书'],
+ [2,8,2,'去公元','去公园'],
+ [2,9,0,'我昨天看了电应','我昨天看了电影'],
+ [2,11,1,'我想休西','我想休息'],
+ [2,11,0,'我头滕','我头疼']
+];
+for(const [level,n,i,raw,want] of slips)test('contextual spelling '+raw,()=>{
+ const q=prompt(level,n,i);
+ assert.equal(cleanLocalReply(q,raw),want);
+ assert.equal(acceptsLessonReply(q,want),true);
+ assert.equal(cleanLocalReply(q,want),want);
+ assert.equal(cleanLocalReply(prompt(1,3,0),raw),raw);
+});
+test('no guessing from ambiguous, unrelated, numerical or incomplete speech',()=>{
+ for(const [q,raw] of [[work,'我在公私工做'],[work,'我不在公私工作'],[work,'我在公私工作吗'],[prompt(2,8,1),'下午三点半吧'],[prompt(1,7,1),'梅峰'],[prompt(1,4,0),'星期'],[prompt(2,3,0),'听'],[prompt(2,8,2),'去公元2020年']]){
+  assert.equal(cleanLocalReply(q,raw),raw);
+ }
+});

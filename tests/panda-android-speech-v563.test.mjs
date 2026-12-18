@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {lessonCallQuestions,cleanLocalReply} from '../assets/panda-ai-lesson-call-v1.mjs';
 const core=readFileSync(new URL('../assets/panda-hsk2-preview-core-v1.mjs',import.meta.url),'utf8');
 const source=core.slice(core.indexOf('function selectPandaSpeech563('),core.indexOf('function cancelStandaloneTone(){'));
 assert(source.startsWith('function selectPandaSpeech563(')&&source.endsWith('}\n'),'Extract only pure recognition selector');
@@ -21,4 +22,15 @@ test('recovered results require review and cannot verify pronunciation',()=>{
  assert.match(core,/if\(callPilot&&!openWithoutConfirm&&\(selected.recovered\|\|/);
  assert.match(core,/const reliable=!selected.recovered/);
  assert.match(core,/toneVerified:false/);
+});
+test('browser speech keeps original result but drops confidence after contextual repair',()=>{
+ const start=core.indexOf('const selected=openWithoutConfirm?');
+ const code=core.slice(start,core.indexOf('const expected=',start));
+ const activeLesson=lessonCallQuestions({level:2,group:2})[0];
+ const top='我在公私工作';
+ for(const callIntro of [false,true]){
+  const context={activeLesson,cleanLocalReply,callIntro,openWithoutConfirm:true,top,result:[{transcript:top,confidence:.93}],selectPandaSpeech563:select};
+  const values=vm.runInNewContext(code+';[original,text,selected.recovered,selected.confidence]',context);
+  assert.deepEqual(Array.from(values),callIntro?[top,top,false,.93]:[top,'我在公司工作',true,null]);
+ }
 });

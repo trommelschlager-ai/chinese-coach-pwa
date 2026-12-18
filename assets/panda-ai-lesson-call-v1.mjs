@@ -252,23 +252,35 @@ export function wellbeingMood(input){
  return null;
 }
 
-// Only remove an adjacent echo if it yields a unique reviewed answer to this
-// question. Never reconstruct a dropped syllable or change counts and negation.
+// Directional ASR confusions in course vocabulary. Never apply to typed input.
+// One edit is allowed, and only a complete answer for this prompt can win.
+const speechSpellings=[
+ ['在加工作','在家工作'],['公私工作','公司工作'],['学校工做','学校工作'],
+ ['散布','散步'],['去公元','去公园'],['用店脑','用电脑'],['用电恼','用电脑'],
+ ['是老是','是老师'],['下宇','下雨'],
+ ['听因乐','听音乐'],['听音音乐','听音乐'],['听音悦','听音乐'],
+ ['游永','游泳'],['跑部','跑步'],['看输','看书'],['电应','电影'],
+ ['休西','休息'],['头滕','头疼'],['上斑','上班'],
+ ['门扣','门口'],['喝咖非','喝咖啡'],['地帖','地铁']
+];
+const protectedSpeech=/[不没无别未零〇一二两三四五六七八九十百千万几点半刻分秒时周月年号天\d]/gu;
 export function cleanLocalReply(question,raw){
  if(!question||!raw)return raw;
  const text=key(raw);
- // Both forms sound alike. Restrict each spelling repair to a reviewed answer.
- // Only the object changes. Require the ability verb and preserve the entire negation.
- if(question.hanzi==='你会用电脑吗？'&&/^我?(?:还|现在)?(?:不太|不)?会用眼脑$/u.test(text)){
-  return text.replace(/眼脑$/u,'电脑');
- }
- const spelling=question.hanzi==='我们一起做什么？'&&text==='去散布'?'去散步':
-  question.hanzi==='你在哪里工作？'&&text==='我在加工作'?'我在家工作':'';
- if(spelling&&matchCourseHint(question.hanzi,spelling,question.level))return spelling;
- if(text.length<5||text.length>44)return raw;
+ if(text.length<2||text.length>44)return raw;
  const reviewed=new Set(courseHintsFor(question.hanzi,question.level).map(a=>key(a.zh)));
  if(!reviewed.size||reviewed.has(text))return raw;
  const candidates=new Set();
+ // The phone can drop the initial consonant in 电脑. Keep the speaker's polarity.
+ if(question.hanzi==='你会用电脑吗？'&&/^我?(?:还|现在)?(?:不太|不)?会用眼脑$/u.test(text)){
+  candidates.add(text.replace(/眼脑$/u,'电脑'));
+ }
+ for(const [heard,word] of speechSpellings){
+  if(!text.includes(heard))continue;
+  const candidate=text.replace(heard,word);
+  if(reviewed.has(candidate))candidates.add(candidate);
+ }
+ // A repeated multi-character word may be a decoder echo.
  for(let size=2;size<=4;size++){
   for(let i=0;i+2*size<=text.length;i++){
    const word=text.slice(i,i+size);
@@ -277,7 +289,10 @@ export function cleanLocalReply(question,raw){
    if(reviewed.has(candidate))candidates.add(candidate);
   }
  }
- return candidates.size===1?[...candidates][0]:raw;
+ if(candidates.size!==1)return raw;
+ const [candidate]=candidates;
+ const protectedPart=s=>(s.replace(/^今天天天天气/u,'今天天气').match(protectedSpeech)||[]).join('');
+ return protectedPart(candidate)===protectedPart(text)?candidate:raw;
 }
 
 // Never infer the missing number or substitute a second time for the first.
