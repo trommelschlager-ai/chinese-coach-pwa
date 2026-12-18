@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {wellbeingMood,lessonCallQuestions,acceptsLessonReply} from '../assets/panda-ai-lesson-call-v1.mjs';
+import {requestsRepeat,wellbeingMood,lessonCallQuestions,acceptsLessonReply} from '../assets/panda-ai-lesson-call-v1.mjs';
 import {courseHintsFor} from '../assets/panda-go-call-hints-v1.mjs';
 
 for(const [lesson,index,yes,no] of [
@@ -47,3 +47,43 @@ for(const [level,group,index,yes,no] of contextualCases){
   for(const text of [...yes,...no])assert.equal(acceptsLessonReply(q,text),yes.includes(text),text);
  });
 }
+
+const everyday=[
+ [3,0,'看电影','我没有什么爱好','我喜欢什么'],
+ [3,1,'我喜欢在家看书','周末我常常去公园','我喜欢周一'],
+ [3,2,'挺好看的','还可以','我喜欢跑步'],
+ [4,0,'学校旁边','在公园对面','在吃饭'],
+ [4,1,'右边','就在银行旁边','我在家'],
+ [4,2,'不远，很近','离学校很远','学校很大'],
+ [5,0,'地铁','我每天坐公交车去上班','我坐'],
+ [5,1,'骑自行车','我从家走路去公司','我开会'],
+ [5,2,'我想坐地铁去','坐出租车吧','我坐下'],
+ [6,2,'北京烤鸭','我最喜欢宫保鸡丁','我喜欢看电影'],
+ [7,0,'一百块','99元','十十块'],
+ [7,1,'有点儿贵','挺漂亮的','我想吃饭'],
+ [7,2,'不喜欢','我很喜欢这件衣服','我喜欢看电影'],
+ [8,0,'星期六我没空','周六可以','星期天有空'],
+ [8,2,'一起去看电影吧','我们去公园吧','我们去'],
+ [9,0,'昨天我在家休息','我昨天没做什么','我没'],
+ [10,0,'下个月我想去北京','还没想好','我想'],
+ [10,1,'因为工作需要','为了去中国旅游','因为'],
+ [10,2,'明天我准备上班','我还没想好','我明天打算'],
+ [11,0,'我头有点儿疼','我胃疼','我想看电影'],
+ [11,1,'休息一下','我想去医院','我昨天上班'],
+ [12,0,'好啊','这周末不行','我喜欢打篮球'],
+ [12,1,'学校门口','我们在咖啡店见吧','在看电影'],
+ [13,0,'俄罗斯','我是中国人','我住在北京'],
+ [13,1,'在北京','我现在住在上海','我来自中国']
+];
+for(const [group,index,a,b,wrong] of everyday){
+ const q=lessonCallQuestions({level:2,group,about:group===13})[index];
+ test('HSK2 '+q.hanzi,()=>{
+  for(const text of [a,b])assert.ok(acceptsLessonReply(q,text),text);
+  for(const text of [wrong,q.hanzi,'请再说一遍','我没听懂'])assert.equal(acceptsLessonReply(q,text),false,text);
+ });
+}
+
+test('repeat requests are distinct from negative answers',()=>{
+ for(const t of ['请再说一遍','我没听懂','我没有听清楚','你能再说一次吗？','对不起，我没听清'])assert.ok(requestsRepeat(t),t);
+ for(const t of ['我不会','我不忙','昨天没听音乐','我没去过上海','再见'])assert.equal(requestsRepeat(t),false,t);
+});

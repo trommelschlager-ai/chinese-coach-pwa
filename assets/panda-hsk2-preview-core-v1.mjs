@@ -2,7 +2,7 @@ import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
-import {wellbeingMood,resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-context-v3';
+import {requestsRepeat,wellbeingMood,resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-context-v4';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=feedback-mic-1';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=blue-tone-fragments-dec16';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
@@ -586,6 +586,7 @@ function isExpectedNoviceReply(text){
 function submit(raw){
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
+ if(callPilot&&requestsRepeat(input)&&(callIntro==='answer'||(!callIntro&&lessonQuestion()))){play();return;}
  if(callIntro){
   if(callIntro!=='answer')return;
   learner(input,null);

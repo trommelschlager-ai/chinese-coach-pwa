@@ -91,7 +91,7 @@ const groups2={
  7:[
  ['这件衣服多少钱？','Zhè jiàn yīfu duōshao qián?','Сколько стоит эта одежда?','这件衣服五十块。','Zhè jiàn yīfu wǔshí kuài.','Эта вещь стоит 50 юаней.',/^(?:这件(?:衣服)?|它)?(?:要|是)?[零一二两三四五六七八九十百千\d]+(?:块(?:钱)?|元)$/u],
  ['这件衣服怎么样？','Zhè jiàn yīfu zěnmeyàng?','Как тебе эта одежда?','这件衣服太贵了。','Zhè jiàn yīfu tài guì le.','Эта вещь слишком дорогая.',/^(?:我觉得)?(?:这件(?:衣服)?|它)?(?:很|太|有点|不太|不)?(?:贵|便宜|好看|好|不错|漂亮)(?:了)?$/u],
- ['你喜欢这件衣服吗？','Nǐ xǐhuan zhè jiàn yīfu ma?','Тебе нравится эта одежда?','我更喜欢那件。','Wǒ gèng xǐhuan nà jiàn.','Мне больше нравится та вещь.',/^我?(?:很|更|不太|不)?喜欢\p{Script=Han}{0,12}$/u]
+ ['你喜欢这件衣服吗？','Nǐ xǐhuan zhè jiàn yīfu ma?','Тебе нравится эта одежда?','我更喜欢那件。','Wǒ gèng xǐhuan nà jiàn.','Мне больше нравится та вещь.',/^我?(?:很|更|不太|不|特别|非常)?喜欢(?:(?:这|那)件(?:衣服)?|它|这个|那个|这种颜色|这个颜色|这个款式)?$/u]
  ],
  8:[
  ['你星期六有空吗？','Nǐ xīngqīliù yǒu kòng ma?','У тебя есть время в субботу?','我星期六有空。','Wǒ xīngqīliù yǒu kòng.','В субботу я свободен.',/^我?(?:星期六|周六)?(?:有空|没空|没有空|有时间|没时间|很忙|有|没有)$/u],
@@ -166,12 +166,62 @@ function calendarNumber(text){
  const parts=/^([一二三四五]?)十([一二三四五六七八九]?)$/.exec(text);
  return parts?(digits.indexOf(parts[1])||1)*10+digits.indexOf(parts[2]):NaN;
 }
+export function requestsRepeat(input){
+ return /^(?:不好意思|对不起)?(?:我?(?:没|没有)听(?:懂|清楚|清)|(?:请|麻烦)?你?(?:能不能|能|可以)?再(?:说|讲|读)(?:一遍|一次)(?:吗|吧)?|请?重复一遍)$/u.test(key(input));
+}
+
+// Only final transcripts use conversational variants. Interim recovery stays on reviewed examples.
+const activity='(?:看书|看电影|听音乐|游泳|运动|打球|打篮球|踢足球|跑步|唱歌|跳舞|读书|旅游|做饭|画画|散步|学中文|休息|去公园|去购物|逛街|聊天)';
+const place='(?:学校|公园|银行|车站|地铁站|超市|商场|医院|饭店|咖啡店|咖啡馆|公司|图书馆|我家)';
+const side='(?:旁边|附近|门口|前面|后面|对面|左边|右边|里面|东边|西边|北边|南边)';
+const transport='(?:坐?(?:地铁|公交车?|公共汽车|出租车|火车|飞机|汽车)|骑(?:车|自行车|电动车)|开车|走路|步行|打车)';
+const city='(?:北京|上海|莫斯科|圣彼得堡|广州|深圳|杭州|纽约|东京|香港)';
+const country='(?:中国|俄罗斯|美国|英国|法国|德国|日本|韩国|意大利|加拿大|西班牙|哈萨克斯坦)';
+const variants=new Map([
+ ['你有什么爱好？',new RegExp('^(?:'+activity+'|我?没(?:有)?什么爱好|我?没有爱好)$','u')],
+ ['你周末喜欢做什么？',new RegExp('^(?:我周末|周末我|周末|我)?(?:喜欢|常常|经常|一般)?(?:在家|去)?'+activity+'$','u')],
+ ['你觉得这个电影怎么样？',/^(?:我觉得)?(?:还可以|一般般?|挺(?:好看|有趣|好|有意思)的|不怎么样|太无聊了|非常好看)$/u],
+ ...['银行','公园'].map(name=>[name+'在哪儿？',new RegExp('^(?:'+name+')?(?:就在|在)?(?:'+place+'的?)?'+side+'$','u')]),
+ ['你家离学校远吗？',/^(?:离学校(?:很|不|有点儿?)?远|不远很近|走路就到|有点儿远)$/u],
+ ...['你怎么去上班？','你从家到公司怎么去？','你打算怎么去？'].map(q=>[q,new RegExp('^我?(?:每天|打算|想)?(?:从家)?'+transport+'(?:去公司|去上班|去|上班)?吧?$','u')]),
+ ['你最喜欢什么中国菜？',/^(?:北京烤鸭|宫保鸡丁|麻婆豆腐|火锅|炒饭|西红柿炒鸡蛋|糖醋里脊|小笼包)$/u],
+ ['这件衣服怎么样？',/^(?:我觉得)?(?:有点儿|挺|非常|真)(?:贵|便宜|好看|漂亮|大|小)的?$/u],
+ ['你喜欢这件衣服吗？',/^(?:还可以|挺喜欢的|一般|不怎么喜欢|不喜欢这件|我很喜欢这件衣服)$/u],
+ ['你星期六有空吗？',/^(?:这?(?:星期六|周六)我?|我)(?:可以|不行|没空|有空|没时间|有时间|没有时间|要上班|休息)$/u],
+ ['我们一起做什么？',new RegExp('^(?:我们)?(?:一起)?去?'+activity+'吧?$','u')],
+ ['你昨天做什么了？',/^(?:昨天我|我昨天|昨天|我)?(?:在家|在学校|在公司)?(?:工作|休息|睡觉|学习|看书|看电影|做饭|没做什么|什么都没做)了?$/u],
+ ...['下个月','明天'].map(time=>['你'+time+'打算做什么？',new RegExp('^(?:'+time+'我?|我)?(?:还没想好|没有计划|(?:想|打算|准备|要)?(?:上班|学习|去'+city+'|'+activity+'))$','u')]),
+ ['你为什么想学中文？',/^(?:为了(?:工作|学习|去中国(?:旅游|留学|工作)?)|工作需要|我对中文感兴趣)$/u],
+ ['你哪儿不舒服？',/^我?(?:胃|头|肚子|嗓子|牙|背|腿|眼睛|耳朵)(?:有点儿?|很)?(?:疼|痛|不舒服)$/u],
+ ['你现在想做什么？',/^(?:先)?(?:休息|喝水|睡觉|回家|去医院|看医生)(?:一下|一会儿)?$/u],
+ ['周末要不要一起喝咖啡？',/^(?:这?周末我?)?(?:不行|没时间|可以啊|好呀|没问题|不了谢谢|下次吧)$/u],
+ ['我们在哪儿见面？',new RegExp('^(?:我们)?(?:就在|在)?'+place+'(?:'+side+')?(?:见面?)?吧?$','u')],
+ ['你来自哪里？',new RegExp('^(?:我是'+country+'人|'+country+'|'+city+')$','u')],
+ ['你现在住在哪里？',new RegExp('^(?:我现在|我|现在)?在?(?:'+country+'|'+city+')$','u')]
+]);
+
+function offTopic(prompt,text){
+ if(/(?:哪儿|哪里|怎么样|吗)$/u.test(text))return true;
+ if(text.endsWith('什么')&&!text.endsWith('没做什么'))return true;
+ if(/^(银行在哪儿|公园在哪儿|我们在哪儿见面)/u.test(prompt))return /^(?:银行|公园|我们)?在(?:吃饭|看电影|工作|睡觉|学习)$/u.test(text);
+ if(/^(?:你怎么去上班|你从家到公司怎么去|你打算怎么去)/u.test(prompt))return /(?:坐|骑|开|开会|坐下)$/u.test(text);
+ if(prompt==='你最喜欢什么中国菜？')return /(?:看电影|打球|游泳|跑步|听音乐)$/u.test(text);
+ if(prompt==='这件衣服多少钱？')return /十十|百百|千千/u.test(text);
+ if(prompt==='我们一起做什么？')return /^(?:我们)?(?:一起)?(?:去|想|看|吃|喝|逛)$/u.test(text);
+ if(prompt==='你昨天做什么了？')return /^(?:我昨天|昨天我|昨天|我)?(?:去|没|听|看|学|喝|吃)$/u.test(text);
+ return false;
+}
+
 export function acceptsLessonReply(question,input){
  if(!question)return false;
  const text=key(input);
- if(!text||text===key(question.hanzi))return false;
+ if(!text||requestsRepeat(input)||text===key(question.hanzi))return false;
  if(question.level===1&&/[\d一二三四五六七八九十][.,，。．、:/-][\d一二三四五六七八九十]/u.test(String(input).normalize('NFKC')))return false;
  if(text===key(question.example.zh)||matchCourseHint(question.hanzi,input,question.level))return true;
+ if(question.level===2){
+  if(variants.get(question.hanzi)?.test(text))return true;
+  if(offTopic(question.hanzi,text))return false;
+ }
  if(question.hanzi==='我们几点见面？')return meetingTime(input);
  if(question.hanzi==='你想喝什么？'||question.hanzi==='你想吃什么？')return cafeReply(text,question.hanzi==='你想喝什么？');
  if(question.level===1&&/(?:十十|百百)/u.test(text))return false;
