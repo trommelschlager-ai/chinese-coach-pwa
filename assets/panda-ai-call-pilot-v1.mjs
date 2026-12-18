@@ -1,5 +1,5 @@
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
-import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-asr-v5';
+import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-asr-v6';
 import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=blue-tone-fragments-dec16';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=blue-tone-fragments-dec16';
@@ -508,7 +508,7 @@ async function mount(){
   q('.pgc-repeat').disabled=(!snap.audioAvailable&&!cs.dynamicVoice)||cs.voiceBusy;
   q('.pgc-speed span').textContent='Скорость '+String(rate)+'×';q('.pgc-speed').setAttribute('aria-label','Скорость '+rate+'×');
   const voice=q('.pgc-voice-transcript'),heard=pilot.speechLast?.()||'';
-  const heardLine=heard?'Панда услышала: '+heard:'';
+  const heardLine=pilot.clarification?.()||(heard?'Панда услышала: '+heard:'');
   if(voice.textContent!==heardLine)voice.textContent=heardLine;
   const localNotice=!pilot.holdingMic?.()&&!pilot.voiceHelp?.()&&pilot.localVoiceFromTap?.()&&!snap.active&&!cs.voiceBusy?'Запись для тонов и распознавания обрабатывается на телефоне.':'', statusText=localNotice|| (tonePilot?(snap.status||'').replace(/Тоны (?:произношения |по тексту )?не оценивались\.?/g,'').trim():snap.status||'');if(q('.pgc-status').textContent!==statusText)q('.pgc-status').textContent=statusText;if(q('.pgc-feedback').textContent!==(snap.feedback||''))q('.pgc-feedback').textContent=snap.feedback||'';
   const draft=pilot.speechDraft?.(),details=q('.pgc-text');

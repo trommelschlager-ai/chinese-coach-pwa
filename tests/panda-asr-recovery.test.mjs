@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lessonCallQuestions,cleanLocalReply,acceptsLessonReply} from '../assets/panda-ai-lesson-call-v1.mjs';
+import {voiceClarification,lessonCallQuestions,cleanLocalReply,acceptsLessonReply} from '../assets/panda-ai-lesson-call-v1.mjs';
 const work=lessonCallQuestions({level:2,group:2})[0];
 test('repair repeated multi-character tails only on reviewed local answers',()=>{
  for(const t of ['我在学校工作工作','我在学校工作，工作。'])assert.equal(cleanLocalReply(work,t),'我在学校工作');
@@ -30,4 +30,27 @@ test('weather synonym is valid, a similar-sounding name is not evidence for no w
  const [weather,wind]=lessonCallQuestions({level:1,lesson:7});
  assert.ok(acceptsLessonReply(weather,'寒冷'));
  assert.equal(acceptsLessonReply(wind,'梅峰'),false);
+});
+
+test('homophones only resolve against the exact guided prompt',()=>{
+ const walk=lessonCallQuestions({level:2,group:8})[2];
+ assert.equal(cleanLocalReply(work,'我在加工作'),'我在家工作');
+ assert.equal(cleanLocalReply(walk,'去散布。'),'去散步');
+ assert.equal(cleanLocalReply(walk,'我在加工作'),'我在加工作');
+ assert.equal(cleanLocalReply(work,'我不在加工作'),'我不在加工作');
+ assert.equal(cleanLocalReply(work,'去散布'),'去散布');
+});
+test('missing weekday, count and wind polarity request clarification without guessing',async()=>{
+ const q=n=>lessonCallQuestions({level:1,lesson:n});
+ for(const [prompt,raw,reason] of [[q(4)[0],'今天星期','weekday'],[q(6)[0],'我口人','count'],[q(7)[1],'梅峰','wind'],[q(4)[0],'今天星期五',''],[q(7)[1],'没风',''],[work,'我口人','']]){
+  assert.equal(await voiceClarification(prompt,raw,()=>assert.fail('unexpected retry')),reason);
+ }
+});
+test('conflicting meeting times stay unresolved and other answers require no second pass',async()=>{
+ const meeting=lessonCallQuestions({level:2,group:8})[1];
+ for(const [other,reason] of [['下午三点吧','time'],['下午五点半','time'],['','time'],['我们下午三点半见面。','']]){
+  assert.equal(await voiceClarification(meeting,'下午三点半吧',async()=>other),reason);
+ }
+ assert.equal(await voiceClarification(meeting,'下午三点吧',()=>assert.fail()),'');
+ assert.equal(await voiceClarification(work,'下午三点半吧',()=>assert.fail()),'');
 });

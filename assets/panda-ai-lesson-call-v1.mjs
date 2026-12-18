@@ -257,6 +257,10 @@ export function wellbeingMood(input){
 export function cleanLocalReply(question,raw){
  if(!question||!raw)return raw;
  const text=key(raw);
+ // Both forms sound alike. Restrict each spelling repair to a reviewed answer.
+ const spelling=question.hanzi==='我们一起做什么？'&&text==='去散布'?'去散步':
+  question.hanzi==='你在哪里工作？'&&text==='我在加工作'?'我在家工作':'';
+ if(spelling&&matchCourseHint(question.hanzi,spelling,question.level))return spelling;
  if(text.length<5||text.length>44)return raw;
  const reviewed=new Set(courseHintsFor(question.hanzi,question.level).map(a=>key(a.zh)));
  if(!reviewed.size||reviewed.has(text))return raw;
@@ -270,4 +274,18 @@ export function cleanLocalReply(question,raw){
   }
  }
  return candidates.size===1?[...candidates][0]:raw;
+}
+
+// Never infer the missing number or substitute a second time for the first.
+export async function voiceClarification(question,raw,recheck){
+ const prompt=question?.hanzi,text=key(raw);
+ if(!prompt||!text)return '';
+ if((prompt==='今天星期几？'||prompt==='你星期几有空？')&&/^(?:我|今天是?)?(?:星期|周|礼拜)$/u.test(text))return 'weekday';
+ if(prompt==='你家有几口人？'&&/^(?:我家有)?我?口人$/u.test(text))return 'count';
+ if(prompt==='今天有风吗？'&&/^(?:今天)?梅峰$/u.test(text))return 'wind';
+ if(prompt!=='我们几点见面？'||!text.includes('点半')||!meetingTime(raw))return '';
+ const other=await recheck();
+ if(!other||!meetingTime(other))return 'time';
+ const time=t=>key(t).replace(/^我们/u,'').replace(/(?:见面?)?吧?$/u,'').replace('两','二');
+ return time(raw)===time(other)?'':'time';
 }

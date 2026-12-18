@@ -26,7 +26,7 @@ export async function prepareBeginnerReserve(){
  })().catch(e=>{preparation=null;throw e;});
  return preparation;
 }
-export async function transcribeBeginnerReserve(blob){
+export async function transcribeBeginnerReserve(blob,review=null){
  if(!engine||!blob?.size)return '';
  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!X)throw Error('offline-audio-unavailable');
  const decoded=await new X(1,1,16000).decodeAudioData(await blob.arrayBuffer());
@@ -36,7 +36,15 @@ export async function transcribeBeginnerReserve(blob){
  // Reject digital silence and severely attenuated noise, not low-confidence pronunciation.
  if(Math.sqrt(energy/samples.length)<.0014||peak<.008)return '';
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
- return localTranscript(result.text);
+ const first=localTranscript(result.text);
+ if(!review||!first)return first;
+ return review(first,async()=>{
+  // Preserve every sample and the original speed. Only vary the silence at the edges.
+  const padded=new Float32Array(samples.length+Math.round(decoded.sampleRate*.51));
+  padded.set(samples,Math.round(decoded.sampleRate*.16));
+  const second=await engine.transcribeLocalChinese(padded,decoded.sampleRate);
+  return localTranscript(second.text);
+ });
 }
 export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedStream=null,sharedContext=null,voiceFloor=.007}={}){
  let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,input=null,stopping=false,resolve,reject;
