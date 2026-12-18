@@ -23,5 +23,6 @@ test('surface tone is distinct from lexical tone and neutral syllables stay neut
  assert.deepEqual(tones('两本'),[[3,2],[3,3]]);
  assert.deepEqual(tones('五口人'),[[3,2],[3,3],[2,2]]);
  assert.deepEqual(tones('有妹妹'),[[3,3],[4,4],[0,0]]);
- assert.equal(callToneTarget('我来自上海',{fallback:true}).rawOnly,true);
+ assert.deepEqual(tones('我来自上海'),[[3,3],[2,2],[4,4],[4,4],[3,3]]);
+ assert.equal(callToneTarget('我来自上海浦东',{fallback:true}).rawOnly,true);
 });
