@@ -2,7 +2,7 @@ import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
-import {wellbeingMood,resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-final-v2';
+import {wellbeingMood,resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-context-v3';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=feedback-mic-1';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=blue-tone-fragments-dec16';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
@@ -1123,6 +1123,21 @@ async function toggleBeginnerReserve(){
  catch{reserveState='error';}
  return reserveState;
 }
+// Budget model download separately so a cold start cannot consume the first utterance.
+async function localSpeechResult(model,decode,current,held){
+ const expired=Symbol('expired');
+ async function within(task,ms){
+  let timer;
+  try{return await Promise.race([task,new Promise(resolve=>{timer=setTimeout(()=>resolve(expired),ms)})]);}
+  finally{clearTimeout(timer)}
+ }
+ const ready=await within(model,30000);
+ if(!current())return {};
+ if(ready===expired)return {failure:'loading'};
+ if(!ready)return {failure:'failed'};
+ const text=await within(decode(),held?5200:18000);
+ return text===expired?{failure:'timeout'}:{text};
+}
 async function startLocalCallVoice(auto=false,handsFree=false){
  const sharedStream=handsFree&&micAlive(heldMic)?heldMic.stream:null;
  if(!callPilot||(!sharedStream&&((!auto&&reserveState!=='on')||!(state.speechConsent||(auto&&courseLocalMicEnabled&&canUseCourseLocalMic()))))||!callConnected)return;
@@ -1132,8 +1147,7 @@ async function startLocalCallVoice(auto=false,handsFree=false){
  hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
  const session={ready:false,startedAt:0,capture:recordBeginnerReserve({sharedStream,sharedContext:sharedStream?heldMic.context:null,voiceFloor:sharedStream&&androidCall ? .003 : .007,autoStop:auto||handsFree,endSilenceMs:auto||handsFree?1100:1400})};localCallTask=session;
  const wasWarm=reserveLoaded;
- let modelPhase=reserveLoaded?'ready':'loading';
- const model=auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;modelPhase='ready';return true;},()=>{modelPhase='failed';return false;}):Promise.resolve(true);
+ const model=auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;return true;},()=>false):Promise.resolve(true);
  try{
   const ready=await session.capture.ready;if(localCallTask!==session)return;
   if(!ready){localCallTask=null;state.active=false;if(sharedStream)releaseHeldMic();updateMic();showMicRecovery('Резерв не получил доступ к микрофону. Проверь разрешение в Chrome.');return;}
@@ -1150,17 +1164,16 @@ async function startLocalCallVoice(auto=false,handsFree=false){
   note(sharedStream&&!reserveLoaded?'Фраза записана. Загружаю распознавание…':'Распознаю фразу…');
   const refineVoice=sharedStream?callTone?.previewRecording?.(blob):null;
   if(!refineVoice&&auto&&!wasWarm&&blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});
-   let text='',timer,limitHit=false,asrFailed=false;
+   let text='',failure;
    try{
-    text=await Promise.race([model.then(ok=>ok?transcribeBeginnerReserve(blob):''),new Promise(resolve=>{timer=setTimeout(()=>{limitHit=true;resolve('')},sharedStream?(wasWarm?5200:9000):18000)})]);
-   }catch{asrFailed=true;}finally{clearTimeout(timer)}
+    ({text,failure}=await localSpeechResult(model,()=>transcribeBeginnerReserve(blob),()=>localCallTask===session,!!sharedStream));
+   }catch{failure='failed';}
    if(localCallTask!==session)return;
    localCallTask=null;
    if(!text){
     if(sharedStream&&micAlive(heldMic)){
      callSpeechLast='';
-     if(modelPhase==='failed'||asrFailed)heldVoiceFailure('failed');
-     else if(limitHit)heldVoiceFailure(modelPhase==='loading'?'loading':'timeout');
+     if(failure)heldVoiceFailure(failure);
      else retryQuietHeldTurn('empty');
      return;
     }

@@ -41,30 +41,30 @@ const groups1={
  ['你是老师吗？','Nǐ shì lǎoshī ma?','Ты учитель?','我不是老师。','Wǒ bú shì lǎoshī.','Я не учитель.',/^(?:是的?|不是|对的?|没错|我不是|不是老师|是老师|(?:是的?|对)?我是(?:一名|一个)?(?:中文|汉语|英语|数学)?老师|(?:不是)?我不是老师|(?:不是(?:我不是老师)?)?我是(?:一名|一个)?(?:学生|大学生|医生|护士|工程师|司机|工人|职员|程序员))$/u]
  ],
  3:[
- ['你有几个朋友？','Nǐ yǒu jǐ ge péngyou?','Сколько у тебя друзей?','我有三个朋友。','Wǒ yǒu sān ge péngyou.','У меня трое друзей.',/^(?:(?:我)?有)?[零〇一二两三四五六七八九十百\d]+(?:个)?(?:朋友)?$|^我?没有朋友$/u],
- ['你有几本书？','Nǐ yǒu jǐ běn shū?','Сколько у тебя книг?','我有两本书。','Wǒ yǒu liǎng běn shū.','У меня две книги.',/^(?:(?:我)?有)?[零〇一二两三四五六七八九十百\d]+(?:本)?(?:书)?$|^我?没有书$/u]
+ ['你有几个朋友？','Nǐ yǒu jǐ ge péngyou?','Сколько у тебя друзей?','我有三个朋友。','Wǒ yǒu sān ge péngyou.','У меня трое друзей.',/^(?:(?:我?有)?[零〇一二两三四五六七八九十百\d]+(?:个)?(?:朋友)?|我?(?:一个(?:朋友)?[也都]?)?没(?:有)?(?:朋友)?)$/u],
+ ['你有几本书？','Nǐ yǒu jǐ běn shū?','Сколько у тебя книг?','我有两本书。','Wǒ yǒu liǎng běn shū.','У меня две книги.',/^(?:(?:我?有)?[零〇一二两三四五六七八九十百\d]+(?:本)?(?:书)?|我?(?:一本(?:书)?[也都]?)?没(?:有)?(?:书)?)$/u]
  ],
  4:[
- ['今天星期几？','Jīntiān xīngqī jǐ?','Какой сегодня день недели?','今天星期一。','Jīntiān xīngqī yī.','Сегодня понедельник.',/^(?:今天(?:是)?)?(?:星期|周)[一二三四五六日天]$/u],
- ['你星期几有空？','Nǐ xīngqī jǐ yǒu kòng?','В какой день ты свободен?','我星期六有空。','Wǒ xīngqīliù yǒu kòng.','В субботу я свободен.',/^我?(?:星期|周)[一二三四五六日天](?:有空)?$|^我?(?:没空|没有空)$/u]
+ ['今天星期几？','Jīntiān xīngqī jǐ?','Какой сегодня день недели?','今天星期一。','Jīntiān xīngqī yī.','Сегодня понедельник.',/^(?:今天(?:是)?)?(?:星期|周|礼拜)[一二三四五六日天]$/u],
+ ['你星期几有空？','Nǐ xīngqī jǐ yǒu kòng?','В какой день ты свободен?','我星期六有空。','Wǒ xīngqīliù yǒu kòng.','В субботу я свободен.',/^我?(?:(?:星期|周|礼拜)[一二三四五六日天](?:上午|中午|下午|晚上)?(?:有空|有时间)?|没空|没有空|没时间|没有时间)$/u]
  ],
  5:[
  ['明天几月几号？','Míngtiān jǐ yuè jǐ hào?','Какое завтра число?','明天五月十号。','Míngtiān wǔ yuè shí hào.','Завтра десятое мая.',/^(?:明天(?:是)?)?[一二两三四五六七八九十\d]+月[一二两三四五六七八九十\d]+[号日]$/u],
  ['这个月有多少天？','Zhège yuè yǒu duōshao tiān?','Сколько дней в этом месяце?','这个月有三十天。','Zhège yuè yǒu sānshí tiān.','В этом месяце тридцать дней.',/^(?:这个月(?:有)?|有)?(?:二十[八九]|廿[八九]|三十[一]?|卅一?|28|29|30|31)天$/u]
  ],
  6:[
- ['你家有几口人？','Nǐ jiā yǒu jǐ kǒu rén?','Сколько человек в твоей семье?','我家有三口人。','Wǒ jiā yǒu sān kǒu rén.','В моей семье три человека.',/^(?:我?家(?:有)?|有)?[一二两三四五六七八九十\d]+(?:口|个)?(?:人)?$/u],
- ['你有妹妹吗？','Nǐ yǒu mèimei ma?','У тебя есть младшая сестра?','我没有妹妹。','Wǒ méiyǒu mèimei.','У меня нет младшей сестры.',/^我?(?:有|没有|没)(?:[一二两三四五个\d]*妹妹)?$/u]
+ ['你家有几口人？','Nǐ jiā yǒu jǐ kǒu rén?','Сколько человек в твоей семье?','我家有三口人。','Wǒ jiā yǒu sān kǒu rén.','В моей семье три человека.',/^(?:(?:我们|我)?家里?有?|有)?[一二两三四五六七八九十\d]+(?:口|个)?人?$/u],
+ ['你有妹妹吗？','Nǐ yǒu mèimei ma?','У тебя есть младшая сестра?','我没有妹妹。','Wǒ méiyǒu mèimei.','У меня нет младшей сестры.',/^我?(?:有|没有|没)(?:妹妹|(?:[一二两三四五六七八九十]|[1-9]\d?)?个妹妹|[一二两三四五六七八九十\d]个|[一二两三四五\d]妹妹)?$/u]
  ],
  7:[
  ['今天天气怎么样？','Jīntiān tiānqì zěnmeyàng?','Какая сегодня погода?','今天很冷。','Jīntiān hěn lěng.','Сегодня холодно.',/^(?:今天)?(?:天气)?(?:不错|(?:很|有点儿?|不太|不|非常|太)?(?:冷|热|好|暖和|凉快)了?|不冷也?不热|是?(?:晴天|阴天)|(?:没|在)?(?:下雨|下雪)|有风|没风|没有风)$/u],
- ['今天有风吗？','Jīntiān yǒu fēng ma?','Сегодня ветрено?','今天有风。','Jīntiān yǒu fēng.','Сегодня ветрено.',/^(?:今天)?(?:有风|没有风|没风|风很大|有|没有|没|没什么风)$/u]
+ ['今天有风吗？','Jīntiān yǒu fēng ma?','Сегодня ветрено?','今天有风。','Jīntiān yǒu fēng.','Сегодня ветрено.',/^(?:今天)?(?:有风|没有风|没风|风(?:很|不太)?[大小]|有一点儿?风|一点儿?风[也都]没(?:有)?|有|没有|没|没什么风)$/u]
  ]
 };
 const work=[
- ['你在哪里工作？','Nǐ zài nǎlǐ gōngzuò?','Где ты работаешь?','我在公司工作。','Wǒ zài gōngsī gōngzuò.','Я работаю в компании.',/^我?(?:在\p{Script=Han}{1,16}|不工作|没有工作|是学生)$/u],
- ['你会用电脑吗？','Nǐ huì yòng diànnǎo ma?','Ты умеешь пользоваться компьютером?','我会用电脑。','Wǒ huì yòng diànnǎo.','Я умею пользоваться компьютером.',/^我?(?:会|不会|会一点|会用电脑|不会用电脑)$/u],
- ['你今天忙吗？','Nǐ jīntiān máng ma?','Ты сегодня занят?','我今天很忙。','Wǒ jīntiān hěn máng.','Сегодня я занят.',/^我?(?:今天)?(?:很|有点|不太|不)?忙$/u]
+ ['你在哪里工作？','Nǐ zài nǎlǐ gōngzuò?','Где ты работаешь?','我在公司工作。','Wǒ zài gōngsī gōngzuò.','Я работаю в компании.',/^我?(?:现在)?(?:在(?!看电影|吃饭|睡觉|学习$|喝水|玩游戏)\p{Script=Han}{1,16}|不工作|没(?:有)?工作|不上班|是学生|还?在上学)$/u],
+ ['你会用电脑吗？','Nǐ huì yòng diànnǎo ma?','Ты умеешь пользоваться компьютером?','我会用电脑。','Wǒ huì yòng diànnǎo.','Я умею пользоваться компьютером.',/^我?(?:还|现在)?(?:会|不会|不太会|会一点儿?|会用一点儿?电脑|会用电脑|不会用电脑|不太会用电脑)$/u],
+ ['你今天忙吗？','Nǐ jīntiān máng ma?','Ты сегодня занят?','我今天很忙。','Wǒ jīntiān hěn máng.','Сегодня я занят.',/^(?:我今天|今天我|今天|我)?(?:(?:很|有点儿?|不太|不|非常|太|特别)?忙了?|没(?:有)?时间|有时间|有空|没空|休息了?|不上班|(?:上午|早上)(?:很|不)?忙下午(?:很|不)?忙)$/u]
 ];
 const groups2={
  2:work,
@@ -100,8 +100,8 @@ const groups2={
  ],
  9:[
  ['你昨天做什么了？','Nǐ zuótiān zuò shénme le?','Что ты вчера делал?','我昨天看了电影。','Wǒ zuótiān kàn le diànyǐng.','Я вчера посмотрел фильм.',/^我?(?:昨天)?(?:看|去|听|吃|喝|学|工作|上班|运动|睡觉|休息|没)\p{Script=Han}{0,20}$/u],
- ['你昨天上班了吗？','Nǐ zuótiān shàngbān le ma?','Ты вчера работал?','我昨天没有上班。','Wǒ zuótiān méiyǒu shàngbān.','Я вчера не работал.',/^我?(?:昨天)?(?:上班了?|没(?:有)?上班|没有|上了|是|不是)$/u],
- ['你去过上海吗？','Nǐ qùguo Shànghǎi ma?','Ты бывал в Шанхае?','我去过上海。','Wǒ qùguo Shànghǎi.','Я бывал в Шанхае.',/^我?(?:去过|没去过|没有去过|没去|没有去)(?:上海)?$/u]
+ ['你昨天上班了吗？','Nǐ zuótiān shàngbān le ma?','Ты вчера работал?','我昨天没有上班。','Wǒ zuótiān méiyǒu shàngbān.','Я вчера не работал.',/^(?:我昨天|昨天我|昨天|我)?(?:去?上班了?|没(?:有)?去?上班|没有|没|上了|休息了?|是|不是)$/u],
+ ['你去过上海吗？','Nǐ qùguo Shànghǎi ma?','Ты бывал в Шанхае?','我去过上海。','Wǒ qùguo Shànghǎi.','Я бывал в Шанхае.',/^我?(?:(?:去过|没去过|没有去过|没去|没有去)(?:上海)?|没(?:有)?|去过[一二两三四五六七八九十几多1-9]次(?:上海)?)$/u]
  ],
  10:[
  ['你下个月打算做什么？','Nǐ xià ge yuè dǎsuàn zuò shénme?','Что планируешь на следующий месяц?','我打算下个月去上海。','Wǒ dǎsuàn xià ge yuè qù Shànghǎi.','Планирую в следующем месяце поехать в Шанхай.',/^我?(?:下个月)?(?:打算|想|准备|计划|要|会|去)\p{Script=Han}{1,24}$/u],
@@ -128,13 +128,42 @@ export function lessonCallQuestions(route){
  const selected=route.level===2&&Number.isInteger(route.mini)?[list[route.mini],list[(route.mini+1)%list.length]]:list;
  return selected.map(([hanzi,pinyin,ru,zh,py,exampleRu,accept])=>({hanzi,pinyin,ru,level:route.level,audioKey:hanzi,example:{zh,py,ru:exampleRu,level:'Простой'},accept}));
 }
+// Keep time separators until after parsing. Punctuation stripping would turn 15:30 into 1530.
+function meetingTime(input){
+ const text=String(input).normalize('NFKC').replace(/[\s。！!，,？?]/gu,'');
+ const parts=/^(?:我们)?(早上|上午|中午|下午|晚上)?([零一二两三四五六七八九十\d]+)(?:点钟?(半|一刻|三刻|[零一二三四五六七八九十\d]+分?)?|:(\d{2}))(?:见面?)?吧?$/u.exec(text);
+ if(!parts)return false;
+ const [,period,hour,minute,clock]=parts;
+ const h=hour==='零'?0:calendarNumber(hour);
+ const m=clock??minute;
+ if(h<(period?1:0)||h>(period?12:23)||!Number.isFinite(h))return false;
+ if(!m||['半','一刻','三刻'].includes(m))return true;
+ const number=m.replace(/分$/,'');
+ if(number==='零')return true;
+ return calendarNumber(number.replace(/^零(?=[一二三四五六七八九]$)/u,''))<60;
+}
+
+function cafeReply(text,drink){
+ const action=drink?'喝':'吃';
+ if((drink?/^我?不渴$/u:/^我?不饿$/u).test(text))return true;
+ const order=text.replace(/^(?:我)?(?:想要|想点|要|请给我|给我|来|想|不想)?/u,'');
+ if(order===action&&text.includes('不想'))return true;
+ const explicit=order.startsWith(action);
+ const item=explicit?order.slice(1):order;
+ if(!/^\p{Script=Han}{1,16}$/u.test(item)||/^(?:什么|上班|工作|睡觉|去|看电影|吃|喝)/u.test(item))return false;
+ const beverage=/(?:茶|水|咖啡|汁|牛奶|豆浆|可乐|饮料|酒|酸奶)$/u.test(item);
+ const food=/(?:面条|面|饺子|饭|包子|菜|肉|蛋|鱼|鸡|苹果|水果|蛋糕|面包|汉堡|披萨|沙拉|火锅|寿司)$/u.test(item);
+ if(drink?food:beverage)return false;
+ return explicit||(drink?beverage:food)||item.endsWith('汤');
+}
+
 // A lesson tests calendar vocabulary. February 29 is valid without a year.
 function calendarNumber(text){
  if(/^\d{1,2}$/.test(text))return Number(text);
  if(text==='两')return 2;
  const digits='零一二三四五六七八九';
  if(/^[一二三四五六七八九]$/.test(text))return digits.indexOf(text);
- const parts=/^([一二三]?)十([一二三四五六七八九]?)$/.exec(text);
+ const parts=/^([一二三四五]?)十([一二三四五六七八九]?)$/.exec(text);
  return parts?(digits.indexOf(parts[1])||1)*10+digits.indexOf(parts[2]):NaN;
 }
 export function acceptsLessonReply(question,input){
@@ -143,6 +172,9 @@ export function acceptsLessonReply(question,input){
  if(!text||text===key(question.hanzi))return false;
  if(question.level===1&&/[\d一二三四五六七八九十][.,，。．、:/-][\d一二三四五六七八九十]/u.test(String(input).normalize('NFKC')))return false;
  if(text===key(question.example.zh)||matchCourseHint(question.hanzi,input,question.level))return true;
+ if(question.hanzi==='我们几点见面？')return meetingTime(input);
+ if(question.hanzi==='你想喝什么？'||question.hanzi==='你想吃什么？')return cafeReply(text,question.hanzi==='你想喝什么？');
+ if(question.level===1&&/(?:十十|百百)/u.test(text))return false;
  if(!question.accept.test(text))return false;
  if(question.hanzi==='明天几月几号？'){
   const [month,day]=text.replace(/^明天是?/,'').slice(0,-1).split('月').map(calendarNumber);
