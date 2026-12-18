@@ -2,7 +2,7 @@ import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
-import {voiceClarification,cleanLocalReply,requestsRepeat,wellbeingMood,resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-hsk2-tones-v1';
+import {voiceClarification,cleanLocalReply,requestsRepeat,wellbeingMood,resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=computer-reply-v1';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=feedback-mic-3';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=guided-hsk2-tones-v1';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
@@ -1206,9 +1206,12 @@ async function startLocalCallVoice(auto=false,handsFree=false){
     note(clarificationMessage);
     return;
    }
-   if(refineVoice)refineVoice(text);else if(!auto||wasWarm||callToneTarget(text))callTone?.fromRecording(blob,text);
+
   const original=text;
   if(openWithoutConfirm&&!callIntro)text=cleanLocalReply(lessonQuestion(),original);
+  // Keep the original audio for reference-only contours. Never certify a corrected transcript.
+  const toneText=original!==text&&text.endsWith('电脑')?text:original;
+  if(refineVoice)refineVoice(toneText);else if(!auto||wasWarm||callToneTarget(toneText))callTone?.fromRecording(blob,toneText);
   state.confidence=null;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,original,confidence:null,contentVerified:false,toneVerified:false};
   callSpeechLast=text;clearVoiceHelp();
@@ -1359,7 +1362,9 @@ async function startRecognition(skipTone=false,handsFree=false){
     const selected=openWithoutConfirm?selectPandaSpeech563([result?.[0]],false):beginnerSpeechCandidate(result,greetingContext)
       ||(noviceCall?chooseReviewedAlternative(result,isExpectedNoviceReply):guidedAlternative)
       ||selectPandaSpeech563(result,freeConversation);
-    const text=openWithoutConfirm?String(top).trim().slice(0,160):selected.text;
+    const original=openWithoutConfirm?String(top).trim().slice(0,160):selected.text;
+    const text=openWithoutConfirm&&!callIntro&&activeLesson?.hanzi==='你会用电脑吗？'?cleanLocalReply(activeLesson,original):original;
+    if(text!==original){selected.recovered=true;selected.confidence=null;}
     const expected=isExpectedNoviceReply(text);
   if(!text){fail('Браузер вернул пустой ответ. Попробуй ещё раз в Chrome или напиши фразу.');return}
   const confidence=selected.confidence;
@@ -1388,7 +1393,7 @@ async function startRecognition(skipTone=false,handsFree=false){
   const kind=state.confidence!==null&&state.confidence<.65?'uncertain'
     :correctionHanzi&&reliable?'content-error':'text-only';
   state.speechSignal={
-    id:(state.speechSignal?.id||0)+1,kind,text,confidence:state.confidence,
+    id:(state.speechSignal?.id||0)+1,kind,text,original,confidence:state.confidence,
     correctionHanzi:kind==='content-error'?correctionHanzi:null,
     contentVerified:false,toneVerified:false
   };

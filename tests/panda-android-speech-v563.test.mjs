@@ -13,7 +13,7 @@ test('direct calls keep the first transcript and its own confidence',()=>{
  assert.ok(start>=0);
  const code=core.slice(start,core.indexOf('const expected=',start));
  const result=[{transcript:'你是一双',confidence:.25},{transcript:'你是医生',confidence:.98}];
- const actual=vm.runInNewContext(code+';[text,selected.confidence,selected.recovered]',{result,top:result[0].transcript,openWithoutConfirm:true,selectPandaSpeech563:select});
+ const actual=vm.runInNewContext(code+';[text,selected.confidence,selected.recovered]',{result,callIntro:false,activeLesson:null,top:result[0].transcript,openWithoutConfirm:true,selectPandaSpeech563:select});
  assert.deepEqual(Array.from(actual),['你是一双',.25,false]);
 });
 test('recovered results require review and cannot verify pronunciation',()=>{

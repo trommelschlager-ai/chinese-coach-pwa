@@ -258,6 +258,10 @@ export function cleanLocalReply(question,raw){
  if(!question||!raw)return raw;
  const text=key(raw);
  // Both forms sound alike. Restrict each spelling repair to a reviewed answer.
+ // Only the object changes. Require the ability verb and preserve the entire negation.
+ if(question.hanzi==='你会用电脑吗？'&&/^我?(?:还|现在)?(?:不太|不)?会用眼脑$/u.test(text)){
+  return text.replace(/眼脑$/u,'电脑');
+ }
  const spelling=question.hanzi==='我们一起做什么？'&&text==='去散布'?'去散步':
   question.hanzi==='你在哪里工作？'&&text==='我在加工作'?'我在家工作':'';
  if(spelling&&matchCourseHint(question.hanzi,spelling,question.level))return spelling;

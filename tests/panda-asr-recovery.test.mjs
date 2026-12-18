@@ -67,3 +67,14 @@ test('work fragments prompt instead of advancing or treating a greeting as a pla
  assert.equal(await voiceClarification(work,'请再说一遍'),'');
  assert.equal(acceptsLessonReply(lessonCallQuestions({level:1,lesson:7})[1],'没有'),true);
 });
+
+test('repair 眼脑 only in complete spoken computer replies without changing polarity',()=>{
+ const computer=lessonCallQuestions({level:2,group:2})[1];
+ for(const [raw,expected] of [['我不会用眼脑','我不会用电脑'],['我会用眼脑。','我会用电脑'],['不会用眼脑','不会用电脑'],['我还不会用眼脑','我还不会用电脑']]){
+  assert.equal(cleanLocalReply(computer,raw),expected);
+  assert.ok(acceptsLessonReply(computer,expected));
+  assert.equal(cleanLocalReply(work,raw),raw);
+  assert.equal(acceptsLessonReply(computer,raw),false);
+ }
+ for(const raw of ['眼脑','用眼脑','我不会用手机','你会用眼脑吗','我会不会用眼脑','我不会用电脑'])assert.equal(cleanLocalReply(computer,raw),raw);
+});
