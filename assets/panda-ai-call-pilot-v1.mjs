@@ -1,3 +1,4 @@
+import {movementThreshold,toneAdvice} from './panda-call-tone-advice.mjs';
 import {pitchPaths} from './panda-call-pitch-path.mjs?v=1';
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=adaptive-noise-v1';
@@ -374,7 +375,7 @@ async function mount(){
     card.onclick=()=>{
      const zoom=el('div','pgc-tone-zoom'),copy=card.cloneNode(true);
      for(const attr of ['role','tabindex','aria-label'])copy.removeAttribute(attr);
-     zoom.append(copy,legend.cloneNode(true),el('p','',voice.traceOnly?'Показаны только измеренные участки голоса.':'Чем выше линия, тем выше голос.'));
+     zoom.append(copy,legend.cloneNode(true),el('p','',voice.traceOnly?'Показаны только измеренные участки голоса.':toneAdvice(voice,s.expected,i===sample.syllables.length-1,movementThreshold(syllables))||'Чем выше линия, тем выше голос.'));
      toneDetailBody.hidden=true;toneDialog.append(zoom);
      toneDialog.addEventListener('close',()=>{zoom.remove();toneDetailBody.hidden=false},{once:true});
      openTone();

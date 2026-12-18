@@ -104,7 +104,24 @@ function readAudio(buffer, tokens) {
   return {rate, samples};
 }
 
-export function analyzePrompt(buffer, tokens) {
+// Trust separated bursts only when every expected syllable has sustained energy.
+function separatedBursts(frames, {first,end,peak}, step, count) {
+  if (count < 2) return null;
+  const spans = [];
+  let start = first, last = first;
+  for (let i = first + 1; i < end; i++) {
+    if (frames[i] < Math.max(.001, peak * .07)) continue;
+    if ((i - last - 1) * step >= .06) {
+      spans.push({start: start * step, end: (last + 1) * step});
+      start = i;
+    }
+    last = i;
+  }
+  spans.push({start: start * step, end: (last + 1) * step});
+  return spans.length === count && spans.every(s => s.end - s.start >= .09) ? spans : null;
+}
+
+export function analyzePrompt(buffer, tokens, {preferPauses = false} = {}) {
   const unavailable = status => ({status, syllables: [], points: [], grade: null});
   const audio = readAudio(buffer, tokens);
   if (!audio) return unavailable('unsupported-input');
@@ -112,10 +129,11 @@ export function analyzePrompt(buffer, tokens) {
   const {frames, step} = energyFrames(samples, rate);
   const region = speechRegion(frames);
   if (!region) return unavailable('insufficient-signal');
-  const intervals = partition(frames, region, step, tokens.length);
+  const bursts = preferPauses && separatedBursts(frames, region, step, tokens.length);
+  const intervals = bursts || partition(frames, region, step, tokens.length);
   const points = wordPitch(buffer);
   if (!intervals) return {...unavailable('insufficient-boundary-evidence'), points};
-  return measureSyllables(points, tokens, intervals, 'energy');
+  return measureSyllables(points, tokens, intervals, bursts ? 'pauses' : 'energy');
 }
 
 function measureSyllables(points, tokens, intervals, boundarySource) {
