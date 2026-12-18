@@ -1,5 +1,5 @@
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
-import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-asr-v6';
+import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-asr-v7';
 import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=blue-tone-fragments-dec16';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=blue-tone-fragments-dec16';
@@ -361,7 +361,7 @@ async function mount(){
 
  }
  function renderTone(result,busy,heard='',prompt='',active=false){
-  if(!tonePilot){tonePanel.hidden=true;toneKey='';return;}
+  if(!tonePilot||bridge()?.callPilot?.clarification?.()){tonePanel.hidden=true;toneKey='';return;}
   result=!q('.pgc-tone-enabled').checked?{status:'off'}:result??{status:'unavailable',reason:'bridge-unavailable'};
   root.dataset.toneStatus=result.status;
   if(!result.manual){renderFirstLessonToneComparison(result,prompt,heard,active);return;}

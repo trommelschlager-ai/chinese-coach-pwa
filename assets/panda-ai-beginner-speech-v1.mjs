@@ -26,15 +26,45 @@ export async function prepareBeginnerReserve(){
  })().catch(e=>{preparation=null;throw e;});
  return preparation;
 }
+// Long waits before speaking must not dilute a quiet phrase below the RMS gate.
+// Keep the original recording for tone analysis. Preserve interior pauses.
+export function prepareQuietSpeech(samples,rate){
+ const step=Math.round(rate*.02);
+ let first=-1,last=0,active=0,peak=0,total=0;
+ for(let start=0;start<samples.length;start+=step){
+  const end=Math.min(samples.length,start+step);
+  let energy=0;
+  for(let i=start;i<end;i++){
+   const x=samples[i];
+   if(!Number.isFinite(x))return null;
+   energy+=x*x;
+   peak=Math.max(peak,Math.abs(x));
+  }
+  total+=energy;
+  if(energy>(end-start)*.0025**2){
+   if(first<0)first=start;
+   last=end;active++;
+  }
+ }
+ if(peak<.008)return null;
+ const quiet=total<samples.length*.0014**2;
+ if(quiet&&active<5)return null;
+ if(!quiet&&peak>=.05)return samples;
+ if(active<5)return samples;
+ const clip=samples.slice(Math.max(0,first-Math.round(rate*.32)),last+Math.round(rate*.42));
+ if(quiet&&total<clip.length*.0014**2)return null;
+ const gain=Math.min(6,Math.max(1,.08/peak));
+ for(let i=0;i<clip.length;i++)clip[i]*=gain;
+ return clip;
+}
+
 export async function transcribeBeginnerReserve(blob,review=null){
  if(!engine||!blob?.size)return '';
  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!X)throw Error('offline-audio-unavailable');
  const decoded=await new X(1,1,16000).decodeAudioData(await blob.arrayBuffer());
  if(decoded.duration<.18||decoded.duration>12)return '';
- const samples=Float32Array.from(decoded.getChannelData(0));let energy=0,peak=0;
- for(const x of samples){energy+=x*x;peak=Math.max(peak,Math.abs(x))}
- // Reject digital silence and severely attenuated noise, not low-confidence pronunciation.
- if(Math.sqrt(energy/samples.length)<.0014||peak<.008)return '';
+ const samples=prepareQuietSpeech(decoded.getChannelData(0),decoded.sampleRate);
+ if(!samples)return '';
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
  const first=localTranscript(result.text);
  if(!review||!first)return first;

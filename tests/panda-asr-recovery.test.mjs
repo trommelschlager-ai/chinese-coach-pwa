@@ -42,7 +42,7 @@ test('homophones only resolve against the exact guided prompt',()=>{
 });
 test('missing weekday, count and wind polarity request clarification without guessing',async()=>{
  const q=n=>lessonCallQuestions({level:1,lesson:n});
- for(const [prompt,raw,reason] of [[q(4)[0],'今天星期','weekday'],[q(6)[0],'我口人','count'],[q(7)[1],'梅峰','wind'],[q(4)[0],'今天星期五',''],[q(7)[1],'没风',''],[work,'我口人','']]){
+ for(const [prompt,raw,reason] of [[q(4)[0],'今天星期','weekday'],[q(6)[0],'我口人','count'],[q(7)[1],'梅峰','wind'],[q(4)[0],'今天星期五',''],[q(7)[1],'没风',''],[work,'我口人','workPlace']]){
   assert.equal(await voiceClarification(prompt,raw,()=>assert.fail('unexpected retry')),reason);
  }
 });
@@ -52,5 +52,18 @@ test('conflicting meeting times stay unresolved and other answers require no sec
   assert.equal(await voiceClarification(meeting,'下午三点半吧',async()=>other),reason);
  }
  assert.equal(await voiceClarification(meeting,'下午三点吧',()=>assert.fail()),'');
- assert.equal(await voiceClarification(work,'下午三点半吧',()=>assert.fail()),'');
+ assert.equal(await voiceClarification(work,'下午三点半吧',()=>assert.fail()),'workPlace');
+});
+
+test('work fragments prompt instead of advancing or treating a greeting as a place',async()=>{
+ for(const [t,reason] of [['好','workPlace'],['没有','workNegative'],['我没有','workNegative'],['我在','workPlace'],['在工作','workPlace']]){
+  assert.equal(acceptsLessonReply(work,t),false,t);
+  assert.equal(await voiceClarification(work,t),reason,t);
+ }
+ for(const t of ['公司','在家','我在家工作','学校','我没有工作','我现在不工作','我暂时没有工作','我是学生']){
+  assert.equal(acceptsLessonReply(work,t),true,t);
+  assert.equal(await voiceClarification(work,t),'',t);
+ }
+ assert.equal(await voiceClarification(work,'请再说一遍'),'');
+ assert.equal(acceptsLessonReply(lessonCallQuestions({level:1,lesson:7})[1],'没有'),true);
 });

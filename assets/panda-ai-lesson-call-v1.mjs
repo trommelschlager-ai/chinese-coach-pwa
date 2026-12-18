@@ -62,7 +62,7 @@ const groups1={
  ]
 };
 const work=[
- ['你在哪里工作？','Nǐ zài nǎlǐ gōngzuò?','Где ты работаешь?','我在公司工作。','Wǒ zài gōngsī gōngzuò.','Я работаю в компании.',/^我?(?:现在)?(?:在(?!看电影|吃饭|睡觉|学习$|喝水|玩游戏)\p{Script=Han}{1,16}|不工作|没(?:有)?工作|不上班|是学生|还?在上学)$/u],
+ ['你在哪里工作？','Nǐ zài nǎlǐ gōngzuò?','Где ты работаешь?','我在公司工作。','Wǒ zài gōngsī gōngzuò.','Я работаю в компании.',/^(?:(?:我现在|现在我|现在|我)?(?:在(?!看电影|吃饭|睡觉|学习$|喝水|玩游戏|哪里|哪儿|上班$|工作$)\p{Script=Han}{1,16}|不工作|没(?:有)?工作|不上班|是学生|还?在上学|没(?:有)?上班|暂时没(?:有)?工作)|(?:公司|学校|家里?|医院|银行|商店|工厂|饭店|办公室|超市|酒店|咖啡店|大学|北京|上海|莫斯科)(?:工作|上班)?)$/u],
  ['你会用电脑吗？','Nǐ huì yòng diànnǎo ma?','Ты умеешь пользоваться компьютером?','我会用电脑。','Wǒ huì yòng diànnǎo.','Я умею пользоваться компьютером.',/^我?(?:还|现在)?(?:会|不会|不太会|会一点儿?|会用一点儿?电脑|会用电脑|不会用电脑|不太会用电脑)$/u],
  ['你今天忙吗？','Nǐ jīntiān máng ma?','Ты сегодня занят?','我今天很忙。','Wǒ jīntiān hěn máng.','Сегодня я занят.',/^(?:我今天|今天我|今天|我)?(?:(?:很|有点儿?|不太|不|非常|太|特别)?忙了?|没(?:有)?时间|有时间|有空|没空|休息了?|不上班|(?:上午|早上)(?:很|不)?忙下午(?:很|不)?忙)$/u]
 ];
@@ -280,6 +280,9 @@ export function cleanLocalReply(question,raw){
 export async function voiceClarification(question,raw,recheck){
  const prompt=question?.hanzi,text=key(raw);
  if(!prompt||!text)return '';
+ if(prompt==='你在哪里工作？'&&!requestsRepeat(text)&&!acceptsLessonReply(question,cleanLocalReply(question,text))){
+  return /^(?:我)?(?:现在)?(?:没有|没)$/u.test(text)?'workNegative':'workPlace';
+ }
  if((prompt==='今天星期几？'||prompt==='你星期几有空？')&&/^(?:我|今天是?)?(?:星期|周|礼拜)$/u.test(text))return 'weekday';
  if(prompt==='你家有几口人？'&&/^(?:我家有)?我?口人$/u.test(text))return 'count';
  if(prompt==='今天有风吗？'&&/^(?:今天)?梅峰$/u.test(text))return 'wind';
