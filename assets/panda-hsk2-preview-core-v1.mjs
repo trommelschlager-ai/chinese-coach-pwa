@@ -2,7 +2,7 @@ import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
-import {requestsRepeat,wellbeingMood,resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-context-v4';
+import {cleanLocalReply,requestsRepeat,wellbeingMood,resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=guided-asr-v5';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=feedback-mic-1';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=blue-tone-fragments-dec16';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
@@ -1183,8 +1183,10 @@ async function startLocalCallVoice(auto=false,handsFree=false){
     return;
    }
    if(refineVoice)refineVoice(text);else if(!auto||wasWarm||callToneTarget(text))callTone?.fromRecording(blob,text);
+  const original=text;
+  if(openWithoutConfirm&&!callIntro)text=cleanLocalReply(lessonQuestion(),original);
   state.confidence=null;
-  state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence:null,contentVerified:false,toneVerified:false};
+  state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,original,confidence:null,contentVerified:false,toneVerified:false};
   callSpeechLast=text;clearVoiceHelp();
   if(openWithoutConfirm){callSpeechDraft=null;if(sharedStream||/\p{Script=Han}/u.test(text))voiceTurn++;submit(text);return;}
   $('message').value=text;

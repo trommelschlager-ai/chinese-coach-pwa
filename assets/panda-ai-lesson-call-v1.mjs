@@ -1,4 +1,4 @@
-import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
+import {courseHintsFor,matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 // Canonical ordinary Panda Go lessons only. No arbitrary redirect URLs or Street route.
 const HSK1=['hsk1-first-v189.html','hsk1-second-v203.html','hsk1-third-v212.html','hsk1-fourth-v214.html','hsk1-fifth-v227.html','hsk1-family-v231.html','hsk1-weather-v231.html'];
 const THEMES=['Мой распорядок дня','Работа и учёба','Хобби','В городе','Транспорт','В кафе','Покупки','Друзья и встречи','Вчера и опыт','Планы'];
@@ -57,7 +57,7 @@ const groups1={
  ['你有妹妹吗？','Nǐ yǒu mèimei ma?','У тебя есть младшая сестра?','我没有妹妹。','Wǒ méiyǒu mèimei.','У меня нет младшей сестры.',/^我?(?:有|没有|没)(?:妹妹|(?:[一二两三四五六七八九十]|[1-9]\d?)?个妹妹|[一二两三四五六七八九十\d]个|[一二两三四五\d]妹妹)?$/u]
  ],
  7:[
- ['今天天气怎么样？','Jīntiān tiānqì zěnmeyàng?','Какая сегодня погода?','今天很冷。','Jīntiān hěn lěng.','Сегодня холодно.',/^(?:今天)?(?:天气)?(?:不错|(?:很|有点儿?|不太|不|非常|太)?(?:冷|热|好|暖和|凉快)了?|不冷也?不热|是?(?:晴天|阴天)|(?:没|在)?(?:下雨|下雪)|有风|没风|没有风)$/u],
+ ['今天天气怎么样？','Jīntiān tiānqì zěnmeyàng?','Какая сегодня погода?','今天很冷。','Jīntiān hěn lěng.','Сегодня холодно.',/^(?:今天)?(?:天气)?(?:不错|(?:很|有点儿?|不太|不|非常|太)?(?:冷|寒冷|热|好|暖和|凉快)了?|不冷也?不热|是?(?:晴天|阴天)|(?:没|在)?(?:下雨|下雪)|有风|没风|没有风)$/u],
  ['今天有风吗？','Jīntiān yǒu fēng ma?','Сегодня ветрено?','今天有风。','Jīntiān yǒu fēng.','Сегодня ветрено.',/^(?:今天)?(?:有风|没有风|没风|风(?:很|不太)?[大小]|有一点儿?风|一点儿?风[也都]没(?:有)?|有|没有|没|没什么风)$/u]
  ]
 };
@@ -250,4 +250,24 @@ export function wellbeingMood(input){
  if(/^(?:还好|还行(?:吧)?|一般(?:般)?|马马虎虎|还可以|不忙)$/u.test(reply))return 'neutral';
  if(/^(?:不好|不太好|不怎么好|不舒服|(?:有点儿?|很|太)?(?:累|忙)了?)$/u.test(reply))return 'negative';
  return null;
+}
+
+// Only remove an adjacent echo if it yields a unique reviewed answer to this
+// question. Never reconstruct a dropped syllable or change counts and negation.
+export function cleanLocalReply(question,raw){
+ if(!question||!raw)return raw;
+ const text=key(raw);
+ if(text.length<5||text.length>44)return raw;
+ const reviewed=new Set(courseHintsFor(question.hanzi,question.level).map(a=>key(a.zh)));
+ if(!reviewed.size||reviewed.has(text))return raw;
+ const candidates=new Set();
+ for(let size=2;size<=4;size++){
+  for(let i=0;i+2*size<=text.length;i++){
+   const word=text.slice(i,i+size);
+   if(!text.startsWith(word,i+size)||/[不没无别未零一二两三四五六七八九十百千万\d]/u.test(word))continue;
+   const candidate=text.slice(0,i)+text.slice(i+size);
+   if(reviewed.has(candidate))candidates.add(candidate);
+  }
+ }
+ return candidates.size===1?[...candidates][0]:raw;
 }
