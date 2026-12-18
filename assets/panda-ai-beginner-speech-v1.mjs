@@ -76,6 +76,38 @@ export async function transcribeBeginnerReserve(blob,review=null){
   return localTranscript(second.text);
  });
 }
+// One reading per 55 ms. Require a contrast with a stable background
+// before raising the threshold. A continuous first vowel is not silence.
+export function createSpeechGate(floor,endSilenceMs){
+ let last=0,run=0,peak=0,baseline=null,voice=false;
+ const recent=[];
+ return {
+  update(rms,now){
+   peak=Math.max(peak,rms);
+   recent.push(rms);
+   if(recent.length>8)recent.shift();
+   if(recent.length===8){
+    const low=Math.min(...recent),high=Math.max(...recent);
+    if(high<=low*1.5+.0003&&high<.025){
+     const candidate=(high+low)/2;
+     if(baseline===null||candidate<baseline)baseline=candidate;
+    }
+   }
+   const adaptive=baseline!==null&&peak>baseline*2;
+   const threshold=adaptive?Math.max(floor,baseline*1.65):floor;
+   if(rms>threshold){
+    last=now;
+    if(++run>=2)voice=true;
+   }else{
+    run=0;
+    if(voice&&now-last>endSilenceMs)return true;
+   }
+   return false;
+  },
+  hasSpeech:()=>voice
+ };
+}
+
 export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedStream=null,sharedContext=null,voiceFloor=.007}={}){
  let stream=null,rec=null,chunks=[],settled=false,stopTimer=0,vadTimer=0,ctx=null,input=null,stopping=false,resolve,reject;
  const result=new Promise((ok,no)=>{resolve=ok;reject=no});
@@ -105,14 +137,16 @@ export function recordBeginnerReserve({autoStop=false,endSilenceMs=1400,sharedSt
     if(C){
      ctx=sharedContext||new C();input=ctx.createMediaStreamSource(stream);const meter=ctx.createAnalyser();
      meter.fftSize=1024;input.connect(meter);ctx.resume().catch(()=>{});
-     const values=new Float32Array(meter.fftSize);let run=0,voice=false,last=0;
+     const values=new Float32Array(meter.fftSize);
+     const gate=createSpeechGate(voiceFloor,endSilenceMs);
      vadTimer=setInterval(()=>{
       if(ctx.state!=='running')return;vadChecked=true;meter.getFloatTimeDomainData(values);let energy=0;for(const v of values)energy+=v*v;
       const now=performance.now();
       const rms=Math.sqrt(energy/values.length);
       if(sharedStream&&rms>.0018)weakFrames++;
-      if(rms>voiceFloor){last=now;if(++run>=2)voice=speechSeen=true;}
-      else{run=0;if(voice&&now-last>endSilenceMs)stop();}
+      const done=gate.update(rms,now);
+      speechSeen=gate.hasSpeech();
+      if(done)stop();
      },55);
     }
    }catch{} // The manual stop and hard limit remain available.

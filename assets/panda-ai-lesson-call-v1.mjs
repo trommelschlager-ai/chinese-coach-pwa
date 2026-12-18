@@ -300,6 +300,7 @@ export async function voiceClarification(question,raw,recheck){
  const prompt=question?.hanzi,text=key(raw);
  if(!prompt||!text)return '';
  if(prompt==='你在哪里工作？'&&!requestsRepeat(text)&&!acceptsLessonReply(question,cleanLocalReply(question,text))){
+  if(/^(?:我现在|现在我|我|现在)?(?:工作|上班)$/u.test(text))return 'workDetail';
   return /^(?:我)?(?:现在)?(?:没有|没)$/u.test(text)?'workNegative':'workPlace';
  }
  if((prompt==='今天星期几？'||prompt==='你星期几有空？')&&/^(?:我|今天是?)?(?:星期|周|礼拜)$/u.test(text))return 'weekday';

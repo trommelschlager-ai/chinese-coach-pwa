@@ -106,3 +106,12 @@ test('no guessing from ambiguous, unrelated, numerical or incomplete speech',()=
   assert.equal(cleanLocalReply(q,raw),raw);
  }
 });
+test('a bare work statement may have lost 不 and must not imply a workplace',async()=>{
+ for(const raw of ['我现在工作','现在我工作','我上班']){
+  assert.equal(cleanLocalReply(work,raw),raw);
+  assert.equal(acceptsLessonReply(work,raw),false);
+  assert.equal(await voiceClarification(work,raw),'workDetail');
+ }
+ assert.equal(await voiceClarification(work,'我现在不工作'),'');
+ assert.equal(await voiceClarification(work,'我在公司工作'),'');
+});
