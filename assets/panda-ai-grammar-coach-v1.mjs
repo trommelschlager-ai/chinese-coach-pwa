@@ -124,8 +124,25 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   ruUtterance=null;voiceWindow?.speechSynthesis?.cancel();
  }
  modal.onclose=()=>{stopLessonVoice();body.querySelectorAll('audio').forEach(a=>a.pause());if(!openingPractice&&prev?.isConnected)prev.focus({preventScroll:true});};
- function example([zh,py,ru]){
-  const a=make('article');a.append(make('p',zh,{lang:'zh-CN'}),make('p',py,{class:'pga-tone'}),make('p',ru));return a;
+ function voiceButton(label,phrase,lang){
+  const button=make('button',label,{type:'button'}),status=make('p','',{role:'status'});
+  button.onclick=()=>{
+   stopLessonVoice();for(const a of body.querySelectorAll('audio'))a.pause();
+   const synth=voiceWindow?.speechSynthesis,U=voiceWindow?.SpeechSynthesisUtterance;
+   const voice=synth?.getVoices().find(v=>v.localService===true&&v.lang.toLowerCase().startsWith(lang));
+   if(!voice||!U){status.textContent='Локальная озвучка недоступна. Используй текст или запись курса.';return;}
+   const clip=new U(phrase);clip.voice=voice;clip.lang=voice.lang;clip.rate=.95;ruUtterance=clip;
+   status.textContent='Воспроизведение (голос устройства)';
+   clip.onend=()=>{if(ruUtterance===clip){ruUtterance=null;status.textContent='';}};
+   clip.onerror=()=>{if(ruUtterance===clip){ruUtterance=null;status.textContent='Не удалось воспроизвести.';}};
+   try{synth.speak(clip)}catch{ruUtterance=null;status.textContent='Не удалось воспроизвести.';}
+  };
+  const wrap=make('div');wrap.append(button,status);return wrap;
+ }
+ function example([zh,py,ru],recorded=false){
+  const a=make('article');a.append(make('p',zh,{lang:'zh-CN'}),make('p',py,{class:'pga-tone'}),make('p',ru));
+  if(!recorded)a.append(voiceButton('Послушать пример',zh,'zh'));
+  return a;
  }
  function appendDialogueButton(container,id){
   const bridge=doc.defaultView?.PandaApprovedBridge337;
@@ -138,7 +155,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   container.append(start);
  }
  function showCard(card){
-  resetBody(card.title);bar.hidden=false;body.append(make('p',card.rule),make('p',card.pattern,{class:'pga-tone'}),make('p',card.tip),...card.examples.map(example));
+  resetBody(card.title);bar.hidden=false;body.append(make('p',card.rule),make('p',card.pattern,{class:'pga-tone'}),make('p',card.tip),voiceButton('Послушать объяснение',card.rule+' '+card.tip,'ru'),...card.examples.map(x=>example(x)));
   const {practice}=card;
   body.append(make('p',practice.prompt));
   const choices=make('div','',{class:'pga-row'}),status=make('p','',{role:'status'});
@@ -151,10 +168,10 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  }
  function addRule(container,row,open=false){
   const entry=make('details');entry.open=open;
-  entry.append(make('summary','HSK '+row.level+' · Урок '+row.lesson+' · '+row.title),make('p',row.rule),example([row.zh,row.py,row.ru]));
+  entry.append(make('summary','HSK '+row.level+' · Урок '+row.lesson+' · '+row.title),make('p',row.rule),voiceButton('Послушать объяснение',row.rule,'ru'),example([row.zh,row.py,row.ru],/^\.\/assets\/.+\.mp3$/i.test(row.audio||'')));
   if(/^\.\/assets\/.+\.mp3$/i.test(row.audio||'')){
    const a=make('audio','',{src:row.audio,controls:'',preload:'none','aria-label':'Послушать пример: '+row.ru});
-   a.addEventListener('play',()=>{for(const other of body.querySelectorAll('audio'))if(other!==a)other.pause();});entry.append(a);
+   a.addEventListener('play',()=>{stopLessonVoice();for(const other of body.querySelectorAll('audio'))if(other!==a)other.pause();});entry.append(a);
   }
   const id=row.level===1&&row.lesson===6&&row.title==='Есть / нет'?'hsk1-have':null;
   appendDialogueButton(entry,id);
@@ -198,7 +215,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
    };
    body.append(listen,status);
   }else if(step===1){
-   body.append(...card.examples.map(example),make('p','Оба качества относятся к одной вещи. Поэтому 又 ставим дважды.'));
+   body.append(...card.examples.map(x=>example(x)),make('p','Оба качества относятся к одной вещи. Поэтому 又 ставим дважды.'));
   }else{
    body.append(make('p','Панда по-китайски спросит, как тебе одежда. Назови два разных качества через 又…又…. Можно ответить голосом или текстом.'));
    appendDialogueButton(body,'both');
