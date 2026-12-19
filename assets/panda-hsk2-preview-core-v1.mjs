@@ -1,3 +1,4 @@
+import {grammarPilotRequest,openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=1';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs?v=student-context-v1';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
@@ -603,6 +604,15 @@ function isExpectedNoviceReply(text){
 function submit(raw){
  clarificationMessage='';
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
+ // Keep the exercise's active question and step unchanged during a grammar interlude.
+ if(location.pathname.endsWith('/panda-voice-pilot.html')&&(!callPilot||callConnected)){
+  const currentLine=current(),request=grammarPilotRequest(input,currentLine?.hanzi||currentLine?.panda);
+  if(request){
+   releaseHeldMic();cancelFollowup();stopRecognition();stopAudio();$('message').value='';
+   openPandaGrammarCoach(request);return;
+  }
+ }
+
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
  const studentTurn=noviceCall&&lessonCall.lesson===1&&callConnected&&!callIntro&&!state.done&&state.mode==='short'&&
   normalize(conversation.lines[state.step]?.panda)==='你是学生吗'&&normalize(current()?.hanzi||current()?.panda)==='你是学生吗';
