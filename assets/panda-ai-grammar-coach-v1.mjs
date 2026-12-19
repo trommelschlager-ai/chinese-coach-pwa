@@ -117,8 +117,13 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  form.onsubmit=e=>{e.preventDefault();const q=field.value.trim();if(!q){showReference();return;}const c=curatedQuery(q,{single:true});if(c){showCard(c);return;}showMatches(searchPandaGrammar(q),q);};
  header.append(title,close);modal.replaceChildren(header,bar,form,body,back);
  close.onclick=back.onclick=()=>modal.close();
- let openingPractice=false;
- modal.onclose=()=>{body.querySelectorAll('audio').forEach(a=>a.pause());if(!openingPractice&&prev?.isConnected)prev.focus({preventScroll:true});};
+ let openingPractice=false,ruUtterance=null;
+ const voiceWindow=doc.defaultView;
+ function stopLessonVoice(){
+  if(!ruUtterance)return;
+  ruUtterance=null;voiceWindow?.speechSynthesis?.cancel();
+ }
+ modal.onclose=()=>{stopLessonVoice();body.querySelectorAll('audio').forEach(a=>a.pause());if(!openingPractice&&prev?.isConnected)prev.focus({preventScroll:true});};
  function example([zh,py,ru]){
   const a=make('article');a.append(make('p',zh,{lang:'zh-CN'}),make('p',py,{class:'pga-tone'}),make('p',ru));return a;
  }
@@ -127,7 +132,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   if(!id||!bridge?.grammarDialogueAvailable(id))return;
   const start=make('button','Поговорить с Пандой',{type:'button','data-grammar-dialogue':id});
   start.onclick=()=>{
-   openingPractice=true;for(const audio of body.querySelectorAll('audio'))audio.pause();
+   openingPractice=true;stopLessonVoice();for(const audio of body.querySelectorAll('audio'))audio.pause();
    modal.close();bridge.startGrammarDialogue(id);
   };
   container.append(start);
@@ -155,7 +160,56 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   appendDialogueButton(entry,id);
   container.append(entry);
  }
- function resetBody(heading){for(const a of body.querySelectorAll('audio'))if(!a.paused)a.pause();body.replaceChildren(make('h3',heading));modal.scrollTop=0;}
+ function resetBody(heading){stopLessonVoice();form.hidden=false;for(const a of body.querySelectorAll('audio'))if(!a.paused)a.pause();body.replaceChildren(make('h3',heading));modal.scrollTop=0;}
+ function showLessonLibrary(){
+  resetBody('Уроки по грамматике');bar.hidden=true;form.hidden=true;
+  const card=make('article');
+  const open=make('button','Открыть урок 又…又…',{type:'button'});
+  open.onclick=()=>showBothLesson(0);
+  card.append(make('p','HSK 2 · Два качества одной вещи'),make('p','Объяснение → примеры → разговор с Пандой'),open);
+  body.append(card);
+ }
+ function showBothLesson(step){
+  const card=find('both');
+  resetBody(['1 из 3 · Объяснение','2 из 3 · Примеры','3 из 3 · Практика'][step]);
+  bar.hidden=true;form.hidden=true;
+  const actions=make('div','',{class:'pga-row'});
+  const back=make('button',step===0?'К урокам':'Назад',{type:'button'});
+  back.onclick=()=>step===0?showLessonLibrary():showBothLesson(step-1);
+  if(step===0){
+   body.append(make('p','Панда объясняет: '+card.rule),make('p',card.pattern,{class:'pga-tone'}));
+   const listen=make('button','Послушать объяснение',{type:'button'});
+   const status=make('p','',{role:'status'});
+   listen.onclick=()=>{
+    if(ruUtterance){stopLessonVoice();listen.textContent='Послушать объяснение';status.textContent='';return;}
+    const synth=voiceWindow?.speechSynthesis,Utterance=voiceWindow?.SpeechSynthesisUtterance;
+    const voice=synth?.getVoices().find(v=>v.localService===true&&/^ru(?:[-_]|$)/i.test(v.lang));
+    if(!voice||!Utterance){status.textContent='Нет установленного русского голоса. Объяснение можно прочитать выше.';return;}
+    const clip=new Utterance('Чтобы назвать два качества одной вещи, поставь одну и ту же частицу перед каждым. Например: эта сумка и недорогая, и красивая.');
+    clip.voice=voice;clip.lang=voice.lang;clip.rate=.95;
+    ruUtterance=clip;listen.textContent='Остановить объяснение';status.textContent='';
+    const finish=(failed=false)=>{
+     if(ruUtterance!==clip)return;
+     ruUtterance=null;listen.textContent='Послушать объяснение';
+     if(failed)status.textContent='Голос не запустился. Объяснение можно прочитать выше.';
+    };
+    clip.onend=()=>finish();clip.onerror=()=>finish(true);
+    try{synth.speak(clip)}catch{finish(true)}
+   };
+   body.append(listen,status);
+  }else if(step===1){
+   body.append(...card.examples.map(example),make('p','Оба качества относятся к одной вещи. Поэтому 又 ставим дважды.'));
+  }else{
+   body.append(make('p','Панда по-китайски спросит, как тебе одежда. Назови два разных качества через 又…又…. Можно ответить голосом или текстом.'));
+   appendDialogueButton(body,'both');
+  }
+  actions.append(back);
+  if(step<2){
+   const next=make('button',step===0?'К примерам':'К разговору',{type:'button'});
+   next.onclick=()=>showBothLesson(step+1);actions.append(next);
+  }
+  body.append(actions);
+ }
  function showMatches(rows,query){
   resetBody('Правила по запросу');bar.hidden=false;
   if(!rows.length){body.append(make('p','Не нашла правило «'+query+'» в справочнике курса. Попробуй ввести саму конструкцию или открой список HSK 1–2.',{role:'status'}));return;}
@@ -163,6 +217,10 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  }
  function showReference(){
   const rows=currentReference();resetBody('Выбери раздел');bar.hidden=true;
+  if(doc.defaultView?.PandaApprovedBridge337?.grammarDialogueAvailable('both')){
+   const lessons=make('button','Уроки по грамматике',{type:'button'});
+   lessons.onclick=showLessonLibrary;body.append(lessons);
+  }
   const sections=[];
   const block=(id,label)=>{
    const group=make('details','',{class:'pga-block','data-coach-block':id});
@@ -193,7 +251,8 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   modal.scrollTop=0;
  }
  const all=make('button','Правила HSK 1–2',{type:'button'});all.onclick=showReference;bar.append(all);
- if(target.id==='level'&&(target.level===1||target.level===2)){
+ if(target.id==='lessons')showLessonLibrary();
+ else if(target.id==='level'&&(target.level===1||target.level===2)){
   resetBody('Правила HSK '+target.level);bar.hidden=false;
   if(target.level===2){
    const link=make('button','又…又… · объяснение и практика',{type:'button'});

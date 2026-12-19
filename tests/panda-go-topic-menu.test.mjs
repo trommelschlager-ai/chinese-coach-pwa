@@ -32,7 +32,7 @@ test('All Topics opens three exclusive sections, preserves recordings, and route
   assert.deepEqual(expanded(),['false','true','false']);
   button(groups[2]).click();
   assert.deepEqual(expanded(),['false','false','true']);
-  const grammar=[...groups[2].querySelectorAll('.pg346-topic-grid button')];
+  const grammar=[...groups[2].querySelectorAll('.pg346-topic-grid button:not([data-grammar-lessons])')];
   assert.deepEqual(grammar.map(x=>x.textContent),['HSK 1','HSK 2']);
   grammar[1].click();
   const dialog=f.el('panda-go-grammar-coach');
