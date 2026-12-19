@@ -180,7 +180,12 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   modal.scrollTop=0;
  }
  const all=make('button','Правила HSK 1–2',{type:'button'});all.onclick=showReference;bar.append(all);
- if(target.id==='catalog')showReference();else if(target.id==='reference'){field.value=target.query;showMatches(target.rows,target.query);}else showCard(find(target.id)||grammarCoachingCards[0]);
+ if(target.id==='level'&&(target.level===1||target.level===2)){
+  resetBody('Правила HSK '+target.level);bar.hidden=false;
+  const rows=currentReference().filter(r=>r.level===target.level);
+  if(!rows.length)body.append(make('p','Список пока не загрузился.',{role:'status'}));
+  for(const row of rows)addRule(body,row);
+ }else if(target.id==='catalog')showReference();else if(target.id==='reference'){field.value=target.query;showMatches(target.rows,target.query);}else showCard(find(target.id)||grammarCoachingCards[0]);
  modal.showModal();
  return modal;
 }
