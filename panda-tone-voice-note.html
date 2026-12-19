@@ -90,7 +90,7 @@ progress{height:9px}.title{font-size:clamp(1.86rem,8.5vw,2.58rem)}
 
 .outro{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
 .outro-link{font-weight:750;font-size:.86rem;display:grid;place-items:center;min-height:44px;padding:.35rem .35rem;text-align:center;text-decoration:none;border-radius:.86rem;border:1px solid #1b4e7d}
-.outro-link.soft{color:#163c63;border-color:#8caac5}
+.note-extra{margin-top:.35rem}.note-extra .minor{padding:4px;min-height:37px;font-size:.76rem;border:1px solid #b2c7d8}.note-extra button{line-height:1.15}.outro-link.soft{color:#163c63;border-color:#8caac5}
 .outro-link:focus-visible{outline:3px solid #1464a6;outline-offset:2px}
 #consequence{color:#244761}
 @media(max-height:640px){
@@ -127,7 +127,7 @@ progress{height:9px}.title{font-size:clamp(1.86rem,8.5vw,2.58rem)}
   <div class="choices" id="last-choices"><button data-choice="ask" disabled>Она хочет спросить</button><button data-choice="kiss" disabled>Она хочет поцеловать</button></div>
   <p class="tiny" id="last-hint">Сначала на слух</p>
   <div class="result" id="result" role="status" hidden><p><b id="feedback"></b></p><p class="copy" id="answer"></p><p class="copy" id="consequence"></p></div>
-  <footer id="end-actions" hidden><div class="outro"><a class="primary outro-link" id="more" href="./panda-tone-voice-note.html?scene=book&amp;v=two-voice-notes">Ещё голосовое</a><a class="soft outro-link" href="./panda-go-levels.html">Начать Panda Go</a></div><button class="soft minor" id="review">Сравнить обе фразы</button></footer>
+  <footer id="end-actions" hidden><div class="outro"><a class="primary outro-link" id="more" href="./panda-tone-voice-note.html?scene=book&amp;v=two-voice-notes">Ещё голосовое</a><a class="soft outro-link" href="./panda-go-levels.html">Начать Panda Go</a></div><div class="outro note-extra"><button class="soft minor" id="review">Сравнить обе фразы</button><a class="soft outro-link minor" href="./panda-tone-course.html?v=c5f0e35f">К урокам по тонам</a></div></footer>
 </section>
 <p id="error" role="alert" hidden></p>
 </main>
