@@ -1,4 +1,4 @@
-import {grammarPilotRequest,openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=5';
+import {grammarPilotRequest,openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=6';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs?v=student-context-v1';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
@@ -586,7 +586,7 @@ const familyGrammarTurns=[
 ];
 let grammarDialogue=null;
 function grammarDialogueAvailable(id){
- return id==='hsk1-have'&&!callPilot&&!state.dayMode&&!lessonRound&&entry.kind!=='scenario';
+ return (id==='hsk1-have'||id==='both')&&!callPilot&&!state.dayMode&&!lessonRound&&entry.kind!=='scenario';
 }
 function promptGrammarDialogue(extra=''){
  const q=familyGrammarTurns[grammarDialogue.step];
@@ -596,8 +596,9 @@ function startGrammarDialogue(id){
  if(!grammarDialogueAvailable(id))return false;
  if(grammarDialogue)stopGrammarDialogue();
  cancelFollowup();stopRecognition();stopAudio();
- grammarDialogue={step:0,previous:state.display};
- promptGrammarDialogue('Ответь голосом или текстом. Чтобы выйти, напиши «Стоп».');
+ grammarDialogue={id,step:0,previous:state.display};
+ if(id==='both')promptBothGrammar('Чтобы назвать два качества одной вещи, поставь 又 перед каждым: 又便宜又好看 — и недорогая, и красивая. Теперь опиши одежду двумя качествами. Ответь голосом или текстом.');
+ else promptGrammarDialogue('Ответь голосом или текстом. Чтобы выйти, напиши «Стоп».');
  window.dispatchEvent(new CustomEvent('panda-grammar-dialogue-start'));
  return true;
 }
@@ -607,11 +608,34 @@ function stopGrammarDialogue(restore=true){
  stopRecognition();stopAudio();
  if(restore&&prior){state.display=prior;render();}
 }
+const clothingQualities={
+ 好看:['hǎokàn','красивая'],便宜:['piányi','недорогая'],贵:['guì','дорогая'],
+ 舒服:['shūfu','удобная'],轻:['qīng','лёгкая'],暖和:['nuǎnhuo','тёплая'],漂亮:['piàoliang','красивая'],
+};
+function promptBothGrammar(instruction){
+ say({hanzi:'这件衣服怎么样？',pinyin:'Zhè jiàn yīfu zěnmeyàng?',ru:'Как тебе эта одежда? '+instruction});
+}
+function submitBothGrammar(input){
+ const text=input.normalize('NFKC').replace(/\s/gu,'').replace(/[!。]+$/u,'');
+ const shape=/^(这件衣服|衣服)?又([^又]+)又([^又]+)$/u.exec(text);
+ const actual=shape&&shape.slice(2).map(x=>Object.hasOwn(clothingQualities,x)?clothingQualities[x]:null);
+ let tip='';
+ if(!shape)tip='Поставь 又 перед каждым качеством: 又好看又舒服。';
+ else if(shape[2]===shape[3]||(actual.every(Boolean)&&actual[0][1]===actual[1][1]))tip='Назови два разных качества. Например: 又轻又暖和。';
+ else if((shape[2]==='便宜'&&shape[3]==='贵')||(shape[2]==='贵'&&shape[3]==='便宜'))tip='Выбери одно про цену: 便宜 или 贵. Второе пусть будет про внешний вид или удобство.';
+ else if(!actual.every(Boolean))tip='Попробуй два слова из списка: 好看 (красивая), 便宜 (недорогая), 舒服 (удобная), 轻 (лёгкая), 暖和 (тёплая).';
+ if(tip){learner(input,null);promptBothGrammar(tip);return;}
+ const subject=shape[1]==='这件衣服'?'Zhè jiàn yīfu yòu ':shape[1]==='衣服'?'Yīfu yòu ':'Yòu ';
+ learner(input,{known:true,pinyin:subject+actual[0][0]+' yòu '+actual[1][0]+'.',translation:'И '+actual[0][1]+', и '+actual[1][1]+'.',toneVerified:false,kind:'grammar-dialogue'});
+ stopGrammarDialogue(false);
+ say({hanzi:'很好！',pinyin:'Hěn hǎo!',ru:'Отлично: оба качества относятся к одной вещи, и перед каждым стоит 又. Тренировка завершена.'});
+}
 function submitGrammarDialogue(input){
  if(/^(?:стоп|выйти|结束)[.!。！]*$/iu.test(input)){
   stopGrammarDialogue();note('Тренировка завершена. Можно вернуться к чату.');return;
  }
  if(requestsRepeat(input)){play();return;}
+ if(grammarDialogue.id==='both'){submitBothGrammar(input);return;}
  const q=familyGrammarTurns[grammarDialogue.step];
  const text=input.normalize('NFKC').replace(/\s/gu,'').replace(/[。!]+$/u,'');
  const match=/^(我)?(没有|有)(一个)?(哥哥|姐姐)?$/u.exec(text);

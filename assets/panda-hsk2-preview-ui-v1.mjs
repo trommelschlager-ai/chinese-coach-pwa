@@ -5,7 +5,7 @@ import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {PANDA_CLIPS} from './panda-voice-clips-v365.mjs?v=365';
 import {PANDA_V411_VOICE} from './panda-voice-v411.mjs?v=411';
 import {audioStudyLine436} from './panda-audio-study-v436.mjs?v=436';
-import {openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=5';
+import {openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=6';
 import {createPandaMouth} from './panda-live-face-v354.mjs?v=354';
 const bridge=window.PandaApprovedBridge337;
 if (!bridge) {
