@@ -1,6 +1,11 @@
 // HSK1 call research targets. Expected tones are pedagogical, not grades.
 const rows=[
+ // Readings for reviewed model answers; a graph is not a pronunciation score.
+ ["又好看又舒服",["yòu","hǎo","kàn","yòu","shū","fu"],[4,3,4,4,1,0],[4,3,4,4,1,0]],
+ ["这件衣服又好看又舒服",["zhè","jiàn","yī","fu","yòu","hǎo","kàn","yòu","shū","fu"],[4,4,1,0,4,3,4,4,1,0],[4,4,1,0,4,3,4,4,1,0]],
 
+ ["我有一个哥哥",["wó","yǒu","yí","ge","gē","ge"],[3,3,1,0,1,0],[2,3,2,0,1,0]],
+ ["我没有哥哥",["wǒ","méi","yǒu","gē","ge"],[3,2,3,1,0],[3,2,3,1,0]],
  // Reviewed answers used by both HSK1 weather questions, not acoustic grades.
  ["有",["yǒu"],[3],[3]],
  ["没有",["méi","yǒu"],[2,3],[2,3]],

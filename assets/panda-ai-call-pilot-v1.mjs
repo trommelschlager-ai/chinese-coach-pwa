@@ -1,9 +1,9 @@
-import {grammarPilotRequest,openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=3';
+import {openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=grammar-call-v1';
 import {movementThreshold,toneAdvice} from './panda-call-tone-advice.mjs';
 import {pitchPaths} from './panda-call-pitch-path.mjs?v=1';
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=adaptive-noise-v1';
-import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=guided-hsk2-tones-v1';
+import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=grammar-call-v1';
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=blue-tone-fragments-dec16';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
@@ -158,7 +158,11 @@ async function mount(){
  if(!standardCourse)responseTools.append(draftRow);
  const handsFreeButton=document.createElement('button');handsFreeButton.type='button';handsFreeButton.className='pgc-hands-free';handsFreeButton.hidden=true;handsFreeButton.setAttribute('aria-pressed','false');
  if(standardCourse)responseTools.append(handsFreeButton);
- const grammarButton=standardCourse?document.createElement('button'):null;
+ const grammarButton=document.createElement('button');
+ const grammarExit=document.createElement('button');
+ grammarExit.type='button';grammarExit.className='pgc-tone-guide-note';grammarExit.textContent='Вернуться к звонку';grammarExit.hidden=true;
+ grammarExit.onclick=()=>{pauseListening();bridge()?.exitGrammarDialogue();refresh();};
+ q('.pgc-status').after(grammarExit);
  if(grammarButton){
   grammarButton.type='button';grammarButton.className='pgc-grammar-menu';
   const glyph=document.createElement('i'),label=document.createElement('span');
@@ -171,8 +175,7 @@ async function mount(){
    const openOptions=q('.pgc-options'),pane=q('.pgc-call-tool-pane'),menu=q('.pgc-settings');
    if(openOptions.open)openOptions.close();
    if(pane){pane.hidden=true;menu.setAttribute('aria-expanded','false');}
-   const line=bridge().snapshot().current;
-   openPandaGrammarCoach(grammarPilotRequest('Разбери фразу',line?.hanzi||line?.panda),menu);refresh();
+   openPandaGrammarCoach({id:'catalog'},menu);refresh();
   };
  }
  let handsFree=false,hasMicChoice=false,pendingListen=false,micTurn=0,listenTimer=0;
@@ -344,6 +347,7 @@ async function mount(){
  }
  let lastVerifiedGuide=null;
  function renderFirstLessonToneComparison(result,prompt,heard,active){
+  if(bridge()?.snapshot().grammarPractice?.id==='hsk1-have'&&!callToneTarget(heard))lastVerifiedGuide=null;
   const examples=guidedHsk1HintsFor(prompt||'');
   const hint=examples[0]||classicHintsFor(prompt||'').find(item=>item.syllables?.length||callToneTarget(item.zh));
   const fallback=/^你好吗/.test(replyKey(prompt))?'我很好':/^你是学生吗/.test(replyKey(prompt))?'我是学生':'';
@@ -548,6 +552,7 @@ async function mount(){
    reserveNote.textContent=state==='on'?'Резерв включён. Нажми «Говорить», скажи фразу и нажми «Стоп». Распознавание идёт на устройстве. График голоса строится по той же записи, если её удалось разобрать.':'Резерв помогает, если браузер не разобрал реплику. Загрузка начинается только по кнопке. После записи можно проверить услышанный текст.';
   }
   const snap=b.snapshot(),cs=pilot.snapshot();
+  grammarExit.hidden=!snap.grammarPractice;
   if(writeMain){
    const replay=!!pilot.canRestartLesson?.();
    const label=replay?'Пройти заново':'Ответить текстом';
@@ -565,7 +570,7 @@ async function mount(){
    inlineReserve.disabled=state==='loading';
    inlineReserve.textContent=state==='loading'?'Загружаю распознавание…':state==='error'?'Повторить загрузку (~38 МБ)':'Распознать на устройстве (~38 МБ)';
   }
-  const line=cs.voiceLine||snap.current||{};if(snap.active&&q('.pgc-text').open)closeComposer();renderTone(pilot.tone?.(),cs.voiceBusy,pilot.speechLast?.()||'',line.hanzi||line.panda||'',snap.active);
+  const line=cs.voiceLine||snap.current||{};if(snap.active&&q('.pgc-text').open)closeComposer();renderTone(pilot.tone?.(),cs.voiceBusy,pilot.speechLast?.()||'',snap.grammarPractice?.id==='both'?'又好看又舒服':line.hanzi||line.panda||'',snap.active);
   q('.pgc-zh').textContent=line.hanzi||line.panda||'';q('.pgc-py').textContent=line.pinyin||'';q('.pgc-ru').textContent=line.ru||'';
   q('.pgc-missing').hidden=!!snap.audioAvailable||!!cs.voiceLine||!!cs.dynamicVoice;
   const elapsed=Math.max(0,Math.floor((Date.now()-started)/1000));
@@ -574,7 +579,7 @@ async function mount(){
   const micStarting=snap.active&&pilot.localStarting?.();
   const speaking=cs.voiceBusy;if(root.dataset.pandaSpeaking!==String(speaking))root.dataset.pandaSpeaking=String(speaking);
   q('.pgc-phase').textContent=speaking?(document.documentElement.dataset.callVoice==='preparing'?'Готовим озвучку…':'Панда говорит…'):micStarting?'Подключаю микрофон…':snap.active?'Панда слушает…':cs.done?'Диалог завершён':'Твой ответ';
-  const micOn=handsFree&&pilot.holdingMic?.();
+  const micOn=!snap.grammarPractice&&handsFree&&pilot.holdingMic?.();
   q('.pgc-speak').disabled=!micOn&&(!!introSpeaking||speaking||micStarting||cs.done||pilot.localProcessing?.()||(!snap.active&&pilot.tone?.()?.status==='recording'));
   q('.pgc-speak').classList.toggle('recording',!!micOn||snap.active);
   q('.pgc-speak span').textContent=micOn||snap.active?'Стоп':'Говорить';q('.pgc-speak').setAttribute('aria-label',micOn?'Выключить микрофон':snap.active?'Остановить запись':'Говорить');
@@ -626,7 +631,7 @@ async function mount(){
  function closeComposer(){const details=q('.pgc-text');details.querySelector('input').blur();details.open=false;}
  q('.pgc-repeat').onclick=()=>bridge()?.play();q('.pgc-speak').onclick=()=>{if(manualEntry&&!started){startConversation();return;}if(!accepted)return;closeComposer();
   if(handsFree){pauseListening();refresh();return;}
-  if(standardCourse&&bridge()?.callPilot?.canHoldMic?.()){startHeldMic();return;}
+  if(standardCourse&&!bridge()?.snapshot().grammarPractice&&bridge()?.callPilot?.canHoldMic?.()){startHeldMic();return;}
   clearTimeout(listenTimer);listenTimer=0;pendingListen=false;bridge()?.mic(false);};
  q('.pgc-text summary').addEventListener('click',e=>{if(bridge()?.snapshot().active||bridge()?.callPilot?.tone?.()?.status==='recording'){e.preventDefault();}});
  q('.pgc-speaker').onclick=async()=>{const p=bridge()?.callPilot;if(!p)return;const enabling=p.isMuted();const muted=p.mute(!enabling);q('.pgc-speaker').setAttribute('aria-pressed',String(!muted));q('.pgc-speaker').setAttribute('aria-label',muted?'Включить громкую связь':'Выключить громкую связь');q('.pgc-speaker-disk').textContent=muted?'🔇':'🔊';if(enabling&&p.canSelectAudioOutput?.()){try{const selected=await p.selectAudioOutput();if(selected)q('.pgc-ring-status').textContent='Аудиовыход изменён.'}catch{q('.pgc-ring-status').textContent='Выбор аудиовыхода отменён; используется системный звук.'}}};

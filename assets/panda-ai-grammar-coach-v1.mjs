@@ -1,3 +1,4 @@
+import {lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
 // Shared Panda Go grammar in chat and call. No network or open-ended grading.
 export const grammarCoachingCards=Object.freeze([
  {id:'always',title:'总是 · zǒngshì',rule:'«Всегда» или «постоянно». Ставим после подлежащего, перед глаголом или целой группой действия.',
@@ -18,6 +19,18 @@ export const grammarCoachingCards=Object.freeze([
   practice:{prompt:'Как сказать «Эта сумка слишком дорогая»?',choices:['这个包贵太了。','这个包太贵了。'],correct:1,why:'太 ставим прямо перед 贵, а 了 в конце.'}}
 ]);
 const find=id=>grammarCoachingCards.find(x=>x.id===id);
+const grammarLessons=[
+ {id:'both',title:'又…又…',label:'HSK 2 · Два качества одной вещи',
+  rule:find('both').rule,pattern:find('both').pattern,examples:find('both').examples,
+  narration:'Чтобы назвать два качества одной вещи, поставь одну и ту же частицу перед каждым. Например: эта сумка и недорогая, и красивая.',
+  cue:'Панда по-китайски спросит, как тебе одежда. Назови два разных качества через 又…又…. Можно ответить голосом или текстом.'},
+ {id:'hsk1-have',title:'有 / 没有',label:'HSK 1 · Есть или нет',
+  rule:'有 означает «есть» или «иметь». Чтобы сказать «нет» или «не иметь», ставь 没 перед 有. Здесь не говорят 不有.',
+  pattern:'Кто + 有 / 没有 + кто или что',
+  examples:[['我有一个哥哥。','Wǒ yǒu yí ge gēge.','У меня есть старший брат.'],['我没有哥哥。','Wǒ méiyǒu gēge.','У меня нет старшего брата.']],
+  narration:'Чтобы сказать, что у тебя что-то есть, используй «ёу». Чтобы сказать, что чего-то нет, поставь перед ним «мэй».',
+  cue:'Панда спросит, есть ли у тебя старший брат и старшая сестра. Ответь по-китайски, голосом или текстом.'}
+];
 function lookupKey(value){
  return String(value??'').toLowerCase().normalize('NFKD').replace(/[\p{P}\p{M}\p{Z}\s·]/gu,'').replace(/[1-5]/g,'');
 }
@@ -102,7 +115,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  };
  if(!modal){
   modal=make('dialog','',{id:'panda-go-grammar-coach','aria-labelledby':'panda-go-grammar-title'});
-  const css=make('style',`#panda-go-grammar-coach{box-sizing:border-box;width:min(94vw,480px);max-height:84dvh;margin:auto;padding:18px;border:1px solid #cfa65f;border-radius:22px;background:#101c2b;color:#f7ecd3;overflow:auto;font:15px/1.45 system-ui;overscroll-behavior:contain;z-index:2147483646}#panda-go-grammar-coach::backdrop{background:#050910cc}#panda-go-grammar-coach h2,#panda-go-grammar-coach p{margin:0 0 9px}#panda-go-grammar-coach header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}#panda-go-grammar-coach button{min-height:42px;border:1px solid #8a724b;border-radius:12px;padding:6px 12px;background:#1c3047;color:#fff3d7;font:inherit;cursor:pointer}#panda-go-grammar-coach button:focus-visible{outline:2px solid #ffd888;outline-offset:2px}#panda-go-grammar-coach .pga-row[hidden]{display:none}#panda-go-grammar-coach .pga-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#panda-go-grammar-coach article,#panda-go-grammar-coach details{padding:9px 10px;border-radius:12px;background:#18283a;margin:6px 0}#panda-go-grammar-coach p:last-child{margin-bottom:0}#panda-go-grammar-coach [lang="zh-CN"]{font-size:1.13em;font-weight:650}#panda-go-grammar-coach .pga-tone,#panda-go-grammar-coach summary{color:#ffdc9a}#panda-go-grammar-coach audio{width:100%;height:35px}#panda-go-grammar-coach .pga-block{padding:0;border:1px solid #6f6247;background:#18283a;margin:8px 0}#panda-go-grammar-coach .pga-block>summary{cursor:pointer;padding:11px 12px;font-weight:750}#panda-go-grammar-coach .pga-block[open]>summary{border-bottom:1px solid #6f6247}#panda-go-grammar-coach .pga-block>div{padding:4px 10px 7px}#panda-go-grammar-coach .pga-block .pga-row{padding-top:5px;margin-bottom:0}`);
+  const css=make('style',`#panda-go-grammar-coach{box-sizing:border-box;width:min(94vw,480px);max-height:84dvh;margin:auto;padding:18px;border:1px solid #cfa65f;border-radius:22px;background:#101c2b;color:#f7ecd3;overflow:auto;font:15px/1.45 system-ui;overscroll-behavior:contain;z-index:2147483646}#panda-go-grammar-coach::backdrop{background:#050910cc}#panda-go-grammar-coach h2,#panda-go-grammar-coach p{margin:0 0 9px}#panda-go-grammar-coach header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}#panda-go-grammar-coach button{min-height:42px;border:1px solid #8a724b;border-radius:12px;padding:6px 12px;background:#1c3047;color:#fff3d7;font:inherit;cursor:pointer}#panda-go-grammar-coach button:focus-visible{outline:2px solid #ffd888;outline-offset:2px}#panda-go-grammar-coach .pga-row[hidden]{display:none}#panda-go-grammar-coach .pga-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#panda-go-grammar-coach article,#panda-go-grammar-coach details{padding:9px 10px;border-radius:12px;background:#18283a;margin:6px 0}#panda-go-grammar-coach p:last-child{margin-bottom:0}#panda-go-grammar-coach [lang="zh-CN"]{font-size:1.13em;font-weight:650}#panda-go-grammar-coach .pga-tone,#panda-go-grammar-coach summary{color:#ffdc9a}#panda-go-grammar-coach .pga-portrait{display:block;width:min(100%,235px);height:clamp(92px,23dvh,182px);object-fit:contain;margin:0 auto 8px;border-radius:14px}#panda-go-grammar-coach audio{width:100%;height:35px}#panda-go-grammar-coach .pga-block{padding:0;border:1px solid #6f6247;background:#18283a;margin:8px 0}#panda-go-grammar-coach .pga-block>summary{cursor:pointer;padding:11px 12px;font-weight:750}#panda-go-grammar-coach .pga-block[open]>summary{border-bottom:1px solid #6f6247}#panda-go-grammar-coach .pga-block>div{padding:4px 10px 7px}#panda-go-grammar-coach .pga-block .pga-row{padding-top:5px;margin-bottom:0}`);
   doc.head.append(css);doc.body.append(modal);
  }
  const prev=trigger||doc.activeElement;
@@ -117,31 +130,51 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  form.onsubmit=e=>{e.preventDefault();const q=field.value.trim();if(!q){showReference();return;}const c=curatedQuery(q,{single:true});if(c){showCard(c);return;}showMatches(searchPandaGrammar(q),q);};
  header.append(title,close);modal.replaceChildren(header,bar,form,body,back);
  close.onclick=back.onclick=()=>modal.close();
- let openingPractice=false,ruUtterance=null;
+ let openingPractice=false,activeVoice=null;
  const voiceWindow=doc.defaultView;
  function stopLessonVoice(){
-  if(!ruUtterance)return;
-  ruUtterance=null;voiceWindow?.speechSynthesis?.cancel();
+  if(!activeVoice)return;
+  const voice=activeVoice;activeVoice=null;
+  voiceWindow?.speechSynthesis?.cancel();voice.reset();
  }
- modal.onclose=()=>{stopLessonVoice();body.querySelectorAll('audio').forEach(a=>a.pause());if(!openingPractice&&prev?.isConnected)prev.focus({preventScroll:true});};
+ function stopCoachAudio(){stopLessonVoice();for(const a of body.querySelectorAll('audio'))if(!a.paused)a.pause();}
+ modal.onclose=()=>{stopCoachAudio();if(!openingPractice&&prev?.isConnected)prev.focus({preventScroll:true});};
  function voiceButton(label,phrase,lang){
-  const button=make('button',label,{type:'button'}),status=make('p','',{role:'status'});
+  const button=make('button',label,{type:'button'}),status=make('p','',{'aria-live':'polite'});
   button.onclick=()=>{
-   stopLessonVoice();for(const a of body.querySelectorAll('audio'))a.pause();
+   const wasPlaying=activeVoice?.button===button;stopCoachAudio();
+   if(wasPlaying)return;
    const synth=voiceWindow?.speechSynthesis,U=voiceWindow?.SpeechSynthesisUtterance;
-   const voice=synth?.getVoices().find(v=>v.localService===true&&v.lang.toLowerCase().startsWith(lang));
-   if(!voice||!U){status.textContent='Локальная озвучка недоступна. Используй текст или запись курса.';return;}
-   const clip=new U(phrase);clip.voice=voice;clip.lang=voice.lang;clip.rate=.95;ruUtterance=clip;
-   status.textContent='Воспроизведение (голос устройства)';
-   clip.onend=()=>{if(ruUtterance===clip){ruUtterance=null;status.textContent='';}};
-   clip.onerror=()=>{if(ruUtterance===clip){ruUtterance=null;status.textContent='Не удалось воспроизвести.';}};
-   try{synth.speak(clip)}catch{ruUtterance=null;status.textContent='Не удалось воспроизвести.';}
+   const voice=synth?.getVoices?.().find(v=>v.localService===true&&new RegExp('^'+lang+'(?:[-_]|$)','i').test(v.lang));
+   const unavailable=lang==='ru'?'Нет установленного русского голоса. Объяснение можно прочитать выше.':'Нет установленного китайского голоса. Пока доступен текст с пиньинем.';
+   if(!voice||!U){status.textContent=unavailable;return;}
+   const clip=new U(phrase);clip.voice=voice;clip.lang=voice.lang;clip.rate=.95;
+   activeVoice={button,clip,reset:()=>{button.textContent=label;status.textContent='';}};
+   status.textContent='Звучит голос устройства.';button.textContent=lang==='ru'?'Остановить объяснение':'Остановить пример';
+   const finish=(error=false)=>{
+    if(activeVoice?.clip!==clip)return;
+    activeVoice.reset();activeVoice=null;
+    if(error)status.textContent='Голос устройства не запустился. Можно продолжить по тексту.';
+   };
+   clip.onend=()=>finish();clip.onerror=()=>finish(true);
+   try{synth.speak(clip)}catch{finish(true)}
   };
   const wrap=make('div');wrap.append(button,status);return wrap;
  }
+ function courseAudio(src,ru){
+  const a=make('audio','',{src,controls:'',preload:'none','aria-label':'Послушать пример: '+ru});
+  const status=make('small','',{'aria-live':'polite'});
+  a.addEventListener('play',()=>{status.textContent='';stopLessonVoice();for(const other of body.querySelectorAll('audio'))if(other!==a)other.pause();});
+  a.addEventListener('error',()=>{status.textContent='Запись не загрузилась. Пиньинь и перевод доступны выше.';});
+  return [a,status];
+ }
  function example([zh,py,ru],recorded=false){
   const a=make('article');a.append(make('p',zh,{lang:'zh-CN'}),make('p',py,{class:'pga-tone'}),make('p',ru));
-  if(!recorded)a.append(voiceButton('Послушать пример',zh,'zh'));
+  if(!recorded){
+   const clip=lookupPandaVoiceClip(zh);
+   if(clip?.src&&/^\.\/assets\/.+\.mp3$/i.test(clip.src)&&!clip.start&&clip.end==null)a.append(...courseAudio(clip.src,ru));
+   else a.append(voiceButton('Послушать пример',zh,'zh'));
+  }
   return a;
  }
  function appendDialogueButton(container,id){
@@ -168,10 +201,10 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  }
  function addRule(container,row,open=false){
   const entry=make('details');entry.open=open;
+  entry.addEventListener('toggle',()=>{if(!entry.open&&entry.contains(activeVoice?.button))stopLessonVoice();if(!entry.open)for(const a of entry.querySelectorAll('audio'))if(!a.paused)a.pause();});
   entry.append(make('summary','HSK '+row.level+' · Урок '+row.lesson+' · '+row.title),make('p',row.rule),voiceButton('Послушать объяснение',row.rule,'ru'),example([row.zh,row.py,row.ru],/^\.\/assets\/.+\.mp3$/i.test(row.audio||'')));
   if(/^\.\/assets\/.+\.mp3$/i.test(row.audio||'')){
-   const a=make('audio','',{src:row.audio,controls:'',preload:'none','aria-label':'Послушать пример: '+row.ru});
-   a.addEventListener('play',()=>{stopLessonVoice();for(const other of body.querySelectorAll('audio'))if(other!==a)other.pause();});entry.append(a);
+   entry.append(...courseAudio(row.audio,row.ru));
   }
   const id=row.level===1&&row.lesson===6&&row.title==='Есть / нет'?'hsk1-have':null;
   appendDialogueButton(entry,id);
@@ -180,50 +213,34 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  function resetBody(heading){stopLessonVoice();form.hidden=false;for(const a of body.querySelectorAll('audio'))if(!a.paused)a.pause();body.replaceChildren(make('h3',heading));modal.scrollTop=0;}
  function showLessonLibrary(){
   resetBody('Уроки по грамматике');bar.hidden=true;form.hidden=true;
-  const card=make('article');
-  const open=make('button','Открыть урок 又…又…',{type:'button'});
-  open.onclick=()=>showBothLesson(0);
-  card.append(make('p','HSK 2 · Два качества одной вещи'),make('p','Объяснение → примеры → разговор с Пандой'),open);
-  body.append(card);
+  for(const lesson of grammarLessons){
+   const card=make('article');
+   const open=make('button','Открыть урок '+lesson.title,{type:'button'});
+   open.onclick=()=>showLesson(lesson,0);
+   card.append(make('p',lesson.label),make('p','Объяснение → примеры → разговор с Пандой'),open);
+   body.append(card);
+  }
  }
- function showBothLesson(step){
-  const card=find('both');
+ function showLesson(lesson,step){
   resetBody(['1 из 3 · Объяснение','2 из 3 · Примеры','3 из 3 · Практика'][step]);
   bar.hidden=true;form.hidden=true;
   const actions=make('div','',{class:'pga-row'});
   const back=make('button',step===0?'К урокам':'Назад',{type:'button'});
-  back.onclick=()=>step===0?showLessonLibrary():showBothLesson(step-1);
+  back.onclick=()=>step===0?showLessonLibrary():showLesson(lesson,step-1);
   if(step===0){
-   body.append(make('p','Панда объясняет: '+card.rule),make('p',card.pattern,{class:'pga-tone'}));
-   const listen=make('button','Послушать объяснение',{type:'button'});
-   const status=make('p','',{role:'status'});
-   listen.onclick=()=>{
-    if(ruUtterance){stopLessonVoice();listen.textContent='Послушать объяснение';status.textContent='';return;}
-    const synth=voiceWindow?.speechSynthesis,Utterance=voiceWindow?.SpeechSynthesisUtterance;
-    const voice=synth?.getVoices().find(v=>v.localService===true&&/^ru(?:[-_]|$)/i.test(v.lang));
-    if(!voice||!Utterance){status.textContent='Нет установленного русского голоса. Объяснение можно прочитать выше.';return;}
-    const clip=new Utterance('Чтобы назвать два качества одной вещи, поставь одну и ту же частицу перед каждым. Например: эта сумка и недорогая, и красивая.');
-    clip.voice=voice;clip.lang=voice.lang;clip.rate=.95;
-    ruUtterance=clip;listen.textContent='Остановить объяснение';status.textContent='';
-    const finish=(failed=false)=>{
-     if(ruUtterance!==clip)return;
-     ruUtterance=null;listen.textContent='Послушать объяснение';
-     if(failed)status.textContent='Голос не запустился. Объяснение можно прочитать выше.';
-    };
-    clip.onend=()=>finish();clip.onerror=()=>finish(true);
-    try{synth.speak(clip)}catch{finish(true)}
-   };
-   body.append(listen,status);
+   body.append(make('img','',{class:'pga-portrait',alt:'Панда в розовых наушниках и шарфе',src:'./assets/panda-ai-call-portrait-20261207.webp',decoding:'async'}));
+   body.append(make('p','Панда объясняет: '+lesson.rule),make('p',lesson.pattern,{class:'pga-tone'}),voiceButton('Послушать объяснение',lesson.narration,'ru'));
   }else if(step===1){
-   body.append(...card.examples.map(x=>example(x)),make('p','Оба качества относятся к одной вещи. Поэтому 又 ставим дважды.'));
+   body.append(...lesson.examples.map(x=>example(x)));
   }else{
-   body.append(make('p','Панда по-китайски спросит, как тебе одежда. Назови два разных качества через 又…又…. Можно ответить голосом или текстом.'));
-   appendDialogueButton(body,'both');
+   body.append(make('p',lesson.cue));
+   appendDialogueButton(body,lesson.id);
+   if(!body.querySelector('[data-grammar-dialogue]'))body.append(make('p','Практика доступна в обычном звонке или чате, когда Панда закончила приветствие.',{role:'status'}));
   }
   actions.append(back);
   if(step<2){
    const next=make('button',step===0?'К примерам':'К разговору',{type:'button'});
-   next.onclick=()=>showBothLesson(step+1);actions.append(next);
+   next.onclick=()=>showLesson(lesson,step+1);actions.append(next);
   }
   body.append(actions);
  }
@@ -234,7 +251,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  }
  function showReference(){
   const rows=currentReference();resetBody('Выбери раздел');bar.hidden=true;
-  if(doc.defaultView?.PandaApprovedBridge337?.grammarDialogueAvailable('both')){
+  if(doc.defaultView?.PandaApprovedBridge337){
    const lessons=make('button','Уроки по грамматике',{type:'button'});
    lessons.onclick=showLessonLibrary;body.append(lessons);
   }
@@ -249,7 +266,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
      item.open=false;for(const audio of item.querySelectorAll('audio'))if(!audio.paused)audio.pause();
     }
     group.open=open;
-    if(!open)for(const audio of group.querySelectorAll('audio'))if(!audio.paused)audio.pause();
+    stopCoachAudio();
    });
    group.append(summary,contents);sections.push(group);body.append(group);return contents;
   };
@@ -282,3 +299,4 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  modal.showModal();
  return modal;
 }
+

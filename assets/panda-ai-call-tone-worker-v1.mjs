@@ -1,5 +1,5 @@
 import {analyzePrompt} from './panda-tone-validator-v6.mjs?v=voice-range-v1';
-import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=guided-hsk2-tones-v1';
+import {callToneTarget,callToneResult,prepareCallToneAudio} from './panda-ai-call-tone-targets-v1.mjs?v=grammar-call-v1';
 const noGrade={grade:null,canAffectProgress:false};
 function rawPitch(points){
  const p=points?.filter(x=>Number.isFinite(x.t)&&Number.isFinite(x.hz)&&x.hz>0)||[];
@@ -23,3 +23,4 @@ self.onmessage=({data})=>{
   self.postMessage({...result,gain:prepared.gain});
  }catch{self.postMessage({status:'unavailable',reason:'worker-error',...noGrade});}
 };
+
