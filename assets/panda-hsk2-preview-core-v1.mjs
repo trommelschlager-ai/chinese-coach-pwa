@@ -1,4 +1,4 @@
-import {grammarPilotRequest,openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=3';
+import {grammarPilotRequest,openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=5';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs?v=student-context-v1';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
@@ -428,6 +428,7 @@ function dayReturnHref(){
  return './hsk2-life-course.html?from=hsk2-life-course&return=done&mini='+mini+'&v=420';
 }
 function initLesson(id){
+ if(grammarDialogue) stopGrammarDialogue();
  resetSemanticPilot();hsk2=null;state.naturalAwaiting=null;
  cancelFollowup();stopAudio();stopRecognition();base=prepareConversation(CONVERSATIONS.find(c=>c.id===id)||CONVERSATIONS[0],new Date());
  // The first lesson teaches 你好, not the rotating time-of-day greetings.
@@ -476,6 +477,7 @@ function askNext(callKind=null){
  say(p.line);note('Урок '+state.topic+'. Ответь или сам спроси Панду по пройденному материалу.');
 }
 function setMode(mode){
+ if(grammarDialogue) stopGrammarDialogue();
  if(mode===state.mode)return;
  resetSemanticPilot();
  if(hsk2){
@@ -501,6 +503,7 @@ function setMode(mode){
  if(mode==='short')state.lockedTopic=null;if(state.dayMode&&mode==='short'){state.dayMode=false;state.dayDone=false;state.prompt=null;}if(state.mode===mode)return;cancelFollowup();stopRecognition();stopAudio();if(state.mode==='short')state.shortDisplay=state.display;else state.nonstopDisplay=state.display;state.mode=mode;state.hint=false;note('');if(mode==='nonstop'){if(state.prompt){state.display=state.nonstopDisplay||state.prompt.line;render()}else askNext()}else{state.display=state.shortDisplay||(state.done?state.shortReply:conversation.lines[state.step]);render()}}
 let hsk2=null;
 function beginHSK2(id,index=0,autoplay=true,skipInitialQuestion=false){
+ if(grammarDialogue) stopGrammarDialogue();
  resetSemanticPilot();friendlyStage=null;state.naturalAwaiting=null;
  const t=getTopic(id);if(!t)return false;
  cancelFollowup();stopAudio();stopRecognition();hsk2={id:t.id,index,done:false,exact:0,similar:0,unknown:0,context:null};
@@ -575,6 +578,60 @@ function submitHSK2(input){
  hsk2.done=true;say(hsk2Line(['很好！','Hěn hǎo!','Раунд завершён. Точных ответов: '+hsk2.exact+'. Вариантов по смыслу: '+hsk2.similar+'. Не распознано: '+hsk2.unknown+'. Тоны не оценивались.']));
 }
 let friendlyStage=null;
+// First spoken grammar drill. Other rules remain references until their
+// replies and recordings have been reviewed.
+const familyGrammarTurns=[
+ {noun:'哥哥',word:'gēge',ru:'старший брат',object:'старшего брата',ask:'У тебя есть старший брат?'},
+ {noun:'姐姐',word:'jiějie',ru:'старшая сестра',object:'старшую сестру',ask:'У тебя есть старшая сестра?'},
+];
+let grammarDialogue=null;
+function grammarDialogueAvailable(id){
+ return id==='hsk1-have'&&!callPilot&&!state.dayMode&&!lessonRound&&entry.kind!=='scenario';
+}
+function promptGrammarDialogue(extra=''){
+ const q=familyGrammarTurns[grammarDialogue.step];
+ say({hanzi:'你有'+q.noun+'吗？',pinyin:'Nǐ yǒu '+q.word+' ma?',ru:q.ask+(extra?' '+extra:'')});
+}
+function startGrammarDialogue(id){
+ if(!grammarDialogueAvailable(id))return false;
+ if(grammarDialogue)stopGrammarDialogue();
+ cancelFollowup();stopRecognition();stopAudio();
+ grammarDialogue={step:0,previous:state.display};
+ promptGrammarDialogue('Ответь голосом или текстом. Чтобы выйти, напиши «Стоп».');
+ window.dispatchEvent(new CustomEvent('panda-grammar-dialogue-start'));
+ return true;
+}
+function stopGrammarDialogue(restore=true){
+ if(!grammarDialogue)return;
+ const prior=grammarDialogue.previous;grammarDialogue=null;
+ stopRecognition();stopAudio();
+ if(restore&&prior){state.display=prior;render();}
+}
+function submitGrammarDialogue(input){
+ if(/^(?:стоп|выйти|结束)[.!。！]*$/iu.test(input)){
+  stopGrammarDialogue();note('Тренировка завершена. Можно вернуться к чату.');return;
+ }
+ if(requestsRepeat(input)){play();return;}
+ const q=familyGrammarTurns[grammarDialogue.step];
+ const text=input.normalize('NFKC').replace(/\s/gu,'').replace(/[。!]+$/u,'');
+ const match=/^(我)?(没有|有)(一个)?(哥哥|姐姐)?$/u.exec(text);
+ const compatible=match&&(!match[4]||match[4]===q.noun)&&(!match[3]||match[2]==='有'&&match[4]);
+ if(!compatible){
+  learner(input,null);
+  const hint=/(?:不有)/u.test(text)
+   ?'Для отрицания здесь нужно 没有, а не 不有. Попробуй: 我没有'+q.noun+'。'
+   :'Ответь про '+q.object+': 我有'+q.noun+' / 我没有'+q.noun+'。';
+  promptGrammarDialogue(hint);return;
+ }
+ const [,subject,verb,one,noun]=match,yes=verb==='有';
+ const pinyin=((subject?'Wǒ ':'')+(yes?'yǒu':'méiyǒu')+(one?' yí ge':'')+(noun?' '+q.word:'')).replace(/^./u,x=>x.toUpperCase())+'.';
+ const translation=yes?'Да, у меня есть '+q.ru+'.':'Нет, у меня нет '+(q.noun==='哥哥'?'старшего брата':'старшей сестры')+'.';
+ learner(input,{known:true,pinyin,translation,toneVerified:false,kind:'grammar-dialogue'});
+ if(++grammarDialogue.step<familyGrammarTurns.length){promptGrammarDialogue();return;}
+ stopGrammarDialogue(false);
+ say({hanzi:'很好！',pinyin:'Hěn hǎo!',ru:'Отлично! Тренировка завершена.'});
+}
+
 function meaningExplanation(line){
  const key=normalize(line?.hanzi||'');
  const breakdown={'你能说得简单一点吗':'你 — ты; 能 — мочь; 说得 — говорить определённым образом; 简单一点 — немного проще; 吗 — вопросительная частица.','你打算什么时候去':'打算 — планировать; 什么时候 — когда; 去 — идти или ехать.','我想学中文':'我 — я; 想 — хотеть; 学中文 — учить китайский.','我在和你聊天':'我 — я; 在 — действие сейчас; 和你 — с тобой; 聊天 — разговаривать.','然后呢':'然后 — затем; 呢 — вопрос о продолжении.'};
@@ -614,6 +671,7 @@ function submit(raw){
  }
 
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
+ if(grammarDialogue){submitGrammarDialogue(input);return;}
  const studentTurn=noviceCall&&lessonCall.lesson===1&&callConnected&&!callIntro&&!state.done&&state.mode==='short'&&
   normalize(conversation.lines[state.step]?.panda)==='你是学生吗'&&normalize(current()?.hanzi||current()?.panda)==='你是学生吗';
  if(callPilot&&requestsRepeat(input)&&(callIntro==='answer'||(!callIntro&&lessonQuestion())||studentTurn)){play();return;}
@@ -1543,6 +1601,7 @@ if(window.ResizeObserver){const observer=new window.ResizeObserver(entries=>{doc
 // v337: Bridge for the approved artwork layer; retain the existing dialogue,
 // user-audio, speech-recognition, vocabulary and progress logic unchanged.
 window.PandaApprovedBridge337={
+ grammarDialogueAvailable,startGrammarDialogue,
  snapshot:()=>{
   const line=current()||{};
   return {history:state.history.slice(-3).map(e=>({...e})),current:{...line},
@@ -1552,6 +1611,7 @@ window.PandaApprovedBridge337={
    status:$('status').textContent,awaitingFullAnswer:!!state.fullAnswer,audioAvailable:!$('hear').disabled,speechSignal:state.speechSignal};
  },
  chooseTopic:id=>{
+  if(grammarDialogue)stopGrammarDialogue();
   resetSemanticPilot();id=Number(id);
  if(getTopic(id))return beginHSK2(id,0,false);
   if(!state.allowed.includes(id))return false;
@@ -1583,6 +1643,7 @@ window.PandaApprovedBridge337={
   return topicCatalogGroups().find(g=>g.lesson===id)?.questions||[];
  },
  startTopicQuestion:(id,text)=>{
+  if(grammarDialogue)stopGrammarDialogue();
   resetSemanticPilot();id=Number(id);
  if(getTopic(id)){const i=getTopic(id).questions.findIndex(q=>hsk2Norm(q.q)===hsk2Norm(text));return i>=0&&beginHSK2(id,i);}
   if(!state.allowed.includes(id))return false;
