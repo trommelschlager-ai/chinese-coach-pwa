@@ -28,10 +28,7 @@ const prompts={
   {q:'Как пишется «она»?',a:['你','她','他'],r:1}],
  3:[{q:'Что означает 我们 (wǒmen)?',a:['вы','мы','они'],r:1},
     {q:'Как обратиться к учителю уважительно?',a:['你们','您','我们'],r:1}],
- 4:[
-  {q:'Что прозвучало?',sound:'我们',a:['你们','我','我们','你'],r:2},
-  {q:'Что прозвучало?',sound:'你',a:['我们','你们','我','你'],r:3},
-  {q:'Что прозвучало?',sound:'你们',a:['你们','我','我们','你'],r:0}],
+ 4:[{"q":"Что прозвучало?","sound":"我们","py":"wǒmen","a":["Вы (несколько человек)","Я","Мы"],"r":2},{"q":"Что прозвучало?","sound":"你","py":"nǐ","a":["Мы","Ты","Я"],"r":1},{"q":"Что прозвучало?","sound":"你们","py":"nǐmen","a":["Вы (несколько человек)","Я","Мы"],"r":0},{"q":"Что прозвучало?","sound":"我","py":"wǒ","a":["Ты","Мы","Я"],"r":2},{"q":"Что прозвучало?","sound":"您","py":"nín","a":["Ты","Вы (вежливо, одному человеку)","Мы"],"r":1},{"q":"Что прозвучало?","sound":"老师","py":"lǎoshī","a":["Учитель","Студент","Я"],"r":0},{"q":"Что прозвучало?","sound":"我是老师。","py":"wǒ shì lǎoshī","a":["Я студент.","Ты учитель?","Я учитель."],"r":2},{"q":"Что прозвучало?","sound":"你是老师吗？","py":"nǐ shì lǎoshī ma","a":["Я учитель.","Ты учитель?","Я студент."],"r":1}],
  5:[{q:'Что означает 我是老师。?',sound:'我是老师。',a:['Я учитель.','Я студент.','Ты учитель?'],r:0}],
  7:[{q:'Где ставится 吗 (ma) в вопросе?',a:['В начале','После подлежащего','В конце'],r:2}],
  9:[
@@ -81,6 +78,7 @@ try{
   state.reviewIndex=Number.isInteger(raw.reviewIndex)?Math.max(0,Math.min(5,raw.reviewIndex)):0;
   state.reviewing=raw.reviewing===true;
   state.selected=Array.isArray(raw.selected)?raw.selected.filter(i=>Number.isInteger(i)&&i>=0&&i<4):[];
+  if(!raw.completed&&raw.listeningVersion!==8){state.index[4]=0;state.done[4]=false;if(state.step>4)state.step=4;}
   state.heard=raw.heard===true;state.spoken=raw.spoken===true;state.completed=raw.completed===true;
  }
 }catch{}
@@ -206,7 +204,8 @@ function play(hz,role='female'){
   // Do not slow already prepared same-speaker recordings: preserve natural pitches and tones.
   a.playbackRate=window.PandaLesson2XiaoxiaoV261?.lookup(hz)?1:(unified[hz]||unified[cleanText(hz)]?1:(vocab[cleanText(hz)]?1:0.9));
   a.onerror=()=>{if(audio===a)feedback('Запись не загрузилась. Проверь интернет.')};
-  a.onended=()=>{if(audio===a)audio=null};
+  const listeningKey=state.step===4?state.step+'-'+index(4):'';
+  a.onended=()=>{if(audio!==a)return;audio=null;if(listeningKey&&state.step===4&&listeningKey===state.step+'-'+index(4)){listenUnlockedKey=listeningKey;area.querySelectorAll('[data-answer]').forEach(el=>el.disabled=false);}};
   a.onplaying=()=>{
    if(state.step===10&&cleanText(hz)==='你是老师吗'){
     state.heard=true;save();const confirm=area.querySelector('[data-spoken]');if(confirm)confirm.disabled=false;
@@ -217,7 +216,7 @@ function play(hz,role='female'){
  }catch{feedback('Не удалось включить аудио.')}
 }
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}
+ try{state.listeningVersion=8;localStorage.setItem(KEY,JSON.stringify(state))}catch{}
 }
 function head(section,title,sub=''){
  return '<p class="screen-eyebrow">'+escapeHtml(section)+'</p>'+
@@ -323,7 +322,7 @@ const screens=[
  ()=>head('НОВЫЕ СЛОВА · 2/4','Мы, вы и вежливое «Вы»','Познакомимся с тремя формами обращения.')+
   sample('НОВОЕ',['我们','你们','您'],'我们 — мы; 你们 — вы, несколько человек. 您 (nín, 2-й тон ↗) — вежливое «Вы» одному человеку; 你 (nǐ, 3-й тон) — «ты».\nУчителю можно сказать: 您好！Nín hǎo! — Здравствуйте!')+
   practiceSheet(3),
- ()=>head('ТРЕНИРОВКА СЛУХА','Узнай слово','Отличай короткие местоимения от форм с 们.')+
+ ()=>head('ТРЕНИРОВКА СЛУХА','Узнай слово','Прослушай запись до конца и выбери перевод. Восемь заданий.')+
   practiceSheet(4),
  ()=>head('НОВОЕ СЛОВО · 3/4','Кто ты?','老师 — учитель. Повторим связку 是.')+
   sample('НОВОЕ СЛОВО',['老师'],'是 (shì) уже знакомо: оно связывает подлежащее с существительным.')+
@@ -418,6 +417,7 @@ function applyAnswer(step,choice){
  state.attempts[key]=(state.attempts[key]||0)+1;
  if(step===11&&!state.finalWrong.includes(pos))state.finalWrong.push(pos);
  save();
+ if(step===4){listenUnlockedKey='';area.querySelectorAll('[data-answer]').forEach(el=>el.disabled=true);feedback('Неверно. '+q.sound+' — '+q.py+' — '+q.a[q.r]+'. Прослушай запись ещё раз и выбери ответ.');return;}
  feedback(state.attempts[key]>1?'Пока неверно. Пересмотри слова и попробуй снова.':'Попробуй ещё раз. Сначала вспомни значение каждого слова.');
 }
 function applyBuild(step){
@@ -477,9 +477,8 @@ area.addEventListener('click',async ev=>{
  if(btn.hasAttribute('data-audio')){
   const step=state.step,pos=index(step),question=prompts[step]?.[pos];
   if(step===4&&question?.sound===btn.dataset.audio&&fileFor(question.sound,question.role||'female')){
-   // Unlock on an actual Play tap; mobile audio.onended may never fire.
-   listenUnlockedKey=step+'-'+pos;
-   area.querySelectorAll('[data-answer]').forEach(el=>el.disabled=false);
+   listenUnlockedKey='';
+   area.querySelectorAll('[data-answer]').forEach(el=>el.disabled=true);
   }
   play(btn.dataset.audio,btn.dataset.role||'female');return;
  }
