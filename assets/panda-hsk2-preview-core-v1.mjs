@@ -440,6 +440,22 @@ function initLesson(id){
  $('knowledge-answer').textContent='';$('message').value='';note('');
  if(state.dayMode){state.mode='nonstop';state.dayStep=0;state.dayDone=false;$('back-link').href=dayReturnHref();$('allowed-topics').textContent='Практика Мой день: вопросы ограничены словами, которые ученик уже прошёл в курсе 2.';askNext();}else if(state.mode==='nonstop')askNext();else say(conversation.lines[0],false);
 }
+function canRestartCallLesson(){
+ return openWithoutConfirm&&callConnected&&noviceCall&&lessonCall.lesson===1&&conversation.id===1&&
+  state.mode==='short'&&state.done&&!state.dayMode&&!hsk2;
+}
+function restartCallLesson(){
+ if(!canRestartCallLesson())return false;
+ clearTimeout(introTimer);callIntro='';lessonOpening=null;
+ releaseHeldMic();stopRecognition();stopAudio();clearVoiceHelp();
+ callSpeechDraft=null;callSpeechLast='';callUtterance=null;clarificationMessage='';reserveAction=false;
+ state.speechSignal=null;state.confidence=null;state.answers=[];state.shortReply=null;
+ voiceTurn++;callTone?.reset();
+ // Reset just the exercise; keep the connection, saved progress and sound settings.
+ initLesson(conversation.id);
+ startCallIntro();
+ return true;
+}
 function askNext(callKind=null){
  state.fullAnswer=null;
  cancelFollowup();stopRecognition();stopAudio();state.awaitQuestion=false;state.dayResumeStep=null;
@@ -1561,6 +1577,7 @@ window.PandaApprovedBridge337={
 
  callPilot:callPilot?Object.freeze({voiceTurn:()=>voiceTurn,canHoldMic,holdingMic:()=>!!heldMic,micReady:()=>!!micAlive(heldMic),
  voiceHelp:()=>voiceHelp,clarification:()=>clarificationMessage,
+ restartLesson:restartCallLesson,canRestartLesson:canRestartCallLesson,
  canFinishVoice:()=>!!(heldMic&&localCallTask?.ready&&state.active&&Date.now()-localCallTask.startedAt>=3200),
  finishVoice:()=>{if(heldMic&&localCallTask?.ready&&state.active)localCallTask.capture.stop();},
  retryVoice:()=>{if(!micAlive(heldMic)||!voiceHelp||localCallTask||!callConnected)return false;clearVoiceHelp();voiceTurn++;note('Готовлю микрофон…');return true;},
