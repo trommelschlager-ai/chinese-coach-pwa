@@ -8,7 +8,7 @@ import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,record
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=guided-hsk2-tones-v1';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
-import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer} from './panda-hsk2-day-understanding-v1.mjs?v=7';
+import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer,getDayCorrectionLine} from './panda-hsk2-day-understanding-v1.mjs?v=7';
 import {friendlyIntroduction,everydayMeaning} from './panda-everyday-meaning-v515.mjs?v=543';
 import {respondToNaturalStatement,respondToCourseCityQuestion,respondToCourseFamilyQuestion,respondToCourseWorkStudyQuestion,respondToCourseRoutineQuestion,respondToCourseFoodShopQuestion,respondToCourseWellbeing,respondToCourseSocialTravel} from './panda-natural-statements-v552.mjs?v=563&rev=568';
 import {clarificationLine} from './panda-clarification-map-v504.mjs?v=505';
@@ -695,6 +695,22 @@ function submit(raw){
   return;
  }
  const previous=state.history.at(-1);
+ // Both chat modes can follow the recorded bedtime question with a full,
+ // validated schedule answer. Never require a second repetition of it.
+ if(!callPilot&&!state.dayMode&&(!hsk2||hsk2.openChat||(entry.beginnerGreeting&&hsk2.id===101))&&
+    previous?.who==='panda'&&/^你(?:(?:每天|平时|一般|通常|晚上))*(?:几点|什么时候)睡觉$/u.test(normalizeAnswer(previous.hanzi))&&
+    (state.confidence===null||state.confidence>=.65)&&!/[？?]/u.test(input)){
+  const answer=input.normalize('NFKC').replace(/\s/gu,'').replace(/[。!]+$/u,'');
+  if(answer.endsWith('睡觉')){
+   const [,pinyin,translation]=getDayCorrectionLine((answer.startsWith('我')?'':'我')+answer);
+   if(pinyin){
+    friendlyStage=null;state.turns=(state.turns||0)+1;
+    learner(input,{known:true,pinyin,translation,toneVerified:false});
+    continueMovie(['你早上吃早饭吗？','Nǐ zǎoshang chī zǎofàn ma?','Ты завтракаешь утром?']);
+    return;
+   }
+  }
+ }
  // Both visible chat modes accept reviewed independent everyday statements.
  // Keep graded exercises and the My Day scenario on their own validators.
  if(!state.dayMode&&(state.mode==='short'||state.mode==='nonstop')&&
