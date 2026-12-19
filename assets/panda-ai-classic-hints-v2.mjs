@@ -358,7 +358,7 @@ const raw={
 };
 // Lesson 1 role-play: reinforce the exact construction learned in Foundations.
 raw['你是学生吗']=[['我是学生。','Wǒ shì xuésheng.','Я студент.']];
-export const CLASSIC_STUDENT_LINE=Object.freeze({panda:'你是学生吗？',pinyin:'Nǐ shì xuésheng ma?',ru:'Ты студент?',audioKey:'你是学生吗',instruction:'Ответь коротко или полной фразой. Например: 我是学生。',accepted:Object.freeze(['我是学生','wǒ shì xuésheng','wo3 shi4 xue2 sheng5']),feedback:'我是学生。',options:Object.freeze([{match:'我是学生',branch:'short'}]),defaultBranch:'short'});
+export const CLASSIC_STUDENT_LINE=Object.freeze({panda:'你是学生吗？',pinyin:'Nǐ shì xuésheng ma?',ru:'Ты студент?',audioKey:'你是学生吗',instruction:'Можно ответить 是的 («да»), 不是 («нет») или полной фразой.',accepted:Object.freeze(['我是学生','wǒ shì xuésheng','wo3 shi4 xue2 sheng5']),feedback:'我是学生。',options:Object.freeze([{match:'我是学生',branch:'short'}]),defaultBranch:'short'});
 export function withClassicStudentPractice(conversation){return {...conversation,lines:[...conversation.lines,CLASSIC_STUDENT_LINE]};}
 const normalize=s=>String(s??'').normalize('NFC').replace(/[，。！？?!,.、\s]/g,'');
 const levels=['Простой','Средний','Сложный'];

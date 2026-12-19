@@ -9,9 +9,27 @@ const forms={
  '我不太好':['Wǒ bú tài hǎo.','У меня не очень.'],
  '很好谢谢':['Hěn hǎo, xièxie.','Хорошо, спасибо.']
 };
+// These answers are valid for this question only. They are never ASR corrections.
+const studentForms={
+ '是':['Shì.','Да.'],
+ '是的':['Shì de.','Да.'],
+ '对':['Duì.','Да, верно.'],
+ '对的':['Duì de.','Да, верно.'],
+ '我是学生':['Wǒ shì xuésheng.','Я студент.'],
+ '是我是学生':['Shì, wǒ shì xuésheng.','Да, я студент.'],
+ '是的我是学生':['Shì de, wǒ shì xuésheng.','Да, я студент.'],
+ '对我是学生':['Duì, wǒ shì xuésheng.','Да, я студент.'],
+ '不':['Bù.','Нет.'],
+ '不是':['Bú shì.','Нет.'],
+ '我不是学生':['Wǒ bú shì xuésheng.','Я не студент.'],
+ '不我不是学生':['Bù, wǒ bú shì xuésheng.','Нет, я не студент.'],
+ '不是我不是学生':['Bú shì, wǒ bú shì xuésheng.','Нет, я не студент.']
+};
 export function reviewedBeginnerReply(prompt,value){
- if(key(prompt)!=='你好吗')return null;
- const zh=key(value),row=Object.hasOwn(forms,zh)?forms[zh]:null;
+ const question=key(prompt);
+ const bank=question==='你好吗'?forms:question==='你是学生吗'?studentForms:null;
+ if(!bank)return null;
+ const zh=key(value),row=Object.hasOwn(bank,zh)?bank[zh]:null;
  return row?{zh,py:row[0],ru:row[1]}:null;
 }
 export function chooseReviewedAlternative(result, expected) {
