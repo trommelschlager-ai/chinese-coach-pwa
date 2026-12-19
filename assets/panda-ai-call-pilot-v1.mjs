@@ -10,6 +10,8 @@ import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
 import {applyApprovedCallLayout,focusCallComposer} from './panda-ai-call-reference-v3.mjs?v=write-action-dec16';
 const params=new URLSearchParams(location.search);
 const route=resolveLessonCall(location.search);
+const scene=params.get('scene');
+const sceneTitle=scene==='market'?'На рынке':scene==='family'?'Знакомство: семья':scene==='travel'?'Разговор о поездках':null;
 const hsk2=route?.level===2;
 const hsk1=route?.level===1;
 const guidedHsk1Questions=hsk1&&route.kind==='guided'?lessonCallQuestions(route):[];
@@ -34,7 +36,7 @@ function selectLessonVoiceEvidence(result,heard,learnerGuide,promptGuide){
 }
 async function mount(){
  const art='./assets/panda-ai-call-art-20261203/';
- const back=route.back;
+ const back=sceneTitle?'./panda-grammar-lessons.html':route.back;
  const embedded=params.get('embed')==='go-lesson-step'&&window.parent!==window;
  const manualEntry=embedded&&hsk2&&(params.get('from')==='hsk2-about-me'||params.get('entry')==='hsk2-sequential')&&params.get('start')==='manual';
  const root=document.createElement('section');root.id='pg-classic-call';root.dataset.phase='incoming';root.dataset.tonePilot=String(tonePilot);
@@ -89,6 +91,29 @@ async function mount(){
  const ret=action=>{clearTimeout(acceptTimer);acceptTimer=0;ringer.stop();bridge()?.callPilot?.hangup();if(embedded)signal(action);else location.assign(back)};
  root.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;q('.pgc-art-warning').hidden=false;}));
  document.body.append(root);document.documentElement.dataset.classicCall='true';
+ if(sceneTitle){
+  root.dataset.grammarScene=scene;
+  const sceneStyle=document.createElement('style');
+  sceneStyle.textContent=`
+   #pg-classic-call[data-grammar-scene] .pgc-incoming .pgc-incoming-symbol{display:none}
+   #pg-classic-call[data-grammar-scene] .pgc-incoming h1{display:grid!important;place-content:center;background:#111d2c!important;color:#fff3db!important;font-size:clamp(16px,4.4vw,26px)!important;line-height:1.1!important;text-align:center;text-wrap:balance}
+   #pg-classic-call[data-grammar-scene] .pgc-incoming>p:first-of-type{display:grid!important;place-content:center;background:#111d2c!important;color:#e1c188!important;font-size:clamp(11px,3.1vw,15px)!important;text-align:center;white-space:nowrap}
+   #pg-classic-call[data-grammar-scene] .pgc-incoming .pgc-round{display:grid!important;place-content:center;border:1px solid #c4a068!important;border-radius:20px!important;background:#18283c!important;color:#fff3db!important;font-size:clamp(11px,3.2vw,17px)!important}
+   #pg-classic-call[data-grammar-scene] .pgc-incoming .pgc-answer{background:#1a4e38!important;border-color:#7fb28e!important}
+   #pg-classic-call[data-grammar-scene] .pgc-incoming .pgc-round>span{visibility:visible!important;font-size:inherit!important;line-height:1.15!important;text-align:center;width:auto!important;position:static!important}
+   #pg-classic-call[data-grammar-scene] .pgc-incoming .pgc-round>img{display:none!important}
+  `;
+  root.append(sceneStyle);
+  q('.pgc-incoming h1').textContent=sceneTitle;
+  q('.pgc-incoming > p').textContent='Разговорный урок Panda AI';
+  q('.pgc-answer').setAttribute('aria-label','Начать разговор');
+  q('.pgc-answer span').textContent='Начать разговор';
+  q('.pgc-decline').setAttribute('aria-label','К урокам');
+  q('.pgc-decline span').textContent='К урокам';
+  q('.pgc-back').setAttribute('aria-label','К урокам');
+  root.querySelector('.pgc-tone-enabled').checked=tonePilot;
+ }
+
  if(manualEntry){
   root.dataset.phase='active';
   root.dataset.manualReady='true';
@@ -162,8 +187,8 @@ async function mount(){
  grammarButton.className='pgc-grammar-menu';grammarButton.textContent='На рынке';
  referenceButton.className='pgc-grammar-menu pgc-grammar-reference';referenceButton.textContent='Справочник';
  const grammarExit=document.createElement('button');
- grammarExit.type='button';grammarExit.className='pgc-tone-guide-note';grammarExit.textContent='Вернуться к звонку';grammarExit.hidden=true;
- grammarExit.onclick=()=>{pauseListening();bridge()?.exitGrammarDialogue();refresh();};
+ grammarExit.type='button';grammarExit.className='pgc-tone-guide-note';grammarExit.textContent=sceneTitle?'К урокам':'Вернуться к звонку';grammarExit.hidden=true;
+ grammarExit.onclick=()=>{pauseListening();if(sceneTitle){ret('back');return;}bridge()?.exitGrammarDialogue();refresh();};
  q('.pgc-status').after(grammarExit);
  const prepareGrammarMenu=()=>{
   const b=bridge(),p=b?.callPilot;
@@ -503,10 +528,10 @@ async function mount(){
  // Automatically attempt the ringtone and vibration without an extra button.
  // A fresh external tab may deny autoplay or vibration. Never gate answering
  // on those permissions; an ordinary tap on the incoming artwork can retry.
- queueMicrotask(()=>{if(!document.hidden&&root.dataset.phase==='incoming')beginRinging()});
+ queueMicrotask(()=>{if(!sceneTitle&&!document.hidden&&root.dataset.phase==='incoming')beginRinging()});
  let activationRetried=false;
  const retryRing=e=>{
-  if(activationRetried||!e.isTrusted||document.hidden||root.dataset.phase!=='incoming'||e.target?.closest?.('button, a, input, dialog'))return;
+  if(sceneTitle||activationRetried||!e.isTrusted||document.hidden||root.dataset.phase!=='incoming'||e.target?.closest?.('button, a, input, dialog'))return;
   if(ringSound==='blocked'||ringVibration==='blocked'||!ringStarted){activationRetried=true;beginRinging()}
  };
  root.addEventListener('click',retryRing);
@@ -553,6 +578,7 @@ async function mount(){
    reserveNote.textContent=state==='on'?'Резерв включён. Нажми «Говорить», скажи фразу и нажми «Стоп». Распознавание идёт на устройстве. График голоса строится по той же записи, если её удалось разобрать.':'Резерв помогает, если браузер не разобрал реплику. Загрузка начинается только по кнопке. После записи можно проверить услышанный текст.';
   }
   const snap=b.snapshot(),cs=pilot.snapshot();
+  if(grammarExit.parentElement!==q('.pgc-status').parentElement)q('.pgc-status').after(grammarExit);
   grammarExit.hidden=!snap.grammarPractice;
   if(writeMain){
    const replay=!!pilot.canRestartLesson?.();
@@ -652,6 +678,12 @@ async function mount(){
   const b=bridge();if(!b?.callPilot?.snapshot().connected||!accepted||hints.open)return;
   b.callPilot?.pause();
   const line=b.snapshot().current||{},text=line.hanzi||line.panda;
+  if(b.snapshot().grammarPractice?.id==='experience'){
+   q('.pgc-hint-body').textContent='Опыт: глагол + 过. Отрицание: 没 + глагол + 过.';
+   q('.pgc-examples').replaceChildren(el('p','pgc-example','去过 qù guo · бывал / 没去过 méi qù guo · не бывал'));
+   q('.pgc-hint-status').textContent='Ответь голосом или текстом.';
+   hints.showModal();return;
+  }
   if(b.snapshot().grammarPractice?.id==='both'){
    q('.pgc-hint-body').textContent='Поставь 又 перед каждым качеством: 又 + качество + 又 + качество.';
    q('.pgc-examples').replaceChildren(el('p','pgc-example','好看 hǎokàn · красивая   /   舒服 shūfu · удобная   /   便宜 piányi · недорогая'));

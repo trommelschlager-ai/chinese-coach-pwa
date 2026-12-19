@@ -587,7 +587,7 @@ const familyGrammarTurns=[
 ];
 let grammarDialogue=null;
 function grammarDialogueAvailable(id){
- return (id==='hsk1-have'||id==='both')&&!state.dayMode&&entry.kind!=='scenario'&&(!callPilot||(callConnected&&!callIntro));
+ return (id==='hsk1-have'||id==='both'||id==='experience')&&!state.dayMode&&entry.kind!=='scenario'&&(!callPilot||(callConnected&&!callIntro));
 }
 function promptGrammarDialogue(extra=''){
  const q=familyGrammarTurns[grammarDialogue.step];
@@ -601,6 +601,7 @@ function startGrammarDialogue(id){
  grammarDialogue={id,step:0,previous:state.display,status:$('status').textContent,finished:false};
  if(id==='both'&&callPilot){note('На рынке · Опиши вещь двумя качествами.');promptBothGrammar('Опиши её двумя качествами.');}
  else if(id==='both')promptBothGrammar('Чтобы назвать два качества одной вещи, поставь 又 перед каждым: 又便宜又好看 — и недорогая, и красивая. Теперь опиши одежду двумя качествами. Ответь голосом или текстом.');
+ else if(id==='experience'){note('Разговор о поездках');promptTravelGrammar();}
  else promptGrammarDialogue('Ответь голосом или текстом. Чтобы выйти, напиши «Стоп».');
  window.dispatchEvent(new CustomEvent('panda-grammar-dialogue-start'));
  return true;
@@ -653,6 +654,26 @@ function submitBothGrammar(input){
  if(callPilot){grammarDialogue.finished=true;note('');}else stopGrammarDialogue(false);
  say({hanzi:'很好！',pinyin:'Hěn hǎo!',ru:callPilot?'И '+actual[0][1]+', и '+actual[1][1]+'. Оба 又 на месте.':'Отлично: оба качества относятся к одной вещи, и перед каждым стоит 又. Тренировка завершена.'});
 }
+const travelPrompt={hanzi:'你去过上海吗？',pinyin:'Nǐ qù guo Shànghǎi ma?',ru:'Ты бывал в Шанхае?'};
+function promptTravelGrammar(tip='',autoplay=true){
+ say({...travelPrompt,ru:travelPrompt.ru+(tip?' '+tip:'')},autoplay);
+}
+function submitTravelGrammar(input){
+ const text=input.normalize('NFKC').replace(/[\s\p{P}]/gu,'');
+ const match=/^(我)?(没(?:有)?)?去过(上海)?$/u.exec(text);
+ if(!match){
+  const tip=/没(?:有)?去(?!过)/u.test(text)
+   ?'没去上海 значит «не ездил в Шанхай» в конкретной ситуации. Чтобы сказать «никогда не бывал», добавь 过: 我没去过上海。'
+   :'Здесь вопрос про опыт. Ответь 去过 или 没去过. Можно добавить 我 и 上海.';
+  learner(input,null);note(tip);promptTravelGrammar(tip,false);return;
+ }
+ const [,subject,negative,city]=match;
+ const pinyin=((subject?'Wǒ ':'')+(negative?(negative==='没有'?'méiyǒu ':'méi '):'')+'qù guo'+(city?' Shànghǎi':'')).replace(/^./u,x=>x.toUpperCase())+'.';
+ const ru=negative?'Нет, я не бывал в Шанхае.':'Да, я бывал в Шанхае.';
+ learner(input,{known:true,pinyin,translation:ru,toneVerified:false,kind:'grammar-dialogue'});
+ if(callPilot)grammarDialogue.finished=true;else stopGrammarDialogue(false);
+ note('');say({hanzi:'很好！',pinyin:'Hěn hǎo!',ru:ru+' Здесь 去过 говорит об опыте. Урок завершён.'});
+}
 function submitGrammarDialogue(input){
  if(/^(?:стоп|выйти|结束)[.!。！]*$/iu.test(input)){
   stopGrammarDialogue();if(!callPilot)note('Тренировка завершена. Можно вернуться к чату.');return;
@@ -660,6 +681,7 @@ function submitGrammarDialogue(input){
  if(requestsRepeat(input)){play();return;}
  if(grammarDialogue.finished)return;
  if(grammarDialogue.id==='both'){submitBothGrammar(input);return;}
+ if(grammarDialogue.id==='experience'){submitTravelGrammar(input);return;}
  const q=familyGrammarTurns[grammarDialogue.step];
  const text=input.normalize('NFKC').replace(/\s/gu,'').replace(/[。!]+$/u,'');
  const match=/^(我)?(没有|有)(一个)?(哥哥|姐姐)?$/u.exec(text);
@@ -1727,7 +1749,9 @@ window.PandaApprovedBridge337={
  },intro:()=>callIntro,skipIntro:finishCallIntro,localVoiceFromTap:()=>canUseCourseLocalMic()&&!courseLocalMicEnabled&&!state.speechConsent,reserve:()=>reserveState,offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
  if(callConnected)return;
  callConnected=true;callSpeechLast='';
- if(dayParams.get('scene')==='market'&&grammarDialogueAvailable('both')){startGrammarDialogue('both');return;}
+ const scene=dayParams.get('scene');
+ const drill=scene==='market'?'both':scene==='family'?'hsk1-have':scene==='travel'?'experience':null;
+ if(drill&&grammarDialogueAvailable(drill)){startGrammarDialogue(drill);return;}
  if(singleBrowserMic&&callTone?.isEnabled()){
   void prepareBeginnerReserve().then(()=>{reserveLoaded=true;},()=>{});
  }
