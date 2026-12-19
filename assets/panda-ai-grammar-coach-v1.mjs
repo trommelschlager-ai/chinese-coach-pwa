@@ -117,7 +117,8 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  form.onsubmit=e=>{e.preventDefault();const q=field.value.trim();if(!q){showReference();return;}const c=curatedQuery(q,{single:true});if(c){showCard(c);return;}showMatches(searchPandaGrammar(q),q);};
  header.append(title,close);modal.replaceChildren(header,bar,form,body,back);
  close.onclick=back.onclick=()=>modal.close();
- modal.onclose=()=>{body.querySelectorAll('audio').forEach(a=>a.pause());if(prev?.isConnected)prev.focus({preventScroll:true});};
+ let openingPractice=false;
+ modal.onclose=()=>{body.querySelectorAll('audio').forEach(a=>a.pause());if(!openingPractice&&prev?.isConnected)prev.focus({preventScroll:true});};
  function example([zh,py,ru]){
   const a=make('article');a.append(make('p',zh,{lang:'zh-CN'}),make('p',py,{class:'pga-tone'}),make('p',ru));return a;
  }
@@ -139,6 +140,16 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   if(/^\.\/assets\/.+\.mp3$/i.test(row.audio||'')){
    const a=make('audio','',{src:row.audio,controls:'',preload:'none','aria-label':'Послушать пример: '+row.ru});
    a.addEventListener('play',()=>{for(const other of body.querySelectorAll('audio'))if(other!==a)other.pause();});entry.append(a);
+  }
+  const bridge=doc.defaultView?.PandaApprovedBridge337;
+  const id=row.level===1&&row.lesson===6&&row.title==='Есть / нет'?'hsk1-have':null;
+  if(id&&bridge?.grammarDialogueAvailable(id)){
+   const start=make('button','Поговорить с Пандой',{type:'button','data-grammar-dialogue':id});
+   start.onclick=()=>{
+    openingPractice=true;for(const audio of body.querySelectorAll('audio'))audio.pause();
+    modal.close();bridge.startGrammarDialogue(id);
+   };
+   entry.append(start);
   }
   container.append(entry);
  }

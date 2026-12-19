@@ -5,7 +5,7 @@ import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {PANDA_CLIPS} from './panda-voice-clips-v365.mjs?v=365';
 import {PANDA_V411_VOICE} from './panda-voice-v411.mjs?v=411';
 import {audioStudyLine436} from './panda-audio-study-v436.mjs?v=436';
-import {openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=4';
+import {openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=5';
 import {createPandaMouth} from './panda-live-face-v354.mjs?v=354';
 const bridge=window.PandaApprovedBridge337;
 if (!bridge) {
@@ -437,6 +437,7 @@ if (!bridge) {
     const back=document.getElementById('back-link');if(back)$('a.pg346-back').href=back.href;
   }
   function closeTopics(){expandTopicGroup(null);stage.dataset.topicsOpen='false';$('#pg346-topics').hidden=true;$('#pg346-topics-btn').setAttribute('aria-expanded','false');showTopicList()}
+  window.addEventListener('panda-grammar-dialogue-start',()=>{stopHistoryAudio();closeTopics();sync();$('#pg346-topics-btn').focus({preventScroll:true})});
   let lastTopicsToggle=-Infinity;
   function toggleTopics(){
    const now=performance.now();
