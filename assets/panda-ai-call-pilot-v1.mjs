@@ -139,7 +139,18 @@ async function mount(){
   writeMain.setAttribute('aria-controls','pgc-call-composer');writeMain.disabled=true;
   q('.pgc-text').id='pgc-call-composer';
   q('.pgc-speak').after(writeMain);
-  writeMain.onclick=()=>{pauseListening();focusCallComposer(q('.pgc-text'));refresh();};
+  writeMain.onclick=()=>{
+   const p=bridge()?.callPilot;
+   if(p?.canRestartLesson?.()){
+    pauseListening();closeComposer();
+    if(p.restartLesson?.()){
+     const input=q('.pgc-text input'),echo=q('.pgc-own-line');
+     input.value='';echo.textContent='';echo.hidden=true;
+    }
+    refresh();return;
+   }
+   pauseListening();focusCallComposer(q('.pgc-text'));refresh();
+  };
  }
 
  if(standardCourse)root.dataset.fixedToneDock='true';
@@ -512,7 +523,14 @@ async function mount(){
    reserveNote.textContent=state==='on'?'Резерв включён. Нажми «Говорить», скажи фразу и нажми «Стоп». Распознавание идёт на устройстве. График голоса строится по той же записи, если её удалось разобрать.':'Резерв помогает, если браузер не разобрал реплику. Загрузка начинается только по кнопке. После записи можно проверить услышанный текст.';
   }
   const snap=b.snapshot(),cs=pilot.snapshot();
-  if(writeMain)writeMain.disabled=!accepted||introSpeaking||cs.done;
+  if(writeMain){
+   const replay=!!pilot.canRestartLesson?.();
+   const label=replay?'Пройти заново':'Ответить текстом';
+   if(writeMain.textContent!==label)writeMain.textContent=label;
+   if(replay)writeMain.removeAttribute('aria-controls');
+   else if(!writeMain.hasAttribute('aria-controls'))writeMain.setAttribute('aria-controls','pgc-call-composer');
+   writeMain.disabled=!accepted||introSpeaking||(cs.done&&!replay);
+  }
   if(inlineReserve){
    const status=q('.pgc-ref-response .pgc-status');
    if(status&&inlineReserve.parentElement!==status.parentElement)status.after(inlineReserve);
