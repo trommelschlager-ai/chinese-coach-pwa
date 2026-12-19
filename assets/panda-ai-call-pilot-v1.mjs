@@ -1,4 +1,4 @@
-import {openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=grammar-call-v1';
+import {openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=grammar-market-v1';
 import {movementThreshold,toneAdvice} from './panda-call-tone-advice.mjs';
 import {pitchPaths} from './panda-call-pitch-path.mjs?v=1';
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
@@ -158,26 +158,26 @@ async function mount(){
  if(!standardCourse)responseTools.append(draftRow);
  const handsFreeButton=document.createElement('button');handsFreeButton.type='button';handsFreeButton.className='pgc-hands-free';handsFreeButton.hidden=true;handsFreeButton.setAttribute('aria-pressed','false');
  if(standardCourse)responseTools.append(handsFreeButton);
- const grammarButton=document.createElement('button');
+ const grammarButton=document.createElement('button'),referenceButton=document.createElement('button');
+ grammarButton.className='pgc-grammar-menu';grammarButton.textContent='На рынке';
+ referenceButton.className='pgc-grammar-menu pgc-grammar-reference';referenceButton.textContent='Справочник';
  const grammarExit=document.createElement('button');
  grammarExit.type='button';grammarExit.className='pgc-tone-guide-note';grammarExit.textContent='Вернуться к звонку';grammarExit.hidden=true;
  grammarExit.onclick=()=>{pauseListening();bridge()?.exitGrammarDialogue();refresh();};
  q('.pgc-status').after(grammarExit);
- if(grammarButton){
-  grammarButton.type='button';grammarButton.className='pgc-grammar-menu';
-  const glyph=document.createElement('i'),label=document.createElement('span');
-  glyph.textContent='文';glyph.setAttribute('aria-hidden','true');label.textContent='Грамматика';
-  grammarButton.append(glyph,label);
-  grammarButton.setAttribute('aria-haspopup','dialog');
-  grammarButton.onclick=()=>{
-   const p=bridge()?.callPilot;if(!p?.snapshot().connected||p.intro?.()==='greeting'||p.intro?.()==='transition')return;
-   pauseListening();p.pause?.();closeComposer();
-   const openOptions=q('.pgc-options'),pane=q('.pgc-call-tool-pane'),menu=q('.pgc-settings');
-   if(openOptions.open)openOptions.close();
-   if(pane){pane.hidden=true;menu.setAttribute('aria-expanded','false');}
-   openPandaGrammarCoach({id:'catalog'},menu);refresh();
-  };
- }
+ const prepareGrammarMenu=()=>{
+  const b=bridge(),p=b?.callPilot;
+  if(!p?.snapshot().connected||p.intro?.()==='greeting'||p.intro?.()==='transition')return null;
+  pauseListening();p.pause?.();closeComposer();
+  const openOptions=q('.pgc-options'),pane=q('.pgc-call-tool-pane'),menu=q('.pgc-settings');
+  if(openOptions.open)openOptions.close();
+  if(pane){pane.hidden=true;menu.setAttribute('aria-expanded','false');}
+  return b;
+ };
+ grammarButton.type=referenceButton.type='button';
+ referenceButton.setAttribute('aria-haspopup','dialog');
+ grammarButton.onclick=()=>{const b=prepareGrammarMenu();if(b?.startGrammarDialogue('both'))refresh();};
+ referenceButton.onclick=()=>{if(prepareGrammarMenu()){openPandaGrammarCoach({id:'reference-catalog'},q('.pgc-settings'));refresh();}};
  let handsFree=false,hasMicChoice=false,pendingListen=false,micTurn=0,listenTimer=0;
  function paintHandsFree(){
   handsFreeButton.hidden=!hasMicChoice;
@@ -525,12 +525,13 @@ async function mount(){
   if(!started){if(manualEntry)q('.pgc-speak').disabled=false;return;}
   if(!accepted){q('.pgc-phase').textContent='Соединяемся…';return;}
   const intro=pilot.intro?.(),introSpeaking=intro==='greeting'||intro==='transition';
-  if(grammarButton){
-   const grid=q('.pgc-call-tool-grid'),optionsClose=q('.pgc-options .pgc-close');
-   if(grid&&grammarButton.parentElement!==grid)grid.append(grammarButton);
-   if(!grid&&!grammarButton.isConnected)optionsClose.before(grammarButton);
-   grammarButton.disabled=!!introSpeaking;
+  const grid=q('.pgc-call-tool-grid'),optionsClose=q('.pgc-options .pgc-close');
+  for(const button of [grammarButton,referenceButton]){
+   if(grid&&button.parentElement!==grid)grid.append(button);
+   if(!grid&&!button.isConnected)optionsClose.before(button);
   }
+  grammarButton.disabled=!b.grammarDialogueAvailable('both')||b.snapshot().grammarPractice?.id==='both';
+  referenceButton.disabled=!!introSpeaking;
 
   if(handsFree&&!pilot.holdingMic?.()){handsFree=false;pendingListen=false;paintHandsFree();}
   if(handsFree&&pilot.snapshot().done)pauseListening();
@@ -570,7 +571,10 @@ async function mount(){
    inlineReserve.disabled=state==='loading';
    inlineReserve.textContent=state==='loading'?'Загружаю распознавание…':state==='error'?'Повторить загрузку (~38 МБ)':'Распознать на устройстве (~38 МБ)';
   }
-  const line=cs.voiceLine||snap.current||{};if(snap.active&&q('.pgc-text').open)closeComposer();renderTone(pilot.tone?.(),cs.voiceBusy,pilot.speechLast?.()||'',snap.grammarPractice?.id==='both'?'又好看又舒服':line.hanzi||line.panda||'',snap.active);
+  const line=cs.voiceLine||snap.current||{};if(snap.active&&q('.pgc-text').open)closeComposer();
+  if(snap.grammarPractice?.id==='both'&&!snap.grammarPractice.finished&&!pilot.speechLast?.()){
+   tonePanel.hidden=true;toneKey='';
+  }else renderTone(pilot.tone?.(),cs.voiceBusy,pilot.speechLast?.()||'',snap.grammarPractice?.id==='both'?'又好看又舒服':line.hanzi||line.panda||'',snap.active);
   q('.pgc-zh').textContent=line.hanzi||line.panda||'';q('.pgc-py').textContent=line.pinyin||'';q('.pgc-ru').textContent=line.ru||'';
   q('.pgc-missing').hidden=!!snap.audioAvailable||!!cs.voiceLine||!!cs.dynamicVoice;
   const elapsed=Math.max(0,Math.floor((Date.now()-started)/1000));
@@ -648,6 +652,12 @@ async function mount(){
   const b=bridge();if(!b?.callPilot?.snapshot().connected||!accepted||hints.open)return;
   b.callPilot?.pause();
   const line=b.snapshot().current||{},text=line.hanzi||line.panda;
+  if(b.snapshot().grammarPractice?.id==='both'){
+   q('.pgc-hint-body').textContent='Поставь 又 перед каждым качеством: 又 + качество + 又 + качество.';
+   q('.pgc-examples').replaceChildren(el('p','pgc-example','好看 hǎokàn · красивая   /   舒服 shūfu · удобная   /   便宜 piányi · недорогая'));
+   q('.pgc-hint-status').textContent='Скажи фразу целиком или ответь текстом.';
+   hints.showModal();return;
+  }
   const guided=b.callPilot?.lessonHint?.(text);
   const activeQuestion=guidedHsk1Questions.find(question=>isLessonCallQuestion(question,text));
   const reviewed=activeQuestion?acceptedGuidedHints(activeQuestion):[];

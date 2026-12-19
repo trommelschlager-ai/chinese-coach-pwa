@@ -22,13 +22,11 @@ const find=id=>grammarCoachingCards.find(x=>x.id===id);
 const grammarLessons=[
  {id:'both',title:'又…又…',label:'HSK 2 · Два качества одной вещи',
   rule:find('both').rule,pattern:find('both').pattern,examples:find('both').examples,
-  narration:'Как сказать, что вещь и красивая, и недорогая? Поставь частицу «йоу» перед каждым качеством. Послушай оба примера по-китайски.',
   cue:'Панда по-китайски спросит, как тебе одежда. Назови два разных качества через 又…又…. Можно ответить голосом или текстом.'},
  {id:'hsk1-have',title:'有 / 没有',label:'HSK 1 · Есть или нет',
   rule:'有 означает «есть» или «иметь». Чтобы сказать «нет» или «не иметь», ставь 没 перед 有. Здесь не говорят 不有.',
   pattern:'Кто + 有 / 没有 + кто или что',
   examples:[['我有一个哥哥。','Wǒ yǒu yí ge gēge.','У меня есть старший брат.'],['我没有哥哥。','Wǒ méiyǒu gēge.','У меня нет старшего брата.']],
-  narration:'Чтобы сказать, что у тебя что-то есть, используй «ёу». Чтобы сказать, что чего-то нет, поставь перед ним «мэй».',
   cue:'Панда спросит, есть ли у тебя старший брат и старшая сестра. Ответь по-китайски, голосом или текстом.'}
 ];
 function lookupKey(value){
@@ -130,41 +128,13 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  form.onsubmit=e=>{e.preventDefault();const q=field.value.trim();if(!q){showReference();return;}const c=curatedQuery(q,{single:true});if(c){showCard(c);return;}showMatches(searchPandaGrammar(q),q);};
  header.append(title,close);modal.replaceChildren(header,bar,form,body,back);
  close.onclick=back.onclick=()=>modal.close();
- let openingPractice=false,activeVoice=null;
- const voiceWindow=doc.defaultView;
- function stopLessonVoice(){
-  if(!activeVoice)return;
-  const voice=activeVoice;activeVoice=null;
-  voiceWindow?.speechSynthesis?.cancel();voice.reset();
- }
- function stopCoachAudio(){stopLessonVoice();for(const a of body.querySelectorAll('audio'))if(!a.paused)a.pause();}
+ let openingPractice=false;
+ function stopCoachAudio(){for(const a of body.querySelectorAll('audio'))if(!a.paused)a.pause();}
  modal.onclose=()=>{stopCoachAudio();if(!openingPractice&&prev?.isConnected)prev.focus({preventScroll:true});};
- function voiceButton(label,phrase,lang){
-  const button=make('button',label,{type:'button'}),status=make('p','',{'aria-live':'polite'});
-  button.onclick=()=>{
-   const wasPlaying=activeVoice?.button===button;stopCoachAudio();
-   if(wasPlaying)return;
-   const synth=voiceWindow?.speechSynthesis,U=voiceWindow?.SpeechSynthesisUtterance;
-   const voice=synth?.getVoices?.().find(v=>v.localService===true&&new RegExp('^'+lang+'(?:[-_]|$)','i').test(v.lang));
-   const unavailable=lang==='ru'?'Нет установленного русского голоса. Объяснение можно прочитать выше.':'Нет установленного китайского голоса. Пока доступен текст с пиньинем.';
-   if(!voice||!U){status.textContent=unavailable;return;}
-   const clip=new U(phrase);clip.voice=voice;clip.lang=voice.lang;clip.rate=.95;
-   activeVoice={button,clip,reset:()=>{button.textContent=label;status.textContent='';}};
-   status.textContent='Звучит голос устройства.';button.textContent=lang==='ru'?'Остановить объяснение':'Остановить пример';
-   const finish=(error=false)=>{
-    if(activeVoice?.clip!==clip)return;
-    activeVoice.reset();activeVoice=null;
-    if(error)status.textContent='Голос устройства не запустился. Можно продолжить по тексту.';
-   };
-   clip.onend=()=>finish();clip.onerror=()=>finish(true);
-   try{synth.speak(clip)}catch{finish(true)}
-  };
-  const wrap=make('div');wrap.append(button,status);return wrap;
- }
  function courseAudio(src,ru){
   const a=make('audio','',{src,controls:'',preload:'none','aria-label':'Послушать пример: '+ru});
   const status=make('small','',{'aria-live':'polite'});
-  a.addEventListener('play',()=>{status.textContent='';stopLessonVoice();for(const other of body.querySelectorAll('audio'))if(other!==a)other.pause();});
+  a.addEventListener('play',()=>{status.textContent='';for(const other of body.querySelectorAll('audio'))if(other!==a)other.pause();});
   a.addEventListener('error',()=>{status.textContent='Запись не загрузилась. Пиньинь и перевод доступны выше.';});
   return [a,status];
  }
@@ -173,7 +143,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   if(!recorded){
    const clip=lookupPandaVoiceClip(zh);
    if(clip?.src&&/^\.\/assets\/.+\.mp3$/i.test(clip.src)&&!clip.start&&clip.end==null)a.append(...courseAudio(clip.src,ru));
-   else a.append(voiceButton('Послушать пример',zh,'zh'));
+   else a.append(make('small','Записи примера пока нет.'));
   }
   return a;
  }
@@ -182,13 +152,13 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   if(!id||!bridge?.grammarDialogueAvailable(id))return;
   const start=make('button','Поговорить с Пандой',{type:'button','data-grammar-dialogue':id});
   start.onclick=()=>{
-   openingPractice=true;stopLessonVoice();for(const audio of body.querySelectorAll('audio'))audio.pause();
+   openingPractice=true;stopCoachAudio();
    modal.close();bridge.startGrammarDialogue(id);
   };
   container.append(start);
  }
  function showCard(card){
-  resetBody(card.title);bar.hidden=false;body.append(make('p',card.rule),make('p',card.pattern,{class:'pga-tone'}),make('p',card.tip),voiceButton('Послушать объяснение',card.rule+' '+card.tip,'ru'),...card.examples.map(x=>example(x)));
+  resetBody(card.title);bar.hidden=false;body.append(make('p',card.rule),make('p',card.pattern,{class:'pga-tone'}),make('p',card.tip),...card.examples.map(x=>example(x)));
   const {practice}=card;
   body.append(make('p',practice.prompt));
   const choices=make('div','',{class:'pga-row'}),status=make('p','',{role:'status'});
@@ -201,8 +171,8 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  }
  function addRule(container,row,open=false){
   const entry=make('details');entry.open=open;
-  entry.addEventListener('toggle',()=>{if(!entry.open&&entry.contains(activeVoice?.button))stopLessonVoice();if(!entry.open)for(const a of entry.querySelectorAll('audio'))if(!a.paused)a.pause();});
-  entry.append(make('summary','HSK '+row.level+' · Урок '+row.lesson+' · '+row.title),make('p',row.rule),voiceButton('Послушать объяснение',row.rule,'ru'),example([row.zh,row.py,row.ru],/^\.\/assets\/.+\.mp3$/i.test(row.audio||'')));
+  entry.addEventListener('toggle',()=>{if(!entry.open)for(const a of entry.querySelectorAll('audio'))if(!a.paused)a.pause();});
+  entry.append(make('summary','HSK '+row.level+' · Урок '+row.lesson+' · '+row.title),make('p',row.rule),example([row.zh,row.py,row.ru],/^\.\/assets\/.+\.mp3$/i.test(row.audio||'')));
   if(/^\.\/assets\/.+\.mp3$/i.test(row.audio||'')){
    entry.append(...courseAudio(row.audio,row.ru));
   }
@@ -210,7 +180,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   appendDialogueButton(entry,id);
   container.append(entry);
  }
- function resetBody(heading){stopLessonVoice();form.hidden=false;for(const a of body.querySelectorAll('audio'))if(!a.paused)a.pause();body.replaceChildren(make('h3',heading));modal.scrollTop=0;}
+ function resetBody(heading){stopCoachAudio();form.hidden=false;body.replaceChildren(make('h3',heading));modal.scrollTop=0;}
  function showLessonLibrary(){
   resetBody('Уроки по грамматике');bar.hidden=true;form.hidden=true;
   for(const lesson of grammarLessons){
@@ -229,7 +199,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   back.onclick=()=>step===0?showLessonLibrary():showLesson(lesson,step-1);
   if(step===0){
    body.append(make('img','',{class:'pga-portrait',alt:'Панда в розовых наушниках и шарфе',src:'./assets/panda-ai-call-portrait-20261207.webp',decoding:'async'}));
-   body.append(make('p','Панда объясняет: '+lesson.rule),make('p',lesson.pattern,{class:'pga-tone'}),voiceButton('Послушать объяснение',lesson.narration,'ru'));
+   body.append(make('p','Панда объясняет: '+lesson.rule),make('p',lesson.pattern,{class:'pga-tone'}));
   }else if(step===1){
    body.append(...lesson.examples.map(x=>example(x)));
   }else{
@@ -295,7 +265,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   const rows=currentReference().filter(r=>r.level===target.level);
   if(!rows.length)body.append(make('p','Список пока не загрузился.',{role:'status'}));
   for(const row of rows)addRule(body,row);
- }else if(target.id==='catalog')showReference();else if(target.id==='reference'){field.value=target.query;showMatches(target.rows,target.query);}else showCard(find(target.id)||grammarCoachingCards[0]);
+ }else if(target.id==='reference-catalog'){title.textContent='Справочник';showReference();}else if(target.id==='catalog')showReference();else if(target.id==='reference'){field.value=target.query;showMatches(target.rows,target.query);}else showCard(find(target.id)||grammarCoachingCards[0]);
  modal.showModal();
  return modal;
 }

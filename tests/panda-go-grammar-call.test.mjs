@@ -23,16 +23,23 @@ test('Panda Grammar practices a real question inside a connected call and resume
   root.querySelector('.pgc-settings').click();
   const menu=root.querySelector('.pgc-grammar-menu');
   assert.ok(menu?.isConnected);
-  menu.click();
+  const reference=root.querySelector('.pgc-grammar-reference');
+  assert.ok(reference?.isConnected);
+  reference.click();
   const dialog=f.el('panda-go-grammar-coach');
-  const click=name=>{const button=[...dialog.querySelectorAll('button')].find(e=>e.textContent===name);assert.ok(button,name);button.click();};
-  click('Уроки по грамматике');click('Открыть урок 又…又…');click('К примерам');click('К разговору');click('Поговорить с Пандой');
+  assert.equal(dialog.open,true);
+  assert.match(dialog.textContent,/Справочник/);
+  dialog.querySelector('[data-coach-close]').click();
+  root.querySelector('.pgc-settings').click();
+  menu.click();
   assert.equal(dialog.open,false);
   assert.equal(original(),'这件衣服怎么样？');
   assert.ok(f.clips.some(c=>c.src.endsWith('/hsk2-lesson8-voice/l8_23.mp3')));
+  const clipsBeforeRetry=f.clips.length;
   b.send('又好看舒服');
+  assert.equal(f.clips.length,clipsBeforeRetry,'Russian correction is not voiced and initial Chinese question is not replayed');
   assert.equal(original(),'这件衣服怎么样？');
-  assert.match(b.snapshot().current.ru,/перед каждым качеством/);
+  assert.match(b.snapshot().status,/Перед 舒服 тоже поставь 又: 又好看又舒服/);
   assert.equal(b.snapshot().grammarPractice.finished,false);
   b.mic();f.el('speech-allow').click();
   for(let i=0;i<30&&!f.sessions.length;i++)await new Promise(r=>setTimeout(r,10));
@@ -57,7 +64,7 @@ test('grammar model has reviewed fourth tones at both 又 and no tone score from
  assert.deepEqual(row.syllables.map(s=>s.expected),[4,3,4,4,1,0]);
 });
 
-test('mini lessons reuse the approved portrait and exact course clips, without routing synthesis off device',async()=>{
+test('mini lessons reuse the approved portrait and exact course clips, without synthesized audio',async()=>{
  const f=await liveDOM(null,{active:true});
  try{
   const b=f.w.PandaApprovedBridge337;b.send('Грамматика');
@@ -67,14 +74,19 @@ test('mini lessons reuse the approved portrait and exact course clips, without r
   assert.equal(dialog.querySelector('img.pga-portrait').getAttribute('src'),'./assets/panda-ai-call-portrait-20261207.webp');
   click('К примерам');assert.deepEqual([...dialog.querySelectorAll('audio')].map(x=>x.getAttribute('src')),['./assets/panda-live-voice-v3/p12.mp3','./assets/panda-voice-clips-v411/p162.mp3']);
   click('Назад');click('К урокам');click('Открыть урок 又…又…');click('К примерам');
-  const spoken=[];
-  const network={lang:'zh-CN',localService:false},local={lang:'zh-CN',localService:true};
-  f.w.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
-  let voices=[network];
-  f.w.speechSynthesis={getVoices:()=>voices,speak:x=>spoken.push(x),cancel(){}};
-  click('Послушать пример');assert.equal(spoken.length,0);
-  assert.match(dialog.textContent,/Нет установленного китайского голоса/);
-  voices=[network,local];click('Послушать пример');
-  assert.deepEqual(spoken.map(x=>[x.text,x.voice]),[['这个包又便宜又好看。',local]]);
+  assert.equal([...dialog.querySelectorAll('button')].filter(x=>x.textContent.startsWith('Послушать')).length,0);
+  assert.match(dialog.textContent,/Записи примера пока нет/);
+ }finally{f.close();}
+});
+
+test('the direct private preview parameter opens the market scene only after answering',async()=>{
+ const f=await liveDOM(1,{active:true,params:'call=1&from=hsk1-course&scene=market'});
+ try{
+  const b=f.w.PandaApprovedBridge337;
+  assert.equal(b.snapshot().grammarPractice,null);
+  b.callPilot.accept();
+  assert.equal(b.snapshot().grammarPractice.id,'both');
+  assert.equal(b.snapshot().current.hanzi,'这件衣服怎么样？');
+  assert.match(b.snapshot().status,/На рынке/);
  }finally{f.close();}
 });
