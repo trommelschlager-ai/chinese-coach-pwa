@@ -40,3 +40,16 @@
  #pg346 .pg346-topic-menu{bottom:8%;max-height:76%;width:min(88%,440px)}
  #pg346 .pg374-question{min-height:54px;padding:7px 9px}
 }
+
+/* Let only the expanded level take up room; the five shortcuts stay compact. */
+#pg346 #pg346-topics .pg346-topic-group-heading{margin:0;font-size:inherit}
+#pg346 #pg346-topics .pg346-topic-group-toggle{
+ width:100%;min-height:40px;border:0;border-radius:0;padding:6px 9px;
+ background:#e8d4f5;color:#4c1675;text-align:left;cursor:pointer;
+ font-size:clamp(14px,3.8vw,18px);font-weight:800;
+}
+#pg346 #pg346-topics .pg346-topic-group-toggle[aria-expanded="true"]{background:#ddc0ef}
+#pg346 #pg346-topics .pg346-topic-group-toggle:focus-visible{outline:2px solid #793da2;outline-offset:-3px}
+#pg346 #pg346-topics .pg346-topic-group-toggle .pg346-topic-chevron{margin-inline-start:auto;font-size:19px;line-height:1;transform:translateY(-2px)}
+#pg346 #pg346-topics .pg346-topic-group-toggle[aria-expanded="true"] .pg346-topic-chevron{transform:rotate(180deg) translateY(-2px)}
+#pg346 #pg346-topics .pg346-topic-list>.pg374-day-entry{flex:none;min-height:34px}

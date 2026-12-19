@@ -5,6 +5,7 @@ import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {PANDA_CLIPS} from './panda-voice-clips-v365.mjs?v=365';
 import {PANDA_V411_VOICE} from './panda-voice-v411.mjs?v=411';
 import {audioStudyLine436} from './panda-audio-study-v436.mjs?v=436';
+import {openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=4';
 import {createPandaMouth} from './panda-live-face-v354.mjs?v=354';
 const bridge=window.PandaApprovedBridge337;
 if (!bridge) {
@@ -79,7 +80,7 @@ if (!bridge) {
    <span id="pg374-topics-title">Все темы</span>
    <button id="pg346-topics-close" type="button" aria-label="Закрыть">×</button>
   </div>
-  <p class="pg374-tip" id="pg374-topics-tip">Выбери тему, затем вопрос для разговора.</p>
+  <p class="pg374-tip" id="pg374-topics-tip">Выбери направление обучения</p>
   <div class="pg346-topic-list"></div>
   <div class="pg374-topic-details" id="pg374-topic-details" hidden></div>
  </div>
@@ -202,12 +203,31 @@ if (!bridge) {
    '20261114-K0Uh5q.mp3':2,'20261114-FMAH9S.mp3':3,
    '20261114-M7EwcW.mp3':6,'20261114-7JVWfV.mp3':8
   });
-  function topicGroup(level){
+  let openTopicGroup=null;
+  function expandTopicGroup(id){
+   openTopicGroup=id;
+   for(const group of $('.pg346-topic-list').querySelectorAll('[data-topic-group]')){
+    const expanded=group.dataset.topicGroup===id;
+    group.querySelector('.pg346-topic-group-toggle').setAttribute('aria-expanded',String(expanded));
+    group.querySelector('.pg346-topic-grid').hidden=!expanded;
+   }
+  }
+  function topicGroup(id,label,glyph='graduation'){
    const section=el('section','pg346-topic-group');
-   const title=el('h3','pg346-topic-group-title');
-   title.innerHTML=icon('graduation');
-   title.append(level);
+   section.dataset.topicGroup=id;
+   const title=el('h3','pg346-topic-group-heading');
+   const button=el('button','pg346-topic-group-title pg346-topic-group-toggle');
+   button.type='button';
+   button.innerHTML=icon(glyph);
+   button.append(el('span','pg346-topic-group-label',label));
+   const control=el('span','pg346-topic-chevron','⌄');
+   control.setAttribute('aria-hidden','true');
+   button.append(control);
    const grid=el('div','pg346-topic-grid');
+   grid.id='pg374-group-'+id;
+   button.setAttribute('aria-controls',grid.id);
+   button.addEventListener('click',()=>expandTopicGroup(openTopicGroup===id?null:id));
+   title.append(button);
    section.append(title,grid);
    return {section,grid};
   }
@@ -216,8 +236,16 @@ if (!bridge) {
    const key=s.allowed.join(',')+'|'+s.topic;
    if(key===lastTopics)return;lastTopics=key;
    const list=$('.pg346-topic-list');
-   const hsk1=topicGroup('HSK1'),hsk2=topicGroup('HSK2');
-   list.replaceChildren(hsk1.section,hsk2.section);
+   const hsk1=topicGroup('hsk1','HSK 1'),hsk2=topicGroup('hsk2','HSK 2');
+   const grammar=topicGroup('grammar','Грамматика','book');
+   list.replaceChildren(hsk1.section,hsk2.section,grammar.section);
+   for(const level of [1,2]){
+    const b=el('button','','HSK '+level);b.type='button';
+    b.setAttribute('aria-label','Грамматика HSK '+level);
+    b.addEventListener('click',()=>{stopHistoryAudio();openPandaGrammarCoach({id:'level',level},b)});
+    grammar.grid.append(b);
+   }
+   expandTopicGroup(openTopicGroup);
    for(const id of [7,6,4,3,2,5,1]){
     const name=topicsFallback[id-1],count=bridge.topicQuestions(id).length;
     const audioCount=PANDA_CLIPS.filter(c=>corpusTopicByFile[c.file]===id).length;
@@ -303,7 +331,7 @@ if (!bridge) {
    catalogueTopic=null;$('#pg374-topic-details').replaceChildren();$('#pg374-topic-details').hidden=true;
    $('.pg346-topic-list').hidden=false;$('#pg374-topics-back').hidden=true;
    $('#pg374-topics-title').textContent='Все темы';
-   $('#pg374-topics-tip').textContent='Выбери тему: можно начать со своей фразы или готового вопроса.';
+   $('#pg374-topics-tip').textContent='Выбери направление обучения';
    $('.pg346-topic-list').scrollTop=0;
   }
   function renderFeedback(s){
@@ -408,13 +436,13 @@ if (!bridge) {
     live.textContent=s.active?(/Речь закончилась|Завершаю распознавание/.test(s.status||'')?'⏳ Распознаю речь…':'🎙 Слушаю китайскую речь…'):pandaSpeaking?'🔊 Панда говорит':showingAssessment?assessmentText:'';
     const back=document.getElementById('back-link');if(back)$('a.pg346-back').href=back.href;
   }
-  function closeTopics(){stage.dataset.topicsOpen='false';$('#pg346-topics').hidden=true;$('#pg346-topics-btn').setAttribute('aria-expanded','false');showTopicList()}
+  function closeTopics(){expandTopicGroup(null);stage.dataset.topicsOpen='false';$('#pg346-topics').hidden=true;$('#pg346-topics-btn').setAttribute('aria-expanded','false');showTopicList()}
   let lastTopicsToggle=-Infinity;
   function toggleTopics(){
    const now=performance.now();
    if(now-lastTopicsToggle<300)return;
    lastTopicsToggle=now;
-   const pop=$('#pg346-topics');pop.hidden=!pop.hidden;stage.dataset.topicsOpen=String(!pop.hidden);$('#pg346-topics-btn').setAttribute('aria-expanded',String(!pop.hidden));if(!pop.hidden){showTopicList();renderTopics(bridge.snapshot());$('#pg346-topics-close').focus()}}
+   const pop=$('#pg346-topics');pop.hidden=!pop.hidden;stage.dataset.topicsOpen=String(!pop.hidden);$('#pg346-topics-btn').setAttribute('aria-expanded',String(!pop.hidden));if(!pop.hidden){showTopicList();renderTopics(bridge.snapshot());$('#pg346-topics-close').focus()}else expandTopicGroup(null)}
   function send(){const inp=$('#pg346-input');const value=inp.value.trim();if(!value){inp.focus();return}stopHistoryAudio();closeTopics();inp.value='';bridge.send(value);sync();stage.dataset.composerOpen='false';inp.blur();$('#pg346-send').setAttribute('aria-label','Открыть ввод текста')}
   function toggle(which){if(which==='py'){showPy=!showPy;stage.dataset.py=String(showPy);$('#pg346-py').setAttribute('aria-pressed',String(showPy))}else{showRu=!showRu;stage.dataset.ru=String(showRu);$('#pg346-ru').setAttribute('aria-pressed',String(showRu))}}
   $('#pg346-form').addEventListener('submit',e=>{e.preventDefault();send()});$('#pg346-send').addEventListener('click',send);$('#pg346-mic').addEventListener('click',()=>{stopHistoryAudio();bridge.mic();sync()});
