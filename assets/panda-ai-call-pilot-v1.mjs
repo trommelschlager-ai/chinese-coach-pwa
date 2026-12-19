@@ -527,6 +527,7 @@ async function mount(){
    const replay=!!pilot.canRestartLesson?.();
    const label=replay?'Пройти заново':'Ответить текстом';
    if(writeMain.textContent!==label)writeMain.textContent=label;
+   if(writeMain.getAttribute('aria-label')!==label)writeMain.setAttribute('aria-label',label);
    if(replay)writeMain.removeAttribute('aria-controls');
    else if(!writeMain.hasAttribute('aria-controls'))writeMain.setAttribute('aria-controls','pgc-call-composer');
    writeMain.disabled=!accepted||introSpeaking||(cs.done&&!replay);
