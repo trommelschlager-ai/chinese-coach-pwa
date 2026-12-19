@@ -29,7 +29,7 @@ test('Grammar opens a lesson with Russian narration, written examples and Chines
   click('Послушать объяснение');
   assert.equal(spoken.length,1);
   assert.equal(spoken[0].voice,voice);
-  assert.match(spoken[0].text,/перед каждым/);
+  assert.match(spoken[0].text,/«йоу» перед каждым/);
   click('К примерам');
   assert.equal(cancels,1);
   assert.match(panel.textContent,/2 из 3 · Примеры/);
