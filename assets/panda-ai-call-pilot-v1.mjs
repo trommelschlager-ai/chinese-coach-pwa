@@ -1,4 +1,4 @@
-import {grammarPilotRequest,openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=2';
+import {grammarPilotRequest,openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=3';
 import {movementThreshold,toneAdvice} from './panda-call-tone-advice.mjs';
 import {pitchPaths} from './panda-call-pitch-path.mjs?v=1';
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
