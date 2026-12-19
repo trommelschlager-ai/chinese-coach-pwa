@@ -102,7 +102,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  };
  if(!modal){
   modal=make('dialog','',{id:'panda-go-grammar-coach','aria-labelledby':'panda-go-grammar-title'});
-  const css=make('style',`#panda-go-grammar-coach{box-sizing:border-box;width:min(94vw,480px);max-height:84dvh;margin:auto;padding:18px;border:1px solid #cfa65f;border-radius:22px;background:#101c2b;color:#f7ecd3;overflow:auto;font:15px/1.45 system-ui;overscroll-behavior:contain;z-index:2147483646}#panda-go-grammar-coach::backdrop{background:#050910cc}#panda-go-grammar-coach h2,#panda-go-grammar-coach p{margin:0 0 9px}#panda-go-grammar-coach header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}#panda-go-grammar-coach button{min-height:42px;border:1px solid #8a724b;border-radius:12px;padding:6px 12px;background:#1c3047;color:#fff3d7;font:inherit;cursor:pointer}#panda-go-grammar-coach button:focus-visible{outline:2px solid #ffd888;outline-offset:2px}#panda-go-grammar-coach .pga-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#panda-go-grammar-coach article,#panda-go-grammar-coach details{padding:9px 10px;border-radius:12px;background:#18283a;margin:6px 0}#panda-go-grammar-coach p:last-child{margin-bottom:0}#panda-go-grammar-coach [lang="zh-CN"]{font-size:1.13em;font-weight:650}#panda-go-grammar-coach .pga-tone,#panda-go-grammar-coach summary{color:#ffdc9a}#panda-go-grammar-coach audio{width:100%;height:35px}`);
+  const css=make('style',`#panda-go-grammar-coach{box-sizing:border-box;width:min(94vw,480px);max-height:84dvh;margin:auto;padding:18px;border:1px solid #cfa65f;border-radius:22px;background:#101c2b;color:#f7ecd3;overflow:auto;font:15px/1.45 system-ui;overscroll-behavior:contain;z-index:2147483646}#panda-go-grammar-coach::backdrop{background:#050910cc}#panda-go-grammar-coach h2,#panda-go-grammar-coach p{margin:0 0 9px}#panda-go-grammar-coach header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}#panda-go-grammar-coach button{min-height:42px;border:1px solid #8a724b;border-radius:12px;padding:6px 12px;background:#1c3047;color:#fff3d7;font:inherit;cursor:pointer}#panda-go-grammar-coach button:focus-visible{outline:2px solid #ffd888;outline-offset:2px}#panda-go-grammar-coach .pga-row[hidden]{display:none}#panda-go-grammar-coach .pga-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#panda-go-grammar-coach article,#panda-go-grammar-coach details{padding:9px 10px;border-radius:12px;background:#18283a;margin:6px 0}#panda-go-grammar-coach p:last-child{margin-bottom:0}#panda-go-grammar-coach [lang="zh-CN"]{font-size:1.13em;font-weight:650}#panda-go-grammar-coach .pga-tone,#panda-go-grammar-coach summary{color:#ffdc9a}#panda-go-grammar-coach audio{width:100%;height:35px}#panda-go-grammar-coach .pga-block{padding:0;border:1px solid #6f6247;background:#18283a;margin:8px 0}#panda-go-grammar-coach .pga-block>summary{cursor:pointer;padding:11px 12px;font-weight:750}#panda-go-grammar-coach .pga-block[open]>summary{border-bottom:1px solid #6f6247}#panda-go-grammar-coach .pga-block>div{padding:4px 10px 7px}#panda-go-grammar-coach .pga-block .pga-row{padding-top:5px;margin-bottom:0}`);
   doc.head.append(css);doc.body.append(modal);
  }
  const prev=trigger||doc.activeElement;
@@ -122,7 +122,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   const a=make('article');a.append(make('p',zh,{lang:'zh-CN'}),make('p',py,{class:'pga-tone'}),make('p',ru));return a;
  }
  function showCard(card){
-  resetBody(card.title);body.append(make('p',card.rule),make('p',card.pattern,{class:'pga-tone'}),make('p',card.tip),...card.examples.map(example));
+  resetBody(card.title);bar.hidden=false;body.append(make('p',card.rule),make('p',card.pattern,{class:'pga-tone'}),make('p',card.tip),...card.examples.map(example));
   const {practice}=card;
   body.append(make('p',practice.prompt));
   const choices=make('div','',{class:'pga-row'}),status=make('p','',{role:'status'});
@@ -144,22 +144,40 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  }
  function resetBody(heading){for(const a of body.querySelectorAll('audio'))if(!a.paused)a.pause();body.replaceChildren(make('h3',heading));modal.scrollTop=0;}
  function showMatches(rows,query){
-  resetBody('Правила по запросу');
+  resetBody('Правила по запросу');bar.hidden=false;
   if(!rows.length){body.append(make('p','Не нашла правило «'+query+'» в справочнике курса. Попробуй ввести саму конструкцию или открой список HSK 1–2.',{role:'status'}));return;}
   for(const row of rows)addRule(body,row,true);
  }
  function showReference(){
-  const rows=currentReference();resetBody('Правила курса Panda Go');
-  if(!rows.length){body.append(make('p','Список курса не загрузился. Разборы выше доступны.'));return;}
+  const rows=currentReference();resetBody('Выбери раздел');bar.hidden=true;
+  const sections=[];
+  const block=(id,label)=>{
+   const group=make('details','',{class:'pga-block','data-coach-block':id});
+   const summary=make('summary',label),contents=make('div');
+   summary.addEventListener('click',event=>{
+    event.preventDefault();
+    const open=!group.open;
+    for(const item of sections)if(item!==group&&item.open){
+     item.open=false;for(const audio of item.querySelectorAll('audio'))if(!audio.paused)audio.pause();
+    }
+    group.open=open;
+    if(!open)for(const audio of group.querySelectorAll('audio'))if(!audio.paused)audio.pause();
+   });
+   group.append(summary,contents);sections.push(group);body.append(group);return contents;
+  };
   for(const level of [1,2]){
-   const group=make('details'),matches=rows.filter(r=>r.level===level);
-   group.append(make('summary','HSK '+level+' · '+matches.length));
-   for(const row of matches)addRule(group,row);
-   body.append(group);
+   const matches=rows.filter(r=>r.level===level);
+   const section=block('hsk'+level,'HSK '+level+(matches.length?' · '+matches.length+' правил':''));
+   if(!matches.length)section.append(make('p','Список пока не загрузился.'));
+   for(const row of matches)addRule(section,row);
   }
- }
- for(const card of grammarCoachingCards){
-  const b=make('button',card.title,{type:'button'});b.onclick=()=>showCard(card);bar.append(b);
+  const grammar=block('grammar','Грамматика · разборы и упражнения');
+  const choices=make('div','',{class:'pga-row'});
+  for(const card of grammarCoachingCards){
+   const b=make('button',card.title,{type:'button'});b.onclick=()=>showCard(card);choices.append(b);
+  }
+  grammar.append(choices);
+  modal.scrollTop=0;
  }
  const all=make('button','Правила HSK 1–2',{type:'button'});all.onclick=showReference;bar.append(all);
  if(target.id==='catalog')showReference();else if(target.id==='reference'){field.value=target.query;showMatches(target.rows,target.query);}else showCard(find(target.id)||grammarCoachingCards[0]);
