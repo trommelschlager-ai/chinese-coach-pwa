@@ -167,7 +167,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   };
   for(const level of [1,2]){
    const matches=rows.filter(r=>r.level===level);
-   const section=block('hsk'+level,'HSK '+level+(matches.length?' · '+matches.length+' правил':''));
+   const section=block('hsk'+level,'HSK '+level+(matches.length?' · '+matches.length+' '+(matches.length%100>=11&&matches.length%100<=14?'правил':matches.length%10===1?'правило':matches.length%10>=2&&matches.length%10<=4?'правила':'правил'):''));
    if(!matches.length)section.append(make('p','Список пока не загрузился.'));
    for(const row of matches)addRule(section,row);
   }
