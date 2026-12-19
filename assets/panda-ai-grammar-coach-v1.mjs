@@ -8,6 +8,14 @@ export const grammarCoachingCards=Object.freeze([
   pattern:'Кто или что + 又 + качество 1 + 又 + качество 2',tip:'Здесь оба 又 относятся к одному предмету. Одно 又 в другой фразе может значить «снова».',
   examples:[['这个包又便宜又好看。','Zhège bāo yòu piányi yòu hǎokàn.','Эта сумка и недорогая, и красивая.'],['这杯咖啡又热又好喝。','Zhè bēi kāfēi yòu rè yòu hǎohē.','Этот кофе и горячий, и вкусный.']],
   practice:{prompt:'Как сказать «Этот кофе и горячий, и вкусный»?',choices:['这杯咖啡又热又好喝。','这杯咖啡又热好喝。'],correct:0,why:'В этом шаблоне ставим 又 и перед 热, и перед 好喝.'}}
+ ,{id:'experience',title:'过 · guo',rule:'После глагола 过 показывает, что у человека уже был такой опыт. Точное время не главное.',
+  pattern:'Кто + глагол + 过 + предмет или место',tip:'我去过上海 говорит об опыте. 我昨天去了上海 рассказывает о конкретной поездке вчера.',
+  examples:[['我去过上海。','Wǒ qù guo Shànghǎi.','Я бывал в Шанхае.'],['我吃过中国菜。','Wǒ chī guo Zhōngguó cài.','Я пробовал китайскую еду.']],
+  practice:{prompt:'Как сказать «Я пробовал китайскую еду»?',choices:['我吃过中国菜。','我过吃中国菜。'],correct:0,why:'Для опыта 过 ставим сразу после глагола 吃.'}},
+ {id:'too',title:'太…了 · tài… le',rule:'Ставим 太 перед признаком, а 了 в конце. Это подчёркивает степень: «слишком» или, при восхищении, «так…!».',
+  pattern:'Кто или что + 太 + признак + 了',tip:'太贵了 — «слишком дорого», но 太好了 — «здорово!». Перевод зависит от ситуации.',
+  examples:[['这个包太贵了。','Zhège bāo tài guì le.','Эта сумка слишком дорогая.'],['这杯咖啡太甜了。','Zhè bēi kāfēi tài tián le.','Этот кофе слишком сладкий.']],
+  practice:{prompt:'Как сказать «Эта сумка слишком дорогая»?',choices:['这个包贵太了。','这个包太贵了。'],correct:1,why:'太 ставим прямо перед 贵, а 了 в конце.'}}
 ]);
 const find=id=>grammarCoachingCards.find(x=>x.id===id);
 function lookupKey(value){
@@ -17,16 +25,66 @@ function topicInPhrase(phrase){
  const s=String(phrase??'');
  return /又[^又，。！？]{1,12}又[^又，。！？]{1,12}/u.test(s)?find('both'):/总是/u.test(s)?find('always'):null;
 }
-export function grammarPilotRequest(input,context=''){
+function currentReference(){
+ const w=typeof window==='undefined'?null:window;
+ return pandaGrammarReference(w?.PANDA_HSK1_FOUNDATIONS,w?.PandaHSK2GrammarReview);
+}
+const aliases={
+ 'Как читается 你':['ты','ni','произношение 你'],
+ 'Как поздороваться':['приветствие','привет','你好','nihao'],
+ 'Не ставь 是 автоматически':['перед прилагательным','прилагательные'],
+ 'Отрицание через 不':['отрицание','bu'],
+ 'Вопрос с 吗':['вопрос да нет','общий вопрос','ma'],
+ 'Число + счётное слово + предмет':['счётные слова','счетные слова','счётное слово','классификатор','个','量词','liangci'],
+ 'Есть / нет':['有','没有','you','meiyou','наличие'],
+ 'Принадлежность с 的':['de','принадлежность','притяжательная частица'],
+ 'Порядок даты':['порядок даты','число месяца'],
+ 'Как спросить дату':['дата','几月几号','jiyuejihao'],
+ 'Какой сегодня день?':['дни недели','星期几','xingqiji'],
+ 'Воскресенье — отдельное слово':['воскресенье','星期日','星期天'],
+ 'Старший и младший':['старший','младший'],
+ 'Осадки как действие':['дождь','снег','下雨','下雪'],
+ 'Времена года':['сезоны','времена года','春天','夏天','秋天','冬天'],
+};
+function tokens(title){
+ const [head,py='']=title.split(' · ');
+ const items=[title,head,...(aliases[title]||[]),...Array.from(head.matchAll(/[\p{Script=Han}]+/gu),m=>m[0])];
+ if(py)items.push(py,...py.split(/\s*(?:\/|,|，)\s*/u));
+ return new Set(items.map(lookupKey).filter(Boolean));
+}
+export function searchPandaGrammar(query,reference=currentReference()){
+ const q=lookupKey(query);if(!q)return [];
+ const exact=[],part=[];
+ for(const row of reference){
+  const keys=tokens(row.title);
+  if(keys.has(q))exact.push(row);
+  else if(q.length>=2&&[...keys].some(k=>k.includes(q)))part.push(row);
+ }
+ return exact.length?exact:part;
+}
+function curatedQuery(subject,{single=false}={}){
+ const q=lookupKey(subject);
+ if(/^(?:总是|zongshi)$/u.test(q))return find('always');
+ if(/^(?:又又|youyou)$/u.test(q)||(single&&topicInPhrase(subject)?.id==="both"))return find('both');
+ if(/^(?:太了|taile)$/u.test(q))return find('too');
+ if(single&&/^(?:过|guo)$/u.test(q))return find('experience');
+ return null;
+}
+export function grammarPilotRequest(input,context='',reference=currentReference()){
  const raw=String(input??'').trim(),key=lookupKey(raw);
  if(/^(?:разбери(?:эту|текущую)?фразу|объясни(?:эту|текущую)?фразу|разборфразы|解释这句话)$/iu.test(key))return topicInPhrase(context)||{id:'catalog'};
  if(/^(?:грамматика|грамматикаhsk|справочникпограмматике|语法)$/iu.test(key))return {id:'catalog'};
- if(/^(?:总是|zongshi)$/u.test(key))return find('always');
- if(/^(?:又又|youyou)$/u.test(key))return find('both');
- if(!/(?:^|\s)(?:что значит|что означает|объясни|разбери|как (?:употреблять|использовать|применять)|когда (?:употреблять|использовать))(?:\s|$)|^(?:请?解释|怎么用)|是什么意思[？?]?$/iu.test(raw))return null;
- if(/总是|zongshi/.test(key))return find('always');
- if(/又又|youyou/.test(key)||topicInPhrase(raw)?.id==='both')return find('both');
- return null;
+ const direct=curatedQuery(raw);if(direct)return direct;
+ const cmp=raw.match(/^(?:в ч[её]м разница между)\s+(.+?)\s+и\s+(.+?)\s*[?!。？]*$/iu);
+ if(cmp){
+  const matches=[...new Set(cmp.slice(1).flatMap(q=>searchPandaGrammar(q,reference)))];
+  return matches.length>=2?{id:'reference',query:cmp.slice(1).join(' и '),rows:matches}:null;
+ }
+ const requested=raw.match(/^(?:(?:панда[, ]+|пожалуйста[, ]+))?(?:что значит|что означает|объясни(?: грамматику| правило)?|разбери|дай пример с|пример с|как (?:употреблять|использовать|применять)|когда (?:употреблять|использовать))\s*[:«"]?\s*(.+)$/iu)?.[1]||raw.match(/^(?:请?解释|怎么用)(.+)$/u)?.[1]||raw.match(/^(.+)是什么意思[？?]?$/u)?.[1];
+ if(!requested)return null;
+ const curated=curatedQuery(requested,{single:true});if(curated)return curated;
+ const matches=searchPandaGrammar(requested,reference);
+ return matches.length||/грамматик|правило/iu.test(raw)?{id:'reference',query:requested,rows:matches}:null;
 }
 export function pandaGrammarReference(hsk1=[],hsk2=[]){
  return [hsk1?.map(x=>x.rules),hsk2].flatMap((lessons,level)=>(lessons||[]).flatMap((rules,index)=>(rules||[])
@@ -52,14 +110,19 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  const close=make('button','×',{type:'button','aria-label':'Вернуться к разговору','data-coach-close':''});
  const body=make('div'),bar=make('div','',{class:'pga-row'});
  const back=make('button','Вернуться к разговору',{type:'button'});
- header.append(title,close);modal.replaceChildren(header,bar,body,back);
+ const form=make('form','',{class:'pga-row'});
+ const field=make('input','',{type:'search','aria-label':'Найти правило',placeholder:'Например: 了 или счётные слова',maxlength:'100'});
+ field.style.cssText='flex:1;min-width:0;min-height:42px;border:1px solid #8a724b;border-radius:12px;padding:0 8px;background:#18283a;color:#fff3d7;font:inherit';
+ form.append(field,make('button','Найти',{type:'submit'}));
+ form.onsubmit=e=>{e.preventDefault();const q=field.value.trim();if(!q){showReference();return;}const c=curatedQuery(q,{single:true});if(c){showCard(c);return;}showMatches(searchPandaGrammar(q),q);};
+ header.append(title,close);modal.replaceChildren(header,bar,form,body,back);
  close.onclick=back.onclick=()=>modal.close();
  modal.onclose=()=>{body.querySelectorAll('audio').forEach(a=>a.pause());if(prev?.isConnected)prev.focus({preventScroll:true});};
  function example([zh,py,ru]){
   const a=make('article');a.append(make('p',zh,{lang:'zh-CN'}),make('p',py,{class:'pga-tone'}),make('p',ru));return a;
  }
  function showCard(card){
-  body.replaceChildren(make('h3',card.title),make('p',card.rule),make('p',card.pattern,{class:'pga-tone'}),make('p',card.tip),...card.examples.map(example));
+  resetBody(card.title);body.append(make('p',card.rule),make('p',card.pattern,{class:'pga-tone'}),make('p',card.tip),...card.examples.map(example));
   const {practice}=card;
   body.append(make('p',practice.prompt));
   const choices=make('div','',{class:'pga-row'}),status=make('p','',{role:'status'});
@@ -70,31 +133,36 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
   });
   body.append(choices,status);modal.scrollTop=0;
  }
+ function addRule(container,row,open=false){
+  const entry=make('details');entry.open=open;
+  entry.append(make('summary','HSK '+row.level+' · Урок '+row.lesson+' · '+row.title),make('p',row.rule),example([row.zh,row.py,row.ru]));
+  if(/^\.\/assets\/.+\.mp3$/i.test(row.audio||'')){
+   const a=make('audio','',{src:row.audio,controls:'',preload:'none','aria-label':'Послушать пример: '+row.ru});
+   a.addEventListener('play',()=>{for(const other of body.querySelectorAll('audio'))if(other!==a)other.pause();});entry.append(a);
+  }
+  container.append(entry);
+ }
+ function resetBody(heading){for(const a of body.querySelectorAll('audio'))if(!a.paused)a.pause();body.replaceChildren(make('h3',heading));modal.scrollTop=0;}
+ function showMatches(rows,query){
+  resetBody('Правила по запросу');
+  if(!rows.length){body.append(make('p','Не нашла правило «'+query+'» в справочнике курса. Попробуй ввести саму конструкцию или открой список HSK 1–2.',{role:'status'}));return;}
+  for(const row of rows)addRule(body,row,true);
+ }
  function showReference(){
-  const w=doc.defaultView;
-  const rows=pandaGrammarReference(w?.PANDA_HSK1_FOUNDATIONS,w?.PandaHSK2GrammarReview);
-  body.replaceChildren(make('h3','Правила курса Panda Go'));
-  if(!rows.length){body.append(make('p','Список курса не загрузился. Два разбора выше доступны.'));return;}
+  const rows=currentReference();resetBody('Правила курса Panda Go');
+  if(!rows.length){body.append(make('p','Список курса не загрузился. Разборы выше доступны.'));return;}
   for(const level of [1,2]){
    const group=make('details'),matches=rows.filter(r=>r.level===level);
    group.append(make('summary','HSK '+level+' · '+matches.length));
-   for(const row of matches){
-    const entry=make('details');entry.append(make('summary','Урок '+row.lesson+' · '+row.title),make('p',row.rule),example([row.zh,row.py,row.ru]));
-    if(/^\.\/assets\/.+\.mp3$/i.test(row.audio||'')){
-     const a=make('audio','',{src:row.audio,controls:'',preload:'none','aria-label':'Послушать пример: '+row.ru});
-     a.addEventListener('play',()=>{for(const other of body.querySelectorAll('audio'))if(other!==a)other.pause();});entry.append(a);
-    }
-    group.append(entry);
-   }
+   for(const row of matches)addRule(group,row);
    body.append(group);
   }
-  modal.scrollTop=0;
  }
  for(const card of grammarCoachingCards){
   const b=make('button',card.title,{type:'button'});b.onclick=()=>showCard(card);bar.append(b);
  }
  const all=make('button','Правила HSK 1–2',{type:'button'});all.onclick=showReference;bar.append(all);
- if(target.id==='catalog')showReference();else showCard(find(target.id)||grammarCoachingCards[0]);
+ if(target.id==='catalog')showReference();else if(target.id==='reference'){field.value=target.query;showMatches(target.rows,target.query);}else showCard(find(target.id)||grammarCoachingCards[0]);
  modal.showModal();
  return modal;
 }
