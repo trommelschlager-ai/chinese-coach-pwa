@@ -21,7 +21,6 @@ const vocab={
 };
 const newWords=['他','她','我们','你们','老师','吗','您'];
 const prompts={
- 0:[{q:'Вспомни: какое слово означает «ты»?',a:['我','你','是'],r:1}],
  1:[{q:'Выбери иероглиф «она».',a:['他','她','我'],r:1}],
  2:[
   {q:'Как пишется «он»?',a:['她','我','他'],r:2},
@@ -311,10 +310,51 @@ function renderFinal(){
  return head('ПРОВЕРКА','Что ты запомнил?','Пять коротких заданий, затем повторение ошибок.')+
  '<div class="sheet">'+questionBlock(11)+'</div>';
 }
+const recap=[
+ {hanzi:'你好！',py:'Nǐ hǎo!',ru:'Привет!',file:'nihao.mp3',choices:['Я студент.','Привет!','Я учитель.'],correct:1},
+ {hanzi:'我是学生。',py:'Wǒ shì xuésheng.',ru:'Я студент.',file:'woshixuesheng.mp3',choices:['Я студент.','Привет!','Я учитель.'],correct:0}
+];
+let recapPos=0,recapPhase='listen',recapReplay=false;
+function renderRecap(){
+ const heading=head('УРОК 2 · HSK1','Послушай и выбери','Две знакомые фразы из урока 1.');
+ if(state.done[0]&&!recapReplay)return heading+
+  '<div class="sheet"><p>Разминка пройдена. Можно повторить или идти дальше.</p><button type="button" class="pg3-main" data-recap-replay>↻ Повторить на слух</button></div>';
+ const q=recap[recapPos],reveal=recapPhase==='result',read=recapPhase==='read';
+ return heading+'<div class="sheet"><div class="pg3-question"><p class="pg3-small">Фраза '+(recapPos+1)+' из '+recap.length+'</p>'+
+  (reveal||read?'<strong class="pg3-sentence" lang="zh-Hans">'+q.hanzi+'</strong><p class="pinyin">'+q.py+'</p>':'')+
+  '<button type="button" class="pg3-audio" data-recap-play>▶ Слушать фразу</button>'+
+  (reveal?'<p>Правильно: '+q.ru+'</p><button type="button" class="pg3-main" data-recap-continue>'+
+   (recapPos===0?'К следующей фразе →':'Готово ✓')+'</button>':
+   '<div class="pg3-answers">'+q.choices.map((answer,i)=>'<button type="button" data-recap-answer="'+i+'"'+
+    (recapPhase==='heard'||read?'':' disabled')+'>'+answer+'</button>').join('')+'</div>')+
+  (recapPhase==='error'?'<button type="button" class="pg3-main" data-recap-read>Читать вместо аудио</button>':'')+
+  '<p class="pg3-feedback" data-feedback role="status"></p></div></div>';
+}
+function playRecap(){
+ const q=recap[recapPos],pos=recapPos;
+ stopAudio();
+ let player;
+ const fail=()=>{
+  if(state.step!==0||recapPos!==pos||audio!==player)return;
+  if(recapPhase==='listen'||recapPhase==='error'){recapPhase='error';render()}
+  feedback('Запись не загрузилась. Можно попробовать ещё раз.');
+ };
+ try{
+  player=new Audio('./assets/lesson1-xiaoxiao-v260/'+q.file);audio=player;
+  player.onerror=fail;
+  player.onplaying=()=>{
+   if(audio!==player||state.step!==0||recapPos!==pos||!['listen','error'].includes(recapPhase))return;
+   recapPhase='heard';
+   area.querySelectorAll('[data-recap-answer]').forEach(button=>button.disabled=false);
+   area.querySelector('[data-recap-read]')?.remove?.();
+   feedback('');
+  };
+  player.onended=()=>{if(audio===player)audio=null};
+  Promise.resolve(player.play()).catch(fail);
+ }catch{fail()}
+}
 const screens=[
- ()=>head('УРОК 2 · HSK1','Вспомним знакомое','Сначала повторим 我 и 你, потом добавим новые слова.')+
-  sample('ПОВТОРЕНИЕ',['我','你'],'Вспомни знакомые слова из первого урока.')+
-  practiceSheet(0),
+ renderRecap,
  ()=>head('НОВЫЕ СЛОВА · 1/4','Он и она','Два иероглифа — одно произношение tā.')+
   sample('НОВОЕ',['他','她'],'他 — он, 她 — она. Оба произносятся tā (1-й тон). Различаем по иероглифу, а не на слух.')+
   practiceSheet(1),
@@ -394,7 +434,7 @@ function render(){
  area.scrollTop=0;
  back.disabled=p===0;
  next.hidden=p===11;
- next.disabled=!state.done[p]||p===11;
+ next.disabled=!state.done[p]||p===11||(p===0&&recapReplay);
  next.textContent=p===10?'К проверке →':'Дальше →';
  save();
 }
@@ -455,6 +495,26 @@ next.addEventListener('click',advance);
 area.addEventListener('click',async ev=>{
  const btn=ev.target.closest('button');
  if(!btn||btn.disabled)return;
+ if(state.step===0){
+  if(btn.hasAttribute('data-recap-play')){playRecap();return}
+  if(btn.hasAttribute('data-recap-read')&&recapPhase==='error'){recapPhase='read';render();return}
+  if(btn.hasAttribute('data-recap-replay')){
+   recapPos=0;recapPhase='listen';recapReplay=true;render();return;
+  }
+  if(btn.hasAttribute('data-recap-answer')){
+   if(!['heard','read'].includes(recapPhase))return;
+   if(Number(btn.dataset.recapAnswer)!==recap[recapPos].correct){feedback('Попробуй ещё раз.');return}
+   recapPhase='result';render();return;
+  }
+  if(btn.hasAttribute('data-recap-continue')&&recapPhase==='result'){
+   recapPos++;recapPhase='listen';
+   if(recapPos===recap.length){
+    state.done[0]=true;state.index[0]=recap.length;recapPos=0;recapReplay=false;
+    render();return;
+   }
+   render();return;
+  }
+ }
  if(btn.hasAttribute('data-repeat-step')){
   const s=Number(btn.dataset.repeatStep);
   if(state.step!==s||![2,4,6,8].includes(s))return;
