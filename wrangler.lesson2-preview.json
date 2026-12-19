@@ -1,0 +1,9 @@
+{
+  "name": "panda-lesson2-preview",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "./lesson2-preview-dist"
+  },
+  "workers_dev": true,
+  "preview_urls": false
+}
