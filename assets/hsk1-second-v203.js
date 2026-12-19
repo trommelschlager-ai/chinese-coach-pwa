@@ -28,10 +28,7 @@ const prompts={
   {q:'Как пишется «она»?',a:['你','她','他'],r:1}],
  3:[{q:'Что означает 我们 (wǒmen)?',a:['вы','мы','они'],r:1},
     {q:'Как обратиться к учителю уважительно?',a:['你们','您','我们'],r:1}],
- 4:[
-  {q:'Что прозвучало?',sound:'我们',a:['你们','我','我们','你'],r:2},
-  {q:'Что прозвучало?',sound:'你',a:['我们','你们','我','你'],r:3},
-  {q:'Что прозвучало?',sound:'你们',a:['你们','我','我们','你'],r:0}],
+ 4:[{"q":"Что прозвучало?","sound":"我们","py":"wǒmen","a":["Вы (несколько человек)","Я","Мы"],"r":2},{"q":"Что прозвучало?","sound":"你","py":"nǐ","a":["Мы","Ты","Я"],"r":1},{"q":"Что прозвучало?","sound":"你们","py":"nǐmen","a":["Вы (несколько человек)","Я","Мы"],"r":0},{"q":"Что прозвучало?","sound":"我","py":"wǒ","a":["Ты","Мы","Я"],"r":2},{"q":"Что прозвучало?","sound":"您","py":"nín","a":["Ты","Вы (вежливо, одному человеку)","Мы"],"r":1},{"q":"Что прозвучало?","sound":"老师","py":"lǎoshī","a":["Учитель","Студент","Я"],"r":0},{"q":"Что прозвучало?","sound":"我是老师。","py":"wǒ shì lǎoshī","a":["Я студент.","Ты учитель?","Я учитель."],"r":2},{"q":"Что прозвучало?","sound":"你是老师吗？","py":"nǐ shì lǎoshī ma","a":["Я учитель.","Ты учитель?","Я студент."],"r":1}],
  5:[{q:'Что означает 我是老师。?',sound:'我是老师。',a:['Я учитель.','Я студент.','Ты учитель?'],r:0}],
  7:[{q:'Где ставится 吗 (ma) в вопросе?',a:['В начале','После подлежащего','В конце'],r:2}],
  9:[
@@ -68,7 +65,7 @@ const defaults=()=>({step:0,done:Array(TOTAL).fill(false),index:{},attempts:{},
  mistakes:[],finalFirstTry:0,finalWrong:[],reviewIndex:0,reviewing:false,
  selected:[],heard:false,spoken:false,completed:false});
 let state=defaults();
-let listenUnlockedKey=''; // only unlock the current listening question after pressing Play
+let listenUnlockedKey='',listenTextKey='',listenResultKey='';
 try{
  const raw=JSON.parse(localStorage.getItem(KEY)||'null');
  if(raw&&typeof raw==='object'){
@@ -81,6 +78,7 @@ try{
   state.reviewIndex=Number.isInteger(raw.reviewIndex)?Math.max(0,Math.min(5,raw.reviewIndex)):0;
   state.reviewing=raw.reviewing===true;
   state.selected=Array.isArray(raw.selected)?raw.selected.filter(i=>Number.isInteger(i)&&i>=0&&i<4):[];
+  if(raw.listeningVersion!==8)state.index[4]=state.done[4]?8:0;
   state.heard=raw.heard===true;state.spoken=raw.spoken===true;state.completed=raw.completed===true;
  }
 }catch{}
@@ -192,6 +190,10 @@ function feedback(message){
  const box=area.querySelector('[data-feedback]');
  if(box)box.textContent=message;
 }
+function showAudioFailure(message){
+ if(state.step===4){const action=area.querySelector('[data-listen-text]');if(action){action.hidden=false;action.style.display=''}}
+ feedback(message);
+}
 function play(hz,role='female'){
  const file=fileFor(hz,role);
  if(!file){
@@ -205,19 +207,20 @@ function play(hz,role='female'){
   a.preservesPitch=true;
   // Do not slow already prepared same-speaker recordings: preserve natural pitches and tones.
   a.playbackRate=window.PandaLesson2XiaoxiaoV261?.lookup(hz)?1:(unified[hz]||unified[cleanText(hz)]?1:(vocab[cleanText(hz)]?1:0.9));
-  a.onerror=()=>{if(audio===a)feedback('Запись не загрузилась. Проверь интернет.')};
-  a.onended=()=>{if(audio===a)audio=null};
+  a.onerror=()=>{if(audio===a)showAudioFailure('Запись не загрузилась. Попробуй ещё раз или прочитай фразу.')};
+  const listeningKey=state.step===4?state.step+'-'+index(4):'';
+  a.onended=()=>{if(audio!==a)return;audio=null;if(listeningKey&&state.step===4&&listeningKey===state.step+'-'+index(4)){listenUnlockedKey=listeningKey;area.querySelectorAll('[data-answer]').forEach(el=>el.disabled=false);}};
   a.onplaying=()=>{
    if(state.step===10&&cleanText(hz)==='你是老师吗'){
     state.heard=true;save();const confirm=area.querySelector('[data-spoken]');if(confirm)confirm.disabled=false;
    }
   };
-  Promise.resolve(a.play()).catch(()=>feedback('Нажми «Слушать» ещё раз.'));
+  Promise.resolve(a.play()).catch(()=>{if(audio===a)showAudioFailure('Нажми «Слушать» ещё раз.')});
   save();
- }catch{feedback('Не удалось включить аудио.')}
+ }catch{showAudioFailure('Не удалось включить аудио.')}
 }
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}
+ try{state.listeningVersion=8;localStorage.setItem(KEY,JSON.stringify(state))}catch{}
 }
 function head(section,title,sub=''){
  return '<p class="screen-eyebrow">'+escapeHtml(section)+'</p>'+
@@ -233,13 +236,21 @@ function word(hz){
 function questionBlock(step, includeAudio=true){
  const seq=prompts[step],pos=index(step);
  if(pos>=seq.length)return '';
- const q=seq[pos];
+ const q=seq[pos],listening=step===4,key=step+'-'+pos,result=listening&&listenResultKey===key;
+ const answerText=listening&&(result||listenTextKey===key)?'<p><strong lang="zh-Hans">'+escapeHtml(q.sound)+'</strong> · '+escapeHtml(q.py)+'</p>':'';
+ const controls=listenTitle(q,step,includeAudio);
  return '<div class="pg3-question"><p class="pg3-small">Задание '+(pos+1)+' из '+seq.length+'</p>'+
- '<h2>'+escapeHtml(q.q)+'</h2>'+
- (includeAudio&&q.sound?audioButton(q.sound,'▶ Послушать запись',q.role||'female'):'')+
- '<div class="pg3-answers">'+q.a.map((answer,i)=>
- '<button type="button" data-answer="'+i+'"'+(step===4&&listenUnlockedKey!==step+'-'+pos?' disabled':'')+'>'+escapeHtml(answer)+'</button>').join('')+'</div>'+
- '<p class="pg3-feedback" data-feedback role="status"></p></div>';
+ (result?'<h2>Верно! '+escapeHtml(q.a[q.r])+'</h2>'+answerText+controls+
+  '<button type="button" class="pg3-main" data-listen-continue>'+(pos+1===seq.length?'Завершить аудирование ✓':'Следующая запись →')+'</button><p class="pg3-feedback" data-feedback role="status"></p></div>':
+  '<h2>'+escapeHtml(q.q)+'</h2>'+answerText+controls+
+  (listening&&listenTextKey!==key?'<button type="button" class="pg3-main" data-listen-text'+(fileFor(q.sound)?' hidden style="display:none"':'')+'>Читать вместо аудио</button>':'')+
+  '<div class="pg3-answers">'+q.a.map((answer,i)=>
+  '<button type="button" data-answer="'+i+'"'+(listening&&listenUnlockedKey!==key?' disabled':'')+'>'+escapeHtml(answer)+'</button>').join('')+'</div>'+
+  '<p class="pg3-feedback" data-feedback role="status"></p></div>');
+}
+function listenTitle(q,step,includeAudio){
+ if(step===4)return '<button type="button" class="pg3-audio" data-listen-play'+(fileFor(q.sound)?'':' disabled')+'>▶ Послушать запись</button>';
+ return includeAudio&&q.sound?audioButton(q.sound,'▶ Послушать запись',q.role||'female'):'';
 }
 function replayDrill(step){return '<div class="sheet pg3-replay"><p>Это упражнение уже выполнено. Можно повторить его, не теряя прогресс.</p><button type="button" class="pg3-main" data-repeat-step="'+step+'">↻ Повторить упражнение</button></div>'}
 function practiceSheet(step){
@@ -323,7 +334,7 @@ const screens=[
  ()=>head('НОВЫЕ СЛОВА · 2/4','Мы, вы и вежливое «Вы»','Познакомимся с тремя формами обращения.')+
   sample('НОВОЕ',['我们','你们','您'],'我们 — мы; 你们 — вы, несколько человек. 您 (nín, 2-й тон ↗) — вежливое «Вы» одному человеку; 你 (nǐ, 3-й тон) — «ты».\nУчителю можно сказать: 您好！Nín hǎo! — Здравствуйте!')+
   practiceSheet(3),
- ()=>head('ТРЕНИРОВКА СЛУХА','Узнай слово','Отличай короткие местоимения от форм с 们.')+
+ ()=>head('ТРЕНИРОВКА СЛУХА','Узнай слово','Прослушай запись до конца и выбери перевод. Восемь заданий.')+
   practiceSheet(4),
  ()=>head('НОВОЕ СЛОВО · 3/4','Кто ты?','老师 — учитель. Повторим связку 是.')+
   sample('НОВОЕ СЛОВО',['老师'],'是 (shì) уже знакомо: оно связывает подлежащее с существительным.')+
@@ -400,14 +411,15 @@ function render(){
 }
 function advance(){
  if(!state.done[state.step]){feedback('Сначала выполни задание.');return}
- if(state.step<TOTAL-1){state.step++;state.selected=[];render()}
+ if(state.step<TOTAL-1){if(state.step===4){listenResultKey='';listenUnlockedKey='';listenTextKey=''}state.step++;state.selected=[];render()}
 }
 function applyAnswer(step,choice){
  const seq=prompts[step],pos=index(step),q=seq?.[pos];
- if(step===4&&listenUnlockedKey!==step+'-'+pos)return;
+ if(step===4&&(listenUnlockedKey!==step+'-'+pos||listenResultKey===step+'-'+pos))return;
  if(!q)return;
  const key=step+'-'+pos;
  if(choice===q.r){
+  if(step===4){listenResultKey=key;render();return}
   if(step===11&&!state.attempts[key])state.finalFirstTry++;
   state.index[step]=pos+1;
   if(step!==11&&pos+1===seq.length)state.done[step]=true;
@@ -418,6 +430,7 @@ function applyAnswer(step,choice){
  state.attempts[key]=(state.attempts[key]||0)+1;
  if(step===11&&!state.finalWrong.includes(pos))state.finalWrong.push(pos);
  save();
+ if(step===4){if(listenTextKey!==key){listenUnlockedKey='';area.querySelectorAll('[data-answer]').forEach(el=>el.disabled=true)}feedback('Неверно. '+q.sound+' — '+q.py+' — '+q.a[q.r]+'. '+(listenTextKey===key?'Выбери перевод ещё раз.':'Прослушай запись ещё раз и выбери ответ.'));return;}
  feedback(state.attempts[key]>1?'Пока неверно. Пересмотри слова и попробуй снова.':'Попробуй ещё раз. Сначала вспомни значение каждого слова.');
 }
 function applyBuild(step){
@@ -455,10 +468,27 @@ next.addEventListener('click',advance);
 area.addEventListener('click',async ev=>{
  const btn=ev.target.closest('button');
  if(!btn||btn.disabled)return;
+ if(state.step===4){
+  const pos=index(4),key='4-'+pos,q=prompts[4][pos];
+  if(q&&btn.hasAttribute('data-listen-play')){
+   if(!listenResultKey&&listenTextKey!==key){
+    listenUnlockedKey='';area.querySelectorAll('[data-answer]').forEach(el=>el.disabled=true);
+   }
+   play(q.sound);return;
+  }
+  if(q&&btn.hasAttribute('data-listen-text')){
+   listenTextKey=key;listenUnlockedKey=key;render();return;
+  }
+  if(btn.hasAttribute('data-listen-continue')&&listenResultKey===key){
+   listenResultKey='';listenUnlockedKey='';listenTextKey='';state.index[4]=pos+1;
+   if(state.index[4]===prompts[4].length)state.done[4]=true;
+   render();return;
+  }
+ }
  if(btn.hasAttribute('data-repeat-step')){
   const s=Number(btn.dataset.repeatStep);
   if(state.step!==s||![2,4,6,8].includes(s))return;
-  state.index[s]=0;state.done[s]=false;state.selected=[];listenUnlockedKey='';save();render();return;
+  state.index[s]=0;state.done[s]=false;state.selected=[];listenUnlockedKey='';listenResultKey='';listenTextKey='';save();render();return;
  }
  if(btn.hasAttribute('data-dialogue-again')){state.index[9]=0;state.done[9]=false;render();return}
  if(btn.hasAttribute('data-review-all')){playReviewAll();return}
@@ -477,9 +507,8 @@ area.addEventListener('click',async ev=>{
  if(btn.hasAttribute('data-audio')){
   const step=state.step,pos=index(step),question=prompts[step]?.[pos];
   if(step===4&&question?.sound===btn.dataset.audio&&fileFor(question.sound,question.role||'female')){
-   // Unlock on an actual Play tap; mobile audio.onended may never fire.
-   listenUnlockedKey=step+'-'+pos;
-   area.querySelectorAll('[data-answer]').forEach(el=>el.disabled=false);
+   listenUnlockedKey='';
+   area.querySelectorAll('[data-answer]').forEach(el=>el.disabled=true);
   }
   play(btn.dataset.audio,btn.dataset.role||'female');return;
  }
