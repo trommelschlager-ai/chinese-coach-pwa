@@ -125,6 +125,20 @@ progress{height:9px}.title{font-size:clamp(1.86rem,8.5vw,2.58rem)}
 .flip-toggle:active{transform:translateY(1px)}
 .flip-icon{font-size:1.22rem;line-height:1;background:#ffffff24;border-radius:50%;width:1.5rem;height:1.5rem;display:grid;place-items:center}
 @media(max-height:580px){.flip-card{gap:.26rem;padding:.42rem .55rem}.flip-card .flip-phrase{font-size:1.68rem}.flip-card .flip-feedback{font-size:.71rem}}
+
+.challenge-cta{display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:42px;font-size:.85rem;padding:.35rem .5rem;border:1px solid #89b0ce;background:#ebf7ff;color:#153f65;box-shadow:none}
+.challenge-cta:hover{background:#f9fcff}
+#share-challenge{width:min(calc(100% - 22px),370px);padding:20px 16px 13px;border:1px solid #bed5e7;border-radius:1.2rem;color:#132e4a;background:#f4faff;box-shadow:0 12px 40px #082e5854}
+#share-challenge::backdrop{background:#0b2f4e73}
+#share-challenge h2{margin:.25rem 0 .38rem;font-size:1.35rem}
+#share-challenge p{font-size:.86rem;margin:0 0 .65rem;color:#315678}
+#share-challenge .share-kicker{font-size:.7rem;letter-spacing:.11em;font-weight:780;color:#245c86}
+#share-challenge label{display:block;font-weight:720;font-size:.78rem;margin-bottom:.22rem}
+#share-challenge input{display:block;width:100%;padding:.52rem .55rem;min-height:42px;border:1px solid #91b6d1;border-radius:.65rem;background:white;font:500 .81rem system-ui;color:#184666;user-select:text}
+.share-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.55rem}
+.share-actions button{flex:1;min-height:42px;font-size:.82rem;box-shadow:none;white-space:nowrap}
+#share-challenge .share-status{min-height:1.15em;margin:.46rem 0 0;font-size:.75rem}
+.share-close{position:absolute;top:9px;right:9px;font-size:1.4rem;line-height:1;padding:0;width:38px;min-height:38px;background:#e1f0fc;color:#174a72;border-color:#b3cde4;box-shadow:none}
 </style>
 <body><main>
 <header><a href="./panda-tone-course.html" aria-label="Назад к разделу Четыре тона"><img src="data:image/webp;base64,UklGRh4DAABXRUJQVlA4IBIDAADwEACdASolACMAPj0YiUMiIaEXGgcwIAPEsgBdmZx6nLNCEgA23G4l3hP0APCA+DyY/vU/yFynH0T8l9Eh/W/yZyxf6F/jdIy4gaEV6RGaz5P/7XuC/yL+l/7Tr1+iz+ohChEAwVDAwUZDXyzXWVH+uzPsK8Qyq6/m5/lAA+nxwakd+ZfJ+N5jF2EeRQ3rkAAA/v9B1zwmcIEOEi3nO+PG+F7Ja/SyixhUURs3P282wNi61dSdS9cef/KECVA2PkJlz/oEZwN9ueeRVIWeO3+GqkGU+Jlhy2El/wqW0lDXuNz7OkUvWC6yav/k1yHhcWRpNplU6aftlz/LH/jWmpTkbLvvTHOB01KYcK2Xk//k2Wf6+yqX/xPHiXFDLSm9iLPP2wrliwSM2WNQOa7fi8rD5WTXAB/qtY7318r0x8/KiLHH/QdXb6+tBb95tHBt171LAUj526tXPf1RK9Wt6VN5/cIjOELcpmsd0xPmJjStW5FAtcwR/8m5qDBBiATQoQf/9BGQTca6R4V5Jzj4PqRIO81sFbT8znLEphATdNpzFBMElOTEPRKirLRcBZkjEig4eMwW1nnGP1GBbAYGFqIdRTH07ABsIzY/5E0vaWHs/V6fhDHZ/U77x+bGv3Z5W6lxPGSQjM3Oh9kHsa+mOyiXl1fTb12bM7MVs4yp5xJEiSTM3UkSJsBcXloksbY2ZfSXJ65ZjJVdSy1miOqCU0BCgFP/3D5H0AHDeB3Yd2mR+1HcerGAB9jj6Lqi520JqeV9GYdNVEMOsmbRXz5ZowDPc/pYCaxjjbzhak7BtUXPTTIxB0G3lVh+Jj0mVuZ6vNUiuymQfqK8jE8X9+SQk8vcTg+YEfpxEnAZ1FJZT6Q5LQR+myu33JIg2/5bNf9Xv3/ufiQgwo0Rb0TzGRdrPDUiuk1CGGhTF/q/7wBY8zFDbJgc+5K3j7yUc/TVUKBBzhXha+kro07HvLnEbux6dQYf9nIIYWvll2dCbemxjwn3kpp4fafGVD97Y/CC3nKVPjjeVDcjM3NQN8LW8flkAAAAAAA=" alt="">PANDA GO</a><span id="step">1 / 3</span></header>
@@ -162,8 +176,16 @@ progress{height:9px}.title{font-size:clamp(1.86rem,8.5vw,2.58rem)}
   </div>
   <button class="flip-toggle" id="flip-tone" type="button"><span aria-hidden="true" class="flip-icon">⇄</span> Поменять тон</button>
 </div>
-  <footer id="end-actions" hidden><div class="outro"><a class="primary outro-link" id="more" href="./panda-tone-voice-note.html?scene=book&amp;v=two-voice-notes">Ещё голосовое</a><a class="soft outro-link" href="./panda-go-levels.html">Начать Panda Go</a></div><div class="outro note-extra"><button class="soft minor" id="review">Сравнить обе фразы</button><a class="soft outro-link minor" href="./panda-tone-course.html?v=c5f0e35f">Попробовать 4 тона</a></div></footer>
+  <footer id="end-actions" hidden><div class="outro"><a class="primary outro-link" id="more" href="./panda-tone-voice-note.html?scene=book&amp;v=two-voice-notes">Ещё голосовое</a><a class="soft outro-link" href="./panda-go-levels.html">Начать Panda Go</a></div><div class="outro note-extra"><button class="soft minor" id="review">Сравнить обе фразы</button><a class="soft outro-link minor" href="./panda-tone-course.html?v=c5f0e35f">Попробовать 4 тона</a></div><button type="button" id="open-challenge" class="challenge-cta"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 13 13 3M7 3h6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Вызов другу</button></footer>
 </section>
+<dialog id="share-challenge" aria-labelledby="share-title">
+  <form method="dialog"><button type="submit" class="share-close" aria-label="Закрыть">×</button></form>
+  <span class="share-kicker">PANDA GO</span><h2 id="share-title">Брось вызов другу</h2>
+  <p>Отправь загадку без ответа. Друг услышит голосовое и попробует угадать смысл.</p>
+  <label for="challenge-link">Ссылка на загадку</label><input id="challenge-link" readonly>
+  <div class="share-actions"><button type="button" class="primary" id="native-share" hidden>Поделиться</button><button type="button" class="soft" id="copy-challenge">Копировать ссылку</button></div>
+  <p id="share-status" class="share-status" role="status"></p>
+</dialog>
 <p id="error" role="alert" hidden></p>
 </main>
 <script>
@@ -175,13 +197,21 @@ function grade(target,answer,heard,locked){
 }
 function storyKey(key){return key==='book'?'book':'note';}
 function clipFor(stage,key,story){return (storyKey(story)==='book'?'book-':'')+(stage===2?'f-':'m-')+key;}
+function challengeURL(href,scene){
+ const url=new URL(href);
+ url.hash='';url.search='';
+ url.searchParams.set('challenge','1');
+ if(storyKey(scene)==='book')url.searchParams.set('scene','book');
+ return url.href;
+}
 
 const audio=new Audio(), $=x=>document.getElementById(x);
 const screens=[...document.querySelectorAll('[data-screen]')];
 const options=(id)=>[...$(id).querySelectorAll('[data-choice]')];
 const first=options('first-choices'),last=options('last-choices');
 let targets=rounds(Math.random()),page=0,heard=false,locked=false,playing,version=0,shownMeaning=null;
-const scene=storyKey(new URL(location.href).searchParams.get('scene')), book=scene==='book';
+const currentLink=new URL(location.href);
+const scene=storyKey(currentLink.searchParams.get('scene')), book=scene==='book';
 const meanings=book?{ask:'купить книгу',kiss:'продать книгу'}:{ask:'спросить',kiss:'поцеловать'};
 const swaps=book?{
  ask:{glyph:'买',py:'Wǒ xiǎng mǎi shū.',ru:'Хочу купить книгу.',tone:'mǎi · 3-й тон, низкий в этой фразе'},
@@ -210,6 +240,10 @@ if(book){
  });
  $('more').href='./panda-tone-voice-note.html?v=two-voice-notes';
  $('more').textContent='Первое голосовое';
+}
+if(currentLink.searchParams.get('challenge')==='1'){
+ screens[0].querySelector('h1').textContent='Тебе бросили вызов';
+ $('first-hint').textContent='Нажми «Слушать» и попробуй угадать.';
 }
 for(const w of document.querySelectorAll('.wave'))for(const [i,h] of [7,12,8,15,20,27,15,9,13,21,27,15,11,7,12,19,12,8,5].entries()){const a=document.createElement('i');a.style.height=h+'px';a.style.setProperty('--bar',i);w.append(a);}
 function setVoiceLabel(b,active){
@@ -271,5 +305,28 @@ last.forEach(b=>b.onclick=()=>{
 });
 
 $('review').onclick=()=>show(1);
+const dialog=$('share-challenge'), challengeInput=$('challenge-link'), shareStatus=$('share-status');
+$('open-challenge').onclick=()=>{
+ if(!locked)return;
+ stop();
+ challengeInput.value=challengeURL(location.href,scene);
+ $('native-share').hidden=typeof navigator.share!=='function';
+ shareStatus.textContent='';dialog.showModal();
+};
+challengeInput.addEventListener('click',()=>challengeInput.select());
+$('copy-challenge').onclick=async()=>{
+ try{
+ if(!navigator.clipboard?.writeText)throw new Error('Clipboard unavailable');
+ await navigator.clipboard.writeText(challengeInput.value);
+ shareStatus.textContent='Ссылка скопирована.';
+ }catch{
+ challengeInput.focus();challengeInput.select();
+ shareStatus.textContent='Ссылка выделена. Скопируй её вручную.';
+ }
+};
+$('native-share').onclick=async()=>{
+ try{await navigator.share({title:'Panda Go: угадай голосовое',text:'Услышишь разницу? Попробуй угадать смысл голосового.',url:challengeInput.value});}
+ catch(e){if(e?.name!=='AbortError')shareStatus.textContent='Можно скопировать ссылку и отправить вручную.';}
+};
 window.addEventListener('pagehide',stop);reset(first);show(0,false);
 </script></body></html>
