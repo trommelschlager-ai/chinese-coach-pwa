@@ -122,6 +122,16 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  function example([zh,py,ru]){
   const a=make('article');a.append(make('p',zh,{lang:'zh-CN'}),make('p',py,{class:'pga-tone'}),make('p',ru));return a;
  }
+ function appendDialogueButton(container,id){
+  const bridge=doc.defaultView?.PandaApprovedBridge337;
+  if(!id||!bridge?.grammarDialogueAvailable(id))return;
+  const start=make('button','Поговорить с Пандой',{type:'button','data-grammar-dialogue':id});
+  start.onclick=()=>{
+   openingPractice=true;for(const audio of body.querySelectorAll('audio'))audio.pause();
+   modal.close();bridge.startGrammarDialogue(id);
+  };
+  container.append(start);
+ }
  function showCard(card){
   resetBody(card.title);bar.hidden=false;body.append(make('p',card.rule),make('p',card.pattern,{class:'pga-tone'}),make('p',card.tip),...card.examples.map(example));
   const {practice}=card;
@@ -132,7 +142,7 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
    b.onclick=()=>{status.textContent=(index===practice.correct?'Верно. ':'Попробуй ещё раз. ')+practice.why;};
    choices.append(b);
   });
-  body.append(choices,status);modal.scrollTop=0;
+  body.append(choices,status);appendDialogueButton(body,card.id);modal.scrollTop=0;
  }
  function addRule(container,row,open=false){
   const entry=make('details');entry.open=open;
@@ -141,16 +151,8 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
    const a=make('audio','',{src:row.audio,controls:'',preload:'none','aria-label':'Послушать пример: '+row.ru});
    a.addEventListener('play',()=>{for(const other of body.querySelectorAll('audio'))if(other!==a)other.pause();});entry.append(a);
   }
-  const bridge=doc.defaultView?.PandaApprovedBridge337;
   const id=row.level===1&&row.lesson===6&&row.title==='Есть / нет'?'hsk1-have':null;
-  if(id&&bridge?.grammarDialogueAvailable(id)){
-   const start=make('button','Поговорить с Пандой',{type:'button','data-grammar-dialogue':id});
-   start.onclick=()=>{
-    openingPractice=true;for(const audio of body.querySelectorAll('audio'))audio.pause();
-    modal.close();bridge.startGrammarDialogue(id);
-   };
-   entry.append(start);
-  }
+  appendDialogueButton(entry,id);
   container.append(entry);
  }
  function resetBody(heading){for(const a of body.querySelectorAll('audio'))if(!a.paused)a.pause();body.replaceChildren(make('h3',heading));modal.scrollTop=0;}
@@ -193,6 +195,10 @@ export function openPandaGrammarCoach(target={id:'catalog'},trigger=null){
  const all=make('button','Правила HSK 1–2',{type:'button'});all.onclick=showReference;bar.append(all);
  if(target.id==='level'&&(target.level===1||target.level===2)){
   resetBody('Правила HSK '+target.level);bar.hidden=false;
+  if(target.level===2){
+   const link=make('button','又…又… · объяснение и практика',{type:'button'});
+   link.onclick=()=>showCard(find('both'));body.append(link);
+  }
   const rows=currentReference().filter(r=>r.level===target.level);
   if(!rows.length)body.append(make('p','Список пока не загрузился.',{role:'status'}));
   for(const row of rows)addRule(body,row);
