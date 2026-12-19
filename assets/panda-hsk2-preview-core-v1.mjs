@@ -1,5 +1,5 @@
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
-import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs';
+import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs?v=student-context-v1';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {voiceClarification,cleanLocalReply,requestsRepeat,wellbeingMood,resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=adaptive-noise-v1';
@@ -166,7 +166,7 @@ const callTone=callPilot&&dayParams.get('tone')!=='0'?createCallToneCapture({gra
 if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent)consent.textContent='На Android с включёнными тонами одна запись используется и для графика, и для распознавания на устройстве (первая загрузка около 38 МБ). В обычном режиме браузер может отправлять звук своей внешней службе. Если включена диагностика тонов, Panda Go временно записывает звук в памяти устройства для локального анализа. Запись не отправляется Panda Go на сервер и не сохраняется после обработки.';}
 let callConnected=false,callSeq=0,callRate=1,callSinkId='';
 let callVoice=null,callHints=null,callUtterance=null;
-if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=hsk1-tone-bank-dec16')}catch{}}
+if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=student-context-v1')}catch{}}
 if(callPilot){try{const {createClassicCallVoice}=await import('./panda-ai-call-voice-v1.mjs?v=3');callVoice=createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onUtterance:line=>{callUtterance=line},onState:kind=>{document.documentElement.dataset.callVoice=kind}})}catch{document.documentElement.dataset.callVoice='unavailable'}}
 function playCallLine(line,kind){
  if(!callPilot||!callConnected||!kind||!callVoice){if(line)play(line);return;}
@@ -588,7 +588,9 @@ function submit(raw){
  clarificationMessage='';
  const input=String(raw||'').trim();if(!input){note('Скажи или напиши фразу на китайском.');return}
  cancelFollowup();stopRecognition();stopAudio();state.dayResumeStep=null;$('message').value='';
- if(callPilot&&requestsRepeat(input)&&(callIntro==='answer'||(!callIntro&&lessonQuestion()))){play();return;}
+ const studentTurn=noviceCall&&lessonCall.lesson===1&&callConnected&&!callIntro&&!state.done&&state.mode==='short'&&
+  normalize(conversation.lines[state.step]?.panda)==='你是学生吗'&&normalize(current()?.hanzi||current()?.panda)==='你是学生吗';
+ if(callPilot&&requestsRepeat(input)&&(callIntro==='answer'||(!callIntro&&lessonQuestion())||studentTurn)){play();return;}
  if(callIntro){
   if(callIntro!=='answer')return;
   learner(input,null);
@@ -1044,7 +1046,7 @@ function submit(raw){
  if(social.answer&&(['你好吗','你呢','谢谢'].includes(normalize(input))||greeting||state.done)){
   say(social.answer);note(state.done?'Продолжай или выбери Non-Stop.':'Теперь ответь на учебный вопрос. '+conversation.lines[state.step].instruction);return;
  }
- if(!state.done){noteMistake(storage,conversation.id,state.step);pose('retry');state.display=conversation.lines[state.step];render();note('Пока не подходит. '+conversation.lines[state.step].instruction);if(callPilot&&callConnected)playCallLine(null,'incorrect')}else note(social.help||'Попробуй фразу из этого урока.');
+ if(!state.done){noteMistake(storage,conversation.id,state.step);pose('retry');state.display=conversation.lines[state.step];render();note(studentTurn?'Панда услышала «'+input.slice(0,50)+'», но не поняла, да это или нет. Повтори или ответь текстом.':'Пока не подходит. '+conversation.lines[state.step].instruction);if(callPilot&&callConnected)playCallLine(null,'incorrect')}else note(social.help||'Попробуй фразу из этого урока.');
 }
 // Browser speech recognition is not the same as permission to use the microphone.
 // Some in-app browsers expose SpeechRecognition but never call onstart/onerror.
