@@ -1,3 +1,4 @@
+import {travelPitchComparison} from './panda-travel-voice-v1.mjs?v=trusted-tone-preview-v1';
 import {createGrammarExplanation} from './panda-grammar-russian-explanation-v1.mjs?v=2';
 import {openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=grammar-market-v1';
 import {movementThreshold,toneAdvice} from './panda-call-tone-advice.mjs';
@@ -525,7 +526,8 @@ async function mount(){
   if(key===toneKey)return;
   toneKey=key;tonePanel.replaceChildren();
   tonePanel.hidden=result.status==='off';if(tonePanel.hidden)return;
-  const target=(heard&&callToneTarget(heard))||callToneTarget('我去过上海');
+  const matched=heard&&callToneTarget(heard);
+  const target=matched||callToneTarget('我去过上海');
   const guide=el('div','pgc-travel-guide');
   target.syllables.forEach((syllable,i)=>{
    const group=el('span','',syllable.han);
@@ -541,10 +543,10 @@ async function mount(){
   ref.append(el('span','pgc-travel-tone-label','Образец'),guide);
   const voice=el('div','pgc-travel-tone-row');voice.dataset.toneTrack='voice';
   voice.append(el('span','pgc-travel-tone-label','Твой голос'));
-  const points=result.status==='measured'&&!result.provisional&&!active&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&(p[1]===null||Number.isFinite(p[1]))):[];
-  if(points.filter(([,y])=>Number.isFinite(y)).length>=3){const trace=renderPitch(points,'#63adff');trace.title='Общая линия высоты голоса, без оценки тонов';voice.append(trace);}
+  const {status,points}=travelPitchComparison(result,heard,matched);
+  if(status==='ready'&&!active){const trace=renderPitch(points,'#63adff');trace.title='Общая линия высоты голоса, без оценки тонов';voice.append(trace);}
   else{
-   const message=active?'Слушаю…':result.status==='processing'?'Строю график…':heard||result.status==='measured'?'Не удалось измерить':'Появится после записи';
+   const message=active?'Слушаю…':result.status==='processing'?'Строю график…':status==='unmatched'?'Фраза не совпала. Тоны не сравниваю.':status==='sparse'?'Недостаточно данных для графика.':heard||result.status==='measured'?'Не удалось измерить':'Появится после записи';
    const note=el('span','',message);note.dataset.voiceMessage='';voice.append(note);
   }
   tonePanel.append(ref,voice);
