@@ -177,7 +177,10 @@ function applyNew(root){
   const normal=Math.max(responseTop,footerTop-ph-4);
   const opening=details.open&&touchKeyboard&&openingUntil>performance.now();
   const y=keyboard?Math.max(6,visible-ph-8):opening?Math.min(normal,Math.max(6,lockedHeight*.40-ph)):normal;
-  textPanel.style.top=y+'px';responsePanel.style.top=responseTop+'px';responsePanel.style.height=Math.max(0,footerTop-responseTop-5)+'px';
+  const available=Math.max(0,footerTop-responseTop-5)+'px';
+  textPanel.style.top=y+'px';responsePanel.style.top=responseTop+'px';
+  if(root.dataset.grammarScene==='travel')responsePanel.style.maxHeight=available;
+  else responsePanel.style.height=available;
  }
  function viewportChanged(){
   if(lockedHeight){

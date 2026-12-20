@@ -8,7 +8,7 @@ import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=blue-tone-fragments-dec16';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout,focusCallComposer} from './panda-ai-call-reference-v3.mjs?v=travel-flat-v1';
+import {applyApprovedCallLayout,focusCallComposer} from './panda-ai-call-reference-v3.mjs?v=travel-flat-v2';
 const params=new URLSearchParams(location.search);
 const route=resolveLessonCall(location.search);
 const scene=params.get('scene');
@@ -109,6 +109,7 @@ async function mount(){
    #pg-classic-call[data-grammar-scene="travel"][data-phase="active"] .pgc-unified-response{
     justify-content:flex-start!important;overflow:clip!important;overscroll-behavior:none;touch-action:manipulation;
    }
+   #pg-classic-call[data-grammar-scene="travel"][data-phase="active"] .pgc-active .pgc-full-sky{background-image:none!important;background-color:#0b141f}
    #pg-classic-call[data-grammar-scene="travel"][data-phase="active"] .pgc-hero .pgc-native-portrait{object-fit:contain!important}
    #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response > :is(.pgc-status,.pgc-feedback,.pgc-own-line,.pgc-voice-transcript){margin:0!important;font-size:11px!important;line-height:1.16!important}
    #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response > :is(.pgc-status,.pgc-feedback,.pgc-own-line,.pgc-voice-transcript):not([hidden]):not(:empty){display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
