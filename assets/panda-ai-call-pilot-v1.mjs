@@ -1,7 +1,7 @@
 import {createGrammarExplanation} from './panda-grammar-russian-explanation-v1.mjs?v=2';
 import {openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=grammar-market-v1';
 import {movementThreshold,toneAdvice} from './panda-call-tone-advice.mjs';
-import {pitchPaths} from './panda-call-pitch-path.mjs?v=1';
+import {pitchPaths,callVoicePitchSvg} from './panda-call-pitch-path.mjs?v=voiced-gaps-v1';
 import {courseHintsFor} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
 import {resolveLessonCall,lessonCallQuestions,acceptsLessonReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=adaptive-noise-v1';
 import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?v=grammar-call-v1';
@@ -431,8 +431,7 @@ async function mount(){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 200 44');svg.setAttribute('preserveAspectRatio','none');
   svg.setAttribute('role','img');svg.setAttribute('aria-label','Высота голоса во времени, без разметки по слогам');
-  let d='',prev=null;
-  for(const [x,y] of points){d+=(prev!==null&&x-prev<.085?' L':' M')+(3+x*194)+' '+(22-Math.max(-19,Math.min(19,y*2)));prev=x}
+  const d=callVoicePitchSvg(points);
   const bands=document.createElementNS(svg.namespaceURI,'path');bands.setAttribute('d','M0 5H200M0 22H200M0 39H200');bands.setAttribute('stroke','#435064');svg.append(bands);
   const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width','1.65');path.setAttribute('stroke-linecap','round');svg.append(path);
   const wrap=el('div','pgc-phrase-pitch');wrap.append(svg);return wrap;
@@ -459,8 +458,8 @@ async function mount(){
   const heardCount=syllables.filter(Boolean).length;
   const matching=heardCount>0&&heardCount===syllables.length;
   const hasFragments=syllables.some(x=>x?.traceOnly);
-  const rawPitch=measured&&!active&&!result.provisional&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
-  const separate=rawPitch.length>=3&&!matching;
+  const rawPitch=measured&&!active&&!result.provisional&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&(p[1]===null||Number.isFinite(p[1]))):[];
+  const separate=rawPitch.filter(([,y])=>Number.isFinite(y)).length>=3&&!matching;
   const appendSeparate=()=>{
    if(!separate)return;
    const section=el('div','pgc-tone-separate');
@@ -542,8 +541,8 @@ async function mount(){
   ref.append(el('span','pgc-travel-tone-label','Образец'),guide);
   const voice=el('div','pgc-travel-tone-row');voice.dataset.toneTrack='voice';
   voice.append(el('span','pgc-travel-tone-label','Твой голос'));
-  const points=result.status==='measured'&&!result.provisional&&!active&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
-  if(points.length>=3){const trace=renderPitch(points,'#63adff');trace.title='Общая линия высоты голоса, без оценки тонов';voice.append(trace);}
+  const points=result.status==='measured'&&!result.provisional&&!active&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&(p[1]===null||Number.isFinite(p[1]))):[];
+  if(points.filter(([,y])=>Number.isFinite(y)).length>=3){const trace=renderPitch(points,'#63adff');trace.title='Общая линия высоты голоса, без оценки тонов';voice.append(trace);}
   else{
    const message=active?'Слушаю…':result.status==='processing'?'Строю график…':heard||result.status==='measured'?'Не удалось измерить':'Появится после записи';
    const note=el('span','',message);note.dataset.voiceMessage='';voice.append(note);

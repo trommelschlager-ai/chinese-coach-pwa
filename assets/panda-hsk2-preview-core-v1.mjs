@@ -17,7 +17,7 @@ import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
 import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?grammar=1&v=voice-range-v1';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?grammar=1&v=voiced-gaps-v1';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=hsk1-tone-bank-dec16';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
