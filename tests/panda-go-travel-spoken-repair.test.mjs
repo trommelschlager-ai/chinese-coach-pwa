@@ -35,3 +35,19 @@ test('an unmatched final browser transcript stays a draft and never becomes a gr
   assert.equal(b.snapshot().grammarPractice.finished,true);
  }finally{f.close();}
 });
+
+test('a new misheard travel attempt clears grammar feedback from the previous answer',async()=>{
+ const f=await liveDOM(1,{active:true,params:'call=1&from=hsk1-course&scene=travel&lessonFlow=travel'});
+ try{
+  const b=f.w.PandaApprovedBridge337;b.callPilot.accept();
+  b.send('没有去');
+  assert.match(b.snapshot().current.ru,/добавь 过/);
+  b.mic();f.el('speech-allow').click();
+  for(let i=0;i<40&&!f.sessions.length;i++)await new Promise(r=>setTimeout(r,10));
+  f.sessions.at(-1).emit('美元',.92);
+  assert.equal(b.snapshot().current.ru,'Ты бывал в Шанхае?');
+  assert.equal(b.callPilot.speechLast(),'美元');
+  assert.equal(b.snapshot().grammarPractice.finished,false);
+  assert.deepEqual(b.snapshot().history.filter(e=>e.who==='you').map(e=>e.hanzi),['没有去']);
+ }finally{f.close();}
+});

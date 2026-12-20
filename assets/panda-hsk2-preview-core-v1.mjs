@@ -675,6 +675,10 @@ function submitTravelGrammar(input){
 function holdTravelVoiceDraft(raw,alternative=''){
  const heard=String(raw||'').trim().slice(0,160),next=String(alternative||'').trim().slice(0,160);
  callSpeechLast=heard;
+ // The earlier grammar tip belongs to the earlier answer, not this transcript.
+ state.display=travelPrompt;
+ showLearnerFeedback(null);
+ render();
  const draft=next&&isTravelVoiceAnswer(next)?next:heard;
  callSpeechDraft=draft?{id:++callSpeechDraftId,text:draft,kind:'travel',allowConfirm:isTravelVoiceAnswer(draft)}:null;
  state.confidence=null;
