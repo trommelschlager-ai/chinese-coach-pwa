@@ -28,6 +28,7 @@ details{margin:10px 0 14px;color:#deebfa;font-size:.92rem}
 summary{cursor:pointer;color:#f1cc91}
 .example{display:grid;gap:2px;border-left:2px solid #9d7b51;background:#182435;border-radius:4px 9px 9px 4px;padding:8px 12px;margin:6px 0 9px}
 .example strong{font-size:1.2rem}.example span{color:#d2deee}.example span[lang]{color:#f4cc8b}
+[data-stage="rule"] .grammar-focus{color:#7ee7d5;font-size:1.42em;font-weight:800;line-height:1.12}
 .result{font-size:.9rem;color:#f6d9ab;margin:7px 0;min-height:1.35em}
 .note{color:#c2cede;font-size:.88rem}
 </style>
@@ -50,9 +51,9 @@ summary{cursor:pointer;color:#f1cc91}
 </section>
 <section data-stage="rule" hidden>
 <h2 tabindex="-1">Съездил или уже бывал?</h2>
-<p>Если важен <strong>один случившийся эпизод</strong>, здесь подойдёт <strong lang="zh-CN">去了</strong>. Если спрашиваешь, <strong>был ли такой опыт вообще</strong>, используй <strong lang="zh-CN">去过</strong>.</p>
+<p>Если важен <strong>один случившийся эпизод</strong>, здесь подойдёт <strong lang="zh-CN">去了</strong>. Если спрашиваешь, <strong>был ли такой опыт вообще</strong>, используй <strong class="grammar-focus" lang="zh-CN">去过</strong>.</p>
 <div class="example"><strong lang="zh-CN">我昨天去了上海。</strong><span lang="zh-Latn">Wǒ zuótiān qù le Shànghǎi.</span><span>Вчера я съездил в Шанхай.</span></div>
-<div class="example"><strong lang="zh-CN">我去过上海。</strong><span lang="zh-Latn">Wǒ qù guo Shànghǎi.</span><span>Я бывал в Шанхае.</span></div>
+<div class="example"><strong lang="zh-CN">我<span class="grammar-focus">去过</span>上海。</strong><span lang="zh-Latn">Wǒ qù guo Shànghǎi.</span><span>Я бывал в Шанхае.</span></div>
 <button type="button" hidden data-human-recording data-src="">Послушать объяснение</button>
 <p>Что подойдёт, если ты рассказываешь именно о вчерашней поездке?</p>
 <div class="choices" aria-label="Выбор конструкции"><button type="button" data-answer="event" aria-pressed="false" lang="zh-CN">我昨天去了上海。</button><button type="button" data-answer="habit" aria-pressed="false" lang="zh-CN">我去过上海。</button></div>
