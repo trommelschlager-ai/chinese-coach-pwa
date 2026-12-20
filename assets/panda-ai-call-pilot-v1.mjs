@@ -8,7 +8,7 @@ import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=blue-tone-fragments-dec16';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout,focusCallComposer} from './panda-ai-call-reference-v3.mjs?v=write-action-dec16';
+import {applyApprovedCallLayout,focusCallComposer} from './panda-ai-call-reference-v3.mjs?v=travel-flat-v1';
 const params=new URLSearchParams(location.search);
 const route=resolveLessonCall(location.search);
 const scene=params.get('scene');
@@ -104,6 +104,22 @@ async function mount(){
    #pg-classic-call[data-grammar-scene] .pgc-incoming .pgc-answer{background:#1a4e38!important;border-color:#7fb28e!important}
    #pg-classic-call[data-grammar-scene] .pgc-incoming .pgc-round>span{visibility:visible!important;font-size:inherit!important;line-height:1.15!important;text-align:center;width:auto!important;position:static!important}
    #pg-classic-call[data-grammar-scene] .pgc-incoming .pgc-round>img{display:none!important}
+  `;
+  if(scene==='travel')sceneStyle.textContent+=`
+   #pg-classic-call[data-grammar-scene="travel"][data-phase="active"] .pgc-unified-response{
+    justify-content:flex-start!important;overflow:clip!important;overscroll-behavior:none;touch-action:manipulation;
+   }
+   #pg-classic-call[data-grammar-scene="travel"][data-phase="active"] .pgc-hero .pgc-native-portrait{object-fit:contain!important}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response > :is(.pgc-status,.pgc-feedback,.pgc-own-line,.pgc-voice-transcript){margin:0!important;font-size:11px!important;line-height:1.16!important}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response > :is(.pgc-status,.pgc-feedback,.pgc-own-line,.pgc-voice-transcript):not([hidden]):not(:empty){display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response .pgc-tone-compare-card svg{height:24px}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response .pgc-tone-separate .pgc-phrase-pitch svg{height:24px}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response .pgc-tone-inline-note{font-size:9px;line-height:1.12;margin:1px 0}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response .pgc-grammar-explanation{margin:0}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response .pgc-grammar-explanation summary{padding:4px 8px}
+   #pg-classic-call .pgc-travel-explanation{box-sizing:border-box;width:min(90vw,380px);margin:auto;padding:16px;border:1px solid #b99a5e;border-radius:16px;background:#101e32;color:#fff;font:15px/1.4 system-ui}
+   #pg-classic-call .pgc-travel-explanation::backdrop{background:#020912b8}
+   #pg-classic-call .pgc-travel-explanation button{min-height:38px;padding:4px 12px;border-radius:8px;background:#253951;color:#fff3dc;border:1px solid #a58353}
   `;
   root.append(sceneStyle);
   q('.pgc-incoming h1').textContent=sceneTitle;
@@ -207,6 +223,18 @@ async function mount(){
   #pg-classic-call .pgc-grammar-explanation-body small{display:block;color:#ffc997}
  `;
  root.append(narrationStyle);grammarExit.before(narration.details);
+ if(scene==='travel'){
+  const dialog=document.createElement('dialog');dialog.className='pgc-travel-explanation';dialog.setAttribute('aria-label','Объяснение по-русски');
+  const copy=document.createElement('div'),close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.onclick=()=>dialog.close();dialog.append(copy,close);root.append(dialog);
+  const trigger=narration.details.querySelector('summary');trigger.setAttribute('aria-haspopup','dialog');
+  trigger.addEventListener('click',event=>{
+   if(!dialog.showModal)return;
+   event.preventDefault();pauseListening();closeComposer();
+   copy.replaceChildren(...Array.from(narration.details.querySelectorAll('.pgc-grammar-explanation-body > p'),p=>p.cloneNode(true)));
+   if(!dialog.open)dialog.showModal();
+  });
+ }
+
  root.addEventListener('click',event=>{
   if(event.target.closest?.('button, summary')&&!narration.details.contains(event.target))narration.stop();
  },true);
@@ -487,7 +515,7 @@ async function mount(){
   toneKey=key;tonePanel.replaceChildren();toneDetailBody.replaceChildren();tonePanel.dataset.guideOnly=String(guideOnly);
   tonePanel.hidden=!guideOnly&&(!['measured','unavailable'].includes(result.status)||(result.status==='unavailable'&&!result.manual&&['bridge-unavailable','text-only','cancelled','recognition-only'].includes(result.reason)));
   const footer=tonePanel.closest('.pgc-ref-response');
-  if(footer&&!tonePanel.hidden)requestAnimationFrame(()=>{footer.scrollTop=footer.scrollHeight;});
+  if(footer&&!tonePanel.hidden&&scene!=='travel')requestAnimationFrame(()=>{footer.scrollTop=footer.scrollHeight;});
   const stateText=({idle:'ожидаю голосовой ответ',recording:'говори сейчас…',processing:'анализ…',measured:'контуры готовы',off:'выключено'}[result.status]||reasons[result.reason]||'нет надёжного сигнала');
   const label=el('span','pgc-tone-label','Panda Tone AI · '+stateText);tonePanel.append(label);
   if(guideOnly){
