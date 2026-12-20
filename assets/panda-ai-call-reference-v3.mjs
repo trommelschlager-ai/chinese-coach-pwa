@@ -12,11 +12,10 @@ const GAPS={incoming:[[0,120],[1310,1536]],active:[[0,20],[112,120],[181,185],[2
 const fixedArtwork=new Set(['title','subtitle','decline','answer','repeat','hint','hangup']);
 const load=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Missing approved reference artwork'));img.src=src;});
 export function travelCallBoxes(w,h,sharedEnd,safe){
- const footerSize=Math.min(90,Math.max(54,Math.round(h*.103)));
- const footerY=h-footerSize-safe,questionH=Math.min(95,Math.max(78,Math.round(h*.14)));
- const responseRoom=Math.min(274,Math.max(244,Math.round(h*.455)));
- const questionY=Math.min(sharedEnd+5,footerY-questionH-responseRoom-10);
- const photoHeight=Math.min(685*w/694,Math.max(0,questionY-61));
+ const footerSize=Math.min(106,Math.max(75,Math.min(w/3-6,h*.126)));
+ const footerY=h-footerSize-safe,questionH=Math.min(94,Math.max(70,h*.115));
+ const questionY=Math.min(sharedEnd,footerY-questionH-195)+5;
+ const photoHeight=685*w/694;
  return {footerSize,footerY,questionH,questionY,photoHeight,photoY:questionY-5-photoHeight};
 }
 function partition(phase){

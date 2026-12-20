@@ -8,7 +8,7 @@ import {callToneTarget,callToneGuide} from './panda-ai-call-tone-targets-v1.mjs?
 // Explicit classic call pilot. Existing Panda Brain and ASR remain the source of truth.
 import {classicHintsFor,guidedHsk1HintsFor} from './panda-ai-classic-hints-v2.mjs?v=blue-tone-fragments-dec16';
 import {createCallRinger} from './panda-ai-call-ringer-v1.mjs?v=2';
-import {applyApprovedCallLayout,focusCallComposer} from './panda-ai-call-reference-v3.mjs?v=travel-flat-v2';
+import {applyApprovedCallLayout,focusCallComposer} from './panda-ai-call-reference-v3.mjs?v=travel-tones-v3';
 const params=new URLSearchParams(location.search);
 const route=resolveLessonCall(location.search);
 const scene=params.get('scene');
@@ -118,6 +118,16 @@ async function mount(){
    #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response .pgc-tone-inline-note{font-size:9px;line-height:1.12;margin:1px 0}
    #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response .pgc-grammar-explanation{margin:0}
    #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response .pgc-grammar-explanation summary{padding:4px 8px}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response > .pgc-tone-summary{order:5!important}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-travel-tone-row{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;min-height:26px;gap:4px;margin:1px 0;background:#15253a;border:1px solid #31506d;border-radius:7px;padding:2px 4px;text-align:left}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-travel-tone-label{font-size:10px;font-weight:750;color:#dfeeff;line-height:1.12}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-travel-guide{display:flex;justify-content:stretch;gap:2px}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-travel-guide span{flex:1;min-width:0;text-align:center;font-size:10px;line-height:1;color:#c5f5df}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-travel-guide svg{display:block;width:100%;height:13px}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-travel-tone-row .pgc-phrase-pitch {margin:0!important}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-travel-tone-row .pgc-phrase-pitch svg{display:block;width:100%;height:22px}
+   #pg-classic-call[data-grammar-scene="travel"] .pgc-travel-tone-row [data-voice-message]{font-size:10px;color:#b3d8fb;line-height:1.1}
+
    #pg-classic-call .pgc-travel-explanation{box-sizing:border-box;width:min(90vw,380px);margin:auto;padding:16px;border:1px solid #b99a5e;border-radius:16px;background:#101e32;color:#fff;font:15px/1.4 system-ui}
    #pg-classic-call .pgc-travel-explanation::backdrop{background:#020912b8}
    #pg-classic-call .pgc-travel-explanation button{min-height:38px;padding:4px 12px;border-radius:8px;background:#253951;color:#fff3dc;border:1px solid #a58353}
@@ -407,14 +417,14 @@ async function mount(){
   if(large)cell.append(el('small','pgc-tone-verdict',s.shape?.some(Number.isFinite)?'Контур измерен':'Нет данных'));
   return cell;
  }
- function renderPitch(points){
+ function renderPitch(points,color='#63e3e1'){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 200 44');svg.setAttribute('preserveAspectRatio','none');
   svg.setAttribute('role','img');svg.setAttribute('aria-label','Высота голоса во времени, без разметки по слогам');
   let d='',prev=null;
   for(const [x,y] of points){d+=(prev!==null&&x-prev<.085?' L':' M')+(3+x*194)+' '+(22-Math.max(-19,Math.min(19,y*2)));prev=x}
   const bands=document.createElementNS(svg.namespaceURI,'path');bands.setAttribute('d','M0 5H200M0 22H200M0 39H200');bands.setAttribute('stroke','#435064');svg.append(bands);
-  const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#63e3e1');path.setAttribute('stroke-width','1.65');path.setAttribute('stroke-linecap','round');svg.append(path);
+  const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width','1.65');path.setAttribute('stroke-linecap','round');svg.append(path);
   const wrap=el('div','pgc-phrase-pitch');wrap.append(svg);return wrap;
  }
  function comparisonTarget(text){
@@ -501,10 +511,40 @@ async function mount(){
   if(separate)appendSeparate();else tonePanel.append(el('small','pgc-tone-inline-note',status));
 
  }
+ function renderTravelToneComparison(result,heard,active){
+  const key=JSON.stringify(['travel',result,heard,active]);
+  if(key===toneKey)return;
+  toneKey=key;tonePanel.replaceChildren();
+  tonePanel.hidden=result.status==='off';if(tonePanel.hidden)return;
+  const target=(heard&&callToneTarget(heard))||callToneTarget('我去过上海');
+  const guide=el('div','pgc-travel-guide');
+  target.syllables.forEach((syllable,i)=>{
+   const group=el('span','',syllable.han);
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   svg.setAttribute('viewBox','0 0 100 63');svg.setAttribute('aria-hidden','true');
+   const path=document.createElementNS(svg.namespaceURI,'path');
+   const guideShape=syllable.expected===0?[null,0,0,null,null]:callToneGuide(syllable,i,target.syllables.length);
+   const [green]=pitchPaths(guideShape,[]);
+   if(green){path.setAttribute('d',green);path.setAttribute('fill','none');path.setAttribute('stroke','#55dc98');path.setAttribute('stroke-width','5');path.setAttribute('stroke-linecap','round');svg.append(path);}
+   group.append(svg);guide.append(group);
+  });
+  const ref=el('div','pgc-travel-tone-row');ref.dataset.toneTrack='reference';
+  ref.append(el('span','pgc-travel-tone-label','Образец'),guide);
+  const voice=el('div','pgc-travel-tone-row');voice.dataset.toneTrack='voice';
+  voice.append(el('span','pgc-travel-tone-label','Твой голос'));
+  const points=result.status==='measured'&&!result.provisional&&!active&&Array.isArray(result.pitch)?result.pitch.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
+  if(points.length>=3){const trace=renderPitch(points,'#63adff');trace.title='Общая линия высоты голоса, без оценки тонов';voice.append(trace);}
+  else{
+   const message=active?'Слушаю…':result.status==='processing'?'Строю график…':heard||result.status==='measured'?'Не удалось измерить':'Появится после записи';
+   const note=el('span','',message);note.dataset.voiceMessage='';voice.append(note);
+  }
+  tonePanel.append(ref,voice);
+ }
  function renderTone(result,busy,heard='',prompt='',active=false){
   if(!tonePilot||bridge()?.callPilot?.clarification?.()){tonePanel.hidden=true;toneKey='';return;}
   result=!q('.pgc-tone-enabled').checked?{status:'off'}:result??{status:'unavailable',reason:'bridge-unavailable'};
   root.dataset.toneStatus=result.status;
+  if(scene==='travel'&&!result.manual){renderTravelToneComparison(result,heard,active);return;}
   if(!result.manual){renderFirstLessonToneComparison(result,prompt,heard,active);return;}
   const heardKey=replyKey(heard);
   const reviewedReply=heardKey?guidedHsk1Replies.find(item=>replyKey(item.zh)===heardKey):null;
@@ -635,7 +675,7 @@ async function mount(){
   if(grammarExit.parentElement!==q('.pgc-status').parentElement)q('.pgc-status').after(grammarExit);
   if(narration.details.parentElement!==grammarExit.parentElement)grammarExit.before(narration.details);
   narration.setTopic(snap.grammarPractice?.id);
-  grammarExit.hidden=!snap.grammarPractice;
+  grammarExit.hidden=scene==='travel'||!snap.grammarPractice;
   if(writeMain){
    const replay=!!pilot.canRestartLesson?.();
    const label=replay?'Пройти заново':'Ответить текстом';
