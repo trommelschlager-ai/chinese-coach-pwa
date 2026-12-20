@@ -1,10 +1,11 @@
+import {travelReply,travelText,isTravelVoiceAnswer,isTravelSpecificAttempt,travelEndSilenceMs} from './panda-travel-voice-v1.mjs?v=1';
 import {grammarPilotRequest,openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=grammar-market-v1';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs?v=student-context-v1';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {voiceClarification,cleanLocalReply,requestsRepeat,wellbeingMood,resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=adaptive-noise-v1';
-import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=adaptive-noise-v1';
+import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=travel-speech-v1';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=grammar-call-v1';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
@@ -659,22 +660,26 @@ function promptTravelGrammar(tip='',autoplay=true){
  say({...travelPrompt,ru:travelPrompt.ru+(tip?' '+tip:'')},autoplay);
 }
 function submitTravelGrammar(input){
- const text=input.normalize('NFKC').replace(/[\s\p{P}]/gu,'');
- const body=text.startsWith('去过我去过')?text.slice(2)
-  :/^没有(?:我)?没(?:有)?去过/u.test(text)?text.slice(2):text;
- const match=/^(我)?(没(?:有)?)?去过(上海)?$/u.exec(body);
+ const text=travelText(input),match=travelReply(input);
  if(!match){
   const tip=/没(?:有)?去(?!过)/u.test(text)
    ?'没去上海 значит «не ездил в Шанхай» в конкретной ситуации. Чтобы сказать «никогда не бывал», добавь 过: 我没去过上海。'
    :'Здесь вопрос про опыт. Ответь 去过 или 没去过. Можно добавить 我 и 上海.';
   learner(input,null);note(tip);promptTravelGrammar(tip,false);return;
  }
- const [,subject,negative,city]=match;
- const pinyin=((subject?'Wǒ ':'')+(negative?(negative==='没有'?'méiyǒu ':'méi '):'')+'qù guo'+(city?' Shànghǎi':'')).replace(/^./u,x=>x.toUpperCase())+'.';
- const ru=negative?'Нет, я не бывал в Шанхае.':'Да, я бывал в Шанхае.';
- learner(input,{known:true,pinyin,translation:ru,toneVerified:false,kind:'grammar-dialogue'});
+ const ru=match.negative?'Нет, я не бывал в Шанхае.':'Да, я бывал в Шанхае.';
+ learner(input,{known:true,pinyin:match.pinyin,translation:ru,toneVerified:false,kind:'grammar-dialogue'});
  if(callPilot)grammarDialogue.finished=true;else stopGrammarDialogue(false);
- note('');say({hanzi:'很好！',pinyin:'Hěn hǎo!',ru:ru+' Здесь 去过 говорит об опыте. Урок завершён.'});
+ note('');say({hanzi:'很好！',pinyin:'Hěn hǎo!',ru:ru+(match.short?' Полный вариант: 我没去过上海。':' Здесь 去过 говорит об опыте.')+' Урок завершён.'});
+}
+function holdTravelVoiceDraft(raw,alternative=''){
+ const heard=String(raw||'').trim().slice(0,160),next=String(alternative||'').trim().slice(0,160);
+ callSpeechLast=heard;
+ const draft=next&&isTravelVoiceAnswer(next)?next:heard;
+ callSpeechDraft=draft?{id:++callSpeechDraftId,text:draft,kind:'travel',allowConfirm:isTravelVoiceAnswer(draft)}:null;
+ state.confidence=null;
+ state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text:heard,original:heard,confidence:null,contentVerified:false,toneVerified:false};
+ note(draft?'Не уверена, что расслышала правильно. Проверь текст, исправь его или попробуй сказать ещё раз.':'Не расслышала слова. Попробуй сказать ещё раз или введи ответ текстом.');
 }
 function submitGrammarDialogue(input){
  if(/^(?:стоп|выйти|结束)[.!。！]*$/iu.test(input)){
@@ -1322,7 +1327,8 @@ async function startLocalCallVoice(auto=false,handsFree=false){
  cancelFollowup();stopAudio();stopRecognition();callSpeechDraft=null;reserveAction=false;
  if(!sharedStream)callTone?.unavailable('recognition-only');
  hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
- const session={ready:false,startedAt:0,capture:recordBeginnerReserve({sharedStream,sharedContext:sharedStream?heldMic.context:null,voiceFloor:sharedStream&&androidCall ? .003 : .007,autoStop:auto||handsFree,endSilenceMs:lessonQuestion()?.hanzi==='你在哪里工作？'?1700:(auto||handsFree?1100:1400)})};localCallTask=session;
+ const travelVoice=grammarDialogue?.id==='experience';
+ const session={ready:false,startedAt:0,capture:recordBeginnerReserve({sharedStream,sharedContext:sharedStream?heldMic.context:null,voiceFloor:sharedStream&&androidCall ? .003 : .007,autoStop:auto||handsFree,endSilenceMs:travelVoice?travelEndSilenceMs:lessonQuestion()?.hanzi==='你在哪里工作？'?1700:(auto||handsFree?1100:1400)})};localCallTask=session;
  const wasWarm=reserveLoaded;
  const model=auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;return true;},()=>false):Promise.resolve(true);
  try{
@@ -1341,18 +1347,28 @@ async function startLocalCallVoice(auto=false,handsFree=false){
   note(sharedStream&&!reserveLoaded?'Фраза записана. Загружаю распознавание…':'Распознаю фразу…');
   const refineVoice=sharedStream&&!grammarDialogue?callTone?.previewRecording?.(blob):null;
   if(!refineVoice&&auto&&!wasWarm&&blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});
-   let text='',failure,clarify='';
+   let text='',failure,clarify='',secondTravel='';
    const question=openWithoutConfirm&&!callIntro&&!grammarDialogue?lessonQuestion():null;
-   const review=question?async(first,recheck)=>{
+   const review=travelVoice?async(first,recheck)=>{
+    if(localCallTask!==session)return '';
+    if(!isTravelVoiceAnswer(first)&&!isTravelSpecificAttempt(first)){
+     try{secondTravel=await recheck();}catch{}
+    }
+    return first;
+   }:question?async(first,recheck)=>{
     if(localCallTask!==session)return '';
     clarify=await voiceClarification(question,first,recheck);
     return first;
    }:null;
    try{
-    ({text,failure}=await localSpeechResult(model,()=>transcribeBeginnerReserve(blob,review),()=>localCallTask===session,!!sharedStream));
+    ({text,failure}=await localSpeechResult(model,()=>transcribeBeginnerReserve(blob,review,{recheckEmpty:travelVoice}),()=>localCallTask===session,!!sharedStream));
    }catch{failure='failed';}
    if(localCallTask!==session)return;
    localCallTask=null;
+   if(travelVoice&&!failure&&!isTravelVoiceAnswer(text)&&!isTravelSpecificAttempt(text)){
+    if(blob?.size)callTone?.fromRecording(blob,text);
+    holdTravelVoiceDraft(text,secondTravel);return;
+   }
    if(!text){
     if(sharedStream&&micAlive(heldMic)){
      callSpeechLast='';
@@ -1512,7 +1528,7 @@ async function startRecognition(skipTone=false,handsFree=false){
  r.onspeechend=()=>{
   if(!valid()||heard)return;
   heardSpeech=true;note('⏳ Речь закончилась. Распознаю китайскую фразу…');clearTimeout(speechEndTimer);
-  speechEndTimer=setTimeout(()=>{if(valid()&&!heard){if(callPilot)finalizeSpeech();else try{r.stop()}catch{fail('Не удалось завершить распознавание. Попробуй написать фразу или повтори ещё раз.')}}},androidCall?1200:noviceCall?1050:callPilot?650:1100);
+  speechEndTimer=setTimeout(()=>{if(valid()&&!heard){if(callPilot)finalizeSpeech();else try{r.stop()}catch{fail('Не удалось завершить распознавание. Попробуй написать фразу или повтори ещё раз.')}}},grammarDialogue?.id==='experience'?travelEndSilenceMs:androidCall?1200:noviceCall?1050:callPilot?650:1100);
  };
  r.onresult=e=>{
   if(!valid())return;
@@ -1557,6 +1573,10 @@ async function startRecognition(skipTone=false,handsFree=false){
    state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence,contentVerified:false,toneVerified:false};
    note('Распознано неуверенно: '+selected.original+(selected.recovered?' → возможно, '+text:'')+'. Проверь текст и нажми ➤ или повтори через 🎙.');
    $('message').focus();return;
+  }
+  if(callPilot&&grammarDialogue?.id==='experience'&&!isTravelVoiceAnswer(text)&&!isTravelSpecificAttempt(text)){
+   const alternative=Array.from(result||[]).slice(1).map(a=>a?.transcript).find(isTravelVoiceAnswer);
+   holdTravelVoiceDraft(text,alternative);return;
   }
   if(callPilot){callSpeechLast=String(text).slice(0,160);if(openWithoutConfirm&&/\p{Script=Han}/u.test(text))voiceTurn++;}
   state.confidence=confidence;

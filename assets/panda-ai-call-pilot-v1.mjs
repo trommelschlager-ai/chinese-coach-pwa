@@ -177,12 +177,13 @@ async function mount(){
     }
     refresh();return;
    }
+   if(p?.speechDraft?.()?.kind==='travel'){pauseListening();editVoice.click();refresh();return;}
    pauseListening();focusCallComposer(q('.pgc-text'));refresh();
   };
  }
 
  if(standardCourse)root.dataset.fixedToneDock='true';
- if(!standardCourse)responseTools.append(draftRow);
+ responseTools.append(draftRow);
  const handsFreeButton=document.createElement('button');handsFreeButton.type='button';handsFreeButton.className='pgc-hands-free';handsFreeButton.hidden=true;handsFreeButton.setAttribute('aria-pressed','false');
  if(standardCourse)responseTools.append(handsFreeButton);
  const grammarButton=document.createElement('button'),referenceButton=document.createElement('button');
@@ -333,6 +334,7 @@ async function mount(){
  #pg-classic-call .pgc-response-toolbar .pgc-voice-confirm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  #pg-classic-call[data-first-lesson-tone-pilot] .pgc-unified-response .pgc-tone-summary{width:100%!important;margin:0!important;padding:2px!important;border:0!important;background:transparent!important}
  #pg-classic-call[data-first-lesson-tone-pilot] .pgc-unified-response:has(.pgc-voice-draft-actions:not([hidden])) .pgc-voice-transcript{display:none!important}
+ #pg-classic-call[data-grammar-scene="travel"] .pgc-unified-response:has(.pgc-voice-draft-actions:not([hidden])) .pgc-voice-transcript:not(:empty){display:block!important}
  #pg-classic-call .pgc-unified-response > :is(.pgc-status,.pgc-feedback,.pgc-voice-transcript):empty{display:none!important}
  `;
  document.head.append(draftCss);
@@ -645,7 +647,12 @@ async function mount(){
   if(voice.textContent!==heardLine)voice.textContent=heardLine;
   const localNotice=!pilot.holdingMic?.()&&!pilot.voiceHelp?.()&&pilot.localVoiceFromTap?.()&&!snap.active&&!cs.voiceBusy?'Запись для тонов и распознавания обрабатывается на телефоне.':'', statusText=localNotice|| (tonePilot?(snap.status||'').replace(/Тоны (?:произношения |по тексту )?не оценивались\.?/g,'').trim():snap.status||'');if(q('.pgc-status').textContent!==statusText)q('.pgc-status').textContent=statusText;if(q('.pgc-feedback').textContent!==(snap.feedback||''))q('.pgc-feedback').textContent=snap.feedback||'';
   const draft=pilot.speechDraft?.(),details=q('.pgc-text');
-  draftRow.hidden=standardCourse||!draft?.text||snap.active;
+  const toolbar=q('.pgc-response-toolbar');
+  if(toolbar&&draftRow.parentElement!==toolbar)toolbar.append(draftRow);
+  const travelDraft=draft?.kind==='travel';
+  draftRow.hidden=(standardCourse&&!travelDraft)||!draft?.text||snap.active;
+  confirmVoice.hidden=!!(travelDraft&&!draft?.allowConfirm);
+  editVoice.textContent=travelDraft?'Исправить текст':'Изменить';
   if(draft?.text&&draft.id!==draftSeen&&!snap.active){
    draftSeen=draft.id;confirmVoice.textContent='Подтвердить '+draft.text;
 

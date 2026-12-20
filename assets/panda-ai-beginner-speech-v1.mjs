@@ -58,7 +58,7 @@ export function prepareQuietSpeech(samples,rate){
  return clip;
 }
 
-export async function transcribeBeginnerReserve(blob,review=null){
+export async function transcribeBeginnerReserve(blob,review=null,{recheckEmpty=false}={}){
  if(!engine||!blob?.size)return '';
  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!X)throw Error('offline-audio-unavailable');
  const decoded=await new X(1,1,16000).decodeAudioData(await blob.arrayBuffer());
@@ -67,7 +67,7 @@ export async function transcribeBeginnerReserve(blob,review=null){
  if(!samples)return '';
  const result=await engine.transcribeLocalChinese(samples,decoded.sampleRate);
  const first=localTranscript(result.text);
- if(!review||!first)return first;
+ if(!review||(!first&&!recheckEmpty))return first;
  return review(first,async()=>{
   // Preserve every sample and the original speed. Only vary the silence at the edges.
   const padded=new Float32Array(samples.length+Math.round(decoded.sampleRate*.51));
