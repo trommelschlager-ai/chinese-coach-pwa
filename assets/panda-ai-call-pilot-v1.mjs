@@ -13,7 +13,8 @@ import {applyApprovedCallLayout,focusCallComposer} from './panda-ai-call-referen
 const params=new URLSearchParams(location.search);
 const route=resolveLessonCall(location.search);
 const scene=params.get('scene');
-const sceneTitle=scene==='market'?'На рынке':scene==='family'?'Знакомство: семья':scene==='travel'?'Разговор о поездках':null;
+const recipientLesson=scene==='family'&&params.get('lessonFlow')==='family';
+const sceneTitle=scene==='market'?'На рынке':scene==='family'?(recipientLesson?'Семья: кому ты звонишь?':'Знакомство: семья'):scene==='travel'?'Разговор о поездках':null;
 const hsk2=route?.level===2;
 const hsk1=route?.level===1;
 const guidedHsk1Questions=hsk1&&route.kind==='guided'?lessonCallQuestions(route):[];
@@ -39,7 +40,8 @@ function selectLessonVoiceEvidence(result,heard,learnerGuide,promptGuide){
 async function mount(){
  const art='./assets/panda-ai-call-art-20261203/';
  const fullTravel=scene==='travel'&&params.get('lessonFlow')==='travel';
- const back=fullTravel?'./panda-grammar-travel.html?step=practice':sceneTitle?'./panda-grammar-lessons.html':route.back;
+ const fullScenario=(scene==='family'||scene==='market')&&params.get('lessonFlow')===scene;
+ const back=fullScenario?'./panda-grammar-'+scene+'.html?step=practice':fullTravel?'./panda-grammar-travel.html?step=practice':sceneTitle?'./panda-grammar-lessons.html':route.back;
  const embedded=params.get('embed')==='go-lesson-step'&&window.parent!==window;
  const manualEntry=embedded&&hsk2&&(params.get('from')==='hsk2-about-me'||params.get('entry')==='hsk2-sequential')&&params.get('start')==='manual';
  const root=document.createElement('section');root.id='pg-classic-call';root.dataset.phase='incoming';root.dataset.tonePilot=String(tonePilot);
@@ -52,7 +54,7 @@ async function mount(){
  <div class="pgc-incoming"><img class="pgc-hero" src="${art}incoming-hero.webp" alt="Розовая панда в наушниках"><div class="pgc-incoming-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-3-2 2a13 13 0 0 1-6-6l2-2-3-5Z"/></svg></div><h1>Panda AI звонит…</h1><p>Входящий звонок</p><p class="pgc-ready" role="status">Подключаю тренажёр…</p><button class="pgc-enable-ring" type="button" hidden disabled aria-hidden="true"></button><p class="pgc-ring-status" role="status" hidden></p>
  <div class="pgc-calls"><button type="button" class="pgc-round pgc-decline"><img src="${art}decline.webp" alt=""><span>Отклонить</span></button><button type="button" class="pgc-round pgc-answer" disabled><img src="${art}answer.webp" alt=""><span>Ответить</span></button></div></div>
  <div class="pgc-active" hidden>
- <div class="pgc-badges"><b>HSK${hsk2?2:1}</b><span>Урок ${route.lesson} · ${route.title}</span></div>
+ <div class="pgc-badges"><b>${recipientLesson?'PANDA GO':'HSK'+(hsk2?2:1)}</b><span>${recipientLesson?'Семья · 给':'Урок '+route.lesson+' · '+route.title}</span></div>
  <div class="pgc-timer"><span aria-hidden="true">🎙</span><time>00:00</time></div><div class="pgc-phase" role="status">Панда готова</div>
  <img class="pgc-hero" src="${art}incoming-hero.webp" alt="Та же панда, что на экране входящего звонка">
  <div class="pgc-question" aria-live="polite" aria-atomic="true"><strong lang="zh-CN" class="pgc-zh"></strong><span class="pgc-py"></span><span class="pgc-ru"></span><small class="pgc-missing" hidden>Для этой фразы пока нет MP3</small></div>

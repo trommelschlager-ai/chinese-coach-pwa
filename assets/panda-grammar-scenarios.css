@@ -1,0 +1,21 @@
+.grammar-scenario-page .travel-cover-art{object-position:center}
+.grammar-scenario-page .travel-cover h1{flex-wrap:wrap;font-size:clamp(2.05rem,8.5vw,3.45rem)}
+.grammar-scenario-page .travel-cover h1 span{white-space:nowrap}
+.grammar-scenario-page .travel-cover-start{justify-content:center}
+.grammar-scenario-page [data-feedback-box]:empty{display:none}
+.grammar-scenario-page [data-feedback-box]{min-height:0}
+.grammar-scenario-page .travel-ticket:first-child{background:#c6d8ff}
+.grammar-scenario-page .travel-scene{object-position:center}
+@media(max-height:675px){
+ .grammar-scenario-page .travel-scene{height:clamp(70px,17svh,115px)}
+ .grammar-scenario-page .choices button{min-height:36px}
+ .grammar-scenario-page .travel-lesson [data-stage="rule"] .example{margin-block:2px}
+}
+
+.family-recipient-page .travel-lesson .track{grid-template-columns:repeat(4,minmax(0,1fr))}
+.family-recipient-page .travel-lesson .track::after{content:"01 / 04"}
+.family-recipient-page .travel-lesson:has([data-indicator="rule"][aria-current]) .track::after{content:"02 / 04"}
+.family-recipient-page .travel-lesson:has([data-indicator="writing"][aria-current]) .track::after{content:"03 / 04"}
+.family-recipient-page .travel-lesson:has([data-indicator="practice"][aria-current]) .track::after{content:"04 / 04"}
+
+.family-recipient-page .travel-lesson .moves a.secondary{display:grid;place-items:center;text-decoration:none;border-radius:13px;padding:8px 12px;color:inherit;border:1px solid #7395be}

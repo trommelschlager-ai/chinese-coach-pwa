@@ -156,6 +156,8 @@ const APPROVED_HSK2=Object.freeze({
   "你喜欢什么颜色": "./assets/hsk2-lesson8-voice/l8_20.mp3",
   "我喜欢红色": "./assets/hsk2-lesson8-voice/l8_21.mp3",
   "我喜欢蓝色": "./assets/hsk2-lesson8-voice/l8_22.mp3",
+  "你给谁打电话": "./assets/panda-family-recipient-question.mp3",
+  "好看吗": "./assets/panda-grammar-market-short-question.mp3",
   "这件衣服怎么样": "./assets/hsk2-lesson8-voice/l8_23.mp3",
   "很好看": "./assets/hsk2-lesson8-voice/l8_24.mp3",
   "身体": "./assets/hsk2-lesson9-voice/l9_01.mp3",

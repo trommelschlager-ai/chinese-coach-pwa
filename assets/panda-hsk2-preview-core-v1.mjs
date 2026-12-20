@@ -1,3 +1,4 @@
+import {familyRecipientReply} from './panda-family-recipient.mjs?v=1';
 import {travelReply,travelText,isTravelVoiceAnswer,isTravelSpecificAttempt,travelEndSilenceMs} from './panda-travel-voice-v1.mjs?v=1';
 import {grammarPilotRequest,openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=grammar-market-v1';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
@@ -16,7 +17,7 @@ import {clarificationLine} from './panda-clarification-map-v504.mjs?v=505';
 import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v=409';
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
-import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
+import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=family-recipient';
 import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?grammar=1&v=voiced-gaps-v1';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=hsk1-tone-bank-dec16';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
@@ -588,7 +589,7 @@ const familyGrammarTurns=[
 ];
 let grammarDialogue=null;
 function grammarDialogueAvailable(id){
- return (id==='hsk1-have'||id==='both'||id==='experience')&&!state.dayMode&&entry.kind!=='scenario'&&(!callPilot||(callConnected&&!callIntro));
+ return (id==='hsk1-have'||id==='family-recipient'||id==='both'||id==='experience')&&!state.dayMode&&entry.kind!=='scenario'&&(!callPilot||(callConnected&&!callIntro));
 }
 function promptGrammarDialogue(extra=''){
  const q=familyGrammarTurns[grammarDialogue.step];
@@ -602,6 +603,7 @@ function startGrammarDialogue(id){
  grammarDialogue={id,step:0,previous:state.display,status:$('status').textContent,finished:false};
  if(id==='both'&&callPilot){note('На рынке · Опиши вещь двумя качествами.');promptBothGrammar('Опиши её двумя качествами.');}
  else if(id==='both')promptBothGrammar('Чтобы назвать два качества одной вещи, поставь 又 перед каждым: 又便宜又好看 — и недорогая, и красивая. Теперь опиши одежду двумя качествами. Ответь голосом или текстом.');
+ else if(id==='family-recipient'){note('Семья · Кому ты звонишь?');promptFamilyRecipient();}
  else if(id==='experience'){note('Разговор о поездках');promptTravelGrammar();}
  else promptGrammarDialogue('Ответь голосом или текстом. Чтобы выйти, напиши «Стоп».');
  window.dispatchEvent(new CustomEvent('panda-grammar-dialogue-start'));
@@ -620,6 +622,10 @@ const clothingQualities={
  舒服:['shūfu','удобная'],轻:['qīng','лёгкая'],暖和:['nuǎnhuo','тёплая'],漂亮:['piàoliang','красивая'],
 };
 function promptBothGrammar(instruction='',autoplay=true){
+ if(callPilot&&dayParams.get('scene')==='market'&&dayParams.get('lessonFlow')==='market'){
+  say({hanzi:'好看吗？',pinyin:'Hǎokàn ma?',ru:'Красиво смотрится?'+(instruction?' '+instruction:'')},autoplay);
+  return;
+ }
  say({hanzi:'这件衣服怎么样？',pinyin:'Zhè jiàn yīfu zěnmeyàng?',ru:'Как тебе эта одежда?'+(instruction?' '+instruction:'')},autoplay);
 }
 function submitBothGrammar(input){
@@ -685,12 +691,26 @@ function holdTravelVoiceDraft(raw,alternative=''){
  state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text:heard,original:heard,confidence:null,contentVerified:false,toneVerified:false};
  note(draft?'Не уверена, что расслышала правильно. Проверь текст, исправь его или попробуй сказать ещё раз.':'Не расслышала слова. Попробуй сказать ещё раз или введи ответ текстом.');
 }
+function promptFamilyRecipient(){
+ say({hanzi:'你给谁打电话？',pinyin:'Nǐ gěi shéi dǎ diànhuà?',ru:'Кому ты звонишь?'});
+}
+function submitFamilyRecipient(input){
+ const answer=familyRecipientReply(input);
+ learner(input,answer);
+ if(!answer){
+  note(/^我?打电话给/u.test(input.trim())?'Так тоже говорят. А теперь попробуй форму из урока: 我给妈妈打电话。':'Попробуй так: 我给妈妈打电话。 Вместо 妈妈 можно сказать 爸爸、哥哥 или 姐姐。');
+  return;
+ }
+ grammarDialogue.finished=true;
+ say({hanzi:'很好！',pinyin:'Hěn hǎo!',ru:'Отлично! Ты поставил 给 перед тем, кому звонишь.'});
+}
 function submitGrammarDialogue(input){
  if(/^(?:стоп|выйти|结束)[.!。！]*$/iu.test(input)){
   stopGrammarDialogue();if(!callPilot)note('Тренировка завершена. Можно вернуться к чату.');return;
  }
  if(requestsRepeat(input)){play();return;}
  if(grammarDialogue.finished)return;
+ if(grammarDialogue.id==='family-recipient'){submitFamilyRecipient(input);return;}
  if(grammarDialogue.id==='both'){submitBothGrammar(input);return;}
  if(grammarDialogue.id==='experience'){submitTravelGrammar(input);return;}
  const q=familyGrammarTurns[grammarDialogue.step];
@@ -1776,7 +1796,7 @@ window.PandaApprovedBridge337={
  if(callConnected)return;
  callConnected=true;callSpeechLast='';
  const scene=dayParams.get('scene');
- const drill=scene==='market'?'both':scene==='family'?'hsk1-have':scene==='travel'?'experience':null;
+ const drill=scene==='market'?'both':scene==='family'?(dayParams.get('lessonFlow')==='family'?'family-recipient':'hsk1-have'):scene==='travel'?'experience':null;
  // Warm the downloaded recognizer for direct grammar lessons too. This does
  // not open the microphone; recording still waits for the learner's action.
  if(singleBrowserMic&&callTone?.isEnabled()){
