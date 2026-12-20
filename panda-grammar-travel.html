@@ -31,43 +31,83 @@ summary{cursor:pointer;color:#f1cc91}
 [data-stage="rule"] .grammar-focus{color:#7ee7d5;font-size:1.42em;font-weight:800;line-height:1.12}
 .result{font-size:.9rem;color:#f6d9ab;margin:7px 0;min-height:1.35em}
 .note{color:#c2cede;font-size:.88rem}
+
+.travel-cover{isolation:isolate;position:relative;min-height:100vh;min-height:100svh;max-width:560px;margin:auto;background:#061735;color:#f7faff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:max(17px,env(safe-area-inset-top)) clamp(17px,6.1vw,34px) max(20px,env(safe-area-inset-bottom));border:0;overflow:hidden}
+.travel-cover-art,.travel-cover::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:54% 47%;z-index:-2}
+.travel-cover::after{content:"";z-index:-1;background:linear-gradient(180deg,rgba(5,14,38,.43),transparent 23%,transparent 58%,rgba(4,16,42,.42) 73%,rgba(4,16,42,.84) 100%)}
+.travel-cover-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.81rem;font-weight:850;letter-spacing:.06em}
+.travel-cover-top a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#f3f8ff;min-height:44px}
+.travel-cover-back{display:grid;place-items:center;width:34px;height:34px;background:#102242;border:1px solid #7897ba;border-radius:11px;font-size:1.3rem}
+.travel-cover-tag{padding:4px 8px;border:1px solid #7d99be;background:#102242;border-radius:99px;color:#e3efff;font-size:.62rem;letter-spacing:.05em;white-space:nowrap}
+.travel-cover-copy{grid-row:3;padding-top:8px}
+.travel-cover-place{color:#ffd8a2;font-size:.65rem;letter-spacing:.22em;font-weight:850;margin:0 0 2px}
+.travel-cover h1{margin:0;display:flex;align-items:center;gap:.22em;font-size:clamp(2.35rem,9.7vw,4rem);line-height:1.07;letter-spacing:-.06em;text-shadow:0 2px 14px #061735}
+.travel-cover h1 span{color:#a2dbff;background:#12345e;border:1px solid #71bae9;border-radius:.36em;font-size:.58em;letter-spacing:0;line-height:1.28;padding:0 .26em}
+.travel-cover-desc{font-size:clamp(.87rem,3.75vw,1.16rem);margin:6px 0 12px;color:#f2f7ff}
+.travel-cover-steps{font-size:clamp(.67rem,3vw,.84rem);margin:0 0 14px;color:#d8e7ff;font-weight:720}
+.travel-cover .travel-cover-start{width:100%;min-height:49px;display:flex;align-items:center;justify-content:space-between;background:#4697ff;border-color:#8dc4ff;border-radius:15px;color:#061a37;padding:8px 16px;font-weight:850;box-shadow:0 5px 21px #07244170}
+.travel-cover-start:active{transform:scale(.99)}
+@media(max-height:590px){.travel-cover-desc{margin-bottom:7px}.travel-cover-steps{margin-bottom:8px}.travel-cover{padding-bottom:max(13px,env(safe-area-inset-bottom))}}
 </style>
+<link rel="stylesheet" href="./assets/panda-travel-lesson-v2.css?v=type3">
+<link rel="stylesheet" href="./assets/panda-travel-cinema-v1.css?v=blue-panels1">
 </head>
 <body>
-<main>
-<header><a href="./panda-grammar-lessons.html">Все уроки</a><h1>Поездки</h1><p>HSK 2 · Как рассказать о своём опыте</p></header>
-<ol class="track" aria-label="Этапы урока"><li aria-current="step" data-indicator="listen">1. Диалог</li><li data-indicator="rule">2. Разбор</li><li data-indicator="practice">3. Разговор</li></ol>
+<section class="travel-cover" data-travel-cover aria-labelledby="travel-cover-title" hidden>
+<img class="travel-cover-art" src="./assets/panda-travel-shanghai-cover-v1.webp" width="941" height="1672" alt="" fetchpriority="high">
+<div class="travel-cover-top"><a href="./panda-grammar-lessons.html" aria-label="Все уроки Panda Go"><span class="travel-cover-back" aria-hidden="true">‹</span>PANDA GO</a><span class="travel-cover-tag">ГРАММАТИКА</span></div>
+<div class="travel-cover-copy">
+<p class="travel-cover-place">ШАНХАЙ</p>
+<h1 id="travel-cover-title">Поездки <span lang="zh-CN">过</span></h1>
+<p class="travel-cover-desc">Расскажи, где ты уже бывал</p>
+<p class="travel-cover-steps">Послушай · Разбери · Ответь Панде</p>
+<button class="travel-cover-start" data-begin-travel type="button">Начать урок <span aria-hidden="true">→</span></button>
+</div>
+</section>
+<main class="travel-lesson">
+<header><a href="./panda-grammar-lessons.html" aria-label="Все уроки Panda Go"><span aria-hidden="true">‹</span> PANDA GO</a><h1>Поездки</h1></header>
+<ol class="track" aria-label="Этапы урока"><li aria-current="step" data-indicator="listen">Диалог</li><li data-indicator="rule">Разбор</li><li data-indicator="practice">Разговор</li></ol>
 <section data-stage="listen">
+<img class="travel-scene city-scene" src="./assets/panda-travel-dialogue-window.webp" alt="Вечерний Шанхай за окном поезда" width="850" height="345">
 <h2 tabindex="-1">О чём её спросили?</h2>
-<p>Двое знакомых обсуждают поездки. Послушай обе реплики и выбери смысл вопроса.</p>
-<button type="button" data-play-dialogue>Послушать диалог</button><div class="result" role="status" data-audio-note></div>
+<p>Послушай диалог и выбери смысл.</p>
+<button class="listen-play" type="button" data-play-dialogue>Послушать диалог</button><div class="result" role="status" data-audio-note></div>
 <div class="choices" aria-label="Смысл вопроса"><button type="button" data-answer="when" aria-pressed="false">Когда она поедет в Шанхай?</button><button type="button" data-answer="experience" aria-pressed="false">Бывала ли она в Шанхае?</button></div>
 <p class="result" role="status" data-listen-feedback></p>
-<details><summary>Текст и перевод диалога</summary>
+<button class="travel-sheet-trigger" type="button" data-open-travel-sheet="dialogue" aria-label="Текст и перевод" aria-haspopup="dialog">Текст и перевод</button>
+<dialog class="travel-sheet" data-travel-sheet="dialogue" aria-labelledby="travel-dialogue-title"><h3 id="travel-dialogue-title">Текст и перевод диалога</h3>
 <p class="example"><strong lang="zh-CN">你去过上海吗？</strong><span lang="zh-Latn">Nǐ qù guo Shànghǎi ma?</span><span>Ты бывала в Шанхае?</span></p>
 <p class="example"><strong lang="zh-CN">去过，我去过上海。</strong><span lang="zh-Latn">Qù guo, wǒ qù guo Shànghǎi.</span><span>Да, я бывала в Шанхае.</span></p>
-</details>
+<button type="button" data-close-travel-sheet>Закрыть</button></dialog>
 <div class="moves"><button class="primary" type="button" data-go="rule">К разбору</button></div>
 </section>
 <section data-stage="rule" hidden>
-<h2 tabindex="-1">Съездил или уже бывал?</h2>
-<p>Если важен <strong>один случившийся эпизод</strong>, здесь подойдёт <strong lang="zh-CN">去了</strong>. Если спрашиваешь, <strong>был ли такой опыт вообще</strong>, используй <strong class="grammar-focus" lang="zh-CN">去过</strong>.</p>
+<h2 tabindex="-1">Съездил или бывал?</h2>
+<p>Сравни две фразы про Шанхай.</p>
+<div class="travel-tickets">
+<div class="travel-ticket"><small>Конкретная поездка</small><strong lang="zh-CN">去了</strong><span>съездил</span></div>
+<div class="travel-ticket"><small>Опыт</small><strong lang="zh-CN">去过</strong><span>уже бывал</span></div>
+</div>
+<div class="examples">
 <div class="example"><strong lang="zh-CN">我昨天去了上海。</strong><span lang="zh-Latn">Wǒ zuótiān qù le Shànghǎi.</span><span>Вчера я съездил в Шанхай.</span></div>
 <div class="example"><strong lang="zh-CN">我<span class="grammar-focus">去过</span>上海。</strong><span lang="zh-Latn">Wǒ qù guo Shànghǎi.</span><span>Я бывал в Шанхае.</span></div>
-<button type="button" hidden data-human-recording data-src="">Послушать объяснение</button>
-<p>Что подойдёт, если ты рассказываешь именно о вчерашней поездке?</p>
+</div><button type="button" hidden data-human-recording data-src="">Послушать объяснение</button>
+<p>Как сказать «съездил вчера»?</p>
 <div class="choices" aria-label="Выбор конструкции"><button type="button" data-answer="event" aria-pressed="false" lang="zh-CN">我昨天去了上海。</button><button type="button" data-answer="habit" aria-pressed="false" lang="zh-CN">我去过上海。</button></div>
 <p class="result" role="status" data-rule-feedback></p>
 <div class="moves"><button class="secondary" type="button" data-go="listen">К диалогу</button><button class="primary" type="button" data-go="practice">К разговору</button></div>
 </section>
 <section data-stage="practice" hidden>
-<h2 tabindex="-1">Теперь про тебя</h2>
-<p>Панда спросит, бывал ли ты в Шанхае. Ответь по-китайски о себе, голосом или текстом. Если нет, используй <strong lang="zh-CN">没去过</strong>.</p>
-<details><summary>Подсказка перед разговором</summary><p><span lang="zh-CN">去过</span> · <span lang="zh-Latn">qù guo</span> · бывал<br><span lang="zh-CN">没去过</span> · <span lang="zh-Latn">méi qù guo</span> · не бывал</p></details>
+<img class="travel-scene panda-scene" src="./assets/panda-travel-conversation-window.webp" alt="Панда с билетом в поезде" width="950" height="511">
+<div class="travel-scenario"><h2 tabindex="-1">Теперь про тебя</h2><strong lang="zh-CN">你去过上海吗？</strong><span lang="zh-Latn">Nǐ qù guo Shànghǎi ma?</span><span>Ты бывал в Шанхае?</span><button class="question-audio" type="button" data-play-question aria-label="Послушать вопрос Панды"></button></div>
+<div class="result" role="status" data-question-audio-note></div>
+<button class="travel-sheet-trigger" type="button" data-open-travel-sheet="hint" aria-label="Подсказка перед разговором" aria-haspopup="dialog">Подсказка перед разговором</button>
+<dialog class="travel-sheet" data-travel-sheet="hint" aria-labelledby="travel-hint-title"><h3 id="travel-hint-title">Как можно ответить</h3><p>Ответь Панде по-китайски, голосом или текстом.</p><p><span lang="zh-CN">去过</span> · <span lang="zh-Latn">qù guo</span> · бывал<br><span lang="zh-CN">没去过</span> · <span lang="zh-Latn">méi qù guo</span> · не бывал</p><button type="button" data-close-travel-sheet>Закрыть</button></dialog>
+<a class="travel-sheet-trigger" href="./panda-travel-tone.html">Потренировать тон 去</a>
 <div class="moves"><button class="secondary" type="button" data-go="rule">К разбору</button><a class="primary" data-start-call href="./panda-voice-pilot.html?call=1&amp;from=hsk1-course&amp;lesson=1&amp;scene=travel&amp;lessonFlow=travel">Ответить Панде</a></div>
 </section>
 <noscript><p>Чтобы переключать этапы, включи JavaScript.</p></noscript>
 </main>
-<script defer src="./assets/panda-grammar-travel-v1.js?v=1"></script>
+<script defer src="./assets/panda-grammar-travel-v1.js?v=two-voices1"></script>
 </body>
 </html>
