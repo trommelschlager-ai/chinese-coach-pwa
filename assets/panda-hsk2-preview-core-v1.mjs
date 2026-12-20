@@ -1753,10 +1753,12 @@ window.PandaApprovedBridge337={
  callConnected=true;callSpeechLast='';
  const scene=dayParams.get('scene');
  const drill=scene==='market'?'both':scene==='family'?'hsk1-have':scene==='travel'?'experience':null;
- if(drill&&grammarDialogueAvailable(drill)){startGrammarDialogue(drill);return;}
+ // Warm the downloaded recognizer for direct grammar lessons too. This does
+ // not open the microphone; recording still waits for the learner's action.
  if(singleBrowserMic&&callTone?.isEnabled()){
   void prepareBeginnerReserve().then(()=>{reserveLoaded=true;},()=>{});
  }
+ if(drill&&grammarDialogueAvailable(drill)){startGrammarDialogue(drill);return;}
  startCallIntro();
 },hangup:()=>{if(grammarDialogue)stopGrammarDialogue(false);clarificationMessage='';callSpeechLast='';releaseHeldMic();clearTimeout(introTimer);callIntro='';callTone?.reset();reserveAction=false;callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,recordTone:async (text,inline=false)=>{
  if(!callTone?.isEnabled()||!callConnected||state.active||callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended)||!callToneTarget(text))return false;
