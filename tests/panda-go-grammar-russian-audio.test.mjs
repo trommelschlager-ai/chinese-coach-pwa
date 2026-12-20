@@ -20,9 +20,20 @@ for(const [scene,key,question] of [['family','family','你有哥哥吗？'],['ma
    assert.ok(details&&!details.hidden);assert.equal(details.open,false);
    assert.equal(b.snapshot().current.hanzi,question);
    assert.equal(f.clips.some(c=>c.src.includes('/panda-grammar-ru/')),false,'no automatic narration');
-   details.querySelector('summary').click();assert.equal(details.open,true);
+   details.querySelector('summary').click();
    const button=details.querySelector('button');
-   if(scene==='travel'){assert.equal(button.hidden,true);return;}
+   if(scene==='travel'){
+    const dialog=root.querySelector('.pgc-travel-explanation');
+    assert.equal(details.open,false);
+    assert.equal(dialog.open,true);
+    assert.match(dialog.textContent,/我没去过上海/);
+    assert.equal(button.hidden,true);
+    dialog.querySelector('button').click();
+    assert.equal(dialog.open,false);
+    assert.equal(b.snapshot().current.hanzi,question);
+    return;
+   }
+   assert.equal(details.open,true);
    button.click();
    const clip=f.clips.at(-1);
    assert.ok(clip.src.endsWith('/panda-grammar-ru/'+key+'.mp3'));
