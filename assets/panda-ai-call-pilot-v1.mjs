@@ -1,3 +1,4 @@
+import {createGrammarExplanation} from './panda-grammar-russian-explanation-v1.mjs?v=1';
 import {openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=grammar-market-v1';
 import {movementThreshold,toneAdvice} from './panda-call-tone-advice.mjs';
 import {pitchPaths} from './panda-call-pitch-path.mjs?v=1';
@@ -190,6 +191,27 @@ async function mount(){
  grammarExit.type='button';grammarExit.className='pgc-tone-guide-note';grammarExit.textContent=sceneTitle?'К урокам':'Вернуться к звонку';grammarExit.hidden=true;
  grammarExit.onclick=()=>{pauseListening();if(sceneTitle){ret('back');return;}bridge()?.exitGrammarDialogue();refresh();};
  q('.pgc-status').after(grammarExit);
+ const narration=createGrammarExplanation({beforePlay:()=>{pauseListening();bridge()?.callPilot?.pause();closeComposer();}});
+ const narrationStyle=document.createElement('style');
+ narrationStyle.textContent=`
+  #pg-classic-call .pgc-grammar-explanation[hidden]{display:none!important}
+  #pg-classic-call .pgc-grammar-explanation{order:-3;margin:4px 1px;background:#172639;color:#f7ead5;border:1px solid #6c5b42;border-radius:10px;text-align:left;font:13px/1.35 system-ui;min-width:0}
+  #pg-classic-call .pgc-grammar-explanation summary{cursor:pointer;padding:7px 9px;color:#f9d99e;font-weight:650}
+  #pg-classic-call .pgc-grammar-explanation-body{padding:0 9px 8px}
+  #pg-classic-call .pgc-grammar-explanation-body p{margin:4px 0 6px}
+  #pg-classic-call .pgc-grammar-example{display:grid;gap:1px}
+  #pg-classic-call .pgc-grammar-example span{color:#e3eaf5}
+  #pg-classic-call .pgc-grammar-explanation-body button{display:block;min-height:34px;border:1px solid #a58353;border-radius:8px;padding:4px 8px;background:#253951;color:#fff3dc;font:inherit}
+  #pg-classic-call .pgc-grammar-explanation-body small{display:block;color:#ffc997}
+ `;
+ root.append(narrationStyle);grammarExit.before(narration.details);
+ root.addEventListener('click',event=>{
+  if(event.target.closest?.('button, summary')&&!narration.details.contains(event.target))narration.stop();
+ },true);
+ root.addEventListener('submit',narration.stop,true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)narration.stop();});
+ window.addEventListener('pagehide',narration.stop,{once:true});
+
  const prepareGrammarMenu=()=>{
   const b=bridge(),p=b?.callPilot;
   if(!p?.snapshot().connected||p.intro?.()==='greeting'||p.intro?.()==='transition')return null;
@@ -579,6 +601,8 @@ async function mount(){
   }
   const snap=b.snapshot(),cs=pilot.snapshot();
   if(grammarExit.parentElement!==q('.pgc-status').parentElement)q('.pgc-status').after(grammarExit);
+  if(narration.details.parentElement!==grammarExit.parentElement)grammarExit.before(narration.details);
+  narration.setTopic(snap.grammarPractice?.id);
   grammarExit.hidden=!snap.grammarPractice;
   if(writeMain){
    const replay=!!pilot.canRestartLesson?.();
