@@ -11,7 +11,7 @@ const explanations=Object.freeze({
   zh:'又好看又舒服。',py:'Yòu hǎokàn yòu shūfu.',ru:'И красивая, и удобная.'
  },
  experience:{
-  file:'travel',
+  file:null,
   text:'Когда говоришь об опыте, добавь 过 (guo) после глагола. Если такого опыта не было, поставь 没 (méi) перед глаголом.',
   zh:'我没去过上海。',py:'Wǒ méi qù guo Shànghǎi.',ru:'Я не бывал в Шанхае.'
  }
@@ -38,10 +38,11 @@ export function createGrammarExplanation({doc=document,beforePlay=()=>{}}={}){
   stop();id=safe;details.open=false;details.hidden=!id;
   if(!id)return;
   const entry=explanations[id];
+  button.hidden=!entry.file;
   explanation.textContent=entry.text;zh.textContent=entry.zh;py.textContent=entry.py;ru.textContent=entry.ru;
  }
  async function togglePlayback(){
-  if(!id||!details.open)return;
+  if(!id||!details.open||!explanations[id].file)return;
   if(clip){stop();return;}
   beforePlay();
   const a=new Audio(new URL('./panda-grammar-ru/'+explanations[id].file+'.mp3',import.meta.url).href);clip=a;

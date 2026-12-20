@@ -1,4 +1,4 @@
-import {createGrammarExplanation} from './panda-grammar-russian-explanation-v1.mjs?v=1';
+import {createGrammarExplanation} from './panda-grammar-russian-explanation-v1.mjs?v=2';
 import {openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=grammar-market-v1';
 import {movementThreshold,toneAdvice} from './panda-call-tone-advice.mjs';
 import {pitchPaths} from './panda-call-pitch-path.mjs?v=1';
@@ -37,7 +37,8 @@ function selectLessonVoiceEvidence(result,heard,learnerGuide,promptGuide){
 }
 async function mount(){
  const art='./assets/panda-ai-call-art-20261203/';
- const back=sceneTitle?'./panda-grammar-lessons.html':route.back;
+ const fullTravel=scene==='travel'&&params.get('lessonFlow')==='travel';
+ const back=fullTravel?'./panda-grammar-travel.html?step=practice':sceneTitle?'./panda-grammar-lessons.html':route.back;
  const embedded=params.get('embed')==='go-lesson-step'&&window.parent!==window;
  const manualEntry=embedded&&hsk2&&(params.get('from')==='hsk2-about-me'||params.get('entry')==='hsk2-sequential')&&params.get('start')==='manual';
  const root=document.createElement('section');root.id='pg-classic-call';root.dataset.phase='incoming';root.dataset.tonePilot=String(tonePilot);

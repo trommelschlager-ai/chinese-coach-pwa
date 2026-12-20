@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111d2c">
+<title>Поездки · Panda AI</title>
+<style>
+:root{color-scheme:dark;background:#101925;color:#f6eddb;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0}main{max-width:520px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
+a{color:#f0c684}header>a{font-size:.9rem}header h1{font-size:clamp(2rem,8vw,3rem);font-weight:650;letter-spacing:-.04em;line-height:1.05;margin:15px 0 4px}
+header p{margin:0;color:#c2cede;font-size:.95rem}
+.track{display:grid;grid-template-columns:repeat(3,1fr);padding:0;gap:8px;margin:23px 0 17px;list-style:none;color:#aebbd0;font-size:.78rem}
+.track li{border-top:2px solid #415066;padding:6px 0}
+.track [aria-current="step"]{color:#ffe0a7;border-color:#e5b876}
+section{border-block-start:1px solid #354154;padding-top:14px}
+h2{font-size:1.38rem;letter-spacing:-.02em;margin:0 0 6px;line-height:1.2}
+p{margin:6px 0 11px}
+button,.primary{border:1px solid #657084;border-radius:10px;color:#f6eddb;background:#1e2d40;padding:8px 12px;min-height:44px;font:inherit;text-align:left;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #f3c985;outline-offset:3px}
+button[aria-pressed=true]{border-color:#eac280;background:#34415a}
+.primary{display:inline-flex;align-items:center;border-color:#e4b575;background:#f4cf96;color:#251d12;font-weight:700;text-decoration:none}
+.secondary{background:transparent}
+.moves{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.choices{display:grid;gap:7px}.choices button{width:100%}
+details{margin:10px 0 14px;color:#deebfa;font-size:.92rem}
+summary{cursor:pointer;color:#f1cc91}
+.example{display:grid;gap:2px;border-left:2px solid #9d7b51;background:#182435;border-radius:4px 9px 9px 4px;padding:8px 12px;margin:6px 0 9px}
+.example strong{font-size:1.2rem}.example span{color:#d2deee}.example span[lang]{color:#f4cc8b}
+.result{font-size:.9rem;color:#f6d9ab;margin:7px 0;min-height:1.35em}
+.note{color:#c2cede;font-size:.88rem}
+</style>
+</head>
+<body>
+<main>
+<header><a href="./panda-grammar-lessons.html">Все уроки</a><h1>Поездки</h1><p>HSK 2 · Как рассказать о своём опыте</p></header>
+<ol class="track" aria-label="Этапы урока"><li aria-current="step" data-indicator="listen">1. Диалог</li><li data-indicator="rule">2. Разбор</li><li data-indicator="practice">3. Разговор</li></ol>
+<section data-stage="listen">
+<h2 tabindex="-1">О чём её спросили?</h2>
+<p>Двое знакомых обсуждают поездки. Послушай обе реплики и выбери смысл вопроса.</p>
+<button type="button" data-play-dialogue>Послушать диалог</button><div class="result" role="status" data-audio-note></div>
+<div class="choices" aria-label="Смысл вопроса"><button type="button" data-answer="when" aria-pressed="false">Когда она поедет в Шанхай?</button><button type="button" data-answer="experience" aria-pressed="false">Бывала ли она в Шанхае?</button></div>
+<p class="result" role="status" data-listen-feedback></p>
+<details><summary>Текст и перевод диалога</summary>
+<p class="example"><strong lang="zh-CN">你去过上海吗？</strong><span lang="zh-Latn">Nǐ qù guo Shànghǎi ma?</span><span>Ты бывала в Шанхае?</span></p>
+<p class="example"><strong lang="zh-CN">去过，我去过上海。</strong><span lang="zh-Latn">Qù guo, wǒ qù guo Shànghǎi.</span><span>Да, я бывала в Шанхае.</span></p>
+</details>
+<div class="moves"><button class="primary" type="button" data-go="rule">К разбору</button></div>
+</section>
+<section data-stage="rule" hidden>
+<h2 tabindex="-1">Съездил или уже бывал?</h2>
+<p>Если важен <strong>один случившийся эпизод</strong>, здесь подойдёт <strong lang="zh-CN">去了</strong>. Если спрашиваешь, <strong>был ли такой опыт вообще</strong>, используй <strong lang="zh-CN">去过</strong>.</p>
+<div class="example"><strong lang="zh-CN">我昨天去了上海。</strong><span lang="zh-Latn">Wǒ zuótiān qù le Shànghǎi.</span><span>Вчера я съездил в Шанхай.</span></div>
+<div class="example"><strong lang="zh-CN">我去过上海。</strong><span lang="zh-Latn">Wǒ qù guo Shànghǎi.</span><span>Я бывал в Шанхае.</span></div>
+<button type="button" hidden data-human-recording data-src="">Послушать объяснение</button>
+<p>Что подойдёт, если ты рассказываешь именно о вчерашней поездке?</p>
+<div class="choices" aria-label="Выбор конструкции"><button type="button" data-answer="event" aria-pressed="false" lang="zh-CN">我昨天去了上海。</button><button type="button" data-answer="habit" aria-pressed="false" lang="zh-CN">我去过上海。</button></div>
+<p class="result" role="status" data-rule-feedback></p>
+<div class="moves"><button class="secondary" type="button" data-go="listen">К диалогу</button><button class="primary" type="button" data-go="practice">К разговору</button></div>
+</section>
+<section data-stage="practice" hidden>
+<h2 tabindex="-1">Теперь про тебя</h2>
+<p>Панда спросит, бывал ли ты в Шанхае. Ответь по-китайски о себе, голосом или текстом. Если нет, используй <strong lang="zh-CN">没去过</strong>.</p>
+<details><summary>Подсказка перед разговором</summary><p><span lang="zh-CN">去过</span> · <span lang="zh-Latn">qù guo</span> · бывал<br><span lang="zh-CN">没去过</span> · <span lang="zh-Latn">méi qù guo</span> · не бывал</p></details>
+<div class="moves"><button class="secondary" type="button" data-go="rule">К разбору</button><a class="primary" data-start-call href="./panda-voice-pilot.html?call=1&amp;from=hsk1-course&amp;lesson=1&amp;scene=travel&amp;lessonFlow=travel">Ответить Панде</a></div>
+</section>
+<noscript><p>Чтобы переключать этапы, включи JavaScript.</p></noscript>
+</main>
+<script defer src="./assets/panda-grammar-travel-v1.js?v=1"></script>
+</body>
+</html>

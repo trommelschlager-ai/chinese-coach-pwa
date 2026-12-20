@@ -8,8 +8,9 @@ test('the start page links directly to three named grammar lessons',()=>{
  const dom=new JSDOM(fs.readFileSync(new URL('panda-grammar-lessons.html',root),'utf8'),{url:'https://panda.test/panda-grammar-lessons.html'});
  try{
   const cards=[...dom.window.document.querySelectorAll('main a[data-lesson]')];
-  assert.deepEqual(cards.map(a=>[a.dataset.lesson,new URL(a.href).searchParams.get('scene')]),[['family','family'],['market','market'],['travel','travel']]);
-  assert.ok(cards.every(a=>new URL(a.href).searchParams.get('call')==='1'));
+  assert.deepEqual(cards.map(a=>[a.dataset.lesson,new URL(a.href).searchParams.get('scene')]),[['family','family'],['market','market'],['travel',null]]);
+  assert.ok(cards.slice(0,2).every(a=>new URL(a.href).searchParams.get('call')==='1'));
+  assert.equal(new URL(cards[2].href).pathname,'/panda-grammar-travel.html');
  }finally{dom.window.close()}
 });
 for(const [scene,first,clip,good] of [

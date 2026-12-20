@@ -22,6 +22,7 @@ for(const [scene,key,question] of [['family','family','你有哥哥吗？'],['ma
    assert.equal(f.clips.some(c=>c.src.includes('/panda-grammar-ru/')),false,'no automatic narration');
    details.querySelector('summary').click();assert.equal(details.open,true);
    const button=details.querySelector('button');
+   if(scene==='travel'){assert.equal(button.hidden,true);return;}
    button.click();
    const clip=f.clips.at(-1);
    assert.ok(clip.src.endsWith('/panda-grammar-ru/'+key+'.mp3'));

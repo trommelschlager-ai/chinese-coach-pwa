@@ -660,7 +660,9 @@ function promptTravelGrammar(tip='',autoplay=true){
 }
 function submitTravelGrammar(input){
  const text=input.normalize('NFKC').replace(/[\s\p{P}]/gu,'');
- const match=/^(我)?(没(?:有)?)?去过(上海)?$/u.exec(text);
+ const body=text.startsWith('去过我去过')?text.slice(2)
+  :/^没有(?:我)?没(?:有)?去过/u.test(text)?text.slice(2):text;
+ const match=/^(我)?(没(?:有)?)?去过(上海)?$/u.exec(body);
  if(!match){
   const tip=/没(?:有)?去(?!过)/u.test(text)
    ?'没去上海 значит «не ездил в Шанхай» в конкретной ситуации. Чтобы сказать «никогда не бывал», добавь 过: 我没去过上海。'
