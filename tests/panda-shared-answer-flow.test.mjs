@@ -28,3 +28,18 @@ test('guided call accepts a weekday and refuses a weather answer to that questio
   assert.equal(b.snapshot().current.hanzi,'你星期几有空？');
  }finally{f.close();}
 });
+
+test('a calendar answer does not replace the first call’s student question',async()=>{
+ const f=await liveDOM(1,{active:true,params:'call=1&from=hsk1-course'});
+ try{
+  const b=f.w.PandaApprovedBridge337;
+  b.callPilot.accept();
+  b.callPilot.skipIntro();
+  assert.equal(f.el('phrase').textContent,'你是学生吗？');
+  b.send('星期一');
+  assert.equal(f.el('phrase').textContent,'你是学生吗？');
+  assert.equal(b.callPilot.snapshot().done,false);
+  b.send('是的');
+  assert.equal(b.callPilot.snapshot().done,true);
+ }finally{f.close();}
+});

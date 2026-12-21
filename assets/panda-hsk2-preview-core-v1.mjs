@@ -1176,7 +1176,7 @@ function submit(raw){
  }
  // An independent calendar phrase may be discussed without counting it as
  // the required short-dialog answer or advancing the lesson.
- if(question.spoken?.calendarLiteral&&question.reply){
+ if(!studentTurn&&question.spoken?.calendarLiteral&&question.reply){
   say(question.reply,!!lookupPandaVoiceClip(question.reply.hanzi));
   note(state.done?'Календарная фраза понятна. Можешь продолжить в Non-Stop.':
    'Календарная фраза понятна. Теперь ответь на учебный вопрос: '+conversation.lines[state.step]?.hanzi);
