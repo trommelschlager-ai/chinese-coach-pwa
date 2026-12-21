@@ -1,9 +1,9 @@
 import {grammarPilotRequest,openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=7';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
-import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs?v=student-context-v1';
+import {chooseReviewedAlternative} from './panda-call-beginner-replies-v1.mjs?v=student-context-v1';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
-import {voiceClarification,cleanLocalReply,requestsRepeat,wellbeingMood,resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=adaptive-noise-v1';
+import {voiceClarification,cleanLocalReply,requestsRepeat,resolveLessonCall,lessonCallQuestions,interpretPandaAnswer,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=shared-answer-v1';
 import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=adaptive-noise-v1';
 import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=guided-hsk2-tones-v1';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
@@ -98,10 +98,9 @@ function showLessonQuestion(kind=null){
 }
 function submitLessonRound(input){
  const q=lessonQuestion();if(!q)return;
- const ok=acceptsLessonReply(q,input);
- const ex=matchCourseHint(q.hanzi,input,q.level)||q.example;
- learner(input,normalize(input)===normalize(ex.zh)?{known:true,pinyin:ex.py,translation:ex.ru}:null);
- if(ok){lessonRoundIndex++;happy();showLessonQuestion('correct');}
+ const answer=interpretPandaAnswer(q,input);
+ learner(input,answer?.spoken??null);
+ if(answer){lessonRoundIndex++;happy();showLessonQuestion('correct');}
  else{note(openWithoutConfirm?(normalize(q.hanzi)==='你有几个朋友'&&/^我要/u.test(normalize(input))?'Панда спрашивает, сколько у тебя друзей. Начни с 我有…':'Попробуй ответить ещё раз или открой подсказку.'):'Не получилось сопоставить ответ с вопросом. Открой «Подсказку» или попробуй другую фразу.');pose('retry');}
 }
 let reserveState='off',reserveLoaded=false,localCallTask=null;
@@ -680,7 +679,7 @@ function isExpectedNoviceReply(text){
  const q=conversation?.lines?.[state.step],visible=current();
  if(state.done||state.fullAnswer||state.mode!=='short'||!q||normalize(q.panda)!==normalize(visible?.hanzi||visible?.panda))return false;
  return verifyAnswerFor(conversation.lines,state.step,text).ok||!!callHints?.matchClassicHint(q.panda,text)
-  ||!!reviewedBeginnerReply(q.panda,text)||(state.step===0&&isBeginnerGreeting(q.panda)&&isBeginnerGreeting(text));
+  ||!!interpretPandaAnswer({hanzi:q.panda},text)||(state.step===0&&isBeginnerGreeting(q.panda)&&isBeginnerGreeting(text));
 }
 function submit(raw){
  clarificationMessage='';
@@ -702,7 +701,7 @@ function submit(raw){
  if(callIntro){
   if(callIntro!=='answer')return;
   learner(input,null);
-  const mood=wellbeingMood(input);
+  const mood=interpretPandaAnswer({hanzi:'你好吗？'},input)?.mood;
   if(!mood){note('Можно ответить «我很好» или нажать «К заданию».');return;}
   callIntro='transition';
   const ack=mood!=='positive'?null:/(?:你|您)呢$/u.test(normalize(input))?{hanzi:'我也很好，谢谢！',pinyin:'Wǒ yě hěn hǎo, xièxie!',ru:'У меня тоже всё хорошо, спасибо!'}:
@@ -731,7 +730,7 @@ function submit(raw){
   const question=conversation.lines[state.step];
   const visible=current();
   const same=normalize(question?.panda)===normalize(visible?.hanzi||visible?.panda);
-  const hint=same?(callHints.matchClassicHint(question?.panda,input)||reviewedBeginnerReply(question?.panda,input)):null;
+  const hint=same?(callHints.matchClassicHint(question?.panda,input)||interpretPandaAnswer({hanzi:question?.panda},input)?.reviewed):null;
   const openingGreeting=same&&state.step===0&&isBeginnerGreeting(question?.panda)&&isBeginnerGreeting(input);
   if(hint||openingGreeting){
    learner(input,hint?{known:true,hanzi:hint.zh,pinyin:hint.py,translation:hint.ru}:null);
@@ -997,6 +996,23 @@ function submit(raw){
    return;
   }
   state.naturalAwaiting=null;
+ }
+ // Share only the interpretation of contextual answers. The free chat
+ // neither advances lesson progress nor claims to grade tones from text.
+ if(!callPilot&&!state.dayMode&&(state.confidence===null||state.confidence>=.65)&&
+    previous?.who==='panda'&&((hsk2&&(hsk2.openChat||(entry.beginnerGreeting&&hsk2.id===101)))||(!hsk2&&state.mode==='nonstop'))){
+  const answer=interpretPandaAnswer(previous.hanzi,input);
+  if(answer){
+   const reply=answer.mood==='positive'?(normalize(input).endsWith('你呢')||normalize(input).endsWith('您呢')?
+    {hanzi:'我也很好，谢谢！',pinyin:'Wǒ yě hěn hǎo, xièxie!',ru:'У меня тоже всё хорошо, спасибо!'}:
+    {hanzi:'太好了！',pinyin:'Tài hǎo le!',ru:'Вот и хорошо!'})
+    :answer.mood==='negative'?{hanzi:'你想休息一下吗？',pinyin:'Nǐ xiǎng xiūxi yíxià ma?',ru:'Хочешь немного отдохнуть?'}
+    :{hanzi:'明白了。',pinyin:'Míngbai le.',ru:'Поняла.'};
+   friendlyStage=null;state.naturalAwaiting=null;state.awaitQuestion=true;state.turns=(state.turns||0)+1;
+   learner(input,answer.spoken);say(reply,!!lookupPandaVoiceClip(reply.hanzi));
+   note('Ответ подходит к вопросу. Тоны по тексту не оценивались.');
+   return;
+  }
  }
  // v536: standalone HSK1 short and Non-Stop replies from real Android reports.
  // HSK2 day practice keeps its dedicated answer validator.

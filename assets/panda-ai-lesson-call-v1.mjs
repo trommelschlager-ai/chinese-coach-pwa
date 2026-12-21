@@ -1,3 +1,4 @@
+import {reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs?v=student-context-v1';
 import {courseHintsFor,matchCourseHint} from './panda-go-call-hints-v1.mjs?v=go-learned-hints-v2';
 // Canonical ordinary Panda Go lessons only. No arbitrary redirect URLs or Street route.
 const HSK1=['hsk1-first-v189.html','hsk1-second-v203.html','hsk1-third-v212.html','hsk1-fourth-v214.html','hsk1-fifth-v227.html','hsk1-family-v231.html','hsk1-weather-v231.html'];
@@ -231,6 +232,29 @@ export function acceptsLessonReply(question,input){
   return day>0&&day<=[31,29,31,30,31,30,31,31,30,31,30,31][month-1];
  }
  return true;
+}
+// A chat prompt comes from the last Panda turn. Guided calls pass the full
+// question, so HSK2, lesson progress and voice-specific handling stay intact.
+const chatCourseQuestions=new Map(Array.from({length:6},(_,i)=>
+ lessonCallQuestions({level:1,lesson:i+2})).flat().map(q=>[key(q.hanzi),q]));
+export function interpretPandaAnswer(prompt,input){
+ const chat=typeof prompt==='string';
+ if(chat&&/[?？]$/u.test(String(input??'').trim()))return null;
+ const hanzi=chat?prompt:prompt?.hanzi;
+ if(!hanzi)return null;
+ if(key(hanzi)==='你好吗'){
+  const mood=wellbeingMood(input);
+  return mood?{spoken:null,toneVerified:false,reviewed:null,mood}:null;
+ }
+ const question=chat?chatCourseQuestions.get(key(hanzi)):prompt?.accept?prompt:null;
+ if(question){
+  if(!acceptsLessonReply(question,input))return null;
+  const ex=matchCourseHint(question.hanzi,input,question.level)||question.example;
+  const spoken=key(input)===key(ex.zh)?{known:true,pinyin:ex.py,translation:ex.ru}:null;
+  return {spoken,toneVerified:false,reviewed:null};
+ }
+ const reviewed=reviewedBeginnerReply(hanzi,input);
+ return reviewed?{spoken:{known:true,pinyin:reviewed.py,translation:reviewed.ru},toneVerified:false,reviewed}:null;
 }
 export const isLessonCallQuestion=(prompt,speech)=>key(prompt?.hanzi)===key(speech);
 
