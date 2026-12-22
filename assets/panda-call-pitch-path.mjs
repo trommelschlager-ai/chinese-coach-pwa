@@ -1,9 +1,9 @@
 // SVG y increases downwards. Both tracks share a scale in semitones.
 // Compress large excursions uniformly instead of clipping peaks or flattening valleys.
-export function pitchPaths(guide,voice){
+export function pitchPaths(guide,voice,{minExtent=3}={}){
  const tracks=[guide,voice].map(values=>(values||[]).map((p,i)=>
   Array.isArray(p)?p:[i/Math.max(1,values.length-1),p]));
- const extent=tracks.flat().reduce((max,[,v])=>Number.isFinite(v)?Math.max(max,Math.abs(v)):max,3);
+ const extent=tracks.flat().reduce((max,[,v])=>Number.isFinite(v)?Math.max(max,Math.abs(v)):max,minExtent);
  const scale=13/extent;
  return tracks.map((points,index)=>{
   let d='',pen=false;
@@ -43,8 +43,8 @@ export function callVoicePitchTrace(points){
  });
 }
 
-export function callVoicePitchSvg(points){
- const max=points.reduce((scale,[,value])=>Number.isFinite(value)?Math.max(scale,Math.abs(value)):scale,9.5);
+export function callVoicePitchSvg(points,{minExtent=9.5}={}){
+ const max=points.reduce((scale,[,value])=>Number.isFinite(value)?Math.max(scale,Math.abs(value)):scale,minExtent);
  let path='',prev=null;
  for(const [x,y] of points){
   if(!Number.isFinite(x)||!Number.isFinite(y)){prev=null;continue;}
@@ -53,3 +53,4 @@ export function callVoicePitchSvg(points){
  }
  return path.trim();
 }
+

@@ -334,7 +334,7 @@ const hsk2GuidedRows=[
  ["我还不会用电脑",["wǒ","hái","bú","huì","yòng","diàn","nǎo"],[3,2,4,4,4,4,3],[3,2,2,4,4,4,3]],
  ["上午忙下午不忙",["shàng","wǔ","máng","xià","wǔ","bù","máng"],[4,3,2,4,3,4,2],[4,3,2,4,3,4,2]],
 ];
-const targets=new Map([...hsk2GuidedRows,...hsk1GuidedRows,...dayRows,...rows].map(row=>[row[0],row]));
+const targets=new Map([["去",["qù"],[4],[4]],...hsk2GuidedRows,...hsk1GuidedRows,...dayRows,...rows].map(row=>[row[0],row]));
 export function callToneTarget(text,{fallback=false}={}){
  const zh=String(text??'').normalize('NFC').replace(/[\p{P}\s]/gu,'');
  const row=targets.get(zh);
@@ -389,7 +389,12 @@ function measuredFragment(points,start,end){
  if(!valid.length)return null;
  const level=valid.flat().map(p=>p.value).sort((a,b)=>a-b),mid=level[Math.floor(level.length/2)];
  return valid.flatMap((a,i)=>{
-  const trace=a.map(p=>[(p.t-start)/(end-start),Math.max(-24,Math.min(24,p.value-mid))]);
+  const trace=a.map((p,j)=>{
+   // Median only within a voiced run: no spline overshoot or fabricated pauses.
+   const window=a.slice(Math.max(0,j-2),j+3).map(x=>x.value).sort((x,y)=>x-y);
+   const value=j===0||j===a.length-1?p.value:window[Math.floor(window.length/2)];
+   return [(p.t-start)/(end-start),Math.max(-24,Math.min(24,value-mid))];
+  });
   return i?[[trace[0][0],null],...trace]:trace;
  });
 }
@@ -399,8 +404,10 @@ export function callToneResult(target,analysis,{gradeEligible=false}={}){
   const a=measured?analysis.syllables[i]:null;
   const shape=Array.isArray(a?.contour?.shape)?a.contour.shape.map(v=>Number.isFinite(v)?Math.max(-24,Math.min(24,v)):null):null;
   const complete=shape?.length===5&&Number.isFinite(shape[0])&&Number.isFinite(shape[4])&&shape.filter(Number.isFinite).length>=4;
-  const trace=a&&!complete?measuredFragment(analysis.points,a.start,a.end):null;
-  return {...s,guide:callToneGuide(s,i,target.syllables.length),grade:gradeEligible&&complete?classifyCallTone({...s,shape},i,target.syllables.length):'uncertain',shape,trace};
+  const trace=a?measuredFragment(analysis.points,a.start,a.end):null;
+  // Energy/pause segmentation is an estimate, not verified phonetic alignment.
+  const verified=analysis?.boundarySource==='external-acoustic'&&analysis?.textVerified===true&&analysis?.toneValidated===true;
+  return {...s,guide:callToneGuide(s,i,target.syllables.length),grade:gradeEligible&&verified&&complete?classifyCallTone({...s,shape},i,target.syllables.length):'uncertain',shape,trace,start:a?.start??null,end:a?.end??null,boundarySource:analysis?.boundarySource??null};
  });
  return {status:syllables.some(s=>s.trace?.length||(s.shape?.length===5&&Number.isFinite(s.shape[0])&&Number.isFinite(s.shape[4])&&s.shape.filter(Number.isFinite).length>=4))?'measured':'unavailable',phrase:target.zh,syllables,reason:analysis?.status==='candidate'?'insufficient-pitch':analysis?.status||'insufficient-signal',voicedFrames:analysis?.points?.length??0,grade:null,boundaries:'estimated',canAffectProgress:false};
 }
@@ -412,3 +419,4 @@ export function prepareCallToneAudio(samples){
  const gain=peak>=.001&&peak<.12?Math.min(16,.12/peak):1;
  return {samples:gain===1?samples:Float32Array.from(samples,v=>v*gain),gain};
 }
+

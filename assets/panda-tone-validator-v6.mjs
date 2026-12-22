@@ -32,7 +32,7 @@ function speechRegion(frames) {
 
 // A constrained partition of the expected prompt. It does not recognize phones.
 // Silence can separate two syllables, but silence alone cannot occupy a syllable.
-function partition(frames, region, step, count) {
+function partition(frames, region, step, count, points = null) {
   const {first, end, peak} = region;
   const width = end - first;
   const minimum = Math.ceil(MIN_SECONDS / step);
@@ -42,6 +42,20 @@ function partition(frames, region, step, count) {
   for (const value of energy) mass.push(mass.at(-1) + (value > .27 ? value : 0));
   const meanMass = mass.at(-1) / count;
   const typicalWidth = width / count;
+  // In call mode, a real voiced-region gap is additional boundary evidence.
+  // It is not a phonetic alignment; continuous speech can still be ambiguous.
+  const voiced = points ? new Uint8Array(width) : null;
+  if (voiced) for (const p of points) {
+    const i = Math.round(p.t / step) - first;
+    if (i >= 0 && i < width) voiced[i] = 1;
+  }
+  const boundaryCost = cut => {
+    if (!voiced || cut === width) return 0;
+    let left = false, right = false;
+    for (let j = Math.max(0,cut-3); j < cut; j++) left ||= !!voiced[j];
+    for (let j = cut; j < Math.min(width,cut+3); j++) right ||= !!voiced[j];
+    return left && right ? .35 : 0;
+  };
   const costs = Array.from({length: count + 1}, () => new Float64Array(width + 1).fill(Infinity));
   const parents = Array.from({length: count + 1}, () => new Int32Array(width + 1).fill(-1));
   costs[0][0] = 0;
@@ -49,7 +63,7 @@ function partition(frames, region, step, count) {
     const lo = k === count ? width : k * minimum;
     const hi = width - (count - k) * minimum;
     for (let cut = lo; cut <= hi; cut++) {
-      const boundaryEnergy = cut === width ? 0 : (energy[cut - 1] + energy[cut]) / 2;
+      const boundaryEnergy = cut === width ? 0 : (energy[cut - 1] + energy[cut]) / 2 + boundaryCost(cut);
       for (let previous = (k - 1) * minimum; previous <= cut - minimum; previous++) {
         if (!Number.isFinite(costs[k - 1][previous])) continue;
         const support = mass[cut] - mass[previous];
@@ -121,7 +135,7 @@ function separatedBursts(frames, {first,end,peak}, step, count) {
   return spans.length === count && spans.every(s => s.end - s.start >= .09) ? spans : null;
 }
 
-export function analyzePrompt(buffer, tokens, {preferPauses = false} = {}) {
+export function analyzePrompt(buffer, tokens, {preferPauses = false, pitchDetector = wordPitch} = {}) {
   const unavailable = status => ({status, syllables: [], points: [], grade: null});
   const audio = readAudio(buffer, tokens);
   if (!audio) return unavailable('unsupported-input');
@@ -130,8 +144,8 @@ export function analyzePrompt(buffer, tokens, {preferPauses = false} = {}) {
   const region = speechRegion(frames);
   if (!region) return unavailable('insufficient-signal');
   const bursts = preferPauses && separatedBursts(frames, region, step, tokens.length);
-  const intervals = bursts || partition(frames, region, step, tokens.length);
-  const points = wordPitch(buffer);
+  const points = pitchDetector(buffer);
+  const intervals = bursts || partition(frames, region, step, tokens.length, pitchDetector === wordPitch ? null : points);
   if (!intervals) return {...unavailable('insufficient-boundary-evidence'), points};
   return measureSyllables(points, tokens, intervals, bursts ? 'pauses' : 'energy');
 }
@@ -213,3 +227,4 @@ export function compareVerifiedPrompts(attempt, reference, verification) {
   }
   return comparePrompts(attempt, reference);
 }
+

@@ -27,7 +27,7 @@ sample.addEventListener('click',async()=>{
  audio.currentTime=0;
  try{await audio.play()}catch{status.textContent='Не удалось воспроизвести образец. Попробуй ещё раз.';}
 });
-const stop=()=>{clearTimeout(timer);if(capture.hasCapture())capture.finishRaw();};
+const stop=()=>{clearTimeout(timer);if(capture.hasCapture())capture.finish('去',0,true,true);};
 record.addEventListener('click',async()=>{
  if(capture.hasCapture()){stop();return;}
  audio.pause();
@@ -38,3 +38,4 @@ record.addEventListener('click',async()=>{
  if(active)timer=setTimeout(stop,2200);
 });
 window.addEventListener('pagehide',()=>{clearTimeout(timer);audio.pause();capture.reset();});
+
