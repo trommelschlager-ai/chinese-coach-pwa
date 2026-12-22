@@ -167,6 +167,29 @@ section[data-card] footer{margin-top:auto;gap:7px}
 #write-next{width:100%}#course-link{display:block;text-align:center;font-size:.88rem;color:#1c527e;padding:4px;text-decoration:none}
 #card-back{align-self:center;font-size:.83rem;min-height:30px;box-shadow:none;background:transparent;border:0;padding:4px}
 @media(max-height:650px){main{padding:9px 12px;gap:6px}section[data-card]{gap:6px}.voice-person{width:clamp(66px,18svh,107px);height:clamp(66px,18svh,107px)}#listening-card .flip-card{padding:6px;gap:3px}.flip-card .flip-phrase{font-size:clamp(1.6rem,7vw,1.9rem)}#listening-card .choices button{min-height:44px;font-size:.88rem}#trace-board{width:min(100%,175px,31svh)}#write-tabs button{min-height:42px}#write-title{font-size:1.45rem} }
+/* Optional pronunciation view: same two lesson cards, no scroll for tone practice. */
+#tone-card{gap:9px}#tone-card[hidden]{display:none}
+#tone-card h1{font-size:clamp(1.4rem,5.6vw,2rem);margin:0}
+#tone-card .tone-intro,#tone-card .tone-caption{font-size:.86rem;color:#365a76;margin:0}
+.nt-board{border:1px solid #a6c4dc;border-radius:18px;background:rgba(255,255,255,.68);padding:9px;display:grid;gap:7px}
+.nt-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px}
+.nt-ref,.nt-user{min-width:0;border:1px solid #3a607e;border-radius:10px;background:#13273c;color:#edf7ff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;gap:2px}
+.nt-ref{min-height:0;cursor:pointer;box-shadow:none}
+.nt-ref strong{font-size:clamp(1.2rem,6vw,1.8rem);line-height:1.08}
+.nt-ref span{font-size:clamp(.72rem,3.6vw,.98rem);white-space:nowrap}
+.nt-ref small{font-size:clamp(.62rem,2.6vw,.78rem);color:var(--tone)}
+.nt-ref svg,.nt-user svg{width:100%;max-width:58px;height:25px;display:block;color:var(--tone)}
+.nt-ref path,.nt-user path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nt-ref path.nt-guide,.nt-user path.nt-guide{stroke:#91a4b6;stroke-width:.6;stroke-dasharray:1.5 1.5}
+.nt-user{min-height:39px;color:#a5b9ca}
+.nt-translation{font-size:.93rem;text-align:center;color:#173e5c;margin:0}
+.nt-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nt-controls button,#tone-open{min-height:44px;font-size:.88rem;padding:5px}
+#tone-open{width:100%}
+#tone-status{font-size:.82rem;color:#284e6c;min-height:1.1em;margin:0}
+#tone-card footer button{min-height:44px}
+@media(max-height:650px){#tone-card{gap:5px}.nt-board{padding:6px;gap:5px}.nt-ref{padding:3px 1px;gap:1px}.nt-ref strong{font-size:1.25rem}.nt-ref svg,.nt-user svg{height:20px}.nt-user{min-height:29px}#tone-card h1{font-size:1.35rem}.nt-controls button,#tone-card footer button{min-height:40px}.nt-translation{font-size:.85rem}}
+@media(max-width:360px){#listening-card footer button{min-height:42px}.nt-ref span{font-size:.75rem}}
 </style><script defer src="./assets/vendor/hanzi-writer.min.js"></script>
 <body><main>
 <header><a href="./panda-tone-course.html" aria-label="Назад к разделу Четыре тона"><img src="data:image/webp;base64,UklGRh4DAABXRUJQVlA4IBIDAADwEACdASolACMAPj0YiUMiIaEXGgcwIAPEsgBdmZx6nLNCEgA23G4l3hP0APCA+DyY/vU/yFynH0T8l9Eh/W/yZyxf6F/jdIy4gaEV6RGaz5P/7XuC/yL+l/7Tr1+iz+ohChEAwVDAwUZDXyzXWVH+uzPsK8Qyq6/m5/lAA+nxwakd+ZfJ+N5jF2EeRQ3rkAAA/v9B1zwmcIEOEi3nO+PG+F7Ja/SyixhUURs3P282wNi61dSdS9cef/KECVA2PkJlz/oEZwN9ueeRVIWeO3+GqkGU+Jlhy2El/wqW0lDXuNz7OkUvWC6yav/k1yHhcWRpNplU6aftlz/LH/jWmpTkbLvvTHOB01KYcK2Xk//k2Wf6+yqX/xPHiXFDLSm9iLPP2wrliwSM2WNQOa7fi8rD5WTXAB/qtY7318r0x8/KiLHH/QdXb6+tBb95tHBt171LAUj526tXPf1RK9Wt6VN5/cIjOELcpmsd0xPmJjStW5FAtcwR/8m5qDBBiATQoQf/9BGQTca6R4V5Jzj4PqRIO81sFbT8znLEphATdNpzFBMElOTEPRKirLRcBZkjEig4eMwW1nnGP1GBbAYGFqIdRTH07ABsIzY/5E0vaWHs/V6fhDHZ/U77x+bGv3Z5W6lxPGSQjM3Oh9kHsa+mOyiXl1fTb12bM7MVs4yp5xJEiSTM3UkSJsBcXloksbY2ZfSXJ65ZjJVdSy1miOqCU0BCgFP/3D5H0AHDeB3Yd2mR+1HcerGAB9jj6Lqi520JqeV9GYdNVEMOsmbRXz5ZowDPc/pYCaxjjbzhak7BtUXPTTIxB0G3lVh+Jj0mVuZ6vNUiuymQfqK8jE8X9+SQk8vcTg+YEfpxEnAZ1FJZT6Q5LQR+myu33JIg2/5bNf9Xv3/ufiQgwo0Rb0TzGRdrPDUiuk1CGGhTF/q/7wBY8zFDbJgc+5K3j7yUc/TVUKBBzhXha+kro07HvLnEbux6dQYf9nIIYWvll2dCbemxjwn3kpp4fafGVD97Y/CC3nKVPjjeVDcjM3NQN8LW8flkAAAAAAA=" alt="">PANDA GO</a><span id="step">1 / 2</span></header>
@@ -179,7 +202,15 @@ section[data-card] footer{margin-top:auto;gap:7px}
 <h2 class="question" id="question">Что ты услышал?</h2>
 <div class="choices" id="choices"><button data-choice="ask" disabled></button><button data-choice="kiss" disabled></button></div>
 <div class="result flip-card" id="result" hidden><p class="flip-feedback" id="feedback" role="status"></p><div class="flip-live" aria-live="polite" aria-atomic="true"><p class="flip-phrase" lang="zh-Hans"><span id="swap-start"></span><b id="swap-glyph"></b><span id="swap-end"></span></p><p class="flip-pinyin" id="swap-pinyin"></p><p class="flip-meaning" id="swap-meaning"></p><p class="flip-tone-hint" id="swap-tone-hint"></p></div><button class="flip-toggle" id="flip-tone" type="button"><span aria-hidden="true" class="flip-icon">⇄</span> Поменять тон</button></div>
-<footer><button class="primary" id="listen-next" hidden>Другой голос</button></footer>
+<footer><button class="soft" id="tone-open" hidden>Произнести и сравнить тоны</button><button class="primary" id="listen-next" hidden>Другой голос</button></footer>
+</section>
+<section id="tone-card" data-card="tone" hidden>
+<h1 tabindex="-1" id="tone-title">Послушай и повтори</h1>
+<p class="tone-intro">Нажми на фразу, затем произнеси её.</p>
+<div class="nt-board"><div id="nt-reference" class="nt-grid" aria-label="Схема тонов"></div><p id="nt-translation" class="nt-translation"></p><p class="tone-caption" id="nt-learner-label" hidden>Твой голос</p><div id="nt-learner" class="nt-grid" hidden></div></div>
+<div class="nt-controls"><button class="primary" id="nt-record">Записать себя</button><button class="soft" id="nt-replay" disabled>Прослушать себя</button></div>
+<p class="tone-caption">Для точного разделения слогов делай паузы по полсекунды. В речи тоны могут меняться.</p><p id="tone-status" role="status"></p>
+<footer><button class="soft" id="nt-swap">Поменять тон</button><button class="primary" id="nt-back">К аудированию</button></footer>
 </section>
 <section id="writing-card" data-card="write" hidden>
 <h1 id="writing-title" tabindex="-1">Напиши пальцем</h1>
@@ -246,9 +277,9 @@ for(const [i,h] of [7,12,8,15,20,27,15,9,13,21,27,15,11,7,12,19,12,8,5].entries(
 function stop(){rev++;audio.onended=null;audio.pause();playing=false;player.setAttribute('aria-pressed','false');player.querySelector('.control').textContent='▶';player.querySelector('.voice-label').textContent=heard?'Послушать снова':'Слушать голосовое';}
 function play(key,done){if(playing){stop();return;}stop();const id=++rev;audio.src=CLIPS[clipFor(round===1?2:0,key,scene)];$('error').hidden=true;playing=true;player.setAttribute('aria-pressed','true');player.querySelector('.control').textContent='■';player.querySelector('.voice-label').textContent='Звучит…';audio.onloadedmetadata=()=>{if(id===rev&&Number.isFinite(audio.duration))player.querySelector('.time').textContent='0:'+String(Math.max(1,Math.round(audio.duration))).padStart(2,'0');};audio.onended=()=>{if(id!==rev)return;stop();done?.();};audio.play().catch(()=>{if(id!==rev)return;stop();$('error').textContent='Звук не запустился. Нажми ещё раз.';$('error').hidden=false;});}
 function showMeaning(key){shownMeaning=key;const p=story.pairs[key];$('swap-start').textContent=story.start;$('swap-end').textContent=story.end+story.mark;$('swap-glyph').textContent=p.glyph;$('swap-pinyin').textContent=story.pyStart+p.pin+story.pyEnd;$('swap-meaning').textContent=p.ru;$('swap-tone-hint').textContent=p.tone;$('result').dataset.variant=key;}
-function beginRound(n){stop();round=n;heard=locked=false;shownMeaning=null;$('listen-title').textContent=n===0?story.title:'Теперь другой голос';$('voice-person').src=portraits[n];$('voice-person').alt=n===0?'Панда':'Героиня голосового сообщения';$('voice-caption').textContent=n===0?'Мужской голос':'Женский голос';player.querySelector('.voice-label').textContent='Слушать голосовое';$('question').textContent=n===0?story.question:'Что ты услышал?';$('question').hidden=$('choices').hidden=false;$('result').hidden=$('listen-next').hidden=true;choices.forEach(b=>{b.disabled=true;b.classList.remove('good','no');b.textContent=story.pairs[b.dataset.choice].guess;});}
+function beginRound(n){stop();round=n;heard=locked=false;shownMeaning=null;$('listen-title').textContent=n===0?story.title:'Теперь другой голос';$('voice-person').src=portraits[n];$('voice-person').alt=n===0?'Панда':'Героиня голосового сообщения';$('voice-caption').textContent=n===0?'Мужской голос':'Женский голос';player.querySelector('.voice-label').textContent='Слушать голосовое';$('question').textContent=n===0?story.question:'Что ты услышал?';$('question').hidden=$('choices').hidden=false;$('result').hidden=$('listen-next').hidden=$('tone-open').hidden=true;choices.forEach(b=>{b.disabled=true;b.classList.remove('good','no');b.textContent=story.pairs[b.dataset.choice].guess;});}
 player.onclick=()=>play(locked?shownMeaning:targets[round],()=>{heard=true;player.querySelector('.voice-label').textContent='Послушать снова';if(!locked)choices.forEach(b=>b.disabled=false);});
-choices.forEach(b=>b.onclick=()=>{const g=grade(targets[round],b.dataset.choice,heard,locked);if(!g)return;locked=true;stop();$('question').hidden=$('choices').hidden=true;$('feedback').textContent=g.correct?'Верно! Попробуй поменять тон.':'Вот что прозвучало.';showMeaning(g.target);$('result').hidden=$('listen-next').hidden=false;$('listen-next').textContent=round===0?'Другой голос':'К прописи';});
+choices.forEach(b=>b.onclick=()=>{const g=grade(targets[round],b.dataset.choice,heard,locked);if(!g)return;locked=true;stop();$('question').hidden=$('choices').hidden=true;$('feedback').textContent=g.correct?'Верно! Попробуй поменять тон.':'Вот что прозвучало.';showMeaning(g.target);$('result').hidden=$('listen-next').hidden=$('tone-open').hidden=false;$('listen-next').textContent=round===0?'Другой голос':'К прописи';});
 $('flip-tone').onclick=()=>{if(!locked||!shownMeaning)return;stop();showMeaning(shownMeaning==='ask'?'kiss':'ask');play(shownMeaning);};
 $('listen-next').onclick=()=>{if(round===0)beginRound(1);else openWriting();};
 const tabs=glyphKeys.map((k,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');const h=document.createElement('strong');h.lang='zh-CN';h.textContent=story.pairs[k].glyph;const p=document.createElement('span');p.textContent=story.pairs[k].pin;b.append(h,p);b.onclick=()=>selectGlyph(i);$('write-tabs').append(b);return {b,p};});
@@ -262,6 +293,449 @@ $('write-next').onclick=()=>{if(completed.size===2){const next=nextStory(scene);
 $('card-back').onclick=()=>{writeRev++;writer?.cancelQuiz();writer?.pauseAnimation();writer=null;$('writing-card').hidden=true;$('listening-card').hidden=false;$('step').textContent='1 / 2';$('progress').value=1;$('listen-title').focus({preventScroll:true});};
 window.addEventListener('pagehide',()=>{stop();writer?.cancelQuiz();writer?.pauseAnimation();});
 beginRound(0);
+</script>
+<script>
+const toneHann=(function(){
+
+// Independent window-corrected autocorrelation, no tone labels.
+function hannPitch(buffer,{minHz=65}={}){
+ const rate=buffer.sampleRate,s=buffer.getChannelData(0),factor=Math.max(1,Math.round(rate/12000)),r=rate/factor;
+ if(!Number.isFinite(rate)||rate<8000||s.length/rate>12)return [];
+ const n=Math.floor(s.length/factor),x=new Float64Array(n);for(let i=0;i<n;i++){for(let j=0;j<factor;j++)x[i]+=s[i*factor+j]/factor;}
+ const w=Math.round(.045*r),hop=Math.round(.01*r),lo=Math.ceil(r/550),hi=Math.floor(r/minHz);if(n<w||hi>=w-1)return [];
+ const win=Float64Array.from({length:w},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(w-1))),bias=new Float64Array(hi+2);
+ for(let k=0;k<bias.length;k++)for(let i=0;i<w-k;i++)bias[k]+=win[i]*win[i+k];
+ const windows=[];for(let i=0;i+w<=n;i+=hop){let e=0;for(let j=0;j<w;j++)e+=x[i+j]**2;windows.push({i,rms:Math.sqrt(e/w)});}
+ const gate=Math.max(.0006,Math.max(...windows.map(q=>q.rms))*.035),groups=[];let group=[];
+ for(const q of windows){const {i,rms}=q;const ps=[];
+ if(rms>=gate){let mean=0;for(let j=0;j<w;j++)mean+=x[i+j]/w;const z=Float64Array.from(win,(a,j)=>a*(x[i+j]-mean));let power=0;for(const a of z)power+=a*a;
+ if(power>1e-12){const ac=new Float64Array(hi+2);for(let k=lo-1;k<=hi+1;k++){let sum=0;for(let j=0;j<w-k;j++)sum+=z[j]*z[j+k];ac[k]=sum/power/Math.max(.05,bias[k]/bias[0]);}
+ for(let k=lo;k<=hi;k++){if(ac[k]<.60||ac[k]<ac[k-1]||ac[k]<ac[k+1])continue;const d=ac[k-1]-2*ac[k]+ac[k+1],off=Math.abs(d)>1e-8?Math.max(-.5,Math.min(.5,.5*(ac[k-1]-ac[k+1])/d)):0;ps.push({hz:r/(k+off),q:Math.min(1,ac[k])});}}}
+ if(ps.length){group.push({t:(i+w/2)/r,ps});}else if(group.length){groups.push(group);group=[];}}
+ if(group.length)groups.push(group);const out=[];
+ for(const g of groups){if(g.length<4)continue;const layers=[];
+ for(let i=0;i<g.length;i++){const layer=g[i].ps.map(p=>{const base=-p.q+.015*Math.log2(550/p.hz);let cost=base,prev=-1;if(i){cost=Infinity;layers[i-1].forEach((q,j)=>{const c=q.cost+base+.30*Math.abs(Math.log2(q.hz/p.hz));if(c<cost){cost=c;prev=j;}});}return {...p,cost,prev};});layers.push(layer);}
+ let j=layers.at(-1).reduce((a,p,i,arr)=>p.cost<arr[a].cost?i:a,0);const run=[];for(let i=g.length-1;i>=0;i--){const p=layers[i][j];run.push({t:g[i].t,hz:p.hz,break:i===0});j=p.prev;}out.push(...run.reverse());}
+ return out;
+}
+
+
+return {hannPitch};
+})();
+const toneMulti=(function(){
+
+// Experimental research only: not connected to the published lesson.
+const median=a=>{const s=[...a].sort((x,y)=>x-y);return (s[Math.floor((s.length-1)/2)]+s[Math.floor(s.length/2)])/2;};
+function rawPitch(input,rate){
+ const factor=Math.max(1,Math.round(rate/12000)),n=Math.floor(input.length/factor),sr=rate/factor;
+ if(n<240)return null;
+ const v=new Float64Array(n);let mean=0;
+ for(let i=0;i<n;i++){let sum=0;for(let j=0;j<factor;j++)sum+=input[i*factor+j];v[i]=sum/factor;mean+=v[i];}mean/=n;
+ const power=new Float64Array(n+1);for(let i=0;i<n;i++){v[i]-=mean;power[i+1]=power[i]+v[i]*v[i];}
+ if(power[n]/n<.000015)return null;
+ const lo=Math.max(2,Math.floor(sr/550)),hi=Math.min(Math.ceil(sr/65),Math.floor(n/2));
+ const corr=new Float64Array(hi+1);
+ for(let lag=lo;lag<=hi;lag++){let sum=0;for(let j=0;j<n-lag;j++)sum+=v[j]*v[j+lag];const den=Math.sqrt(power[n-lag]*(power[n]-power[lag]));corr[lag]=den?sum/den:0;}
+ const peaks=[];for(let k=lo+1;k<hi;k++)if(corr[k]>=corr[k-1]&&corr[k]>=corr[k+1]&&corr[k]>=.65)peaks.push(k);
+ if(!peaks.length)return null;
+ const best=Math.max(...peaks.map(k=>corr[k]));
+ const k=peaks.find(k=>corr[k]>=Math.max(.67,best*.89));
+ if(k===undefined)return null;
+ const d=corr[k-1]-2*corr[k]+corr[k+1],offset=Math.abs(d)>1e-8?Math.max(-.5,Math.min(.5,.5*(corr[k-1]-corr[k+1])/d)):0;
+ return {hz:sr/(k+offset),clarity:corr[k]};
+}
+function lowpass(input,rate,cutoff){
+ let out=Float64Array.from(input);const w=2*Math.PI*cutoff/rate,alpha=Math.sin(w)/(2*Math.SQRT1_2),a0=1+alpha;
+ const b0=(1-Math.cos(w))/2/a0,b1=2*b0,b2=b0,a1=-2*Math.cos(w)/a0,a2=(1-alpha)/a0;
+ for(let pass=0;pass<4;pass++){let x1=out[0],x2=x1,y1=x1,y2=x1;for(let i=0;i<out.length;i++){let x=out[i],y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;out[i]=y;x2=x1;x1=x;y2=y1;y1=y;}out.reverse();}return out;
+}
+const distance=(a,b)=>Math.abs(12*Math.log2(a/b));
+function candidates(all){
+ all=all.filter(p=>p&&Number.isFinite(p.hz)&&p.hz>=65&&p.hz<=550);
+ const groups=[];for(const p of all){let g=groups.find(g=>distance(g[0].hz,p.hz)<=1.4);if(!g)groups.push(g=[]);g.push(p);}
+ return groups.map(g=>({hz:median(g.map(p=>p.hz)),score:g.reduce((s,p)=>s+p.clarity,0),n:g.length}));
+}
+function consensus(...all){return candidates(all).sort((a,b)=>b.score-a.score)[0]||null;}
+function chooseTrack(rows){
+ const result=[];let run=[];
+ const finish=()=>{if(!run.length)return;let last=run[0].p.map(p=>({p,cost:-p.score,prev:-1})),layers=[last];
+ for(let i=1;i<run.length;i++){const layer=run[i].p.map(p=>{let best=Infinity,prev=-1;last.forEach((q,j)=>{const d=distance(p.hz,q.p.hz),cost=q.cost+Math.min(5,d*.45)-p.score;if(cost<best){best=cost;prev=j;}});return {p,cost:best,prev};});layers.push(layer);last=layer;}
+ let j=last.reduce((a,b,i)=>b.cost<last[a].cost?i:a,0);const path=[];for(let i=run.length-1;i>=0;i--){const a=layers[i][j];path.push({t:run[i].t,hz:a.p.hz});j=a.prev;}result.push(...path.reverse());run=[];};
+ for(const row of rows){if(run.length&&row.t-run.at(-1).t>.065)finish();if(row.p.length)run.push(row);}finish();return result;
+}
+function pitchFrame(input,rate){return consensus(rawPitch(input,rate),rawPitch(lowpass(input,rate,250),rate),rawPitch(lowpass(input,rate,400),rate));}
+function wordPitch(buffer){
+ const rate=buffer.sampleRate,samples=buffer.getChannelData(0),width=Math.round(rate*.05),hop=Math.max(1,Math.round(rate*.01));
+ if(!Number.isFinite(rate)||rate<8000||samples.length/rate>12||width<320)return [];
+ const windows=[];for(let i=0;i+width<=samples.length;i+=hop){let e=0;for(let j=i;j<i+width;j+=2)e+=samples[j]**2;windows.push({i,rms:Math.sqrt(e/Math.ceil(width/2))});}
+ if(!windows.length)return [];
+ const peak=Math.max(...windows.map(w=>w.rms));if(peak<.0015)return [];
+ const sorted=windows.map(w=>w.rms).sort((a,b)=>a-b),floor=sorted[Math.floor(sorted.length*.15)];
+ const gate=Math.max(.001,Math.min(peak*.16,Math.max(floor*2,peak*.035)));
+ const gain=Math.max(1,Math.min(12,.08/peak)),rows=[],low=lowpass(samples,rate,250),mid=lowpass(samples,rate,300),high=lowpass(samples,rate,400),higher=lowpass(samples,rate,600);
+ for(const w of windows){if(w.rms<gate)continue;
+  const input=Float32Array.from(samples.subarray(w.i,w.i+width),v=>v*gain);
+  const pp=candidates([rawPitch(input,rate),...[low,mid,high,higher].map(b=>rawPitch(Float32Array.from(b.subarray(w.i,w.i+width),v=>v*gain),rate))]);
+  if(pp.length)rows.push({t:(w.i+width/2)/rate,p:pp});
+ }
+ const frames=chooseTrack(rows);
+ if(frames.length<6)return [];
+ const clean=frames.filter((p,i)=>{const a=frames[i-1],b=frames[i+1];if(!a||!b||p.t-a.t>.035||b.t-p.t>.035)return true;
+ return !(Math.abs(12*Math.log2(p.hz/a.hz))>5&&Math.abs(12*Math.log2(p.hz/b.hz))>5&&Math.abs(12*Math.log2(a.hz/b.hz))<2);});
+ const runs=[];let run=[];
+ for(const p of clean){const prev=run.at(-1);if(prev&&(p.t-prev.t>.07||Math.abs(12*Math.log2(p.hz/prev.hz))>6)){if(run.length>=4)runs.push(run);run=[];}run.push(p);}if(run.length>=4)runs.push(run);
+ const usable=runs.flat();if(usable.length<6||usable.at(-1).t-usable[0].t<.08)return [];
+ const base=median(usable.map(p=>p.hz)),start=usable[0].t,span=usable.at(-1).t-start;
+ return runs.flatMap(run=>run.map((p,i)=>({x:(p.t-start)/span,y:12*Math.log2(p.hz/base),break:i===0,t:p.t,hz:p.hz})));
+}
+
+
+return {wordPitch};
+})();
+const toneStrict=(function(){
+
+// Experimental research only: not connected to the published lesson.
+const median=a=>{const s=[...a].sort((x,y)=>x-y);return (s[Math.floor((s.length-1)/2)]+s[Math.floor(s.length/2)])/2;};
+function rawPitch(input,rate,minHz=65){
+ const factor=Math.max(1,Math.round(rate/12000)),n=Math.floor(input.length/factor),sr=rate/factor;
+ if(n<240)return null;
+ const v=new Float64Array(n);let mean=0;
+ for(let i=0;i<n;i++){let sum=0;for(let j=0;j<factor;j++)sum+=input[i*factor+j];v[i]=sum/factor;mean+=v[i];}mean/=n;
+ const power=new Float64Array(n+1);for(let i=0;i<n;i++){v[i]-=mean;power[i+1]=power[i]+v[i]*v[i];}
+ if(power[n]/n<.000015)return null;
+ const lo=Math.max(2,Math.floor(sr/550)),hi=Math.min(Math.ceil(sr/minHz),Math.floor(n/2));
+ const corr=new Float64Array(hi+1);
+ for(let lag=lo;lag<=hi;lag++){let sum=0;for(let j=0;j<n-lag;j++)sum+=v[j]*v[j+lag];const den=Math.sqrt(power[n-lag]*(power[n]-power[lag]));corr[lag]=den?sum/den:0;}
+ const peaks=[];for(let k=lo+1;k<hi;k++)if(corr[k]>=corr[k-1]&&corr[k]>=corr[k+1]&&corr[k]>=.65)peaks.push(k);
+ if(!peaks.length)return null;
+ const best=Math.max(...peaks.map(k=>corr[k]));
+ const out=[];for(const k of peaks){if(corr[k]<Math.max(.70,best-.10))continue;
+ const d=corr[k-1]-2*corr[k]+corr[k+1],offset=Math.abs(d)>1e-8?Math.max(-.5,Math.min(.5,.5*(corr[k-1]-corr[k+1])/d)):0;
+ const hz=sr/(k+offset);if(hz>=minHz&&hz<=550)out.push({hz,clarity:corr[k]});}
+ return out;
+}
+function lowpass(input,rate,cutoff){
+ let out=Float64Array.from(input);const w=2*Math.PI*cutoff/rate,alpha=Math.sin(w)/(2*Math.SQRT1_2),a0=1+alpha;
+ const b0=(1-Math.cos(w))/2/a0,b1=2*b0,b2=b0,a1=-2*Math.cos(w)/a0,a2=(1-alpha)/a0;
+ for(let pass=0;pass<4;pass++){let x1=out[0],x2=x1,y1=x1,y2=x1;for(let i=0;i<out.length;i++){let x=out[i],y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;out[i]=y;x2=x1;x1=x;y2=y1;y1=y;}out.reverse();}return out;
+}
+const distance=(a,b)=>Math.abs(12*Math.log2(a/b));
+function candidates(all){
+ const groups=[];all.forEach((list,band)=>{for(const p of list||[]){let g=groups.find(g=>distance(g[0].hz,p.hz)<=1.2);if(!g)groups.push(g=[]);if(!g.some(q=>q.band===band))g.push({...p,band});}});
+ return groups.filter(g=>g.some(p=>p.band===0)&&g.length>=2).map(g=>({hz:median(g.map(p=>p.hz)),score:g.reduce((s,p)=>s+p.clarity,0)/all.length,n:g.length,raw:g.find(p=>p.band===0).clarity}));
+}
+function pick(all){
+ const cs=candidates(all).sort((a,b)=>b.score-a.score);if(!cs.length)return null;
+ const a=cs[0]; const rival=cs.find(b=>distance(a.hz,b.hz)>6&&b.score>=a.score-.16&&b.raw>=a.raw-.055);
+ if(rival)return null;
+ return a;
+}
+function chooseTrack(rows){
+ const result=[];let run=[];
+ const finish=()=>{if(!run.length)return;let last=run[0].p.map(p=>({p,cost:-p.score,prev:-1})),layers=[last];
+ for(let i=1;i<run.length;i++){const layer=run[i].p.map(p=>{let best=Infinity,prev=-1;last.forEach((q,j)=>{const d=distance(p.hz,q.p.hz),cost=q.cost+Math.min(5,d*.45)-p.score;if(cost<best){best=cost;prev=j;}});return {p,cost:best,prev};});layers.push(layer);last=layer;}
+ let j=last.reduce((a,b,i)=>b.cost<last[a].cost?i:a,0);const path=[];for(let i=run.length-1;i>=0;i--){const a=layers[i][j];path.push({t:run[i].t,hz:a.p.hz});j=a.prev;}result.push(...path.reverse());run=[];};
+ for(const row of rows){if(run.length&&row.t-run.at(-1).t>.065)finish();if(row.p.length)run.push(row);}finish();return result;
+}
+function pitchFrame(input,rate){return pick([rawPitch(input,rate),rawPitch(lowpass(input,rate,250),rate),rawPitch(lowpass(input,rate,400),rate)]);}
+function wordPitch(buffer,{minHz=65}={}){
+ const rate=buffer.sampleRate,samples=buffer.getChannelData(0),width=Math.round(rate*.05),hop=Math.max(1,Math.round(rate*.01));
+ if(!Number.isFinite(rate)||rate<8000||samples.length/rate>12||width<320)return [];
+ const windows=[];for(let i=0;i+width<=samples.length;i+=hop){let e=0;for(let j=i;j<i+width;j+=2)e+=samples[j]**2;windows.push({i,rms:Math.sqrt(e/Math.ceil(width/2))});}
+ if(!windows.length)return [];
+ const peak=Math.max(...windows.map(w=>w.rms));if(peak<.0015)return [];
+ const sorted=windows.map(w=>w.rms).sort((a,b)=>a-b),floor=sorted[Math.floor(sorted.length*.15)];
+ const gate=Math.max(.001,Math.min(peak*.16,Math.max(floor*2,peak*.035)));
+ const gain=Math.max(1,Math.min(12,.08/peak)),rows=[],low=lowpass(samples,rate,250),mid=lowpass(samples,rate,300),high=lowpass(samples,rate,400),higher=lowpass(samples,rate,600);
+ for(const w of windows){if(w.rms<gate)continue;
+  const input=Float32Array.from(samples.subarray(w.i,w.i+width),v=>v*gain);
+  const pp=pick([rawPitch(input,rate,minHz),...[low,mid,high,higher].map(b=>rawPitch(Float32Array.from(b.subarray(w.i,w.i+width),v=>v*gain),rate,minHz))]);
+  if(pp)rows.push({t:(w.i+width/2)/rate,p:[pp]});
+ }
+ const frames=chooseTrack(rows);
+ if(frames.length<6)return [];
+ const clean=frames.filter((p,i)=>{const a=frames[i-1],b=frames[i+1];if(!a||!b||p.t-a.t>.035||b.t-p.t>.035)return true;
+ return !(Math.abs(12*Math.log2(p.hz/a.hz))>5&&Math.abs(12*Math.log2(p.hz/b.hz))>5&&Math.abs(12*Math.log2(a.hz/b.hz))<2);});
+ const runs=[];let run=[];
+ for(const p of clean){const prev=run.at(-1);if(prev&&(p.t-prev.t>.07||Math.abs(12*Math.log2(p.hz/prev.hz))>6)){if(run.length>=4)runs.push(run);run=[];}run.push(p);}if(run.length>=4)runs.push(run);
+ const usable=runs.flat();if(usable.length<6||usable.at(-1).t-usable[0].t<.08)return [];
+ const base=median(usable.map(p=>p.hz)),start=usable[0].t,span=usable.at(-1).t-start;
+ return runs.flatMap(run=>run.map((p,i)=>({x:(p.t-start)/span,y:12*Math.log2(p.hz/base),break:i===0,t:p.t,hz:p.hz})));
+}
+
+
+return {wordPitch};
+})();
+const toneFusion=(function(){
+const {hannPitch}=toneHann,{wordPitch:multi}=toneMulti,{wordPitch:strict}=toneStrict;
+const distance=(a,b)=>Math.abs(12*Math.log2(a/b));
+function near(points,t){let best=null;for(const p of points)if(Math.abs(p.t-t)<=.008&&(!best||Math.abs(p.t-t)<Math.abs(best.t-t)))best=p;return best;}
+function wordPitch(buffer,{twoOfThree=false}={}){
+ const h=hannPitch(buffer),v=multi(buffer),s=strict(buffer),accepted=[];
+ for(const p of h){const a=near(v,p.t),b=near(s,p.t);if(a&&distance(a.hz,p.hz)<=1.5&&(!b||distance(b.hz,p.hz)<=2))accepted.push(p);else if((!a||distance(a.hz,p.hz)>1.5)&&b&&distance(b.hz,p.hz)<=1.5)accepted.push(p);}
+ if(twoOfThree){
+  for(const a of v){
+   if(near(accepted,a.t))continue;
+   const b=near(s,a.t);
+   if(b&&distance(a.hz,b.hz)<=1.2)
+    accepted.push({t:(a.t+b.t)/2,hz:Math.sqrt(a.hz*b.hz),break:false});
+  }
+  accepted.sort((a,b)=>a.t-b.t);
+ }
+ if(accepted.length<2)return [];
+ const f=accepted.map(p=>p.hz).sort((a,b)=>a-b),base=(f[Math.floor((f.length-1)/2)]+f[Math.floor(f.length/2)])/2,start=accepted[0].t,span=accepted.at(-1).t-start;
+ return accepted.map((p,i)=>({...p,x:(p.t-start)/span,y:12*Math.log2(p.hz/base),break:i===0||p.break||p.t-accepted[i-1].t>.025||distance(p.hz,accepted[i-1].hz)>6}));
+}
+
+
+return {wordPitch};
+})();
+const noteContours=(function(){
+const {hannPitch}=toneHann,{wordPitch:strictPitch}=toneStrict,{wordPitch}=toneFusion;
+
+// Real voiced portions only. No syllable alignment or tone classification.
+function sentenceContour(audio,short=false){
+ const rate=audio?.sampleRate, source=audio?.getChannelData(0);
+ if(!rate||!source?.length||source.length/rate>22)return null;
+ // Downsample long mobile PCM for the existing acoustic analyzer.
+ const stride=Math.max(1,Math.floor(rate/16000)), hz=rate/stride;
+ const samples=stride===1?source:Float32Array.from({length:Math.floor(source.length/stride)},(_,i)=>{
+  let total=0;for(let j=0;j<stride;j++)total+=source[i*stride+j];return total/stride;
+ });
+ let peakRms=0;
+ const block=Math.floor(hz*.025);
+ if(!block)return null;
+ for(let i=0;i+block<=samples.length;i+=block){
+  let e=0;for(let j=0;j<block;j++)e+=samples[i+j]**2;
+  peakRms=Math.max(peakRms,Math.sqrt(e/block));
+ }
+ if(peakRms<.00075)return null;
+ const gain=Math.min(8,Math.max(1,.028/peakRms));
+ const signal=gain===1?samples:Float32Array.from(samples,x=>x*gain);
+ const runs=[];
+ const buffer={sampleRate:hz,getChannelData:()=>signal};
+ const original=wordPitch(buffer,{twoOfThree:true});
+ for(const p of withLowRegister(original,buffer)){
+  if(p.break||!runs.length)runs.push([]);
+  runs.at(-1).push(p);
+ }
+ const stable=runs.filter(r=>r.length>=4&&r.at(-1).t-r[0].t>=.027);
+ const voiced=stable.reduce((sum,r)=>sum+r.at(-1).t-r[0].t,0);
+ if(voiced<(short?.055:.16))return null;
+ const points=stable.flat(), start=points[0].t, span=points.at(-1).t-start;
+ if(span<(short?.08:.24))return null;
+ const ordered=points.map(p=>p.hz).sort((a,b)=>a-b);
+ const base=ordered[Math.floor(ordered.length/2)];
+ return stable.flatMap(r=>r.map((p,i)=>({...p,x:(p.t-start)/span,y:12*Math.log2(p.hz/base),break:i===0})));
+}
+function sentencePath(contour,yCenter=40){
+ return (contour??[]).map(({x,y,break:b},i)=>
+  (b||!i?'M':'L')+(12+x*216).toFixed(1)+' '+(yCenter-Math.max(-8,Math.min(8,y))*2.4).toFixed(1)
+ ).join(' ');
+}
+
+// Measured from film.mp3, 电影要开始了。
+const filmReferencePath="M12.0 8.7 L13.6 8.4 L15.2 9.3 L16.8 10.2 L18.4 10.3 L19.9 10.3 L21.5 10.4 L23.1 10.5 L24.7 10.8 L26.3 11.1 L27.9 11.4 L29.5 11.8 L31.1 12.2 L32.6 13.0 L34.2 13.8 L35.8 14.6 L37.4 15.4 L39.0 16.2 L40.6 17.1 L42.2 18.0 L43.8 19.1 L45.4 20.4 L46.9 21.6 L48.5 22.9 L50.1 24.0 L51.7 25.0 L53.3 26.1 L54.9 27.0 L56.5 28.0 L58.1 28.7 L59.6 29.4 L61.2 29.9 L62.8 30.0 L64.4 29.8 L66.0 29.5 L67.6 29.2 L69.2 28.6 L70.8 27.5 L72.4 26.2 L73.9 25.0 L75.5 23.6 L77.1 22.7 L78.7 22.1 L80.3 21.8 L81.9 21.4 L83.5 21.2 L85.1 21.3 L86.6 21.3 L88.2 21.3 L89.8 21.2 L91.4 21.1 L93.0 21.1 L94.6 21.3 L96.2 22.6 L97.8 26.4 L99.4 24.3 M123.2 10.4 L124.8 9.8 L126.4 9.3 L127.9 9.0 L129.5 8.6 L131.1 8.4 L132.7 8.0 L134.3 7.9 L135.9 8.0 L137.5 7.7 L139.1 7.4 L140.6 7.2 M177.2 24.3 L178.8 25.7 L180.4 27.4 L181.9 29.0 L183.5 31.4 L185.1 34.0 L186.7 34.9 L188.3 36.1 L189.9 37.2 L191.5 37.9 L193.1 38.4 L194.6 37.8 L196.2 37.6 L197.8 37.6 L199.4 37.3 L201.0 36.8 L202.6 36.4 L204.2 35.2 L205.8 34.2 L207.4 34.0 L208.9 33.9 L210.5 33.7 L212.1 33.4 L213.7 33.1 L215.3 32.5 L216.9 31.8 L218.5 31.2 L220.1 30.4 L221.6 29.9 L223.2 29.5 L224.8 28.7 L226.4 27.9 L228.0 27.3";
+
+// A presentation-only curve. Round each corner within its adjacent samples,
+// never bridge unvoiced gaps or extend the measured endpoints.
+const styledFilmReferencePath=filmReferencePath.split(/(?=M)/).map(run=>{
+ const p=[...run.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map(([,x,y])=>[+x,+y]);
+ if(p.length<3)return run;
+ const format=q=>q.map(v=>v.toFixed(2)).join(' ');
+ const mid=(a,b)=>a.map((v,i)=>(v+b[i])/2);
+ return 'M'+format(p[0])+p.slice(1,-1).map((point,j)=>
+  (j===0?' L'+format(mid(p[0],point)):'')+' Q'+format(point)+' '+format(mid(point,p[j+2]))
+ ).join('')+' L'+format(p.at(-1));
+}).join(' ');
+
+// Deliberately separated pronunciation, not forced alignment of connected speech.
+function pausedSyllablePaths(contour,count=6){
+ if(!contour?.length)return null;
+ const groups=[];
+ let last=-Infinity;
+ for(const point of contour){
+  if(point.t-last>=.30)groups.push([]);
+  groups.at(-1).push(point);
+  last=point.t;
+ }
+ if(groups.length!==count)return null;
+ return groups.map(points=>{
+  const start=points[0].t, span=points.at(-1).t-start;
+  if(points.length<5||span<.055||span>1.15)return '';
+  return sentencePath(points.map(p=>({...p,x:(p.t-start)/span})),24);
+ });
+}
+
+// Select the capture with more actual voiced time, not simply a longer span.
+function voicedTime(contour){
+ return (contour??[]).reduce((total,p,i,all)=>total+(i&&!p.break?Math.max(0,p.t-all[i-1].t):0),0);
+}
+
+// A low-register extension may add measured samples, never replace an existing
+// point. Require agreement from two detectors and continuity with real speech.
+function withLowRegister(points,buffer){
+ if(!points.some(p=>p.hz<=83))return points;
+ const h=hannPitch(buffer,{minHz:48}),s=strictPitch(buffer,{minHz:48});
+ const low=[];
+ for(const p of h){
+  if(p.hz<49||p.hz>68||points.some(q=>Math.abs(q.t-p.t)<.007))continue;
+  const q=s.find(q=>Math.abs(q.t-p.t)<.007&&Math.abs(12*Math.log2(q.hz/p.hz))<1.1);
+  if(q)low.push({t:p.t,hz:Math.sqrt(p.hz*q.hz),break:false,extra:true});
+ }
+ if(!low.length)return points;
+ const near=(a,b)=>Math.abs(a.t-b.t)<.026&&Math.abs(12*Math.log2(a.hz/b.hz))<2.5;
+ const accepted=[];
+ for(const group of low.reduce((groups,p)=>{
+  const last=groups.at(-1);
+  if(last&&near(last.at(-1),p))last.push(p);else groups.push([p]);
+  return groups;
+ },[])){
+  if(group.length>=4&&points.some(p=>near(p,group[0])||near(p,group.at(-1))))accepted.push(...group);
+ }
+ if(!accepted.length)return points;
+ return [...points,...accepted].sort((a,b)=>a.t-b.t).map((p,i,list)=>{
+  const previous=list[i-1];
+  return {...p,break:!previous||(p.extra||previous.extra?!near(previous,p):p.break)};
+ });
+}
+
+// Approximate time windows for connected speech. Prefer nearby pitch gaps.
+// No expected tone values enter the learner's trace.
+function learnerStrokes(points,paused,count=6){
+ if(!points?.length||!Number.isInteger(count)||count<1||count>12)return null;
+ const start=points[0].t, duration=points.at(-1).t-start;
+ if(duration<Math.min(.48,count*.08))return null;
+ const cuts=[0];
+ for(let i=1;i<points.length;i++){
+  if(paused&&points[i].t-points[i-1].t>=.30)cuts.push(i);
+ }
+ if(!paused){
+  const width=duration/count;
+  for(let k=1;k<count;k++){
+   const target=start+k*width;
+   let cut=points.findIndex(p=>p.t>=target), best=0;
+   for(let i=1;i<points.length;i++){
+    const gap=points[i].t-points[i-1].t;
+    const offset=Math.abs(points[i].t-gap/2-target);
+    if(!points[i].break||offset>width*.4)continue;
+    const score=Math.min(gap,width)-offset*.5;
+    if(score>best){best=score;cut=i;}
+   }
+   cuts.push(cut<0?points.length:Math.max(cuts.at(-1),cut));
+  }
+ }
+ cuts.push(points.length);
+ if(cuts.length!==count+1)return null;
+ return cuts.slice(1).map((end,k)=>{
+  // Use the longest continuous measured fragment. Never connect across silence.
+  let run=[], longest=[];
+  for(const p of points.slice(cuts[k],end)){
+   if(p.break)run=[];
+   run.push(p);
+   if(run.length>longest.length)longest=run;
+  }
+  const n=longest.length;
+  if(n<5||longest[n-1].t-longest[0].t<.04)return '';
+  const smooth=longest.map((p,i)=>{
+   const window=longest.slice(Math.max(0,i-2),i+3).map(q=>q.y).sort((a,b)=>a-b);
+   return window[Math.floor(window.length/2)];
+  });
+  const mid=(Math.min(...smooth)+Math.max(...smooth))/2;
+  const scale=Math.min(1.75,12/Math.max(1,Math.max(...smooth)-Math.min(...smooth)));
+  return smooth.map((y,i)=>(i?'L':'M')+(3+18*i/(n-1)).toFixed(2)+' '+(9-(y-mid)*scale).toFixed(2)).join(' ');
+ });
+}
+
+return {sentenceContour,pausedSyllablePaths,learnerStrokes,voicedTime};
+})();
+
+// The approved dictionary tone shapes are not an automatic score.
+// Syllables are explicit so every scenario uses its exact current phrase.
+const ntPinyin={
+ easy:{ask:['hǎo'],kiss:['hào']},
+ note:{ask:['wǒ','xiǎng','wèn','nǐ'],kiss:['wǒ','xiǎng','wěn','nǐ']},
+ book:{ask:['wǒ','xiǎng','mǎi','shū'],kiss:['wǒ','xiǎng','mài','shū']},
+ soup:{ask:['nǐ','yào','tāng','ma'],kiss:['nǐ','yào','táng','ma']},
+ tree:{ask:['tā','zài','kàn','shū'],kiss:['tā','zài','kàn','shù']},
+ lion:{ask:['nǐ','kàn','jiàn','shī','zi','le','ma'],kiss:['nǐ','kàn','jiàn','shì','zi','le','ma']}
+};
+const ntCombining={'\u0304':1,'\u0301':2,'\u030c':3,'\u0300':4};
+const ntNum=py=>[...py.normalize('NFD')].reduce((n,c)=>ntCombining[c]??n,0);
+function ntUnits(scene,key){
+ const letters=[...storyPhrase(stories[scene],key)].filter(x=>/\p{Script=Han}/u.test(x));
+ const py=ntPinyin[scene][key];
+ if(letters.length!==py.length)throw Error('Syllable count mismatch');
+ return letters.map((glyph,i)=>({glyph,py:py[i],tone:ntNum(py[i])}));
+}
+const ntColors=['#e6cbff','#91ecc4','#ffdb8d','#94dafa','#ffb58a'];
+const ntCurves=['M9 9h6','M3 5H21','M3 14Q14 14 21 4','M3 8Q10 18 21 12','M3 3L21 14'];
+let ntKey=null,ntUnitsNow=[],ntRefVoice=new Audio(),ntOwn=new Audio(),ntURL=null,ntStream=null,ntRecorder=null,ntTimer=null,ntToken=0,ntBusy=false;
+function ntSvg(path){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 18');svg.setAttribute('aria-hidden','true');
+ const g=document.createElementNS(ns,'path');g.setAttribute('d','M3 16H21');g.classList.add('nt-guide');
+ const line=document.createElementNS(ns,'path');line.setAttribute('d',path);svg.append(g,line);return svg;
+}
+function ntSetStatus(text){$('tone-status').textContent=text;}
+function ntStopMedia(){
+ ntToken++;clearTimeout(ntTimer);ntBusy=false;ntRefVoice.pause();ntOwn.pause();
+ if(ntRecorder?.state==='recording')try{ntRecorder.stop()}catch{}
+ ntStream?.getTracks().forEach(t=>t.stop());ntStream=ntRecorder=null;
+ $('nt-record').disabled=false;$('nt-record').textContent='Записать себя';$('nt-swap').disabled=false;
+}
+function ntClearVoice(){if(ntURL)URL.revokeObjectURL(ntURL);ntURL=null;ntOwn.removeAttribute('src');$('nt-replay').disabled=true;$('nt-learner').hidden=$('nt-learner-label').hidden=true;}
+function ntPlay(){if(ntBusy)return;ntOwn.pause();ntRefVoice.pause();ntRefVoice.src=CLIPS[clipFor(round===1?2:0,ntKey,scene)];ntRefVoice.play().catch(()=>ntSetStatus('Не удалось воспроизвести пример. Нажми ещё раз.'));}
+function ntRender(key){
+ ntStopMedia();ntClearVoice();ntSetStatus('');ntKey=key;ntUnitsNow=ntUnits(scene,key);
+ const grid=$('nt-reference'),learner=$('nt-learner');grid.replaceChildren();learner.replaceChildren();
+ const cols=ntUnitsNow.length>6?4:ntUnitsNow.length;
+ grid.style.setProperty('--cols',cols);learner.style.setProperty('--cols',cols);
+ for(const u of ntUnitsNow){const button=document.createElement('button');button.type='button';button.className='nt-ref';button.style.setProperty('--tone',ntColors[u.tone]);button.onclick=ntPlay;
+ const h=document.createElement('strong');h.lang='zh-CN';h.textContent=u.glyph;const p=document.createElement('span');p.textContent=u.py;const tag=document.createElement('small');tag.textContent=u.tone?u.tone+'-й тон':'нейтр.';button.append(h,p,ntSvg(ntCurves[u.tone]),tag);grid.append(button);}
+ $('nt-translation').textContent=story.pairs[key].ru;
+}
+function ntPaint(contour){
+ const paused=!!noteContours.pausedSyllablePaths(contour,ntUnitsNow.length);
+ const paths=noteContours.learnerStrokes(contour,paused,ntUnitsNow.length);
+ const grid=$('nt-learner');grid.replaceChildren();
+ if(!paths?.some(Boolean)){grid.hidden=$('nt-learner-label').hidden=true;ntSetStatus('Запись есть, но высоту голоса не удалось выделить. Повтори с паузами.');return;}
+ $('nt-learner-label').textContent=paused?'Твой голос · по слогам':'Твой голос · границы слогов примерные';
+ grid.hidden=$('nt-learner-label').hidden=false;
+ for(let i=0;i<ntUnitsNow.length;i++){const tile=document.createElement('div');tile.className='nt-user';tile.style.setProperty('--tone',ntColors[ntUnitsNow[i].tone]);
+ tile.append(paths[i]?ntSvg(paths[i]):document.createTextNode('—'));grid.append(tile);}
+ ntSetStatus(paths.every(Boolean)?'':'Прочерк: высота голоса не измерилась.');
+}
+async function ntRecord(){
+ if(ntRecorder?.state==='recording'){clearTimeout(ntTimer);$('nt-record').disabled=true;ntRecorder.stop();return;}
+ if(ntBusy)return;
+ ntStopMedia();ntClearVoice();ntBusy=true;let token=ntToken;
+ $('nt-record').disabled=true;$('nt-swap').disabled=true;ntSetStatus('Включаю микрофон…');
+ try{
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Микрофон недоступен');
+  const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  if(token!==ntToken){mic.getTracks().forEach(t=>t.stop());return;}
+  ntStream=mic;const rec=new MediaRecorder(mic),parts=[];ntRecorder=rec;
+  rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+  rec.onerror=()=>{if(token===ntToken){ntStopMedia();ntSetStatus('Не удалось записать голос.');}};
+  rec.onstop=async()=>{clearTimeout(ntTimer);mic.getTracks().forEach(t=>t.stop());if(token!==ntToken)return;
+   ntStream=ntRecorder=null;
+   if(!parts.length){ntBusy=false;$('nt-record').disabled=$('nt-swap').disabled=false;$('nt-record').textContent='Записать себя';ntSetStatus('Микрофон не прислал звук.');return;}
+   const blob=new Blob(parts,{type:parts[0].type});ntURL=URL.createObjectURL(blob);ntOwn.src=ntURL;$('nt-replay').disabled=false;
+   let ctx;try{const C=window.AudioContext||window.webkitAudioContext;ctx=new C();const audio=await ctx.decodeAudioData(await blob.arrayBuffer());
+    if(token===ntToken)ntPaint(noteContours.sentenceContour(audio,ntUnitsNow.length===1));
+   }catch{if(token===ntToken)ntSetStatus('Запись есть, но график не удалось построить.');}
+   finally{ctx?.close().catch(()=>{});if(token===ntToken){ntBusy=false;$('nt-record').disabled=$('nt-swap').disabled=false;$('nt-record').textContent='Записать себя';}}
+  };
+  rec.start();$('nt-record').disabled=false;$('nt-record').textContent='Остановить запись';ntSetStatus('Идёт запись…');
+  ntTimer=setTimeout(()=>{if(rec.state==='recording')rec.stop()},Math.max(8000,ntUnitsNow.length*1300+1500));
+ }catch{if(token===ntToken){ntStopMedia();ntSetStatus('Микрофон недоступен. Разреши запись в браузере.');}}
+}
+$('tone-open').onclick=()=>{if(!shownMeaning)return;stop();$('listening-card').hidden=true;$('tone-card').hidden=false;ntRender(shownMeaning);$('tone-title').focus({preventScroll:true});};
+$('nt-back').onclick=()=>{ntStopMedia();ntClearVoice();$('tone-card').hidden=true;$('listening-card').hidden=false;$('tone-open').focus({preventScroll:true});};
+$('nt-swap').onclick=()=>{ntRender(ntKey==='ask'?'kiss':'ask');ntPlay();};
+$('nt-record').onclick=ntRecord;
+$('nt-replay').onclick=()=>{ntRefVoice.pause();ntOwn.currentTime=0;ntOwn.play().catch(()=>ntSetStatus('Запись не воспроизводится.'));};
+window.addEventListener('pagehide',()=>{ntStopMedia();ntClearVoice();});
+
 </script>
 <!--
 ARPHIC PUBLIC LICENSE
