@@ -24,13 +24,13 @@
  const header=document.createElement('header');header.className='pg-flight-v35-head';
  const label=document.createElement('strong');const exit=document.createElement('button');exit.type='button';
  header.append(label,exit);dialog.append(header);document.body.append(dialog);
- let frame=null,video=null,advanceAfter=false,bypass=false;
+ let frame=null,video=null,advanceAfter=false,bypass=false,lastNextAt=0,advanceTimer=null;
  const cleanup=()=>{if(frame){frame.remove();frame=null}if(video){video.pause();video.remove();video=null}};
  dialog.addEventListener('close',()=>{cleanup();advanceAfter=false});
  function closeAndContinue(continueLesson){
    const go=continueLesson&&advanceAfter;
    cleanup();advanceAfter=false;if(dialog.open)dialog.close();
-   if(go){const button=document.querySelector('#pg-next');if(button&&!button.disabled){bypass=true;try{button.click()}finally{bypass=false}}}
+   if(go){clearTimeout(advanceTimer);advanceTimer=setTimeout(()=>{const button=document.querySelector('#pg-next');if(button&&!button.disabled&&inTones()){bypass=true;try{button.click()}finally{bypass=false}}},Math.max(40,320-(performance.now()-lastNextAt)))}
  }
  exit.addEventListener('click',()=>closeAndContinue(advanceAfter));
  function openFlight(advance){
@@ -83,12 +83,12 @@
    if(bypass||dialog.open||!inTones())return;
    const b=e.target.closest?.('#pg-next');
    if(!b||b.disabled)return;
-   e.preventDefault();e.stopImmediatePropagation();openFlight(true);
+   lastNextAt=performance.now();e.preventDefault();e.stopImmediatePropagation();openFlight(true);
   },true);
  }
  let queued=false;
  const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;mountCover();mountLesson()})};
  const observer=new MutationObserver(schedule);
  observer.observe(document.body,{childList:true,subtree:true});schedule();
- window.addEventListener('pagehide',()=>{observer.disconnect();cleanup();if(dialog.open)dialog.close()});
+ window.addEventListener('pagehide',()=>{clearTimeout(advanceTimer);observer.disconnect();cleanup();if(dialog.open)dialog.close()});
 })();

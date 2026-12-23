@@ -37,5 +37,12 @@ const assert=require('node:assert/strict');
   await page.reload();
   await page.locator('[data-flight-recap]').waitFor({state:'visible',timeout:15000});
   console.log('Flight button is visible on the recap');
+  await page.locator('[data-flight-recap]').click();
+  const demo=page.frameLocator('.pg-flight-v35-dialog[open] iframe');
+  await demo.locator('[data-tone="2"]').click();
+  await demo.locator('#example').click();
+  await demo.locator('#status').filter({hasText:'Пример завершён'}).waitFor({state:'visible',timeout:15000});
+  assert.equal((await demo.locator('#score').textContent()).trim(),'Пример');
+  console.log('Narrator demo finishes without awarding student points');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message);process.exitCode=1});
