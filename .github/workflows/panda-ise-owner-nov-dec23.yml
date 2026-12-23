@@ -1,0 +1,144 @@
+name: Panda ISE owner November reference Dec23
+on:
+  push:
+    branches: [experiment/panda-tone-short-syllables-v612]
+    paths: [.github/workflows/panda-ise-owner-nov-dec23.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: panda-ise-owner-nov-dec23
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    if: github.ref == 'refs/heads/experiment/panda-tone-short-syllables-v612'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Existing protocol tests
+        run: |
+          python3 scripts/qa-panda-ise-live-paired-v612.py
+          python3 scripts/qa-panda-ise-xml-v612.py
+      - name: Check out only approved original reference archive
+        uses: actions/checkout@v4
+        with:
+          ref: a4ba20409fb560e0403c58d251d1e9de7491254c
+          path: november-ref
+          sparse-checkout: assets/panda-owner-lessons5-7-native-v221.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Extract four approved samples locally (no audio artifacts)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m venv "$RUNNER_TEMP/isevenv"
+          "$RUNNER_TEMP/isevenv/bin/pip" install --disable-pip-version-check websockets==16.0
+          python3 - <<'PY'
+          import pathlib,re,base64,subprocess,os,wave,json,hashlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"ise-native"
+          root.mkdir()
+          s=pathlib.Path("november-ref/assets/panda-owner-lessons5-7-native-v221.js").read_text()
+          bodies=dict(re.findall(r'"(\d{3})"\s*:\s*\[([^\]]+)\]\.join\(""\)',s))
+          routes=dict(re.findall(r'"([\u3400-\u9fff]+)"\s*:\s*"(\d{3})"',s))
+          chars="妈麻马骂"
+          ready=[]
+          for i,h in enumerate(chars):
+              ident=f"0{51+i}"
+              assert routes[h]==ident
+              data=base64.b64decode("".join(re.findall(r'"([A-Za-z0-9+/=]+)"',bodies[ident])),validate=True)
+              wav=root/(str(i)+".wav")
+              subprocess.run(["ffmpeg","-v","error","-i","pipe:0","-ar","16000","-ac","1","-c:a","pcm_s16le",str(wav)],input=data,check=True)
+              with wave.open(str(wav),"rb") as w: pcm=w.readframes(w.getnframes())
+              assert 6400<=len(pcm)<=256000
+              # Only the four specifically authorized recordings; opposite target is a different lexical tone.
+              j=(i+1)%4
+              ready.append(dict(index=i,speaker="owner-reference",h=h,t=i+1,other=chars[j],ot=j+1,hash=hashlib.sha256(pcm).hexdigest()))
+          (root/"manifest.json").write_text(json.dumps(ready,ensure_ascii=False))
+          print("INPUT_COUNT",len(ready))
+          assert len(ready)==4
+          PY
+      - name: Local Pronunciada comparison
+        continue-on-error: true
+        run: |
+          python3 -m venv "$RUNNER_TEMP/localvenv"
+          "$RUNNER_TEMP/localvenv/bin/pip" install --disable-pip-version-check 'pronunciada[zh]==1.4.1'
+          "$RUNNER_TEMP/localvenv/bin/python" - <<'PY'
+          from pronunciada import Scorer
+          import os,pathlib,json
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"ise-native"
+          scorer=Scorer('zh',precision='q4',threads=2)
+          for c in json.loads((root/"manifest.json").read_text()):
+              for target,tone,expected in [(c["h"],c["t"],True),(c["other"],c["ot"],False)]:
+                  try:
+                      w=scorer.score(str(root/(str(c["index"])+".wav")),target).words[0]
+                      s=w.syllables[0]
+                      accept=bool(s.tone_heard==s.tone_expected and float(s.tone_prob)>=.8 and float(w.present_prob)>=.7)
+                      print("LOCAL",json.dumps(dict(index=c["index"],speaker=c["speaker"],source=c["h"],target=target,tone=tone,expected=expected,accept=accept,heard=str(s.tone_heard),prob=float(s.tone_prob),word_present=float(w.present_prob)),ensure_ascii=False),flush=True)
+                  except Exception as e:
+                      print("LOCAL_ERROR",c["index"],type(e).__name__,flush=True)
+          PY
+      - name: Live ISE comparison (maximum 8 authorized calls)
+        env:
+          PANDA_ISE_APP_ID: ${{ secrets.IFLYTEK_APP_ID || secrets.IFLYTEK_APPID || secrets.PANDA_ISE_APP_ID }}
+          PANDA_ISE_API_KEY: ${{ secrets.IFLYTEK_API_KEY || secrets.IFLYTEK_APIKEY || secrets.PANDA_ISE_API_KEY }}
+          PANDA_ISE_API_SECRET: ${{ secrets.IFLYTEK_API_SECRET || secrets.IFLYTEK_APISECRET || secrets.PANDA_ISE_API_SECRET }}
+        run: |
+          "$RUNNER_TEMP/isevenv/bin/python" - <<'PY'
+          import os,sys,pathlib,importlib.util,asyncio,json,hashlib,wave,xml.etree.ElementTree as ET
+          from collections import Counter
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"ise-native"
+          cases=json.loads((root/"manifest.json").read_text())
+          assert len(cases)==4
+          p=pathlib.Path("scripts/qa-panda-ise-live-paired-v612.py").resolve()
+          spec=importlib.util.spec_from_file_location("diagnostic",p)
+          m=importlib.util.module_from_spec(spec);sys.modules[spec.name]=m;spec.loader.exec_module(m)
+          keys=[os.environ.get(n,"") for n in ("PANDA_ISE_APP_ID","PANDA_ISE_API_KEY","PANDA_ISE_API_SECRET")]
+          if not all(keys):
+              print("Credentials unavailable; zero requests.");sys.exit(3)
+          old=m.messages
+          def isolated(app,pcm,prompt):
+              for i,f in enumerate(old(app,pcm,prompt)):
+                  if i==0:f["business"]["category"]="read_syllable"
+                  yield f
+          m.messages=isolated
+          def evidence(xml,target,tone):
+              root=ET.fromstring(xml)
+              nodes=root.findall(".//rec_paper/read_syllable")
+              if len(nodes)!=1:return None,"missing-result"
+              n=nodes[0]
+              if n.get("except_info")!="0" or n.get("is_rejected") in ("true","1"):return None,"provider-rejected"
+              sylls=[s for s in n.iter("syll") if s.get("rec_node_type")=="paper"]
+              if len(sylls)!=1 or sylls[0].get("content")!=target or sylls[0].get("dp_message")!="0":return None,"segment-mismatch"
+              phones=sylls[0].findall("phone")
+              vowel=[p for p in phones if p.get("is_yun")=="1"]
+              if len(vowel)!=1 or any(p.get("dp_message")!="0" for p in phones):return None,"phone-mismatch"
+              v=vowel[0]
+              if v.get("mono_tone")!="TONE"+str(tone):return None,"target-tone-mismatch"
+              score=float(n.get("tone_score","nan"));phone=float(n.get("phone_score","nan"))
+              err=v.get("perr_msg")
+              if not 0<=score<=100 or not 0<=phone<=100 or err not in ("0","1","2","3"):return None,"invalid-fields"
+              # Raw provider signal, not a release-ready calibrated label. Confidence=0 is retained only as unknown.
+              accept=err=="0" and score>=80 and phone>=80
+              return accept,dict(tone_score=score,phone_score=phone,err=err,confidence=v.get("perr_level_msg"))
+          async def run():
+              tally=Counter()
+              for c in cases:
+                  with wave.open(str(root/(str(c["index"])+".wav")),"rb") as f:pcm=f.readframes(f.getnframes())
+                  assert hashlib.sha256(pcm).hexdigest()==c["hash"]
+                  for target,tone,expected in [(c["h"],c["t"],True),(c["other"],c["ot"],False)]:
+                      try:
+                          xml,ms=await m.request(keys,pcm,target)
+                          accept,fields=evidence(xml,target,tone)
+                          tally[(expected,accept)]+=1
+                          print("ISE",json.dumps(dict(index=c["index"],speaker=c["speaker"],source=c["h"],target=target,tone=tone,expected=expected,accept=accept,fields=fields,ms=ms),ensure_ascii=False),flush=True)
+                      except m.ProviderError as e:
+                          print("Provider code",e.code);return 1
+                      except Exception as e:
+                          print("Stopped safely",type(e).__name__);return 1
+              print("ISE_COUNTS",json.dumps({str(k):v for k,v in tally.items()}))
+              return 0
+          sys.exit(asyncio.run(run()))
+          PY
