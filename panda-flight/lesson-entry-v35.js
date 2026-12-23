@@ -54,22 +54,23 @@
    // Leave an already approved inline player unchanged.
    if(cover.querySelector('#go-welcome-open'))return;
    const video=document.createElement('video');video.className='pg-flight-welcome-inline';video.dataset.flightWelcomeVideo='';
-   video.controls=true;video.playsInline=true;video.preload='metadata';video.hidden=true;
+   video.controls=true;video.playsInline=true;video.preload='metadata';video.hidden=false;
    video.setAttribute('aria-label','Приветствие Панды');
-   video.poster=prefix+'panda-go-lesson1-welcome-frame.webp';
+   video.poster=art.querySelector('img')?.src||prefix+'panda-go-lesson1-welcome-frame.webp';
    video.src=prefix+'panda-go-lesson1-welcome-voice-original.mp4';
    const b=document.createElement('button');b.type='button';b.className='pg-flight-welcome-play';b.dataset.flightWelcome='';
    b.textContent='▶';b.setAttribute('aria-label','Воспроизвести приветствие Панды');
-   const restore=()=>{video.pause();video.hidden=true;b.hidden=false};
+   const idle=()=>{video.hidden=false;video.controls=true;b.hidden=false};
    const play=()=>{if(video.ended)video.currentTime=0;video.hidden=false;b.hidden=true;video.controls=true;
-     video.play().catch(()=>{restore()});
+     video.play().catch(idle);
    };
-   video.addEventListener('ended',restore);
-   video.addEventListener('error',restore);
+   video.addEventListener('ended',idle);
+   video.addEventListener('error',idle);
+   video.addEventListener('playing',()=>{b.hidden=true});
    b.addEventListener('click',play);
    art.append(video,b);
-   // Try inline autoplay with sound. If the browser blocks it, the same inline
-   // player starts from a single tap; never launch a separate dialog.
+   // Keep the inline video present even if audible autoplay is blocked;
+   // the native player and its play affordance stay on this exact cover.
    play();
  }
  const lesson=document.body.dataset.pgHsk1==='1';
