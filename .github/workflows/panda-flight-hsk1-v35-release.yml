@@ -801,6 +801,43 @@ jobs:
           ZcmO2lta749Jqcre5N7EA1FHVl5EdBwNLWQ5UonvvQ2thr1qD/Fup6D+yRj06fPp8+nz6fPp8+nz6fPp8936/D8H0ISGAMgAAA==
           PANDA_INLINE
           base64 -d "$RUNNER_TEMP/flight-v36-inline.b64" | tar xz
+          cat > "$RUNNER_TEMP/flight-v36-coverfix.b64" <<'PANDA_COVER'
+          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
+          PANDA_COVER
+          base64 -d "$RUNNER_TEMP/flight-v36-coverfix.b64" | tar xz
           git fetch --no-tags --depth=1 origin cf005d5a75b3b7be26ead164324144b63e0c63ba
           git show FETCH_HEAD:assets/go-first-approved/panda-go-lesson1-welcome-voice-original.mp4 > panda-flight/panda-go-lesson1-welcome-voice-original.mp4
           git show FETCH_HEAD:assets/go-first-approved/panda-go-lesson1-welcome-frame.webp > panda-flight/panda-go-lesson1-welcome-frame.webp
