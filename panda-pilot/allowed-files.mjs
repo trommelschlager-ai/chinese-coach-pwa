@@ -724,10 +724,14 @@ const FLIGHT_FILES = [
   "panda-flight/flight-analysis.mjs",
   "panda-flight/game-validated-lanterns.mjs",
   "panda-flight/lantern-ba1.mp3",
+  "panda-flight/lesson-entry-v35.js",
+  "panda-flight/panda-go-lesson1-welcome-voice-original.mp4",
+  "panda-flight/panda-go-lesson1-welcome-frame.webp",
   "panda-flight/lantern-ba4.mp3",
   "panda-flight/lantern-capture-v30.js",
   "panda-flight/lantern-flight.mjs",
   "panda-flight/lantern-direction.mjs",
+  "panda-flight/lantern-demo.mjs",
   "panda-flight/lantern-reward.mjs",
   "panda-flight/lantern-lai2-verified.mp3",
   "panda-flight/lantern-pronunciada/LICENSE.txt",
@@ -750,4 +754,5 @@ const FLIGHT_FILES = [
   "panda-flight/validated-lanterns.html"
 ];
 export const ALLOWED_FILES = new Set([...LESSON_FILES, ...CALL_FILES, ...HSK1_FILES, ...CALL_RUNTIME_PATHS, ...FLIGHT_FILES]);
+
 

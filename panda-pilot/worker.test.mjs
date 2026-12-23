@@ -138,3 +138,13 @@ test("flight links preserve live course pages and can open in course iframe only
  m=await x.call(flight,{headers});assert.equal(await m.text(),"protected game");assert.equal(m.headers.get("X-Frame-Options"),"SAMEORIGIN");
  assert.equal((await x.call("/panda-flight-v34/aliases/hsk1-map.html",{headers})).status,404);
 });
+
+test("lesson page and cover expose exact protected welcome and automatic Flight assets",async()=>{
+ const x=setup();const intro="/hsk1-first-v189.html",cover="/panda-go-lesson-cover.html",clip="/panda-flight/panda-go-lesson1-welcome-voice-original.mp4";
+ assert.equal((await x.call(clip)).status,303);
+ const c=(await x.call("/login",post())).headers.get("Set-Cookie").split(";")[0];
+ const headers={Cookie:c};x.env.COURSE.get=async()=>({body:"<html><body>Original</body></html>",size:35});
+ x.env.FLIGHT_ASSETS={fetch:async()=>new Response("video-contents")};
+ for(const path of [intro,cover]){const r=await x.call(path,{headers});assert.equal(r.status,200);const html=await r.text();assert.match(html,/lesson-entry-v35\.js/);assert.match(html,/Original/)}
+ const v=await x.call(clip,{headers});assert.equal(v.status,200);assert.equal(v.headers.get("Content-Type"),"video/mp4");
+});

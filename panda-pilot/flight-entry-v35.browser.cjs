@@ -1,0 +1,41 @@
+const fs=require('fs');
+const {chromium}=require(process.env.PW_PACKAGE);
+const assert=require('node:assert/strict');
+(async()=>{
+ const origin=process.env.PREVIEW_ORIGIN;
+ const raw=fs.readFileSync(process.env.COOKIE_JAR,'utf8').split('\n').find(l=>l.includes('__Host-course_session'));
+ if(!raw)throw Error('No authorized QA session');
+ const p=raw.replace(/^#HttpOnly_/,'').split('\t');
+ const browser=await chromium.launch({headless:true});
+ try{
+  const context=await browser.newContext({viewport:{width:360,height:740},isMobile:true,hasTouch:true,ignoreHTTPSErrors:false});
+  await context.addCookies([{name:p[5],value:p[6],domain:p[0],path:p[2],secure:true,httpOnly:true,sameSite:'Strict'}]);
+  const page=await context.newPage();
+  await page.goto(origin+'/hsk1-map.html');await page.locator('#panda-flight-map-card').waitFor({state:'visible',timeout:15000});
+  const above=await page.locator('#panda-flight-map-card').evaluate(e=>e.getBoundingClientRect().top<300);assert.ok(above,'Flight map card must be near top');
+  console.log('Map card visible above lessons');
+  await page.goto(origin+'/panda-go-lesson-cover.html?level=1&lesson=1');
+  const welcome=page.locator('[data-flight-welcome]');await welcome.waitFor({state:'visible',timeout:15000});await welcome.click();
+  const video=page.locator('.pg-flight-v35-dialog[open] video');await video.waitFor({state:'visible',timeout:10000});
+  assert.match(await video.getAttribute('src'),/panda-go-lesson1-welcome-voice-original\.mp4$/);
+  await page.locator('.pg-flight-v35-dialog[open] header button').click();
+  console.log('Original welcome video opens from the first cover');
+  await page.goto(origin+'/hsk1-first-v189.html');
+  await page.evaluate(()=>localStorage.setItem('pg-hsk1-v189-lesson1',JSON.stringify({step:4,lessonVersion:295,pathVersion:516,verified:true,listenPassed:true,order:[0,1,2]})));
+  await page.reload();
+  await page.locator('#pg-content .tone-list [data-tone-play]').first().waitFor({state:'visible',timeout:15000});
+  const next=page.locator('#pg-next');await next.waitFor({state:'visible'});
+  await page.waitForFunction(()=>document.querySelector('#pg-next')?.textContent.includes('Полёт тонов'));
+  await next.click();
+  await page.locator('.pg-flight-v35-dialog[open] iframe').waitFor({state:'visible'});
+  await page.frameLocator('.pg-flight-v35-dialog[open] iframe').locator('#hanzi').waitFor({state:'visible',timeout:15000});
+  console.log('Flight opens automatically from the tone screen');
+  await page.locator('.pg-flight-v35-dialog[open] header button').click();
+  await page.waitForFunction(()=>!document.querySelector('.pg-flight-v35-dialog[open]')&&!document.querySelector('#pg-content .tone-list [data-tone-play]'));
+  console.log('Skipping returns to the next existing lesson screen');
+  await page.evaluate(()=>localStorage.setItem('pg-hsk1-v189-lesson1',JSON.stringify({step:15,lessonVersion:295,pathVersion:516,verified:true,listenPassed:true,order:[0,1,2]})));
+  await page.reload();
+  await page.locator('[data-flight-recap]').waitFor({state:'visible',timeout:15000});
+  console.log('Flight button is visible on the recap');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e.message);process.exitCode=1});
