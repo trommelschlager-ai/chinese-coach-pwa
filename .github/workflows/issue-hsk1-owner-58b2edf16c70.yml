@@ -1,0 +1,83 @@
+name: Issue HSK1 private seven-day owner access
+on:
+  push:
+    branches: [preview/panda-flight-hsk1-v31]
+    paths: [.github/workflows/issue-hsk1-owner-58b2edf16c70.yml]
+permissions:
+  contents: read
+jobs:
+  issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Register one new grant, no changes to existing access
+        run: |
+          set -eu
+          umask 077
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          db="14723bc1-f271-412e-a172-bc4ac19abcff"
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          export EXP="$(( $(date +%s) + 604800 ))"
+          mkdir -p "$RUNNER_TEMP/owner-grant"
+          cd "$RUNNER_TEMP/owner-grant"
+          python3 - <<'PY'
+          import os,json
+          exp=int(os.environ['EXP'])
+          q="INSERT INTO grants(id,code_hash,code_expires,access_expires) VALUES('owner-flight-20261223-58b2edf16c70','58b2edf16c70099ddd5197512ea0af5fabeac70d88536f85eafbf80b9a25c396',"+str(exp)+","+str(exp)+") ON CONFLICT(id) DO NOTHING RETURNING access_expires"
+          json.dump({'sql':q},open('query.json','w'))
+          PY
+          code="$(curl -sS --max-time 20 -o result.json -w '%{http_code}' -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data-binary @query.json "$api/d1/database/$db/query" || true)"
+          if [ "$code" = 200 ] && python3 - <<'PY'
+          import json
+          d=json.load(open('result.json'));assert d.get('success') and d['result'][0]['success']
+          rows=d['result'][0]['results'];assert len(rows)==1
+          print('Verified new access expiry:',rows[0]['access_expires'])
+          PY
+          then
+            exit 0
+          fi
+          echo "Direct D1 API unavailable ($code); temporary expiring issuer only."
+          cat > issuer.mjs <<'JS'
+          export default {async fetch(req,env) {
+            if(req.method!=='POST'||new URL(req.url).pathname!=='/issue'||!env.ISSUE_TOKEN||req.headers.get('Authorization')!=='Bearer '+env.ISSUE_TOKEN||Math.floor(Date.now()/1000)>Number(env.DEADLINE))return new Response(null,{status:404});
+            const id='owner-flight-20261223-58b2edf16c70',hash='58b2edf16c70099ddd5197512ea0af5fabeac70d88536f85eafbf80b9a25c396',exp=Number(env.ACCESS_EXPIRES);
+            await env.DB.prepare("INSERT INTO grants(id,code_hash,code_expires,access_expires) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING").bind(id,hash,exp,exp).run();
+            const row=await env.DB.prepare("SELECT access_expires,code_expires,revoked FROM grants WHERE id=? AND code_hash=?").bind(id,hash).first();
+            if(!row||row.revoked||row.access_expires!==exp||row.code_expires!==exp)return new Response(null,{status:409});
+            return new Response(JSON.stringify({issued:true,expires:row.access_expires}),{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+          }};
+          JS
+          export DEADLINE="$(( $(date +%s) + 300 ))"
+          python3 - <<'PY'
+          import os,json,secrets
+          token=secrets.token_urlsafe(32)
+          open('issue-token','w').write(token)
+          json.dump({'ISSUE_TOKEN':token},open('secrets.json','w'))
+          json.dump({'name':'panda-hsk1-issue-58b2edf16c70','main':'issuer.mjs','compatibility_date':'2026-12-01','workers_dev':True,'preview_urls':False,'vars':{'DEADLINE':os.environ['DEADLINE'],'ACCESS_EXPIRES':os.environ['EXP']},'d1_databases':[{'binding':'DB','database_name':'panda-go-hsk1-pilot-grants','database_id':'14723bc1-f271-412e-a172-bc4ac19abcff'}]},open('wrangler.json','w'))
+          PY
+          token="$(cat issue-token)"
+          echo "::add-mask::$token"
+          npx --yes wrangler@4.176.0 deploy --config wrangler.json --secrets-file secrets.json
+          cleanup(){ curl -fsS --max-time 15 -X DELETE -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/workers/scripts/panda-hsk1-issue-58b2edf16c70" >/dev/null 2>&1 || true; rm -f secrets.json issue-token; }
+          trap cleanup EXIT
+          issued=0
+          for i in $(seq 1 10); do
+            status="$(curl -sS --max-time 15 -o issued.json -w '%{http_code}' -X POST -H "Authorization: Bearer $token" "https://panda-hsk1-issue-58b2edf16c70.anton-tuchinn.workers.dev/issue" || true)"
+            echo "Issuer response: $status"
+            if [ "$status" = 200 ]; then
+              python3 - <<'PY'
+          import json,os
+          d=json.load(open('issued.json'));assert d.get('issued') and d['expires']==int(os.environ['EXP'])
+          print('Verified new access expiry:',d['expires'])
+          PY
+              issued=1; break
+            fi
+            sleep 2
+          done
+          test "$issued" = 1
