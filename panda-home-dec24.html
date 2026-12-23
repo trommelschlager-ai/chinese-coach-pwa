@@ -1,0 +1,31 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Panda Go — Китайский с Пандой</title><meta name="theme-color" content="#60798b"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./icons/icon-192.png"><link rel="apple-touch-icon" href="./icons/icon-192.png"><link rel="stylesheet" href="panda-home-dec24.css?v=1"></head><body>
+<main id="home">
+ <header class="hero"><div class="hero-art"></div><div class="brand">PANDA <b>GO</b></div><button class="menu" id="menuOpen" aria-label="Открыть меню" aria-controls="drawer" aria-expanded="false">☰</button><h1>Китайский<br>с Пандой</h1><p>Учи, слушай, говори.</p></header>
+ <section class="courses" aria-labelledby="coursesTitle"><h2 id="coursesTitle">Курсы</h2>
+ <button class="card go" data-panel="go"><span class="tag">HSK 1–2</span><strong>Panda Go</strong><span class="subtitle">Китайский с нуля</span><span class="count"><b>17</b> уроков</span><span class="arrow" aria-hidden="true">›</span></button>
+ <button class="card street" data-panel="street"><span class="tag">HSK 1–2</span><strong>Panda Street</strong><span class="subtitle">Живой китайский</span><span class="count"><b>17</b> уроков</span><span class="arrow" aria-hidden="true">›</span></button></section>
+ <section class="practice"><h2>Практика</h2><div class="grid">
+ <button class="card grammar" data-panel="grammar"><strong>Грамматика</strong><span>50 уроков</span><span class="arrow" aria-hidden="true">›</span></button>
+ <button class="card tones" data-panel="tones"><strong>Тоны</strong><span>30 голосовых ·<br>Полёт Панды</span><span class="arrow" aria-hidden="true">›</span></button>
+ <button class="card ai" id="openAI"><strong>Панда AI</strong><span>Голосом и текстом</span><span class="arrow" aria-hidden="true">›</span></button>
+ <button class="card riddle" data-panel="riddles"><strong>Загадки</strong><span>Угадай превращение</span><span class="arrow" aria-hidden="true">›</span></button></div></section>
+</main>
+<div id="shade" hidden></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-label="Меню" hidden>
+ <div class="drawer-head"><div class="brand">PANDA <b>GO</b></div><button id="closeDrawer" class="close" aria-label="Закрыть меню">×</button></div>
+ <nav><h3>Курсы</h3>
+ <button class="course-row" data-panel="go"><span class="nav-icon">▤</span><div>Panda Go<small>HSK 1–2</small></div><i>›</i></button>
+ <button class="course-row" data-panel="street"><span class="nav-icon">▤</span><div>Panda Street<small>HSK 1–2</small></div><i>›</i></button>
+ <h3 id="aiTitle">Панда AI</h3>
+ <a class="row" href="./panda-voice-pilot.html?call=1&amp;from=hsk1-course&amp;lesson=1"><span class="nav-icon">☏</span>Panda Go AI<i>›</i></a>
+ <a class="row" href="./panda-street-slang-lesson1-preview.html?stage=ai"><span class="nav-icon">☏</span>Panda Street AI<i>›</i></a>
+ <h3>Практика</h3>
+ <button class="row" data-panel="grammar"><span class="nav-icon">语</span>Грамматика<i>›</i></button>
+ <button class="row" data-panel="tones"><span class="nav-icon">≋</span>Тоны<i>›</i></button>
+ <button class="row" data-panel="riddles"><span class="nav-icon">◇</span>Загадки<i>›</i></button>
+ <h3>Личное</h3>
+ <a class="row" href="./#panda/progress"><span class="nav-icon">▥</span>Прогресс<i>›</i></a>
+ <a class="row" href="./panda-shared-profile-settings.html"><span class="nav-icon">◎</span>Профиль<i>›</i></a></nav>
+</aside>
+<dialog id="panel"><div class="panel-head"><h2 id="panelTitle"></h2><button class="close" aria-label="Закрыть" id="closePanel">×</button></div><div id="panelBody"></div></dialog>
+<script src="panda-home-dec24.js?v=1"></script></body></html>
