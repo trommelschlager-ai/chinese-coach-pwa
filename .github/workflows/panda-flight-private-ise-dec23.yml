@@ -27,7 +27,7 @@ jobs:
           cd "$RUNNER_TEMP/panda-flight-ise"
           cat >worker.mjs <<'WORKER'
           const ORIGIN='https://panda-tone-flight-pilot.anton-tuchinn.chatgpt.site';
-          const TARGET={"八":1,"鱼":2,"闪":3,"爸":4};
+          const TARGET={"八":1,"鱼":2,"来":2,"闪":3,"爸":4};
           const HOST='ise-api-sg.xf-yun.com',PATH='/v2/ise';
           const U={kind:'uncertain'};
           const b64=arr=>{let out='';for(let i=0;i<arr.length;i+=8192)out+=String.fromCharCode(...arr.subarray(i,i+8192));return btoa(out)};
@@ -132,8 +132,8 @@ jobs:
           test('silence and oversized PCM rejected without charge',async()=>{let calls=0;let f=createHandler(async()=>{calls++;throw Error('must not call')});
           assert.equal((await (await f(req('八',new Int16Array(8000)),env)).json()).kind,'silent');
           assert.equal((await f(req('八',new Int16Array(100000)),env)).status,413);assert.equal(calls,0)});
-          test('returns tone score from authenticated call',async()=>{let calls=0;let f=createHandler(async(_env,pcm,h,t)=>{calls++;assert.equal(h,'鱼');assert.equal(t,2);assert.ok(pcm.length>10000);return {kind:'valid',toneScore:100,phoneScore:50,error:0}});
-          let r=await f(req('鱼'),env);assert.equal(r.status,200);assert.deepEqual(await r.json(),{kind:'valid',toneScore:100,phoneScore:50,error:0});assert.equal(calls,1)});
+          test('returns tone score from authenticated call',async()=>{let calls=0;let f=createHandler(async(_env,pcm,h,t)=>{calls++;assert.equal(h,'来');assert.equal(t,2);assert.ok(pcm.length>10000);return {kind:'valid',toneScore:100,phoneScore:50,error:0}});
+          let r=await f(req('来'),env);assert.equal(r.status,200);assert.deepEqual(await r.json(),{kind:'valid',toneScore:100,phoneScore:50,error:0});assert.equal(calls,1)});
           TESTS
           cat >wrangler.json <<'CONFIG'
           {"name":"panda-tone-flight-ise-dec23","main":"worker.mjs","compatibility_date":"2026-12-01","workers_dev":true,"preview_urls":false,"observability":{"enabled":false},"vars":{"PILOT_TOKEN_SHA256":"b648347f26615460ed46a139215bdb86a974d3422699e4a3accdfce59ee09203"}}
