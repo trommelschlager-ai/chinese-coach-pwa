@@ -34,14 +34,14 @@ jobs:
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"ise-native"
           root.mkdir()
           print("Audio-CMN (CC BY-SA 4.0, 2015), Yue Tan, Nicolas Vion, Hugo Pierre Lopez; https://github.com/hugolpz/audio-cmn")
-          for h in "八鱼闪罢坝麻马骂好号":
+          for h in "八闪马好":
               url="https://raw.githubusercontent.com/hugolpz/audio-cmn/master/64k/hsk/cmn-"+urllib.parse.quote(h)+".mp3"
               mp3=root/(h+".mp3")
               urllib.request.urlretrieve(url,mp3)
               print(h, "source_sha256",hashlib.sha256(mp3.read_bytes()).hexdigest())
               subprocess.run(["ffmpeg","-v","error","-i",str(mp3),"-f","s16le","-ar","16000","-ac","1",str(root/(h+".pcm"))],check=True)
           PY
-      - name: Compare correct versus intentionally wrong tone (max 20 calls)
+      - name: Inspect provider schema on four pairs (max 8 calls)
         env:
           PANDA_ISE_APP_ID: ${{ secrets.IFLYTEK_APP_ID || secrets.IFLYTEK_APPID || secrets.PANDA_ISE_APP_ID }}
           PANDA_ISE_API_KEY: ${{ secrets.IFLYTEK_API_KEY || secrets.IFLYTEK_APIKEY || secrets.PANDA_ISE_API_KEY }}
@@ -66,7 +66,7 @@ jobs:
           m.messages=isolated
           assert next(iter(m.messages("test",bytes(6400),"马")))["business"]["category"]=="read_syllable"
           # All are public recordings. Each same-syllable contrast differs only in target lexical tone.
-          cases=[("八",1,"罢",4),("鱼",2,"雨",3),("闪",3,"山",1),("罢",4,"八",1),("坝",4,"八",1),("麻",2,"马",3),("马",3,"骂",4),("骂",4,"马",3),("好",3,"号",4),("号",4,"好",3)]
+          cases=[("八",1,"罢",4),("闪",3,"山",1),("马",3,"骂",4),("好",3,"号",4)]
           async def test():
               tally=Counter()
               root=pathlib.Path(os.environ["RUNNER_TEMP"])/"ise-native"
@@ -76,6 +76,15 @@ jobs:
                       try:
                           xml,ms=await m.request(keys,pcm,prompt)
                           decoded=adapter.decode(xml,[adapter.Target(prompt,tone,True)])[0]
+                          import xml.etree.ElementTree as ET
+                          root_xml=ET.fromstring(xml)
+                          allow={"is_rejected","except_info","tone_score","phone_score","dp_message","mono_tone","perr_msg","perr_level_msg","is_yun","rec_node_type","beg_pos","end_pos","content"}
+                          rows=[]
+                          for e in root_xml.iter():
+                              if e.tag in ("rec_paper","read_syllable","read_sentence","sentence","word","syll","phone"):
+                                  attrs={k:v for k,v in e.attrib.items() if k in allow and len(v)<32}
+                                  rows.append({"tag":e.tag,"attrs":attrs})
+                          print("SCHEMA",json.dumps({"recording":h,"target":prompt,"rows":rows[:30]},ensure_ascii=False),flush=True)
                           pred=decoded["prediction"]
                           tally[(expected,pred)]+=1
                           print(json.dumps(dict(recording=h,target=prompt,expected=expected,expected_target_tone=tone,prediction=pred,reason=decoded["reason"],ms=ms,pcm_sha256=hashlib.sha256(pcm).hexdigest()),ensure_ascii=False),flush=True)
