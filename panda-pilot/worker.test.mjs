@@ -148,3 +148,5 @@ test("lesson page and cover expose exact protected welcome and automatic Flight 
  for(const path of [intro,cover]){const r=await x.call(path,{headers});assert.equal(r.status,200);const html=await r.text();assert.match(html,/lesson-entry-v35\.js/);assert.match(html,/Original/)}
  const v=await x.call(clip,{headers});assert.equal(v.status,200);assert.equal(v.headers.get("Content-Type"),"video/mp4");
 });
+
+test("release marker distinguishes propagated V35 without exposing private data",async()=>{const x=setup();const r=await x.call("/login");assert.equal(r.status,200);assert.equal(r.headers.get("X-Panda-Flight-Release"),"v35");});

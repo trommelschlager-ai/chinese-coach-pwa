@@ -43,6 +43,7 @@ const assert=require('node:assert/strict');
   await page.locator('[data-flight-recap]').click();
   const demo=page.frameLocator('.pg-flight-v35-dialog[open] iframe');
   await demo.locator('[data-tone="2"]').click();
+  await demo.locator('#hanzi').filter({hasText:'闪'}).waitFor({state:'visible',timeout:15000});
   await demo.locator('#example').click();
   try{
    await demo.locator('#status').filter({hasText:'Пример завершён'}).waitFor({state:'visible',timeout:7000});
@@ -54,6 +55,7 @@ const assert=require('node:assert/strict');
    console.log('Nested media diagnostics:',JSON.stringify(state),'status:',await demo.locator('#status').textContent());
    await page.goto(origin+'/panda-flight/validated-lanterns.html?from=map&v=35');
    await page.locator('[data-tone="2"]').click();
+   await page.locator('#hanzi').filter({hasText:'闪'}).waitFor({state:'visible',timeout:10000});
    await page.locator('#example').click();
    try{await page.locator('#status').filter({hasText:'Пример завершён'}).waitFor({state:'visible',timeout:10000});}
    catch(e){const a=await page.locator('audio').evaluate(a=>({error:a.error?.code||0,paused:a.paused,ready:a.readyState,time:a.currentTime,duration:a.duration}));console.log('Standalone media diagnostics:',JSON.stringify(a),'status:',await page.locator('#status').textContent());throw e;}
