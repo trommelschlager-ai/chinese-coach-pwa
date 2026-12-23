@@ -1,4 +1,5 @@
 // Panda Go HSK1 pilot. Use dedicated storage and session bindings.
+import { isFlightEntry,patchFlightEntry } from "./flight-live-entry.mjs";
 import { authenticatedFlightScore } from "./flight-ise.mjs";
 import { ALLOWED_FILES } from "./allowed-files.mjs";
 const COOKIE = "__Host-course_session";
@@ -19,7 +20,6 @@ function session(request) {
   return TOKEN.test(value)?value:null;
 }
 function cookie(token,seconds) {return COOKIE+"="+token+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+seconds;}
-const FLIGHT_ALIASES = new Set(["hsk1-map.html","panda-tone-exercises.html","panda-tone-ma-practice.html","assets/hsk1-tone-practice-bridge-v463.js","assets/panda-tone-lesson-entry-v469.js"]);
 function keyFor(path) {
   let key;
   try { key=decodeURIComponent(path).replace(/^\//,""); } catch {return null;}
@@ -28,7 +28,7 @@ function keyFor(path) {
   if (/backup|(?:^|\/)(?:tools|course-security|ai-worker)(?:\/|$)/i.test(key)) return null;
   if(!ALLOWED_FILES.has(key)) return null;
   const type=TYPES[key.split(".").pop().toLowerCase()];
-  return type?{key,type,storageKey:FLIGHT_ALIASES.has(key)?"panda-flight-v34/aliases/"+key:key}:null;
+  return type?{key,type}:null;
 }
 function safeNext(value) {
   if(typeof value!=="string"||value.length>1024||!value.startsWith("/")||value.startsWith("//")||value.includes("\\")) return "/";
@@ -98,14 +98,41 @@ async function handler(request,env) {
   const limiter = isCodeAsset ? env.CODE_ASSET_LIMITER : env.CONTENT_LIMITER;
   const limited = await limiter.limit({key: String(grant.id)});
   if (!limited.success) return reply("Too many requests", 429, {"Retry-After": "60",...sessionHeaders});
+  // Assets are uploaded as Worker Static Assets, not to the legacy R2 bucket.
+  // The existing verified grant and exact allowlist above apply to every file.
+  if(file.key.startsWith("panda-flight/")){
+    if(!env.FLIGHT_ASSETS)return reply("Service unavailable",503,sessionHeaders);
+    const headers=new Headers();const rangeHeader=request.headers.get("Range");if(rangeHeader)headers.set("Range",rangeHeader);
+    const asset=await env.FLIGHT_ASSETS.fetch(new Request(new URL("/"+file.key,url.origin),{method,headers}));
+    if(![200,206].includes(asset.status))return reply("Not found",404,sessionHeaders);
+    const meta={"Content-Type":file.type,...sessionHeaders};
+    for(const k of ["Content-Length","Content-Range","Accept-Ranges"])if(asset.headers.has(k))meta[k]=asset.headers.get(k);
+    if(file.key==="panda-flight/validated-lanterns.html"){meta["X-Frame-Options"]="SAMEORIGIN";meta["Content-Security-Policy"]="frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"}
+    return reply(method==="HEAD"?null:asset.body,asset.status,meta);
+  }
+  // Preserve the current live R2 pages, adding just the flight link/return listener.
+  if(isFlightEntry(file.key)){
+    const obj=await env.COURSE.get(file.key);
+    let original;
+    if(obj)original=typeof obj.text==="function"?await obj.text():await new Response(obj.body).text();
+    else if(file.key!=="hsk1-map.html"&&env.FLIGHT_ASSETS){
+      const fallback=await env.FLIGHT_ASSETS.fetch(new URL("/__flight_fallback/"+file.key,url.origin));
+      if(!fallback.ok)return reply("Not found",404,sessionHeaders);
+      original=await fallback.text();
+    }else return reply("Not found",404,sessionHeaders);
+    const content=patchFlightEntry(file.key,original);
+    const meta={"Content-Type":file.type,"Content-Length":String(new TextEncoder().encode(content).length),...sessionHeaders};
+    if(file.key==="panda-tone-exercises.html"||file.key==="panda-tone-ma-practice.html"){meta["X-Frame-Options"]="SAMEORIGIN";meta["Content-Security-Policy"]="frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"}
+    return reply(method==="HEAD"?null:content,200,meta);
+  }
   // Ignore If-Range unless validators are implemented; single ranges only.
   const range=method==="GET"&&!request.headers.has("If-Range")?request.headers.get("Range"):null;
   let obj;
   try {
-    obj=method==="HEAD"?await env.COURSE.head(file.storageKey):await env.COURSE.get(file.storageKey,range?{range:request.headers}:undefined);
+    obj=method==="HEAD"?await env.COURSE.head(file.key):await env.COURSE.get(file.key,range?{range:request.headers}:undefined);
   } catch(error) {
     if(range&&String(error?.message||"").endsWith("(10039)")){
-      const meta=await env.COURSE.head(file.storageKey);
+      const meta=await env.COURSE.head(file.key);
       return meta?reply(null,416,{"Content-Range":"bytes */"+meta.size,"Accept-Ranges":"bytes",...sessionHeaders}):reply("Not found",404,sessionHeaders);
     }
     throw error;

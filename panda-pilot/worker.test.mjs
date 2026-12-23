@@ -117,7 +117,7 @@ test("Flight assets and score require course session with no leaked shared token
  assert.equal((await x.call(score,{method:"POST",headers:{Origin:root}})).status,401);
  const c=(await x.call("/login",post())).headers.get("Set-Cookie").split(";")[0];
  const headers={Cookie:c,Origin:root,"Content-Type":"application/octet-stream"};
- x.env.COURSE.get=async(k)=>({body:k,size:k.length});
+ x.env.FLIGHT_ASSETS={fetch:async()=>new Response("protected game")};
  assert.equal((await x.call(path,{headers})).status,200);
  assert.equal((await x.call(score,{method:"POST",headers,body:new Int16Array(4000)})).status,503);
  Object.assign(x.env,{ISE_APP_ID:"x",ISE_API_KEY:"x",ISE_API_SECRET:"x",FLIGHT_SCORE_LIMITER:{async limit(){throw Error("silence must not consume quota")}}});
@@ -126,13 +126,15 @@ test("Flight assets and score require course session with no leaked shared token
  const r=await x.call(score,{method:"POST",headers,body:new Int16Array(4000)});assert.equal(r.status,200);assert.equal((await r.json()).kind,"silent");
  x.row.revoked=1;assert.equal((await x.call(score,{method:"POST",headers,body:new Int16Array(4000)})).status,401);
 });
-test("flight links use private versioned copies and can open in course iframe only",async()=>{
+test("flight links preserve live course pages and can open in course iframe only",async()=>{
  const x=setup(),map="/hsk1-map.html",ex="/panda-tone-exercises.html",flight="/panda-flight/validated-lanterns.html";
  assert.equal((await x.call(map)).status,303);
  const c=(await x.call("/login",post())).headers.get("Set-Cookie").split(";")[0];
- const headers={Cookie:c};x.env.COURSE.get=async(k)=>({body:k,size:k.length});
- let m=await x.call(map,{headers});assert.equal(await m.text(),"panda-flight-v34/aliases/hsk1-map.html");
- m=await x.call(ex,{headers});assert.equal(await m.text(),"panda-flight-v34/aliases/panda-tone-exercises.html");assert.equal(m.headers.get("X-Frame-Options"),"SAMEORIGIN");
- m=await x.call(flight,{headers});assert.equal(await m.text(),"panda-flight/validated-lanterns.html");assert.equal(m.headers.get("X-Frame-Options"),"SAMEORIGIN");
+ const headers={Cookie:c};
+ x.env.COURSE.get=async(k)=>({body:k==="hsk1-map.html"?'<nav><a href="./hsk1-pronunciation.html">Тренажёр</a></nav>':"<main>Учебник</main>",size:100});
+ x.env.FLIGHT_ASSETS={fetch:async()=>new Response("protected game")};
+ let m=await x.call(map,{headers});assert.match(await m.text(),/Полёт тонов/);
+ m=await x.call(ex,{headers});assert.match(await m.text(),/Начать полёт/);assert.equal(m.headers.get("X-Frame-Options"),"SAMEORIGIN");
+ m=await x.call(flight,{headers});assert.equal(await m.text(),"protected game");assert.equal(m.headers.get("X-Frame-Options"),"SAMEORIGIN");
  assert.equal((await x.call("/panda-flight-v34/aliases/hsk1-map.html",{headers})).status,404);
 });
