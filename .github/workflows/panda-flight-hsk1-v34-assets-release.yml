@@ -1,0 +1,257 @@
+name: Panda Flight protected Worker assets rollout
+on:
+  push:
+    branches: [preview/panda-flight-hsk1-v31]
+    paths: [.github/workflows/panda-flight-hsk1-v34-assets-release.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: panda-go-hsk1-flight-v34
+  cancel-in-progress: false
+jobs:
+  private-assets-release:
+    if: github.ref == 'refs/heads/preview/panda-flight-hsk1-v31'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and persist protected asset handler
+        run: |
+          set -eu
+          grep -q 'panda-flight-v34/aliases' panda-pilot/worker.mjs
+          cat > "$RUNNER_TEMP/flight-assets-patch.b64" <<'PANDA_ASSETS'
+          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
+          vOQlL3nJS17ykpe8vGPlv0BZuywAoAAA
+          PANDA_ASSETS
+          base64 -d "$RUNNER_TEMP/flight-assets-patch.b64" | tar xz
+          node --test panda-pilot/worker.test.mjs panda-pilot/flight-ise.test.mjs
+          node --check panda-flight/game-validated-lanterns.mjs
+          git config user.name 'Panda Go integration'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add panda-pilot/worker.mjs panda-pilot/worker.test.mjs panda-pilot/flight-live-entry.mjs
+          git commit -m 'Serve the Flight assets after existing course authentication; preserve live R2 lessons'
+          git push origin HEAD:preview/panda-flight-hsk1-v31
+      - name: Stage Worker assets without R2 API or storage changes
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ISE_APP_ID: ${{ secrets.IFLYTEK_APP_ID || secrets.IFLYTEK_APPID || secrets.PANDA_ISE_APP_ID }}
+          ISE_API_KEY: ${{ secrets.IFLYTEK_API_KEY || secrets.IFLYTEK_APIKEY || secrets.PANDA_ISE_API_KEY }}
+          ISE_API_SECRET: ${{ secrets.IFLYTEK_API_SECRET || secrets.IFLYTEK_APISECRET || secrets.PANDA_ISE_API_SECRET }}
+        run: |
+          set -eu
+          umask 077
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$ISE_API_KEY" && test -n "$ISE_APP_ID" && test -n "$ISE_API_SECRET"
+          npm install --prefix "$RUNNER_TEMP/flight-cf" --no-audit --no-fund wrangler@4.176.0
+          PROD=panda-go-hsk1-security-pilot
+          CF="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$CF/workers/scripts/$PROD/settings" > "$RUNNER_TEMP/flight-worker-settings.json"
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$CF/workers/scripts/$PROD/deployments" > "$RUNNER_TEMP/flight-prev-deployments.json"
+          mkdir -p "$RUNNER_TEMP/flight-static/__flight_fallback/assets"
+          cp -a panda-flight "$RUNNER_TEMP/flight-static/"
+          cp panda-tone-exercises.html panda-tone-ma-practice.html "$RUNNER_TEMP/flight-static/__flight_fallback/"
+          cp assets/hsk1-tone-practice-bridge-v463.js assets/panda-tone-lesson-entry-v469.js "$RUNNER_TEMP/flight-static/__flight_fallback/assets/"
+          cat > panda-pilot/qa-preview-flight.mjs <<'JS'
+          import worker from "./worker.mjs";
+          // Preview-only, short-lived internal test grant. Not imported by the production Worker.
+          export default {async fetch(req,env){
+            const u=new URL(req.url);
+            if(u.pathname!=="/__flight_ci")return worker.fetch(req,env);
+            if(!env.QA_TOKEN||Date.now()/1000>Number(env.QA_EXPIRES)||req.headers.get('Authorization')!=='Bearer '+env.QA_TOKEN)return new Response(null,{status:404});
+            const id='flight-v34-ci-'+env.QA_RUN;
+            if(req.method==='DELETE'){await env.DB.prepare("DELETE FROM grants WHERE id=?").bind(id).run();return new Response(null,{status:204})}
+            if(req.method!=='POST')return new Response(null,{status:405});
+            if(Number(req.headers.get("Content-Length"))!==64)return new Response(null,{status:400});
+            const hash=await req.text();if(!/^[a-f0-9]{64}$/.test(hash))return new Response(null,{status:400});
+            const now=Math.floor(Date.now()/1000),exp=now+900;
+            await env.DB.prepare("INSERT INTO grants(id,code_hash,code_expires,access_expires) VALUES(?,?,?,?)").bind(id,hash,exp,exp).run();
+            return new Response(null,{status:204});
+          }};
+          JS
+          python3 - <<'PY'
+          import json,os,secrets,time
+          tmp=os.environ['RUNNER_TEMP']
+          settings=json.load(open(tmp+'/flight-worker-settings.json'))
+          assert settings.get('success')
+          b={x['name']:x for x in settings['result']['bindings']}
+          required={'DB','COURSE','LOGIN_LIMITER','CONTENT_LIMITER','CODE_ASSET_LIMITER'}
+          assert required<=set(b)
+          assert b['DB'].get('id')=='14723bc1-f271-412e-a172-bc4ac19abcff'
+          assert b['COURSE'].get('bucket_name')=='panda-go-hsk1-pilot-private'
+          assert all(n in required|{'FLIGHT_SCORE_LIMITER','FLIGHT_ASSETS'} or v.get('type')=='secret_text' for n,v in b.items()), 'Unknown live binding; preserve Worker'
+          d=json.load(open(tmp+'/flight-prev-deployments.json'))
+          assert d.get('success') and d['result']['deployments']
+          versions=d['result']['deployments'][0]['versions']
+          assert len(versions)==1 and versions[0]['percentage']==100
+          open(tmp+'/flight-previous-version','w').write(versions[0]['version_id'])
+          base=json.load(open('panda-pilot/wrangler.example.jsonc'))
+          base['d1_databases'][0]['database_id']='14723bc1-f271-412e-a172-bc4ac19abcff'
+          base['ratelimits'].append({'name':'FLIGHT_SCORE_LIMITER','namespace_id':'726118','simple':{'limit':18,'period':60}})
+          base['preview_urls']=False
+          base['assets']={'directory':tmp+'/flight-static','binding':'FLIGHT_ASSETS','run_worker_first':True,'html_handling':'none','not_found_handling':'none'}
+          prod=dict(base,name='panda-go-hsk1-security-pilot',main=os.path.abspath('panda-pilot/worker.mjs'))
+          prev=dict(base,name='panda-go-hsk1-flight-preview-v34',main=os.path.abspath('panda-pilot/qa-preview-flight.mjs'))
+          prev['vars']={'QA_RUN':os.environ['GITHUB_RUN_ID'],'QA_EXPIRES':str(int(time.time())+1200)}
+          token=secrets.token_urlsafe(32)
+          s={k:os.environ[k] for k in ('ISE_APP_ID','ISE_API_KEY','ISE_API_SECRET')}
+          json.dump(prod,open(tmp+'/flight-prod.json','w'));json.dump(prev,open(tmp+'/flight-preview.json','w'))
+          json.dump(s,open(tmp+'/flight-prod-secrets.json','w'));json.dump(dict(s,QA_TOKEN=token),open(tmp+'/flight-preview-secrets.json','w'))
+          open(tmp+'/flight-qa-token','w').write(token)
+          print('Existing database and private R2 retained. Worker-first assets configured.')
+          PY
+      - name: End-to-end protected preview and publish existing HSK1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -eu
+          umask 077
+          W="$RUNNER_TEMP/flight-cf/node_modules/.bin/wrangler"
+          PROD=panda-go-hsk1-security-pilot
+          PREVIEW=panda-go-hsk1-flight-preview-v34
+          po="https://$PREVIEW.anton-tuchinn.workers.dev"
+          CF="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          qa="$(cat "$RUNNER_TEMP/flight-qa-token")"
+          code="$(openssl rand -hex 32)"
+          echo "::add-mask::$qa"
+          echo "::add-mask::$code"
+          hash="$(printf '%s' "$code" | sha256sum | cut -d' ' -f1)"
+          jar="$RUNNER_TEMP/flight-ci-cookies"
+          cleanup() { curl -sS -o /dev/null -X DELETE -H "Authorization: Bearer $qa" "$po/__flight_ci" || true; rm -f "$jar" "$RUNNER_TEMP/flight-qa-token" "$RUNNER_TEMP/flight-prod-secrets.json" "$RUNNER_TEMP/flight-preview-secrets.json"; }
+          trap cleanup EXIT
+          "$W" deploy --config "$RUNNER_TEMP/flight-preview.json" --secrets-file "$RUNNER_TEMP/flight-preview-secrets.json"
+          # Preview's runtime binding provisions only one short-lived test grant. No R2 or D1 REST permission is needed.
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $qa" --data-binary "$hash" "$po/__flight_ci")" = 204
+          smoke(){
+            origin="https://$1.anton-tuchinn.workers.dev"
+            rm -f "$jar"
+            test "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/panda-flight/validated-lanterns.html")" = 303 || return 1
+            test "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/panda-flight/lantern-pronunciada/model.part0.data")" = 303 || return 1
+            test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$origin/api/panda-flight/score?word=%E6%9D%A5")" = 401 || return 1
+            test "$(curl -sS -o /dev/null -w '%{http_code}' -c "$jar" -H "Origin: $origin" --data-urlencode "code=$code" "$origin/login")" = 303 || return 1
+            curl -fsS -b "$jar" "$origin/hsk1-map.html" > "$RUNNER_TEMP/flight-map-check" || return 1
+            grep -q 'Полёт тонов' "$RUNNER_TEMP/flight-map-check" || return 1
+            curl -fsS -b "$jar" "$origin/panda-tone-exercises.html" > "$RUNNER_TEMP/flight-tone-check" || return 1
+            grep -q 'Начать полёт' "$RUNNER_TEMP/flight-tone-check" || return 1
+            curl -fsS -b "$jar" "$origin/panda-tone-ma-practice.html" | grep -q 'Полёт тонов' || return 1
+            curl -fsS -b "$jar" "$origin/assets/hsk1-tone-practice-bridge-v463.js" | grep -q 'panda-flight-return' || return 1
+            curl -fsS -b "$jar" "$origin/panda-flight/validated-lanterns.html" | grep -q 'Фонарики тонов' || return 1
+            curl -fsSI -b "$jar" "$origin/panda-flight/lantern-pronunciada/model.part0.data" >/dev/null || return 1
+            curl -fsS -b "$jar" "$origin/hsk1-first-v189.html" >/dev/null || return 1
+            dd if=/dev/zero of="$RUNNER_TEMP/flight-silence.pcm" bs=16000 count=1 status=none
+            curl -fsS -b "$jar" -H "Origin: $origin" -H 'Content-Type: application/octet-stream' --data-binary "@$RUNNER_TEMP/flight-silence.pcm" "$origin/api/panda-flight/score?word=%E6%9D%A5" | grep -q '"kind":"silent"' || return 1
+            echo "Verified protected course entry, assets and scoring: $1"
+          }
+          smoke "$PREVIEW"
+          "$W" deploy --config "$RUNNER_TEMP/flight-prod.json" --keep-vars --secrets-file "$RUNNER_TEMP/flight-prod-secrets.json"
+          if ! smoke "$PROD"; then
+            version="$(cat "$RUNNER_TEMP/flight-previous-version")"
+            python3 -c 'import json,sys; print(json.dumps({"strategy":"percentage","versions":[{"version_id":sys.argv[1],"percentage":100}]}))' "$version" > "$RUNNER_TEMP/flight-rollback.json"
+            curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data-binary "@$RUNNER_TEMP/flight-rollback.json" "$CF/workers/scripts/$PROD/deployments" >/dev/null
+            echo 'Production check failed; prior Worker restored.'
+            exit 1
+          fi
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "https://$PROD.anton-tuchinn.workers.dev/__flight_ci")" = 303
+          echo 'Panda Flight published within existing HSK1. Other Workers, R2 content and existing student grants unchanged.'
