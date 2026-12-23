@@ -389,6 +389,28 @@ jobs:
           njdr+k7NaEYzmtGMZjSjGc1oRjOa0YxmNKMZzWhGM5rRjGY0oxnNaEYzmtGMZjSjGTce/wMbfb/sAFAAAA==
           PANDA_SKIP
           base64 -d "$RUNNER_TEMP/flight-v35-skipfix.b64" | tar xz
+          cat > "$RUNNER_TEMP/flight-v35-qa-results.b64" <<'PANDA_RESULTS'
+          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
+          yCGHHHLIIYcccsjh/wF/AVuHr1YAKAAA
+          PANDA_RESULTS
+          base64 -d "$RUNNER_TEMP/flight-v35-qa-results.b64" | tar xz
           git fetch --no-tags --depth=1 origin cf005d5a75b3b7be26ead164324144b63e0c63ba
           git show FETCH_HEAD:assets/go-first-approved/panda-go-lesson1-welcome-voice-original.mp4 > panda-flight/panda-go-lesson1-welcome-voice-original.mp4
           git show FETCH_HEAD:assets/go-first-approved/panda-go-lesson1-welcome-frame.webp > panda-flight/panda-go-lesson1-welcome-frame.webp
