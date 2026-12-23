@@ -34,6 +34,9 @@ const assert=require('node:assert/strict');
   await page.waitForFunction(()=>!document.querySelector('.pg-flight-v35-dialog[open]')&&!document.querySelector('#pg-content .tone-list [data-tone-play]'));
   console.log('Skipping returns to the next existing lesson screen');
   await page.evaluate(()=>localStorage.setItem('pg-hsk1-v189-lesson1',JSON.stringify({step:15,lessonVersion:295,pathVersion:516,verified:true,listenPassed:true,order:[0,1,2]})));
+  // The existing results hash is the normal recap route after the incoming Panda AI call.
+  // Do not disable or modify the existing call feature.
+  await page.goto(origin+'/hsk1-first-v189.html#panda-ai-results');
   await page.reload();
   await page.locator('[data-flight-recap]').waitFor({state:'visible',timeout:15000});
   console.log('Flight button is visible on the recap');
