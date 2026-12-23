@@ -49,7 +49,8 @@
  });
  function mountCover(){
    const cover=document.querySelector('#go-first-approved'),art=cover?.querySelector('.gf-art-frame');
-   if(!art||cover.hidden||art.querySelector('[data-flight-welcome]'))return;
+   const selected=new URLSearchParams(location.search).get('lesson');
+   if(!art||(selected&&selected!=='1')||art.querySelector('[data-flight-welcome]'))return;
    // Leave an already approved inline player unchanged.
    if(cover.querySelector('#go-welcome-open'))return;
    const video=document.createElement('video');video.className='pg-flight-welcome-inline';video.dataset.flightWelcomeVideo='';
