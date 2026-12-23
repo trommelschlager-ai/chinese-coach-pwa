@@ -149,4 +149,4 @@ test("lesson page and cover expose exact protected welcome and automatic Flight 
  const v=await x.call(clip,{headers});assert.equal(v.status,200);assert.equal(v.headers.get("Content-Type"),"video/mp4");
 });
 
-test("release marker distinguishes propagated V35 without exposing private data",async()=>{const x=setup();const r=await x.call("/login");assert.equal(r.status,200);assert.equal(r.headers.get("X-Panda-Flight-Release"),"v35");});
+test("release marker distinguishes propagated V36 without exposing private data",async()=>{const x=setup();const r=await x.call("/login");assert.equal(r.status,200);assert.equal(r.headers.get("X-Panda-Flight-Release"),"v36");});

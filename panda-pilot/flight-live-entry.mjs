@@ -1,8 +1,8 @@
 // Patch only exact, already protected entry pages from the existing R2 source.
 // If a known marker changed, return the original unchanged; never replace its design.
 const patches={
- "hsk1-first-v189.html":[['</body>','<script defer src="./panda-flight/lesson-entry-v35.js?v=35"></script>\n</body>']],
- "panda-go-lesson-cover.html":[['</body>','<script defer src="./panda-flight/lesson-entry-v35.js?v=35"></script>\n</body>']],
+ "hsk1-first-v189.html":[['</body>','<script defer src="./panda-flight/lesson-entry-v35.js?v=36"></script>\n</body>']],
+ "panda-go-lesson-cover.html":[['</body>','<script defer src="./panda-flight/lesson-entry-v35.js?v=36"></script>\n</body>']],
  "hsk1-map.html":[['<a href="./hsk1-pronunciation.html">Тренажёр</a>','<a href="./hsk1-pronunciation.html">Тренажёр</a>\n<a href="./panda-flight/validated-lanterns.html?from=map">Полёт тонов</a>']],
  "panda-tone-exercises.html":[['Три коротких шага: слушай, узнавай направление и повторяй своим голосом.','Четыре шага: слушай, узнавай направление, повторяй и пройди полёт.'],['</main>','<section class="card" aria-labelledby="flight-title"><div class="track"><h2 id="flight-title">4. Полёт тонов</h2></div><p class="intro">Произнеси четыре слова. За правильное слово и тон Панда зажигает фонарики.</p><a class="go primary" href="./panda-flight/validated-lanterns.html?from=lesson">Начать полёт</a></section>\n</main>']],
  "panda-tone-ma-practice.html":[['<span class="tag">🎙 ТОНЫ · ПИЛОТ</span>','<a class="tag" style="text-decoration:none;color:inherit;white-space:nowrap" href="./panda-flight/validated-lanterns.html?from=lesson">Полёт тонов</a>']],

@@ -6,7 +6,9 @@
  const css=document.createElement('style');
  css.textContent=`
  #go-first-approved .gf-art-frame{position:relative}
- .pg-flight-welcome-play{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #fff8;border-radius:999px;padding:12px 17px;background:#25123dcc;color:#fff;font:800 15px system-ui;box-shadow:0 5px 18px #0c061c80;white-space:nowrap;cursor:pointer}
+ .pg-flight-welcome-play{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:50%;width:clamp(48px,16vw,76px);aspect-ratio:1;background:#fffe;color:#24152d;font:800 27px system-ui;box-shadow:0 5px 18px #28164d55;display:grid;place-items:center;cursor:pointer}
+ .pg-flight-welcome-play[hidden], .pg-flight-welcome-inline[hidden]{display:none!important}
+ #go-first-approved .pg-flight-welcome-inline{position:absolute;z-index:3;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#f0e4f8}
  .pg-flight-v35-dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:#0c1931;color:white}
  .pg-flight-v35-dialog[open]{display:flex;flex-direction:column}
  .pg-flight-v35-dialog::backdrop{background:#071021cc}
@@ -24,8 +26,8 @@
  const header=document.createElement('header');header.className='pg-flight-v35-head';
  const label=document.createElement('strong');const exit=document.createElement('button');exit.type='button';
  header.append(label,exit);dialog.append(header);document.body.append(dialog);
- let frame=null,video=null,advanceAfter=false,bypass=false,lastNextAt=0,advanceTimer=null;
- const cleanup=()=>{if(frame){frame.remove();frame=null}if(video){video.pause();video.remove();video=null}};
+ let frame=null,advanceAfter=false,bypass=false,lastNextAt=0,advanceTimer=null;
+ const cleanup=()=>{if(frame){frame.remove();frame=null}};
  dialog.addEventListener('close',()=>{cleanup();advanceAfter=false});
  function closeAndContinue(continueLesson){
    const go=continueLesson&&advanceAfter;
@@ -45,20 +47,29 @@
   if(e.data==='panda-flight-complete')closeAndContinue(true);
   else if(e.data==='panda-flight-return')closeAndContinue(false);
  });
- function openWelcome(){
-  if(dialog.open)return;advanceAfter=false;label.textContent='Приветствие Панды';exit.textContent='Закрыть';
-  video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';
-  video.src=prefix+'panda-go-lesson1-welcome-voice-original.mp4';
-  video.poster=prefix+'panda-go-lesson1-welcome-frame.webp';
-  dialog.append(video);dialog.showModal();video.play().catch(()=>{});
- }
  function mountCover(){
    const cover=document.querySelector('#go-first-approved'),art=cover?.querySelector('.gf-art-frame');
-   if(!art||art.querySelector('[data-flight-welcome]'))return;
-   // If the approved player already exists, do not add a second one.
+   if(!art||cover.hidden||art.querySelector('[data-flight-welcome]'))return;
+   // Leave an already approved inline player unchanged.
    if(cover.querySelector('#go-welcome-open'))return;
+   const video=document.createElement('video');video.className='pg-flight-welcome-inline';video.dataset.flightWelcomeVideo='';
+   video.controls=true;video.playsInline=true;video.preload='metadata';video.hidden=true;
+   video.setAttribute('aria-label','Приветствие Панды');
+   video.poster=prefix+'panda-go-lesson1-welcome-frame.webp';
+   video.src=prefix+'panda-go-lesson1-welcome-voice-original.mp4';
    const b=document.createElement('button');b.type='button';b.className='pg-flight-welcome-play';b.dataset.flightWelcome='';
-   b.textContent='▶ Смотреть приветствие';b.addEventListener('click',openWelcome);art.append(b);
+   b.textContent='▶';b.setAttribute('aria-label','Воспроизвести приветствие Панды');
+   const restore=()=>{video.pause();video.hidden=true;b.hidden=false};
+   const play=()=>{if(video.ended)video.currentTime=0;video.hidden=false;b.hidden=true;video.controls=true;
+     video.play().catch(()=>{restore()});
+   };
+   video.addEventListener('ended',restore);
+   video.addEventListener('error',restore);
+   b.addEventListener('click',play);
+   art.append(video,b);
+   // Try inline autoplay with sound. If the browser blocks it, the same inline
+   // player starts from a single tap; never launch a separate dialog.
+   play();
  }
  const lesson=document.body.dataset.pgHsk1==='1';
  function inTones(){return !!document.querySelector('#pg-content .tone-list [data-tone-play]')}
@@ -89,6 +100,6 @@
  let queued=false;
  const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;mountCover();mountLesson()})};
  const observer=new MutationObserver(schedule);
- observer.observe(document.body,{childList:true,subtree:true});schedule();
- window.addEventListener('pagehide',()=>{clearTimeout(advanceTimer);observer.disconnect();cleanup();if(dialog.open)dialog.close()});
+ observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});schedule();
+ window.addEventListener('pagehide',()=>{document.querySelector('[data-flight-welcome-video]')?.pause();clearTimeout(advanceTimer);observer.disconnect();cleanup();if(dialog.open)dialog.close()});
 })();
