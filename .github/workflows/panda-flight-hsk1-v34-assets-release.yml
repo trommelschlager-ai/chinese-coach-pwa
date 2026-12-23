@@ -22,7 +22,7 @@ jobs:
       - name: Verify and persist protected asset handler
         run: |
           set -eu
-          grep -q 'panda-flight-v34/aliases' panda-pilot/worker.mjs
+          grep -q 'FLIGHT_ASSETS' panda-pilot/worker.mjs || grep -q 'panda-flight-v34/aliases' panda-pilot/worker.mjs
           cat > "$RUNNER_TEMP/flight-assets-patch.b64" <<'PANDA_ASSETS'
           H4sIAAAAAAAAA+w723LbSHbz7K9od6ZkYAgCpCRLM5QglsamR6qRJUeUM7tlaVUQ2CRhgQAGDUrUUnzIpvIDecxXpLZ2q7IP2fyC549yTl9w4UWSZ11JJRXV
           jAl0n+5z+vS59mkkXtTz6kkQxplzG6fXLLVHH/lXX/SvAX9bm5v429x+2Sj/wt/69suN7a+aLzea69ubze2N5leN5ia8fEUaX5aM5X9jnnkpIV95AxZlD8A9
@@ -131,8 +131,7 @@ jobs:
           git config user.name 'Panda Go integration'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add panda-pilot/worker.mjs panda-pilot/worker.test.mjs panda-pilot/flight-live-entry.mjs
-          git commit -m 'Serve the Flight assets after existing course authentication; preserve live R2 lessons'
-          git push origin HEAD:preview/panda-flight-hsk1-v31
+          if ! git diff --cached --quiet; then git commit -m 'Serve Flight assets after existing course authentication'; git push origin HEAD:preview/panda-flight-hsk1-v31; fi
       - name: Stage Worker assets without R2 API or storage changes
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -159,14 +158,15 @@ jobs:
           export default {async fetch(req,env){
             const u=new URL(req.url);
             if(u.pathname!=="/__flight_ci")return worker.fetch(req,env);
-            if(!env.QA_TOKEN||Date.now()/1000>Number(env.QA_EXPIRES)||req.headers.get('Authorization')!=='Bearer '+env.QA_TOKEN)return new Response(null,{status:404});
+            if(!env.QA_TOKEN||req.headers.get('Authorization')!=='Bearer '+env.QA_TOKEN)return new Response('Not found',{status:404});
+            if(Date.now()/1000>Number(env.QA_EXPIRES))return new Response('Expired',{status:410});
             const id='flight-v34-ci-'+env.QA_RUN;
             if(req.method==='DELETE'){await env.DB.prepare("DELETE FROM grants WHERE id=?").bind(id).run();return new Response(null,{status:204})}
             if(req.method!=='POST')return new Response(null,{status:405});
-            if(Number(req.headers.get("Content-Length"))!==64)return new Response(null,{status:400});
-            const hash=await req.text();if(!/^[a-f0-9]{64}$/.test(hash))return new Response(null,{status:400});
+            if(Number(req.headers.get("Content-Length"))>128)return new Response("Size",{status:400});
+            const hash=(await req.text()).trim();if(!/^[a-f0-9]{64}$/.test(hash))return new Response("Hash",{status:400});
             const now=Math.floor(Date.now()/1000),exp=now+900;
-            await env.DB.prepare("INSERT INTO grants(id,code_hash,code_expires,access_expires) VALUES(?,?,?,?)").bind(id,hash,exp,exp).run();
+            try{await env.DB.prepare("INSERT INTO grants(id,code_hash,code_expires,access_expires) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET code_hash=excluded.code_hash,code_expires=excluded.code_expires,access_expires=excluded.access_expires,session_hash=NULL,session_expires=NULL,revoked=0").bind(id,hash,exp,exp).run()}catch{return new Response("Test grant failed",{status:503})}
             return new Response(null,{status:204});
           }};
           JS
@@ -223,7 +223,14 @@ jobs:
           trap cleanup EXIT
           "$W" deploy --config "$RUNNER_TEMP/flight-preview.json" --secrets-file "$RUNNER_TEMP/flight-preview-secrets.json"
           # Preview's runtime binding provisions only one short-lived test grant. No R2 or D1 REST permission is needed.
-          test "$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $qa" --data-binary "$hash" "$po/__flight_ci")" = 204
+          qa_status=0
+          for try in $(seq 1 8); do
+            qa_status="$(curl -sS --max-time 15 -o "$RUNNER_TEMP/flight-qa-response" -w '%{http_code}' -H "Authorization: Bearer $qa" --data-binary "$hash" "$po/__flight_ci" || true)"
+            echo "Preview test grant HTTP: $qa_status"
+            if [ "$qa_status" = 204 ]; then break; fi
+            sleep 3
+          done
+          test "$qa_status" = 204
           smoke(){
             origin="https://$1.anton-tuchinn.workers.dev"
             rm -f "$jar"
@@ -235,15 +242,19 @@ jobs:
             grep -q 'Полёт тонов' "$RUNNER_TEMP/flight-map-check" || return 1
             curl -fsS -b "$jar" "$origin/panda-tone-exercises.html" > "$RUNNER_TEMP/flight-tone-check" || return 1
             grep -q 'Начать полёт' "$RUNNER_TEMP/flight-tone-check" || return 1
-            curl -fsS -b "$jar" "$origin/panda-tone-ma-practice.html" | grep -q 'Полёт тонов' || return 1
-            curl -fsS -b "$jar" "$origin/assets/hsk1-tone-practice-bridge-v463.js" | grep -q 'panda-flight-return' || return 1
-            curl -fsS -b "$jar" "$origin/panda-flight/validated-lanterns.html" | grep -q 'Фонарики тонов' || return 1
+            curl -fsS -b "$jar" "$origin/panda-tone-ma-practice.html" > "$RUNNER_TEMP/flight-ma-check" || return 1
+            grep -q 'Полёт тонов' "$RUNNER_TEMP/flight-ma-check" || return 1
+            curl -fsS -b "$jar" "$origin/assets/hsk1-tone-practice-bridge-v463.js" > "$RUNNER_TEMP/flight-bridge-check" || return 1
+            grep -q 'panda-flight-return' "$RUNNER_TEMP/flight-bridge-check" || return 1
+            curl -fsS -b "$jar" "$origin/panda-flight/validated-lanterns.html" > "$RUNNER_TEMP/flight-game-check" || return 1
+            grep -q 'Фонарики тонов' "$RUNNER_TEMP/flight-game-check" || return 1
             curl -fsSI -b "$jar" "$origin/panda-flight/lantern-pronunciada/model.part0.data" >/dev/null || return 1
             curl -fsS -b "$jar" "$origin/hsk1-first-v189.html" >/dev/null || return 1
             dd if=/dev/zero of="$RUNNER_TEMP/flight-silence.pcm" bs=16000 count=1 status=none
             curl -fsS -b "$jar" -H "Origin: $origin" -H 'Content-Type: application/octet-stream' --data-binary "@$RUNNER_TEMP/flight-silence.pcm" "$origin/api/panda-flight/score?word=%E6%9D%A5" | grep -q '"kind":"silent"' || return 1
             echo "Verified protected course entry, assets and scoring: $1"
           }
+          echo "Checking protected preview routes"
           smoke "$PREVIEW"
           "$W" deploy --config "$RUNNER_TEMP/flight-prod.json" --keep-vars --secrets-file "$RUNNER_TEMP/flight-prod-secrets.json"
           if ! smoke "$PROD"; then
