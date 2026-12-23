@@ -18,7 +18,17 @@ export function patchFlightEntry(key,text){
  if(key==="hsk1-map.html"){
    next=next.replace(/<a href="\.\/panda-flight\/validated-lanterns\.html\?from=map">Полёт тонов<\/a>\s*/g,'');
    const card='<a id="panda-flight-map-card" href="./panda-flight/validated-lanterns.html?from=map" style="display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:58px;border:1px solid #adcee9;border-radius:16px;background:linear-gradient(#eff9ff,#d7e9fb);color:#234e7a;text-decoration:none;box-shadow:0 3px 0 #adc9e366"><img src="./panda-flight/panda.webp" alt="" style="width:62px;height:44px;object-fit:contain"><span><strong style="font-size:17px">Полёт тонов</strong><small style="display:block;font-size:12px">4 тона · голосовая игра</small></span><span style="margin-left:auto;font-size:22px">›</span></a>';
-   if(!next.includes('id="panda-flight-map-card"')){if(/<section id="lessons"[^>]*>/.test(next))next=next.replace(/(<section id="lessons"[^>]*>)/,card+'$1');else if(next.includes("<nav"))next=next.replace("</nav>",'<a href="./panda-flight/validated-lanterns.html?from=map">Полёт тонов</a></nav>');}
+   if(!next.includes('id="panda-flight-map-card"')){
+     const body=next.search(/<body\b[^>]*>/i),start=body<0?0:body;
+     let head=next.slice(0,start),markup=next.slice(start);
+     const list=/<(?:section|div|nav)\b[^>]*\bid\s*=\s*["']lessons["'][^>]*>/i;
+     if(list.test(markup))markup=markup.replace(list,m=>card+m);
+     else if(/<\/header>/i.test(markup))markup=markup.replace(/<\/header>/i,m=>m+card);
+     else if(/<main\b[^>]*>/i.test(markup))markup=markup.replace(/<main\b[^>]*>/i,m=>m+card);
+     else if(/<body\b[^>]*>/i.test(markup))markup=markup.replace(/<body\b[^>]*>/i,m=>m+card);
+     else markup=card+markup;
+     next=head+markup;
+   }
  }
  return next;
 }
