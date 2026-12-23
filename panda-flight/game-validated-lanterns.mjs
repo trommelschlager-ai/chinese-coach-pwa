@@ -97,7 +97,18 @@ async function listen(){
 async function showExample(){
  if(phase==='demo'){audio.pause();loadRound(index);return}
  if(['loading','arming','recording','verifying','celebrating'].includes(phase))return;stopMic();flight=new LanternFlight(rounds[index]);demoTiming=null;score.textContent='Пример';phase='demo';status.textContent='Пример диктора';mic.textContent='Не твоя попытка';hint.textContent='Слушай образец и следи за учебным маршрутом тона.';start.textContent='Старт';setButtons();
- try{await refPromise;if(!references)throw Error('audio');exampleFrames=references[rounds[index].tone];exampleAt=0;demoTiming=demoInterval(exampleFrames,audio.duration);audio.currentTime=0;await audio.play()}catch{phase='idle';status.textContent='Пример не загрузился';setButtons()}
+ try{
+  // Start audio in the original click gesture (important in nested mobile frames).
+  audio.currentTime=0;
+  const playback=audio.play();
+  await playback;
+  if(phase!=='demo')return;
+  demoTiming=demoInterval(references?.[rounds[index].tone]||[],audio.duration);
+  await refPromise;
+  if(phase!=='demo')return;
+  exampleFrames=references?.[rounds[index].tone]||[];
+  demoTiming=demoInterval(exampleFrames,audio.duration);
+ }catch{if(phase==='demo'){phase='idle';score.textContent='0 / 3';status.textContent='Пример не загрузился';hint.textContent='Нажми «Пример» ещё раз.';setButtons()}}
 }
 audio.addEventListener('ended',()=>{if(phase==='demo'){applyDemoFlight(flight,1);phase='demo-done';score.textContent='Пример';status.textContent='Пример завершён';hint.textContent='Теперь попробуй своим голосом.';mic.textContent='Не твоя попытка';start.textContent=modelReady?'Старт':'Подготовить';setButtons()}});
 const back=document.getElementById('course-back');if(embedded&&back){back.textContent='← К уроку';back.addEventListener('click',e=>{e.preventDefault();courseReturn()})}start.addEventListener('click',listen);example.addEventListener('click',showExample);toneButtons.forEach(b=>b.addEventListener('click',()=>loadRound(+b.dataset.tone)));
