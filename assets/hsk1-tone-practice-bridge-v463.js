@@ -32,6 +32,7 @@
   opener=null;
  };
  dialog.addEventListener('close',stop);
+ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='panda-flight-return'&&e.source===dialog.querySelector('iframe')?.contentWindow&&dialog.open)dialog.close();});
  close.addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
  function open(e){

@@ -1,9 +1,10 @@
 // Panda Go HSK1 pilot. Use dedicated storage and session bindings.
+import { authenticatedFlightScore } from "./flight-ise.mjs";
 import { ALLOWED_FILES } from "./allowed-files.mjs";
 const COOKIE = "__Host-course_session";
 const MAX_SESSION = 30*24*60*60;
 const TOKEN = /^[a-f0-9]{64}$/;
-const TYPES = {html:"text/html; charset=utf-8",css:"text/css; charset=utf-8",js:"text/javascript; charset=utf-8",mjs:"text/javascript; charset=utf-8",json:"application/json",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",avif:"image/avif",gif:"image/gif",svg:"image/svg+xml",mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",mp4:"video/mp4",webm:"video/webm",ttf:"font/ttf",woff2:"font/woff2",woff:"font/woff",ico:"image/x-icon",wasm:"application/wasm",data:"application/octet-stream"};
+const TYPES = {html:"text/html; charset=utf-8",css:"text/css; charset=utf-8",js:"text/javascript; charset=utf-8",mjs:"text/javascript; charset=utf-8",json:"application/json",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",avif:"image/avif",gif:"image/gif",svg:"image/svg+xml",mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",mp4:"video/mp4",webm:"video/webm",ttf:"font/ttf",woff2:"font/woff2",woff:"font/woff",ico:"image/x-icon",wasm:"application/wasm",data:"application/octet-stream",txt:"text/plain; charset=utf-8"};
 function reply(body,status=200,extra={}) {
   return new Response(body,{status,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"same-origin","Content-Security-Policy":"frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'","Cross-Origin-Resource-Policy":"same-origin",...extra}});
 }
@@ -18,6 +19,7 @@ function session(request) {
   return TOKEN.test(value)?value:null;
 }
 function cookie(token,seconds) {return COOKIE+"="+token+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+seconds;}
+const FLIGHT_ALIASES = new Set(["hsk1-map.html","panda-tone-exercises.html","panda-tone-ma-practice.html","assets/hsk1-tone-practice-bridge-v463.js","assets/panda-tone-lesson-entry-v469.js"]);
 function keyFor(path) {
   let key;
   try { key=decodeURIComponent(path).replace(/^\//,""); } catch {return null;}
@@ -26,7 +28,7 @@ function keyFor(path) {
   if (/backup|(?:^|\/)(?:tools|course-security|ai-worker)(?:\/|$)/i.test(key)) return null;
   if(!ALLOWED_FILES.has(key)) return null;
   const type=TYPES[key.split(".").pop().toLowerCase()];
-  return type?{key,type}:null;
+  return type?{key,type,storageKey:FLIGHT_ALIASES.has(key)?"panda-flight-v34/aliases/"+key:key}:null;
 }
 function safeNext(value) {
   if(typeof value!=="string"||value.length>1024||!value.startsWith("/")||value.startsWith("//")||value.includes("\\")) return "/";
@@ -72,7 +74,9 @@ async function handler(request,env) {
   const now=Math.floor(Date.now()/1000);
   const digest=token?await hash(token):null;
   const grant=digest?await env.DB.prepare("SELECT id, session_expires, access_expires FROM grants WHERE session_hash=? AND revoked=0 AND access_expires>? AND session_expires>?").bind(digest,now,now).first():null;
+  if(!grant&&url.pathname==="/api/panda-flight/score")return reply("Unauthorized",401);
   if(!grant)return reply(null,303,{"Location":"/login?next="+encodeURIComponent(safeNext(url.pathname+url.search))});
+  if(url.pathname==="/api/panda-flight/score")return authenticatedFlightScore(request,env,grant);
   if(url.pathname==="/logout"){
     if(method!=="POST")return reply("Method not allowed",405);
     if(request.headers.get("Origin")!==url.origin)return reply("Forbidden",403);
@@ -98,17 +102,17 @@ async function handler(request,env) {
   const range=method==="GET"&&!request.headers.has("If-Range")?request.headers.get("Range"):null;
   let obj;
   try {
-    obj=method==="HEAD"?await env.COURSE.head(file.key):await env.COURSE.get(file.key,range?{range:request.headers}:undefined);
+    obj=method==="HEAD"?await env.COURSE.head(file.storageKey):await env.COURSE.get(file.storageKey,range?{range:request.headers}:undefined);
   } catch(error) {
     if(range&&String(error?.message||"").endsWith("(10039)")){
-      const meta=await env.COURSE.head(file.key);
+      const meta=await env.COURSE.head(file.storageKey);
       return meta?reply(null,416,{"Content-Range":"bytes */"+meta.size,"Accept-Ranges":"bytes",...sessionHeaders}):reply("Not found",404,sessionHeaders);
     }
     throw error;
   }
   if(!obj)return reply("Not found",404,sessionHeaders);
   const headers={"Content-Type":file.type,"Content-Length":String(obj.size),"Accept-Ranges":"bytes",...sessionHeaders};
-  if (file.key === "panda-tone-ma-practice.html" || file.key === "panda-voice-pilot.html") {
+  if (file.key === "panda-tone-ma-practice.html" || file.key === "panda-voice-pilot.html" || file.key === "panda-tone-exercises.html" || file.key === "panda-flight/validated-lanterns.html") {
     headers["X-Frame-Options"] = "SAMEORIGIN";
     headers["Content-Security-Policy"] = "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
   }
@@ -124,3 +128,4 @@ async function handler(request,env) {
   return reply(method==="HEAD"?null:obj.body,200,headers);
 }
 export default {async fetch(request,env){try{return await handler(request,env);}catch{return reply("Service unavailable",503);}}};
+

@@ -42,6 +42,7 @@
   if(entry.isConnected)entry.focus({preventScroll:true});
  }
  dialog.addEventListener('close',cleanup);
+ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='panda-flight-return'&&e.source===dialog.querySelector('iframe')?.contentWindow&&dialog.open)dialog.close();});
  close.addEventListener('click',()=>{if(dialog.open)dialog.close();});
  dialog.addEventListener('click',e=>{if(e.target===dialog&&dialog.open)dialog.close();});
  entry.addEventListener('click',e=>{
