@@ -341,6 +341,54 @@ jobs:
           KKjjNraK46u2aqu2aqu2aqu2aqu2aqu2aqu2av9q+ycKTbCZACgAAA==
           PANDA_MAP
           base64 -d "$RUNNER_TEMP/flight-v35-mapfix.b64" | tar xz
+          cat > "$RUNNER_TEMP/flight-v35-skipfix.b64" <<'PANDA_SKIP'
+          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
+          PANDA_SKIP
+          base64 -d "$RUNNER_TEMP/flight-v35-skipfix.b64" | tar xz
           git fetch --no-tags --depth=1 origin cf005d5a75b3b7be26ead164324144b63e0c63ba
           git show FETCH_HEAD:assets/go-first-approved/panda-go-lesson1-welcome-voice-original.mp4 > panda-flight/panda-go-lesson1-welcome-voice-original.mp4
           git show FETCH_HEAD:assets/go-first-approved/panda-go-lesson1-welcome-frame.webp > panda-flight/panda-go-lesson1-welcome-frame.webp
