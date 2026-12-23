@@ -313,17 +313,45 @@ jobs:
           nD1nz9nzNZ7/AwlkMacAkAEA
           PANDA35
           base64 -d "$RUNNER_TEMP/flight-v35.b64" | tar xz
+          cat > "$RUNNER_TEMP/flight-v35-mapfix.b64" <<'PANDA_MAP'
+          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
+          PANDA_MAP
+          base64 -d "$RUNNER_TEMP/flight-v35-mapfix.b64" | tar xz
           git fetch --no-tags --depth=1 origin cf005d5a75b3b7be26ead164324144b63e0c63ba
           git show FETCH_HEAD:assets/go-first-approved/panda-go-lesson1-welcome-voice-original.mp4 > panda-flight/panda-go-lesson1-welcome-voice-original.mp4
           git show FETCH_HEAD:assets/go-first-approved/panda-go-lesson1-welcome-frame.webp > panda-flight/panda-go-lesson1-welcome-frame.webp
           test "$(git hash-object panda-flight/panda-go-lesson1-welcome-voice-original.mp4)" = 9747ff2b8d88ff9f6827fad47fc7b83d6495a9e1
           test "$(git hash-object panda-flight/panda-go-lesson1-welcome-frame.webp)" = de72997ed9b00b7983bc9bec6ae50eb1ebd5f5c3
-          node --test panda-pilot/worker.test.mjs panda-pilot/flight-ise.test.mjs panda-pilot/flight-demo-v35.test.mjs
+          node --test panda-pilot/worker.test.mjs panda-pilot/flight-ise.test.mjs panda-pilot/flight-demo-v35.test.mjs panda-pilot/flight-live-entry-v35.test.mjs
           node --check panda-flight/lesson-entry-v35.js
           node --check panda-flight/game-validated-lanterns.mjs
           git config user.name 'Panda Go integration'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add panda-flight panda-pilot/flight-live-entry.mjs panda-pilot/allowed-files.mjs panda-pilot/worker.test.mjs panda-pilot/flight-entry-v35.browser.cjs panda-pilot/flight-demo-v35.test.mjs
+          git add panda-flight panda-pilot/flight-live-entry.mjs panda-pilot/allowed-files.mjs panda-pilot/worker.test.mjs panda-pilot/flight-entry-v35.browser.cjs panda-pilot/flight-demo-v35.test.mjs panda-pilot/flight-live-entry-v35.test.mjs
           if ! git diff --cached --quiet; then git commit -m 'Restore approved HSK1 welcome video and make Flight a visible lesson step'; git push origin HEAD:preview/panda-flight-hsk1-v31; fi
       - name: Stage Worker assets without R2 API or storage changes
         env:
