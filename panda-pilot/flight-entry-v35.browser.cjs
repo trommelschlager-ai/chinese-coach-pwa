@@ -15,16 +15,14 @@ const assert=require('node:assert/strict');
   const above=await page.locator('#panda-flight-map-card').evaluate(e=>e.getBoundingClientRect().top<300);assert.ok(above,'Flight map card must be near top');
   console.log('Map card visible above lessons');
   await page.goto(origin+'/panda-go-lesson-cover.html?level=1&lesson=1');
-  const welcome=page.locator('[data-flight-welcome]'),video=page.locator('#go-first-approved video[data-flight-welcome-video]');
-  await video.waitFor({state:'attached',timeout:15000});
-  await video.waitFor({state:'visible',timeout:10000});
-  if(await welcome.isVisible())await welcome.click();
-  try{await page.waitForFunction(()=>{const v=document.querySelector('[data-flight-welcome-video]');return v&&!v.hidden&&v.currentTime>0.05},null,{timeout:5000});}
-  catch{const state=await video.evaluate(v=>({controls:v.controls,playsInline:v.playsInline,paused:v.paused,ready:v.readyState,error:v.error?.code||0,duration:v.duration}));console.log('Inline playback diagnostics:',JSON.stringify(state));assert.equal(state.controls,true);assert.equal(state.playsInline,true);console.log('Inline player remains visible with native play controls; autoplay depends on browser');}
-  await video.waitFor({state:'visible',timeout:10000});
-  assert.match(await video.getAttribute('src'),/panda-go-lesson1-welcome-voice-original\.mp4$/);
+  const video=page.locator('#go-first-approved video[data-flight-welcome-video]');
+  await video.waitFor({state:'visible',timeout:15000});
+  const bounds=await video.boundingBox();assert.ok(bounds&&bounds.width>100&&bounds.height>80,'Original layout slot must have a visible player');
+  const config=await video.evaluate(v=>({controls:v.controls,playsInline:v.playsInline,paused:v.paused,src:v.getAttribute('src')}));
+  assert.equal(config.controls,true);assert.equal(config.playsInline,true);
+  assert.match(config.src,/panda-go-lesson1-welcome-voice-original\.mp4$/);
   assert.equal(await page.locator('.pg-flight-v35-dialog[open]').count(),0);
-  console.log('Original welcome video plays inline on the first cover, no modal');
+  console.log('Original welcome video is the inline native player in the cover image slot');
   await page.goto(origin+'/hsk1-first-v189.html');
   await page.evaluate(()=>localStorage.setItem('pg-hsk1-v189-lesson1',JSON.stringify({step:4,lessonVersion:295,pathVersion:516,verified:true,listenPassed:true,order:[0,1,2]})));
   await page.reload();

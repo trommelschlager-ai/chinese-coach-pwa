@@ -5,10 +5,7 @@
  const prefix='./panda-flight/';
  const css=document.createElement('style');
  css.textContent=`
- #go-first-approved .gf-art-frame{position:relative}
- .pg-flight-welcome-play{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:50%;width:clamp(48px,16vw,76px);aspect-ratio:1;background:#fffe;color:#24152d;font:800 27px system-ui;box-shadow:0 5px 18px #28164d55;display:grid;place-items:center;cursor:pointer}
- .pg-flight-welcome-play[hidden], .pg-flight-welcome-inline[hidden]{display:none!important}
- #go-first-approved .pg-flight-welcome-inline{position:absolute;z-index:3;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#f0e4f8}
+ #go-first-approved video.pg-flight-welcome-inline{display:block!important;position:static!important;inset:auto!important;height:100%;min-height:0;max-height:none;object-fit:contain;object-position:center;background:#f0e4f8}
  .pg-flight-v35-dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:#0c1931;color:white}
  .pg-flight-v35-dialog[open]{display:flex;flex-direction:column}
  .pg-flight-v35-dialog::backdrop{background:#071021cc}
@@ -50,28 +47,18 @@
  function mountCover(){
    const cover=document.querySelector('#go-first-approved'),art=cover?.querySelector('.gf-art-frame');
    const selected=new URLSearchParams(location.search).get('lesson');
-   if(!art||(selected&&selected!=='1')||art.querySelector('[data-flight-welcome]'))return;
-   // Leave an already approved inline player unchanged.
+   if(!art||(selected&&selected!=='1')||art.querySelector('[data-flight-welcome-video]'))return;
    if(cover.querySelector('#go-welcome-open'))return;
-   const video=document.createElement('video');video.className='pg-flight-welcome-inline';video.dataset.flightWelcomeVideo='';
-   video.controls=true;video.playsInline=true;video.preload='metadata';video.hidden=false;
+   const image=art.querySelector('img.gf-art')||art.querySelector('img');if(!image)return;
+   const video=document.createElement('video');video.className=image.className+' pg-flight-welcome-inline';video.dataset.flightWelcomeVideo='';
+   video.controls=true;video.playsInline=true;video.preload='metadata';video.autoplay=true;
    video.setAttribute('aria-label','Приветствие Панды');
-   video.poster=art.querySelector('img')?.src||prefix+'panda-go-lesson1-welcome-frame.webp';
+   video.poster=image.src||prefix+'panda-go-lesson1-welcome-frame.webp';
    video.src=prefix+'panda-go-lesson1-welcome-voice-original.mp4';
-   const b=document.createElement('button');b.type='button';b.className='pg-flight-welcome-play';b.dataset.flightWelcome='';
-   b.textContent='▶';b.setAttribute('aria-label','Воспроизвести приветствие Панды');
-   const idle=()=>{video.hidden=false;video.controls=true;b.hidden=false};
-   const play=()=>{if(video.ended)video.currentTime=0;video.hidden=false;b.hidden=true;video.controls=true;
-     video.play().catch(idle);
-   };
-   video.addEventListener('ended',idle);
-   video.addEventListener('error',idle);
-   video.addEventListener('playing',()=>{b.hidden=true});
-   b.addEventListener('click',play);
-   art.append(video,b);
-   // Keep the inline video present even if audible autoplay is blocked;
-   // the native player and its play affordance stay on this exact cover.
-   play();
+   // Replace the image in its original layout slot, not an absolute overlay.
+   // The native inline player is visible before and after autoplay; browser
+   // restrictions leave its ordinary Play control usable.
+   image.replaceWith(video);video.play().catch(()=>{});
  }
  const lesson=document.body.dataset.pgHsk1==='1';
  function inTones(){return !!document.querySelector('#pg-content .tone-list [data-tone-play]')}
