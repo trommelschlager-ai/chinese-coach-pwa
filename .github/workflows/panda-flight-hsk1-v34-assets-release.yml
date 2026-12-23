@@ -232,22 +232,27 @@ jobs:
           done
           test "$qa_status" = 204
           smoke(){
+            echo "Checking $1: authorization and navigation"
             origin="https://$1.anton-tuchinn.workers.dev"
             rm -f "$jar"
             test "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/panda-flight/validated-lanterns.html")" = 303 || return 1
             test "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/panda-flight/lantern-pronunciada/model.part0.data")" = 303 || return 1
-            test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$origin/api/panda-flight/score?word=%E6%9D%A5")" = 401 || return 1
-            test "$(curl -sS -o /dev/null -w '%{http_code}' -c "$jar" -H "Origin: $origin" --data-urlencode "code=$code" "$origin/login")" = 303 || return 1
+            api_status="$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$origin/api/panda-flight/score?word=%E6%9D%A5")"
+            echo "Anonymous score status: $api_status"
+            test "$api_status" = 401 || return 1
+            login_status="$(curl -sS -o /dev/null -w '%{http_code}' -c "$jar" -H "Origin: $origin" --data-urlencode "code=$code" "$origin/login")"
+            echo "Test login status: $login_status"
+            test "$login_status" = 303 || return 1
             curl -fsS -b "$jar" "$origin/hsk1-map.html" > "$RUNNER_TEMP/flight-map-check" || return 1
-            grep -q 'Полёт тонов' "$RUNNER_TEMP/flight-map-check" || return 1
+            grep -q 'Полёт тонов' "$RUNNER_TEMP/flight-map-check" || { echo 'Map entry missing'; return 1; }
             curl -fsS -b "$jar" "$origin/panda-tone-exercises.html" > "$RUNNER_TEMP/flight-tone-check" || return 1
-            grep -q 'Начать полёт' "$RUNNER_TEMP/flight-tone-check" || return 1
+            grep -q 'Начать полёт' "$RUNNER_TEMP/flight-tone-check" || { echo 'Tone entry missing'; return 1; }
             curl -fsS -b "$jar" "$origin/panda-tone-ma-practice.html" > "$RUNNER_TEMP/flight-ma-check" || return 1
-            grep -q 'Полёт тонов' "$RUNNER_TEMP/flight-ma-check" || return 1
+            grep -q 'Полёт тонов' "$RUNNER_TEMP/flight-ma-check" || { echo 'Practice entry missing'; return 1; }
             curl -fsS -b "$jar" "$origin/assets/hsk1-tone-practice-bridge-v463.js" > "$RUNNER_TEMP/flight-bridge-check" || return 1
-            grep -q 'panda-flight-return' "$RUNNER_TEMP/flight-bridge-check" || return 1
+            grep -q 'panda-flight-return' "$RUNNER_TEMP/flight-bridge-check" || { echo 'Lesson return missing'; return 1; }
             curl -fsS -b "$jar" "$origin/panda-flight/validated-lanterns.html" > "$RUNNER_TEMP/flight-game-check" || return 1
-            grep -q 'Фонарики тонов' "$RUNNER_TEMP/flight-game-check" || return 1
+            grep -q 'Фонарики тонов' "$RUNNER_TEMP/flight-game-check" || { echo 'Game missing'; return 1; }
             curl -fsSI -b "$jar" "$origin/panda-flight/lantern-pronunciada/model.part0.data" >/dev/null || return 1
             curl -fsS -b "$jar" "$origin/hsk1-first-v189.html" >/dev/null || return 1
             dd if=/dev/zero of="$RUNNER_TEMP/flight-silence.pcm" bs=16000 count=1 status=none
@@ -257,7 +262,21 @@ jobs:
           echo "Checking protected preview routes"
           smoke "$PREVIEW"
           "$W" deploy --config "$RUNNER_TEMP/flight-prod.json" --keep-vars --secrets-file "$RUNNER_TEMP/flight-prod-secrets.json"
-          if ! smoke "$PROD"; then
+          ready=0
+          for try in $(seq 1 16); do
+            status="$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -X POST "https://$PROD.anton-tuchinn.workers.dev/api/panda-flight/score?word=%E6%9D%A5" || true)"
+            echo "Production propagation HTTP: $status"
+            if [ "$status" = 401 ]; then ready=1; break; fi
+            sleep 3
+          done
+          verified=0
+          if [ "$ready" = 1 ]; then
+            for try in 1 2 3; do
+              if smoke "$PROD"; then verified=1;break; fi
+              sleep 5
+            done
+          fi
+          if [ "$verified" != 1 ]; then
             version="$(cat "$RUNNER_TEMP/flight-previous-version")"
             python3 -c 'import json,sys; print(json.dumps({"strategy":"percentage","versions":[{"version_id":sys.argv[1],"percentage":100}]}))' "$version" > "$RUNNER_TEMP/flight-rollback.json"
             curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data-binary "@$RUNNER_TEMP/flight-rollback.json" "$CF/workers/scripts/$PROD/deployments" >/dev/null
