@@ -1,0 +1,61 @@
+name: Issue one seven-day Panda Go student grant
+on:
+  push:
+    branches: [preview/panda-flight-hsk1-v31]
+    paths: [.github/workflows/panda-hsk1-friend-f72903b8f28f.yml]
+permissions:
+  contents: read
+jobs:
+  issue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Issue exactly one independent student grant
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/friend-grant"
+          cd "$RUNNER_TEMP/friend-grant"
+          export DEADLINE="$(( $(date +%s) + 300 ))"
+          export EXP="$(( $(date +%s) + 604800 ))"
+          cat > issuer.mjs <<'JS'
+          export default {async fetch(req,env) {
+            if(req.method!=='POST'||new URL(req.url).pathname!=='/issue'||!env.ISSUE_TOKEN||req.headers.get('Authorization')!=='Bearer '+env.ISSUE_TOKEN||Math.floor(Date.now()/1000)>Number(env.DEADLINE))return new Response(null,{status:404});
+            const id='friend-flight-20261223-f72903b8f28f',hash='859abe20448e9fbc8ffa491d5d60c1890c49f8ff7d459f86c218ff4bce3a7077',exp=Number(env.ACCESS_EXPIRES);
+            await env.DB.prepare("INSERT INTO grants(id,code_hash,code_expires,access_expires) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING").bind(id,hash,exp,exp).run();
+            const row=await env.DB.prepare("SELECT code_expires,access_expires,revoked FROM grants WHERE id=? AND code_hash=?").bind(id,hash).first();
+            if(!row||row.revoked||row.code_expires!==exp||row.access_expires!==exp)return new Response(null,{status:409});
+            return Response.json({issued:true,expires:exp},{headers:{'Cache-Control':'no-store'}});
+          }};
+          JS
+          python3 - <<'PY'
+          import os,json,secrets
+          token=secrets.token_urlsafe(32)
+          open('issue-token','w').write(token)
+          json.dump({'ISSUE_TOKEN':token},open('secrets.json','w'))
+          json.dump({'name':'panda-hsk1-issue-f72903b8f28f','main':'issuer.mjs','compatibility_date':'2026-12-01','workers_dev':True,'preview_urls':False,'vars':{'DEADLINE':os.environ['DEADLINE'],'ACCESS_EXPIRES':os.environ['EXP']},'d1_databases':[{'binding':'DB','database_name':'panda-go-hsk1-pilot-grants','database_id':'14723bc1-f271-412e-a172-bc4ac19abcff'}]},open('wrangler.json','w'))
+          PY
+          token="$(cat issue-token)"
+          echo "::add-mask::$token"
+          cleanup(){ curl -fsS --max-time 15 -X DELETE -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/panda-hsk1-issue-f72903b8f28f" >/dev/null 2>&1 || true; rm -f secrets.json issue-token; }
+          trap cleanup EXIT
+          npx --yes wrangler@4.176.0 deploy --config wrangler.json --secrets-file secrets.json
+          for i in $(seq 1 12); do
+            status="$(curl -sS --max-time 15 -o issued.json -w '%{http_code}' -X POST -H "Authorization: Bearer $token" "https://panda-hsk1-issue-f72903b8f28f.anton-tuchinn.workers.dev/issue" || true)"
+            if [ "$status" = 200 ]; then
+              python3 - <<'PY'
+          import json,os
+          d=json.load(open('issued.json'));assert d.get('issued') and d['expires']==int(os.environ['EXP'])
+          print('Verified independent student grant expiry:',d['expires'])
+          PY
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
