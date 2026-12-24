@@ -1,0 +1,17 @@
+{
+  "name": "panda-grammar-tone-review",
+  "main": "./preview/grammar-worker.mjs",
+  "compatibility_date": "2026-12-19",
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": {
+    "command": "node scripts/build-grammar-preview.mjs"
+  },
+  "assets": {
+    "directory": "./grammar-preview-dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none"
+  },
+  "previews": {}
+}

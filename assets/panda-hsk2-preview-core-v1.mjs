@@ -1,11 +1,13 @@
-import {grammarPilotRequest,openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=7';
+import {familyRecipientReply} from './panda-family-recipient.mjs?v=1';
+import {travelReply,travelText,isTravelVoiceAnswer,isTravelSpecificAttempt,travelEndSilenceMs} from './panda-travel-voice-v1.mjs?v=1';
+import {grammarPilotRequest,openPandaGrammarCoach} from './panda-ai-grammar-coach-v1.mjs?v=grammar-market-v1';
 import {matchCourseHint} from './panda-go-call-hints-v1.mjs?v=hsk1-tone-bank-dec16';
 import {chooseReviewedAlternative,reviewedBeginnerReply} from './panda-call-beginner-replies-v1.mjs?v=student-context-v1';
 import {offerPandaMicRecovery} from './panda-call-mic-recovery-v1.mjs';
 import {isLocalCallVoiceEnabled} from './panda-call-voice-engine-v1.mjs';
 import {voiceClarification,cleanLocalReply,requestsRepeat,wellbeingMood,resolveLessonCall,lessonCallQuestions,acceptsLessonReply,acceptsGuidedInterimReply,isLessonCallQuestion} from './panda-ai-lesson-call-v1.mjs?v=adaptive-noise-v1';
-import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=adaptive-noise-v1';
-import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=guided-hsk2-tones-v1';
+import {isBeginnerGreeting,beginnerSpeechCandidate,prepareBeginnerReserve,recordBeginnerReserve,transcribeBeginnerReserve} from './panda-ai-beginner-speech-v1.mjs?v=travel-speech-v1';
+import {callToneTarget} from './panda-ai-call-tone-targets-v1.mjs?v=grammar-call-v1';
 import {basicChatTurn} from './panda-basic-chat-v1.mjs?v=1';
 import {beginnerFragmentModel,courseFragmentModel,movieChoiceAnswer,normalizeAnswer} from './panda-hsk2-basic-context-v1.mjs?v=5';
 import {saveGrammarReview,readDayReview,getReviewCardLine,dueDayReview,dayReviewStats,practiceDayReview,clearDayReview,fullDayAnswer,getDayCorrectionLine} from './panda-hsk2-day-understanding-v1.mjs?v=7';
@@ -15,8 +17,8 @@ import {clarificationLine} from './panda-clarification-map-v504.mjs?v=505';
 import {pickCoursePrompt,courseCoverage} from './panda-hsk1-questions-v281.mjs?v=409';
 // One conversation surface, existing character rig and exact existing audio only.
 import {withPracticeGreeting,GREETINGS} from './panda-live-greetings.mjs?v=live7';
-import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=546';
-import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?v=voice-range-v1';
+import {lookupPilotAudio,lookupPandaVoiceClip} from './panda-hsk2-preview-audio-v1.mjs?v=family-recipient';
+import {createCallToneCapture} from './panda-ai-call-tone-capture-v1.mjs?grammar=1&v=voiced-gaps-v1';
 import {lookupClassicHintAudio} from './panda-ai-call-hint-audio-v1.mjs?v=hsk1-tone-bank-dec16';
 import {HSK2_TOPICS} from './panda-hsk2-brain-data-v1.mjs';
 import {getTopic,replyHSK2,knownHSK2,prompt,line as hsk2Line,norm as hsk2Norm} from './panda-hsk2-brain-v1.mjs?v=523';
@@ -301,7 +303,7 @@ function say(line,autoplay=true,analysis=null,callKind=null){
  state.display=line;render();record('panda',line.hanzi||line.panda,line.pinyin,line.ru,analysis);observeSemanticPanda(line,analysis?.semanticPilot===true);
  // Text-only is a valid learning response, not an audio failure. Show the
  // existing 🔇 caption, but never attempt playback without an exact MP3.
- if(autoplay&&callPilot&&callConnected&&(callKind||isLocalCallVoiceEnabled()))playCallLine(line,callKind||'neutral');
+ if(autoplay&&callPilot&&callConnected&&(callKind||isLocalCallVoiceEnabled())&&!grammarDialogue)playCallLine(line,callKind||'neutral');
  else if(autoplay&&(line.memoryAudio instanceof Blob||lookupPandaVoiceClip(line.hanzi||line.panda)||lookupPandaVoiceClip(line.audioKey)))play();
 }
 function learner(input,spoken){record('you',input,spoken?.known?spoken.pinyin:null,spoken?.known?spoken.translation:null,spoken);showLearnerFeedback(spoken);state.answers.push(input);if(state.answers.length>16)state.answers.shift()}
@@ -443,6 +445,7 @@ function initLesson(id){
  if(state.dayMode){state.mode='nonstop';state.dayStep=0;state.dayDone=false;$('back-link').href=dayReturnHref();$('allowed-topics').textContent='Практика Мой день: вопросы ограничены словами, которые ученик уже прошёл в курсе 2.';askNext();}else if(state.mode==='nonstop')askNext();else say(conversation.lines[0],false);
 }
 function canRestartCallLesson(){
+ if(grammarDialogue)return false;
  return openWithoutConfirm&&callConnected&&noviceCall&&lessonCall.lesson===1&&conversation.id===1&&
   state.mode==='short'&&state.done&&!state.dayMode&&!hsk2;
 }
@@ -586,7 +589,7 @@ const familyGrammarTurns=[
 ];
 let grammarDialogue=null;
 function grammarDialogueAvailable(id){
- return (id==='hsk1-have'||id==='both')&&!callPilot&&!state.dayMode&&!lessonRound&&entry.kind!=='scenario';
+ return (id==='hsk1-have'||id==='family-recipient'||id==='both'||id==='experience')&&!state.dayMode&&entry.kind!=='scenario'&&(!callPilot||(callConnected&&!callIntro));
 }
 function promptGrammarDialogue(extra=''){
  const q=familyGrammarTurns[grammarDialogue.step];
@@ -596,24 +599,34 @@ function startGrammarDialogue(id){
  if(!grammarDialogueAvailable(id))return false;
  if(grammarDialogue)stopGrammarDialogue();
  cancelFollowup();stopRecognition();stopAudio();
- grammarDialogue={id,step:0,previous:state.display};
- if(id==='both')promptBothGrammar('Чтобы назвать два качества одной вещи, поставь 又 перед каждым: 又便宜又好看 — и недорогая, и красивая. Теперь опиши одежду двумя качествами. Ответь голосом или текстом.');
+ if(callPilot){releaseHeldMic();clearVoiceHelp();callSpeechLast='';callSpeechDraft=null;clarificationMessage='';callUtterance=null;callTone?.reset();}
+ grammarDialogue={id,step:0,previous:state.display,status:$('status').textContent,finished:false};
+ if(id==='both'&&callPilot){note('На рынке · Опиши вещь двумя качествами.');promptBothGrammar('Опиши её двумя качествами.');}
+ else if(id==='both')promptBothGrammar('Чтобы назвать два качества одной вещи, поставь 又 перед каждым: 又便宜又好看 — и недорогая, и красивая. Теперь опиши одежду двумя качествами. Ответь голосом или текстом.');
+ else if(id==='family-recipient'){note('Семья · Кому ты звонишь?');promptFamilyRecipient();}
+ else if(id==='experience'){note('Разговор о поездках');promptTravelGrammar();}
  else promptGrammarDialogue('Ответь голосом или текстом. Чтобы выйти, напиши «Стоп».');
  window.dispatchEvent(new CustomEvent('panda-grammar-dialogue-start'));
  return true;
 }
 function stopGrammarDialogue(restore=true){
- if(!grammarDialogue)return;
- const prior=grammarDialogue.previous;grammarDialogue=null;
+ if(!grammarDialogue)return false;
+ const {previous,status}=grammarDialogue;grammarDialogue=null;
  stopRecognition();stopAudio();
- if(restore&&prior){state.display=prior;render();}
+ if(callPilot){releaseHeldMic();clearVoiceHelp();callSpeechLast='';callSpeechDraft=null;clarificationMessage='';callUtterance=null;callTone?.reset();}
+ if(restore&&previous){state.display=previous;render();note(status);}
+ return true;
 }
 const clothingQualities={
  好看:['hǎokàn','красивая'],便宜:['piányi','недорогая'],贵:['guì','дорогая'],
  舒服:['shūfu','удобная'],轻:['qīng','лёгкая'],暖和:['nuǎnhuo','тёплая'],漂亮:['piàoliang','красивая'],
 };
-function promptBothGrammar(instruction){
- say({hanzi:'这件衣服怎么样？',pinyin:'Zhè jiàn yīfu zěnmeyàng?',ru:'Как тебе эта одежда? '+instruction});
+function promptBothGrammar(instruction='',autoplay=true){
+ if(callPilot&&dayParams.get('scene')==='market'&&dayParams.get('lessonFlow')==='market'){
+  say({hanzi:'好看吗？',pinyin:'Hǎokàn ma?',ru:'Красиво смотрится?'+(instruction?' '+instruction:'')},autoplay);
+  return;
+ }
+ say({hanzi:'这件衣服怎么样？',pinyin:'Zhè jiàn yīfu zěnmeyàng?',ru:'Как тебе эта одежда?'+(instruction?' '+instruction:'')},autoplay);
 }
 function submitBothGrammar(input){
  const text=input.normalize('NFKC').replace(/\s/gu,'').replace(/[!。]+$/u,'');
@@ -624,18 +637,82 @@ function submitBothGrammar(input){
  else if(shape[2]===shape[3]||(actual.every(Boolean)&&actual[0][1]===actual[1][1]))tip='Назови два разных качества. Например: 又轻又暖和。';
  else if((shape[2]==='便宜'&&shape[3]==='贵')||(shape[2]==='贵'&&shape[3]==='便宜'))tip='Выбери одно про цену: 便宜 или 贵. Второе пусть будет про внешний вид или удобство.';
  else if(!actual.every(Boolean))tip='Попробуй два слова из списка: 好看 (красивая), 便宜 (недорогая), 舒服 (удобная), 轻 (лёгкая), 暖和 (тёплая).';
- if(tip){learner(input,null);promptBothGrammar(tip);return;}
+ if(tip){
+  if(callPilot&&!shape){
+   const bare=text.replace(/^(?:这件衣服|衣服)/u,'');
+   for(const first of Object.keys(clothingQualities)){
+    const prefix='又'+first;
+    if(!bare.startsWith(prefix))continue;
+    const second=bare.slice(prefix.length);
+    if(second!==first&&Object.hasOwn(clothingQualities,second)
+       &&clothingQualities[first][1]!==clothingQualities[second][1]
+       &&!(first==='贵'&&second==='便宜'||first==='便宜'&&second==='贵')){
+     tip='Перед '+second+' тоже поставь 又: 又'+first+'又'+second+'。 Повтори.';break;
+    }
+   }
+  }
+  learner(input,null);
+  if(callPilot){note(tip);promptBothGrammar(tip,false);}
+  else promptBothGrammar(tip);
+  return;
+ }
  const subject=shape[1]==='这件衣服'?'Zhè jiàn yīfu yòu ':shape[1]==='衣服'?'Yīfu yòu ':'Yòu ';
  learner(input,{known:true,pinyin:subject+actual[0][0]+' yòu '+actual[1][0]+'.',translation:'И '+actual[0][1]+', и '+actual[1][1]+'.',toneVerified:false,kind:'grammar-dialogue'});
- stopGrammarDialogue(false);
- say({hanzi:'很好！',pinyin:'Hěn hǎo!',ru:'Отлично: оба качества относятся к одной вещи, и перед каждым стоит 又. Тренировка завершена.'});
+ if(callPilot){grammarDialogue.finished=true;note('');}else stopGrammarDialogue(false);
+ say({hanzi:'很好！',pinyin:'Hěn hǎo!',ru:callPilot?'И '+actual[0][1]+', и '+actual[1][1]+'. Оба 又 на месте.':'Отлично: оба качества относятся к одной вещи, и перед каждым стоит 又. Тренировка завершена.'});
+}
+const travelPrompt={hanzi:'你去过上海吗？',pinyin:'Nǐ qù guo Shànghǎi ma?',ru:'Ты бывал в Шанхае?'};
+function promptTravelGrammar(tip='',autoplay=true){
+ say({...travelPrompt,ru:travelPrompt.ru+(tip?' '+tip:'')},autoplay);
+}
+function submitTravelGrammar(input){
+ const text=travelText(input),match=travelReply(input);
+ if(!match){
+  const tip=/没(?:有)?去(?!过)/u.test(text)
+   ?'没去上海 значит «не ездил в Шанхай» в конкретной ситуации. Чтобы сказать «никогда не бывал», добавь 过: 我没去过上海。'
+   :'Здесь вопрос про опыт. Ответь 去过 или 没去过. Можно добавить 我 и 上海.';
+  learner(input,null);note(tip);promptTravelGrammar(tip,false);return;
+ }
+ const ru=match.negative?'Нет, я не бывал в Шанхае.':'Да, я бывал в Шанхае.';
+ learner(input,{known:true,pinyin:match.pinyin,translation:ru,toneVerified:false,kind:'grammar-dialogue'});
+ if(callPilot)grammarDialogue.finished=true;else stopGrammarDialogue(false);
+ note('');say({hanzi:'很好！',pinyin:'Hěn hǎo!',ru:ru+(match.short?' Полный вариант: 我没去过上海。':' Здесь 去过 говорит об опыте.')+' Урок завершён.'});
+}
+function holdTravelVoiceDraft(raw,alternative=''){
+ const heard=String(raw||'').trim().slice(0,160),next=String(alternative||'').trim().slice(0,160);
+ callSpeechLast=heard;
+ // The earlier grammar tip belongs to the earlier answer, not this transcript.
+ state.display=travelPrompt;
+ showLearnerFeedback(null);
+ render();
+ const draft=next&&isTravelVoiceAnswer(next)?next:heard;
+ callSpeechDraft=draft?{id:++callSpeechDraftId,text:draft,kind:'travel',allowConfirm:isTravelVoiceAnswer(draft)}:null;
+ state.confidence=null;
+ state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text:heard,original:heard,confidence:null,contentVerified:false,toneVerified:false};
+ note(draft?'Не уверена, что расслышала правильно. Проверь текст, исправь его или попробуй сказать ещё раз.':'Не расслышала слова. Попробуй сказать ещё раз или введи ответ текстом.');
+}
+function promptFamilyRecipient(){
+ say({hanzi:'你给谁打电话？',pinyin:'Nǐ gěi shéi dǎ diànhuà?',ru:'Кому ты звонишь?'});
+}
+function submitFamilyRecipient(input){
+ const answer=familyRecipientReply(input);
+ learner(input,answer);
+ if(!answer){
+  note(/^我?打电话给/u.test(input.trim())?'Так тоже говорят. А теперь попробуй форму из урока: 我给妈妈打电话。':'Попробуй так: 我给妈妈打电话。 Вместо 妈妈 можно сказать 爸爸、哥哥 или 姐姐。');
+  return;
+ }
+ grammarDialogue.finished=true;
+ say({hanzi:'很好！',pinyin:'Hěn hǎo!',ru:'Отлично! Ты поставил 给 перед тем, кому звонишь.'});
 }
 function submitGrammarDialogue(input){
  if(/^(?:стоп|выйти|结束)[.!。！]*$/iu.test(input)){
-  stopGrammarDialogue();note('Тренировка завершена. Можно вернуться к чату.');return;
+  stopGrammarDialogue();if(!callPilot)note('Тренировка завершена. Можно вернуться к чату.');return;
  }
  if(requestsRepeat(input)){play();return;}
+ if(grammarDialogue.finished)return;
+ if(grammarDialogue.id==='family-recipient'){submitFamilyRecipient(input);return;}
  if(grammarDialogue.id==='both'){submitBothGrammar(input);return;}
+ if(grammarDialogue.id==='experience'){submitTravelGrammar(input);return;}
  const q=familyGrammarTurns[grammarDialogue.step];
  const text=input.normalize('NFKC').replace(/\s/gu,'').replace(/[。!]+$/u,'');
  const match=/^(我)?(没有|有)(一个)?(哥哥|姐姐)?$/u.exec(text);
@@ -652,7 +729,7 @@ function submitGrammarDialogue(input){
  const translation=yes?'Да, у меня есть '+q.ru+'.':'Нет, у меня нет '+(q.noun==='哥哥'?'старшего брата':'старшей сестры')+'.';
  learner(input,{known:true,pinyin,translation,toneVerified:false,kind:'grammar-dialogue'});
  if(++grammarDialogue.step<familyGrammarTurns.length){promptGrammarDialogue();return;}
- stopGrammarDialogue(false);
+ if(callPilot)grammarDialogue.finished=true;else stopGrammarDialogue(false);
  say({hanzi:'很好！',pinyin:'Hěn hǎo!',ru:'Отлично! Тренировка завершена.'});
 }
 
@@ -1274,7 +1351,8 @@ async function startLocalCallVoice(auto=false,handsFree=false){
  cancelFollowup();stopAudio();stopRecognition();callSpeechDraft=null;reserveAction=false;
  if(!sharedStream)callTone?.unavailable('recognition-only');
  hideMicRecovery();state.active=true;micActivatedAt=Date.now();updateMic();note('Подключаю микрофон…');
- const session={ready:false,startedAt:0,capture:recordBeginnerReserve({sharedStream,sharedContext:sharedStream?heldMic.context:null,voiceFloor:sharedStream&&androidCall ? .003 : .007,autoStop:auto||handsFree,endSilenceMs:lessonQuestion()?.hanzi==='你在哪里工作？'?1700:(auto||handsFree?1100:1400)})};localCallTask=session;
+ const travelVoice=grammarDialogue?.id==='experience';
+ const session={ready:false,startedAt:0,capture:recordBeginnerReserve({sharedStream,sharedContext:sharedStream?heldMic.context:null,voiceFloor:sharedStream&&androidCall ? .003 : .007,autoStop:auto||handsFree,endSilenceMs:travelVoice?travelEndSilenceMs:lessonQuestion()?.hanzi==='你在哪里工作？'?1700:(auto||handsFree?1100:1400)})};localCallTask=session;
  const wasWarm=reserveLoaded;
  const model=auto?prepareBeginnerReserve().then(()=>{reserveLoaded=true;return true;},()=>false):Promise.resolve(true);
  try{
@@ -1291,20 +1369,30 @@ async function startLocalCallVoice(auto=false,handsFree=false){
    return;
   }
   note(sharedStream&&!reserveLoaded?'Фраза записана. Загружаю распознавание…':'Распознаю фразу…');
-  const refineVoice=sharedStream?callTone?.previewRecording?.(blob):null;
+  const refineVoice=sharedStream&&!grammarDialogue?callTone?.previewRecording?.(blob):null;
   if(!refineVoice&&auto&&!wasWarm&&blob?.size)callTone?.fromRecording(blob,'',{rawOnly:true});
-   let text='',failure,clarify='';
-   const question=openWithoutConfirm&&!callIntro?lessonQuestion():null;
-   const review=question?async(first,recheck)=>{
+   let text='',failure,clarify='',secondTravel='';
+   const question=openWithoutConfirm&&!callIntro&&!grammarDialogue?lessonQuestion():null;
+   const review=travelVoice?async(first,recheck)=>{
+    if(localCallTask!==session)return '';
+    if(!isTravelVoiceAnswer(first)&&!isTravelSpecificAttempt(first)){
+     try{secondTravel=await recheck();}catch{}
+    }
+    return first;
+   }:question?async(first,recheck)=>{
     if(localCallTask!==session)return '';
     clarify=await voiceClarification(question,first,recheck);
     return first;
    }:null;
    try{
-    ({text,failure}=await localSpeechResult(model,()=>transcribeBeginnerReserve(blob,review),()=>localCallTask===session,!!sharedStream));
+    ({text,failure}=await localSpeechResult(model,()=>transcribeBeginnerReserve(blob,review,{recheckEmpty:travelVoice}),()=>localCallTask===session,!!sharedStream));
    }catch{failure='failed';}
    if(localCallTask!==session)return;
    localCallTask=null;
+   if(travelVoice&&!failure&&!isTravelVoiceAnswer(text)&&!isTravelSpecificAttempt(text)){
+    if(blob?.size)callTone?.fromRecording(blob,text);
+    holdTravelVoiceDraft(text,secondTravel);return;
+   }
    if(!text){
     if(sharedStream&&micAlive(heldMic)){
      callSpeechLast='';
@@ -1335,10 +1423,10 @@ async function startLocalCallVoice(auto=false,handsFree=false){
    }
 
   const original=text;
-  if(openWithoutConfirm&&!callIntro)text=cleanLocalReply(lessonQuestion(),original);
+  if(openWithoutConfirm&&!callIntro&&!grammarDialogue)text=cleanLocalReply(lessonQuestion(),original);
   // Keep the original audio for reference-only contours. Never certify a corrected transcript.
   const toneText=original!==text&&normalize(original).length===normalize(text).length?text:original;
-  if(refineVoice)refineVoice(toneText);else if(!auto||wasWarm||callToneTarget(toneText))callTone?.fromRecording(blob,toneText);
+  if(grammarDialogue)callTone?.fromRecording(blob,toneText);else if(refineVoice)refineVoice(toneText);else if(!auto||wasWarm||callToneTarget(toneText))callTone?.fromRecording(blob,toneText);
   state.confidence=null;
   state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,original,confidence:null,contentVerified:false,toneVerified:false};
   callSpeechLast=text;clearVoiceHelp();
@@ -1464,7 +1552,7 @@ async function startRecognition(skipTone=false,handsFree=false){
  r.onspeechend=()=>{
   if(!valid()||heard)return;
   heardSpeech=true;note('⏳ Речь закончилась. Распознаю китайскую фразу…');clearTimeout(speechEndTimer);
-  speechEndTimer=setTimeout(()=>{if(valid()&&!heard){if(callPilot)finalizeSpeech();else try{r.stop()}catch{fail('Не удалось завершить распознавание. Попробуй написать фразу или повтори ещё раз.')}}},androidCall?1200:noviceCall?1050:callPilot?650:1100);
+  speechEndTimer=setTimeout(()=>{if(valid()&&!heard){if(callPilot)finalizeSpeech();else try{r.stop()}catch{fail('Не удалось завершить распознавание. Попробуй написать фразу или повтори ещё раз.')}}},grammarDialogue?.id==='experience'?travelEndSilenceMs:androidCall?1200:noviceCall?1050:callPilot?650:1100);
  };
  r.onresult=e=>{
   if(!valid())return;
@@ -1477,7 +1565,7 @@ async function startRecognition(skipTone=false,handsFree=false){
   clearTimeout(speechEndTimer);clearTimeout(recognitionEndTimer);
    const freeConversation=!state.dayMode&&(!hsk2||hsk2.openChat||(entry.beginnerGreeting&&hsk2.id===101));
    const greetingContext=noviceCall&&!lessonRound&&(state.step===0||isBeginnerGreeting(current()?.hanzi||current()?.panda));
-   const activeLesson=lessonQuestion(), top=result?.[0]?.transcript||'';
+   const activeLesson=grammarDialogue?null:lessonQuestion(), top=result?.[0]?.transcript||'';
    // Use a real browser alternative only. Prefer the primary if it is a
    // valid reply, and ask for confirmation on any recovered alternative.
    const compatible=text=>activeLesson?acceptsLessonReply(activeLesson,text):
@@ -1486,7 +1574,7 @@ async function startRecognition(skipTone=false,handsFree=false){
     ?chooseReviewedAlternative(result,t=>compatible(t)&&!!matchCourseHint(activeLesson?.hanzi||state.prompt?.line?.hanzi,t,lessonCall.level))
     :null;
     // Direct calls use the raw top transcript and its own confidence together.
-    const selected=openWithoutConfirm?selectPandaSpeech563([result?.[0]],false):beginnerSpeechCandidate(result,greetingContext)
+    const selected=openWithoutConfirm||grammarDialogue?selectPandaSpeech563([result?.[0]],false):beginnerSpeechCandidate(result,greetingContext)
       ||(noviceCall?chooseReviewedAlternative(result,isExpectedNoviceReply):guidedAlternative)
       ||selectPandaSpeech563(result,freeConversation);
     const original=openWithoutConfirm?String(top).trim().slice(0,160):selected.text;
@@ -1495,13 +1583,13 @@ async function startRecognition(skipTone=false,handsFree=false){
     const expected=isExpectedNoviceReply(text);
   if(!text){fail('Браузер вернул пустой ответ. Попробуй ещё раз в Chrome или напиши фразу.');return}
   const confidence=selected.confidence;
-  if(callPilot&&!expected&&!selected.exactGreeting&&!compatible(text))reserveAction=true;
+  if(callPilot&&!grammarDialogue&&!expected&&!selected.exactGreeting&&!compatible(text))reserveAction=true;
   if(callPilot&&!openWithoutConfirm&&(selected.recovered||(confidence===null&&!selected.exactGreeting&&!expected&&!acceptsLessonReply(lessonQuestion(),text))||(confidence!==null&&confidence<.65))){offerDraft(text,confidence,selected.original);return;}
   heard=true;
   // A final ASR transcript must cancel all watchdogs and finish mic capture.
   // Otherwise Android can later say 'speech not recognized' after Panda replied.
   clearTimeout(watchdog);
-  if(toneCaptureStarted)callTone?.finish(text,selected.recovered?null:confidence);
+  if(toneCaptureStarted)callTone?.finish(text,grammarDialogue||selected.recovered?null:confidence);
   stopRecognition();
   if(!callPilot&&(selected.recovered||confidence===null||confidence<.65)){
    // The ASR transcript is uncertain: the learner must approve it before any dialogue update.
@@ -1509,6 +1597,10 @@ async function startRecognition(skipTone=false,handsFree=false){
    state.speechSignal={id:(state.speechSignal?.id||0)+1,kind:'uncertain',text,confidence,contentVerified:false,toneVerified:false};
    note('Распознано неуверенно: '+selected.original+(selected.recovered?' → возможно, '+text:'')+'. Проверь текст и нажми ➤ или повтори через 🎙.');
    $('message').focus();return;
+  }
+  if(callPilot&&grammarDialogue?.id==='experience'&&!isTravelVoiceAnswer(text)&&!isTravelSpecificAttempt(text)){
+   const alternative=Array.from(result||[]).slice(1).map(a=>a?.transcript).find(isTravelVoiceAnswer);
+   holdTravelVoiceDraft(text,alternative);return;
   }
   if(callPilot){callSpeechLast=String(text).slice(0,160);if(openWithoutConfirm&&/\p{Script=Han}/u.test(text))voiceTurn++;}
   state.confidence=confidence;
@@ -1625,14 +1717,15 @@ if(window.ResizeObserver){const observer=new window.ResizeObserver(entries=>{doc
 // v337: Bridge for the approved artwork layer; retain the existing dialogue,
 // user-audio, speech-recognition, vocabulary and progress logic unchanged.
 window.PandaApprovedBridge337={
- grammarDialogueAvailable,startGrammarDialogue,
+ grammarDialogueAvailable,startGrammarDialogue,exitGrammarDialogue:()=>stopGrammarDialogue(),
  snapshot:()=>{
   const line=current()||{};
   return {history:state.history.slice(-3).map(e=>({...e})),current:{...line},
    allowed:[...state.allowed,...HSK2_TOPICS.map(t=>t.id)],topic:hsk2?.id||lesson(),mode:state.mode,
    slow:state.slow,active:state.active,pose:$('character').dataset.state,
    feedback:$('learner-feedback').hidden?'':$('learner-feedback').textContent,
-   status:$('status').textContent,awaitingFullAnswer:!!state.fullAnswer,audioAvailable:!$('hear').disabled,speechSignal:state.speechSignal};
+   status:$('status').textContent,awaitingFullAnswer:!!state.fullAnswer,audioAvailable:!$('hear').disabled,speechSignal:state.speechSignal,
+   grammarPractice:grammarDialogue?{id:grammarDialogue.id,finished:grammarDialogue.finished}:null};
  },
  chooseTopic:id=>{
   if(grammarDialogue)stopGrammarDialogue();
@@ -1702,11 +1795,16 @@ window.PandaApprovedBridge337={
  },intro:()=>callIntro,skipIntro:finishCallIntro,localVoiceFromTap:()=>canUseCourseLocalMic()&&!courseLocalMicEnabled&&!state.speechConsent,reserve:()=>reserveState,offerReserve:()=>reserveAction&&reserveState!=='on',localStarting:()=>!!localCallTask&&!localCallTask.ready,localProcessing:()=>!!localCallTask&&!state.active,toggleReserve:toggleBeginnerReserve,speechDraft:()=>callSpeechDraft,speechLast:()=>callSpeechLast,accept:()=>{
  if(callConnected)return;
  callConnected=true;callSpeechLast='';
+ const scene=dayParams.get('scene');
+ const drill=scene==='market'?'both':scene==='family'?(dayParams.get('lessonFlow')==='family'?'family-recipient':'hsk1-have'):scene==='travel'?'experience':null;
+ // Warm the downloaded recognizer for direct grammar lessons too. This does
+ // not open the microphone; recording still waits for the learner's action.
  if(singleBrowserMic&&callTone?.isEnabled()){
   void prepareBeginnerReserve().then(()=>{reserveLoaded=true;},()=>{});
  }
+ if(drill&&grammarDialogueAvailable(drill)){startGrammarDialogue(drill);return;}
  startCallIntro();
-},hangup:()=>{clarificationMessage='';callSpeechLast='';releaseHeldMic();clearTimeout(introTimer);callIntro='';callTone?.reset();reserveAction=false;callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,recordTone:async (text,inline=false)=>{
+},hangup:()=>{if(grammarDialogue)stopGrammarDialogue(false);clarificationMessage='';callSpeechLast='';releaseHeldMic();clearTimeout(introTimer);callIntro='';callTone?.reset();reserveAction=false;callConnected=false;callUtterance=null;cancelFollowup();stopRecognition();stopAudio()},rate:value=>{if([.6,.8,1,1.2].includes(value)){callRate=value;if(audio)audio.playbackRate=value}return callRate},mute:value=>{const muted=callVoice?.setMuted(value)??!!value;if(audio)audio.muted=muted;return muted},isMuted:()=>!!callVoice?.isMuted(),canSelectAudioOutput:()=>!!callVoice?.canSelectAudioOutput(),selectAudioOutput:async()=>{const output=await callVoice?.selectAudioOutput?.();if(typeof output==='string'){callSinkId=output;if(audio&&typeof audio.setSinkId==='function')await audio.setSinkId(output);return true}return false},pause:()=>{cancelFollowup();stopRecognition();stopAudio()},hintAudio:zh=>!!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)),playHint:zh=>{if(!callConnected||!(lookupClassicHintAudio(zh)||lookupPandaVoiceClip(zh)))return false;cancelFollowup();play({hanzi:zh,classicHint:true});return true},tone:()=>callTone?.snapshot()??null,recordTone:async (text,inline=false)=>{
  if(!callTone?.isEnabled()||!callConnected||state.active||callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended)||!callToneTarget(text))return false;
  if(!state.speechConsent){note('Сначала нажми «Говорить» и разреши запись.');return false;}
  cancelFollowup();stopAudio();stopRecognition();const ok=await callTone.begin();if(!ok||!callConnected)return false;
@@ -1714,7 +1812,7 @@ window.PandaApprovedBridge337={
  note('Повтори '+text+' · запись '+String(seconds).replace('.',',')+' с');
  standaloneToneTimer=setTimeout(()=>{standaloneToneTimer=0;callTone.finish(text,null,true,!inline);note('');},seconds*1000);
  return true;
-},setToneEnabled:value=>callTone?.setEnabled(value)??false,lessonHint:text=>isLessonCallQuestion(lessonQuestion(),text)?lessonQuestion()?.example:null,snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:state.dayMode?state.dayDone:state.done,level:lessonCall.level,dynamicVoice:isLocalCallVoiceEnabled()})}):null,
+},setToneEnabled:value=>callTone?.setEnabled(value)??false,lessonHint:text=>isLessonCallQuestion(lessonQuestion(),text)?lessonQuestion()?.example:null,snapshot:()=>({connected:callConnected,rate:callRate,voiceBusy:!!callVoice?.isBusy()||!!(audio&&!audio.paused&&!audio.ended),voiceLine:callUtterance,muted:!!callVoice?.isMuted(),done:grammarDialogue?grammarDialogue.finished:state.dayMode?state.dayDone:state.done,level:lessonCall.level,dynamicVoice:isLocalCallVoiceEnabled()})}):null,
  retryPlayback:()=>play(blockedPlayback),play:()=>play(),playEntry:entry=>{const sameBlocked=!!state.pendingAudioReply&&normalize(entry?.hanzi||entry?.panda||'')===state.pendingAudioReply;if(!sameBlocked)cancelFollowup();play(entry)},stopPlayback:()=>stopAudio(),
  getAudioLevel:()=>audio&&!audio.paused&&!audio.ended?pandaVisualAudioLevel:null,
  toggleSpeed:()=>$('speed-toggle').click(),

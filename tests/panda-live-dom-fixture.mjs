@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import {JSDOM} from 'jsdom';
 let sequence=0;
-export async function liveDOM(lesson=1,{speech=true,completed=[],params='',active=false}={}){
+export async function liveDOM(lesson=1,{speech=true,completed=[],params='',active=false,userAgent=null}={}){
  const query=new URLSearchParams(params);
  if(lesson!==null)query.set('lesson',lesson);
  const dom=new JSDOM(fs.readFileSync(new URL('../panda-voice-pilot.html',import.meta.url),'utf8'),{url:`https://example.test/panda-voice-pilot.html?${query}`,pretendToBeVisual:true,runScripts:'outside-only'}),w=dom.window;
+ if(userAgent)Object.defineProperty(w.navigator,'userAgent',{value:userAgent,configurable:true});
  if(completed.length)w.localStorage.setItem('pg-hsk1-v3-complete',JSON.stringify(completed));
  w.eval(fs.readFileSync(new URL('../assets/hsk1-foundations-data-v152.js',import.meta.url),'utf8'));
  for(const key of ['window','document','CustomEvent','location','history','localStorage'])globalThis[key]=key==='window'?w:w[key];

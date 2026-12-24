@@ -11,6 +11,13 @@ const SEL={incoming:{hero:'.pgc-incoming .pgc-hero',title:'.pgc-incoming h1',sub
 const GAPS={incoming:[[0,120],[1310,1536]],active:[[0,20],[112,120],[181,185],[245,249],[284,285],[1502,1536]]};
 const fixedArtwork=new Set(['title','subtitle','decline','answer','repeat','hint','hangup']);
 const load=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Missing approved reference artwork'));img.src=src;});
+export function travelCallBoxes(w,h,sharedEnd,safe){
+ const footerSize=Math.min(106,Math.max(75,Math.min(w/3-6,h*.126)));
+ const footerY=h-footerSize-safe,questionH=Math.min(94,Math.max(70,h*.115));
+ const questionY=Math.min(sharedEnd,footerY-questionH-195)+5;
+ const photoHeight=685*w/694;
+ return {footerSize,footerY,questionH,questionY,photoHeight,photoY:questionY-5-photoHeight};
+}
 function partition(phase){
  const {width,height,rects}=G.phases[phase],boxes=Object.values(rects),edges=[0,height,...boxes.flatMap(([,y,,h])=>[y,y+h]),...GAPS[phase].flat()];
  const ys=[...new Set(edges)].sort((a,b)=>a-b),tiles=[];
@@ -169,7 +176,10 @@ function applyNew(root){
   const normal=Math.max(responseTop,footerTop-ph-4);
   const opening=details.open&&touchKeyboard&&openingUntil>performance.now();
   const y=keyboard?Math.max(6,visible-ph-8):opening?Math.min(normal,Math.max(6,lockedHeight*.40-ph)):normal;
-  textPanel.style.top=y+'px';responsePanel.style.top=responseTop+'px';responsePanel.style.height=Math.max(0,footerTop-responseTop-5)+'px';
+  const available=Math.max(0,footerTop-responseTop-5)+'px';
+  textPanel.style.top=y+'px';responsePanel.style.top=responseTop+'px';
+  if(root.dataset.grammarScene==='travel')responsePanel.style.maxHeight=available;
+  else responsePanel.style.height=available;
  }
  function viewportChanged(){
   if(lockedHeight){
@@ -205,7 +215,8 @@ function applyNew(root){
   const s=Math.min(maxW/G.phases.incoming.width,vh/G.phases.incoming.height);
   const w=maxW,h=vh,inner=def.width*s,padX=(w-inner)/2,delta=h-def.height*s;
   const mapY=y=>y*s+gaps.reduce((v,[a,b])=>v+delta*Math.max(0,Math.min(y,b)-a)/gapLen,0);
-  root.style.alignItems='';root.style.justifyContent='';root.style.overflowY=phase==='active'?'auto':'';
+  root.style.alignItems='';root.style.justifyContent='';const compactTravel=phase==='active'&&root.dataset.grammarScene==='travel';
+  root.style.overflowY=phase==='active'?(compactTravel?'clip':'auto'):'';
   screen.style.width=`${w}px`;screen.style.height=`${h}px`;screen.style.setProperty('--ref-u',`${s}px`);screen.style.setProperty('--ref-w',`${w}px`);
   const position=(el,rect)=>{const[x,y,rw,rh]=rect;const top=mapY(y),height=mapY(y+rh)-top;Object.assign(el.style,{left:`${padX+x*s}px`,top:`${top}px`,width:`${rw*s}px`,height:`${height}px`});return{w:rw*s,h:height};};
   const slice=(el,rect,patchName)=>{const sz=position(el,rect);const patch=G.patches[patchName];if(patch){texture(el,URLS.patch,patch,G.patchWidth,G.patchHeight,sz.w,sz.h)}else{const [x,y,rw,rh]=rect;texture(el,URLS[phase],[x,y+def.offsetY,rw,rh],def.width,G.sourceHeight,sz.w,sz.h)}};
@@ -218,14 +229,19 @@ function applyNew(root){
    Object.assign(el.style,{left:`${padX+x*s-l}px`,top:`${top-t}px`,width:`${rw*s+l+r}px`,height:`${height+t+b}px`,backgroundImage:`url("${tileSource}")`,backgroundSize:`${def.width*sx}px ${G.sourceHeight*sy}px`,backgroundPosition:`${-x*sx+l}px ${-(y+def.offsetY)*sy+t}px`});
   }
   let sharedEnd=805*s+delta*120/346-(h<710?13:0);
-  const footerSize=Math.min(106,Math.max(75,Math.min(w/3-6,h*.126)));
+  let footerSize=Math.min(106,Math.max(75,Math.min(w/3-6,h*.126)));
   const safe=Math.max(7,Number.parseFloat(getComputedStyle(screen).getPropertyValue('--pgc-safe-bottom'))||0);
-  const footerY=h-footerSize-safe,questionH=Math.min(94,Math.max(70,h*.115));
+  let footerY=h-footerSize-safe,questionH=Math.min(94,Math.max(70,h*.115));
   if((phase==='active'||root.hasAttribute('data-course-tone-layout'))&&root.hasAttribute('data-first-lesson-tone-pilot')){
    // Leave room for the confirmation buttons, the tone cards and their status.
    sharedEnd=Math.min(sharedEnd,footerY-questionH-195);
   }
-  const photoScale=w/694,photoHeight=685*photoScale,photoY=sharedEnd-photoHeight;
+  const photoScale=w/694;
+  let photoHeight=685*photoScale,photoY=sharedEnd-photoHeight;
+  if(compactTravel){
+   const boxes=travelCallBoxes(w,h,sharedEnd,safe);
+   ({footerSize,footerY,questionH,photoHeight,photoY}=boxes);sharedEnd=boxes.questionY-5;
+  }
   const sky=fullSkies[phase],skyStart=sharedEnd-805*photoScale;
   Object.assign(sky.style,{height:Math.max(0,photoY+1)+'px',backgroundImage:`url("${URLS.incoming}")`,backgroundSize:w+'px '+1536*photoScale+'px',backgroundPosition:'0 '+skyStart+'px'});
   const questionY=sharedEnd+5;

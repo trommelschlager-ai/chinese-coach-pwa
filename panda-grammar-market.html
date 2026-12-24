@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111d2c">
+<title>На рынке · Panda AI</title>
+<style>
+:root{color-scheme:dark;background:#101925;color:#f6eddb;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0}main{max-width:520px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
+a{color:#f0c684}header>a{font-size:.9rem}header h1{font-size:clamp(2rem,8vw,3rem);font-weight:650;letter-spacing:-.04em;line-height:1.05;margin:15px 0 4px}
+header p{margin:0;color:#c2cede;font-size:.95rem}
+.track{display:grid;grid-template-columns:repeat(3,1fr);padding:0;gap:8px;margin:23px 0 17px;list-style:none;color:#aebbd0;font-size:.78rem}
+.track li{border-top:2px solid #415066;padding:6px 0}
+.track [aria-current="step"]{color:#ffe0a7;border-color:#e5b876}
+section{border-block-start:1px solid #354154;padding-top:14px}
+h2{font-size:1.38rem;letter-spacing:-.02em;margin:0 0 6px;line-height:1.2}
+p{margin:6px 0 11px}
+button,.primary{border:1px solid #657084;border-radius:10px;color:#f6eddb;background:#1e2d40;padding:8px 12px;min-height:44px;font:inherit;text-align:left;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #f3c985;outline-offset:3px}
+button[aria-pressed=true]{border-color:#eac280;background:#34415a}
+.primary{display:inline-flex;align-items:center;border-color:#e4b575;background:#f4cf96;color:#251d12;font-weight:700;text-decoration:none}
+.secondary{background:transparent}
+.moves{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.choices{display:grid;gap:7px}.choices button{width:100%}
+details{margin:10px 0 14px;color:#deebfa;font-size:.92rem}
+summary{cursor:pointer;color:#f1cc91}
+.example{display:grid;gap:2px;border-left:2px solid #9d7b51;background:#182435;border-radius:4px 9px 9px 4px;padding:8px 12px;margin:6px 0 9px}
+.example strong{font-size:1.2rem}.example span{color:#d2deee}.example span[lang]{color:#f4cc8b}
+[data-stage="rule"] .grammar-focus{color:#7ee7d5;font-size:1.42em;font-weight:800;line-height:1.12}
+.result{font-size:.9rem;color:#f6d9ab;margin:7px 0;min-height:1.35em}
+.note{color:#c2cede;font-size:.88rem}
+
+.travel-cover{isolation:isolate;position:relative;min-height:100vh;min-height:100svh;max-width:560px;margin:auto;background:#061735;color:#f7faff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:max(17px,env(safe-area-inset-top)) clamp(17px,6.1vw,34px) max(20px,env(safe-area-inset-bottom));border:0;overflow:hidden}
+.travel-cover-art,.travel-cover::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:54% 47%;z-index:-2}
+.travel-cover::after{content:"";z-index:-1;background:linear-gradient(180deg,rgba(5,14,38,.43),transparent 23%,transparent 58%,rgba(4,16,42,.42) 73%,rgba(4,16,42,.84) 100%)}
+.travel-cover-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.81rem;font-weight:850;letter-spacing:.06em}
+.travel-cover-top a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#f3f8ff;min-height:44px}
+.travel-cover-back{display:grid;place-items:center;width:34px;height:34px;background:#102242;border:1px solid #7897ba;border-radius:11px;font-size:1.3rem}
+.travel-cover-tag{padding:4px 8px;border:1px solid #7d99be;background:#102242;border-radius:99px;color:#e3efff;font-size:.62rem;letter-spacing:.05em;white-space:nowrap}
+.travel-cover-copy{grid-row:3;padding-top:8px}
+.travel-cover-place{color:#ffd8a2;font-size:.65rem;letter-spacing:.22em;font-weight:850;margin:0 0 2px}
+.travel-cover h1{margin:0;display:flex;align-items:center;gap:.22em;font-size:clamp(2.35rem,9.7vw,4rem);line-height:1.07;letter-spacing:-.06em;text-shadow:0 2px 14px #061735}
+.travel-cover h1 span{color:#a2dbff;background:#12345e;border:1px solid #71bae9;border-radius:.36em;font-size:.58em;letter-spacing:0;line-height:1.28;padding:0 .26em}
+.travel-cover-desc{font-size:clamp(.87rem,3.75vw,1.16rem);margin:6px 0 12px;color:#f2f7ff}
+.travel-cover-steps{font-size:clamp(.67rem,3vw,.84rem);margin:0 0 14px;color:#d8e7ff;font-weight:720}
+.travel-cover .travel-cover-start{width:100%;min-height:49px;display:flex;align-items:center;justify-content:space-between;background:#4697ff;border-color:#8dc4ff;border-radius:15px;color:#061a37;padding:8px 16px;font-weight:850;box-shadow:0 5px 21px #07244170}
+.travel-cover-start:active{transform:scale(.99)}
+@media(max-height:590px){.travel-cover-desc{margin-bottom:7px}.travel-cover-steps{margin-bottom:8px}.travel-cover{padding-bottom:max(13px,env(safe-area-inset-bottom))}}
+</style>
+<link rel="stylesheet" href="./assets/panda-travel-lesson-v2.css?v=type3">
+<link rel="stylesheet" href="./assets/panda-travel-cinema-v1.css?v=blue-panels1">
+<link rel="stylesheet" href="./assets/panda-grammar-scenarios.css?v=1">
+</head>
+<body class="grammar-scenario-page">
+<section class="travel-cover" data-travel-cover aria-labelledby="travel-cover-title">
+<img class="travel-cover-art" src="./assets/panda-grammar-market-scene.webp" alt="" fetchpriority="high">
+<div class="travel-cover-top"><a href="./panda-grammar-lessons.html" aria-label="Все разговорные уроки"><span aria-hidden="true">‹</span> PANDA GO</a><span class="travel-cover-tag">HSK 2 · ГРАММАТИКА</span></div>
+<div class="travel-cover-copy"><p class="travel-cover-place">ВЕЧЕРНИЙ РЫНОК</p>
+<h1 id="travel-cover-title">На рынке <span lang="zh-CN">又…又…</span></h1>
+<p class="travel-cover-desc">Опиши одежду двумя качествами</p><p class="travel-cover-steps">Послушай · Разбери · Ответь Панде</p>
+<button class="travel-cover-start" data-begin-travel type="button">Начать урок</button></div></section>
+<main class="travel-lesson" hidden>
+<header><a href="./panda-grammar-lessons.html" aria-label="Все разговорные уроки"><span aria-hidden="true">‹</span> PANDA GO</a><h1>На рынке</h1></header>
+<ol class="track" aria-label="Этапы урока"><li aria-current="step" data-indicator="listen">Диалог</li><li data-indicator="rule">Разбор</li><li data-indicator="practice">Разговор</li></ol>
+<section data-stage="listen">
+<img class="travel-scene city-scene" src="./assets/panda-grammar-market-scene.webp" alt="Голубая куртка на вечернем рынке">
+<h2 tabindex="-1">О чём спросили?</h2><p>Послушай диалог и выбери смысл.</p>
+<button class="listen-play" type="button" data-audio="./assets/panda-grammar-market-short-question.mp3 ./assets/hsk2-lesson8-voice/l8_24.mp3">Послушать диалог</button>
+<div class="choices"><button type="button" data-answer="0" data-feedback="Не совсем. Послушай ответ ещё раз." aria-pressed="false" lang="ru">Сколько стоит куртка</button><button type="button" data-answer="1" data-feedback="Верно! Очень красивая." aria-pressed="false" lang="ru">Как выглядит куртка</button></div>
+<p class="result" role="status" data-feedback-box></p>
+<button class="travel-sheet-trigger" type="button" data-sheet="transcript" aria-haspopup="dialog">Текст и перевод</button>
+<dialog class="travel-sheet" id="transcript" aria-labelledby="transcript-heading"><h3 id="transcript-heading">Текст и перевод диалога</h3><p class="example"><strong lang="zh-CN">好看吗？</strong><span lang="zh-Latn">Hǎokàn ma?</span><span>Красиво смотрится?</span></p><p class="example"><strong lang="zh-CN">很好看。</strong><span lang="zh-Latn">Hěn hǎokàn.</span><span>Очень красивая.</span></p><form method="dialog"><button>Закрыть</button></form></dialog>
+<div class="moves"><button class="primary" type="button" data-go="rule">К разбору</button></div></section>
+<section data-stage="rule" hidden><h2 tabindex="-1">Два качества одной вещи</h2><p>Поставь 又 перед каждым качеством, чтобы сказать «и… и…».</p>
+<div class="travel-tickets"><div class="travel-ticket"><small>Первое качество</small><strong lang="zh-CN">又好看</strong><span>и красивая</span></div><div class="travel-ticket"><small>Второе качество</small><strong lang="zh-CN">又舒服</strong><span>и удобная</span></div></div>
+<div class="examples"><div class="example"><strong lang="zh-CN">又好看又舒服。</strong><span lang="zh-Latn">Yòu hǎokàn yòu shūfu.</span><span>И красивая, и удобная.</span></div><div class="example"><strong lang="zh-CN">又轻又暖和。</strong><span lang="zh-Latn">Yòu qīng yòu nuǎnhuo.</span><span>И лёгкая, и тёплая.</span></div></div>
+<p>Как сказать «и красивая, и удобная»?</p><div class="choices"><button type="button" data-answer="1" data-feedback="Верно! Поставь 又 перед каждым качеством, чтобы сказать «и… и…»." aria-pressed="false" lang="zh-CN">又好看又舒服。</button><button type="button" data-answer="0" data-feedback="Повтори 又 перед вторым качеством: 又好看又舒服。" aria-pressed="false" lang="zh-CN">又好看舒服。</button></div>
+<p class="result" role="status" data-feedback-box></p>
+<div class="moves"><button class="secondary" type="button" data-go="listen">К диалогу</button><button class="primary" type="button" data-go="practice">К разговору</button></div></section>
+<section data-stage="practice" hidden>
+<img class="travel-scene panda-scene" src="./assets/panda-grammar-market-scene.webp" alt="Голубая куртка на вечернем рынке">
+<div class="travel-scenario"><h2 tabindex="-1">Теперь про тебя</h2><strong lang="zh-CN">好看吗？</strong><span lang="zh-Latn">Hǎokàn ma?</span><span>Красиво смотрится?</span>
+<button class="question-audio" type="button" data-audio="./assets/panda-grammar-market-short-question.mp3" aria-label="Послушать вопрос Панды"></button></div>
+<p class="result" role="status" data-feedback-box></p>
+<button class="travel-sheet-trigger" type="button" data-sheet="hint" aria-haspopup="dialog">Подсказка перед разговором</button>
+<dialog class="travel-sheet" id="hint" aria-labelledby="hint-heading"><h3 id="hint-heading">Как можно ответить</h3><p>又好看又舒服。 · И красивая, и удобная.<br>又轻又暖和。 · И лёгкая, и тёплая.</p><form method="dialog"><button>Закрыть</button></form></dialog>
+<div class="moves"><button class="secondary" type="button" data-go="rule">К разбору</button><a class="primary" data-start-call href="./panda-voice-pilot.html?call=1&amp;from=hsk1-course&amp;lesson=1&amp;scene=market&amp;lessonFlow=market">Ответить Панде</a></div></section>
+</main><script defer src="./assets/panda-grammar-scenarios.js?v=1"></script></body></html>

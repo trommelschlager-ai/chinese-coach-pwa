@@ -1,0 +1,124 @@
+/* The approved full-bleed cover has its own styles. These rules are only the lesson. */
+.travel-lesson{
+ --ink:#f3f8ff;--soft:#c1d2e9;--cyan:#a7dbff;--blue:#519fff;--line:#344e76;--card:#122846;
+ display:flex;flex-direction:column;gap:clamp(8px,1.6svh,15px);
+ width:min(100%,520px);min-height:100svh;
+ padding:max(12px,env(safe-area-inset-top)) clamp(14px,5vw,25px) max(12px,env(safe-area-inset-bottom));
+ color:var(--ink);background:radial-gradient(ellipse at 100% 0%,#17345c 0,transparent 56%),#081a36;
+ font-size:clamp(.83rem,3.65vw,.96rem);line-height:1.33;
+}
+.travel-lesson header{
+ min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:2px;
+ padding:6px 12px;border:1px solid #4773a7;border-radius:14px;
+ background:linear-gradient(90deg,#102743 9%,#102743ed 36%,#10274330 74%),url("./panda-travel-shanghai-cover-v1.webp") right 40% / 59% auto no-repeat;
+}
+.travel-lesson header>a{width:max-content;color:#dcecff;font-size:.71rem;text-decoration:none;font-weight:750}
+.travel-lesson header h1{margin:0;font-size:clamp(1.26rem,6vw,1.65rem);font-weight:850;letter-spacing:-.04em}
+.travel-lesson header h1 span{font-size:.69em;color:#94dbff}
+.travel-lesson header p{margin:0;color:#c1d2e9;font-size:.67rem}
+.travel-lesson .track{gap:5px;margin:0;font-size:.74rem;text-align:center;color:#d4e1f0}
+.travel-lesson .track li{border:1px solid #355476;border-radius:7px;padding:4px 2px;background:#122a4a;white-space:nowrap}
+.travel-lesson .track [aria-current="step"]{font-weight:800;border-color:#7cbcfc;background:#1f4678;color:#edf8ff}
+.travel-lesson section{flex:1;display:flex;flex-direction:column;border:0;padding:0;min-width:0}
+.travel-lesson h2{margin:0 0 6px;font-size:clamp(1.18rem,5.5vw,1.58rem);font-weight:820}
+.travel-lesson section>p{margin:0 0 7px;color:var(--soft)}
+.travel-lesson .listen-play{
+ display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border:1px solid #729ed8;
+ background:linear-gradient(105deg,#2b5799,#22436e);color:#f4f9ff;border-radius:11px;
+ font-size:.84rem;font-weight:800;padding:7px 10px;
+}
+.travel-lesson .listen-play::before{content:"▶︎";display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:8px;background:#c4e5ff;color:#173963;font-size:.64rem}
+.travel-lesson .listen-play[data-playing="true"]::before{content:"■︎"}
+.travel-lesson .choices{gap:5px;margin:3px 0 0}
+.travel-lesson .choices button{
+ min-height:43px;padding:5px 9px;border-radius:10px;background:#152c4b;color:var(--ink);border-color:#4371a3;
+ font-size:inherit;line-height:1.18;
+}
+.travel-lesson .choices button::before{content:"";display:inline-block;margin-right:8px;width:.65em;height:.65em;border:1px solid #9dbbe0;border-radius:50%;vertical-align:.06em}
+.travel-lesson .choices button[data-check="correct"]{border-color:#84d8c3;background:#14483f}
+.travel-lesson .choices button[data-check="retry"]{border-color:#efba84;background:#543b32}
+.travel-lesson .choices button[aria-pressed="true"]::before{background:#e5f2ff}
+.travel-lesson .result:not(:empty){padding:5px 8px;margin:5px 0;color:#d6ebff;background:#153459;border-radius:8px;font-size:.75rem;line-height:1.2;min-height:0}
+.travel-lesson .result:empty{display:none}
+.travel-lesson .examples{display:grid;gap:5px;margin:1px 0 6px}
+.travel-lesson .example{display:grid;gap:1px;border:1px solid #376092;border-left:3px solid #629ee8;background:#132d50;border-radius:10px;margin:0;padding:5px 9px}
+.travel-lesson .example strong{font-size:clamp(1rem,4.65vw,1.21rem);line-height:1.28}
+.travel-lesson .example span{color:#e5edfa;font-size:.77rem}
+.travel-lesson .example span[lang]{color:#add6ff;font-variant-numeric:normal}
+.travel-lesson .example .grammar-focus{font-size:1.26em;color:#7cddff}
+.travel-lesson [data-stage="rule"] .grammar-focus{color:#88dbff}
+.travel-lesson .example-label{color:#88bbf2;font-size:.62rem;font-weight:820;text-transform:uppercase;letter-spacing:.06em}
+.travel-lesson .travel-sheet-trigger{border:0;padding:5px 2px;min-height:41px;align-self:flex-start;background:transparent;color:#bcddff;font-size:.82rem;font-weight:700}
+.travel-lesson .travel-sheet-trigger::before{content:"＋";margin-right:5px}
+.travel-lesson .travel-scenario{
+ min-height:91px;border:1px solid #3b6da4;border-radius:13px;padding:10px 13px;
+ background:radial-gradient(ellipse at 100% 0%,#245283,transparent 65%),#132b4d;
+ display:grid;align-content:center;gap:3px;margin:5px 0;
+}
+.travel-scenario strong{font-size:clamp(1.08rem,5vw,1.35rem);color:#eff8ff}.travel-scenario span{color:#c0dcff;font-size:.75rem}
+.travel-lesson .moves{margin-top:auto;padding-top:9px;gap:6px;display:grid;grid-template-columns:auto minmax(0,1fr)}
+.travel-lesson .moves>:only-child{grid-column:1/-1}
+.travel-lesson .moves .primary,.travel-lesson .moves .secondary{
+ display:flex;align-items:center;justify-content:center;min-height:45px;border-radius:11px;
+ padding:6px 8px;font-size:.82rem;font-weight:820;white-space:nowrap
+}
+.travel-lesson .moves .primary{color:#071932;background:var(--blue);border-color:#9aceff;box-shadow:0 3px 12px #030e264d}
+.travel-lesson .moves .secondary{color:#daeaff;background:#142c4d;border-color:#4a6e9f}
+.travel-lesson .primary:active,.travel-lesson .secondary:active{transform:translateY(1px)}
+.travel-sheet{width:min(92vw,440px);max-height:88svh;overflow:auto;margin:auto;padding:15px;border:1px solid #8cb2e4;border-radius:17px;background:#102645;color:#f2f8ff}
+.travel-sheet::backdrop{background:#061028c4}
+.travel-sheet h3{margin:0 0 9px;font-size:1rem}
+.travel-sheet .example+.example{margin-top:6px}
+.travel-sheet [data-close-travel-sheet]{display:block;width:100%;margin-top:10px;min-height:44px;text-align:center;color:#071932;background:#519fff;border-color:#9aceff;font-weight:820;border-radius:10px}
+@media(max-height:620px){
+ .travel-lesson{gap:7px;padding-top:8px;padding-bottom:8px}
+ .travel-lesson header{min-height:64px;padding-block:4px}
+ .travel-lesson .example{padding-block:4px}
+ .travel-lesson .moves{padding-top:6px}
+}
+@media(max-height:620px){
+ .travel-lesson [data-stage="rule"] .examples{gap:4px;margin-bottom:3px}
+ .travel-lesson [data-stage="rule"] .example{gap:0;padding-block:3px}
+ .travel-lesson [data-stage="rule"] .example-label{font-size:.61rem}
+ .travel-lesson [data-stage="rule"] .result:not(:empty){padding-block:3px;margin-block:3px}
+}
+
+/* Reading-first edition: more room for Russian, pinyin and Hanzi. */
+.travel-lesson{font-size:clamp(1rem,4.38vw,1.125rem);line-height:1.34;--soft:#d9e6f7;
+ background:radial-gradient(ellipse at 100% 0%,#1b3d68,transparent 59%),linear-gradient(150deg,#0c2241,#071731 70%)}
+.travel-lesson header{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#153866,#0e294c);border-color:#4f729e;padding-inline:12px}
+.travel-lesson header::before{content:"";position:absolute;inset:0 0 0 auto;width:47%;z-index:-1;background:url("./panda-travel-shanghai-cover-v1.webp") left 40% / 365% auto no-repeat;mask-image:linear-gradient(90deg,transparent,#000 31%)}
+.travel-lesson header h1{font-size:clamp(1.35rem,6.5vw,1.75rem)}
+.travel-lesson header>a{font-size:.78rem}
+.travel-lesson .track{font-size:clamp(.79rem,3.57vw,.9rem);gap:7px}
+.travel-lesson .track li{background:#122b4c;border-color:#355987;padding:5px 1px;border-radius:9px}
+.travel-lesson .track [aria-current="step"]{background:#285b91;border-color:#8cc9ff}
+.travel-lesson h2{font-size:clamp(1.31rem,6.1vw,1.68rem);line-height:1.12}
+.travel-lesson .listen-play,.travel-lesson .travel-sheet-trigger,.travel-lesson .moves :is(.primary,.secondary){font-size:1rem}
+.travel-lesson .listen-play{min-height:48px;background:linear-gradient(115deg,#2366b4,#1e4a82);box-shadow:0 5px 20px #0411253b}
+.travel-lesson .choices button{min-height:44px;font-size:inherit;line-height:1.19;background:#142e51;border-color:#5279a5}
+.travel-lesson .choices button[data-check="correct"]{border-color:#80d9bc;background:#15493f}
+.travel-lesson .choices button[data-check="retry"]{border-color:#e4a97f;background:#52382f}
+.travel-lesson [data-stage="rule"] .choices button{font-size:clamp(1.06rem,4.72vw,1.2rem)}
+.travel-lesson .result:not(:empty){font-size:.91rem;line-height:1.21;border-left:2px solid #81bdff;background:#17395d;color:#e7f3ff}
+.travel-lesson .example{gap:1px;background:linear-gradient(118deg,#193d68,#143052);border-color:#406e9d;border-left-color:#8ca8ff;padding:6px 10px;border-radius:12px}
+.travel-lesson .examples .example:nth-child(2){background:linear-gradient(118deg,#12415b,#14324f);border-left-color:#76dce9}
+.travel-lesson .example strong{font-size:clamp(1.25rem,6vw,1.64rem);line-height:1.15}
+.travel-lesson .example .grammar-focus{font-size:1.14em}
+.travel-lesson .example span:not(.grammar-focus){color:#f1f6fd;font-size:clamp(.86rem,3.86vw,1rem);line-height:1.21}
+.travel-lesson .example span[lang]{color:#b6deff}
+.travel-lesson .example-label{font-size:.71rem;letter-spacing:.055em;color:#c5dbfa}
+.travel-lesson .primary{box-shadow:0 4px 14px #020f2e66}
+.travel-lesson .travel-scenario{min-height:100px;background:radial-gradient(ellipse at 100% 0%,#2a5897,transparent 66%),#173759}
+.travel-scenario strong{font-size:clamp(1.31rem,6.1vw,1.67rem)}.travel-scenario span{font-size:.94rem}
+@media(max-height:680px){
+ .travel-lesson{gap:6px;padding-top:7px;padding-bottom:7px}
+ .travel-lesson header{min-height:53px}
+ .travel-lesson header p{display:none}
+ .travel-lesson .track li{padding-block:3px}
+ .travel-lesson section>p{margin-bottom:5px}
+ .travel-lesson h2{margin-bottom:5px}
+ .travel-lesson [data-stage="rule"] .example{gap:0;padding:4px 8px}
+ .travel-lesson .example strong{font-size:clamp(1.2rem,6vw,1.5rem)}
+ .travel-lesson .result:not(:empty){font-size:.83rem;line-height:1.14}
+}

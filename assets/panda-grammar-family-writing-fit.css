@@ -1,0 +1,21 @@
+/* Keep the original Panda Go controls and square drawing surface within the visible viewport. */
+.family-writing .writing-shell{height:100vh;height:100dvh;min-height:0}
+.family-writing .writing-header{padding-block:calc(5px + env(safe-area-inset-top)) 5px}
+.family-writing .writing-main{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:5px;min-height:0;padding:5px 10px max(7px,env(safe-area-inset-bottom))}
+.family-writing .writing-main h1{font-size:clamp(19px,5.4vw,25px);margin:0}
+.family-writing .writing-intro{margin:0 auto;font-size:12px}
+.family-writing #writing-tabs[hidden],.family-writing .writing-lesson-title,.family-writing .writing-hint{display:none}
+.family-writing .writing-characters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible;padding:0}
+.family-writing .writing-char-btn{min-width:0;min-height:42px;font-size:23px;padding:0;border-radius:12px}
+.family-writing .writing-card{display:grid;grid-template-rows:auto minmax(0,1fr) 34px auto;gap:3px;min-height:0;padding:5px 8px 7px;border-radius:18px}
+.family-writing .writing-character-meta{min-height:44px;gap:9px}
+.family-writing .writing-selected-hanzi{font-size:34px}
+.family-writing .writing-detail{max-width:min(62vw,285px);gap:0;line-height:1.18}
+.family-writing .writing-meaning{font-size:11px}
+.family-writing .writing-board{display:grid;place-items:center;min-height:0;min-width:0;container-type:size}
+.family-writing .writing-canvas-frame{margin:0;width:min(100cqw,100cqh,272px);height:min(100cqw,100cqh,272px)}
+.family-writing .writing-status{font-size:11px;min-height:0;line-height:1.18}
+.family-writing .writing-actions{gap:5px;margin:0}
+.family-writing .writing-actions button{min-height:41px;font-size:clamp(12px,3.6vw,15px);padding:3px;border-radius:12px}
+.family-writing #writing-continue{display:grid;place-items:center;width:100%;min-height:43px;border-radius:14px;border:1.5px solid #9158ce;background:linear-gradient(160deg,#a66be7,#7d3bc2);box-shadow:0 2px 0 #63309a;color:#fff;font-weight:900;text-decoration:none}
+@media(max-height:530px){.family-writing .writing-intro{display:none}.family-writing .writing-main{grid-template-rows:auto auto minmax(0,1fr) auto}.family-writing .writing-brand small{display:none}}
