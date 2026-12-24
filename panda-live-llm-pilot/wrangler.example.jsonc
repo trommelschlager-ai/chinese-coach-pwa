@@ -1,0 +1,9 @@
+{
+  "name": "panda-live-llm-pilot",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-24",
+  "ai": {"binding":"AI"},
+  "d1_databases":[{"binding":"DB","database_name":"panda-live-llm-pilot-quota","database_id":"REPLACE_WITH_NEW_D1_ID"}],
+  "vars":{"ALLOWED_ORIGIN":"REPLACE_WITH_EXACT_HTTPS_PILOT_ORIGIN","PANDA_CALL_ENABLED":"false","PANDA_XIAOXIAO_TTS_ENABLED":"false"},
+  "observability":{"enabled":false}
+}
