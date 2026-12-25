@@ -27,7 +27,7 @@ function make(tag,cl,text){const e=document.createElement(tag);if(cl)e.className
 function block(...nodes){const c=make('div','card');c.append(...nodes);view.append(c);return c}
 function heading(section,title){view.append(make('div','eyebrow',section),make('h1','',title))}
 function revealButton(label,callback){const b=make('button','reveal',label);b.type='button';b.addEventListener('click',callback);return b}
-function showAudio(p){const file=audioFiles[p.id];if(!file)return;const b=revealButton('🔊 Слушать',async()=>{stop();player=new Audio(file);try{await player.play()}catch{b.textContent='Аудио недоступно'}});view.append(b)}
+function playPhrase(p){const file=audioFiles[p.id];if(!file)return;stop();const a=player=new Audio(file);a.hidden=true;view.append(a);a.play().catch(()=>{if(player===a){const hint=view.querySelector('.phrase-audio-hint');if(hint)hint.textContent='Аудио недоступно. Нажми ещё раз.'}})}
 function render(){
  stop();view.replaceChildren();const s=steps[index];$('#counter').textContent=(index+1)+' / '+steps.length;
  bar.querySelector('i').style.width=((index+1)/steps.length*100)+'%';bar.setAttribute('aria-valuemax',steps.length);bar.setAttribute('aria-valuenow',index+1);
@@ -42,13 +42,12 @@ function render(){
   view.append(make('p','tip','Говори так с друзьями: это преувеличение. Обычно 死了 усиливает состояние или реакцию (累、冷、笑). Не подходит к любому слову; не путай с буквальным «умер». Не нужно добавлять 很 перед 饿死了。'));
  }else if(s.kind==='word'){
   const p=s.data;heading('Фразы · '+(index-1)+' / 10','Скажи с эмоцией');
-  const c=block(make('div','zh gold center',p.zh));c.append(make('p','center muted','Нажми для пиньиня и перевода'));c.classList.add('phrase-button');c.setAttribute('role','button');c.tabIndex=0;c.setAttribute('aria-expanded',String(opened));
+  const c=block(make('div','zh gold center',p.zh));c.append(make('p','center muted phrase-audio-hint','🔊 Нажми: звук, пиньинь и перевод'));c.classList.add('phrase-button');c.setAttribute('role','button');c.tabIndex=0;c.setAttribute('aria-expanded',String(opened));
   if(opened)c.append(make('div','py center',p.py),make('div','ru center',p.ru));
-  function toggle(){opened=!opened;render();view.querySelector('.phrase-button').focus({preventScroll:true})}
+  function toggle(){opened=!opened;render();view.querySelector('.phrase-button').focus({preventScroll:true});playPhrase(p)}
   c.addEventListener('click',toggle);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
   const ex=block(make('div','eyebrow','В разговоре'),make('div','line',p.example));
   if(opened)ex.append(make('div','py',p.examplePy),make('p','muted',p.exampleRu));
-  showAudio(p);
  }else if(s.kind==='scene'){
   const d=s.data;heading('Ситуация · '+(index-11)+' / 4','Что скажешь?');
   block(make('p','ru',d.prompt));
