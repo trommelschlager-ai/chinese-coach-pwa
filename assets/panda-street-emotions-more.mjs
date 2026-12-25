@@ -28,4 +28,15 @@ export const lessons=[
 ];
 export const phrases=lessons.flatMap(l=>l.phrases);
 export const normalize=s=>String(s??'').replace(/[\s，。！？、,.!?~～]/gu,'');
-export function matchAnswer(s,p){return normalize(s)===normalize(p.zh)}
+export function matchAnswer(s,p){
+ const value=normalize(s), target=normalize(p.zh);
+ if(value===target)return true;
+ const variants={
+   nervous:['我紧张得不得了','我现在紧张得不得了','现在我紧张得不得了'],
+   fragrant:['这杯咖啡真香啊','真香','这杯咖啡真香'],
+   delicious:['饺子好吃极了','这家店的饺子好吃极了'],
+   great:['你太棒了'],
+   forget:['那就算了吧','咱们算了吧']
+ };
+ return (variants[p.id]||[]).includes(value);
+}

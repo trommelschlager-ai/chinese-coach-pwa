@@ -71,9 +71,13 @@ function render(){
   view.append(make('p','ru',d.task));
   const f=make('input','input');f.placeholder='Ответ по-китайски';f.setAttribute('aria-label','Ответ по-китайски');f.value=answer;f.lang='zh-CN';f.autocomplete='off';
   const fb=make('p','feedback',solved.has(index)?d.response+' · '+d.responseRu:'');const controls=make('div','row');
-  f.addEventListener('input',()=>{answer=f.value;solved.delete(index);next.disabled=true;fb.textContent=''});
-  const check=()=>{if(matchReply(f.value,d)){solved.add(index);fb.textContent=d.response+' · '+d.responseRu;next.disabled=false}else{solved.delete(index);next.disabled=true;fb.textContent='Попробуй выражение для этой ситуации.'}};
-  f.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+  const check=(quiet=false)=>{answer=f.value;if(matchReply(f.value,d)){solved.add(index);fb.textContent=d.response+' · '+d.responseRu;next.disabled=false}else{solved.delete(index);next.disabled=true;fb.textContent=quiet===true?'':'Попробуй выражение для этой ситуации.'}};
+  const composing=()=>{solved.delete(index);next.disabled=true;fb.textContent=''};
+  f.addEventListener('compositionstart',composing);
+  f.addEventListener('input',e=>{if(e.isComposing){composing();return}check(true)});
+  f.addEventListener('compositionend',()=>check(true));
+  f.addEventListener('change',()=>check(true));
+  f.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)check()});
   controls.append(revealButton('Проверить',check),revealButton('Подсказка',()=>{fb.textContent='Например: '+d.model}));
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(R){controls.append(revealButton('🎙 Говорить',()=>{stop();const local=index;try{const r=recognizer=new R();r.lang='zh-CN';r.interimResults=false;r.onresult=e=>{if(recognizer!==r||index!==local)return;f.value=e.results[0][0].transcript;answer=f.value;check()};r.onerror=()=>{if(index===local){fb.textContent='Не удалось распознать речь. Напиши ответ.'}};r.onend=()=>{if(recognizer===r)recognizer=null};fb.textContent='Слушаю…';r.start()}catch{fb.textContent='Микрофон недоступен. Напиши ответ.'}}))}
