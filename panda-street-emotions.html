@@ -11,6 +11,15 @@
 .nav{display:flex;gap:9px;align-items:center}.nav button{min-height:50px;border:1px solid #6e5a81;background:#352a42;border-radius:15px;padding:10px 13px;font-weight:750;box-shadow:0 5px 10px #170f2170}.nav button.primary{flex:1;background:linear-gradient(#f6dfbb,#d5b37e);color:#332139;border-color:#f4d8aa}.nav button.primary:disabled{box-shadow:none}.choices{display:grid;gap:8px}.choice{width:100%;min-height:45px;border:1px solid #77608e;background:#3d2f50;border-radius:14px;padding:8px;font-size:23px;font-weight:730}.choice.ok{background:#235a47;border-color:#72b997}.choice.bad{background:#613947;border-color:#cc8a93}.feedback{min-height:24px;font-size:15px;color:#f1d298;line-height:1.3}.input{width:100%;min-width:0;font-size:19px;padding:11px 12px;border:1px solid #9684a6;border-radius:13px;background:#20182d;color:#fff}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:6px;min-width:0}.row button{font-size:14px;flex:1;min-width:0;padding-inline:4px;overflow-wrap:anywhere}.voiceNote{font-size:12px;color:#c7b9d3;text-align:center}.answerBox{min-height:48px}.sourceInfo{font-size:12px;color:#c5b6d2;text-align:center}.done{font-size:64px;color:#edcc95;text-align:center}.footerLink{display:block;color:#e9d1a8;text-align:center;font-size:14px}
 @media(max-height:590px){#shell{padding:8px 12px;gap:6px}#view{gap:7px}.card{padding:10px;gap:6px;border-radius:18px}.cover{min-height:120px}h1{font-size:26px}h2{font-size:20px}.zh{font-size:44px}.line{font-size:22px}.py{font-size:15px}.ru{font-size:16px}.tip{font-size:13px;padding:7px 8px}.nav button{min-height:44px}.choice{min-height:40px;padding:5px}.row button,.reveal{min-height:40px}.feedback{font-size:14px}}
 @media(min-height:590px){#shell{height:100dvh}}@media(prefers-reduced-motion:reduce){.progress i{transition:none}}
+/* Lock the lesson to the actual visible mobile viewport. */
+html,body{height:100%;width:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;height:var(--visible-height,100dvh)}
+#shell{height:100%;min-height:0;max-height:100%;grid-template-rows:auto auto minmax(0,1fr) auto;padding-bottom:max(12px,env(safe-area-inset-bottom));}
+.top{grid-row:1}.progress{grid-row:2}#view{grid-row:3;min-height:0;align-content:safe center;overflow:hidden;gap:calc(var(--fit,1) * clamp(7px,1.5vh,16px))}
+#view>*{zoom:var(--fit,1)}.nav{grid-row:4;min-height:0}
+@media(max-height:590px){#shell{padding-bottom:max(8px,env(safe-area-inset-bottom));}}
+/* With the on-screen keyboard open, allow the answer controls to remain reachable. */
+#view.keyboard-open:focus-within{overflow-y:auto;overscroll-behavior:contain;align-content:start}
 </style></head>
 <body><main id="shell"><header class="top"><a class="back" href="./panda-home-dec24.html" aria-label="К меню">‹ Меню</a><span class="brand">PANDA STREET</span><span id="counter">1 / 21</span></header><div class="progress" role="progressbar" aria-label="Прогресс урока" aria-valuemin="1" aria-valuemax="21" aria-valuenow="1"><i></i></div><section id="view" aria-live="polite"></section><nav class="nav"><button id="prev" type="button">←</button><button class="primary" id="next" type="button">Начать</button></nav></main>
 <script type="module">
@@ -76,4 +85,14 @@ function render(){
 }
 function move(n){stop();index=Math.max(0,Math.min(steps.length-1,n));opened=false;answer='';render()}
 prev.addEventListener('click',()=>move(index-1));next.addEventListener('click',()=>{if(next.disabled)return;if(index===steps.length-1){solved.clear();move(0)}else move(index+1)});window.addEventListener('pagehide',stop);render();
+</script><script>
+(()=>{const root=document.documentElement,view=document.querySelector('#view');let scheduled=false;
+function fit(){scheduled=false;const visible=window.visualViewport;const h=Math.floor(Math.min(window.innerHeight,root.clientHeight||Infinity,visible?.height||Infinity));root.style.setProperty('--visible-height',h+'px');
+ const keyboard=!!view.querySelector('input:focus')&&h<450;view.classList.toggle('keyboard-open',keyboard);view.style.setProperty('--fit','1');if(keyboard)return;
+ const available=view.clientHeight;if(!available)return;const children=()=>[...view.children].filter(e=>e.getBoundingClientRect().height>0);const required=()=>{const c=children();return c.reduce((sum,e)=>sum+e.getBoundingClientRect().height,0)+Math.max(0,c.length-1)*parseFloat(getComputedStyle(view).rowGap||0)};
+ let scale=1;for(let i=0;i<4;i++){const need=required();if(need<=available+0.5)break;scale=Math.max(.55,scale*(available-2)/need);view.style.setProperty('--fit',String(scale));}
+}
+function queue(){if(!scheduled){scheduled=true;requestAnimationFrame(fit)}}
+window.addEventListener('resize',queue);window.visualViewport?.addEventListener('resize',queue);window.addEventListener('pageshow',queue);view.addEventListener('focusin',queue);view.addEventListener('focusout',queue);new MutationObserver(queue).observe(view,{childList:true,subtree:true,characterData:true});new ResizeObserver(queue).observe(view);document.fonts?.ready.then(queue);fit();
+})();
 </script></body></html>
