@@ -18,7 +18,7 @@ import {phrases,scenes,dialogues,matchReply} from './assets/panda-street-emotion
 const $=s=>document.querySelector(s);
 const view=$('#view'),prev=$('#prev'),next=$('#next'),bar=$('.progress');
 const steps=[{kind:'cover'},{kind:'rule'},...phrases.map((data)=>({kind:'word',data})),...scenes.map(data=>({kind:'scene',data})),...dialogues.map(data=>({kind:'talk',data})),{kind:'done'}];
-const audioFiles={}; // Populate only with verified, approved recorded assets.
+const audioFiles=Object.fromEntries(phrases.map(p=>[p.id,'./assets/panda-street-emotions/'+p.id+'.mp3']));
 let index=0, opened=false, correct=false, answer='',recognizer=null;const solved=new Set();
 let player=null;
 const lookup=id=>phrases.find(p=>p.id===id);
@@ -35,7 +35,7 @@ function render(){
  if(s.kind==='cover'){
   heading('Дополнительный урок · HSK 1–2','Живые эмоции');
   const c=block(make('div','zh','饿死了！'),make('p','gold','Разговорный китайский'));c.classList.add('cover');
-  view.append(make('p','center','10 выражений · 4 ситуации · мини-диалог'),make('p','sourceInfo','Предпросмотр: новая озвучка готовится.'));
+  view.append(make('p','center','10 выражений · 4 ситуации · мини-диалог'),make('p','sourceInfo','10 озвученных выражений.'));
  }else if(s.kind==='rule'){
   heading('Как это работает','Не просто 很');
   block(make('p','eyebrow','Состояние + 死了'),make('div','line','我很饿。'),make('p','muted','Я очень голодный. Нейтрально.'),make('div','line gold','我饿死了！'),make('p','ru','Умираю с голоду! Эмоционально.'));
@@ -48,7 +48,7 @@ function render(){
   c.addEventListener('click',toggle);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
   const ex=block(make('div','eyebrow','В разговоре'),make('div','line',p.example));
   if(opened)ex.append(make('div','py',p.examplePy),make('p','muted',p.exampleRu));
-  showAudio(p);if(!audioFiles[p.id])view.append(make('small','voiceNote','Озвучка пока не подключена.'));
+  showAudio(p);
  }else if(s.kind==='scene'){
   const d=s.data;heading('Ситуация · '+(index-11)+' / 4','Что скажешь?');
   block(make('p','ru',d.prompt));
