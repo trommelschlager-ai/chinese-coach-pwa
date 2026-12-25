@@ -98,7 +98,53 @@ button:focus-visible,a:focus-visible{outline:2px solid #8636ac;outline-offset:2p
 .stage .chip.vocab-kind-0.active{box-shadow:inset 0 0 0 1px #166534}
 .stage .chip.vocab-kind-1.active{box-shadow:inset 0 0 0 1px #1e40af}
 .stage .chip.vocab-kind-2.active{box-shadow:inset 0 0 0 1px #6b21a8}
-</style><link rel="stylesheet" href="../assets/panda-street-call-standard-v1.css?v=7"><link rel="stylesheet" href="../assets/panda-street-call-rollout-v1.css?v=street-call-direct-v2"><script defer src="../assets/panda-street-call-motion-v1.js?v=6"></script><script defer src="../assets/panda-street-call-rollout-v1.js?v=street-learned-hints-v3"></script></head><body><main id="app"></main><script>
+</style><link rel="stylesheet" href="../assets/panda-street-call-standard-v1.css?v=7"><link rel="stylesheet" href="../assets/panda-street-call-rollout-v1.css?v=street-call-direct-v2"><script defer src="../assets/panda-street-call-motion-v1.js?v=6"></script><script defer src="../assets/panda-street-call-rollout-v1.js?v=street-learned-hints-v3"></script><style id="panda-street-fixed-layout-v1">
+/* Panda Street — fixed lesson layout; cover and all lesson data unchanged. */
+html:has(#app .grammar-page),html:has(#app.shell:not(.cover)),
+body:has(#app .grammar-page),body:has(#app.shell:not(.cover)){height:var(--pg-screen-height,100dvh);min-height:0;overflow:hidden}
+#app:has(.grammar-page),#app.shell:not(.cover){height:var(--pg-screen-height,100dvh);min-height:0!important;max-height:var(--pg-screen-height,100dvh);overflow:hidden!important}
+#app .grammar-page{height:100%;min-height:0!important;max-height:100%;display:flex;flex-direction:column;gap:5px;overflow:hidden!important}
+#app .grammar-page>header,#app .grammar-page>.bar,#app .grammar-page>.nav,
+#app.shell:not(.cover)>.top,#app.shell:not(.cover)>.nav{flex:none}
+#app .grammar-page>main.content,#app.shell:not(.cover)>.stage{flex:1 1 0;min-height:0!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+#app .grammar-page>.nav,#app.shell:not(.cover)>.nav{position:relative!important;bottom:auto!important;margin-top:0!important;z-index:2}
+#app .grammar-page>.nav .btn,#app.shell:not(.cover)>.nav button{min-height:44px;height:auto}
+#app .grammar-page .nav .btn{font-size:14px;border-radius:16px}
+@media(max-height:780px){
+ #app .grammar-page{padding:0 10px max(5px,env(safe-area-inset-bottom));gap:4px}
+ #app .grammar-page .street-header{min-height:43px;padding:4px 0;gap:5px}
+ #app .grammar-page>.content{gap:5px;align-content:start}
+ #app .grammar-page .stage-title .pill{margin:0 auto 2px;padding:2px 9px;font-size:10px}
+ #app .grammar-page .stage-title .headline{font-size:22px;line-height:1.1}
+ #app .grammar-page .stage-title .pinyin,#app .grammar-page .stage-subtitle{font-size:12px;margin:1px 0;line-height:1.15}
+ #app .grammar-page .scene-frame{height:clamp(34px,6dvh,55px)}
+ #app .grammar-page .tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #app .grammar-page .tabs .btn{min-height:32px;padding:4px 2px;font-size:11px;line-height:1.1}
+ #app .grammar-page .card{padding:6px 9px;gap:4px}
+ #app .grammar-page .card p{font-size:14px;line-height:1.22}
+ #app .grammar-page .row{flex-wrap:nowrap;gap:4px}
+ #app .grammar-page .row .btn{padding:4px 7px;min-height:34px;font-size:12px;white-space:normal}
+ #app .grammar-page .stack{gap:4px}
+ #app .grammar-page .word{padding:4px 0}
+ #app .grammar-page>.content>.btn{min-height:40px;padding:6px;font-size:13px}
+ #app .grammar-page>.nav{gap:7px;padding:3px 0 max(3px,env(safe-area-inset-bottom))}
+ #app.shell:not(.cover)>.stage{padding:0 10px 4px}
+ #app.shell:not(.cover)>.top{padding:5px 10px 4px;gap:5px}
+ #app.shell:not(.cover)>.stage h2{margin:4px 0 5px;font-size:21px;line-height:1.15}
+ #app.shell:not(.cover)>.stage .scene{height:clamp(60px,12dvh,100px)}
+ #app.shell:not(.cover)>.stage .note{margin:4px 0;font-size:12px;line-height:1.2}
+ #app.shell:not(.cover)>.stage .note:empty,#app.shell:not(.cover)>.stage .powered:empty{display:none}
+ #app.shell:not(.cover)>.stage .group{margin:4px 0;gap:4px}
+ #app.shell:not(.cover)>.stage .chip{min-height:30px;padding:3px 6px;font-size:11px;line-height:1.12}
+ #app.shell:not(.cover)>.stage .grid{gap:5px}
+ #app.shell:not(.cover)>.stage .card{min-height:40px;padding:5px 8px;margin:3px 0;line-height:1.16}
+ #app.shell:not(.cover)>.stage .grid .card{margin:0}
+ #app.shell:not(.cover)>.stage .card .py,#app.shell:not(.cover)>.stage .card .ru{font-size:12px;line-height:1.15}
+ #app.shell:not(.cover)>.stage .primary{min-height:42px;font-size:13px;padding:5px 8px}
+ #app.shell:not(.cover)>.nav{padding:5px 10px max(5px,env(safe-area-inset-bottom));gap:7px}
+}
+</style>
+</head><body><main id="app"></main><script>
 (()=>{'use strict';
 const images={"brand":"./media/8be55dcbc349425.webp","start":"./media/43725e7506e0cf2.webp","tile0":"./media/6cf95f468c02e0b.webp","tile1":"./media/bfe6f46779660c5.webp","tile2":"./media/7e66b926bf9e5fb.webp","tile3":"./media/a0a2095db3143e8.webp","tile4":"./media/ad8120c7ecb231c.png","tile5":"./media/a9c06574d46f41b.webp","tile6":"./media/88248ee94005a21.webp","tile7":"./media/59022404aafee51.webp","hero7":"./media/6510210ae5eaa30.webp"};
 const x={"info":[["最近怎么样？","Zuìjìn zěnmeyàng?","Как дела в последнее время?","50% 50%"],["聊聊个人生活","Liáoliao gèrén shēnghuó","Личные вопросы","50% 75%"],["开口就聊！","Kāikǒu jiù liáo!","Начни говорить!","50% 63%"],["周末一起去吗？","Zhōumò yìqǐ qù ma?","Пойдём вместе на выходных?","50% 57%"],["在哪儿见？","Zài nǎr jiàn?","Где встретимся?","50% 64%"],["昨天干嘛了？","Zuótiān gànmá le?","Что было вчера?","50% 45%"],["明天有什么安排？","Míngtiān yǒu shénme ānpái?","Какие планы на завтра?","50% 53%"]],"labels":["Новые слова","Разговорные фразы","Аудирование","Произношение и тоны","Диалог с пандой","Конструктор предложений","Street Challenge","Моя история и итоги"],"grammar":[["又……又……","И… и…"],["动词 + 得","Как выполняется действие"],["一边……一边……","Одновременно"],["一……就……","Как только… сразу…"],["虽然……但是……","Хотя… но…"],["Ответь панде","Разговор"]],"coords":[[2.9,52.4,45.8,8.5],[50.8,52.4,46.6,8.5],[2.9,61.7,45.8,8.4],[50.8,61.7,46.6,8.4],[2.9,70.8,45.8,8.5],[50.8,70.8,46.6,8.5],[2.9,80,45.8,8.5],[50.8,80,46.6,8.5]]};
@@ -400,4 +446,33 @@ function launchUnifiedCall(origin=4){
 }
 window.addEventListener('pagehide',cleanup);
 render();
-</script></body></html>
+</script><script id="panda-street-fixed-fit-v1">
+(()=>{'use strict';
+ // Compact the content only if it is taller than the space left by the fixed header and footer.
+ // Never shrink the footer/back controls or hide content that cannot fit.
+ const root=document.getElementById('app');if(!root)return;
+ const doc=document.documentElement;let pending=0;
+ function fit(){
+  pending=0;
+  const stage=root.querySelector('.grammar-page>main.content')|| (root.matches('.shell:not(.cover)')?root.querySelector(':scope>.stage'):null);
+  if(!stage)return;
+  const visible=Math.min(window.innerHeight,window.visualViewport?.height||window.innerHeight);
+  doc.style.setProperty('--pg-screen-height',Math.floor(visible)+'px');
+  stage.style.zoom='1';
+  const editing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
+  if(editing&&visible<window.innerHeight-60)return;
+  // Measure actual content at each scale; if too dense, preserve access via internal scrolling.
+  for(const scale of [0.94,0.88,0.82,0.78]){
+   if(stage.scrollHeight<=stage.clientHeight+1)break;
+   stage.style.zoom=String(scale);
+  }
+ }
+ function queue(){if(!pending)pending=requestAnimationFrame(fit)}
+ new MutationObserver(queue).observe(root,{childList:true,subtree:true,characterData:true});
+ window.addEventListener('resize',queue);window.visualViewport?.addEventListener('resize',queue);
+ root.addEventListener('load',queue,true);root.addEventListener('toggle',queue,true);
+ root.addEventListener('focusin',queue);root.addEventListener('focusout',queue);
+ document.fonts?.ready.then(queue);queue();
+})();
+</script>
+</body></html>
