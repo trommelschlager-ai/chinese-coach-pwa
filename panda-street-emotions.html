@@ -36,6 +36,7 @@ function render(){
   heading('Дополнительный урок · HSK 1–2','Живые эмоции');
   const c=block(make('div','zh','饿死了！'),make('p','gold','Разговорный китайский'));c.classList.add('cover');
   view.append(make('p','center','10 выражений · 4 ситуации · мини-диалог'),make('p','sourceInfo','10 озвученных выражений.'));
+  const more=make('a','reveal footerLink','Ещё 5 уроков · 20 фраз');more.href='./panda-street-emotions-more.html';view.append(more);
  }else if(s.kind==='rule'){
   heading('Как это работает','Не просто 很');
   block(make('p','eyebrow','Состояние + 死了'),make('div','line','我很饿。'),make('p','muted','Я очень голодный. Нейтрально.'),make('div','line gold','我饿死了！'),make('p','ru','Умираю с голоду! Эмоционально.'));
@@ -70,7 +71,7 @@ function render(){
   view.append(f,controls,fb,make('p','sourceInfo','Учебный диалог: проверяет нужное выражение, не тоны. Это не свободный AI-звонок.'));
  }else{
   heading('Урок завершён','太棒了！');view.append(make('div','done','✓'),make('p','center ru','Ты потренировал 10 разговорных выражений.'),make('p','center muted','Используй их в беседе с друзьями — не только 很.'));
-  const home=make('a','footerLink','Вернуться в Panda Street');home.href='./panda-home-dec24.html';view.append(home);
+  const home=make('a','footerLink','Вернуться в Panda Street');home.href='./panda-home-dec24.html';view.append(home);const more=make('a','footerLink','Продолжить: ещё 5 уроков');more.href='./panda-street-emotions-more.html';view.append(more);
  }
 }
 function move(n){stop();index=Math.max(0,Math.min(steps.length-1,n));opened=false;answer='';render()}
