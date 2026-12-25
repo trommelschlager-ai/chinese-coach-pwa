@@ -220,7 +220,7 @@ const card=a=>{
  const brand=dom('div','puc-r1-brand'), name=dom('div',null,cfg.type==='go'?'Panda Go':'Panda Street');name.append(dom('small',null,'HSK '+a.level));brand.append(art(a.avatar||url('../assets/panda-go-covers-v1/avatar.webp'),''),name);
  const m=dom('div','puc-r1-meter'),fill=dom('i');fill.style.width=Math.max(3,Math.min(100,+a.progress||4))+'%';m.append(fill);m.setAttribute('aria-hidden','true');
  head.append(back,brand,dom('span','puc-r1-number','Урок '+a.number),m);main.append(head);
- const topic=dom('section','puc-r1-topic');topic.append(dom('span','puc-r1-kicker',cfg.type==='go'?'КИТАЙСКИЙ ПО ШАГАМ':'ЖИВОЙ КИТАЙСКИЙ'));
+ const topic=dom('section','puc-r1-topic');topic.append(dom('span','puc-r1-kicker',cfg.type==='go'?'КИТАЙСКИЙ ПО ШАГАМ':'РАЗГОВОРНЫЙ КИТАЙСКИЙ'));
  const title=dom('h1',null,a.hanzi||a.title);if(a.hanzi)title.lang='zh-Hans';topic.append(title);if(a.pinyin){const py=dom('p','puc-r1-py',a.pinyin);py.lang='zh-Latn';topic.append(py);}if(a.hanzi&&a.title)topic.append(dom('p','puc-r1-ru',a.title));
  const pic=dom('figure','puc-r1-art');const img=art(a.src,a.alt||'Иллюстрация урока');if(a.focus)img.style.objectPosition=a.focus;if(cfg.type==='street'&&cfg.level===1&&a.number===1)img.style.objectPosition='50% 36%';if(!(cfg.type==='go'&&a.level===2&&a.number===1))p.dataset.fitStatic='';
  const [fx,fy]=img.style.objectPosition.trim().split(/\s+/);
