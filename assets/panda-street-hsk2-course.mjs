@@ -147,7 +147,7 @@ function showMap() {
       href: './street-hsk2-lesson7-preview/'
     };
     if (index === 7 && new URLSearchParams(location.search).get('legacy') !== '1') return {
-      title: 'Реакции и заимствования · превью без озвучки',
+      title: 'Реакции и заимствования',
       href: './street-hsk2-lesson8-preview/'
     };
     if (index === 8 && new URLSearchParams(location.search).get('legacy') !== '1') return {
