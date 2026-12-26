@@ -2,18 +2,20 @@ import {recordBeginnerReserve,prepareBeginnerReserve,transcribeBeginnerReserve} 
 import {pitchPaths} from './panda-call-pitch-path.mjs?v=1';
 const norm=s=>String(s??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
 const GUIDE={1:[3,3,3,3,3],2:[-3,-2,0,2,3],3:[0,-1,-2,-3,-3],4:[3,2,0,-2,-3]};
+const SURFACE={'起床':[3,2],'洗脸':[2,3],'刷牙':[1,2],'吃早饭':[1,3,4],'去上班':[4,4,1],'睡觉':[4,4]};
+const guideFor=(tone,i,len)=>tone===3&&i===len-1?[1,-2,-3,-1,2]:GUIDE[tone];
 const svg=(d,color)=>'<svg viewBox="0 0 100 32" aria-hidden="true" style="display:block;width:100%;height:21px"><path stroke="'+color+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" d="'+d+'"/></svg>';
 function graph(root,word,result,aligned){
  if(!root)return;root.style.display='block';
  if(!result||result.status!=='measured'){root.textContent='Не удалось измерить голос. Повтори.';return;}
  if(aligned&&result.syllables?.some(s=>s.shape||s.trace)){
   root.innerHTML='<div style="font-size:11px;color:#28703b">Образец / твой голос</div><div style="display:grid;grid-template-columns:repeat('+result.syllables.length+',minmax(0,1fr));gap:4px">'+result.syllables.map((s,i)=>{
-   let guide=GUIDE[s.expected];if(s.expected===3&&i===result.syllables.length-1)guide=[1,-2,-3,-1,2];
+   const guide=guideFor(s.expected,i,result.syllables.length);
    const [green,blue]=pitchPaths(guide,s.shape||s.trace);
    // pitchPaths uses shared scale and two baselines; shift learner row back into the second SVG.
    return '<div style="min-width:0;font-size:13px;color:#684b85">'+s.han+svg(green,'#29864a')+'<svg viewBox="0 32 100 32" aria-hidden="true" style="display:block;width:100%;height:21px">'+(blue?'<path stroke="#287cca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" d="'+blue+'"/>':'<text x="50" y="49" text-anchor="middle" fill="#765f89" font-size="12">нет сигнала</text>')+'</svg></div>';
   }).join('')+'</div><small style="font-size:10px">Границы слогов приблизительные</small>';
- }else if(result.pitch?.length){const [,blue]=pitchPaths([],result.pitch);root.innerHTML='<small style="font-size:11px;color:#287cca">Твой голос · без оценки слогов</small><svg viewBox="0 32 100 32" aria-hidden="true" style="display:block;width:100%;height:49px"><path stroke="#287cca" stroke-width="2" stroke-linecap="round" fill="none" d="'+blue+'"/></svg>';}
+ }else if(result.pitch?.length){const [,blue]=pitchPaths([],result.pitch);const model=SURFACE[word]||[];const ref='<div style="display:grid;grid-template-columns:repeat('+model.length+',minmax(0,1fr));gap:4px">'+model.map((t,i)=>'<div style="font-size:12px;color:#28703b">'+word[i]+svg(pitchPaths(guideFor(t,i,model.length),[])[0],'#29864a')+'</div>').join('')+'</div>';root.innerHTML=ref+'<small style="font-size:11px;color:#287cca">Твой голос · без оценки слогов</small><svg viewBox="0 32 100 32" aria-hidden="true" style="display:block;width:100%;height:49px"><path stroke="#287cca" stroke-width="2" stroke-linecap="round" fill="none" d="'+blue+'"/></svg>';}
  else root.textContent='Недостаточно данных для графика. Повтори.';
 }
 function within(p,ms){let timer;return Promise.race([p,new Promise(resolve=>timer=setTimeout(()=>resolve(null),ms))]).finally(()=>clearTimeout(timer))}
