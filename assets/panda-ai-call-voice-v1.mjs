@@ -59,4 +59,10 @@ export function createCallVoicePlayer({resolveLine,chooseReaction,audioFactory=s
  }
  return Object.freeze({playTurn,cancel,isBusy:()=>busy,isMuted:()=>muted,setMuted,canSelectAudioOutput:()=>typeof globalThis.navigator?.mediaDevices?.selectAudioOutput==='function'&&typeof globalThis.HTMLMediaElement?.prototype?.setSinkId==='function',selectAudioOutput});
 }
-export function createClassicCallVoice(options={}){return createCallVoicePlayer({...options,resolveLine:lookupApprovedPandaVoice,chooseReaction:selectCallReaction})}
+export function createClassicCallVoice(options={}){
+ // My Day is a released lesson, not a listening-QA pilot. Keep the exact
+ // approved question and approved reactions, but never play pending clips.
+ const dayLesson=new URLSearchParams(globalThis.location?.search||'').get('practice')==='day';
+ return createCallVoicePlayer({...options,resolveLine:lookupApprovedPandaVoice,chooseReaction:(event,lastId,flags)=>selectCallReaction(event,lastId,dayLesson?{...flags,pilot:false}:flags)});
+}
+
