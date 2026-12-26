@@ -168,7 +168,7 @@ if(callTone){const consent=document.querySelector('#speech-dialog p');if(consent
 let callConnected=false,callSeq=0,callRate=1,callSinkId='';
 let callVoice=null,callHints=null,callUtterance=null;
 if(callPilot){try{callHints=await import('./panda-ai-classic-hints-v2.mjs?v=student-context-v1')}catch{}}
-if(callPilot){try{const {createClassicCallVoice}=await import('./panda-ai-call-voice-v1.mjs?v=3');callVoice=createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onUtterance:line=>{callUtterance=line},onState:kind=>{document.documentElement.dataset.callVoice=kind}})}catch{document.documentElement.dataset.callVoice='unavailable'}}
+if(callPilot){try{const {createClassicCallVoice}=await import('./panda-ai-call-voice-v1.mjs?v=day-approved-reactions1');callVoice=createClassicCallVoice({pilot:true,stopMic:()=>stopRecognition(),onUtterance:line=>{callUtterance=line},onState:kind=>{document.documentElement.dataset.callVoice=kind}})}catch{document.documentElement.dataset.callVoice='unavailable'}}
 function playCallLine(line,kind){
  if(!callPilot||!callConnected||!kind||!callVoice){if(line)play(line);return;}
  stopRecognition();stopAudio();const token=callSeq;
