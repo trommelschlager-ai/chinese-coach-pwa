@@ -18,14 +18,43 @@ function rawPitch(points){
  }
  return output;
 }
+function levelQuietRegions(samples,rate){
+ const hop=Math.max(1,Math.round(rate*.02)),levels=[];
+ for(let i=0;i<samples.length;i+=hop){let e=0;const end=Math.min(i+hop,samples.length);for(let j=i;j<end;j++)e+=samples[j]*samples[j];levels.push(Math.sqrt(e/(end-i)));}
+ const peak=Math.max(...levels);
+ if(peak<.003)return null;
+ const sorted=[...levels].sort((a,b)=>a-b),floor=sorted[Math.floor(sorted.length*.20)];
+ const gate=Math.max(.0008,floor*2.8),target=Math.min(.065,peak*.4);
+ const gains=levels.map((r,i)=>{
+  const nearby=Math.max(r,levels[i-1]||0,levels[i+1]||0);
+  return r>=gate?Math.max(1,Math.min(16,target/Math.max(r,nearby*.35))):1;
+ });
+ return Float32Array.from(samples,(v,i)=>{
+  const at=Math.max(0,i/hop-.5),left=Math.floor(at),f=at-left;
+  return v*((gains[left]??1)*(1-f)+(gains[left+1]??gains[left]??1)*f);
+ });
+}
 export function analyzeWordTone(word,sampleRate,samples){
  if(!Object.hasOwn(targets,word)||!Number.isFinite(sampleRate)||!(samples instanceof Float32Array)||samples.length/sampleRate<.12||samples.length/sampleRate>12)return empty();
  const input=prepareCallToneAudio(samples);
  const target={zh:word,syllables:Array.from(word,(han,i)=>({han,expected:targets[word][i]}))};
- const analysis=analyzePrompt({sampleRate,getChannelData:()=>input.samples},Array.from(word),{preferPauses:true});
- const result=callToneResult(target,analysis,{gradeEligible:false});
- const pitch=rawPitch(analysis.points);
- return {...result,status:result.status==='measured'||pitch.length?'measured':'unavailable',pitch};
+ const measure=audio=>{
+  const analysis=analyzePrompt({sampleRate,getChannelData:()=>audio},Array.from(word),{preferPauses:true});
+  const result=callToneResult(target,analysis,{gradeEligible:false});
+  const pitch=rawPitch(analysis.points);
+  return {...result,status:result.status==='measured'||pitch.length?'measured':'unavailable',pitch};
+ };
+ const primary=measure(input.samples);
+ const supported=s=>s?.shape?.filter(Number.isFinite).length>=4||s?.trace?.filter(p=>Number.isFinite(p[1])).length>=3;
+ const coverage=r=>r.syllables.filter(supported).length;
+ if(coverage(primary)===word.length)return primary;
+ // Recover quiet voiced segments only if a second measurement adds support.
+ // Smooth amplitude changes; do not invent F0, fill gaps or grade the tones.
+ const boosted=levelQuietRegions(input.samples,sampleRate);
+ if(!boosted)return primary;
+ const retry=measure(boosted);
+ if(coverage(retry)>coverage(primary)&&primary.syllables.every((s,i)=>!supported(s)||supported(retry.syllables[i])))return {...retry,recoveredQuiet:true};
+ return primary;
 }
 if(typeof self!=='undefined'&&typeof self.postMessage==='function')self.onmessage=({data})=>{
  try{self.postMessage(analyzeWordTone(data.word,data.sampleRate,data.samples))}catch{self.postMessage(empty())}
