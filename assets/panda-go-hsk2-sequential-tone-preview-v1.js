@@ -192,7 +192,7 @@
     if(toneLoading)return;
     if(toneSession&&!toneSession.isFinished()){toneSession.stop();return;}
     stopMedia();const ticket=generation;toneLoading=true;feedback('Подключаю микрофон…');
-    try{const {beginWordTone}=await import('./panda-go-hsk2-word-tone-pilot-v1.mjs?v=2');if(ticket!==generation)return;
+    try{const {beginWordTone}=await import('./panda-go-hsk2-word-tone-pilot-v1.mjs?v=3');if(ticket!==generation)return;
       const previous=$('#word-tone-graph');if(previous)previous.outerHTML=tones(cfg.words[p.i].tones).replace('<div class="tones"','<div id="word-tone-graph" class="tones"');const root=$('#word-tone-graph');
       toneSession=beginWordTone({word:cfg.words[p.i].zh,root,onStatus:feedback,isCurrent:()=>ticket===generation,onRecognized:()=>{state.spoken[p.i]='asr';mark('asr')}});
     }catch{if(ticket===generation)feedback('Анализ недоступен. Можно выполнить самостоятельно.','bad');}finally{if(ticket===generation)toneLoading=false;}
