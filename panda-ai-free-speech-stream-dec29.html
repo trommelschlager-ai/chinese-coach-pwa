@@ -1,0 +1,147 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111b2a"><title>Panda AI · Потоковая речь</title><style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.35 system-ui,sans-serif;color:#f3f7fa;background:#111b2a}main{max-width:480px;margin:auto;min-height:100dvh;padding:16px;display:flex;flex-direction:column;gap:14px}header{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:22px}header small{font-size:12px;background:#263c50;padding:7px 10px;border-radius:15px;color:#cce5f2}.card{background:#1c2a3b;border:1px solid #32465a;border-radius:24px;padding:16px}h1{font-size:23px;margin:0 0 8px}p{margin:8px 0}.intro{display:flex;align-items:center;gap:14px}.intro img{width:92px;height:108px;object-fit:cover;border-radius:18px}label{display:block;margin:10px 0}input[type=password]{width:100%;height:44px;background:#101c2a;border:1px solid #536a7f;border-radius:12px;color:#fff;padding:9px 12px;font:inherit}label.check{display:flex;align-items:flex-start;gap:8px;font-size:13px}input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#4da6ec}button{width:100%;padding:13px;border:0;border-radius:15px;font:700 16px system-ui;background:#337caa;color:#fff;cursor:pointer;margin-top:7px;touch-action:manipulation}button:disabled{opacity:.5;cursor:default}.secondary{background:#2b455e}.danger{background:#a84b51}.status{min-height:42px;color:#b6d9ef;font-size:14px}.zh{font-size:30px;line-height:1.2;font-weight:750;margin:12px 0}.ru{color:#b8cadb;font-size:14px}.heard{font-size:23px;word-break:break-word;color:#d1f5d8;min-height:40px}.tiny{font-size:12px;color:#a9b8c8}ol{padding-left:21px;margin:0}li{margin-bottom:7px;font-size:13px;overflow-wrap:anywhere}details summary{cursor:pointer} [hidden]{display:none!important}textarea{width:100%;min-height:110px;border-radius:12px;background:#111b2a;color:#fff;font:13px monospace;padding:10px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tag{display:inline-block;background:#233b52;border-radius:18px;padding:6px 11px;font-size:13px;color:#cce5f2}
+</style></head><body><main><header>🐼 Panda AI <small>Поток · тест 2</small></header>
+<section id="setup" class="card"><div class="intro"><img src="./assets/panda-ai-call-portrait-20261207.webp" alt="Панда"><div><h1>Панда слушает в реальном времени</h1><p class="ru">Тест потоковой отправки звука, пока ты говоришь. Без новой оплаты.</p></div></div>
+<form id="connect" autocomplete="off"><label>Код владельца Panda<input id="code" type="password" autocomplete="off" maxlength="200" required placeholder="Прежний код владельца"></label><label class="check"><input id="agree" type="checkbox" required>Разрешаю отправлять мою китайскую речь в iFLYTEK для распознавания.</label><button id="connectBtn">Подключить поток</button></form><p class="tiny">Код только в памяти вкладки. Не отправляется в URL. Сначала проверяется доступ, без передачи аудио. После подключения — до трёх коротких реплик.</p><p id="setupStatus" class="status" role="status"></p></section>
+<section id="ready" class="card" hidden><h1>Поток подключён</h1><p class="ru">Ответь своими словами. Панда отправляет голос во время записи, а не после неё.</p><button id="talk">Начать · 3 фразы</button><button class="secondary" id="disconnect">Отключить</button><p class="tiny">Не повторяем готовые записи: их точность уже проверена.</p></section>
+<section id="session" class="card" hidden><div class="tag" id="counter"></div><div class="zh" id="prompt" lang="zh-CN"></div><div class="ru" id="hint"></div><p class="status" id="state" role="status">Подготовка…</p><div class="heard" id="heard" lang="zh-CN"></div><div class="ru" id="timing"></div><div class="row"><button class="secondary" id="finishPhrase">Закончить фразу</button><button class="danger" id="stop">Стоп</button></div><p class="tiny">Проверка распознавания, не оценка тонов и не разговорная модель.</p></section>
+<section id="report" class="card" hidden><h1>Результат потоковой речи</h1><p id="summary" role="status"></p><ol id="rows"></ol><button id="copy" class="secondary">Скопировать отчёт</button><textarea id="reportText" readonly hidden aria-label="Текст отчёта"></textarea><button id="back">К проверке</button></section></main><script type="module">
+import {createQuietVoiceGate} from './assets/panda-ai-beginner-speech-dec11-headset.mjs?v=1';
+import {createCallMicLease} from './assets/panda-call-mic-lease-dec11.mjs?v=1';
+export const worklet=`class PandaPcm extends AudioWorkletProcessor {
+ constructor(){super();this.buf=new Float32Array(2048);this.used=0;this.done=false;this.port.onmessage=e=>{if(e.data!=='flush'||this.done)return;this.done=true;if(this.used){const tail=this.buf.slice(0,this.used);this.port.postMessage(tail,[tail.buffer]);this.used=0;}this.port.postMessage({done:true});};}
+ process(inputs){if(this.done)return true;const x=inputs[0]?.[0];if(x){let i=0;while(i<x.length){
+  const n=Math.min(this.buf.length-this.used,x.length-i); this.buf.set(x.subarray(i,i+n),this.used);i+=n;this.used+=n;
+  if(this.used===this.buf.length){this.port.postMessage(this.buf,[this.buf.buffer]);this.buf=new Float32Array(2048);this.used=0;}
+ }}return true;}
+}registerProcessor('panda-iflytek-pcm',PandaPcm);`;
+export function recordCloudPcm({autoStop=true,endSilenceMs=1000,micLease=null,onChunk=null}={}){
+ let stream,ctx,node,input,mute,timer,flushTimer,closed=false,flushing=false,serial=0,parts=[],sampleCount=0,complete;
+ const result=new Promise(r=>{complete=r});
+ function cleanup(){clearTimeout(timer);clearTimeout(flushTimer);try{node?.disconnect();input?.disconnect();mute?.disconnect();}catch{}if(node)node.port.onmessage=null;ctx?.close().catch(()=>{});if(!micLease)stream?.getTracks().forEach(t=>t.stop());}
+ const finish=discard=>{if(closed)return;closed=true;serial++;const chunks=parts,rate=ctx?.sampleRate;parts=[];cleanup();
+  if(discard||!rate||sampleCount<.18*rate){complete(null);return;}
+  (async()=>{
+   const data=new Float32Array(sampleCount);let pos=0;
+   for(const block of chunks){data.set(block,pos);pos+=block.length;}
+   const n=Math.min(128000,Math.floor(sampleCount*16000/rate));
+   if(rate===16000)return {samples:data.slice(0,n),sampleRate:16000,duration:n/16000};
+   const c=new OfflineAudioContext(1,n,16000),source=c.createBufferSource(),buf=c.createBuffer(1,sampleCount,rate);
+   buf.copyToChannel(data,0);source.buffer=buf;source.connect(c.destination);source.start();
+   const out=await c.startRendering();return {samples:Float32Array.from(out.getChannelData(0)),sampleRate:16000,duration:out.duration};
+  })().then(complete,()=>complete(null));
+ };
+ function stop(){if(closed||flushing)return;if(!node){finish(false);return;}flushing=true;clearTimeout(timer);try{node.port.postMessage('flush');flushTimer=setTimeout(()=>finish(false),600);}catch{finish(false);}}
+ const ready=(async()=>{
+  let deadline=0;
+  try{
+   const C=window.AudioContext||window.webkitAudioContext;
+   if(!C||!window.AudioWorkletNode||!navigator.mediaDevices?.getUserMedia)return false;
+   const seq=serial;
+   ctx=new C(onChunk?{sampleRate:16000}:undefined);
+   if(onChunk&&ctx.sampleRate!==16000)throw Error('unsupported-stream-rate');
+   const resume=ctx.resume();
+   resume.catch(()=>{});
+   const media=micLease?micLease.acquire():navigator.mediaDevices.getUserMedia({audio:{channelCount:{ideal:1},echoCancellation:{ideal:true},autoGainControl:{ideal:true},noiseSuppression:{ideal:false}}});
+   media.then(s=>{if(closed&&!micLease)s.getTracks().forEach(t=>t.stop());}).catch(()=>{});
+   const u=URL.createObjectURL(new Blob([worklet],{type:'text/javascript'}));
+   let setup;
+   try{setup=ctx.audioWorklet.addModule(u).finally(()=>URL.revokeObjectURL(u));}catch(e){URL.revokeObjectURL(u);throw e;}
+   const pending=Promise.all([media.then(s=>{stream=s;return s;}),setup,resume]);
+   await Promise.race([pending,new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error('microphone-timeout')),6500);})]);
+   if(closed||seq!==serial)return false;
+   const gate=createQuietVoiceGate();
+   node=new AudioWorkletNode(ctx,'panda-iflytek-pcm',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:'explicit'});
+   input=ctx.createMediaStreamSource(stream);mute=ctx.createGain();mute.gain.value=0;
+   node.port.onmessage=e=>{
+    if(closed)return;
+    if(e.data?.done===true){if(flushing)finish(false);return;}
+    if(!(e.data instanceof Float32Array)||!e.data.length)return;
+    parts.push(e.data);sampleCount+=e.data.length;
+    if(onChunk)onChunk(e.data);
+    let sum=0;for(const x of e.data)sum+=x*x;
+    const elapsed=sampleCount/ctx.sampleRate*1000;
+    if(!flushing&&(elapsed>=7900||(autoStop&&gate(Math.sqrt(sum/e.data.length),elapsed,Math.max(1350,endSilenceMs)))))stop();
+   };
+   input.connect(node);node.connect(mute);mute.connect(ctx.destination);
+   timer=setTimeout(stop,8000);
+   return true;
+  }catch{finish(true);return false;}finally{clearTimeout(deadline);}
+ })();
+ return Object.freeze({ready,result,stop,cancel:()=>finish(true)});
+}
+/* SOCKET CORE START */
+const endpoint='wss://panda-chat-iat-stream-pilot.anton-tuchinn.workers.dev/api/owner-ws';
+export function createVoiceLead(send){
+ let started=false,pre=[];
+ return {push(x){if(started){send(x);return}
+ let energy=0,peak=0;for(const v of x){if(!Number.isFinite(v))return;energy+=v*v;peak=Math.max(peak,Math.abs(v))}
+ if(Math.sqrt(energy/x.length)>.0008||peak>.003){started=true;for(const p of pre)send(p);pre=[];send(x)}
+ else {pre.push(x);if(pre.length>3)pre.shift()}
+ },get started(){return started}};
+}
+export function createSocket(key,{WebSocketImpl=WebSocket}={}){
+ let ws,ack=false,ended=false,closed=false,queue=[],bytes=0,timer,resolveReady,rejectReady,resolve,reject;
+ const ready=new Promise((r,j)=>{resolveReady=r;rejectReady=j});ready.catch(()=>{});
+ const result=new Promise((r,j)=>{resolve=r;reject=j});result.catch(()=>{});
+ function fail(code){if(closed)return;closed=true;clearTimeout(timer);queue=[];try{ws?.close()}catch{}const e=Error(code);rejectReady(e);reject(e)}
+ function flush(){if(!ack||closed)return;try{for(const p of queue){if(ws.bufferedAmount>512000)throw Error();ws.send(p)}queue=[];if(ended)ws.send('end')}catch{fail('VENDOR_CONNECTION')}}
+ try{
+  ws=new WebSocketImpl(endpoint);timer=setTimeout(()=>fail('TIMEOUT'),22000);
+  ws.onopen=()=>{try{ws.send(JSON.stringify({type:'start',consent:true,code:key}))}catch{fail('VENDOR_CONNECTION')}};
+  ws.onmessage=e=>{if(closed)return;try{const m=JSON.parse(e.data);if(m.type==='ready'&&!ack){ack=true;resolveReady();flush()}
+    else if(m.type==='result'&&ended&&ack){closed=true;clearTimeout(timer);queue=[];resolve({text:String(m.text||'').trim(),remaining:m.remaining});try{ws.close()}catch{}}
+    else if(m.type==='error')fail(m.code||'VENDOR_CONNECTION');else fail('PROTOCOL')}catch{fail('PROTOCOL')}};
+  ws.onerror=()=>fail('VENDOR_CONNECTION');ws.onclose=()=>fail('VENDOR_CLOSED');
+ }catch{fail('VENDOR_CONNECTION')}
+ return {ready,result,chunk(samples){if(closed||ended||!samples?.length)return;const n=Math.min(samples.length,Math.floor((256000-bytes)/2));if(n<=0)return;
+  const pcm=new ArrayBuffer(n*2),v=new DataView(pcm);for(let i=0;i<n;i++)v.setInt16(i*2,Math.round(Math.max(-1,Math.min(1,samples[i]))*32767),true);bytes+=pcm.byteLength;queue.push(pcm);flush()},
+  end(){if(!ended&&!closed){ended=true;flush()}},cancel(){fail('CANCELLED')},get bytes(){return bytes}};
+}
+/* SOCKET CORE END */
+const $=id=>document.getElementById(id),qs=[['你今天怎么样？','Как ты сегодня?'],['你早上做了什么？','Что ты делал утром?'],['你喜欢吃什么？','Что любишь есть?']];
+let key='',connected=false,run=0,controller=null,socket=null,rec=null,mic=null,rows=[],attempts=0;
+const errors={UNAUTHORIZED:'Код не принят потоковым сервером.',LIMIT:'Лимит потокового теста исчерпан.',QUOTA:'Не удалось проверить лимит.',TIMEOUT:'Поток не ответил вовремя.',VENDOR_TIMEOUT:'iFLYTEK не ответил вовремя.',VENDOR_CONNECTION:'Не удалось подключиться к iFLYTEK.',VENDOR_CLOSED:'Соединение закрылось раньше ответа.',AUDIO_TOO_SHORT_OR_QUIET:'Запись слишком тихая или короткая.',AUDIO_LIMIT:'Слишком длинная фраза.',AUDIO_FORMAT:'Формат аудио не поддержан.',PROTOCOL:'Сервис вернул несовместимый ответ.',CANCELLED:'Тест остановлен.',MIC:'Не удалось запустить потоковый микрофон 16 кГц.'};
+const label=e=>errors[e?.message]||'Не удалось завершить проверку.';
+function screen(n){for(const x of ['setup','ready','session','report'])$(x).hidden=x!==n}
+function clean(){controller?.abort();socket?.cancel();socket=null;rec?.cancel();rec=null;mic?.release();mic=null}
+function disconnect(){run++;clean();key='';connected=false;attempts=0;$('code').value='';$('agree').checked=false;screen('setup')}
+$('connect').onsubmit=async e=>{e.preventDefault();const candidate=$('code').value.trim();if(!candidate||!$('agree').checked)return;
+ const id=++run;$('connectBtn').disabled=true;$('setupStatus').textContent='Проверяю доступ к потоковому серверу…';const check=createSocket(candidate);socket=check;
+ try{await check.ready;if(id!==run)return;key=candidate;connected=true;$('code').value='';$('setupStatus').textContent='';screen('ready')}
+ catch(e){if(id===run)$('setupStatus').textContent=label(e)}
+ finally{check.cancel();if(socket===check)socket=null;$('connectBtn').disabled=false}
+};
+function pause(ms,signal){return new Promise(resolve=>{if(signal.aborted)return resolve();const t=setTimeout(done,ms);function done(){clearTimeout(t);signal.removeEventListener('abort',done);resolve()}signal.addEventListener('abort',done,{once:true})})}
+async function start(){
+ if(!connected||!key||attempts>=3)return;
+ const id=++run;controller=new AbortController();const signal=controller.signal;rows=[];screen('session');$('finishPhrase').disabled=true;
+ mic=createCallMicLease(()=>navigator.mediaDevices.getUserMedia({audio:{channelCount:{ideal:1},echoCancellation:{ideal:true},autoGainControl:{ideal:true},noiseSuppression:{ideal:false}}}));
+ try{
+  for(let i=0;i<qs.length&&attempts<3;i++){
+   if(i>0){$('state').textContent='Следующая фраза…';await pause(1800,signal)}if(id!==run||signal.aborted)return;
+   $('counter').textContent=(i+1)+' / '+qs.length;$('prompt').textContent=qs[i][0];$('hint').textContent=qs[i][1];$('heard').textContent='';$('timing').textContent='';$('state').textContent='Подключаю микрофон и поток…';
+   const ws=createSocket(key);socket=ws;const lead=createVoiceLead(x=>ws.chunk(x));let failure=null,recordMs=0,afterMs=null,startedAt=performance.now();
+   const capture=recordCloudPcm({autoStop:true,endSilenceMs:1350,micLease:mic,onChunk:x=>lead.push(x)});rec=capture;
+   ws.result.catch(e=>{failure=e;capture.cancel()});
+   try{
+    const micReady=await capture.ready;if(id!==run||signal.aborted)return;if(!micReady)throw failure||Error('MIC');
+    $('state').textContent='Говори по-китайски · поток уже отправляет звук';$('finishPhrase').disabled=false;
+    const pcm=await capture.result;rec=null;$('finishPhrase').disabled=true;
+    if(id!==run||signal.aborted)return;
+    recordMs=Math.round((pcm?.duration||0)*1000);if(failure)throw failure;
+    if(!lead.started){ws.cancel();rows.push({prompt:qs[i][0],text:'',status:'Без запроса · тишина',recordMs,afterMs:null});$('state').textContent='Нет отчётливого звука.';continue}
+    attempts++;const endedAt=performance.now();ws.end();$('state').textContent='Жду финальный текст…';const data=await ws.result;if(id!==run||signal.aborted)return;
+    afterMs=Math.round(performance.now()-endedAt);const text=data.text;rows.push({prompt:qs[i][0],text,status:text?'Распознано':'Пустой ответ',recordMs,afterMs});
+    $('heard').textContent=text||'Не распознано';$('state').textContent='Результат iFLYTEK';$('timing').textContent=(afterMs/1000).toFixed(2)+' с после записи · запись '+(recordMs/1000).toFixed(2)+' с';
+   }catch(e){if(id!==run||signal.aborted)return;rows.push({prompt:qs[i][0],text:'',status:label(e),recordMs,afterMs});throw e}
+   finally{ws.cancel();capture.cancel();if(socket===ws)socket=null;if(rec===capture)rec=null}
+  }
+  if(id===run)show();
+ }catch(e){if(id===run)show(label(e))}
+ finally{if(id===run)clean()}
+}
+function show(error=''){
+ const good=rows.filter(r=>r.status==='Распознано');const avg=good.length?(good.reduce((s,r)=>s+r.afterMs,0)/good.length/1000).toFixed(2):'—';const summary='Распознано '+good.length+' · средняя задержка после записи '+avg+' с.';$('summary').textContent=(error?error+' ':'')+summary;$('rows').replaceChildren();const lines=['Panda iFLYTEK · WebSocket',summary,error];for(const r of rows){const str=r.prompt+' → '+(r.text||r.status)+' · запись '+(r.recordMs/1000).toFixed(2)+' с'+(r.afterMs===null?'':' · после записи '+(r.afterMs/1000).toFixed(2)+' с');const li=document.createElement('li');li.textContent=str;$('rows').append(li);lines.push(str)}$('reportText').value=lines.filter(Boolean).join('\n');$('reportText').hidden=true;screen('report')}
+$('talk').onclick=start;$('finishPhrase').onclick=()=>rec?.stop();$('stop').onclick=()=>{run++;clean();show('Тест остановлен.')};$('disconnect').onclick=disconnect;$('back').onclick=()=>{if(attempts>=3)disconnect();else screen('ready')};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('reportText').value);$('copy').textContent='Скопировано'}catch{$('reportText').hidden=false;$('reportText').select()}};window.addEventListener('pagehide',()=>{run++;clean();key='';connected=false});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('session').hidden){run++;clean();show('Тест остановлен при сворачивании вкладки.')}});
+</script></body></html>
