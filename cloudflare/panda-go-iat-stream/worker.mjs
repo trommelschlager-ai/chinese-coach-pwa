@@ -1,6 +1,6 @@
 import {attachOwnerSocket} from './owner-ws.mjs';
 import {streamToVendor} from './stream.mjs';
-const MAX=256000, CAP=30, enc=new TextEncoder();
+const MAX=256000, CAP=34, enc=new TextEncoder();
 const host='iat-api-sg.xf-yun.com', path='/v2/iat';
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const b64=a=>btoa(String.fromCharCode(...a));

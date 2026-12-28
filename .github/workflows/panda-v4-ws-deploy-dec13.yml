@@ -100,3 +100,41 @@ jobs:
           assert.equal(await status(),before);
           console.log('Authenticated silence rejected, quota unchanged: '+before);
           JS
+      - name: One bounded live WebSocket test using an approved course recording
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {setTimeout as sleep} from 'node:timers/promises';
+          import WebSocket from '/tmp/panda-ws/node_modules/ws/wrapper.mjs';
+          const key=process.env.OWNER_ACCESS_CODE;
+          const base='https://panda-chat-iat-stream-pilot.anton-tuchinn.workers.dev';
+          const remaining=async()=>{const r=await fetch(base+'/api/status',{headers:{Authorization:'Bearer '+key}});assert.ok(r.ok);return (await r.json()).remaining};
+          const before=await remaining();
+          if(before!==4){console.log('One-time live test skipped; remaining '+before);process.exit(0)}
+          const pcm=execFileSync('ffmpeg',['-nostdin','-loglevel','error','-i','../../assets/panda-hsk2-my-day-voice-20261120/day02.mp3','-ar','16000','-ac','1','-f','s16le','pipe:1']);
+          assert.ok(pcm.length>=6400&&pcm.length<=256000);
+          const ws=new WebSocket(base.replace('https:','wss:')+'/api/owner-ws',{headers:{Origin:'https://trommelschlager-ai.github.io'}});
+          let endedAt=0;
+          const result=await new Promise((resolve,reject)=>{
+            const timer=setTimeout(()=>{ws.close();reject(Error('WS timed out'))},22000);
+            const finish=(e,value)=>{clearTimeout(timer);if(e)reject(e);else resolve(value)};
+            ws.onopen=()=>ws.send(JSON.stringify({type:'start',consent:true,code:key}));
+            ws.onmessage=async e=>{try{
+              const m=JSON.parse(e.data);
+              if(m.type==='ready'){
+                for(let i=0;i<pcm.length;i+=1280){if(ws.readyState!==WebSocket.OPEN)return;ws.send(pcm.subarray(i,i+1280));await sleep(40)}
+                endedAt=performance.now();ws.send('end');
+              }else{finish(null,m)}
+            }catch(e){finish(e)}};
+            ws.onerror=()=>finish(Error('WS connection failed'));
+            ws.onclose=()=>finish(Error('WS closed before result'));
+          });
+          assert.equal(result.type,'result',result.code||'No transcript');
+          assert.equal(String(result.text||'').normalize('NFKC').replace(/[\p{P}\s]/gu,''),'我早上刷牙');
+          assert.equal(await remaining(),before-1);
+          console.log('LIVE IAT speech exact: 我早上刷牙; after capture '+Math.round(performance.now()-endedAt)+' ms; remaining '+(before-1));
+          JS
