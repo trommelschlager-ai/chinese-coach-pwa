@@ -16,34 +16,58 @@ export function attachOwnerSocket(socket,env,{authorize,reserve,open,collect,str
   }catch(e){const code=String(e?.message||'');fail(/^(LIMIT|QUOTA|AUDIO_[A-Z_]+|VENDOR_[A-Z_]+|CANCELLED)$/.test(code)?code:'VENDOR_CONNECTION')}
  };
  socket.addEventListener('close',cleanup);socket.addEventListener('error',cleanup);
- socket.addEventListener('message',async e=>{
+ let queue=Promise.resolve(),pending=0;
+ async function handle(data){
   if(closed)return;
   if(state==='auth'){
    state='authenticating';
    try{
-    if(typeof e.data!=='string'||e.data.length>600){fail('UNAUTHORIZED');return}
-    const m=JSON.parse(e.data);
+    if(typeof data!=='string'||data.length>600){fail('UNAUTHORIZED');return}
+    const m=JSON.parse(data);
     if(m.type!=='start'||m.consent!==true||typeof m.code!=='string'||m.code.length>200||!(await authorize(m.code))){fail('UNAUTHORIZED');return}
     if(closed)return;state='ready';send({type:'ready'});
    }catch{fail('UNAUTHORIZED')}
    return;
   }
   if(state!=='ready'||ended){fail('PROTOCOL');return}
-  if(typeof e.data==='string'){
-   if(e.data!=='end'){fail('PROTOCOL');return}
+  if(typeof data==='string'){
+   if(data!=='end'){fail('PROTOCOL');return}
    ended=true;
    if(!started){fail('AUDIO_TOO_SHORT_OR_QUIET');return}
    try{controller.close()}catch{fail('PROTOCOL')}
    return;
   }
-  if(!(e.data instanceof ArrayBuffer)||e.data.byteLength===0||e.data.byteLength>8192||e.data.byteLength%2){fail('AUDIO_FORMAT');return}
-  const bytes=new Uint8Array(e.data);total+=bytes.length;
+  // Cloudflare may deliver binary frames as Blob, ArrayBuffer, or an ArrayBuffer view.
+  // Validate size before conversion; the serial message queue keeps end behind all audio.
+  let bytes;
+  try{
+   const tag=Object.prototype.toString.call(data);
+   const size=tag==='[object Blob]'?data.size:data?.byteLength;
+   if(!Number.isInteger(size)||size===0||size>8192||size%2){fail('AUDIO_FORMAT');return}
+   if(tag==='[object Blob]')bytes=new Uint8Array(await data.arrayBuffer());
+   else if(ArrayBuffer.isView(data))bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
+   else if(tag==='[object ArrayBuffer]')bytes=new Uint8Array(data);
+   else {fail('AUDIO_FORMAT');return}
+   if(bytes.length!==size){fail('AUDIO_FORMAT');return}
+  }catch{fail('AUDIO_FORMAT');return}
+  if(closed)return;
+  total+=bytes.length;
   if(total>256000){fail('AUDIO_LIMIT');return}
   const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   for(let i=0;i<bytes.length;i+=2)if(Math.abs(view.getInt16(i,true))>=180)voiced++;
   controller.enqueue(bytes);
   // Do not spend quota or connect to iFLYTEK for silent or too-short input.
   if(!started&&total>=6400&&voiced>=160){started=true;void run()}
+ }
+ socket.addEventListener('message',e=>{
+  if(closed)return;
+  // Bound queued events, including an abusive client that sends before authorization.
+  const data=e.data;
+  if(typeof data==='string'){if(data.length>600){fail(state==='auth'?'UNAUTHORIZED':'PROTOCOL');return}}
+  else {const size=data?.size??data?.byteLength;if(!Number.isInteger(size)||size<1||size>8192||size%2){fail(state==='auth'?'UNAUTHORIZED':'AUDIO_FORMAT');return}}
+  if(++pending>128){fail('AUDIO_LIMIT');return}
+  queue=queue.then(()=>handle(data)).catch(()=>fail('PROTOCOL')).finally(()=>{pending--});
+  return queue;
  });
  return {cancel:cleanup};
 }
