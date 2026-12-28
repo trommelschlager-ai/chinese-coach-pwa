@@ -138,3 +138,46 @@ jobs:
           assert.equal(await remaining(),before-1);
           console.log('LIVE IAT speech exact: 我早上刷牙; after capture '+Math.round(performance.now()-endedAt)+' ms; remaining '+(before-1));
           JS
+      - name: Diagnose one 7.96-second mobile-shaped stream
+        if: contains(github.event.head_commit.message, 'Diagnose Android 8-second stream')
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {setTimeout as sleep} from 'node:timers/promises';
+          import WebSocket from '/tmp/panda-ws/node_modules/ws/wrapper.mjs';
+          const key=process.env.OWNER_ACCESS_CODE;
+          const base='https://panda-chat-iat-stream-pilot.anton-tuchinn.workers.dev';
+          const quota=async()=>{const r=await fetch(base+'/api/status',{headers:{Authorization:'Bearer '+key}});assert.ok(r.ok);return (await r.json()).remaining};
+          const before=await quota();
+          if(before<1){console.log('LONG DIAG: no local test quota');process.exit(0)}
+          const clip=execFileSync('ffmpeg',['-nostdin','-loglevel','error','-i','../../assets/panda-hsk2-my-day-voice-20261120/day02.mp3','-ar','16000','-ac','1','-f','s16le','pipe:1']);
+          const pcm=Buffer.alloc(254720);
+          clip.copy(pcm,10240);
+          const ws=new WebSocket(base.replace('https:','wss:')+'/api/owner-ws',{headers:{Origin:'https://trommelschlager-ai.github.io'}});
+          let sent=0,endedAt=0,sendStart=0,settled=false;
+          const result=await new Promise(resolve=>{
+            const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);resolve(value)};
+            const timer=setTimeout(()=>{ws.close();finish({type:'timeout'})},25000);
+            ws.onopen=()=>ws.send(JSON.stringify({type:'start',consent:true,code:key}));
+            ws.onmessage=async e=>{try{
+              const m=JSON.parse(e.data);
+              if(m.type==='ready'){
+                sendStart=performance.now();
+                for(let i=0;i<pcm.length&&!settled&&ws.readyState===WebSocket.OPEN;i+=4096){
+                  const chunk=pcm.subarray(i,i+4096);
+                  ws.send(chunk.buffer.slice(chunk.byteOffset,chunk.byteOffset+chunk.byteLength));
+                  sent+=chunk.length;await sleep(chunk.length/32);
+                }
+                if(!settled&&ws.readyState===WebSocket.OPEN){endedAt=performance.now();ws.send('end')}
+              }else finish(m)
+            }catch(e){finish({type:'client-error'})}};
+            ws.onerror=()=>finish({type:'socket-error'});
+            ws.onclose=e=>finish({type:'socket-close',code:e.code,reason:e.reason});
+          });
+          try{ws.close()}catch{}
+          console.log('LONG DIAG: '+JSON.stringify({before,after:await quota(),sent,expectedBytes:pcm.length,elapsedMs:sendStart?Math.round(performance.now()-sendStart):null,afterEndMs:endedAt?Math.round(performance.now()-endedAt):null,type:result.type,code:result.code||null,exact:String(result.text||'').normalize('NFKC').replace(/[\p{P}\s]/gu,'')==='我早上刷牙'}));
+          JS
