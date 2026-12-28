@@ -1,0 +1,79 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111b2a"><title>Panda AI · Проверка свободной речи</title><style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.35 system-ui,sans-serif;color:#f3f7fa;background:#111b2a}main{max-width:480px;margin:auto;min-height:100dvh;padding:16px;display:flex;flex-direction:column;gap:14px}header{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:22px}header small{font-size:12px;background:#263c50;padding:7px 10px;border-radius:15px;color:#cce5f2}.card{background:#1c2a3b;border:1px solid #32465a;border-radius:24px;padding:16px}h1{font-size:23px;margin:0 0 8px}p{margin:8px 0}.intro{display:flex;align-items:center;gap:14px}.intro img{width:92px;height:108px;object-fit:cover;border-radius:18px}label{display:block;margin:10px 0}input[type=password]{width:100%;height:44px;background:#101c2a;border:1px solid #536a7f;border-radius:12px;color:#fff;padding:9px 12px;font:inherit}label.check{display:flex;align-items:flex-start;gap:8px;font-size:13px}input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#4da6ec}button{width:100%;padding:13px;border:0;border-radius:15px;font:700 16px system-ui;background:#337caa;color:#fff;cursor:pointer;margin-top:7px;touch-action:manipulation}button:disabled{opacity:.5;cursor:default}.secondary{background:#2b455e}.danger{background:#a84b51}.status{min-height:42px;color:#b6d9ef;font-size:14px}.zh{font-size:30px;line-height:1.2;font-weight:750;margin:12px 0}.ru{color:#b8cadb;font-size:14px}.heard{font-size:23px;word-break:break-word;color:#d1f5d8;min-height:40px}.tiny{font-size:12px;color:#a9b8c8}ol{padding-left:21px;margin:0}li{margin-bottom:7px;font-size:13px;overflow-wrap:anywhere}details summary{cursor:pointer} [hidden]{display:none!important}textarea{width:100%;min-height:110px;border-radius:12px;background:#111b2a;color:#fff;font:13px monospace;padding:10px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tag{display:inline-block;background:#233b52;border-radius:18px;padding:6px 11px;font-size:13px;color:#cce5f2}
+</style></head><body><main><header>🐼 Panda AI <small>Отдельный тест</small></header>
+<section id="setup" class="card"><div class="intro"><img src="./assets/panda-ai-call-portrait-20261207.webp" alt="Панда"><div><h1>Панда слушает тебя</h1><p class="ru">Сначала проверяем реальное распознавание iFLYTEK, без Luvvoice и без оценки тонов.</p></div></div>
+<form id="connect" autocomplete="off"><label>Код владельца Panda<input id="code" type="password" autocomplete="off" maxlength="200" required placeholder="Уже существующий код"></label><label class="check"><input id="agree" type="checkbox" required>Разрешаю отправлять выбранные китайские записи в iFLYTEK для распознавания.</label><button id="connectBtn">Подключить распознавание</button></form><p class="tiny">Код хранится только в памяти вкладки. Ничего не покупаем. Действующий лимит iFLYTEK сохраняется. Записи не сохраняются в приложении.</p><p id="setupStatus" class="status" role="status"></p></section>
+<section id="ready" class="card" hidden><h1>Проверка речи</h1><p id="limitText" class="ru">iFLYTEK подключён.</p><button id="samples">1. Проверить 3 готовые записи</button><button id="talk">2. Говорить самому · 5 фраз</button><p class="tiny">Реплики на свободную тему, без правильного ответа в подсказке. Один запуск, остановка по тишине. Можно остановить в любой момент.</p><button class="secondary" id="disconnect">Отключить</button></section>
+<section id="session" class="card" hidden><div class="tag" id="counter"></div><div class="zh" id="prompt" lang="zh-CN"></div><div class="ru" id="hint"></div><p class="status" id="state" role="status">Подготовка…</p><div class="heard" id="heard" lang="zh-CN"></div><div class="ru" id="timing"></div><div class="row"><button class="secondary" id="finishPhrase">Закончить фразу</button><button class="danger" id="stop">Стоп</button></div><p class="tiny">Это проверка слуха Панды: новых озвученных ответов и проверки тонов здесь пока нет.</p></section>
+<section id="report" class="card" hidden><h1>Результат распознавания</h1><p id="summary" role="status"></p><ol id="rows"></ol><button id="copy" class="secondary">Скопировать отчёт</button><textarea id="reportText" readonly hidden aria-label="Текст отчёта"></textarea><button id="back">К проверке</button></section>
+</main><script type="module">
+import {recordCloudPcm,checkCloudPilot,cloudPilotTranscript} from './assets/panda-iflytek-accuracy-transport-dec13.mjs?v=1';
+import {createCallMicLease} from './assets/panda-call-mic-lease-dec11.mjs?v=1';
+import {decodeBeginnerRecording} from './assets/panda-ai-beginner-speech-dec11-headset.mjs?v=1';
+/* CORE START */
+export const normalize=text=>String(text||'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+export function compare(expected,actual){return !!normalize(expected)&&normalize(expected)===normalize(actual)}
+export function hasSpeech(r){
+ const a=r?.samples;if(!a||r.sampleRate!==16000||a.length<2880)return false;
+ let voiced=0;for(let pos=0;pos+320<=a.length;pos+=320){let sum=0,peak=0;for(let i=pos;i<pos+320;i++){const v=a[i];if(!Number.isFinite(v))return false;sum+=v*v;peak=Math.max(peak,Math.abs(v))}if(Math.sqrt(sum/320)>=.00045&&peak>=.0015)voiced++}
+ return voiced>=5;
+}
+export async function runSpeechTest({count,read,transcribe,onRow=()=>{},onSend=()=>{},signal,now=()=>performance.now()}){
+ const rows=[];
+ for(let i=0;i<count;i++){
+  if(signal?.aborted)break;const record=await read(i);if(signal?.aborted)break;
+  const row={i,status:'quiet',text:'',ms:null};
+  if(hasSpeech(record)){onSend(i);const start=now();const text=await transcribe(record,signal);if(signal?.aborted)break;row.text=String(text||'').trim();row.ms=Math.round(now()-start);row.status=row.text?'recognized':'empty'}
+  if(signal?.aborted)break;rows.push(row);onRow(row);
+ }
+ return rows;
+}
+/* CORE END */
+const $=id=>document.getElementById(id);
+const canned=[
+ ['我早上刷牙。','./assets/panda-hsk2-my-day-voice-20261120/day02.mp3'],
+ ['我早上不吃早饭。','./assets/panda-hsk2-my-day-voice-20261120/day08.mp3'],
+ ['我喜欢和你聊天。','./assets/hsk2-lesson10-voice/l10_05.mp3']
+];
+const questions=[['你今天怎么样？','Как ты сегодня?'],['你早上做了什么？','Что делал утром?'],['你喜欢吃什么？','Что любишь есть?'],['你为什么学中文？','Почему учишь китайский?'],['你明天有什么计划？','Какие планы на завтра?']];
+let key='',controller=null,recorder=null,mic=null,runId=0,connected=false,attempts=0,report=[],kind='';const max=8;
+function screens(name){for(const s of ['setup','ready','session','report'])$(s).hidden=s!==name}
+const msg=e=>e?.message||'Не удалось подключиться к iFLYTEK.';
+function refresh(){const left=max-attempts;$('samples').disabled=left<3;$('talk').disabled=left<5;$('limitText').textContent='iFLYTEK подключён · осталось до '+left+' запросов в этом тесте.'}
+function stopSession(){controller?.abort();recorder?.cancel();recorder=null;mic?.release();mic=null;}
+function disconnect(){runId++;stopSession();key='';connected=false;attempts=0;$('code').value='';$('agree').checked=false;screens('setup')}
+$('connect').onsubmit=async e=>{e.preventDefault();if(!$('agree').checked)return;const candidate=$('code').value.trim();if(!candidate)return;$('connectBtn').disabled=true;$('setupStatus').textContent='Проверяю код…';const id=++runId;controller=new AbortController();try{await checkCloudPilot(candidate,controller.signal);if(id!==runId||controller.signal.aborted)return;key=candidate;connected=true;$('code').value='';$('setupStatus').textContent='';refresh();screens('ready')}catch(e){if(id===runId)$('setupStatus').textContent=msg(e)}finally{$('connectBtn').disabled=false}};
+$('disconnect').onclick=disconnect;
+function delay(ms,signal){return new Promise(resolve=>{if(signal.aborted)return resolve();let id=setTimeout(done,ms);function done(){clearTimeout(id);signal.removeEventListener('abort',done);resolve()}signal.addEventListener('abort',done,{once:true})})}
+async function start(which){
+ if(!connected||!key||controller&&!controller.signal.aborted&&!$('session').hidden||attempts+(which==='samples'?3:5)>max)return;
+ const id=++runId;controller=new AbortController();const signal=controller.signal;kind=which;report=[];screens('session');$('heard').textContent='';$('timing').textContent='';$('finishPhrase').hidden=which==='samples';$('finishPhrase').disabled=true;const list=which==='samples'?canned:questions;
+ if(which==='talk'){mic=createCallMicLease(()=>navigator.mediaDevices.getUserMedia({audio:{channelCount:{ideal:1},echoCancellation:{ideal:true},autoGainControl:{ideal:true},noiseSuppression:{ideal:false}}}))}
+ try{
+  await runSpeechTest({count:list.length,signal,read:async i=>{
+   if(i>0){$('state').textContent='Следующая фраза через 2 секунды…';await delay(1800,signal)}if(signal.aborted)return null;
+   $('counter').textContent=(i+1)+' / '+list.length;$('prompt').textContent=list[i][0];$('hint').textContent=which==='samples'?'Известная запись курса':list[i][1];$('heard').textContent='';$('timing').textContent='';
+   if(which==='samples'){$('state').textContent='Загружаю готовую запись…';const r=await fetch(list[i][1],{signal});if(!r.ok)throw Error('Запись курса недоступна');return decodeBeginnerRecording(await r.blob())}
+   $('state').textContent='Подключаю микрофон…';recorder=recordCloudPcm({autoStop:true,endSilenceMs:1450,micLease:mic});if(!await recorder.ready)throw Error('Микрофон недоступен. Проверь разрешение браузера.');if(signal.aborted){recorder?.cancel();return null}
+   $('finishPhrase').disabled=false;$('state').textContent='Говори по-китайски · до 8 секунд';const result=await recorder.result;recorder=null;$('finishPhrase').disabled=true;return result;
+  },onSend:()=>{$('state').textContent='Распознаю фразу…'},transcribe:async (record,s)=>{attempts++;return cloudPilotTranscript(record,key,s)},onRow:row=>{
+   report.push({...row,question:list[row.i][0],expected:which==='samples'?list[row.i][0]:null});
+   $('heard').textContent=row.text||'Не распознано';$('state').textContent=row.status==='quiet'?'Нет отчётливого звука. Запрос не отправлен.':row.status==='empty'?'Сервис не вернул китайскую фразу.':'Сервис вернул текст.';$('timing').textContent=row.ms===null?'Без запроса':(row.ms/1000).toFixed(2)+' с · после записи';
+  }});
+  if(id===runId)showReport();
+ }catch(e){if(id===runId)showReport(signal.aborted?'Проверка остановлена.':msg(e))}
+ finally{if(id===runId){stopSession();$('finishPhrase').disabled=true}}
+}
+function showReport(error=''){
+ const tested=report.filter(x=>x.ms!==null),recognized=tested.filter(x=>x.status==='recognized'),avg=tested.length?(tested.reduce((s,x)=>s+x.ms,0)/tested.length/1000).toFixed(2):'—';const exact=kind==='samples'?recognized.filter(x=>compare(x.expected,x.text)).length:null;
+ const summary='Распознано '+recognized.length+' из '+tested.length+' отправленных · среднее время '+avg+' с'+(exact===null?' · точность свободных ответов оценивает ученик.':' · точных совпадений '+exact+' из '+tested.length+'.');
+ $('summary').textContent=(error?error+' ':'')+summary;$('rows').replaceChildren();for(const row of report){const li=document.createElement('li');li.textContent=row.question+' → '+(row.text||'не распознано')+(row.ms===null?' · без запроса':' · '+(row.ms/1000).toFixed(2)+' с');$('rows').append(li)}
+ $('reportText').value=['Panda iFLYTEK · '+kind,summary,error,...report.map(r=>r.question+' → '+(r.text||'—')+' · '+(r.ms===null?'без запроса':r.ms+' мс'))].filter(Boolean).join('\n');$('reportText').hidden=true;screens('report');
+}
+$('samples').onclick=()=>start('samples');$('talk').onclick=()=>start('talk');
+$('finishPhrase').onclick=()=>recorder?.stop();$('stop').onclick=()=>{runId++;stopSession();showReport('Проверка остановлена.')};
+$('back').onclick=()=>{refresh();screens('ready')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('reportText').value);$('copy').textContent='Скопировано'}catch{$('reportText').hidden=false;$('reportText').select()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('session').hidden){runId++;stopSession();showReport('Проверка остановлена при сворачивании вкладки.')}});
+window.addEventListener('pagehide',()=>{runId++;stopSession();key='';$('code').value='';connected=false});
+</script></body></html>
