@@ -101,6 +101,8 @@ export default {async fetch(req,env){
   if(req.headers.get('Origin')!==chatOrigin)return json({error:'ORIGIN'},403);
   if(!ready(env))return json({error:'NOT_CONFIGURED'},503);
   const pair=new WebSocketPair(),client=pair[0],server=pair[1];
+  // Workers compatibility date defaults binary messages to Blob; PCM handler requires ArrayBuffer.
+  server.binaryType='arraybuffer';
   server.accept();
   attachOwnerSocket(server,env,{
    authorize:code=>equal('Bearer '+code,'Bearer '+env.OWNER_ACCESS_CODE),
