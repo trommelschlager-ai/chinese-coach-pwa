@@ -43,3 +43,25 @@ test('new route rejects missing consent before quota and bad origin',async()=>{
  assert.equal((await route({Origin:'https://other.example'})).status,403);
  assert.equal(quotaCalls,0);
 });
+test('vendor silence endpoint cannot cut a bounded eight-second utterance before client end',async()=>{
+ class EndpointSocket extends Socket {
+  silenceMs=0; heard=false; endpointMs=2000; finalized=false;
+  send(raw){
+   const m=JSON.parse(raw);
+   if(m.data.status===0)this.endpointMs=m.business.vad_eos??2000;
+   if(m.data.status===2){super.send(raw);return;}
+   const bytes=Uint8Array.from(atob(m.data.audio),c=>c.charCodeAt(0));
+   const quiet=!bytes.some(x=>x!==0);if(quiet&&this.heard)this.silenceMs+=bytes.length/32;else if(!quiet){this.heard=true;this.silenceMs=0}
+   if(!this.finalized&&this.silenceMs>=this.endpointMs){
+    this.finalized=true;
+    this.dispatchEvent(new MessageEvent('message',{data:JSON.stringify({code:0,data:{status:2,result:{sn:0,ws:[{cw:[{w:'我很好。'}]}]}}})}));
+   }
+   super.send(raw);
+  }
+ }
+ const frames=new Uint8Array(254720);frames.set(payload,0);frames.set(payload,1280);frames.set(payload,2560);frames.set(payload,3840);frames.set(payload,5120);
+ const body=new ReadableStream({start(c){c.enqueue(frames);c.close();}});
+ const sock=new EndpointSocket();
+ const result=await streamToVendor(request(body),{PANDA_IAT_APP_ID:'test'},{open:async()=>sock,collect,interval:0});
+ assert.equal(result,'我很好。');assert.equal(sock.finalized,false);assert.ok(sock.endpointMs>=8000);
+});

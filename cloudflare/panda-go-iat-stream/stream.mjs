@@ -65,7 +65,7 @@ export async function streamToVendor(req,env,{open,collect,interval=40,now=()=>p
     if(signal.aborted)throw signal.reason;
     const remaining=nextAt-now();if(remaining>0)await sleep(remaining,signal);
     const message={data:{status:index===0?0:1,format:FORMAT,encoding:'raw',audio:encode(row.value)}};
-    if(index===0)Object.assign(message,{common:{app_id:env.PANDA_IAT_APP_ID},business:{language:'zh_cn',domain:'iat',accent:'mandarin',dwa:'wpgs'}});
+    if(index===0)Object.assign(message,{common:{app_id:env.PANDA_IAT_APP_ID},business:{language:'zh_cn',domain:'iat',accent:'mandarin',dwa:'wpgs',vad_eos:10000}});
     ws.send(JSON.stringify(message));nextAt=now()+interval;index++;row=await iter.next();
    }
    eos=true;ws.send(JSON.stringify({data:{status:2,format:FORMAT,encoding:'raw',audio:''}}));
