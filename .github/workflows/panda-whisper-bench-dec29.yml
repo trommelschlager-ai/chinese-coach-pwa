@@ -1,0 +1,69 @@
+name: Panda isolated Cloudflare Whisper benchmark
+on:
+  push:
+    branches: [experiment/panda-iat-websocket-v4-dec13]
+    paths: ['.github/workflows/panda-whisper-bench-dec29.yml']
+permissions:
+  contents: read
+concurrency:
+  group: panda-whisper-bench-dec29
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: contains(github.event.head_commit.message, 'Whisper course-only benchmark')
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    environment: panda-iat-test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Two bounded calls for approved existing course clips
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          const {CLOUDFLARE_API_TOKEN:token,CLOUDFLARE_ACCOUNT_ID:account}=process.env;
+          assert.ok(token&&account,'Missing Cloudflare configuration');
+          const pcm=id=>execFileSync('ffmpeg',['-nostdin','-loglevel','error','-i','assets/panda-hsk2-my-day-voice-20261120/'+id+'.mp3','-ar','16000','-ac','1','-f','s16le','pipe:1']);
+          function wav(clip) {
+            const h=Buffer.alloc(44);
+            h.write('RIFF',0);h.writeUInt32LE(clip.length+36,4);h.write('WAVEfmt ',8);
+            h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(1,22);
+            h.writeUInt32LE(16000,24);h.writeUInt32LE(32000,28);h.writeUInt16LE(2,32);
+            h.writeUInt16LE(16,34);h.write('data',36);h.writeUInt32LE(clip.length,40);
+            return Buffer.concat([h,clip]);
+          }
+          const tests=[
+            {name:'short',clip:pcm('day02'),expected:'我早上刷牙。'},
+            {name:'long-negative',clip:Buffer.concat([pcm('day08'),Buffer.alloc(16000),pcm('day06'),Buffer.alloc(16000),pcm('day07')]),expected:'我早上不吃早饭。我九点去上班。我晚上十一点睡觉。'}
+          ];
+          let audioSeconds=0;
+          for(const test of tests) audioSeconds+=test.clip.length/32000;
+          assert.ok(audioSeconds<15,'Maximum 15 seconds approved course audio');
+          const norm=s=>String(s).normalize('NFKC').replace(/[\p{P}\s]/gu,'').replace(/早飯/g,'早饭').replace(/點/g,'点').replace(/覺/g,'觉').replace(/上班/g,'上班');
+          const results=[];
+          for(const test of tests){
+            const start=performance.now();
+            const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+'/ai/run/@cf/openai/whisper-large-v3-turbo',{
+              method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+              body:JSON.stringify({audio:wav(test.clip).toString('base64'),language:'zh',task:'transcribe',vad_filter:false}),
+              signal:AbortSignal.timeout(30000)
+            });
+            const j=await r.json();
+            if(!r.ok||j.success===false){console.log('WHISPER BLOCKED '+JSON.stringify({case:test.name,http:r.status,codes:(j.errors||[]).map(e=>e.code)}));process.exitCode=1;break;}
+            const recognized=j.result?.text;
+            if(typeof recognized!=='string'){console.log('WHISPER RESPONSE missing text');process.exitCode=1;break;}
+            const result={case:test.name,expected:test.expected,recognized,exact:norm(recognized)===norm(test.expected),ms:Math.round(performance.now()-start),seconds:test.clip.length/32000};
+            results.push(result);console.log('WHISPER BENCH '+JSON.stringify(result));
+          }
+          console.log('WHISPER SUMMARY '+JSON.stringify({completed:results.length,exact:results.filter(r=>r.exact).length,maximumAudioSeconds:audioSeconds}));
+          JS
