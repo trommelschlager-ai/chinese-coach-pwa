@@ -1,0 +1,67 @@
+name: Panda V5 one long mobile-shaped live verification
+on:
+  push:
+    branches: [experiment/panda-iat-websocket-v4-dec13]
+    paths: ['.github/workflows/panda-v5-long-live-dec29.yml']
+permissions:
+  contents: read
+concurrency:
+  group: panda-v5-live-verification
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    environment: panda-iat-test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: One real 12-second quiet Chinese turn through the deployed Worker, no retries
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/panda-ws --no-save --package-lock=false --ignore-scripts ws@8.18.3
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import WebSocket from '/tmp/panda-ws/node_modules/ws/wrapper.mjs';
+          import {execFileSync} from 'node:child_process';
+          import {setTimeout as sleep} from 'node:timers/promises';
+          const base='https://panda-chat-iat-stream-pilot.anton-tuchinn.workers.dev',key=process.env.OWNER_ACCESS_CODE;
+          assert.ok(key&&key.length>=32,'Missing existing owner configuration');
+          const health=await fetch(base+'/health').then(r=>r.json());assert.equal(health.speechVersion,'v5-long-turn');
+          async function remaining(){const r=await fetch(base+'/api/status',{headers:{Authorization:'Bearer '+key}});assert.ok(r.ok);return (await r.json()).remaining}
+          const before=await remaining();if(before!==3){console.log('No live request: expected bounded quota 3; remaining '+before);process.exit(0);}
+          const files=['assets/panda-hsk2-my-day-voice-20261120/day02.mp3','assets/panda-hsk2-my-day-voice-20261120/day08.mp3','assets/hsk2-lesson10-voice/l10_05.mp3'];
+          const clips=files.map(f=>execFileSync('ffmpeg',['-nostdin','-loglevel','error','-i',f,'-ar','16000','-ac','1','-f','s16le','pipe:1']));
+          const concatenated=Buffer.concat([Buffer.alloc(8000),clips[0],Buffer.alloc(54400),clips[1],Buffer.alloc(57600),clips[2],Buffer.alloc(8000)]);
+          assert.ok(concatenated.length<=384000,'Fixture too long; quota not used');
+          const audio=Buffer.concat([concatenated,Buffer.alloc(384000-concatenated.length)]);
+          const rms=buf=>Math.sqrt(Array.from({length:buf.length/2},(_,i)=>(buf.readInt16LE(i*2)/32768)**2).reduce((a,b)=>a+b,0)/(buf.length/2));
+          const gain=.00739/rms(audio);for(let i=0;i<audio.length;i+=2)audio.writeInt16LE(Math.max(-32768,Math.min(32767,Math.round(audio.readInt16LE(i)*gain))),i);
+          const expected='我早上刷牙我早上不吃早饭我喜欢和你聊天';
+          const norm=x=>String(x??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+          const ws=new WebSocket(base.replace('https:','wss:')+'/api/owner-ws',{origin:base});
+          let readyOK,readyFail,finalOK,finalFail,endedAt,sent=0,settled=false;
+          const ready=new Promise((r,j)=>{readyOK=r;readyFail=j});ready.catch(()=>{});
+          const final=new Promise((r,j)=>{finalOK=r;finalFail=j});final.catch(()=>{});
+          const fail=code=>{if(settled)return;readyFail(Error(code));finalFail(Error(code));};
+          ws.on('open',()=>ws.send(JSON.stringify({type:'start',consent:true,code:key})));
+          ws.on('message',raw=>{try{const m=JSON.parse(raw.toString());if(m.type==='ready')readyOK();else if(m.type==='result'){settled=true;finalOK(m)}else if(m.type==='error')fail(m.code||'ERROR')}catch{fail('PROTOCOL')}});
+          ws.on('error',()=>fail('WS_ERROR'));ws.on('close',code=>fail('WS_CLOSED_'+code));
+          const timer=setTimeout(()=>{fail('TIMEOUT');ws.close()},38000);
+          try{
+            await ready;const start=performance.now();
+            for(let i=0;i<audio.length;i+=4096){const due=start+(i/32)-performance.now();if(due>0)await sleep(due);if(ws.readyState!==WebSocket.OPEN)throw Error('WS_NOT_OPEN');const frame=audio.subarray(i,i+4096);ws.send(frame);sent+=frame.length;}
+            const remainingTime=start+12000-performance.now();if(remainingTime>0)await sleep(remainingTime);
+            endedAt=performance.now();ws.send('end');
+            const r=await final;const after=await remaining();
+            const row={text:r.text,expected,exact:norm(r.text)===expected,recordingSeconds:12,bytes:sent,rms:rms(audio),afterEndMs:Math.round(performance.now()-endedAt),remaining:after};
+            console.log('PANDA_V5_LIVE '+JSON.stringify(row));assert.equal(sent,384000);assert.equal(after,before-1);assert.ok(row.exact,'Long recognition mismatch');
+          }catch(e){console.log('PANDA_V5_LIVE_FAILURE '+JSON.stringify({error:e.message,bytes:sent,remaining:await remaining()}));throw Error('Long live test did not pass');}
+          finally{clearTimeout(timer);ws.close();}
+          JS
