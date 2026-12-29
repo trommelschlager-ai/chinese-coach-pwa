@@ -229,3 +229,39 @@ jobs:
           assert.equal(await remaining(),before-1);
           console.log('LIVE CANDIDATES: '+JSON.stringify({primary:result.text,alternatives:result.alternatives,afterEndMs:Math.round(performance.now()-endedAt),before,remaining:before-1}));
           JS
+
+      - name: Two approved course-only Whisper binding checks
+        if: contains(github.event.head_commit.message, 'Context pilot whisper binding benchmark')
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          const key=process.env.OWNER_ACCESS_CODE,base='https://panda-chat-iat-stream-pilot.anton-tuchinn.workers.dev';
+          const status=async()=>{const r=await fetch(base+'/api/whisper-benchmark-status',{headers:{Authorization:'Bearer '+key}});assert.ok(r.ok);return (await r.json()).remaining};
+          const blocked=await fetch(base+'/api/whisper-benchmark-status');assert.equal(blocked.status,403);
+          const before=await status();if(before!==2){console.log('WHISPER CHECK skipped, remaining '+before);process.exit(0)}
+          const pcm=id=>execFileSync('ffmpeg',['-nostdin','-loglevel','error','-i','../../assets/panda-hsk2-my-day-voice-20261120/'+id+'.mp3','-ar','16000','-ac','1','-f','s16le','pipe:1']);
+          const tests=[
+            {name:'short',clip:pcm('day02'),expected:'我早上刷牙。'},
+            {name:'long-negative',clip:Buffer.concat([pcm('day08'),Buffer.alloc(16000),pcm('day06'),Buffer.alloc(16000),pcm('day07')]),expected:'我早上不吃早饭。我九点去上班。我晚上十一点睡觉。'}
+          ];
+          assert.ok(tests.reduce((n,t)=>n+t.clip.length/32000,0)<15);
+          const norm=s=>String(s).normalize('NFKC').replace(/[\p{P}\s]/gu,'').replace(/飯/g,'饭').replace(/點/g,'点').replace(/覺/g,'觉');
+          const results=[];
+          let i=0;
+          for(const t of tests){
+            const start=performance.now();
+            const r=await fetch(base+'/api/whisper-benchmark',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/octet-stream','X-Panda-Consent':'yes'},body:t.clip,signal:AbortSignal.timeout(30000)});
+            const o=await r.json();
+            if(!r.ok){console.log('WHISPER BINDING BLOCKED '+JSON.stringify({case:t.name,http:r.status,error:o.error,remaining:o.remaining}));process.exitCode=1;break}
+            assert.equal(typeof o.text,'string');assert.equal(o.remaining,1-i);
+            assert.equal(await status(),1-i);i++;
+            const result={case:t.name,expected:t.expected,recognized:o.text,exact:norm(o.text)===norm(t.expected),roundTripMs:Math.round(performance.now()-start),modelMs:o.modelMs};
+            results.push(result);console.log('WHISPER BINDING BENCH '+JSON.stringify(result));
+          }
+          console.log('WHISPER BINDING SUMMARY '+JSON.stringify({completed:results.length,exact:results.filter(r=>r.exact).length}));
+          JS
