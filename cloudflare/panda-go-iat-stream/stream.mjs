@@ -28,18 +28,19 @@ export async function* pcmFrames(body,signal){
   if(used)yield frame.subarray(0,used);
  }finally{signal?.removeEventListener('abort',cancel);cancel();reader.releaseLock();}
 }
-export async function streamToVendor(req,env,{open,collect,interval=40,now=()=>performance.now()}){
+export async function streamToVendor(req,env,{open,collect,interval=40,now=()=>performance.now(),diagnostics=null}){
  if(!req.body)throw Error('AUDIO_TOO_SHORT_OR_QUIET');
  const controller=new AbortController(),signal=controller.signal;
  const abort=()=>controller.abort(Error('CANCELLED'));
  req.signal.addEventListener('abort',abort,{once:true});if(req.signal.aborted)abort();
  const timeout=setTimeout(()=>controller.abort(Error('VENDOR_TIMEOUT')),30000);
+ const start=now(),mark=key=>{if(diagnostics)diagnostics[key]=Math.round(now()-start)};if(diagnostics)diagnostics.vendorBytes=0;
  const iter=pcmFrames(req.body,signal);let ws;
  try{
   // Start the vendor connection and the first read at the same time.
   const [,first]=await Promise.all([open(signal).then(socket=>{
    if(signal.aborted){if(socket)try{socket.close(1000,'cancelled')}catch{}throw signal.reason;}
-   ws=socket;
+   ws=socket;mark('vendorConnectedMs');
   }),iter.next()]);
   if(!ws)throw Error('VENDOR_CONNECTION');if(first.done)throw Error('AUDIO_TOO_SHORT_OR_QUIET');
   const chunks=new Map();let eos=false;
@@ -52,7 +53,7 @@ export async function streamToVendor(req,env,{open,collect,interval=40,now=()=>p
      if(typeof e.data!=='string'||e.data.length>128000)throw Error('VENDOR_RESPONSE');
      const m=JSON.parse(e.data);if(m.code!==0)throw Error('VENDOR_REJECTED');
      collect(chunks,m.data?.result);
-     if(m.data?.status===2){if(!eos)throw Error('VENDOR_EARLY_END');resolve([...chunks].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('').trim().slice(0,500));}
+     if(m.data?.status===2){if(!eos)throw Error('VENDOR_EARLY_END');mark('vendorFinalMs');resolve([...chunks].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('').trim().slice(0,500));}
     }catch(err){reject(err);}
    });
   });
@@ -66,9 +67,9 @@ export async function streamToVendor(req,env,{open,collect,interval=40,now=()=>p
     const remaining=nextAt-now();if(remaining>0)await sleep(remaining,signal);
     const message={data:{status:index===0?0:1,format:FORMAT,encoding:'raw',audio:encode(row.value)}};
     if(index===0)Object.assign(message,{common:{app_id:env.PANDA_IAT_APP_ID},business:{language:'zh_cn',domain:'iat',accent:'mandarin',dwa:'wpgs',vad_eos:10000}});
-    ws.send(JSON.stringify(message));nextAt=now()+interval;index++;row=await iter.next();
+    if(index===0)mark('vendorFirstFrameMs');ws.send(JSON.stringify(message));if(diagnostics){diagnostics.vendorBytes+=row.value.length;diagnostics.vendorLastFrameMs=Math.round(now()-start)}nextAt=now()+interval;index++;row=await iter.next();
    }
-   eos=true;ws.send(JSON.stringify({data:{status:2,format:FORMAT,encoding:'raw',audio:''}}));
+   eos=true;mark('vendorEndMs');ws.send(JSON.stringify({data:{status:2,format:FORMAT,encoding:'raw',audio:''}}));
   };
   const [,text]=await Promise.all([transmit(),result]);return text;
  }finally{

@@ -71,7 +71,7 @@ export class ChatQuota{
  }}
 async function route(req,env){
  const u=new URL(req.url);
- if(u.pathname==='/health'&&req.method==='GET')return json({pilot:'panda-chat-iat-v1',configured:ready(env),speechVersion:'v5-long-turn'});
+ if(u.pathname==='/health'&&req.method==='GET')return json({pilot:'panda-chat-iat-v1',configured:ready(env),speechVersion:'v6-diagnostics'});
  if(u.pathname!=='/api/status'&&u.pathname!=='/api/transcribe'&&u.pathname!=='/api/transcribe-stream')return env.ASSETS.fetch(req);
  if(!ready(env))return json({error:'NOT_CONFIGURED'},503);
  if(!(await equal(req.headers.get('Authorization'),'Bearer '+env.OWNER_ACCESS_CODE)))return json({error:'UNAUTHORIZED'},403);
