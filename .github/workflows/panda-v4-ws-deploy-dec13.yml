@@ -181,3 +181,9 @@ jobs:
           try{ws.close()}catch{}
           console.log('LONG DIAG: '+JSON.stringify({before,after:await quota(),sent,expectedBytes:pcm.length,elapsedMs:sendStart?Math.round(performance.now()-sendStart):null,afterEndMs:endedAt?Math.round(performance.now()-endedAt):null,type:result.type,code:result.code||null,exact:String(result.text||'').normalize('NFKC').replace(/[\p{P}\s]/gu,'')==='我早上刷牙'}));
           JS
+
+      - name: Real contextual AI smoke test (no audio)
+        if: contains(github.event.head_commit.message, 'Context pilot smoke')
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: node context-live.mjs

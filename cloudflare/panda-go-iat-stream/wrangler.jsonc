@@ -3,7 +3,27 @@
   "main": "worker.mjs",
   "compatibility_date": "2026-11-26",
   "workers_dev": true,
-  "durable_objects": {"bindings":[{"name":"QUOTA","class_name":"ChatQuota"}]},
-  "migrations":[{"tag":"v1","new_sqlite_classes":["ChatQuota"]}],
-  "assets":{"directory":"./public","binding":"ASSETS"}
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "QUOTA",
+        "class_name": "ChatQuota"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "ChatQuota"
+      ]
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "ai": {
+    "binding": "AI"
+  }
 }

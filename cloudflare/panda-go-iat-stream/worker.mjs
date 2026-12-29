@@ -1,7 +1,8 @@
+import {readContext,generateContext} from './context-turn.mjs';
 import {openVendorSocket} from './vendor-upgrade.mjs';
 import {attachOwnerSocket} from './owner-ws.mjs';
 import {streamToVendor} from './stream.mjs';
-const MAX=256000, CAP=39, enc=new TextEncoder();
+const MAX=256000, CAP=39, CONTEXT_CAP=12, enc=new TextEncoder();
 const host='iat-api-sg.xf-yun.com', path='/v2/iat';
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const b64=a=>btoa(String.fromCharCode(...a));
@@ -66,8 +67,9 @@ export async function readPCM(req){
 export class ChatQuota{
  constructor(state){this.sql=state.storage.sql;this.sql.exec('CREATE TABLE IF NOT EXISTS calls (id INTEGER PRIMARY KEY, used INTEGER NOT NULL)');this.sql.exec('INSERT OR IGNORE INTO calls(id,used) VALUES (1,0)');}
  async fetch(req){
-  if(req.method==='POST'){const row=this.sql.exec('UPDATE calls SET used=used+1 WHERE id=1 AND used<? RETURNING used',CAP).toArray()[0];return row?json({remaining:CAP-row.used}):json({error:'LIMIT'},429);}
-  return json({remaining:CAP-this.sql.exec('SELECT used FROM calls WHERE id=1').one().used});
+  const cap=new URL(req.url).pathname.startsWith('/context-')?CONTEXT_CAP:CAP;
+  if(req.method==='POST'){const row=this.sql.exec('UPDATE calls SET used=used+1 WHERE id=1 AND used<? RETURNING used',cap).toArray()[0];return row?json({remaining:cap-row.used}):json({error:'LIMIT'},429);}
+  return json({remaining:Math.max(0,cap-this.sql.exec('SELECT used FROM calls WHERE id=1').one().used)});
  }}
 async function route(req,env){
  const u=new URL(req.url);
@@ -95,6 +97,21 @@ async function route(req,env){
 const chatOrigin='https://trommelschlager-ai.github.io';
 export default {async fetch(req,env){
  const url=new URL(req.url);
+ if(url.pathname==='/api/context-turn'||url.pathname==='/api/context-status'){
+  if(req.headers.get('Origin')&&req.headers.get('Origin')!==url.origin)return json({error:'ORIGIN'},403);
+  if(!ready(env)||!env.AI?.run)return json({error:'NOT_CONFIGURED'},503);
+  if(!(await equal(req.headers.get('Authorization'),'Bearer '+env.OWNER_ACCESS_CODE)))return json({error:'UNAUTHORIZED'},403);
+  const quota=env.QUOTA.get(env.QUOTA.idFromName('panda-context-owner-v1'));
+  if(url.pathname==='/api/context-status')return req.method==='GET'?quota.fetch('https://quota.internal/context-status'):json({error:'METHOD'},405);
+  if(req.method!=='POST')return json({error:'METHOD'},405);
+  const data=await readContext(req);if(!data)return json({error:'INVALID_TEXT_OR_CONSENT'},400);
+  const r=await quota.fetch('https://quota.internal/context-reserve',{method:'POST'});
+  if(!r.ok)return json({error:r.status===429?'LIMIT':'QUOTA'},r.status===429?429:503);
+  const {remaining}=await r.json();const start=Date.now();
+  try{const answer=await generateContext(env.AI,data);if(!answer)return json({error:'AI_RESPONSE',heard:data.heard,remaining},502);
+   return json({heard:data.heard,...answer,remaining,modelMs:Date.now()-start});
+  }catch{return json({error:'AI_UNAVAILABLE',heard:data.heard,remaining},502);}
+ }
  if(url.pathname==='/api/owner-ws'){
   if(req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'METHOD'},405);
   if(req.headers.get('Origin')!==chatOrigin&&req.headers.get('Origin')!==url.origin)return json({error:'ORIGIN'},403);
