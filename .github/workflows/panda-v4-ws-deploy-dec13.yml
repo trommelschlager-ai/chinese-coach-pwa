@@ -278,7 +278,7 @@ jobs:
           temp=$(mktemp)
           trap 'rm -f "$temp"' EXIT
           printf 'Authorization: Bearer %s\n' "$OWNER_ACCESS_CODE" > "$temp"
-          curl -fsS --max-time 10 "$base/whisper-learner-check.html?v=1" | grep -q 'Whisper Turbo'
+          curl -fsS --max-time 10 "$base/whisper-learner-check?v=1" | grep -q 'Whisper Turbo'
           curl -fsS --max-time 10 "$base/whisper-learner-check.mjs?v=1" | grep -q 'recordCloudPcm'
           status="$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/api/whisper-benchmark-status")"
           test "$status" = 403
