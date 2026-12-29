@@ -16,7 +16,7 @@ export function encodeWav(samples){
  for(let i=0;i<samples.length;i++)v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,samples[i]))*32767),true);
  return buffer;
 }
-export function createSocket(key,{WebSocketImpl=WebSocket}={}){
+export function createSocket(key,{WebSocketImpl=WebSocket,alternatives=false}={}){
  const start=performance.now(),ms=()=>Math.round(performance.now()-start),diagnostics={sentBytes:0,maxQueuedBytes:0,maxBufferedBytes:0};let queuedBytes=0;
  let ws,ack=false,ended=false,closed=false,queue=[],bytes=0,timer,resolveReady,rejectReady,resolve,reject;
  const ready=new Promise((r,j)=>{resolveReady=r;rejectReady=j});ready.catch(()=>{});
@@ -25,9 +25,9 @@ export function createSocket(key,{WebSocketImpl=WebSocket}={}){
  function flush(){if(!ack||closed)return;try{for(const p of queue){if(ws.bufferedAmount>512000)throw Error();ws.send(p);diagnostics.sentBytes+=p.byteLength;diagnostics.maxBufferedBytes=Math.max(diagnostics.maxBufferedBytes,ws.bufferedAmount||0)}queue=[];queuedBytes=0;if(ended)ws.send('end')}catch{fail('VENDOR_CONNECTION')}}
  try{
   ws=new WebSocketImpl(endpoint);timer=setTimeout(()=>fail('TIMEOUT'),38000);
-  ws.onopen=()=>{diagnostics.openMs=ms();try{ws.send(JSON.stringify({type:'start',consent:true,code:key,diagnostics:true}))}catch{fail('VENDOR_CONNECTION')}};
+  ws.onopen=()=>{diagnostics.openMs=ms();try{ws.send(JSON.stringify({type:'start',consent:true,code:key,diagnostics:true,...(alternatives?{alternatives:true}:{})}))}catch{fail('VENDOR_CONNECTION')}};
   ws.onmessage=e=>{if(closed)return;try{const m=JSON.parse(e.data);if(m.type==='ready'&&!ack){ack=true;diagnostics.ackMs=ms();resolveReady();flush()}
-    else if(m.type==='result'&&ended&&ack){closed=true;diagnostics.resultMs=ms();clearTimeout(timer);queue=[];resolve({text:String(m.text||'').trim(),remaining:m.remaining,diagnostics:m.diagnostics});try{ws.close()}catch{}}
+    else if(m.type==='result'&&ended&&ack){closed=true;diagnostics.resultMs=ms();clearTimeout(timer);queue=[];resolve({text:String(m.text||'').trim(),remaining:m.remaining,diagnostics:m.diagnostics,...(alternatives?{alternatives:Array.isArray(m.alternatives)?m.alternatives.filter(x=>typeof x==='string'&&x.length<=320).slice(0,4):[]}:{})});try{ws.close()}catch{}}
     else if(m.type==='error'){diagnostics.server=m.diagnostics;fail(m.code||'VENDOR_CONNECTION')}else fail('PROTOCOL')}catch{fail('PROTOCOL')}};
   ws.onerror=()=>fail('VENDOR_CONNECTION');ws.onclose=()=>fail('VENDOR_CLOSED');
  }catch{fail('VENDOR_CONNECTION')}

@@ -28,7 +28,33 @@ export async function* pcmFrames(body,signal){
   if(used)yield frame.subarray(0,used);
  }finally{signal?.removeEventListener('abort',cancel);cancel();reader.releaseLock();}
 }
-export async function streamToVendor(req,env,{open,collect,interval=40,now=()=>performance.now(),diagnostics=null}){
+// Word alternatives are unconfirmed vendor candidates, not confidence estimates.
+// Keep the primary transcript on the original code path.
+export function collectCandidates(parts,result){
+ if(!result||!Number.isInteger(result.sn)||result.sn<0||result.sn>500||!Array.isArray(result.ws))return;
+ if(result.pgs==='rpl'&&Array.isArray(result.rg)){
+  const [start,end]=result.rg;if(Number.isInteger(start)&&Number.isInteger(end))for(const k of parts.keys())if(k>=start&&k<=end)parts.delete(k);
+ }
+ parts.set(result.sn,result.ws.map(s=>{
+  const cw=Array.isArray(s?.cw)?s.cw:[];
+  const top=typeof cw[0]?.w==='string'?cw[0].w:'';
+  return [top,...new Set(cw.slice(1,5).map(c=>c?.w).filter(w=>typeof w==='string'&&w.length>0&&w.length<=320&&w!==top))];
+ }));
+}
+export function finalCandidates(parts,primary){
+ const slots=[...parts].sort((a,b)=>a[0]-b[0]).flatMap(x=>x[1]);
+ const top=slots.map(s=>s[0]);const normalized=s=>s.join('').trim().slice(0,500);
+ if(normalized(top)!==primary||!primary)return [];
+ const out=new Set();
+ // Change only one vendor word slot at a time. Never claim whole-sentence confidence.
+ for(let rank=1;rank<5&&out.size<4;rank++)for(let i=0;i<slots.length&&out.size<4;i++){
+  if(slots[i][rank]===undefined)continue;
+  const variant=top.slice();variant[i]=slots[i][rank];const text=normalized(variant);
+  if(text&&text!==primary&&text.length<=320)out.add(text);
+ }
+ return [...out];
+}
+export async function streamToVendor(req,env,{open,collect,interval=40,now=()=>performance.now(),diagnostics=null,alternatives=false}){
  if(!req.body)throw Error('AUDIO_TOO_SHORT_OR_QUIET');
  const controller=new AbortController(),signal=controller.signal;
  const abort=()=>controller.abort(Error('CANCELLED'));
@@ -43,7 +69,7 @@ export async function streamToVendor(req,env,{open,collect,interval=40,now=()=>p
    ws=socket;mark('vendorConnectedMs');
   }),iter.next()]);
   if(!ws)throw Error('VENDOR_CONNECTION');if(first.done)throw Error('AUDIO_TOO_SHORT_OR_QUIET');
-  const chunks=new Map();let eos=false;
+  const chunks=new Map(),candidates=new Map();let eos=false;
   const result=new Promise((resolve,reject)=>{
    signal.addEventListener('abort',()=>reject(signal.reason),{once:true});
    ws.addEventListener('close',()=>reject(Error('VENDOR_CLOSED')));
@@ -52,8 +78,8 @@ export async function streamToVendor(req,env,{open,collect,interval=40,now=()=>p
     try{
      if(typeof e.data!=='string'||e.data.length>128000)throw Error('VENDOR_RESPONSE');
      const m=JSON.parse(e.data);if(m.code!==0)throw Error('VENDOR_REJECTED');
-     collect(chunks,m.data?.result);
-     if(m.data?.status===2){if(!eos)throw Error('VENDOR_EARLY_END');mark('vendorFinalMs');resolve([...chunks].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('').trim().slice(0,500));}
+     collect(chunks,m.data?.result);if(alternatives)collectCandidates(candidates,m.data?.result);
+     if(m.data?.status===2){if(!eos)throw Error('VENDOR_EARLY_END');mark('vendorFinalMs');const text=[...chunks].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('').trim().slice(0,500);resolve(alternatives?{text,alternatives:finalCandidates(candidates,text)}:text);}
     }catch(err){reject(err);}
    });
   });
@@ -66,7 +92,7 @@ export async function streamToVendor(req,env,{open,collect,interval=40,now=()=>p
     if(signal.aborted)throw signal.reason;
     const remaining=nextAt-now();if(remaining>0)await sleep(remaining,signal);
     const message={data:{status:index===0?0:1,format:FORMAT,encoding:'raw',audio:encode(row.value)}};
-    if(index===0)Object.assign(message,{common:{app_id:env.PANDA_IAT_APP_ID},business:{language:'zh_cn',domain:'iat',accent:'mandarin',dwa:'wpgs',vad_eos:10000}});
+    if(index===0)Object.assign(message,{common:{app_id:env.PANDA_IAT_APP_ID},business:{language:'zh_cn',domain:'iat',accent:'mandarin',dwa:'wpgs',vad_eos:10000,...(alternatives?{wbest:3}:{})}});
     if(index===0)mark('vendorFirstFrameMs');ws.send(JSON.stringify(message));if(diagnostics){diagnostics.vendorBytes+=row.value.length;diagnostics.vendorLastFrameMs=Math.round(now()-start)}nextAt=now()+interval;index++;row=await iter.next();
    }
    eos=true;mark('vendorEndMs');ws.send(JSON.stringify({data:{status:2,format:FORMAT,encoding:'raw',audio:''}}));
