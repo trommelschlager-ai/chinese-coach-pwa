@@ -2,7 +2,7 @@ import {readContext,generateContext} from './context-turn.mjs';
 import {openVendorSocket} from './vendor-upgrade.mjs';
 import {attachOwnerSocket} from './owner-ws.mjs';
 import {streamToVendor} from './stream.mjs';
-const MAX=256000, CAP=40, CONTEXT_CAP=12, WHISPER_CAP=2, enc=new TextEncoder();
+const MAX=256000, CAP=40, CONTEXT_CAP=12, WHISPER_CAP=4, enc=new TextEncoder();
 const host='iat-api-sg.xf-yun.com', path='/v2/iat';
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const b64=a=>btoa(String.fromCharCode(...a));
@@ -53,12 +53,12 @@ async function recognize(env,pcm){
   }catch{finish(Error('VENDOR_CONNECTION'));}})();
  });
 }
-export async function readPCM(req){
+export async function readPCM(req,max=MAX){
  const declared=req.headers.get('content-length');
- if(declared!==null&&(!/^\d+$/.test(declared)||Number(declared)>MAX))return null;
+ if(declared!==null&&(!/^\d+$/.test(declared)||Number(declared)>max))return null;
  if(!req.body)return null;
- const rd=req.body.getReader(),pcm=new Uint8Array(MAX);let n=0;
- try{for(;;){const {done,value}=await rd.read();if(done)break;if(n+value.length>MAX){await rd.cancel();return null;}pcm.set(value,n);n+=value.length;}}
+ const rd=req.body.getReader(),pcm=new Uint8Array(max);let n=0;
+ try{for(;;){const {done,value}=await rd.read();if(done)break;if(n+value.length>max){await rd.cancel();return null;}pcm.set(value,n);n+=value.length;}}
  catch{return null;}
  if(n<6400||n%2)return null;
  const dv=new DataView(pcm.buffer);let voiced=0;for(let i=0;i<n;i+=2)if(Math.abs(dv.getInt16(i,true))>=180)voiced++;
@@ -106,7 +106,7 @@ export default {async fetch(req,env){
   if(url.pathname.endsWith('-status'))return req.method==='GET'?quota.fetch('https://quota.internal/whisper-status'):json({error:'METHOD'},405);
   if(req.method!=='POST')return json({error:'METHOD'},405);
   if(req.headers.get('Content-Type')!=='application/octet-stream'||req.headers.get('X-Panda-Consent')!=='yes')return json({error:'CONSENT_OR_FORMAT'},400);
-  const pcm=await readPCM(req);if(!pcm)return json({error:'AUDIO_TOO_SHORT_OR_QUIET'},400);
+  const pcm=await readPCM(req,512000);if(!pcm)return json({error:'AUDIO_TOO_SHORT_OR_QUIET'},400);
   const reserved=await quota.fetch('https://quota.internal/whisper-reserve',{method:'POST'});
   if(!reserved.ok)return json({error:reserved.status===429?'LIMIT':'QUOTA'},reserved.status===429?429:503);
   const {remaining}=await reserved.json(),start=Date.now();

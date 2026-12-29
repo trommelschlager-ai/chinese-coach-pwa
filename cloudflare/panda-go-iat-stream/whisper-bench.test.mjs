@@ -23,3 +23,8 @@ test('bounded existing audio goes through AI binding once, with WAV and unprompt
 });
 test('separate benchmark quota exhausted refuses inference',async()=>{const {submit,stats}=fixture(true);assert.equal((await submit()).status,429);assert.equal(stats().calls,0)});
 test('missing model response does not fabricate a transcript',async()=>{const {submit}=fixture(false,{text:' '});assert.equal((await submit()).status,502)});
+
+test('Whisper learner benchmark accepts 12 seconds but rejects beyond 16 seconds; prior iFLYTEK length unchanged',async()=>{
+ const {submit,stats}=fixture();const r=await submit(new Uint8Array(384000).fill(12));assert.equal(r.status,200);assert.equal(stats().calls,1);
+ assert.equal((await submit(new Uint8Array(512002).fill(12))).status,400);assert.equal(stats().calls,1);
+});

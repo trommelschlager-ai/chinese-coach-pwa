@@ -265,3 +265,21 @@ jobs:
           }
           console.log('WHISPER BINDING SUMMARY '+JSON.stringify({completed:results.length,exact:results.filter(r=>r.exact).length}));
           JS
+
+      - name: Verify owner Whisper learner page without inference
+        if: contains(github.event.head_commit.message, 'Context pilot whisper learner preview')
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          set -euo pipefail
+          node --check public/whisper-learner-check.mjs
+          base=https://panda-chat-iat-stream-pilot.anton-tuchinn.workers.dev
+          umask 077
+          temp=$(mktemp)
+          trap 'rm -f "$temp"' EXIT
+          printf 'Authorization: Bearer %s\n' "$OWNER_ACCESS_CODE" > "$temp"
+          curl -fsS --max-time 10 "$base/whisper-learner-check.html?v=1" | grep -q 'Whisper Turbo'
+          curl -fsS --max-time 10 "$base/whisper-learner-check.mjs?v=1" | grep -q 'recordCloudPcm'
+          status="$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/api/whisper-benchmark-status")"
+          test "$status" = 403
+          curl -fsS --max-time 10 --header "@$temp" "$base/api/whisper-benchmark-status" | node -e 'let data="";process.stdin.on("data",x=>data+=x);process.stdin.on("end",()=>{const j=JSON.parse(data);if(j.remaining!==2)process.exit(1);console.log("Whisper owner-only route verified: 2 learner attempts remaining")})'
