@@ -38,3 +38,13 @@ test('context quota exhausted does not call model or speech provider',async()=>{
  const r=await send({question:'你好吗？',heard:'你好',history:[]});
  assert.equal(r.status,429);assert.equal(stats().modelCalls,0);
 });
+test('latest heard utterance is always a separate final user message, not mixed into history',async()=>{
+ const {send,stats}=setup();
+ await send({question:'你是说你刷牙了吗？',heard:'对，我刷牙了。',history:[{role:'assistant',text:'你早上做了什么？'},{role:'user',text:'我傻呀。'}]});
+ const msgs=stats().modelInput.messages;
+ assert.equal(msgs.at(-1).role,'user');
+ assert.ok(msgs.at(-1).content.includes('我刷牙了'));
+ assert.ok(!msgs.at(-1).content.includes('我傻呀'));
+ assert.equal(msgs.at(-2).role,'assistant');
+ assert.equal(msgs.at(-2).content,'你是说你刷牙了吗？');
+});
