@@ -1,0 +1,85 @@
+name: Panda iFLYTEK quiet long utterance audit Dec29
+on:
+  push:
+    branches: [experiment/panda-iat-short-form]
+    paths: ['.github/workflows/panda-iat-quiet-audit-dec29.yml']
+permissions:
+  contents: read
+concurrency:
+  group: panda-iat-quiet-audit-dec29
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: panda-iat-test
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e2759769324c43f83623c2121852b44694d9cbeb
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install decoder
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Direct iFLYTEK diagnostics (at most three requests; approved course audio only)
+        env:
+          PANDA_IAT_APP_ID: ${{ secrets.PANDA_IAT_APP_ID }}
+          PANDA_IAT_API_KEY: ${{ secrets.PANDA_IAT_API_KEY }}
+          PANDA_IAT_API_SECRET: ${{ secrets.PANDA_IAT_API_SECRET }}
+        run: |
+          node --input-type=module <<'JS'
+          import {createHmac} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          import {setTimeout as sleep} from 'node:timers/promises';
+          import assert from 'node:assert/strict';
+          const {PANDA_IAT_APP_ID:app,PANDA_IAT_API_KEY:key,PANDA_IAT_API_SECRET:secret}=process.env;
+          assert.ok(app&&key&&secret,'Missing existing authorized IAT configuration');
+          const host='iat-api-sg.xf-yun.com',path='/v2/iat';
+          function signed(){
+            const date=new Date().toUTCString();
+            const sig=createHmac('sha256',secret).update('host: '+host+'\ndate: '+date+'\nGET '+path+' HTTP/1.1').digest('base64');
+            const auth=Buffer.from('api_key="'+key+'", algorithm="hmac-sha256", headers="host date request-line", signature="'+sig+'"').toString('base64');
+            return 'wss://'+host+path+'?'+new URLSearchParams({authorization:auth,date,host});
+          }
+          const decode=file=>execFileSync('ffmpeg',['-nostdin','-loglevel','error','-i',file,'-ar','16000','-ac','1','-f','s16le','pipe:1']);
+          const a=decode('assets/panda-hsk2-my-day-voice-20261120/day02.mp3'),b=decode('assets/panda-hsk2-my-day-voice-20261120/day08.mp3');
+          const parts=[Buffer.alloc(8000), a, Buffer.alloc(51200), b, Buffer.alloc(3200)];
+          const src=Buffer.concat(parts);assert.ok(src.length<=256000,'Fixture exceeds eight seconds; no requests sent');
+          const original=Buffer.concat([src,Buffer.alloc(256000-src.length)]);
+          const expected='我早上刷牙我早上不吃早饭';
+          const rms=buf=>Math.sqrt(Array.from({length:buf.length/2},(_,i)=>(buf.readInt16LE(i*2)/32768)**2).reduce((x,y)=>x+y,0)/(buf.length/2));
+          const peak=buf=>Array.from({length:buf.length/2},(_,i)=>Math.abs(buf.readInt16LE(i*2)/32768)).reduce((x,y)=>Math.max(x,y),0);
+          const scaled=(buf,gain)=>{const out=Buffer.alloc(buf.length);for(let i=0;i<buf.length;i+=2)out.writeInt16LE(Math.max(-32768,Math.min(32767,Math.round(buf.readInt16LE(i)*gain))),i);return out;};
+          const quiet=scaled(original,.00739/rms(original)),boost=scaled(quiet,Math.min(4.7,.65/peak(quiet)));
+          const norm=x=>String(x??'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+          async function measure(audio){
+            const start=performance.now(), ws=new WebSocket(signed()), parts=new Map();
+            let sent=0,finalAt=null,eosAt=null,vendorCode=null,closeCode=null,openedAt=null,early=false;
+            let openOK,openFail,finalOK,finalFail;
+            const opened=new Promise((r,j)=>{openOK=r;openFail=j}),final=new Promise((r,j)=>{finalOK=r;finalFail=j});opened.catch(()=>{});final.catch(()=>{});
+            const fail=code=>{openFail(Error(code));finalFail(Error(code));};
+            ws.addEventListener('open',()=>{openedAt=performance.now();openOK()});
+            ws.addEventListener('error',()=>fail('WS_ERROR'));
+            ws.addEventListener('close',e=>{closeCode=e.code;fail('WS_CLOSED')});
+            ws.addEventListener('message',e=>{try{const m=JSON.parse(e.data);if(m.code!==0){vendorCode=m.code;fail('VENDOR_REJECTED');return}
+              const x=m.data?.result;if(x&&Number.isInteger(x.sn)&&Array.isArray(x.ws)){if(x.pgs==='rpl'&&Array.isArray(x.rg))for(const k of parts.keys())if(k>=x.rg[0]&&k<=x.rg[1])parts.delete(k);parts.set(x.sn,x.ws.map(s=>s.cw?.[0]?.w||'').join(''))}
+              if(m.data?.status===2){finalAt=performance.now();early=eosAt===null;finalOK([...parts].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(''))}
+            }catch{fail('INVALID_RESPONSE')}});
+            const timer=setTimeout(()=>{fail('TIMEOUT');try{ws.close()}catch{}},20000);
+            let text='',error=null;try{await opened;
+              for(let i=0;i<audio.length;i+=1280){if(finalAt!==null)break;if(ws.readyState!==WebSocket.OPEN)throw Error('WS_NOT_OPEN');
+                const frame=audio.subarray(i,i+1280);const m={data:{status:i===0?0:1,format:'audio/L16;rate=16000',encoding:'raw',audio:frame.toString('base64')}};
+                if(i===0)Object.assign(m,{common:{app_id:app},business:{language:'zh_cn',domain:'iat',accent:'mandarin',dwa:'wpgs',vad_eos:10000}});
+                ws.send(JSON.stringify(m));sent+=frame.length;await sleep(40);
+              }
+              if(finalAt===null){eosAt=performance.now();ws.send(JSON.stringify({data:{status:2}}));}text=await final;
+            }catch(e){error=e.message}
+            finally{clearTimeout(timer);try{ws.close()}catch{}}
+            return {text,exact:norm(text)===expected,error,vendorCode,closeCode,early,sent:sent,expectedBytes:audio.length,connectMs:openedAt===null?null:Math.round(openedAt-start),postEOSms:finalAt&&eosAt?Math.round(finalAt-eosAt):null};
+          }
+          const results=[];
+          for(const [name,audio] of [['original',original],['quiet',quiet],['gain',boost]]){const r=await measure(audio);const row={name,duration:audio.length/32000,rms:rms(audio),peak:peak(audio),...r};results.push(row);console.log('PANDA_RESULT '+JSON.stringify(row));}
+          console.log('PANDA_SUMMARY '+JSON.stringify({attempts:results.length,exact:results.filter(r=>r.exact).length,allDelivered:results.every(r=>r.sent===r.expectedBytes)}));
+          JS
