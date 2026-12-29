@@ -45,3 +45,8 @@ test('only exact course origin can preflight and only authorized status is reada
  const unauthorized=await w.fetch(req('/api/status',{headers:{origin}}),cfg);
  assert.equal(unauthorized.status,403);assert.equal(unauthorized.headers.get('Access-Control-Allow-Origin'),origin);
 });
+test('standalone worker page can connect same-origin while other origins cannot',async()=>{
+ const base={Upgrade:'websocket'};
+ assert.equal((await w.fetch(req('/api/owner-ws',{headers:{...base,Origin:'https://example.com'}}),{})).status,503);
+ assert.equal((await w.fetch(req('/api/owner-ws',{headers:{...base,Origin:'https://malicious.example'}}),{})).status,403);
+});

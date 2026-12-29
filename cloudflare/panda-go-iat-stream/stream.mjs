@@ -1,4 +1,4 @@
-const FORMAT='audio/L16;rate=16000',FRAME=1280,MAX=256000;
+const FORMAT='audio/L16;rate=16000',FRAME=1280,MAX=512000;
 const encode=bytes=>btoa(String.fromCharCode(...bytes));
 function sleep(ms,signal){
  if(signal.aborted)return Promise.reject(signal.reason);
@@ -33,7 +33,7 @@ export async function streamToVendor(req,env,{open,collect,interval=40,now=()=>p
  const controller=new AbortController(),signal=controller.signal;
  const abort=()=>controller.abort(Error('CANCELLED'));
  req.signal.addEventListener('abort',abort,{once:true});if(req.signal.aborted)abort();
- const timeout=setTimeout(()=>controller.abort(Error('VENDOR_TIMEOUT')),15000);
+ const timeout=setTimeout(()=>controller.abort(Error('VENDOR_TIMEOUT')),30000);
  const iter=pcmFrames(req.body,signal);let ws;
  try{
   // Start the vendor connection and the first read at the same time.

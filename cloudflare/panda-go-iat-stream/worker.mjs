@@ -1,6 +1,7 @@
+import {openVendorSocket} from './vendor-upgrade.mjs';
 import {attachOwnerSocket} from './owner-ws.mjs';
 import {streamToVendor} from './stream.mjs';
-const MAX=256000, CAP=34, enc=new TextEncoder();
+const MAX=256000, CAP=38, enc=new TextEncoder();
 const host='iat-api-sg.xf-yun.com', path='/v2/iat';
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const b64=a=>btoa(String.fromCharCode(...a));
@@ -25,8 +26,7 @@ async function signed(env){
  return 'https://'+host+path+'?'+new URLSearchParams({authorization:b64(enc.encode(credentials)),date,host});
 }
 async function recognize(env,pcm){
- const upstream=await fetch(await signed(env),{headers:{Upgrade:'websocket'},redirect:'manual',signal:AbortSignal.timeout(8000)});
- const ws=upstream.webSocket;if(!ws)throw Error('VENDOR_CONNECTION');
+ const ws=await openVendorSocket(await signed(env));if(!ws)throw Error('VENDOR_CONNECTION');
  return new Promise((resolve,reject)=>{
   const parts=new Map();let finished=false,timer;
   const finish=(err,text)=>{if(finished)return;finished=true;clearTimeout(timer);try{ws.close(1000,'done')}catch{};if(err)reject(err);else resolve(text)};
@@ -71,7 +71,7 @@ export class ChatQuota{
  }}
 async function route(req,env){
  const u=new URL(req.url);
- if(u.pathname==='/health'&&req.method==='GET')return json({pilot:'panda-chat-iat-v1',configured:ready(env)});
+ if(u.pathname==='/health'&&req.method==='GET')return json({pilot:'panda-chat-iat-v1',configured:ready(env),speechVersion:'v5-long-turn'});
  if(u.pathname!=='/api/status'&&u.pathname!=='/api/transcribe'&&u.pathname!=='/api/transcribe-stream')return env.ASSETS.fetch(req);
  if(!ready(env))return json({error:'NOT_CONFIGURED'},503);
  if(!(await equal(req.headers.get('Authorization'),'Bearer '+env.OWNER_ACCESS_CODE)))return json({error:'UNAUTHORIZED'},403);
@@ -86,8 +86,7 @@ async function route(req,env){
  const {remaining}=await reserve.json();
  try{
   const text=streaming?await streamToVendor(req,env,{collect,open:async signal=>{
-   const r=await fetch(await signed(env),{headers:{Upgrade:'websocket'},redirect:'manual',signal:AbortSignal.any([signal,AbortSignal.timeout(8000)])});
-   return r.webSocket;
+   return openVendorSocket(await signed(env),signal);
   }}):await recognize(env,pcm);
   return json({text,remaining,engine:'iflytek'});
  }
@@ -98,7 +97,7 @@ export default {async fetch(req,env){
  const url=new URL(req.url);
  if(url.pathname==='/api/owner-ws'){
   if(req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'METHOD'},405);
-  if(req.headers.get('Origin')!==chatOrigin)return json({error:'ORIGIN'},403);
+  if(req.headers.get('Origin')!==chatOrigin&&req.headers.get('Origin')!==url.origin)return json({error:'ORIGIN'},403);
   if(!ready(env))return json({error:'NOT_CONFIGURED'},503);
   const pair=new WebSocketPair(),client=pair[0],server=pair[1];
   // Workers compatibility date defaults binary messages to Blob; PCM handler requires ArrayBuffer.
@@ -113,8 +112,7 @@ export default {async fetch(req,env){
     return (await res.json()).remaining;
    },
    open:async signal=>{
-    const r=await fetch(await signed(env),{headers:{Upgrade:'websocket'},redirect:'manual',signal:AbortSignal.any([signal,AbortSignal.timeout(8000)])});
-    return r.webSocket;
+    return openVendorSocket(await signed(env),signal);
    },collect
   });
   return new Response(null,{status:101,webSocket:client});

@@ -6,7 +6,7 @@ export function attachOwnerSocket(socket,env,{authorize,reserve,open,collect,str
  const send=x=>{if(!closed)socket.send(JSON.stringify(x))};
  const cleanup=()=>{if(closed)return;closed=true;clearTimeout(timer);abort.abort();try{controller.error(Error('CANCELLED'))}catch{};try{socket.close(1000,'done')}catch{}};
  const fail=code=>{if(closed)return;try{send({type:'error',code,remaining})}finally{cleanup()}};
- const timer=setTimeout(()=>fail('TIMEOUT'),22000);
+ const timer=setTimeout(()=>fail('TIMEOUT'),38000);
  const run=async()=>{
   try{
    remaining=await reserve();
@@ -52,7 +52,7 @@ export function attachOwnerSocket(socket,env,{authorize,reserve,open,collect,str
   }catch{fail('AUDIO_FORMAT');return}
   if(closed)return;
   total+=bytes.length;
-  if(total>256000){fail('AUDIO_LIMIT');return}
+  if(total>512000){fail('AUDIO_LIMIT');return}
   const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   for(let i=0;i<bytes.length;i+=2)if(Math.abs(view.getInt16(i,true))>=180)voiced++;
   controller.enqueue(bytes);
