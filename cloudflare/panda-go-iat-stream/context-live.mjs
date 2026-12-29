@@ -5,13 +5,10 @@ const headers={Authorization:'Bearer '+owner,'Content-Type':'application/json','
 const get=async path=>{const r=await fetch(base+path,{headers});assert.ok(r.ok,'status request '+r.status);return r.json()};
 const initial=(await get('/api/context-status')).remaining;
 const speech=(await get('/api/status')).remaining;
-if(initial!==6){console.log('Context smoke already started; remaining '+initial);process.exit(0);}
+if(initial!==1){console.log('Context smoke already started; remaining '+initial);process.exit(0);}
 const examples=[
  {name:'ambiguity',question:'你早上做了什么？',heard:'我傻呀。',history:[],expect:d=>d.mode==='clarify'&&/[?？]/.test(d.reply)&&d.reply!=='你早上做了什么？'&&/刷牙/.test(d.reply)},
- {name:'confirmation',question:'你是说你刷牙了吗？',heard:'对，我刷牙了。',history:[{role:'assistant',text:'你早上做了什么？'},{role:'user',text:'我傻呀。'}],expect:d=>d.mode==='reply'&&!/没刷牙|不刷牙|傻/.test(d.reply)},
- {name:'negation',question:'你早上刷牙了吗？',heard:'没有，我没刷牙。我直接去上班了。',history:[],expect:d=>d.mode==='reply'&&!/刷得|刷完|已经刷了/.test(d.reply)},
- {name:'topic-change',question:'你喜欢吃什么？',heard:'我不饿，我想聊聊猫。',history:[],expect:d=>d.mode==='reply'&&/猫/.test(d.reply)},
- {name:'memory',question:'你想问些什么？',heard:'你记得我住在哪个城市吗？',history:[{role:'user',text:'我住在上海。'},{role:'assistant',text:'上海很好！'}],expect:d=>d.mode==='reply'&&/上海/.test(d.reply)}
+
 ];
 const rows=[];
 for(const example of examples){

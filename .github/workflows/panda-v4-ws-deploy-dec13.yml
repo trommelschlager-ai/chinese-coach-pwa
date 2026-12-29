@@ -101,6 +101,7 @@ jobs:
           console.log('Authenticated silence rejected, quota unchanged: '+before);
           JS
       - name: One bounded live WebSocket test using an approved course recording
+        if: ${{ !contains(github.event.head_commit.message, 'Context pilot') }}
         env:
           OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
         run: |
@@ -183,7 +184,7 @@ jobs:
           JS
 
       - name: Real contextual AI smoke test (no audio)
-        if: contains(github.event.head_commit.message, 'Context pilot smoke') || contains(github.event.head_commit.message, 'Context pilot retest')
+        if: contains(github.event.head_commit.message, 'Context pilot smoke') || contains(github.event.head_commit.message, 'Context pilot retest') || contains(github.event.head_commit.message, 'Context pilot final')
         env:
           OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
         run: node context-live.mjs

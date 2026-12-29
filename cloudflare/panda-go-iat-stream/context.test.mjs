@@ -48,3 +48,10 @@ test('latest heard utterance is always a separate final user message, not mixed 
  assert.equal(msgs.at(-2).role,'assistant');
  assert.equal(msgs.at(-2).content,'你是说你刷牙了吗？');
 });
+test('accept a safe structured or marked final answer; never expose reasoning',async()=>{
+ const body={question:'你今天干什么？',heard:'我试着买菜。',history:[]};
+ let f=setup({aiResponse:{response:{mode:'clarify',reply:'你是说你去买菜了吗'}}});
+ let r=await f.send(body);assert.equal(r.status,200);assert.equal((await r.json()).reply,'你是说你去买菜了吗？');
+ f=setup({aiResponse:{choices:[{message:{content:'C|你是说去买菜吗？'}}]}});
+ r=await f.send(body);assert.equal(r.status,200);assert.equal((await r.json()).mode,'clarify');
+});
