@@ -358,3 +358,26 @@ jobs:
           assert.equal(await remaining('/api/status'),oldIat);assert.equal(await remaining('/api/whisper-benchmark-status'),oldWhisper);assert.equal(await remaining('/api/nova-benchmark-status'),oldNova);
           console.log('TOPIC SUMMARY '+JSON.stringify({completed:done,exact,remaining:await remaining(q),oldQuotasUnchanged:true}));
           JS
+
+      - name: Verify the one-recording Whisper comparison page without inference
+        if: contains(github.event.head_commit.message, 'Context pilot topic whisper learner compare')
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          set -euo pipefail
+          node --check public/whisper-context-compare.mjs
+          node --check public/whisper-context-compare-core.mjs
+          base=https://panda-chat-iat-stream-pilot.anton-tuchinn.workers.dev
+          umask 077
+          temp=$(mktemp)
+          trap 'rm -f "$temp"' EXIT
+          printf 'Authorization: Bearer %s\n' "$OWNER_ACCESS_CODE" > "$temp"
+          for attempt in $(seq 1 12); do
+            if curl -fsSL --max-time 10 "$base/whisper-context-compare?v=1" | grep -q 'Одна запись' && curl -fsSL --max-time 10 "$base/whisper-context-compare.mjs?v=1" | grep -q compareWhisper && curl -fsS --max-time 10 --header "@$temp" "$base/api/whisper-context-benchmark-status?probe=$attempt" | node -e 'let s="";process.stdin.on("data",v=>s+=v);process.stdin.on("end",()=>{if(JSON.parse(s).remaining!==2)process.exit(1)})'; then
+              test "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/api/whisper-context-benchmark-status")" = 403
+              echo 'Whisper matched compare preview: 2 owner-only inference calls remaining for one recording'
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1
