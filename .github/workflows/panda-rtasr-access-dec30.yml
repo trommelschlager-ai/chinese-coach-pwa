@@ -1,0 +1,85 @@
+name: Panda Real-time ASR one control
+on:
+  push:
+    branches: [experiment/panda-rtasr-access-dec30]
+    paths: ['.github/workflows/panda-rtasr-access-dec30.yml']
+permissions:
+  contents: read
+jobs:
+  control:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: panda-iat-test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Single brief approved course recording, no deployment
+        env:
+          PANDA_IAT_APP_ID: ${{ secrets.PANDA_IAT_APP_ID }}
+          PANDA_IAT_API_KEY: ${{ secrets.PANDA_IAT_API_KEY }}
+          PANDA_IAT_API_SECRET: ${{ secrets.PANDA_IAT_API_SECRET }}
+        run: |
+          node --input-type=module <<'JS'
+          import {createHmac} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          import {setTimeout as sleep} from 'node:timers/promises';
+          const {PANDA_IAT_APP_ID:app,PANDA_IAT_API_KEY:key,PANDA_IAT_API_SECRET:secret}=process.env;
+          if(!app||!key||!secret){console.log('RTASR_REPORT '+JSON.stringify({outcome:'missing-test-credentials',audioBytes:0}));process.exit(1)}
+          const pcm=execFileSync('ffmpeg',['-nostdin','-loglevel','error','-i','assets/panda-hsk2-my-day-voice-20261120/day02.mp3','-ar','16000','-ac','1','-f','s16le','pipe:1']);
+          if(pcm.length<6400||pcm.length>160000||pcm.length%2){console.log('RTASR_REPORT invalid-control-length');process.exit(1)}
+          const host='ist-api-sg.xf-yun.com',path='/v2/ist',date=new Date().toUTCString();
+          const signature=createHmac('sha256',secret).update('host: '+host+'\ndate: '+date+'\nGET '+path+' HTTP/1.1').digest('base64');
+          const auth=Buffer.from('api_key="'+key+'", algorithm="hmac-sha256", headers="host date request-line", signature="'+signature+'"').toString('base64');
+          const url=new URL('wss://'+host+path);
+          url.search=new URLSearchParams({host,date,authorization:auth}).toString();
+          const socket=new WebSocket(url),chunks=new Map();
+          let bytes=0,end=0,done=false,opened=false,frames=0;
+          const start=performance.now();
+          const report=await new Promise(resolve=>{
+            const finish=(outcome,code=null)=>{
+              if(done)return;done=true;clearTimeout(timer);
+              const raw=Array.from(chunks).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
+              const normalized=s=>s.normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+              const exact=normalized(raw)==='我早上刷牙';
+              try{socket.close()}catch{}
+              resolve({outcome,code,opened,frames,audioBytes:bytes,recordingSeconds:pcm.length/32000,
+                exact,recognized:outcome==='completed'?raw.slice(0,80):null,roundTripMs:Math.round(performance.now()-start),
+                afterAudioMs:end?Math.round(performance.now()-end):null});
+            };
+            const timer=setTimeout(()=>finish('timeout'),18000);
+            socket.addEventListener('open',async()=>{
+              opened=true;
+              try{
+                for(let pos=0;pos<pcm.length&&!done&&socket.readyState===WebSocket.OPEN;pos+=1280){
+                  const chunk=pcm.subarray(pos,pos+1280);
+                  const frame={data:{frame_id:++frames,status:pos===0?0:1,format:'audio/L16;rate=16000',encoding:'raw',audio:chunk.toString('base64')}};
+                  if(pos===0)Object.assign(frame,{common:{app_id:app},business:{language:'zh_cn',accent:'mandarin',domain:'ist_open'}});
+                  socket.send(JSON.stringify(frame));bytes+=chunk.length;await sleep(chunk.length/32);
+                }
+                if(!done&&socket.readyState===WebSocket.OPEN){
+                  end=performance.now();socket.send(JSON.stringify({data:{frame_id:++frames,status:2,format:'audio/L16;rate=16000',encoding:'raw',audio:''}}));
+                }
+              }catch{finish('send-error')}
+            });
+            socket.addEventListener('message',e=>{
+              try{
+                const j=JSON.parse(String(e.data));if(j.code!==0){finish('vendor-rejected',Number.isInteger(j.code)?j.code:null);return}
+                const r=j.data?.result;
+                if(r&&Array.isArray(r.ws)&&Number.isInteger(r.sn)){
+                  if(r.pgs==='rpl'&&Array.isArray(r.rg))for(const n of chunks.keys())if(n>=r.rg[0]&&n<=r.rg[1])chunks.delete(n);
+                  chunks.set(r.sn,r.ws.map(w=>w.cw?.[0]?.w??'').join(''));
+                }
+                if(j.data?.status===2)finish('completed',0);
+              }catch{finish('invalid-vendor-message')}
+            });
+            socket.addEventListener('error',()=>finish('websocket-error'));
+            socket.addEventListener('close',e=>finish('closed',e.code));
+          });
+          console.log('RTASR_REPORT '+JSON.stringify(report));
+          if(report.outcome!=='completed')process.exitCode=1;
+          JS
