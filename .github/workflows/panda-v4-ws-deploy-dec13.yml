@@ -395,3 +395,25 @@ jobs:
         run: |
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
           node integrated-call-live.mjs
+
+      - name: Verify protected integrated call screen without spending audio requests
+        if: contains(github.event.head_commit.message, 'Context pilot integrated call preview')
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          set -euo pipefail
+          node --check public/integrated-call-preview.mjs
+          base=https://panda-chat-iat-stream-pilot.anton-tuchinn.workers.dev
+          umask 077
+          temp=$(mktemp)
+          trap 'rm -f "$temp"' EXIT
+          printf 'Authorization: Bearer %s\n' "$OWNER_ACCESS_CODE" > "$temp"
+          for attempt in $(seq 1 12); do
+            if curl -fsSL --max-time 10 "$base/integrated-call-preview?v=1" | grep -q 'Разговор с Пандой' && curl -fsSL --max-time 10 "$base/integrated-call-preview.mjs?v=1" | grep -q 'X-Panda-Call-Context' && curl -fsS --max-time 10 --header "@$temp" "$base/api/integrated-call-status?probe=$attempt" | node -e 'let s="";process.stdin.on("data",v=>s+=v);process.stdin.on("end",()=>{const j=JSON.parse(s);const fs=require("node:fs");if(j.remaining!==3||!Buffer.from(j.intro.audioBase64,"base64").equals(fs.readFileSync("../../assets/panda-hsk2-my-day-voice-20261120/day03.mp3")))process.exit(1)})'; then
+              test "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/api/integrated-call-status")" = 403
+              echo 'Integrated call preview owner-only: 3 turns remaining; approved intro audio exact'
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1
