@@ -19,3 +19,17 @@ test('integrated call endpoint is owner-only, validates consent and context befo
 test('one protected audio turn returns unchanged transcript, exact approved voice, one reservation',async()=>{
  const {submit,stats}=fixture();const r=await submit();assert.equal(r.status,200);const d=await r.json();assert.equal(d.heard,'我早上不吃早饭。');assert.equal(d.reply,'你几点去上班？');assert.equal(d.voice.zh,d.reply);assert.ok(d.voice.audioBase64.length>1000);assert.deepEqual(stats(),{calls:2,reserved:1});
 });
+
+test('optional Luvvoice is visible only for owner and never called unless opted in',async t=>{
+ const {submit,stats,env}=fixture();
+ Object.assign(env,{PANDA_LUVVOICE_PILOT:'yes',PANDA_LUVVOICE_API_TOKEN:'test-token',PANDA_LUVVOICE_RATE:'-20',PANDA_LUVVOICE_PITCH:'0',PANDA_LUVVOICE_VOLUME:'0'});
+ env.AI.run=async model=>model.includes('whisper')?{text:'我刷牙'}:{response:{mode:'reply',reply:'你刷完牙后会洗脸吗？'}};
+ const audio=Buffer.from([255,251,144,100,...Array(413).fill(0)]).toString('base64');
+ const fetchMock=t.mock.method(globalThis,'fetch',async(url,opts)=>Response.json({success:true,audio_data:audio}));
+ const status=await worker.fetch(new Request(base+'/api/integrated-call-status',{headers:{Authorization:'Bearer '+code}}),env);
+ assert.equal((await status.json()).ttsAvailable,true);
+ const no=await (await submit()).json();assert.equal(no.voice,null);assert.equal(fetchMock.mock.callCount(),0);
+ const bad=await submit({Authorization:'Bearer wrong','X-Panda-TTS-Consent':'yes'});assert.equal(bad.status,403);assert.equal(fetchMock.mock.callCount(),0);
+ const yes=await (await submit({'X-Panda-TTS-Consent':'yes'})).json();
+ assert.equal(yes.heard,'我刷牙');assert.equal(yes.voice.zh,'你刷完牙后会洗脸吗？');assert.equal(yes.voice.origin,'luvvoice-pilot');assert.equal(fetchMock.mock.callCount(),1);
+});

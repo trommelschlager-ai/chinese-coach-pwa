@@ -1,0 +1,9 @@
+# Optional Luvvoice speech output (owner-only staging)
+This is a dormant, offline-verified adapter for the existing integrated-call pilot. It does not activate a subscription, consume Luvvoice credits, or deploy a Worker.
+
+- Official API: https://luvvoice.com/doc (Plus or above; voice-093, Chinese Xiaoxiao). Pricing: https://luvvoice.com/pricing.
+- Existing approved exact recordings always take precedence. New responses are synthesized only when the server switch, a token, explicit voice settings, and per-call consent are present. The input audio and raw transcript are not sent to Luvvoice; only the generated Panda reply is sent. The simulated/tested API cannot establish real latency or timbre.
+- Configure the secret `PANDA_LUVVOICE_API_TOKEN` in the isolated Worker's secure secret storage, never in the browser or source. The explicit switch is `PANDA_LUVVOICE_PILOT=yes`. Set `PANDA_LUVVOICE_RATE`, `PANDA_LUVVOICE_PITCH`, and `PANDA_LUVVOICE_VOLUME` to confirmed values (integer -50…50). The browser showed Xiaoxiao with rate -20, pitch 0, volume 0; these are a test configuration, not a confirmation of the approved master recording.
+- Missing configuration preserves current behavior; a billing/auth error, timeout, unsupported audio, or unknown CDN preserves the text reply. No automatic retries or voice substitutions. No quota increase.
+- Before enabling: verify the current account's voice catalog and terms, compare one generated reply against the approved voice, measure actual API latency, and explicitly authorize enabling only the isolated pilot. Then run a real Android call. The existing nine total voice-turn test cap remains in place until a separate bounded test is authorized.
+- Offline verification: `node --check qa-live.mjs && node --test *.test.mjs`. The Luvvoice tests use local mocked HTTP responses, not a paid API.

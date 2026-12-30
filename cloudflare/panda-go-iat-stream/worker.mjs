@@ -1,3 +1,4 @@
+import {resolveReplyVoice,luvvoicePilotAvailable} from './luvvoice-reply.mjs';
 import {runIntegratedCall} from './integrated-call.mjs';
 import {CALL_VOICE_BANK} from './call-voice-bank.mjs';
 import {readContext,generateContext} from './context-turn.mjs';
@@ -108,7 +109,7 @@ export default {async fetch(req,env){
   if(url.pathname.endsWith('-status')){
    if(req.method!=='GET')return json({error:'METHOD'},405);
    const r=await quota.fetch('https://quota.internal/integrated-status');if(!r.ok)return json({error:'QUOTA'},503);
-   const {remaining}=await r.json();return json({remaining,intro:CALL_VOICE_BANK.find(x=>x.id==='day03')});
+   const {remaining}=await r.json();return json({remaining,intro:CALL_VOICE_BANK.find(x=>x.id==='day03'),ttsAvailable:luvvoicePilotAvailable(env)});
   }
   if(req.method!=='POST')return json({error:'METHOD'},405);
   if(req.headers.get('Content-Type')!=='application/octet-stream'||req.headers.get('X-Panda-Consent')!=='yes')return json({error:'CONSENT_OR_FORMAT'},400);
@@ -122,7 +123,7 @@ export default {async fetch(req,env){
   const reserve=await quota.fetch('https://quota.internal/integrated-reserve',{method:'POST'});
   if(!reserve.ok)return json({error:reserve.status===429?'LIMIT':'QUOTA'},reserve.status===429?429:503);
   const {remaining}=await reserve.json();
-  try{return json({...await runIntegratedCall(env.AI,pcm,data,CALL_VOICE_BANK),remaining});}
+  try{const result=await runIntegratedCall(env.AI,pcm,data,CALL_VOICE_BANK);return json({...await resolveReplyVoice(result,env,{consent:req.headers.get('X-Panda-TTS-Consent')==='yes'}),remaining});}
   catch(e){return json({error:e?.message==='ASR_EMPTY'?'ASR_EMPTY':'ASR_UNAVAILABLE',remaining},502);}
  }
  if(url.pathname==='/api/nova-benchmark'||url.pathname==='/api/nova-benchmark-status'){
