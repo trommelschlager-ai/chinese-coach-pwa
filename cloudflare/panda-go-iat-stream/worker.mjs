@@ -2,7 +2,7 @@ import {readContext,generateContext} from './context-turn.mjs';
 import {openVendorSocket} from './vendor-upgrade.mjs';
 import {attachOwnerSocket} from './owner-ws.mjs';
 import {streamToVendor} from './stream.mjs';
-const MAX=256000, CAP=40, CONTEXT_CAP=12, WHISPER_CAP=4, enc=new TextEncoder();
+const MAX=256000, CAP=40, CONTEXT_CAP=12, WHISPER_CAP=4, NOVA_CAP=2, enc=new TextEncoder();
 const host='iat-api-sg.xf-yun.com', path='/v2/iat';
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const b64=a=>btoa(String.fromCharCode(...a));
@@ -68,7 +68,7 @@ export class ChatQuota{
  constructor(state){this.sql=state.storage.sql;this.sql.exec('CREATE TABLE IF NOT EXISTS calls (id INTEGER PRIMARY KEY, used INTEGER NOT NULL)');this.sql.exec('INSERT OR IGNORE INTO calls(id,used) VALUES (1,0)');}
  async fetch(req){
   const quotaPath=new URL(req.url).pathname;
-  const cap=quotaPath.startsWith('/whisper-')?WHISPER_CAP:quotaPath.startsWith('/context-')?CONTEXT_CAP:CAP;
+  const cap=quotaPath.startsWith('/nova-')?NOVA_CAP:quotaPath.startsWith('/whisper-')?WHISPER_CAP:quotaPath.startsWith('/context-')?CONTEXT_CAP:CAP;
   if(req.method==='POST'){const row=this.sql.exec('UPDATE calls SET used=used+1 WHERE id=1 AND used<? RETURNING used',cap).toArray()[0];return row?json({remaining:cap-row.used}):json({error:'LIMIT'},429);}
   return json({remaining:Math.max(0,cap-this.sql.exec('SELECT used FROM calls WHERE id=1').one().used)});
  }}
@@ -98,6 +98,35 @@ async function route(req,env){
 const chatOrigin='https://trommelschlager-ai.github.io';
 export default {async fetch(req,env){
  const url=new URL(req.url);
+ if(url.pathname==='/api/nova-benchmark'||url.pathname==='/api/nova-benchmark-status'){
+  if(req.headers.get('Origin')&&req.headers.get('Origin')!==url.origin)return json({error:'ORIGIN'},403);
+  if(!ready(env)||!env.AI?.run)return json({error:'NOT_CONFIGURED'},503);
+  if(!(await equal(req.headers.get('Authorization'),'Bearer '+env.OWNER_ACCESS_CODE)))return json({error:'UNAUTHORIZED'},403);
+  const quota=env.QUOTA.get(env.QUOTA.idFromName('panda-nova-bench-owner-v1'));
+  if(url.pathname.endsWith('-status'))return req.method==='GET'?quota.fetch('https://quota.internal/nova-status'):json({error:'METHOD'},405);
+  if(req.method!=='POST')return json({error:'METHOD'},405);
+  if(req.headers.get('Content-Type')!=='application/octet-stream'||req.headers.get('X-Panda-Consent')!=='yes')return json({error:'CONSENT_OR_FORMAT'},400);
+  const pcm=await readPCM(req);if(!pcm)return json({error:'AUDIO_TOO_SHORT_OR_QUIET'},400);
+  const reserved=await quota.fetch('https://quota.internal/nova-reserve',{method:'POST'});
+  if(!reserved.ok)return json({error:reserved.status===429?'LIMIT':'QUOTA'},reserved.status===429?429:503);
+  const {remaining}=await reserved.json(),start=Date.now();
+  try{
+    const wav=new Uint8Array(pcm.length+44),v=new DataView(wav.buffer);
+    wav.set(enc.encode('RIFF'),0);v.setUint32(4,wav.length-8,true);wav.set(enc.encode('WAVEfmt '),8);
+    v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);wav.set(enc.encode('data'),36);v.setUint32(40,pcm.length,true);wav.set(pcm,44);
+    let result=await env.AI.run('@cf/deepgram/nova-3',{audio:{body:new Response(wav).body,contentType:'audio/wav'},language:'zh',punctuate:true});
+    if(result instanceof Response){if(!result.ok)return json({error:'AI_HTTP_'+result.status,remaining},502);result=await result.json();}
+    const first=result?.results?.channels?.[0]?.alternatives?.[0];
+    const text=typeof first?.transcript==='string'?first.transcript.trim().slice(0,500):'';
+    if(!text)return json({error:'AI_RESPONSE',remaining},502);
+    const confidence=Number.isFinite(first.confidence)?first.confidence:null;
+    return json({text,confidence,remaining,modelMs:Date.now()-start});
+  }catch(e){
+    const msg=String(e?.message||'');
+    const error=/language.*(?:unsupported|not supported|invalid)|(?:unsupported|not supported|invalid).*language/i.test(msg)?'LANGUAGE_UNSUPPORTED':/quota|rate.limit|neuron/i.test(msg)?'AI_LIMIT':/schema|validation|invalid input|invalid type/i.test(msg)?'AI_INPUT':/permission|not authorized|forbidden/i.test(msg)?'AI_PERMISSION':'AI_UNAVAILABLE';
+    return json({error,remaining},502);
+  }
+ }
  if(url.pathname==='/api/whisper-benchmark'||url.pathname==='/api/whisper-benchmark-status'){
   if(req.headers.get('Origin')&&req.headers.get('Origin')!==url.origin)return json({error:'ORIGIN'},403);
   if(!ready(env)||!env.AI?.run)return json({error:'NOT_CONFIGURED'},503);

@@ -283,3 +283,39 @@ jobs:
           status="$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/api/whisper-benchmark-status")"
           test "$status" = 403
           curl -fsS --max-time 10 --header "@$temp" "$base/api/whisper-benchmark-status" | node -e 'let data="";process.stdin.on("data",x=>data+=x);process.stdin.on("end",()=>{const j=JSON.parse(data);if(j.remaining!==2)process.exit(1);console.log("Whisper owner-only route verified: 2 learner attempts remaining")})'
+
+      - name: Two bounded approved course recordings with Nova-3 Mandarin
+        if: contains(github.event.head_commit.message, 'Context pilot nova benchmark')
+        env:
+          OWNER_ACCESS_CODE: ${{ secrets.PANDA_PILOT_ACCESS_CODE }}
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          const base='https://panda-chat-iat-stream-pilot.anton-tuchinn.workers.dev';
+          const key=process.env.OWNER_ACCESS_CODE,headers={Authorization:'Bearer '+key};
+          const status=async path=>{const r=await fetch(base+path,{headers});assert.ok(r.ok);return (await r.json()).remaining};
+          const u='/api/nova-benchmark',q=u+'-status';
+          assert.equal((await fetch(base+q)).status,403);
+          const before=await status(q),oldWhisper=await status('/api/whisper-benchmark-status'),oldIat=await status('/api/status');
+          if(before!==2){console.log('NOVA already run or unavailable quota: '+before);process.exit(0)}
+          const pcm=id=>execFileSync('ffmpeg',['-nostdin','-loglevel','error','-i','../../assets/panda-hsk2-my-day-voice-20261120/'+id+'.mp3','-ar','16000','-ac','1','-f','s16le','pipe:1']);
+          const tests=[{name:'short',clip:pcm('day02'),expected:'我早上刷牙。'},
+            {name:'long-negative',clip:Buffer.concat([pcm('day08'),Buffer.alloc(16000),pcm('day06'),Buffer.alloc(16000),pcm('day07')]),expected:'我早上不吃早饭。我九点去上班。我晚上十一点睡觉。'}];
+          assert.ok(tests.every(t=>t.clip.length<=256000)&&tests.reduce((n,t)=>n+t.clip.length/32000,0)<15);
+          const norm=s=>String(s).normalize('NFKC').replace(/[\p{P}\s]/gu,'').replace(/飯/g,'饭').replace(/點/g,'点').replace(/覺/g,'觉');
+          let used=0,exact=0;
+          for(const t of tests){
+            const start=performance.now();
+            const r=await fetch(base+u,{method:'POST',headers:{...headers,'Content-Type':'application/octet-stream','X-Panda-Consent':'yes'},body:t.clip,signal:AbortSignal.timeout(30000)});
+            const j=await r.json();
+            console.log('NOVA RESULT '+JSON.stringify({case:t.name,expected:t.expected,recognized:j.text??null,exact:!!j.text&&norm(j.text)===norm(t.expected),http:r.status,error:j.error??null,modelMs:j.modelMs??null,roundTripMs:Math.round(performance.now()-start),confidence:j.confidence??null,remaining:j.remaining??null}));
+            if(!r.ok)break;
+            used++;if(norm(j.text)===norm(t.expected))exact++;
+            assert.equal(await status(q),2-used);
+          }
+          assert.equal(await status('/api/status'),oldIat);assert.equal(await status('/api/whisper-benchmark-status'),oldWhisper);
+          console.log('NOVA SUMMARY '+JSON.stringify({completed:used,exact,remaining:await status(q),iatUnchanged:true,whisperUnchanged:true}));
+          JS
