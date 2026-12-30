@@ -1,8 +1,10 @@
+import {runIntegratedCall} from './integrated-call.mjs';
+import {CALL_VOICE_BANK} from './call-voice-bank.mjs';
 import {readContext,generateContext} from './context-turn.mjs';
 import {openVendorSocket} from './vendor-upgrade.mjs';
 import {attachOwnerSocket} from './owner-ws.mjs';
 import {streamToVendor} from './stream.mjs';
-const MAX=256000, CAP=40, CONTEXT_CAP=24, WHISPER_CAP=4, NOVA_CAP=2, WCONTEXT_CAP=6, enc=new TextEncoder();
+const MAX=256000, CAP=40, CONTEXT_CAP=24, WHISPER_CAP=4, NOVA_CAP=2, WCONTEXT_CAP=6, INTEGRATED_CAP=3, enc=new TextEncoder();
 const host='iat-api-sg.xf-yun.com', path='/v2/iat';
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const b64=a=>btoa(String.fromCharCode(...a));
@@ -68,7 +70,7 @@ export class ChatQuota{
  constructor(state){this.sql=state.storage.sql;this.sql.exec('CREATE TABLE IF NOT EXISTS calls (id INTEGER PRIMARY KEY, used INTEGER NOT NULL)');this.sql.exec('INSERT OR IGNORE INTO calls(id,used) VALUES (1,0)');}
  async fetch(req){
   const quotaPath=new URL(req.url).pathname;
-  const cap=quotaPath.startsWith('/wcontext-')?WCONTEXT_CAP:quotaPath.startsWith('/nova-')?NOVA_CAP:quotaPath.startsWith('/whisper-')?WHISPER_CAP:quotaPath.startsWith('/context-')?CONTEXT_CAP:CAP;
+  const cap=quotaPath.startsWith('/integrated-')?INTEGRATED_CAP:quotaPath.startsWith('/wcontext-')?WCONTEXT_CAP:quotaPath.startsWith('/nova-')?NOVA_CAP:quotaPath.startsWith('/whisper-')?WHISPER_CAP:quotaPath.startsWith('/context-')?CONTEXT_CAP:CAP;
   if(req.method==='POST'){const row=this.sql.exec('UPDATE calls SET used=used+1 WHERE id=1 AND used<? RETURNING used',cap).toArray()[0];return row?json({remaining:cap-row.used}):json({error:'LIMIT'},429);}
   return json({remaining:Math.max(0,cap-this.sql.exec('SELECT used FROM calls WHERE id=1').one().used)});
  }}
@@ -98,6 +100,31 @@ async function route(req,env){
 const chatOrigin='https://trommelschlager-ai.github.io';
 export default {async fetch(req,env){
  const url=new URL(req.url);
+ if(url.pathname==='/api/integrated-call-turn'||url.pathname==='/api/integrated-call-status'){
+  if(req.headers.get('Origin')&&req.headers.get('Origin')!==url.origin)return json({error:'ORIGIN'},403);
+  if(!ready(env)||!env.AI?.run)return json({error:'NOT_CONFIGURED'},503);
+  if(!(await equal(req.headers.get('Authorization'),'Bearer '+env.OWNER_ACCESS_CODE)))return json({error:'UNAUTHORIZED'},403);
+  const quota=env.QUOTA.get(env.QUOTA.idFromName('panda-integrated-call-owner-v1'));
+  if(url.pathname.endsWith('-status')){
+   if(req.method!=='GET')return json({error:'METHOD'},405);
+   const r=await quota.fetch('https://quota.internal/integrated-status');if(!r.ok)return json({error:'QUOTA'},503);
+   const {remaining}=await r.json();return json({remaining,intro:CALL_VOICE_BANK.find(x=>x.id==='day03')});
+  }
+  if(req.method!=='POST')return json({error:'METHOD'},405);
+  if(req.headers.get('Content-Type')!=='application/octet-stream'||req.headers.get('X-Panda-Consent')!=='yes')return json({error:'CONSENT_OR_FORMAT'},400);
+  let data;try{
+   const header=req.headers.get('X-Panda-Call-Context');if(!header||header.length>24000)throw Error('missing');
+   const {question,history}=JSON.parse(decodeURIComponent(header));
+   data=await readContext(new Request('https://invalid.example/',{method:'POST',headers:{'Content-Type':'application/json','X-Panda-Text-Consent':'yes'},body:JSON.stringify({question,history,heard:'placeholder'})}));
+  }catch{}
+  if(!data)return json({error:'INVALID_CONTEXT'},400);
+  const pcm=await readPCM(req,512000);if(!pcm)return json({error:'AUDIO_TOO_SHORT_OR_QUIET'},400);
+  const reserve=await quota.fetch('https://quota.internal/integrated-reserve',{method:'POST'});
+  if(!reserve.ok)return json({error:reserve.status===429?'LIMIT':'QUOTA'},reserve.status===429?429:503);
+  const {remaining}=await reserve.json();
+  try{return json({...await runIntegratedCall(env.AI,pcm,data,CALL_VOICE_BANK),remaining});}
+  catch(e){return json({error:e?.message==='ASR_EMPTY'?'ASR_EMPTY':'ASR_UNAVAILABLE',remaining},502);}
+ }
  if(url.pathname==='/api/nova-benchmark'||url.pathname==='/api/nova-benchmark-status'){
   if(req.headers.get('Origin')&&req.headers.get('Origin')!==url.origin)return json({error:'ORIGIN'},403);
   if(!ready(env)||!env.AI?.run)return json({error:'NOT_CONFIGURED'},503);

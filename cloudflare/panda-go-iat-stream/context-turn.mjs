@@ -32,9 +32,10 @@ export function parseReply(result){
  if(!reply||reply.length>90||!/[\p{Script=Han}]/u.test(reply)||/[<>]/.test(reply)||(x.mode==='clarify'&&!/[?？]/.test(reply)))return null;
  return {mode:x.mode,reply};
 }
-export async function generateContext(ai,data){
+export async function generateContext(ai,data,{voiceLines=[]}={}){
  const history=data.history.map(h=>({role:h.role,content:h.text}));
- const messages=[{role:'system',content:INSTRUCTIONS},...history];
+ const voiceHint=voiceLines.length?' Optional approved recorded replies: '+JSON.stringify(voiceLines)+'. Prefer an exact line only if it naturally answers the latest user and preserves meaning. Never choose an unrelated line just to play audio. If none is appropriate, provide a new short reply in Chinese. For ambiguity, do not replace a specific clarification with generic voice merely to fit the list.':'';
+ const messages=[{role:'system',content:INSTRUCTIONS+voiceHint},...history];
  if(history.at(-1)?.role!=='assistant'||history.at(-1)?.content!==data.question)messages.push({role:'assistant',content:data.question});
  messages.push({role:'user',content:data.alternatives?.length?JSON.stringify({heard:data.heard,alternatives:data.alternatives}):data.heard});
  const result=await ai.run(MODEL,{messages,max_tokens:600,temperature:0.1,reasoning_effort:'low',stream:false});
