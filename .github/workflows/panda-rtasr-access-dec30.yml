@@ -24,7 +24,6 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq ffmpeg
           fi
-          ffmpeg -version | head -n 1
       - name: Single brief approved course recording, no deployment
         env:
           PANDA_IAT_APP_ID: ${{ secrets.PANDA_IAT_APP_ID }}
@@ -45,7 +44,7 @@ jobs:
           const url=new URL('wss://'+host+path);
           url.search=new URLSearchParams({host,date,authorization:auth}).toString();
           const socket=new WebSocket(url),chunks=new Map();
-          let bytes=0,end=0,done=false,opened=false,frames=0;
+          let bytes=0,end=0,done=false,opened=false,frames=0,errorHint=null;
           const start=performance.now();
           const report=await new Promise(resolve=>{
             const finish=(outcome,code=null)=>{
@@ -55,7 +54,7 @@ jobs:
               const exact=normalized(raw)==='我早上刷牙';
               try{socket.close()}catch{}
               resolve({outcome,code,opened,frames,audioBytes:bytes,recordingSeconds:pcm.length/32000,
-                exact,recognized:outcome==='completed'?raw.slice(0,80):null,roundTripMs:Math.round(performance.now()-start),
+                exact,errorHint,recognized:outcome==='completed'?raw.slice(0,80):null,roundTripMs:Math.round(performance.now()-start),
                 afterAudioMs:end?Math.round(performance.now()-end):null});
             };
             const timer=setTimeout(()=>finish('timeout'),18000);
@@ -64,18 +63,15 @@ jobs:
               try{
                 for(let pos=0;pos<pcm.length&&!done&&socket.readyState===WebSocket.OPEN;pos+=1280){
                   const chunk=pcm.subarray(pos,pos+1280);
-                  const frame={data:{frame_id:++frames,status:pos===0?0:1,format:'audio/L16;rate=16000',encoding:'raw',audio:chunk.toString('base64')}};
+                  frames++;const last=pos+1280>=pcm.length;const frame={data:{status:pos===0?0:last?2:1,format:'audio/L16;rate=16000',encoding:'raw',audio:chunk.toString('base64')}};
                   if(pos===0)Object.assign(frame,{common:{app_id:app},business:{language:'zh_cn',accent:'mandarin',domain:'ist_open'}});
-                  socket.send(JSON.stringify(frame));bytes+=chunk.length;await sleep(chunk.length/32);
-                }
-                if(!done&&socket.readyState===WebSocket.OPEN){
-                  end=performance.now();socket.send(JSON.stringify({data:{frame_id:++frames,status:2,format:'audio/L16;rate=16000',encoding:'raw',audio:''}}));
+                  if(last)end=performance.now();socket.send(JSON.stringify(frame));bytes+=chunk.length;if(!last)await sleep(chunk.length/32);
                 }
               }catch{finish('send-error')}
             });
             socket.addEventListener('message',e=>{
               try{
-                const j=JSON.parse(String(e.data));if(j.code!==0){finish('vendor-rejected',Number.isInteger(j.code)?j.code:null);return}
+                const j=JSON.parse(String(e.data));if(j.code!==0){const m=String(j.message??'').toLowerCase();errorHint=Array.from(m.matchAll(/\b(?:common|business|data|app_id|language|domain|accent|format|encoding|audio|status|frame_id|required|invalid|missing|parameter|param|validate|verification|unauthorized|license|permission|service|engine|not supported|not authorized|not activated|too long|too short|empty)\b/g),x=>x[0]).slice(0,24).join(' ');finish('vendor-rejected',Number.isInteger(j.code)?j.code:null);return}
                 const r=j.data?.result;
                 if(r&&Array.isArray(r.ws)&&Number.isInteger(r.sn)){
                   if(r.pgs==='rpl'&&Array.isArray(r.rg))for(const n of chunks.keys())if(n>=r.rg[0]&&n<=r.rg[1])chunks.delete(n);
