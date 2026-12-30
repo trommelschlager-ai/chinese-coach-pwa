@@ -12,6 +12,8 @@ export async function runIntegratedCall(ai,pcm,context,bank){
  const heard=typeof result?.text==='string'?result.text.trim().slice(0,320):'';
  const asrMs=Date.now()-start;if(!heard)throw Error('ASR_EMPTY');
  start=Date.now();let answer;
+ const command=heard.normalize('NFKC').replace(/[\p{P}\s]/gu,'').replace(/聽/g,'听').replace(/請/g,'请').replace(/說/g,'说');
+ if(/^(?:我?没听清楚|我?没听懂)?(?:请)?(?:再说一遍|再说一次|重复一遍)$/.test(command)){const reply=context.question;return {heard,mode:'reply',reply,voice:getVoice(reply,bank),fallback:false,repeat:true,asrMs,contextMs:Date.now()-start};}
  try{answer=await generateContext(ai,{question:context.question,history:context.history,heard,alternatives:[]},{voiceLines:bank.map(x=>x.zh)})}catch{}
  const fallback=!answer;
  if(fallback)answer={mode:'clarify',reply:'你能解释一下吗？'};

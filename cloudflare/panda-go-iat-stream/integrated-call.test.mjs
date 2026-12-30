@@ -24,3 +24,13 @@ test('no transcription never starts context or plays a synthesized response',asy
  const {ai,calls}=fake('',{mode:'reply',reply:'你几点去上班？'});
  await assert.rejects(()=>runIntegratedCall(ai,pcm,context,catalog),/ASR_EMPTY/);assert.equal(calls.length,1);
 });
+test('explicit repeat request actually repeats previous spoken line without asking to repeat again',async()=>{
+ const {ai,calls}=fake('我没听清楚,请再说一遍。',null);
+ const x=await runIntegratedCall(ai,pcm,{question:'你几点去上班？',history:[]},catalog);
+ assert.equal(x.reply,'你几点去上班？');assert.equal(x.mode,'reply');assert.equal(x.voice.audioBase64,'REVG');assert.equal(x.fallback,false);assert.equal(calls.length,1);
+});
+test('voice-informed dialogue requests structured output and a bounded longer generation window',async()=>{
+ const {ai,calls}=fake('我九点去上班。',{mode:'reply',reply:'你几点去上班？'});
+ await runIntegratedCall(ai,pcm,context,catalog);
+ assert.equal(calls[1].body.response_format.type,'json_schema');assert.ok(calls[1].body.max_tokens>=1000);
+});

@@ -38,6 +38,7 @@ export async function generateContext(ai,data,{voiceLines=[]}={}){
  const messages=[{role:'system',content:INSTRUCTIONS+voiceHint},...history];
  if(history.at(-1)?.role!=='assistant'||history.at(-1)?.content!==data.question)messages.push({role:'assistant',content:data.question});
  messages.push({role:'user',content:data.alternatives?.length?JSON.stringify({heard:data.heard,alternatives:data.alternatives}):data.heard});
- const result=await ai.run(MODEL,{messages,max_tokens:600,temperature:0.1,reasoning_effort:'low',stream:false});
+ const structured=voiceLines.length?{response_format:{type:'json_schema',json_schema:{type:'object',properties:{mode:{type:'string',enum:['reply','clarify']},reply:{type:'string'}},required:['mode','reply'],additionalProperties:false}}}:{};
+ const result=await ai.run(MODEL,{messages,max_tokens:voiceLines.length?1200:600,temperature:0.1,reasoning_effort:'low',stream:false,...structured});
  return parseReply(result);
 }
