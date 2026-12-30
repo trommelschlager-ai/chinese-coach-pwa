@@ -2,7 +2,7 @@ import {readContext,generateContext} from './context-turn.mjs';
 import {openVendorSocket} from './vendor-upgrade.mjs';
 import {attachOwnerSocket} from './owner-ws.mjs';
 import {streamToVendor} from './stream.mjs';
-const MAX=256000, CAP=40, CONTEXT_CAP=12, WHISPER_CAP=4, NOVA_CAP=2, enc=new TextEncoder();
+const MAX=256000, CAP=40, CONTEXT_CAP=12, WHISPER_CAP=4, NOVA_CAP=2, WCONTEXT_CAP=4, enc=new TextEncoder();
 const host='iat-api-sg.xf-yun.com', path='/v2/iat';
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const b64=a=>btoa(String.fromCharCode(...a));
@@ -68,7 +68,7 @@ export class ChatQuota{
  constructor(state){this.sql=state.storage.sql;this.sql.exec('CREATE TABLE IF NOT EXISTS calls (id INTEGER PRIMARY KEY, used INTEGER NOT NULL)');this.sql.exec('INSERT OR IGNORE INTO calls(id,used) VALUES (1,0)');}
  async fetch(req){
   const quotaPath=new URL(req.url).pathname;
-  const cap=quotaPath.startsWith('/nova-')?NOVA_CAP:quotaPath.startsWith('/whisper-')?WHISPER_CAP:quotaPath.startsWith('/context-')?CONTEXT_CAP:CAP;
+  const cap=quotaPath.startsWith('/wcontext-')?WCONTEXT_CAP:quotaPath.startsWith('/nova-')?NOVA_CAP:quotaPath.startsWith('/whisper-')?WHISPER_CAP:quotaPath.startsWith('/context-')?CONTEXT_CAP:CAP;
   if(req.method==='POST'){const row=this.sql.exec('UPDATE calls SET used=used+1 WHERE id=1 AND used<? RETURNING used',cap).toArray()[0];return row?json({remaining:cap-row.used}):json({error:'LIMIT'},429);}
   return json({remaining:Math.max(0,cap-this.sql.exec('SELECT used FROM calls WHERE id=1').one().used)});
  }}
@@ -128,16 +128,20 @@ export default {async fetch(req,env){
     return json({error,remaining,vendorCode},502);
   }
  }
- if(url.pathname==='/api/whisper-benchmark'||url.pathname==='/api/whisper-benchmark-status'){
+ const isWhisperContext=url.pathname==='/api/whisper-context-benchmark'||url.pathname==='/api/whisper-context-benchmark-status';
+ if(isWhisperContext||url.pathname==='/api/whisper-benchmark'||url.pathname==='/api/whisper-benchmark-status'){
   if(req.headers.get('Origin')&&req.headers.get('Origin')!==url.origin)return json({error:'ORIGIN'},403);
   if(!ready(env)||!env.AI?.run)return json({error:'NOT_CONFIGURED'},503);
   if(!(await equal(req.headers.get('Authorization'),'Bearer '+env.OWNER_ACCESS_CODE)))return json({error:'UNAUTHORIZED'},403);
-  const quota=env.QUOTA.get(env.QUOTA.idFromName('panda-whisper-bench-owner-v1'));
-  if(url.pathname.endsWith('-status'))return req.method==='GET'?quota.fetch('https://quota.internal/whisper-status'):json({error:'METHOD'},405);
+  const quota=env.QUOTA.get(env.QUOTA.idFromName(isWhisperContext?'panda-whisper-context-owner-v1':'panda-whisper-bench-owner-v1'));
+  const qp=isWhisperContext?'wcontext':'whisper';
+  if(url.pathname.endsWith('-status'))return req.method==='GET'?quota.fetch('https://quota.internal/'+qp+'-status'):json({error:'METHOD'},405);
   if(req.method!=='POST')return json({error:'METHOD'},405);
   if(req.headers.get('Content-Type')!=='application/octet-stream'||req.headers.get('X-Panda-Consent')!=='yes')return json({error:'CONSENT_OR_FORMAT'},400);
+  const mode=isWhisperContext?url.searchParams.get('mode'):'plain';
+  if(mode!=='plain'&&mode!=='topic')return json({error:'INVALID_MODE'},400);
   const pcm=await readPCM(req,512000);if(!pcm)return json({error:'AUDIO_TOO_SHORT_OR_QUIET'},400);
-  const reserved=await quota.fetch('https://quota.internal/whisper-reserve',{method:'POST'});
+  const reserved=await quota.fetch('https://quota.internal/'+qp+'-reserve',{method:'POST'});
   if(!reserved.ok)return json({error:reserved.status===429?'LIMIT':'QUOTA'},reserved.status===429?429:503);
   const {remaining}=await reserved.json(),start=Date.now();
   try{
@@ -145,7 +149,8 @@ export default {async fetch(req,env){
     wav.set(enc.encode('RIFF'),0);v.setUint32(4,wav.length-8,true);wav.set(enc.encode('WAVEfmt '),8);
     v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);wav.set(enc.encode('data'),36);v.setUint32(40,pcm.length,true);wav.set(pcm,44);
     let binary='';for(let i=0;i<wav.length;i+=8192)binary+=String.fromCharCode(...wav.subarray(i,i+8192));
-    const result=await env.AI.run('@cf/openai/whisper-large-v3-turbo',{audio:btoa(binary),language:'zh',task:'transcribe',vad_filter:false});
+    const prompt=mode==='topic'?{initial_prompt:'普通话日常生活对话。话题词汇：起床、刷牙、洗脸、洗澡、早饭、咖啡、出门、上班、回家、休息、睡觉、学习。'}:{};
+    const result=await env.AI.run('@cf/openai/whisper-large-v3-turbo',{audio:btoa(binary),language:'zh',task:'transcribe',vad_filter:false,...prompt});
     const text=typeof result?.text==='string'?result.text.trim().slice(0,500):'';
     if(!text)return json({error:'AI_RESPONSE',remaining},502);
     return json({text,remaining,modelMs:Date.now()-start});
