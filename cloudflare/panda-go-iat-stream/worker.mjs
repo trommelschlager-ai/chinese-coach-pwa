@@ -114,8 +114,8 @@ export default {async fetch(req,env){
     const wav=new Uint8Array(pcm.length+44),v=new DataView(wav.buffer);
     wav.set(enc.encode('RIFF'),0);v.setUint32(4,wav.length-8,true);wav.set(enc.encode('WAVEfmt '),8);
     v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);wav.set(enc.encode('data'),36);v.setUint32(40,pcm.length,true);wav.set(pcm,44);
-    let result=await env.AI.run('@cf/deepgram/nova-3',{audio:{body:new Response(wav).body,contentType:'audio/wav'},language:'zh',punctuate:true});
-    if(result instanceof Response){if(!result.ok)return json({error:'AI_HTTP_'+result.status,remaining},502);result=await result.json();}
+    let result=await env.AI.run('@cf/deepgram/nova-3',{audio:{body:new Response(wav).body,contentType:'audio/wav'},language:'zh',punctuate:true},{returnRawResponse:true});
+    if(result instanceof Response){const status=result.status;result=await result.json();if(status>=400){const e=result?.errors?.[0];throw Error(String(e?.code||status)+': '+String(e?.message||result?.message||''));}}
     const first=result?.results?.channels?.[0]?.alternatives?.[0];
     const text=typeof first?.transcript==='string'?first.transcript.trim().slice(0,500):'';
     if(!text)return json({error:'AI_RESPONSE',remaining},502);
@@ -123,8 +123,9 @@ export default {async fetch(req,env){
     return json({text,confidence,remaining,modelMs:Date.now()-start});
   }catch(e){
     const msg=String(e?.message||'');
-    const error=/language.*(?:unsupported|not supported|invalid)|(?:unsupported|not supported|invalid).*language/i.test(msg)?'LANGUAGE_UNSUPPORTED':/quota|rate.limit|neuron/i.test(msg)?'AI_LIMIT':/schema|validation|invalid input|invalid type/i.test(msg)?'AI_INPUT':/permission|not authorized|forbidden/i.test(msg)?'AI_PERMISSION':'AI_UNAVAILABLE';
-    return json({error,remaining},502);
+    const vendorCode=msg.match(/^\s*(\d{3,5})\s*:/)?.[1]||null;
+    const error=/language.*(?:unsupported|not supported|not available|invalid|not allowed)|(?:unsupported|not supported|not available|invalid|not allowed).*language/i.test(msg)?'LANGUAGE_UNSUPPORTED':/quota|rate.limit|neuron/i.test(msg)?'AI_LIMIT':/schema|validation|invalid input|invalid type/i.test(msg)?'AI_INPUT':/permission|not authorized|forbidden/i.test(msg)?'AI_PERMISSION':'AI_UNAVAILABLE';
+    return json({error,remaining,vendorCode},502);
   }
  }
  if(url.pathname==='/api/whisper-benchmark'||url.pathname==='/api/whisper-benchmark-status'){

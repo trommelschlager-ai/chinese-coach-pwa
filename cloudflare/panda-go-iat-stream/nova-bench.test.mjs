@@ -22,3 +22,9 @@ test('Nova passes actual WAV and Mandarin without target text and keeps model tr
 });
 test('Nova refuses when its own quota exhausted',async()=>{let {submit,stats}=fixture({limit:true});assert.equal((await submit()).status,429);assert.equal(stats().calls,0)});
 test('Nova empty output is an error, not substituted text',async()=>{let {submit}=fixture({result:{results:{channels:[]}}});assert.equal((await submit()).status,502)});
+test('Nova exposes safe vendor code and classifies language rejection rather than hiding cause',async()=>{
+ const code='x'.repeat(32);
+ const env={PANDA_IAT_APP_ID:'a',PANDA_IAT_API_KEY:'b',PANDA_IAT_API_SECRET:'c',OWNER_ACCESS_CODE:code,AI:{run:async()=>{throw Error('5007: Language zh is not available for this model.')}} ,QUOTA:{idFromName:n=>n,get:()=>({fetch:async()=>new Response(JSON.stringify({remaining:0}))})}};
+ const r=await worker.fetch(new Request(base+'/api/nova-benchmark',{method:'POST',headers:{Authorization:'Bearer '+code,'Content-Type':'application/octet-stream','X-Panda-Consent':'yes'},body:new Uint8Array(8000).fill(12)}),env);
+ assert.equal(r.status,502);const j=await r.json();assert.equal(j.error,'LANGUAGE_UNSUPPORTED');assert.equal(j.vendorCode,'5007');
+});
