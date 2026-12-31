@@ -7,7 +7,7 @@ permissions:
 jobs:
   protected-preflight:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +29,7 @@ jobs:
           import path from 'node:path';
           import http from 'node:http';
           import {Readable} from 'node:stream';
-          import {execFileSync} from 'node:child_process';
+          import {execFileSync,spawn} from 'node:child_process';
           import {createHash} from 'node:crypto';
           import assert from 'node:assert/strict';
           import {chromium} from 'playwright';
@@ -51,6 +51,7 @@ jobs:
             if(!required.has(k)){required.add(k);if(/\.(html|css|m?js)$/i.test(k))queue.push(k)}
           }
           for(const k of roots)add(k,true);
+          for(let n=1;n<=7;n++)add('assets/lesson4-reference-v216/calendar-'+n+'.webp',true);
           // Explicit offline delta contains only reviewed current lesson assets; do not serve offline pack itself.
           const oldPack=JSON.parse(execFileSync('git',['show','e2759769324c43f83623c2121852b44694d9cbeb:assets/offline-pack.json'],{maxBuffer:10*1024*1024}).toString());
           const oldSet=new Set(oldPack.files),newPack=JSON.parse(fs.readFileSync('assets/offline-pack.json','utf8'));
@@ -151,17 +152,35 @@ jobs:
             await p.locator('[data-required="word"],[data-require="word"]').filter({visible:true}).first().click();
             await p.waitForFunction(()=>!document.querySelector('#next')?.disabled,{},{timeout:16000});
           });
-          await browser.close();await new Promise(ok=>server.close(ok));
+          await browser.close();
+          // Reuse the actual interaction suites, now through the protected Worker adapter.
+          // This is a new boundary check, not an extra learner voice test.
+          async function runSuite(file,script,reportFile){
+            const source=fs.readFileSync(file,'utf8').split('\n');
+            const start=source.findIndex(l=>l.includes('cat > '+script+" <<'JS'"));
+            assert(start>=0,'Embedded test source missing');
+            let end=start+1;while(end<source.length&&source[end].trim()!=='JS')end++;
+            assert(end<source.length);
+            const target='.protected-'+script.replace(/^\./,'');
+            fs.writeFileSync(target,source.slice(start+1,end).map(l=>l.slice(10)).join('\n')+'\n');
+            const status=await new Promise((ok,fail)=>{const child=spawn(process.execPath,[target],{stdio:'inherit'});child.on('error',fail);child.on('exit',ok)});
+            const results=fs.existsSync(reportFile)?JSON.parse(fs.readFileSync(reportFile,'utf8')):[];
+            return {status,results};
+          }
+          const fullHsk1=await runSuite('.github/workflows/panda-go-hsk1-exercise-release-dec31.yml','.panda-hsk1-gate.mjs','hsk1-exercise-report.json');
+          const fullHsk2=await runSuite('.github/workflows/panda-go-exercise-release-dec31.yml','.panda-exercise-gate.mjs','exercise-report.json');
+          await new Promise(ok=>server.close(ok));
           const candidates=[...required].sort(),additions=candidates.filter(k=>!baseline.has(k));
           fs.writeFileSync('protected-release-files.json',JSON.stringify({baseSecurityCommit:'78df997a72e56730887d53e8e7977b38fb182d0e',courseCommit:execFileSync('git',['rev-parse','HEAD']).toString().trim(),files:candidates.map(k=>({path:k,bytes:fs.statSync(k).size,sha256:sha(fs.readFileSync(k))})),additions,observed:[...observed].sort(),notFound:[...notFound],invalid:[...invalid],denied:[...denied].sort(),missing:[...missing].sort()},null,2));
           fs.writeFileSync('protected-index-candidate.html',candidateIndex);
-          const report={baseline:baseline.size,required:candidates.length,additions:additions.length,headPassed,pages,notFound:[...notFound],invalid:[...invalid],denied:[...denied].sort(),missing:[...missing].sort(),observed:observed.size};
+          const report={baseline:baseline.size,required:candidates.length,additions:additions.length,headPassed,pages,fullHsk1,fullHsk2,notFound:[...notFound],invalid:[...invalid],denied:[...denied].sort(),missing:[...missing].sort(),observed:observed.size};
           fs.writeFileSync('protected-preflight-report.json',JSON.stringify(report,null,2));
           console.log('PROTECTED_PREFLIGHT_REPORT '+JSON.stringify(report));
           assert.equal(pages.filter(p=>!p.pass).length,0,'Protected route failures');
           assert.deepEqual([...notFound],[],'Missing explicit tracked files');
           assert.deepEqual([...denied],[],'Protected route denied a dependency');
           assert.deepEqual([...missing],[],'Protected storage mock missing current resource');
+          assert.equal(fullHsk1.status,0,'Protected HSK1 exercise failed');assert.equal(fullHsk2.status,0,'Protected HSK2 exercise failed');
           JS
           node .panda-protected-preflight.mjs
       - uses: actions/upload-artifact@v4
@@ -172,3 +191,5 @@ jobs:
             protected-release-files.json
             protected-index-candidate.html
             protected-preflight-report.json
+            hsk1-exercise-report.json
+            exercise-report.json
