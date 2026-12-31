@@ -141,7 +141,9 @@ jobs:
                 } else if(await page.locator('[data-dialog]').count()){
                   await page.locator('[data-dialog]').first().click();await requireNext();stat.dialogue++;
                 } else if(phase==='Panda AI'){
-                  const skip=page.frameLocator('.about-call-frame').getByText('Пропустить и продолжить',{exact:true});
+                  const frame=page.frameLocator('.about-call-frame');
+                  const skip=frame.getByText('Пропустить и продолжить',{exact:true});
+                  const hangup=frame.locator('.pgc-hangup');
                   const loading=page.locator('#skip-call-load');
                   // The loading overlay disappears when the iframe announces ready.
                   // Prefer the real ready-state skip; only use the loading fallback
@@ -151,6 +153,8 @@ jobs:
                   while(Date.now()<deadline&&!skipped){
                     if(await skip.isVisible().catch(()=>false)){
                       try{await skip.click({timeout:1500});skipped=true;}catch{}
+                    }else if(await hangup.isVisible().catch(()=>false)){
+                      try{await hangup.click({timeout:1500});skipped=true;}catch{}
                     }else if(Date.now()>deadline-5000&&await loading.isVisible()){
                       try{await loading.click({timeout:1000});skipped=true;}catch{}
                     }
