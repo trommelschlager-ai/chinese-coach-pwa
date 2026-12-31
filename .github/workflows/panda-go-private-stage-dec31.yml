@@ -14,6 +14,38 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      - name: Diagnose existing Cloudflare R2 permissions (read only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module <<'JS'
+          const token=process.env.CLOUDFLARE_API_TOKEN;
+          const account=process.env.CLOUDFLARE_ACCOUNT_ID;
+          if(!token||!account||!/^[a-f0-9]{32}$/i.test(account)) {
+            console.log('PANDA_R2_PERMISSION '+JSON.stringify({status:'missing-or-invalid-configuration'}));
+            process.exit(1);
+          }
+          const bucket='panda-go-hsk1-pilot-private';
+          const base='https://api.cloudflare.com/client/v4/accounts/'+account+'/r2/buckets/'+bucket;
+          for(const [check,route] of [['bucket',''],['managed-domain','/domains/managed'],['custom-domains','/domains/custom']]){
+            let r, body;
+            try {
+              r=await fetch(base+route,{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(20000)});
+              body=await r.json().catch(()=>null);
+            }catch{
+              console.log('PANDA_R2_PERMISSION '+JSON.stringify({check,status:'network-error'}));
+              process.exit(1);
+            }
+            const errors=(Array.isArray(body?.errors)?body.errors:[]).map(e=>Number(e.code)).filter(Number.isSafeInteger);
+            const valid=r.ok&&body?.success===true;
+            console.log('PANDA_R2_PERMISSION '+JSON.stringify({check,http:r.status,errors,valid}));
+            if(!valid) process.exit(1);
+            if(check==='bucket'&&body.result?.name!==bucket) process.exit(1);
+            if(check==='managed-domain'&&body.result?.enabled!==false) process.exit(1);
+            if(check==='custom-domains'&&(!Array.isArray(body.result?.domains)||!body.result.domains.every(d=>d.enabled===false))) process.exit(1);
+          }
+          JS
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
