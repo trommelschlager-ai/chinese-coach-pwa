@@ -1,0 +1,232 @@
+name: Panda Go HSK1 exercise and completion gate
+on:
+  push:
+    branches: [qa/panda-go-course-release-dec31]
+permissions:
+  contents: read
+jobs:
+  hsk1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise actual HSK1 screens and check saved completion
+        run: |
+          cat > .panda-exercise-static.cjs <<'JS'
+          const http=require('node:http'), fs=require('node:fs'), path=require('node:path');
+          const root=process.cwd(), types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.mp3':'audio/mpeg','.mp4':'video/mp4','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml'};
+          http.createServer((req,res)=>{
+            try{
+              const uri=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+              const file=path.resolve(root,'.'+uri);
+              if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
+              const stat=fs.statSync(file),size=stat.size,headers={'Content-Type':types[path.extname(file)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'no-store'};
+              const range=req.headers.range;
+              let start=0,end=size-1,status=200;
+              if(range){
+                const m=/^bytes=(\d*)-(\d*)$/.exec(range);
+                if(!m){res.writeHead(416,{'Content-Range':'bytes */'+size});return res.end();}
+                start=m[1]?Number(m[1]):Math.max(0,size-Number(m[2]));
+                end=m[1]&&m[2]?Math.min(size-1,Number(m[2])):size-1;
+                if(start>end||start>=size){res.writeHead(416,{'Content-Range':'bytes */'+size});return res.end();}
+                status=206;headers['Content-Range']='bytes '+start+'-'+end+'/'+size;
+              }
+              headers['Content-Length']=end-start+1;
+              res.writeHead(status,headers);
+              if(req.method==='HEAD')return res.end();
+              fs.createReadStream(file,{start,end}).pipe(res);
+            }catch(e){if(!res.headersSent)res.writeHead(500);res.end();}
+          }).listen(4173,'127.0.0.1');
+          JS
+          node .panda-exercise-static.cjs >/tmp/panda-exercise-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/hsk1-map.html >/dev/null && break; sleep 1; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-99' http://127.0.0.1:4173/assets/hsk2-user-voice/20261114-words-b-v338.mp3)" = 206
+          cat > .panda-hsk1-gate.mjs <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const base='http://127.0.0.1:4173';
+          const browser=await chromium.launch({args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+          const report=[];
+          const routes=['hsk1-first-v189.html','hsk1-second-v203.html','hsk1-third-v212.html','hsk1-fourth-v214.html','hsk1-fifth-v227.html','hsk1-family-v231.html','hsk1-weather-v231.html'];
+          const keys=['pg-hsk1-v189-lesson1','pg-hsk1-v203-pronouns','pg-hsk1-v213-numbers','pg-hsk1-v215-weekdays','pg-hsk1-l5-v227','pg-hsk1-l6-v231','pg-hsk1-l7-v231'];
+          const names=['foundations','pronouns','numbers','weekdays','dates','family','weather'];
+          async function until(fn,msg,ms=20000){const end=Date.now()+ms;while(Date.now()<end){if(await fn())return;await new Promise(r=>setTimeout(r,80))}throw Error(msg)}
+          const snap=(p,k)=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)),k);
+          async function seed(p,n,fixture){
+            await p.evaluate(({n,key,fixture})=>{localStorage.setItem('pg-hsk1-path-v371',String(n-1));if(fixture)localStorage.setItem(key,JSON.stringify(fixture))},{n,key:keys[n-1],fixture});
+            await p.reload({waitUntil:'load'});
+          }
+          async function complete(p,n){const key=keys[n-1],state=await snap(p,key);assert(state,'Missing lesson progress');
+            assert.equal(await p.evaluate(()=>Number(localStorage.getItem('pg-hsk1-path-v371'))),n,'Next lesson not unlocked');
+            assert(await p.evaluate(name=>JSON.parse(localStorage.getItem('pg-hsk1-v3-complete')||'[]').includes(name),names[n-1]),'Legacy completion not saved');
+            await p.reload({waitUntil:'load'});
+            assert.equal(await p.evaluate(()=>Number(localStorage.getItem('pg-hsk1-path-v371'))),n,'Completion lost after reload');
+            await p.screenshot({path:'hsk1-complete-'+n+'.png'});
+            await p.goto(base+'/hsk1-map.html',{waitUntil:'load'});
+            const tiles=p.locator('#lessons a.lesson');
+            assert.equal(await tiles.count(),7);
+            assert.equal(await tiles.nth(Math.min(n,6)).getAttribute('aria-disabled'),'false','Map next lesson remains locked');
+            if(n<6)assert.equal(await tiles.nth(n+1).getAttribute('aria-disabled'),'true','Map unlocked beyond next lesson');
+          }
+          async function run(n,scope,fn){
+            const ctx=await browser.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+            const p=await ctx.newPage(),errors=[],missing=[],stats={choices:0,builds:0,listening:0,wrongBlocked:0,resumed:0};
+            p.setDefaultTimeout(12000);
+            p.on('pageerror',e=>errors.push(e.message));
+            p.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400&&!r.url().endsWith('/favicon.ico'))missing.push(r.status()+' '+new URL(r.url()).pathname)});
+            // Observe real media playback; don't simulate successful audio or voice recognition.
+            await p.addInitScript(()=>{const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.qaLastMedia=this;return play.call(this)}});
+            try{await p.goto(base+'/'+routes[n-1],{waitUntil:'load'});await fn(p,stats);await complete(p,n);assert.deepEqual([...new Set(errors)],[],'Runtime errors');assert.deepEqual([...new Set(missing)],[],'Missing resources');report.push({lesson:n,scope,pass:true,...stats})}
+            catch(e){report.push({lesson:n,scope,pass:false,...stats,error:String(e.message).slice(0,1100),body:await p.locator('body').innerText().then(s=>s.slice(0,1000)).catch(()=>''),state:await snap(p,keys[n-1]).catch(()=>null),errors,missing});}
+            finally{await ctx.close()}
+          }
+          const a=(p,k,v)=>p.locator('[data-'+k+'="'+v+'"]');
+          const advance=async(p,next,key,step)=>{assert(await next.isEnabled(),'Next not unlocked at '+step);await next.click();await until(async()=> (await snap(p,key)).step===step+1,'Progress did not advance at '+step)};
+          async function first(){
+            await run(1,'full sequential path; optional writing and voice recording not graded',async(p,t)=>{
+              await seed(p,1,null);const next=p.locator('#pg-next'),k=keys[0];
+              for(let i=0;i<=14;i++){
+                assert.equal((await snap(p,k)).step,i);
+                if(i===9){
+                  assert(await next.isDisabled());
+                  for(const j of [2,1,0])await a(p,'add',j).click();
+                  await p.locator('#verify-answer').click();assert(await next.isDisabled(),'Incorrect sentence unlocked next');t.wrongBlocked++;
+                  for(let j=0;j<3;j++)await a(p,'remove',0).click();
+                  for(const j of [0,1,2])await a(p,'add',j).click();
+                  await p.locator('#verify-answer').click();assert((await snap(p,k)).verified);t.builds++;
+                  await p.reload({waitUntil:'load'});assert(await next.isEnabled(),'Verified sentence was lost');t.resumed++;
+                }else if(i===14){
+                  const play=p.locator('[data-say]').filter({visible:true}).first();
+                  const target=await play.getAttribute('data-say');assert(target,'Listening clip missing');
+                  await play.click();
+                  await until(()=>p.evaluate(()=>Boolean(window.qaLastMedia&&window.qaLastMedia.readyState>=2)),'Listening recording not decoded');
+                  const wrong=p.locator('[data-listen-answer]').filter({hasNotText:target}).first();
+                  await wrong.click();assert(await next.isDisabled(),'Wrong listening answer unlocked next');t.wrongBlocked++;
+                  await a(p,'listen-answer',target).click();t.listening++;
+                }
+                await advance(p,next,k,i);
+              }
+            });
+          }
+          async function second(){
+            await run(2,'full sequential path with real listening and self-check',async(p,t)=>{
+              const k=keys[1],next=p.locator('#pg-next'),answers={0:[1],1:[1],2:[2,1],3:[1,1],4:[2,1,0,2,1,0,2,1],5:[0],7:[2],9:[0,1]};
+              await seed(p,2,null);
+              for(let i=0;i<=10;i++){
+                assert.equal((await snap(p,k)).step,i);
+                if(i===6||i===8){
+                  const lengths=i===6?[3,3]:[4];
+                  for(const len of lengths){
+                    assert(await next.isDisabled());
+                    await p.locator('[data-check-build]').click();assert(await next.isDisabled(),'Empty build unlocked next');t.wrongBlocked++;
+                    for(let j=0;j<len;j++)await a(p,'add',j).click();
+                    await p.locator('[data-check-build]').click();t.builds++;
+                  }
+                }else if(i===10){
+                  await p.locator('[data-audio]').filter({visible:true}).first().click();
+                  await until(()=>p.locator('[data-spoken]').isEnabled(),'Spoken self-check remained locked');
+                  await p.locator('[data-spoken]').click();
+                }else{
+                  for(const [j,right] of answers[i].entries()){
+                    if(i===4){const opts=p.locator('[data-answer]');assert(await opts.first().isDisabled());await p.locator('[data-listen-play]').click();await until(()=>opts.first().isEnabled(),'Listening did not unlock');}
+                    if(i===0&&j===0){await a(p,'answer',0).click();assert(await next.isDisabled());t.wrongBlocked++;}
+                    await a(p,'answer',right).click();
+                    if(i===4){await p.locator('[data-listen-continue]').click();t.listening++;}else t.choices++;
+                  }
+                }
+                if(i===4){await p.reload({waitUntil:'load'});assert(await next.isEnabled());t.resumed++;}
+                await advance(p,next,k,i);
+              }
+              for(const [j,right] of [0,2,0,1,1].entries()){
+                if(j===0){await a(p,'answer',1).click();assert.equal((await snap(p,k)).index[11]||0,0);t.wrongBlocked++;}
+                await a(p,'answer',right).click();t.choices++;
+              }
+              await a(p,'review-answer',0).click();await p.locator('[data-finish]').click();
+              assert((await snap(p,k)).completed);
+            });
+          }
+          async function third(){
+            await run(3,'final eight-question assessment from prepared prior exercises',async(p,t)=>{
+              const k=keys[2];await seed(p,3,{step:12,phase:{12:0}});
+              for(const [i,right] of [35,19,80,67,9,52,100,0].entries()){
+                const opts=p.locator('[data-exam-answer]');assert.equal(await opts.count(),3);
+                if(i===4||i===5){assert(await opts.first().isDisabled());await p.locator('[data-audio]').filter({visible:true}).first().click();await until(()=>opts.first().isEnabled(),'Audio question remained locked');t.listening++;}
+                if(i===0){await a(p,'exam-answer',53).click();assert.equal((await snap(p,k)).phase[12],0);t.wrongBlocked++;}
+                await a(p,'exam-answer',right).click();t.choices++;
+                if(i===3){await p.reload({waitUntil:'load'});assert.equal((await snap(p,k)).phase[12],4);t.resumed++;}
+              }
+              assert.equal((await snap(p,k)).step,13);assert.equal((await snap(p,k)).firstTry,7);
+            });
+          }
+          async function fourth(){
+            await run(4,'seven actual listening questions and ten-question exam using step fixtures',async(p,t)=>{
+              const k=keys[3];await seed(p,4,{step:4,ix:{4:0}});
+              for(const [i,right] of ['星期一','星期二','星期三','星期四','星期五','星期六','星期日'].entries()){
+                const opts=p.locator('[data-listening-answer]');assert(await opts.first().isDisabled());
+                await p.locator('[data-play]').filter({visible:true}).first().click();await until(()=>opts.first().isEnabled(),'Weekday audio did not unlock');
+                if(i===0){await a(p,'listening-answer','星期二').click();assert.equal((await snap(p,k)).ix[4],0);assert.equal(await p.locator('[data-next-item]').count(),0);t.wrongBlocked++;}
+                await a(p,'listening-answer',right).click();await p.locator('[data-next-item]').click();t.listening++;
+              }
+              assert.equal((await snap(p,k)).ix[4],7);
+              await seed(p,4,{step:11,ix:{11:0}});
+              for(const [i,right] of ['星期一','星期六','星期天 и 星期日','星期四','завтра','今天星期几？','星期一','вчера','星期二','明天星期六。'].entries()){
+                const opts=p.locator('[data-exam-answer]');
+                if(i===3||i===8){assert(await opts.first().isDisabled());await p.locator('[data-play]').filter({visible:true}).first().click();await until(()=>opts.first().isEnabled(),'Exam recording did not unlock');t.listening++;}
+                // Exam is deliberately scored on first attempt, not retry-gated.
+                await a(p,'exam-answer',right).click();await p.locator('[data-next-item]').click();t.choices++;
+                if(i===4){await p.reload({waitUntil:'load'});assert.equal((await snap(p,k)).ix[11],5);t.resumed++;}
+              }
+              assert.equal((await snap(p,k)).step,12);
+            });
+          }
+          async function lastThree(n){
+            await run(n,'listening, sentence builder, final five questions from step 9 fixture; optional writing and recording skipped',async(p,t)=>{
+              const k=keys[n-1],next=p.locator('#pg5-next');
+              const listen=n===5?['四月','十一月','十二月']:n===6?['妈','麻','马','骂']:['今天','明天','现在','很'];
+              const bu=n===5?[3,3,2]:n===6?[4,3,4]:[3,2,2];
+              const exam=n===5?[1,0,1,0,1]:n===6?[1,1,0,1,2]:[1,1,0,2,1];
+              await seed(p,n,{step:9});
+              for(const [i,right] of listen.entries()){
+                const opts=p.locator('[data-listen]');assert(await opts.first().isDisabled());
+                await p.locator('[data-play]').filter({visible:true}).first().click();await until(()=>opts.first().isEnabled(),'Recording did not unlock choices');
+                if(i===0){await opts.filter({hasNotText:right}).first().click();assert.equal((await snap(p,k)).listen,0);assert(await next.isDisabled());t.wrongBlocked++;}
+                await a(p,'listen',right).click();t.listening++;
+              }
+              assert.equal((await snap(p,k)).listen,listen.length);await p.reload({waitUntil:'load'});assert(await next.isEnabled());t.resumed++;
+              await advance(p,next,k,9);
+              for(const [i,len] of bu.entries()){
+                const check=p.locator(n===5?'[data-build-check]':'[data-check]');
+                if(i===0){await check.click();assert.equal((await snap(p,k)).built,0);assert(await next.isDisabled());t.wrongBlocked++;}
+                for(let j=0;j<len;j++)await a(p,n===5?'tile':'piece',j).click();
+                await check.click();t.builds++;
+              }
+              assert.equal((await snap(p,k)).built,bu.length);
+              for(let i=10;i<=12;i++)await advance(p,next,k,i);
+              for(const [i,right] of exam.entries()){
+                if(i===0){await a(p,'final',(right+1)%3).click();assert.equal((await snap(p,k)).finalStep,0);assert(await next.isDisabled());t.wrongBlocked++;}
+                await a(p,'final',right).click();t.choices++;
+              }
+              const state=await snap(p,k);assert(state.done&&state.quizPassed);assert.equal(state.finalFirstTry,4);
+            });
+          }
+          const queue=[first,second,third,fourth,()=>lastThree(5),()=>lastThree(6),()=>lastThree(7)];let cursor=0;
+          await Promise.all(Array.from({length:3},async()=>{while(cursor<queue.length){const fn=queue[cursor++];await fn()}}));
+          await browser.close();
+          fs.writeFileSync('hsk1-exercise-report.json',JSON.stringify(report,null,2));
+          console.log('HSK1_EXERCISE_REPORT '+JSON.stringify(report));
+          assert.equal(report.filter(x=>!x.pass).length,0,'Failed lessons: '+report.filter(x=>!x.pass).map(x=>x.lesson).join(', '));
+          JS
+          node .panda-hsk1-gate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-hsk1-exercise-report
+          path: |
+            hsk1-exercise-report.json
+            hsk1-complete-*.png
