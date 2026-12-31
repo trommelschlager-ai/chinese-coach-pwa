@@ -1,6 +1,6 @@
 {
   "version": 596,
-  "bytes": 111632484,
+  "bytes": 112946363,
   "files": [
     "./assets/panda-ai-call-reference-v3.mjs?v=write-action-dec16",
     "./assets/panda-ai-call-reference-v3.css?v=write-action-dec16",
@@ -4475,6 +4475,26 @@
     "./assets/hsk2-about-me/voice-luvvoice-20261120/about15.mp3",
     "./assets/hsk2-about-me/voice-luvvoice-20261120/about16.mp3",
     "./assets/hsk2-about-me/voice-luvvoice-20261120/about17.mp3",
-    "./assets/hsk2-about-me/voice-luvvoice-20261120/about18.mp3"
+    "./assets/hsk2-about-me/voice-luvvoice-20261120/about18.mp3",
+    "./assets/hsk2-go-blue-v1/lesson-10.webp",
+    "./assets/hsk2-go-blue-v1/lesson-2.webp",
+    "./assets/hsk2-go-blue-v1/lesson-3.webp",
+    "./assets/hsk2-go-blue-v1/lesson-4.webp",
+    "./assets/hsk2-go-blue-v1/lesson-5.webp",
+    "./assets/hsk2-go-blue-v1/lesson-6.webp",
+    "./assets/hsk2-go-blue-v1/lesson-7.webp",
+    "./assets/hsk2-go-blue-v1/lesson-8.webp",
+    "./assets/hsk2-go-blue-v1/lesson-9.webp",
+    "./assets/hsk2-go-blue-v1/thumb-1.webp",
+    "./assets/hsk2-go-blue-v1/thumb-10.webp",
+    "./assets/hsk2-go-blue-v1/thumb-2.webp",
+    "./assets/hsk2-go-blue-v1/thumb-3.webp",
+    "./assets/hsk2-go-blue-v1/thumb-4.webp",
+    "./assets/hsk2-go-blue-v1/thumb-5.webp",
+    "./assets/hsk2-go-blue-v1/thumb-6.webp",
+    "./assets/hsk2-go-blue-v1/thumb-7.webp",
+    "./assets/hsk2-go-blue-v1/thumb-8.webp",
+    "./assets/hsk2-go-blue-v1/thumb-9.webp",
+    "./panda-go-hsk1-weeks-cover.html"
   ]
 }

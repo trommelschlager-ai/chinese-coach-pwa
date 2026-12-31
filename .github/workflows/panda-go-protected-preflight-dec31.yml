@@ -38,7 +38,7 @@ jobs:
           const repository=process.cwd(),origin='https://pilot.example',base='http://127.0.0.1:4173';
           const baseline=new Set(ALLOWED_FILES);
           const tracked=new Set(execFileSync('git',['ls-files','-z']).toString().split('\0'));
-          const roots=['panda-go-levels.html','hsk-course-cover.html','hsk1-map.html','panda-go-lesson-cover.html','panda-go-hsk1-weather-cover.html','hsk1-first-v189.html','hsk1-second-v203.html','hsk1-third-v212.html','hsk1-fourth-v214.html','hsk1-fifth-v227.html','hsk1-family-v231.html','hsk1-weather-v231.html','hsk2-life-course.html','panda-go-hsk2-about.html','panda-go-hsk2-lesson.html','hsk1-diagnostic.html','hsk1-pronunciation.html','hsk1-rhythm.html','hanzi-writing.html','hsk1-second-practice.html','panda-tone-exercises.html','panda-tone-ma-practice.html','panda-voice-pilot.html','hsk2-about-me.html','hsk2-lesson1.html','hsk2-lesson3-work-study-preview.html','hsk2-lesson4-hobby-preview.html','hsk2-lesson5-friends-v2.html','hsk2-lesson6-yesterday-preview.html','hsk2-lesson7-future-preview.html','hsk2-lesson8-shop-preview.html','hsk2-lesson9-health-preview.html','hsk2-lesson10-relationships-preview.html'];
+          const roots=['panda-go-levels.html','hsk-course-cover.html','hsk1-map.html','panda-go-lesson-cover.html','panda-go-hsk1-weather-cover.html','panda-go-hsk1-weeks-cover.html','hsk1-first-v189.html','hsk1-second-v203.html','hsk1-third-v212.html','hsk1-fourth-v214.html','hsk1-fifth-v227.html','hsk1-family-v231.html','hsk1-weather-v231.html','hsk2-life-course.html','panda-go-hsk2-about.html','panda-go-hsk2-lesson.html','hsk1-diagnostic.html','hsk1-pronunciation.html','hsk1-rhythm.html','hanzi-writing.html','hsk1-second-practice.html','panda-tone-exercises.html','panda-tone-ma-practice.html','panda-voice-pilot.html','hsk2-about-me.html','hsk2-lesson1.html','hsk2-lesson3-work-study-preview.html','hsk2-lesson4-hobby-preview.html','hsk2-lesson5-friends-v2.html','hsk2-lesson6-yesterday-preview.html','hsk2-lesson7-future-preview.html','hsk2-lesson8-shop-preview.html','hsk2-lesson9-health-preview.html','hsk2-lesson10-relationships-preview.html'];
           const approvedRoots=new Set(roots),required=new Set(),invalid=new Set(),notFound=new Set();
           const fileExists=k=>tracked.has(k)&&fs.existsSync(k)&&fs.statSync(k).isFile()&&fs.statSync(k).size>0;
           const safe=k=>k.length<=512&&/^[\p{L}\p{N}._/-]+$/u.test(k)&&!k.split('/').some(p=>!p||p==='.'||p==='..'||p.startsWith('.'))&&!/backup|(?:^|\/)(?:tools|course-security|ai-worker)(?:\/|$)/i.test(k)&&!/(^|\/)(?:sw\.js|offline-pack\.json)$/i.test(k)&&/\.(html|css|js|mjs|json|png|jpg|jpeg|webp|avif|gif|svg|mp3|wav|ogg|mp4|webm|ttf|woff2?|ico|wasm|data)$/i.test(k);
@@ -136,8 +136,10 @@ jobs:
             await open(p,'hsk1-map.html');
             await p.evaluate(n=>{localStorage.setItem('pg-hsk1-path-v371',String(n-1));dispatchEvent(new Event('storage'))},n);
             await p.locator('#lessons a.lesson').nth(n-1).click();
-            await p.waitForURL(/panda-go-(lesson-cover|hsk1-weather-cover)\.html/);
-            const start=p.getByText(/Начать урок/,{exact:false}).filter({visible:true}).first();
+            await p.waitForURL(/panda-go-(lesson-cover|hsk1-weather-cover|hsk1-weeks-cover)\.html/);
+            await p.waitForLoadState('load');
+            const start=p.locator('a.gf-start:visible,a.start:visible,.puc-r1-start:visible,button:visible').filter({hasText:/Начать урок/}).first();
+            await start.waitFor({state:'visible',timeout:12000});
             await start.click();await p.waitForURL(u=>u.pathname.endsWith('/'+l1[n-1]));await p.waitForLoadState('load');
             assert(await p.locator('main:visible').count()>0);
           });
