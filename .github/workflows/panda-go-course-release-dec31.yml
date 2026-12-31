@@ -20,7 +20,10 @@ jobs:
           const paths=["./assets/panda-go-level-cover-steps-v1.webp","./assets/panda-go-covers-v1/cover.css","./assets/hsk2-jade-course-v1.js?v=go-cover-standard1","./assets/panda-go-covers-v1/cover.js?v=6","./assets/go-first-approved/first.css?v=fit1","./assets/go-first-approved/first.js","./assets/go-first-approved/second.css?v=clean1","./assets/go-first-approved/second.js","./assets/go-first-approved/more.css","./assets/go-first-approved/more.js","./assets/go-first-approved/hsk1-viewport.css","./assets/go-first-approved/hsk1-viewport.js","./assets/go-first-approved/summary-decor.css","./assets/panda-go-covers-v1/avatar.webp","./assets/go-hsk1-water-v1/lesson-1.webp","./assets/go-first-approved/panda-go-lesson1-welcome-voice-original.mp4","./assets/go-hsk1-water-v1/lesson-2.webp","./assets/go-hsk1-water-v1/lesson-3.webp","./assets/go-first-approved/lesson-4.webp","./assets/go-hsk1-water-v1/lesson-5.webp","./assets/go-hsk1-water-v1/lesson-6.webp","./assets/go-first-approved/lesson-7-umbrella.webp","./panda-go-hsk1-weather-cover.html","./assets/go-hsk1-water-v1/lesson-7.webp","./assets/panda-go-hsk1-headers-v1.css","./assets/hsk1-reading-fit.css","./assets/hsk1-reading-fit.js","./assets/panda-go-hsk1-light-v1.css?v=1","./assets/hsk1-first-v189.js?v=xi-four-tones-v1&recap=1","./assets/hsk1-pronouns-compact.css","./assets/hsk1-second-v203.js?v=listening-v8-qa","./assets/panda-go-covers-v1/enter-hsk1.js","./assets/hsk1-fourth-v220.js?v=26121401&recap=1","./panda-go-hsk2-about.html","./assets/panda-go-hsk2-frame-v1.css?v=1","./assets/panda-go-hsk2-frame-v1.js?v=1","./assets/hsk2-go-final/about-cover-reading-room-v1.webp","./assets/hsk2-go-final/book.png","./assets/hsk2-go-final/clipboard-cutout.png","./assets/hsk2-go-final/tick.png","./panda-go-hsk2-lesson.html","./assets/panda-go-hsk2-sequential-v1.css?v=word-panda1","./assets/hsk2-go-blue-cover-v1.css?v=1","./assets/hsk2-go-blue-cover-v1.js?v=1","./assets/panda-go-hsk2-sequential-data-v1.js?v=go-2-to-10-example-audio1","./assets/panda-go-hsk2-sequential-v1.js?v=shop-manual-entry1","./assets/panda-course-standard-v1.css","./assets/hsk2-storyboard-v439.js?v=go-blue-covers-1","./assets/hsk2-life-course-app-v1.js?v=go-2-to-10","./assets/go-first-approved/lesson-4-final.webp"];
           const valid=[],absent=[];
           for(const url of paths){const file=url.split('?')[0];if(fs.existsSync(file))valid.push({url,bytes:fs.statSync(file).size});else absent.push(url);}
-          console.log('OFFLINE_GAP_REPORT '+JSON.stringify({valid,absent,bytes:valid.reduce((a,b)=>a+b.bytes,0)}));
+          const pack=JSON.parse(fs.readFileSync('assets/offline-pack.json','utf8'));
+          const notPacked=paths.filter(url=>!pack.files.includes(url));
+          console.log('OFFLINE_GAP_REPORT '+JSON.stringify({valid,absent,notPacked,bytes:valid.reduce((a,b)=>a+b.bytes,0)}));
+          if(absent.length||notPacked.length) throw Error('Missing current lesson resource in explicit offline pack');
           JS
       - run: npm ci && npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium
@@ -58,9 +61,12 @@ jobs:
             const btn=page.locator('[data-clip]:visible').first();
             if(!await btn.count())return;
             const path=await btn.getAttribute('data-clip');
-            const response=await page.request.get(new URL(path,page.url()).href);
-            assert.equal(response.status(),200,'Approved cover recording missing');
-            assert((await response.body()).length>1000,'Approved recording empty');
+            const expected=path.startsWith('./')?path:'./assets/lesson1-xiaoxiao-v260/'+path+'.mp3';
+            const url=new URL(expected,page.url()).href;
+            const [response]=await Promise.all([page.waitForResponse(r=>r.url()===url,{timeout:10000}),btn.click()]);
+            assert([200,206].includes(response.status()),'Approved cover recording missing: '+url);
+            const full=await page.request.get(url);assert.equal(full.status(),200);
+            assert((await full.body()).length>1000,'Approved recording empty');
           }
           for(let n=1;n<=7;n++)await caseRun('HSK1 lesson '+n,async(page)=>{
             await open(page,'hsk1-map.html');
