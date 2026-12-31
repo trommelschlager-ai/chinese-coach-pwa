@@ -87,7 +87,7 @@ jobs:
             finally{await ctx.close()}
           }
           const a=(p,k,v)=>p.locator('[data-'+k+'="'+v+'"]');
-          const advance=async(p,next,key,step)=>{assert(await next.isEnabled(),'Next not unlocked at '+step);await next.click();await until(async()=> (await snap(p,key)).step===step+1,'Progress did not advance at '+step)};
+          const advance=async(p,next,key,step)=>{assert(await next.isEnabled(),'Next not unlocked at '+step);await p.waitForTimeout(350);await next.click();await until(async()=> (await snap(p,key)).step===step+1,'Progress did not advance at '+step)};
           async function first(){
             await run(1,'full sequential path; optional writing and voice recording not graded',async(p,t)=>{
               await seed(p,1,null);const next=p.locator('#pg-next'),k=keys[0];
