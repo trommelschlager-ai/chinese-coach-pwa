@@ -1,0 +1,54 @@
+name: Panda Go guarded release package and private stage
+on:
+  push:
+    branches: [release/panda-go-protected-dec31]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: panda-go-private-stage-dec31
+  cancel-in-progress: false
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: protected-release-preflight-private
+          run-id: 52912341170
+          github-token: ${{ github.token }}
+          path: .verified-preflight
+      - name: Copy pinned protected Worker and retain existing protection
+        run: |
+          git fetch --no-tags --depth=1 origin 78df997a72e56730887d53e8e7977b38fb182d0e
+          mkdir .panda-original
+          git archive FETCH_HEAD panda-pilot | tar -x -C .panda-original
+          node --test .panda-original/panda-pilot/worker.test.mjs
+      - name: Verify package hashes and versioned storage indirection
+        run: node panda-release-dec31/prepare.mjs
+      - name: Stage only when authorized Cloudflare credentials are configured
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node panda-release-dec31/stage.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panda-protected-stage-manifest
+          path: |
+            .panda-release/worker.mjs
+            .panda-release/allowed-files.mjs
+            .panda-release/release-files.mjs
+            .panda-release/hsk1-files.mjs
+            .panda-release/call-files.mjs
+            .panda-release/call-runtime.mjs
+            .panda-release/wrangler.example.jsonc
+            .panda-release/stage-plan.json
+            .panda-release/stage-result.json
+            .panda-release/index.html
