@@ -143,9 +143,20 @@ jobs:
                 } else if(phase==='Panda AI'){
                   const skip=page.frameLocator('.about-call-frame').getByText('Пропустить и продолжить',{exact:true});
                   const loading=page.locator('#skip-call-load');
-                  await until(async()=>await skip.isVisible().catch(()=>false)||await loading.isVisible(),'Optional call has no visible skip control');
-                  if(await skip.isVisible().catch(()=>false))await skip.click();
-                  else await loading.click();
+                  // The loading overlay disappears when the iframe announces ready.
+                  // Prefer the real ready-state skip; only use the loading fallback
+                  // if it remains visible, and retry the iframe when the overlay vanishes mid-click.
+                  const deadline=Date.now()+18000;
+                  let skipped=false;
+                  while(Date.now()<deadline&&!skipped){
+                    if(await skip.isVisible().catch(()=>false)){
+                      try{await skip.click({timeout:1500});skipped=true;}catch{}
+                    }else if(Date.now()>deadline-5000&&await loading.isVisible()){
+                      try{await loading.click({timeout:1000});skipped=true;}catch{}
+                    }
+                    if(!skipped)await new Promise(r=>setTimeout(r,100));
+                  }
+                  assert(skipped,'Optional call has no actionable visible skip control');
                   await until(async()=> (await getState()).index===current+1,'Call skip did not persist transition');
                   continue;
                 } else if(phase==='Грамматика'){
