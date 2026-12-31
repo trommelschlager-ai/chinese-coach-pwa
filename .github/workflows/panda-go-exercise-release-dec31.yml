@@ -1,0 +1,229 @@
+name: Panda Go exercise completion gate
+on:
+  push:
+    branches: [qa/panda-go-course-release-dec31]
+permissions:
+  contents: read
+jobs:
+  exercises:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify actual HSK2 word and audio resources in offline pack
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const required=["./assets/hsk2-go-word-panda/l2-1.webp","./assets/hsk2-go-word-panda/l2-2.webp","./assets/hsk2-go-word-panda/l2-3.webp","./assets/hsk2-go-word-panda/l2-4.webp","./assets/hsk2-go-word-panda/l2-5.webp","./assets/hsk2-go-word-panda/l2-6.webp","./assets/hsk2-go-word-panda/l3-1.webp","./assets/hsk2-go-word-panda/l3-2.webp","./assets/hsk2-go-word-panda/l3-3.webp","./assets/hsk2-go-word-panda/l3-4.webp","./assets/hsk2-go-word-panda/l3-5.webp","./assets/hsk2-go-word-panda/l3-6.webp","./assets/hsk2-go-word-panda/l4-1.webp","./assets/hsk2-go-word-panda/l4-2.webp","./assets/hsk2-go-word-panda/l4-3.webp","./assets/hsk2-go-word-panda/l4-4.webp","./assets/hsk2-go-word-panda/l4-5.webp","./assets/hsk2-go-word-panda/l4-6.webp","./assets/hsk2-go-word-panda/l4-7.webp","./assets/hsk2-go-word-panda/l4-8.webp","./assets/hsk2-go-word-panda/l5-1.webp","./assets/hsk2-go-word-panda/l5-2.webp","./assets/hsk2-go-word-panda/l5-3.webp","./assets/hsk2-go-word-panda/l5-4.webp","./assets/hsk2-go-word-panda/l5-5.webp","./assets/hsk2-go-word-panda/l5-6.webp","./assets/hsk2-go-word-panda/l5-7.webp","./assets/hsk2-go-word-panda/l5-8.webp","./assets/hsk2-go-word-panda/l6-1.webp","./assets/hsk2-go-word-panda/l6-2.webp","./assets/hsk2-go-word-panda/l6-3.webp","./assets/hsk2-go-word-panda/l6-4.webp","./assets/hsk2-go-word-panda/l6-5.webp","./assets/hsk2-go-word-panda/l6-6.webp","./assets/hsk2-go-word-panda/l6-7.webp","./assets/hsk2-go-word-panda/l6-8.webp","./assets/hsk2-go-word-panda/l7-1.webp","./assets/hsk2-go-word-panda/l7-2.webp","./assets/hsk2-go-word-panda/l7-3.webp","./assets/hsk2-go-word-panda/l7-4.webp","./assets/hsk2-go-word-panda/l7-5.webp","./assets/hsk2-go-word-panda/l7-6.webp","./assets/hsk2-go-word-panda/l7-7.webp","./assets/hsk2-go-word-panda/l7-8.webp","./assets/hsk2-go-word-panda/l8-1.webp","./assets/hsk2-go-word-panda/l8-2.webp","./assets/hsk2-go-word-panda/l8-3.webp","./assets/hsk2-go-word-panda/l8-4.webp","./assets/hsk2-go-word-panda/l8-5.webp","./assets/hsk2-go-word-panda/l8-6.webp","./assets/hsk2-go-word-panda/l8-7.webp","./assets/hsk2-go-word-panda/l8-8.webp","./assets/hsk2-go-word-panda/l9-1.webp","./assets/hsk2-go-word-panda/l9-2.webp","./assets/hsk2-go-word-panda/l9-3.webp","./assets/hsk2-go-word-panda/l9-4.webp","./assets/hsk2-go-word-panda/l9-5.webp","./assets/hsk2-go-word-panda/l9-6.webp","./assets/hsk2-go-word-panda/l9-7.webp","./assets/hsk2-go-word-panda/l9-8.webp","./assets/hsk2-go-word-panda/l10-1.webp","./assets/hsk2-go-word-panda/l10-2.webp","./assets/hsk2-go-word-panda/l10-3.webp","./assets/hsk2-go-word-panda/l10-4.webp","./assets/hsk2-go-word-panda/l10-5.webp","./assets/hsk2-go-word-panda/l10-6.webp","./assets/hsk2-go-word-panda/l10-7.webp","./assets/hsk2-go-word-panda/l10-8.webp","./assets/hsk2-go-word-panda/l1-1.webp","./assets/hsk2-go-word-panda/l1-2.webp","./assets/hsk2-go-word-panda/l1-3.webp","./assets/hsk2-go-word-panda/l1-4.webp","./assets/hsk2-go-word-panda/l1-5.webp","./assets/hsk2-go-word-panda/l1-6.webp","./assets/hsk2-go-final/art02.webp","./assets/hsk2-go-final/art03.webp","./assets/hsk2-go-final/art04.webp","./assets/hsk2-go-final/art05.webp","./assets/hsk2-go-final/art06.webp","./assets/hsk2-go-final/art07.webp","./assets/hsk2-go-final/art08.webp","./assets/hsk2-go-final/art09.webp","./assets/hsk2-go-final/art10.webp","./assets/hsk2-go-final/about-result.webp","./assets/hsk2-go-final/about-intro-club-v1.webp","./assets/hsk2-lesson7-voice/l7_14.mp3","./assets/hsk2-lesson7-voice/l7_15.mp3","./assets/hsk2-lesson7-voice/l7_16.mp3","./assets/hsk2-lesson7-voice/l7_17.mp3","./assets/hsk2-lesson7-voice/l7_18.mp3","./assets/hsk2-lesson7-voice/l7_19.mp3","./assets/hsk2-lesson7-voice/l7_20.mp3","./assets/hsk2-lesson7-voice/l7_21.mp3","./assets/hsk2-lesson7-voice/l7_22.mp3","./assets/hsk2-lesson7-voice/l7_23.mp3","./assets/hsk2-lesson7-voice/l7_24.mp3","./assets/hsk2-lesson7-voice/l7_25.mp3","./assets/hsk2-lesson7-voice/l7_26.mp3","./assets/hsk2-lesson7-voice/l7_27.mp3","./assets/hsk2-lesson7-voice/l7_28.mp3","./assets/hsk2-lesson8-voice/l8_16.mp3","./assets/hsk2-lesson8-voice/l8_17.mp3","./assets/hsk2-lesson8-voice/l8_18.mp3","./assets/hsk2-lesson8-voice/l8_19.mp3","./assets/hsk2-lesson8-voice/l8_20.mp3","./assets/hsk2-lesson8-voice/l8_21.mp3","./assets/hsk2-lesson8-voice/l8_22.mp3","./assets/hsk2-lesson8-voice/l8_23.mp3","./assets/hsk2-lesson8-voice/l8_24.mp3","./assets/hsk2-lesson9-voice/l9_17.mp3","./assets/hsk2-lesson9-voice/l9_18.mp3","./assets/hsk2-lesson9-voice/l9_19.mp3","./assets/hsk2-lesson9-voice/l9_20.mp3","./assets/hsk2-lesson9-voice/l9_22.mp3","./assets/hsk2-lesson9-voice/l9_23.mp3","./assets/hsk2-lesson9-voice/l9_24.mp3","./assets/hsk2-lesson9-voice/l9_25.mp3","./assets/hsk2-lesson9-voice/l9_26.mp3","./assets/hsk2-lesson9-voice/l9_27.mp3","./assets/hsk2-about-me/voice-luvvoice-20261120/about13.mp3","./assets/hsk2-about-me/voice-luvvoice-20261120/about14.mp3","./assets/hsk2-about-me/voice-luvvoice-20261120/about15.mp3","./assets/hsk2-about-me/voice-luvvoice-20261120/about16.mp3","./assets/hsk2-about-me/voice-luvvoice-20261120/about17.mp3","./assets/hsk2-about-me/voice-luvvoice-20261120/about18.mp3"];
+          const pack=JSON.parse(fs.readFileSync('assets/offline-pack.json','utf8'));
+          for(const url of required){assert(pack.files.includes(url),url+' absent from explicit offline download');assert(fs.statSync(url.split('?')[0]).size>0,url+' empty');}
+          console.log('HSK2 dynamic offline assets '+required.length+'/'+required.length);
+          JS
+      - run: npm ci && npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise actual pages with recordings and persisted progress
+        run: |
+          cat > .panda-exercise-static.cjs <<'JS'
+          const http=require('node:http'), fs=require('node:fs'), path=require('node:path');
+          const root=process.cwd(), types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.mp3':'audio/mpeg','.mp4':'video/mp4','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml'};
+          http.createServer((req,res)=>{
+            try{
+              const uri=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+              const file=path.resolve(root,'.'+uri);
+              if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
+              const stat=fs.statSync(file),size=stat.size,headers={'Content-Type':types[path.extname(file)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'no-store'};
+              const range=req.headers.range;
+              let start=0,end=size-1,status=200;
+              if(range){
+                const m=/^bytes=(\d*)-(\d*)$/.exec(range);
+                if(!m){res.writeHead(416,{'Content-Range':'bytes */'+size});return res.end();}
+                start=m[1]?Number(m[1]):Math.max(0,size-Number(m[2]));
+                end=m[1]&&m[2]?Math.min(size-1,Number(m[2])):size-1;
+                if(start>end||start>=size){res.writeHead(416,{'Content-Range':'bytes */'+size});return res.end();}
+                status=206;headers['Content-Range']='bytes '+start+'-'+end+'/'+size;
+              }
+              headers['Content-Length']=end-start+1;
+              res.writeHead(status,headers);
+              if(req.method==='HEAD')return res.end();
+              fs.createReadStream(file,{start,end}).pipe(res);
+            }catch(e){if(!res.headersSent)res.writeHead(500);res.end();}
+          }).listen(4173,'127.0.0.1');
+          JS
+          node .panda-exercise-static.cjs >/tmp/panda-exercise-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/hsk1-map.html >/dev/null && break; sleep 1; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-99' http://127.0.0.1:4173/assets/hsk2-user-voice/20261114-words-b-v338.mp3)" = 206
+          cat > .panda-exercise-gate.mjs <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const base='http://127.0.0.1:4173';
+          const browser=await chromium.launch({args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+          const report=[];
+          const size={width:360,height:800};
+          async function until(predicate, message, timeout=18000) {
+            const end=Date.now()+timeout;
+            while(Date.now()<end){if(await predicate())return;await new Promise(r=>setTimeout(r,80))}
+            throw Error(message);
+          }
+          async function run(name, fn) {
+            const ctx=await browser.newContext({viewport:size,isMobile:true,hasTouch:true,serviceWorkers:'block'});
+            const page=await ctx.newPage(), errors=[], missing=[], stats={words:0,listening:0,choices:0,builds:0,self:0,dialogue:0,wrongBlocked:0,resumed:0};
+            page.setDefaultTimeout(12000);
+            // No speech service invocation; the optional call uses the existing skip/next UI.
+            page.on('pageerror',e=>errors.push(e.message));
+            page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400&&!r.url().endsWith('/favicon.ico'))missing.push(r.status()+' '+new URL(r.url()).pathname)});
+            try {
+              await fn(page,stats,ctx);
+              assert.deepEqual([...new Set(errors)],[],'Browser errors');
+              assert.deepEqual([...new Set(missing)],[],'Missing resources');
+              report.push({name,pass:true,...stats});
+            } catch(e) {
+              report.push({name,pass:false,...stats,error:String(e.message).slice(0,1200),url:page.url(),phase:await page.locator('#phase').textContent().catch(()=>''),visible:await page.locator('body').innerText().then(x=>x.slice(0,700)).catch(()=>''),errors,missing});
+            } finally { await ctx.close() }
+          }
+          async function hsk2(id) {
+            return run('HSK2 '+id,async(page,stat)=>{
+              const key=id===1?'panda-go-hsk2-about-me-sequential-pilot-v1':'panda-go-hsk2-sequential-v1-'+id;
+              const url=base+'/'+(id===1?'panda-go-hsk2-about.html':'panda-go-hsk2-lesson.html?lesson='+id);
+              let response=await page.goto(url,{waitUntil:'load'});assert.equal(response.status(),200);
+              const start=page.getByText(/Начать урок/,{exact:false}).filter({visible:true}).first();
+              await start.click();
+              const next=page.locator('#next');
+              const getState=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+              const requireNext=async()=>until(()=>next.isEnabled(),'Next did not unlock after correct exercise');
+              const checkWrong=async(btn)=>{
+                assert(await next.isDisabled(),'Next unlocked before answer');
+                await btn.click();
+                assert(await next.isDisabled(),'Wrong answer incorrectly unlocks next');
+                stat.wrongBlocked++;
+              };
+              for(let cycle=0;cycle<40;cycle++){
+                const state=await getState();assert(state&&Number.isInteger(state.index),'Missing progress');
+                const current=state.index, phase=(await page.locator('#phase').textContent()).trim();
+                if(phase==='Результаты'){
+                  assert.match(await page.locator('#main').innerText(),/Урок пройден!/);
+                  const result=await page.evaluate(n=>n===1?JSON.parse(localStorage.getItem('pg-hsk2-about-me-preview-v1')||'{}').completed?.includes(0):JSON.parse(localStorage.getItem('pg-hsk2-seq-completed-v1')||'{}')[n],id);
+                  assert.equal(result,true,'Completion not saved');
+                  await page.reload({waitUntil:'load'});
+                  assert.match(await page.locator('#main').innerText(),/Урок пройден!/);
+                  await page.screenshot({path:'exercise-hsk2-'+id+'.png'});
+                  return;
+                }
+                if(phase==='Слова'){
+                  assert(await next.isDisabled(),'Vocabulary skipped before listening');
+                  const b=page.locator('[data-require="word"],[data-required="word"]').filter({visible:true});
+                  assert.equal(await b.count(),1,'Missing word audio control');
+                  await b.click();await requireNext();stat.words++;
+                } else if(await page.locator('#checkbuild').isVisible()){
+                  await checkWrong(page.locator('#checkbuild'));
+                  const indices=id===1?[2,1,3,0]:await page.locator('[data-token]').evaluateAll(xs=>xs.map(x=>Number(x.dataset.token)).sort((a,b)=>a-b));
+                  for(const j of indices)await page.locator('[data-token="'+j+'"]').click();
+                  await page.locator('#checkbuild').click();await requireNext();stat.builds++;
+                } else if(phase==='Аудирование'){
+                  const choices=page.locator('[data-choice]');
+                  assert(await choices.count()>1);
+                  assert(await choices.evaluateAll(xs=>xs.every(x=>x.disabled)),'Listening answers unlocked before playback');
+                  const b=page.locator('[data-require="listen"],[data-required="listen"]').filter({visible:true});
+                  await b.click();
+                  await until(()=>choices.first().isEnabled(),'Listening did not unlock after actual audio');
+                  await checkWrong(page.locator('[data-choice][data-correct="false"]').first());
+                  await page.locator('[data-choice][data-correct="true"]').click();await requireNext();stat.listening++;
+                } else if(await page.locator('[data-choice]').count()){
+                  await checkWrong(page.locator('[data-choice][data-correct="false"]').first());
+                  await page.locator('[data-choice][data-correct="true"]').click();await requireNext();stat.choices++;
+                } else if(phase==='Произношение'){
+                  assert(await next.isDisabled(),'Pronunciation bypassed before self-check');
+                  await page.locator('#self').click();await requireNext();stat.self++;
+                } else if(await page.locator('[data-dialog]').count()){
+                  await page.locator('[data-dialog]').first().click();await requireNext();stat.dialogue++;
+                } else if(phase==='Panda AI'){
+                  const frame=page.frameLocator('.about-call-frame');
+                  const skip=frame.getByText('Пропустить и продолжить',{exact:true});
+                  const hangup=frame.locator('.pgc-hangup');
+                  const loading=page.locator('#skip-call-load');
+                  // The loading overlay disappears when the iframe announces ready.
+                  // Prefer the real ready-state skip; only use the loading fallback
+                  // if it remains visible, and retry the iframe when the overlay vanishes mid-click.
+                  const deadline=Date.now()+18000;
+                  let skipped=false;
+                  while(Date.now()<deadline&&!skipped){
+                    if(await skip.isVisible().catch(()=>false)){
+                      try{await skip.click({timeout:1500});skipped=true;}catch{}
+                    }else if(await hangup.isVisible().catch(()=>false)){
+                      try{await hangup.click({timeout:1500});skipped=true;}catch{}
+                    }else if(Date.now()>deadline-5000&&await loading.isVisible()){
+                      try{await loading.click({timeout:1000});skipped=true;}catch{}
+                    }
+                    if(!skipped)await new Promise(r=>setTimeout(r,100));
+                  }
+                  assert(skipped,'Optional call has no actionable visible skip control');
+                  await until(async()=> (await getState()).index===current+1,'Call skip did not persist transition');
+                  continue;
+                } else if(phase==='Грамматика'){
+                  assert(await next.isEnabled(),'Grammar explanation blocks next');
+                } else {
+                  throw Error('Unexpected phase '+phase+' index '+current);
+                }
+                await next.click();
+                await until(async()=> (await getState()).index===current+1,'Progress did not advance and persist');
+                if(stat.words===1&&!stat.resumed){
+                  await page.reload({waitUntil:'load'});assert.equal((await getState()).index,current+1,'Resume lost progress');stat.resumed++;
+                }
+              }
+              throw Error('No completion reached');
+            });
+          }
+          async function hsk1Listening(){
+            return run('HSK1 lesson 2 listening',async(page,stat)=>{
+              const key='pg-hsk1-v203-pronouns';
+              await page.goto(base+'/hsk1-second-v203.html',{waitUntil:'load'});
+              await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({step:4,done:[true,true,true,true,false],index:{4:0},attempts:{},listeningVersion:8})),key);
+              await page.reload({waitUntil:'load'});
+              const next=page.locator('#pg-next');
+              const answers=[2,1,0,2,1,0,2,1];
+              for(const [i,correct] of answers.entries()){
+                const choices=page.locator('[data-answer]');
+                assert.equal(await choices.count(),3);
+                assert(await choices.first().isDisabled(),'Answers unlocked before audio');
+                await page.locator('[data-listen-play]').click();
+                await until(()=>choices.first().isEnabled(),'Recording did not unlock choices');
+                if(i===0){
+                  await choices.nth((correct+1)%3).click();
+                  assert(await next.isDisabled(),'Wrong listening answer unlocked next');
+                  assert(await choices.first().isDisabled(),'Wrong answer did not require replay');stat.wrongBlocked++;
+                  await page.locator('[data-listen-play]').click();
+                  await until(()=>choices.first().isEnabled(),'Replay did not unlock choices');
+                }
+                await choices.nth(correct).click();
+                await page.locator('[data-listen-continue]').click();
+                stat.listening++;
+              }
+              await until(()=>next.isEnabled(),'8/8 listening did not unlock next');
+              const snap=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+              assert.equal(snap.index[4],8);assert.equal(snap.done[4],true);
+              await page.reload({waitUntil:'load'});assert(await next.isEnabled(),'Completed listening lost on reload');stat.resumed++;
+              await next.click();assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).step,key),5);
+              await page.screenshot({path:'exercise-hsk1-listening.png'});
+            });
+          }
+          const queue=[hsk1Listening,...Array.from({length:10},(_,i)=>()=>hsk2(i+1))];
+          let cursor=0;
+          await Promise.all(Array.from({length:3},async()=>{while(cursor<queue.length){const fn=queue[cursor++];await fn()}}));
+          await browser.close();
+          fs.writeFileSync('exercise-report.json',JSON.stringify(report,null,2));
+          console.log('PANDA_EXERCISE_REPORT '+JSON.stringify(report));
+          assert.equal(report.filter(x=>!x.pass).length,0,'Failed: '+report.filter(x=>!x.pass).map(x=>x.name).join(', '));
+          JS
+          node .panda-exercise-gate.mjs
+      - name: Save exercise results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: panda-exercise-report
+          path: |
+            exercise-report.json
+            exercise-*.png

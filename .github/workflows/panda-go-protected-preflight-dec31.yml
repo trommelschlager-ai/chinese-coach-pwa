@@ -1,0 +1,195 @@
+name: Panda Go protected release preflight (no deployment)
+on:
+  push:
+    branches: [qa/panda-go-course-release-dec31]
+permissions:
+  contents: read
+jobs:
+  protected-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run the existing protected Worker tests, from the pinned security commit
+        run: |
+          git fetch --no-tags --depth=1 origin 78df997a72e56730887d53e8e7977b38fb182d0e
+          mkdir .qa-security-reference
+          git archive FETCH_HEAD panda-pilot | tar -x -C .qa-security-reference
+          git fetch --no-tags --depth=1 origin e2759769324c43f83623c2121852b44694d9cbeb
+          node --test .qa-security-reference/panda-pilot/worker.test.mjs
+      - run: npm ci && npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: Build least-scope candidate and test with unchanged Worker and file-backed mock storage
+        run: |
+          cat > .panda-protected-preflight.mjs <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import http from 'node:http';
+          import {Readable} from 'node:stream';
+          import {execFileSync,spawn} from 'node:child_process';
+          import {createHash} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          import worker from './.qa-security-reference/panda-pilot/worker.mjs';
+          import {ALLOWED_FILES} from './.qa-security-reference/panda-pilot/allowed-files.mjs';
+          const repository=process.cwd(),origin='https://pilot.example',base='http://127.0.0.1:4173';
+          const baseline=new Set(ALLOWED_FILES);
+          const tracked=new Set(execFileSync('git',['ls-files','-z']).toString().split('\0'));
+          const roots=['panda-go-levels.html','hsk-course-cover.html','hsk1-map.html','panda-go-lesson-cover.html','panda-go-hsk1-weather-cover.html','panda-go-hsk1-weeks-cover.html','hsk1-first-v189.html','hsk1-second-v203.html','hsk1-third-v212.html','hsk1-fourth-v214.html','hsk1-fifth-v227.html','hsk1-family-v231.html','hsk1-weather-v231.html','hsk2-life-course.html','panda-go-hsk2-about.html','panda-go-hsk2-lesson.html','hsk1-diagnostic.html','hsk1-pronunciation.html','hsk1-rhythm.html','hanzi-writing.html','hsk1-second-practice.html','panda-tone-exercises.html','panda-tone-ma-practice.html','panda-voice-pilot.html','hsk2-about-me.html','hsk2-lesson1.html','hsk2-lesson3-work-study-preview.html','hsk2-lesson4-hobby-preview.html','hsk2-lesson5-friends-v2.html','hsk2-lesson6-yesterday-preview.html','hsk2-lesson7-future-preview.html','hsk2-lesson8-shop-preview.html','hsk2-lesson9-health-preview.html','hsk2-lesson10-relationships-preview.html'];
+          const approvedRoots=new Set(roots),required=new Set(),invalid=new Set(),notFound=new Set();
+          const fileExists=k=>tracked.has(k)&&fs.existsSync(k)&&fs.statSync(k).isFile()&&fs.statSync(k).size>0;
+          const safe=k=>k.length<=512&&/^[\p{L}\p{N}._/-]+$/u.test(k)&&!k.split('/').some(p=>!p||p==='.'||p==='..'||p.startsWith('.'))&&!/backup|(?:^|\/)(?:tools|course-security|ai-worker)(?:\/|$)/i.test(k)&&!/(^|\/)(?:sw\.js|offline-pack\.json)$/i.test(k)&&/\.(html|css|js|mjs|json|png|jpg|jpeg|webp|avif|gif|svg|mp3|wav|ogg|mp4|webm|ttf|woff2?|ico|wasm|data)$/i.test(k);
+          const queue=[];
+          function add(k,mandatory=false){
+            if(k==='index.html')return; // protected index is a separate document
+            if(!approvedRoots.has(k)&&!k.startsWith('assets/')&&!baseline.has(k))return;
+            if(!safe(k)){if(mandatory||fileExists(k))invalid.add(k);return;}
+            if(!fileExists(k)){if(mandatory)notFound.add(k);return;}
+            if(!required.has(k)){required.add(k);if(/\.(html|css|m?js)$/i.test(k))queue.push(k)}
+          }
+          for(const k of roots)add(k,true);
+          for(let n=1;n<=7;n++)add('assets/lesson4-reference-v216/calendar-'+n+'.webp',true);
+          // Explicit offline delta contains only reviewed current lesson assets; do not serve offline pack itself.
+          const oldPack=JSON.parse(execFileSync('git',['show','e2759769324c43f83623c2121852b44694d9cbeb:assets/offline-pack.json'],{maxBuffer:10*1024*1024}).toString());
+          const oldSet=new Set(oldPack.files),newPack=JSON.parse(fs.readFileSync('assets/offline-pack.json','utf8'));
+          for(const x of newPack.files)if(!oldSet.has(x)){const k=x.replace(/^\.\//,'').split('?')[0];add(k,true)}
+          // Include literal in-repository dependencies only. No serving arbitrary files or unrelated root pages.
+          for(let i=0;i<queue.length;i++){
+            const f=queue[i],s=fs.readFileSync(f,'utf8'),dirs=[path.posix.dirname(f),''];
+            const refs=[...s.matchAll(/(?:["'`]|url\(\s*["']?)([.]{0,2}\/?(?:assets\/|[\p{L}\p{N}_-]+\/)?[\p{L}\p{N}._/ -]+\.(?:html|css|m?js|json|png|jpe?g|webp|avif|gif|svg|mp3|wav|ogg|mp4|webm|ttf|woff2?|ico|wasm|data))(?=[?#"'`)])/giu)].map(m=>m[1]);
+            for(const r of refs){if(r.startsWith('//'))continue;for(const dir of dirs){const k=path.posix.normalize(path.posix.join(dir,r)).replace(/^\.\//,'');if(fileExists(k))add(k)}}
+          }
+          // Current approved HSK2 page uses dynamic word pictures and recording clips.
+          // These were already explicitly enumerated in the checked offline delta.
+          for(const k of required)ALLOWED_FILES.add(k);
+          assert(!ALLOWED_FILES.has('sw.js'),'Existing protected allowlist must not enable offline service worker');
+          assert(!ALLOWED_FILES.has('assets/offline-pack.json'),'Existing protected allowlist must not expose offline manifest');
+          const candidateIndex=fs.readFileSync('.qa-security-reference/panda-pilot/index.html','utf8').replace('</html>','<p><a href="/hsk2-life-course.html?view=map">Panda Go HSK2</a></p></html>');
+          const sha=x=>createHash('sha256').update(x).digest('hex');
+          const token='b'.repeat(64),now=Math.floor(Date.now()/1000),cookie='__Host-course_session='+token;
+          let reads=0;const missing=new Set(),denied=new Set(),observed=new Set();
+          const grant={id:'fixture',session_expires:now+7*86400,access_expires:now+7*86400};
+          const limiter={async limit(){return{success:true}}};
+          function content(k){if(k==='index.html')return Buffer.from(candidateIndex);if(!tracked.has(k)||!fs.existsSync(k)||!fs.statSync(k).isFile())return null;return fs.readFileSync(k)}
+          const env={
+            DB:{prepare(sql){return{bind(...a){return{
+              async first(){if(sql.startsWith('SELECT'))return a[0]===sha(token)&&grant.access_expires>a[1]&&grant.session_expires>a[2]?grant:null;
+              if(sql.startsWith('UPDATE grants SET session_expires='))return {session_expires:grant.session_expires};
+              return null;}
+            }}}}},
+            COURSE:{
+              async head(k){reads++;const b=content(k);return b?{size:b.length}:null},
+              async get(k,options){reads++;const b=content(k);if(!b){missing.add(k);return null}
+                const value=options?.range?.get('Range');let start=0,end=b.length-1;
+                if(value){const m=/^bytes=(\d*)-(\d*)$/.exec(value);if(m){start=m[1]?Number(m[1]):Math.max(0,b.length-Number(m[2]));end=m[1]&&m[2]?Math.min(end,Number(m[2])):end;if(start<=end&&start<b.length)return{body:b.subarray(start,end+1),size:b.length,range:{offset:start,length:end-start+1}}}}
+                return{body:b,size:b.length}
+              }
+            },LOGIN_LIMITER:limiter,CONTENT_LIMITER:limiter,CODE_ASSET_LIMITER:limiter};
+          const request=(k,auth=false,opts={})=>worker.fetch(new Request(origin+'/'+k,{...opts,headers:{...(auth?{Cookie:cookie}:{}),...opts.headers}}),env);
+          const sample='assets/hsk2-user-voice/20261114-words-b-v338.mp3';
+          // The worker must never touch private object storage for a guest, including a range request.
+          for(const k of ['hsk1-map.html','hsk2-life-course.html?view=map','panda-go-hsk2-lesson.html?lesson=2',sample]){
+            const before=reads,r=await request(k,false,{headers:{Range:'bytes=0-99'}});assert.equal(r.status,303);assert.equal(reads,before);
+          }
+          for(const k of ['sw.js','assets/offline-pack.json','panda-pilot/worker.mjs','course-security/schema.sql']){
+            const before=reads,r=await request(k,true);assert.equal(r.status,404,k+' must be denied');assert.equal(reads,before);
+          }
+          let headPassed=0;
+          for(const k of required){const r=await request(k,true,{method:'HEAD'});assert.equal(r.status,200,k);assert.match(r.headers.get('Cache-Control'),/private, no-store/);assert(Number(r.headers.get('Content-Length'))>0,k);headPassed++;}
+          const ranged=await request(sample,true,{headers:{Range:'bytes=20-119'}});
+          assert.equal(ranged.status,206,'Protected lesson audio byte range');assert.equal((await ranged.arrayBuffer()).byteLength,100);
+          // Adapt the unchanged HTTPS Worker to a local test server only. Browser cookie is
+          // the synthetic test grant; unauthenticated/revocation and login are covered by original unit tests.
+          const server=http.createServer(async(req,res)=>{
+            try{
+              const headers=new Headers(req.headers);headers.set('Cookie',cookie);
+              const r=await worker.fetch(new Request(origin+req.url,{method:req.method,headers}),env);
+              const k=decodeURIComponent(new URL(origin+req.url).pathname).replace(/^\//,'')||'index.html';
+              if(r.status===404&&k!=='favicon.ico')denied.add(k);
+              if(r.ok)observed.add(k);
+              res.writeHead(r.status,Object.fromEntries(r.headers));
+              if(!r.body)return res.end();
+              Readable.fromWeb(r.body).pipe(res);
+            }catch(e){if(!res.headersSent)res.writeHead(500);res.end();}
+          });
+          await new Promise(ok=>server.listen(4173,'127.0.0.1',ok));
+          const browser=await chromium.launch({args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+          const pages=[];
+          async function check(name,fn){
+            const ctx=await browser.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+            const p=await ctx.newPage(),errs=[];p.setDefaultTimeout(8000);
+            p.on('pageerror',e=>errs.push(e.message));
+            try{await fn(p);assert.deepEqual(errs,[]);pages.push({name,pass:true})}catch(e){pages.push({name,pass:false,error:String(e.message).slice(0,600),errs})}finally{await ctx.close()}
+          }
+          async function open(p,k){const r=await p.goto(base+'/'+k,{waitUntil:'load'});assert.equal(r?.status(),200,k);}
+          await check('HSK1 map through protected Worker',async p=>{
+            await open(p,'hsk1-map.html');assert.equal(await p.locator('#lessons a.lesson').count(),7);
+          });
+          await check('HSK2 map through protected Worker',async p=>{
+            await open(p,'hsk2-life-course.html?view=map');
+            await p.locator('a.pgc-feature-card').first().waitFor({state:'visible'});assert.equal(await p.locator('a.pgc-feature-card').count(),10);
+          });
+          const l1=['hsk1-first-v189.html','hsk1-second-v203.html','hsk1-third-v212.html','hsk1-fourth-v214.html','hsk1-fifth-v227.html','hsk1-family-v231.html','hsk1-weather-v231.html'];
+          for(let n=1;n<=7;n++)await check('HSK1 '+n,async p=>{
+            await open(p,'hsk1-map.html');
+            await p.evaluate(n=>{localStorage.setItem('pg-hsk1-path-v371',String(n-1));dispatchEvent(new Event('storage'))},n);
+            await p.locator('#lessons a.lesson').nth(n-1).click();
+            await p.waitForURL(/panda-go-(lesson-cover|hsk1-weather-cover|hsk1-weeks-cover)\.html/);
+            await p.waitForLoadState('load');
+            const start=p.locator('a.gf-start:visible,a.start:visible,.puc-r1-start:visible,button:visible').filter({hasText:/Начать урок/}).first();
+            await start.waitFor({state:'visible',timeout:12000});
+            await start.click();await p.waitForURL(u=>u.pathname.endsWith('/'+l1[n-1]));await p.waitForLoadState('load');
+            assert(await p.locator('main:visible').count()>0);
+          });
+          for(let n=1;n<=10;n++)await check('HSK2 '+n,async p=>{
+            await open(p,'hsk2-life-course.html?view=map');
+            await p.locator('a.pgc-feature-card').nth(n-1).click();
+            await p.waitForURL(u=>u.pathname.endsWith(n===1?'/panda-go-hsk2-about.html':'/panda-go-hsk2-lesson.html'));await p.waitForLoadState('load');
+            await p.getByText(/Начать урок/,{exact:false}).filter({visible:true}).first().click();
+            await p.locator('[data-required="word"],[data-require="word"]').filter({visible:true}).first().click();
+            await p.waitForFunction(()=>!document.querySelector('#next')?.disabled,{},{timeout:16000});
+          });
+          await browser.close();
+          // Reuse the actual interaction suites, now through the protected Worker adapter.
+          // This is a new boundary check, not an extra learner voice test.
+          async function runSuite(file,script,reportFile){
+            const source=fs.readFileSync(file,'utf8').split('\n');
+            const start=source.findIndex(l=>l.includes('cat > '+script+" <<'JS'"));
+            assert(start>=0,'Embedded test source missing');
+            let end=start+1;while(end<source.length&&source[end].trim()!=='JS')end++;
+            assert(end<source.length);
+            const target='.protected-'+script.replace(/^\./,'');
+            fs.writeFileSync(target,source.slice(start+1,end).map(l=>l.slice(10)).join('\n')+'\n');
+            const status=await new Promise((ok,fail)=>{const child=spawn(process.execPath,[target],{stdio:'inherit'});child.on('error',fail);child.on('exit',ok)});
+            const results=fs.existsSync(reportFile)?JSON.parse(fs.readFileSync(reportFile,'utf8')):[];
+            return {status,results};
+          }
+          const fullHsk1=await runSuite('.github/workflows/panda-go-hsk1-exercise-release-dec31.yml','.panda-hsk1-gate.mjs','hsk1-exercise-report.json');
+          const fullHsk2=await runSuite('.github/workflows/panda-go-exercise-release-dec31.yml','.panda-exercise-gate.mjs','exercise-report.json');
+          await new Promise(ok=>server.close(ok));
+          const candidates=[...required].sort(),additions=candidates.filter(k=>!baseline.has(k));
+          fs.writeFileSync('protected-release-files.json',JSON.stringify({baseSecurityCommit:'78df997a72e56730887d53e8e7977b38fb182d0e',courseCommit:execFileSync('git',['rev-parse','HEAD']).toString().trim(),files:candidates.map(k=>({path:k,bytes:fs.statSync(k).size,sha256:sha(fs.readFileSync(k))})),additions,observed:[...observed].sort(),notFound:[...notFound],invalid:[...invalid],denied:[...denied].sort(),missing:[...missing].sort()},null,2));
+          fs.writeFileSync('protected-index-candidate.html',candidateIndex);
+          const report={baseline:baseline.size,required:candidates.length,additions:additions.length,headPassed,pages,fullHsk1,fullHsk2,notFound:[...notFound],invalid:[...invalid],denied:[...denied].sort(),missing:[...missing].sort(),observed:observed.size};
+          fs.writeFileSync('protected-preflight-report.json',JSON.stringify(report,null,2));
+          console.log('PROTECTED_PREFLIGHT_REPORT '+JSON.stringify(report));
+          assert.equal(pages.filter(p=>!p.pass).length,0,'Protected route failures');
+          assert.deepEqual([...notFound],[],'Missing explicit tracked files');
+          assert.deepEqual([...denied],[],'Protected route denied a dependency');
+          assert.deepEqual([...missing],[],'Protected storage mock missing current resource');
+          assert.equal(fullHsk1.status,0,'Protected HSK1 exercise failed');assert.equal(fullHsk2.status,0,'Protected HSK2 exercise failed');
+          JS
+          node .panda-protected-preflight.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: protected-release-preflight-private
+          path: |
+            protected-release-files.json
+            protected-index-candidate.html
+            protected-preflight-report.json
+            hsk1-exercise-report.json
+            exercise-report.json
