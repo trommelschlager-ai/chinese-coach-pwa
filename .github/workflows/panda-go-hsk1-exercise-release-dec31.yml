@@ -93,7 +93,7 @@ jobs:
               await seed(p,1,null);const next=p.locator('#pg-next'),k=keys[0];
               for(let i=0;i<=14;i++){
                 assert.equal((await snap(p,k)).step,i);
-                if(i===9){
+                if(await p.locator('#verify-answer').isVisible()){
                   assert(await next.isDisabled());
                   for(const j of [2,1,0])await a(p,'add',j).click();
                   await p.locator('#verify-answer').click();assert(await next.isDisabled(),'Incorrect sentence unlocked next');t.wrongBlocked++;
@@ -101,7 +101,7 @@ jobs:
                   for(const j of [0,1,2])await a(p,'add',j).click();
                   await p.locator('#verify-answer').click();assert((await snap(p,k)).verified);t.builds++;
                   await p.reload({waitUntil:'load'});assert(await next.isEnabled(),'Verified sentence was lost');t.resumed++;
-                }else if(i===14){
+                }else if(await p.locator('[data-listen-answer]').count()){
                   const play=p.locator('[data-say]').filter({visible:true}).first();
                   const target=await play.getAttribute('data-say');assert(target,'Listening clip missing');
                   await play.click();
@@ -112,6 +112,7 @@ jobs:
                 }
                 await advance(p,next,k,i);
               }
+              assert.equal(t.builds,1);assert.equal(t.listening,1);
             });
           }
           async function second(){
